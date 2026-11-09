@@ -49,3 +49,6 @@
   session starts from it.
 
 ## Lessons (the owner adds rulings here; never edited by the builder)
+- 2026-11-09 (R11): LICENSE carries "Copyright (c) 2026 Adnan Hossain". It is the only personal name allowed in committed files.
+- 2026-11-09 (R14): notes outside the repo (resume note, memory) are convenience copies; committed files win.
+- 2026-11-09: the lead reviews committed files only. Commit what you want reviewed, by explicit path.
