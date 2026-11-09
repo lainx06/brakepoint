@@ -32,8 +32,24 @@ CONTEXT.md wins on scope; this file wins on process.
 - Changing an expected output needs a stated reason, not just the new output.
 - "Caught by reading the report" is not a guard; a guard fails mechanically.
 - Scenarios, thresholds and reference fixtures are never edited to make a check pass.
-- The lead names the model and effort for each card (default Opus 5.5 / high for checker, runner and device code;
-  Sonnet 5.5 / medium for running suites and classifying results).
+- The lead names the model and effort for each card and each builder step (see Model routing).
+
+## Model routing (lead ruling, 2026-11-09)
+| Model / effort | Use for | Examples |
+|---|---|---|
+| Sonnet 5.5 / medium | Mechanical runs, no design decisions | Re-running suites, classifying results, determinism and second-clone runs, Gate B clean-clone check, evidence formatting |
+| Sonnet 5.5 / high | Low-risk building | Dashboard replay UI, host CLI wrappers, tutorial formatting |
+| Opus 5.5 / high (default) | All product code | T-01, `simd` physics, lidar/log devices, runner, reference and buggy-fast controllers, README first draft |
+| Opus 5.5 / xhigh | Trust boundaries and stubborn bugs | Checker card, device-contract changes, F4 security policy, fixes after Codex findings, a bug that survived two tries |
+| Fable 5.2 / high | Scarce (one reset) | 1st: the checker card. 2nd: a blocker Opus xhigh failed twice. 3rd: the hardest Gate A fixes |
+
+Rules:
+- Switch models at card boundaries. Exception: escalate in the **same terminal** after two failed attempts on the
+  same problem; the report notes the switch.
+- Escalate one step at a time: Opus high → Opus xhigh → Fable. Max effort only when the lead names it for a step.
+- No Fable on F4, security-policy or Codex-attack work: its extra cybersecurity safeguards may cause friction
+  (UNVERIFIED). Its pricing is also UNVERIFIED; check docs.claude.com before relying on it.
+- The coding agent used in the AI scene is a separate decision (CONTEXT §7), recorded honestly either way.
 
 ## Review gates
 | Gate | When | Who | Scope |
@@ -81,6 +97,7 @@ Tests: <suite summary: passed, failed, skipped>
 Tool versions and exact command lines: <QNX SDP, QEMU, qcc, host OS>
 Hashes: <SHA-256 of binaries and inputs that produced the evidence>
 Commit: <hash> (not pushed)
+Model / effort used, and any escalation: <list>
 Assumptions every verdict depends on: <list>
 UNVERIFIED (not run or not checked): <list>
 Deviations from the card and open questions: <list>
