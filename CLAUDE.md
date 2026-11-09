@@ -1,0 +1,51 @@
+# Crash-Test Lab (working name): builder rules
+
+## Scope
+- docs/CONTEXT.md decides scope. docs/WORKFLOW.md is the process. Work only on the task card you are given.
+- Post a plan before writing code and wait for the lead's OK (the owner relays it).
+- One card per session.
+
+## Honesty
+- Verdicts: PASS / FAIL / INCONCLUSIVE only, each with its scope and assumptions. A test never proves anything:
+  never write PROVEN or verified. Never write safe, secure, guaranteed, certified or real-time in code, output or
+  docs (on an RTOS, be strictest about "real-time").
+- Timing results are "in emulation, under these assumptions", followed by the assumption list.
+- The checker judges the simulated robot's motion only, never the controller's own messages. Missing or incomplete
+  evidence is INCONCLUSIVE, never PASS. The checker contains no AI and no network calls.
+- Every claim in a report comes with the command that produced it and its output. Mark anything not run or not
+  verified as UNVERIFIED. Say "none known in what has been tested", never "no bugs".
+- Never change an expected output to match an observed one without a stated reason.
+- An unrequested change may only make checks stricter, and comes with tests.
+- Show every fix red first (the bug reproduced), then green, both from clean builds.
+- Never edit fixtures, scenarios or thresholds that define correct behaviour to make a check pass. Never edit
+  tests/baseline/ (owner only).
+
+## Safety of the machine
+- Never use sudo or install anything: print the command and ask the user. Never read .env files, ~/.ssh, QNX license
+  files or credentials. Never put keys, passwords or license keys anywhere.
+- No network except what the card names.
+- Never read stdin in a shell command (no bare `cat`, no unterminated heredocs). Put `timeout` on every background
+  command, including QEMU.
+- Stop jobs by PID, never `pkill -f`. Shut QEMU down cleanly at the end of every run.
+- Check free disk and memory before heavy steps; stay under 20 GB of new scratch and 20 GB of memory (QEMU included).
+- If QEMU can't start inside the sandbox (for example no access to /dev/kvm), stop and give the owner the exact
+  command to run outside it.
+
+## Evidence
+- Evidence goes in docs/evidence/<card>/, never only /tmp.
+- Record the SHA-256 of every input and of the binary that produced each result, plus the QNX SDP version, QEMU
+  version, compiler version and exact command lines.
+- Before any "identical / no differences" check, assert both inputs exist, are non-empty and have the expected size.
+- Force a clean rebuild before red/green and mutation runs; a reused build makes the result invalid.
+
+## Git
+- Run the full test suite before every commit, with no exceptions.
+- Commit locally at milestones. Never push. The owner approves every push, publication and spend.
+- Never rewrite history. Never commit secrets, third-party code, absolute paths or user names.
+- Copy no code from QNX samples, tutorials, wikis or the RING3 repo. Reading docs and samples is fine; cite them.
+
+## After a pause
+- Write a resume note in the home folder (`~/crashlab-resume.md`, not the repo, not /tmp) before stopping; the next
+  session starts from it.
+
+## Lessons (the owner adds rulings here; never edited by the builder)

@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.qnx/**)",
+      "Edit(./.claude/**)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./tests/baseline/**)",
+      "Bash(git push:*)",
+      "Bash(sudo:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(pkill:*)",
+      "Bash(qnxsoftwarecenter_clt:*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1200,200); [console]::beep(1600,300)\""}]}
+    ],
+    "Notification": [
+      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1200,200); [console]::beep(1600,300)\""}]}
+    ]
+  }
+}

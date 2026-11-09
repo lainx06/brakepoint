@@ -1,0 +1,117 @@
+# Workflow (adapted from the Laingate playbook, 2026-11-09)
+
+CONTEXT.md wins on scope; this file wins on process.
+
+## Roles
+| Role | Who | Does | Never does |
+|---|---|---|---|
+| Owner | The human | Approves every card, push, publication and spend; writes the verdict baseline; re-runs key checks personally; films and submits | Delegates approval |
+| Lead | Claude in the claude.ai Project | Architecture, task cards with binary acceptance, triage of every report and review, rulings | Writes product code; moves a verdict (owner only) |
+| Builder | Claude Code in WSL (VS Code terminal inside tmux), sandboxed | One card per fresh session; plan first, then build; reports with evidence | Pushes, uses sudo, reads secrets, edits `.claude/`, `CLAUDE.md` or `tests/baseline/` |
+| Breaker | Codex, run by the owner against a throwaway clone | Adversarial attacks at the end of cards that touch the checker, the runner or the device contract; Gate A and Gate B | Edits the real repo |
+| Doc reviewers | Gemini, ChatGPT | Outside reviews of strategy, the README, the video script and on-screen text | Drive changes without the lead fact-checking them |
+
+## The loop for every card
+1. The lead writes the card; the owner approves it and commits it (`lead: <summary>`).
+2. The builder starts in a **new terminal, fresh session**, reads CLAUDE.md, CONTEXT.md, this file and the card,
+   posts a plan, and **waits**. The owner pastes the plan to the lead; the lead OKs or corrects it.
+3. The builder builds in milestones, runs the full test suite before every commit, commits locally, never pushes.
+4. The builder reports using the template below. The owner pastes it to the lead. The lead triages each item
+   (accepted / rejected / ruling) and writes a ready-to-paste reply saying **same terminal** or **new terminal**.
+5. Every ruling goes into a repo file (the card, the report or CLAUDE.md's lesson list), never only chat.
+6. For cards that touch the checker, runner or device contract: an owner-run Codex round on a throwaway clone. Only
+   confirmed findings count (the attack was run and produced the bad result). The lead fact-checks every reviewer
+   claim before acting on it.
+7. Card close: the owner re-runs the acceptance commands, checks the baseline gate, commits, then pushes (repo stays
+   private until submission).
+
+## Standing rules
+- Follow-ups within a card: same terminal. A new card: new terminal, fresh session.
+- An unrequested change may only refuse more (stricter), always with tests.
+- Every fix is shown red first, then green.
+- Changing an expected output needs a stated reason, not just the new output.
+- "Caught by reading the report" is not a guard; a guard fails mechanically.
+- Scenarios, thresholds and reference fixtures are never edited to make a check pass.
+- The lead names the model and effort for each card (default Opus 5.5 / high for checker, runner and device code;
+  Sonnet 5.5 / medium for running suites and classifying results).
+
+## Review gates
+| Gate | When | Who | Scope |
+|---|---|---|---|
+| A | Nov 29 (end of week 3) | Codex | Trust boundaries: checker independence, device contract, fault injection, secpol |
+| Claims | Dec 6 | Gemini + ChatGPT | README, video script, on-screen text: every claim matched to evidence |
+| B | Dec 10 | Codex | Release: clean clone builds and runs from the README; baseline matches; no secrets |
+
+## Baseline gate (built in T-02)
+`tests/baseline/verdicts.json` holds the expected verdict for every controller × scenario. Only the owner writes it.
+A script fails on any verdict moving toward PASS, any removed or renamed test, or any changed scenario or threshold
+file, until the owner regenerates the baseline. The script runs from outside what it checks.
+
+## Task card template
+```markdown
+# <ID> <Title: what this card delivers>
+Builder: <model> / <effort> · new terminal, fresh session · starts after <card>
+
+**Goal:** <what is true when the card is done, stated so it can be checked>. This card does not change <...>.
+Read first: CLAUDE.md, docs/CONTEXT.md, docs/WORKFLOW.md, <other docs>. Post a plan and wait for the OK.
+Background: <why this card exists>.
+
+## Scope
+1. <deliverable, specific enough to test>
+## Sequencing
+<order of work; any point where the builder stops and hands the owner commands>
+## Don't
+<off-limits files, weakening checks, network, pushing>
+## Acceptance (binary)
+- A1 <condition met or not, with the command that shows it>
+## Evidence
+docs/evidence/<ID>/: plan, outputs, test output, report.md.
+## What this card does not answer
+<limits, so nobody reads more into the result>
+```
+
+## Builder report template
+```markdown
+## <ID> report
+| Step | Exit code | Result |
+|---|---|---|
+Acceptance:
+- A1 PASS / FAIL: <exact command> -> <output>
+Tests: <suite summary: passed, failed, skipped>
+Tool versions and exact command lines: <QNX SDP, QEMU, qcc, host OS>
+Hashes: <SHA-256 of binaries and inputs that produced the evidence>
+Commit: <hash> (not pushed)
+Assumptions every verdict depends on: <list>
+UNVERIFIED (not run or not checked): <list>
+Deviations from the card and open questions: <list>
+Mistakes this round: <what went wrong, how it was caught, what was redone>
+Lessons for CLAUDE.md (owner applies): <list>
+The owner's first step: <one line>
+```
+
+## Evidence checks
+| Check | Rule |
+|---|---|
+| Red then green | The failing case reproduced on the old code first, then passing on the new, both from clean builds |
+| Determinism | Same scenario twice → byte-identical plant trace and verdicts; assert inputs non-empty first |
+| Mutation | Deliberately break a controller or the checker; every mutant is caught, justified in one line, or killed with a new test |
+| Second clone | Re-run from a different path to catch path-dependent results |
+| Owner re-runs | The owner personally re-runs acceptance commands |
+| Wording | Reports separate PASS / FAIL / INCONCLUSIVE / UNVERIFIED |
+
+## Machine setup (already done for Laingate; check once)
+- `~/.wslconfig`: `memory=20GB`, `swap=8GB`, `processors=10`; sparse disk on.
+- `tmux new -s crashlab` for builder sessions; `tmux attach -t crashlab` after a disconnect.
+- Plugins (official only): `clangd-lsp@claude-plugins-official`, `security-guidance@claude-plugins-official`.
+- `/sandbox` on from the first session. Network allowlist: none until a card names a host.
+- Always clone and unzip inside the Linux terminal, never from Windows (CRLF changes hashes).
+
+## Lessons carried over from Laingate
+- No stdin reads; `timeout` on background jobs (a stray `cat` hung a shell for 2 hours).
+- Stop jobs by PID (`pkill -f` killed the builder's own shell).
+- Clean rebuilds for red/green and mutation runs (reused builds silently invalidated results).
+- Assert inputs are non-empty before any comparison (an empty patch "matched").
+- Run the gate from outside what it checks (7 bypasses were found when it ran from inside).
+- Write rulings into files; long sessions get compacted.
+- Commit evidence before stopping; shut WSL down cleanly.
+- Fact-check every reviewer claim (one invented a reference; Gemini got a QNX flag backwards on this project).
