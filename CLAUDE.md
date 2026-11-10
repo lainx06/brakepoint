@@ -52,3 +52,5 @@
 - 2026-11-09 (R11): LICENSE carries "Copyright (c) 2026 Adnan Hossain". It is the only personal name allowed in committed files.
 - 2026-11-09 (R14): notes outside the repo (resume note, memory) are convenience copies; committed files win.
 - 2026-11-09: the lead reviews committed files only. Commit what you want reviewed, by explicit path.
+- 2026-11-09 (T-01 M1): check that an accelerator actually works (CPU flag, /proc/misc, or a QEMU probe), not only that its device file is readable.
+- 2026-11-09 (T-01 M1): hash every file an image refers to; a VMDK descriptor points at a separate data file.
