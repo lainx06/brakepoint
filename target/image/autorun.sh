@@ -46,6 +46,16 @@ case "$PROFILE" in
         rc=$?
         echo "=== CRASHLAB END hello rc=$rc"
         ;;
+    features)
+        # The seven cheap feature checks (plan §6), in a fixed order. Each prints one FEATURE line.
+        for p in fc_resmgr fc_msgpass fc_prio fc_disconnect fc_procdeath fc_sigstop fc_timer; do
+            echo "=== CRASHLAB BEGIN $p"
+            "$D/bin/$p"
+            r=$?
+            echo "=== CRASHLAB END $p rc=$r"
+            [ "$r" -eq 0 ] || rc=1
+        done
+        ;;
     *)
         echo "autorun: profile '$PROFILE' has no programs yet"
         rc=2

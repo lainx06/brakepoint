@@ -110,6 +110,28 @@ grep -cw svm /proc/cpuinfo -> 0; no kvm entry in /proc/misc; no kvm module loade
     them all. Fix b reads `misc` and `cpuinfo` from `CRASHLAB_PROC_DIR` (default `/proc`) so tests can drive both
     branches. Red/green: `docs/evidence/T-01/fixes-abc-red-green.md`.
 
+Lead review of 9b548e3: A1 PASS accepted (scope: one boot, TCG). The owner re-runs all acceptance commands at card
+close.
+
+- **R25** sshd crashes at boot and networking fails (no NIC). In M2, check mkqnximage --help for options that leave
+  sshd and networking out of the image. If they exist, use them (MKQNXIMAGE_ARGS change allowed under R23-style
+  latitude, listed in the report). If not, record both as known image noise. Add "TCG CPU model lacks PCID (kernel
+  warning at boot)" to the assumption list for every timing result.
+  - Builder check (2026-11-10): no such options. `mkqnximage --help` lists none for sshd or networking, and the
+    image's `inputs/startup.sh` starts `io-sock` + `start_net.sh` and `ssh-keygen` + `sshd` with no `#if` around
+    them (lines 103-125). `--sshd-pregen=yes` only moves host-key generation to build time and stores private keys
+    in the image; not used ("never put keys anywhere"). Both are recorded as **known image noise**: the
+    `Memory fault (core dumped)` after `---> Starting sshd` (cause unknown; ssh-keygen or sshd) and the
+    `ifconfig: interface vtnet0 does not exist` networking failure.
+- Lead's M2 instructions: the seven cheap feature checks (§6) in a features profile; timing rows under TCG (R24);
+  R23 latitude continues for MKQNXIMAGE_ARGS, snippet formats and autorun.sh; other Makefile recipe or
+  qemu-run.sh changes need the lead's review first; doc links www.qnx.com only (R12).
+
+### Timing assumption list (every timing result, R24/R25)
+In emulation, under these assumptions: QEMU 8.2.2, TCG (`-accel tcg -cpu max`), TCG CPU model lacks PCID (kernel
+warning at boot), 2 vCPUs, 1 GiB, WSL2 host (Windows 11 build 26200, Ryzen 7 7800X3D), one run unless stated,
+`ClockPeriod()` as recorded by the run.
+
 ### How R17-R22 are implemented (builder)
 - R17: `env.txt` gets `sdp_version_owner`, `sdp_version_packages` (the gcc package's `buildversion`, path with `~`)
   and `sdp_version_tree` (base package). `autorun.sh` prints `uname -a` in every boot's `env` section.
