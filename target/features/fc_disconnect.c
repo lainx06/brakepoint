@@ -63,7 +63,8 @@ static double raw_channel(const char **why, int *err)
     } buf;
     uint64_t ns = WAIT_NS;
     uint64_t t0;
-    int chid = ChannelCreate(_NTO_CHF_DISCONNECT | _NTO_CHF_PRIVATE);
+    /* Not _NTO_CHF_PRIVATE: that refuses connections from other processes (run 1 failed that way). */
+    int chid = ChannelCreate(_NTO_CHF_DISCONNECT);
     pid_t pid;
     int rcvid;
     int st;
@@ -94,7 +95,7 @@ static double raw_channel(const char **why, int *err)
     rcvid = MsgReceive(chid, &buf, sizeof buf, NULL);
     if (rcvid <= 0) {
         *why = "no_message_from_child";
-        *err = rcvid == -1 ? errno : 0;
+        *err = rcvid == -1 ? errno : -(int)buf.pulse.code;   /* a pulse came instead: record -code */
         kill(pid, SIGKILL);
         waitpid(pid, &st, 0);
         return -1;
