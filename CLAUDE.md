@@ -55,3 +55,4 @@
 - 2026-11-09 (T-01 M1): check that an accelerator actually works (CPU flag, /proc/misc, or a QEMU probe), not only that its device file is readable.
 - 2026-11-09 (T-01 M1): hash every file an image refers to; a VMDK descriptor points at a separate data file.
 - 2026-11-10 (T-01 M2): a channel that another process must connect to cannot be _NTO_CHF_PRIVATE.- 2026-11-10 (T-01 M4): binaries built from a different path differ (debug info, build ID). To check a rebuild is unchanged, compare stripped code sections, not whole-file hashes.
+- 2026-11-10 (T-01 M5): every condition a check claims to test (in comments or docs) must be in its PASS expression; show that condition failing once.
