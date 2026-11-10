@@ -7,7 +7,7 @@ security-policy row comes only from a secpol-profile image (R8).
 Generated, unedited, by:
 ```
 python3 -I host/features_table.py docs/evidence/T-01/runs/features-20261110T010410Z \
-    docs/evidence/T-01/runs/secpol-20261110T023754Z docs/evidence/T-01/runs/trace-20261110T023936Z
+    docs/evidence/T-01/runs/secpol-20261110T023754Z docs/evidence/T-01/runs/trace-20261110T033210Z
 ```
 (exit 0: every check has a PASS / FAIL / NOT_AVAILABLE row). Each check prints one `FEATURE` line; its program and
 its PASS rule are in `target/features/fc_*.c`. Every run cited here is `status=COMPLETE` with its dump check OK (the
@@ -23,11 +23,11 @@ guest ran exactly the binaries in the run's manifest), built from a clean tree.
 | SIGSTOP / SIGCONT on a target process | PASS | `reason=stops_and_resumes count_running_200ms=101 count_stopped_200ms=0 count_resumed_200ms=101 waitpid_stopped=yes stop_signal=23` | `runs/features-20261110T010410Z` (profile features, manifest d188c3c9efa2) | [waitpid](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/w/waitpid.html) |
 | SCHED_FIFO priority and a periodic 10 ms timer pulse | PASS | `reason=fifo20_all_500_median_within_0.5ms fifo_readback=SCHED_FIFO/20 policy=1 prio=20 periods=500/500 median_us=10009.0 min_us=9588.4 p99_us=10331.1 max_us=10393.1 clockperiod_ns=1000000 clock_getres_ns=1000000` | `runs/features-20261110T010410Z` (profile features, manifest d188c3c9efa2) | [timer_create](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html), [clockperiod](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockperiod.html), [timertimeout](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html), [sched_param](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sched_param.html) |
 | Security types and policies; resource-manager permission check (step 5) | PASS | `reason=types_read_back_rogue_denied_allowed_permitted mode=policy_enforced type_readback=ok allowed_exit=0(expected=0) rogue_exit=1(expected=1,EPERM) types_launched=fc_guard_t,fc_allowed_t,fc_rogue_t mechanism=secpol_check_permission(fc_guard:write)` | `runs/secpol-20261110T023754Z` (profile secpol, manifest 79006a26eb6d) | [mkqnximage_secpol](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/mkqnximage_secpol.html), [secpol_language](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/secpol_language.html), [restrict_permissions_by_object](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/restrict_permissions_by_object.html), [secpol_get_type_name](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/secpol_get_type_name.html) |
-| tracelogger kernel trace, decoded with traceprinter (step 5) | NOT_AVAILABLE | `reason=traceprinter_not_in_image capture_ok=yes tracelogger_exit=0 kev_bytes=81987 msgsend_rounds=200/200 tracelogger=/system/bin/tracelogger searched=/system/bin,/bin,/usr/bin,/usr/sbin,/proc/boot,/sbin` | `runs/trace-20261110T023936Z` (profile trace, manifest bcd8373b0286) | [tracelogger](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/t/tracelogger.html), [traceprinter](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/t/traceprinter.html) |
+| tracelogger kernel trace, decoded with traceprinter (step 5) | PASS | `reason=decoded_own_msgsend_and_msgreceive_events tracelogger_exit=0 kev_bytes=78787 traceprinter_exit=0 decoded_lines=4987 kernel_call_lines=1330 msg_send_lines=420 msg_receive_lines=425 own_pid_lines=1646 own_receive_state_lines=200 own_reply_or_send_state_lines=204 msgsend_rounds=200/200 traceprinter=/data/crashlab/bin/traceprinter` | `runs/trace-20261110T033210Z` (profile trace, manifest 41cdc1bcb30b) | [tracelogger](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/t/tracelogger.html), [traceprinter](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/t/traceprinter.html) |
 
 ## Step 5 details
 **Security types and policies: PASS** (`runs/secpol-20261110T023754Z`, enforcing mode). In this image a policy is
-in force (QNX's enforcing option, `--secpol=secure`, policy compiled into `/proc/boot/secpol.bin`). `on -T` launched a guarded resource manager
+in force (QNX's enforcing value of `--secpol`, policy compiled into `/proc/boot/secpol.bin`). `on -T` launched a guarded resource manager
 (`/dev/fc/guarded`) as `fc_guard_t` and a client twice, as `fc_allowed_t` and `fc_rogue_t`; every process read back
 the type it was launched as. The resource manager checks `secpol_check_permission(&ctp->info, secpol_type_id(),
 fc_guard:write)` on each open for writing: `fc_allowed_t`'s open succeeded, `fc_rogue_t`'s got `EPERM`. This is the
@@ -38,19 +38,18 @@ mechanism fault F4 will use. How the policy was made (the documented open-mode w
    removed rule: `fc_rogue_t`'s write permission on `fc_guard`.
 3. Later passes: enforcing mode with that policy.
 
-**tracelogger + traceprinter: NOT AVAILABLE** (`runs/trace-20261110T023936Z`).
-- What works: `tracelogger -s 1 -n 4 -f /dev/shmem/fc_trace.kev` (instrumented kernel `procnto-smp-instr`) exited 0
-  and wrote 81987 bytes during 200/200 MsgSend round trips.
-- What is missing: a decoder in the image. The default image (mkqnximage `inputs/system.build`) includes
-  `bin/tracelogger` but not `traceprinter`, and `libtraceparser` is not in the image either. The SDP has both
-  (`target/qnx/x86_64/usr/bin/traceprinter`, `target/qnx/x86_64/usr/lib/libtraceparser.so.1`).
-- What was tried: searching the image for `traceprinter` in /system/bin, /bin, /usr/bin, /usr/sbin, /proc/boot, /sbin
-  (not found); checking for `libtraceparser` in the image (not listed). A host-side decode would need the `.kev` file
-  sent over serial, which needs a new marker in `host/serial_dump.py` (R26 review), so it was not done.
-- What would make it available: one of (a) an image snippet adding `bin/traceprinter=usr/bin/traceprinter` (a
-  Makefile change to copy a `system_files.custom`), or (b) linking a decode program with `-ltraceparser` (a
-  Makefile link-flag change). Both are Makefile recipe changes and need the lead's review (R1) before a run.
-  `fc_trace` already decodes with `traceprinter` when the image has it; no change to the check would be needed.
+**tracelogger + traceprinter: PASS** (`runs/trace-20261110T033210Z`, ruling R27).
+- Capture: `tracelogger -s 1 -n 4 -f /dev/shmem/fc_trace.kev` (instrumented kernel `procnto-smp-instr`) exited 0 and
+  wrote 78787 bytes during 200/200 MsgSend round trips.
+- Decode on the target: the SDP's `traceprinter` (staged into `/data/crashlab/bin` for the trace profile only, R27;
+  hashed in the manifest, `b0da37a44041f4d8...` = the SDP file, and confirmed in the guest: `dump traceprinter: yes`)
+  exited 0 and produced 4987 lines: 1330 kernel-call lines, 420 message-send and 425 message-receive lines.
+- Attribution to this check: 200 thread-state lines with this process's pid in RECEIVE state (the echo server thread
+  in MsgReceive) and 204 in REPLY or SEND state (the main thread in MsgSend), for 200 round trips. Sample decoded
+  lines are in the run's `serial.log` (`trace head:` / `trace sample:`).
+- History: the first trace run (`runs/trace-20261110T023936Z`) was NOT AVAILABLE: the default image has
+  `tracelogger` but no `traceprinter`. R27 approved staging it; `traceprinter` needs only `libc.so.6` and
+  `libgcc_s.so.1` (`ntox86_64-readelf -d`), which the image already has, so nothing else was staged.
 
 ## Timing results: in emulation, under these assumptions
 QEMU 8.2.2, TCG (`-accel tcg -cpu max`), TCG CPU model lacks PCID (kernel warning at boot), 2 vCPUs, 1 GiB,
@@ -67,7 +66,8 @@ disconnect, process-death and message-passing rows are recorded, not judged (the
 | `runs/secpol-20261110T023227Z` | `482842c` | Enforcing mode: rogue denied, allowed permitted, but every type name read back "unknown"; the check's code did not test the readback and printed PASS. **That PASS is not valid** and is not cited. |
 | `runs/secpol-20261110T023520Z` | `934729b` | Readback added to the PASS rule plus diagnostics: FAIL `guarded_server_not_up` (server exit 200, type "unknown"). Policy file present and readable, type IDs right, names NULL with a NULL handle. |
 | `runs/secpol-20261110T023754Z` | `438f918` | Names looked up through one installed default handle (`secpol_open(NULL, SECPOL_USE_AS_DEFAULT)`): PASS (cited above). |
-| `runs/trace-20261110T023936Z` | `84ce00e` | Capture OK, decode NOT AVAILABLE (cited above). |
+| `runs/trace-20261110T023936Z` | `84ce00e` | Capture OK, decode NOT AVAILABLE (no `traceprinter` in the default image). Superseded. |
+| `runs/trace-20261110T033210Z` | `34f6115` | R27 `traceprinter` staged: captured, decoded on the target, events attributed to the check: PASS (cited above). |
 
 What changed between the step-2 runs (`e42eb27`), and why each was a fault in the check, not in QNX:
 - `fc_prio`: run 1 used one server thread for both channels. It inherited 30 on channel A and was still at 30 when

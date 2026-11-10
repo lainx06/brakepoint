@@ -14,17 +14,17 @@ Rulings R1-R26 and the lead's notes are recorded in `docs/evidence/T-01/plan.md`
 | M4 step-4 tests | 0 | 15/15 PASS; 20 expiry trials in [100, 120] ms; `runs/target-test-20261110T020917Z` |
 | Mutation run | 0 (x5) | m1-m5 all caught; `docs/evidence/T-01/mutation.md` |
 | M5 security policy | 0 | open-mode pass, then enforcing mode: PASS on run 4; `runs/secpol-20261110T023754Z` |
-| M5 tracing | 0 | capture OK, decode NOT AVAILABLE (no `traceprinter` in the image); `runs/trace-20261110T023936Z` |
-| M6 features table, README, this report | 0 | `features.md` complete (9 rows); `make host-test` PASS (117 tests) |
+| M5 tracing | 0 | first run: capture OK, decode NOT AVAILABLE (no `traceprinter` in the default image); after R27: captured and decoded on the target, PASS; `runs/trace-20261110T033210Z` |
+| M6 features table, README, this report | 0 | `features.md` complete (9 rows, all PASS); `make host-test` PASS (117 tests) |
 
 Acceptance:
 - **A1 PASS** (scope: one boot, TCG): `make boot-test` → `qemu-run: COMPLETE (end marker seen; guest shut QEMU
   down; all dumps match the manifest)`; condensed `runs/boot-test-20261110T004151Z/serial.log` line 39
   `hello from crashlab: QNX 8.0.0 x86pc`, line 40 `=== CRASHLAB END hello rc=0`; `dump_check_rc=0`. Lead accepted.
 - **A2 PASS**: `python3 -I host/features_table.py docs/evidence/T-01/runs/features-20261110T010410Z
-  docs/evidence/T-01/runs/secpol-20261110T023754Z docs/evidence/T-01/runs/trace-20261110T023936Z` → exit 0; every
+  docs/evidence/T-01/runs/secpol-20261110T023754Z docs/evidence/T-01/runs/trace-20261110T033210Z` → exit 0; every
   step-2 and step-5 feature has a PASS / FAIL / NOT AVAILABLE row with evidence and a QNX 8.0 doc link
-  (`docs/evidence/T-01/features.md`). 8 PASS, 1 NOT AVAILABLE (tracing decode).
+  (`docs/evidence/T-01/features.md`). 9 PASS.
 - **A3 PASS** (scope: one run, in emulation, under the assumptions below): `make target-test` →
   `TESTS total=15 pass=15 fail=0 inconclusive=0`; `EXPIRY_TRIALS measured=20/20 min_ms=100.510 median_ms=103.858
   max_ms=104.157 window_ms=[100,120]`. Lead accepted.
@@ -53,7 +53,7 @@ Features table (`docs/evidence/T-01/features.md`, from the cited runs):
 | `SIGSTOP` / `SIGCONT` | PASS | counter +101 / +0 / +101 per 200 ms |
 | `SCHED_FIFO` + 10 ms timer | PASS | median 10009.0 µs, min 9588.4, p99 10331.1, max 10393.1; `ClockPeriod()` 1000000 ns |
 | Security types and policies | PASS | types read back; `fc_allowed_t` write-open 0, `fc_rogue_t` EPERM (`secpol_check_permission`) |
-| `tracelogger` + `traceprinter` | NOT AVAILABLE | capture 81987 bytes, exit 0; no `traceprinter` / `libtraceparser` in the image |
+| `tracelogger` + `traceprinter` | PASS | capture 78787 bytes; target decode 4987 lines, 420 send / 425 receive lines; 200 RECEIVE-state and 204 REPLY/SEND-state lines with the check's pid |
 
 Expiry, 20 trials (motor clock, ms): 100.510, 101.993, 103.974, 104.120, 103.746, 103.821, 104.157, 103.642,
 101.967, 104.020, 104.143, 104.103, 104.063, 103.891, 102.210, 103.913, 101.987, 103.771, 104.021, 103.824.
@@ -84,9 +84,11 @@ Hashes (SHA-256 prefixes; full values in each run's `deploy-manifest.txt`):
 | `motor_client` | `45a9051aebb07b54` | yes |
 | `fc_resmgr` / `fc_msgpass` / `fc_prio` / `fc_disconnect` | `ce61b521…` / `15c3bdb0…` / `bc8831f5…` / `f2b2f4ee…` | yes |
 | `fc_procdeath` / `fc_sigstop` / `fc_timer` | `61a3e6e5…` / `aeeb611f…` / `6077b7c2…` | yes |
-| `fc_secpol` / `fc_trace` | `b549e95d…` / `bdb4ec0b…` | yes |
+| `fc_secpol` | `b549e95d…` | yes |
+| `fc_trace` (R27 version, trace run `033210Z`) | see that run's manifest | - |
+| `traceprinter` (SDP file, staged by R27) | `b0da37a44041f4d8` | equals the SDP's `x86_64/usr/bin/traceprinter`; `dump traceprinter: yes` |
 | `target/secpol/policy.txt` (secpol run 4) | `0abe840906ad021d` | - |
-| manifests: boot-test / features / target-test / secpol / trace | `fe559abd…` / `d188c3c9…` / `c0ff7c10…` / `79006a26…` / `bcd8373b…` | - |
+| manifests: boot-test / features / target-test / secpol / trace | `fe559abd…` / `d188c3c9…` / `c0ff7c10…` / `79006a26…` / `41cdc1bc…` | - |
 
 Commit: the final M6 commit (hash given in the builder's message to the owner; not pushed).
 
@@ -112,18 +114,36 @@ UNVERIFIED (not run or not checked):
 Deviations from the card and open questions:
 - KVM was not usable on this machine (no SVM in WSL2); the whole card runs on TCG (R24).
 - Validation order puts EXPIRED first (R6 wording; accepted by the lead).
-- The tracing decode is NOT AVAILABLE: the default image has `tracelogger` but not `traceprinter`, and
-  `libtraceparser` is not in it. Making it available needs a Makefile recipe change (copy a `system_files.custom`
-  snippet with `bin/traceprinter=usr/bin/traceprinter`, or a `-ltraceparser` link flag); proposed for the lead's
-  review. `fc_trace` needs no change.
-- `target/secpol/policy.txt` contains the rule record QNX's `secpolgenerate` produced on this image (generated
-  output, not copied code), plus our declarations, minus one rule. Lead to confirm this is acceptable in the repo.
-- QNX's name for its enforcing policy mode is one of CLAUDE.md's banned words. It remains only where it is a QNX
-  literal: the `mkqnximage` option value (the `SECPOL_MODE` line in the Makefile), one backticked option name in
-  `features.md`, comments in `target/secpol/policy.txt` (kept byte-identical to the cited run's input), and recorded
-  tool output in the evidence folders (never edited). All prose says "enforcing mode". Lead to rule.
-- R26 review items: `host/features_table.py` now takes several run folders and picks each row's run by image
-  profile (diff since `7694114`); no unsandboxed run followed the change. New tool `host/a5-check.sh`.
+- Tracing: the default image has `tracelogger` but not `traceprinter`. R27 (pre-approved) stages the SDP's
+  `traceprinter` into `stage/bin` for the trace profile only. The exact Makefile diff (commit `34f6115`), the only
+  recipe change:
+
+```diff
+@@ -123,6 +123,12 @@ image: require-qnx
+ 	rm -rf $(IMAGE_DIR) $(MANIFEST)
+ 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
+ 	cp -p $(BIN)/* $(STAGE)/bin/
++	if [ "$(PROFILE)" = trace ]; then
++	  # R27: the SDP's traceprinter, staged like our binaries (hashed in the manifest, dump-checked on the target).
++	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
++	  [ -s "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" ] || { echo "missing traceprinter in the SDP target tree"; exit 1; }
++	  cp -p "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" $(STAGE)/bin/traceprinter
++	fi
+ 	cp -p target/image/autorun.sh $(STAGE)/autorun.sh
+ 	printf '%s\n' "$(PROFILE)" > $(STAGE)/profile
+ 	if [ "$(PROFILE)" = secpol ]; then
+```
+
+- `target/secpol/policy.txt` contains the rule record QNX's `secpolgenerate` produced on this image, plus our
+  declarations, minus one rule; accepted by the lead as tool-generated output.
+- Wording (lead ruling): QNX's name for its enforcing policy mode is one of CLAUDE.md's banned words and is used only
+  as QNX's literal option value (the Makefile's `SECPOL_MODE`), in `target/secpol/policy.txt` comments (accepted
+  tool-generated input of the cited run) and in recorded tool output; never in user-facing text.
+- README (lead ruling): the motor sentence now reads "In the tests, when the controller was frozen (SIGSTOP) or
+  killed (SIGKILL), the motor stopped." Three other sentences that stated a general fact from one run's evidence
+  were reworded (the motor is "designed to stop on its own"; the mutation run is "in which the tests caught all five
+  deliberate bugs"; boots are stopped by the guest's shutdown or else by the run script).
+- R26: the `host/features_table.py` change (several run folders, rows by image profile) was accepted by the lead.
 
 Mistakes this round:
 - Feature-check faults in M2 run 1 (one server thread for both priority channels; a private channel another process
@@ -137,7 +157,24 @@ Mistakes this round:
 Lessons for CLAUDE.md (owner applies):
 - A check's PASS rule must be in its code, with every condition its description names; a description is not a guard.
 - Look up libsecpol type names through one installed default handle (`secpol_open(NULL, SECPOL_USE_AS_DEFAULT)`).
-- The default `mkqnximage` image has `tracelogger` but not `traceprinter`.
+- The default `mkqnximage` image has `tracelogger` but not `traceprinter`; the SDP's `traceprinter` needs only libc
+  and libgcc_s.
+- Tie trace events to a process with thread-state lines (`pid:`); kernel-call lines don't carry the pid.
 
-The owner's first step: from a shell with `qnxsdp-env.sh` sourced, outside the sandbox, run `make a5-check` on the
-final commit and check for `A5 PASS`.
+Owner's re-run commands at card close (outside the sandbox, repo root, `qnxsdp-env.sh` sourced):
+```
+make host-test      # host-test: PASS (117 tests, 0 skipped)
+make boot-test      # COMPLETE; "hello from crashlab: QNX 8.0.0 ..." and "=== CRASHLAB END hello rc=0"
+make features       # seven "FEATURE ... PASS" lines
+make target-test    # "TESTS total=15 pass=15 fail=0 inconclusive=0"; 20 TRIAL lines in [100, 120] ms
+make secpol         # "FEATURE secpol PASS ... type_readback=ok ... rogue_exit=1(expected=1,EPERM)"
+make trace          # "FEATURE tracelogger PASS reason=decoded_own_msgsend_and_msgreceive_events"
+make a6-check       # "A6 PASS"
+make a5-check       # "A5 PASS" (outside the sandbox)
+python3 -I host/features_table.py docs/evidence/T-01/runs/features-20261110T010410Z \
+  docs/evidence/T-01/runs/secpol-20261110T023754Z docs/evidence/T-01/runs/trace-20261110T033210Z   # exit 0
+```
+Each boot writes a new run folder under `docs/evidence/T-01/runs/`; the owner's runs are new evidence, the cited
+runs stay as they are.
+
+The owner's first step: run `make a5-check` outside the sandbox on the final commit and check for `A5 PASS`.

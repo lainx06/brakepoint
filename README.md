@@ -36,7 +36,7 @@ of every binary in its `env.txt`, `commands.txt` and `deploy-manifest.txt`.
 | `SIGSTOP` / `SIGCONT` | `target/features/fc_sigstop.c`, test T13 | `features.md`, test T13 |
 | `SCHED_FIFO` and periodic timer pulses (`timer_create`) | `target/features/fc_timer.c`, the motor's 5 ms expiry timer | `features.md`, test T07 |
 | Security types and policies (`on -T`, `secpol_check_permission`) | `target/features/fc_secpol.c`, `target/secpol/policy.txt` | `features.md` |
-| `tracelogger` with the instrumented kernel | `target/features/fc_trace.c` | `features.md` (capture works; decoding is not yet available in this image) |
+| `tracelogger` with the instrumented kernel, decoded by `traceprinter` on the target | `target/features/fc_trace.c` | `features.md` |
 
 The feature table with every measured number is `docs/evidence/T-01/features.md`. The motor's rules are
 `docs/device-contract.md`. The full card report is `docs/evidence/T-01/report.md`.
