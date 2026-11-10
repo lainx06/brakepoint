@@ -57,3 +57,4 @@
 - 2026-11-10 (T-01 M2): a channel that another process must connect to cannot be _NTO_CHF_PRIVATE.- 2026-11-10 (T-01 M4): binaries built from a different path differ (debug info, build ID). To check a rebuild is unchanged, compare stripped code sections, not whole-file hashes.
 - 2026-11-10 (T-01 M5): every condition a check claims to test (in comments or docs) must be in its PASS expression; show that condition failing once.
 - 2026-11-10 (T-01 M5): in enforcing mode, secpol_get_type_name() returned NULL with a NULL handle; secpol_open(NULL, SECPOL_USE_AS_DEFAULT) first.
+- 2026-11-10 (T-01b): serial logs keep CRLF line ends; strip the trailing \r before matching lines.
