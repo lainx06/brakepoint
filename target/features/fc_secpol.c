@@ -3,15 +3,20 @@
  * (the mechanism F4 will use). Only meaningful in the secpol profile image (ruling R8).
  *
  *   fc_secpol            orchestrator (run by autorun.sh); prints the one FEATURE line
- *   fc_secpol server     resource manager at /dev/fc/guarded; an open for writing needs permission fc_guard:write
- *                        (secpol_check_permission against its own type), else EPERM
- *   fc_secpol client     prints its own type name, tries to open /dev/fc/guarded for writing, exits with the errno
+ *   fc_secpol server T   resource manager at /dev/fc/guarded; an open for writing needs permission fc_guard:write
+ *                        (secpol_check_permission against its own type), else EPERM. Exits 200 at once if its own
+ *                        type name is not T.
+ *   fc_secpol client T   prints its own type name, tries to open /dev/fc/guarded for writing and exits with the
+ *                        errno, or with 200 if its own type name is not T (type readback failed).
  *
  * The orchestrator starts the server as type fc_guard_t and the client twice, as fc_allowed_t and fc_rogue_t, each
  * with `on -T <type>`. PASS needs: a policy in force (secure mode: no /dev/secpolgenerate), both clients read back
  * the type they were launched as, fc_allowed_t's open succeeds and fc_rogue_t's open fails with EPERM.
  * In open mode (pass 1, policy generation) nothing is constrained, so no denial is expected: that run is FAIL by
  * this rule and is used only to record the rules the system needs.
+ * Run 2 (first secure-mode run) printed PASS although every type name read back as "unknown": the readback was
+ * in the comment above but not in the code. Fixed: the readback is now part of the PASS rule (exit 200 above), and
+ * each process prints diagnostics (type ID, secpol_open of the default policy file) to find why names failed.
  *
  * libsecpol is loaded with dlopen() so the Makefile needs no extra link flag. API: <secpol/secpol.h>.
  */
@@ -34,11 +39,13 @@
 #define ID "secpol"
 #define PATH "/dev/fc/guarded"
 #define BIN "/data/crashlab/bin/fc_secpol"
+#define TYPE_MISMATCH 200
 
 static __typeof__(&secpol_get_permission) p_get_permission;
 static __typeof__(&secpol_check_permission) p_check_permission;
 static __typeof__(&secpol_type_id) p_type_id;
 static __typeof__(&secpol_get_type_name) p_get_type_name;
+static __typeof__(&secpol_open) p_open;
 
 static int load_secpol(void)
 {
@@ -51,7 +58,8 @@ static int load_secpol(void)
     p_check_permission = (__typeof__(p_check_permission))dlsym(h, "secpol_check_permission");
     p_type_id = (__typeof__(p_type_id))dlsym(h, "secpol_type_id");
     p_get_type_name = (__typeof__(p_get_type_name))dlsym(h, "secpol_get_type_name");
-    return p_get_permission && p_check_permission && p_type_id && p_get_type_name ? 0 : -1;
+    p_open = (__typeof__(p_open))dlsym(h, "secpol_open");
+    return p_get_permission && p_check_permission && p_type_id && p_get_type_name && p_open ? 0 : -1;
 }
 
 static const char *my_type(void)
@@ -59,6 +67,16 @@ static const char *my_type(void)
     const char *n = p_get_type_name(NULL, p_type_id());
 
     return n ? n : "unknown";
+}
+
+/* Diagnostics for the type readback: numeric type ID and whether the default policy file opens. */
+static void diag(const char *who)
+{
+    errno = 0;
+    secpol_file_t *f = p_open(NULL, 0);
+    printf("fc_secpol %s: type_id=%u secpol_open_default=%s errno=%d\n", who, (unsigned)p_type_id(),
+           f ? "ok" : "NULL", f ? 0 : errno);
+    fflush(stdout);
 }
 
 /* ---- server ---- */
@@ -76,7 +94,7 @@ static int guarded_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *
     return iofunc_open_default(ctp, msg, handle, extra);
 }
 
-static int server(void)
+static int server(const char *want)
 {
     resmgr_attr_t rattr;
     dispatch_t *dpp = dispatch_create();
@@ -86,6 +104,10 @@ static int server(void)
     printf("fc_secpol server: type=%s get_permission=%s errno=%d\n", my_type(), perm_write ? "ok" : "NULL",
            perm_write ? 0 : errno);
     fflush(stdout);
+    diag("server");
+    if (strcmp(my_type(), want) != 0) {
+        return TYPE_MISMATCH;   /* not launched as the expected type: the orchestrator sees no server */
+    }
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &connect_funcs, _RESMGR_IO_NFUNCS, &io_funcs);
     connect_funcs.open = guarded_open;
     iofunc_attr_init(&attr, S_IFCHR | 0666, NULL, NULL);
@@ -107,17 +129,21 @@ static int server(void)
 }
 
 /* ---- client ---- */
-static int client(void)
+static int client(const char *want)
 {
     int fd = open(PATH, O_WRONLY);
     int err = fd < 0 ? errno : 0;
 
-    printf("fc_secpol client: type=%s open_write_errno=%d\n", my_type(), err);
+    printf("fc_secpol client: type=%s expected=%s open_write_errno=%d\n", my_type(), want, err);
     fflush(stdout);
+    diag("client");
     if (fd >= 0) {
         close(fd);
     }
-    return err > 250 ? 250 : err;   /* exit status carries the errno */
+    if (strcmp(my_type(), want) != 0) {
+        return TYPE_MISMATCH;
+    }
+    return err > 199 ? 199 : err;   /* exit status carries the errno */
 }
 
 /* ---- orchestrator ---- */
@@ -126,8 +152,8 @@ static pid_t on_type(const char *type, const char *mode)
     pid_t pid = fork();
 
     if (pid == 0) {
-        execl("/bin/on", "on", "-T", type, BIN, mode, (char *)NULL);
-        execl("/proc/boot/on", "on", "-T", type, BIN, mode, (char *)NULL);
+        execl("/bin/on", "on", "-T", type, BIN, mode, type, (char *)NULL);
+        execl("/proc/boot/on", "on", "-T", type, BIN, mode, type, (char *)NULL);
         _exit(127);
     }
     return pid;
@@ -152,8 +178,11 @@ static int orchestrate(void)
     pid_t srv;
     int up = 0;
 
-    printf("fc_secpol: orchestrator type=%s mode=%s\n", my_type(), mode);
+    printf("fc_secpol: orchestrator type=%s mode=%s policy_file_exists=%s policy_file_readable=%s\n", my_type(), mode,
+           access(SECPOL_DEFAULT_POLICY_FILE, F_OK) == 0 ? "yes" : "no",
+           access(SECPOL_DEFAULT_POLICY_FILE, R_OK) == 0 ? "yes" : "no");
     fflush(stdout);
+    diag("orchestrator");
     srv = on_type("fc_guard_t", "server");
     for (int i = 0; i < 300 && !(up = access(PATH, F_OK) == 0); i++) {
         fc_sleep_ms(10);
@@ -173,14 +202,16 @@ static int orchestrate(void)
 
     kill(srv, SIGTERM);
     waitpid(srv, NULL, 0);
-    int ok = secure && allowed == 0 && rogue == EPERM;
-    const char *reason = !secure ? "open_mode_records_rules_no_enforcement"
-                         : ok    ? "rogue_type_denied_allowed_type_permitted"
-                                 : "unexpected_results";
+    int readback_ok = allowed != TYPE_MISMATCH && rogue != TYPE_MISMATCH;
+    int ok = secure && readback_ok && allowed == 0 && rogue == EPERM;
+    const char *reason = !secure       ? "open_mode_records_rules_no_enforcement"
+                         : !readback_ok ? "type_readback_failed"
+                         : ok           ? "types_read_back_rogue_denied_allowed_permitted"
+                                        : "unexpected_results";
     FC_RESULT(ID, ok ? "PASS" : "FAIL", reason,
-              "mode=%s allowed_open_errno=%d(expected=0) rogue_open_errno=%d(expected=%d,EPERM) "
+              "mode=%s type_readback=%s allowed_exit=%d(expected=0) rogue_exit=%d(expected=%d,EPERM) "
               "types_launched=fc_guard_t,fc_allowed_t,fc_rogue_t mechanism=secpol_check_permission(fc_guard:write)",
-              mode, allowed, rogue, EPERM);
+              mode, readback_ok ? "ok" : "failed", allowed, rogue, EPERM);
     return ok ? FC_EXIT_PASS : FC_EXIT_FAIL;
 }
 
@@ -191,12 +222,12 @@ int main(int argc, char **argv)
         FC_RESULT(ID, "NOT_AVAILABLE", "libsecpol_not_loadable", "dlerror=%s", dlerror() ? "set" : "none");
         return FC_EXIT_NOT_AVAILABLE;
     }
-    if (argc > 1 && strcmp(argv[1], "server") == 0) {
+    if (argc > 2 && strcmp(argv[1], "server") == 0) {
         alarm(0);
-        return server();
+        return server(argv[2]);
     }
-    if (argc > 1 && strcmp(argv[1], "client") == 0) {
-        return client();
+    if (argc > 2 && strcmp(argv[1], "client") == 0) {
+        return client(argv[2]);
     }
     return orchestrate();
 }
