@@ -1,0 +1,24 @@
+command: make a5-check (host/a5-check.sh), run INSIDE the builder's sandbox at commit f794a24
+note: inside the sandbox, git status lists the sandbox's placeholder files; the owner re-runs this outside the sandbox at card close
+
+FAIL  git status --porcelain is empty
+      ?? .bash_profile
+      ?? .bashrc
+      ?? .gitconfig
+      ?? .gitmodules
+      ?? .idea
+      ?? .mcp.json
+      ?? .profile
+      ?? .ripgreprc
+      ?? .vscode
+      ?? .zprofile
+      ?? .zshrc
+      ?? tests/baseline
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored and no image or trace file is tracked
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+exit=1
