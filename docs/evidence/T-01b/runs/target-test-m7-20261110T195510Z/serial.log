@@ -1,0 +1,91 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+=== CRASHLAB BEGIN env
+uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+profile: tests
+kernel (pid 1, from pidin -p 1 arg):
+     pid Arguments
+       1 procnto-smp-instr -mr -d 0777 -u 0777 
+procnto files in /proc/boot:
+procnto-smp-instr
+pidin info:
+CPU:X86_64 Release:8.0.0  FreeMem:882MB/1023MB BootTime:Nov 10 19:55:10 UTC 2026
+Processes: 19, Threads: 95
+Processor1: 686 AMD 686 F6M6S3 3816MHz FPU 
+Processor2: 686 AMD 686 F6M6S3 3816MHz FPU 
+=== CRASHLAB END env rc=0
+dump /data/crashlab/bin/fc_disconnect: 50560 B, sha256 4818dace5c7c6e1a9afa20f48426d9c36ad404b0fbde6248f8500a45cec9efab, matches manifest: yes
+dump /data/crashlab/bin/fc_msgpass: 22208 B, sha256 ab30a2b65ba0a7ee87f2a5ce05fb5e6f80c515dcdb85ce8f67a5b7b55abe63aa, matches manifest: yes
+dump /data/crashlab/bin/fc_prio: 23000 B, sha256 a7ee62da0806dfcd16106af477d84d10311172a9ebb7800ff48aca6b837d5931, matches manifest: yes
+dump /data/crashlab/bin/fc_procdeath: 23832 B, sha256 9aeba654951c88bc61f52d52c60070432da34080aa693c7bdff409e9d8a20ea5, matches manifest: yes
+dump /data/crashlab/bin/fc_resmgr: 42464 B, sha256 686f40ae3ad9710268ff97832e5cacb8d087258c9046a11b10257b349efaf137, matches manifest: yes
+dump /data/crashlab/bin/fc_secpol: 48816 B, sha256 91f4e0ac42af2252586b3d0279832e6ea5bf015d1a16f68ccda9bed8213d88fa, matches manifest: yes
+dump /data/crashlab/bin/fc_sigstop: 21032 B, sha256 05d0da7a1e47caae663acfa6621e0cd27148d10f7c2ce0c375c0f08441b95d82, matches manifest: yes
+dump /data/crashlab/bin/fc_timer: 23624 B, sha256 6e8694f84c2e0c99d799cc0e239f25215909ffdead675fca053066bbb3c1ebbd, matches manifest: yes
+dump /data/crashlab/bin/fc_trace: 32632 B, sha256 cf7190d019ae064169060e228558792ec32d128f63a290ae4cacb15e66275531, matches manifest: yes
+dump /data/crashlab/bin/hello: 11808 B, sha256 751c6601881f557fce8c9094757a855e30b679bbf892a7a8d61154e977f6c330, matches manifest: yes
+dump /data/crashlab/bin/motor_client: 19128 B, sha256 1eb17e0346688e6a7f3efef02dfbe1f6be5d17f1320f9db74ee46a586f04ad1f, matches manifest: yes
+dump /data/crashlab/bin/motor_test: 102544 B, sha256 0461166465822d92ac2a54440bbf64c755facfa234ad3fc7fb6a779e8b6c1960, matches manifest: yes
+dump /data/crashlab/bin/sim_motor: 54512 B, sha256 a092f6b1b103912b4901956f0aa10762fd9a1245598ddc0987436072ffe719b8, matches manifest: yes
+=== CRASHLAB BEGIN motor_test
+TEST T00 PASS start_state_idle
+TEST T01 PASS valid_command_accepted
+TEST T02 PASS velocity_limit_and_boundary
+TEST T03 PASS malformed_rejected
+TEST T04 PASS stale_seq_rejected
+TEST T05 PASS rejected_commands_do_not_renew_lease expiry_ms=103.663 repeated_seq_sends=5
+TEST T06 PASS single_writer_ebusy
+TRIAL T07 n=1 motor_ms=102.341 client_ms=102.359
+TRIAL T07 n=2 motor_ms=103.603 client_ms=103.690
+TRIAL T07 n=3 motor_ms=103.425 client_ms=103.510
+TRIAL T07 n=4 motor_ms=103.840 client_ms=103.941
+TRIAL T07 n=5 motor_ms=103.786 client_ms=103.866
+TRIAL T07 n=6 motor_ms=104.126 client_ms=104.282
+TRIAL T07 n=7 motor_ms=103.237 client_ms=104.100
+TRIAL T07 n=8 motor_ms=102.318 client_ms=102.448
+TRIAL T07 n=9 motor_ms=104.043 client_ms=104.132
+TRIAL T07 n=10 motor_ms=103.783 client_ms=105.665
+TRIAL T07 n=11 motor_ms=101.769 client_ms=101.799
+TRIAL T07 n=12 motor_ms=104.100 client_ms=104.226
+TRIAL T07 n=13 motor_ms=104.147 client_ms=104.198
+TRIAL T07 n=14 motor_ms=103.892 client_ms=104.068
+TRIAL T07 n=15 motor_ms=103.699 client_ms=103.809
+TRIAL T07 n=16 motor_ms=104.117 client_ms=104.197
+TRIAL T07 n=17 motor_ms=104.008 client_ms=104.146
+TRIAL T07 n=18 motor_ms=103.995 client_ms=104.075
+TRIAL T07 n=19 motor_ms=104.093 client_ms=104.207
+TRIAL T07 n=20 motor_ms=103.858 client_ms=103.987
+EXPIRY_TRIALS measured=20/20 min_ms=101.769 median_ms=103.849 max_ms=104.147 window_ms=[100,120]
+TEST T07 PASS expiry_20_trials measured=20/20 min_ms=101.769 median_ms=103.849 max_ms=104.147
+TEST T08 PASS latched_after_expired
+TEST T09 PASS expired_writer_keeps_slot
+TEST T10 PASS recovery_by_reopen
+TEST T11 PASS writer_close_disconnected
+TEST T12 PASS sigkill_client_disconnected kill_to_disconnected_ms=2.027
+TEST T13 PASS sigstop_client_expired_then_etimedout expiry_ms=104.662 first_command_after_SIGCONT seq=4 errno=260
+TEST T14 PASS event_log accept_to_expired_event_ms=101.510 overflow_total=76 count=64 lost=12
+TESTS total=15 pass=15 fail=0 inconclusive=0
+=== CRASHLAB END motor_test rc=0
+=== CRASHLAB DONE rc=0
+
+# 

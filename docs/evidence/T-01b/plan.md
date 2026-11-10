@@ -1,8 +1,7 @@
 # T-01b plan (builder, Opus 5.5 / xhigh)
 
-Status: approved by the lead 2026-11-10 (review of `74f910d`) with ruling R28 below. Work: commits 1-7 of §4 in the
-sandbox, then stop for the lead's review of `review-r1-r26.diff` and `motor_test-T06-T08.patch`. No unsandboxed run
-before that review.
+Status: approved by the lead 2026-11-10 (review of `74f910d`) with ruling R28 below. Commits 1-7 of §4 were done in
+the sandbox; the lead reviewed the package (`2ad70ac`) and gave ruling R29 and the Go for §4 steps 8-11.
 
 ## Rulings received
 Recorded verbatim as relayed by the owner.
@@ -17,6 +16,15 @@ Section 8 (unpinned Makefile tool lookups) is accepted as out of scope; it goes 
 If an escalation to Fable meets a refusal, stay on Opus xhigh and report it; never reword to get around it.
 
 Go: commits 1-7 per plan §4 (sandbox only, make host-test passing before each, files staged by explicit path). Stop after commit 7 (the review package) and give me its hash. No unsandboxed run until the lead reviews review-r1-r26.diff and motor_test-T06-T08.patch.
+
+R29 (lead, 2026-11-10): QEMU's absolute system path (/usr/bin/qemu-system-x86_64) in commands.txt is accepted in committed evidence: it is the exact path that was hashed, not a home path or user name. $HOME scrubbing stays. The core.worktree correction, --locks, the evidence.py dependency of serial_dump.py and the two changed test expectations are accepted as reported. The SDP make on PATH joins the unpinned-tool item on the Gate A list.
+
+Go: plan §4 steps 8-11.
+- Red at 2ad70ac: make target-test MUTANT=m6, then MUTANT=m7 (expected to survive; report the result as it is).
+- git apply the reviewed T06/T08 patch, committed alone, with the check that the committed change equals the patch.
+- Green and regression: MUTANT=m1 ... m7, then target-test, features, secpol, trace, boot-test.
+- a6_check, features_table and evidence.py check-run on the new runs; mutation.md, redgreen.md, report.md; A5 of the card (git diff 3007b6d -- target/motor/sim_motor.c docs/device-contract.md empty).
+If any run doesn't give the expected result, report it as it is and stop; nothing is tuned. Stop after step 11 and report with the commit hash and the owner's card-close commands.
 
 ## Plan as posted (74f910d)
 Base `3007b6d`. HEAD `900bfe6` adds only
