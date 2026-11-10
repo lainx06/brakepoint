@@ -1,0 +1,198 @@
+# Crash-Test Lab (working name): T-01 Makefile.
+#
+# Ruling R1: the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox, one approved
+# prompt each:   target  image  deploy PROFILE=...  boot-test  features  target-test  trace  secpol  qemu
+# These run inside the sandbox:   help  check-prereqs  host-test  a5-check  a6-check  clean
+#
+# No recipe runs a network command. QEMU always runs with -nic none (see host/qemu-run.sh).
+# No recipe reads ~/.qnx (qcc reads its own license; nothing here touches that folder).
+# Every build is a clean build: build/target/ and build/image/ are removed first.
+
+SHELL       := /bin/bash
+.SHELLFLAGS := -euo pipefail -c
+.ONESHELL:
+.DELETE_ON_ERROR:
+.DEFAULT_GOAL := help
+MAKEFLAGS   += --no-builtin-rules --no-print-directory
+
+BUILD     := build
+BIN       := $(BUILD)/target/x86_64
+IMAGE_DIR := $(BUILD)/image
+STAGE     := $(IMAGE_DIR)/stage
+MANIFEST  := $(BUILD)/deploy-manifest.txt
+EVIDENCE  := docs/evidence/T-01
+
+PROFILES  := none hello features tests trace secpol
+PROFILE   ?= none
+MUTANTS   := m1 m2 m3 m4 m5
+MUTANT    ?=
+# R2: every run uses KVM. Not overridable from the command line; host/qemu-run.sh also checks the lock file.
+override ACCEL := kvm
+
+GROUPS    := hello features motor tests
+QCC       := qcc
+QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
+
+# R8: security policies only in the secpol profile image. The mode is settled in M5 (any change is shown as a diff).
+SECPOL_MODE := develop
+ifeq ($(PROFILE),secpol)
+  SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
+else
+  SECPOL_ARGS := --secpol=no --policy=none
+endif
+MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
+                   $(SECPOL_ARGS)
+
+RUN := host/qemu-run.sh --mode headless --accel $(ACCEL)
+
+.PHONY: help check-prereqs require-qnx target image deploy boot-test features target-test trace secpol qemu \
+        host-test a5-check a6-check clean
+
+help:
+	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features target-test"
+	echo "                          trace secpol qemu      (target-test also takes MUTANT=<$(MUTANTS)>)"
+	echo "Inside the sandbox:        check-prereqs host-test a5-check a6-check clean"
+
+# Print-only prerequisite checks. Installs nothing, changes nothing.
+check-prereqs:
+	@for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do
+	  printf '%-20s %s\n' "$$t" "$$(command -v $$t >/dev/null && echo found || echo MISSING)"
+	done
+	echo "QNX_HOST set:        $${QNX_HOST:+yes}"
+	echo "QNX_TARGET set:      $${QNX_TARGET:+yes}"
+	qemu-system-x86_64 --version 2>&1 | head -1 || true
+	qcc -V 2>&1 | head -5 || true
+	ls -l /dev/kvm 2>&1 || true
+	df -h . | tail -1
+	free -g | head -2
+
+require-qnx:
+	@[ -n "$${QNX_HOST:-}" ] && [ -n "$${QNX_TARGET:-}" ] || { echo "Source qnxsdp-env.sh first (QNX_HOST/QNX_TARGET unset)"; exit 1; }
+	command -v $(QCC) >/dev/null || { echo "qcc not on PATH"; exit 1; }
+	command -v mkqnximage >/dev/null || { echo "mkqnximage not on PATH"; exit 1; }
+
+# Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
+# MUTANT=mN (R13, R16): build from a copy of a clean target/ with docs/evidence/T-01/mutants/mN.patch applied.
+target: require-qnx
+	@src=target
+	rm -rf $(BIN) $(BUILD)/mutants
+	mkdir -p $(BIN)
+	if [ -n "$(MUTANT)" ]; then
+	  case " $(MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "MUTANT must be one of: $(MUTANTS)"; exit 1;; esac
+	  patch_file=$(EVIDENCE)/mutants/$(MUTANT).patch
+	  [ -s "$$patch_file" ] || { echo "missing or empty $$patch_file"; exit 1; }
+	  git diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
+	  [ -z "$$(git ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
+	  mkdir -p $(BUILD)/mutants/$(MUTANT)
+	  cp -a target $(BUILD)/mutants/$(MUTANT)/target
+	  patch -p1 --batch --forward -d $(BUILD)/mutants/$(MUTANT) < "$$patch_file"
+	  src=$(BUILD)/mutants/$(MUTANT)/target
+	fi
+	n=0
+	for g in $(GROUPS); do
+	  for c in "$$src/$$g"/*.c; do
+	    [ -e "$$c" ] || continue
+	    p=$$(basename "$$c" .c)
+	    echo "QCC $$c -> $(BIN)/$$p"
+	    $(QCC) $(QCCFLAGS) -I"$$src/include" -o "$(BIN)/$$p" "$$c"
+	    n=$$((n + 1))
+	  done
+	done
+	[ "$$n" -gt 0 ] || { echo "no target sources found under $$src"; exit 1; }
+	echo "built $$n program(s) from $$src"
+
+# Rebuild the QNX image from an empty build/image/ for one PROFILE, then write the deploy manifest.
+image: require-qnx
+	@case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
+	ls $(BIN)/* >/dev/null 2>&1 || { echo "no binaries in $(BIN); run make target first"; exit 1; }
+	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
+	rm -rf $(IMAGE_DIR) $(MANIFEST)
+	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
+	cp -p $(BIN)/* $(STAGE)/bin/
+	cp -p target/image/autorun.sh $(STAGE)/autorun.sh
+	printf '%s\n' "$(PROFILE)" > $(STAGE)/profile
+	if [ "$(PROFILE)" = secpol ]; then
+	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
+	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
+	fi
+	cp -p target/image/post_start.custom $(IMAGE_DIR)/local/snippets/post_start.custom
+	# data_files.custom: guest paths are relative to /data; host paths are relative to build/image/.
+	{
+	  echo '[uid=0 gid=0 type=dir dperms=755] crashlab'
+	  echo '[uid=0 gid=0 type=dir dperms=755] crashlab/bin'
+	  for f in $(STAGE)/bin/*; do
+	    n=$$(basename "$$f")
+	    echo "[uid=0 gid=0 perms=755] crashlab/bin/$$n = stage/bin/$$n"
+	  done
+	  echo '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
+	  echo '[uid=0 gid=0 perms=444] crashlab/profile = stage/profile'
+	} > $(IMAGE_DIR)/local/snippets/data_files.custom
+	( cd $(IMAGE_DIR) && mkqnximage $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
+	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
+	  [ -s "$$f" ] || { echo "image build produced no $$f"; exit 1; }
+	done
+	{
+	  echo "profile=$(PROFILE)"
+	  echo "mutant=$(or $(MUTANT),none)"
+	  echo "git_commit=$$(git rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$(git status --porcelain --untracked-files=no | wc -l)"
+	  echo "qcc_flags=$(QCCFLAGS)"
+	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
+	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
+	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
+	      local/snippets/* output/ifs.bin output/disk-qemu.vmdk )
+	} > $(MANIFEST)
+	echo "wrote $(MANIFEST)"
+
+deploy:
+	@$(MAKE) target
+	$(MAKE) image PROFILE=$(PROFILE)
+
+# Headless runs: each deploys its own profile from a clean build, then boots once.
+boot-test:
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	$(MAKE) deploy PROFILE=hello
+	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 300
+
+features:
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	$(MAKE) deploy PROFILE=features
+	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 600
+
+target-test:
+	@suite=target-test$(if $(MUTANT),-$(MUTANT))
+	$(MAKE) deploy PROFILE=tests MUTANT=$(MUTANT)
+	CRASHLAB_MAKE_CMD="make target-test$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 600
+
+trace:
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	$(MAKE) deploy PROFILE=trace
+	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 600
+
+secpol:
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	$(MAKE) deploy PROFILE=secpol
+	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 600
+
+# Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
+# Leave the console with Ctrl-a x.
+qemu:
+	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --suite qemu --timeout 3600
+
+# Host-only tests (inside the sandbox). Never runs the step-4 tests.
+host-test:
+	@mkdir -p $(BUILD)/host
+	if [ -e tests/host/contract_layout.c ]; then
+	  gcc -std=c11 -Wall -Wextra -Werror -Itarget/include -o $(BUILD)/host/contract_layout tests/host/contract_layout.c
+	  $(BUILD)/host/contract_layout
+	fi
+	python3 -I -m unittest discover -s tests/host -p 'test_*.py' -v
+
+a5-check:
+	@host/a5-check.sh 2>&1 | tee $(EVIDENCE)/a5.txt
+
+a6-check:
+	@python3 -I host/a6_check.py $(EVIDENCE)/runs 2>&1 | tee $(EVIDENCE)/a6.txt
+
+clean:
+	rm -rf $(BUILD)

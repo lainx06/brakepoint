@@ -1,204 +1,322 @@
 # T-01 plan (builder, Opus 5.5 / high)
 
-Status: plan posted 2026-11-09. Ruling R2 received (below). The other questions in §9 await the lead's rulings.
-No code written, nothing installed, QEMU not run.
+Status: plan approved by the lead 2026-11-09 with rulings R1-R16 (below). R9 found a version disagreement, reported
+in §0.2 and still open. Not yet done: the first unsandboxed run (waits for the lead's review of `Makefile` and
+`host/qemu-run.sh`, R1) and any motor code (waits for the lead's approval).
 
 ## Rulings received
+Recorded verbatim as relayed by the owner. Contract rulings (R4, R5, R6, R10) also go into
+`docs/device-contract.md` when it is written.
+
+- **R1** Compile/image outside the sandbox: option (b). Limits: only the make targets named in the plan (target,
+  image, deploy PROFILE=..., boot-test, features, target-test, trace, secpol, qemu). Before the first unsandboxed run,
+  show me the full Makefile and host/qemu-run.sh. If either changes later, show the diff before the next unsandboxed
+  run. No network commands in any recipe; QEMU always -nic none. Never read or print ~/.qnx contents. I approve each
+  prompt.
 - **R2 (owner, 2026-11-09): accelerator.** `/dev/kvm` exists on the host (root:kvm, mode 660); the owner's user is not
   yet in the `kvm` group. The owner adds it after this plan is committed, then restarts WSL. **Until the owner
   confirms, no timing runs.** If the owner confirms KVM works, all timing runs (expiry trials, 10 ms timer, priority
   inheritance) run outside the sandbox with KVM. Otherwise all runs use TCG. **Never mix the two.** The accelerator is
   recorded in `env.txt` for every run. The builder makes no sudo or group changes.
+  - **R2 confirmation (owner, 2026-11-09):** "KVM confirmed: id -nG now includes kvm; /dev/kvm is root:kvm 660.
+    Apply R2: all timing runs use KVM, outside the sandbox." Mechanical guard: `docs/evidence/T-01/accel` holds `kvm`;
+    `host/qemu-run.sh` refuses any other accelerator and never falls back to TCG.
+- **R3** dup/fork: document the limitation in the contract (command expiry still stops the motor). Build nothing for
+  it in T-01.
+- **R4** DCMD_SIM_MOTOR_EVENTS: approved, read-only, documented. If a test needs events that were overwritten, it is
+  never PASS: report INCONCLUSIVE (events lost).
+- **R5** IDLE state: approved. Start state IDLE (v = 0). New writer opens -> IDLE. IDLE -> OK on an accepted command.
+- **R6** EXPIRED latches. While EXPIRED, every command on that connection is rejected with ETIMEDOUT (reason EXPIRED,
+  rejected +1), v stays 0. Recovery only by close + reopen -> IDLE, with seq restarting. Add tests: after EXPIRED, a
+  valid next-seq command -> ETIMEDOUT and v = 0; reopen -> IDLE -> accepted -> OK. SIGSTOP test: EXPIRED inside
+  [100, 120] ms, then after SIGCONT the client's next command -> ETIMEDOUT and v = 0.
+- **R7** 10 ms timer: PASS = FIFO/20 readback, all 500 pulses, median period 10 +/- 0.5 ms. Min/p99/max reported, not
+  judged. Record ClockPeriod().
+- **R8** Secpol mode only in the secpol profile image. Every result row records which image (profile + manifest hash)
+  produced it.
+- **R9** SDP version: 8.0.5, read by the owner from the installed SDP 8.0 entry in QNX Software Center. Record that
+  source in env.txt. If you also find a version record in the SDP tree outside ~/.qnx, record it too; if the two
+  disagree, stop and report.
+- **R10** Expiry check period 5 ms: approved as a named constant, documented in the contract with the expected window
+  [100, 105] ms plus clock granularity plus scheduling delay.
+- **R11** LICENSE: MIT, "Copyright (c) 2026 [holder name, as written in LICENSE]". This is the only place a personal
+  name appears. A5 bans local user names and absolute paths, not the license holder.
+  (Builder's note: the holder's name is replaced by a bracketed reference here so that LICENSE stays the only
+  committed file with a personal name, as R11 itself requires. Otherwise verbatim. Lead to confirm.)
+- **R12** QNX docs: allowlist www.qnx.com only, read-only pages under /developers/docs/8.0/. No downloads, no other
+  hosts. Every page you rely on becomes a doc link in features.md or the contract.
+- **R13** Mutation run, after the step-4 tests pass: clean rebuild per mutant. m1 no expiry; m2 a rejected command
+  renews the lease; m3 seq check off; m4 second writer allowed; m5 no latch after EXPIRED. Each must make at least one
+  step-4 test FAIL; any mutant that survives gets a new test or a one-line justification. Mutants live as patch files
+  under docs/evidence/T-01/mutants/, never in target/. Results table in the report.
+- **R14** Notes outside the repo: ~/crashlab-resume.md and your memory note are convenience copies only. Rulings and
+  state live in committed files; if they differ, the repo wins. Never edit the repo's .claude/ or CLAUDE.md.
+- **R15** Expired writer keeps the slot: accepted. While its connection is EXPIRED, other writers get EBUSY until it
+  closes; v stays 0. The T-02 runner handles frozen controllers.
+- **R16** Mutants (clarifies R13): patch files committed under docs/evidence/T-01/mutants/; each mutant built from a
+  clean tree into build/mutants/<id>/ (gitignored); never applied to target/ in a commit.
 
-## 0. Prerequisite checks (print only, run inside the sandbox on 2026-11-09)
+## 0. Prerequisite checks (print only, inside the sandbox, 2026-11-09)
 | Check | Result |
 |---|---|
-| `which qemu-system-x86_64` | found; `qemu-system-x86_64 --version` → QEMU 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) |
-| `qcc -V` | `license check failed` (inside the sandbox; `~/.qnx` is read-denied there) |
+| `which qemu-system-x86_64` | found; `qemu-system-x86_64 --version` → `QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)` |
+| `qcc -V` | inside the sandbox: `license check failed` (`~/.qnx` is read-denied there). Outside: recorded in `env.txt` at the first run |
 | Image tool | `mkqnximage` at `$QNX_HOST/../../common/bin/mkqnximage`; `mkifs`, `ntox86_64-gcc`, host `secpolcompile` and `traceprinter` present |
 | Target tools in the SDP | `tracelogger`, `traceprinter`, `on`, `od`, `pidin`, `/sbin/shutdown` present; no `base64`, `sha256sum` or `cksum` |
-| Default kernel | `mkqnximage --help=proc`: default is `procnto-smp-instr` (instrumented) |
-| `ls -l /dev/kvm` | absent inside the sandbox. Outside: exists, root:kvm 660, owner's user not yet in the group (R2) |
+| `ls -l /dev/kvm` | not visible inside the sandbox; outside: root:kvm 660, owner in `kvm` (R2 confirmation) |
 | Host | gcc 13.3, python3 3.12.3, make 4.4.1; disk and memory well under the 20 GB caps |
+| Network in the image tool | `grep` of `mkqnximage` and its scripts for curl/wget/ssh/scp/rsync/git fetch/apt/pip: no host-side network command. One hit, `bin/curl=usr/bin/curl` in `inputs/system.build`, is a file the tool puts into the guest image; the guest has no NIC (`-nic none`) |
+
+### 0.1 Default kernel (asked by the lead)
+`mkqnximage --help=proc`, verbatim:
+```
+--proc=no|<procnto>
+ Set the name of the procnto executable to use. If not set then the name
+ is either procnto-smp-instr for the standard build or
+ procnto-smp-instr-safety for the safety build.
+```
+`ls "$QNX_TARGET/x86_64/boot/sys/" | grep -i procnto` → `procnto-smp-instr` (the only procnto in the SDP for x86_64).
+So, per the tool's help, the instrumented kernel is the default for the standard build. The Makefile does not pass
+`--proc`. The running guest's kernel is recorded at M1 (target `ls /proc/boot` and `pidin info` in the boot log);
+until then it is UNVERIFIED that the built image actually boots `procnto-smp-instr`.
+
+### 0.2 SDP version (R9): the two sources disagree, reported to the lead and open
+- Owner source (R9): 8.0.5, from the installed SDP 8.0 entry in QNX Software Center.
+- SDP tree source (outside `~/.qnx`): `.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd`
+  under the SDP install folder says `"name": "QNX Software Development Platform 8.0"`,
+  `"version": "8.0.0.00141T202311271501L"`, `"com.qnx.marketingVersion": "8.0 Build 141 - November 27, 2023"`.
+  No `8.0.5` string appears in that package's metadata. Other installed packages carry 2026 build stamps (e.g.
+  `com.qnx.qnx800.target/0.1.1.00132T202605281115L`), so "8.0.5" may be the Software Center's update level on top of
+  base package 8.0.0 build 141. That reading is UNVERIFIED.
+- Per R9, this disagreement is reported and the version is not settled by the builder. Every `env.txt` records both
+  sources as they are. No result states an SDP version beyond those two records until the lead rules.
 
 Consequences:
-1. `qcc` can't build inside the sandbox. `mkifs` and `mkqnximage` probably fail the same way (UNVERIFIED). Every
-   compile and image step runs outside the sandbox (§4).
-2. No timing runs until the owner confirms the accelerator (R2).
+1. `qcc` can't build inside the sandbox; every compile, image and QEMU step runs outside it under R1 (§4).
+2. All timing runs use KVM, outside the sandbox (R2). No run uses TCG in T-01.
 3. `git status` inside the sandbox shows placeholder character devices (`.bashrc`, `.gitconfig`, ...) mounted by the
    sandbox. Files are staged by explicit path, never `git add -A`; A5 (clean status) is checked outside the sandbox.
 
-SDP version: the card says 8.0.5. Not yet confirmed from a file outside `~/.qnx`: UNVERIFIED until found in the SDP
-tree or confirmed by the owner. The target's `uname -a` is recorded too.
-
 ## 1. Repo layout and build
 ```
-target/motor/        /dev/sim/motor resource manager + contract header (shared with tests)
-target/features/     one program per feature check
-target/tests/        motor_test (step-4 suite) + motor_client helper (child writer process)
-target/image/        our own mkqnximage snippet templates + autorun.sh (target side)
-host/                qemu run script, serial-log parser, od-dump decoder, evidence/hash script
+target/include/      contract header (shared by motor and tests)
+target/hello/        hello program (M1)
+target/features/     one program per feature check (M2, M5)
+target/motor/        /dev/sim/motor resource manager (M3)
+target/tests/        motor_test (step-4 suite) + motor_client helper (child writer process) (M4)
+target/image/        our own image snippet template (post_start.custom) + autorun.sh (target side)
+target/secpol/       our own policy text for the secpol profile (M5)
+host/                qemu-run.sh, serial-log parser, od-dump decoder, a5/a6 check scripts
 tests/host/          host-only tests (parser, decoder, contract layout via gcc static asserts)
-docs/device-contract.md, docs/evidence/T-01/, README.md, LICENSE (MIT), Makefile
-build/               gitignored: target binaries, image work dir, run dirs
+docs/device-contract.md, docs/evidence/T-01/, README.md, LICENSE (MIT, R11), Makefile
+build/               gitignored: target binaries, image work dir, mutants, run dirs
 ```
-- `make target`: `qcc -Vgcc_ntox86_64 -Wall -Wextra -Werror` into `build/target/x86_64/`.
-- `make image`: `mkqnximage --type=qemu --arch=x86_64 --ssh-ident=none --noprompt --force` run inside `build/image/`.
-  It creates `local/` and `output/` there (`ifs.bin`, `disk-qemu.vmdk`). Nothing from the SDP or the image is
-  committed.
-- Our files enter the image through templates in `target/image/` copied into `build/image/local/snippets/`
-  (`data_files.custom`, `post_start.custom`). Written by us; the tool's docs and help were read, no samples copied.
+- `make target`: clean build every time (removes `build/target/` first). Every `target/<group>/<prog>.c` is compiled
+  with `qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -Itarget/include` into
+  `build/target/x86_64/<prog>`.
+- `make image PROFILE=...`: removes `build/image/` and rebuilds it from scratch, then runs
+  `mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G`
+  plus `--secpol=no --policy=none` (every profile except `secpol`, R8) inside `build/image/`. Output:
+  `build/image/output/ifs.bin`, `build/image/output/disk-qemu.vmdk`. Nothing from the SDP or the image is committed.
+- Our files enter the image through `build/image/local/snippets/`: `post_start.custom` (copied from
+  `target/image/`) and `data_files.custom` (generated by the Makefile; host paths are relative to `build/image/`, so
+  no absolute path appears anywhere). Written by us; the tool's help and its stub snippets were read, no samples
+  copied.
 
 ## 2. `make deploy`: image rebuild, no network, no shared folder
-`make deploy [PROFILE=hello|features|tests|trace|secpol]`:
-1. Clean build.
-2. Stage binaries and a `profile` file under `/data/crashlab/` in the data partition (not the IFS, which `mkifs` may
-   strip).
-3. Rebuild the image.
-4. Write `build/deploy-manifest.txt` with the SHA-256 of each staged binary, `ifs.bin` and the disk image.
+`make deploy PROFILE=<none|hello|features|tests|trace|secpol> [MUTANT=m1..m5]` = `make target` then `make image`:
+1. Clean build (for a mutant: from a clean tree, R16; §8).
+2. Stage the binaries, `autorun.sh` and a `profile` file under `/data/crashlab/` in the data partition (not the IFS,
+   which `mkifs` may strip).
+3. Rebuild the image from an empty `build/image/`.
+4. Write `build/deploy-manifest.txt`: profile, mutant, git commit, count of modified tracked files, qcc flags, the
+   mkqnximage command line, and the SHA-256 of each staged file, each snippet, `ifs.bin` and the disk image.
 
-At boot, `post_start.custom` runs `/data/crashlab/autorun.sh`, which runs the profile and prints results between
-`=== CRASHLAB BEGIN <suite>` / `=== CRASHLAB END <suite> rc=N` markers.
+At boot, `post_start.custom` runs `/data/crashlab/autorun.sh`. It runs the profile's programs, prints results between
+`=== CRASHLAB BEGIN <suite>` / `=== CRASHLAB END <suite> rc=N`, then prints `=== CRASHLAB DONE rc=N` and calls
+`shutdown`. `PROFILE=none` runs nothing (for interactive `make qemu`).
 
-The image may not be a byte-for-byte copy of the staged binaries (UNVERIFIED). To check, autorun prints
-`od -An -tx1 -v` of each deployed binary between markers; the host reassembles them and compares SHA-256 against the
-manifest. A mismatch, or a missing or empty dump, makes the run's evidence INCONCLUSIVE.
+Byte-for-byte check: the image may not be a byte-for-byte copy of the staged binaries (UNVERIFIED). Autorun prints
+`od -An -tx1 -v` of each deployed binary between markers; the host decoder reassembles them and compares SHA-256 with
+the manifest. A mismatch, or a missing or empty dump, makes that run's evidence INCONCLUSIVE.
 
-No network or shared folder: the image tool's own runner uses `-netdev bridge` (needs a root-owned setuid
-`qemu-bridge-helper` and sudo setup), and the card forbids the network. The trace file leaves the guest the same way
-(od dump over serial).
+## 3. `make qemu` and headless runs (`host/qemu-run.sh`)
+- QEMU: `qemu-system-x86_64 -smp 2 -m 1G -enable-kvm -cpu host -drive file=build/image/output/disk-qemu.vmdk,
+  format=vmdk,if=ide,id=drv0,snapshot=on -kernel build/image/output/ifs.bin -nic none -no-reboot -pidfile ...` plus a
+  virtio RNG. `snapshot=on` means a run never modifies the disk image, so its manifest hash stays valid and every run
+  starts from the same image.
+- Accelerator: KVM only (R2). The script refuses any accelerator other than the one in `docs/evidence/T-01/accel`, and
+  refuses to start if `/dev/kvm` isn't readable and writable. It never falls back to TCG.
+- Preconditions: image files and manifest exist and are non-empty; the manifest's hashes of `ifs.bin` and the disk
+  image match the files now (both lines present); no other run of this script is active; at least 2 GiB of memory and
+  2 GiB of disk free.
+- `make qemu`: interactive, console on stdio with a log file, `timeout 3600`. The owner runs this one in their own
+  terminal; the builder never runs it (no terminal to type into).
+- `make boot-test | features | target-test | trace | secpol`: each does `make deploy` with its own profile, then a
+  headless boot with serial to a file and the QEMU monitor on a unix socket in the run dir.
+- Shutdown, in order: autorun's `shutdown` with `-no-reboot` makes QEMU exit (status COMPLETE); else `quit` on the
+  monitor socket; else `kill <pid>` from QEMU's pidfile (never `pkill -f`); `timeout` is the last resort. Anything
+  but the first is INCONCLUSIVE.
+- Evidence per run in `docs/evidence/T-01/runs/<suite>-<UTC timestamp>/`: `serial.log`, `env.txt`, `commands.txt`,
+  `result.txt`, a copy of `deploy-manifest.txt` and its SHA-256. `$HOME` is replaced by `~` in recorded text.
+  `env.txt` holds: UTC date, host OS and kernel, QEMU version, `qcc -V`, both SDP version sources (R9), accelerator
+  and `ls -l /dev/kvm`, SHA-256 of `qcc`, `ntox86_64-gcc`, `mkqnximage`, `mkifs` and `qemu-system-x86_64`.
 
-## 3. `make qemu` and headless runs
-`host/qemu-run.sh` (our own command, modelled on the image tool runner's flags, no NIC):
-```
-timeout <T> qemu-system-x86_64 -smp 2 -m 1G <ACCEL>
-  -drive file=build/image/output/disk-qemu.vmdk,if=ide -kernel build/image/output/ifs.bin
-  -nographic -nic none -no-reboot -pidfile build/run/<id>/qemu.pid
-  -monitor unix:build/run/<id>/mon.sock,server,nowait  -serial <stdio | file:build/run/<id>/serial.log>
-```
-- `<ACCEL>` is fixed per R2: `-enable-kvm -cpu host` (KVM) or `-cpu max` (TCG). The script refuses to run if the
-  requested accelerator isn't the one recorded for the card's timing runs, so the two can't be mixed silently.
-- `make qemu`: interactive, `-serial mon:stdio`, `timeout 3600`.
-- `make boot-test | features | target-test | trace | secpol`: headless, serial to a file, `timeout 600`.
-- Shutdown, in order: autorun ends with `shutdown` and `-no-reboot` makes QEMU exit; else `quit` on the monitor
-  socket; last resort `kill <pid>` from the pidfile (never `pkill -f`), and that run is INCONCLUSIVE.
-- Evidence: serial logs copied to `docs/evidence/T-01/`, with `commands.txt` (exact command lines), `env.txt`
-  (`qcc -V`, `qemu --version`, SDP version source, host OS, **accelerator**, target `uname -a` and `pidin info`) and
-  `hashes.txt`.
-- Disk and memory: 1 GB guest RAM, image a few hundred MB. `df` and `free` checked before every build or boot.
+## 4. Handoffs and permissions (R1)
+1. Unsandboxed runs: only the make targets `target`, `image`, `deploy PROFILE=...`, `boot-test`, `features`,
+   `target-test`, `trace`, `secpol`, `qemu`. Each run is a separate permission prompt that the owner approves.
+   Before the first one, the lead reviews the committed `Makefile` and `host/qemu-run.sh`; any later change to
+   either is shown as a diff before the next unsandboxed run.
+2. Mutation runs (R13, R16) use `make target-test MUTANT=mN`, the named target with one variable, like
+   `deploy PROFILE=...`. The lead confirms at review that this is within R1.
+3. In the sandbox: `make check-prereqs`, `make host-test`, `make a5-check` (except its `git status` line, which needs
+   outside), `make a6-check`, `make clean`, `make help`.
+4. No recipe runs a network command; QEMU always `-nic none`. `~/.qnx` is never read or printed (qcc reads its own
+   license; recipes never touch the folder).
+5. Card stop points: a missing prerequisite; an expensive check reaching 3 hours (record NOT AVAILABLE, report); a
+   step failing twice (escalate to Opus xhigh in the same terminal, noted in the report); R9's version disagreement
+   (open, §0.2).
 
-## 4. Handoffs outside the sandbox
-1. Before the first build: the owner chooses how compile and image steps run outside the sandbox: (a) the owner runs
-   `make deploy PROFILE=...` and pastes the output back, or (b) the builder runs exactly those `make` targets with
-   the sandbox disabled, one permission prompt per command, after showing the recipe. Builder recommends (b). The
-   builder won't suggest allowlisting `~/.qnx`.
-2. First boot (`make boot-test`, not a timing run): tried inside the sandbox first with TCG. If QEMU can't start, the
-   builder stops and gives the owner the exact command to run outside.
-3. Timing runs: per R2. None until the owner confirms the accelerator; then all of them with that accelerator only.
-4. Card stop points: a missing prerequisite; an expensive check reaching 3 hours (record NOT AVAILABLE, report); a
-   step failing twice (escalate to Opus xhigh in the same terminal, noted in the report).
-
-## 5. `/dev/sim/motor` design
-- Threads and priority: one thread, no locks. Every handler and the expiry pulse are serialized through one
-  `dispatch` loop; handlers never block. The motor runs `SCHED_FIFO` at priority 40; the expiry pulse also has
-  priority 40, so a low-priority client's inherited priority can't hold it back. `_NTO_CHF_FIXED_PRIORITY` is a T-02
-  decision after the feature-check numbers.
+## 5. `/dev/sim/motor` design (contract rulings R3-R6, R10, R15 go into `docs/device-contract.md`)
+- One thread, no locks: every handler and the expiry pulse go through one `dispatch` loop; handlers never block. The
+  motor runs `SCHED_FIFO` priority 40; the expiry pulse has priority 40. `_NTO_CHF_FIXED_PRIORITY` is a T-02 decision.
 - Command: `struct sim_motor_cmd {uint16_t magic; uint16_t version; uint32_t seq; int32_t velocity_mm_s;}`, 12 bytes,
-  no padding. `_Static_assert` on size, each field's `offsetof`, and little-endian byte order. Magic `0x4D53`,
-  version 1. Sent with `write()`.
-- Validation order (documented) and error codes: size != 12 → `EMSGSIZE`; bad magic or version → `EPROTO`;
-  |v| > 2000 → `EINVAL`; `seq` <= last accepted on this connection → `EINVAL` (reason `SEQ`); lease expired →
-  `ETIMEDOUT` (§7). `seq` starts at 0 per connection, so the first valid `seq` is >= 1. No wrap: at `UINT32_MAX` the
-  writer must reopen.
-- A rejected command: rejected counter +1 and a reason code. Lease, `seq` and velocity untouched.
-- Lease: only an accepted command sets `last_accept_ns = now` (`CLOCK_MONOTONIC`).
-- Expiry: `timer_create(CLOCK_MONOTONIC)` with a periodic `SIGEV_PULSE` to the motor's own channel. On each pulse: if
-  state == OK and `now - last_accept_ns >= 100 ms` → velocity = 0, state = EXPIRED, expired counter +1, event logged.
-  Proposed check period 5 ms (named constant): expected window [100, 105 ms] plus clock granularity plus scheduling
-  delay. `ClockPeriod()` is recorded. The 120 ms ceiling is A3's and is not changed. The client plays no part in
-  expiry.
-- Single writer: the `io_open` handler returns `EBUSY` for any open with `_IO_FLAG_WR` (including `O_RDWR`) while a
-  writer OCB exists. Read-only opens are allowed, for status.
-- Disconnect: the writer OCB's `io_close_ocb` (close or process death) → velocity = 0, state = DISCONNECTED,
-  disconnected counter +1, event logged, writer slot freed.
-- Known limitation (documented): `dup` and `fork` share the OCB, so a forked copy holding the fd delays DISCONNECTED.
-  Optional stricter change, with tests: refuse `dup` on the writer OCB (pending ruling).
-- Status `devctl`: `DCMD_SIM_MOTOR_STATUS = __DIOF(_DCMD_MISC, 1, struct sim_motor_status)`, read-only, any fd.
-  Returns `{struct_version, commanded_velocity_mm_s, last_accepted_seq, state, writer_connected, last_reject_reason,
-  accepted, rejected, expired, disconnected, last_accept_ns, last_state_change_ns}`, size static-asserted. Tests read
-  state only through it.
-- Event log: `{t_ns, type, seq, velocity, reason}` in a 64-entry ring with a total count so overwritten entries can be
-  detected. Optional second read-only `devctl` (`DCMD_SIM_MOTOR_EVENTS`) to read it (pending ruling).
-- States: OK, EXPIRED, DISCONNECTED, plus a proposed IDLE (no lease yet, v = 0) at start and after a new writer opens.
-  IDLE → OK on an accepted command; OK → EXPIRED after 100 ms without one; any state → DISCONNECTED when the writer
-  goes; a new writer → IDLE (pending ruling; the alternative without IDLE: a writer's open starts the 100 ms lease
-  with v = 0).
+  no padding; `_Static_assert` on size, each `offsetof`, and little-endian byte order. Magic `0x4D53`, version 1.
+  Sent with `write()`.
+- Validation order and error codes: size != 12 → `EMSGSIZE`; bad magic or version → `EPROTO`; |v| > 2000 →
+  `EINVAL` (reason VELOCITY); `seq` <= last accepted on this connection → `EINVAL` (reason SEQ); connection EXPIRED →
+  `ETIMEDOUT` (reason EXPIRED, R6). A rejected command: rejected +1, reason recorded; lease, `seq` and velocity
+  untouched. First valid `seq` on a connection is >= 1; no wrap.
+- States (R5): IDLE (start, v = 0) → OK on an accepted command; OK → EXPIRED when no accepted command for 100 ms;
+  any state → DISCONNECTED when the writer closes or dies; a new writer's open → IDLE.
+- Lease: only an accepted command sets `last_accept_ns` (`CLOCK_MONOTONIC`).
+- Expiry (R10): periodic `SIGEV_PULSE` timer every `SIM_MOTOR_EXPIRY_CHECK_NS` = 5 ms on the motor's own channel. If
+  state == OK and `now - last_accept_ns >= 100 ms` → v = 0, state EXPIRED, expired +1, event recorded. Expected
+  window [100, 105] ms plus clock granularity plus scheduling delay; `ClockPeriod()` recorded.
+- Latch (R6, R15): EXPIRED stays until the writer closes. Commands on that connection → `ETIMEDOUT`. The expired
+  writer keeps the slot; other writers get `EBUSY` until it closes. Close + reopen → IDLE with `seq` restarting.
+- Single writer: `io_open` returns `EBUSY` for any open with write access while a writer OCB exists; read-only opens
+  are allowed.
+- Disconnect: the writer OCB's `io_close_ocb` (close or process death) → v = 0, DISCONNECTED, disconnected +1, event
+  recorded, slot freed.
+- dup/fork (R3): documented limitation only; command expiry still stops the motor. Nothing built for it.
+- `DCMD_SIM_MOTOR_STATUS` (read-only, any fd): `{struct_version, commanded_velocity_mm_s, last_accepted_seq, state,
+  writer_connected, last_reject_reason, accepted, rejected, expired, disconnected, last_accept_ns,
+  last_state_change_ns}`.
+- `DCMD_SIM_MOTOR_EVENTS` (R4, read-only, any fd): the 64-entry event ring `{t_ns, type, seq, velocity, reason}` plus
+  the total event count, so a reader can tell when entries were overwritten. A test that needs overwritten events is
+  INCONCLUSIVE (events lost), never PASS.
 - `read()` is not part of the contract and returns `ENOSYS`.
 
 ## 6. How each check measures its result
-Each check prints `FEATURE <id> PASS|FAIL|NOT_AVAILABLE reason=... <numbers>`. The host parser turns these into
-`features.md` rows; evidence pointers and doc links are added by hand. Rows marked (timing) wait for R2's
-confirmation.
+Each feature check prints `FEATURE <id> PASS|FAIL|NOT_AVAILABLE reason=... <numbers>`. Every row in `features.md`
+records the image that produced it (profile + manifest SHA-256, R8), its evidence run dir and a doc link (R12).
 
 | Check | Measurement | PASS when |
 |---|---|---|
 | Resource manager | Attach `/dev/fc/rm` with `iofunc` defaults and a custom read handler; a child opens, reads, `stat`s | Bytes and `stat` type match |
 | Messages and pulses | Child `MsgSend`s a payload; server `MsgReceive` → `MsgReply` with a transformed payload; then `MsgSendPulse` | Reply matches; pulse arrives with `rcvid == 0` and the same code and value |
-| Priority inheritance (timing) | Server thread at priority 10 (FIFO); client thread at 30 sends; server reads its own current priority (`SchedGet` → `sched_curpriority`) while handling; default channel and `_NTO_CHF_FIXED_PRIORITY` | Two numbers printed, expected 30 and 10 |
-| Disconnect on SIGKILL | Raw channel with `_NTO_CHF_DISCONNECT`, child connects, parent `SIGKILL`s it, server waits (1 s `TimerTimeout`) for `_PULSE_CODE_DISCONNECT`; resource-manager variant via `io_close_ocb` flag | Both seen within 1 s; kill-to-notification time recorded |
-| `procmgr_event_notify` | Register `PROCMGR_EVENT_PROCESS_DEATH` with a pulse (`MsgRegisterEvent` first if QNX 8 requires it: UNVERIFIED), spawn child, kill it | Pulse within 1 s; record what it carries |
+| Priority inheritance (KVM) | Server thread priority 10 (FIFO), client thread 30 sends; server reads its own current priority while handling; default channel and `_NTO_CHF_FIXED_PRIORITY` | Two numbers printed: 30 and 10 |
+| Disconnect on SIGKILL | Raw channel with `_NTO_CHF_DISCONNECT`; child connects, gets `SIGKILL`; server waits 1 s for `_PULSE_CODE_DISCONNECT`; resource-manager variant via `io_close_ocb` | Both seen within 1 s; kill-to-notification time recorded |
+| `procmgr_event_notify` | Register `PROCMGR_EVENT_PROCESS_DEATH` with a pulse (`MsgRegisterEvent` first if QNX 8 requires it: to be checked in the docs, R12), spawn a child, kill it | Pulse within 1 s; what it carries recorded |
 | SIGSTOP / SIGCONT | Child increments a shared-memory counter; parent samples every 50 ms | Rises; flat for 200 ms after SIGSTOP (`pidin` shows STOPPED); rises after SIGCONT |
-| SCHED_FIFO + 10 ms pulse (timing) | Set FIFO priority 20, read back; periodic 10 ms timer pulse; time 500 pulses with `clock_gettime` | Readback FIFO/20, all 500 pulses, median period 10 ± 0.5 ms (proposed threshold, pending ruling); min/median/p99/max reported |
-| Security policy (≤ 3 h) | Own policy text with a restricted `rogue_t` type, built in via `--policy` and `--secpol`; launch with `on -T`; read the type back; attempt a disallowed action; also try a resource-manager-side permission check | Denial observed, mode recorded; else NOT AVAILABLE with what's missing |
+| SCHED_FIFO + 10 ms pulse (KVM, R7) | FIFO priority 20 set and read back; periodic 10 ms timer pulse; 500 pulses timed with `clock_gettime` | FIFO/20 readback, all 500 pulses, median period 10 ± 0.5 ms; min/p99/max reported, not judged; `ClockPeriod()` recorded |
+| Security policy (≤ 3 h, secpol profile only, R8) | Our own policy text with a restricted `rogue_t` type, built in via `--policy` and `--secpol`; launch with `on -T`; read the type back; attempt a disallowed action; also try a resource-manager-side permission check | Denial observed and mode recorded; else NOT AVAILABLE with what's missing |
 | `tracelogger` (≤ 3 h) | `tracelogger` for about 1 s during the message-passing check; decode with target `traceprinter`; also send the `.kev` out over serial and decode with host `traceprinter` | Both decode and contain the check's MsgSend/MsgReceive events |
 
-Step-4 tests (target only; `motor_test` plus the `motor_client` child; counter deltas from the status `devctl`; each
-prints `TEST <name> PASS|FAIL ...`):
-- Valid command → accepted.
-- 3000 → `EINVAL`; wrong size → `EMSGSIZE`; repeated `seq` → `EINVAL`, and the lease isn't renewed: after one accepted
-  command, a repeated `seq` every 20 ms; EXPIRED must still arrive 100-120 ms after the accepted one (timing).
-- Second writer → `EBUSY` from the same process and from a child; a read-only open still succeeds.
-- Expiry, 20 trials (timing): fresh writer, one command at v = 500, stop, poll status every 1 ms (500 ms timeout).
-  Trial value = `last_state_change_ns - last_accept_ns` (motor clock). Every trial in [100, 120] ms and v = 0;
-  min / median / max reported. Client-observed delay reported, not judged.
-- SIGKILL mid-stream → DISCONNECTED, v = 0, disconnected +1, slot freed (a new writer can open).
-- SIGSTOP → EXPIRED within [100, 120] ms (timing), v = 0; after SIGCONT the child's next command gets `ETIMEDOUT` and
-  v stays 0 (§7).
+### 6.1 Step-4 tests, full list (target only, `PROFILE=tests`, KVM)
+`motor_test` runs against a freshly started motor. It reads state only through `DCMD_SIM_MOTOR_STATUS` (and
+`DCMD_SIM_MOTOR_EVENTS` for timestamps), compares counter deltas, and prints `TEST <id> PASS|FAIL|INCONCLUSIVE ...`.
+INCONCLUSIVE covers missing evidence: a failed `devctl`, events lost (R4), a poll that timed out in the harness
+rather than in the motor. A3 needs every test PASS. "Timing" = the result depends on a time measurement.
 
-Proposed stricter extra (pending ruling): a mutation run from clean builds into `build/mutants/` with motors that
-have no expiry, renew on reject, or no `EBUSY`. Each must make at least one step-4 test FAIL.
-
-Full suite before each commit = host tests (parser, od decoder, contract layout with gcc) + the target suite via QEMU.
-Host tests never run the step-4 tests.
-
-## 7. Proposed behaviour after EXPIRED: latch on that connection
-Once a connection's lease has expired, every command on it is rejected with `ETIMEDOUT` (counted as rejected, no
-renewal); velocity stays 0 and state stays EXPIRED. Recovery is close and reopen: a fresh connection starts at IDLE
-with a new `seq` space, and the next valid command resumes motion.
-
-Why: a frozen controller resumed by SIGCONT would otherwise resume with commands built on an old view of the world.
-Latching makes recovery deliberate ("lost lease → robot stops", CONTEXT §4).
-Alternatives considered: auto-resume on the next valid command (lets a stale controller restart motion); an explicit
-re-arm `devctl` (more API).
-Sub-question: the expired writer keeps the slot (others get `EBUSY` until it closes). Proposed to keep that; the
-runner kills frozen controllers in T-02.
-
-## 8. Milestones (commit locally after the full suite; never push)
-| Milestone | Delivers | Acceptance |
+| ID | Test | PASS when |
 |---|---|---|
-| M0 | Skeleton, MIT LICENSE, `.gitignore` (`build/`), `make check-prereqs`, README stub | |
-| M1 | Image, `make qemu`, `make deploy`, hello over serial | A1 |
-| M2 | Seven cheap feature checks (timing rows wait for R2) | A2, part |
-| M3 | Motor and `device-contract.md` | A4 |
-| M4 | Step-4 tests, 20 trials, hashes (timing rows wait for R2) | A3, A6 |
-| M5 | Security policy and tracing, each time-boxed | A2, rest |
-| M6 | `features.md`, README, `report.md`, resume note in `~/crashlab-resume.md` | |
+| T00 | Start state | State IDLE, v = 0, all counters 0, no writer |
+| T01 | Valid command | Fresh writer → IDLE; `seq` 1, v = 500 → accepted; state OK, v = 500, accepted +1, last seq 1 |
+| T02 | Velocity limit | 3000 and -3000 → `EINVAL` (reason VELOCITY), rejected +1 each, v unchanged; 2000 and -2000 accepted (boundary) |
+| T03 | Malformed | 11 and 13 bytes → `EMSGSIZE`; bad magic → `EPROTO`; bad version → `EPROTO`; rejected +1 each, v unchanged |
+| T04 | Stale `seq` | Repeated `seq` and older `seq` → `EINVAL` (reason SEQ), rejected +1, v unchanged |
+| T05 | No renewal by rejected commands (timing) | One accepted command, then a repeated-`seq` command every 20 ms: EXPIRED arrives with `last_state_change_ns - last_accept_ns` in [100, 120] ms, v = 0 |
+| T06 | Single writer | Second writer `O_WRONLY` and `O_RDWR` from the same process and from a child → `EBUSY`; read-only open succeeds and its status `devctl` works |
+| T07 | Expiry, 20 trials (timing, A3) | Each trial: fresh writer, one command at v = 500, stop; poll status every 1 ms (500 ms harness limit). Trial value = `last_state_change_ns - last_accept_ns` (motor clock). Every trial in [100, 120] ms, v = 0, expired +1. Min / median / max printed; client-observed delay printed, not judged |
+| T08 | Latch after EXPIRED (R6) | After EXPIRED: a valid next-`seq` command → `ETIMEDOUT` (reason EXPIRED), rejected +1, v = 0, state stays EXPIRED |
+| T09 | Expired writer keeps the slot (R15) | While the first connection is EXPIRED and still open, a second writer's open → `EBUSY`; v = 0 |
+| T10 | Recovery by reopen (R6) | Close → DISCONNECTED; reopen → IDLE; `seq` 1 accepted (seq restarted) → OK, v = command |
+| T11 | Writer close | Writer sending normally closes → DISCONNECTED, v = 0, disconnected +1, slot freed |
+| T12 | `SIGKILL` the client | `motor_client` child streaming every 20 ms gets `SIGKILL` → DISCONNECTED, v = 0, disconnected +1, `writer_connected` 0; a new writer can open → IDLE. Kill-to-DISCONNECTED time printed, not judged |
+| T13 | `SIGSTOP` the client (timing, R6) | Child streaming every 20 ms gets `SIGSTOP` → EXPIRED with `last_state_change_ns - last_accept_ns` in [100, 120] ms, v = 0. Then `SIGCONT`: the child's next command → `ETIMEDOUT` (the child reports its errno over a pipe), v = 0. Child then killed |
+| T14 | Event log (R4) | `DCMD_SIM_MOTOR_EVENTS` returns events in time order with `CLOCK_MONOTONIC` stamps for the transitions above; if the total count shows needed entries were overwritten → INCONCLUSIVE |
 
-## 9. Open questions (pending)
-1. Outside-sandbox builds: (a) owner runs them, or (b) builder runs them unsandboxed with per-command approval (§4).
-2. MIT copyright holder line, given "no user names in committed files" (e.g. "Crash-Test Lab contributors").
-3. May the builder fetch `www.qnx.com/developers/docs/8.0` only? If not, doc links and API details from memory are
-   UNVERIFIED until checked.
-4. Rulings: IDLE state; events `devctl`; 5 ms expiry check period; refusing `dup` on the writer OCB; the
-   10 ± 0.5 ms timer threshold; the mutation run; latching after EXPIRED (§7).
-5. Source for the SDP version (8.0.5).
+Mutation run (R13, R16), after T00-T14 all PASS: each mutant must make at least one test FAIL. Expected catchers:
+m1 no expiry → T05, T07, T13; m2 a rejected command renews the lease → T05; m3 `seq` check off → T04; m4 second
+writer allowed → T06, T09; m5 no latch after EXPIRED → T08, T13. A survivor gets a new test or a one-line
+justification. Results table in the report.
+
+Host suite (`make host-test`, in the sandbox): serial-log parser, od-dump decoder, contract layout via gcc static
+asserts. The host never runs the step-4 tests.
+
+## 7. Behaviour after EXPIRED
+Ruled: R6 (latch, `ETIMEDOUT`, recovery only by close + reopen → IDLE, `seq` restarting) and R15 (the expired writer
+keeps the slot). Tested by T08, T09, T10, T13.
+
+## 8. Mutants (R13, R16)
+- Patch files `docs/evidence/T-01/mutants/m1.patch` ... `m5.patch`, committed; never applied to `target/` in a
+  commit.
+- `make target-test MUTANT=mN`: refuses unless `target/` has no uncommitted changes and no untracked files (clean
+  tree) and the patch exists and is non-empty. It copies `target/` to `build/mutants/mN/target`, applies the patch
+  there, does a clean build from that copy, deploys `PROFILE=tests` and runs. The manifest records the mutant id; the
+  run dir is `target-test-mN-<timestamp>`.
+
+## 9. README (stub at M0, filled at M6)
+1. What the repo is: a crash-test lab for robot motion controllers on QNX 8.0; T-01 contains the QNX feature
+   checks and the first simulated motor device; software-in-the-loop simulation.
+2. Versions: QNX SDP as recorded in `env.txt` (R9 open: both sources quoted until the lead rules), target QEMU
+   x86_64 with KVM, toolchain `qcc` (`-Vgcc_ntox86_64`), QEMU version, host OS (WSL2).
+3. Prerequisites: SDP installed and `qnxsdp-env.sh` sourced, QEMU, user in the `kvm` group (printed steps, nothing
+   installed by the repo).
+4. Commands: `make check-prereqs`, `make deploy PROFILE=...`, `make qemu`, `make boot-test`, `make features`,
+   `make target-test`, `make trace`, `make secpol`, `make host-test`; what each prints and where its evidence goes.
+5. Where the QNX use is: files and APIs (resource manager, message passing, pulses, timers, `procmgr_event_notify`,
+   security policy, `tracelogger`) and the evidence files that show them running.
+6. Timing statement: "in emulation, under these assumptions", with the assumption list.
+7. License: MIT (R11).
+
+## 10. Milestones and commit points (full suite before every commit; never push)
+Full suite = `make host-test` (sandbox) + every target suite that exists so far (`make features`,
+`make target-test`), run from clean builds. Before a target suite exists, the full suite is what exists, and the
+commit message says so.
+
+| Milestone | Delivers | Suite before the commit | Commit (local) |
+|---|---|---|---|
+| M0 | `.gitignore` (`build/`), LICENSE (R11), README stub, host-test scaffold | `make host-test` | "T-01 M0: skeleton" |
+| M1 | hello, `target/image/` snippet + autorun, first unsandboxed `make boot-test` (A1); kernel and boot log in evidence | host-test + boot-test | "T-01 M1: QNX 8.0 boots in QEMU (KVM), hello on target" |
+| M2 | seven cheap feature checks (KVM) | host-test + features | "T-01 M2: feature checks" |
+| M3 | motor and `docs/device-contract.md` (A4) | host-test + features + motor smoke run | "T-01 M3: /dev/sim/motor and contract" |
+| M4 | step-4 tests T00-T14, 20 trials, A6 check | host-test + features + target-test | "T-01 M4: step-4 tests" |
+| M4b | mutants m1-m5 and results table (R13, R16) | as M4 + five mutant runs | "T-01 M4b: mutation run" |
+| M5 | security policy and tracing (each ≤ 3 h) | as M4 + secpol + trace | "T-01 M5: secpol and trace" |
+| M6 | `features.md` (A2), README, `report.md`, A5 and A6 checks | as M5 + a5-check + a6-check | "T-01 M6: results and report" |
+
+## 11. How A5 and A6 evidence is produced
+**A5** (`make a5-check` → `docs/evidence/T-01/a5.txt`, command lines and outputs recorded):
+- `git status --porcelain` empty. Run outside the sandbox (the sandbox's placeholder files make it noisy inside); the
+  owner re-runs it at card close.
+- `LICENSE` exists, first line `MIT License`, contains the R11 copyright line.
+- `git check-ignore -q build/x` succeeds; `git ls-files build/` is empty; no tracked `ifs.bin`, `*.ifs`, `*.vmdk`,
+  `*.img`.
+- No absolute paths or user names: `git ls-files -z | xargs -0 grep -nI` for `/home/`, `/Users/`, `C:\Users`, the
+  current `$HOME`, the current login name (`id -un`, whole word) and the git config e-mail. Values are read at run time
+  and not written into the repo. LICENSE is exempt only for the R11 holder name.
+- No SDP file committed: SHA-256 of every tracked file compared with every SDP file of the same size under
+  `$QNX_HOST` and `$QNX_TARGET`; any match is FAIL.
+- No `~/.qnx` content: that folder is never read (R1), so the check is by file name only (`*.lic`, `*license*` other
+  than `LICENSE`, `*.key`) and is marked UNVERIFIED beyond that. The owner can compare outside the builder if wanted.
+
+**A6** (`make a6-check` → `docs/evidence/T-01/a6.txt`): for every `runs/target-test-*` dir used in the report:
+- `deploy-manifest.txt` present and non-empty, with SHA-256 lines for `sim_motor`, `motor_test`, `motor_client`.
+- The od-dump comparison says MATCH for each of those binaries (guest bytes = manifest hash).
+- `env.txt` has non-empty QEMU version, `qcc -V`, both SDP version sources (R9), accelerator `kvm`, host OS.
+- `commands.txt` has the make command and the full QEMU command line.
+- `serial.log` non-empty, with a `TEST` line for every T00-T14 and the `DONE` marker; `result.txt` says COMPLETE.
+- Any missing item → A6 FAIL for that run, never PASS.
