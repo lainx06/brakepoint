@@ -1,0 +1,55 @@
+patching file target/motor/sim_motor.c
+QCC build/mutants/m1/target/hello/hello.c -> build/target/x86_64/hello
+QCC build/mutants/m1/target/features/fc_disconnect.c -> build/target/x86_64/fc_disconnect
+QCC build/mutants/m1/target/features/fc_msgpass.c -> build/target/x86_64/fc_msgpass
+QCC build/mutants/m1/target/features/fc_prio.c -> build/target/x86_64/fc_prio
+QCC build/mutants/m1/target/features/fc_procdeath.c -> build/target/x86_64/fc_procdeath
+QCC build/mutants/m1/target/features/fc_resmgr.c -> build/target/x86_64/fc_resmgr
+QCC build/mutants/m1/target/features/fc_secpol.c -> build/target/x86_64/fc_secpol
+QCC build/mutants/m1/target/features/fc_sigstop.c -> build/target/x86_64/fc_sigstop
+QCC build/mutants/m1/target/features/fc_timer.c -> build/target/x86_64/fc_timer
+QCC build/mutants/m1/target/features/fc_trace.c -> build/target/x86_64/fc_trace
+QCC build/mutants/m1/target/motor/sim_motor.c -> build/target/x86_64/sim_motor
+QCC build/mutants/m1/target/tests/motor_client.c -> build/target/x86_64/motor_client
+QCC build/mutants/m1/target/tests/motor_test.c -> build/target/x86_64/motor_test
+built 13 program(s) from build/mutants/m1/target; stamp:
+mutant=m1
+git_commit=a49a0b6842ca469f5e50aae0a620d8cdcecd19d5
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=76d5d12b9eacbf648ebf12f1bbab36d950e58a6b
+src_blob_files=18
+src_blob_mismatches=0
+mutant_src_blob 167cdd80f76bda67f88fe14e7060e90f557eadc3 target/motor/sim_motor.c DIFF
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    ~/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
+wrote build/deploy-manifest.txt
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-01b/runs/target-test-m1-20261110T195952Z

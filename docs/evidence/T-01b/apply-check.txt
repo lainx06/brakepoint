@@ -1,0 +1,12 @@
+# T-01b plan §4 step 9: the committed T06/T08 change equals the reviewed patch (sandbox, after commit a49a0b6)
+$ sha256sum docs/evidence/T-01b/motor_test-T06-T08.patch
+60bc5eab4bd5e810b852798c8bc909c7629d4bbff89c4cc2700546c25ae37115  docs/evidence/T-01b/motor_test-T06-T08.patch
+$ git diff --name-only a49a0b6~1 a49a0b6
+target/tests/motor_test.c
+$ git show a49a0b6~1:target/tests/motor_test.c > orig.c; patch -o expected.c orig.c < patch; git show a49a0b6:target/tests/motor_test.c | cmp - expected.c
+orig.c bytes=27941 expected.c bytes=32016
+cmp: identical
+$ diff <(grep -E "^[-+]" patch) <(git diff a49a0b6~1 a49a0b6 | grep -E "^[-+]")
+diff: no differences (113 lines)
+$ git apply --check -R docs/evidence/T-01b/motor_test-T06-T08.patch
+rc=0 (applied)
