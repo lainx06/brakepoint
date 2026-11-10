@@ -327,3 +327,69 @@ on the commit-7 tree (clone tree `d1ecbec2e99a0a34f908835acfa2bed7eae16868` = st
 - `docs/evidence/T-01b/redgreen/a5-output.sh build/redgreen/new` → `redgreen/a5-output-green-c7.txt` (sha256
   `a1911804f3eeb79da5b304d7bea1a4044ee103756412725bd3c703135517f2a2`): both runs `exit=0`, `PASS  git status --porcelain is empty`, `A5 PASS`, status empty after each.
   Same as the scope-7 green.
+
+## On the real T-01b runs (plan §4 step 11)
+
+After the 14 runs outside the sandbox (`mutation.md`, `acceptance-checks.txt`), the drivers ran again on real T-01b
+runs instead of T-01's. They ran in `build/redgreen/c11`, a fresh `git clone --no-hardlinks` of `b467abc` (clone tree
+`d699f0a2fee850a2da2f14d856c31ba3716ac03d`, `git status --porcelain` empty), the commit holding those runs. That
+commit's host code is that of `2ad70ac`, as reviewed (`git diff 2ad70ac b467abc` touches only `target/tests/motor_test.c`
+and `docs/evidence/T-01b/`). a6_check.py sha256 `6480fe9bb9e4…1444`, features_table.py `6b8618bcb371…7de01`,
+evidence.py `b2451fd3046a…34f15`.
+
+**E-03 on the new m1 run.** `docs/evidence/T-01b/redgreen/e03.sh build/redgreen/c11
+docs/evidence/T-01b/runs/target-test-m1-20261110T195952Z` → `redgreen/e03-green-real.txt` (sha256
+`ca62decbe6f56ee8c8248f4f867c46a8d5e784d31e2fde7dd9380522cbbfb0d0`). Same relabel as above (1 manifest line,
+1 commands line).
+```
+a6_check_exit=1
+A6 FAIL run=target-test-20990101T000000Z (acceptance)
+  - deploy-manifest.sha256 says 686f9a71…705f6, deploy-manifest.txt hashes to 2943f01b…28329
+  - env.txt manifest_sha256=686f9a71…705f6, deploy-manifest.txt hashes to 2943f01b…28329
+  - env.txt run_id=target-test-m1-20261110T195952Z, folder is target-test-20990101T000000Z
+  - env.txt suite=target-test-m1, folder target-test-20990101T000000Z says target-test
+  - env.txt mutant=m1, folder target-test-20990101T000000Z says none
+  - commands.txt qemu-run --suite ['target-test-m1'], folder target-test-20990101T000000Z says target-test
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=8 fail=7 inconclusive=0
+  - acceptance run needs DONE rc=0, has DONE rc=1
+A6 FAIL (1 run(s) checked, 1 failed)
+```
+Green: A6 FAIL. Every reason is a scope-2 contradiction or the scope-2 acceptance rule. The `src_blob…=None` lines
+seen on the T-01 run are absent, because this run carries the scope-1 stamp. The unrelabelled run gives
+`A6 PASS run=target-test-m1-20261110T195952Z (mutant m1, record only)` (`acceptance-checks.txt`).
+
+**E-05 on the new features run.** `docs/evidence/T-01b/redgreen/e05.sh build/redgreen/c11
+docs/evidence/T-01b/runs/features-20261110T200839Z` → `redgreen/e05-green-real.txt` (sha256
+`e870d881ba4123dff4c7b450e5e3549603a7c2975747f15dbc5714774ad2af19`): both affected rows INCONCLUSIVE (`line 52: BEGIN
+fc_msgpass inside open section fc_resmgr`, and for resmgr also `line 55: END fc_resmgr with no section open`). That
+driver names its copy `forged-features-run`, so the scope-2 folder-name check adds a second reason to both rows.
+To show the parser's reason alone, a companion driver keeps the run's folder name and also passes the real secpol and
+trace runs. Driver: `redgreen/e05-real.sh`, sha256 `391d212427007a5f314b42b2878639a2989bd2d11c0f6666b5e188ce93c8f42b`; same forged text as `e05.sh`.
+
+`docs/evidence/T-01b/redgreen/e05-real.sh build/redgreen/c11 docs/evidence/T-01b/runs/features-20261110T200839Z
+docs/evidence/T-01b/runs/secpol-20261110T200947Z docs/evidence/T-01b/runs/trace-20261110T201045Z` →
+`redgreen/e05-green-real-full.txt` (sha256 `15c857ed6e9307a3cc15e9e90b8d390c6abde1db6c968ee9eb30073a0799b4e7`):
+```
+control (unforged) features_table_exit=0 PASS_rows=9
+forged lines 50-55 of serial.log (6 original lines replaced by 6)
+forged features_table_exit=3
+rows: PASS=7 INCONCLUSIVE=2 FAIL=0
+| Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `line 52: BEGIN fc_msgpass inside open section fc_resmgr; line 55: END fc_resmgr with no section open` | ...
+| Message passing (MsgSend/MsgReceive/MsgReply) and pulses | INCONCLUSIVE | `line 52: BEGIN fc_msgpass inside open section fc_resmgr` | ...
+clean after: yes
+```
+Green: the same three real runs give 9 PASS unforged. Forged, exactly the two affected rows are INCONCLUSIVE, with
+the structural reasons only, and the other 7 rows stay PASS.
+
+**E-01, E-02, E-04 on the real runs** (the guards do not reject honest runs). Every one of the 14 runs records
+`qemu_identity=PINNED sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator
+version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)` in env.txt, `qemu_binary_after=OK`, `image_check_before=OK` and
+`image_check_after=OK` in result.txt (image-check.txt lists the same three hashes before launch and after the run),
+and `src_blob_mismatches=0`, `stage_blob_mismatches=0` and `git_modified_tracked_files=0` in its manifest.
+`evidence.py check-run` gives PASS with 0 problems on all 14 (`acceptance-checks.txt`). The refusals themselves were
+shown red and green in the sections above; these real runs were not re-tampered outside the sandbox (plan §5 lists
+no such run).
+
+**Scope 6 (test gaps T-01, T-02).** Red and green are in `mutation.md`. m6 and m7 survive at `2ad70ac` (target/ as
+at `3007b6d`), 15/15 PASS, and are caught at `a49a0b6` by T06 and T08. In each pair, the red and green runs used the
+same `sim_motor` binary.

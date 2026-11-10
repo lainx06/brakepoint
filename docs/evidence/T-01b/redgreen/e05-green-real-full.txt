@@ -1,0 +1,11 @@
+commit: b467abcbf4c97a5fd90f7f01da28a2a4ae25110e
+sha256 6b8618bcb37186c38baaf3b74c3d164cdae3ccc0dee22be3a4d9836f4047de01  host/features_table.py
+sha256 b2451fd3046a999d8c0605adb42e6fbe357a7d2df70cb4fc58d80ddb9ad34f15  host/evidence.py
+runs: docs/evidence/T-01b/runs/features-20261110T200839Z (forged copy, same folder name) docs/evidence/T-01b/runs/secpol-20261110T200947Z docs/evidence/T-01b/runs/trace-20261110T201045Z (unmodified)
+control (unforged) features_table_exit=0 PASS_rows=9
+forged lines 50-55 of serial.log (6 original lines replaced by 6)
+forged features_table_exit=3
+rows: PASS=7 INCONCLUSIVE=2 FAIL=0
+| Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `line 52: BEGIN fc_msgpass inside open section fc_resmgr; line 55: END fc_resmgr with no section open` | `runs/features-20261110T200839Z` (profile features, manifest e35a6cd92009)
+| Message passing (MsgSend/MsgReceive/MsgReply) and pulses | INCONCLUSIVE | `line 52: BEGIN fc_msgpass inside open section fc_resmgr` | `runs/features-20261110T200839Z` (profile features, manifest e35a6cd92009)
+clean after: yes
