@@ -17,10 +17,17 @@
 #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
 #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
 #   - R17: env.txt records the three SDP version records.
+#   - Fix a: the manifest must hash ifs.bin, the .vmdk descriptor and every disk data file the descriptor names.
+#   - Fix b: --accel kvm is refused unless /proc/misc has a kvm entry and /proc/cpuinfo an svm or vmx flag.
+#   - Fix c: dump_check_rc=skipped when there is no serial log.
+#   - R24: the card runs on TCG (lock file says tcg); the kvm branch is kept and tested.
 #   - Nothing reads ~/.qnx. $HOME is replaced by ~ in every recorded file.
 #
-# Test hook (R19): CRASHLAB_POST_MARKER_WAIT_S (1..30, default 30) shortens how long the script waits for the guest
-# to power off after the end marker. It can only make a run give up sooner (more INCONCLUSIVE), never later.
+# Test hooks (R19):
+#   CRASHLAB_POST_MARKER_WAIT_S (1..30, default 30) shortens how long the script waits for the guest to power off
+#     after the end marker. It can only make a run give up sooner (more INCONCLUSIVE), never later.
+#   CRASHLAB_PROC_DIR (default /proc) is where fix b reads misc and cpuinfo, so tests can drive both branches.
+#     Faking a kvm entry gains nothing: QEMU itself then fails to start KVM and the run is INCONCLUSIVE.
 #
 # Exit codes: 0 = COMPLETE (end marker seen, the guest shut QEMU down, QEMU exit 0, every dump matched)
 #             2 = INCONCLUSIVE (anything else after QEMU started)
@@ -67,6 +74,12 @@ post_wait=${CRASHLAB_POST_MARKER_WAIT_S:-30}
 locked=$(tr -d '[:space:]' < "$ACCEL_LOCK")
 [ "$accel" = "$locked" ] || die "accelerator '$accel' differs from the card's lock '$locked' (R2: never mix)"
 if [ "$accel" = kvm ]; then
+  # Fix b (T-01 M1): KVM must be usable, not just its device file present.
+  proc_dir=${CRASHLAB_PROC_DIR:-/proc}
+  grep -qw kvm "$proc_dir/misc" 2>/dev/null \
+    || die "KVM not usable: no kvm entry in $proc_dir/misc (kernel module not loaded)"
+  grep -qwE 'svm|vmx' "$proc_dir/cpuinfo" 2>/dev/null \
+    || die "KVM not usable: no svm/vmx flag in $proc_dir/cpuinfo (virtualization not exposed to this kernel)"
   [ -r /dev/kvm ] && [ -w /dev/kvm ] \
     || die "no read/write access to /dev/kvm (inside the sandbox it is not visible: run outside, R1/R2)"
   accel_args=(-enable-kvm -cpu host)
@@ -75,13 +88,22 @@ else
 fi
 
 # --- inputs exist, are non-empty, and match the manifest ---------------------------------------------------
-for f in "$IMAGE_OUT/ifs.bin" "$IMAGE_OUT/disk-qemu.vmdk" "$MANIFEST" host/serial_dump.py; do
+for f in "$IMAGE_OUT/ifs.bin" "$IMAGE_OUT/disk-qemu.vmdk" "$MANIFEST" host/serial_dump.py host/vmdk_extents.py; do
   [ -s "$f" ] || die "missing or empty input: $f (run make deploy first)"
 done
-image_lines=$(grep -E '  output/(ifs\.bin|disk-qemu\.vmdk)$' "$MANIFEST" || true)
-[ "$(printf '%s\n' "$image_lines" | grep -c .)" -eq 2 ] \
-  || die "manifest does not list exactly ifs.bin and disk-qemu.vmdk"
-( cd build/image && printf '%s\n' "$image_lines" | sha256sum --check --quiet --strict - ) \
+# Fix a (T-01 M1): the .vmdk is a descriptor; the disk data lives in the file(s) it names. Check all of them.
+extents=$(cd build/image && python3 -I ../../host/vmdk_extents.py output/disk-qemu.vmdk) \
+  || die "disk descriptor check failed (see vmdk_extents message above)"
+image_files=(output/ifs.bin output/disk-qemu.vmdk)
+while IFS= read -r e; do [ -n "$e" ] && image_files+=("$e"); done <<< "$extents"
+[ "${#image_files[@]}" -ge 3 ] || die "disk descriptor lists no extent file"
+image_lines=''
+for f in "${image_files[@]}"; do
+  line=$(awk -v f="$f" 'NF == 2 && $2 == f && $1 ~ /^[0-9a-f]+$/ && length($1) == 64' "$MANIFEST")
+  [ "$(printf '%s\n' "$line" | grep -c .)" -eq 1 ] || die "manifest needs exactly one sha256 line for $f"
+  image_lines+="$line"$'\n'
+done
+( cd build/image && printf '%s' "$image_lines" | sha256sum --check --quiet --strict - ) \
   || die "image files differ from $MANIFEST (rebuild with make deploy)"
 
 profile=$(sed -n 's/^profile=//p' "$MANIFEST")
@@ -298,8 +320,9 @@ else
 fi
 
 # --- R22: condense the log and check the deployed binaries --------------------------------------------------
-dump_rc=0
+dump_rc=skipped   # fix c: no serial log means the check did not run
 if [ -s "$serial_log" ]; then
+  dump_rc=0
   python3 -I host/serial_dump.py --raw "$serial_log" --manifest "$run_dir/deploy-manifest.txt" \
     --out "$run_dir/serial.condensed.log" --report "$run_dir/dumps.txt" || dump_rc=$?
 fi

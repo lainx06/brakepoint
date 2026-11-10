@@ -87,6 +87,29 @@ and dump check OK.
   report. Any other change to Makefile recipe logic or to host/qemu-run.sh still needs the lead's review before the
   next unsandboxed run. If the same error happens twice, stop and report (escalate per the card).
 
+KVM check by the owner (Windows 11 build 26200, Ryzen 7 7800X3D, after nestedVirtualization=true and wsl --shutdown):
+grep -cw svm /proc/cpuinfo -> 0; no kvm entry in /proc/misc; no kvm module loaded. Consistent with QEMU issue 3177
+(AMD Zen 4 on Windows 11 25H2: SVM not exposed to WSL2). KVM is not available on this machine.
+
+- **R24** accelerator: switch the whole card to TCG. Set docs/evidence/T-01/accel to tcg and the Makefile to override
+  ACCEL := tcg. README: "QEMU x86_64 (TCG emulation)". No KVM run exists, so nothing is mixed. You may raise suite
+  timeouts up to 2x for TCG; show the values in the diff. Every timing result lists TCG among its assumptions. If any
+  timing acceptance fails under TCG, report it as FAIL; thresholds don't change.
+  - Builder note: R24 replaces R2's choice of KVM. Where sections below say KVM (§3, §4, §6, §6.1, §10, §11), read
+    TCG. Timeouts set: boot-test 300 → 600 s; features, target-test, trace, secpol 600 → 1200 s; `make qemu` stays
+    3600 s (the script's maximum).
+- **Fixes accepted by the lead**, each with a test, inside the sandbox:
+  - **a.** The manifest and qemu-run.sh's image check cover both the .vmdk descriptor and the disk data file it
+    points to (parse the descriptor; refuse if a referenced file is missing or its hash differs).
+  - **b.** Refuse (exit 1) before boot if accel is kvm and either /proc/misc has no kvm entry or /proc/cpuinfo has no
+    svm/vmx flag. Keep this even though we use TCG now.
+  - **c.** dump_check_rc=skipped when there is no serial log.
+  - Builder implementation: `host/vmdk_extents.py` parses the descriptor (FLAT extents only, plain file names in the
+    same folder, file at least (offset + sectors) × 512 bytes); the Makefile hashes each extent into the manifest;
+    `qemu-run.sh` requires exactly one manifest line per image file (ifs.bin, descriptor, each extent) and checks
+    them all. Fix b reads `misc` and `cpuinfo` from `CRASHLAB_PROC_DIR` (default `/proc`) so tests can drive both
+    branches. Red/green: `docs/evidence/T-01/fixes-abc-red-green.md`.
+
 ### How R17-R22 are implemented (builder)
 - R17: `env.txt` gets `sdp_version_owner`, `sdp_version_packages` (the gcc package's `buildversion`, path with `~`)
   and `sdp_version_tree` (base package). `autorun.sh` prints `uname -a` in every boot's `env` section.

@@ -10,6 +10,7 @@ fake boot to the serial file and behaves according to FAKE_MODE:
   nomarker  dump, no end marker, never exits
   baddump   dump of changed bytes + end marker, exit 0 after 1 s
   nodump    end marker only, exit 0 after 1 s
+  noserial  writes nothing to the serial file, exit 1 at once (like QEMU failing to start KVM; fix c)
 FAKE_DUMP_NAME / FAKE_DUMP_FILE name the binary to dump (od -An -tx1 -v format).
 It never creates the monitor socket, so qemu-run.sh's monitor `quit` fails and the kill fallback is exercised.
 """
@@ -31,6 +32,9 @@ def opt(name):
 with open(opt("-pidfile"), "w") as f:
     f.write(str(os.getpid()))
 mode = os.environ["FAKE_MODE"]
+if mode == "noserial":
+    print("qemu-system-x86_64: failed to initialize kvm: No such device (fake)", file=sys.stderr)
+    sys.exit(1)
 name = os.environ.get("FAKE_DUMP_NAME", "hello")
 data = open(os.environ["FAKE_DUMP_FILE"], "rb").read() if os.environ.get("FAKE_DUMP_FILE") else b""
 if mode == "baddump":

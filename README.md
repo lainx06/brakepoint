@@ -9,13 +9,14 @@ QNX files and APIs used, the evidence for each, and the assumptions behind every
 
 ## Versions
 - QNX SDP 8.0 (8.0.5). The three version records are written to each run's `env.txt`.
-- Target: QEMU x86_64 with KVM.
+- Target: QEMU x86_64 (TCG emulation). KVM is not available on the development machine, so every run uses TCG and
+  every timing result lists TCG among its assumptions.
 - Toolchain: `qcc -Vgcc_ntox86_64`.
 - Host: Linux (WSL2).
 
 ## Prerequisites (nothing here installs anything)
 - QNX SDP 8.0 installed, with `qnxsdp-env.sh` sourced in the shell.
-- `qemu-system-x86_64` installed, and your user in the `kvm` group.
+- `qemu-system-x86_64` installed (TCG emulation; KVM is not needed).
 - python3, gcc, GNU make.
 
 ## Commands

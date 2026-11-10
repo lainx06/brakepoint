@@ -21,6 +21,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 HEX_LINE = re.compile(r"^\s*([0-9a-f]{2}\s+){7,}[0-9a-f]{2}\s*$")
 PAYLOAD = bytes(range(256)) * 2 + b"fake hello binary"
+VMDK_DESCRIPTOR = ('# Disk DescriptorFile\nversion=1\nencoding="UTF-8"\nparentCID=ffffffff\n'
+                   'isNativeSnapshot="no"\ncreateType="monolithicFlat"\n\n# Extent description\n'
+                   'RW %d FLAT "disk-qemu" 0\n')
 
 
 def sha256(data):
@@ -39,14 +42,16 @@ class Scratch:
         os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01"))
         os.makedirs(os.path.join(self.repo, "build", "image", "output"))
         os.makedirs(self.bin)
-        for f in ("qemu-run.sh", "serial_dump.py"):
+        for f in ("qemu-run.sh", "serial_dump.py", "vmdk_extents.py"):
             shutil.copy2(os.path.join(REPO, "host", f), os.path.join(self.repo, "host", f))
         self.write("docs/evidence/T-01/accel", "tcg\n")
         self.payload = os.path.join(root, "hello.bin")
         with open(self.payload, "wb") as f:
             f.write(PAYLOAD)
         self.write_bytes("build/image/output/ifs.bin", os.urandom(4096))
-        self.write_bytes("build/image/output/disk-qemu.vmdk", os.urandom(8192))
+        # Shaped like the image tool's output: a text descriptor naming a flat data file (fix a).
+        self.write("build/image/output/disk-qemu.vmdk", VMDK_DESCRIPTOR % 16)
+        self.write_bytes("build/image/output/disk-qemu", os.urandom(16 * 512))
         self.write_manifest()
         # fake tools: QEMU stand-in and a qcc that prints a fixed line (the real one is never called)
         self.install_tool("qemu-system-x86_64", open(os.path.join(HERE, "fakeqemu.py")).read())
@@ -82,14 +87,16 @@ class Scratch:
             f.write(text if text.startswith("#!") else "#!/usr/bin/env python3\n" + text)
         os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR | stat.S_IRUSR)
 
-    def write_manifest(self, profile="hello", mutant="none", mutant_lines=None, binaries=None):
+    def write_manifest(self, profile="hello", mutant="none", mutant_lines=None, binaries=None, skip_image_files=()):
         img = os.path.join(self.repo, "build", "image", "output")
         lines = ["profile=%s" % profile]
         lines += mutant_lines if mutant_lines is not None else ["mutant=%s" % mutant]
         lines += ["git_commit=" + "0" * 40, "git_modified_tracked_files=0", "# sha256, paths relative to build/image/"]
         for name, data in (binaries if binaries is not None else {"hello": PAYLOAD}).items():
             lines.append("%s  stage/bin/%s" % (sha256(data), name))
-        for f in ("ifs.bin", "disk-qemu.vmdk"):
+        for f in ("ifs.bin", "disk-qemu.vmdk", "disk-qemu"):
+            if f in skip_image_files:
+                continue
             lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
         self.write("build/deploy-manifest.txt", "\n".join(lines) + "\n")
 
@@ -326,6 +333,138 @@ class TestRefusals(QemuRunTestCase):
         rc, out, ev = self.s.run(suite="target-test-m1")
         self.assertEqual(rc, 0, out)
         self.assertEqual(self.s.read_kv(os.path.join(ev, "env.txt"))["mutant"], "m1")
+
+
+class TestDiskExtents(QemuRunTestCase):
+    """Fix a: the image check covers the .vmdk descriptor and the disk data file it names."""
+
+    def test_changed_disk_data_is_refused(self):
+        with open(os.path.join(self.s.repo, "build", "image", "output", "disk-qemu"), "r+b") as f:
+            f.write(b"\xff")          # same size, different contents; the descriptor is untouched
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("image files differ", out)
+
+    def test_missing_disk_data_is_refused(self):
+        os.remove(os.path.join(self.s.repo, "build", "image", "output", "disk-qemu"))
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("extent file output/disk-qemu is missing", out)
+        self.assertIn("disk descriptor check failed", out)
+
+    def test_short_disk_data_is_refused(self):
+        with open(os.path.join(self.s.repo, "build", "image", "output", "disk-qemu"), "r+b") as f:
+            f.truncate(15 * 512)
+        self.s.write_manifest()         # even with a manifest that matches the short file
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("descriptor needs 8192", out)
+
+    def test_manifest_without_disk_data_line_is_refused(self):
+        self.s.write_manifest(skip_image_files=("disk-qemu",))
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("manifest needs exactly one sha256 line for output/disk-qemu", out)
+
+    def test_manifest_without_descriptor_line_is_refused(self):
+        self.s.write_manifest(skip_image_files=("disk-qemu.vmdk",))
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("manifest needs exactly one sha256 line for output/disk-qemu.vmdk", out)
+
+    def test_descriptor_without_extents_is_refused(self):
+        self.s.write("build/image/output/disk-qemu.vmdk", "# Disk DescriptorFile\nversion=1\n")
+        self.s.write_manifest()
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("no extent lines", out)
+
+    def test_binary_descriptor_is_refused(self):
+        self.s.write_bytes("build/image/output/disk-qemu.vmdk", os.urandom(8192))
+        self.s.write_manifest()
+        rc, out, _ = self.s.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("disk descriptor check failed", out)
+
+    def test_intact_image_runs(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        man = open(os.path.join(ev, "deploy-manifest.txt"), encoding="utf-8").read()
+        self.assertRegex(man, r"(?m)^[0-9a-f]{64}  output/disk-qemu$")
+
+
+class TestKvmUsable(QemuRunTestCase):
+    """Fix b: --accel kvm is refused before boot unless KVM is usable. Kept although the card uses TCG (R24)."""
+
+    def fake_proc(self, misc, cpuinfo):
+        d = os.path.join(self.s.root, "proc")
+        self.s.write_abs(os.path.join(d, "misc"), misc)
+        self.s.write_abs(os.path.join(d, "cpuinfo"), cpuinfo)
+        self.s.write("docs/evidence/T-01/accel", "kvm\n")
+        return {"CRASHLAB_PROC_DIR": d}
+
+    def test_no_kvm_in_misc_is_refused(self):
+        env = self.fake_proc(" 58 rfkill\n232 kvm_typo\n", "flags\t\t: fpu svm sse\n")
+        rc, out, _ = self.s.run(accel="kvm", extra_env=env)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("KVM not usable: no kvm entry", out)
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, "build", "run")))
+
+    def test_no_svm_or_vmx_flag_is_refused(self):
+        env = self.fake_proc("232 kvm\n", "flags\t\t: fpu sse hypervisor svm_lock\n")
+        rc, out, _ = self.s.run(accel="kvm", extra_env=env)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("KVM not usable: no svm/vmx flag", out)
+
+    def test_missing_proc_files_are_refused(self):
+        d = os.path.join(self.s.root, "emptyproc")
+        os.makedirs(d)
+        self.s.write("docs/evidence/T-01/accel", "kvm\n")
+        rc, out, _ = self.s.run(accel="kvm", extra_env={"CRASHLAB_PROC_DIR": d})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("KVM not usable", out)
+
+    def test_usable_kvm_passes_these_checks(self):
+        env = self.fake_proc("232 kvm\n", "flags\t\t: fpu vmx sse\n")
+        rc, out, _ = self.s.run(accel="kvm", extra_env=env)
+        self.assertNotIn("KVM not usable", out)
+        # In the sandbox /dev/kvm is not visible, so the next check refuses; on a KVM host the fake run proceeds.
+        if rc == 1:
+            self.assertIn("/dev/kvm", out)
+        else:
+            self.assertEqual(rc, 0, out)
+
+    def test_tcg_does_not_look_at_proc(self):
+        d = os.path.join(self.s.root, "emptyproc")
+        os.makedirs(d)
+        rc, out, _ = self.s.run("clean", accel="tcg", extra_env={"CRASHLAB_PROC_DIR": d})
+        self.assertEqual(rc, 0, out)
+
+
+class TestDumpSkipped(QemuRunTestCase):
+    """Fix c."""
+
+    def test_no_serial_log_reports_dump_check_skipped(self):
+        rc, out, ev = self.s.run("noserial")
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["reason"], r["dump_check_rc"]),
+                         ("INCONCLUSIVE", "empty serial log", "skipped"))
+        self.assertFalse(os.path.exists(os.path.join(ev, "serial.log")))
+        self.assert_no_leftovers()
+
+
+class TestCardAccelerator(unittest.TestCase):
+    """R24: the real repo's lock file and Makefile both say tcg, so no run of this card can use KVM."""
+
+    def test_lock_file_says_tcg(self):
+        with open(os.path.join(REPO, "docs", "evidence", "T-01", "accel"), encoding="utf-8") as f:
+            self.assertEqual(f.read().strip(), "tcg")
+
+    def test_makefile_pins_tcg(self):
+        with open(os.path.join(REPO, "Makefile"), encoding="utf-8") as f:
+            pins = [l.strip() for l in f if l.startswith("override ACCEL")]
+        self.assertEqual(pins, ["override ACCEL := tcg"])
 
 
 if __name__ == "__main__":

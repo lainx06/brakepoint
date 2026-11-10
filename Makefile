@@ -28,8 +28,9 @@ PROFILES  := none hello features tests trace secpol
 PROFILE   ?= none
 MUTANTS   := m1 m2 m3 m4 m5
 MUTANT    ?=
-# R2: every run uses KVM. Not overridable from the command line; host/qemu-run.sh also checks the lock file.
-override ACCEL := kvm
+# R24 (replaces R2's KVM): KVM is not available on this machine, so every run of this card uses TCG.
+# Not overridable from the command line; host/qemu-run.sh also checks the lock file docs/evidence/T-01/accel.
+override ACCEL := tcg
 
 GROUPS    := hello features motor tests
 QCC       := qcc
@@ -143,6 +144,9 @@ image: require-qnx
 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
 	  [ -s "$$f" ] || { echo "image build produced no $$f"; exit 1; }
 	done
+	# Fix a: the .vmdk is a descriptor; hash the disk data file(s) it names as well.
+	extents=$$(cd $(IMAGE_DIR) && python3 -I ../../host/vmdk_extents.py output/disk-qemu.vmdk)
+	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
 	{
 	  echo "profile=$(PROFILE)"
 	  cat $(STAMP)
@@ -150,7 +154,7 @@ image: require-qnx
 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
-	      local/snippets/* output/ifs.bin output/disk-qemu.vmdk )
+	      local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
 	} > $(MANIFEST)
 	echo "wrote $(MANIFEST)"
 
@@ -159,30 +163,31 @@ deploy:
 	$(MAKE) image PROFILE=$(PROFILE)
 
 # Headless runs: each deploys its own profile from a clean build, then boots once.
+# Timeouts are 2x the KVM-era values for TCG (R24): boot-test 300 -> 600 s; the others 600 -> 1200 s.
 boot-test:
 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
 	$(MAKE) deploy PROFILE=hello
-	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 300
+	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 600
 
 features:
 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
 	$(MAKE) deploy PROFILE=features
-	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 600
+	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 1200
 
 target-test:
 	@suite=target-test$(if $(MUTANT),-$(MUTANT))
 	$(MAKE) deploy PROFILE=tests MUTANT=$(MUTANT)
-	CRASHLAB_MAKE_CMD="make target-test$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 600
+	CRASHLAB_MAKE_CMD="make target-test$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
 
 trace:
 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
 	$(MAKE) deploy PROFILE=trace
-	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 600
+	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 1200
 
 secpol:
 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
 	$(MAKE) deploy PROFILE=secpol
-	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 600
+	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 1200
 
 # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
 # Leave the console with Ctrl-a x.
