@@ -1,0 +1,3 @@
+make: make secpol
+qemu-run: host/qemu-run.sh --mode headless --accel tcg --suite secpol --timeout 1200
+qemu: timeout --kill-after=10 1200 qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=build/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel build/image/output/ifs.bin -nic none -no-reboot -pidfile build/run/secpol-20261110T023520Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:build/run/secpol-20261110T023520Z/serial.log -monitor unix:build/run/secpol-20261110T023520Z/mon.sock\,server\,nowait

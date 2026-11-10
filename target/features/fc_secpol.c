@@ -46,6 +46,8 @@ static __typeof__(&secpol_check_permission) p_check_permission;
 static __typeof__(&secpol_type_id) p_type_id;
 static __typeof__(&secpol_get_type_name) p_get_type_name;
 static __typeof__(&secpol_open) p_open;
+static secpol_file_t *pol;   /* default handle installed by load_secpol() */
+static int pol_errno;
 
 static int load_secpol(void)
 {
@@ -59,12 +61,20 @@ static int load_secpol(void)
     p_type_id = (__typeof__(p_type_id))dlsym(h, "secpol_type_id");
     p_get_type_name = (__typeof__(p_get_type_name))dlsym(h, "secpol_get_type_name");
     p_open = (__typeof__(p_open))dlsym(h, "secpol_open");
-    return p_get_permission && p_check_permission && p_type_id && p_get_type_name && p_open ? 0 : -1;
+    if (!(p_get_permission && p_check_permission && p_type_id && p_get_type_name && p_open)) {
+        return -1;
+    }
+    /* Run 3: names read back NULL with a NULL handle (which opens and closes the file per call) although the
+     * type IDs were right. Install one default handle for the process and look names up through it. */
+    errno = 0;
+    pol = p_open(NULL, SECPOL_USE_AS_DEFAULT);
+    pol_errno = pol ? 0 : errno;
+    return 0;
 }
 
 static const char *my_type(void)
 {
-    const char *n = p_get_type_name(NULL, p_type_id());
+    const char *n = p_get_type_name(pol, p_type_id());
 
     return n ? n : "unknown";
 }
@@ -72,10 +82,8 @@ static const char *my_type(void)
 /* Diagnostics for the type readback: numeric type ID and whether the default policy file opens. */
 static void diag(const char *who)
 {
-    errno = 0;
-    secpol_file_t *f = p_open(NULL, 0);
-    printf("fc_secpol %s: type_id=%u secpol_open_default=%s errno=%d\n", who, (unsigned)p_type_id(),
-           f ? "ok" : "NULL", f ? 0 : errno);
+    printf("fc_secpol %s: type_id=%u default_handle=%s errno=%d name_via_handle=%s\n", who, (unsigned)p_type_id(),
+           pol ? "ok" : "NULL", pol_errno, my_type());
     fflush(stdout);
 }
 
