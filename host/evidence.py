@@ -36,7 +36,10 @@ agree with each other and with the folder name <suite>-<YYYYmmddTHHMMSSZ>:
     src_blob_mismatches=0, stage_blob_mismatches=0 and src_blob_files of at least 1 (T-01b scope 1);
   - (T-01b scope 4, finding E-01) env.txt qemu_identity is "PINNED sha256=<h> version=<v>" with h and v equal to the
     qemu-system-x86_64 line of locks_dir/host-tools.lock, qemu_version is v, and result.txt qemu_binary_after=OK.
-    A run made with a fake QEMU, even one pinned in some other lock, therefore can't count against the repo's lock.
+    A run made with a fake QEMU, even one pinned in some other lock, therefore can't count against the repo's lock;
+  - (T-01b scope 5, finding E-04) result.txt image_check_before=OK and image_check_after=OK, and image-check.txt
+    lists, both "before launch:" and "after the run:", exactly the manifest's output/ image files with the
+    manifest's hashes (the manifest must list at least one).
 Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every features row taken from it.
 
 CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
@@ -181,8 +184,10 @@ DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", 
 RUN_DIR_RE = re.compile(r"^(?P<suite>[a-z0-9-]+?)-(?P<ts>\d{8}T\d{6}Z)$")
 SUITE_PROFILE = {"boot-test": "hello", "features": "features", "trace": "trace", "secpol": "secpol"}
 EVIDENCE_FILES = ("deploy-manifest.txt", "deploy-manifest.sha256", "env.txt", "commands.txt", "result.txt",
-                  "dumps.txt", "serial.log", "serial-raw.sha256")
+                  "dumps.txt", "serial.log", "serial-raw.sha256", "image-check.txt")
 MANIFEST_BIN_RE = re.compile(r"^([0-9a-f]{64})  stage/bin/(\S+)$")
+MANIFEST_IMAGE_RE = re.compile(r"^([0-9a-f]{64})  (output/\S+)$")
+IMAGE_CHECK_SECTIONS = ("before launch:", "after the run:")
 DUMP_LINE_RE = re.compile(r"^dump /data/crashlab/bin/(\S+): (\d+) B, sha256 ([0-9a-f]{64}), matches manifest: (yes|no)$")
 
 
@@ -294,6 +299,28 @@ def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
                      % ((env.get("qemu_identity"),) + locks["qemu"]))
         if env.get("qemu_version") != locks["qemu"][1]:
             p.append("env.txt qemu_version=%s, the lock pins %s" % (env.get("qemu_version"), locks["qemu"][1]))
+    for key in ("image_check_before", "image_check_after"):
+        if result.get(key) != "OK":
+            p.append("result.txt %s=%s (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)"
+                     % (key, result.get(key)))
+    images = {}
+    for l in lines_of(man_text):
+        m = MANIFEST_IMAGE_RE.match(l)
+        if m:
+            images[m.group(2)] = m.group(1)
+    if not images:
+        p.append("deploy-manifest.txt lists no output/ image file")
+    listed, current = {}, None
+    for l in lines_of(files["image-check.txt"] or ""):
+        if l in IMAGE_CHECK_SECTIONS:
+            current = listed.setdefault(l, {})
+        elif current is not None:
+            parts = l.split("  ", 1)
+            if len(parts) == 2:
+                current[parts[1]] = parts[0]
+    for section in IMAGE_CHECK_SECTIONS:
+        if listed.get(section) != images:
+            p.append("image-check.txt '%s' does not list the manifest's image files with their hashes" % section)
     if result.get("qemu_binary_after") != "OK":
         p.append("result.txt qemu_binary_after=%s (OK needed: the QEMU that ran must still be the pinned one)"
                  % result.get("qemu_binary_after"))

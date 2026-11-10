@@ -12,12 +12,15 @@ fake boot to the serial file and behaves according to FAKE_MODE:
   nodump    end marker only, exit 0 after 1 s
   twodone   dump + end marker twice, exit 0 after 1 s (T-01b scope 3: a program printing its own DONE)
   mutateself  as clean, but appends to its own file first (T-01b scope 4: the QEMU binary changes during a run)
+  mutatekernel  as clean, but appends to its -kernel file while running (T-01b scope 5)
 FAKE_EXEC_LOG, if set, gets one line per execution (its arguments), so tests can tell whether it ran at all.
+FAKE_SEEN_LOG, if set, gets "kernel <path> <sha256>" and "drive <path> <sha256>" for the files it was given.
   noserial  writes nothing to the serial file, exit 1 at once (like QEMU failing to start KVM; fix c)
 FAKE_DUMP_NAME / FAKE_DUMP_FILE name the binary to dump (od -An -tx1 -v format).
 It never creates the monitor socket, so qemu-run.sh's monitor `quit` fails and the kill fallback is exercised.
 """
 
+import hashlib
 import os
 import sys
 import time
@@ -38,6 +41,12 @@ def opt(name):
 with open(opt("-pidfile"), "w") as f:
     f.write(str(os.getpid()))
 mode = os.environ["FAKE_MODE"]
+if os.environ.get("FAKE_SEEN_LOG"):
+    drive = opt("-drive").split("file=", 1)[1].split(",", 1)[0]
+    with open(os.environ["FAKE_SEEN_LOG"], "w") as seen:
+        for kind, path in (("kernel", opt("-kernel")), ("drive", drive)):
+            with open(path, "rb") as f:
+                seen.write("%s %s %s\n" % (kind, path, hashlib.sha256(f.read()).hexdigest()))
 if mode == "mutateself":
     with open(os.path.abspath(__file__), "a") as me:
         me.write("\n# changed while running\n")
@@ -61,8 +70,11 @@ with open(opt("-serial").split("file:", 1)[1], "w", newline="") as f:
     if mode == "twodone":
         f.write("=== CRASHLAB DONE rc=0\r\n")
     f.flush()
+if mode == "mutatekernel":
+    with open(opt("-kernel"), "ab") as k:
+        k.write(b"x")
 
-if mode in ("clean", "baddump", "nodump", "twodone", "mutateself"):
+if mode in ("clean", "baddump", "nodump", "twodone", "mutateself", "mutatekernel"):
     time.sleep(1)
     sys.exit(0)
 if mode == "fastexit":

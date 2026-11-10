@@ -12,11 +12,12 @@ SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "h
 RUN = "boot-test-20261110T030000Z"
 BIN = "9" * 64
 RAW = "8" * 64
+IMG = "7" * 64
 
 
 def files(hello="hello from crashlab: QNX localhost 8.0.0 x86_64", rc=0):
     man = ("profile=hello\nmutant=none\ngit_modified_tracked_files=0\ngit_untracked_target_files=0\nsrc_blob_files=1\n"
-           "src_blob_mismatches=0\nstage_blob_mismatches=0\n%s  stage/bin/hello\n" % BIN)
+           "src_blob_mismatches=0\nstage_blob_mismatches=0\n%s  stage/bin/hello\n%s  output/ifs.bin\n" % (BIN, IMG))
     msha = hashlib.sha256(man.encode()).hexdigest()
     log = ("dump /data/crashlab/bin/hello: 10 B, sha256 %s, matches manifest: yes\r\n=== CRASHLAB BEGIN hello\r\n%s\r\n"
            "=== CRASHLAB END hello rc=%d\r\n=== CRASHLAB DONE rc=%d\r\n" % (BIN, hello, rc, rc))
@@ -24,7 +25,9 @@ def files(hello="hello from crashlab: QNX localhost 8.0.0 x86_64", rc=0):
             "env.txt": "run_id=%s\nsuite=boot-test\nprofile=hello\nmutant=none\naccelerator=tcg\nmanifest_sha256=%s\n"
                        "qemu_version=V\nqemu_identity=PINNED sha256=%s version=V\n" % (RUN, msha, "6" * 64),
             "commands.txt": "make: make boot-test\nqemu-run: host/qemu-run.sh --suite boot-test --timeout 600\n",
-            "result.txt": "status=COMPLETE\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\nqemu_binary_after=OK\n",
+            "result.txt": "status=COMPLETE\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\nqemu_binary_after=OK\n"
+                          "image_check_before=OK\nimage_check_after=OK\n",
+            "image-check.txt": "before launch:\n%s  output/ifs.bin\nafter the run:\n%s  output/ifs.bin\n" % (IMG, IMG),
             "dumps.txt": "raw_serial_log_sha256=%s\noverall=OK\n" % RAW, "serial-raw.sha256": RAW + "  raw\n",
             "serial.log": log}
 

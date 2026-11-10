@@ -1,0 +1,15 @@
+commit: 3007b6d6d00c43cca352189fe53f97434e39a18a
+sha256 32f7bf963a192a032b9f3712f9c61e4bf91957a5b5255f88ec4f8f1f0bd0d6f0  host/qemu-run.sh
+=== a: fake qcc -V appends to build/image/output/ifs.bin before launch
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-01/runs/boot-test-20261110T182749Z
+runner_exit=0 status=COMPLETE
+reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+manifest_ifs_sha256=e7e5fc1dd204111981c769122d90d6ffd71ecb297e6d003578b92ebd0ce5aaed
+build/image/output/ifs.bin now=c1c20ebf940cc50da181c487d20ade5550c0cc1c36dce6084bd0049dbf89b445 (changed: True)
+=== b: the -kernel file is changed while QEMU runs
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-01/runs/boot-test-20261110T182751Z
+runner_exit=0 status=COMPLETE
+reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+kernel given to QEMU: build/image/output/ifs.bin, sha256 at start ca276e6799df2d25303f8a81c509bf721f8534a35bcf6b9c01334574a2f4580a
+manifest_ifs_sha256=ca276e6799df2d25303f8a81c509bf721f8534a35bcf6b9c01334574a2f4580a
+clean after: yes

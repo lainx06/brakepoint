@@ -267,3 +267,49 @@ during a run (INCONCLUSIVE, `qemu_binary_after=CHANGED`); and the tool provenanc
 `timeout`, `sha256sum`, `python3` or `grep` on PATH, or a shell function shadowing `sha256sum`, is refused with
 the tool's name and the reason). Not tested: a tool or folder that is writable but not owned by the invoking user,
 because such a file can't be created inside the sandbox (UNVERIFIED).
+
+## E-04 (scope 5): the image changes after its hash check and the run is still COMPLETE
+
+Driver: `redgreen/e04.sh` (sha256 `aaf2a34573a39f6c4f0713c354d1ebf8fad167621e388acc6006f44aea3f0648`), using the clone's own Scratch harness (fake QEMU).
+(a) Codex's exact step: a fake `qcc`, run by `qemu-run.sh` for `env.txt`, appends one byte to
+`build/image/output/ifs.bin` after the image check and before launch. (b) The same gap during the run: a wrapper
+around the clone's fake QEMU appends one byte to the file it was given as `-kernel`, then hands over to the fake.
+
+Red: `docs/evidence/T-01b/redgreen/e04.sh build/redgreen/old` → `redgreen/e04-red.txt` (sha256
+`4d13a9e3fa281f2e0c08e057acbf9af915e1b3e797db7158e18c176baa0ed310`). qemu-run.sh sha256 `32f7bf963a19…d6f0`.
+```
+=== a: fake qcc -V appends to build/image/output/ifs.bin before launch
+runner_exit=0 status=COMPLETE
+manifest_ifs_sha256=e7e5fc1dd204…aaed
+build/image/output/ifs.bin now=c1c20ebf940c…b445 (changed: True)
+=== b: the -kernel file is changed while QEMU runs
+runner_exit=0 status=COMPLETE
+kernel given to QEMU: build/image/output/ifs.bin, sha256 at start ca276e6799df…580a
+```
+Red reproduced, both ways: QEMU was given the mutable build output itself, and both runs were COMPLETE.
+
+Green: clone tree `01008985800792a1169ac24628f669742ef688c2` (= staged scope-5 index on top of `d52d688`);
+`docs/evidence/T-01b/redgreen/e04.sh build/redgreen/new` → `redgreen/e04-green.txt` (sha256
+`6762ad29074ef79f153ca41d9892f3f2a403bf2891b52f4a67a2bb8ac6d3e6e2`). qemu-run.sh sha256 `a6ecb1d07646…73ab3`.
+```
+=== a: fake qcc -V appends to build/image/output/ifs.bin before launch
+runner_exit=2 status=INCONCLUSIVE
+reason=image copy differs from the manifest before launch; QEMU not started
+image_check_before=MISMATCH
+image_check_after=skipped
+fake qemu boots: 0
+=== b: the -kernel file is changed while QEMU runs
+runner_exit=2 status=INCONCLUSIVE
+reason=image copy changed during the run (see image-check.txt)
+image_check_before=OK
+image_check_after=CHANGED
+kernel given to QEMU: build/run/boot-test-20261110T183157Z/image/output/ifs.bin, sha256 at start c320fa68ee83…2bb3
+manifest_ifs_sha256=c320fa68ee83…2bb3
+```
+Green: (a) the change before launch is caught on the copy, and QEMU never boots. (b) QEMU is given only the run's
+own copy, whose hash at start equals the manifest's; the change during the run is caught by the second hash. Also
+tested (`tests/host/test_qemu_run.py::TestBootTheCopies`): a copied descriptor that names other data files is
+INCONCLUSIVE before launch; QEMU's `-kernel` and `-drive` files are the copies with the manifest's hashes;
+`image-check.txt` lists both sets of hashes; the copies are deleted after the run. The checkers refuse a run whose
+image checks aren't both OK, or whose `image-check.txt` disagrees with the manifest (`tests/host/test_a6_check.py`,
+`tests/host/test_features_table.py`).

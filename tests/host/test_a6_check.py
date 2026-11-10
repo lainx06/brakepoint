@@ -16,6 +16,7 @@ BINS = {"motor_client": "1" * 64, "motor_test": "2" * 64, "sim_motor": "3" * 64}
 RAW = "4" * 64
 EOL = "\r\n"
 QEMU_SHA = "6" * 64
+IMAGES = {"output/ifs.bin": "5" * 64, "output/disk-qemu.vmdk": "a" * 64, "output/disk-qemu": "b" * 64}
 QEMU_VER = "QEMU emulator version 8.2.2 (test)"
 
 
@@ -29,8 +30,14 @@ def manifest(mutant):
              "src_blob %s target/motor/sim_motor.c ok" % ("b" * 40), "src_blob_files=1", "src_blob_mismatches=0",
              "stage_blob %s target/image/autorun.sh stage/autorun.sh ok" % ("c" * 40), "stage_blob_mismatches=0",
              "# sha256, paths relative to build/image/"]
-    lines += ["%s  stage/bin/%s" % (h, b) for b, h in sorted(BINS.items())] + ["%s  output/ifs.bin" % ("5" * 64)]
+    lines += ["%s  stage/bin/%s" % (h, b) for b, h in sorted(BINS.items())]
+    lines += ["%s  %s" % (h, f) for f, h in sorted(IMAGES.items())]
     return "\n".join(lines) + "\n"
+
+
+def image_check():
+    rows = "".join("%s  %s\n" % (h, f) for f, h in sorted(IMAGES.items()))
+    return "before launch:\n%safter the run:\n%s" % (rows, rows)
 
 
 def serial_log(verdicts):
@@ -67,7 +74,8 @@ def good_files(run=RUN, mutant="none", fails=()):
                         "qemu: timeout --kill-after=10 1200 qemu-system-x86_64 -smp 2 -nic none\n" % (make, suite),
         "serial.log": serial_log(verdicts),
         "result.txt": "status=COMPLETE\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n"
-                      "qemu_binary_after=OK\n",
+                      "qemu_binary_after=OK\nimage_check_before=OK\nimage_check_after=OK\n",
+        "image-check.txt": image_check(),
     }
 
 
@@ -296,6 +304,28 @@ class TestA6(unittest.TestCase):
     def test_qemu_binary_must_be_unchanged_after_the_run(self):
         self.assert_fails(with_change("result.txt", "qemu_binary_after=OK", "qemu_binary_after=CHANGED"),
                           "qemu_binary_after=CHANGED", only=True)
+
+    # --- T-01b scope 5 (finding E-04): QEMU must have booted unchanged copies of the checked image ---------------
+    def test_image_checks_must_be_ok(self):
+        for old, new in (("image_check_before=OK", "image_check_before=MISMATCH"),
+                         ("image_check_after=OK", "image_check_after=CHANGED"),
+                         ("image_check_after=OK", "image_check_after=skipped")):
+            with self.subTest(change=new):
+                self.assert_fails(with_change("result.txt", old, new), "result.txt %s" % new, only=True)
+
+    def test_image_check_record_must_match_the_manifest(self):
+        row = "%s  output/ifs.bin\n" % IMAGES["output/ifs.bin"]
+        before, after = image_check().split("after the run:\n")
+        changed = with_change("image-check.txt", before + "after the run:\n" + after,
+                              before + "after the run:\n" + after.replace(row, row.replace("5", "c")))
+        self.assert_fails(changed, "image-check.txt 'after the run:' does not list", only=True)
+        for name, old, new, section in (
+                ("image-check.txt", row, "", "before launch:"),
+                ("image-check.txt", "after the run:\n", "", "after the run:"),
+                ("deploy-manifest.txt", "%s  output/disk-qemu\n" % IMAGES["output/disk-qemu"], "", "before launch:")):
+            with self.subTest(file=name, section=section, new=new):
+                self.assert_fails(with_change(name, old, new),
+                                  "image-check.txt '%s' does not list the manifest's image files" % section)
 
     def test_missing_or_bad_host_tools_lock_fails(self):
         c = Case({RUN: good_files()})

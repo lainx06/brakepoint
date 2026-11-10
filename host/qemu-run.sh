@@ -34,6 +34,12 @@
 #     (not a shell function) that, together with its folder, the invoking user neither owns nor can write. The
 #     shebang is /bin/bash, so PATH doesn't choose the interpreter either. qcc and the SDP tools are run only to
 #     record their versions in env.txt.
+#   - T-01b scope 5 (finding E-04): QEMU boots copies of exactly the files that were checked. After env.txt and
+#     commands.txt are written (the last step that runs a non-system tool, `qcc -V`), the image files are copied into
+#     the run's scratch folder, the copied descriptor must name the same extents, and the copies must match the
+#     manifest; only then does QEMU start, with -kernel and -drive on the copies. After QEMU exits the copies are
+#     hashed again. A mismatch before launch (QEMU not started) or after the run makes the run INCONCLUSIVE.
+#     image-check.txt records both sets of hashes; the copies are deleted when the script exits.
 #   - Nothing reads ~/.qnx. $HOME is replaced by ~ in every recorded file.
 #
 # Test hooks (R19):
@@ -202,14 +208,16 @@ mkdir -p "$run_dir/tmp"
 serial_log=$run_dir/serial.log
 mon_sock=$run_dir/mon.sock
 qemu_pidfile=$run_dir/qemu.pid
+img_copy=$run_dir/image          # T-01b scope 5: QEMU boots these copies, never build/image/output itself
+repo_root=$(pwd)
 
 # QEMU's snapshot overlay goes in TMPDIR: keep it inside this run's scratch dir.
 export TMPDIR
 TMPDIR="$(pwd)/$run_dir/tmp"
 
 qemu_cmd=("$qemu_bin" -smp 2 -m 1G "${accel_args[@]}"
-  -drive "file=$IMAGE_OUT/disk-qemu.vmdk,format=vmdk,if=ide,id=drv0,snapshot=on"
-  -kernel "$IMAGE_OUT/ifs.bin"
+  -drive "file=$img_copy/output/disk-qemu.vmdk,format=vmdk,if=ide,id=drv0,snapshot=on"
+  -kernel "$img_copy/output/ifs.bin"
   -nic none
   -no-reboot
   -pidfile "$qemu_pidfile"
@@ -327,14 +335,43 @@ cleanup() {
     wait_gone 15 || { kill_by_pidfile; wait_gone 10 || kill "$tpid" 2>/dev/null || true; }
   fi
   rm -f "$ACTIVE"
-  rm -rf "$run_dir/tmp"
+  rm -rf "$run_dir/tmp" "$img_copy"
 }
 trap cleanup EXIT
 trap 'exit 2' INT TERM
 
+# --- T-01b scope 5 (E-04): copy the checked files, check the copies, boot only the copies ----------------------
+check_copies() {   # 0 if every copied image file matches its manifest line
+  ( cd "$img_copy" && printf '%s' "$image_lines" | sha256sum --check --quiet --strict - ) >/dev/null 2>&1
+}
+list_copies() {
+  ( cd "$img_copy" && for f in "${image_files[@]}"; do
+      if [ -f "$f" ]; then sha256sum "$f"; else echo "missing  $f"; fi
+    done )
+}
+image_check_before=MISMATCH image_check_after=skipped image_problem=''
+mkdir -p "$img_copy/output"
+for f in "${image_files[@]}"; do
+  cp --sparse=always "build/image/$f" "$img_copy/$f" || image_problem="could not copy build/image/$f"
+done
+if [ -z "$image_problem" ]; then
+  copy_extents=$(cd "$img_copy" && python3 -I "$repo_root/host/vmdk_extents.py" output/disk-qemu.vmdk 2>&1) \
+    || copy_extents="(descriptor check failed: $copy_extents)"
+  if [ "$copy_extents" != "$extents" ]; then
+    image_problem="the copied disk descriptor names other files ($(printf '%s' "$copy_extents" | tr '\n' ' '))"
+  elif check_copies; then
+    image_check_before=OK
+  else
+    image_problem="image copy differs from the manifest before launch"
+  fi
+fi
+{ echo "before launch:"; list_copies; } > "$run_dir/image-check.txt"
+
 # --- run ----------------------------------------------------------------------------------------------------
 how='' qrc=0
-if [ "$mode" = interactive ]; then
+if [ "$image_check_before" != OK ]; then
+  how=not-started qrc=not-run
+elif [ "$mode" = interactive ]; then
   echo "$$" > "$ACTIVE"
   echo "qemu-run: interactive console; leave with Ctrl-a x (timeout ${timeout_s}s)"
   timeout --foreground --kill-after=10 "$timeout_s" "${qemu_cmd[@]}" || qrc=$?
@@ -377,6 +414,12 @@ else
   fi
 fi
 
+# --- T-01b scope 5: the copies QEMU booted must still be the checked files -------------------------------------
+if [ "$image_check_before" = OK ]; then
+  if check_copies; then image_check_after=OK; else image_check_after=CHANGED; fi
+  { echo "after the run:"; list_copies; } >> "$run_dir/image-check.txt"
+fi
+
 # --- T-01b scope 4: the QEMU binary that ran must still be the pinned one -------------------------------------
 qemu_binary_after=CHANGED
 [ "$(sha256sum "$qemu_bin" 2>/dev/null | cut -d' ' -f1)" = "$qemu_sha" ] && qemu_binary_after=OK
@@ -391,7 +434,9 @@ fi
 
 # --- result and evidence ------------------------------------------------------------------------------------
 status=INCONCLUSIVE reason=''
-if [ ! -s "$serial_log" ]; then
+if [ "$image_check_before" != OK ]; then
+  reason="$image_problem; QEMU not started"
+elif [ ! -s "$serial_log" ]; then
   reason='empty serial log'
 elif [ "$mode" = interactive ]; then
   status=INTERACTIVE reason='interactive session; not test evidence'
@@ -403,6 +448,8 @@ elif [ "$dump_rc" != 0 ]; then
   reason="deployed-binary dump check failed (rc=$dump_rc, see dumps.txt)"
 elif [ "$qemu_binary_after" != OK ]; then
   reason="the QEMU binary changed during the run (its sha256 is no longer the pinned $qemu_sha)"
+elif [ "$image_check_after" != OK ]; then
+  reason="image copy changed during the run (see image-check.txt)"
 else
   status=COMPLETE reason='end marker seen; guest shut QEMU down; all dumps match the manifest'
 fi
@@ -413,10 +460,12 @@ fi
   echo "qemu_exit=$qrc"
   echo "dump_check_rc=$dump_rc"
   echo "qemu_binary_after=$qemu_binary_after"
+  echo "image_check_before=$image_check_before"
+  echo "image_check_after=$image_check_after"
 } > "$run_dir/result.txt"
 
 mkdir -p "$ev_dir"
-for f in env.txt commands.txt result.txt deploy-manifest.txt qemu.stdout dumps.txt; do
+for f in env.txt commands.txt result.txt deploy-manifest.txt qemu.stdout dumps.txt image-check.txt; do
   [ -e "$run_dir/$f" ] && scrub < "$run_dir/$f" > "$ev_dir/$f"
 done
 # R22: commit the condensed log only; the raw log stays in build/ and its hash is recorded.

@@ -43,6 +43,7 @@ def rest(start=1):
 
 BIN_SHA = "9" * 64
 RAW_SHA = "8" * 64
+IMG_SHA = "7" * 64
 # The default locks are the repo's (docs/evidence/T-01); the fixture's QEMU identity is the one the real lock pins.
 with open(os.path.join(HOST_DIR, "..", "docs", "evidence", "T-01", "host-tools.lock"), encoding="utf-8") as _f:
     QEMU_LINE = [l for l in _f.read().splitlines() if l.startswith("qemu-system-x86_64 ")][0]
@@ -71,11 +72,13 @@ class Runs:
         os.makedirs(path)
         man = ("profile=%s\nmutant=none\ngit_commit=%s\ngit_modified_tracked_files=0\ngit_untracked_target_files=0\n"
                "src_blob_files=1\nsrc_blob_mismatches=0\nstage_blob_mismatches=0\n# sha256\n%s  stage/bin/fc_x\n"
-               % (profile, "a" * 40, BIN_SHA))
+               "%s  output/ifs.bin\n" % (profile, "a" * 40, BIN_SHA, IMG_SHA))
         files = {"serial.log": "dump /data/crashlab/bin/fc_x: 10 B, sha256 %s, matches manifest: yes\r\n%s"
                                % (BIN_SHA, log),
                  "result.txt": "status=%s\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n"
-                               "qemu_binary_after=OK\n" % status,
+                               "qemu_binary_after=OK\nimage_check_before=OK\nimage_check_after=OK\n" % status,
+                 "image-check.txt": "before launch:\n%s  output/ifs.bin\nafter the run:\n%s  output/ifs.bin\n"
+                                    % (IMG_SHA, IMG_SHA),
                  "dumps.txt": "raw_serial_log_sha256=%s\ndump fc_x: yes\noverall=%s\n" % (RAW_SHA, dumps),
                  "serial-raw.sha256": "%s  raw serial log\n" % RAW_SHA,
                  "deploy-manifest.txt": man,
@@ -234,7 +237,10 @@ class TestRows(unittest.TestCase):
                  # T-01b scope 4: a run of an unpinned or differently pinned QEMU gives no row
                  ("env.txt", "qemu_identity=PINNED", "qemu_identity=UNPINNED-TEST", "qemu_identity=UNPINNED-TEST"),
                  ("env.txt", "sha256=" + QEMU_SHA, "sha256=" + "0" * 64, "the lock pins"),
-                 ("result.txt", "qemu_binary_after=OK", "qemu_binary_after=CHANGED", "qemu_binary_after=CHANGED"))
+                 ("result.txt", "qemu_binary_after=OK", "qemu_binary_after=CHANGED", "qemu_binary_after=CHANGED"),
+                 # T-01b scope 5: a run whose booted copies changed, or weren't checked, gives no row
+                 ("result.txt", "image_check_after=OK", "image_check_after=CHANGED", "image_check_after=CHANGED"),
+                 ("image-check.txt", "after the run:\n" + IMG_SHA, "after the run:\n" + "0" * 64, "after the run:"))
         for name, old, new, needle in cases:
             with self.subTest(file=name, change=new):
                 if old is None:      # a stale manifest hash record: edit the manifest, keep the old records

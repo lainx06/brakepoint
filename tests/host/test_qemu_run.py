@@ -612,6 +612,74 @@ class TestToolProvenance(QemuRunTestCase):
             self.assertEqual(f.readline(), "#!/bin/bash\n")
 
 
+class TestBootTheCopies(QemuRunTestCase):
+    """T-01b scope 5 (finding E-04): QEMU boots copies of exactly the checked files; any change is INCONCLUSIVE."""
+
+    def manifest_hashes(self):
+        out = {}
+        for line in open(os.path.join(self.s.repo, "build", "deploy-manifest.txt"), encoding="utf-8"):
+            parts = line.split()
+            if len(parts) == 2 and parts[1].startswith("output/"):
+                out[parts[1]] = parts[0]
+        return out
+
+    def test_codex_e04_image_changed_before_launch_is_inconclusive(self):
+        img = os.path.join(self.s.repo, "build", "image", "output", "ifs.bin")
+        self.s.install_tool("qcc", "#!/bin/sh\nprintf x >> \"$CRASHLAB_MUTATE\"\necho fake-qcc-mutated-image\n")
+        rc, out, ev = self.s.run("clean", extra_env={"CRASHLAB_MUTATE": img})
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["image_check_before"], r["image_check_after"], r["stopped_by"]),
+                         ("INCONCLUSIVE", "MISMATCH", "skipped", "not-started"))
+        self.assertIn("image copy differs from the manifest before launch; QEMU not started", r["reason"])
+        self.assertEqual(self.s.executions(), ["--version"])      # never booted
+        self.assertIn("before launch:", open(os.path.join(ev, "image-check.txt")).read())
+        self.assert_no_leftovers()
+
+    def test_kernel_changed_during_the_run_is_inconclusive(self):
+        rc, out, ev = self.s.run("mutatekernel")
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["image_check_before"], r["image_check_after"]),
+                         ("INCONCLUSIVE", "OK", "CHANGED"))
+        self.assertIn("image copy changed during the run", r["reason"])
+        # the original image was never touched: only the copy QEMU was given changed
+        self.assertEqual(sha256(open(os.path.join(self.s.repo, "build", "image", "output", "ifs.bin"), "rb").read()),
+                         self.manifest_hashes()["output/ifs.bin"])
+
+    def test_qemu_is_given_only_checked_copies(self):
+        seen = os.path.join(self.s.root, "seen")
+        rc, out, ev = self.s.run("clean", extra_env={"FAKE_SEEN_LOG": seen})
+        self.assertEqual(rc, 0, out)
+        run_id = os.path.basename(ev)
+        got = {l.split()[0]: l.split()[1:] for l in open(seen).read().splitlines()}
+        want = self.manifest_hashes()
+        self.assertEqual(got["kernel"], ["build/run/%s/image/output/ifs.bin" % run_id, want["output/ifs.bin"]])
+        self.assertEqual(got["drive"], ["build/run/%s/image/output/disk-qemu.vmdk" % run_id,
+                                        want["output/disk-qemu.vmdk"]])
+        r = self.result(ev)
+        self.assertEqual((r["image_check_before"], r["image_check_after"]), ("OK", "OK"))
+        check = open(os.path.join(ev, "image-check.txt"), encoding="utf-8").read()
+        for section in ("before launch:", "after the run:"):
+            self.assertIn(section, check)
+        for f, h in want.items():
+            self.assertEqual(check.count("%s  %s" % (h, f)), 2, check)
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, "build", "run", run_id, "image")))   # deleted
+
+    def test_copied_descriptor_naming_other_files_is_inconclusive(self):
+        out_dir = os.path.join(self.s.repo, "build", "image", "output")
+        with open(os.path.join(out_dir, "disk-other"), "wb") as f:
+            f.write(b"\0" * 16 * 512)
+        # after the early check, a fake qcc points the descriptor at another data file
+        self.s.install_tool("qcc", "#!/bin/sh\nsed -i 's/\"disk-qemu\"/\"disk-other\"/' \"$CRASHLAB_DESC\"\necho q\n")
+        rc, out, ev = self.s.run("clean", extra_env={"CRASHLAB_DESC": os.path.join(out_dir, "disk-qemu.vmdk")})
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["image_check_before"]), ("INCONCLUSIVE", "MISMATCH"))
+        self.assertIn("the copied disk descriptor names other files", r["reason"])
+        self.assertEqual(self.s.executions(), ["--version"])
+
+
 class TestCardLocks(unittest.TestCase):
     """T-01b scope 4: the real repo's host-tools lock is well formed (its values are checked in redgreen.md, not here,
     so a QEMU update can't fail host-test on a second clone)."""

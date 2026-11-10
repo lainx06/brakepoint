@@ -1,0 +1,20 @@
+commit: 983cad0b7e33efcf76faebb352c82a0883599e6b
+sha256 a6ecb1d0764683f96ec6f83ea274af23ec3d00e4a8c5a1f9d9879197b5773ab3  host/qemu-run.sh
+=== a: fake qcc -V appends to build/image/output/ifs.bin before launch
+qemu-run: INCONCLUSIVE (image copy differs from the manifest before launch; QEMU not started); evidence in docs/evidence/T-01b/runs/boot-test-20261110T183157Z
+runner_exit=2 status=INCONCLUSIVE
+reason=image copy differs from the manifest before launch; QEMU not started
+image_check_before=MISMATCH
+image_check_after=skipped
+manifest_ifs_sha256=c7ccad1be68257e3cf638ff3075c4c3c88f2c6891b7efecee888d7a7caa33d31
+build/image/output/ifs.bin now=19ac80ec9b7f5c8cbdfdaa5126a155bc12695cc51a96f6a9ade788e44532cdf4 (changed: True)
+fake qemu boots: 0
+=== b: the -kernel file is changed while QEMU runs
+qemu-run: INCONCLUSIVE (image copy changed during the run (see image-check.txt)); evidence in docs/evidence/T-01b/runs/boot-test-20261110T183157Z
+runner_exit=2 status=INCONCLUSIVE
+reason=image copy changed during the run (see image-check.txt)
+image_check_before=OK
+image_check_after=CHANGED
+kernel given to QEMU: build/run/boot-test-20261110T183157Z/image/output/ifs.bin, sha256 at start c320fa68ee8361e95e35c9172bfb42ced318c7b0ad786f86e903c627c5fd2bb3
+manifest_ifs_sha256=c320fa68ee8361e95e35c9172bfb42ced318c7b0ad786f86e903c627c5fd2bb3
+clean after: yes
