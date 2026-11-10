@@ -56,6 +56,29 @@ case "$PROFILE" in
             [ "$r" -eq 0 ] || rc=1
         done
         ;;
+    secpol)
+        # Step 5: security policy check (secpol profile image only, R8). In open mode (policy generation) the
+        # generated rules are printed afterwards, between non-DUMP markers, to build the secure-mode policy.
+        echo "=== CRASHLAB BEGIN fc_secpol"
+        "$D/bin/fc_secpol"
+        rc=$?
+        echo "=== CRASHLAB END fc_secpol rc=$rc"
+        if [ -e /dev/secpolgenerate/policy ]; then
+            echo "=== CRASHLAB BEGIN secpol_generated_policy"
+            cat /dev/secpolgenerate/policy
+            echo "=== CRASHLAB END secpol_generated_policy rc=$?"
+            echo "=== CRASHLAB BEGIN secpol_generated_errors"
+            cat /dev/secpolgenerate/errors
+            echo "=== CRASHLAB END secpol_generated_errors rc=$?"
+        fi
+        ;;
+    trace)
+        # Step 5: a short kernel trace (tracelogger) decoded on the target (traceprinter, if the image has it).
+        echo "=== CRASHLAB BEGIN fc_trace"
+        "$D/bin/fc_trace"
+        rc=$?
+        echo "=== CRASHLAB END fc_trace rc=$rc"
+        ;;
     tests)
         # The step-4 tests (plan §6.1). motor_test starts a fresh sim_motor for each test itself.
         echo "=== CRASHLAB BEGIN motor_test"

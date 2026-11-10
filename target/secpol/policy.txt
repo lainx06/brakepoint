@@ -1,0 +1,11 @@
+# T-01 security-policy check, base policy for pass 1 (--secpol=open).
+# In open mode every process is unconstrained and secpolgenerate records the rules the system uses
+# (/dev/secpolgenerate/policy). Pass 2 builds a secure-mode image from that record, minus the rogue type's write
+# permission on the guarded device. Written for this project; syntax from the QNX 8.0 "Security policy language" page.
+
+# Permission checked by target/features/fc_secpol.c's resource manager (/dev/fc/guarded) on open for writing.
+class fc_guard { write };
+
+type fc_guard_t;      # the guarded resource manager
+type fc_allowed_t;    # a client that may write
+type fc_rogue_t;      # a client that must not write

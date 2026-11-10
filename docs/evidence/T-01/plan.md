@@ -127,6 +127,21 @@ close.
   R23 latitude continues for MKQNXIMAGE_ARGS, snippet formats and autorun.sh; other Makefile recipe or
   qemu-run.sh changes need the lead's review first; doc links www.qnx.com only (R12).
 
+Lead review of 8dd855d: M3, M4 and the mutation run accepted; A3, A4, A6 PASS confirmed from the committed evidence;
+the FAIL-vs-INCONCLUSIVE rule and the EXPIRED-first validation order accepted. Lead notes for T-02 (nothing done
+about them in T-01): L1 the motor channel uses default priority inheritance, so it can run at a low-priority
+client's priority while handling its write (T-02: _NTO_CHF_FIXED_PRIORITY plus a busy-loop test); L2 build path
+changes binaries (T-02: -ffile-prefix-map); L3 IDLE status keeps the previous writer's last_accept_ns.
+
+- **R26** host/serial_dump.py, host/vmdk_extents.py, host/a6_check.py and host/features_table.py are part of the
+  evidence chain. Like the Makefile and qemu-run.sh, any change to them needs the lead's review before the next
+  unsandboxed run.
+  - Builder plan for M5/M6: every M5 unsandboxed run happens before any change to these files; a change to
+    `features_table.py` for the step-5 rows comes in M6, after the last run, and is listed for review.
+- Lead's M5 notes: keep the trace small (short duration or filters); a decode by the target's traceprinter, printed
+  to serial, is enough for PASS; trace data must not use the DUMP markers; a box that runs out is NOT AVAILABLE with
+  exactly what's missing and what was tried.
+
 ### Timing assumption list (every timing result, R24/R25)
 In emulation, under these assumptions: QEMU 8.2.2, TCG (`-accel tcg -cpu max`), TCG CPU model lacks PCID (kernel
 warning at boot), 2 vCPUs, 1 GiB, WSL2 host (Windows 11 build 26200, Ryzen 7 7800X3D), one run unless stated,

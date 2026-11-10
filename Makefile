@@ -36,8 +36,8 @@ GROUPS    := hello features motor tests
 QCC       := qcc
 QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
 
-# R8: security policies only in the secpol profile image. The mode is settled in M5 (any change is shown as a diff).
-SECPOL_MODE := develop
+# R8: security policies only in the secpol profile image. M5 pass 1: open (policy generation); pass 2: secure.
+SECPOL_MODE := open
 ifeq ($(PROFILE),secpol)
   SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
 else
