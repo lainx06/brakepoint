@@ -1,0 +1,106 @@
+commit: 187a1bbd4b2ebf790ab343242c0af5cee703f9f1
+sha256 6480fe9bb9e49da1a65f7ee771722740305261f637cf610b3c381ae7ea831444  host/a6_check.py
+sha256 6b8618bcb37186c38baaf3b74c3d164cdae3ccc0dee22be3a4d9836f4047de01  host/features_table.py
+sha256 b2451fd3046a999d8c0605adb42e6fbe357a7d2df70cb4fc58d80ddb9ad34f15  host/evidence.py
+run folders in docs/evidence/T-01b/runs: 15
+CHECK FAIL  14 run folders (2 red, 12 green and regression) (got '15', expected '14')
+
+## A6 checker on every T-01b run (acceptance run plus mutant runs, record only)
+$ python3 -I host/a6_check.py docs/evidence/T-01b/runs
+A6 PASS run=target-test-20261110T200738Z (acceptance)
+A6 PASS run=target-test-20261110T211922Z (acceptance)
+A6 PASS run=target-test-m1-20261110T195952Z (mutant m1, record only)
+A6 PASS run=target-test-m2-20261110T200108Z (mutant m2, record only)
+A6 PASS run=target-test-m3-20261110T200216Z (mutant m3, record only)
+A6 PASS run=target-test-m4-20261110T200319Z (mutant m4, record only)
+A6 PASS run=target-test-m5-20261110T200426Z (mutant m5, record only)
+A6 PASS run=target-test-m6-20261110T195352Z (mutant m6, record only)
+A6 PASS run=target-test-m6-20261110T200529Z (mutant m6, record only)
+A6 PASS run=target-test-m7-20261110T195510Z (mutant m7, record only)
+A6 PASS run=target-test-m7-20261110T200631Z (mutant m7, record only)
+A6 PASS (11 run(s) checked, 0 failed)
+rc=0
+CHECK PASS  a6_check exit 0
+CHECK FAIL  exactly one acceptance run (got '2', expected '1')
+
+## evidence.py check-run on every run (A1 conditions included for boot-test)
+PASS run=boot-test-20261110T201154Z (0 problem(s))
+PASS run=features-20261110T200839Z (0 problem(s))
+PASS run=secpol-20261110T200947Z (0 problem(s))
+PASS run=target-test-20261110T200738Z (0 problem(s))
+PASS run=target-test-20261110T211922Z (0 problem(s))
+PASS run=target-test-m1-20261110T195952Z (0 problem(s))
+PASS run=target-test-m2-20261110T200108Z (0 problem(s))
+PASS run=target-test-m3-20261110T200216Z (0 problem(s))
+PASS run=target-test-m4-20261110T200319Z (0 problem(s))
+PASS run=target-test-m5-20261110T200426Z (0 problem(s))
+PASS run=target-test-m6-20261110T195352Z (0 problem(s))
+PASS run=target-test-m6-20261110T200529Z (0 problem(s))
+PASS run=target-test-m7-20261110T195510Z (0 problem(s))
+PASS run=target-test-m7-20261110T200631Z (0 problem(s))
+PASS run=trace-20261110T201045Z (0 problem(s))
+CHECK PASS  check-run PASS on every run
+
+## A3: the regression runs
+CHECK PASS  target-test-20261110T211922Z status=COMPLETE
+CHECK PASS  features-20261110T200839Z status=COMPLETE
+CHECK PASS  secpol-20261110T200947Z status=COMPLETE
+CHECK PASS  trace-20261110T201045Z status=COMPLETE
+CHECK PASS  boot-test-20261110T201154Z status=COMPLETE
+CHECK PASS  target-test: TESTS total=15 pass=15 fail=0 inconclusive=0
+EXPIRY_TRIALS measured=20/20 min_ms=100.864 median_ms=103.804 max_ms=104.216 window_ms=[100,120]
+TRIAL T07 n=1 motor_ms=100.864 client_ms=101.827
+TRIAL T07 n=2 motor_ms=102.166 client_ms=102.186
+TRIAL T07 n=3 motor_ms=103.819 client_ms=103.903
+TRIAL T07 n=4 motor_ms=104.216 client_ms=104.294
+TRIAL T07 n=5 motor_ms=104.143 client_ms=104.242
+TRIAL T07 n=6 motor_ms=104.142 client_ms=106.032
+TRIAL T07 n=7 motor_ms=102.296 client_ms=103.419
+TRIAL T07 n=8 motor_ms=102.931 client_ms=103.974
+TRIAL T07 n=9 motor_ms=102.732 client_ms=103.771
+TRIAL T07 n=10 motor_ms=102.557 client_ms=103.592
+TRIAL T07 n=11 motor_ms=103.186 client_ms=104.209
+TRIAL T07 n=12 motor_ms=103.788 client_ms=103.851
+TRIAL T07 n=13 motor_ms=103.890 client_ms=104.001
+TRIAL T07 n=14 motor_ms=104.126 client_ms=104.156
+TRIAL T07 n=15 motor_ms=103.838 client_ms=103.885
+TRIAL T07 n=16 motor_ms=104.123 client_ms=106.097
+TRIAL T07 n=17 motor_ms=101.667 client_ms=101.782
+TRIAL T07 n=18 motor_ms=103.547 client_ms=103.642
+TRIAL T07 n=19 motor_ms=104.040 client_ms=104.135
+TRIAL T07 n=20 motor_ms=104.031 client_ms=104.113
+CHECK PASS  target-test: 20 expiry trials
+CHECK PASS  target-test: all 20 trials within [100, 120] ms (motor clock)
+$ python3 -I host/features_table.py docs/evidence/T-01b/runs/features-20261110T200839Z docs/evidence/T-01b/runs/secpol-20261110T200947Z docs/evidence/T-01b/runs/trace-20261110T201045Z
+rc=0
+CHECK PASS  features_table exit 0
+CHECK PASS  features_table: 9 PASS rows
+CHECK PASS  features_table: no other verdict
+
+## A2: mutants (green runs at the T06/T08 commit; red runs at the commit before it)
+m1 target-test-m1-20261110T195952Z built_at=a49a0b6 TESTS total=15 pass=8 fail=7 inconclusive=0 FAIL: T05 T07 T08 T09 T10 T13 T14 
+m2 target-test-m2-20261110T200108Z built_at=a49a0b6 TESTS total=15 pass=14 fail=1 inconclusive=0 FAIL: T05 
+m3 target-test-m3-20261110T200216Z built_at=a49a0b6 TESTS total=15 pass=12 fail=3 inconclusive=0 FAIL: T04 T05 T14 
+m4 target-test-m4-20261110T200319Z built_at=a49a0b6 TESTS total=15 pass=13 fail=2 inconclusive=0 FAIL: T06 T09 
+m5 target-test-m5-20261110T200426Z built_at=a49a0b6 TESTS total=15 pass=13 fail=2 inconclusive=0 FAIL: T08 T13 
+m6 target-test-m6-20261110T195352Z built_at=2ad70ac TESTS total=15 pass=15 fail=0 inconclusive=0 FAIL: none
+m6 target-test-m6-20261110T200529Z built_at=a49a0b6 TESTS total=15 pass=14 fail=1 inconclusive=0 FAIL: T06 
+m7 target-test-m7-20261110T195510Z built_at=2ad70ac TESTS total=15 pass=15 fail=0 inconclusive=0 FAIL: none
+m7 target-test-m7-20261110T200631Z built_at=a49a0b6 TESTS total=15 pass=14 fail=1 inconclusive=0 FAIL: T08 
+
+## A5 of the card: motor and device contract unchanged since 3007b6d
+target/motor/sim_motor.c: bytes at 3007b6d=9910, in the work tree=9910
+docs/device-contract.md: bytes at 3007b6d=9095, in the work tree=9095
+$ git diff 3007b6d -- target/motor/sim_motor.c docs/device-contract.md | wc -c
+0
+CHECK PASS  git diff 3007b6d -- target/motor/sim_motor.c docs/device-contract.md is empty
+$ git diff --stat 3007b6d -- target/
+ target/tests/motor_test.c | 111 +++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 94 insertions(+), 17 deletions(-)
+
+## Recorded, not acceptance: sim_motor binary, T-01 reference run against T-01b (same source, path, flags)
+target-test-20261110T020917Z: b7c8106b57ef0bb2abc6602f170a6814d17edf9f5311ef966b480c0cb1a2ad68  stage/bin/sim_motor
+target-test-20261110T211922Z: b7c8106b57ef0bb2abc6602f170a6814d17edf9f5311ef966b480c0cb1a2ad68  stage/bin/sim_motor
+sim_motor whole-file sha256 equal: yes
+
+acceptance checks: FAIL
