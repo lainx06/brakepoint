@@ -1,0 +1,8 @@
+commit: 3007b6d6d00c43cca352189fe53f97434e39a18a
+sha256 5d00246377d79b5472b3ee933cdc2d8fac58aa4a1c69b6acbc9b1ce4d6c1b36b  host/features_table.py
+source run: docs/evidence/T-01/runs/features-20261110T010410Z
+forged lines 45-50 of serial.log (6 original lines replaced by 6)
+features_table_exit=3
+| Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `no complete BEGIN/END section for fc_resmgr` | `runs/forged-features-run` (profile features, manifest d188c3c9efa2)
+| Message passing (MsgSend/MsgReceive/MsgReply) and pulses | PASS | `reason=forged_by_fc_resmgr reply_ok=no pulse_rcvid=-1` | `runs/forged-features-run` (profile features, manifest d188c3c9efa2)
+clean after: yes

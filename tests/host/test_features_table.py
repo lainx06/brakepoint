@@ -31,6 +31,15 @@ def all_pass_log(profile="features"):
     return "boot noise\r\n" + "".join(section(p, f) for p, f in PROGS[profile]) + "=== CRASHLAB DONE rc=0\r\n"
 
 
+def log_of(*parts):
+    """A complete log around the given text: T-01b scope 3 requires exactly one DONE line (host/evidence.py)."""
+    return "boot noise\r\n" + "".join(parts) + "=== CRASHLAB DONE rc=0\r\n"
+
+
+def rest(start=1):
+    return [section(p, f) for p, f in FEAT[start:]]
+
+
 class Runs:
     """Temporary run folders; add() returns the folder path."""
 
@@ -77,13 +86,12 @@ class TestRows(unittest.TestCase):
         self.assertEqual(rows[0][5], "profile features, manifest abcdef012345")
 
     def test_fail_and_not_available_are_kept(self):
-        log = section(*FEAT[0], verdict="FAIL") + section(*FEAT[1], verdict="NOT_AVAILABLE") + \
-            "".join(section(p, f) for p, f in FEAT[2:])
+        log = log_of(section(*FEAT[0], verdict="FAIL"), section(*FEAT[1], verdict="NOT_AVAILABLE"), *rest(2))
         v, _ = self.verdicts(log)
         self.assertEqual(v[:3], ["FAIL", "NOT_AVAILABLE", "PASS"])
 
     def test_missing_section_is_inconclusive(self):
-        v, detail = self.verdicts("".join(section(p, f) for p, f in FEAT[1:]))
+        v, detail = self.verdicts(log_of(*rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("no complete BEGIN/END", detail[0])
 
@@ -92,28 +100,79 @@ class TestRows(unittest.TestCase):
         self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
 
     def test_no_feature_line_is_inconclusive(self):
-        v, detail = self.verdicts(section(*FEAT[0], feature_lines=0) + "".join(section(p, f) for p, f in FEAT[1:]))
+        v, detail = self.verdicts(log_of(section(*FEAT[0], feature_lines=0), *rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("0 FEATURE lines", detail[0])
 
     def test_two_feature_lines_are_inconclusive(self):
-        v, _ = self.verdicts(section(*FEAT[0], feature_lines=2) + "".join(section(p, f) for p, f in FEAT[1:]))
+        v, _ = self.verdicts(log_of(section(*FEAT[0], feature_lines=2), *rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")
 
     def test_wrong_id_is_inconclusive(self):
-        v, detail = self.verdicts(section(FEAT[0][0], "something_else") + "".join(section(p, f) for p, f in FEAT[1:]))
+        v, detail = self.verdicts(log_of(section(FEAT[0][0], "something_else"), *rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("expected %s" % FEAT[0][1], detail[0])
 
     def test_pass_with_nonzero_exit_is_inconclusive(self):
-        v, detail = self.verdicts(section(*FEAT[0], verdict="PASS", rc=1) + "".join(section(p, f) for p, f in FEAT[1:]))
+        v, detail = self.verdicts(log_of(section(*FEAT[0], verdict="PASS", rc=1), *rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("exit code 1", detail[0])
 
     def test_feature_line_outside_its_section_does_not_count(self):
-        log = "FEATURE %s PASS reason=stray\r\n" % FEAT[0][1] + "".join(section(p, f) for p, f in FEAT[1:])
-        v, _ = self.verdicts(log)
+        log = log_of("FEATURE %s PASS reason=stray\r\n" % FEAT[0][1], *rest())
+        v, detail = self.verdicts(log)
         self.assertEqual(v[0], "INCONCLUSIVE")
+        self.assertIn("outside any section", detail[0])
+
+    # T-01b scope 3 (finding E-05): marker forgery makes the affected rows INCONCLUSIVE
+    def test_codex_e05_nested_markers(self):
+        forged = ("=== CRASHLAB BEGIN fc_resmgr\r\n"
+                  "FEATURE resmgr PASS reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes\r\n"
+                  "=== CRASHLAB BEGIN fc_msgpass\r\n"
+                  "FEATURE msgpass PASS reason=forged_by_fc_resmgr reply_ok=no pulse_rcvid=-1\r\n"
+                  "=== CRASHLAB END fc_msgpass rc=0\r\n"
+                  "=== CRASHLAB END fc_resmgr rc=1\r\n")
+        v, detail = self.verdicts(log_of(forged, *rest(2)))
+        self.assertEqual(v[:2], ["INCONCLUSIVE", "INCONCLUSIVE"])
+        self.assertEqual(v[2:], ["PASS"] * (len(FEAT) - 2))
+        for d in detail[:2]:
+            self.assertIn("BEGIN fc_msgpass inside open section fc_resmgr", d)
+        self.assertIn("END fc_resmgr with no section open", detail[0])
+
+    def test_end_that_does_not_match_makes_both_inconclusive(self):
+        bad = "=== CRASHLAB BEGIN %s\r\nFEATURE %s PASS reason=x\r\n=== CRASHLAB END %s rc=0\r\n" % (
+            FEAT[0][0], FEAT[0][1], FEAT[1][0])
+        v, detail = self.verdicts(log_of(bad, *rest(2)))
+        self.assertEqual(v[:2], ["INCONCLUSIVE", "INCONCLUSIVE"])
+        self.assertIn("does not match open section %s" % FEAT[0][0], detail[1])
+
+    def test_feature_line_in_another_programs_section_makes_both_inconclusive(self):
+        host = section(FEAT[0][0], FEAT[0][1], extra="k=v\r\nFEATURE %s PASS reason=planted" % FEAT[1][1])
+        v, detail = self.verdicts(log_of(host, *rest()))
+        self.assertEqual(v[:2], ["INCONCLUSIVE", "INCONCLUSIVE"])
+        self.assertIn("for %s inside section %s" % (FEAT[1][0], FEAT[0][0]), detail[1])
+        self.assertEqual(v[2:], ["PASS"] * (len(FEAT) - 2))
+
+    def test_duplicate_section_is_inconclusive(self):
+        v, detail = self.verdicts(log_of(section(*FEAT[0]), *rest(0)))
+        self.assertEqual(v[0], "INCONCLUSIVE")
+        self.assertIn("a second section named %s" % FEAT[0][0], detail[0])
+
+    def test_malformed_marker_inside_a_section_is_inconclusive(self):
+        v, detail = self.verdicts(log_of(section(*FEAT[0], extra="k=v\r\n=== CRASHLAB BEGINfc_x"), *rest()))
+        self.assertEqual(v[0], "INCONCLUSIVE")
+        self.assertIn("malformed marker", detail[0])
+
+    def test_second_done_makes_every_row_inconclusive(self):
+        v, detail = self.verdicts(all_pass_log() + "=== CRASHLAB DONE rc=0\r\n")
+        self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+        self.assertIn("2 '=== CRASHLAB DONE' lines", detail[0])
+
+    def test_feature_line_after_done_is_inconclusive(self):
+        v, detail = self.verdicts(all_pass_log() + "FEATURE %s PASS reason=late\r\n" % FEAT[3][1])
+        self.assertEqual(v[3], "INCONCLUSIVE")
+        self.assertIn("after DONE", detail[3])
+        self.assertEqual(v[:3], ["PASS"] * 3)
 
     def test_run_not_complete_makes_its_rows_inconclusive(self):
         v, detail = self.verdicts(all_pass_log(), status="INCONCLUSIVE")

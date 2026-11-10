@@ -8,6 +8,9 @@ prints one line "FEATURE <id> <PASS|FAIL|NOT_AVAILABLE> reason=<word> key=value 
 
 A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
   - the run is not status=COMPLETE, or dumps.txt is not overall=OK (the binaries that ran are not the manifest's);
+  - the log's markers don't parse cleanly for that program (T-01b scope 3, finding E-05; the rules are in
+    host/evidence.py): nested or mismatched BEGIN/END, a duplicated or unended section, a FEATURE line outside its
+    own program's section, a malformed marker, or not exactly one DONE line;
   - the program's BEGIN/END section is missing, or has no FEATURE line, or more than one;
   - the FEATURE id is not the one expected for that program;
   - the END exit code disagrees with the verdict (PASS 0, FAIL 1, NOT_AVAILABLE 3).
@@ -22,8 +25,11 @@ INCONCLUSIVE; 1 on bad arguments or unreadable input.
 
 import argparse
 import os
-import re
 import sys
+
+# python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared parser.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import evidence  # noqa: E402
 
 DOCS = "https://www.qnx.com/developers/docs/8.0/"
 LIB = "com.qnx.doc.neutrino.lib_ref/topic/"
@@ -53,9 +59,8 @@ CHECKS = [
      [UTIL + "t/tracelogger.html", UTIL + "t/traceprinter.html"], "trace"),
 ]
 EXIT_FOR = {"PASS": 0, "FAIL": 1, "NOT_AVAILABLE": 3}
-BEGIN_RE = re.compile(r"^=== CRASHLAB BEGIN (\S+)\s*$")
-END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
-FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)(.*?)\s*$")
+FEATURE_OWNER = {fid: prog for prog, fid, _, _, _ in CHECKS}
+FEATURE_RE = evidence.FEATURE_RE
 
 
 def read_kv(path):
@@ -68,30 +73,8 @@ def read_kv(path):
     return kv
 
 
-def sections(log_text):
-    """Return {program: {"lines": [...], "rc": int or None, "ended": bool, "count": n}}."""
-    out, current = {}, None
-    for raw in log_text.splitlines():
-        line = raw.rstrip("\r")
-        b = BEGIN_RE.match(line)
-        if b:
-            current = b.group(1)
-            sec = out.setdefault(current, {"lines": [], "rc": None, "ended": False, "count": 0})
-            sec["count"] += 1
-            continue
-        e = END_RE.match(line)
-        if e and current == e.group(1):
-            out[current]["rc"] = int(e.group(2))
-            out[current]["ended"] = True
-            current = None
-            continue
-        if current is not None:
-            out[current]["lines"].append(line)
-    return out
-
-
 def run_info(run_dir):
-    """Return (profile, image label, problem or None, sections) for one run folder."""
+    """Return (profile, image label, problem or None, parsed log) for one run folder."""
     log = open(os.path.join(run_dir, "serial.log"), encoding="latin-1").read()
     result = read_kv(os.path.join(run_dir, "result.txt"))
     dumps = read_kv(os.path.join(run_dir, "dumps.txt")) if os.path.exists(os.path.join(run_dir, "dumps.txt")) else {}
@@ -104,7 +87,7 @@ def run_info(run_dir):
         run_problem = "run status %s" % result.get("status", "missing")
     elif dumps.get("overall") != "OK":
         run_problem = "dump check %s" % dumps.get("overall", "missing")
-    return manifest.get("profile", "?"), image, run_problem, sections(log)
+    return manifest.get("profile", "?"), image, run_problem, evidence.parse(log, FEATURE_OWNER)
 
 
 def rows(run_dirs):
@@ -113,22 +96,23 @@ def rows(run_dirs):
         run_dirs = [run_dirs]
     by_profile = {}
     for d in run_dirs:
-        profile, image, problem, secs = run_info(d)
+        profile, image, problem, log = run_info(d)
         if profile in by_profile:
             raise ValueError("two runs with profile %s: %s and %s" % (profile, by_profile[profile][0], d))
-        by_profile[profile] = (d, image, problem, secs)
+        by_profile[profile] = (d, image, problem, log)
     out = []
     for prog, fid, title, pages, profile in CHECKS:
         docs = ", ".join("[%s](%s%s)" % (p.rsplit("/", 1)[1].replace(".html", ""), DOCS, p) for p in pages)
         if profile not in by_profile:
             out.append((title, "INCONCLUSIVE", "not run: no %s-profile run given" % profile, docs, "-", "-"))
             continue
-        run_dir, image, run_problem, secs = by_profile[profile]
-        sec = secs.get(prog)
+        run_dir, image, run_problem, log = by_profile[profile]
+        sec = log.sections.get(prog)
         verdict, detail = "INCONCLUSIVE", ""
-        if run_problem:
-            detail = run_problem
-        elif sec is None or not sec["ended"] or sec["count"] != 1:
+        problems = ([run_problem] if run_problem else []) + log.section_problems(prog)
+        if problems:
+            detail = "; ".join(problems)
+        elif sec is None or not sec["ended"]:
             detail = "no complete BEGIN/END section for %s" % prog
         else:
             found = [FEATURE_RE.match(l) for l in sec["lines"]]

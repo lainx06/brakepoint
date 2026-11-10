@@ -124,3 +124,49 @@ git status --porcelain after run 2: []
 ```
 The A5 content item (R28) is shown failing on an assume-unchanged edit while the git-status item passes by
 `tests/host/test_a5_check.py::test_content_item_catches_a_change_git_status_hides`.
+
+## E-05 (scope 3): nested markers forge a PASS row
+
+Driver: `redgreen/e05.sh` (sha256 `d07b3cf05a5fdccc8d16f8b9a148dd40b4946cb492f8295a52961e6aaff32caf`): copies
+`docs/evidence/T-01/runs/features-20261110T010410Z`, replaces its `fc_resmgr` and `fc_msgpass` sections (lines 45-50)
+with Codex's exact nested text, and runs the clone's `host/features_table.py` on the copy.
+
+Red: `docs/evidence/T-01b/redgreen/e05.sh build/redgreen/old` → `redgreen/e05-red.txt`
+(sha256 `5fa5f3b9983e115d4966d44103b91d89eed1747dc2712ae5e8b9242a3455deef`). features_table.py sha256
+`5d00246377d7…b36b`.
+```
+features_table_exit=3
+| Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `no complete BEGIN/END section for fc_resmgr` | ...
+| Message passing (MsgSend/MsgReceive/MsgReply) and pulses | PASS | `reason=forged_by_fc_resmgr reply_ok=no pulse_rcvid=-1` | ...
+```
+Red reproduced: the forged msgpass row is PASS although its own line says `reply_ok=no`. (Exit 3 comes from the
+resmgr row and the missing secpol and trace runs, as in Codex's report.)
+
+Green: clone tree `4d237adb5903fe6d0a50fa9cf330eb2d438ffc58` (= staged scope-3 index on top of `ac902c6`);
+`docs/evidence/T-01b/redgreen/e05.sh build/redgreen/new` → `redgreen/e05-green.txt`
+(sha256 `494af56a8f65e0cf572cd1375e00f37b6b7d8d257842f43bd4670cb06134370b`). features_table.py sha256
+`7792a730aef6…a747f2`, evidence.py `f8fbb0919cf3…d73da3`.
+```
+features_table_exit=3
+| Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `line 47: BEGIN fc_msgpass inside open section fc_resmgr; line 50: END fc_resmgr with no section open` | ...
+| Message passing (MsgSend/MsgReceive/MsgReply) and pulses | INCONCLUSIVE | `line 47: BEGIN fc_msgpass inside open section fc_resmgr` | ...
+```
+Green: both affected rows are INCONCLUSIVE with the structural reason. At this commit the scope-2/4/5 run checks don't
+exist yet, so these reasons are the parser's alone. The same forgery on the new T-01b features run is shown after the
+regression runs (plan §5). That other rows stay PASS, and the other rules (END mismatch, FEATURE line in another
+program's section, duplicate section, malformed marker, second DONE, result line after DONE), are covered by
+`tests/host/test_markers.py` and `tests/host/test_features_table.py`. The same rules in A6 are covered by
+`tests/host/test_a6_check.py`, in the dump check by `tests/host/test_serial_dump.py` (stray DUMP END, a dump inside a
+program section, `\n`-only splitting), and the one-DONE rule in `host/qemu-run.sh` by
+`tests/host/test_qemu_run.py::test_two_done_lines_are_inconclusive`.
+
+Regression on real data (`redgreen/recondense.sh`, sha256
+`a62a0ad507ac93db872e4fb4606194f8049a90dfc052972c7fc058682d94213a`):
+`docs/evidence/T-01b/redgreen/recondense.sh build/redgreen/new build/run` → `redgreen/recondense.txt`
+(sha256 `c7b2d4b03302a3ad9bea7c0e0cdce16f5e8a093e452f9a9c67801e0db57ef473`). The new `serial_dump.py` (sha256
+`2fde2ea378fe…be9b8`) condenses all 15 T-01 raw serial logs (each used only after its SHA-256 matched the committed
+`serial-raw.sha256`) to the same `serial.log` and `dumps.txt` as committed: `raw logs checked=15 identical=15`, every
+file non-empty (sizes in the output, e.g. `target-test-20261110T020917Z rc=0 identical raw=1235794
+condensed=4834/4834 report=345/345`). And every committed T-01 `serial.log` parses with no structural problem
+(`tests/host/test_markers.py::test_committed_t01_logs_parse_cleanly`). So the new rules flag nothing in the real T-01
+output.

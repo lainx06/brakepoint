@@ -103,6 +103,29 @@ class TestA6(unittest.TestCase):
         self.assert_fails(with_change("serial.log", "TEST T07 PASS name\r\n", "TEST T07 PASS name\r\n" * 2),
                           "2 TEST lines for T07")
 
+    # T-01b scope 3 (finding E-05): TEST lines count only inside a cleanly parsed motor_test section
+    def test_test_line_outside_motor_test_fails(self):
+        self.assert_fails(with_change("serial.log", "boot\r\n", "boot\r\nTEST T07 PASS planted\r\n"),
+                          "result line 'TEST T07' outside any section")
+
+    def test_nested_begin_inside_motor_test_fails(self):
+        self.assert_fails(with_change("serial.log", "TEST T03 PASS name\r\n",
+                                      "TEST T03 PASS name\r\n=== CRASHLAB BEGIN other\r\n=== CRASHLAB END other rc=0\r\n"),
+                          "BEGIN other inside open section motor_test")
+
+    def test_second_done_fails(self):
+        self.assert_fails(with_change("serial.log", "=== CRASHLAB DONE rc=0\r\n",
+                                      "=== CRASHLAB DONE rc=0\r\n=== CRASHLAB DONE rc=0\r\n"),
+                          "2 '=== CRASHLAB DONE' lines")
+
+    def test_test_line_after_done_fails(self):
+        self.assert_fails(with_change("serial.log", "=== CRASHLAB DONE rc=0\r\n",
+                                      "=== CRASHLAB DONE rc=0\r\nTEST T07 PASS late\r\n"), "after DONE")
+
+    def test_unended_motor_test_section_fails(self):
+        self.assert_fails(with_change("serial.log", "=== CRASHLAB END motor_test rc=0\r\n", ""),
+                          "no complete motor_test section")
+
     def test_fail_lines_still_count_as_recorded(self):
         rc, out = Case(with_change("serial.log", "TEST T05 PASS", "TEST T05 FAIL")).run()
         self.assertEqual(rc, 0, out)   # A6 is about the record; A3 judges the verdicts

@@ -15,6 +15,10 @@ where <file> is /data/crashlab/bin/<name>, <bytes> the number of bytes decoded a
 lines are copied byte for byte. "yes" needs: the END line present, only hex byte pairs inside, decoded size equal to
 the declared size, and the SHA-256 equal to the manifest's line for stage/bin/<name>.
 
+T-01b scope 3 (finding E-05): lines are split on "\n" only, like host/evidence.py; a "DUMP END" with no dump open
+is a problem; and a dump that starts inside an open "=== CRASHLAB BEGIN <program>" section says "no" (autorun.sh
+prints the dumps before any program runs, so only a program could print one there).
+
 Exit status: 0 = every binary listed in the manifest (stage/bin/*) has exactly one dump and every dump says "yes";
 3 = anything else (missing, duplicated, truncated, malformed or mismatched dump); 1 = bad arguments or unreadable
 input. The report (--report) lists the raw log's SHA-256 and the reason for each problem.
@@ -24,8 +28,13 @@ Usage: serial_dump.py --raw RAW_LOG --manifest MANIFEST --out CONDENSED_LOG --re
 
 import argparse
 import hashlib
+import os
 import re
 import sys
+
+# python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared marker rules.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import evidence  # noqa: E402
 
 GUEST_BIN_DIR = "/data/crashlab/bin"
 BEGIN_RE = re.compile(r"^=== CRASHLAB DUMP BEGIN (\S+) (\d+)\s*$")
@@ -45,23 +54,45 @@ def read_manifest(path):
     return hashes
 
 
+def split_keep(text):
+    """Split on "\n" only, keeping each line's "\n" (see host/evidence.py)."""
+    parts = text.split("\n")
+    return [p + "\n" for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
+
+
+def strip_eol(line):
+    line = line[:-1] if line.endswith("\n") else line
+    return line[:-1] if line.endswith("\r") else line
+
+
 def condense(raw_text, manifest):
     """Return (condensed text, list of problems, list of per-dump results)."""
     out, problems, results, seen = [], [], [], {}
-    lines = raw_text.splitlines(keepends=True)
+    lines = split_keep(raw_text)
+    open_section = None   # the "=== CRASHLAB BEGIN <program>" section currently open, if any
     i = 0
     while i < len(lines):
         line = lines[i]
-        m = BEGIN_RE.match(line.rstrip("\r\n"))
+        bare = strip_eol(line)
+        m = BEGIN_RE.match(bare)
         if not m:
+            pb, pe = evidence.BEGIN_RE.match(bare), evidence.END_RE.match(bare)
+            if pb:
+                open_section = pb.group(1)
+            elif pe:
+                open_section = None
+            stray = END_RE.match(bare)
+            if stray:
+                problems.append("line %d: DUMP END %s with no dump open" % (i + 1, stray.group(1)))
             out.append(line)
             i += 1
             continue
         name, declared = m.group(1), int(m.group(2))
+        inside = open_section
         data, bad_tokens, ended = bytearray(), 0, False
         i += 1
         while i < len(lines):
-            body = lines[i].rstrip("\r\n")
+            body = strip_eol(lines[i])
             e = END_RE.match(body)
             if e:
                 ended = e.group(1) == name
@@ -91,6 +122,8 @@ def condense(raw_text, manifest):
             reasons.append("sha256 differs from manifest %s" % manifest[name])
         if name in seen:
             reasons.append("duplicate dump")
+        if inside is not None:
+            reasons.append("dump inside program section %s" % inside)
         seen[name] = True
         ok = not reasons
         newline = "\r\n" if line.endswith("\r\n") else "\n"

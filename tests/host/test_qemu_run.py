@@ -44,7 +44,7 @@ class Scratch:
         os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01b"))
         os.makedirs(os.path.join(self.repo, "build", "image", "output"))
         os.makedirs(self.bin)
-        for f in ("qemu-run.sh", "serial_dump.py", "vmdk_extents.py"):
+        for f in ("qemu-run.sh", "serial_dump.py", "vmdk_extents.py", "evidence.py"):
             shutil.copy2(os.path.join(REPO, "host", f), os.path.join(self.repo, "host", f))
         self.write("docs/evidence/T-01/accel", "tcg\n")
         self.payload = os.path.join(root, "hello.bin")
@@ -201,6 +201,14 @@ class TestStopLogic(QemuRunTestCase):
         rc, out, ev = self.s.run("crash")
         self.assertEqual(rc, 2, out)
         self.assertEqual(self.result(ev)["stopped_by"], "qemu-exit-1-after-end-marker")
+
+    def test_two_done_lines_are_inconclusive(self):
+        # T-01b scope 3 (R28 Q4): a program printing its own DONE can't make the run COMPLETE.
+        rc, out, ev = self.s.run("twodone")
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["stopped_by"]), ("INCONCLUSIVE", "guest"))
+        self.assertIn("2 '=== CRASHLAB DONE' lines in the serial log (exactly 1 expected)", r["reason"])
 
     def test_no_marker_times_out(self):
         rc, out, ev = self.s.run("nomarker", timeout=10)

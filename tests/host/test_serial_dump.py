@@ -103,6 +103,33 @@ class TestCondense(unittest.TestCase):
         _, problems, _ = serial_dump.condense(raw, manifest_for({"hello": HELLO}))
         self.assertTrue(any("duplicate" in p for p in problems))
 
+    # T-01b scope 3 (finding E-05)
+    def test_stray_dump_end_is_a_problem(self):
+        raw = dump_section("hello", HELLO) + "=== CRASHLAB DUMP END motor\r\n"
+        text, problems, _ = serial_dump.condense(raw, manifest_for({"hello": HELLO}))
+        self.assertIn("line %d: DUMP END motor with no dump open" % (len(raw.splitlines())), problems)
+        self.assertIn("=== CRASHLAB DUMP END motor", text)
+
+    def test_dump_inside_a_program_section_says_no(self):
+        raw = ("=== CRASHLAB BEGIN controller\r\n" + dump_section("hello", HELLO) +
+               "=== CRASHLAB END controller rc=0\r\n")
+        text, problems, results = serial_dump.condense(raw, manifest_for({"hello": HELLO}))
+        self.assertEqual([(n, ok) for n, ok, _ in results], [("hello", False)])
+        self.assertIn("dump inside program section controller", problems[0])
+        self.assertIn("matches manifest: no", text)
+
+    def test_dump_after_a_closed_section_is_fine(self):
+        raw = ("=== CRASHLAB BEGIN env\r\nx\r\n=== CRASHLAB END env rc=0\r\n" + dump_section("hello", HELLO))
+        _, problems, _ = serial_dump.condense(raw, manifest_for({"hello": HELLO}))
+        self.assertEqual(problems, [])
+
+    def test_only_newline_splits_lines(self):
+        # Hidden after \x0c, str.splitlines() would see a dump; here it is one ordinary line, copied as is.
+        hidden = "noise\x0c" + dump_section("hello", HELLO, eol="\x0c")
+        text, problems, _ = serial_dump.condense(hidden + "\r\n", manifest_for({"hello": HELLO}))
+        self.assertEqual(text, hidden + "\r\n")
+        self.assertEqual(problems, ["hello: no dump in the log"])
+
     def test_empty_binary(self):
         raw = dump_section("empty", b"")
         text, problems, _ = serial_dump.condense(raw, manifest_for({"empty": b""}))

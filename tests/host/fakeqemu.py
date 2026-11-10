@@ -10,6 +10,7 @@ fake boot to the serial file and behaves according to FAKE_MODE:
   nomarker  dump, no end marker, never exits
   baddump   dump of changed bytes + end marker, exit 0 after 1 s
   nodump    end marker only, exit 0 after 1 s
+  twodone   dump + end marker twice, exit 0 after 1 s (T-01b scope 3: a program printing its own DONE)
   noserial  writes nothing to the serial file, exit 1 at once (like QEMU failing to start KVM; fix c)
 FAKE_DUMP_NAME / FAKE_DUMP_FILE name the binary to dump (od -An -tx1 -v format).
 It never creates the monitor socket, so qemu-run.sh's monitor `quit` fails and the kill fallback is exercised.
@@ -49,9 +50,11 @@ with open(opt("-serial").split("file:", 1)[1], "w", newline="") as f:
         f.write("=== CRASHLAB DUMP END %s\r\n" % name)
     if mode != "nomarker":
         f.write("=== CRASHLAB DONE rc=0\r\n")
+    if mode == "twodone":
+        f.write("=== CRASHLAB DONE rc=0\r\n")
     f.flush()
 
-if mode in ("clean", "baddump", "nodump"):
+if mode in ("clean", "baddump", "nodump", "twodone"):
     time.sleep(1)
     sys.exit(0)
 if mode == "fastexit":

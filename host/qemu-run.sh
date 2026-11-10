@@ -24,6 +24,8 @@
 #   - Fix b: --accel kvm is refused unless /proc/misc has a kvm entry and /proc/cpuinfo an svm or vmx flag.
 #   - Fix c: dump_check_rc=skipped when there is no serial log.
 #   - R24: the card runs on TCG (lock file says tcg); the kvm branch is kept and tested.
+#   - T-01b scope 3 (R28 Q4): COMPLETE needs exactly one "=== CRASHLAB DONE" line in the raw log, so a program that
+#     prints an early or extra DONE can't produce a COMPLETE run.
 #   - Nothing reads ~/.qnx. $HOME is replaced by ~ in every recorded file.
 #
 # Test hooks (R19):
@@ -94,7 +96,8 @@ else
 fi
 
 # --- inputs exist, are non-empty, and match the manifest ---------------------------------------------------
-for f in "$IMAGE_OUT/ifs.bin" "$IMAGE_OUT/disk-qemu.vmdk" "$MANIFEST" host/serial_dump.py host/vmdk_extents.py; do
+for f in "$IMAGE_OUT/ifs.bin" "$IMAGE_OUT/disk-qemu.vmdk" "$MANIFEST" host/serial_dump.py host/vmdk_extents.py \
+         host/evidence.py; do
   [ -s "$f" ] || die "missing or empty input: $f (run make deploy first)"
 done
 # Fix a (T-01 M1): the .vmdk is a descriptor; the disk data lives in the file(s) it names. Check all of them.
@@ -342,6 +345,8 @@ elif [ "$mode" = interactive ]; then
   status=INTERACTIVE reason='interactive session; not test evidence'
 elif [ "$how" != guest ] || [ "$qrc" != 0 ] || ! grep -q "^$END_MARKER" "$serial_log"; then
   reason="stopped by: $how"
+elif [ "$(grep -c "^$END_MARKER" "$serial_log")" != 1 ]; then
+  reason="$(grep -c "^$END_MARKER" "$serial_log") '$END_MARKER' lines in the serial log (exactly 1 expected)"
 elif [ "$dump_rc" != 0 ]; then
   reason="deployed-binary dump check failed (rc=$dump_rc, see dumps.txt)"
 else

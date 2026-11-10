@@ -10,7 +10,9 @@ acceptance evidence and are skipped):
   3. env.txt has non-empty qemu_version, sdp_version_owner, sdp_version_packages, sdp_version_tree (none NOT FOUND),
      host_os, accelerator equal to docs/evidence/T-01/accel, and a non-empty qcc_V block.
   4. commands.txt has the make command and the full qemu-system-x86_64 command line.
-  5. serial.log has exactly one TEST line for each of T00..T14 and the "=== CRASHLAB DONE" marker.
+  5. serial.log has exactly one TEST line for each of T00..T14 inside a complete motor_test section, and its
+     markers parse cleanly (T-01b scope 3, finding E-05: host/evidence.py's rules, including exactly one
+     "=== CRASHLAB DONE" line).
   6. result.txt says status=COMPLETE.
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
@@ -22,6 +24,10 @@ import argparse
 import os
 import re
 import sys
+
+# python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared parser.
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import evidence  # noqa: E402
 
 RUN_RE = re.compile(r"^target-test-\d{8}T\d{6}Z$")
 BINARIES = ("sim_motor", "motor_test", "motor_client")
@@ -85,13 +91,16 @@ def check_run(run_dir, accel_lock):
     if not re.search(r"(?m)^qemu: timeout .*qemu-system-x86_64 .*-nic none", cmds):
         problems.append("commands.txt has no full qemu command line")
 
-    log = read(os.path.join(run_dir, "serial.log")) or ""
+    log = evidence.parse(read(os.path.join(run_dir, "serial.log")) or "")
+    problems += ["serial.log: %s" % p for p in log.section_problems(evidence.MOTOR_TEST)]
+    sec = log.sections.get(evidence.MOTOR_TEST)
+    if sec is None or not sec["ended"]:
+        problems.append("serial.log has no complete motor_test section")
+    body = sec["lines"] if sec else []
     for t in TEST_IDS:
-        n = len(re.findall(r"(?m)^TEST %s (PASS|FAIL|INCONCLUSIVE) " % t, log))
+        n = sum(1 for line in body if re.match(r"^TEST %s (PASS|FAIL|INCONCLUSIVE) " % t, line))
         if n != 1:
-            problems.append("serial.log has %d TEST lines for %s" % (n, t))
-    if not re.search(r"(?m)^=== CRASHLAB DONE rc=", log):
-        problems.append("serial.log has no DONE marker")
+            problems.append("serial.log has %d TEST lines for %s in the motor_test section" % (n, t))
 
     if kv(read(os.path.join(run_dir, "result.txt"))).get("status") != "COMPLETE":
         problems.append("result.txt status is not COMPLETE")
