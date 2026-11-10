@@ -1,0 +1,16 @@
+commit: 92943a566405f3b47e686eeaff066be1f655946a
+sha256 23d40a4097601dd9389be87cdff8c4805dc1f475bfc5d3f206893949c4b7bd15  Makefile
+sha256 37489e686ed77c657f74af2696c012d45a980d5df150c28af9ac81c0827a6f75  host/a5-check.sh
+=== make a5-check, run 1
+exit=0
+PASS  git status --porcelain is empty
+A5 PASS
+report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git status --porcelain after run 1: []
+=== make a5-check, run 2
+exit=0
+PASS  git status --porcelain is empty
+A5 PASS
+report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git status --porcelain after run 2: []
+clean after: yes

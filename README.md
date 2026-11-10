@@ -67,11 +67,11 @@ Run from the repository root, in a shell where `qnxsdp-env.sh` has been sourced.
 | `make target-test` | Builds and boots the image that runs the fifteen motor tests (`TEST ... PASS` lines). |
 | `make secpol` | Builds and boots the security-policy image and runs that check. |
 | `make trace` | Builds and boots the trace image and runs that check. |
-| `make a5-check` | Repository hygiene check (clean tree, license, no build output or SDP files committed). |
-| `make a6-check` | Checks that every motor-test run recorded its binary hashes, versions and commands. |
+| `make a5-check` | Repository hygiene check (clean tree, license, no build output or SDP files committed). Writes `build/a5/a5.txt`. |
+| `make a6-check` | Checks that every motor-test run recorded its binary hashes, versions and commands. Writes `build/a6/a6.txt`. |
 
 Every boot runs headless with no network device and writes its evidence to
-`docs/evidence/T-01/runs/<suite>-<UTC time>/`. The run script waits for the guest to shut down; if it doesn't, the
+`docs/evidence/T-01b/runs/<suite>-<UTC time>/` (T-01's runs are in `docs/evidence/T-01/runs/`). The run script waits for the guest to shut down; if it doesn't, the
 script stops QEMU itself. A boot that does not finish cleanly is marked INCONCLUSIVE, never
 PASS.
 

@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 HEX_LINE = re.compile(r"^\s*([0-9a-f]{2}\s+){7,}[0-9a-f]{2}\s*$")
 PAYLOAD = bytes(range(256)) * 2 + b"fake hello binary"
+RUNS_DIR = "docs/evidence/T-01b/runs"
 VMDK_DESCRIPTOR = ('# Disk DescriptorFile\nversion=1\nencoding="UTF-8"\nparentCID=ffffffff\n'
                    'isNativeSnapshot="no"\ncreateType="monolithicFlat"\n\n# Extent description\n'
                    'RW %d FLAT "disk-qemu" 0\n')
@@ -40,6 +41,7 @@ class Scratch:
         self.bin = os.path.join(root, "bin")
         os.makedirs(os.path.join(self.repo, "host"))
         os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01"))
+        os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01b"))
         os.makedirs(os.path.join(self.repo, "build", "image", "output"))
         os.makedirs(self.bin)
         for f in ("qemu-run.sh", "serial_dump.py", "vmdk_extents.py"):
@@ -106,8 +108,8 @@ class Scratch:
         env.pop("CRASHLAB_POST_MARKER_WAIT_S", None)
         env.update(extra_env or {})
         cmd = [os.path.join(self.repo, "host", "qemu-run.sh")]
-        cmd += args if args is not None else ["--mode", "headless", "--accel", accel, "--suite", suite,
-                                              "--timeout", str(timeout)]
+        cmd += args if args is not None else ["--mode", "headless", "--accel", accel, "--runs-dir", RUNS_DIR,
+                                              "--suite", suite, "--timeout", str(timeout)]
         t0 = time.monotonic()
         p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120)
         self.elapsed = time.monotonic() - t0
@@ -270,6 +272,7 @@ class TestRefusals(QemuRunTestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn(needle, out)
         self.assertFalse(os.path.exists(os.path.join(self.s.repo, "docs", "evidence", "T-01", "runs")))
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, RUNS_DIR)))
 
     def test_accelerator_differs_from_lock(self):
         rc, out, _ = self.s.run(accel="kvm")
@@ -296,6 +299,33 @@ class TestRefusals(QemuRunTestCase):
     def test_unknown_argument(self):
         rc, out, _ = self.s.run(args=["--mode", "headless", "--network", "on"])
         self.assert_refused(rc, out, "unknown argument")
+
+    # T-01b: evidence goes to the card's own runs folder, given explicitly and in a fixed form
+    def base_args(self, runs_dir):
+        args = ["--mode", "headless", "--accel", "tcg", "--suite", "boot-test", "--timeout", "30"]
+        return args + (["--runs-dir", runs_dir] if runs_dir is not None else [])
+
+    def test_runs_dir_is_required(self):
+        rc, out, _ = self.s.run(args=self.base_args(None))
+        self.assert_refused(rc, out, "--runs-dir must be docs/evidence/T-<NN>[x]/runs")
+
+    def test_runs_dir_must_have_the_fixed_form(self):
+        for bad in ("build/runs", "/x/runs", "docs/evidence/T-01b/runs/", "docs/evidence/T-01b/../T-01b/runs",
+                    "docs/evidence/T-01b/other", "docs/evidence/T-1/runs", "docs/evidence/T-01bb/runs"):
+            with self.subTest(runs_dir=bad):
+                rc, out, _ = self.s.run(args=self.base_args(bad))
+                self.assert_refused(rc, out, "--runs-dir must be")
+
+    def test_runs_dir_card_folder_must_exist(self):
+        rc, out, _ = self.s.run(args=self.base_args("docs/evidence/T-09/runs"))
+        self.assert_refused(rc, out, "card folder docs/evidence/T-09 does not exist")
+
+    def test_evidence_lands_in_the_runs_dir(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(os.path.dirname(ev), os.path.join(self.s.repo, RUNS_DIR))
+        cmds = open(os.path.join(ev, "commands.txt"), encoding="utf-8").read()
+        self.assertIn("--runs-dir docs/evidence/T-01b/runs", cmds)
 
     # R20
     def test_target_test_refuses_a_mutant_image(self):

@@ -81,3 +81,46 @@ and by hand in a throwaway repo under `$TMPDIR`, git 2.43.0):
 - injected `core.worktree` did **not** redirect `git status` (git takes it from the repository's own config only).
   The plan's stated reason for the rule named `core.worktree`; the confirmed reasons are the two keys above. The
   rule (refuse every injected key outside `safe.directory`, `http.*`, `credential.*`) is unchanged.
+
+## Scope 7 (lead note L4): A5 must not touch what it checks
+
+Driver: `redgreen/a5-output.sh` (sha256 `bbc0dd1421a1c97df450d74b16e7eba08e229a090f329afb33bdd938cbb61f17`): `make
+a5-check` twice, with a fake empty SDP tree for A5 item 5; after each run, the git-status item, the verdict and `git
+status --porcelain`.
+
+Red: `docs/evidence/T-01b/redgreen/a5-output.sh build/redgreen/old` → `redgreen/a5-output-red.txt`
+(sha256 `1f0b08990bf841ff199e8c735445d3b679922490539d2678823f616c11830a48`). Makefile sha256 `43d0cecb0683…d132`.
+```
+=== make a5-check, run 1
+exit=2
+FAIL  git status --porcelain is empty
+A5 FAIL
+git status --porcelain after run 1: [ M docs/evidence/T-01/a5.txt ]
+=== make a5-check, run 2
+exit=2
+FAIL  git status --porcelain is empty
+A5 FAIL
+git status --porcelain after run 2: [ M docs/evidence/T-01/a5.txt ]
+```
+Red reproduced, and worse than the plan expected: even the first run fails its own git-status item, because `tee`
+truncates the tracked `docs/evidence/T-01/a5.txt` before `git status` runs.
+
+Green: clone tree `0eabaa33bae05633326bf079775bd0c536a69ac6` (= staged scope-7 index on top of `16280f5`);
+`docs/evidence/T-01b/redgreen/a5-output.sh build/redgreen/new` → `redgreen/a5-output-green.txt`
+(sha256 `40fafe7677debf521539e780429f9b08fcb53193318c1644025ce10a33d69f9a`). Makefile sha256 `23d40a409760…bd15`.
+```
+=== make a5-check, run 1
+exit=0
+PASS  git status --porcelain is empty
+A5 PASS
+report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git status --porcelain after run 1: []
+=== make a5-check, run 2
+exit=0
+PASS  git status --porcelain is empty
+A5 PASS
+report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git status --porcelain after run 2: []
+```
+The A5 content item (R28) is shown failing on an assume-unchanged edit while the git-status item passes by
+`tests/host/test_a5_check.py::test_content_item_catches_a_change_git_status_hides`.

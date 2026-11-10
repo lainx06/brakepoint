@@ -1,0 +1,14 @@
+commit: 3007b6d6d00c43cca352189fe53f97434e39a18a
+sha256 43d0cecb0683543327319bb57a9cbaad077971fb6ebc00a24cb8a4d9037bd132  Makefile
+sha256 b5bea7def6f72e76c3b30061e588e982ddef8c95ae4f621ee05f8916654dfe98  host/a5-check.sh
+=== make a5-check, run 1
+exit=2
+FAIL  git status --porcelain is empty
+A5 FAIL
+git status --porcelain after run 1: [ M docs/evidence/T-01/a5.txt ]
+=== make a5-check, run 2
+exit=2
+FAIL  git status --porcelain is empty
+A5 FAIL
+git status --porcelain after run 2: [ M docs/evidence/T-01/a5.txt ]
+clean after: yes

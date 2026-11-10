@@ -2,10 +2,13 @@
 # host/qemu-run.sh: boot the T-01 QNX image in QEMU with no network device and collect the run's evidence.
 #
 # Usage (from make; see the Makefile):
-#   host/qemu-run.sh --mode headless|interactive --accel kvm|tcg --suite NAME --timeout SECONDS
+#   host/qemu-run.sh --mode headless|interactive --accel kvm|tcg --runs-dir docs/evidence/<card>/runs --suite NAME
+#                    --timeout SECONDS
 #
 # Inputs:  build/image/output/ifs.bin, build/image/output/disk-qemu.vmdk, build/deploy-manifest.txt
-# Outputs: build/run/<run-id>/ (scratch, keeps the raw serial log) and docs/evidence/T-01/runs/<run-id>/ (evidence)
+# Outputs: build/run/<run-id>/ (scratch, keeps the raw serial log) and <runs-dir>/<run-id>/ (evidence). The runs
+#          folder must be docs/evidence/T-<NN>[x]/runs and its card folder must exist (T-01b: new runs go to the
+#          card's own folder; the locks stay in docs/evidence/T-01/, ruling R28 Q5).
 #
 # Rules this script enforces:
 #   - R1:  QEMU always runs with -nic none. No network command is run.
@@ -37,8 +40,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CARD_EVIDENCE=docs/evidence/T-01
-ACCEL_LOCK=$CARD_EVIDENCE/accel
+LOCK_DIR=docs/evidence/T-01   # the lab's lock files stay here for T-01b (ruling R28 Q5)
+ACCEL_LOCK=$LOCK_DIR/accel
 IMAGE_OUT=build/image/output
 MANIFEST=build/deploy-manifest.txt
 ACTIVE=build/run/active.pid
@@ -47,7 +50,7 @@ END_MARKER='=== CRASHLAB DONE'
 die() { echo "qemu-run: $*" >&2; exit 1; }
 scrub() { sed -e "s#${HOME}#~#g"; }
 
-mode='' accel='' suite='' timeout_s=''
+mode='' accel='' suite='' timeout_s='' runs_dir=''
 while [ $# -gt 0 ]; do
   [ $# -ge 2 ] || die "missing value for $1"
   case "$1" in
@@ -55,6 +58,7 @@ while [ $# -gt 0 ]; do
     --accel)   accel=$2 ;;
     --suite)   suite=$2 ;;
     --timeout) timeout_s=$2 ;;
+    --runs-dir) runs_dir=$2 ;;
     *)         die "unknown argument: $1" ;;
   esac
   shift 2
@@ -63,6 +67,8 @@ done
 case "$mode" in headless|interactive) ;; *) die "--mode must be headless or interactive" ;; esac
 case "$accel" in kvm|tcg) ;; *) die "--accel must be kvm or tcg" ;; esac
 [[ "$suite" =~ ^[a-z0-9-]{1,40}$ ]] || die "--suite must match [a-z0-9-]{1,40}"
+[[ "$runs_dir" =~ ^docs/evidence/T-[0-9]{2}[a-z]?/runs$ ]] || die "--runs-dir must be docs/evidence/T-<NN>[x]/runs"
+[ -d "${runs_dir%/runs}" ] || die "--runs-dir: card folder ${runs_dir%/runs} does not exist"
 [[ "$timeout_s" =~ ^[0-9]+$ ]] && [ "$timeout_s" -ge 10 ] && [ "$timeout_s" -le 3600 ] \
   || die "--timeout must be 10..3600 seconds"
 post_wait=${CRASHLAB_POST_MARKER_WAIT_S:-30}
@@ -140,7 +146,7 @@ disk_avail_kb=$(df -Pk build | awk 'NR == 2 {print $4}')
 # --- run directory and evidence directory ------------------------------------------------------------------
 run_id="$suite-$(date -u +%Y%m%dT%H%M%SZ)"
 run_dir=build/run/$run_id
-ev_dir=$CARD_EVIDENCE/runs/$run_id
+ev_dir=$runs_dir/$run_id
 [ ! -e "$run_dir" ] && [ ! -e "$ev_dir" ] || die "run id $run_id already exists"
 mkdir -p "$run_dir/tmp"
 serial_log=$run_dir/serial.log
@@ -231,7 +237,8 @@ tool_hash() {
 } | scrub > "$run_dir/env.txt"
 {
   echo "make: ${CRASHLAB_MAKE_CMD:-direct call}"
-  printf 'qemu-run:'; printf ' %q' "$0" --mode "$mode" --accel "$accel" --suite "$suite" --timeout "$timeout_s"; echo
+  printf 'qemu-run:'; printf ' %q' "$0" --mode "$mode" --accel "$accel" --runs-dir "$runs_dir" --suite "$suite" \
+    --timeout "$timeout_s"; echo
   printf 'qemu: timeout --kill-after=10 %q' "$timeout_s"; printf ' %q' "${qemu_cmd[@]}"; echo
 } | scrub > "$run_dir/commands.txt"
 cp "$MANIFEST" "$run_dir/deploy-manifest.txt"

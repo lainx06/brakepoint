@@ -23,6 +23,9 @@ IMAGE_DIR := $(BUILD)/image
 STAGE     := $(IMAGE_DIR)/stage
 MANIFEST  := $(BUILD)/deploy-manifest.txt
 EVIDENCE  := docs/evidence/T-01
+# T-01b: new run evidence goes to this card's folder (CLAUDE.md); the locks (accel, host-tools.lock) stay in
+# $(EVIDENCE) (ruling R28 Q5). Not settable from the command line; host/qemu-run.sh also checks the form.
+override RUNS_DIR := docs/evidence/T-01b/runs
 
 PROFILES  := none hello features tests trace secpol
 PROFILE   ?= none
@@ -47,7 +50,7 @@ endif
 MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
                    $(SECPOL_ARGS)
 
-RUN := host/qemu-run.sh --mode headless --accel $(ACCEL)
+RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 
 # T-01b scope 1 (E-02): every git call names this repository explicitly, and only after host/src_stamp.py
 # check-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
@@ -239,7 +242,7 @@ secpol:
 # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
 # Leave the console with Ctrl-a x.
 qemu:
-	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --suite qemu --timeout 3600
+	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
 
 # Host-only tests (inside the sandbox). Never runs the step-4 tests.
 host-test:
@@ -250,11 +253,18 @@ host-test:
 	fi
 	python3 -I tests/host/run.py tests/host
 
+# T-01b scope 7 (lead note L4): A5 and A6 write their reports under build/ (ignored), never into a tracked file, so
+# running a check can't change what A5 checks. The owner copies an outside-sandbox result into the card's evidence
+# folder by hand.
 a5-check:
-	@host/a5-check.sh 2>&1 | tee $(EVIDENCE)/a5.txt
+	@mkdir -p $(BUILD)/a5
+	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
+	echo "report: $(BUILD)/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)"
 
 a6-check:
-	@python3 -I host/a6_check.py $(EVIDENCE)/runs 2>&1 | tee $(EVIDENCE)/a6.txt
+	@mkdir -p $(BUILD)/a6
+	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
+	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
 
 clean:
 	rm -rf $(BUILD)
