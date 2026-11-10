@@ -56,6 +56,13 @@ case "$PROFILE" in
             [ "$r" -eq 0 ] || rc=1
         done
         ;;
+    tests)
+        # The step-4 tests (plan §6.1). motor_test starts a fresh sim_motor for each test itself.
+        echo "=== CRASHLAB BEGIN motor_test"
+        "$D/bin/motor_test" "$D/bin"
+        rc=$?
+        echo "=== CRASHLAB END motor_test rc=$rc"
+        ;;
     *)
         echo "autorun: profile '$PROFILE' has no programs yet"
         rc=2

@@ -1,0 +1,14 @@
+m5: no latch after EXPIRED: commands on an expired connection are validated as usual (R13 m5)
+Applied by `make target-test MUTANT=m5` to a copy of a clean target/ in build/mutants/m5 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -123,7 +123,7 @@
+         return EBADF;
+     }
+     nbytes = _IO_WRITE_GET_NBYTES(msg);
+-    if (st.state == SIM_MOTOR_EXPIRED) {
++    if (0 && st.state == SIM_MOTOR_EXPIRED) {
+         return reject(SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT);
+     }
+     if (nbytes != sizeof cmd) {

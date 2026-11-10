@@ -1,0 +1,14 @@
+m3: seq check off: stale or repeated seq is accepted (R13 m3)
+Applied by `make target-test MUTANT=m3` to a copy of a clean target/ in build/mutants/m3 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -141,7 +141,7 @@
+     if (cmd.velocity_mm_s > SIM_MOTOR_VMAX_MM_S || cmd.velocity_mm_s < -SIM_MOTOR_VMAX_MM_S) {
+         return reject(SIM_MOTOR_REASON_VELOCITY, cmd.seq, EINVAL);
+     }
+-    if (cmd.seq <= st.last_accepted_seq) {
++    if (0 && cmd.seq <= st.last_accepted_seq) {
+         return reject(SIM_MOTOR_REASON_SEQ, cmd.seq, EINVAL);
+     }
+ 

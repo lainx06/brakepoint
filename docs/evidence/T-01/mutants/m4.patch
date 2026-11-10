@@ -1,0 +1,14 @@
+m4: second writer allowed: no EBUSY for a second write open (R13 m4)
+Applied by `make target-test MUTANT=m4` to a copy of a clean target/ in build/mutants/m4 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -77,7 +77,7 @@
+     int wants_write = (msg->connect.ioflag & _IO_FLAG_WR) != 0;
+     int status;
+ 
+-    if (wants_write && writer_ocb != NULL) {
++    if (0 && wants_write && writer_ocb != NULL) {
+         return EBUSY;
+     }
+     status = iofunc_open_default(ctp, msg, handle, extra);

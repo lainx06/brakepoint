@@ -1,0 +1,14 @@
+m1: no expiry: the 5 ms lease check never expires an OK connection (R13 m1)
+Applied by `make target-test MUTANT=m1` to a copy of a clean target/ in build/mutants/m1 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -230,7 +230,7 @@
+     (void)code;
+     (void)flags;
+     (void)handle;
+-    if (st.state == SIM_MOTOR_OK) {
++    if (0 && st.state == SIM_MOTOR_OK) {
+         uint64_t t = now_ns();
+ 
+         if (t - st.last_accept_ns >= SIM_MOTOR_LEASE_NS) {

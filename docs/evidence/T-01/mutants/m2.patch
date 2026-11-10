@@ -1,0 +1,13 @@
+m2: a rejected command renews the lease (R13 m2)
+Applied by `make target-test MUTANT=m2` to a copy of a clean target/ in build/mutants/m2 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -102,6 +102,7 @@
+ {
+     st.rejected++;
+     st.last_reject_reason = reason;
++    st.last_accept_ns = now_ns();
+     record(now_ns(), SIM_MOTOR_EV_REJECT, seq, reason);
+     return err;
+ }
