@@ -1,0 +1,524 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting policy generator
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Loading security policy
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+secpolgenerate: dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+secpolgenerate: dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+=== CRASHLAB BEGIN env
+uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+profile: secpol
+kernel (pid 1, from pidin -p 1 arg):
+     pid Arguments
+       1 procnto-smp-instr -mr -d 0777 -u 0777 
+procnto files in /proc/boot:
+procnto-smp-instr
+pidin info:
+CPU:X86_64 Release:8.0.0  FreeMem:879MB/1023MB BootTime:Nov 10 02:29:50 UTC 2026
+Processes: 20, Threads: 102
+Processor1: 686 AMD 686 F6M6S3 4007MHz FPU 
+Processor2: 686 AMD 686 F6M6S3 4007MHz FPU 
+=== CRASHLAB END env rc=0
+dump /data/crashlab/bin/fc_disconnect: 50512 B, sha256 f2b2f4eedd4dc0f2a839133dfd47cd31f1c68c08cd2f7f131e4ecb22dff2db3a, matches manifest: yes
+dump /data/crashlab/bin/fc_msgpass: 22152 B, sha256 15c3bdb034ecd4fd957f300738929808646b813f90d0f2cbcaea25a3a7cf4395, matches manifest: yes
+dump /data/crashlab/bin/fc_prio: 22952 B, sha256 bc8831f5caaf85073491176fdaf4fa09aed140f26cb4789df3ee0a1692c90579, matches manifest: yes
+dump /data/crashlab/bin/fc_procdeath: 23784 B, sha256 61a3e6e5342e0a891c3f711c35b85ad14699ae40702f291666def9225e2a07eb, matches manifest: yes
+dump /data/crashlab/bin/fc_resmgr: 42416 B, sha256 ce61b521b0ec7476df9d9a717501b0d2f70f727e4d1e54d9c8dd76d96b355a61, matches manifest: yes
+dump /data/crashlab/bin/fc_secpol: 43008 B, sha256 78cb2e3f5ba76ab9716f6b9284e6fe5b32bf9f1b3536f23448fc5f1d63c7f91c, matches manifest: yes
+dump /data/crashlab/bin/fc_sigstop: 20976 B, sha256 aeeb611fd3ce4e3525d19c786d58489adb57ca5b34aee199ad2ea6d2f294784d, matches manifest: yes
+dump /data/crashlab/bin/fc_timer: 23576 B, sha256 6077b7c24a3d73bf78e8de3df01f5fd966fb1b7901999173002051d117d7a1b0, matches manifest: yes
+dump /data/crashlab/bin/fc_trace: 26176 B, sha256 bdb4ec0ba9326ec82d1fd12e0aa7ee635b22973293f09fcb6a760da30fe2615f, matches manifest: yes
+dump /data/crashlab/bin/hello: 11776 B, sha256 f8aa0d9f4a96a04386ee92eb249de6555eaf104c146a3f660c3fd3ce4a036a87, matches manifest: yes
+dump /data/crashlab/bin/motor_client: 19080 B, sha256 45a9051aebb07b540c73a524192edb81a124377f9e4536b6d37d663780946c23, matches manifest: yes
+dump /data/crashlab/bin/motor_test: 102496 B, sha256 01bc7fd7bf01c25a742fba95353961f93d2f5317aee2327ace91a715dcb7567d, matches manifest: yes
+dump /data/crashlab/bin/sim_motor: 54416 B, sha256 b7c8106b57ef0bb2abc6602f170a6814d17edf9f5311ef966b480c0cb1a2ad68, matches manifest: yes
+=== CRASHLAB BEGIN fc_secpol
+fc_secpol: orchestrator type=default mode=open_generation
+fc_secpol server: type=fc_guard_t get_permission=ok errno=0
+fc_secpol client: type=fc_allowed_t open_write_errno=0
+fc_secpol client: type=fc_rogue_t open_write_errno=0
+FEATURE secpol FAIL reason=open_mode_records_rules_no_enforcement mode=open_generation allowed_open_errno=0(expected=0) rogue_open_errno=0(expected=1,EPERM) types_launched=fc_guard_t,fc_allowed_t,fc_rogue_t mechanism=secpol_check_permission(fc_guard:write)
+=== CRASHLAB END fc_secpol rc=1
+=== CRASHLAB BEGIN secpol_generated_policy
+# This represents policy updates for policy id b8d21bbd.  It contains the rules
+# representing the result of actions that would have failed with the existing
+# policy.
+
+# There have been one or more uses of secpol_resmgr_attach() that can have
+# permissions set for them in the policy. See the mount_point entries at
+# the end.
+
+type console_t;
+type devb_t;
+type devb_t__run;
+type devc_pty_t;
+type devc_pty_t__run;
+type devc_t;
+type devc_t__run;
+type dhcpcd_t;
+type dumper_t;
+type dumper_t__run;
+type fsevmgr_t;
+type fsevmgr_t__run;
+type io_sock_t;
+type io_sock_t__run;
+type mqueue_t;
+type mqueue_t__run;
+type pci_server_t;
+type pipe_t;
+type pipe_t__run;
+type qconn_t;
+type random_t;
+type random_t__run;
+type slogger_t;
+type slogger_t__run;
+type sshd_t;
+
+ability iofunc/dup allow { root };
+ability vfs/mount-blk allow { root };
+ability vfs/pregrow allow { root };
+ability vfs/relearn allow { root };
+ability vfs/stats-clear allow { root };
+ability vfs/fs-control allow { root };
+ability network/privport allow { root };
+ability network/rawsocket allow { root };
+ability network/reuseport allow { root };
+ability network/ipsec allow { root };
+ability network/admin allow { root };
+ability network/jailroot allow { root nonroot };
+
+# === Rules for type console_t ============
+allow console_t self:ability {
+    prot_exec
+    pgrp
+    map_fixed
+};
+
+# === Rules for type default ============
+allow_link default {
+    /proc/boot/libsecpol.so.1
+};
+
+# === Rules for type devb_t ============
+allow_attach devb_t {
+    mount:/
+    /dev/hd0
+    /dev/hd0t177
+    /dev/hd0t178
+    /dev/hd0t179
+    /boot
+    /system
+    /data
+};
+allow devb_t self:ability {
+    nonroot
+    pathspace
+    rsrcdbmgr
+    prot_exec
+    map_fixed
+};
+allow devb_t self:ability {
+    setuid:20
+    setgid:20
+    mem_lock
+    interrupt:14-15
+    io:1
+    public_channel
+    channel_connect:slogger_t,pci_server_t,fsevmgr_t
+    settypeid:devb_t__run
+};
+derive_type devb_t run devb_t__run;
+
+# === Rules for type devb_t__run ============
+allow_attach devb_t__run {
+    /boot
+    /system
+    /data
+};
+allow devb_t__run self:ability {
+    nonroot
+    pathspace
+    rsrcdbmgr
+    prot_exec
+    map_fixed
+};
+allow devb_t__run self:ability {
+    setuid:20
+    setgid:20
+};
+
+# === Rules for type devc_pty_t ============
+allow_attach devc_pty_t {
+    /dev/ttyp0
+    /dev/ptyp0
+    /dev/ttyp1
+    /dev/ptyp1
+    /dev/ttyp2
+    /dev/ptyp2
+    /dev/ttyp3
+    /dev/ptyp3
+    /dev/ttyp4
+    /dev/ptyp4
+    /dev/ttyp5
+    /dev/ptyp5
+    /dev/ttyp6
+    /dev/ptyp6
+    /dev/ttyp7
+    /dev/ptyp7
+};
+allow devc_pty_t self:ability {
+    nonroot
+    setuid:37
+    setgid:37
+    pathspace
+    rsrcdbmgr
+    prot_exec
+    map_fixed
+    public_channel
+    channel_connect:slogger_t
+    settypeid:devc_pty_t__run
+};
+derive_type devc_pty_t run devc_pty_t__run;
+
+# === Rules for type devc_t ============
+allow_attach devc_t {
+    /dev/ser1
+    /dev/ser2
+};
+allow devc_t self:ability {
+    nonroot
+    pathspace
+    rsrcdbmgr
+    prot_exec
+    interrupt:3-4
+    io:0
+    map_fixed
+    public_channel
+    settypeid:devc_t__run
+};
+derive_type devc_t run devc_t__run;
+
+# === Rules for type dhcpcd_t ============
+allow dhcpcd_t self:ability {
+    nonroot
+    fork
+    prot_exec
+    pgrp
+    map_fixed
+    channel_connect:slogger_t,devb_t,io_sock_t
+    network/jailroot
+};
+
+# === Rules for type dumper_t ============
+allow_attach dumper_t {
+    dumper+:/proc/dumper
+};
+allow dumper_t self:ability {
+    nonroot
+    pathspace
+    mem_lock
+    prot_exec
+    dumper
+    map_fixed
+    public_channel
+    xprocess_query:47
+    channel_connect:slogger_t,devb_t
+    settypeid:dumper_t__run
+    xprocess_mem_read:47
+};
+derive_type dumper_t run dumper_t__run;
+
+# === Rules for type dumper_t__run ============
+allow dumper_t__run self:ability {
+    nonroot
+    xprocess_query:47
+    channel_connect:devb_t
+    xprocess_mem_read:47
+};
+
+# === Rules for type fc_allowed_t ============
+allow fc_allowed_t self:ability {
+    prot_exec
+    map_fixed
+    channel_connect:fc_guard_t
+};
+allow fc_allowed_t fc_guard_t:fc_guard {
+    write
+};
+
+# === Rules for type fc_guard_t ============
+allow_attach fc_guard_t {
+    /dev/fc/guarded
+};
+allow fc_guard_t self:ability {
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+};
+
+# === Rules for type fc_rogue_t ============
+allow fc_rogue_t self:ability {
+    prot_exec
+    map_fixed
+    channel_connect:fc_guard_t
+};
+allow fc_rogue_t fc_guard_t:fc_guard {
+    write
+};
+
+# === Rules for type fsevmgr_t ============
+allow_attach fsevmgr_t {
+    /dev/fsmgr
+    /dev/fsnotify
+};
+allow fsevmgr_t self:ability {
+    nonroot
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    channel_connect:slogger_t,devb_t
+    settypeid:fsevmgr_t__run
+};
+derive_type fsevmgr_t run fsevmgr_t__run;
+
+# === Rules for type fsevmgr_t__run ============
+allow fsevmgr_t__run self:ability {
+    nonroot
+    channel_connect:devb_t
+};
+
+# === Rules for type io_sock_t ============
+allow_attach io_sock_t {
+    socket+:/dev/socket/1
+    socket+:/dev/socket/2
+    socket+:/dev/socket/28
+    socket+:/dev/socket/17
+    socket+:/dev/socket/38
+    socket+:/dev/socket/27
+    /dev/tun
+    /dev/tap
+    /dev/vmnet
+    mount:/
+    /dev/io-sock
+    /dev/bpf
+    /dev/netmap
+    /dev/pfil
+    /dev/pf
+};
+allow io_sock_t self:ability {
+    nonroot
+    getid
+    pathspace
+    rlimit:14
+    mem_lock
+    prot_exec
+    io:0
+    map_fixed
+    public_channel
+    able_create
+    xprocess_query:33
+    channel_connect:slogger_t,devb_t,random_t
+    settypeid:io_sock_t__run
+};
+derive_type io_sock_t run io_sock_t__run;
+
+# === Rules for type io_sock_t__run ============
+allow io_sock_t__run self:ability {
+    nonroot
+    getid
+    channel_connect:devb_t
+};
+
+# === Rules for type mqueue_t ============
+allow_attach mqueue_t {
+    mqueue:/
+    /dev/mqueue
+};
+allow mqueue_t self:ability {
+    nonroot
+    pathspace
+    confset:19-20,32
+    prot_exec
+    map_fixed
+    public_channel
+    settypeid:mqueue_t__run
+};
+derive_type mqueue_t run mqueue_t__run;
+
+# === Rules for type pci_server_t ============
+allow_attach pci_server_t {
+    all+:/dev/pci/server_id_1
+};
+allow pci_server_t self:ability {
+    nonroot
+    pathspace
+    rsrcdbmgr
+    mem_phys:0-4095,2147483648-2147487743,3758096384-3758100479,4026531840-4026535935
+    mem_lock
+    prot_exec
+    io:0
+    map_fixed
+    public_channel
+    xprocess_query:34
+    channel_connect:slogger_t
+};
+
+# === Rules for type pipe_t ============
+allow_attach pipe_t {
+    pipe:/
+    /dev/pipe
+};
+allow pipe_t self:ability {
+    nonroot
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    settypeid:pipe_t__run
+};
+derive_type pipe_t run pipe_t__run;
+
+# === Rules for type qconn_t ============
+allow_attach qconn_t {
+    /dev/profiler
+};
+allow qconn_t self:ability {
+    nonroot
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    channel_connect:devb_t,io_sock_t
+    xprocess_debug:29
+    xprocess_mem_read:29
+    network/jailroot
+};
+
+# === Rules for type random_t ============
+allow_attach random_t {
+    /dev/random
+    /dev/urandom
+};
+allow random_t self:ability {
+    nonroot
+    srandom
+    channel_connect:devb_t
+    settypeid:random_t__run
+};
+allow random_t self:ability {
+    setuid:22
+    setgid:22
+    pathspace
+    mem_lock
+    prot_exec
+    map_fixed
+    public_channel
+    channel_connect:slogger_t
+};
+derive_type random_t run random_t__run;
+
+# === Rules for type random_t__run ============
+allow random_t__run self:ability {
+    nonroot
+    srandom
+};
+
+# === Rules for type slogger_t ============
+allow_attach slogger_t {
+    /dev/slog
+    /dev/slog2/notify
+    /dev/slog2/stdout
+    /dev/slog2/stderr
+    /dev/console
+};
+allow slogger_t self:ability {
+    nonroot
+    pathspace
+    prot_exec
+    map_fixed
+    public_channel
+    xprocess_query:0,37-38
+    channel_connect:random_t
+    settypeid:slogger_t__run
+};
+derive_type slogger_t run slogger_t__run;
+
+# === Rules for type slogger_t__run ============
+allow slogger_t__run self:ability {
+    nonroot
+    xprocess_query:0,37-38
+    channel_connect:random_t
+};
+
+# === Rules for type sshd_t ============
+allow sshd_t self:ability {
+    nonroot
+    prot_exec
+    map_fixed
+    channel_connect:devb_t,random_t,io_sock_t
+    network/jailroot
+};
+
+# === Mount point permission rules ============
+# These represent uses of secpol_resmgr_attach(). By using mount_point
+# rules you can set the permissions used for these mount points.
+# mount_point ... /dev/console;
+# mount_point ... /dev/pci/server_id_1;
+# mount_point ... /dev/ser1;
+# mount_point ... /dev/ser2;
+# mount_point ... /dev/fsmgr;
+# mount_point ... /dev/fsnotify;
+# mount_point ... /dev/random;
+# mount_point ... /dev/socket/1;
+# mount_point ... /dev/socket/2;
+# mount_point ... /dev/socket/28;
+# mount_point ... /dev/socket/17;
+# mount_point ... /dev/socket/38;
+# mount_point ... /dev/socket/27;
+# mount_point ... /dev/tun;
+# mount_point ... /dev/tap;
+# mount_point ... /dev/vmnet;
+# mount_point ... /;
+# mount_point ... /dev/io-sock/;
+# mount_point ... /dev/bpf;
+# mount_point ... /dev/netmap;
+# mount_point ... /dev/pfil;
+# mount_point ... /dev/pf;
+=== CRASHLAB END secpol_generated_policy rc=0
+=== CRASHLAB BEGIN secpol_generated_errors
+# This file represents errors that have been encountered.  These errors might be
+# expected.  Alternatively, some of these rules might need to be added to the
+# security policy.
+
+2026-11-10 02:29:52 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+2026-11-10 02:29:52 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+
+=== CRASHLAB END secpol_generated_errors rc=0
+=== CRASHLAB DONE rc=1
+
+# 
