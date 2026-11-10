@@ -123,6 +123,12 @@ image: require-qnx
 	rm -rf $(IMAGE_DIR) $(MANIFEST)
 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
 	cp -p $(BIN)/* $(STAGE)/bin/
+	if [ "$(PROFILE)" = trace ]; then
+	  # R27: the SDP's traceprinter, staged like our binaries (hashed in the manifest, dump-checked on the target).
+	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
+	  [ -s "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" ] || { echo "missing traceprinter in the SDP target tree"; exit 1; }
+	  cp -p "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" $(STAGE)/bin/traceprinter
+	fi
 	cp -p target/image/autorun.sh $(STAGE)/autorun.sh
 	printf '%s\n' "$(PROFILE)" > $(STAGE)/profile
 	if [ "$(PROFILE)" = secpol ]; then

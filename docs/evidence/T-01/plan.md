@@ -142,6 +142,25 @@ changes binaries (T-02: -ffile-prefix-map); L3 IDLE status keeps the previous wr
   to serial, is enough for PASS; trace data must not use the DUMP markers; a box that runs out is NOT AVAILABLE with
   exactly what's missing and what was tried.
 
+Lead review of b7b97ad: M5 and M6 accepted except the two items below. Secpol PASS accepted (final run: types read
+back, allowed permitted, rogue EPERM, policy enforced); the run-2 PASS is correctly recorded as invalid. policy.txt
+accepted as tool-generated output. "secure" is accepted only as QNX's literal option value; never in user-facing
+text. features_table.py (R26) accepted. A5 will be run by the owner outside the sandbox.
+
+- **R27** trace decode: pre-approved, narrow Makefile change. For PROFILE=trace only, the image recipe stages
+  traceprinter from the SDP target tree (and any shared library it needs, e.g. libtraceparser) into stage/bin (or a
+  stage/lib with the matching data_files line and LD_LIBRARY_PATH in autorun.sh), so it is hashed in the manifest and
+  dump-checked like our binaries. fc_trace also searches /data/crashlab/bin. No other recipe change; show the exact
+  diff in the report. PASS needs the target decode to contain the check's MsgSend/MsgReceive events. This is within
+  the remaining tracing time box. If it still can't decode, NOT AVAILABLE stands with exactly what's missing, and the
+  card closes anyway.
+  - Builder check: `ntox86_64-readelf -d` on the SDP's `x86_64/usr/bin/traceprinter` (177832 bytes) lists only
+    `libc.so.6` and `libgcc_s.so.1` as NEEDED, the same two our own programs need and already load on the target,
+    so only `traceprinter` is staged (into `stage/bin`); no library and no LD_LIBRARY_PATH are needed.
+- Lead's README ruling: replace "If the controller freezes or crashes, the motor stops." with "In the tests, when the
+  controller was frozen (SIGSTOP) or killed (SIGKILL), the motor stopped."; recheck for other sentences that state a
+  general fact from one run's evidence.
+
 ### Timing assumption list (every timing result, R24/R25)
 In emulation, under these assumptions: QEMU 8.2.2, TCG (`-accel tcg -cpu max`), TCG CPU model lacks PCID (kernel
 warning at boot), 2 vCPUs, 1 GiB, WSL2 host (Windows 11 build 26200, Ryzen 7 7800X3D), one run unless stated,

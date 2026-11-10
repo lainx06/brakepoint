@@ -8,9 +8,9 @@ managers, and every timing figure is measured in emulation, under the assumption
 **This repository is at its first milestone (card T-01).** It contains:
 1. A QNX 8.0 image that boots in QEMU and runs our programs on the target.
 2. Nine checks of the QNX features the lab relies on, each with its measured result.
-3. The first simulated device, the motor at `/dev/sim/motor`, which stops on its own when commands stop arriving.
-4. Fifteen tests of that motor, run on the QNX target, and a mutation run showing the tests catch five deliberate
-   bugs.
+3. The first simulated device, the motor at `/dev/sim/motor`, designed to stop on its own when commands stop arriving.
+4. Fifteen tests of that motor, run on the QNX target, and a mutation run in which the tests caught all five
+   deliberate bugs.
 
 The physics, the scenario runner, the independent checker and the dashboard come in later cards.
 
@@ -42,10 +42,10 @@ The feature table with every measured number is `docs/evidence/T-01/features.md`
 `docs/device-contract.md`. The full card report is `docs/evidence/T-01/report.md`.
 
 ## The simulated motor in one paragraph
-`/dev/sim/motor` accepts one 12-byte command per write (velocity and a sequence number). Only one program may write
-to it at a time. If no valid command arrives for 100 ms, the motor sets its velocity to zero by itself, using its
-own 5 ms timer; the controller plays no part. If the controller freezes or crashes, the motor stops. In the recorded
-run, 20 trials stopped between 100.5 and 104.2 ms after the last command, in emulation under the assumptions in
+`/dev/sim/motor` accepts one 12-byte command per write (velocity and a sequence number). Its rules allow only one
+writer at a time, and say that if no valid command arrives for 100 ms, the motor sets its velocity to zero by itself,
+using its own 5 ms timer, with no part played by the controller. In the tests, when the controller was frozen
+(SIGSTOP) or killed (SIGKILL), the motor stopped. In the recorded run, 20 trials stopped between 100.5 and 104.2 ms after the last command, in emulation under the assumptions in
 `features.md`.
 
 ## Prerequisites (nothing in this repo installs anything)
@@ -70,8 +70,9 @@ Run from the repository root, in a shell where `qnxsdp-env.sh` has been sourced.
 | `make a5-check` | Repository hygiene check (clean tree, license, no build output or SDP files committed). |
 | `make a6-check` | Checks that every motor-test run recorded its binary hashes, versions and commands. |
 
-Every boot runs headless with no network device, stops on its own, and writes its evidence to
-`docs/evidence/T-01/runs/<suite>-<UTC time>/`. A boot that does not finish cleanly is marked INCONCLUSIVE, never
+Every boot runs headless with no network device and writes its evidence to
+`docs/evidence/T-01/runs/<suite>-<UTC time>/`. The run script waits for the guest to shut down; if it doesn't, the
+script stops QEMU itself. A boot that does not finish cleanly is marked INCONCLUSIVE, never
 PASS.
 
 ## Results words
