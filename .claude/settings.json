@@ -20,10 +20,10 @@
   },
   "hooks": {
     "Stop": [
-      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1200,200); [console]::beep(1600,300)\""}]}
+      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1000,250)\""}]}
     ],
     "Notification": [
-      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1200,200); [console]::beep(1600,300)\""}]}
+      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1600,250)\""}]}
     ]
   }
 }
