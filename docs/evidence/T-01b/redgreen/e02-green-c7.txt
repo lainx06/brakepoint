@@ -1,0 +1,24 @@
+commit: ff2397425aa301f3ea255aaa5b38404c1b7c9289
+sha256 d4cf4892ffa5013ea5a48c365a6f8ed4fe19a6ae7f0657a54c361121bd04348f  Makefile
+sha256 75a2512aedefcac02df5429d59f9c75020151852c93072522ffb6d9a62c805f1  host/a5-check.sh
+sha256 53799cac3f1a0ee2221d59a218f60fcb96a7779e65fe4beb8964e075383461e1  host/src_stamp.py
+=== a: make target with GIT_WORK_TREE redirected to a clean checkout
+real tree:  M target/hello/hello.c
+make_target_exit=2
+src_stamp: refusing: GIT_WORK_TREE is set
+=== b: host/a5-check.sh with GIT_WORK_TREE redirected, real accel file emptied
+real tree:  M docs/evidence/T-01/accel
+a5_exit=1
+src_stamp: refusing: GIT_WORK_TREE is set
+A5 FAIL (refused: see the git environment message above)
+=== c: hello.c assume-unchanged and edited; no git variables
+git status --porcelain lines: 0
+make_target_exit=0
+stamp: git_commit=ff2397425aa301f3ea255aaa5b38404c1b7c9289
+stamp: git_modified_tracked_files=0
+stamp: git_untracked_target_files=0
+stamp: src_blob 0e607a712d64c708b56923a882c7d7965ccd5ece target/hello/hello.c DIFF
+stamp: src_blob_files=18
+stamp: src_blob_mismatches=1
+sentinel_in_built_artifact=1
+clean after: yes

@@ -1,0 +1,152 @@
+--- a/target/tests/motor_test.c
++++ b/target/tests/motor_test.c
+@@ -341,13 +341,24 @@
+     close(w);
+ }
+ 
++/*
++ * T06: a second writer gets EBUSY whatever state the first writer's connection is in. First while IDLE (same process
++ * O_WRONLY and O_RDWR, then a child), then (T-01b scope 6, breaker test gap T-01) while OK: before each OK probe the
++ * original writer sends a fresh accepted command, and the status read right after the probe must still show OK with
++ * that seq and no new acceptance. EXPIRED latches until close (R6) and only an open resets the state, so OK after the
++ * probe means OK during it. If the 100 ms lease ran out before the status read, the probe shows nothing:
++ * INCONCLUSIVE, never PASS. A probe that is admitted is FAIL in any state.
++ */
+ static void t06(void)
+ {
+     struct sim_motor_status s;
++    static const int ok_modes[] = { O_WRONLY, O_RDWR };
++    static const char *const ok_names[] = { "O_WRONLY", "O_RDWR" };
+     int w = open_writer();
+     int w2;
+     int r;
+     int st;
++    uint32_t seq = 1;
+ 
+     NEED(w >= 0, "open_writer_errno=%d", errno);
+     w2 = open(SIM_MOTOR_PATH, O_WRONLY);
+@@ -370,7 +381,45 @@
+         CHECK(devctl(ro, DCMD_SIM_MOTOR_STATUS, &s, sizeof s, NULL) == EOK, "devctl_on_read_only_fd_failed");
+         close(ro);
+     }
+-    CHECK((r = SEND(w, 1, 100)) == 0, "original_writer_send_errno=%d", r);
++    CHECK((r = SEND(w, seq, 100)) == 0, "original_writer_send_errno=%d", r);
++    if (v != V_PASS) {   /* a FAIL above stays a FAIL; the OK probes add nothing then */
++        close(w);
++        return;
++    }
++    for (unsigned i = 0; i < sizeof ok_modes / sizeof ok_modes[0]; i++) {
++        uint64_t accepted;
++        int e;
++
++        seq++;
++        CHECK((r = SEND(w, seq, 100)) == 0, "send_before_%s_probe_errno=%d", ok_names[i], r);
++        NEED(status(&s) == EOK, "status_devctl_failed");
++        NEED(s.state != SIM_MOTOR_EXPIRED, "lease_ran_out_before_%s_probe", ok_names[i]);
++        CHECK(s.state == SIM_MOTOR_OK, "state=%u_before_%s_probe(expected OK)", s.state, ok_names[i]);
++        if (v != V_PASS) {
++            break;
++        }
++        accepted = s.accepted;
++        errno = 0;
++        w2 = open(SIM_MOTOR_PATH, ok_modes[i]);
++        e = errno;
++        r = status(&s);   /* read before w2 is closed, so an admitted writer's effect is still visible */
++        if (w2 >= 0) {
++            close(w2);
++        }
++        CHECK(w2 < 0 && e == EBUSY, "second_%s_while_OK fd=%d errno=%d(expected EBUSY)", ok_names[i], w2, e);
++        NEED(r == EOK, "status_devctl_failed");
++        if (w2 >= 0) {
++            break;
++        }
++        NEED(s.state != SIM_MOTOR_EXPIRED, "lease_ran_out_during_%s_probe(no_evidence_it_ran_while_OK)", ok_names[i]);
++        CHECK(s.state == SIM_MOTOR_OK && s.writer_connected == 1 && s.last_accepted_seq == seq &&
++                  s.accepted == accepted,
++              "after_%s_probe state=%u writer=%u seq=%u accepted_delta=%llu", ok_names[i], s.state,
++              s.writer_connected, s.last_accepted_seq, (unsigned long long)(s.accepted - accepted));
++    }
++    if (v == V_PASS) {
++        CHECK((r = SEND(w, seq + 1, 100)) == 0, "original_writer_after_OK_probes_send_errno=%d", r);
++    }
+     close(w);
+ }
+ 
+@@ -452,11 +501,43 @@
+     return w;
+ }
+ 
++/* One rejection on an EXPIRED connection (T08): ETIMEDOUT, counted once with reason EXPIRED, logged as exactly one
++ * new REJECT event with reason EXPIRED (contract: "one REJECT event"; its seq is not checked, ruling R28 Q3), and
++ * v stays 0. `before`/`ebefore` were read just before the command. */
++static void expired_reject(const char *what, int r, const struct sim_motor_status *before,
++                           const struct sim_motor_events *ebefore)
++{
++    struct sim_motor_status s;
++    static struct sim_motor_events e;
++
++    CHECK(r == ETIMEDOUT, "%s_errno=%d(expected ETIMEDOUT)", what, r);
++    NEED(status(&s) == EOK, "status_devctl_failed");
++    CHECK(s.rejected == before->rejected + 1, "%s_rejected_delta=%llu(expected 1)", what,
++          (unsigned long long)(s.rejected - before->rejected));
++    CHECK(s.last_reject_reason == SIM_MOTOR_REASON_EXPIRED, "%s_reason=%u(expected EXPIRED)", what,
++          s.last_reject_reason);
++    CHECK(s.commanded_velocity_mm_s == 0 && s.state == SIM_MOTOR_EXPIRED, "%s v=%d state=%u", what,
++          s.commanded_velocity_mm_s, s.state);
++    NEED(events(&e) == EOK, "events_devctl_failed");
++    NEED(e.total == e.count, "events_lost total=%llu count=%u", (unsigned long long)e.total, e.count);   /* R4 */
++    CHECK(e.total == ebefore->total + 1, "%s_event_delta=%llu(expected 1)", what,
++          (unsigned long long)(e.total - ebefore->total));
++    if (e.count > 0) {
++        CHECK(e.ev[e.count - 1].type == SIM_MOTOR_EV_REJECT && e.ev[e.count - 1].reason == SIM_MOTOR_REASON_EXPIRED,
++              "%s_newest_event type=%u reason=%u(expected REJECT/EXPIRED)", what, e.ev[e.count - 1].type,
++              e.ev[e.count - 1].reason);
++    }
++}
++
++/* T08 (R6; T-01b scope 6, breaker test gap T-02): after EXPIRED, every command on that connection (a valid next seq,
++ * an 11-byte write, a zero-velocity command) is rejected, counted and logged, and v stays 0. */
+ static void t08(void)
+ {
++    static const char *const what[] = { "next_seq", "malformed_11_bytes", "zero_velocity" };
+     struct sim_motor_status s;
++    struct sim_motor_status before;
++    static struct sim_motor_events ebefore;
+     int w = expired_writer(&s);
+-    int r;
+ 
+     if (w < 0 || v != V_PASS) {
+         if (w >= 0) {
+@@ -464,21 +545,17 @@
+         }
+         return;
+     }
+-    uint64_t rej = s.rejected;
+-    r = SEND(w, 2, 100);
+-    CHECK(r == ETIMEDOUT, "next_seq_errno=%d(expected ETIMEDOUT)", r);
+-    NEED(status(&s) == EOK, "status_devctl_failed");
+-    CHECK(s.last_reject_reason == SIM_MOTOR_REASON_EXPIRED, "reason=%u(expected EXPIRED)", s.last_reject_reason);
+-    CHECK(s.rejected == rej + 1, "rejected_delta=%llu", (unsigned long long)(s.rejected - rej));
+-    CHECK(s.commanded_velocity_mm_s == 0 && s.state == SIM_MOTOR_EXPIRED, "v=%d state=%u", s.commanded_velocity_mm_s,
+-          s.state);
+-    r = send_raw(w, 11);
+-    CHECK(r == ETIMEDOUT, "malformed_while_expired_errno=%d(expected ETIMEDOUT)", r);
+-    r = SEND(w, 3, 0);
+-    CHECK(r == ETIMEDOUT, "zero_velocity_while_expired_errno=%d(expected ETIMEDOUT)", r);
+-    NEED(status(&s) == EOK, "status_devctl_failed");
+-    CHECK(s.commanded_velocity_mm_s == 0 && s.state == SIM_MOTOR_EXPIRED, "end v=%d state=%u",
+-          s.commanded_velocity_mm_s, s.state);
++    for (unsigned i = 0; i < sizeof what / sizeof what[0]; i++) {
++        int r;
++
++        if (status(&before) != EOK || events(&ebefore) != EOK) {
++            note("status_or_events_devctl_failed");
++            worsen(V_INC);
++            break;
++        }
++        r = i == 0 ? SEND(w, 2, 100) : i == 1 ? send_raw(w, 11) : SEND(w, 3, 0);
++        expired_reject(what[i], r, &before, &ebefore);
++    }
+     close(w);
+ }
+ 

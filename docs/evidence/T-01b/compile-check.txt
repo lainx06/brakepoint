@@ -1,0 +1,12 @@
+compiler: ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc
+version: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+flags: -std=gnu11 -O2 -g -Wall -Wextra -Werror (the Makefile's QCCFLAGS without qcc's -Vgcc_ntox86_64)
+OK    baseline-sim_motor: target/motor/sim_motor.c (sha256 39ce61ccf372d457a53725a8d6c460a23d6c28fcc52e2baea8136a31f19b9841)
+OK    baseline-motor_test: target/tests/motor_test.c (sha256 05150428b3f92880a738cd850a7b5744d9b19d8c1579546dea3b3750b394ca84)
+OK    m6.patch applies to a copy of target/ (1 file)
+OK    m6-sim_motor: build/compile-check/m6/target/motor/sim_motor.c (sha256 fe655e1baf20f8806b4e26964f023e95ad3fead695e892f52d118b6e5104442c)
+OK    m7.patch applies to a copy of target/ (1 file)
+OK    m7-sim_motor: build/compile-check/m7/target/motor/sim_motor.c (sha256 fa77e48d32ca404437a228c9365dcc2f35d2a298f3b0a7b634207c13b0088919)
+OK    motor_test-T06-T08.patch applies to a copy of target/
+OK    new-motor_test: build/compile-check/suite/target/tests/motor_test.c (sha256 55313b9537dffe1b5f6cec8c44c81ed26ea31c31c3ba8b94fba7e56e6c70f6c9)
+compile check: PASS

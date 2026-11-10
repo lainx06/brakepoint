@@ -1,0 +1,13 @@
+m7: a malformed write on an EXPIRED connection gets ETIMEDOUT without being counted or logged (T-01b scope 6; the diff in breaker finding T-02, BREAKER-T01.md)
+Applied by `make target-test MUTANT=m7` to a copy of a clean target/ in build/mutants/m7 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -124,6 +124,7 @@
+     }
+     nbytes = _IO_WRITE_GET_NBYTES(msg);
+     if (st.state == SIM_MOTOR_EXPIRED) {
++        if (nbytes != sizeof cmd) return ETIMEDOUT;
+         return reject(SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT);
+     }
+     if (nbytes != sizeof cmd) {

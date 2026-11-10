@@ -1,0 +1,14 @@
+m6: a second writer is admitted while the first writer's connection is OK (T-01b scope 6; the diff in breaker finding T-01, BREAKER-T01.md)
+Applied by `make target-test MUTANT=m6` to a copy of a clean target/ in build/mutants/m6 (R16).
+
+--- a/target/motor/sim_motor.c
++++ b/target/motor/sim_motor.c
+@@ -77,7 +77,7 @@
+     int wants_write = (msg->connect.ioflag & _IO_FLAG_WR) != 0;
+     int status;
+ 
+-    if (wants_write && writer_ocb != NULL) {
++    if (wants_write && writer_ocb != NULL && st.state != SIM_MOTOR_OK) {
+         return EBUSY;
+     }
+     status = iofunc_open_default(ctp, msg, handle, extra);

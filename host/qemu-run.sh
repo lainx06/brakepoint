@@ -63,7 +63,7 @@ ACCEL_LOCK=$LOCK_DIR/accel
 HOST_TOOLS_LOCK=$LOCK_DIR/host-tools.lock
 # Every external command used after the argument checks (QEMU is pinned by hash instead; qcc and the SDP tools are
 # only run for the env.txt record).
-TOOLS=(awk cat cmp cp cut date df grep head ls mkdir python3 rm sed sha256sum sleep tee timeout tr uname wc)
+TOOLS=(awk cat cp cut date df grep head ls mkdir python3 rm sed sha256sum sleep timeout tr uname)
 IMAGE_OUT=build/image/output
 MANIFEST=build/deploy-manifest.txt
 ACTIVE=build/run/active.pid
@@ -183,8 +183,8 @@ esac
 [ "$(grep -c '^mutant=' "$MANIFEST")" -eq 1 ] || die "manifest must have exactly one mutant= line (R20)"
 mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
 case "$suite" in
-  target-test-m[1-5]) want_mutant=${suite#target-test-} ;;
-  target-test-*)      die "unknown mutant suite $suite (m1..m5)" ;;
+  target-test-m[1-7]) want_mutant=${suite#target-test-} ;;   # m6, m7: T-01b scope 6
+  target-test-*)      die "unknown mutant suite $suite (m1..m7)" ;;
   *)                  want_mutant=none ;;
 esac
 [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"

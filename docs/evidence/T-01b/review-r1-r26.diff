@@ -1,0 +1,1722 @@
+diff --git a/Makefile b/Makefile
+index 9729eba..1971590 100644
+--- a/Makefile
++++ b/Makefile
+@@ -23,10 +23,18 @@ IMAGE_DIR := $(BUILD)/image
+ STAGE     := $(IMAGE_DIR)/stage
+ MANIFEST  := $(BUILD)/deploy-manifest.txt
+ EVIDENCE  := docs/evidence/T-01
++# T-01b: new run evidence goes to this card's folder (CLAUDE.md); the locks (accel, host-tools.lock) stay in
++# $(EVIDENCE) (ruling R28 Q5). Not settable from the command line; host/qemu-run.sh also checks the form.
++override RUNS_DIR := docs/evidence/T-01b/runs
+ 
+ PROFILES  := none hello features tests trace secpol
+ PROFILE   ?= none
+-MUTANTS   := m1 m2 m3 m4 m5
++# Mutants (R13, R16): m1-m5 from T-01 in docs/evidence/T-01/mutants/, m6-m7 from T-01b scope 6 in
++# docs/evidence/T-01b/mutants/. Each patch is read from the folder of the list it is in.
++MUTANTS_T01  := m1 m2 m3 m4 m5
++MUTANTS_T01B := m6 m7
++MUTANTS      := $(MUTANTS_T01) $(MUTANTS_T01B)
++mutant_patch  = $(if $(filter $(1),$(MUTANTS_T01B)),docs/evidence/T-01b/mutants,$(EVIDENCE)/mutants)/$(1).patch
+ MUTANT    ?=
+ # R24 (replaces R2's KVM): KVM is not available on this machine, so every run of this card uses TCG.
+ # Not overridable from the command line; host/qemu-run.sh also checks the lock file docs/evidence/T-01/accel.
+@@ -47,10 +55,15 @@ endif
+ MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
+                    $(SECPOL_ARGS)
+ 
+-RUN := host/qemu-run.sh --mode headless --accel $(ACCEL)
++RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
+ 
+-.PHONY: help check-prereqs require-qnx target image deploy boot-test features target-test trace secpol qemu \
+-        host-test a5-check a6-check clean
++# T-01b scope 1 (E-02): every git call names this repository explicitly, and only after host/src_stamp.py
++# check-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
++GIT      := git -C "$(CURDIR)"
++STAMP_PY := python3 -I host/src_stamp.py
++
++.PHONY: help check-prereqs require-qnx git-guard target image deploy boot-test features target-test trace secpol \
++        qemu host-test a5-check a6-check clean
+ 
+ help:
+ 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features target-test"
+@@ -75,23 +88,39 @@ require-qnx:
+ 	command -v $(QCC) >/dev/null || { echo "qcc not on PATH"; exit 1; }
+ 	command -v mkqnximage >/dev/null || { echo "mkqnximage not on PATH"; exit 1; }
+ 
++# T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
++git-guard:
++	@$(STAMP_PY) check-env "$(CURDIR)"
++
+ # Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
+-# MUTANT=mN (R13, R16): build from a copy of a clean target/ with docs/evidence/T-01/mutants/mN.patch applied.
+-target: require-qnx
++# MUTANT=mN (R13, R16): build from a copy of a clean target/ with mN's patch applied (see MUTANTS above).
++# T-01b scope 1: the stamp records the git blob of every file under the compiled tree (src_stamp.py tree), taken
++# before and after compiling; the build is refused if the two differ. For a mutant, the copy must equal HEAD's
++# target/ before the patch, and the patch file must equal HEAD's blob.
++target: require-qnx git-guard
+ 	@src=target
+ 	rm -rf $(BUILD)/target $(BUILD)/mutants
+ 	mkdir -p $(BIN)
++	patch_blob=none
+ 	if [ -n "$(MUTANT)" ]; then
+ 	  case " $(MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "MUTANT must be one of: $(MUTANTS)"; exit 1;; esac
+-	  patch_file=$(EVIDENCE)/mutants/$(MUTANT).patch
++	  patch_file=$(call mutant_patch,$(MUTANT))
+ 	  [ -s "$$patch_file" ] || { echo "missing or empty $$patch_file"; exit 1; }
+-	  git diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
+-	  [ -z "$$(git ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
++	  $(GIT) diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
++	  [ -z "$$($(GIT) ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
++	  $(STAMP_PY) staged "$(CURDIR)" "$$patch_file=$$patch_file" > $(BUILD)/target/patch-blob.txt
++	  grep -qx 'stage_blob_mismatches=0' $(BUILD)/target/patch-blob.txt \
++	    || { echo "$$patch_file differs from HEAD's blob; commit it first (R16)"; exit 1; }
++	  patch_blob=$$(awk '$$1 == "stage_blob" {print $$2}' $(BUILD)/target/patch-blob.txt)
+ 	  mkdir -p $(BUILD)/mutants/$(MUTANT)
+ 	  cp -a target $(BUILD)/mutants/$(MUTANT)/target
++	  $(STAMP_PY) tree "$(CURDIR)" target/ --dir $(BUILD)/mutants/$(MUTANT)/target > $(BUILD)/target/src-prepatch.txt
++	  grep -qx 'src_blob_mismatches=0' $(BUILD)/target/src-prepatch.txt \
++	    || { echo "the copy of target/ differs from HEAD before the patch (see $(BUILD)/target/src-prepatch.txt)"; exit 1; }
+ 	  patch -p1 --batch --forward -d $(BUILD)/mutants/$(MUTANT) < "$$patch_file"
+ 	  src=$(BUILD)/mutants/$(MUTANT)/target
+ 	fi
++	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-before.txt
+ 	n=0
+ 	for g in $(GROUPS); do
+ 	  for c in "$$src/$$g"/*.c; do
+@@ -103,21 +132,35 @@ target: require-qnx
+ 	  done
+ 	done
+ 	[ "$$n" -gt 0 ] || { echo "no target sources found under $$src"; exit 1; }
++	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-after.txt
++	cmp -s $(BUILD)/target/src-before.txt $(BUILD)/target/src-after.txt \
++	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
+ 	{
+ 	  echo "mutant=$(or $(MUTANT),none)"
+-	  echo "git_commit=$$(git rev-parse HEAD)"
+-	  echo "git_modified_tracked_files=$$(git status --porcelain --untracked-files=no | wc -l)"
+-	  echo "git_untracked_target_files=$$(git ls-files --others --exclude-standard -- target/ | wc -l)"
++	  echo "git_commit=$$($(GIT) rev-parse HEAD)"
++	  echo "git_modified_tracked_files=$$($(GIT) status --porcelain --untracked-files=no | wc -l)"
++	  echo "git_untracked_target_files=$$($(GIT) ls-files --others --exclude-standard -- target/ | wc -l)"
++	  echo "mutant_patch_blob=$$patch_blob"
++	  if [ -n "$(MUTANT)" ]; then
++	    # src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
++	    # files the patch changed.
++	    cat $(BUILD)/target/src-prepatch.txt
++	    awk '$$1 == "src_blob" && $$4 != "ok" {print "mutant_" $$0}' $(BUILD)/target/src-before.txt
++	  else
++	    cat $(BUILD)/target/src-before.txt
++	  fi
+ 	} > $(STAMP)
+ 	echo "built $$n program(s) from $$src; stamp:"
+-	cat $(STAMP)
++	grep -v '^src_blob .* ok$$' $(STAMP)
+ 
+ # Rebuild the QNX image from an empty build/image/ for one PROFILE, then write the deploy manifest.
+-image: require-qnx
++# T-01b scope 1: the files staged from the repo (autorun.sh, post_start.custom, policy.txt) are hashed as staged and
++# compared with HEAD's blobs (stage_blob lines and stage_blob_mismatches in the manifest).
++image: require-qnx git-guard
+ 	@case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
+ 	ls $(BIN)/* >/dev/null 2>&1 || { echo "no binaries in $(BIN); run make target first"; exit 1; }
+ 	[ -s $(STAMP) ] || { echo "missing $(STAMP); run make target first (R20)"; exit 1; }
+-	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$(git rev-parse HEAD)" ] \
++	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
+ 	  || { echo "binaries were built at a different commit than HEAD; run make target again (R20)"; exit 1; }
+ 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
+ 	rm -rf $(IMAGE_DIR) $(MANIFEST)
+@@ -154,11 +197,16 @@ image: require-qnx
+ 	# Fix a: the .vmdk is a descriptor; hash the disk data file(s) it names as well.
+ 	extents=$$(cd $(IMAGE_DIR) && python3 -I ../../host/vmdk_extents.py output/disk-qemu.vmdk)
+ 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
++	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
++	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
++	( cd $(IMAGE_DIR) && python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
+ 	{
+ 	  echo "profile=$(PROFILE)"
+ 	  cat $(STAMP)
+ 	  echo "qcc_flags=$(QCCFLAGS)"
+ 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
++	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
++	  cat $(BUILD)/stage-blobs.txt
+ 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
+ 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
+ 	      local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
+@@ -199,7 +247,7 @@ secpol:
+ # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
+ # Leave the console with Ctrl-a x.
+ qemu:
+-	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --suite qemu --timeout 3600
++	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
+ 
+ # Host-only tests (inside the sandbox). Never runs the step-4 tests.
+ host-test:
+@@ -210,11 +258,18 @@ host-test:
+ 	fi
+ 	python3 -I tests/host/run.py tests/host
+ 
++# T-01b scope 7 (lead note L4): A5 and A6 write their reports under build/ (ignored), never into a tracked file, so
++# running a check can't change what A5 checks. The owner copies an outside-sandbox result into the card's evidence
++# folder by hand.
+ a5-check:
+-	@host/a5-check.sh 2>&1 | tee $(EVIDENCE)/a5.txt
++	@mkdir -p $(BUILD)/a5
++	echo "report: $(BUILD)/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)"
++	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
+ 
+ a6-check:
+-	@python3 -I host/a6_check.py $(EVIDENCE)/runs 2>&1 | tee $(EVIDENCE)/a6.txt
++	@mkdir -p $(BUILD)/a6
++	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
++	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
+ 
+ clean:
+ 	rm -rf $(BUILD)
+diff --git a/docs/evidence/T-01/host-tools.lock b/docs/evidence/T-01/host-tools.lock
+new file mode 100644
+index 0000000..914297a
+--- /dev/null
++++ b/docs/evidence/T-01/host-tools.lock
+@@ -0,0 +1,6 @@
++# Pinned host tools for host/qemu-run.sh (T-01b scope 4, finding E-01; ruling R28). One line per tool:
++#   <tool> sha256=<SHA-256 of the file found on PATH> version=<first line of `<tool> --version`>
++# qemu-run.sh refuses to start unless the QEMU found on PATH matches; the hash is checked before QEMU is run.
++# Changing this file needs the lead's OK. Values read 2026-11-10 with sha256sum and --version (T-01b plan, fact F4);
++# the same hash is recorded in all 16 T-01 env.txt files.
++qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+diff --git a/host/a5-check.sh b/host/a5-check.sh
+index 9a15a27..1e846e8 100755
+--- a/host/a5-check.sh
++++ b/host/a5-check.sh
+@@ -1,14 +1,21 @@
+-#!/usr/bin/env bash
++#!/bin/bash
+ # host/a5-check.sh: T-01 acceptance A5 (plan §11). Prints one PASS/FAIL line per item and "A5 PASS" or "A5 FAIL".
+ #
+-# Items: git status clean; MIT LICENSE with a holder line; build/ ignored and no image files tracked; no absolute
+-# paths, login name or git e-mail in tracked files; no tracked file identical to an SDP file; no license or key file
+-# names tracked. The login name, home folder and e-mail are read at run time and never written anywhere.
++# Items: git status clean; every tracked file's content equals HEAD's blob (T-01b, R28: checked without git status);
++# MIT LICENSE with a holder line; build/ ignored and no image files tracked; no absolute paths, login name or git
++# e-mail in tracked files; no tracked file identical to an SDP file; no license or key file names tracked.
++# The login name, home folder and e-mail are read at run time and never written anywhere.
+ # Run it OUTSIDE the sandbox: inside it, the sandbox's placeholder files make `git status` look dirty.
+-# Usage: host/a5-check.sh   (from make a5-check). Exit 0 = A5 PASS, 1 = FAIL.
++# Usage: host/a5-check.sh   (from make a5-check, which writes the report to build/a5/a5.txt, T-01b scope 7).
++# Exit 0 = A5 PASS, 1 = FAIL. T-01b scope 1 (E-02): it refuses (exit 1) when a variable redirects git
++# (host/src_stamp.py check-env), and every git call names this repository explicitly (git -C "$root").
+ 
+ set -uo pipefail
+ cd "$(dirname "$0")/.."
++root=$(pwd -P)
++python3 -I host/src_stamp.py check-env "$root" || { echo "A5 FAIL (refused: see the git environment message above)"; exit 1; }
++# Every git call below goes through this function, so each one names this repository explicitly (T-01b scope 1).
++git() { command git -C "$root" "$@"; }
+ fail=0
+ report() {   # report NAME OK DETAIL
+     if [ "$2" = 0 ]; then echo "PASS  $1"; else echo "FAIL  $1"; fail=1; fi
+@@ -21,6 +28,13 @@ scrub() { sed -e "s#${HOME}#~#g"; }
+ st=$(git status --porcelain)
+ report "git status --porcelain is empty" "$([ -z "$st" ] && echo 0 || echo 1)" "$(printf '%s' "$st" | head -20 | scrub)"
+ 
++# 1b. content of every tracked file equals HEAD's blob, hashed by host/src_stamp.py (an assume-unchanged or
++#     skip-worktree bit, or an fsmonitor, can hide a change from git status)
++tb=$(python3 -I host/src_stamp.py tracked "$root" 2>&1); tb_rc=$?
++report "every tracked file's content equals HEAD's blob (not via git status)" \
++    "$([ "$tb_rc" = 0 ] && printf '%s\n' "$tb" | grep -qx 'tracked_blob_mismatches=0' && echo 0 || echo 1)" \
++    "$(printf '%s\n' "$tb" | grep -v '^tracked_blob_mismatches=0$' | head -20 | scrub)"
++
+ # 2. license (holder name not repeated here: LICENSE is the only file allowed to carry it, R11)
+ l1=$(head -1 LICENSE 2>/dev/null)
+ holder=$(grep -cE '^Copyright \(c\) 2026 [^ ].*$' LICENSE 2>/dev/null)
+diff --git a/host/a6_check.py b/host/a6_check.py
+index 5ba5164..7f61e1b 100644
+--- a/host/a6_check.py
++++ b/host/a6_check.py
+@@ -1,21 +1,25 @@
+ #!/usr/bin/env python3
+-"""A6 check (T-01): every step-4 result is recorded with the SHA-256 of the target binaries, the SDP, QEMU and qcc
+-versions, and the exact commands. Also ruling R21: no acceptance run may come from a tree with modified files.
+-
+-Checks, per run folder (docs/evidence/T-01/runs/target-test-<UTC time>/; mutant runs target-test-mN-* are not
+-acceptance evidence and are skipped):
+-  1. deploy-manifest.txt has a sha256 line for stage/bin/sim_motor, motor_test and motor_client; mutant=none;
+-     git_modified_tracked_files=0 (R21) and git_untracked_target_files=0.
+-  2. dumps.txt says "dump <name>: yes" for those three and overall=OK (the guest's bytes are the manifest's).
+-  3. env.txt has non-empty qemu_version, sdp_version_owner, sdp_version_packages, sdp_version_tree (none NOT FOUND),
+-     host_os, accelerator equal to docs/evidence/T-01/accel, and a non-empty qcc_V block.
+-  4. commands.txt has the make command and the full qemu-system-x86_64 command line.
+-  5. serial.log has exactly one TEST line for each of T00..T14 and the "=== CRASHLAB DONE" marker.
+-  6. result.txt says status=COMPLETE.
++"""A6 check (T-01, hardened in T-01b): every step-4 result is recorded with the SHA-256 of the target binaries, the
++SDP, QEMU and qcc versions and the exact commands, and the run's evidence files agree with each other.
++
++Checks, per run folder (RUNS_DIR/target-test-<UTC time>/ = acceptance runs; target-test-mN-<UTC time>/ = mutant runs,
++which are A2 evidence and checked the same way except for rule 7):
++  1. host/evidence.py run_problems (T-01b scope 2, finding E-03): the manifest hashes, the suite/profile/mutant labels
++     across env.txt, the manifest, commands.txt and the folder name, the accelerator lock, result.txt and dumps.txt,
++     each binary's dump line against the manifest, and the clean-tree stamp (R21, T-01b scope 1).
++  2. deploy-manifest.txt has a sha256 line for stage/bin/sim_motor, motor_test and motor_client.
++  3. dumps.txt says "dump <name>: yes" for those three.
++  4. env.txt has non-empty qemu_version, sdp_version_owner, sdp_version_packages, sdp_version_tree (none NOT FOUND),
++     host_os, and a non-empty qcc_V block.
++  5. commands.txt has the full qemu-system-x86_64 command line with -nic none.
++  6. serial.log parses cleanly (T-01b scope 3, finding E-05; host/evidence.py), has a complete motor_test section
++     with exactly one TEST line for each of T00..T14 and one "TESTS total=.. pass=.. fail=.. inconclusive=.." line that
++     agrees with them, and "END motor_test rc=N" equal to "DONE rc=N".
++  7. An acceptance run also needs TESTS total=15 pass=15 fail=0 inconclusive=0 and DONE rc=0 (T-01b scope 2).
+ Any missing item fails A6 for that run; never PASS on missing evidence.
+ 
+-Usage: a6_check.py RUNS_DIR [--only RUN_ID ...]
+-Exit 0 = A6 PASS (at least one run checked, every checked run passes); 1 = FAIL; 2 = bad arguments.
++Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the accel lock; default docs/evidence/T-01)
++Exit 0 = A6 PASS (at least one acceptance run checked, every checked run passes); 1 = FAIL; 2 = bad arguments.
+ """
+ 
+ import argparse
+@@ -23,78 +27,80 @@ import os
+ import re
+ import sys
+ 
+-RUN_RE = re.compile(r"^target-test-\d{8}T\d{6}Z$")
++# python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared checks.
++sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
++import evidence  # noqa: E402
++
++RUN_RE = re.compile(r"^target-test(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
+ BINARIES = ("sim_motor", "motor_test", "motor_client")
+ TEST_IDS = ["T%02d" % i for i in range(15)]
++TEST_RE = re.compile(r"^TEST (T\d\d) (PASS|FAIL|INCONCLUSIVE) ")
++TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)\s*$")
++read = evidence.read_text
+ 
+ 
+-def read(path):
+-    try:
+-        with open(path, encoding="latin-1") as f:
+-            return f.read()
+-    except OSError:
+-        return None
+-
+-
+-def kv(text):
+-    out = {}
+-    for line in (text or "").splitlines():
+-        if "=" in line and not line.startswith(("#", " ")):
+-            k, v = line.split("=", 1)
+-            out.setdefault(k, v)
+-    return out
+-
+-
+-def check_run(run_dir, accel_lock):
+-    problems = []
+-    man_text = read(os.path.join(run_dir, "deploy-manifest.txt"))
+-    if not man_text:
+-        return ["deploy-manifest.txt missing or empty"]
+-    man = kv(man_text)
++def check_run(run_dir, locks_dir, acceptance):
++    problems = evidence.run_problems(run_dir, locks_dir)
++    man_text = read(os.path.join(run_dir, "deploy-manifest.txt")) or ""
+     for b in BINARIES:
+         if not re.search(r"(?m)^[0-9a-f]{64}  stage/bin/%s$" % re.escape(b), man_text):
+             problems.append("manifest has no sha256 for %s" % b)
+-    if man.get("mutant") != "none":
+-        problems.append("manifest mutant=%s (not acceptance evidence)" % man.get("mutant"))
+-    if man.get("git_modified_tracked_files") != "0":
+-        problems.append("built from a tree with modified tracked files (%s) (R21)" % man.get("git_modified_tracked_files"))
+-    if man.get("git_untracked_target_files") != "0":
+-        problems.append("built with untracked files in target/ (%s)" % man.get("git_untracked_target_files"))
+ 
+     dumps = read(os.path.join(run_dir, "dumps.txt")) or ""
+     for b in BINARIES:
+         if not re.search(r"(?m)^dump %s: yes$" % re.escape(b), dumps):
+             problems.append("dumps.txt does not confirm %s" % b)
+-    if not re.search(r"(?m)^overall=OK$", dumps):
+-        problems.append("dumps.txt overall is not OK")
+ 
+     env_text = read(os.path.join(run_dir, "env.txt")) or ""
+-    env = kv(env_text)
++    env = evidence.kv(env_text)
+     for k in ("qemu_version", "sdp_version_owner", "sdp_version_packages", "sdp_version_tree", "host_os"):
+         if not env.get(k) or env.get(k, "").startswith("NOT FOUND"):
+             problems.append("env.txt %s missing" % k)
+-    if env.get("accelerator") != accel_lock:
+-        problems.append("env.txt accelerator=%s, card lock says %s" % (env.get("accelerator"), accel_lock))
+     m = re.search(r"(?ms)^qcc_V:\n((?:  .*\n)+)", env_text)
+     if not m or not m.group(1).strip():
+         problems.append("env.txt qcc_V block missing")
+ 
+     cmds = read(os.path.join(run_dir, "commands.txt")) or ""
+-    if not re.search(r"(?m)^make: make target-test$", cmds):
++    if not re.search(r"(?m)^make: make target-test", cmds):
+         problems.append("commands.txt has no 'make: make target-test' line")
+     if not re.search(r"(?m)^qemu: timeout .*qemu-system-x86_64 .*-nic none", cmds):
+         problems.append("commands.txt has no full qemu command line")
+ 
+-    log = read(os.path.join(run_dir, "serial.log")) or ""
++    log = evidence.parse(read(os.path.join(run_dir, "serial.log")) or "")
++    problems += ["serial.log: %s" % p for p in log.section_problems(evidence.MOTOR_TEST)]
++    sec = log.sections.get(evidence.MOTOR_TEST)
++    if sec is None or not sec["ended"]:
++        problems.append("serial.log has no complete motor_test section")
++    body = sec["lines"] if sec else []
++    verdicts = {}
++    for line in body:
++        t = TEST_RE.match(line)
++        if t:
++            verdicts.setdefault(t.group(1), []).append(t.group(2))
+     for t in TEST_IDS:
+-        n = len(re.findall(r"(?m)^TEST %s (PASS|FAIL|INCONCLUSIVE) " % t, log))
++        n = len(verdicts.get(t, []))
+         if n != 1:
+-            problems.append("serial.log has %d TEST lines for %s" % (n, t))
+-    if not re.search(r"(?m)^=== CRASHLAB DONE rc=", log):
+-        problems.append("serial.log has no DONE marker")
+-
+-    if kv(read(os.path.join(run_dir, "result.txt"))).get("status") != "COMPLETE":
+-        problems.append("result.txt status is not COMPLETE")
++            problems.append("serial.log has %d TEST lines for %s in the motor_test section" % (n, t))
++    summaries = [TESTS_RE.match(line) for line in body if line.startswith("TESTS ")]
++    if len(summaries) != 1 or summaries[0] is None:
++        problems.append("serial.log has %d TESTS summary lines in the motor_test section (exactly 1 needed)"
++                        % len(summaries))
++    else:
++        total, npass, nfail, ninc = (int(x) for x in summaries[0].groups())
++        counted = [v for vs in verdicts.values() for v in vs]
++        seen = (len(counted), counted.count("PASS"), counted.count("FAIL"), counted.count("INCONCLUSIVE"))
++        if (total, npass, nfail, ninc) != seen:
++            problems.append("TESTS total=%d pass=%d fail=%d inconclusive=%d disagrees with the TEST lines "
++                            "(%d/%d/%d/%d)" % ((total, npass, nfail, ninc) + seen))
++        if acceptance and (total, npass, nfail, ninc) != (len(TEST_IDS), len(TEST_IDS), 0, 0):
++            problems.append("acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=%d "
++                            "pass=%d fail=%d inconclusive=%d" % (total, npass, nfail, ninc))
++    end_rc = sec["rc"] if sec else None
++    if len(log.done) == 1:
++        if log.done[0] != end_rc:
++            problems.append("DONE rc=%d but END motor_test rc=%s" % (log.done[0], end_rc))
++        if acceptance and log.done[0] != 0:
++            problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
+     return problems
+ 
+ 
+@@ -102,29 +108,31 @@ def main(argv):
+     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     ap.add_argument("runs_dir")
+     ap.add_argument("--only", action="append", default=[])
++    ap.add_argument("--locks", default=evidence.DEFAULT_LOCKS)
+     a = ap.parse_args(argv)
+     if not os.path.isdir(a.runs_dir):
+         print("a6_check: no such folder %s" % a.runs_dir)
+         return 2
+-    lock_path = os.path.join(os.path.dirname(os.path.normpath(a.runs_dir)), "accel")
+-    accel_lock = (read(lock_path) or "").strip()
+     runs = sorted(d for d in os.listdir(a.runs_dir) if RUN_RE.match(d) and (not a.only or d in a.only))
+     if a.only and set(a.only) - set(runs):
+-        print("a6_check: not found or not an acceptance run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
++        print("a6_check: not found or not a target-test run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
+         return 1
+-    if not runs:
+-        print("A6 FAIL: no target-test run found in %s" % a.runs_dir)
++    acceptance = [r for r in runs if RUN_RE.match(r).group(1) is None]
++    if not acceptance:
++        print("A6 FAIL: no target-test run found in %s (mutant runs alone are not acceptance evidence)" % a.runs_dir)
+         return 1
+     failed = 0
+     for r in runs:
+-        probs = check_run(os.path.join(a.runs_dir, r), accel_lock)
++        mutant = RUN_RE.match(r).group(1)
++        label = "mutant %s, record only" % mutant if mutant else "acceptance"
++        probs = check_run(os.path.join(a.runs_dir, r), a.locks, mutant is None)
+         if probs:
+             failed += 1
+-            print("A6 FAIL run=%s" % r)
++            print("A6 FAIL run=%s (%s)" % (r, label))
+             for p in probs:
+                 print("  - %s" % p)
+         else:
+-            print("A6 PASS run=%s" % r)
++            print("A6 PASS run=%s (%s)" % (r, label))
+     print("A6 %s (%d run(s) checked, %d failed)" % ("FAIL" if failed else "PASS", len(runs), failed))
+     return 1 if failed else 0
+ 
+diff --git a/host/evidence.py b/host/evidence.py
+new file mode 100644
+index 0000000..19bec6b
+--- /dev/null
++++ b/host/evidence.py
+@@ -0,0 +1,408 @@
++#!/usr/bin/env python3
++"""Shared evidence readers for host/a6_check.py, host/features_table.py and host/serial_dump.py (T-01b; part of the
++evidence chain, R26). Keeping one parser means the checkers can't disagree about what a log says.
++
++Marker parser (T-01b scope 3, finding E-05). The guest's autorun.sh prints, on the serial console:
++    === CRASHLAB BEGIN <name>          a program's output starts
++    === CRASHLAB END <name> rc=<n>     ... and ends, with its exit status
++    === CRASHLAB DONE rc=<n>           every program has run (printed once, then the guest shuts down)
++Result lines are FEATURE <id> ... (feature checks) and TEST / TESTS / TRIAL / EXPIRY_TRIALS ... (motor_test).
++A later controller under test shares this console, so a program can print marker-shaped lines. The rules:
++  - lines are split on "\\n" only (one trailing "\\r" dropped), never on the other characters str.splitlines()
++    treats as line breaks, so every parser sees the same lines;
++  - a section is CORRUPT when: a BEGIN arrives while it (or another section) is open (both are corrupt); an END
++    doesn't match the open section (both); an END arrives with nothing open; a second section has its name; it is
++    still open at the end of the log; DONE arrives while it is open; a marker or result line for it comes after DONE;
++  - a result line outside its own section corrupts its owner (the program for that FEATURE id, or motor_test) and
++    the section it appeared in, if any;
++  - any other line starting with "=== CRASHLAB" is a malformed marker: it corrupts the open section, or is a
++    problem for the whole run if no section is open;
++  - a log must have exactly one DONE line, outside any section; otherwise that is a problem for the whole run.
++A corrupt section, or any run problem, means its results can't be attributed: callers report them INCONCLUSIVE (or
++fail A6), never PASS.
++
++Run cross-checks (T-01b scope 2, finding E-03), run_problems(run_dir, locks_dir). The evidence files of one run must
++agree with each other and with the folder name <suite>-<YYYYmmddTHHMMSSZ>:
++  - every evidence file is present and non-empty;
++  - deploy-manifest.sha256 and env.txt manifest_sha256 both equal the SHA-256 of deploy-manifest.txt;
++  - env.txt run_id is the folder name; env.txt suite/profile/mutant, the manifest's profile/mutant (exactly one
++    mutant= line), commands.txt's make line and its qemu-run --suite all agree with the folder's suite;
++  - env.txt accelerator equals the accel lock in locks_dir;
++  - result.txt: status=COMPLETE, stopped_by=guest, qemu_exit=0, dump_check_rc=0; dumps.txt: overall=OK, and its
++    raw_serial_log_sha256 equals serial-raw.sha256;
++  - the manifest lists at least one stage/bin binary, and each has exactly one condensed "dump ..." line in
++    serial.log that says "matches manifest: yes" with the manifest's SHA-256; no dump line names another file;
++  - the manifest's build stamp shows a clean tree (R21): git_modified_tracked_files=0, git_untracked_target_files=0,
++    src_blob_mismatches=0, stage_blob_mismatches=0 and src_blob_files of at least 1 (T-01b scope 1);
++  - (T-01b scope 4, finding E-01) env.txt qemu_identity is "PINNED sha256=<h> version=<v>" with h and v equal to the
++    qemu-system-x86_64 line of locks_dir/host-tools.lock, qemu_version is v, and result.txt qemu_binary_after=OK.
++    A run made with a fake QEMU, even one pinned in some other lock, therefore can't count against the repo's lock;
++  - (T-01b scope 5, finding E-04) result.txt image_check_before=OK and image_check_after=OK, and image-check.txt
++    lists, both "before launch:" and "after the run:", exactly the manifest's output/ image files with the
++    manifest's hashes (the manifest must list at least one).
++Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every features row taken from it.
++
++CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
++a clean hello section with "hello from crashlab: QNX" and END hello rc=0). Exit 0 = no problem, 1 = problems.
++"""
++
++import argparse
++import hashlib
++import os
++import re
++import shlex
++import sys
++
++MARKER = "=== CRASHLAB"
++BEGIN_RE = re.compile(r"^=== CRASHLAB BEGIN (\S+)\s*$")
++END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
++DONE_RE = re.compile(r"^=== CRASHLAB DONE rc=(-?\d+)\s*$")
++FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)(.*?)\s*$")
++RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS)(?: |$)")
++MOTOR_TEST = "motor_test"
++
++
++def lines_of(text):
++    """Split on "\\n" only and drop one trailing "\\r" per line (see the module docstring)."""
++    parts = text.split("\n")
++    if parts and parts[-1] == "":
++        parts.pop()
++    return [p[:-1] if p.endswith("\r") else p for p in parts]
++
++
++class Log:
++    """The parsed log: sections, corrupt sections with their reasons, and run-level problems."""
++
++    def __init__(self):
++        self.sections = {}   # name -> {"lines": [...], "rc": int or None, "ended": bool}
++        self.corrupt = {}    # name -> [reason, ...]
++        self.problems = []   # reasons that affect the whole run
++        self.done = []       # the rc of every DONE line, in order
++
++    def mark(self, name, why):
++        reasons = self.corrupt.setdefault(name, [])
++        if why not in reasons:
++            reasons.append(why)
++
++    def section_problems(self, name):
++        """Reasons why `name`'s results can't be used: run problems first, then the section's own."""
++        return list(self.problems) + list(self.corrupt.get(name, []))
++
++
++def result_owner(line, feature_owner):
++    """None if `line` is not a result line; else the section that owns it ("" if no known owner)."""
++    m = RESULT_RE.match(line)
++    if not m:
++        return None
++    if m.group(1) == "FEATURE":
++        parts = line.split()
++        return feature_owner.get(parts[1], "") if len(parts) > 1 else ""
++    return MOTOR_TEST
++
++
++def parse(text, feature_owner=None):
++    """Parse a condensed serial log. feature_owner maps a FEATURE id to the program whose section must hold it."""
++    feature_owner = feature_owner or {}
++    log = Log()
++    current = None
++    after_done = False
++    for n, line in enumerate(lines_of(text), 1):
++        if line.startswith(MARKER):
++            b, e, d = BEGIN_RE.match(line), END_RE.match(line), DONE_RE.match(line)
++            if b:
++                name = b.group(1)
++                if after_done:
++                    log.mark(name, "line %d: BEGIN %s after DONE" % (n, name))
++                if current is not None:
++                    why = "line %d: BEGIN %s inside open section %s" % (n, name, current)
++                    log.mark(current, why)
++                    log.mark(name, why)
++                if name in log.sections:
++                    log.mark(name, "line %d: a second section named %s" % (n, name))
++                log.sections.setdefault(name, {"lines": [], "rc": None, "ended": False})
++                current = name
++            elif e:
++                name = e.group(1)
++                if after_done:
++                    log.mark(name, "line %d: END %s after DONE" % (n, name))
++                if current is None:
++                    log.mark(name, "line %d: END %s with no section open" % (n, name))
++                elif current != name:
++                    why = "line %d: END %s does not match open section %s" % (n, name, current)
++                    log.mark(current, why)
++                    log.mark(name, why)
++                    current = None
++                else:
++                    log.sections[name]["rc"] = int(e.group(2))
++                    log.sections[name]["ended"] = True
++                    current = None
++            elif d:
++                log.done.append(int(d.group(1)))
++                if current is not None:
++                    log.mark(current, "line %d: DONE inside open section %s" % (n, current))
++                after_done = True
++            else:
++                why = "line %d: malformed marker %r" % (n, line[:80])
++                if current is not None:
++                    log.mark(current, why)
++                else:
++                    log.problems.append(why)
++            continue
++        owner = result_owner(line, feature_owner)
++        if owner is not None:
++            what = line.split(" ", 2)[:2]
++            label = " ".join(what)
++            if after_done:
++                target = owner or current
++                why = "line %d: result line %r after DONE" % (n, label)
++                if target:
++                    log.mark(target, why)
++                else:
++                    log.problems.append(why)
++            if current is None:
++                why = "line %d: result line %r outside any section" % (n, label)
++                if owner:
++                    log.mark(owner, why)
++                else:
++                    log.problems.append(why)
++            elif owner and owner != current:
++                why = "line %d: result line %r for %s inside section %s" % (n, label, owner, current)
++                log.mark(owner, why)
++                log.mark(current, why)
++        if current is not None:
++            log.sections[current]["lines"].append(line)
++    if current is not None:
++        log.mark(current, "section %s never ended" % current)
++    if len(log.done) != 1:
++        log.problems.append("%d '=== CRASHLAB DONE' lines (exactly 1 expected)" % len(log.done))
++    return log
++
++
++# --- run cross-checks (T-01b scope 2) ------------------------------------------------------------------------------
++
++DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "docs", "evidence", "T-01")
++RUN_DIR_RE = re.compile(r"^(?P<suite>[a-z0-9-]+?)-(?P<ts>\d{8}T\d{6}Z)$")
++SUITE_PROFILE = {"boot-test": "hello", "features": "features", "trace": "trace", "secpol": "secpol"}
++EVIDENCE_FILES = ("deploy-manifest.txt", "deploy-manifest.sha256", "env.txt", "commands.txt", "result.txt",
++                  "dumps.txt", "serial.log", "serial-raw.sha256", "image-check.txt")
++MANIFEST_BIN_RE = re.compile(r"^([0-9a-f]{64})  stage/bin/(\S+)$")
++MANIFEST_IMAGE_RE = re.compile(r"^([0-9a-f]{64})  (output/\S+)$")
++IMAGE_CHECK_SECTIONS = ("before launch:", "after the run:")
++DUMP_LINE_RE = re.compile(r"^dump /data/crashlab/bin/(\S+): (\d+) B, sha256 ([0-9a-f]{64}), matches manifest: (yes|no)$")
++
++
++def read_text(path):
++    try:
++        with open(path, "rb") as f:
++            return f.read().decode("latin-1")
++    except OSError:
++        return None
++
++
++def kv(text):
++    """key=value lines (first occurrence wins); lines starting with '#' or a space are skipped."""
++    out = {}
++    for line in lines_of(text or ""):
++        if "=" in line and not line.startswith(("#", " ")):
++            k, v = line.split("=", 1)
++            out.setdefault(k, v)
++    return out
++
++
++def expected_for(folder):
++    """What the folder name says the run is: suite, profile, mutant and make line; None if it isn't a run name."""
++    m = RUN_DIR_RE.match(folder)
++    if not m:
++        return None
++    suite = m.group("suite")
++    t = re.match(r"^target-test(?:-(m[0-9]+))?$", suite)
++    if t:
++        mutant = t.group(1)
++        return {"suite": suite, "profile": "tests", "mutant": mutant or "none",
++                "make": "make target-test" + (" MUTANT=%s" % mutant if mutant else "")}
++    if suite in SUITE_PROFILE:
++        return {"suite": suite, "profile": SUITE_PROFILE[suite], "mutant": "none", "make": "make " + suite}
++    return None
++
++
++def first_token(text):
++    parts = (text or "").split()
++    return parts[0] if parts else ""
++
++
++LOCK_QEMU_RE = re.compile(r"^qemu-system-x86_64 sha256=([0-9a-f]{64}) version=(.+)$")
++
++
++def read_locks(locks_dir):
++    qemu = [LOCK_QEMU_RE.match(l) for l in lines_of(read_text(os.path.join(locks_dir, "host-tools.lock")) or "")
++            if l.startswith("qemu-system-x86_64 ")]
++    return {"accel": (read_text(os.path.join(locks_dir, "accel")) or "").strip(),
++            "qemu": qemu[0].groups() if len(qemu) == 1 and qemu[0] else None,
++            "host_tools_lock": os.path.join(locks_dir, "host-tools.lock")}
++
++
++def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
++    name = os.path.basename(os.path.normpath(run_dir))
++    exp = expected_for(name)
++    if exp is None:
++        return ["folder name %s is not <suite>-<YYYYmmddTHHMMSSZ> for a known suite" % name]
++    files = {f: read_text(os.path.join(run_dir, f)) for f in EVIDENCE_FILES}
++    p = ["%s missing or empty" % f for f, t in files.items() if not t]
++    man_text, env_text = files["deploy-manifest.txt"] or "", files["env.txt"] or ""
++    man, env = kv(man_text), kv(env_text)
++    result, dumps = kv(files["result.txt"]), kv(files["dumps.txt"])
++    locks = read_locks(locks_dir)
++
++    actual = hashlib.sha256(man_text.encode("latin-1")).hexdigest()
++    stored = first_token(files["deploy-manifest.sha256"])
++    if stored != actual:
++        p.append("deploy-manifest.sha256 says %s, deploy-manifest.txt hashes to %s" % (stored or "nothing", actual))
++    if env.get("manifest_sha256") != actual:
++        p.append("env.txt manifest_sha256=%s, deploy-manifest.txt hashes to %s" % (env.get("manifest_sha256"), actual))
++
++    if env.get("run_id") != name:
++        p.append("env.txt run_id=%s, folder is %s" % (env.get("run_id"), name))
++    for key in ("suite", "profile", "mutant"):
++        if env.get(key) != exp[key]:
++            p.append("env.txt %s=%s, folder %s says %s" % (key, env.get(key), name, exp[key]))
++    if man.get("profile") != exp["profile"]:
++        p.append("deploy-manifest.txt profile=%s, folder %s says %s" % (man.get("profile"), name, exp["profile"]))
++    mutant_lines = [l for l in lines_of(man_text) if l.startswith("mutant=")]
++    if len(mutant_lines) != 1:
++        p.append("deploy-manifest.txt has %d mutant= lines (R20: exactly 1)" % len(mutant_lines))
++    elif man.get("mutant") != exp["mutant"]:
++        p.append("deploy-manifest.txt mutant=%s, folder %s says %s" % (man.get("mutant"), name, exp["mutant"]))
++
++    cmd_lines = lines_of(files["commands.txt"] or "")
++    makes = [l[len("make: "):] for l in cmd_lines if l.startswith("make: ")]
++    if makes != [exp["make"]]:
++        p.append("commands.txt make line(s) %s, folder %s says %r" % (makes, name, exp["make"]))
++    runs = [l for l in cmd_lines if l.startswith("qemu-run:")]
++    suites = []
++    for l in runs:
++        try:
++            toks = shlex.split(l[len("qemu-run:"):])
++        except ValueError:
++            toks = []
++        suites += [toks[i + 1] for i, t in enumerate(toks[:-1]) if t == "--suite"]
++    if suites != [exp["suite"]]:
++        p.append("commands.txt qemu-run --suite %s, folder %s says %s" % (suites, name, exp["suite"]))
++
++    if env.get("accelerator") != locks["accel"]:
++        p.append("env.txt accelerator=%s, card lock says %s" % (env.get("accelerator"), locks["accel"]))
++    if locks["qemu"] is None:
++        p.append("%s has no single well-formed qemu-system-x86_64 line" % locks["host_tools_lock"])
++    else:
++        want = "PINNED sha256=%s version=%s" % locks["qemu"]
++        if env.get("qemu_identity") != want:
++            p.append("env.txt qemu_identity=%s, the lock pins sha256=%s version=%s (T-01b scope 4)"
++                     % ((env.get("qemu_identity"),) + locks["qemu"]))
++        if env.get("qemu_version") != locks["qemu"][1]:
++            p.append("env.txt qemu_version=%s, the lock pins %s" % (env.get("qemu_version"), locks["qemu"][1]))
++    for key in ("image_check_before", "image_check_after"):
++        if result.get(key) != "OK":
++            p.append("result.txt %s=%s (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)"
++                     % (key, result.get(key)))
++    images = {}
++    for l in lines_of(man_text):
++        m = MANIFEST_IMAGE_RE.match(l)
++        if m:
++            images[m.group(2)] = m.group(1)
++    if not images:
++        p.append("deploy-manifest.txt lists no output/ image file")
++    listed, current = {}, None
++    for l in lines_of(files["image-check.txt"] or ""):
++        if l in IMAGE_CHECK_SECTIONS:
++            current = listed.setdefault(l, {})
++        elif current is not None:
++            parts = l.split("  ", 1)
++            if len(parts) == 2:
++                current[parts[1]] = parts[0]
++    for section in IMAGE_CHECK_SECTIONS:
++        if listed.get(section) != images:
++            p.append("image-check.txt '%s' does not list the manifest's image files with their hashes" % section)
++    if result.get("qemu_binary_after") != "OK":
++        p.append("result.txt qemu_binary_after=%s (OK needed: the QEMU that ran must still be the pinned one)"
++                 % result.get("qemu_binary_after"))
++
++    if result.get("status") != "COMPLETE":
++        p.append("result.txt status=%s (not COMPLETE)" % result.get("status"))
++    for key, want in (("stopped_by", "guest"), ("qemu_exit", "0"), ("dump_check_rc", "0")):
++        if result.get(key) != want:
++            p.append("result.txt %s=%s (%s needed)" % (key, result.get(key), want))
++    if dumps.get("overall") != "OK":
++        p.append("dumps.txt overall=%s (OK needed)" % dumps.get("overall"))
++    if dumps.get("raw_serial_log_sha256") != first_token(files["serial-raw.sha256"]):
++        p.append("dumps.txt raw_serial_log_sha256=%s, serial-raw.sha256 says %s"
++                 % (dumps.get("raw_serial_log_sha256"), first_token(files["serial-raw.sha256"]) or "nothing"))
++
++    bins = {}
++    for l in lines_of(man_text):
++        m = MANIFEST_BIN_RE.match(l)
++        if m:
++            bins[m.group(2)] = m.group(1)
++    if not bins:
++        p.append("deploy-manifest.txt lists no stage/bin binary")
++    seen = {}
++    for l in lines_of(files["serial.log"] or ""):
++        m = DUMP_LINE_RE.match(l)
++        if m:
++            seen.setdefault(m.group(1), []).append((m.group(3), m.group(4)))
++    for b, sha in sorted(bins.items()):
++        got = seen.get(b, [])
++        if len(got) != 1:
++            p.append("serial.log has %d dump lines for %s (exactly 1 needed)" % (len(got), b))
++        elif got[0] != (sha, "yes"):
++            p.append("serial.log dump line for %s says sha256 %s, matches manifest: %s; manifest says %s"
++                     % (b, got[0][0], got[0][1], sha))
++    for b in sorted(set(seen) - set(bins)):
++        p.append("serial.log has a dump line for %s, which the manifest doesn't list" % b)
++
++    if man.get("git_modified_tracked_files") != "0":
++        p.append("built from a tree with modified tracked files (%s) (R21)" % man.get("git_modified_tracked_files"))
++    if man.get("git_untracked_target_files") != "0":
++        p.append("built with untracked files in target/ (%s)" % man.get("git_untracked_target_files"))
++    for key in ("src_blob_mismatches", "stage_blob_mismatches"):
++        if man.get(key) != "0":
++            p.append("deploy-manifest.txt %s=%s (T-01b scope 1: 0 needed)" % (key, man.get(key)))
++    if not (man.get("src_blob_files") or "").isdigit() or int(man["src_blob_files"]) < 1:
++        p.append("deploy-manifest.txt src_blob_files=%s (T-01b scope 1: at least 1 needed)" % man.get("src_blob_files"))
++    return p
++
++
++def boot_test_problems(log):
++    """A1 conditions (T-01 lead review of ff6036e) on a parsed boot-test log."""
++    p = log.section_problems("hello")
++    sec = log.sections.get("hello")
++    if sec is None or not sec["ended"]:
++        p.append("no complete hello section")
++    else:
++        if sec["rc"] != 0:
++            p.append("END hello rc=%s (0 needed)" % sec["rc"])
++        if not any(l.startswith("hello from crashlab: QNX") for l in sec["lines"]):
++            p.append("no 'hello from crashlab: QNX' line in the hello section")
++    return p
++
++
++def main(argv):
++    ap = argparse.ArgumentParser(description="T-01b run cross-checks for one run folder")
++    ap.add_argument("command", choices=["check-run"])
++    ap.add_argument("run_dir")
++    ap.add_argument("--locks", default=DEFAULT_LOCKS)
++    a = ap.parse_args(argv)
++    if not os.path.isdir(a.run_dir):
++        print("evidence: no such folder %s" % a.run_dir)
++        return 1
++    problems = run_problems(a.run_dir, a.locks)
++    exp = expected_for(os.path.basename(os.path.normpath(a.run_dir)))
++    if exp and exp["suite"] == "boot-test":
++        problems += boot_test_problems(parse(read_text(os.path.join(a.run_dir, "serial.log")) or ""))
++    name = os.path.basename(os.path.normpath(a.run_dir))
++    for prob in problems:
++        print("  - %s" % prob)
++    print("%s run=%s (%d problem(s))" % ("PASS" if not problems else "FAIL", name, len(problems)))
++    return 1 if problems else 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/host/features_table.py b/host/features_table.py
+index 1bc02d5..5184cfa 100644
+--- a/host/features_table.py
++++ b/host/features_table.py
+@@ -8,12 +8,18 @@ prints one line "FEATURE <id> <PASS|FAIL|NOT_AVAILABLE> reason=<word> key=value
+ 
+ A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
+   - the run is not status=COMPLETE, or dumps.txt is not overall=OK (the binaries that ran are not the manifest's);
++  - the run's evidence files disagree with each other or with the folder name, or come from a dirty tree (T-01b
++    scope 2, finding E-03, and R21: host/evidence.py run_problems);
++  - the log's markers don't parse cleanly for that program (T-01b scope 3, finding E-05; the rules are in
++    host/evidence.py): nested or mismatched BEGIN/END, a duplicated or unended section, a FEATURE line outside its
++    own program's section, a malformed marker, or not exactly one DONE line;
+   - the program's BEGIN/END section is missing, or has no FEATURE line, or more than one;
+   - the FEATURE id is not the one expected for that program;
+   - the END exit code disagrees with the verdict (PASS 0, FAIL 1, NOT_AVAILABLE 3).
+ Every row names the image that produced it (profile + manifest SHA-256, ruling R8) and its run folder.
+ 
+-Usage: features_table.py RUN_DIR [RUN_DIR ...] [--pending ID:TEXT ...]
++Usage: features_table.py RUN_DIR [RUN_DIR ...] [--pending ID:TEXT ...] [--locks DIR]
++(DIR holds the lab's lock files; default docs/evidence/T-01.)
+ A check whose profile has no run among the given folders gets a "not run" row (counted as INCONCLUSIVE). Two given
+ runs with the same profile are refused (exit 1), so a row can't silently come from the wrong run.
+ Prints Markdown to stdout. Exit 0 if every expected check has a PASS/FAIL/NOT_AVAILABLE row; 3 if any row is
+@@ -22,9 +28,12 @@ INCONCLUSIVE; 1 on bad arguments or unreadable input.
+ 
+ import argparse
+ import os
+-import re
+ import sys
+ 
++# python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared parser.
++sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
++import evidence  # noqa: E402
++
+ DOCS = "https://www.qnx.com/developers/docs/8.0/"
+ LIB = "com.qnx.doc.neutrino.lib_ref/topic/"
+ UTIL = "com.qnx.doc.neutrino.utilities/topic/"
+@@ -53,9 +62,8 @@ CHECKS = [
+      [UTIL + "t/tracelogger.html", UTIL + "t/traceprinter.html"], "trace"),
+ ]
+ EXIT_FOR = {"PASS": 0, "FAIL": 1, "NOT_AVAILABLE": 3}
+-BEGIN_RE = re.compile(r"^=== CRASHLAB BEGIN (\S+)\s*$")
+-END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
+-FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)(.*?)\s*$")
++FEATURE_OWNER = {fid: prog for prog, fid, _, _, _ in CHECKS}
++FEATURE_RE = evidence.FEATURE_RE
+ 
+ 
+ def read_kv(path):
+@@ -68,30 +76,8 @@ def read_kv(path):
+     return kv
+ 
+ 
+-def sections(log_text):
+-    """Return {program: {"lines": [...], "rc": int or None, "ended": bool, "count": n}}."""
+-    out, current = {}, None
+-    for raw in log_text.splitlines():
+-        line = raw.rstrip("\r")
+-        b = BEGIN_RE.match(line)
+-        if b:
+-            current = b.group(1)
+-            sec = out.setdefault(current, {"lines": [], "rc": None, "ended": False, "count": 0})
+-            sec["count"] += 1
+-            continue
+-        e = END_RE.match(line)
+-        if e and current == e.group(1):
+-            out[current]["rc"] = int(e.group(2))
+-            out[current]["ended"] = True
+-            current = None
+-            continue
+-        if current is not None:
+-            out[current]["lines"].append(line)
+-    return out
+-
+-
+-def run_info(run_dir):
+-    """Return (profile, image label, problem or None, sections) for one run folder."""
++def run_info(run_dir, locks_dir=evidence.DEFAULT_LOCKS):
++    """Return (profile, image label, problem or None, parsed log) for one run folder."""
+     log = open(os.path.join(run_dir, "serial.log"), encoding="latin-1").read()
+     result = read_kv(os.path.join(run_dir, "result.txt"))
+     dumps = read_kv(os.path.join(run_dir, "dumps.txt")) if os.path.exists(os.path.join(run_dir, "dumps.txt")) else {}
+@@ -99,36 +85,39 @@ def run_info(run_dir):
+     with open(os.path.join(run_dir, "deploy-manifest.sha256"), encoding="utf-8") as f:
+         man_sha = f.read().split()[0]
+     image = "profile %s, manifest %s" % (manifest.get("profile", "?"), man_sha[:12])
+-    run_problem = None
++    problems = []
+     if result.get("status") != "COMPLETE":
+-        run_problem = "run status %s" % result.get("status", "missing")
++        problems.append("run status %s" % result.get("status", "missing"))
+     elif dumps.get("overall") != "OK":
+-        run_problem = "dump check %s" % dumps.get("overall", "missing")
+-    return manifest.get("profile", "?"), image, run_problem, sections(log)
++        problems.append("dump check %s" % dumps.get("overall", "missing"))
++    problems += evidence.run_problems(run_dir, locks_dir)
++    run_problem = "; ".join(problems) or None
++    return manifest.get("profile", "?"), image, run_problem, evidence.parse(log, FEATURE_OWNER)
+ 
+ 
+-def rows(run_dirs):
++def rows(run_dirs, locks_dir=evidence.DEFAULT_LOCKS):
+     """Return [(title, verdict, detail, docs, run name, image label)], one per CHECKS entry."""
+     if isinstance(run_dirs, str):
+         run_dirs = [run_dirs]
+     by_profile = {}
+     for d in run_dirs:
+-        profile, image, problem, secs = run_info(d)
++        profile, image, problem, log = run_info(d, locks_dir)
+         if profile in by_profile:
+             raise ValueError("two runs with profile %s: %s and %s" % (profile, by_profile[profile][0], d))
+-        by_profile[profile] = (d, image, problem, secs)
++        by_profile[profile] = (d, image, problem, log)
+     out = []
+     for prog, fid, title, pages, profile in CHECKS:
+         docs = ", ".join("[%s](%s%s)" % (p.rsplit("/", 1)[1].replace(".html", ""), DOCS, p) for p in pages)
+         if profile not in by_profile:
+             out.append((title, "INCONCLUSIVE", "not run: no %s-profile run given" % profile, docs, "-", "-"))
+             continue
+-        run_dir, image, run_problem, secs = by_profile[profile]
+-        sec = secs.get(prog)
++        run_dir, image, run_problem, log = by_profile[profile]
++        sec = log.sections.get(prog)
+         verdict, detail = "INCONCLUSIVE", ""
+-        if run_problem:
+-            detail = run_problem
+-        elif sec is None or not sec["ended"] or sec["count"] != 1:
++        problems = ([run_problem] if run_problem else []) + log.section_problems(prog)
++        if problems:
++            detail = "; ".join(problems)
++        elif sec is None or not sec["ended"]:
+             detail = "no complete BEGIN/END section for %s" % prog
+         else:
+             found = [FEATURE_RE.match(l) for l in sec["lines"]]
+@@ -150,17 +139,18 @@ def main(argv):
+     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+     ap.add_argument("run_dirs", nargs="+")
+     ap.add_argument("--pending", action="append", default=[], metavar="ID:TEXT")
++    ap.add_argument("--locks", default=evidence.DEFAULT_LOCKS)
+     a = ap.parse_args(argv)
+     try:
+-        table = rows(a.run_dirs)
++        table = rows(a.run_dirs, a.locks)
+     except (OSError, IndexError, KeyError, ValueError) as e:
+         print("features_table: %s" % e, file=sys.stderr)
+         return 1
+     print("| Feature | Verdict | Measured (from the FEATURE line) | Evidence | QNX 8.0 docs |")
+     print("|---|---|---|---|---|")
+     for title, verdict, detail, docs, run, image in table:
+-        evidence = "-" if run == "-" else "`runs/%s` (%s)" % (run, image)
+-        print("| %s | %s | `%s` | %s | %s |" % (title, verdict, detail.replace("|", "/"), evidence, docs))
++        cell = "-" if run == "-" else "`runs/%s` (%s)" % (run, image)
++        print("| %s | %s | `%s` | %s | %s |" % (title, verdict, detail.replace("|", "/"), cell, docs))
+     for p in a.pending:
+         fid, _, text = p.partition(":")
+         print("| %s | not run yet | %s | - | - |" % (fid, text))
+diff --git a/host/qemu-run.sh b/host/qemu-run.sh
+index c9e3272..9dd0d1d 100755
+--- a/host/qemu-run.sh
++++ b/host/qemu-run.sh
+@@ -1,11 +1,14 @@
+-#!/usr/bin/env bash
++#!/bin/bash
+ # host/qemu-run.sh: boot the T-01 QNX image in QEMU with no network device and collect the run's evidence.
+ #
+ # Usage (from make; see the Makefile):
+-#   host/qemu-run.sh --mode headless|interactive --accel kvm|tcg --suite NAME --timeout SECONDS
++#   host/qemu-run.sh --mode headless|interactive --accel kvm|tcg --runs-dir docs/evidence/<card>/runs --suite NAME
++#                    --timeout SECONDS
+ #
+ # Inputs:  build/image/output/ifs.bin, build/image/output/disk-qemu.vmdk, build/deploy-manifest.txt
+-# Outputs: build/run/<run-id>/ (scratch, keeps the raw serial log) and docs/evidence/T-01/runs/<run-id>/ (evidence)
++# Outputs: build/run/<run-id>/ (scratch, keeps the raw serial log) and <runs-dir>/<run-id>/ (evidence). The runs
++#          folder must be docs/evidence/T-<NN>[x]/runs and its card folder must exist (T-01b: new runs go to the
++#          card's own folder; the locks stay in docs/evidence/T-01/, ruling R28 Q5).
+ #
+ # Rules this script enforces:
+ #   - R1:  QEMU always runs with -nic none. No network command is run.
+@@ -21,6 +24,22 @@
+ #   - Fix b: --accel kvm is refused unless /proc/misc has a kvm entry and /proc/cpuinfo an svm or vmx flag.
+ #   - Fix c: dump_check_rc=skipped when there is no serial log.
+ #   - R24: the card runs on TCG (lock file says tcg); the kvm branch is kept and tested.
++#   - T-01b scope 3 (R28 Q4): COMPLETE needs exactly one "=== CRASHLAB DONE" line in the raw log, so a program that
++#     prints an early or extra DONE can't produce a COMPLETE run.
++#   - T-01b scope 4 (finding E-01, ruling R28): QEMU must be the binary pinned in docs/evidence/T-01/host-tools.lock.
++#     It is resolved on PATH once, hashed before it is ever run, its --version line compared, then run by that
++#     absolute path, and hashed again after it exits (a change makes the run INCONCLUSIVE). env.txt records
++#     qemu_identity=PINNED sha256=... version=.... There is no switch to skip this (R28 Q1).
++#   - T-01b scope 4 (R28 Q4): every other external command used after the argument checks must be a plain file
++#     (not a shell function) that, together with its folder, the invoking user neither owns nor can write. The
++#     shebang is /bin/bash, so PATH doesn't choose the interpreter either. qcc and the SDP tools are run only to
++#     record their versions in env.txt.
++#   - T-01b scope 5 (finding E-04): QEMU boots copies of exactly the files that were checked. After env.txt and
++#     commands.txt are written (the last step that runs a non-system tool, `qcc -V`), the image files are copied into
++#     the run's scratch folder, the copied descriptor must name the same extents, and the copies must match the
++#     manifest; only then does QEMU start, with -kernel and -drive on the copies. After QEMU exits the copies are
++#     hashed again. A mismatch before launch (QEMU not started) or after the run makes the run INCONCLUSIVE.
++#     image-check.txt records both sets of hashes; the copies are deleted when the script exits.
+ #   - Nothing reads ~/.qnx. $HOME is replaced by ~ in every recorded file.
+ #
+ # Test hooks (R19):
+@@ -35,10 +54,16 @@
+ # COMPLETE says only that the run finished cleanly. Test verdicts are read from serial.log afterwards.
+ 
+ set -euo pipefail
+-cd "$(dirname "$0")/.."
++here=${0%/*}
++[ "$here" != "$0" ] || here=.
++cd "$here/.."
+ 
+-CARD_EVIDENCE=docs/evidence/T-01
+-ACCEL_LOCK=$CARD_EVIDENCE/accel
++LOCK_DIR=docs/evidence/T-01   # the lab's lock files stay here for T-01b (ruling R28 Q5)
++ACCEL_LOCK=$LOCK_DIR/accel
++HOST_TOOLS_LOCK=$LOCK_DIR/host-tools.lock
++# Every external command used after the argument checks (QEMU is pinned by hash instead; qcc and the SDP tools are
++# only run for the env.txt record).
++TOOLS=(awk cat cp cut date df grep head ls mkdir python3 rm sed sha256sum sleep timeout tr uname)
+ IMAGE_OUT=build/image/output
+ MANIFEST=build/deploy-manifest.txt
+ ACTIVE=build/run/active.pid
+@@ -46,8 +71,9 @@ END_MARKER='=== CRASHLAB DONE'
+ 
+ die() { echo "qemu-run: $*" >&2; exit 1; }
+ scrub() { sed -e "s#${HOME}#~#g"; }
++tilde() { local p=$1; [ -n "${HOME:-}" ] && p=${p/#"$HOME"/\~}; printf '%s' "$p"; }   # bash only, no sed
+ 
+-mode='' accel='' suite='' timeout_s=''
++mode='' accel='' suite='' timeout_s='' runs_dir=''
+ while [ $# -gt 0 ]; do
+   [ $# -ge 2 ] || die "missing value for $1"
+   case "$1" in
+@@ -55,6 +81,7 @@ while [ $# -gt 0 ]; do
+     --accel)   accel=$2 ;;
+     --suite)   suite=$2 ;;
+     --timeout) timeout_s=$2 ;;
++    --runs-dir) runs_dir=$2 ;;
+     *)         die "unknown argument: $1" ;;
+   esac
+   shift 2
+@@ -63,12 +90,46 @@ done
+ case "$mode" in headless|interactive) ;; *) die "--mode must be headless or interactive" ;; esac
+ case "$accel" in kvm|tcg) ;; *) die "--accel must be kvm or tcg" ;; esac
+ [[ "$suite" =~ ^[a-z0-9-]{1,40}$ ]] || die "--suite must match [a-z0-9-]{1,40}"
++[[ "$runs_dir" =~ ^docs/evidence/T-[0-9]{2}[a-z]?/runs$ ]] || die "--runs-dir must be docs/evidence/T-<NN>[x]/runs"
++[ -d "${runs_dir%/runs}" ] || die "--runs-dir: card folder ${runs_dir%/runs} does not exist"
+ [[ "$timeout_s" =~ ^[0-9]+$ ]] && [ "$timeout_s" -ge 10 ] && [ "$timeout_s" -le 3600 ] \
+   || die "--timeout must be 10..3600 seconds"
+ post_wait=${CRASHLAB_POST_MARKER_WAIT_S:-30}
+ [[ "$post_wait" =~ ^[0-9]+$ ]] && [ "$post_wait" -ge 1 ] && [ "$post_wait" -le 30 ] \
+   || die "CRASHLAB_POST_MARKER_WAIT_S must be 1..30"
+ 
++# --- T-01b scope 4 (R28 Q4): tool provenance, checked with bash builtins only ------------------------------------
++for t in "${TOOLS[@]}"; do
++  kind=$(type -t "$t" || true)
++  [ "$kind" = file ] || die "tool $t is not a plain command on PATH (type: ${kind:-not found})"
++  tp=$(type -P "$t")
++  td=${tp%/*}
++  [ ! -O "$tp" ] || die "tool $t ($(tilde "$tp")) is owned by the invoking user"
++  [ ! -w "$tp" ] || die "tool $t ($(tilde "$tp")) is writable by the invoking user"
++  [ ! -O "$td" ] || die "tool $t: its folder $(tilde "$td") is owned by the invoking user"
++  [ ! -w "$td" ] || die "tool $t: its folder $(tilde "$td") is writable by the invoking user"
++done
++
++# --- T-01b scope 4 (E-01): QEMU must be the binary pinned in the lock, checked before it is ever run -------------
++kind=$(type -t qemu-system-x86_64 || true)
++[ "$kind" = file ] || die "qemu-system-x86_64 is not a plain command on PATH (type: ${kind:-not found})"
++qemu_bin=$(type -P qemu-system-x86_64)
++[[ "$qemu_bin" = /* ]] && [ -f "$qemu_bin" ] || die "qemu-system-x86_64 does not resolve to a file"
++[ -s "$HOST_TOOLS_LOCK" ] || die "missing $HOST_TOOLS_LOCK (the pinned host tools, T-01b scope 4)"
++[ "$(grep -c '^qemu-system-x86_64 ' "$HOST_TOOLS_LOCK" || true)" = 1 ] \
++  || die "$HOST_TOOLS_LOCK needs exactly one qemu-system-x86_64 line"
++lock_line=$(grep '^qemu-system-x86_64 ' "$HOST_TOOLS_LOCK")
++[[ "$lock_line" =~ ^qemu-system-x86_64\ sha256=([0-9a-f]{64})\ version=(.+)$ ]] \
++  || die "$HOST_TOOLS_LOCK: malformed qemu-system-x86_64 line"
++lock_sha=${BASH_REMATCH[1]}
++lock_ver=${BASH_REMATCH[2]}
++qemu_sha=$(sha256sum "$qemu_bin" | cut -d' ' -f1)
++[ "$qemu_sha" = "$lock_sha" ] \
++  || die "qemu-system-x86_64 ($(tilde "$qemu_bin")) sha256 $qemu_sha does not match $HOST_TOOLS_LOCK ($lock_sha)"
++qemu_ver=$("$qemu_bin" --version 2>/dev/null | head -1 || true)
++[ "$qemu_ver" = "$lock_ver" ] \
++  || die "qemu-system-x86_64 version '$qemu_ver' differs from $HOST_TOOLS_LOCK ('$lock_ver')"
++
+ # --- R2: one accelerator for the whole card, never mixed --------------------------------------------------
+ [ -s "$ACCEL_LOCK" ] || die "missing $ACCEL_LOCK (the card's accelerator lock, R2)"
+ locked=$(tr -d '[:space:]' < "$ACCEL_LOCK")
+@@ -88,7 +149,8 @@ else
+ fi
+ 
+ # --- inputs exist, are non-empty, and match the manifest ---------------------------------------------------
+-for f in "$IMAGE_OUT/ifs.bin" "$IMAGE_OUT/disk-qemu.vmdk" "$MANIFEST" host/serial_dump.py host/vmdk_extents.py; do
++for f in "$IMAGE_OUT/ifs.bin" "$IMAGE_OUT/disk-qemu.vmdk" "$MANIFEST" host/serial_dump.py host/vmdk_extents.py \
++         host/evidence.py; do
+   [ -s "$f" ] || die "missing or empty input: $f (run make deploy first)"
+ done
+ # Fix a (T-01 M1): the .vmdk is a descriptor; the disk data lives in the file(s) it names. Check all of them.
+@@ -121,8 +183,8 @@ esac
+ [ "$(grep -c '^mutant=' "$MANIFEST")" -eq 1 ] || die "manifest must have exactly one mutant= line (R20)"
+ mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
+ case "$suite" in
+-  target-test-m[1-5]) want_mutant=${suite#target-test-} ;;
+-  target-test-*)      die "unknown mutant suite $suite (m1..m5)" ;;
++  target-test-m[1-7]) want_mutant=${suite#target-test-} ;;   # m6, m7: T-01b scope 6
++  target-test-*)      die "unknown mutant suite $suite (m1..m7)" ;;
+   *)                  want_mutant=none ;;
+ esac
+ [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"
+@@ -140,20 +202,22 @@ disk_avail_kb=$(df -Pk build | awk 'NR == 2 {print $4}')
+ # --- run directory and evidence directory ------------------------------------------------------------------
+ run_id="$suite-$(date -u +%Y%m%dT%H%M%SZ)"
+ run_dir=build/run/$run_id
+-ev_dir=$CARD_EVIDENCE/runs/$run_id
++ev_dir=$runs_dir/$run_id
+ [ ! -e "$run_dir" ] && [ ! -e "$ev_dir" ] || die "run id $run_id already exists"
+ mkdir -p "$run_dir/tmp"
+ serial_log=$run_dir/serial.log
+ mon_sock=$run_dir/mon.sock
+ qemu_pidfile=$run_dir/qemu.pid
++img_copy=$run_dir/image          # T-01b scope 5: QEMU boots these copies, never build/image/output itself
++repo_root=$(pwd)
+ 
+ # QEMU's snapshot overlay goes in TMPDIR: keep it inside this run's scratch dir.
+ export TMPDIR
+ TMPDIR="$(pwd)/$run_dir/tmp"
+ 
+-qemu_cmd=(qemu-system-x86_64 -smp 2 -m 1G "${accel_args[@]}"
+-  -drive "file=$IMAGE_OUT/disk-qemu.vmdk,format=vmdk,if=ide,id=drv0,snapshot=on"
+-  -kernel "$IMAGE_OUT/ifs.bin"
++qemu_cmd=("$qemu_bin" -smp 2 -m 1G "${accel_args[@]}"
++  -drive "file=$img_copy/output/disk-qemu.vmdk,format=vmdk,if=ide,id=drv0,snapshot=on"
++  -kernel "$img_copy/output/ifs.bin"
+   -nic none
+   -no-reboot
+   -pidfile "$qemu_pidfile"
+@@ -218,7 +282,8 @@ tool_hash() {
+   echo "kvm_device=$(ls -l /dev/kvm 2>&1)"
+   echo "host_os=$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-unknown}")"
+   echo "host_kernel=$(uname -srm)"
+-  echo "qemu_version=$(qemu-system-x86_64 --version | head -1)"
++  echo "qemu_version=$qemu_ver"
++  echo "qemu_identity=PINNED sha256=$qemu_sha version=$qemu_ver"
+   echo "sdp_version_owner=8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)"
+   echo "sdp_version_packages=$(sdp_packages_version)"
+   echo "sdp_version_tree=$(sdp_tree_version | tr -d '\n')"
+@@ -231,7 +296,8 @@ tool_hash() {
+ } | scrub > "$run_dir/env.txt"
+ {
+   echo "make: ${CRASHLAB_MAKE_CMD:-direct call}"
+-  printf 'qemu-run:'; printf ' %q' "$0" --mode "$mode" --accel "$accel" --suite "$suite" --timeout "$timeout_s"; echo
++  printf 'qemu-run:'; printf ' %q' "$0" --mode "$mode" --accel "$accel" --runs-dir "$runs_dir" --suite "$suite" \
++    --timeout "$timeout_s"; echo
+   printf 'qemu: timeout --kill-after=10 %q' "$timeout_s"; printf ' %q' "${qemu_cmd[@]}"; echo
+ } | scrub > "$run_dir/commands.txt"
+ cp "$MANIFEST" "$run_dir/deploy-manifest.txt"
+@@ -269,14 +335,43 @@ cleanup() {
+     wait_gone 15 || { kill_by_pidfile; wait_gone 10 || kill "$tpid" 2>/dev/null || true; }
+   fi
+   rm -f "$ACTIVE"
+-  rm -rf "$run_dir/tmp"
++  rm -rf "$run_dir/tmp" "$img_copy"
+ }
+ trap cleanup EXIT
+ trap 'exit 2' INT TERM
+ 
++# --- T-01b scope 5 (E-04): copy the checked files, check the copies, boot only the copies ----------------------
++check_copies() {   # 0 if every copied image file matches its manifest line
++  ( cd "$img_copy" && printf '%s' "$image_lines" | sha256sum --check --quiet --strict - ) >/dev/null 2>&1
++}
++list_copies() {
++  ( cd "$img_copy" && for f in "${image_files[@]}"; do
++      if [ -f "$f" ]; then sha256sum "$f"; else echo "missing  $f"; fi
++    done )
++}
++image_check_before=MISMATCH image_check_after=skipped image_problem=''
++mkdir -p "$img_copy/output"
++for f in "${image_files[@]}"; do
++  cp --sparse=always "build/image/$f" "$img_copy/$f" || image_problem="could not copy build/image/$f"
++done
++if [ -z "$image_problem" ]; then
++  copy_extents=$(cd "$img_copy" && python3 -I "$repo_root/host/vmdk_extents.py" output/disk-qemu.vmdk 2>&1) \
++    || copy_extents="(descriptor check failed: $copy_extents)"
++  if [ "$copy_extents" != "$extents" ]; then
++    image_problem="the copied disk descriptor names other files ($(printf '%s' "$copy_extents" | tr '\n' ' '))"
++  elif check_copies; then
++    image_check_before=OK
++  else
++    image_problem="image copy differs from the manifest before launch"
++  fi
++fi
++{ echo "before launch:"; list_copies; } > "$run_dir/image-check.txt"
++
+ # --- run ----------------------------------------------------------------------------------------------------
+ how='' qrc=0
+-if [ "$mode" = interactive ]; then
++if [ "$image_check_before" != OK ]; then
++  how=not-started qrc=not-run
++elif [ "$mode" = interactive ]; then
+   echo "$$" > "$ACTIVE"
+   echo "qemu-run: interactive console; leave with Ctrl-a x (timeout ${timeout_s}s)"
+   timeout --foreground --kill-after=10 "$timeout_s" "${qemu_cmd[@]}" || qrc=$?
+@@ -319,6 +414,16 @@ else
+   fi
+ fi
+ 
++# --- T-01b scope 5: the copies QEMU booted must still be the checked files -------------------------------------
++if [ "$image_check_before" = OK ]; then
++  if check_copies; then image_check_after=OK; else image_check_after=CHANGED; fi
++  { echo "after the run:"; list_copies; } >> "$run_dir/image-check.txt"
++fi
++
++# --- T-01b scope 4: the QEMU binary that ran must still be the pinned one -------------------------------------
++qemu_binary_after=CHANGED
++[ "$(sha256sum "$qemu_bin" 2>/dev/null | cut -d' ' -f1)" = "$qemu_sha" ] && qemu_binary_after=OK
++
+ # --- R22: condense the log and check the deployed binaries --------------------------------------------------
+ dump_rc=skipped   # fix c: no serial log means the check did not run
+ if [ -s "$serial_log" ]; then
+@@ -329,14 +434,22 @@ fi
+ 
+ # --- result and evidence ------------------------------------------------------------------------------------
+ status=INCONCLUSIVE reason=''
+-if [ ! -s "$serial_log" ]; then
++if [ "$image_check_before" != OK ]; then
++  reason="$image_problem; QEMU not started"
++elif [ ! -s "$serial_log" ]; then
+   reason='empty serial log'
+ elif [ "$mode" = interactive ]; then
+   status=INTERACTIVE reason='interactive session; not test evidence'
+ elif [ "$how" != guest ] || [ "$qrc" != 0 ] || ! grep -q "^$END_MARKER" "$serial_log"; then
+   reason="stopped by: $how"
++elif [ "$(grep -c "^$END_MARKER" "$serial_log")" != 1 ]; then
++  reason="$(grep -c "^$END_MARKER" "$serial_log") '$END_MARKER' lines in the serial log (exactly 1 expected)"
+ elif [ "$dump_rc" != 0 ]; then
+   reason="deployed-binary dump check failed (rc=$dump_rc, see dumps.txt)"
++elif [ "$qemu_binary_after" != OK ]; then
++  reason="the QEMU binary changed during the run (its sha256 is no longer the pinned $qemu_sha)"
++elif [ "$image_check_after" != OK ]; then
++  reason="image copy changed during the run (see image-check.txt)"
+ else
+   status=COMPLETE reason='end marker seen; guest shut QEMU down; all dumps match the manifest'
+ fi
+@@ -346,10 +459,13 @@ fi
+   echo "stopped_by=$how"
+   echo "qemu_exit=$qrc"
+   echo "dump_check_rc=$dump_rc"
++  echo "qemu_binary_after=$qemu_binary_after"
++  echo "image_check_before=$image_check_before"
++  echo "image_check_after=$image_check_after"
+ } > "$run_dir/result.txt"
+ 
+ mkdir -p "$ev_dir"
+-for f in env.txt commands.txt result.txt deploy-manifest.txt qemu.stdout dumps.txt; do
++for f in env.txt commands.txt result.txt deploy-manifest.txt qemu.stdout dumps.txt image-check.txt; do
+   [ -e "$run_dir/$f" ] && scrub < "$run_dir/$f" > "$ev_dir/$f"
+ done
+ # R22: commit the condensed log only; the raw log stays in build/ and its hash is recorded.
+diff --git a/host/serial_dump.py b/host/serial_dump.py
+index 824322a..004468c 100644
+--- a/host/serial_dump.py
++++ b/host/serial_dump.py
+@@ -15,6 +15,10 @@ where <file> is /data/crashlab/bin/<name>, <bytes> the number of bytes decoded a
+ lines are copied byte for byte. "yes" needs: the END line present, only hex byte pairs inside, decoded size equal to
+ the declared size, and the SHA-256 equal to the manifest's line for stage/bin/<name>.
+ 
++T-01b scope 3 (finding E-05): lines are split on "\n" only, like host/evidence.py; a "DUMP END" with no dump open
++is a problem; and a dump that starts inside an open "=== CRASHLAB BEGIN <program>" section says "no" (autorun.sh
++prints the dumps before any program runs, so only a program could print one there).
++
+ Exit status: 0 = every binary listed in the manifest (stage/bin/*) has exactly one dump and every dump says "yes";
+ 3 = anything else (missing, duplicated, truncated, malformed or mismatched dump); 1 = bad arguments or unreadable
+ input. The report (--report) lists the raw log's SHA-256 and the reason for each problem.
+@@ -24,9 +28,14 @@ Usage: serial_dump.py --raw RAW_LOG --manifest MANIFEST --out CONDENSED_LOG --re
+ 
+ import argparse
+ import hashlib
++import os
+ import re
+ import sys
+ 
++# python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared marker rules.
++sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
++import evidence  # noqa: E402
++
+ GUEST_BIN_DIR = "/data/crashlab/bin"
+ BEGIN_RE = re.compile(r"^=== CRASHLAB DUMP BEGIN (\S+) (\d+)\s*$")
+ END_RE = re.compile(r"^=== CRASHLAB DUMP END (\S+)\s*$")
+@@ -45,23 +54,45 @@ def read_manifest(path):
+     return hashes
+ 
+ 
++def split_keep(text):
++    """Split on "\n" only, keeping each line's "\n" (see host/evidence.py)."""
++    parts = text.split("\n")
++    return [p + "\n" for p in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
++
++
++def strip_eol(line):
++    line = line[:-1] if line.endswith("\n") else line
++    return line[:-1] if line.endswith("\r") else line
++
++
+ def condense(raw_text, manifest):
+     """Return (condensed text, list of problems, list of per-dump results)."""
+     out, problems, results, seen = [], [], [], {}
+-    lines = raw_text.splitlines(keepends=True)
++    lines = split_keep(raw_text)
++    open_section = None   # the "=== CRASHLAB BEGIN <program>" section currently open, if any
+     i = 0
+     while i < len(lines):
+         line = lines[i]
+-        m = BEGIN_RE.match(line.rstrip("\r\n"))
++        bare = strip_eol(line)
++        m = BEGIN_RE.match(bare)
+         if not m:
++            pb, pe = evidence.BEGIN_RE.match(bare), evidence.END_RE.match(bare)
++            if pb:
++                open_section = pb.group(1)
++            elif pe:
++                open_section = None
++            stray = END_RE.match(bare)
++            if stray:
++                problems.append("line %d: DUMP END %s with no dump open" % (i + 1, stray.group(1)))
+             out.append(line)
+             i += 1
+             continue
+         name, declared = m.group(1), int(m.group(2))
++        inside = open_section
+         data, bad_tokens, ended = bytearray(), 0, False
+         i += 1
+         while i < len(lines):
+-            body = lines[i].rstrip("\r\n")
++            body = strip_eol(lines[i])
+             e = END_RE.match(body)
+             if e:
+                 ended = e.group(1) == name
+@@ -91,6 +122,8 @@ def condense(raw_text, manifest):
+             reasons.append("sha256 differs from manifest %s" % manifest[name])
+         if name in seen:
+             reasons.append("duplicate dump")
++        if inside is not None:
++            reasons.append("dump inside program section %s" % inside)
+         seen[name] = True
+         ok = not reasons
+         newline = "\r\n" if line.endswith("\r\n") else "\n"
+diff --git a/host/src_stamp.py b/host/src_stamp.py
+new file mode 100644
+index 0000000..a661b13
+--- /dev/null
++++ b/host/src_stamp.py
+@@ -0,0 +1,250 @@
++#!/usr/bin/env python3
++"""Git-environment guard and git blob stamps (T-01b scope 1, finding E-02; evidence chain, R26).
++
++Every git call in the Makefile and host/a5-check.sh runs `git -C ROOT` after `check-env`. The blob checks do not
++trust `git status`: they hash the files themselves (git's blob hash, SHA-1 of "blob <size>\\0" + bytes, computed here)
++and compare with HEAD's tree, which `git ls-tree` reads from ROOT's own object store.
++
++Subcommands (ROOT is the repository's top folder):
++
++  check-env ROOT
++      Exit 1, naming each variable or config key (never a value), if:
++        - any of REDIRECT_VARS is set, even to the empty string;
++        - GIT_CONFIG_COUNT / GIT_CONFIG_KEY_<n> or GIT_CONFIG_PARAMETERS inject a key whose section is not in
++          ALLOWED_SECTIONS (other than the one allowed key ALLOWED_KEYS), or cannot be parsed;
++        - `git -C ROOT rev-parse --show-toplevel` fails or is not ROOT (compared as physical paths).
++      Exit 0 and print nothing otherwise.
++
++  tree ROOT PREFIX [--dir DIR]
++      Compare every file on disk under DIR (default ROOT/PREFIX; DIR stands in for PREFIX, e.g. a copy of target/)
++      with HEAD's tree under PREFIX. One line per path, sorted:
++          src_blob <sha1|-> <path> ok|DIFF|EXTRA|MISSING|SYMLINK
++      (DIFF: different content; EXTRA: on disk, not in HEAD, ignored files included; MISSING: in HEAD, not on disk;
++      SYMLINK: a symlink or other non-regular file on disk), then src_blob_files=<HEAD files under PREFIX> and
++      src_blob_mismatches=<lines not ok>.
++
++  staged ROOT STAGED=REPO_PATH [...]
++      Compare each STAGED file (a path relative to the current folder) with HEAD's blob for REPO_PATH:
++          stage_blob <sha1|-> <REPO_PATH> <STAGED> ok|DIFF|MISSING|NOT_IN_HEAD
++      then stage_blob_mismatches=<lines not ok>.
++
++  tracked ROOT
++      Compare every file in HEAD's tree with the file on disk (A5's content item). Prints only the paths that differ
++      (tracked_blob <path> DIFF|MISSING|SYMLINK), then tracked_blob_files=N and tracked_blob_mismatches=M.
++
++Exit status for tree / staged / tracked: 0 when the comparison ran (the counts say what it found); 1 when check-env
++refuses, git fails, HEAD has no file under PREFIX, or a file can't be read.
++"""
++
++import hashlib
++import os
++import shlex
++import stat
++import subprocess
++import sys
++
++# T-01b card scope 1, plus the config-file redirections (R28: kept as a stricter extra).
++REDIRECT_VARS = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY",
++                 "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_COMMON_DIR", "GIT_NAMESPACE",
++                 "GIT_CONFIG", "GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM")
++# Injected config may only touch network access (http.*, credential.*) or the ownership check (git's literal key
++# name below; ruling R28 Q2). Every git call here is local. Anything else (core.worktree, core.fsmonitor, include.*,
++# ...) can redirect `git status` or make it report nothing, so it is refused.
++ALLOWED_SECTIONS = ("http", "credential")
++ALLOWED_KEYS = ("safe.directory",)
++
++
++class Refused(Exception):
++    pass
++
++
++def injected_config_keys(env):
++    """Return the config keys injected through the environment; raise Refused if they can't be parsed."""
++    keys = []
++    if "GIT_CONFIG_COUNT" in env:
++        raw = env["GIT_CONFIG_COUNT"]
++        if not raw.isdigit():
++            raise Refused("GIT_CONFIG_COUNT is not a non-negative integer")
++        for i in range(int(raw)):
++            name = "GIT_CONFIG_KEY_%d" % i
++            if name not in env:
++                raise Refused("GIT_CONFIG_COUNT is %s but %s is not set" % (raw, name))
++            keys.append(env[name])
++    if "GIT_CONFIG_PARAMETERS" in env:
++        try:
++            tokens = shlex.split(env["GIT_CONFIG_PARAMETERS"])
++        except ValueError:
++            raise Refused("GIT_CONFIG_PARAMETERS cannot be parsed")
++        for t in tokens:
++            keys.append(t.split("=", 1)[0])
++    return keys
++
++
++def key_allowed(key):
++    k = key.strip().lower()
++    return k in ALLOWED_KEYS or ("." in k and k.split(".", 1)[0] in ALLOWED_SECTIONS)
++
++
++def env_problems(env):
++    problems = ["%s is set" % v for v in REDIRECT_VARS if v in env]
++    try:
++        bad = sorted({k for k in injected_config_keys(env) if not key_allowed(k)})
++    except Refused as e:
++        return problems + [str(e)]
++    problems += ["injected git config key %s is not allowed" % k for k in bad]
++    return problems
++
++
++def git(root, *args):
++    p = subprocess.run(["git", "-C", root] + list(args), capture_output=True)
++    if p.returncode != 0:
++        raise Refused("git %s failed: %s" % (" ".join(args), p.stderr.decode("utf-8", "replace").strip()))
++    return p.stdout
++
++
++def check_env(root):
++    problems = env_problems(os.environ)
++    if problems:
++        raise Refused("; ".join(problems))
++    top = git(root, "rev-parse", "--show-toplevel").decode("utf-8", "surrogateescape").strip()
++    if os.path.realpath(top) != os.path.realpath(root):
++        raise Refused("%s is not the top folder of its git repository" % root)
++
++
++def blob_sha1(data):
++    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
++
++
++def head_tree(root, prefix=None):
++    """Return {path: (mode, sha1)} for HEAD's files (under prefix, if given)."""
++    args = ["ls-tree", "-r", "-z", "--full-tree", "HEAD"]
++    if prefix:
++        args += ["--", prefix]
++    out = {}
++    for entry in git(root, *args).split(b"\0"):
++        if not entry:
++            continue
++        meta, path = entry.split(b"\t", 1)
++        mode, kind, sha = meta.decode().split()
++        out[path.decode("utf-8", "surrogateescape")] = (mode, sha, kind)
++    return out
++
++
++def disk_state(path):
++    """Return ('file', sha1) for a regular file, ('symlink', None) for anything else, (None, None) if absent."""
++    try:
++        st = os.lstat(path)
++    except FileNotFoundError:
++        return None, None
++    if not stat.S_ISREG(st.st_mode):
++        return "symlink", None
++    with open(path, "rb") as f:
++        return "file", blob_sha1(f.read())
++
++
++def cmd_tree(root, prefix, disk_dir):
++    prefix = prefix.rstrip("/") + "/"
++    head = head_tree(root, prefix)
++    if not head:
++        raise Refused("HEAD has no file under %s" % prefix)
++    on_disk = set()
++    for d, dirs, files in os.walk(disk_dir):
++        for n in files + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
++            rel = os.path.relpath(os.path.join(d, n), disk_dir)
++            on_disk.add(prefix + rel.replace(os.sep, "/"))
++    lines, bad = [], 0
++    for path in sorted(set(head) | on_disk):
++        kind, sha = disk_state(os.path.join(disk_dir, path[len(prefix):]))
++        mode, hsha, _ = head.get(path, (None, None, None))
++        if kind is None:
++            verdict = "MISSING"
++        elif kind == "symlink":
++            verdict = "SYMLINK"
++        elif mode is None:
++            verdict = "EXTRA"
++        elif mode not in ("100644", "100755") or sha != hsha:
++            verdict = "DIFF"
++        else:
++            verdict = "ok"
++        bad += verdict != "ok"
++        lines.append("src_blob %s %s %s" % (sha or "-", path, verdict))
++    lines += ["src_blob_files=%d" % len(head), "src_blob_mismatches=%d" % bad]
++    return lines
++
++
++def cmd_staged(root, pairs):
++    head = head_tree(root)
++    lines, bad = [], 0
++    for pair in pairs:
++        staged, sep, repo_path = pair.partition("=")
++        if not sep or not staged or not repo_path:
++            raise Refused("staged: expected STAGED=REPO_PATH, got %r" % pair)
++        kind, sha = disk_state(staged)
++        entry = head.get(repo_path)
++        if kind != "file":
++            verdict = "MISSING"
++        elif entry is None:
++            verdict = "NOT_IN_HEAD"
++        elif entry[1] != sha:
++            verdict = "DIFF"
++        else:
++            verdict = "ok"
++        bad += verdict != "ok"
++        lines.append("stage_blob %s %s %s %s" % (sha or "-", repo_path, staged, verdict))
++    lines.append("stage_blob_mismatches=%d" % bad)
++    return lines
++
++
++def cmd_tracked(root):
++    head = head_tree(root)
++    lines, bad = [], 0
++    for path in sorted(head):
++        mode, hsha, kind_in_head = head[path]
++        kind, sha = disk_state(os.path.join(root, path))
++        if kind is None:
++            verdict = "MISSING"
++        elif kind == "symlink" or mode not in ("100644", "100755"):
++            verdict = "SYMLINK"
++        elif sha != hsha:
++            verdict = "DIFF"
++        else:
++            continue
++        bad += 1
++        lines.append("tracked_blob %s %s" % (path, verdict))
++    lines += ["tracked_blob_files=%d" % len(head), "tracked_blob_mismatches=%d" % bad]
++    return lines
++
++
++def main(argv):
++    if len(argv) < 2:
++        print(__doc__.split("\n\n")[0], file=sys.stderr)
++        return 1
++    cmd, rest = argv[0], argv[1:]
++    root = rest[0]
++    try:
++        check_env(root)
++        if cmd == "check-env" and len(rest) == 1:
++            return 0
++        if cmd == "tree" and len(rest) in (2, 4):
++            disk_dir = os.path.join(root, rest[1])
++            if len(rest) == 4:
++                if rest[2] != "--dir":
++                    raise Refused("tree: unknown option %s" % rest[2])
++                disk_dir = rest[3]
++            out = cmd_tree(root, rest[1], disk_dir)
++        elif cmd == "staged" and len(rest) >= 2:
++            out = cmd_staged(root, rest[1:])
++        elif cmd == "tracked" and len(rest) == 1:
++            out = cmd_tracked(root)
++        else:
++            raise Refused("usage: src_stamp.py check-env ROOT | tree ROOT PREFIX [--dir DIR] | "
++                          "staged ROOT STAGED=REPO_PATH ... | tracked ROOT")
++    except (Refused, OSError) as e:
++        print("src_stamp: refusing: %s" % e, file=sys.stderr)
++        return 1
++    sys.stdout.write("\n".join(out) + "\n")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/tests/host/fakeqemu.py b/tests/host/fakeqemu.py
+index 7245825..cccf68b 100644
+--- a/tests/host/fakeqemu.py
++++ b/tests/host/fakeqemu.py
+@@ -10,16 +10,25 @@ fake boot to the serial file and behaves according to FAKE_MODE:
+   nomarker  dump, no end marker, never exits
+   baddump   dump of changed bytes + end marker, exit 0 after 1 s
+   nodump    end marker only, exit 0 after 1 s
++  twodone   dump + end marker twice, exit 0 after 1 s (T-01b scope 3: a program printing its own DONE)
++  mutateself  as clean, but appends to its own file first (T-01b scope 4: the QEMU binary changes during a run)
++  mutatekernel  as clean, but appends to its -kernel file while running (T-01b scope 5)
++FAKE_EXEC_LOG, if set, gets one line per execution (its arguments), so tests can tell whether it ran at all.
++FAKE_SEEN_LOG, if set, gets "kernel <path> <sha256>" and "drive <path> <sha256>" for the files it was given.
+   noserial  writes nothing to the serial file, exit 1 at once (like QEMU failing to start KVM; fix c)
+ FAKE_DUMP_NAME / FAKE_DUMP_FILE name the binary to dump (od -An -tx1 -v format).
+ It never creates the monitor socket, so qemu-run.sh's monitor `quit` fails and the kill fallback is exercised.
+ """
+ 
++import hashlib
+ import os
+ import sys
+ import time
+ 
+ args = sys.argv[1:]
++if os.environ.get("FAKE_EXEC_LOG"):
++    with open(os.environ["FAKE_EXEC_LOG"], "a") as log:
++        log.write(" ".join(args) + "\n")
+ if args and args[0] == "--version":
+     print("QEMU emulator version FAKE (test stand-in)")
+     sys.exit(0)
+@@ -32,6 +41,15 @@ def opt(name):
+ with open(opt("-pidfile"), "w") as f:
+     f.write(str(os.getpid()))
+ mode = os.environ["FAKE_MODE"]
++if os.environ.get("FAKE_SEEN_LOG"):
++    drive = opt("-drive").split("file=", 1)[1].split(",", 1)[0]
++    with open(os.environ["FAKE_SEEN_LOG"], "w") as seen:
++        for kind, path in (("kernel", opt("-kernel")), ("drive", drive)):
++            with open(path, "rb") as f:
++                seen.write("%s %s %s\n" % (kind, path, hashlib.sha256(f.read()).hexdigest()))
++if mode == "mutateself":
++    with open(os.path.abspath(__file__), "a") as me:
++        me.write("\n# changed while running\n")
+ if mode == "noserial":
+     print("qemu-system-x86_64: failed to initialize kvm: No such device (fake)", file=sys.stderr)
+     sys.exit(1)
+@@ -49,9 +67,14 @@ with open(opt("-serial").split("file:", 1)[1], "w", newline="") as f:
+         f.write("=== CRASHLAB DUMP END %s\r\n" % name)
+     if mode != "nomarker":
+         f.write("=== CRASHLAB DONE rc=0\r\n")
++    if mode == "twodone":
++        f.write("=== CRASHLAB DONE rc=0\r\n")
+     f.flush()
++if mode == "mutatekernel":
++    with open(opt("-kernel"), "ab") as k:
++        k.write(b"x")
+ 
+-if mode in ("clean", "baddump", "nodump"):
++if mode in ("clean", "baddump", "nodump", "twodone", "mutateself", "mutatekernel"):
+     time.sleep(1)
+     sys.exit(0)
+ if mode == "fastexit":

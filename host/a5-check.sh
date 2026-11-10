@@ -14,7 +14,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd -P)
 python3 -I host/src_stamp.py check-env "$root" || { echo "A5 FAIL (refused: see the git environment message above)"; exit 1; }
-g() { git -C "$root" "$@"; }
+# Every git call below goes through this function, so each one names this repository explicitly (T-01b scope 1).
+git() { command git -C "$root" "$@"; }
 fail=0
 report() {   # report NAME OK DETAIL
     if [ "$2" = 0 ]; then echo "PASS  $1"; else echo "FAIL  $1"; fail=1; fi
@@ -24,7 +25,7 @@ report() {   # report NAME OK DETAIL
 scrub() { sed -e "s#${HOME}#~#g"; }
 
 # 1. clean tree
-st=$(g status --porcelain)
+st=$(git status --porcelain)
 report "git status --porcelain is empty" "$([ -z "$st" ] && echo 0 || echo 1)" "$(printf '%s' "$st" | head -20 | scrub)"
 
 # 1b. content of every tracked file equals HEAD's blob, hashed by host/src_stamp.py (an assume-unchanged or
@@ -41,20 +42,20 @@ report "LICENSE is MIT with a 2026 copyright holder line" "$([ "$l1" = "MIT Lice
     "first line: $l1; holder lines: $holder"
 
 # 3. build output not tracked
-g check-ignore -q build/anything; ign=$?
-tracked_build=$(g ls-files build/ | head -5)
-images=$(g ls-files | grep -E '(^|/)ifs\.bin$|\.ifs$|\.vmdk$|\.img$|\.kev$|(^|/)disk-qemu$' | head -5)
+git check-ignore -q build/anything; ign=$?
+tracked_build=$(git ls-files build/ | head -5)
+images=$(git ls-files | grep -E '(^|/)ifs\.bin$|\.ifs$|\.vmdk$|\.img$|\.kev$|(^|/)disk-qemu$' | head -5)
 report "build/ is ignored and no image or trace file is tracked" \
     "$([ "$ign" = 0 ] && [ -z "$tracked_build" ] && [ -z "$images" ] && echo 0 || echo 1)" "$tracked_build$images"
 
 # 4. no absolute paths, login name or e-mail (this script's own pattern list is excluded)
 login=$(id -un)
-email=$(g config user.email || true)
-hits=$(g ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIE '/home/|/Users/|C:\\Users' -- 2>/dev/null | head -10)
-hits_home=$(g ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIF "$HOME" -- 2>/dev/null | head -5)
-hits_login=$(g ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIw -- "$login" 2>/dev/null | head -5)
+email=$(git config user.email || true)
+hits=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIE '/home/|/Users/|C:\\Users' -- 2>/dev/null | head -10)
+hits_home=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIF "$HOME" -- 2>/dev/null | head -5)
+hits_login=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIw -- "$login" 2>/dev/null | head -5)
 hits_mail=''
-[ -n "$email" ] && hits_mail=$(g ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIF -- "$email" 2>/dev/null | head -5)
+[ -n "$email" ] && hits_mail=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIF -- "$email" 2>/dev/null | head -5)
 report "no absolute paths, login name or git e-mail in tracked files" \
     "$([ -z "$hits$hits_home$hits_login$hits_mail" ] && echo 0 || echo 1)" \
     "$(printf '%s\n%s\n%s\n%s' "$hits" "$hits_home" "$hits_login" "$hits_mail" | grep . | scrub | sed "s/$login/<login>/g")"
@@ -62,7 +63,7 @@ report "no absolute paths, login name or git e-mail in tracked files" \
 # 5. no SDP file committed (byte-identical by SHA-256, files of 64 bytes or more)
 if [ -n "${QNX_HOST:-}" ] && [ -d "$QNX_HOST" ]; then
     sdp_root=$(cd "$QNX_HOST/../../.." && pwd -P)
-    same=$(g ls-files -z | python3 -I -c '
+    same=$(git ls-files -z | python3 -I -c '
 import hashlib, os, sys
 root = sys.argv[1]
 tracked = [p for p in sys.stdin.read().split("\0") if p and os.path.isfile(p) and os.path.getsize(p) >= 64]
@@ -90,7 +91,7 @@ else
 fi
 
 # 6. no license or key files (by name; ~/.qnx itself is never read, so this is a name check only)
-keys=$(g ls-files | grep -iE '\.lic$|\.key$|\.pem$|(^|/)[^/]*licen[cs]e[^/]*$' | grep -v '^LICENSE$' | head -5)
+keys=$(git ls-files | grep -iE '\.lic$|\.key$|\.pem$|(^|/)[^/]*licen[cs]e[^/]*$' | grep -v '^LICENSE$' | head -5)
 report "no license or key file names tracked (name check only)" "$([ -z "$keys" ] && echo 0 || echo 1)" "$keys"
 
 echo "A5 $([ "$fail" = 0 ] && echo PASS || echo FAIL)"

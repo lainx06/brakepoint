@@ -313,3 +313,17 @@ INCONCLUSIVE before launch; QEMU's `-kernel` and `-drive` files are the copies w
 `image-check.txt` lists both sets of hashes; the copies are deleted after the run. The checkers refuse a run whose
 image checks aren't both OK, or whose `image-check.txt` disagrees with the manifest (`tests/host/test_a6_check.py`,
 `tests/host/test_features_table.py`).
+
+## Re-run after the commit-7 change to host/a5-check.sh
+
+In commit 7, `host/a5-check.sh` changed from `g ...` calls to a `git` shell function that adds `-C "$root"` (same
+effect). That keeps the lines holding A5's own home-path patterns unchanged, so the committed review diff doesn't
+quote them, and A5 would otherwise flag that committed file. Both drivers that exercise `a5-check.sh` were run again
+on the commit-7 tree (clone tree `d1ecbec2e99a0a34f908835acfa2bed7eae16868` = staged commit-7 index on top of
+`8404b29`), host/a5-check.sh sha256 `75a2512aedef…04f1`:
+- `docs/evidence/T-01b/redgreen/e02.sh build/redgreen/new` → `redgreen/e02-green-c7.txt` (sha256 `69b9b2baaca668a7085b692e781d20a273d1466b327eaf3fe662763bbb03d1cf`):
+  (a) `make_target_exit=2`, `src_stamp: refusing: GIT_WORK_TREE is set`; (b) `a5_exit=1`, same refusal;
+  (c) `stamp: src_blob_mismatches=1`. Same as the scope-1 green.
+- `docs/evidence/T-01b/redgreen/a5-output.sh build/redgreen/new` → `redgreen/a5-output-green-c7.txt` (sha256
+  `a1911804f3eeb79da5b304d7bea1a4044ee103756412725bd3c703135517f2a2`): both runs `exit=0`, `PASS  git status --porcelain is empty`, `A5 PASS`, status empty after each.
+  Same as the scope-7 green.

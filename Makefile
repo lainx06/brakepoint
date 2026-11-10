@@ -29,7 +29,12 @@ override RUNS_DIR := docs/evidence/T-01b/runs
 
 PROFILES  := none hello features tests trace secpol
 PROFILE   ?= none
-MUTANTS   := m1 m2 m3 m4 m5
+# Mutants (R13, R16): m1-m5 from T-01 in docs/evidence/T-01/mutants/, m6-m7 from T-01b scope 6 in
+# docs/evidence/T-01b/mutants/. Each patch is read from the folder of the list it is in.
+MUTANTS_T01  := m1 m2 m3 m4 m5
+MUTANTS_T01B := m6 m7
+MUTANTS      := $(MUTANTS_T01) $(MUTANTS_T01B)
+mutant_patch  = $(if $(filter $(1),$(MUTANTS_T01B)),docs/evidence/T-01b/mutants,$(EVIDENCE)/mutants)/$(1).patch
 MUTANT    ?=
 # R24 (replaces R2's KVM): KVM is not available on this machine, so every run of this card uses TCG.
 # Not overridable from the command line; host/qemu-run.sh also checks the lock file docs/evidence/T-01/accel.
@@ -88,7 +93,7 @@ git-guard:
 	@$(STAMP_PY) check-env "$(CURDIR)"
 
 # Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
-# MUTANT=mN (R13, R16): build from a copy of a clean target/ with docs/evidence/T-01/mutants/mN.patch applied.
+# MUTANT=mN (R13, R16): build from a copy of a clean target/ with mN's patch applied (see MUTANTS above).
 # T-01b scope 1: the stamp records the git blob of every file under the compiled tree (src_stamp.py tree), taken
 # before and after compiling; the build is refused if the two differ. For a mutant, the copy must equal HEAD's
 # target/ before the patch, and the patch file must equal HEAD's blob.
@@ -99,7 +104,7 @@ target: require-qnx git-guard
 	patch_blob=none
 	if [ -n "$(MUTANT)" ]; then
 	  case " $(MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "MUTANT must be one of: $(MUTANTS)"; exit 1;; esac
-	  patch_file=$(EVIDENCE)/mutants/$(MUTANT).patch
+	  patch_file=$(call mutant_patch,$(MUTANT))
 	  [ -s "$$patch_file" ] || { echo "missing or empty $$patch_file"; exit 1; }
 	  $(GIT) diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
 	  [ -z "$$($(GIT) ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
@@ -258,13 +263,13 @@ host-test:
 # folder by hand.
 a5-check:
 	@mkdir -p $(BUILD)/a5
-	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
 	echo "report: $(BUILD)/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)"
+	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
 
 a6-check:
 	@mkdir -p $(BUILD)/a6
-	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
 	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
+	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
 
 clean:
 	rm -rf $(BUILD)
