@@ -1,0 +1,23 @@
+commit: a423c786fc37b03b28d48a1ece5f909862cf13bf
+sha256 6480fe9bb9e49da1a65f7ee771722740305261f637cf610b3c381ae7ea831444  host/a6_check.py
+sha256 ffd6b036aa7f9816af7066f323e9b9cbd9480bfe6a17f3311bd4304d5cdd23a2  host/evidence.py
+source run: docs/evidence/T-01/runs/target-test-m1-20261110T021124Z
+relabelled: 1 manifest line, 1 commands line
+a6_check_exit=1
+A6 FAIL run=target-test-20990101T000000Z (acceptance)
+  - deploy-manifest.sha256 says f3edabd8496f321472d287432a5652d2f71d953751bfb2bf73a5759d67622d9f, deploy-manifest.txt hashes to e4c0e71ffdda98c73eee0e717b7840a6365dd55ef81b2bc1e6e3fba940dcf745
+  - env.txt manifest_sha256=f3edabd8496f321472d287432a5652d2f71d953751bfb2bf73a5759d67622d9f, deploy-manifest.txt hashes to e4c0e71ffdda98c73eee0e717b7840a6365dd55ef81b2bc1e6e3fba940dcf745
+  - env.txt run_id=target-test-m1-20261110T021124Z, folder is target-test-20990101T000000Z
+  - env.txt suite=target-test-m1, folder target-test-20990101T000000Z says target-test
+  - env.txt mutant=m1, folder target-test-20990101T000000Z says none
+  - commands.txt qemu-run --suite ['target-test-m1'], folder target-test-20990101T000000Z says target-test
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=8 fail=7 inconclusive=0
+  - acceptance run needs DONE rc=0, has DONE rc=1
+A6 FAIL (1 run(s) checked, 1 failed)
+env.txt:  suite=target-test-m1 mutant=m1 
+stored manifest hash: f3edabd8496f321472d287432a5652d2f71d953751bfb2bf73a5759d67622d9f
+actual manifest hash: e4c0e71ffdda98c73eee0e717b7840a6365dd55ef81b2bc1e6e3fba940dcf745
+clean after: yes

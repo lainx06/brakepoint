@@ -8,6 +8,8 @@ prints one line "FEATURE <id> <PASS|FAIL|NOT_AVAILABLE> reason=<word> key=value 
 
 A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
   - the run is not status=COMPLETE, or dumps.txt is not overall=OK (the binaries that ran are not the manifest's);
+  - the run's evidence files disagree with each other or with the folder name, or come from a dirty tree (T-01b
+    scope 2, finding E-03, and R21: host/evidence.py run_problems);
   - the log's markers don't parse cleanly for that program (T-01b scope 3, finding E-05; the rules are in
     host/evidence.py): nested or mismatched BEGIN/END, a duplicated or unended section, a FEATURE line outside its
     own program's section, a malformed marker, or not exactly one DONE line;
@@ -16,7 +18,8 @@ A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
   - the END exit code disagrees with the verdict (PASS 0, FAIL 1, NOT_AVAILABLE 3).
 Every row names the image that produced it (profile + manifest SHA-256, ruling R8) and its run folder.
 
-Usage: features_table.py RUN_DIR [RUN_DIR ...] [--pending ID:TEXT ...]
+Usage: features_table.py RUN_DIR [RUN_DIR ...] [--pending ID:TEXT ...] [--locks DIR]
+(DIR holds the lab's lock files; default docs/evidence/T-01.)
 A check whose profile has no run among the given folders gets a "not run" row (counted as INCONCLUSIVE). Two given
 runs with the same profile are refused (exit 1), so a row can't silently come from the wrong run.
 Prints Markdown to stdout. Exit 0 if every expected check has a PASS/FAIL/NOT_AVAILABLE row; 3 if any row is
@@ -73,7 +76,7 @@ def read_kv(path):
     return kv
 
 
-def run_info(run_dir):
+def run_info(run_dir, locks_dir=evidence.DEFAULT_LOCKS):
     """Return (profile, image label, problem or None, parsed log) for one run folder."""
     log = open(os.path.join(run_dir, "serial.log"), encoding="latin-1").read()
     result = read_kv(os.path.join(run_dir, "result.txt"))
@@ -82,21 +85,23 @@ def run_info(run_dir):
     with open(os.path.join(run_dir, "deploy-manifest.sha256"), encoding="utf-8") as f:
         man_sha = f.read().split()[0]
     image = "profile %s, manifest %s" % (manifest.get("profile", "?"), man_sha[:12])
-    run_problem = None
+    problems = []
     if result.get("status") != "COMPLETE":
-        run_problem = "run status %s" % result.get("status", "missing")
+        problems.append("run status %s" % result.get("status", "missing"))
     elif dumps.get("overall") != "OK":
-        run_problem = "dump check %s" % dumps.get("overall", "missing")
+        problems.append("dump check %s" % dumps.get("overall", "missing"))
+    problems += evidence.run_problems(run_dir, locks_dir)
+    run_problem = "; ".join(problems) or None
     return manifest.get("profile", "?"), image, run_problem, evidence.parse(log, FEATURE_OWNER)
 
 
-def rows(run_dirs):
+def rows(run_dirs, locks_dir=evidence.DEFAULT_LOCKS):
     """Return [(title, verdict, detail, docs, run name, image label)], one per CHECKS entry."""
     if isinstance(run_dirs, str):
         run_dirs = [run_dirs]
     by_profile = {}
     for d in run_dirs:
-        profile, image, problem, log = run_info(d)
+        profile, image, problem, log = run_info(d, locks_dir)
         if profile in by_profile:
             raise ValueError("two runs with profile %s: %s and %s" % (profile, by_profile[profile][0], d))
         by_profile[profile] = (d, image, problem, log)
@@ -134,17 +139,18 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("run_dirs", nargs="+")
     ap.add_argument("--pending", action="append", default=[], metavar="ID:TEXT")
+    ap.add_argument("--locks", default=evidence.DEFAULT_LOCKS)
     a = ap.parse_args(argv)
     try:
-        table = rows(a.run_dirs)
+        table = rows(a.run_dirs, a.locks)
     except (OSError, IndexError, KeyError, ValueError) as e:
         print("features_table: %s" % e, file=sys.stderr)
         return 1
     print("| Feature | Verdict | Measured (from the FEATURE line) | Evidence | QNX 8.0 docs |")
     print("|---|---|---|---|---|")
     for title, verdict, detail, docs, run, image in table:
-        evidence = "-" if run == "-" else "`runs/%s` (%s)" % (run, image)
-        print("| %s | %s | `%s` | %s | %s |" % (title, verdict, detail.replace("|", "/"), evidence, docs))
+        cell = "-" if run == "-" else "`runs/%s` (%s)" % (run, image)
+        print("| %s | %s | `%s` | %s | %s |" % (title, verdict, detail.replace("|", "/"), cell, docs))
     for p in a.pending:
         fid, _, text = p.partition(":")
         print("| %s | not run yet | %s | - | - |" % (fid, text))

@@ -20,9 +20,32 @@ A later controller under test shares this console, so a program can print marker
   - a log must have exactly one DONE line, outside any section; otherwise that is a problem for the whole run.
 A corrupt section, or any run problem, means its results can't be attributed: callers report them INCONCLUSIVE (or
 fail A6), never PASS.
+
+Run cross-checks (T-01b scope 2, finding E-03), run_problems(run_dir, locks_dir). The evidence files of one run must
+agree with each other and with the folder name <suite>-<YYYYmmddTHHMMSSZ>:
+  - every evidence file is present and non-empty;
+  - deploy-manifest.sha256 and env.txt manifest_sha256 both equal the SHA-256 of deploy-manifest.txt;
+  - env.txt run_id is the folder name; env.txt suite/profile/mutant, the manifest's profile/mutant (exactly one
+    mutant= line), commands.txt's make line and its qemu-run --suite all agree with the folder's suite;
+  - env.txt accelerator equals the accel lock in locks_dir;
+  - result.txt: status=COMPLETE, stopped_by=guest, qemu_exit=0, dump_check_rc=0; dumps.txt: overall=OK, and its
+    raw_serial_log_sha256 equals serial-raw.sha256;
+  - the manifest lists at least one stage/bin binary, and each has exactly one condensed "dump ..." line in
+    serial.log that says "matches manifest: yes" with the manifest's SHA-256; no dump line names another file;
+  - the manifest's build stamp shows a clean tree (R21): git_modified_tracked_files=0, git_untracked_target_files=0,
+    src_blob_mismatches=0, stage_blob_mismatches=0 and src_blob_files of at least 1 (T-01b scope 1).
+Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every features row taken from it.
+
+CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
+a clean hello section with "hello from crashlab: QNX" and END hello rc=0). Exit 0 = no problem, 1 = problems.
 """
 
+import argparse
+import hashlib
+import os
 import re
+import shlex
+import sys
 
 MARKER = "=== CRASHLAB"
 BEGIN_RE = re.compile(r"^=== CRASHLAB BEGIN (\S+)\s*$")
@@ -147,3 +170,190 @@ def parse(text, feature_owner=None):
     if len(log.done) != 1:
         log.problems.append("%d '=== CRASHLAB DONE' lines (exactly 1 expected)" % len(log.done))
     return log
+
+
+# --- run cross-checks (T-01b scope 2) ------------------------------------------------------------------------------
+
+DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "docs", "evidence", "T-01")
+RUN_DIR_RE = re.compile(r"^(?P<suite>[a-z0-9-]+?)-(?P<ts>\d{8}T\d{6}Z)$")
+SUITE_PROFILE = {"boot-test": "hello", "features": "features", "trace": "trace", "secpol": "secpol"}
+EVIDENCE_FILES = ("deploy-manifest.txt", "deploy-manifest.sha256", "env.txt", "commands.txt", "result.txt",
+                  "dumps.txt", "serial.log", "serial-raw.sha256")
+MANIFEST_BIN_RE = re.compile(r"^([0-9a-f]{64})  stage/bin/(\S+)$")
+DUMP_LINE_RE = re.compile(r"^dump /data/crashlab/bin/(\S+): (\d+) B, sha256 ([0-9a-f]{64}), matches manifest: (yes|no)$")
+
+
+def read_text(path):
+    try:
+        with open(path, "rb") as f:
+            return f.read().decode("latin-1")
+    except OSError:
+        return None
+
+
+def kv(text):
+    """key=value lines (first occurrence wins); lines starting with '#' or a space are skipped."""
+    out = {}
+    for line in lines_of(text or ""):
+        if "=" in line and not line.startswith(("#", " ")):
+            k, v = line.split("=", 1)
+            out.setdefault(k, v)
+    return out
+
+
+def expected_for(folder):
+    """What the folder name says the run is: suite, profile, mutant and make line; None if it isn't a run name."""
+    m = RUN_DIR_RE.match(folder)
+    if not m:
+        return None
+    suite = m.group("suite")
+    t = re.match(r"^target-test(?:-(m[0-9]+))?$", suite)
+    if t:
+        mutant = t.group(1)
+        return {"suite": suite, "profile": "tests", "mutant": mutant or "none",
+                "make": "make target-test" + (" MUTANT=%s" % mutant if mutant else "")}
+    if suite in SUITE_PROFILE:
+        return {"suite": suite, "profile": SUITE_PROFILE[suite], "mutant": "none", "make": "make " + suite}
+    return None
+
+
+def first_token(text):
+    parts = (text or "").split()
+    return parts[0] if parts else ""
+
+
+def read_locks(locks_dir):
+    return {"accel": (read_text(os.path.join(locks_dir, "accel")) or "").strip()}
+
+
+def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
+    name = os.path.basename(os.path.normpath(run_dir))
+    exp = expected_for(name)
+    if exp is None:
+        return ["folder name %s is not <suite>-<YYYYmmddTHHMMSSZ> for a known suite" % name]
+    files = {f: read_text(os.path.join(run_dir, f)) for f in EVIDENCE_FILES}
+    p = ["%s missing or empty" % f for f, t in files.items() if not t]
+    man_text, env_text = files["deploy-manifest.txt"] or "", files["env.txt"] or ""
+    man, env = kv(man_text), kv(env_text)
+    result, dumps = kv(files["result.txt"]), kv(files["dumps.txt"])
+    locks = read_locks(locks_dir)
+
+    actual = hashlib.sha256(man_text.encode("latin-1")).hexdigest()
+    stored = first_token(files["deploy-manifest.sha256"])
+    if stored != actual:
+        p.append("deploy-manifest.sha256 says %s, deploy-manifest.txt hashes to %s" % (stored or "nothing", actual))
+    if env.get("manifest_sha256") != actual:
+        p.append("env.txt manifest_sha256=%s, deploy-manifest.txt hashes to %s" % (env.get("manifest_sha256"), actual))
+
+    if env.get("run_id") != name:
+        p.append("env.txt run_id=%s, folder is %s" % (env.get("run_id"), name))
+    for key in ("suite", "profile", "mutant"):
+        if env.get(key) != exp[key]:
+            p.append("env.txt %s=%s, folder %s says %s" % (key, env.get(key), name, exp[key]))
+    if man.get("profile") != exp["profile"]:
+        p.append("deploy-manifest.txt profile=%s, folder %s says %s" % (man.get("profile"), name, exp["profile"]))
+    mutant_lines = [l for l in lines_of(man_text) if l.startswith("mutant=")]
+    if len(mutant_lines) != 1:
+        p.append("deploy-manifest.txt has %d mutant= lines (R20: exactly 1)" % len(mutant_lines))
+    elif man.get("mutant") != exp["mutant"]:
+        p.append("deploy-manifest.txt mutant=%s, folder %s says %s" % (man.get("mutant"), name, exp["mutant"]))
+
+    cmd_lines = lines_of(files["commands.txt"] or "")
+    makes = [l[len("make: "):] for l in cmd_lines if l.startswith("make: ")]
+    if makes != [exp["make"]]:
+        p.append("commands.txt make line(s) %s, folder %s says %r" % (makes, name, exp["make"]))
+    runs = [l for l in cmd_lines if l.startswith("qemu-run:")]
+    suites = []
+    for l in runs:
+        try:
+            toks = shlex.split(l[len("qemu-run:"):])
+        except ValueError:
+            toks = []
+        suites += [toks[i + 1] for i, t in enumerate(toks[:-1]) if t == "--suite"]
+    if suites != [exp["suite"]]:
+        p.append("commands.txt qemu-run --suite %s, folder %s says %s" % (suites, name, exp["suite"]))
+
+    if env.get("accelerator") != locks["accel"]:
+        p.append("env.txt accelerator=%s, card lock says %s" % (env.get("accelerator"), locks["accel"]))
+
+    if result.get("status") != "COMPLETE":
+        p.append("result.txt status=%s (not COMPLETE)" % result.get("status"))
+    for key, want in (("stopped_by", "guest"), ("qemu_exit", "0"), ("dump_check_rc", "0")):
+        if result.get(key) != want:
+            p.append("result.txt %s=%s (%s needed)" % (key, result.get(key), want))
+    if dumps.get("overall") != "OK":
+        p.append("dumps.txt overall=%s (OK needed)" % dumps.get("overall"))
+    if dumps.get("raw_serial_log_sha256") != first_token(files["serial-raw.sha256"]):
+        p.append("dumps.txt raw_serial_log_sha256=%s, serial-raw.sha256 says %s"
+                 % (dumps.get("raw_serial_log_sha256"), first_token(files["serial-raw.sha256"]) or "nothing"))
+
+    bins = {}
+    for l in lines_of(man_text):
+        m = MANIFEST_BIN_RE.match(l)
+        if m:
+            bins[m.group(2)] = m.group(1)
+    if not bins:
+        p.append("deploy-manifest.txt lists no stage/bin binary")
+    seen = {}
+    for l in lines_of(files["serial.log"] or ""):
+        m = DUMP_LINE_RE.match(l)
+        if m:
+            seen.setdefault(m.group(1), []).append((m.group(3), m.group(4)))
+    for b, sha in sorted(bins.items()):
+        got = seen.get(b, [])
+        if len(got) != 1:
+            p.append("serial.log has %d dump lines for %s (exactly 1 needed)" % (len(got), b))
+        elif got[0] != (sha, "yes"):
+            p.append("serial.log dump line for %s says sha256 %s, matches manifest: %s; manifest says %s"
+                     % (b, got[0][0], got[0][1], sha))
+    for b in sorted(set(seen) - set(bins)):
+        p.append("serial.log has a dump line for %s, which the manifest doesn't list" % b)
+
+    if man.get("git_modified_tracked_files") != "0":
+        p.append("built from a tree with modified tracked files (%s) (R21)" % man.get("git_modified_tracked_files"))
+    if man.get("git_untracked_target_files") != "0":
+        p.append("built with untracked files in target/ (%s)" % man.get("git_untracked_target_files"))
+    for key in ("src_blob_mismatches", "stage_blob_mismatches"):
+        if man.get(key) != "0":
+            p.append("deploy-manifest.txt %s=%s (T-01b scope 1: 0 needed)" % (key, man.get(key)))
+    if not (man.get("src_blob_files") or "").isdigit() or int(man["src_blob_files"]) < 1:
+        p.append("deploy-manifest.txt src_blob_files=%s (T-01b scope 1: at least 1 needed)" % man.get("src_blob_files"))
+    return p
+
+
+def boot_test_problems(log):
+    """A1 conditions (T-01 lead review of ff6036e) on a parsed boot-test log."""
+    p = log.section_problems("hello")
+    sec = log.sections.get("hello")
+    if sec is None or not sec["ended"]:
+        p.append("no complete hello section")
+    else:
+        if sec["rc"] != 0:
+            p.append("END hello rc=%s (0 needed)" % sec["rc"])
+        if not any(l.startswith("hello from crashlab: QNX") for l in sec["lines"]):
+            p.append("no 'hello from crashlab: QNX' line in the hello section")
+    return p
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description="T-01b run cross-checks for one run folder")
+    ap.add_argument("command", choices=["check-run"])
+    ap.add_argument("run_dir")
+    ap.add_argument("--locks", default=DEFAULT_LOCKS)
+    a = ap.parse_args(argv)
+    if not os.path.isdir(a.run_dir):
+        print("evidence: no such folder %s" % a.run_dir)
+        return 1
+    problems = run_problems(a.run_dir, a.locks)
+    exp = expected_for(os.path.basename(os.path.normpath(a.run_dir)))
+    if exp and exp["suite"] == "boot-test":
+        problems += boot_test_problems(parse(read_text(os.path.join(a.run_dir, "serial.log")) or ""))
+    name = os.path.basename(os.path.normpath(a.run_dir))
+    for prob in problems:
+        print("  - %s" % prob)
+    print("%s run=%s (%d problem(s))" % ("PASS" if not problems else "FAIL", name, len(problems)))
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

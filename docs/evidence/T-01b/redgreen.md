@@ -170,3 +170,51 @@ file non-empty (sizes in the output, e.g. `target-test-20261110T020917Z rc=0 ide
 condensed=4834/4834 report=345/345`). And every committed T-01 `serial.log` parses with no structural problem
 (`tests/host/test_markers.py::test_committed_t01_logs_parse_cleanly`). So the new rules flag nothing in the real T-01
 output.
+
+## E-03 (scope 2): A6 passes a relabelled mutant run
+
+Driver: `redgreen/e03.sh` (sha256 `01b3bc28c640257bfe67f7a541434fdc2c067b8e73522a62a69a07325acc2b11`). It does Codex's exact relabel: it copies
+`docs/evidence/T-01/runs/target-test-m1-20261110T021124Z` to `target-test-20990101T000000Z`, changes only
+`mutant=m1` → `mutant=none` in the manifest and `make: make target-test MUTANT=m1` → `make: make target-test` in
+`commands.txt`, then runs the clone's `host/a6_check.py --only target-test-20990101T000000Z`. Where the clone's
+a6_check.py has `--locks`, the driver points it at a copy of the clone's own locks.
+
+Red: `docs/evidence/T-01b/redgreen/e03.sh build/redgreen/old` → `redgreen/e03-red.txt` (sha256
+`02286229259ea8774ff02158fce4e99ee2ebf257d7d8ebc58a69ec9b33bc79ab`). a6_check.py sha256
+`dd9e0f739247…c75e`.
+```
+a6_check_exit=0
+A6 PASS run=target-test-20990101T000000Z
+A6 PASS (1 run(s) checked, 0 failed)
+env.txt:  suite=target-test-m1 mutant=m1
+stored manifest hash: f3edabd8496f321472d287432a5652d2f71d953751bfb2bf73a5759d67622d9f
+actual manifest hash: e4c0e71ffdda98c73eee0e717b7840a6365dd55ef81b2bc1e6e3fba940dcf745
+```
+Red reproduced, with the same two hashes Codex reported.
+
+Green: clone tree `ee36cec67475e1f0e02ba85c4465ba37bd743a4b` (= staged scope-2 index on top of `546eac6`);
+`docs/evidence/T-01b/redgreen/e03.sh build/redgreen/new` → `redgreen/e03-green.txt` (sha256
+`9f1e9b3af52153ddb079b3a37edfeb069c38d9b5fc7ac5d39f27d25289dad541`). a6_check.py sha256
+`6480fe9bb9e4…1444`, evidence.py `ffd6b036aa7f…23a2`.
+```
+a6_check_exit=1
+A6 FAIL run=target-test-20990101T000000Z (acceptance)
+  - deploy-manifest.sha256 says f3edabd8…22d9f, deploy-manifest.txt hashes to e4c0e71f…cf745
+  - env.txt manifest_sha256=f3edabd8…22d9f, deploy-manifest.txt hashes to e4c0e71f…cf745
+  - env.txt run_id=target-test-m1-20261110T021124Z, folder is target-test-20990101T000000Z
+  - env.txt suite=target-test-m1, folder target-test-20990101T000000Z says target-test
+  - env.txt mutant=m1, folder target-test-20990101T000000Z says none
+  - commands.txt qemu-run --suite ['target-test-m1'], folder target-test-20990101T000000Z says target-test
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=8 fail=7 inconclusive=0
+  - acceptance run needs DONE rc=0, has DONE rc=1
+```
+(hashes shortened here; full in the file). Green: A6 FAIL, with each scope-2 contradiction listed. The three
+`src_blob…=None` lines are separate: this T-01 run predates the scope-1 stamp. The same relabel on the new T-01b
+m1 run, where only the scope-2 reasons can appear, follows after the regression runs (plan §5). Each rule failing
+alone (the fixture recomputes its own hashes, and the test asserts exactly one problem line) is in
+`tests/host/test_a6_check.py`. That includes the E-02 (c) consequence: a run whose stamp says
+`src_blob_mismatches=1` or `stage_blob_mismatches=1` fails A6 (`test_blob_stamp_must_be_clean`) and gives no
+features row (`tests/host/test_features_table.py::test_run_cross_check_failure_makes_every_row_inconclusive`).

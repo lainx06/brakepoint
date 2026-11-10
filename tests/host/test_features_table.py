@@ -1,6 +1,7 @@
 """host/features_table.py: one row per check, each from the run whose profile matches; missing or inconsistent
 evidence is INCONCLUSIVE, never PASS."""
 
+import hashlib
 import os
 import subprocess
 import sys
@@ -40,21 +41,52 @@ def rest(start=1):
     return [section(p, f) for p, f in FEAT[start:]]
 
 
+BIN_SHA = "9" * 64
+RAW_SHA = "8" * 64
+
+
+def sha(text):
+    return hashlib.sha256(text.encode("latin-1")).hexdigest()
+
+
 class Runs:
-    """Temporary run folders; add() returns the folder path."""
+    """Temporary run folders, each a complete, self-consistent run of the given profile (T-01b scope 2: the evidence
+    files must agree, and the build stamp must be clean); add() returns the folder path."""
 
     def __init__(self):
         self._t = tempfile.TemporaryDirectory()
         self.n = 0
 
-    def add(self, log, profile="features", status="COMPLETE", dumps="OK"):
+    def add(self, log, profile="features", status="COMPLETE", dumps="OK", change=None):
+        """change=(file, old, new[, keep_hashes]) edits one file; the manifest hash records follow the edited
+        manifest unless keep_hashes is true."""
         self.n += 1
-        path = os.path.join(self._t.name, "%s-20261110T00000%dZ" % (profile, self.n))
+        suite = profile                       # features, secpol and trace runs: the suite is named after the profile
+        run = "%s-20261110T%06dZ" % (suite, self.n)
+        path = os.path.join(self._t.name, run)
         os.makedirs(path)
-        files = {"serial.log": log, "result.txt": "status=%s\nreason=x\n" % status,
-                 "dumps.txt": "raw_serial_log_sha256=00\noverall=%s\n" % dumps,
-                 "deploy-manifest.txt": "profile=%s\nmutant=none\n" % profile,
-                 "deploy-manifest.sha256": "abcdef0123456789" + "%048d" % self.n + "\n"}
+        man = ("profile=%s\nmutant=none\ngit_commit=%s\ngit_modified_tracked_files=0\ngit_untracked_target_files=0\n"
+               "src_blob_files=1\nsrc_blob_mismatches=0\nstage_blob_mismatches=0\n# sha256\n%s  stage/bin/fc_x\n"
+               % (profile, "a" * 40, BIN_SHA))
+        files = {"serial.log": "dump /data/crashlab/bin/fc_x: 10 B, sha256 %s, matches manifest: yes\r\n%s"
+                               % (BIN_SHA, log),
+                 "result.txt": "status=%s\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n" % status,
+                 "dumps.txt": "raw_serial_log_sha256=%s\ndump fc_x: yes\noverall=%s\n" % (RAW_SHA, dumps),
+                 "serial-raw.sha256": "%s  raw serial log\n" % RAW_SHA,
+                 "deploy-manifest.txt": man,
+                 "env.txt": "run_id=%s\nsuite=%s\nprofile=%s\nmutant=none\naccelerator=tcg\nmanifest_sha256=@@\n"
+                            % (run, suite, profile),
+                 "commands.txt": "make: make %s\nqemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir "
+                                 "docs/evidence/T-01b/runs --suite %s --timeout 1200\n" % (suite, suite)}
+        keep = False
+        if change:
+            name, old, new = change[:3]
+            keep = len(change) > 3 and change[3]
+            assert old in files[name], (name, old)
+            files[name] = files[name].replace(old, new)
+        files["env.txt"] = files["env.txt"].replace("@@", sha(man) if keep else sha(files["deploy-manifest.txt"]))
+        files["deploy-manifest.sha256"] = (sha(man) if keep else sha(files["deploy-manifest.txt"])) + "\n"
+        self.last_sha = files["deploy-manifest.sha256"].strip()
         for name, text in files.items():
             with open(os.path.join(path, name), "w", encoding="utf-8", newline="") as f:
                 f.write(text)
@@ -83,7 +115,7 @@ class TestRows(unittest.TestCase):
         rows = self.feature_rows(all_pass_log())
         self.assertEqual([r[1] for r in rows], ["PASS"] * len(FEAT))
         self.assertEqual(rows[0][2], "reason=because k=v")
-        self.assertEqual(rows[0][5], "profile features, manifest abcdef012345")
+        self.assertEqual(rows[0][5], "profile features, manifest %s" % self.r.last_sha[:12])
 
     def test_fail_and_not_available_are_kept(self):
         log = log_of(section(*FEAT[0], verdict="FAIL"), section(*FEAT[1], verdict="NOT_AVAILABLE"), *rest(2))
@@ -182,6 +214,33 @@ class TestRows(unittest.TestCase):
     def test_dump_problem_makes_its_rows_inconclusive(self):
         v, _ = self.verdicts(all_pass_log(), dumps="PROBLEM")
         self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+
+    # T-01b scope 2 (finding E-03): a run whose evidence files disagree gives no row
+    def test_run_cross_check_failure_makes_every_row_inconclusive(self):
+        cases = (("deploy-manifest.sha256", None, None, "deploy-manifest.sha256 says"),
+                 ("env.txt", "suite=features", "suite=secpol", "env.txt suite=secpol"),
+                 ("commands.txt", "make: make features", "make: make trace", "make line(s) ['make trace']"),
+                 ("deploy-manifest.txt", "git_modified_tracked_files=0", "git_modified_tracked_files=1", "(R21)"),
+                 ("deploy-manifest.txt", "src_blob_mismatches=0", "src_blob_mismatches=1", "src_blob_mismatches=1"),
+                 ("serial.log", "matches manifest: yes", "matches manifest: no", "matches manifest: no"),
+                 ("result.txt", "stopped_by=guest", "stopped_by=killed", "stopped_by=killed"),
+                 ("env.txt", "accelerator=tcg", "accelerator=kvm", "accelerator=kvm"))
+        for name, old, new, needle in cases:
+            with self.subTest(file=name, change=new):
+                if old is None:      # a stale manifest hash record: edit the manifest, keep the old records
+                    change = ("deploy-manifest.txt", "git_commit=", "git_commit=0", True)
+                else:
+                    change = (name, old, new)
+                v, detail = self.verdicts(all_pass_log(), change=change)
+                self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+                self.assertIn(needle, detail[0])
+
+    def test_committed_t01_features_run_lacks_the_t01b_fields(self):
+        # Expected (plan section 6): T-01 runs predate the scope-1 stamp, so they are not T-01b evidence.
+        run = os.path.join(HOST_DIR, "..", "docs", "evidence", "T-01", "runs", "features-20261110T010410Z")
+        rows = features_table.rows([run])[:len(FEAT)]
+        self.assertEqual([r[1] for r in rows], ["INCONCLUSIVE"] * len(FEAT))
+        self.assertIn("src_blob_files=None", rows[0][2])
 
     # several runs, one per profile (R8)
     def test_each_row_comes_from_its_profile_run(self):

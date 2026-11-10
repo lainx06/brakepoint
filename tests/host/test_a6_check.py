@@ -1,5 +1,8 @@
-"""host/a6_check.py (A6 + R21): a complete run passes; each missing or wrong item fails it."""
+"""host/a6_check.py (A6, R21, and T-01b scopes 2 and 3): a complete, self-consistent run passes; each missing,
+wrong or contradicting item fails it. The fixture recomputes its own hashes after an edit (unless the test is about
+those hashes), so most tests show their one condition failing alone."""
 
+import hashlib
 import os
 import subprocess
 import sys
@@ -8,102 +11,271 @@ import unittest
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "host", "a6_check.py")
 RUN = "target-test-20261110T010000Z"
-H = "0" * 64
+MRUN = "target-test-m1-20261110T020000Z"
+BINS = {"motor_client": "1" * 64, "motor_test": "2" * 64, "sim_motor": "3" * 64}
+RAW = "4" * 64
+EOL = "\r\n"
 
 
-def good_files():
-    log = "boot\r\n=== CRASHLAB BEGIN motor_test\r\n"
-    log += "".join("TEST T%02d PASS name\r\n" % i for i in range(15))
-    log += "=== CRASHLAB END motor_test rc=0\r\n=== CRASHLAB DONE rc=0\r\n"
+def sha(text):
+    return hashlib.sha256(text.encode("latin-1")).hexdigest()
+
+
+def manifest(mutant):
+    lines = ["profile=tests", "mutant=%s" % mutant, "git_commit=" + "a" * 40, "git_modified_tracked_files=0",
+             "git_untracked_target_files=0", "mutant_patch_blob=none",
+             "src_blob %s target/motor/sim_motor.c ok" % ("b" * 40), "src_blob_files=1", "src_blob_mismatches=0",
+             "stage_blob %s target/image/autorun.sh stage/autorun.sh ok" % ("c" * 40), "stage_blob_mismatches=0",
+             "# sha256, paths relative to build/image/"]
+    lines += ["%s  stage/bin/%s" % (h, b) for b, h in sorted(BINS.items())] + ["%s  output/ifs.bin" % ("5" * 64)]
+    return "\n".join(lines) + "\n"
+
+
+def serial_log(verdicts):
+    rc = 0 if all(v == "PASS" for v in verdicts) else 1
+    log = ["boot", "=== CRASHLAB BEGIN env", "uname -a: QNX", "=== CRASHLAB END env rc=0"]
+    log += ["dump /data/crashlab/bin/%s: 100 B, sha256 %s, matches manifest: yes" % (b, h)
+            for b, h in sorted(BINS.items())]
+    log += ["=== CRASHLAB BEGIN motor_test"]
+    log += ["TEST T%02d %s name" % (i, v) for i, v in enumerate(verdicts)]
+    log += ["TESTS total=15 pass=%d fail=%d inconclusive=%d" % (verdicts.count("PASS"), verdicts.count("FAIL"),
+                                                               verdicts.count("INCONCLUSIVE"))]
+    log += ["=== CRASHLAB END motor_test rc=%d" % rc, "=== CRASHLAB DONE rc=%d" % rc]
+    return EOL.join(log) + EOL
+
+
+def good_files(run=RUN, mutant="none", fails=()):
+    suite = run.rsplit("-", 1)[0]
+    verdicts = ["FAIL" if i in fails else "PASS" for i in range(15)]
+    man = manifest(mutant)
+    make = "make target-test" + (" MUTANT=%s" % mutant if mutant != "none" else "")
     return {
-        "deploy-manifest.txt": "profile=tests\nmutant=none\ngit_commit=%s\ngit_modified_tracked_files=0\n"
-                               "git_untracked_target_files=0\n# sha256\n%s  stage/bin/sim_motor\n%s  stage/bin/motor_test\n"
-                               "%s  stage/bin/motor_client\n%s  output/ifs.bin\n" % ("a" * 40, H, H, H, H),
-        "dumps.txt": "raw_serial_log_sha256=%s\ndump motor_client: yes\ndump motor_test: yes\ndump sim_motor: yes\n"
-                     "overall=OK\n" % H,
-        "env.txt": "accelerator=tcg\nhost_os=Ubuntu\nqemu_version=QEMU emulator version 8.2.2\n"
-                   "sdp_version_owner=8.0.5 (owner)\nsdp_version_packages=buildversion: x (8.0.500)\n"
-                   "sdp_version_tree=name=QNX SDP 8.0\nqcc_V:\n  cc: targets available\n  12.2.0,gcc_ntox86_64\n",
-        "commands.txt": "make: make target-test\nqemu: timeout --kill-after=10 1200 qemu-system-x86_64 -smp 2 -nic none\n",
-        "serial.log": log,
-        "result.txt": "status=COMPLETE\nreason=x\n",
+        "deploy-manifest.txt": man,
+        "deploy-manifest.sha256": sha(man) + "\n",
+        "dumps.txt": "raw_serial_log_sha256=%s\nmanifest_binaries=3\n%soverall=OK\n"
+                     % (RAW, "".join("dump %s: yes\n" % b for b in sorted(BINS))),
+        "serial-raw.sha256": "%s  raw serial log, kept at build/run/%s/serial.log\n" % (RAW, run),
+        "env.txt": "run_id=%s\nsuite=%s\nmode=headless\nprofile=tests\nmutant=%s\naccelerator=tcg\nhost_os=Ubuntu\n"
+                   "qemu_version=QEMU emulator version 8.2.2\nsdp_version_owner=8.0.5 (owner)\n"
+                   "sdp_version_packages=buildversion: x (8.0.500)\nsdp_version_tree=name=QNX SDP 8.0\n"
+                   "manifest_sha256=%s\nqcc_V:\n  cc: targets available\n  12.2.0,gcc_ntox86_64\n"
+                   % (run, suite, mutant, sha(man)),
+        "commands.txt": "make: %s\nqemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir "
+                        "docs/evidence/T-01b/runs --suite %s --timeout 1200\n"
+                        "qemu: timeout --kill-after=10 1200 qemu-system-x86_64 -smp 2 -nic none\n" % (make, suite),
+        "serial.log": serial_log(verdicts),
+        "result.txt": "status=COMPLETE\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n",
     }
 
 
+def rehash(f):
+    """Make the manifest hash records agree with the (edited) manifest again."""
+    new = sha(f["deploy-manifest.txt"])
+    f["deploy-manifest.sha256"] = new + "\n"
+    lines = [("manifest_sha256=" + new) if l.startswith("manifest_sha256=") else l for l in f["env.txt"].split("\n")]
+    f["env.txt"] = "\n".join(lines)
+    return f
+
+
+def with_change(name, old, new, files=None, keep_hashes=False):
+    f = files if files is not None else good_files()
+    assert old in f[name], (name, old)
+    f[name] = f[name].replace(old, new)
+    return f if keep_hashes else rehash(f)
+
+
 class Case:
-    def __init__(self, files=None, accel="tcg", run=RUN):
+    def __init__(self, runs, accel="tcg"):
         self._t = tempfile.TemporaryDirectory()
         self.card = os.path.join(self._t.name, "T-01")
         self.runs = os.path.join(self.card, "runs")
-        os.makedirs(os.path.join(self.runs, run))
+        os.makedirs(self.runs)
         with open(os.path.join(self.card, "accel"), "w") as f:
             f.write(accel + "\n")
-        for name, text in (files if files is not None else good_files()).items():
-            with open(os.path.join(self.runs, run, name), "w", newline="") as f:
-                f.write(text)
+        for run, files in runs.items():
+            os.makedirs(os.path.join(self.runs, run))
+            for name, text in files.items():
+                with open(os.path.join(self.runs, run, name), "w", newline="") as f:
+                    f.write(text)
 
     def run(self, *extra):
-        p = subprocess.run([sys.executable, "-I", SCRIPT, self.runs, *extra], capture_output=True, text=True,
-                           timeout=30)
+        p = subprocess.run([sys.executable, "-I", SCRIPT, self.runs, "--locks", self.card, *extra],
+                           capture_output=True, text=True, timeout=30)
         self._t.cleanup()
         return p.returncode, p.stdout
 
 
-def with_change(name, old, new):
-    f = good_files()
-    assert old in f[name], (name, old)
-    f[name] = f[name].replace(old, new)
-    return f
-
-
 class TestA6(unittest.TestCase):
-    def assert_fails(self, files, needle):
-        rc, out = Case(files).run()
+    def assert_fails(self, files, needle, only=False, run=RUN):
+        rc, out = Case({run: files} if run == RUN else {RUN: good_files(), run: files}).run()
         self.assertEqual(rc, 1, out)
         self.assertIn(needle, out)
+        if only:
+            self.assertEqual(len([l for l in out.splitlines() if l.startswith("  - ")]), 1, out)
 
     def test_complete_run_passes(self):
-        rc, out = Case().run()
+        rc, out = Case({RUN: good_files()}).run()
         self.assertEqual(rc, 0, out)
-        self.assertIn("A6 PASS run=%s" % RUN, out)
+        self.assertIn("A6 PASS run=%s (acceptance)" % RUN, out)
 
     def test_dirty_tree_fails_r21(self):
         self.assert_fails(with_change("deploy-manifest.txt", "git_modified_tracked_files=0",
-                                      "git_modified_tracked_files=2"), "(R21)")
+                                      "git_modified_tracked_files=2"), "(R21)", only=True)
 
     def test_untracked_target_files_fail(self):
         self.assert_fails(with_change("deploy-manifest.txt", "git_untracked_target_files=0",
-                                      "git_untracked_target_files=1"), "untracked files in target/")
+                                      "git_untracked_target_files=1"), "untracked files in target/", only=True)
+
+    def test_blob_stamp_must_be_clean(self):
+        # T-01b scope 1: a build whose blob stamp shows a difference from HEAD is not evidence
+        for old, new, needle in (("src_blob_mismatches=0", "src_blob_mismatches=1", "src_blob_mismatches=1"),
+                                 ("stage_blob_mismatches=0", "stage_blob_mismatches=1", "stage_blob_mismatches=1"),
+                                 ("src_blob_files=1", "src_blob_files=0", "src_blob_files=0"),
+                                 ("src_blob_files=1\n", "", "src_blob_files=None")):
+            with self.subTest(change=new or "removed"):
+                self.assert_fails(with_change("deploy-manifest.txt", old, new), needle, only=True)
 
     def test_missing_binary_hash_fails(self):
-        self.assert_fails(with_change("deploy-manifest.txt", "%s  stage/bin/motor_client\n" % H, ""),
+        self.assert_fails(with_change("deploy-manifest.txt", "%s  stage/bin/motor_client\n" % BINS["motor_client"], ""),
                           "no sha256 for motor_client")
 
     def test_mutant_manifest_fails(self):
-        self.assert_fails(with_change("deploy-manifest.txt", "mutant=none", "mutant=m1"), "mutant=m1")
+        self.assert_fails(with_change("deploy-manifest.txt", "mutant=none", "mutant=m1"), "mutant=m1", only=True)
 
     def test_unconfirmed_dump_fails(self):
         self.assert_fails(with_change("dumps.txt", "dump sim_motor: yes", "dump sim_motor: no"),
-                          "does not confirm sim_motor")
+                          "does not confirm sim_motor", only=True)
 
     def test_missing_versions_fail(self):
         self.assert_fails(with_change("env.txt", "sdp_version_packages=buildversion: x (8.0.500)",
-                                      "sdp_version_packages=NOT FOUND"), "sdp_version_packages missing")
+                                      "sdp_version_packages=NOT FOUND"), "sdp_version_packages missing", only=True)
         self.assert_fails(with_change("env.txt", "  cc: targets available\n  12.2.0,gcc_ntox86_64\n", ""),
-                          "qcc_V block missing")
+                          "qcc_V block missing", only=True)
 
     def test_accelerator_must_match_lock(self):
-        self.assert_fails(with_change("env.txt", "accelerator=tcg", "accelerator=kvm"), "card lock says tcg")
+        self.assert_fails(with_change("env.txt", "accelerator=tcg", "accelerator=kvm"), "card lock says tcg", only=True)
 
     def test_missing_commands_fail(self):
         self.assert_fails(with_change("commands.txt", "make: make target-test\n", ""), "make target-test")
+        self.assert_fails(with_change("commands.txt", " -nic none", ""), "no full qemu command line", only=True)
 
     def test_missing_or_duplicate_test_line_fails(self):
         self.assert_fails(with_change("serial.log", "TEST T07 PASS name\r\n", ""), "0 TEST lines for T07")
         self.assert_fails(with_change("serial.log", "TEST T07 PASS name\r\n", "TEST T07 PASS name\r\n" * 2),
                           "2 TEST lines for T07")
 
-    # T-01b scope 3 (finding E-05): TEST lines count only inside a cleanly parsed motor_test section
+    def test_fail_line_in_an_acceptance_run_fails(self):
+        # T-01b scope 2 replaces test_fail_lines_still_count_as_recorded: an acceptance run now needs fail=0.
+        self.assert_fails(good_files(fails=(5,)), "acceptance run needs TESTS total=15 pass=15 fail=0")
+
+    def test_fail_lines_in_a_mutant_run_are_recorded(self):
+        rc, out = Case({RUN: good_files(), MRUN: good_files(MRUN, "m1", fails=(5, 7))}).run()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("A6 PASS run=%s (mutant m1, record only)" % MRUN, out)
+
+    def test_not_complete_fails(self):
+        self.assert_fails(with_change("result.txt", "status=COMPLETE", "status=INCONCLUSIVE"), "not COMPLETE")
+
+    def test_missing_manifest_fails(self):
+        f = good_files()
+        del f["deploy-manifest.txt"]
+        self.assert_fails(f, "deploy-manifest.txt missing")
+
+    def test_no_runs_fails(self):
+        rc, out = Case({MRUN: good_files(MRUN, "m1")}).run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("no target-test run found", out)
+
+    def test_only_selects_and_rejects_unknown(self):
+        rc, out = Case({RUN: good_files()}).run("--only", RUN)
+        self.assertEqual(rc, 0, out)
+        rc, out = Case({RUN: good_files()}).run("--only", "target-test-20990101T000000Z")
+        self.assertEqual(rc, 1, out)
+
+    # --- T-01b scope 2 (finding E-03): the evidence files must agree ----------------------------------------------
+    def test_manifest_hash_records_must_match_the_manifest(self):
+        self.assert_fails(with_change("deploy-manifest.sha256", sha(manifest("none")), "6" * 64, keep_hashes=True),
+                          "deploy-manifest.sha256 says 666", only=True)
+        self.assert_fails(with_change("env.txt", "manifest_sha256=" + sha(manifest("none")), "manifest_sha256=" + "6" * 64,
+                                      keep_hashes=True), "env.txt manifest_sha256=666", only=True)
+        self.assert_fails(with_change("deploy-manifest.txt", "git_commit=", "git_commit=0", keep_hashes=True),
+                          "hashes to")
+
+    def test_run_id_must_be_the_folder(self):
+        self.assert_fails(with_change("env.txt", "run_id=" + RUN, "run_id=target-test-20990101T000000Z"),
+                          "env.txt run_id=target-test-20990101T000000Z, folder is", only=True)
+
+    def test_labels_must_agree_with_the_folder(self):
+        cases = (("env.txt", "suite=target-test\n", "suite=target-test-m1\n", "env.txt suite=target-test-m1"),
+                 ("env.txt", "profile=tests", "profile=features", "env.txt profile=features"),
+                 ("env.txt", "mutant=none", "mutant=m1", "env.txt mutant=m1"),
+                 ("deploy-manifest.txt", "profile=tests", "profile=hello", "deploy-manifest.txt profile=hello"),
+                 ("deploy-manifest.txt", "mutant=none\n", "mutant=none\nmutant=none\n", "2 mutant= lines"),
+                 ("commands.txt", "make: make target-test\n", "make: make target-test MUTANT=m1\n",
+                  "make line(s) ['make target-test MUTANT=m1']"),
+                 ("commands.txt", "--suite target-test ", "--suite target-test-m1 ", "--suite ['target-test-m1']"))
+        for name, old, new, needle in cases:
+            with self.subTest(file=name, change=new):
+                self.assert_fails(with_change(name, old, new), needle, only=True)
+
+    def test_mutant_folder_labels_must_agree(self):
+        self.assert_fails(with_change("deploy-manifest.txt", "mutant=m1", "mutant=m2", good_files(MRUN, "m1")),
+                          "deploy-manifest.txt mutant=m2, folder %s says m1" % MRUN, only=True, run=MRUN)
+
+    def test_unknown_folder_name_is_not_a_run(self):
+        rc, out = Case({RUN: good_files(), "target-test-m1-2026": good_files()}).run()
+        self.assertEqual(rc, 0, out)                      # ignored: not a run folder name
+        self.assertNotIn("target-test-m1-2026", out)
+
+    def test_result_must_show_a_clean_stop(self):
+        for old, new in (("stopped_by=guest", "stopped_by=monitor-quit"), ("qemu_exit=0", "qemu_exit=1"),
+                         ("dump_check_rc=0", "dump_check_rc=3")):
+            with self.subTest(change=new):
+                self.assert_fails(with_change("result.txt", old, new), "result.txt %s" % new, only=True)
+
+    def test_raw_log_hash_records_must_agree(self):
+        self.assert_fails(with_change("serial-raw.sha256", RAW, "7" * 64), "serial-raw.sha256 says 777", only=True)
+
+    def test_dump_lines_must_match_the_manifest(self):
+        line = "dump /data/crashlab/bin/sim_motor: 100 B, sha256 %s, matches manifest: yes" % BINS["sim_motor"]
+        cases = ((line, line.replace(BINS["sim_motor"], "8" * 64), "dump line for sim_motor says sha256 888"),
+                 (line, line.replace("yes", "no"), "matches manifest: no"),
+                 (line, line + "\r\n" + line, "2 dump lines for sim_motor"),
+                 (line + "\r\n", "", "0 dump lines for sim_motor"),
+                 (line, line + "\r\n" + line.replace("sim_motor", "extra"), "dump line for extra, which the manifest"))
+        for old, new, needle in cases:
+            with self.subTest(needle=needle):
+                self.assert_fails(with_change("serial.log", old, new), needle, only=True)
+
+    def test_tests_summary_must_agree_with_the_test_lines(self):
+        self.assert_fails(with_change("serial.log", "TEST T04 PASS name", "TEST T04 FAIL name"),
+                          "disagrees with the TEST lines")
+        self.assert_fails(with_change("serial.log", "TESTS total=15 pass=15 fail=0 inconclusive=0\r\n", ""),
+                          "0 TESTS summary lines", only=True)
+
+    def test_done_rc_must_equal_end_rc_and_be_0(self):
+        self.assert_fails(with_change("serial.log", "=== CRASHLAB DONE rc=0", "=== CRASHLAB DONE rc=1"),
+                          "DONE rc=1 but END motor_test rc=0")
+        self.assert_fails(with_change("serial.log", "=== CRASHLAB DONE rc=0", "=== CRASHLAB DONE rc=1"),
+                          "acceptance run needs DONE rc=0")
+
+    def test_codex_e03_relabelled_mutant_run_fails(self):
+        # Codex's steps: an m1 run with failing tests, copied to an acceptance-shaped folder; only the manifest's
+        # mutant= line and the commands.txt make line are changed. No hash is recomputed.
+        f = good_files(MRUN, "m1", fails=(5, 7, 13))
+        f = with_change("deploy-manifest.txt", "mutant=m1", "mutant=none", f, keep_hashes=True)
+        f = with_change("commands.txt", "make: make target-test MUTANT=m1", "make: make target-test", f,
+                        keep_hashes=True)
+        rc, out = Case({RUN: f}).run()
+        self.assertEqual(rc, 1, out)
+        for needle in ("deploy-manifest.sha256 says", "env.txt manifest_sha256=", "env.txt run_id=" + MRUN,
+                       "env.txt suite=target-test-m1, folder", "env.txt mutant=m1, folder",
+                       "qemu-run --suite ['target-test-m1']",
+                       "acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=12 fail=3",
+                       "acceptance run needs DONE rc=0, has DONE rc=1"):
+            self.assertIn(needle, out)
+
+    # --- T-01b scope 3 (finding E-05): TEST lines count only inside a cleanly parsed motor_test section -----------
     def test_test_line_outside_motor_test_fails(self):
         self.assert_fails(with_change("serial.log", "boot\r\n", "boot\r\nTEST T07 PASS planted\r\n"),
                           "result line 'TEST T07' outside any section")
@@ -125,29 +297,6 @@ class TestA6(unittest.TestCase):
     def test_unended_motor_test_section_fails(self):
         self.assert_fails(with_change("serial.log", "=== CRASHLAB END motor_test rc=0\r\n", ""),
                           "no complete motor_test section")
-
-    def test_fail_lines_still_count_as_recorded(self):
-        rc, out = Case(with_change("serial.log", "TEST T05 PASS", "TEST T05 FAIL")).run()
-        self.assertEqual(rc, 0, out)   # A6 is about the record; A3 judges the verdicts
-
-    def test_not_complete_fails(self):
-        self.assert_fails(with_change("result.txt", "status=COMPLETE", "status=INCONCLUSIVE"), "not COMPLETE")
-
-    def test_missing_manifest_fails(self):
-        f = good_files()
-        del f["deploy-manifest.txt"]
-        self.assert_fails(f, "deploy-manifest.txt missing")
-
-    def test_no_runs_fails(self):
-        rc, out = Case(run="target-test-m1-20261110T010000Z").run()
-        self.assertEqual(rc, 1, out)
-        self.assertIn("no target-test run found", out)
-
-    def test_only_selects_and_rejects_unknown(self):
-        rc, out = Case().run("--only", RUN)
-        self.assertEqual(rc, 0, out)
-        rc, out = Case().run("--only", "target-test-20990101T000000Z")
-        self.assertEqual(rc, 1, out)
 
 
 if __name__ == "__main__":
