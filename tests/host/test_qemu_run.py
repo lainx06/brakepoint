@@ -1,0 +1,332 @@
+"""R19: host/qemu-run.sh against a fake QEMU (tests/host/fakeqemu.py), in a scratch copy of the repo.
+
+Converted from docs/evidence/T-01/qemu-run-shim-check.md. The scratch copy's accelerator lock says tcg because
+/dev/kvm is not visible in the sandbox; the kvm branch itself is not exercised here. No real QEMU, no qcc.
+Also covers R17 (three SDP version records, paths with ~), R20 (mutant refusals) and R22 (condensed log).
+"""
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import tempfile
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+HEX_LINE = re.compile(r"^\s*([0-9a-f]{2}\s+){7,}[0-9a-f]{2}\s*$")
+PAYLOAD = bytes(range(256)) * 2 + b"fake hello binary"
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class Scratch:
+    """A minimal repo copy: host scripts, accel lock, fake image + manifest, fake SDP tree, fake tools."""
+
+    def __init__(self, root):
+        self.root = root
+        self.repo = os.path.join(root, "repo")
+        self.home = os.path.join(root, "home")
+        self.bin = os.path.join(root, "bin")
+        os.makedirs(os.path.join(self.repo, "host"))
+        os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01"))
+        os.makedirs(os.path.join(self.repo, "build", "image", "output"))
+        os.makedirs(self.bin)
+        for f in ("qemu-run.sh", "serial_dump.py"):
+            shutil.copy2(os.path.join(REPO, "host", f), os.path.join(self.repo, "host", f))
+        self.write("docs/evidence/T-01/accel", "tcg\n")
+        self.payload = os.path.join(root, "hello.bin")
+        with open(self.payload, "wb") as f:
+            f.write(PAYLOAD)
+        self.write_bytes("build/image/output/ifs.bin", os.urandom(4096))
+        self.write_bytes("build/image/output/disk-qemu.vmdk", os.urandom(8192))
+        self.write_manifest()
+        # fake tools: QEMU stand-in and a qcc that prints a fixed line (the real one is never called)
+        self.install_tool("qemu-system-x86_64", open(os.path.join(HERE, "fakeqemu.py")).read())
+        self.install_tool("qcc", "#!/bin/sh\necho 'fake qcc -V output'\n")
+        # fake SDP tree under the fake HOME, laid out like the real one (R17)
+        self.qnx_host = os.path.join(self.home, "sdp", "host", "linux", "x86_64")
+        os.makedirs(self.qnx_host)
+        meta = os.path.join(self.home, "sdp", ".packages", "metadata")
+        self.write_abs(os.path.join(meta, "com.qnx.qnx800", "8.0.0.00141T202311271501L", "ResourceDescriptor.afd"),
+                       json.dumps({"name": "QNX Software Development Platform 8.0",
+                                   "version": "8.0.0.00141T202311271501L",
+                                   "properties": {"com.qnx.marketingVersion": "8.0 Build 141 - November 27, 2023"}}))
+        self.write_abs(os.path.join(meta, "com.qnx.qnx800.host.linux.x86_64.gcc", "12.2.0.00500T202604231841L",
+                                    "ResourceDescriptor.afd"),
+                       json.dumps({"descriptions": ["buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)",
+                                                    "primary: something else"]}))
+
+    def write(self, rel, text):
+        self.write_abs(os.path.join(self.repo, rel), text)
+
+    def write_abs(self, path, text):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def write_bytes(self, rel, data):
+        with open(os.path.join(self.repo, rel), "wb") as f:
+            f.write(data)
+
+    def install_tool(self, name, text):
+        p = os.path.join(self.bin, name)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text if text.startswith("#!") else "#!/usr/bin/env python3\n" + text)
+        os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR | stat.S_IRUSR)
+
+    def write_manifest(self, profile="hello", mutant="none", mutant_lines=None, binaries=None):
+        img = os.path.join(self.repo, "build", "image", "output")
+        lines = ["profile=%s" % profile]
+        lines += mutant_lines if mutant_lines is not None else ["mutant=%s" % mutant]
+        lines += ["git_commit=" + "0" * 40, "git_modified_tracked_files=0", "# sha256, paths relative to build/image/"]
+        for name, data in (binaries if binaries is not None else {"hello": PAYLOAD}).items():
+            lines.append("%s  stage/bin/%s" % (sha256(data), name))
+        for f in ("ifs.bin", "disk-qemu.vmdk"):
+            lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+        self.write("build/deploy-manifest.txt", "\n".join(lines) + "\n")
+
+    def run(self, mode="clean", suite="boot-test", timeout=30, accel="tcg", extra_env=None, args=None):
+        env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"], HOME=self.home,
+                   QNX_HOST=self.qnx_host, FAKE_MODE=mode, FAKE_DUMP_NAME="hello", FAKE_DUMP_FILE=self.payload)
+        env.pop("CRASHLAB_POST_MARKER_WAIT_S", None)
+        env.update(extra_env or {})
+        cmd = [os.path.join(self.repo, "host", "qemu-run.sh")]
+        cmd += args if args is not None else ["--mode", "headless", "--accel", accel, "--suite", suite,
+                                              "--timeout", str(timeout)]
+        t0 = time.monotonic()
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120)
+        self.elapsed = time.monotonic() - t0
+        out = p.stdout + p.stderr
+        m = re.search(r"evidence in (\S+)", out)
+        return p.returncode, out, (os.path.join(self.repo, m.group(1)) if m else None)
+
+    def read_kv(self, path):
+        kv = {}
+        for line in open(path, encoding="utf-8"):
+            if "=" in line:
+                k, v = line.rstrip("\n").split("=", 1)
+                kv[k] = v
+        return kv
+
+    def stray_pids(self):
+        """PIDs of processes whose command line mentions this scratch root (the fake QEMU, if any survived)."""
+        pids = []
+        for d in os.listdir("/proc"):
+            if not d.isdigit():
+                continue
+            try:
+                cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+            except OSError:
+                continue
+            if self.bin in cmdline:
+                pids.append(int(d))
+        return pids
+
+
+class QemuRunTestCase(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.s = Scratch(self._tmp.name)
+
+    def tearDown(self):
+        stray = self.s.stray_pids()
+        for pid in stray:          # stop by PID, never pkill -f
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        self._tmp.cleanup()
+        self.assertEqual(stray, [], "qemu-run.sh left a fake QEMU running")
+
+    def assert_no_leftovers(self):
+        run_root = os.path.join(self.s.repo, "build", "run")
+        self.assertFalse(os.path.exists(os.path.join(run_root, "active.pid")))
+        for d in os.listdir(run_root) if os.path.isdir(run_root) else []:
+            self.assertFalse(os.path.exists(os.path.join(run_root, d, "tmp")), d)
+
+    def result(self, ev):
+        return self.s.read_kv(os.path.join(ev, "result.txt"))
+
+
+class TestStopLogic(QemuRunTestCase):
+    def test_clean_shutdown_is_complete(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["stopped_by"], r["qemu_exit"], r["dump_check_rc"]),
+                         ("COMPLETE", "guest", "0", "0"))
+        self.assert_no_leftovers()
+
+    def test_regression_bug1_fast_exit_after_marker_is_complete(self):
+        # Bug 1: a guest that printed the marker and exited within one poll was labelled exited-without-end-marker.
+        rc, out, ev = self.s.run("fastexit")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.result(ev)["stopped_by"], "guest")
+
+    def test_regression_bug2_timeout_during_post_marker_wait_is_not_guest(self):
+        # Bug 2: `timeout` firing during the post-marker wait was labelled "guest". Timeout 10 s < wait 30 s.
+        rc, out, ev = self.s.run("hang", timeout=10)
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual(r["status"], "INCONCLUSIVE")
+        self.assertEqual(r["stopped_by"], "timeout-after-end-marker")
+        self.assertNotEqual(r["qemu_exit"], "0")
+        self.assert_no_leftovers()
+
+    def test_hang_after_marker_falls_back_to_kill_by_pidfile(self):
+        rc, out, ev = self.s.run("hang", timeout=60, extra_env={"CRASHLAB_POST_MARKER_WAIT_S": "2"})
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(self.result(ev)["stopped_by"], "killed")
+        self.assertLess(self.s.elapsed, 30)
+        self.assert_no_leftovers()
+
+    def test_crash_after_marker_is_inconclusive(self):
+        rc, out, ev = self.s.run("crash")
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(self.result(ev)["stopped_by"], "qemu-exit-1-after-end-marker")
+
+    def test_no_marker_times_out(self):
+        rc, out, ev = self.s.run("nomarker", timeout=10)
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(self.result(ev)["stopped_by"], "timeout")
+        self.assert_no_leftovers()
+
+
+class TestDumps(QemuRunTestCase):
+    """R22."""
+
+    def test_committed_log_is_condensed_and_raw_hash_recorded(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        log = open(os.path.join(ev, "serial.log"), encoding="latin-1").read()
+        self.assertIn("dump /data/crashlab/bin/hello: %d B, sha256 %s, matches manifest: yes"
+                      % (len(PAYLOAD), sha256(PAYLOAD)), log)
+        self.assertNotIn("CRASHLAB DUMP BEGIN", log)
+        self.assertFalse(any(HEX_LINE.match(l) for l in log.splitlines()))
+        run_id = os.path.basename(ev)
+        raw = open(os.path.join(self.s.repo, "build", "run", run_id, "serial.log"), "rb").read()
+        self.assertIn("CRASHLAB DUMP BEGIN", raw.decode("latin-1"))
+        recorded = open(os.path.join(ev, "serial-raw.sha256"), encoding="utf-8").read().split()[0]
+        self.assertEqual(recorded, sha256(raw))
+
+    def test_mismatched_dump_is_inconclusive(self):
+        rc, out, ev = self.s.run("baddump")
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual(r["status"], "INCONCLUSIVE")
+        self.assertIn("dump check failed", r["reason"])
+        self.assertIn("matches manifest: no", open(os.path.join(ev, "serial.log"), encoding="latin-1").read())
+
+    def test_missing_dump_is_inconclusive(self):
+        rc, out, ev = self.s.run("nodump")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("dump check failed", self.result(ev)["reason"])
+
+
+class TestEnv(QemuRunTestCase):
+    """R17 and the $HOME scrub."""
+
+    def test_three_sdp_version_records_with_tilde_paths(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        env = self.s.read_kv(os.path.join(ev, "env.txt"))
+        self.assertTrue(env["sdp_version_owner"].startswith("8.0.5 "))
+        self.assertEqual(env["sdp_version_packages"],
+                         "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/sdp/.packages/metadata/"
+                         "com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)")
+        self.assertIn("version=8.0.0.00141T202311271501L", env["sdp_version_tree"])
+        self.assertIn("marketingVersion=8.0 Build 141 - November 27, 2023", env["sdp_version_tree"])
+        self.assertIn("(from ~/sdp/.packages/metadata/com.qnx.qnx800/", env["sdp_version_tree"])
+        self.assertEqual(env["accelerator"], "tcg")
+        self.assertEqual(env["mutant"], "none")
+
+    def test_no_home_path_in_any_evidence_file(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        for f in os.listdir(ev):
+            text = open(os.path.join(ev, f), encoding="latin-1").read()
+            self.assertNotIn(self.s.home, text, f)
+
+
+class TestRefusals(QemuRunTestCase):
+    """Each refusal exits 1 before QEMU starts and creates no run directory."""
+
+    def assert_refused(self, rc, out, needle):
+        self.assertEqual(rc, 1, out)
+        self.assertIn(needle, out)
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, "docs", "evidence", "T-01", "runs")))
+
+    def test_accelerator_differs_from_lock(self):
+        rc, out, _ = self.s.run(accel="kvm")
+        self.assert_refused(rc, out, "differs from the card's lock")
+
+    def test_profile_does_not_fit_suite(self):
+        rc, out, _ = self.s.run(suite="target-test")
+        self.assert_refused(rc, out, "needs an image built with PROFILE=tests")
+
+    def test_timeout_too_short(self):
+        rc, out, _ = self.s.run(timeout=5)
+        self.assert_refused(rc, out, "--timeout must be 10..3600")
+
+    def test_post_marker_wait_cannot_be_lengthened(self):
+        rc, out, _ = self.s.run(extra_env={"CRASHLAB_POST_MARKER_WAIT_S": "31"})
+        self.assert_refused(rc, out, "CRASHLAB_POST_MARKER_WAIT_S must be 1..30")
+
+    def test_image_changed_after_manifest(self):
+        with open(os.path.join(self.s.repo, "build", "image", "output", "ifs.bin"), "ab") as f:
+            f.write(b"x")
+        rc, out, _ = self.s.run()
+        self.assert_refused(rc, out, "image files differ")
+
+    def test_unknown_argument(self):
+        rc, out, _ = self.s.run(args=["--mode", "headless", "--network", "on"])
+        self.assert_refused(rc, out, "unknown argument")
+
+    # R20
+    def test_target_test_refuses_a_mutant_image(self):
+        self.s.write_manifest(profile="tests", mutant="m1")
+        rc, out, _ = self.s.run(suite="target-test")
+        self.assert_refused(rc, out, "needs manifest mutant=none, found 'm1'")
+
+    def test_target_test_mN_refuses_a_different_mutant(self):
+        self.s.write_manifest(profile="tests", mutant="m1")
+        rc, out, _ = self.s.run(suite="target-test-m2")
+        self.assert_refused(rc, out, "needs manifest mutant=m2, found 'm1'")
+
+    def test_target_test_mN_refuses_an_unmutated_image(self):
+        self.s.write_manifest(profile="tests", mutant="none")
+        rc, out, _ = self.s.run(suite="target-test-m3")
+        self.assert_refused(rc, out, "needs manifest mutant=m3, found 'none'")
+
+    def test_other_suites_refuse_a_mutant_image(self):
+        self.s.write_manifest(profile="hello", mutant="m4")
+        rc, out, _ = self.s.run(suite="boot-test")
+        self.assert_refused(rc, out, "needs manifest mutant=none, found 'm4'")
+
+    def test_missing_mutant_line_is_refused(self):
+        self.s.write_manifest(mutant_lines=[])
+        rc, out, _ = self.s.run()
+        self.assert_refused(rc, out, "exactly one mutant= line")
+
+    def test_unknown_mutant_suite_is_refused(self):
+        self.s.write_manifest(profile="tests", mutant="m9")
+        rc, out, _ = self.s.run(suite="target-test-m9")
+        self.assert_refused(rc, out, "unknown mutant suite")
+
+    def test_matching_mutant_runs(self):
+        self.s.write_manifest(profile="tests", mutant="m1")
+        rc, out, ev = self.s.run(suite="target-test-m1")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.s.read_kv(os.path.join(ev, "env.txt"))["mutant"], "m1")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -17,6 +17,8 @@ MAKEFLAGS   += --no-builtin-rules --no-print-directory
 
 BUILD     := build
 BIN       := $(BUILD)/target/x86_64
+# R20: written by `make target` beside (not inside) the binaries; `make image` copies it into the manifest.
+STAMP     := $(BUILD)/target/build-stamp.txt
 IMAGE_DIR := $(BUILD)/image
 STAGE     := $(IMAGE_DIR)/stage
 MANIFEST  := $(BUILD)/deploy-manifest.txt
@@ -75,7 +77,7 @@ require-qnx:
 # MUTANT=mN (R13, R16): build from a copy of a clean target/ with docs/evidence/T-01/mutants/mN.patch applied.
 target: require-qnx
 	@src=target
-	rm -rf $(BIN) $(BUILD)/mutants
+	rm -rf $(BUILD)/target $(BUILD)/mutants
 	mkdir -p $(BIN)
 	if [ -n "$(MUTANT)" ]; then
 	  case " $(MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "MUTANT must be one of: $(MUTANTS)"; exit 1;; esac
@@ -99,12 +101,22 @@ target: require-qnx
 	  done
 	done
 	[ "$$n" -gt 0 ] || { echo "no target sources found under $$src"; exit 1; }
-	echo "built $$n program(s) from $$src"
+	{
+	  echo "mutant=$(or $(MUTANT),none)"
+	  echo "git_commit=$$(git rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$(git status --porcelain --untracked-files=no | wc -l)"
+	  echo "git_untracked_target_files=$$(git ls-files --others --exclude-standard -- target/ | wc -l)"
+	} > $(STAMP)
+	echo "built $$n program(s) from $$src; stamp:"
+	cat $(STAMP)
 
 # Rebuild the QNX image from an empty build/image/ for one PROFILE, then write the deploy manifest.
 image: require-qnx
 	@case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
 	ls $(BIN)/* >/dev/null 2>&1 || { echo "no binaries in $(BIN); run make target first"; exit 1; }
+	[ -s $(STAMP) ] || { echo "missing $(STAMP); run make target first (R20)"; exit 1; }
+	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$(git rev-parse HEAD)" ] \
+	  || { echo "binaries were built at a different commit than HEAD; run make target again (R20)"; exit 1; }
 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
 	rm -rf $(IMAGE_DIR) $(MANIFEST)
 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
@@ -133,9 +145,7 @@ image: require-qnx
 	done
 	{
 	  echo "profile=$(PROFILE)"
-	  echo "mutant=$(or $(MUTANT),none)"
-	  echo "git_commit=$$(git rev-parse HEAD)"
-	  echo "git_modified_tracked_files=$$(git status --porcelain --untracked-files=no | wc -l)"
+	  cat $(STAMP)
 	  echo "qcc_flags=$(QCCFLAGS)"
 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
@@ -186,7 +196,7 @@ host-test:
 	  gcc -std=c11 -Wall -Wextra -Werror -Itarget/include -o $(BUILD)/host/contract_layout tests/host/contract_layout.c
 	  $(BUILD)/host/contract_layout
 	fi
-	python3 -I -m unittest discover -s tests/host -p 'test_*.py' -v
+	python3 -I tests/host/run.py tests/host
 
 a5-check:
 	@host/a5-check.sh 2>&1 | tee $(EVIDENCE)/a5.txt

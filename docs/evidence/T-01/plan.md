@@ -1,8 +1,8 @@
 # T-01 plan (builder, Opus 5.5 / high)
 
-Status: plan approved by the lead 2026-11-09 with rulings R1-R16 (below). R9 found a version disagreement, reported
-in §0.2 and still open. Not yet done: the first unsandboxed run (waits for the lead's review of `Makefile` and
-`host/qemu-run.sh`, R1) and any motor code (waits for the lead's approval).
+Status: plan approved by the lead 2026-11-09 with rulings R1-R22 (below). The R9 version disagreement (§0.2) is
+settled by R17. Makefile and host/qemu-run.sh approved at 32d4c44 (R1); later changes are shown as a diff before the
+next unsandboxed run. Current work: M0, then M1.
 
 ## Rulings received
 Recorded verbatim as relayed by the owner. Contract rulings (R4, R5, R6, R10) also go into
@@ -56,6 +56,50 @@ Recorded verbatim as relayed by the owner. Contract rulings (R4, R5, R6, R10) al
 - **R16** Mutants (clarifies R13): patch files committed under docs/evidence/T-01/mutants/; each mutant built from a
   clean tree into build/mutants/<id>/ (gitignored); never applied to target/ in a commit.
 
+Lead review of 32d4c44: Makefile and host/qemu-run.sh approved for unsandboxed runs (R1).
+
+- **R17** SDP version: 8.0.5, from two sources: (1) the owner's reading of the installed entry in QNX Software Center;
+  (2) ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/*/ResourceDescriptor.afd contains
+  "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)". QNX's release notes say 8.0.5 installs only as a
+  new baseline, so the tree record "8.0.0.00141T202311271501L" is the base package's own version. Record all three in
+  env.txt (add sdp_version_packages, path written with ~) plus target uname -a at first boot. Public text may say
+  "QNX SDP 8.0 (8.0.5)".
+  - Builder check (2026-11-09): `grep -o 'buildversion: [^"]*'` on that file (package folder
+    `12.2.0.00500T202604231841L`) → `buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)`. Matches. The
+    release-notes statement was not checked by the builder (UNVERIFIED).
+- **R18** MUTANT= on target-test: approved under R1.
+- **R19** Convert the fake-QEMU check into committed tests under tests/host/, including regression tests for both bugs
+  it found. From M0 on, make host-test must pass before every commit, and an empty test set must fail.
+- **R20** Mutant labelling: make target writes a stamp (mutant id or none, git commit, dirty count) next to the
+  binaries; make image copies it into the manifest instead of reading $(MUTANT). qemu-run.sh refuses suite target-test
+  if the manifest's mutant != none, and target-test-mN unless it is mN. Tests for both refusals. Due before M4.
+- **R21** a6-check fails any run cited as acceptance evidence whose manifest has git_modified_tracked_files > 0.
+- **R22** Committed serial.log: replace each od dump section with one line "dump <file>: <bytes> B, sha256 <hash>,
+  matches manifest: yes|no" and record the SHA-256 of the raw log; the raw log stays in build/. Due before the first
+  evidence commit.
+
+### How R17-R22 are implemented (builder)
+- R17: `env.txt` gets `sdp_version_owner`, `sdp_version_packages` (the gcc package's `buildversion`, path with `~`)
+  and `sdp_version_tree` (base package). `autorun.sh` prints `uname -a` in every boot's `env` section.
+- R20: done in M0 together with R17 and R22, so the R1 diff is shown once. Stamp: `build/target/build-stamp.txt`
+  (beside `build/target/x86_64/`, so it is not deployed as a binary). `make image` refuses if the stamp's commit is
+  not `HEAD`. `qemu-run.sh` also refuses non-target-test suites on a mutant image (stricter, tested).
+- R22: `host/serial_dump.py` condenses the log; a dump that is missing, truncated, or does not match the manifest
+  makes the run INCONCLUSIVE. The raw log's SHA-256 is in `serial-raw.sha256`.
+- R19 test-speed hooks in `qemu-run.sh`: `--timeout` minimum lowered from 30 s to 10 s, and the post-marker wait
+  can be shortened (never lengthened) with `CRASHLAB_POST_MARKER_WAIT_S` (1-30, default 30). Both only make a run
+  give up sooner, which can only produce more INCONCLUSIVE results.
+- R21: in `host/a6_check.py` when it is written (M4/M6).
+
+### M1 detail (from reading the image tool, 2026-11-09)
+- The image's `post_startup.sh` runs as root at the end of boot and pulls in `local/snippets/post_start.custom`
+  through a C-preprocessor `#include`, so the snippet holds one command and no `#` lines.
+- Tools `autorun.sh` uses are in the image (mkqnximage `inputs/ifs.build`, `inputs/system.build`): `ksh` as `sh`,
+  `pidin`, `cat`, `ls`, `grep` (IFS); `od`, `wc`, `uname`, `sed`, `sleep` (toybox), `shutdown` (system).
+- `shutdown` with no options reboots ("The default is reboot",
+  https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/s/shutdown.html); with QEMU's
+  `-no-reboot`, that reboot makes QEMU exit.
+
 ## 0. Prerequisite checks (print only, inside the sandbox, 2026-11-09)
 | Check | Result |
 |---|---|
@@ -80,7 +124,7 @@ So, per the tool's help, the instrumented kernel is the default for the standard
 `--proc`. The running guest's kernel is recorded at M1 (target `ls /proc/boot` and `pidin info` in the boot log);
 until then it is UNVERIFIED that the built image actually boots `procnto-smp-instr`.
 
-### 0.2 SDP version (R9): the two sources disagree, reported to the lead and open
+### 0.2 SDP version (R9): the two sources disagreed; settled by R17 (8.0.5, three records in env.txt)
 - Owner source (R9): 8.0.5, from the installed SDP 8.0 entry in QNX Software Center.
 - SDP tree source (outside `~/.qnx`): `.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd`
   under the SDP install folder says `"name": "QNX Software Development Platform 8.0"`,

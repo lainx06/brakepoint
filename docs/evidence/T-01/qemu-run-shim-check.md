@@ -70,3 +70,16 @@ filtered for the shim path → none).
    marketingVersion=8.0 Build 141 - November 27, 2023`.
 
 Planned at M0: turn this check into a host test under `tests/host/` so it runs with the suite.
+
+## R19: converted to committed tests (M0)
+The check above now lives in `tests/host/test_qemu_run.py` with the stand-in `tests/host/fakeqemu.py`, and runs
+with `make host-test`. Regression tests for both bugs, shown red first on reconstructed pre-fix copies of the script
+(scratch copies of `host/` and `tests/host/` with only the fix removed), then green on the real tree:
+
+| Test | Pre-fix script | Real tree |
+|---|---|---|
+| `test_regression_bug1_fast_exit_after_marker_is_complete` | FAILED: `AssertionError: 2 != 0 : qemu-run: INCONCLUSIVE (stopped by: exited-without-end-marker)` | OK |
+| `test_regression_bug2_timeout_during_post_marker_wait_is_not_guest` | FAILED: `AssertionError: 'guest' != 'timeout-after-end-marker'` | OK |
+
+Command (per test, from `tests/host/` of each copy): `python3 -s -E -m unittest test_qemu_run.TestStopLogic.<test>`.
+No build is involved (shell and Python only), so "clean build" doesn't apply here.
