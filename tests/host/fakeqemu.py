@@ -11,6 +11,8 @@ fake boot to the serial file and behaves according to FAKE_MODE:
   baddump   dump of changed bytes + end marker, exit 0 after 1 s
   nodump    end marker only, exit 0 after 1 s
   twodone   dump + end marker twice, exit 0 after 1 s (T-01b scope 3: a program printing its own DONE)
+  mutateself  as clean, but appends to its own file first (T-01b scope 4: the QEMU binary changes during a run)
+FAKE_EXEC_LOG, if set, gets one line per execution (its arguments), so tests can tell whether it ran at all.
   noserial  writes nothing to the serial file, exit 1 at once (like QEMU failing to start KVM; fix c)
 FAKE_DUMP_NAME / FAKE_DUMP_FILE name the binary to dump (od -An -tx1 -v format).
 It never creates the monitor socket, so qemu-run.sh's monitor `quit` fails and the kill fallback is exercised.
@@ -21,6 +23,9 @@ import sys
 import time
 
 args = sys.argv[1:]
+if os.environ.get("FAKE_EXEC_LOG"):
+    with open(os.environ["FAKE_EXEC_LOG"], "a") as log:
+        log.write(" ".join(args) + "\n")
 if args and args[0] == "--version":
     print("QEMU emulator version FAKE (test stand-in)")
     sys.exit(0)
@@ -33,6 +38,9 @@ def opt(name):
 with open(opt("-pidfile"), "w") as f:
     f.write(str(os.getpid()))
 mode = os.environ["FAKE_MODE"]
+if mode == "mutateself":
+    with open(os.path.abspath(__file__), "a") as me:
+        me.write("\n# changed while running\n")
 if mode == "noserial":
     print("qemu-system-x86_64: failed to initialize kvm: No such device (fake)", file=sys.stderr)
     sys.exit(1)
@@ -54,7 +62,7 @@ with open(opt("-serial").split("file:", 1)[1], "w", newline="") as f:
         f.write("=== CRASHLAB DONE rc=0\r\n")
     f.flush()
 
-if mode in ("clean", "baddump", "nodump", "twodone"):
+if mode in ("clean", "baddump", "nodump", "twodone", "mutateself"):
     time.sleep(1)
     sys.exit(0)
 if mode == "fastexit":

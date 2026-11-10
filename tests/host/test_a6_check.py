@@ -15,6 +15,8 @@ MRUN = "target-test-m1-20261110T020000Z"
 BINS = {"motor_client": "1" * 64, "motor_test": "2" * 64, "sim_motor": "3" * 64}
 RAW = "4" * 64
 EOL = "\r\n"
+QEMU_SHA = "6" * 64
+QEMU_VER = "QEMU emulator version 8.2.2 (test)"
 
 
 def sha(text):
@@ -56,15 +58,16 @@ def good_files(run=RUN, mutant="none", fails=()):
                      % (RAW, "".join("dump %s: yes\n" % b for b in sorted(BINS))),
         "serial-raw.sha256": "%s  raw serial log, kept at build/run/%s/serial.log\n" % (RAW, run),
         "env.txt": "run_id=%s\nsuite=%s\nmode=headless\nprofile=tests\nmutant=%s\naccelerator=tcg\nhost_os=Ubuntu\n"
-                   "qemu_version=QEMU emulator version 8.2.2\nsdp_version_owner=8.0.5 (owner)\n"
+                   "qemu_version=%s\nqemu_identity=PINNED sha256=%s version=%s\nsdp_version_owner=8.0.5 (owner)\n"
                    "sdp_version_packages=buildversion: x (8.0.500)\nsdp_version_tree=name=QNX SDP 8.0\n"
                    "manifest_sha256=%s\nqcc_V:\n  cc: targets available\n  12.2.0,gcc_ntox86_64\n"
-                   % (run, suite, mutant, sha(man)),
+                   % (run, suite, mutant, QEMU_VER, QEMU_SHA, QEMU_VER, sha(man)),
         "commands.txt": "make: %s\nqemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir "
                         "docs/evidence/T-01b/runs --suite %s --timeout 1200\n"
                         "qemu: timeout --kill-after=10 1200 qemu-system-x86_64 -smp 2 -nic none\n" % (make, suite),
         "serial.log": serial_log(verdicts),
-        "result.txt": "status=COMPLETE\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n",
+        "result.txt": "status=COMPLETE\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n"
+                      "qemu_binary_after=OK\n",
     }
 
 
@@ -92,6 +95,8 @@ class Case:
         os.makedirs(self.runs)
         with open(os.path.join(self.card, "accel"), "w") as f:
             f.write(accel + "\n")
+        with open(os.path.join(self.card, "host-tools.lock"), "w") as f:
+            f.write("# test lock\nqemu-system-x86_64 sha256=%s version=%s\n" % (QEMU_SHA, QEMU_VER))
         for run, files in runs.items():
             os.makedirs(os.path.join(self.runs, run))
             for name, text in files.items():
@@ -274,6 +279,30 @@ class TestA6(unittest.TestCase):
                        "acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=12 fail=3",
                        "acceptance run needs DONE rc=0, has DONE rc=1"):
             self.assertIn(needle, out)
+
+    # --- T-01b scope 4 (finding E-01): only a run of the pinned QEMU is evidence ----------------------------------
+    def test_qemu_identity_must_match_the_lock(self):
+        ident = "qemu_identity=PINNED sha256=%s version=%s" % (QEMU_SHA, QEMU_VER)
+        for new, needle in (("qemu_identity=UNPINNED-TEST", "qemu_identity=UNPINNED-TEST, the lock pins"),
+                            ("", "qemu_identity=None, the lock pins"),
+                            (ident.replace(QEMU_SHA, "7" * 64), "qemu_identity=PINNED sha256=777"),
+                            (ident.replace(QEMU_VER, "QEMU emulator version FAKE (test stand-in)"),
+                             "version=QEMU emulator version FAKE")):
+            with self.subTest(identity=new):
+                self.assert_fails(with_change("env.txt", ident, new), needle, only=True)
+        self.assert_fails(with_change("env.txt", "qemu_version=" + QEMU_VER, "qemu_version=other"),
+                          "qemu_version=other, the lock pins", only=True)
+
+    def test_qemu_binary_must_be_unchanged_after_the_run(self):
+        self.assert_fails(with_change("result.txt", "qemu_binary_after=OK", "qemu_binary_after=CHANGED"),
+                          "qemu_binary_after=CHANGED", only=True)
+
+    def test_missing_or_bad_host_tools_lock_fails(self):
+        c = Case({RUN: good_files()})
+        os.remove(os.path.join(c.card, "host-tools.lock"))
+        rc, out = c.run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("host-tools.lock has no single well-formed qemu-system-x86_64 line", out)
 
     # --- T-01b scope 3 (finding E-05): TEST lines count only inside a cleanly parsed motor_test section -----------
     def test_test_line_outside_motor_test_fails(self):

@@ -22,6 +22,8 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 HEX_LINE = re.compile(r"^\s*([0-9a-f]{2}\s+){7,}[0-9a-f]{2}\s*$")
 PAYLOAD = bytes(range(256)) * 2 + b"fake hello binary"
 RUNS_DIR = "docs/evidence/T-01b/runs"
+FAKE_VERSION = "QEMU emulator version FAKE (test stand-in)"
+LOCK = "docs/evidence/T-01/host-tools.lock"
 VMDK_DESCRIPTOR = ('# Disk DescriptorFile\nversion=1\nencoding="UTF-8"\nparentCID=ffffffff\n'
                    'isNativeSnapshot="no"\ncreateType="monolithicFlat"\n\n# Extent description\n'
                    'RW %d FLAT "disk-qemu" 0\n')
@@ -55,7 +57,9 @@ class Scratch:
         self.write("build/image/output/disk-qemu.vmdk", VMDK_DESCRIPTOR % 16)
         self.write_bytes("build/image/output/disk-qemu", os.urandom(16 * 512))
         self.write_manifest()
-        # fake tools: QEMU stand-in and a qcc that prints a fixed line (the real one is never called)
+        # fake tools: QEMU stand-in and a qcc that prints a fixed line (the real one is never called). The scratch
+        # copy's own lock pins the fake (ruling R28 Q1: there is no switch to skip the pin).
+        self.exec_log = os.path.join(root, "fakeqemu-exec.log")
         self.install_tool("qemu-system-x86_64", open(os.path.join(HERE, "fakeqemu.py")).read())
         self.install_tool("qcc", "#!/bin/sh\necho 'fake qcc -V output'\n")
         # fake SDP tree under the fake HOME, laid out like the real one (R17)
@@ -88,6 +92,22 @@ class Scratch:
         with open(p, "w", encoding="utf-8") as f:
             f.write(text if text.startswith("#!") else "#!/usr/bin/env python3\n" + text)
         os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR | stat.S_IRUSR)
+        if name == "qemu-system-x86_64":
+            self.pin_qemu()
+
+    def pin_qemu(self, sha=None, version=FAKE_VERSION, lines=None):
+        """Write the scratch lock: by default it pins the installed fake QEMU."""
+        if lines is None:
+            with open(os.path.join(self.bin, "qemu-system-x86_64"), "rb") as f:
+                sha = sha or hashlib.sha256(f.read()).hexdigest()
+            lines = ["# test lock", "qemu-system-x86_64 sha256=%s version=%s" % (sha, version)]
+        self.write(LOCK, "\n".join(lines) + "\n")
+
+    def executions(self):
+        if not os.path.exists(self.exec_log):
+            return []
+        with open(self.exec_log, encoding="utf-8") as f:
+            return f.read().splitlines()
 
     def write_manifest(self, profile="hello", mutant="none", mutant_lines=None, binaries=None, skip_image_files=()):
         img = os.path.join(self.repo, "build", "image", "output")
@@ -104,7 +124,8 @@ class Scratch:
 
     def run(self, mode="clean", suite="boot-test", timeout=30, accel="tcg", extra_env=None, args=None):
         env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"], HOME=self.home,
-                   QNX_HOST=self.qnx_host, FAKE_MODE=mode, FAKE_DUMP_NAME="hello", FAKE_DUMP_FILE=self.payload)
+                   QNX_HOST=self.qnx_host, FAKE_MODE=mode, FAKE_DUMP_NAME="hello", FAKE_DUMP_FILE=self.payload,
+                   FAKE_EXEC_LOG=self.exec_log)
         env.pop("CRASHLAB_POST_MARKER_WAIT_S", None)
         env.update(extra_env or {})
         cmd = [os.path.join(self.repo, "host", "qemu-run.sh")]
@@ -490,6 +511,116 @@ class TestDumpSkipped(QemuRunTestCase):
                          ("INCONCLUSIVE", "empty serial log", "skipped"))
         self.assertFalse(os.path.exists(os.path.join(ev, "serial.log")))
         self.assert_no_leftovers()
+
+
+class TestQemuPin(QemuRunTestCase):
+    """T-01b scope 4 (finding E-01): QEMU must be the binary pinned in host-tools.lock, checked before it runs."""
+
+    REAL_SHA = "8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854"
+    REAL_VERSION = "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+
+    def assert_refused(self, rc, out, needle):
+        self.assertEqual(rc, 1, out)
+        self.assertIn(needle, out)
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, RUNS_DIR)))
+
+    def test_codex_e01_fake_qemu_not_in_the_lock_is_refused_and_never_run(self):
+        self.s.pin_qemu(sha=self.REAL_SHA, version=self.REAL_VERSION)
+        rc, out, _ = self.s.run("clean")
+        self.assert_refused(rc, out, "does not match docs/evidence/T-01/host-tools.lock (%s)" % self.REAL_SHA)
+        self.assertEqual(self.s.executions(), [])
+
+    def test_version_mismatch_is_refused(self):
+        self.s.pin_qemu(version="QEMU emulator version 9.9.9")
+        rc, out, _ = self.s.run("clean")
+        self.assert_refused(rc, out, "version '%s' differs" % FAKE_VERSION)
+        self.assertEqual(self.s.executions(), ["--version"])     # hash matched, so only --version ran
+
+    def test_bad_lock_is_refused(self):
+        good = "qemu-system-x86_64 sha256=%s version=%s" % (self.REAL_SHA, self.REAL_VERSION)
+        for lines, needle in (([], "missing docs/evidence/T-01/host-tools.lock"),
+                              (["# only a comment"], "needs exactly one qemu-system-x86_64 line"),
+                              ([good, good], "needs exactly one qemu-system-x86_64 line"),
+                              (["qemu-system-x86_64 sha256=abc version=x"], "malformed qemu-system-x86_64 line"),
+                              (["qemu-system-x86_64 version=x sha256=%s" % self.REAL_SHA], "malformed")):
+            with self.subTest(lines=lines):
+                if lines:
+                    self.s.pin_qemu(lines=lines)
+                else:
+                    os.remove(os.path.join(self.s.repo, LOCK))
+                rc, out, _ = self.s.run("clean")
+                self.assert_refused(rc, out, needle)
+        self.assertEqual(self.s.executions(), [])
+
+    def test_qemu_shadowed_by_a_shell_function_is_refused(self):
+        rc, out, _ = self.s.run("clean", extra_env={"BASH_FUNC_qemu-system-x86_64%%": "() {  echo fake; }"})
+        self.assert_refused(rc, out, "qemu-system-x86_64 is not a plain command on PATH (type: function)")
+
+    def test_pinned_qemu_is_recorded_and_run_by_its_path(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        with open(os.path.join(self.s.bin, "qemu-system-x86_64"), "rb") as f:
+            fake_sha = sha256(f.read())
+        env = self.s.read_kv(os.path.join(ev, "env.txt"))
+        self.assertEqual(env["qemu_identity"], "PINNED sha256=%s version=%s" % (fake_sha, FAKE_VERSION))
+        self.assertEqual(env["qemu_version"], FAKE_VERSION)
+        cmds = open(os.path.join(ev, "commands.txt"), encoding="utf-8").read()
+        self.assertIn(" %s -smp 2" % os.path.join(self.s.bin, "qemu-system-x86_64"), cmds)
+        self.assertEqual(self.result(ev)["qemu_binary_after"], "OK")
+
+    def test_qemu_binary_changed_during_the_run_is_inconclusive(self):
+        rc, out, ev = self.s.run("mutateself")
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["qemu_binary_after"]), ("INCONCLUSIVE", "CHANGED"))
+        self.assertIn("the QEMU binary changed during the run", r["reason"])
+
+
+class TestToolProvenance(QemuRunTestCase):
+    """T-01b scope 4 (ruling R28 Q4): the other tools must not be the invoking user's files or shell functions."""
+
+    def assert_refused(self, rc, out, needle):
+        self.assertEqual(rc, 1, out)
+        self.assertIn(needle, out)
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, RUNS_DIR)))
+        self.assertEqual(self.s.executions(), [])
+
+    def test_user_owned_tool_on_path_is_refused(self):
+        for tool in ("timeout", "sha256sum", "python3", "grep"):
+            with self.subTest(tool=tool):
+                self.s.install_tool(tool, "#!/bin/sh\nexit 0\n")
+                rc, out, _ = self.s.run("clean")
+                self.assert_refused(rc, out, "tool %s (%s) is owned by the invoking user"
+                                    % (tool, os.path.join(self.s.bin, tool)))
+                os.remove(os.path.join(self.s.bin, tool))
+
+    def test_tool_shadowed_by_a_shell_function_is_refused(self):
+        rc, out, _ = self.s.run("clean", extra_env={"BASH_FUNC_sha256sum%%": "() {  echo 0; }"})
+        self.assert_refused(rc, out, "tool sha256sum is not a plain command on PATH (type: function)")
+
+    def test_tools_in_the_users_home_are_named_with_a_tilde(self):
+        os.makedirs(os.path.join(self.s.home, "bin"))
+        with open(os.path.join(self.s.home, "bin", "timeout"), "w") as f:
+            f.write("#!/bin/sh\nexit 0\n")
+        os.chmod(os.path.join(self.s.home, "bin", "timeout"), 0o755)
+        rc, out, _ = self.s.run("clean", extra_env={"PATH": os.path.join(self.s.home, "bin") + os.pathsep
+                                                    + self.s.bin + os.pathsep + os.environ["PATH"]})
+        self.assert_refused(rc, out, "tool timeout (~/bin/timeout) is owned by the invoking user")
+
+    def test_script_runs_under_bin_bash(self):
+        with open(os.path.join(REPO, "host", "qemu-run.sh"), encoding="utf-8") as f:
+            self.assertEqual(f.readline(), "#!/bin/bash\n")
+
+
+class TestCardLocks(unittest.TestCase):
+    """T-01b scope 4: the real repo's host-tools lock is well formed (its values are checked in redgreen.md, not here,
+    so a QEMU update can't fail host-test on a second clone)."""
+
+    def test_host_tools_lock_format(self):
+        with open(os.path.join(REPO, LOCK), encoding="utf-8") as f:
+            data = [l for l in f.read().splitlines() if l and not l.startswith("#")]
+        self.assertEqual(len(data), 1, data)
+        self.assertRegex(data[0], r"^qemu-system-x86_64 sha256=[0-9a-f]{64} version=QEMU emulator version \S.*$")
 
 
 class TestCardAccelerator(unittest.TestCase):

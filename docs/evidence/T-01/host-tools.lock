@@ -1,0 +1,6 @@
+# Pinned host tools for host/qemu-run.sh (T-01b scope 4, finding E-01; ruling R28). One line per tool:
+#   <tool> sha256=<SHA-256 of the file found on PATH> version=<first line of `<tool> --version`>
+# qemu-run.sh refuses to start unless the QEMU found on PATH matches; the hash is checked before QEMU is run.
+# Changing this file needs the lead's OK. Values read 2026-11-10 with sha256sum and --version (T-01b plan, fact F4);
+# the same hash is recorded in all 16 T-01 env.txt files.
+qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)

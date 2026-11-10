@@ -218,3 +218,52 @@ alone (the fixture recomputes its own hashes, and the test asserts exactly one p
 `tests/host/test_a6_check.py`. That includes the E-02 (c) consequence: a run whose stamp says
 `src_blob_mismatches=1` or `stage_blob_mismatches=1` fails A6 (`test_blob_stamp_must_be_clean`) and gives no
 features row (`tests/host/test_features_table.py::test_run_cross_check_failure_makes_every_row_inconclusive`).
+
+## E-01 (scope 4): a fake QEMU on PATH gives COMPLETE
+
+Driver: `redgreen/e01.sh` (sha256 `77945b0ced02a3ec27fb2524452cd4c57b4348ab731c65cbb1e5be5f50e91ee1`). Step 1 is Codex's exact command: the clone's own
+`tests/host` Scratch harness puts `tests/host/fakeqemu.py` on PATH as `qemu-system-x86_64` and runs the clone's
+`host/qemu-run.sh`. Where the clone has `docs/evidence/T-01/host-tools.lock`, the scratch copy gets that real lock
+(the real QEMU's values, plan fact F4) instead of the harness's own pin of the fake. Step 2 (new code only) checks a
+run made with a fake pinned in a scratch lock using the clone's `host/evidence.py check-run` against the real lock.
+
+Red: `docs/evidence/T-01b/redgreen/e01.sh build/redgreen/old` → `redgreen/e01-red.txt` (sha256
+`19987b37fd94f963b5c98753dba278ccdb26d89a540270f0f69897a42311d388`). qemu-run.sh sha256 `32f7bf963a19…d6f0`.
+```
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-01/runs/boot-test-20261110T182054Z
+runner_exit=0
+status=COMPLETE
+qemu_version=QEMU emulator version FAKE (test stand-in)
+```
+Red reproduced. (The evidence folder was inside the throwaway scratch copy, deleted by the driver; nothing was
+written to this repository's evidence folders.)
+
+Green: clone tree `9adbdf56845861f739e57573129bf92194dcfd1f` (= staged scope-4 index on top of `7cd3c86`);
+`docs/evidence/T-01b/redgreen/e01.sh build/redgreen/new` → `redgreen/e01-green.txt` (sha256
+`6021508256dbd8ddc508136cc2c3b48f062399c747eed9c1a84b3efa2d32029f`). qemu-run.sh sha256 `e2321ee39c40…a6c8`, host-tools.lock `d7b0ffbbb235…f74a`.
+```
+=== step 1: Codex's E-01 command
+scratch lock: the real host-tools.lock
+qemu-run: qemu-system-x86_64 (~/…/bin/qemu-system-x86_64) sha256 19e7b46b…e519 does not match docs/evidence/T-01/host-tools.lock (8a35ccba…0854)
+runner_exit=1
+no evidence folder: True
+fake qemu executions: 0
+=== step 2: a run made with a pinned fake, checked against the real lock
+scratch run (lock pins the fake): exit=0 status=COMPLETE
+qemu_identity=PINNED sha256=19e7b46b…e519 version=QEMU emulator version FAKE (test stand-in)
+evidence.py check-run against the real lock: exit=1
+  - env.txt qemu_identity=PINNED sha256=19e7b46b…e519 version=QEMU emulator version FAKE (test stand-in), the lock pins sha256=8a35ccba…0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+FAIL run=boot-test-20261110T182515Z (8 problem(s))
+```
+(shortened here; full in the file). Green: the fake is refused before it is executed at all (its execution log is
+empty), and no run folder is created. A run made with a fake that some other lock pins completes, but it is not
+evidence against the repo's lock. Lock values: `sha256sum "$(command -v qemu-system-x86_64)"` →
+`8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854`, `qemu-system-x86_64 --version | head -1` →
+`QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)`, run 2026-11-10 in the sandbox; the hash equals the
+`qemu-system-x86_64` line of all 16 T-01 `env.txt` files (recorded outside the sandbox at T-01 run time).
+Other cases are tested in `tests/host/test_qemu_run.py`: version mismatch with a matching hash (only `--version` ran);
+a missing, duplicated or malformed lock line; QEMU shadowed by an exported shell function; the QEMU binary changing
+during a run (INCONCLUSIVE, `qemu_binary_after=CHANGED`); and the tool provenance check (R28 Q4: a user-owned
+`timeout`, `sha256sum`, `python3` or `grep` on PATH, or a shell function shadowing `sha256sum`, is refused with
+the tool's name and the reason). Not tested: a tool or folder that is writable but not owned by the invoking user,
+because such a file can't be created inside the sandbox (UNVERIFIED).

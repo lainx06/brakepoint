@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # host/qemu-run.sh: boot the T-01 QNX image in QEMU with no network device and collect the run's evidence.
 #
 # Usage (from make; see the Makefile):
@@ -26,6 +26,14 @@
 #   - R24: the card runs on TCG (lock file says tcg); the kvm branch is kept and tested.
 #   - T-01b scope 3 (R28 Q4): COMPLETE needs exactly one "=== CRASHLAB DONE" line in the raw log, so a program that
 #     prints an early or extra DONE can't produce a COMPLETE run.
+#   - T-01b scope 4 (finding E-01, ruling R28): QEMU must be the binary pinned in docs/evidence/T-01/host-tools.lock.
+#     It is resolved on PATH once, hashed before it is ever run, its --version line compared, then run by that
+#     absolute path, and hashed again after it exits (a change makes the run INCONCLUSIVE). env.txt records
+#     qemu_identity=PINNED sha256=... version=.... There is no switch to skip this (R28 Q1).
+#   - T-01b scope 4 (R28 Q4): every other external command used after the argument checks must be a plain file
+#     (not a shell function) that, together with its folder, the invoking user neither owns nor can write. The
+#     shebang is /bin/bash, so PATH doesn't choose the interpreter either. qcc and the SDP tools are run only to
+#     record their versions in env.txt.
 #   - Nothing reads ~/.qnx. $HOME is replaced by ~ in every recorded file.
 #
 # Test hooks (R19):
@@ -40,10 +48,16 @@
 # COMPLETE says only that the run finished cleanly. Test verdicts are read from serial.log afterwards.
 
 set -euo pipefail
-cd "$(dirname "$0")/.."
+here=${0%/*}
+[ "$here" != "$0" ] || here=.
+cd "$here/.."
 
 LOCK_DIR=docs/evidence/T-01   # the lab's lock files stay here for T-01b (ruling R28 Q5)
 ACCEL_LOCK=$LOCK_DIR/accel
+HOST_TOOLS_LOCK=$LOCK_DIR/host-tools.lock
+# Every external command used after the argument checks (QEMU is pinned by hash instead; qcc and the SDP tools are
+# only run for the env.txt record).
+TOOLS=(awk cat cmp cp cut date df grep head ls mkdir python3 rm sed sha256sum sleep tee timeout tr uname wc)
 IMAGE_OUT=build/image/output
 MANIFEST=build/deploy-manifest.txt
 ACTIVE=build/run/active.pid
@@ -51,6 +65,7 @@ END_MARKER='=== CRASHLAB DONE'
 
 die() { echo "qemu-run: $*" >&2; exit 1; }
 scrub() { sed -e "s#${HOME}#~#g"; }
+tilde() { local p=$1; [ -n "${HOME:-}" ] && p=${p/#"$HOME"/\~}; printf '%s' "$p"; }   # bash only, no sed
 
 mode='' accel='' suite='' timeout_s='' runs_dir=''
 while [ $# -gt 0 ]; do
@@ -76,6 +91,38 @@ case "$accel" in kvm|tcg) ;; *) die "--accel must be kvm or tcg" ;; esac
 post_wait=${CRASHLAB_POST_MARKER_WAIT_S:-30}
 [[ "$post_wait" =~ ^[0-9]+$ ]] && [ "$post_wait" -ge 1 ] && [ "$post_wait" -le 30 ] \
   || die "CRASHLAB_POST_MARKER_WAIT_S must be 1..30"
+
+# --- T-01b scope 4 (R28 Q4): tool provenance, checked with bash builtins only ------------------------------------
+for t in "${TOOLS[@]}"; do
+  kind=$(type -t "$t" || true)
+  [ "$kind" = file ] || die "tool $t is not a plain command on PATH (type: ${kind:-not found})"
+  tp=$(type -P "$t")
+  td=${tp%/*}
+  [ ! -O "$tp" ] || die "tool $t ($(tilde "$tp")) is owned by the invoking user"
+  [ ! -w "$tp" ] || die "tool $t ($(tilde "$tp")) is writable by the invoking user"
+  [ ! -O "$td" ] || die "tool $t: its folder $(tilde "$td") is owned by the invoking user"
+  [ ! -w "$td" ] || die "tool $t: its folder $(tilde "$td") is writable by the invoking user"
+done
+
+# --- T-01b scope 4 (E-01): QEMU must be the binary pinned in the lock, checked before it is ever run -------------
+kind=$(type -t qemu-system-x86_64 || true)
+[ "$kind" = file ] || die "qemu-system-x86_64 is not a plain command on PATH (type: ${kind:-not found})"
+qemu_bin=$(type -P qemu-system-x86_64)
+[[ "$qemu_bin" = /* ]] && [ -f "$qemu_bin" ] || die "qemu-system-x86_64 does not resolve to a file"
+[ -s "$HOST_TOOLS_LOCK" ] || die "missing $HOST_TOOLS_LOCK (the pinned host tools, T-01b scope 4)"
+[ "$(grep -c '^qemu-system-x86_64 ' "$HOST_TOOLS_LOCK" || true)" = 1 ] \
+  || die "$HOST_TOOLS_LOCK needs exactly one qemu-system-x86_64 line"
+lock_line=$(grep '^qemu-system-x86_64 ' "$HOST_TOOLS_LOCK")
+[[ "$lock_line" =~ ^qemu-system-x86_64\ sha256=([0-9a-f]{64})\ version=(.+)$ ]] \
+  || die "$HOST_TOOLS_LOCK: malformed qemu-system-x86_64 line"
+lock_sha=${BASH_REMATCH[1]}
+lock_ver=${BASH_REMATCH[2]}
+qemu_sha=$(sha256sum "$qemu_bin" | cut -d' ' -f1)
+[ "$qemu_sha" = "$lock_sha" ] \
+  || die "qemu-system-x86_64 ($(tilde "$qemu_bin")) sha256 $qemu_sha does not match $HOST_TOOLS_LOCK ($lock_sha)"
+qemu_ver=$("$qemu_bin" --version 2>/dev/null | head -1 || true)
+[ "$qemu_ver" = "$lock_ver" ] \
+  || die "qemu-system-x86_64 version '$qemu_ver' differs from $HOST_TOOLS_LOCK ('$lock_ver')"
 
 # --- R2: one accelerator for the whole card, never mixed --------------------------------------------------
 [ -s "$ACCEL_LOCK" ] || die "missing $ACCEL_LOCK (the card's accelerator lock, R2)"
@@ -160,7 +207,7 @@ qemu_pidfile=$run_dir/qemu.pid
 export TMPDIR
 TMPDIR="$(pwd)/$run_dir/tmp"
 
-qemu_cmd=(qemu-system-x86_64 -smp 2 -m 1G "${accel_args[@]}"
+qemu_cmd=("$qemu_bin" -smp 2 -m 1G "${accel_args[@]}"
   -drive "file=$IMAGE_OUT/disk-qemu.vmdk,format=vmdk,if=ide,id=drv0,snapshot=on"
   -kernel "$IMAGE_OUT/ifs.bin"
   -nic none
@@ -227,7 +274,8 @@ tool_hash() {
   echo "kvm_device=$(ls -l /dev/kvm 2>&1)"
   echo "host_os=$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-unknown}")"
   echo "host_kernel=$(uname -srm)"
-  echo "qemu_version=$(qemu-system-x86_64 --version | head -1)"
+  echo "qemu_version=$qemu_ver"
+  echo "qemu_identity=PINNED sha256=$qemu_sha version=$qemu_ver"
   echo "sdp_version_owner=8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)"
   echo "sdp_version_packages=$(sdp_packages_version)"
   echo "sdp_version_tree=$(sdp_tree_version | tr -d '\n')"
@@ -329,6 +377,10 @@ else
   fi
 fi
 
+# --- T-01b scope 4: the QEMU binary that ran must still be the pinned one -------------------------------------
+qemu_binary_after=CHANGED
+[ "$(sha256sum "$qemu_bin" 2>/dev/null | cut -d' ' -f1)" = "$qemu_sha" ] && qemu_binary_after=OK
+
 # --- R22: condense the log and check the deployed binaries --------------------------------------------------
 dump_rc=skipped   # fix c: no serial log means the check did not run
 if [ -s "$serial_log" ]; then
@@ -349,6 +401,8 @@ elif [ "$(grep -c "^$END_MARKER" "$serial_log")" != 1 ]; then
   reason="$(grep -c "^$END_MARKER" "$serial_log") '$END_MARKER' lines in the serial log (exactly 1 expected)"
 elif [ "$dump_rc" != 0 ]; then
   reason="deployed-binary dump check failed (rc=$dump_rc, see dumps.txt)"
+elif [ "$qemu_binary_after" != OK ]; then
+  reason="the QEMU binary changed during the run (its sha256 is no longer the pinned $qemu_sha)"
 else
   status=COMPLETE reason='end marker seen; guest shut QEMU down; all dumps match the manifest'
 fi
@@ -358,6 +412,7 @@ fi
   echo "stopped_by=$how"
   echo "qemu_exit=$qrc"
   echo "dump_check_rc=$dump_rc"
+  echo "qemu_binary_after=$qemu_binary_after"
 } > "$run_dir/result.txt"
 
 mkdir -p "$ev_dir"

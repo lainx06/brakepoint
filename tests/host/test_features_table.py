@@ -43,6 +43,10 @@ def rest(start=1):
 
 BIN_SHA = "9" * 64
 RAW_SHA = "8" * 64
+# The default locks are the repo's (docs/evidence/T-01); the fixture's QEMU identity is the one the real lock pins.
+with open(os.path.join(HOST_DIR, "..", "docs", "evidence", "T-01", "host-tools.lock"), encoding="utf-8") as _f:
+    QEMU_LINE = [l for l in _f.read().splitlines() if l.startswith("qemu-system-x86_64 ")][0]
+QEMU_SHA, QEMU_VER = QEMU_LINE.split(" sha256=", 1)[1].split(" version=", 1)
 
 
 def sha(text):
@@ -70,12 +74,14 @@ class Runs:
                % (profile, "a" * 40, BIN_SHA))
         files = {"serial.log": "dump /data/crashlab/bin/fc_x: 10 B, sha256 %s, matches manifest: yes\r\n%s"
                                % (BIN_SHA, log),
-                 "result.txt": "status=%s\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n" % status,
+                 "result.txt": "status=%s\nreason=x\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n"
+                               "qemu_binary_after=OK\n" % status,
                  "dumps.txt": "raw_serial_log_sha256=%s\ndump fc_x: yes\noverall=%s\n" % (RAW_SHA, dumps),
                  "serial-raw.sha256": "%s  raw serial log\n" % RAW_SHA,
                  "deploy-manifest.txt": man,
                  "env.txt": "run_id=%s\nsuite=%s\nprofile=%s\nmutant=none\naccelerator=tcg\nmanifest_sha256=@@\n"
-                            % (run, suite, profile),
+                            "qemu_version=%s\nqemu_identity=PINNED sha256=%s version=%s\n"
+                            % (run, suite, profile, QEMU_VER, QEMU_SHA, QEMU_VER),
                  "commands.txt": "make: make %s\nqemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir "
                                  "docs/evidence/T-01b/runs --suite %s --timeout 1200\n" % (suite, suite)}
         keep = False
@@ -224,7 +230,11 @@ class TestRows(unittest.TestCase):
                  ("deploy-manifest.txt", "src_blob_mismatches=0", "src_blob_mismatches=1", "src_blob_mismatches=1"),
                  ("serial.log", "matches manifest: yes", "matches manifest: no", "matches manifest: no"),
                  ("result.txt", "stopped_by=guest", "stopped_by=killed", "stopped_by=killed"),
-                 ("env.txt", "accelerator=tcg", "accelerator=kvm", "accelerator=kvm"))
+                 ("env.txt", "accelerator=tcg", "accelerator=kvm", "accelerator=kvm"),
+                 # T-01b scope 4: a run of an unpinned or differently pinned QEMU gives no row
+                 ("env.txt", "qemu_identity=PINNED", "qemu_identity=UNPINNED-TEST", "qemu_identity=UNPINNED-TEST"),
+                 ("env.txt", "sha256=" + QEMU_SHA, "sha256=" + "0" * 64, "the lock pins"),
+                 ("result.txt", "qemu_binary_after=OK", "qemu_binary_after=CHANGED", "qemu_binary_after=CHANGED"))
         for name, old, new, needle in cases:
             with self.subTest(file=name, change=new):
                 if old is None:      # a stale manifest hash record: edit the manifest, keep the old records

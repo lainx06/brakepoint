@@ -33,7 +33,10 @@ agree with each other and with the folder name <suite>-<YYYYmmddTHHMMSSZ>:
   - the manifest lists at least one stage/bin binary, and each has exactly one condensed "dump ..." line in
     serial.log that says "matches manifest: yes" with the manifest's SHA-256; no dump line names another file;
   - the manifest's build stamp shows a clean tree (R21): git_modified_tracked_files=0, git_untracked_target_files=0,
-    src_blob_mismatches=0, stage_blob_mismatches=0 and src_blob_files of at least 1 (T-01b scope 1).
+    src_blob_mismatches=0, stage_blob_mismatches=0 and src_blob_files of at least 1 (T-01b scope 1);
+  - (T-01b scope 4, finding E-01) env.txt qemu_identity is "PINNED sha256=<h> version=<v>" with h and v equal to the
+    qemu-system-x86_64 line of locks_dir/host-tools.lock, qemu_version is v, and result.txt qemu_binary_after=OK.
+    A run made with a fake QEMU, even one pinned in some other lock, therefore can't count against the repo's lock.
 Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every features row taken from it.
 
 CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
@@ -222,8 +225,15 @@ def first_token(text):
     return parts[0] if parts else ""
 
 
+LOCK_QEMU_RE = re.compile(r"^qemu-system-x86_64 sha256=([0-9a-f]{64}) version=(.+)$")
+
+
 def read_locks(locks_dir):
-    return {"accel": (read_text(os.path.join(locks_dir, "accel")) or "").strip()}
+    qemu = [LOCK_QEMU_RE.match(l) for l in lines_of(read_text(os.path.join(locks_dir, "host-tools.lock")) or "")
+            if l.startswith("qemu-system-x86_64 ")]
+    return {"accel": (read_text(os.path.join(locks_dir, "accel")) or "").strip(),
+            "qemu": qemu[0].groups() if len(qemu) == 1 and qemu[0] else None,
+            "host_tools_lock": os.path.join(locks_dir, "host-tools.lock")}
 
 
 def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
@@ -275,6 +285,18 @@ def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
 
     if env.get("accelerator") != locks["accel"]:
         p.append("env.txt accelerator=%s, card lock says %s" % (env.get("accelerator"), locks["accel"]))
+    if locks["qemu"] is None:
+        p.append("%s has no single well-formed qemu-system-x86_64 line" % locks["host_tools_lock"])
+    else:
+        want = "PINNED sha256=%s version=%s" % locks["qemu"]
+        if env.get("qemu_identity") != want:
+            p.append("env.txt qemu_identity=%s, the lock pins sha256=%s version=%s (T-01b scope 4)"
+                     % ((env.get("qemu_identity"),) + locks["qemu"]))
+        if env.get("qemu_version") != locks["qemu"][1]:
+            p.append("env.txt qemu_version=%s, the lock pins %s" % (env.get("qemu_version"), locks["qemu"][1]))
+    if result.get("qemu_binary_after") != "OK":
+        p.append("result.txt qemu_binary_after=%s (OK needed: the QEMU that ran must still be the pinned one)"
+                 % result.get("qemu_binary_after"))
 
     if result.get("status") != "COMPLETE":
         p.append("result.txt status=%s (not COMPLETE)" % result.get("status"))

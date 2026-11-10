@@ -1,0 +1,16 @@
+commit: 008089b1484917478e9b8e270bee071d312cf0ee
+sha256 e2321ee39c40445bfd7fe679c2b4f6fbd808fb10f31d25c9b633554453d7a6c8  host/qemu-run.sh
+sha256 d7b0ffbbb235c70c6e41735ee1648927efcf324e73797e40250ccc1f7d7cf74a  docs/evidence/T-01/host-tools.lock
+=== step 1: Codex's E-01 command
+scratch lock: the real host-tools.lock
+qemu-run: qemu-system-x86_64 (~/dev/crashlab/build/redgreen/new/build/tmptj379tpu/bin/qemu-system-x86_64) sha256 19e7b46b941382a513114eb953c3b56a8ca298d60edb0cb53133ebe64532e519 does not match docs/evidence/T-01/host-tools.lock (8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854)
+runner_exit=1
+no evidence folder: True
+fake qemu executions: 0
+=== step 2: a run made with a pinned fake, checked against the real lock
+scratch run (lock pins the fake): exit=0 status=COMPLETE
+qemu_identity=PINNED sha256=19e7b46b941382a513114eb953c3b56a8ca298d60edb0cb53133ebe64532e519 version=QEMU emulator version FAKE (test stand-in)
+evidence.py check-run against the real lock: exit=1
+  - env.txt qemu_identity=PINNED sha256=19e7b46b941382a513114eb953c3b56a8ca298d60edb0cb53133ebe64532e519 version=QEMU emulator version FAKE (test stand-in), the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+FAIL run=boot-test-20261110T182515Z (8 problem(s))
+clean after: yes

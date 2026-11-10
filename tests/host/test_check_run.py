@@ -22,9 +22,9 @@ def files(hello="hello from crashlab: QNX localhost 8.0.0 x86_64", rc=0):
            "=== CRASHLAB END hello rc=%d\r\n=== CRASHLAB DONE rc=%d\r\n" % (BIN, hello, rc, rc))
     return {"deploy-manifest.txt": man, "deploy-manifest.sha256": msha + "\n",
             "env.txt": "run_id=%s\nsuite=boot-test\nprofile=hello\nmutant=none\naccelerator=tcg\nmanifest_sha256=%s\n"
-                       % (RUN, msha),
+                       "qemu_version=V\nqemu_identity=PINNED sha256=%s version=V\n" % (RUN, msha, "6" * 64),
             "commands.txt": "make: make boot-test\nqemu-run: host/qemu-run.sh --suite boot-test --timeout 600\n",
-            "result.txt": "status=COMPLETE\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\n",
+            "result.txt": "status=COMPLETE\nstopped_by=guest\nqemu_exit=0\ndump_check_rc=0\nqemu_binary_after=OK\n",
             "dumps.txt": "raw_serial_log_sha256=%s\noverall=OK\n" % RAW, "serial-raw.sha256": RAW + "  raw\n",
             "serial.log": log}
 
@@ -34,6 +34,8 @@ def check(fs):
         os.makedirs(os.path.join(d, "locks"))
         with open(os.path.join(d, "locks", "accel"), "w") as f:
             f.write("tcg\n")
+        with open(os.path.join(d, "locks", "host-tools.lock"), "w") as f:
+            f.write("qemu-system-x86_64 sha256=%s version=V\n" % ("6" * 64))
         run = os.path.join(d, RUN)
         os.makedirs(run)
         for name, text in fs.items():
