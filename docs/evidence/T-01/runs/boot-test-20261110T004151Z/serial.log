@@ -1,0 +1,43 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+=== CRASHLAB BEGIN env
+uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+profile: hello
+kernel (pid 1, from pidin -p 1 arg):
+     pid Arguments
+       1 procnto-smp-instr -mr -d 0777 -u 0777 
+procnto files in /proc/boot:
+procnto-smp-instr
+pidin info:
+CPU:X86_64 Release:8.0.0  FreeMem:882MB/1023MB BootTime:Nov 10 00:41:51 UTC 2026
+Processes: 19, Threads: 95
+Processor1: 686 AMD 686 F6M6S3 4114MHz FPU 
+Processor2: 686 AMD 686 F6M6S3 4114MHz FPU 
+=== CRASHLAB END env rc=0
+dump /data/crashlab/bin/hello: 11776 B, sha256 f8aa0d9f4a96a04386ee92eb249de6555eaf104c146a3f660c3fd3ce4a036a87, matches manifest: yes
+=== CRASHLAB BEGIN hello
+hello from crashlab: QNX 8.0.0 x86pc
+=== CRASHLAB END hello rc=0
+=== CRASHLAB DONE rc=0
+
+# 

@@ -1,0 +1,20 @@
+profile=hello
+mutant=none
+git_commit=be58aae004176c3cfb9bb847a430c8be25f757f9
+git_modified_tracked_files=0
+git_untracked_target_files=0
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
+mkqnximage_cmd=cd build/image && mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none
+# sha256, paths relative to build/image/
+f8aa0d9f4a96a04386ee92eb249de6555eaf104c146a3f660c3fd3ce4a036a87  stage/bin/hello
+fae542ee621a1b266855128fff6880161ffe74bc08727674e262bfee528072a8  stage/autorun.sh
+5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  stage/profile
+1f4e908db06b1f790a7ca79bdc0ba83fe8b06b510e3177c587809d9970d5724f  local/snippets/data_files.custom
+7ee32f3096d77e1dafc554cb2c8c9ac01734518455dcc60d276d047fd4c2d30e  local/snippets/ifs_files.custom
+ecc8c0e321c38dfcc3d944ef4dc2e6700da4091046210afe5018bf6d6b3dbae1  local/snippets/ifs_start.custom
+cb6d1a48c8f90f823f1f0bdf88d9f2b68fc97edb011812697ccf999d36a6cbaf  local/snippets/post_start.custom
+3e91d4aeb39342b9a918df95ec12344d2c8d74088ebeb65f2c3d00c53cb1ff52  local/snippets/profile.custom
+59178699a35cd83dccabcf2f135408e1ce5e2ad6436b8510b7c6873e2023ec7d  local/snippets/system_files.custom
+e90d7917ee271203f8a1c3f1d731a5b2188b52ee4dd5f50c79820fa2c20e18d1  output/ifs.bin
+d1654ec656178aa16fd08b9fc66a1a256e469d845426c9e21adfba1bfbec1550  output/disk-qemu.vmdk
+70d26babf044c4476101ea2212d8b670af5c0a5d4ec3638ef54c3510f80e5c8d  output/disk-qemu
