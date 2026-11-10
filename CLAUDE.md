@@ -58,3 +58,4 @@
 - 2026-11-10 (T-01 M5): every condition a check claims to test (in comments or docs) must be in its PASS expression; show that condition failing once.
 - 2026-11-10 (T-01 M5): in enforcing mode, secpol_get_type_name() returned NULL with a NULL handle; secpol_open(NULL, SECPOL_USE_AS_DEFAULT) first.
 - 2026-11-10 (T-01b): serial logs keep CRLF line ends; strip the trailing \r before matching lines.
+- 2026-11-10 (T-01b): acceptance scripts must check the runs the card names, not count every folder; the owner adds a card-close run.
