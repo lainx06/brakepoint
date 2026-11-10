@@ -1,0 +1,27 @@
+profile=features
+mutant=none
+git_commit=e42eb27bb0e2f4b578940dbaa987866f2b81087c
+git_modified_tracked_files=0
+git_untracked_target_files=0
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
+mkqnximage_cmd=cd build/image && mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none
+# sha256, paths relative to build/image/
+f2b2f4eedd4dc0f2a839133dfd47cd31f1c68c08cd2f7f131e4ecb22dff2db3a  stage/bin/fc_disconnect
+15c3bdb034ecd4fd957f300738929808646b813f90d0f2cbcaea25a3a7cf4395  stage/bin/fc_msgpass
+bc8831f5caaf85073491176fdaf4fa09aed140f26cb4789df3ee0a1692c90579  stage/bin/fc_prio
+61a3e6e5342e0a891c3f711c35b85ad14699ae40702f291666def9225e2a07eb  stage/bin/fc_procdeath
+ce61b521b0ec7476df9d9a717501b0d2f70f727e4d1e54d9c8dd76d96b355a61  stage/bin/fc_resmgr
+aeeb611fd3ce4e3525d19c786d58489adb57ca5b34aee199ad2ea6d2f294784d  stage/bin/fc_sigstop
+6077b7c24a3d73bf78e8de3df01f5fd966fb1b7901999173002051d117d7a1b0  stage/bin/fc_timer
+f8aa0d9f4a96a04386ee92eb249de6555eaf104c146a3f660c3fd3ce4a036a87  stage/bin/hello
+bb7bd0bc937ebf7d8ba38ebf51e9e1dd0e786dc301a5ee83e819b7254ae5b25b  stage/autorun.sh
+2e1886f8927d358398c2909e45d92632b2eb0da89b70ea17359dcd9c2fa0b42f  stage/profile
+4f6421047ecaf8920bb9136cb3e4423280bfe438b4b9afe7aed1ddae37b2b126  local/snippets/data_files.custom
+7ee32f3096d77e1dafc554cb2c8c9ac01734518455dcc60d276d047fd4c2d30e  local/snippets/ifs_files.custom
+ecc8c0e321c38dfcc3d944ef4dc2e6700da4091046210afe5018bf6d6b3dbae1  local/snippets/ifs_start.custom
+cb6d1a48c8f90f823f1f0bdf88d9f2b68fc97edb011812697ccf999d36a6cbaf  local/snippets/post_start.custom
+3e91d4aeb39342b9a918df95ec12344d2c8d74088ebeb65f2c3d00c53cb1ff52  local/snippets/profile.custom
+59178699a35cd83dccabcf2f135408e1ce5e2ad6436b8510b7c6873e2023ec7d  local/snippets/system_files.custom
+89abd5def75caae7e3a44e40033d147b8c40f63f140cd193697d8ecf15c1fcfa  output/ifs.bin
+a65cba80127b4887853dcdd2e97cb7df9af79cc4278c703fd30e0cf8520747b8  output/disk-qemu.vmdk
+d67258b9deb06eebd5d7d66ee174240fc58bdba9f28da645fc6209d24eb96415  output/disk-qemu

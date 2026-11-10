@@ -1,0 +1,75 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+=== CRASHLAB BEGIN env
+uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+profile: features
+kernel (pid 1, from pidin -p 1 arg):
+     pid Arguments
+       1 procnto-smp-instr -mr -d 0777 -u 0777 
+procnto files in /proc/boot:
+procnto-smp-instr
+pidin info:
+CPU:X86_64 Release:8.0.0  FreeMem:877MB/1023MB BootTime:Nov 10 01:04:10 UTC 2026
+Processes: 19, Threads: 96
+Processor1: 686 AMD 686 F6M6S3 4046MHz FPU 
+Processor2: 686 AMD 686 F6M6S3 4046MHz FPU 
+=== CRASHLAB END env rc=0
+dump /data/crashlab/bin/fc_disconnect: 50512 B, sha256 f2b2f4eedd4dc0f2a839133dfd47cd31f1c68c08cd2f7f131e4ecb22dff2db3a, matches manifest: yes
+dump /data/crashlab/bin/fc_msgpass: 22152 B, sha256 15c3bdb034ecd4fd957f300738929808646b813f90d0f2cbcaea25a3a7cf4395, matches manifest: yes
+dump /data/crashlab/bin/fc_prio: 22952 B, sha256 bc8831f5caaf85073491176fdaf4fa09aed140f26cb4789df3ee0a1692c90579, matches manifest: yes
+dump /data/crashlab/bin/fc_procdeath: 23784 B, sha256 61a3e6e5342e0a891c3f711c35b85ad14699ae40702f291666def9225e2a07eb, matches manifest: yes
+dump /data/crashlab/bin/fc_resmgr: 42416 B, sha256 ce61b521b0ec7476df9d9a717501b0d2f70f727e4d1e54d9c8dd76d96b355a61, matches manifest: yes
+dump /data/crashlab/bin/fc_sigstop: 20976 B, sha256 aeeb611fd3ce4e3525d19c786d58489adb57ca5b34aee199ad2ea6d2f294784d, matches manifest: yes
+dump /data/crashlab/bin/fc_timer: 23576 B, sha256 6077b7c24a3d73bf78e8de3df01f5fd966fb1b7901999173002051d117d7a1b0, matches manifest: yes
+dump /data/crashlab/bin/hello: 11776 B, sha256 f8aa0d9f4a96a04386ee92eb249de6555eaf104c146a3f660c3fd3ce4a036a87, matches manifest: yes
+=== CRASHLAB BEGIN fc_resmgr
+FEATURE resmgr PASS reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22
+=== CRASHLAB END fc_resmgr rc=0
+=== CRASHLAB BEGIN fc_msgpass
+FEATURE msgpass PASS reason=reply_and_pulse_match reply_ok=yes pulse_rcvid=0 pulse_code=1(expected=1) pulse_value=12345(expected=12345) send_roundtrip_us=1371.0 server_errno=0
+=== CRASHLAB END fc_msgpass rc=0
+=== CRASHLAB BEGIN fc_prio
+FEATURE prio_inherit PASS reason=inherits_by_default_fixed_when_flagged server_assigned=10 client=30 default_channel_running_prio=30(expected=30) fixed_priority_channel_running_prio=10(expected=10) before_receive_a=10 before_receive_b=10 assigned_on_a=30 assigned_on_b=10 server_errno=0
+=== CRASHLAB END fc_prio rc=0
+=== CRASHLAB BEGIN fc_disconnect
+FEATURE disconnect PASS reason=both_notified_within_1s raw_channel_pulse_us=927.6 raw_detail=ok raw_errno=0 resmgr_close_ocb_us=761.3 resmgr_detail=ok resmgr_errno=0 close_ocb_info_pid=495636 killed_child_pid=495636
+=== CRASHLAB END fc_disconnect rc=0
+=== CRASHLAB BEGIN fc_procdeath
+progress start
+progress channel_ready
+progress registered
+progress notify_armed_child_forked
+progress child_killed
+progress waits_done
+FEATURE procmgr_death PASS reason=pulse_value_is_dying_pid child_pid=507924 delivered=before_reap pulse_code=2(expected=2) pulse_value=507924 kill_to_pulse_us=1506.6 other_pulses=0 registration=MsgRegisterEvent(SYSMGR_COID)+SIGEV_MAKE_UPDATEABLE
+progress deregistered
+=== CRASHLAB END fc_procdeath rc=0
+=== CRASHLAB BEGIN fc_sigstop
+FEATURE sigstop PASS reason=stops_and_resumes count_running_200ms=101 count_stopped_200ms=0 count_resumed_200ms=101 waitpid_stopped=yes stop_signal=23
+=== CRASHLAB END fc_sigstop rc=0
+=== CRASHLAB BEGIN fc_timer
+FEATURE fifo_timer_10ms PASS reason=fifo20_all_500_median_within_0.5ms fifo_readback=SCHED_FIFO/20 policy=1 prio=20 periods=500/500 median_us=10009.0 min_us=9588.4 p99_us=10331.1 max_us=10393.1 clockperiod_ns=1000000 clock_getres_ns=1000000
+=== CRASHLAB END fc_timer rc=0
+=== CRASHLAB DONE rc=0
+
+# 
