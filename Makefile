@@ -49,8 +49,13 @@ MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none
 
 RUN := host/qemu-run.sh --mode headless --accel $(ACCEL)
 
-.PHONY: help check-prereqs require-qnx target image deploy boot-test features target-test trace secpol qemu \
-        host-test a5-check a6-check clean
+# T-01b scope 1 (E-02): every git call names this repository explicitly, and only after host/src_stamp.py
+# check-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
+GIT      := git -C "$(CURDIR)"
+STAMP_PY := python3 -I host/src_stamp.py
+
+.PHONY: help check-prereqs require-qnx git-guard target image deploy boot-test features target-test trace secpol \
+        qemu host-test a5-check a6-check clean
 
 help:
 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features target-test"
@@ -75,23 +80,39 @@ require-qnx:
 	command -v $(QCC) >/dev/null || { echo "qcc not on PATH"; exit 1; }
 	command -v mkqnximage >/dev/null || { echo "mkqnximage not on PATH"; exit 1; }
 
+# T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
+git-guard:
+	@$(STAMP_PY) check-env "$(CURDIR)"
+
 # Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
 # MUTANT=mN (R13, R16): build from a copy of a clean target/ with docs/evidence/T-01/mutants/mN.patch applied.
-target: require-qnx
+# T-01b scope 1: the stamp records the git blob of every file under the compiled tree (src_stamp.py tree), taken
+# before and after compiling; the build is refused if the two differ. For a mutant, the copy must equal HEAD's
+# target/ before the patch, and the patch file must equal HEAD's blob.
+target: require-qnx git-guard
 	@src=target
 	rm -rf $(BUILD)/target $(BUILD)/mutants
 	mkdir -p $(BIN)
+	patch_blob=none
 	if [ -n "$(MUTANT)" ]; then
 	  case " $(MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "MUTANT must be one of: $(MUTANTS)"; exit 1;; esac
 	  patch_file=$(EVIDENCE)/mutants/$(MUTANT).patch
 	  [ -s "$$patch_file" ] || { echo "missing or empty $$patch_file"; exit 1; }
-	  git diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
-	  [ -z "$$(git ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
+	  $(GIT) diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
+	  [ -z "$$($(GIT) ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
+	  $(STAMP_PY) staged "$(CURDIR)" "$$patch_file=$$patch_file" > $(BUILD)/target/patch-blob.txt
+	  grep -qx 'stage_blob_mismatches=0' $(BUILD)/target/patch-blob.txt \
+	    || { echo "$$patch_file differs from HEAD's blob; commit it first (R16)"; exit 1; }
+	  patch_blob=$$(awk '$$1 == "stage_blob" {print $$2}' $(BUILD)/target/patch-blob.txt)
 	  mkdir -p $(BUILD)/mutants/$(MUTANT)
 	  cp -a target $(BUILD)/mutants/$(MUTANT)/target
+	  $(STAMP_PY) tree "$(CURDIR)" target/ --dir $(BUILD)/mutants/$(MUTANT)/target > $(BUILD)/target/src-prepatch.txt
+	  grep -qx 'src_blob_mismatches=0' $(BUILD)/target/src-prepatch.txt \
+	    || { echo "the copy of target/ differs from HEAD before the patch (see $(BUILD)/target/src-prepatch.txt)"; exit 1; }
 	  patch -p1 --batch --forward -d $(BUILD)/mutants/$(MUTANT) < "$$patch_file"
 	  src=$(BUILD)/mutants/$(MUTANT)/target
 	fi
+	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-before.txt
 	n=0
 	for g in $(GROUPS); do
 	  for c in "$$src/$$g"/*.c; do
@@ -103,21 +124,35 @@ target: require-qnx
 	  done
 	done
 	[ "$$n" -gt 0 ] || { echo "no target sources found under $$src"; exit 1; }
+	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-after.txt
+	cmp -s $(BUILD)/target/src-before.txt $(BUILD)/target/src-after.txt \
+	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
 	{
 	  echo "mutant=$(or $(MUTANT),none)"
-	  echo "git_commit=$$(git rev-parse HEAD)"
-	  echo "git_modified_tracked_files=$$(git status --porcelain --untracked-files=no | wc -l)"
-	  echo "git_untracked_target_files=$$(git ls-files --others --exclude-standard -- target/ | wc -l)"
+	  echo "git_commit=$$($(GIT) rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$($(GIT) status --porcelain --untracked-files=no | wc -l)"
+	  echo "git_untracked_target_files=$$($(GIT) ls-files --others --exclude-standard -- target/ | wc -l)"
+	  echo "mutant_patch_blob=$$patch_blob"
+	  if [ -n "$(MUTANT)" ]; then
+	    # src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+	    # files the patch changed.
+	    cat $(BUILD)/target/src-prepatch.txt
+	    awk '$$1 == "src_blob" && $$4 != "ok" {print "mutant_" $$0}' $(BUILD)/target/src-before.txt
+	  else
+	    cat $(BUILD)/target/src-before.txt
+	  fi
 	} > $(STAMP)
 	echo "built $$n program(s) from $$src; stamp:"
-	cat $(STAMP)
+	grep -v '^src_blob .* ok$$' $(STAMP)
 
 # Rebuild the QNX image from an empty build/image/ for one PROFILE, then write the deploy manifest.
-image: require-qnx
+# T-01b scope 1: the files staged from the repo (autorun.sh, post_start.custom, policy.txt) are hashed as staged and
+# compared with HEAD's blobs (stage_blob lines and stage_blob_mismatches in the manifest).
+image: require-qnx git-guard
 	@case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
 	ls $(BIN)/* >/dev/null 2>&1 || { echo "no binaries in $(BIN); run make target first"; exit 1; }
 	[ -s $(STAMP) ] || { echo "missing $(STAMP); run make target first (R20)"; exit 1; }
-	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$(git rev-parse HEAD)" ] \
+	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
 	  || { echo "binaries were built at a different commit than HEAD; run make target again (R20)"; exit 1; }
 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
 	rm -rf $(IMAGE_DIR) $(MANIFEST)
@@ -154,11 +189,16 @@ image: require-qnx
 	# Fix a: the .vmdk is a descriptor; hash the disk data file(s) it names as well.
 	extents=$$(cd $(IMAGE_DIR) && python3 -I ../../host/vmdk_extents.py output/disk-qemu.vmdk)
 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
+	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
+	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
+	( cd $(IMAGE_DIR) && python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
 	{
 	  echo "profile=$(PROFILE)"
 	  cat $(STAMP)
 	  echo "qcc_flags=$(QCCFLAGS)"
 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
+	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
+	  cat $(BUILD)/stage-blobs.txt
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
 	      local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )

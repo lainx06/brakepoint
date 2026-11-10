@@ -1,6 +1,25 @@
 # T-01b plan (builder, Opus 5.5 / xhigh)
 
-Status: posted 2026-11-10, waiting for the lead's OK. No code written yet. Base `3007b6d`. HEAD `900bfe6` adds only
+Status: approved by the lead 2026-11-10 (review of `74f910d`) with ruling R28 below. Work: commits 1-7 of §4 in the
+sandbox, then stop for the lead's review of `review-r1-r26.diff` and `motor_test-T06-T08.patch`. No unsandboxed run
+before that review.
+
+## Rulings received
+Recorded verbatim as relayed by the owner.
+
+R28 (lead, 2026-11-10):
+Q1 No test-only QEMU skip variable; the tests pin the fake in their scratch lock (stricter than the card).
+Q2 safe.directory accepted as git's literal key name; never in user-facing text.
+Q3 F5: T-02 corrects the contract text (seq is 0 when a command is rejected before its payload is read). T-01b does not check seq.
+Q4 Keep all recommended extras (tool provenance check, #!/bin/bash, a6 output to build/, A5 content item, one-DONE rule). The provenance refusal message must name the tool and the reason (owned or writable by the invoking user).
+Q5 Locks stay in docs/evidence/T-01/ for this card; T-02 moves them to a card-independent folder.
+Section 8 (unpinned Makefile tool lookups) is accepted as out of scope; it goes on the Gate A list.
+If an escalation to Fable meets a refusal, stay on Opus xhigh and report it; never reword to get around it.
+
+Go: commits 1-7 per plan §4 (sandbox only, make host-test passing before each, files staged by explicit path). Stop after commit 7 (the review package) and give me its hash. No unsandboxed run until the lead reviews review-r1-r26.diff and motor_test-T06-T08.patch.
+
+## Plan as posted (74f910d)
+Base `3007b6d`. HEAD `900bfe6` adds only
 `docs/evidence/T-01/breaker/BREAKER-T01.md` and `docs/tasks/T-01b.md` (`git diff --stat 3007b6d 900bfe6`), so the
 host and target code at HEAD is the code at `3007b6d`. Baseline: `make host-test` → `host-test: PASS (117 tests, 0 skipped)`.
 

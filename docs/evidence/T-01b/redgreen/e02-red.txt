@@ -1,0 +1,24 @@
+commit: 3007b6d6d00c43cca352189fe53f97434e39a18a
+sha256 43d0cecb0683543327319bb57a9cbaad077971fb6ebc00a24cb8a4d9037bd132  Makefile
+sha256 b5bea7def6f72e76c3b30061e588e982ddef8c95ae4f621ee05f8916654dfe98  host/a5-check.sh
+=== a: make target with GIT_WORK_TREE redirected to a clean checkout
+real tree:  M target/hello/hello.c
+make_target_exit=0
+stamp: mutant=none
+stamp: git_commit=3007b6d6d00c43cca352189fe53f97434e39a18a
+stamp: git_modified_tracked_files=0
+stamp: git_untracked_target_files=0
+sentinel_in_built_artifact=1
+=== b: host/a5-check.sh with GIT_WORK_TREE redirected, real accel file emptied
+real tree:  M docs/evidence/T-01/accel
+a5_exit=0
+PASS  git status --porcelain is empty
+A5 PASS
+=== c: hello.c assume-unchanged and edited; no git variables
+git status --porcelain lines: 0
+make_target_exit=0
+stamp: git_commit=3007b6d6d00c43cca352189fe53f97434e39a18a
+stamp: git_modified_tracked_files=0
+stamp: git_untracked_target_files=0
+sentinel_in_built_artifact=1
+clean after: yes
