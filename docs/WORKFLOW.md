@@ -9,7 +9,8 @@ CONTEXT.md wins on scope; this file wins on process.
 | Lead | Claude in the claude.ai Project | Architecture, task cards with binary acceptance, triage of every report and review, rulings | Writes product code; moves a verdict (owner only) |
 | Builder | Claude Code in WSL (VS Code terminal inside tmux), sandboxed | One card per fresh session; plan first, then build; reports with evidence | Pushes, uses sudo, reads secrets, edits `.claude/`, `CLAUDE.md` or `tests/baseline/` |
 | Breaker | Codex, run by the owner against a throwaway clone | Adversarial attacks at the end of cards that touch the checker, the runner or the device contract; Gate A and Gate B | Edits the real repo |
-| Doc reviewers | Gemini, ChatGPT | Outside reviews of strategy, the README, the video script and on-screen text | Drive changes without the lead fact-checking them |
+| Top-issues reviewer | Gemini (the owner's "Argon" setting), run by the owner | Reads named files at the checkpoints below and returns the top 10 issues, ranked | Drives changes without the lead fact-checking them |
+| Claims reviewers | Gemini and Codex (read-only, no code changes) | Check the README, video script and on-screen text against the evidence | Drive changes without the lead fact-checking them |
 
 ## The loop for every card
 1. The lead writes the card; the owner approves it and commits it (`lead: <summary>`).
@@ -54,11 +55,28 @@ Rules:
 ## Review gates
 | Gate | When | Who | Scope |
 |---|---|---|---|
-| A | Nov 29 (end of week 3) | Codex | Trust boundaries: checker independence, device contract, fault injection, secpol |
-| Claims | Dec 6 | Gemini + ChatGPT | README, video script, on-screen text: every claim matched to evidence |
-| B | Dec 10 | Codex | Release: clean clone builds and runs from the README; baseline matches; no secrets |
+| Top-issues: T-02 plan | When the T-02 plan is committed, in parallel with the lead's review | Gemini | Contract v2, physics formulas, scenario and trace formats |
+| Codex round: T-02 | End of T-02 | Codex | `simd`, contract v2, lidar, replay, the evidence chain |
+| Codex round: T-03 | End of T-03 | Codex | Runner, fault injection, controller isolation, baseline gate |
+| Top-issues: T-04 plan | When the checker plan is committed | Gemini | Checker design: independence, missing evidence, thresholds |
+| Codex round: T-04 | End of T-04 | Codex | The checker |
+| A | Nov 29 at the latest (end of week 3) | Codex, plus Gemini top-issues over the README and architecture docs | Trust boundaries: checker independence, device contract, fault injection, secpol; the open Gate A list |
+| Claims | Dec 6 at the latest | Gemini + Codex (read-only) | README, video script, on-screen text: every claim matched to evidence, plain English, no banned words |
+| B | Dec 10 at the latest | Codex | Release: clean clone builds and runs from the README; baseline matches; no secrets |
 
-## Baseline gate (built in T-02)
+Gates may run earlier when cards finish early; the dates are the latest acceptable.
+
+### How a review round runs
+- **Codex:** a throwaway clone at the reviewed commit, inside Linux (`~/breaker/<card>`), Codex started in that folder
+  in its workspace-write sandbox mode, Daybreak Blue at xhigh effort, the report written inside the clone. Writes
+  outside the clone are refused.
+- **Gemini top-issues:** the owner gives Gemini only the files the lead names (from the mirror folder), with the lead's
+  prompt: the top 10 issues, ranked by how much each would hurt the entry, each with file and line, what is wrong,
+  and why it matters; no style comments.
+- **Every finding** comes back to the lead, who checks it against the code and docs before anything reaches the
+  builder. Only confirmed findings count. A reviewer's suggestion is never pasted to the builder directly.
+
+## Baseline gate (built in T-03; lead ruling R31e)
 `tests/baseline/verdicts.json` holds the expected verdict for every controller × scenario. Only the owner writes it.
 A script fails on any verdict moving toward PASS, any removed or renamed test, or any changed scenario or threshold
 file, until the owner regenerates the baseline. The script runs from outside what it checks.
@@ -132,3 +150,4 @@ The owner's first step: <one line>
 - Write rulings into files; long sessions get compacted.
 - Commit evidence before stopping; shut WSL down cleanly.
 - Fact-check every reviewer claim (one invented a reference; Gemini got a QNX flag backwards on this project).
+- Run Codex inside its clone with writes limited to it (T-01: it wrote its report into the real repo).
