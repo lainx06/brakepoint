@@ -58,7 +58,7 @@ case "$PROFILE" in
         ;;
     secpol)
         # Step 5: security policy check (secpol profile image only, R8). In open mode (policy generation) the
-        # generated rules are printed afterwards, between non-DUMP markers, to build the secure-mode policy.
+        # generated rules are printed afterwards, between non-DUMP markers, to build the enforcing-mode policy.
         echo "=== CRASHLAB BEGIN fc_secpol"
         "$D/bin/fc_secpol"
         rc=$?

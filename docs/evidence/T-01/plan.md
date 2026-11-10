@@ -418,8 +418,8 @@ commit message says so.
 - `LICENSE` exists, first line `MIT License`, contains the R11 copyright line.
 - `git check-ignore -q build/x` succeeds; `git ls-files build/` is empty; no tracked `ifs.bin`, `*.ifs`, `*.vmdk`,
   `*.img`.
-- No absolute paths or user names: `git ls-files -z | xargs -0 grep -nI` for `/home/`, `/Users/`, `C:\Users`, the
-  current `$HOME`, the current login name (`id -un`, whole word) and the git config e-mail. Values are read at run time
+- No absolute paths or user names: `git ls-files -z | xargs -0 grep -nI` for the Linux, macOS and Windows home-folder
+  prefixes (the literal patterns live only in `host/a5-check.sh`, which excludes itself), the current `$HOME`, the current login name (`id -un`, whole word) and the git config e-mail. Values are read at run time
   and not written into the repo. LICENSE is exempt only for the R11 holder name.
 - No SDP file committed: SHA-256 of every tracked file compared with every SDP file of the same size under
   `$QNX_HOST` and `$QNX_TARGET`; any match is FAIL.

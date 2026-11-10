@@ -1,4 +1,5 @@
-"""host/features_table.py: one row per check; missing or inconsistent evidence is INCONCLUSIVE, never PASS."""
+"""host/features_table.py: one row per check, each from the run whose profile matches; missing or inconsistent
+evidence is INCONCLUSIVE, never PASS."""
 
 import os
 import subprocess
@@ -11,7 +12,9 @@ SCRIPT = os.path.join(HOST_DIR, "features_table.py")
 sys.path.insert(0, HOST_DIR)
 import features_table  # noqa: E402
 
-PROGS = [(p, fid) for p, fid, _, _ in features_table.CHECKS]
+PROFILES = sorted({c[4] for c in features_table.CHECKS})
+PROGS = {pr: [(c[0], c[1]) for c in features_table.CHECKS if c[4] == pr] for pr in PROFILES}
+FEAT = PROGS["features"]
 
 
 def section(prog, fid, verdict="PASS", rc=None, extra="k=v", feature_lines=1, ended=True):
@@ -24,126 +27,164 @@ def section(prog, fid, verdict="PASS", rc=None, extra="k=v", feature_lines=1, en
     return s
 
 
-class RunDir:
-    def __init__(self, log, status="COMPLETE", dumps="OK"):
-        self._t = tempfile.TemporaryDirectory()
-        self.path = os.path.join(self._t.name, "features-20261110T000000Z")
-        os.makedirs(self.path)
-        self.put("serial.log", log)
-        self.put("result.txt", "status=%s\nreason=x\n" % status)
-        self.put("dumps.txt", "raw_serial_log_sha256=00\noverall=%s\n" % dumps)
-        self.put("deploy-manifest.txt", "profile=features\nmutant=none\n")
-        self.put("deploy-manifest.sha256", "abcdef0123456789" + "0" * 48 + "\n")
+def all_pass_log(profile="features"):
+    return "boot noise\r\n" + "".join(section(p, f) for p, f in PROGS[profile]) + "=== CRASHLAB DONE rc=0\r\n"
 
-    def put(self, name, text):
-        with open(os.path.join(self.path, name), "w", encoding="utf-8", newline="") as f:
-            f.write(text)
+
+class Runs:
+    """Temporary run folders; add() returns the folder path."""
+
+    def __init__(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.n = 0
+
+    def add(self, log, profile="features", status="COMPLETE", dumps="OK"):
+        self.n += 1
+        path = os.path.join(self._t.name, "%s-20261110T00000%dZ" % (profile, self.n))
+        os.makedirs(path)
+        files = {"serial.log": log, "result.txt": "status=%s\nreason=x\n" % status,
+                 "dumps.txt": "raw_serial_log_sha256=00\noverall=%s\n" % dumps,
+                 "deploy-manifest.txt": "profile=%s\nmutant=none\n" % profile,
+                 "deploy-manifest.sha256": "abcdef0123456789" + "%048d" % self.n + "\n"}
+        for name, text in files.items():
+            with open(os.path.join(path, name), "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+        return path
 
     def close(self):
         self._t.cleanup()
 
 
-def all_pass_log():
-    return "boot noise\r\n" + "".join(section(p, fid) for p, fid in PROGS) + "=== CRASHLAB DONE rc=0\r\n"
-
-
 class TestRows(unittest.TestCase):
+    def setUp(self):
+        self.r = Runs()
+
+    def tearDown(self):
+        self.r.close()
+
+    def feature_rows(self, log, **kw):
+        rows = features_table.rows([self.r.add(log, **kw)])
+        return rows[:len(FEAT)]
+
     def verdicts(self, log, **kw):
-        d = RunDir(log, **kw)
-        try:
-            table, image, problem = features_table.rows(d.path)
-        finally:
-            d.close()
-        return [v for _, v, _, _ in table], [x for _, _, x, _ in table], image
+        rows = self.feature_rows(log, **kw)
+        return [r[1] for r in rows], [r[2] for r in rows]
 
     def test_all_pass(self):
-        v, detail, image = self.verdicts(all_pass_log())
-        self.assertEqual(v, ["PASS"] * len(PROGS))
-        self.assertEqual(detail[0], "reason=because k=v")
-        self.assertEqual(image, "profile features, manifest abcdef012345")
+        rows = self.feature_rows(all_pass_log())
+        self.assertEqual([r[1] for r in rows], ["PASS"] * len(FEAT))
+        self.assertEqual(rows[0][2], "reason=because k=v")
+        self.assertEqual(rows[0][5], "profile features, manifest abcdef012345")
 
     def test_fail_and_not_available_are_kept(self):
-        log = section(*PROGS[0], verdict="FAIL") + section(*PROGS[1], verdict="NOT_AVAILABLE") + \
-            "".join(section(p, f) for p, f in PROGS[2:])
-        v, _, _ = self.verdicts(log)
+        log = section(*FEAT[0], verdict="FAIL") + section(*FEAT[1], verdict="NOT_AVAILABLE") + \
+            "".join(section(p, f) for p, f in FEAT[2:])
+        v, _ = self.verdicts(log)
         self.assertEqual(v[:3], ["FAIL", "NOT_AVAILABLE", "PASS"])
 
     def test_missing_section_is_inconclusive(self):
-        log = "".join(section(p, f) for p, f in PROGS[1:])
-        v, detail, _ = self.verdicts(log)
+        v, detail = self.verdicts("".join(section(p, f) for p, f in FEAT[1:]))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("no complete BEGIN/END", detail[0])
 
     def test_unended_section_is_inconclusive(self):
-        log = section(*PROGS[0], ended=False)
-        v, _, _ = self.verdicts(log)
-        self.assertEqual(v, ["INCONCLUSIVE"] * len(PROGS))
+        v, _ = self.verdicts(section(*FEAT[0], ended=False))
+        self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
 
     def test_no_feature_line_is_inconclusive(self):
-        log = section(*PROGS[0], feature_lines=0) + "".join(section(p, f) for p, f in PROGS[1:])
-        v, detail, _ = self.verdicts(log)
+        v, detail = self.verdicts(section(*FEAT[0], feature_lines=0) + "".join(section(p, f) for p, f in FEAT[1:]))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("0 FEATURE lines", detail[0])
 
     def test_two_feature_lines_are_inconclusive(self):
-        log = section(*PROGS[0], feature_lines=2) + "".join(section(p, f) for p, f in PROGS[1:])
-        v, _, _ = self.verdicts(log)
+        v, _ = self.verdicts(section(*FEAT[0], feature_lines=2) + "".join(section(p, f) for p, f in FEAT[1:]))
         self.assertEqual(v[0], "INCONCLUSIVE")
 
     def test_wrong_id_is_inconclusive(self):
-        log = section(PROGS[0][0], "something_else") + "".join(section(p, f) for p, f in PROGS[1:])
-        v, detail, _ = self.verdicts(log)
+        v, detail = self.verdicts(section(FEAT[0][0], "something_else") + "".join(section(p, f) for p, f in FEAT[1:]))
         self.assertEqual(v[0], "INCONCLUSIVE")
-        self.assertIn("expected %s" % PROGS[0][1], detail[0])
+        self.assertIn("expected %s" % FEAT[0][1], detail[0])
 
     def test_pass_with_nonzero_exit_is_inconclusive(self):
-        log = section(*PROGS[0], verdict="PASS", rc=1) + "".join(section(p, f) for p, f in PROGS[1:])
-        v, detail, _ = self.verdicts(log)
+        v, detail = self.verdicts(section(*FEAT[0], verdict="PASS", rc=1) + "".join(section(p, f) for p, f in FEAT[1:]))
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("exit code 1", detail[0])
 
     def test_feature_line_outside_its_section_does_not_count(self):
-        log = "FEATURE %s PASS reason=stray\r\n" % PROGS[0][1] + "".join(section(p, f) for p, f in PROGS[1:])
-        v, _, _ = self.verdicts(log)
+        log = "FEATURE %s PASS reason=stray\r\n" % FEAT[0][1] + "".join(section(p, f) for p, f in FEAT[1:])
+        v, _ = self.verdicts(log)
         self.assertEqual(v[0], "INCONCLUSIVE")
 
-    def test_run_not_complete_makes_every_row_inconclusive(self):
-        v, detail, _ = self.verdicts(all_pass_log(), status="INCONCLUSIVE")
-        self.assertEqual(v, ["INCONCLUSIVE"] * len(PROGS))
+    def test_run_not_complete_makes_its_rows_inconclusive(self):
+        v, detail = self.verdicts(all_pass_log(), status="INCONCLUSIVE")
+        self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
         self.assertIn("run status INCONCLUSIVE", detail[0])
 
-    def test_dump_problem_makes_every_row_inconclusive(self):
-        v, _, _ = self.verdicts(all_pass_log(), dumps="PROBLEM")
-        self.assertEqual(v, ["INCONCLUSIVE"] * len(PROGS))
+    def test_dump_problem_makes_its_rows_inconclusive(self):
+        v, _ = self.verdicts(all_pass_log(), dumps="PROBLEM")
+        self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+
+    # several runs, one per profile (R8)
+    def test_each_row_comes_from_its_profile_run(self):
+        runs = [self.r.add(all_pass_log(pr), profile=pr) for pr in PROFILES]
+        rows = features_table.rows(runs)
+        self.assertEqual([r[1] for r in rows], ["PASS"] * len(features_table.CHECKS))
+        for (prog, fid, title, pages, profile), row in zip(features_table.CHECKS, rows):
+            self.assertTrue(row[4].startswith(profile + "-"), (fid, row[4]))
+            self.assertTrue(row[5].startswith("profile %s," % profile), (fid, row[5]))
+
+    def test_check_without_its_profile_run_is_not_run(self):
+        rows = features_table.rows([self.r.add(all_pass_log())])
+        for (prog, fid, title, pages, profile), row in zip(features_table.CHECKS, rows):
+            if profile != "features":
+                self.assertEqual(row[1], "INCONCLUSIVE")
+                self.assertIn("not run: no %s-profile run given" % profile, row[2])
+
+    def test_secpol_row_ignores_a_features_run_that_mentions_it(self):
+        sec_prog, sec_id = PROGS["secpol"][0]
+        log = all_pass_log() + section(sec_prog, sec_id)   # a secpol line in the wrong image must not count
+        rows = features_table.rows([self.r.add(log)])
+        row = [r for r, c in zip(rows, features_table.CHECKS) if c[1] == sec_id][0]
+        self.assertEqual(row[1], "INCONCLUSIVE")
+
+    def test_two_runs_with_one_profile_are_refused(self):
+        a, b = self.r.add(all_pass_log()), self.r.add(all_pass_log())
+        with self.assertRaises(ValueError):
+            features_table.rows([a, b])
 
 
 class TestCli(unittest.TestCase):
-    def run_cli(self, log, *extra):
-        d = RunDir(log)
-        try:
-            p = subprocess.run([sys.executable, "-I", SCRIPT, d.path, *extra], capture_output=True, text=True,
-                               timeout=30)
-        finally:
-            d.close()
-        return p
+    def setUp(self):
+        self.r = Runs()
 
-    def test_markdown_and_exit_0(self):
-        p = self.run_cli(all_pass_log(), "--pending", "secpol:M5")
+    def tearDown(self):
+        self.r.close()
+
+    def run_cli(self, dirs, *extra):
+        return subprocess.run([sys.executable, "-I", SCRIPT, *dirs, *extra], capture_output=True, text=True, timeout=30)
+
+    def test_markdown_and_exit_0_with_all_profiles(self):
+        dirs = [self.r.add(all_pass_log(pr), profile=pr) for pr in PROFILES]
+        p = self.run_cli(dirs, "--pending", "x:later")
         self.assertEqual(p.returncode, 0, p.stderr)
         lines = p.stdout.splitlines()
-        self.assertEqual(len(lines), 2 + len(PROGS) + 1)
+        self.assertEqual(len(lines), 2 + len(features_table.CHECKS) + 1)
         self.assertIn("| PASS |", lines[2])
-        self.assertIn("runs/features-20261110T000000Z", lines[2])
         self.assertIn("https://www.qnx.com/developers/docs/8.0/", lines[2])
-        self.assertEqual(lines[-1], "| secpol | not run yet | M5 | - | - |")
+        self.assertEqual(lines[-1], "| x | not run yet | later | - | - |")
 
-    def test_exit_3_when_any_row_inconclusive(self):
-        p = self.run_cli("".join(section(p, f) for p, f in PROGS[1:]))
+    def test_exit_3_when_a_profile_is_missing(self):
+        p = self.run_cli([self.r.add(all_pass_log())])
         self.assertEqual(p.returncode, 3)
 
-    def test_every_doc_link_is_on_www_qnx_com(self):
-        for _, _, _, pages in features_table.CHECKS:
-            for page in pages:
+    def test_exit_1_on_duplicate_profile(self):
+        p = self.run_cli([self.r.add(all_pass_log()), self.r.add(all_pass_log())])
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("two runs with profile features", p.stderr)
+
+    def test_every_doc_link_is_qnx_8_docs(self):
+        for check in features_table.CHECKS:
+            for page in check[3]:
                 self.assertTrue((features_table.DOCS + page).startswith("https://www.qnx.com/developers/docs/8.0/"))
 
 

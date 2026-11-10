@@ -10,11 +10,11 @@
  *                        errno, or with 200 if its own type name is not T (type readback failed).
  *
  * The orchestrator starts the server as type fc_guard_t and the client twice, as fc_allowed_t and fc_rogue_t, each
- * with `on -T <type>`. PASS needs: a policy in force (secure mode: no /dev/secpolgenerate), both clients read back
+ * with `on -T <type>`. PASS needs: a policy in force (enforcing mode: no /dev/secpolgenerate), both clients read back
  * the type they were launched as, fc_allowed_t's open succeeds and fc_rogue_t's open fails with EPERM.
  * In open mode (pass 1, policy generation) nothing is constrained, so no denial is expected: that run is FAIL by
  * this rule and is used only to record the rules the system needs.
- * Run 2 (first secure-mode run) printed PASS although every type name read back as "unknown": the readback was
+ * Run 2 (first enforcing-mode run) printed PASS although every type name read back as "unknown": the readback was
  * in the comment above but not in the code. Fixed: the readback is now part of the PASS rule (exit 200 above), and
  * each process prints diagnostics (type ID, secpol_open of the default policy file) to find why names failed.
  *
@@ -181,8 +181,8 @@ static int run_client(const char *type)
 
 static int orchestrate(void)
 {
-    int secure = access("/dev/secpolgenerate/policy", F_OK) != 0;
-    const char *mode = secure ? "policy_enforced" : "open_generation";
+    int enforced = access("/dev/secpolgenerate/policy", F_OK) != 0;
+    const char *mode = enforced ? "policy_enforced" : "open_generation";
     pid_t srv;
     int up = 0;
 
@@ -211,8 +211,8 @@ static int orchestrate(void)
     kill(srv, SIGTERM);
     waitpid(srv, NULL, 0);
     int readback_ok = allowed != TYPE_MISMATCH && rogue != TYPE_MISMATCH;
-    int ok = secure && readback_ok && allowed == 0 && rogue == EPERM;
-    const char *reason = !secure       ? "open_mode_records_rules_no_enforcement"
+    int ok = enforced && readback_ok && allowed == 0 && rogue == EPERM;
+    const char *reason = !enforced     ? "open_mode_records_rules_no_enforcement"
                          : !readback_ok ? "type_readback_failed"
                          : ok           ? "types_read_back_rogue_denied_allowed_permitted"
                                         : "unexpected_results";
