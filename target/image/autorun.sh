@@ -1,0 +1,56 @@
+#!/bin/sh
+# /data/crashlab/autorun.sh: runs once at the end of boot, as root, from the image's post_startup.sh
+# (local/snippets/post_start.custom). Output goes to the serial console, which host/qemu-run.sh records.
+#
+# 1. "env" section: uname -a, the profile, the running kernel (pid 1), the IFS's procnto files, pidin info.
+# 2. One od dump per deployed binary (ruling R22: the host condenses each to one summary line and checks its
+#    SHA-256 against the deploy manifest).
+# 3. The profile's programs, each between BEGIN/END markers with its exit status.
+# 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
+# Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
+
+D=/data/crashlab
+PROFILE=$(cat "$D/profile" 2>/dev/null)
+[ -n "$PROFILE" ] || PROFILE=missing
+
+echo "=== CRASHLAB BEGIN env"
+echo "uname -a: $(uname -a)"
+echo "profile: $PROFILE"
+echo "kernel (pid 1, from pidin -p 1 arg):"
+pidin -p 1 arg
+echo "procnto files in /proc/boot:"
+ls /proc/boot | grep procnto
+echo "pidin info:"
+pidin info
+echo "=== CRASHLAB END env rc=0"
+
+for f in "$D"/bin/*; do
+    [ -f "$f" ] || continue
+    n=${f##*/}
+    sz=$(wc -c < "$f")
+    sz=$((sz))
+    echo "=== CRASHLAB DUMP BEGIN $n $sz"
+    od -An -tx1 -v "$f"
+    echo "=== CRASHLAB DUMP END $n"
+done
+
+rc=0
+case "$PROFILE" in
+    none)
+        echo "autorun: profile none, nothing to run; console left up"
+        exit 0
+        ;;
+    hello)
+        echo "=== CRASHLAB BEGIN hello"
+        "$D/bin/hello"
+        rc=$?
+        echo "=== CRASHLAB END hello rc=$rc"
+        ;;
+    *)
+        echo "autorun: profile '$PROFILE' has no programs yet"
+        rc=2
+        ;;
+esac
+
+echo "=== CRASHLAB DONE rc=$rc"
+shutdown
