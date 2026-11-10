@@ -54,3 +54,4 @@
 - 2026-11-09: the lead reviews committed files only. Commit what you want reviewed, by explicit path.
 - 2026-11-09 (T-01 M1): check that an accelerator actually works (CPU flag, /proc/misc, or a QEMU probe), not only that its device file is readable.
 - 2026-11-09 (T-01 M1): hash every file an image refers to; a VMDK descriptor points at a separate data file.
+- 2026-11-10 (T-01 M2): a channel that another process must connect to cannot be _NTO_CHF_PRIVATE.
