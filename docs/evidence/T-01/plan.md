@@ -78,6 +78,15 @@ Lead review of 32d4c44: Makefile and host/qemu-run.sh approved for unsandboxed r
   matches manifest: yes|no" and record the SHA-256 of the raw log; the raw log stays in build/. Due before the first
   evidence commit.
 
+Lead review of 32d4c44..ff6036e: approved; run make boot-test. A1 is judged on the log, not on COMPLETE: it needs
+"hello from crashlab: QNX ..." and "=== CRASHLAB END hello rc=0" in the condensed serial.log, plus status=COMPLETE
+and dump check OK.
+
+- **R23** During M1 bring-up only, you may change MKQNXIMAGE_ARGS, the data_files/post_start snippet formats, and
+  autorun.sh without a lead review, provided each change is committed with host-test passing and listed in the
+  report. Any other change to Makefile recipe logic or to host/qemu-run.sh still needs the lead's review before the
+  next unsandboxed run. If the same error happens twice, stop and report (escalate per the card).
+
 ### How R17-R22 are implemented (builder)
 - R17: `env.txt` gets `sdp_version_owner`, `sdp_version_packages` (the gcc package's `buildversion`, path with `~`)
   and `sdp_version_tree` (base package). `autorun.sh` prints `uname -a` in every boot's `env` section.
