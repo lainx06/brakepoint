@@ -1,0 +1,35 @@
+diff --git a/Makefile b/Makefile
+index c9e1522..cfd2a89 100644
+--- a/Makefile
++++ b/Makefile
+@@ -50,6 +50,12 @@ FIXTURES  := target/tests/fixtures
+ GROUPS    := hello features sim tests
+ QCC       := qcc
+ QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
++# L2 (T-02 scope 9): the checkout's absolute path must not reach the binaries, so that a second clone in another folder
++# builds identical ones (the second-clone check). -ffile-prefix-map maps it to "." in the debug info and __FILE__.
++# The manifest records the flag with the placeholder <repo>: an absolute path there would break the manifest's hash
++# cross-check after the $HOME scrub (plan fact F7) and fail A5.
++PATHMAP        := -ffile-prefix-map=$(CURDIR)=.
++PATHMAP_RECORD := -ffile-prefix-map=<repo>=.
+ 
+ # R8: security policies only in the secpol profile image. M5 pass 1: open (policy generation); later passes: the
+ # enforcing mode. The value below is QNX's literal mkqnximage option value, kept as-is.
+@@ -140,7 +146,7 @@ target: require-qnx git-guard
+ 	    [ -e "$$c" ] || continue
+ 	    p=$$(basename "$$c" .c)
+ 	    echo "QCC $$c -> $(BIN)/$$p"
+-	    $(QCC) $(QCCFLAGS) -I"$$src/include" -o "$(BIN)/$$p" "$$c"
++	    $(QCC) $(QCCFLAGS) $(PATHMAP) -I"$$src/include" -o "$(BIN)/$$p" "$$c"
+ 	    n=$$((n + 1))
+ 	  done
+ 	done
+@@ -236,7 +242,7 @@ image: require-qnx git-guard
+ 	{
+ 	  echo "profile=$(PROFILE)"
+ 	  cat $(STAMP)
+-	  echo "qcc_flags=$(QCCFLAGS)"
++	  echo "qcc_flags=$(QCCFLAGS) $(PATHMAP_RECORD)"
+ 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
+ 	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
+ 	  cat $(BUILD)/stage-blobs.txt

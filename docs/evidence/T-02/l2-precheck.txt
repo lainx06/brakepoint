@@ -1,0 +1,12 @@
+# L2 pre-check in the sandbox (T-02 step 8): simd.c built by ntox86_64-gcc directly (qcc can't run here),
+# from two checkouts of HEAD at different absolute paths (git archive HEAD target), with the Makefile's other flags.
+# commands, from each checkout's root (<A> = .../a/crashlab, <B> = .../bb/deeper/crashlab, both under $TMPDIR):
+#   ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror [-ffile-prefix-map=<A or B>=.] -Itarget/include -o OUT target/sim/simd.c
+HEAD=8b2a3a569f843dfab2409b1e62ff27c998206138
+compiler=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+noflag: A=394e6ecff4f1d21186ade245aab85b98685356aca246f3a32e662a110aa6181a B=eb73416905ead5fdfbaee49af15556224e5aa04ad420ce2aff33da4f2e58d756 DIFFER
+flag: A=6328ce3c7eacd6c2a835ced9f0ad5257105d3226a330f7903927c6fe465ace34 B=6328ce3c7eacd6c2a835ced9f0ad5257105d3226a330f7903927c6fe465ace34 IDENTICAL
+build path inside the binary (strings | grep -c <A>): noflag=1 flag=0
+simd.c compile unit with the flag: GNU C11 12.2.0 -mtune=generic -march=x86-64 -g -O2 -std=gnu11 ; comp_dir .
+# GCC leaves -ffile-prefix-map out of DW_AT_producer, so the flag's own absolute value does not differ between paths.
+# UNVERIFIED until the unsandboxed builds (step 9/11): that qcc passes the flag to gcc unchanged.

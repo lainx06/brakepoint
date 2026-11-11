@@ -47,6 +47,11 @@ Builder notes on R33:
 - Commits: R33 changes to the committed docs, core, simd and host tests go into one commit after `c26a0da`, before
   step 4 (sim_test and fixtures), which is written with R33 in it.
 
+Sequencing as done (builder): steps 5 and 7 are one commit (`b7cb005`), because test_mutants.py checks the Makefile's
+mutant list and qemu-run's mutant suites, so the mutant port had to land with the suite change for make host-test to
+pass at every commit; the old motor sources were removed there too. The review package is
+`docs/evidence/T-02/review.md`.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
