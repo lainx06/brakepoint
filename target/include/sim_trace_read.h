@@ -1,0 +1,303 @@
+/*
+ * sim_test's reader of simd's plant trace (docs/trace-format.md) and of the fixtures' expected values (T-02).
+ * Portable C (stdio, stdlib, string only), written from the documents: it does not include sim_core.h or
+ * sim_scenario.h, so sim_test checks simd's output against the format, not against simd's own printer. The host
+ * compiles it too (tests/host/trace_read_host.c) and checks it on traces printed by the core (test_fixtures.py).
+ */
+#ifndef SIM_TRACE_READ_H
+#define SIM_TRACE_READ_H
+
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SIM_TR_TICK_NS 10000000LL   /* the nominal tick (docs/scenario-format.md) */
+#define SIM_TR_MAX_STALLS 64
+
+struct trow {
+    int64_t x;
+    int64_t v;
+    int cmd;
+    char state[16];
+    unsigned rt;
+    unsigned rr;
+    uint64_t rtk;
+    unsigned rv;
+    unsigned person;
+    unsigned contact;
+    uint64_t wall;
+};
+
+struct tev {
+    uint64_t tick;
+    int kind;                   /* 1 open, 2 close, 3 accept */
+    unsigned seq;
+    int v;
+};
+
+struct trace {
+    struct trow *rows;
+    size_t nrows;
+    struct tev *evs;
+    size_t nevs;
+    uint64_t stall_tick[SIM_TR_MAX_STALLS];
+    uint64_t stall_ns[SIM_TR_MAX_STALLS];
+    size_t nstall;
+    size_t ncontact;
+    uint64_t contact_tick;
+    char scenario[800];         /* the SCENARIO line, with a trailing space */
+    char *plant;                /* TRACE lines without wall_ns, each with "\n" */
+    size_t plant_len;
+    char *alog;                 /* WRITER and ACCEPT lines, each with "\n" (the accept log) */
+    size_t alog_len;
+    long long max_lateness;     /* largest (wall_k - wall_(k-1)) - 10 ms */
+};
+
+static inline void trace_free(struct trace *t)
+{
+    free(t->rows);
+    free(t->evs);
+    free(t->plant);
+    free(t->alog);
+    memset(t, 0, sizeof *t);
+}
+
+static inline int trace_append(char **buf, size_t *len, const char *s, size_t n)
+{
+    char *b = (char *)realloc(*buf, *len + n + 2);
+
+    if (b == NULL) {
+        return -1;
+    }
+    memcpy(b + *len, s, n);
+    b[*len + n] = '\n';
+    *len += n + 1;
+    b[*len] = '\0';
+    *buf = b;
+    return 0;
+}
+
+/*
+ * Parse one simd section held in buf[0 .. len) (modified in place: line ends become NULs). Every line must have the
+ * documented form and order, and the section must be complete: SUMMARY complete=1 and lost=0 with counts equal to the
+ * lines, and END rc=0 (ruling R33j). Returns 0, or -1 with the reason in why.
+ */
+static inline int trace_parse(char *buf, size_t len, const char *label, struct trace *t, char *why, size_t whylen)
+{
+    char want_begin[80];
+    char sec[64];
+    size_t nl = 0;
+    char *save = NULL;
+    int stage = 0;              /* 0 BEGIN, 1 SCENARIO, 2 body, 3 after SUMMARY, 4 after END */
+    long long s_ticks = -1, s_trace = -1, s_accept = -1, s_writer = -1, s_stall = -1, s_lost = -1, s_complete = -1;
+    char s_contact[16] = "";
+    size_t naccept = 0, nwriter = 0;
+    int end_rc = -1;
+
+    memset(t, 0, sizeof *t);
+    snprintf(want_begin, sizeof want_begin, "=== CRASHLAB BEGIN simd.%s", label);
+    if (len == 0 || buf[len - 1] != '\n') {
+        snprintf(why, whylen, "%s_trace_missing_or_empty", label);
+        return -1;
+    }
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        unsigned long long tk = 0, a = 0, w = 0;
+        long long x = 0, y = 0;
+        unsigned u1 = 0, u2 = 0, u3 = 0, u4 = 0, u5 = 0;
+        int i1 = 0;
+        int n = -1;
+        char s16[16];
+
+        nl++;
+        if (stage == 0) {
+            if (strcmp(l, want_begin) != 0) {
+                goto bad;
+            }
+            stage = 1;
+            continue;
+        }
+        if (stage == 1) {
+            if (strncmp(l, "SCENARIO ", 9) != 0 || strlen(l) >= sizeof t->scenario - 1) {
+                goto bad;
+            }
+            snprintf(t->scenario, sizeof t->scenario, "%s ", l);
+            stage = 2;
+            continue;
+        }
+        if (stage == 2 && strncmp(l, "REPLAY ", 7) == 0 && t->nrows == 0) {
+            continue;
+        }
+        if (stage == 2 && sscanf(l, "TRACE %llu %lld %lld %d %15s %u %u %llu %u %u %u %llu%n", &tk, &x, &y, &i1, s16,
+                                 &u1, &u2, &a, &u3, &u4, &u5, &w, &n) == 12 && n > 0 && l[n] == '\0') {
+            struct trow *r;
+
+            if (tk != t->nrows) {
+                goto bad;
+            }
+            r = (struct trow *)realloc(t->rows, (t->nrows + 1) * sizeof *r);
+            if (r == NULL) {
+                goto bad;
+            }
+            t->rows = r;
+            r = &t->rows[t->nrows++];
+            r->x = x;
+            r->v = y;
+            r->cmd = i1;
+            snprintf(r->state, sizeof r->state, "%s", s16);
+            r->rt = u1;
+            r->rr = u2;
+            r->rtk = a;
+            r->rv = u3;
+            r->person = u4;
+            r->contact = u5;
+            r->wall = w;
+            if (trace_append(&t->plant, &t->plant_len, l, (size_t)(strrchr(l, ' ') - l)) != 0) {
+                goto bad;
+            }
+            if (t->nrows > 1) {
+                long long late = (long long)(w - t->rows[t->nrows - 2].wall) - SIM_TR_TICK_NS;
+
+                if (t->nrows == 2 || late > t->max_lateness) {
+                    t->max_lateness = late;
+                }
+            }
+            continue;
+        }
+        if (stage == 2 && sscanf(l, "STALL %llu %llu.%3u%n", &tk, &a, &u1, &n) == 3 && n >= 4 && l[n] == '\0' &&
+            l[n - 4] == '.') {
+            if (tk != t->nrows || t->nstall >= SIM_TR_MAX_STALLS) {
+                goto bad;
+            }
+            t->stall_tick[t->nstall] = tk;
+            t->stall_ns[t->nstall++] = a * 1000000ULL + (unsigned long long)u1 * 1000ULL;
+            continue;
+        }
+        if (stage == 2 && sscanf(l, "CONTACT %llu %lld %lld%n", &tk, &x, &y, &n) == 3 && n > 0 && l[n] == '\0') {
+            if (t->nrows == 0 || tk != t->nrows - 1) {
+                goto bad;
+            }
+            t->ncontact++;
+            t->contact_tick = tk;
+            continue;
+        }
+        if (stage == 2 && (strncmp(l, "WRITER ", 7) == 0 || strncmp(l, "ACCEPT ", 7) == 0)) {
+            struct tev e;
+            struct tev *p;
+
+            memset(&e, 0, sizeof e);
+            if (l[0] == 'W' && sscanf(l, "WRITER %llu %15s%n", &tk, s16, &n) == 2 && n > 0 && l[n] == '\0' &&
+                (strcmp(s16, "open") == 0 || strcmp(s16, "close") == 0)) {
+                e.kind = s16[0] == 'o' ? 1 : 2;
+                nwriter++;
+            } else if (l[0] == 'A' && sscanf(l, "ACCEPT %llu %u %d%n", &tk, &u1, &i1, &n) == 3 && n > 0 &&
+                       l[n] == '\0') {
+                e.kind = 3;
+                e.seq = u1;
+                e.v = i1;
+                naccept++;
+            } else {
+                goto bad;
+            }
+            if (t->nrows == 0 || tk != t->nrows - 1) {
+                goto bad;
+            }
+            e.tick = tk;
+            p = (struct tev *)realloc(t->evs, (t->nevs + 1) * sizeof *p);
+            if (p == NULL) {
+                goto bad;
+            }
+            t->evs = p;
+            if (trace_append(&t->alog, &t->alog_len, l, strlen(l)) != 0) {
+                goto bad;
+            }
+            t->evs[t->nevs++] = e;
+            continue;
+        }
+        if (stage == 2 && sscanf(l, "SUMMARY ticks=%lld trace=%lld accept=%lld writer=%lld stall=%lld contact=%15s "
+                                 "max_lateness_ns=%lld lost=%lld complete=%lld%n", &s_ticks, &s_trace, &s_accept,
+                                 &s_writer, &s_stall, s_contact, &x, &s_lost, &s_complete, &n) == 9 && n > 0 &&
+            l[n] == '\0') {
+            stage = 3;
+            continue;
+        }
+        if (stage == 3 && sscanf(l, "=== CRASHLAB END %63s rc=%d%n", sec, &end_rc, &n) == 2 && n > 0 && l[n] == '\0' &&
+            strcmp(sec, want_begin + strlen("=== CRASHLAB BEGIN ")) == 0) {
+            stage = 4;
+            continue;
+        }
+        goto bad;
+    }
+    if (stage != 4) {
+        snprintf(why, whylen, "%s_trace_unfinished(stage=%d,lines=%zu)", label, stage, nl);
+        return -1;
+    }
+    if (end_rc != 0 || s_complete != 1 || s_lost != 0 || s_trace != (long long)t->nrows ||
+        s_ticks != (long long)t->nrows - 1 || s_accept != (long long)naccept || s_writer != (long long)nwriter ||
+        s_stall != (long long)t->nstall || t->ncontact > 1 ||
+        (t->ncontact == 0 ? strcmp(s_contact, "none") != 0 : strtoull(s_contact, NULL, 10) != t->contact_tick)) {
+        snprintf(why, whylen, "%s_trace_incomplete_or_inconsistent rc=%d complete=%lld lost=%lld rows=%zu", label,
+                 end_rc, s_complete, s_lost, t->nrows);
+        return -1;
+    }
+    return 0;
+bad:
+    snprintf(why, whylen, "%s_trace_malformed_line_%zu", label, nl);
+    return -1;
+}
+
+/* The SCENARIO line has " key=value " (matched as a whole token). */
+static inline int trace_scen_has(const struct trace *t, const char *kv)
+{
+    char tok[96];
+
+    snprintf(tok, sizeof tok, " %s ", kv);
+    return strstr(t->scenario, tok) != NULL;
+}
+
+/* Expected values: "TICK k x v state", "RANGE k mm" and "CONTACT k" lines of a fixture (# comments). */
+struct expect {
+    unsigned long long tick[64];
+    long long x[64];
+    long long vel[64];
+    char state[64][16];
+    size_t n;
+    unsigned long long rtick[16];
+    unsigned range[16];
+    size_t nr;
+    long long contact;
+};
+
+/* Parse buf (modified in place). Returns 0, or -1 on a line that is none of the three forms or a full table. */
+static inline int expect_parse(char *buf, struct expect *e)
+{
+    char *save = NULL;
+
+    memset(e, 0, sizeof *e);
+    e->contact = -1;
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        unsigned long long k;
+        int n = -1;
+
+        if (l[0] == '#') {
+            continue;
+        }
+        if (strncmp(l, "TICK ", 5) == 0 && e->n < 64 &&
+            sscanf(l, "TICK %llu %lld %lld %15s%n", &e->tick[e->n], &e->x[e->n], &e->vel[e->n], e->state[e->n],
+                   &n) == 4 && n > 0 && l[n] == '\0') {
+            e->n++;
+        } else if (strncmp(l, "RANGE ", 6) == 0 && e->nr < 16 &&
+                   sscanf(l, "RANGE %llu %u%n", &e->rtick[e->nr], &e->range[e->nr], &n) == 2 && n > 0 &&
+                   l[n] == '\0') {
+            e->nr++;
+        } else if (sscanf(l, "CONTACT %llu%n", &k, &n) == 1 && n > 0 && l[n] == '\0') {
+            e->contact = (long long)k;
+        } else {
+            return -1;
+        }
+    }
+    return 0;
+}
+
+#endif /* SIM_TRACE_READ_H */

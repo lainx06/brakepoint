@@ -1,0 +1,18 @@
+# S3 expected values (s3.scn + s3.accept), derived by hand from docs/scenario-format.md:
+# speed up to 1000 mm/s by tick 100 (x 505000), then 10000 um per tick; the person stands
+# at 1500000 um, so the front first reaches it at tick 200 (x 1505000, 5 mm overlap).
+# R33g: TRACE 200 keeps the v that moved the robot there; v = 0 and x fixed from tick 201.
+# R33h: true ranges round up to whole mm; 0 only inside the footprint.
+# Checked against tests/host/sim_model.py by make host-test and against simd by sim_test S3.
+# TICK <tick> <x_um> <v_um_s> <state>; RANGE <tick> <true range mm>; CONTACT <tick>
+TICK 0 0 0 IDLE
+TICK 100 505000 1000000 OK
+TICK 199 1495000 1000000 OK
+TICK 200 1505000 1000000 OK
+TICK 201 1505000 0 OK
+TICK 260 1505000 0 OK
+RANGE 0 1500
+RANGE 199 5
+RANGE 200 0
+RANGE 260 0
+CONTACT 200

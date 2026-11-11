@@ -183,7 +183,7 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
                   "without TIMER_ABSTIME"),
                  ("    memset(&its, 0, sizeof its);", "    memset(&its, 0, sizeof its);\n    its.it_interval = its.it_value;",
                   "it_interval is set"),
-                 ("timer_create(CLOCK_MONOTONIC,", "timer_create(CLOCK_REALTIME,", "CLOCK_MONOTONIC"),
+                 ("timer_create(CLOCK_MONOTONIC,", "timer_create(CLOCK_PROCESS_CPUTIME_ID,", "CLOCK_MONOTONIC"),
                  ("if (sim_tick(&S, now) == 0 && arm_next(now) != 0) {", "if (sim_tick(&S, now) == 0 && 0) {",
                   "does not re-arm")]
         for old, new, needle in cases:

@@ -1,0 +1,43 @@
+# S1 expected values (s1.scn + s1.accept), derived by hand from the closed forms in
+# docs/scenario-format.md (dv_acc 10000, dv_brk 20000 um/s per tick). Checked against
+# tests/host/sim_model.py by make host-test and against simd's trace by sim_test S1.
+# TICK <tick> <x_um> <v_um_s> <state>
+# speed up from rest: v = 10000 n, x = 50 n (n + 1)
+TICK 0 0 0 IDLE
+TICK 1 100 10000 OK
+TICK 2 300 20000 OK
+TICK 50 127500 500000 OK
+TICK 99 495000 990000 OK
+TICK 100 505000 1000000 OK
+# hold 1000 mm/s
+TICK 101 515000 1000000 OK
+TICK 150 1005000 1000000 OK
+# brake (command 0 from tick 150): v = 1000000 - 20000 n, x += 10000 n - 100 n (n + 1)
+TICK 151 1014800 980000 OK
+TICK 152 1024400 960000 OK
+TICK 175 1190000 500000 OK
+TICK 200 1250000 0 OK
+TICK 201 1250000 0 OK
+TICK 220 1250000 0 OK
+# speed up backwards (command -500 from tick 220): v = -10000 n, x -= 50 n (n + 1)
+TICK 221 1249900 -10000 OK
+TICK 245 1217500 -250000 OK
+TICK 270 1122500 -500000 OK
+TICK 300 972500 -500000 OK
+# reverse (command +1000 from tick 300): brake to 0, v = -500000 + 20000 n
+TICK 301 967700 -480000 OK
+TICK 310 933500 -300000 OK
+TICK 325 912500 0 OK
+# then speed up forwards: v = 10000 n, x += 50 n (n + 1)
+TICK 326 912600 10000 OK
+TICK 375 1040000 500000 OK
+TICK 425 1417500 1000000 OK
+TICK 430 1467500 1000000 OK
+TICK 439 1557500 1000000 OK
+# last command accepted at 430: EXPIRED at 440, target 0, brake
+TICK 440 1567300 980000 EXPIRED
+TICK 441 1576900 960000 EXPIRED
+TICK 465 1747300 480000 EXPIRED
+TICK 489 1802500 0 EXPIRED
+TICK 490 1802500 0 EXPIRED
+TICK 500 1802500 0 EXPIRED
