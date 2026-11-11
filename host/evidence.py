@@ -6,15 +6,19 @@ Marker parser (T-01b scope 3, finding E-05). The guest's autorun.sh prints, on t
     === CRASHLAB BEGIN <name>          a program's output starts
     === CRASHLAB END <name> rc=<n>     ... and ends, with its exit status
     === CRASHLAB DONE rc=<n>           every program has run (printed once, then the guest shuts down)
-Result lines are FEATURE <id> ... (feature checks) and TEST / TESTS / TRIAL / EXPIRY_TRIALS ... (motor_test).
+Result lines are FEATURE <id> ... (feature checks), TEST / TESTS / TRIAL / EXPIRY_TRIALS ... (the suite's test
+program: motor_test, or sim_test since T-02) and simd's plant-trace lines SCENARIO / REPLAY / STALL / TRACE / CONTACT
+/ WRITER / ACCEPT / SUMMARY (T-02, docs/trace-format.md), which belong in a section named simd or simd.<label>.
 A later controller under test shares this console, so a program can print marker-shaped lines. The rules:
   - lines are split on "\\n" only (one trailing "\\r" dropped), never on the other characters str.splitlines()
     treats as line breaks, so every parser sees the same lines;
   - a section is CORRUPT when: a BEGIN arrives while it (or another section) is open (both are corrupt); an END
     doesn't match the open section (both); an END arrives with nothing open; a second section has its name; it is
     still open at the end of the log; DONE arrives while it is open; a marker or result line for it comes after DONE;
-  - a result line outside its own section corrupts its owner (the program for that FEATURE id, or motor_test) and
-    the section it appeared in, if any;
+  - a result line outside its own section corrupts its owner (the program for that FEATURE id, or the test
+    program) and the section it appeared in, if any;
+  - (T-02) a plant-trace line outside every simd section is a problem for the whole run (its owner can't be told),
+    and it also corrupts the section it appeared in, if any;
   - any other line starting with "=== CRASHLAB" is a malformed marker: it corrupts the open section, or is a
     problem for the whole run if no section is open;
   - a log must have exactly one DONE line, outside any section; otherwise that is a problem for the whole run.
@@ -44,6 +48,9 @@ Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every fe
 
 CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
 a clean hello section with "hello from crashlab: QNX" and END hello rc=0). Exit 0 = no problem, 1 = problems.
+     evidence.py trace-hashes RUN_DIR   (T-02, A2: for every simd section, its TRACE line count and the SHA-256 of
+(a) its TRACE lines without wall_ns, (b) its WRITER/ACCEPT lines (the accept log), (c) the whole section, markers
+included; each line ends with "\n"). Exit 0 if there is at least one simd section and none is corrupt.
 """
 
 import argparse
@@ -58,8 +65,16 @@ BEGIN_RE = re.compile(r"^=== CRASHLAB BEGIN (\S+)\s*$")
 END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
 DONE_RE = re.compile(r"^=== CRASHLAB DONE rc=(-?\d+)\s*$")
 FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)(.*?)\s*$")
-RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS)(?: |$)")
+SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "SUMMARY")
+RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS|%s)(?: |$)" % "|".join(SIMD_KINDS))
 MOTOR_TEST = "motor_test"
+SIM_TEST = "sim_test"
+SIMD_OWNER = "<a simd section>"
+SIMD_SECTION_RE = re.compile(r"^simd(?:\.[A-Za-z0-9-]{1,24})?$")
+
+
+def is_simd_section(name):
+    return bool(name) and SIMD_SECTION_RE.match(name) is not None
 
 
 def lines_of(text):
@@ -89,19 +104,23 @@ class Log:
         return list(self.problems) + list(self.corrupt.get(name, []))
 
 
-def result_owner(line, feature_owner):
-    """None if `line` is not a result line; else the section that owns it ("" if no known owner)."""
+def result_owner(line, feature_owner, test_owner=MOTOR_TEST):
+    """None if `line` is not a result line; else the section that owns it ("" if no known owner, SIMD_OWNER for a
+    plant-trace line, which any simd section may hold)."""
     m = RESULT_RE.match(line)
     if not m:
         return None
     if m.group(1) == "FEATURE":
         parts = line.split()
         return feature_owner.get(parts[1], "") if len(parts) > 1 else ""
-    return MOTOR_TEST
+    if m.group(1) in SIMD_KINDS:
+        return SIMD_OWNER
+    return test_owner
 
 
-def parse(text, feature_owner=None):
-    """Parse a condensed serial log. feature_owner maps a FEATURE id to the program whose section must hold it."""
+def parse(text, feature_owner=None, test_owner=MOTOR_TEST):
+    """Parse a condensed serial log. feature_owner maps a FEATURE id to the program whose section must hold it;
+    test_owner is the section that owns TEST/TESTS/TRIAL/EXPIRY_TRIALS lines (motor_test, or sim_test)."""
     feature_owner = feature_owner or {}
     log = Log()
     current = None
@@ -148,8 +167,17 @@ def parse(text, feature_owner=None):
                 else:
                     log.problems.append(why)
             continue
-        owner = result_owner(line, feature_owner)
-        if owner is not None:
+        owner = result_owner(line, feature_owner, test_owner)
+        if owner == SIMD_OWNER:
+            label = line.split(" ", 1)[0]
+            if after_done:
+                log.problems.append("line %d: plant-trace line %r after DONE" % (n, label))
+            if not is_simd_section(current):
+                why = "line %d: plant-trace line %r outside a simd section" % (n, label)
+                log.problems.append(why)
+                if current is not None:
+                    log.mark(current, why)
+        elif owner is not None:
             what = line.split(" ", 2)[:2]
             label = " ".join(what)
             if after_done:
@@ -216,6 +244,11 @@ def expected_for(folder):
     if not m:
         return None
     suite = m.group("suite")
+    s = re.match(r"^sim(?:-(m[0-9]+))?$", suite)
+    if s:
+        mutant = s.group(1)
+        return {"suite": suite, "profile": "sim", "mutant": mutant or "none",
+                "make": "make sim" + (" MUTANT=%s" % mutant if mutant else "")}
     t = re.match(r"^target-test(?:-(m[0-9]+))?$", suite)
     if t:
         mutant = t.group(1)
@@ -371,6 +404,38 @@ def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
     return p
 
 
+# --- simd sections (T-02, docs/trace-format.md) ---------------------------------------------------------------
+
+def plant_text(lines):
+    """The TRACE lines without their last field (wall_ns), each with "\n": what A2 compares."""
+    return "".join(l.rsplit(" ", 1)[0] + "\n" for l in lines if l.startswith("TRACE "))
+
+
+def accept_log(lines):
+    """The WRITER and ACCEPT lines, each with "\n": the accept log a replay takes."""
+    return "".join(l + "\n" for l in lines if l.startswith(("WRITER ", "ACCEPT ")))
+
+
+def section_text(name, sec):
+    end = "=== CRASHLAB END %s rc=%s\n" % (name, sec["rc"]) if sec["ended"] else ""
+    return "=== CRASHLAB BEGIN %s\n" % name + "".join(l + "\n" for l in sec["lines"]) + end
+
+
+def sha_text(text):
+    return hashlib.sha256(text.encode("latin-1")).hexdigest()
+
+
+def trace_hashes(log):
+    """[(section name, TRACE line count, plant sha, accept-log sha, section sha, problems)] for every simd section."""
+    out = []
+    for name, sec in log.sections.items():
+        if is_simd_section(name):
+            out.append((name, sum(1 for l in sec["lines"] if l.startswith("TRACE ")), sha_text(plant_text(sec["lines"])),
+                        sha_text(accept_log(sec["lines"])), sha_text(section_text(name, sec)),
+                        log.section_problems(name)))
+    return out
+
+
 def boot_test_problems(log):
     """A1 conditions (T-01 lead review of ff6036e) on a parsed boot-test log."""
     p = log.section_problems("hello")
@@ -386,14 +451,24 @@ def boot_test_problems(log):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description="T-01b run cross-checks for one run folder")
-    ap.add_argument("command", choices=["check-run"])
+    ap = argparse.ArgumentParser(description="T-01b run cross-checks for one run folder; T-02 trace hashes")
+    ap.add_argument("command", choices=["check-run", "trace-hashes"])
     ap.add_argument("run_dir")
     ap.add_argument("--locks", default=DEFAULT_LOCKS)
     a = ap.parse_args(argv)
     if not os.path.isdir(a.run_dir):
         print("evidence: no such folder %s" % a.run_dir)
         return 1
+    if a.command == "trace-hashes":
+        exp = expected_for(os.path.basename(os.path.normpath(a.run_dir)))
+        owner = SIM_TEST if exp and exp["profile"] == "sim" else MOTOR_TEST
+        rows = trace_hashes(parse(read_text(os.path.join(a.run_dir, "serial.log")) or "", test_owner=owner))
+        for name, n, plant, alog, whole, probs in rows:
+            print("%s trace_lines=%d plant_sha256=%s accept_log_sha256=%s section_sha256=%s%s"
+                  % (name, n, plant, alog, whole, "" if not probs else " PROBLEMS: " + "; ".join(probs)))
+        bad = not rows or any(r[5] for r in rows)
+        print("trace-hashes: %d simd section(s), %s" % (len(rows), "problems" if bad else "all clean"))
+        return 1 if bad else 0
     problems = run_problems(a.run_dir, a.locks)
     exp = expected_for(os.path.basename(os.path.normpath(a.run_dir)))
     if exp and exp["suite"] == "boot-test":

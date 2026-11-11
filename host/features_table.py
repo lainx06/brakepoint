@@ -21,7 +21,9 @@ Every row names the image that produced it (profile + manifest SHA-256, ruling R
 Usage: features_table.py RUN_DIR [RUN_DIR ...] [--pending ID:TEXT ...] [--locks DIR]
 (DIR holds the lab's lock files; default locks/.)
 A check whose profile has no run among the given folders gets a "not run" row (counted as INCONCLUSIVE). Two given
-runs with the same profile are refused (exit 1), so a row can't silently come from the wrong run.
+runs with the same profile are refused (exit 1), so a row can't silently come from the wrong run. A run whose profile
+gives no row (anything but features, secpol and trace; for example a sim or hello run) is refused too (exit 1), so it
+can't be passed in by mistake and silently ignored (T-02, ruling R32 Q13).
 Prints Markdown to stdout. Exit 0 if every expected check has a PASS/FAIL/NOT_AVAILABLE row; 3 if any row is
 INCONCLUSIVE; 1 on bad arguments or unreadable input.
 """
@@ -62,6 +64,7 @@ CHECKS = [
      [UTIL + "t/tracelogger.html", UTIL + "t/traceprinter.html"], "trace"),
 ]
 EXIT_FOR = {"PASS": 0, "FAIL": 1, "NOT_AVAILABLE": 3}
+ROW_PROFILES = sorted({c[4] for c in CHECKS})
 FEATURE_OWNER = {fid: prog for prog, fid, _, _, _ in CHECKS}
 FEATURE_RE = evidence.FEATURE_RE
 
@@ -102,6 +105,9 @@ def rows(run_dirs, locks_dir=evidence.DEFAULT_LOCKS):
     by_profile = {}
     for d in run_dirs:
         profile, image, problem, log = run_info(d, locks_dir)
+        if profile not in ROW_PROFILES:
+            raise ValueError("%s: profile %s gives no feature row (only %s runs do)"
+                             % (d, profile, ", ".join(ROW_PROFILES)))
         if profile in by_profile:
             raise ValueError("two runs with profile %s: %s and %s" % (profile, by_profile[profile][0], d))
         by_profile[profile] = (d, image, problem, log)

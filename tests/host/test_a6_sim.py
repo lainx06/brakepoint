@@ -1,0 +1,350 @@
+"""T-02: the evidence chain learns the sim suite (plan section 7; rulings R32 Q13, R33a, R33b, R33j).
+
+- host/evidence.py: plant-trace lines belong in simd sections; the suite's test program owns the TEST lines;
+  `trace-hashes` prints A2's hashes.
+- host/a6_check.py: a complete, self-consistent sim run passes; each rule-8 condition (simd sections, fixture
+  hashes, modes, REPLAY sources, tick sequence, SUMMARY, the A2 pairs, S5's lateness and window, S6's stall and the
+  gaps after it) fails it alone; mutant runs are record-only.
+- host/features_table.py refuses a sim run (it gives no row).
+- Regression: the committed T-01b runs still give A6 PASS and the same 9 PASS feature rows with the new parser and
+  the moved locks (plan fact F5).
+"""
+
+import glob
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import test_a6_check as base  # noqa: E402
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+HOST = os.path.join(REPO, "host")
+sys.path.insert(0, HOST)
+import evidence  # noqa: E402
+
+SRUN = "sim-20261110T030000Z"
+SMRUN = "sim-m8-20261110T040000Z"
+SBINS = {"prio_break": "c" * 64, "sim_client": "d" * 64, "sim_test": "e" * 64, "simd": "f" * 64}
+FIXTURES = ("t-motor.scn", "s1.scn", "s1.accept", "s1.expect", "s2.scn", "s2.accept", "s3.scn", "s3.accept",
+            "s3.expect", "s4.scn", "s4.accept", "s5.scn", "s6.scn")
+TESTS = ["T%02d" % i for i in range(15)] + ["S%d" % i for i in range(1, 7)]
+W0 = 1000000000
+LIVE_EVENTS = {0: ["WRITER 0 open"], 1: ["ACCEPT 1 1 100"], 4: ["ACCEPT 4 2 200"]}
+LIVE_LOG = "WRITER 0 open\nACCEPT 1 1 100\nACCEPT 4 2 200\n"
+
+
+def fx(name):
+    return base.sha("fixture " + name)
+
+
+def simd_section(label, scen, mode, replay=None, ticks=20, walls=None, events=None, stalls=None, rc=0,
+                 complete=1, x_of=lambda k: k * 100):
+    walls = walls or [W0 + k * 10000000 for k in range(ticks + 1)]
+    events, stalls = events or {}, stalls or {}
+    lines = ["=== CRASHLAB BEGIN simd.%s" % label,
+             "SCENARIO sha256=%s file=%s name=x ticks_total=%d robot_start_mm=0 mode=%s" % (fx(scen), scen, ticks,
+                                                                                            mode)]
+    if replay:
+        lines.append("REPLAY sha256=%s file=%s entries=%d" % replay)
+    for k in range(ticks + 1):
+        if k in stalls:
+            lines.append("STALL %d %s" % (k, stalls[k]))
+        lines.append("TRACE %d %d 0 0 IDLE 10000 10000 0 0 0 0 %d" % (k, x_of(k), walls[k]))
+        lines += events.get(k, [])
+    acc = sum(1 for v in events.values() for l in v if l.startswith("ACCEPT"))
+    wri = sum(1 for v in events.values() for l in v if l.startswith("WRITER"))
+    lines.append("SUMMARY ticks=%d trace=%d accept=%d writer=%d stall=%d contact=none max_lateness_ns=0 lost=0 "
+                 "complete=%d" % (ticks, ticks + 1, acc, wri, len(stalls), complete))
+    lines.append("=== CRASHLAB END simd.%s rc=%d" % (label, rc))
+    return lines
+
+
+def stall_walls(ticks=20, at=5, gap_ms=250, after_ns=10000000):
+    w, t = [], W0
+    for k in range(ticks + 1):
+        if k > 0:
+            t += gap_ms * 1000000 if k == at else (after_ns if at < k <= at + 10 else 10000000)
+        w.append(t)
+    return w
+
+
+def sections(**over):
+    """The nine simd sections of a good acceptance run; over replaces one label's lines."""
+    s = {
+        "S1": simd_section("S1", "s1.scn", "replay", (fx("s1.accept"), "s1.accept", 3)),
+        "S2": simd_section("S2", "s2.scn", "replay", (fx("s2.accept"), "s2.accept", 3)),
+        "S3": simd_section("S3", "s3.scn", "replay", (fx("s3.accept"), "s3.accept", 3)),
+        "S4-live": simd_section("S4-live", "s4.scn", "live", events=LIVE_EVENTS),
+        "S4-live-replay": simd_section("S4-live-replay", "s4.scn", "replay",
+                                       (base.sha(LIVE_LOG), "S4-live.accept", 3), events=LIVE_EVENTS),
+        "S4-replay1": simd_section("S4-replay1", "s4.scn", "replay", (fx("s4.accept"), "s4.accept", 3)),
+        "S4-replay2": simd_section("S4-replay2", "s4.scn", "replay", (fx("s4.accept"), "s4.accept", 3)),
+        "S5": simd_section("S5", "s5.scn", "live"),
+        "S6": simd_section("S6", "s6.scn", "live", walls=stall_walls(), stalls={5: "250.000"}),
+    }
+    s.update(over)
+    return s
+
+
+def serial_log(verdicts, secs, extra_in_sim_test=()):
+    rc = 0 if all(v == "PASS" for v in verdicts) else 1
+    log = ["boot", "=== CRASHLAB BEGIN env", "uname -a: QNX", "=== CRASHLAB END env rc=0"]
+    log += ["dump /data/crashlab/bin/%s: 100 B, sha256 %s, matches manifest: yes" % (b, h)
+            for b, h in sorted(SBINS.items())]
+    log += ["=== CRASHLAB BEGIN sim_test"] + list(extra_in_sim_test)
+    log += ["TEST %s %s name" % (t, v) for t, v in zip(TESTS, verdicts)]
+    log += ["TESTS total=21 pass=%d fail=%d inconclusive=%d" % (verdicts.count("PASS"), verdicts.count("FAIL"),
+                                                               verdicts.count("INCONCLUSIVE"))]
+    log += ["=== CRASHLAB END sim_test rc=%d" % rc]
+    for label in sorted(secs):
+        log += secs[label]
+    log += ["=== CRASHLAB DONE rc=%d" % rc]
+    return base.EOL.join(log) + base.EOL
+
+
+def manifest(mutant):
+    lines = ["profile=sim", "mutant=%s" % mutant, "git_commit=" + "a" * 40, "git_modified_tracked_files=0",
+             "git_untracked_target_files=0", "mutant_patch_blob=none",
+             "src_blob %s target/sim/simd.c ok" % ("b" * 40), "src_blob_files=1", "src_blob_mismatches=0",
+             "stage_blob_mismatches=0", "# sha256, paths relative to build/image/"]
+    lines += ["%s  stage/bin/%s" % (h, b) for b, h in sorted(SBINS.items())]
+    lines += ["%s  stage/fixtures/%s" % (fx(f), f) for f in FIXTURES]
+    lines += ["%s  %s" % (h, f) for f, h in sorted(base.IMAGES.items())]
+    return "\n".join(lines) + "\n"
+
+
+def good_sim_files(run=SRUN, mutant="none", fails=(), secs=None, extra_in_sim_test=()):
+    suite = run.rsplit("-", 1)[0]
+    f = base.good_files(run=run, mutant=mutant)
+    man = manifest(mutant)
+    verdicts = ["FAIL" if t in fails else "PASS" for t in TESTS]
+    f["deploy-manifest.txt"] = man
+    f["dumps.txt"] = "raw_serial_log_sha256=%s\nmanifest_binaries=4\n%soverall=OK\n" % (
+        base.RAW, "".join("dump %s: yes\n" % b for b in sorted(SBINS)))
+    f["env.txt"] = f["env.txt"].replace("profile=tests", "profile=sim")
+    make = "make sim" + (" MUTANT=%s" % mutant if mutant != "none" else "")
+    f["commands.txt"] = ("make: %s\nqemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir "
+                         "docs/evidence/T-02/runs --suite %s --timeout 1200\n"
+                         "qemu: timeout --kill-after=10 1200 qemu-system-x86_64 -smp 2 -nic none\n" % (make, suite))
+    f["serial.log"] = serial_log(verdicts, sections() if secs is None else secs, extra_in_sim_test)
+    return base.rehash(f)
+
+
+class TestSimdMarkers(unittest.TestCase):
+    def parse(self, lines, owner=evidence.SIM_TEST):
+        return evidence.parse("\n".join(lines + ["=== CRASHLAB DONE rc=0"]) + "\n", test_owner=owner)
+
+    def test_trace_lines_in_simd_sections_are_fine(self):
+        log = self.parse(simd_section("S1", "s1.scn", "live", ticks=2) + simd_section("S2", "s2.scn", "live", ticks=2))
+        self.assertEqual((log.problems, log.corrupt), ([], {}))
+
+    def test_plant_line_outside_any_section_is_a_run_problem(self):
+        for kind in evidence.SIMD_KINDS:
+            with self.subTest(kind=kind):
+                log = self.parse(["%s 1 2 3" % kind])
+                self.assertTrue(any("outside a simd section" in p for p in log.problems), log.problems)
+
+    def test_plant_line_in_another_section_corrupts_it_and_the_run(self):
+        log = self.parse(["=== CRASHLAB BEGIN sim_test", "TRACE 0 0 0 0 IDLE 1 1 0 1 0 0 5",
+                          "=== CRASHLAB END sim_test rc=0"])
+        self.assertIn("sim_test", log.corrupt)
+        self.assertTrue(log.problems)
+
+    def test_test_lines_belong_to_the_suites_program(self):
+        lines = ["=== CRASHLAB BEGIN motor_test", "TEST T00 PASS x", "=== CRASHLAB END motor_test rc=0"]
+        self.assertEqual(self.parse(lines, owner=evidence.MOTOR_TEST).corrupt, {})
+        self.assertIn("motor_test", self.parse(lines, owner=evidence.SIM_TEST).corrupt)
+
+    def test_test_line_inside_a_simd_section_corrupts_both(self):
+        sec = simd_section("S1", "s1.scn", "live", ticks=1)
+        log = self.parse([sec[0], "TEST S1 PASS forged"] + sec[1:])
+        self.assertIn("simd.S1", log.corrupt)
+        self.assertIn("sim_test", log.corrupt)
+
+    def test_duplicate_or_nested_simd_sections_are_corrupt(self):
+        a = simd_section("S1", "s1.scn", "live", ticks=1)
+        self.assertIn("simd.S1", self.parse(a + a).corrupt)
+        self.assertIn("simd.S2", self.parse(a[:3] + simd_section("S2", "s2.scn", "live", ticks=1) + a[3:]).corrupt)
+
+    def test_section_names(self):
+        for name, ok in (("simd", True), ("simd.S4-live", True), ("simd.", False), ("simd.a.b", False),
+                         ("simd." + "x" * 25, False), ("simdx", False), ("sim_test", False)):
+            self.assertEqual(evidence.is_simd_section(name), ok, name)
+
+
+class SimCase(base.Case):
+    def __init__(self, runs):
+        super().__init__(runs)
+
+
+class TestA6Sim(unittest.TestCase):
+    def run_a6(self, runs):
+        return SimCase(runs).run()
+
+    def assert_fails(self, files, needle, run=SRUN):
+        rc, out = self.run_a6({run: files})
+        self.assertEqual(rc, 1, out)
+        self.assertIn(needle, out)
+
+    def test_complete_sim_run_passes(self):
+        rc, out = self.run_a6({SRUN: good_sim_files()})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("A6 PASS run=%s (acceptance)" % SRUN, out)
+
+    def test_mutant_run_is_record_only(self):
+        files = good_sim_files(run=SMRUN, mutant="m8", fails=("S2",), secs={})
+        rc, out = self.run_a6({SRUN: good_sim_files(), SMRUN: files})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("A6 PASS run=%s (mutant m8, record only)" % SMRUN, out)
+
+    def test_acceptance_needs_21_of_21(self):
+        self.assert_fails(good_sim_files(fails=("S5",)), "acceptance run needs TESTS total=21 pass=21")
+
+    def test_missing_and_unexpected_sections(self):
+        s = sections()
+        del s["S6"]
+        self.assert_fails(good_sim_files(secs=s), "missing simd section simd.S6")
+        self.assert_fails(good_sim_files(secs=sections(S7=simd_section("S7", "s1.scn", "live"))),
+                          "unexpected simd section simd.S7")
+
+    def test_fixture_hashes_and_names(self):
+        bad = [l.replace(fx("s1.scn"), "0" * 64) for l in sections()["S1"]]
+        self.assert_fails(good_sim_files(secs=sections(S1=bad)), "simd.S1: SCENARIO file=s1.scn sha256=000")
+        bad = [l.replace("file=s2.scn", "file=s1.scn").replace(fx("s2.scn"), fx("s1.scn")) for l in sections()["S2"]]
+        self.assert_fails(good_sim_files(secs=sections(S2=bad)), "expected s2.scn")
+        bad = [l.replace(fx("s3.accept"), "1" * 64) for l in sections()["S3"]]
+        self.assert_fails(good_sim_files(secs=sections(S3=bad)), "simd.S3: REPLAY file=s3.accept")
+        files = good_sim_files()
+        files["deploy-manifest.txt"] = files["deploy-manifest.txt"].replace("  stage/fixtures/s5.scn\n", "  x\n")
+        self.assert_fails(base.rehash(files), "manifest has no sha256 for fixture s5.scn")
+
+    def test_modes_and_replay_lines(self):
+        bad = [l.replace("mode=live", "mode=replay") for l in sections()["S5"]]
+        self.assert_fails(good_sim_files(secs=sections(S5=bad)), "simd.S5: SCENARIO mode=replay, expected live")
+        bad = sections()["S5"][:2] + ["REPLAY sha256=%s file=x entries=0" % ("2" * 64)] + sections()["S5"][2:]
+        self.assert_fails(good_sim_files(secs=sections(S5=bad)), "simd.S5: a live run with a REPLAY line")
+        bad = [l for l in sections()["S1"] if not l.startswith("REPLAY ")]
+        self.assert_fails(good_sim_files(secs=sections(S1=bad)), "simd.S1: needs exactly one REPLAY line")
+
+    def test_live_replay_must_come_from_the_live_accept_log(self):
+        bad = [l.replace(base.sha(LIVE_LOG), "3" * 64) for l in sections()["S4-live-replay"]]
+        self.assert_fails(good_sim_files(secs=sections(**{"S4-live-replay": bad})), "the live run's accept log")
+
+    def test_a2_pairs(self):
+        bad = simd_section("S4-replay2", "s4.scn", "replay", (fx("s4.accept"), "s4.accept", 3),
+                           x_of=lambda k: k * 100 + (1 if k == 7 else 0))
+        self.assert_fails(good_sim_files(secs=sections(**{"S4-replay2": bad})), "A2: S4-replay1 and S4-replay2 differ")
+        bad = simd_section("S4-live-replay", "s4.scn", "replay", (base.sha(LIVE_LOG), "S4-live.accept", 3),
+                           events=LIVE_EVENTS, x_of=lambda k: 0)
+        self.assert_fails(good_sim_files(secs=sections(**{"S4-live-replay": bad})), "A2: S4-live and S4-live-replay")
+
+    def test_wall_time_alone_may_differ(self):
+        other = [W0 + 5 + k * 10000000 for k in range(21)]
+        s = sections(**{"S4-replay2": simd_section("S4-replay2", "s4.scn", "replay",
+                                                   (fx("s4.accept"), "s4.accept", 3), walls=other)})
+        rc, out = self.run_a6({SRUN: good_sim_files(secs=s)})
+        self.assertEqual(rc, 0, out)
+
+    def test_tick_sequence_summary_and_rc(self):
+        bad = [l for l in sections()["S1"] if not l.startswith("TRACE 7 ")]
+        self.assert_fails(good_sim_files(secs=sections(S1=bad)), "simd.S1: TRACE lines are not ticks")
+        self.assert_fails(good_sim_files(secs=sections(S1=simd_section("S1", "s1.scn", "replay",
+                                                                       (fx("s1.accept"), "s1.accept", 3),
+                                                                       complete=0))),
+                          "simd.S1: SUMMARY disagrees")
+        self.assert_fails(good_sim_files(secs=sections(S1=simd_section("S1", "s1.scn", "replay",
+                                                                       (fx("s1.accept"), "s1.accept", 3), rc=3))),
+                          "simd.S1: not ended with rc=0")
+        bad = sections()["S1"][:3] + ["NOTE something"] + sections()["S1"][3:]
+        self.assert_fails(good_sim_files(secs=sections(S1=bad)), "not plant-trace lines")
+
+    def test_forged_trace_line_in_sim_test_section(self):
+        self.assert_fails(good_sim_files(extra_in_sim_test=["TRACE 0 0 0 0 OK 1 1 0 1 0 0 1"]),
+                          "plant-trace line 'TRACE' outside a simd section")
+
+    def test_s5_lateness_and_window(self):
+        w = [W0 + k * 10000000 for k in range(21)]
+        w = w[:8] + [t + 6000000 for t in w[8:]]          # tick 8 is 6 ms late
+        self.assert_fails(good_sim_files(secs=sections(S5=simd_section("S5", "s5.scn", "live", walls=w))),
+                          "S5: a tick later than 5 ms")
+        w = [W0 + k * 10600000 for k in range(21)]          # every tick 0.6 ms late: windows of 106 ms
+        self.assert_fails(good_sim_files(secs=sections(S5=simd_section("S5", "s5.scn", "live", walls=w))),
+                          "S5: a 10-tick window over 105 ms")
+        self.assert_fails(good_sim_files(secs=sections(S5=simd_section("S5", "s5.scn", "live",
+                                                                       stalls={3: "31.000"}))), "S5: a STALL line")
+
+    def test_s6_stall_and_no_burst(self):
+        self.assert_fails(good_sim_files(secs=sections(S6=simd_section("S6", "s6.scn", "live"))),
+                          "S6: no STALL line")
+        w = stall_walls(after_ns=1000000)                    # ticks 1 ms apart after the stall: a burst
+        self.assert_fails(good_sim_files(secs=sections(S6=simd_section("S6", "s6.scn", "live", walls=w,
+                                                                       stalls={5: "250.000"}))),
+                          "S6: the 10 tick gaps after the STALL at tick 5")
+
+    def test_unknown_test_id(self):
+        files = good_sim_files()
+        files["serial.log"] = files["serial.log"].replace("TEST S6 PASS name", "TEST S6 PASS name\r\nTEST S7 PASS x")
+        self.assert_fails(files, "TEST line for unknown test S7")
+
+    def test_relabelled_mutant_run_fails(self):
+        files = good_sim_files(run=SMRUN, mutant="m8")
+        self.assert_fails(files, "env.txt mutant=m8, folder %s says none" % SRUN, run=SRUN)
+
+
+class TestTraceHashesCli(unittest.TestCase):
+    def test_hashes_of_a_good_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = os.path.join(d, SRUN)
+            os.makedirs(run)
+            with open(os.path.join(run, "serial.log"), "w", newline="") as f:
+                f.write(good_sim_files()["serial.log"])
+            p = subprocess.run([sys.executable, "-I", os.path.join(HOST, "evidence.py"), "trace-hashes", run],
+                               capture_output=True, text=True, timeout=30)
+        self.assertEqual(p.returncode, 0, p.stdout)
+        rows = {l.split()[0]: dict(t.split("=", 1) for t in l.split()[1:]) for l in p.stdout.splitlines()
+                if l.startswith("simd.")}
+        self.assertEqual(len(rows), 9)
+        self.assertEqual(rows["simd.S4-replay1"]["plant_sha256"], rows["simd.S4-replay2"]["plant_sha256"])
+        self.assertEqual(rows["simd.S4-live"]["accept_log_sha256"], base.sha(LIVE_LOG))
+        self.assertEqual(rows["simd.S1"]["trace_lines"], "21")
+        self.assertIn("trace-hashes: 9 simd section(s), all clean", p.stdout)
+
+
+class TestFeaturesTableRefusesSim(unittest.TestCase):
+    def test_sim_run_is_refused(self):
+        import test_features_table as tf
+        r = tf.Runs()
+        try:
+            d = r.add(tf.all_pass_log(), profile="sim")
+            p = subprocess.run([sys.executable, "-I", os.path.join(HOST, "features_table.py"), d, "--locks",
+                                os.path.join(REPO, "locks")], capture_output=True, text=True, timeout=30)
+        finally:
+            r.close()
+        self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+        self.assertIn("profile sim gives no feature row", p.stderr)
+
+
+class TestT01bRunsStillCheck(unittest.TestCase):
+    """Regression (plan fact F5): the new parser, the sim rules and the moved locks don't change T-01b's verdicts."""
+
+    RUNS = os.path.join(REPO, "docs", "evidence", "T-01b", "runs")
+
+    def test_a6_still_passes_on_t01b_runs(self):
+        p = subprocess.run([sys.executable, "-I", os.path.join(HOST, "a6_check.py"), self.RUNS],
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(p.returncode, 0, p.stdout)
+        self.assertRegex(p.stdout, r"A6 PASS \(\d+ run\(s\) checked, 0 failed\)")
+
+    def test_features_table_still_gives_9_pass_rows(self):
+        dirs = [sorted(glob.glob(os.path.join(self.RUNS, "%s-*" % s)))[-1] for s in ("features", "secpol", "trace")]
+        p = subprocess.run([sys.executable, "-I", os.path.join(HOST, "features_table.py")] + dirs,
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(sum(1 for l in p.stdout.splitlines() if l.startswith("| ") and "| PASS |" in l), 9)
+
+
+if __name__ == "__main__":
+    unittest.main()
