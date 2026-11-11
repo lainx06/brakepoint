@@ -1,7 +1,19 @@
 # T-02 plan (builder, Opus 5.5 / xhigh)
 
-Status: posted for the lead's review; no code written. Base `3c639f7` (lead: card T-02). Baseline: `make host-test` ->
-`host-test: PASS (227 tests, 0 skipped)`.
+Status: approved by the lead 2026-11-10 (review of `2b33885`) with ruling R32 below; commits 1-8 of section 10 in the
+sandbox, then stop for the lead's review of the package. Base `3c639f7` (lead: card T-02). Baseline: `make host-test`
+-> `host-test: PASS (227 tests, 0 skipped)`.
+
+## Rulings received
+Recorded verbatim as relayed by the owner.
+
+R32 (lead, 2026-11-10):
+Q1 reset last_accept_ns and last_accept_tick on a new writer's open. Q2 simd.<label> sections accepted. Q3 all keys required, constants as planned, accel/brake multiples of 10 accepted. Q4 accepted as planned (fails closed). Q5 accepted. Q6 WRITER lines and replay-mode EBUSY accepted. Q7 retire target-test and the tests profile; a6 keeps reading historical target-test runs. Q8 locks/card accepted (the lead changes it in each card commit). Q9 git mv accepted. Q10 keep m11-m13. Q11 last_write_prio and mode accepted. Q12 lateness from the previous tick accepted. Q13 features_table refusing unknown profiles accepted; re-run secpol and trace in step 11 (do not reuse T-01b runs). Q14 approved under R1: make sim, make sim MUTANT=m1..m13, make -C build/clone2 target, make secpol, make trace. Q15 read-only www.qnx.com/developers/docs/8.0/ pages allowed (as R12); cite every page relied on. Q16 accepted. Q17 accepted.
+A6 now includes secpol and trace re-runs: features_table.py exit 0 on the T-02 features, secpol and trace runs.
+Go: commits 1-8 per plan §10 (sandbox only; make host-test before each; explicit paths). Stop after commit 8 (review package) and give me its hash. No unsandboxed run until the lead reviews review-r1-r26.diff and l2-prefix-map.patch.
+
+Builder notes on R32: step 11 also runs `make secpol` and `make trace` (22 unsandboxed commands instead of 20), and
+A6 is judged with `features_table.py` on the three T-02 runs (sections 11 and 13 below are kept as posted).
 
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
