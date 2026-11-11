@@ -100,7 +100,9 @@ multiple of 100 and `v_k / 100` is exact. A host test checks this invariant on r
   `none` and `k >= person_appear_tick`.
 - The robot occupies `[x − 600000, x]` (um): its front at x, its length 600 mm behind it.
 - **Contact** (ruling R32 Q4): at tick k (tick 0 included), after the physics step, if there was no contact yet, the
-  person is present and `x_k − 600000 <= p <= x_k`, the plant records one CONTACT at tick k and sets `v_k = 0`. Moving
+  person is present and `x_k − 600000 <= p <= x_k`, the plant records one CONTACT at tick k and sets `v_k = 0`. This
+  happens after the position update, so at the contact tick `x_k − x_(k−1)` is the step's motion while the recorded
+  `v_k` is 0; at every other tick `x_k − x_(k−1) = v_k / 100`. Moving
   forward, this is the front reaching the person; it also covers a person appearing inside the footprint and a
   reversing robot's rear reaching the person. From then on the plant holds `v = 0` and `x` constant (contact
   latches), and every later TRACE line has contact flag 1. x is not clamped: an overlap of at most one tick's motion

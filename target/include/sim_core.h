@@ -1,0 +1,705 @@
+/*
+ * simd's world and motor rules, per tick (T-02). Portable C, no QNX calls and no floating point (R31d): simd
+ * (target/sim/simd.c) wraps it in resource managers and a timer; tests/host/sim_host.c runs it on the host, where
+ * tests/host/test_sim_core.py compares it with tests/host/sim_model.py, a separate model of the documents.
+ * Specs: docs/scenario-format.md (ticks, physics, contact, lidar), docs/device-contract.md (the motor),
+ * docs/trace-format.md (the trace, the accept log, replay).
+ *
+ * Every function takes the wall time it should record (`now`, CLOCK_MONOTONIC ns) as an argument and never reads a
+ * clock; wall times are recorded, never used by a rule (R31a). The caller serializes all calls (simd: one dispatch
+ * thread, no locks).
+ *
+ * sim_test (target/tests/sim_test.c) must not include this file: it checks simd against the documents, not
+ * against simd's own code (checked by tests/host/test_sim_core.py).
+ */
+#ifndef SIM_CORE_H
+#define SIM_CORE_H
+
+#include <errno.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "sim_lidar.h"
+#include "sim_motor.h"
+#include "sim_scenario.h"
+
+#define SIM_STALL_NS (3u * SIM_TICK_NS)        /* STALL: consecutive ticks more than 3 nominal ticks apart */
+#define SIM_TREV_CAP 65536u                    /* WRITER/ACCEPT records */
+#define SIM_STALL_CAP 4096u
+#define SIM_REPLAY_MAX_ENTRIES 65536u
+#define SIM_REPLAY_MAX_BYTES (4u * 1024u * 1024u)
+#define SIM_REPLAY_LINE_MAX 64u
+
+/* One tick's TRACE record. */
+struct sim_tick_rec {
+    int64_t x_um;
+    int64_t v_um_s;
+    uint64_t wall_ns;
+    uint64_t rep_tick;
+    int32_t cmd_mm_s;
+    uint32_t range_true_mm;
+    uint32_t range_rep_mm;
+    uint8_t state;
+    uint8_t person;
+    uint8_t contact;
+    uint8_t rep_valid;
+};
+
+enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3 };
+
+/* A WRITER or ACCEPT record (also the form of an accept-log entry). */
+struct sim_trev {
+    uint64_t tick;
+    uint32_t kind;          /* enum sim_trev_kind */
+    uint32_t seq;
+    int32_t v_mm_s;
+    uint32_t line;          /* accept-log line number (replay input only) */
+};
+
+struct sim_stall {
+    uint64_t tick;
+    uint64_t gap_ns;
+};
+
+struct sim {
+    struct sim_scenario sc;
+    struct sim_motor_status st;      /* the status reply, kept current (tick and mode filled in on copy) */
+    struct sim_motor_events evlog;   /* ring: the next slot is total % SIM_MOTOR_EVENT_RING */
+    uint32_t mode;                   /* enum sim_mode */
+    uint64_t tick;
+    int64_t x_um;
+    int64_t v_um_s;
+    int64_t person_um;
+    int contact;
+    uint64_t contact_tick;
+    struct sim_tick_rec *rec;        /* ticks_total + 1 records, from the caller */
+    struct sim_trev *trev;           /* WRITER/ACCEPT records, from the caller */
+    uint32_t ntrev;
+    uint32_t trev_cap;
+    struct sim_stall *stalls;
+    uint32_t nstall;
+    uint32_t stall_cap;
+    uint64_t lost;                   /* records dropped because a buffer was full */
+    uint64_t last_wall_ns;
+    int64_t max_lateness_ns;
+    const struct sim_trev *rp;       /* replay entries, sorted by tick */
+    uint32_t nrp;
+    uint32_t rp_next;
+    int replay_failed;
+    char replay_err[200];
+    int done;
+};
+
+static inline const char *sim_state_name(uint32_t s)
+{
+    switch (s) {
+    case SIM_MOTOR_IDLE:
+        return "IDLE";
+    case SIM_MOTOR_OK:
+        return "OK";
+    case SIM_MOTOR_EXPIRED:
+        return "EXPIRED";
+    case SIM_MOTOR_DISCONNECTED:
+        return "DISCONNECTED";
+    default:
+        return "?";
+    }
+}
+
+static inline const char *sim_errname(int e)
+{
+    switch (e) {
+    case 0:
+        return "OK";
+    case EBUSY:
+        return "EBUSY";
+    case EBADF:
+        return "EBADF";
+    case ETIMEDOUT:
+        return "ETIMEDOUT";
+    case EMSGSIZE:
+        return "EMSGSIZE";
+    case EPROTO:
+        return "EPROTO";
+    case EINVAL:
+        return "EINVAL";
+    default:
+        return "E?";
+    }
+}
+
+/* ---- physics, contact and lidar (docs/scenario-format.md) -------------------------------------------------- */
+
+/* Velocity from v toward target t in one tick (um/s). */
+static inline int64_t sim_next_velocity(int64_t v, int64_t t, int64_t dv_acc, int64_t dv_brk)
+{
+    if (v == t) {
+        return v;
+    }
+    if (v > 0 && t < v) {   /* slowing or reversing: brake toward max(t, 0) */
+        int64_t lim = t > 0 ? t : 0;
+        int64_t n = v - dv_brk;
+
+        return n > lim ? n : lim;
+    }
+    if (v < 0 && t > v) {   /* slowing or reversing backwards: brake toward min(t, 0) */
+        int64_t lim = t < 0 ? t : 0;
+        int64_t n = v + dv_brk;
+
+        return n < lim ? n : lim;
+    }
+    if (t > v) {            /* speeding up */
+        int64_t n = v + dv_acc;
+
+        return n < t ? n : t;
+    } else {
+        int64_t n = v - dv_acc;
+
+        return n > t ? n : t;
+    }
+}
+
+static inline int sim_person_present(const struct sim_scenario *sc, uint64_t k)
+{
+    return sc->person_appear_tick != SIM_APPEAR_NONE && k >= sc->person_appear_tick;
+}
+
+/* The person at p is inside the robot's footprint [x - length, x]. */
+static inline int sim_in_footprint(int64_t x_um, int64_t p_um)
+{
+    return x_um - (int64_t)SIM_ROBOT_LENGTH_MM * 1000 <= p_um && p_um <= x_um;
+}
+
+static inline uint32_t sim_true_range_mm(int present, int64_t x_um, int64_t p_um)
+{
+    if (present && p_um >= x_um) {
+        int64_t d = (p_um - x_um) / 1000;
+
+        return d > (int64_t)SIM_LIDAR_MAX_MM ? SIM_LIDAR_MAX_MM : (uint32_t)d;
+    }
+    if (present && sim_in_footprint(x_um, p_um)) {
+        return 0;
+    }
+    return SIM_LIDAR_MAX_MM;
+}
+
+/* ---- motor (docs/device-contract.md) ---------------------------------------------------------------------- */
+
+static inline void sim_record(struct sim *s, uint64_t now, uint32_t type, uint32_t seq, uint32_t reason)
+{
+    struct sim_motor_event *e = &s->evlog.ev[s->evlog.total % SIM_MOTOR_EVENT_RING];
+
+    e->t_ns = now;
+    e->tick = s->tick;
+    e->type = type;
+    e->seq = seq;
+    e->velocity_mm_s = s->st.commanded_velocity_mm_s;
+    e->reason = reason;
+    s->evlog.total++;
+}
+
+static inline void sim_set_state(struct sim *s, uint32_t state, uint64_t now)
+{
+    if (s->st.state != state) {
+        s->st.state = state;
+        s->st.last_state_change_ns = now;
+        s->st.last_state_change_tick = s->tick;
+    }
+}
+
+static inline void sim_trace_event(struct sim *s, uint32_t kind, uint32_t seq, int32_t v)
+{
+    if (s->ntrev >= s->trev_cap) {
+        s->lost++;
+        return;
+    }
+    s->trev[s->ntrev].tick = s->tick;
+    s->trev[s->ntrev].kind = kind;
+    s->trev[s->ntrev].seq = seq;
+    s->trev[s->ntrev].v_mm_s = v;
+    s->trev[s->ntrev].line = 0;
+    s->ntrev++;
+}
+
+/* May a writer open now? 0 or EBUSY (single writer; in replay mode only the replay may open). */
+static inline int sim_writer_can_open(const struct sim *s, int from_replay)
+{
+    if (s->mode == SIM_MODE_REPLAY && !from_replay) {
+        return EBUSY;
+    }
+    if (s->st.writer_connected) {
+        return EBUSY;
+    }
+    return 0;
+}
+
+/* A writer opened (R5; L3: the lease fields are cleared, ruling R32 Q1). */
+static inline void sim_writer_opened(struct sim *s, uint64_t now)
+{
+    s->st.writer_connected = 1;
+    s->st.commanded_velocity_mm_s = 0;
+    s->st.last_accepted_seq = 0;
+    s->st.last_reject_reason = SIM_MOTOR_REASON_NONE;
+    s->st.last_accept_ns = 0;
+    s->st.last_accept_tick = 0;
+    sim_set_state(s, SIM_MOTOR_IDLE, now);
+    sim_record(s, now, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
+    sim_trace_event(s, SIM_TR_OPEN, 0, 0);
+}
+
+/* The writer closed or died. */
+static inline void sim_writer_closed(struct sim *s, uint64_t now)
+{
+    s->st.writer_connected = 0;
+    s->st.commanded_velocity_mm_s = 0;
+    s->st.disconnected++;
+    sim_set_state(s, SIM_MOTOR_DISCONNECTED, now);
+    sim_record(s, now, SIM_MOTOR_EV_DISCONNECTED, 0, 0);
+    sim_trace_event(s, SIM_TR_CLOSE, 0, 0);
+}
+
+static inline int sim_reject(struct sim *s, uint32_t reason, uint32_t seq, int err, uint64_t now)
+{
+    s->st.rejected++;
+    s->st.last_reject_reason = reason;
+    sim_record(s, now, SIM_MOTOR_EV_REJECT, seq, reason);
+    return err;
+}
+
+/* Validation steps 1-2, before the payload is read: 0 to go on, or the errno of the rejection (seq 0, F5). */
+static inline int sim_cmd_precheck(struct sim *s, size_t nbytes, uint64_t now)
+{
+    if (s->st.state == SIM_MOTOR_EXPIRED) {
+        return sim_reject(s, SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT, now);
+    }
+    if (nbytes != sizeof(struct sim_motor_cmd)) {
+        return sim_reject(s, SIM_MOTOR_REASON_SIZE, 0, EMSGSIZE, now);
+    }
+    return 0;
+}
+
+/* Validation steps 3-6 on the payload, then acceptance: 0 (accepted) or the errno of the rejection. */
+static inline int sim_cmd_apply(struct sim *s, const struct sim_motor_cmd *c, uint64_t now)
+{
+    if (c->magic != SIM_MOTOR_MAGIC) {
+        return sim_reject(s, SIM_MOTOR_REASON_MAGIC, c->seq, EPROTO, now);
+    }
+    if (c->version != SIM_MOTOR_VERSION) {
+        return sim_reject(s, SIM_MOTOR_REASON_VERSION, c->seq, EPROTO, now);
+    }
+    if (c->velocity_mm_s > SIM_MOTOR_VMAX_MM_S || c->velocity_mm_s < -SIM_MOTOR_VMAX_MM_S) {
+        return sim_reject(s, SIM_MOTOR_REASON_VELOCITY, c->seq, EINVAL, now);
+    }
+    if (c->seq <= s->st.last_accepted_seq) {
+        return sim_reject(s, SIM_MOTOR_REASON_SEQ, c->seq, EINVAL, now);
+    }
+    s->st.commanded_velocity_mm_s = c->velocity_mm_s;
+    s->st.last_accepted_seq = c->seq;
+    s->st.last_accept_ns = now;
+    s->st.last_accept_tick = s->tick;
+    s->st.accepted++;
+    sim_set_state(s, SIM_MOTOR_OK, now);
+    sim_record(s, now, SIM_MOTOR_EV_ACCEPT, c->seq, 0);
+    sim_trace_event(s, SIM_TR_ACCEPT, c->seq, c->velocity_mm_s);
+    return 0;
+}
+
+/* The lease check at the start of a tick: 1 if the lease ran out now. */
+static inline int sim_lease_check(struct sim *s, uint64_t now)
+{
+    if (s->st.state == SIM_MOTOR_OK && s->tick - s->st.last_accept_tick >= SIM_MOTOR_LEASE_TICKS) {
+        s->st.commanded_velocity_mm_s = 0;
+        s->st.expired++;
+        sim_set_state(s, SIM_MOTOR_EXPIRED, now);
+        sim_record(s, now, SIM_MOTOR_EV_EXPIRED, 0, 0);
+        return 1;
+    }
+    return 0;
+}
+
+static inline void sim_status_copy(const struct sim *s, struct sim_motor_status *out)
+{
+    *out = s->st;
+    out->tick = s->tick;
+    out->mode = s->mode;
+}
+
+static inline void sim_events_copy(const struct sim *s, struct sim_motor_events *out)
+{
+    uint64_t count = s->evlog.total < SIM_MOTOR_EVENT_RING ? s->evlog.total : SIM_MOTOR_EVENT_RING;
+    uint64_t first = s->evlog.total - count;
+
+    memset(out, 0, sizeof *out);
+    out->total = s->evlog.total;
+    out->count = (uint32_t)count;
+    out->struct_version = SIM_MOTOR_STRUCT_VERSION;
+    for (uint64_t i = 0; i < count; i++) {
+        out->ev[i] = s->evlog.ev[(first + i) % SIM_MOTOR_EVENT_RING];
+    }
+}
+
+/* The lidar reading reported during the current tick. */
+static inline void sim_lidar_read(const struct sim *s, struct sim_lidar_reading *r)
+{
+    const struct sim_tick_rec *t = &s->rec[s->tick];
+
+    memset(r, 0, sizeof *r);
+    r->magic = SIM_LIDAR_MAGIC;
+    r->version = SIM_LIDAR_VERSION;
+    r->valid = t->rep_valid;
+    r->measured_tick = t->rep_tick;
+    r->range_mm = t->range_rep_mm;
+}
+
+/* ---- ticks (docs/scenario-format.md, "Ticks") ------------------------------------------------------------- */
+
+/* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record. */
+static inline void sim_sample(struct sim *s, uint64_t wall)
+{
+    uint64_t k = s->tick;
+    uint64_t lat = s->sc.lidar_latency_ticks;
+    int present = sim_person_present(&s->sc, k);
+    struct sim_tick_rec *r = &s->rec[k];
+
+    if (!s->contact && present && sim_in_footprint(s->x_um, s->person_um)) {
+        s->contact = 1;
+        s->contact_tick = k;
+        s->v_um_s = 0;
+    }
+    r->x_um = s->x_um;
+    r->v_um_s = s->v_um_s;
+    r->wall_ns = wall;
+    r->cmd_mm_s = s->st.commanded_velocity_mm_s;
+    r->state = (uint8_t)s->st.state;
+    r->person = (uint8_t)present;
+    r->contact = (uint8_t)s->contact;
+    r->range_true_mm = sim_true_range_mm(present, s->x_um, s->person_um);
+    if (k >= lat) {
+        r->rep_valid = 1;
+        r->rep_tick = k - lat;
+        r->range_rep_mm = s->rec[k - lat].range_true_mm;
+    } else {
+        r->rep_valid = 0;
+        r->rep_tick = 0;
+        r->range_rep_mm = 0;
+    }
+}
+
+/* Step 7: apply the accept log's entries for the current tick, through the live code paths. */
+static inline void sim_replay_step(struct sim *s, uint64_t now)
+{
+    while (!s->replay_failed && s->rp_next < s->nrp && s->rp[s->rp_next].tick == s->tick) {
+        const struct sim_trev *e = &s->rp[s->rp_next++];
+        int r = 0;
+
+        if (e->kind == SIM_TR_OPEN) {
+            r = sim_writer_can_open(s, 1);
+            if (r == 0) {
+                sim_writer_opened(s, now);
+            }
+        } else if (e->kind == SIM_TR_CLOSE) {
+            if (s->st.writer_connected) {
+                sim_writer_closed(s, now);
+            } else {
+                r = EBADF;
+            }
+        } else if (!s->st.writer_connected) {
+            r = EBADF;
+        } else {
+            struct sim_motor_cmd c = { SIM_MOTOR_MAGIC, SIM_MOTOR_VERSION, e->seq, e->v_mm_s };
+
+            r = sim_cmd_precheck(s, sizeof c, now);
+            if (r == 0) {
+                r = sim_cmd_apply(s, &c, now);
+            }
+        }
+        if (r != 0) {
+            s->replay_failed = 1;
+            s->done = 1;
+            snprintf(s->replay_err, sizeof s->replay_err, "replay entry on line %u at tick %llu refused (%s)",
+                     e->line, (unsigned long long)e->tick, sim_errname(r));
+        }
+    }
+}
+
+/* Set up tick 0. rec has ticks_total + 1 entries; rp (replay entries, or NULL) stays owned by the caller. */
+static inline void sim_init(struct sim *s, const struct sim_scenario *sc, uint32_t mode, struct sim_tick_rec *rec,
+                            struct sim_trev *trev, uint32_t trev_cap, struct sim_stall *stalls, uint32_t stall_cap,
+                            const struct sim_trev *rp, uint32_t nrp)
+{
+    memset(s, 0, sizeof *s);
+    s->sc = *sc;
+    s->mode = mode;
+    s->st.struct_version = SIM_MOTOR_STRUCT_VERSION;
+    s->st.state = SIM_MOTOR_IDLE;
+    s->x_um = (int64_t)sc->robot_start_mm * 1000;
+    s->person_um = (int64_t)sc->person_x_mm * 1000;
+    s->rec = rec;
+    s->trev = trev;
+    s->trev_cap = trev_cap;
+    s->stalls = stalls;
+    s->stall_cap = stall_cap;
+    s->rp = rp;
+    s->nrp = nrp;
+}
+
+/* Tick 0, at the wall time the timer was armed: its TRACE record, then the tick-0 replay entries. */
+static inline void sim_start(struct sim *s, uint64_t wall0)
+{
+    s->last_wall_ns = wall0;
+    sim_sample(s, wall0);
+    sim_replay_step(s, wall0);
+}
+
+/* Start the next tick at wall time `wall` (steps 1-8). Returns 1 when the run is over. */
+static inline int sim_tick(struct sim *s, uint64_t wall)
+{
+    uint64_t gap;
+    int64_t target;
+
+    if (s->done) {
+        return 1;
+    }
+    s->tick++;
+    gap = wall >= s->last_wall_ns ? wall - s->last_wall_ns : 0;
+    if (s->tick == 1 || (int64_t)gap - (int64_t)SIM_TICK_NS > s->max_lateness_ns) {
+        s->max_lateness_ns = (int64_t)gap - (int64_t)SIM_TICK_NS;
+    }
+    if (gap > SIM_STALL_NS) {
+        if (s->nstall < s->stall_cap) {
+            s->stalls[s->nstall].tick = s->tick;
+            s->stalls[s->nstall].gap_ns = gap;
+            s->nstall++;
+        } else {
+            s->lost++;
+        }
+    }
+    s->last_wall_ns = wall;
+    sim_lease_check(s, wall);
+    target = s->st.state == SIM_MOTOR_OK ? (int64_t)s->st.commanded_velocity_mm_s * 1000 : 0;
+    if (s->contact) {
+        s->v_um_s = 0;
+    } else {
+        s->v_um_s = sim_next_velocity(s->v_um_s, target, (int64_t)s->sc.accel_mm_s2 * 10,
+                                      (int64_t)s->sc.brake_mm_s2 * 10);
+        s->x_um += s->v_um_s / 100;
+    }
+    sim_sample(s, wall);
+    sim_replay_step(s, wall);
+    if (s->tick >= s->sc.ticks_total) {
+        s->done = 1;
+    }
+    return s->done;
+}
+
+static inline int sim_complete(const struct sim *s)
+{
+    return s->tick == s->sc.ticks_total && s->lost == 0 && !s->replay_failed;
+}
+
+/* simd's exit code for the run (docs/trace-format.md): 0, 3 (records lost) or 4 (a replay entry refused). */
+static inline int sim_exit_code(const struct sim *s)
+{
+    if (s->replay_failed) {
+        return 4;
+    }
+    if (s->lost != 0 || s->tick != s->sc.ticks_total) {
+        return 3;
+    }
+    return 0;
+}
+
+/* ---- accept log (docs/trace-format.md, "Accept log and replay") ------------------------------------------- */
+
+/* Parse an accept log. Returns 0 and fills out[0 .. *n), or 1 with the reason in err. */
+static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_total, struct sim_trev *out,
+                                   uint32_t cap, uint32_t *n, char *err, size_t errlen)
+{
+    size_t pos = 0;
+    unsigned line = 0;
+    uint64_t last_tick = 0;
+
+    *n = 0;
+    if (len > SIM_REPLAY_MAX_BYTES) {
+        snprintf(err, errlen, "the accept log is over %u bytes", SIM_REPLAY_MAX_BYTES);
+        return 1;
+    }
+    if (len > 0 && buf[len - 1] != '\n') {
+        snprintf(err, errlen, "the last line does not end with \\n");
+        return 1;
+    }
+    while (pos < len) {
+        const char *l = buf + pos;
+        const char *nl = (const char *)memchr(l, '\n', len - pos);
+        size_t ln = (size_t)(nl - l);
+        const char *f[5];
+        size_t fl[5];
+        unsigned nf = 0;
+        size_t i = 0;
+        uint64_t tick = 0;
+        uint64_t seq = 0;
+        uint64_t mag = 0;
+        struct sim_trev e;
+
+        line++;
+        pos += ln + 1;
+        for (size_t j = 0; j < ln; j++) {
+            unsigned char c = (unsigned char)l[j];
+
+            if (c == '\r') {
+                snprintf(err, errlen, "line %u: carriage return (\\r)", line);
+                return 1;
+            }
+            if (c < 0x20 || c > 0x7e) {
+                snprintf(err, errlen, "line %u: byte 0x%02x is not printable ASCII", line, c);
+                return 1;
+            }
+        }
+        if (ln > SIM_REPLAY_LINE_MAX) {
+            snprintf(err, errlen, "line %u: longer than %u characters", line, SIM_REPLAY_LINE_MAX);
+            return 1;
+        }
+        if (ln == 0 || l[0] == '#') {
+            continue;
+        }
+        while (i < ln) {   /* fields separated by exactly one space */
+            size_t st = i;
+
+            while (i < ln && l[i] != ' ') {
+                i++;
+            }
+            if (i == st || nf == 5) {
+                nf = 99;
+                break;
+            }
+            f[nf] = l + st;
+            fl[nf] = i - st;
+            nf++;
+            if (i < ln) {
+                i++;
+                if (i == ln) {
+                    nf = 99;   /* trailing space */
+                }
+            }
+        }
+        memset(&e, 0, sizeof e);
+        e.line = line;
+        if (nf == 3 && fl[0] == 6 && memcmp(f[0], "WRITER", 6) == 0 && sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick)
+            && ((fl[2] == 4 && memcmp(f[2], "open", 4) == 0) || (fl[2] == 5 && memcmp(f[2], "close", 5) == 0))) {
+            e.kind = fl[2] == 4 ? SIM_TR_OPEN : SIM_TR_CLOSE;
+        } else if (nf == 4 && fl[0] == 6 && memcmp(f[0], "ACCEPT", 6) == 0 &&
+                   sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick) && sim_parse_uint(f[2], fl[2], UINT32_MAX, &seq) &&
+                   ((f[3][0] == '-' && fl[3] > 1 && sim_parse_uint(f[3] + 1, fl[3] - 1, 9999, &mag) && mag != 0) ||
+                    (f[3][0] != '-' && sim_parse_uint(f[3], fl[3], 9999, &mag)))) {
+            e.kind = SIM_TR_ACCEPT;
+            e.seq = (uint32_t)seq;
+            e.v_mm_s = f[3][0] == '-' ? -(int32_t)mag : (int32_t)mag;
+        } else {
+            snprintf(err, errlen, "line %u: not 'WRITER <tick> open|close' or 'ACCEPT <tick> <seq> <velocity>'",
+                     line);
+            return 1;
+        }
+        if (tick >= ticks_total) {
+            snprintf(err, errlen, "line %u: tick %llu is not below ticks_total=%u", line, (unsigned long long)tick,
+                     ticks_total);
+            return 1;
+        }
+        if (tick < last_tick) {
+            snprintf(err, errlen, "line %u: tick %llu is lower than the line before (%llu)", line,
+                     (unsigned long long)tick, (unsigned long long)last_tick);
+            return 1;
+        }
+        if (*n >= cap) {
+            snprintf(err, errlen, "line %u: more than %u entries", line, cap);
+            return 1;
+        }
+        last_tick = tick;
+        e.tick = tick;
+        out[(*n)++] = e;
+    }
+    return 0;
+}
+
+/* ---- printing (docs/trace-format.md) ---------------------------------------------------------------------- */
+
+static inline const char *sim_section(const char *label, char *buf, size_t n)
+{
+    if (label == NULL || label[0] == '\0') {
+        snprintf(buf, n, "simd");
+    } else {
+        snprintf(buf, n, "simd.%s", label);
+    }
+    return buf;
+}
+
+/* The section's first lines, printed before tick 0. replay_sha is NULL in live mode. */
+static inline void sim_print_head(FILE *f, const char *label, const char *scen_sha, const char *scen_file,
+                                  const struct sim_scenario *sc, uint32_t mode, const char *replay_sha,
+                                  const char *replay_file, uint32_t nrp)
+{
+    char sec[40];
+    char keys[400];
+
+    sim_scenario_format(sc, keys, sizeof keys);
+    fprintf(f, "=== CRASHLAB BEGIN %s\n", sim_section(label, sec, sizeof sec));
+    fprintf(f, "SCENARIO sha256=%s file=%s %s mode=%s\n", scen_sha, scen_file, keys,
+            mode == SIM_MODE_REPLAY ? "replay" : "live");
+    if (replay_sha != NULL) {
+        fprintf(f, "REPLAY sha256=%s file=%s entries=%u\n", replay_sha, replay_file, nrp);
+    }
+}
+
+/* Everything after the head: the ticks with their STALL/CONTACT/WRITER/ACCEPT lines, SUMMARY, END. */
+static inline void sim_print_trace(const struct sim *s, FILE *f, const char *label, int rc)
+{
+    uint32_t si = 0;
+    uint32_t ei = 0;
+    uint32_t naccept = 0;
+    char sec[40];
+
+    for (uint64_t k = 0; k <= s->tick; k++) {
+        const struct sim_tick_rec *r = &s->rec[k];
+
+        while (si < s->nstall && s->stalls[si].tick == k) {
+            uint64_t g = s->stalls[si].gap_ns;
+
+            fprintf(f, "STALL %llu %llu.%03llu\n", (unsigned long long)k, (unsigned long long)(g / 1000000u),
+                    (unsigned long long)(g / 1000u % 1000u));
+            si++;
+        }
+        fprintf(f, "TRACE %llu %lld %lld %d %s %u %u %llu %u %u %u %llu\n", (unsigned long long)k,
+                (long long)r->x_um, (long long)r->v_um_s, (int)r->cmd_mm_s, sim_state_name(r->state),
+                r->range_true_mm, r->range_rep_mm, (unsigned long long)r->rep_tick, (unsigned)r->rep_valid,
+                (unsigned)r->person, (unsigned)r->contact, (unsigned long long)r->wall_ns);
+        if (s->contact && s->contact_tick == k) {
+            fprintf(f, "CONTACT %llu %lld %lld\n", (unsigned long long)k, (long long)r->x_um,
+                    (long long)s->person_um);
+        }
+        while (ei < s->ntrev && s->trev[ei].tick == k) {
+            const struct sim_trev *e = &s->trev[ei];
+
+            if (e->kind == SIM_TR_ACCEPT) {
+                fprintf(f, "ACCEPT %llu %u %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s);
+                naccept++;
+            } else {
+                fprintf(f, "WRITER %llu %s\n", (unsigned long long)k, e->kind == SIM_TR_OPEN ? "open" : "close");
+            }
+            ei++;
+        }
+    }
+    if (s->contact) {
+        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u contact=%llu max_lateness_ns=%lld "
+                "lost=%llu complete=%d\n", (unsigned long long)s->tick, (unsigned long long)(s->tick + 1), naccept,
+                ei - naccept, si, (unsigned long long)s->contact_tick, (long long)s->max_lateness_ns,
+                (unsigned long long)s->lost, sim_complete(s));
+    } else {
+        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u contact=none max_lateness_ns=%lld "
+                "lost=%llu complete=%d\n", (unsigned long long)s->tick, (unsigned long long)(s->tick + 1), naccept,
+                ei - naccept, si, (long long)s->max_lateness_ns, (unsigned long long)s->lost, sim_complete(s));
+    }
+    fprintf(f, "=== CRASHLAB END %s rc=%d\n", sim_section(label, sec, sizeof sec), rc);
+}
+
+#endif /* SIM_CORE_H */

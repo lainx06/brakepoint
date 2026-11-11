@@ -1,0 +1,275 @@
+/*
+ * Host harness for simd's portable headers (target/include/sim_sha256.h, sim_scenario.h, sim_core.h), used by
+ * tests/host/test_sim_core.py. It runs the same per-tick rules simd runs, with a fake wall clock (tick 0 at WALL0,
+ * each tick 10 ms after the one before unless `gap` says otherwise), so the rules can be tested on the host; it
+ * never runs QNX code.
+ *
+ *   sim_host sha256 FILE              SHA-256 of FILE, in hex
+ *   sim_host scenario FILE            "OK <keys as formatted>" (exit 0) or "ERR <reason>" (exit 2)
+ *   sim_host steps FILE               each line "v t dv_acc dv_brk" -> one line with sim_next_velocity()
+ *   sim_host replay SCENARIO LOG [L]  the section simd would print for a replay (exit = simd's rc; 2 on bad input)
+ *   sim_host script SCENARIO SCRIPT [replay]
+ *                                     motor operations, one per line, each printing one result line:
+ *                                     open | close | cmd SEQ V | raw NBYTES | magic SEQ V | version SEQ V |
+ *                                     tick [N] | gap MS (one tick, MS ms after the last) | status | events |
+ *                                     lidar | trace (the section's trace lines, label "script")
+ */
+#define _POSIX_C_SOURCE 200809L
+
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "sim_core.h"
+#include "sim_sha256.h"
+
+#define WALL0 1000000000ULL
+
+static char *slurp(const char *path, size_t *len)
+{
+    FILE *f = fopen(path, "rb");
+    char *buf;
+    long n;
+
+    if (f == NULL || fseek(f, 0, SEEK_END) != 0 || (n = ftell(f)) < 0 || fseek(f, 0, SEEK_SET) != 0) {
+        fprintf(stderr, "sim_host: cannot read %s\n", path);
+        exit(2);
+    }
+    buf = malloc((size_t)n + 1);
+    if (buf == NULL || fread(buf, 1, (size_t)n, f) != (size_t)n) {
+        fprintf(stderr, "sim_host: cannot read %s\n", path);
+        exit(2);
+    }
+    fclose(f);
+    buf[n] = '\0';
+    *len = (size_t)n;
+    return buf;
+}
+
+static const char *base(const char *p)
+{
+    const char *s = strrchr(p, '/');
+
+    return s ? s + 1 : p;
+}
+
+static void load_scenario(const char *path, struct sim_scenario *sc, char sha[65])
+{
+    size_t len;
+    char *buf = slurp(path, &len);
+    char err[300];
+
+    sim_sha256_hex(buf, len, sha);
+    if (sim_scenario_parse(buf, len, sc, err, sizeof err) != 0) {
+        printf("ERR %s\n", err);
+        exit(2);
+    }
+    free(buf);
+}
+
+struct run {
+    struct sim s;
+    struct sim_tick_rec *rec;
+    struct sim_trev *trev;
+    struct sim_stall *stalls;
+};
+
+static void run_init(struct run *r, const struct sim_scenario *sc, uint32_t mode, const struct sim_trev *rp,
+                     uint32_t nrp)
+{
+    r->rec = calloc((size_t)sc->ticks_total + 1, sizeof *r->rec);
+    r->trev = calloc(SIM_TREV_CAP, sizeof *r->trev);
+    r->stalls = calloc(SIM_STALL_CAP, sizeof *r->stalls);
+    if (r->rec == NULL || r->trev == NULL || r->stalls == NULL) {
+        exit(1);
+    }
+    sim_init(&r->s, sc, mode, r->rec, r->trev, SIM_TREV_CAP, r->stalls, SIM_STALL_CAP, rp, nrp);
+    sim_start(&r->s, WALL0);
+}
+
+
+static int cmd_replay(int argc, char **argv)
+{
+    struct sim_scenario sc;
+    char sha[65];
+    char rsha[65];
+    char err[300];
+    size_t len;
+    struct run r;
+    uint32_t n = 0;
+    const char *label = argc > 4 ? argv[4] : NULL;
+    struct sim_trev *rp = calloc(SIM_REPLAY_MAX_ENTRIES, sizeof *rp);
+    char *buf;
+
+    load_scenario(argv[2], &sc, sha);
+    buf = slurp(argv[3], &len);
+    sim_sha256_hex(buf, len, rsha);
+    if (rp == NULL || sim_replay_parse(buf, len, sc.ticks_total, rp, SIM_REPLAY_MAX_ENTRIES, &n, err, sizeof err)) {
+        printf("ERR %s\n", err);
+        return 2;
+    }
+    run_init(&r, &sc, SIM_MODE_REPLAY, rp, n);
+    while (!sim_tick(&r.s, r.s.last_wall_ns + SIM_TICK_NS)) {
+    }
+    sim_print_head(stdout, label, sha, base(argv[2]), &sc, SIM_MODE_REPLAY, rsha, base(argv[3]), n);
+    if (r.s.replay_failed) {
+        fprintf(stderr, "sim_host: %s\n", r.s.replay_err);
+    }
+    sim_print_trace(&r.s, stdout, label, sim_exit_code(&r.s));
+    return sim_exit_code(&r.s);
+}
+
+static void print_status(const struct sim *s)
+{
+    struct sim_motor_status st;
+
+    sim_status_copy(s, &st);
+    printf("status version=%u state=%s v=%d seq=%u writer=%u reason=%u accepted=%llu rejected=%llu expired=%llu "
+           "disconnected=%llu accept_ns=%llu change_ns=%llu tick=%llu accept_tick=%llu change_tick=%llu prio=%u "
+           "mode=%u\n", st.struct_version, sim_state_name(st.state), st.commanded_velocity_mm_s, st.last_accepted_seq,
+           st.writer_connected, st.last_reject_reason, (unsigned long long)st.accepted,
+           (unsigned long long)st.rejected, (unsigned long long)st.expired, (unsigned long long)st.disconnected,
+           (unsigned long long)st.last_accept_ns, (unsigned long long)st.last_state_change_ns,
+           (unsigned long long)st.tick, (unsigned long long)st.last_accept_tick,
+           (unsigned long long)st.last_state_change_tick, st.last_write_prio, st.mode);
+}
+
+static void print_events(const struct sim *s)
+{
+    static struct sim_motor_events e;
+
+    sim_events_copy(s, &e);
+    printf("events total=%llu count=%u version=%u", (unsigned long long)e.total, e.count, e.struct_version);
+    for (uint32_t i = 0; i < e.count; i++) {
+        printf(" %u:%llu:%u:%d:%u", e.ev[i].type, (unsigned long long)e.ev[i].tick, e.ev[i].seq,
+               e.ev[i].velocity_mm_s, e.ev[i].reason);
+    }
+    printf("\n");
+}
+
+static int cmd_script(int argc, char **argv)
+{
+    struct sim_scenario sc;
+    char sha[65];
+    size_t len;
+    struct run r;
+    char *buf;
+    char *save = NULL;
+    uint32_t mode = argc > 4 && strcmp(argv[4], "replay") == 0 ? SIM_MODE_REPLAY : SIM_MODE_LIVE;
+
+    load_scenario(argv[2], &sc, sha);
+    buf = slurp(argv[3], &len);
+    run_init(&r, &sc, mode, NULL, 0);
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        uint64_t now = r.s.last_wall_ns + 1000000u;   /* 1 ms into the current tick */
+        unsigned a = 0;
+        int b = 0;
+        int rc;
+
+        if (strcmp(l, "open") == 0) {
+            rc = sim_writer_can_open(&r.s, 0);
+            if (rc == 0) {
+                sim_writer_opened(&r.s, now);
+            }
+            printf("open %s\n", sim_errname(rc));
+        } else if (strcmp(l, "close") == 0) {
+            sim_writer_closed(&r.s, now);
+            printf("close\n");
+        } else if (sscanf(l, "cmd %u %d", &a, &b) == 2 || sscanf(l, "magic %u %d", &a, &b) == 2 ||
+                   sscanf(l, "version %u %d", &a, &b) == 2) {
+            struct sim_motor_cmd c = { SIM_MOTOR_MAGIC, SIM_MOTOR_VERSION, a, b };
+
+            if (l[0] == 'm') {
+                c.magic = 0x1234;
+            } else if (l[0] == 'v') {
+                c.version = 2;
+            }
+            rc = sim_cmd_precheck(&r.s, sizeof c, now);
+            if (rc == 0) {
+                rc = sim_cmd_apply(&r.s, &c, now);
+            }
+            printf("%s %s\n", l, sim_errname(rc));
+        } else if (sscanf(l, "raw %u", &a) == 1) {
+            rc = sim_cmd_precheck(&r.s, a, now);
+            printf("%s %s\n", l, sim_errname(rc));
+        } else if (strncmp(l, "tick", 4) == 0) {
+            unsigned k = sscanf(l, "tick %u", &a) == 1 ? a : 1;
+
+            for (unsigned i = 0; i < k && !r.s.done; i++) {
+                sim_tick(&r.s, r.s.last_wall_ns + SIM_TICK_NS);
+            }
+            printf("tick now=%llu\n", (unsigned long long)r.s.tick);
+        } else if (sscanf(l, "gap %u", &a) == 1) {
+            sim_tick(&r.s, r.s.last_wall_ns + (uint64_t)a * 1000000u);
+            printf("gap now=%llu\n", (unsigned long long)r.s.tick);
+        } else if (strcmp(l, "trace") == 0) {
+            sim_print_trace(&r.s, stdout, "script", sim_exit_code(&r.s));
+        } else if (strcmp(l, "status") == 0) {
+            print_status(&r.s);
+        } else if (strcmp(l, "events") == 0) {
+            print_events(&r.s);
+        } else if (strcmp(l, "lidar") == 0) {
+            struct sim_lidar_reading lr;
+
+            sim_lidar_read(&r.s, &lr);
+            printf("lidar magic=0x%04x version=%u valid=%u measured_tick=%llu range_mm=%u\n", lr.magic, lr.version,
+                   lr.valid, (unsigned long long)lr.measured_tick, lr.range_mm);
+        } else {
+            printf("unknown op: %s\n", l);
+            return 2;
+        }
+    }
+    return 0;
+}
+
+static int cmd_steps(const char *path)
+{
+    size_t len;
+    char *buf = slurp(path, &len);
+    char *save = NULL;
+
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        long long v, t, a, b;
+
+        if (sscanf(l, "%lld %lld %lld %lld", &v, &t, &a, &b) != 4) {
+            return 2;
+        }
+        printf("%lld\n", (long long)sim_next_velocity(v, t, a, b));
+    }
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc == 3 && strcmp(argv[1], "sha256") == 0) {
+        size_t len;
+        char *buf = slurp(argv[2], &len);
+        char hex[65];
+
+        sim_sha256_hex(buf, len, hex);
+        printf("%s\n", hex);
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "scenario") == 0) {
+        struct sim_scenario sc;
+        char sha[65];
+        char keys[400];
+
+        load_scenario(argv[2], &sc, sha);
+        sim_scenario_format(&sc, keys, sizeof keys);
+        printf("OK %s\n", keys);
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "steps") == 0) {
+        return cmd_steps(argv[2]);
+    }
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "replay") == 0) {
+        return cmd_replay(argc, argv);
+    }
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "script") == 0) {
+        return cmd_script(argc, argv);
+    }
+    fprintf(stderr, "usage: see the header of tests/host/sim_host.c\n");
+    return 64;
+}
