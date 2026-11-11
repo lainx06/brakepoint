@@ -1,0 +1,147 @@
+# Scenario format and plant rules (T-02)
+
+A scenario file sets the simulated world that `simd` runs (`simd --scenario FILE`). This document is the spec for
+the file format and for every rule simd applies per tick: the motor lease (detail in `docs/device-contract.md`), the
+physics, contact and the lidar. The rules are integer-only (R31d): positions in micrometres and velocities in
+micrometres per second, both `int64`, and no floating point anywhere in simd, so the same inputs give byte-identical
+traces. The C implementation is `target/include/sim_scenario.h` and `target/include/sim_core.h`; host tests compare
+it with a separate Python model of this document (`tests/host/sim_model.py`).
+
+This is software-in-the-loop simulation of a 1-D aisle. The rules below are a model, chosen to be simple and exact;
+they say nothing about a real robot.
+
+## File format
+- ASCII text. Every line ends with `\n`, including the last; a `\r` anywhere is refused (CRLF files are refused).
+- At most 4096 bytes in total and at most 120 characters per line (the `\n` not counted).
+- A line is empty, a comment (its first character is `#`), or `key=value` with no spaces anywhere.
+- Every key below appears exactly once (ruling R32 Q3: all keys are required; nothing is filled in silently).
+- Numbers are decimal: `0` or `[1-9][0-9]{0,8}`. No sign, no leading zeros, no other characters.
+- simd refuses the file, before it attaches any device, when a key is missing, unknown, duplicated, malformed or out
+  of range, or when a line breaks a rule above. It prints the file, the line number and the reason to stderr and
+  exits 2.
+
+| Key | Allowed values | Meaning | Standard value |
+|---|---|---|---|
+| `name` | `[a-z0-9_-]{1,32}` | the scenario's name, printed in the trace | - |
+| `ticks_total` | 1 .. 60000 | ticks to run after tick 0 | - |
+| `robot_start_mm` | 0 .. 100000 | the robot's front at tick 0 | - |
+| `person_x_mm` | 0 .. 100000 | where the person stands | - |
+| `person_appear_tick` | 0 .. `ticks_total`, or `none` | the first tick the person is present; `none` = never | - |
+| `lidar_latency_ticks` | 0 .. 50 | L: a lidar read during tick k returns the measurement of tick k − L | 2 |
+| `accel_mm_s2` | 10 .. 20000, a multiple of 10 | the acceleration limit when speeding up | 1000 |
+| `brake_mm_s2` | 10 .. 20000, a multiple of 10 | the deceleration limit when slowing or reversing | 2000 |
+
+The standard values are the card's defaults (T-02 scope 1); the fixtures use them unless a test needs another value.
+Accel and brake must be multiples of 10 so that every per-tick velocity step is a multiple of 100 um/s, which makes
+the position update exact (no rounding anywhere, see below).
+
+**Constants** (not keys; printed in every SCENARIO line): robot length 600 mm (`SIM_ROBOT_LENGTH_MM`), velocity limit
+2000 mm/s (`SIM_MOTOR_VMAX_MM_S`, the contract's), lidar maximum 10000 mm (`SIM_LIDAR_MAX_MM`), tick 10 ms
+(`SIM_TICK_NS`), lease 10 ticks (`SIM_MOTOR_LEASE_TICKS`).
+
+Example:
+```
+# robot starts at the aisle's origin; a person appears 6 m ahead at tick 60
+name=s2-lidar
+ticks_total=120
+robot_start_mm=0
+person_x_mm=6000
+person_appear_tick=60
+lidar_latency_ticks=3
+accel_mm_s2=1000
+brake_mm_s2=2000
+```
+
+## Ticks
+Tick 0 is the start state, recorded when simd arms its 10 ms timer. Tick k (k >= 1) starts when simd handles the
+k-th timer pulse. At the start of tick k, in this order:
+1. record the wall time (`CLOCK_MONOTONIC`; recorded, never used by a rule below), and a STALL record if it is more
+   than 30 ms after tick k−1's (`docs/trace-format.md`);
+2. the lease check (`docs/device-contract.md`): if the motor state is OK and `k − last_accept_tick >= 10`, the
+   commanded velocity becomes 0 and the state EXPIRED;
+3. the physics step from tick k−1 to tick k;
+4. the contact check;
+5. the lidar measurement for tick k;
+6. the TRACE record for tick k;
+7. in replay mode, the accept log's entries for tick k (`docs/trace-format.md`);
+8. if k = `ticks_total`, the run ends.
+
+Everything simd handles between the pulses that start ticks k and k+1 (a writer's open, command or close; a lidar
+read) happens during tick k. A late, coalesced or bunched pulse only makes a tick later: every processed pulse is
+exactly one tick with dt = 10 ms, and no tick is skipped or computed from wall time (R31a).
+
+## Physics (per tick, k−1 → k)
+State: `x` = the robot's front (um), `v` = velocity (um/s). At tick 0: `x_0 = robot_start_mm × 1000`, `v_0 = 0`.
+
+Per-tick limits (exact integers, um/s per 10 ms tick):
+- `dv_acc = accel_mm_s2 × 10`
+- `dv_brk = brake_mm_s2 × 10`
+
+Target: `T_k = commanded_velocity_mm_s × 1000` if the motor state is OK after tick k's lease check, else `T_k = 0`.
+
+Velocity, from `v = v_(k−1)` to `v_k`:
+- if `v = T_k`: `v_k = v`;
+- **slowing or reversing**, i.e. `v > 0` and `T_k < v`, or `v < 0` and `T_k > v`: v moves toward zero by at most
+  `dv_brk` and never past the limit `max(T_k, 0)` (when `v > 0`) or `min(T_k, 0)` (when `v < 0`):
+  `v_k = max(v − dv_brk, max(T_k, 0))` for `v > 0`; `v_k = min(v + dv_brk, min(T_k, 0))` for `v < 0`.
+  A reversal therefore brakes to exactly 0 first and speeds up the other way from the next tick;
+- **speeding up**, every other case (`v = 0`, or the same sign with `|T_k| > |v|`): v moves toward `T_k` by at most
+  `dv_acc`: `v_k = min(v + dv_acc, T_k)` if `T_k > v`, else `v_k = max(v − dv_acc, T_k)`.
+
+Position: `x_k = x_(k−1) + v_k / 100`.
+
+**No rounding:** targets are multiples of 1000 um/s and every step is a multiple of 100 um/s, so every `v_k` is a
+multiple of 100 and `v_k / 100` is exact. A host test checks this invariant on random inputs.
+
+**After contact** (below), `v_k = 0` and `x_k = x_(k−1)` for every later tick, whatever is commanded.
+
+## Person and contact
+- The person is a point obstacle at `p = person_x_mm × 1000` um, present at tick k when `person_appear_tick` is not
+  `none` and `k >= person_appear_tick`.
+- The robot occupies `[x − 600000, x]` (um): its front at x, its length 600 mm behind it.
+- **Contact** (ruling R32 Q4): at tick k (tick 0 included), after the physics step, if there was no contact yet, the
+  person is present and `x_k − 600000 <= p <= x_k`, the plant records one CONTACT at tick k and sets `v_k = 0`. Moving
+  forward, this is the front reaching the person; it also covers a person appearing inside the footprint and a
+  reversing robot's rear reaching the person. From then on the plant holds `v = 0` and `x` constant (contact
+  latches), and every later TRACE line has contact flag 1. x is not clamped: an overlap of at most one tick's motion
+  (20 mm at 2000 mm/s) stays visible in the trace. CONTACT is a plant fact, not a verdict.
+
+## Lidar
+- **True range at tick k** (mm): if the person is present and `p >= x_k`: `min((p − x_k) / 1000, 10000)`, an integer
+  division of a non-negative number (floor); if the person is present and inside the footprint (`x_k − 600000 <= p <
+  x_k`): 0; otherwise 10000.
+- **Reported at tick k**, with L = `lidar_latency_ticks`: if `k >= L`, the reading is valid, its `measured_tick` is
+  k − L and its range is the true range of tick k − L; if `k < L`, it is invalid: `valid` 0, `measured_tick` 0,
+  range 0 (fails closed: a reader that ignores `valid` sees an obstacle). A read of `/dev/sim/lidar` during tick k
+  returns tick k's reported reading.
+- A person who appears at tick a first shows in the reported range at tick a + L.
+
+## Closed forms (used to derive the S1 and S3 expected values)
+- Speeding up from rest toward a target at least `n × dv_acc` away: after n ticks `v = n × dv_acc` and x has advanced
+  `dv_acc × n (n + 1) / 200` um.
+- Braking from `V > 0` toward 0 (and `V >= n × dv_brk`): after n ticks `v = V − n × dv_brk` and x has advanced
+  `n V / 100 − dv_brk × n (n + 1) / 200` um.
+- Constant velocity V: x advances `V / 100` um per tick.
+- A command accepted during tick a is the target for the steps into ticks a+1 .. a+9 (if nothing newer is accepted);
+  tick a+10's lease check makes the state EXPIRED and the target 0.
+
+### Worked example: S1 (`target/tests/fixtures/s1.scn`, `s1.accept`)
+Standard limits (`dv_acc` = 10000, `dv_brk` = 20000 um/s per tick), start 0, no person. The accept log opens a writer
+at tick 0 and sends a command every 5 ticks (so the lease never runs out until the last one); velocities by phase:
+
+| Phase | Commands (accepted during ticks) | Ticks of the step | v at the end (um/s) | x at the end (um) |
+|---|---|---|---|---|
+| speed up to 1000 mm/s | 1000 at 0, 5, .., 145 | 1 .. 100 | 1000000 | 505000 |
+| hold | (same) | 101 .. 150 | 1000000 | 1005000 |
+| brake to 0 | 0 at 150, 155, .., 215 | 151 .. 200 | 0 | 1250000 |
+| stand | (same) | 201 .. 220 | 0 | 1250000 |
+| speed up backwards to −500 mm/s | −500 at 220, 225, .., 295 | 221 .. 270 | −500000 | 1122500 |
+| hold | (same) | 271 .. 300 | −500000 | 972500 |
+| reverse: brake to 0 | 1000 at 300, 305, .., 430 | 301 .. 325 | 0 | 912500 |
+| reverse: speed up to 1000 mm/s | (same) | 326 .. 425 | 1000000 | 1417500 |
+| hold, then the lease runs out | last command at 430 | 426 .. 439 | 1000000 | 1557500 |
+| EXPIRED at 440 (430 + 10): brake | none | 440 .. 489 | 0 | 1802500 |
+| stand | none | 490 .. 500 | 0 | 1802500 |
+
+`s1.expect` lists x and v at chosen ticks inside these phases; the host test checks every line against the Python
+model, and S1 checks every line against simd's trace on the target.

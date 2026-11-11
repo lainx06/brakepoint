@@ -1,4 +1,6 @@
-"""A4 support: docs/device-contract.md agrees with target/include/sim_motor.h (layout, constants, enum values)."""
+"""A4 support: docs/device-contract.md agrees with target/include/sim_motor.h and sim_lidar.h (layout, constants,
+enum values). Contract version 2 (T-02); the version 1 values this file checked at T-01 changed with the card (the
+lease counts ticks, the status reply is 104 bytes, events are 32 bytes, the lidar is new)."""
 
 import os
 import re
@@ -7,7 +9,9 @@ import tempfile
 import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-HEADER = os.path.join(REPO, "target", "include", "sim_motor.h")
+INCLUDE = os.path.join(REPO, "target", "include")
+HEADER = os.path.join(INCLUDE, "sim_motor.h")
+LIDAR_HEADER = os.path.join(INCLUDE, "sim_lidar.h")
 DOC = os.path.join(REPO, "docs", "device-contract.md")
 LAYOUT_C = os.path.join(REPO, "tests", "host", "contract_layout.c")
 
@@ -16,8 +20,8 @@ def layout():
     """Compile and run contract_layout.c with the host gcc; return {name: (offset, size)} and sizes."""
     with tempfile.TemporaryDirectory() as d:
         exe = os.path.join(d, "layout")
-        subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", os.path.dirname(HEADER), "-o", exe,
-                        LAYOUT_C], check=True, capture_output=True, timeout=60)
+        subprocess.run(["gcc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", exe, LAYOUT_C],
+                       check=True, capture_output=True, timeout=60)
         out = subprocess.run([exe], check=True, capture_output=True, text=True, timeout=30).stdout
     fields, sizes = {}, {}
     for line in out.splitlines():
@@ -29,12 +33,12 @@ def layout():
     return fields, sizes
 
 
-def header():
-    return open(HEADER, encoding="utf-8").read()
+def header(path=HEADER):
+    return open(path, encoding="utf-8").read()
 
 
-def define(name):
-    m = re.search(r"#define %s\s+(\S+)" % name, header())
+def define(name, path=HEADER):
+    m = re.search(r"#define %s\s+(\S+)" % name, header(path))
     return m.group(1).rstrip("uUlL")
 
 
@@ -67,11 +71,12 @@ class TestLayoutMatchesDoc(unittest.TestCase):
         self.fields, self.sizes = layout()
 
     def test_struct_sizes_in_doc(self):
-        self.assertEqual(self.sizes, {"cmd": 12, "status": 72, "event": 24, "events": 1552})
+        self.assertEqual(self.sizes, {"cmd": 12, "status": 104, "event": 32, "events": 2064, "lidar": 24})
         d = doc()
         self.assertIn("exactly **12 bytes**", d)
-        self.assertIn("Reply: **72 bytes**", d)
-        self.assertIn("**1552 bytes** = 16-byte header + 64 events of **24 bytes**", d)
+        self.assertIn("Reply: **104 bytes**", d)
+        self.assertIn("**2064 bytes** = 16-byte header + 64 events of **32 bytes**", d)
+        self.assertIn("`struct sim_lidar_reading`, **24 bytes**", d)
 
     def test_command_table_offsets_and_sizes(self):
         rows = table_rows("## The command")
@@ -82,37 +87,89 @@ class TestLayoutMatchesDoc(unittest.TestCase):
 
     def test_status_table_offsets(self):
         rows = table_rows("## Status devctl")
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 17)
         for off, _type, field in rows:
             name = "status." + field.split()[0].strip("`")
             self.assertEqual(self.fields[name][0], int(off), name)
 
+    def test_status_v1_prefix_unchanged(self):
+        """The first 72 bytes keep their version 1 offsets (the doc says so; checked here)."""
+        v1 = {"struct_version": 0, "commanded_velocity_mm_s": 4, "last_accepted_seq": 8, "state": 12,
+              "writer_connected": 16, "last_reject_reason": 20, "accepted": 24, "rejected": 32, "expired": 40,
+              "disconnected": 48, "last_accept_ns": 56, "last_state_change_ns": 64}
+        self.assertEqual({k: self.fields["status." + k][0] for k in v1}, v1)
+        self.assertIn("The first 72 bytes keep their version 1 offsets", doc())
+
     def test_events_header_table_offsets(self):
         rows = table_rows("## Events devctl (R4)")
-        names = ["total", "count", "reserved", "ev"]
+        names = ["total", "count", "struct_version", "ev"]
         self.assertEqual([int(r[0]) for r in rows], [self.fields["events." + n][0] for n in names])
+
+    def test_event_fields_in_doc_order(self):
+        names = ["t_ns", "tick", "type", "seq", "velocity_mm_s", "reason"]
+        offs = [self.fields["event." + n][0] for n in names]
+        self.assertEqual(offs, [0, 8, 16, 20, 24, 28])
+        self.assertIn("Each event: `uint64_t t_ns` (`CLOCK_MONOTONIC`), `uint64_t tick`, `uint32_t type`", doc())
+
+    def test_lidar_table_offsets_and_sizes(self):
+        rows = table_rows("## Lidar: `/dev/sim/lidar`")
+        self.assertEqual(len(rows), 6)
+        for off, size, _type, field, _rule in rows:
+            name = "lidar." + field.strip("`")
+            self.assertEqual(self.fields[name], (int(off), int(size)), name)
 
 
 class TestConstantsMatchDoc(unittest.TestCase):
-    def test_constants(self):
+    def test_motor_constants(self):
         d = doc()
         self.assertEqual(define("SIM_MOTOR_PATH"), '"/dev/sim/motor"')
         self.assertEqual(define("SIM_MOTOR_MAGIC"), "0x4D53")
         self.assertIn("must be `0x4D53`", d)
         self.assertEqual(define("SIM_MOTOR_VERSION"), "1")
+        self.assertIn("must be `1` (`SIM_MOTOR_VERSION`)", d)
+        self.assertEqual(define("SIM_MOTOR_STRUCT_VERSION"), "2")
+        self.assertIn("`struct_version` (2)", d)
         self.assertEqual(define("SIM_MOTOR_VMAX_MM_S"), "2000")
         self.assertIn("-2000 .. 2000 inclusive", d)
-        self.assertEqual(define("SIM_MOTOR_LEASE_NS"), "100000000ULL".rstrip("uUlL"))
-        self.assertEqual(define("SIM_MOTOR_EXPIRY_CHECK_NS"), "5000000ULL".rstrip("uUlL"))
-        self.assertIn("**5 ms**", d)
-        self.assertIn("**[100, 120] ms**", d)
+        self.assertEqual(define("SIM_TICK_NS"), "10000000")
+        self.assertIn("nominally 10 ms (`SIM_TICK_NS`)", d)
+        self.assertEqual(define("SIM_MOTOR_LEASE_TICKS"), "10")
+        self.assertIn("`k - last_accept_tick >= 10` (`SIM_MOTOR_LEASE_TICKS`)", d)
         self.assertEqual(define("SIM_MOTOR_EVENT_RING"), "64")
+
+    def test_v1_timing_constants_are_gone(self):
+        """Contract version 2 has no wall-clock lease and no 5 ms expiry timer (R31a)."""
+        h = header()
+        self.assertNotIn("SIM_MOTOR_LEASE_NS", h)
+        self.assertNotIn("SIM_MOTOR_EXPIRY_CHECK_NS", h)
+        self.assertIn("R10 (the 5 ms expiry check) no longer applies", doc())
+
+    def test_lidar_constants(self):
+        d = doc()
+        self.assertEqual(define("SIM_LIDAR_PATH", LIDAR_HEADER), '"/dev/sim/lidar"')
+        self.assertEqual(define("SIM_LIDAR_MAGIC", LIDAR_HEADER), "0x4C53")
+        self.assertIn("`0x4C53` (`SIM_LIDAR_MAGIC`)", d)
+        self.assertEqual(define("SIM_LIDAR_VERSION", LIDAR_HEADER), "1")
+        self.assertIn("`1` (`SIM_LIDAR_VERSION`)", d)
+        self.assertEqual(define("SIM_LIDAR_MAX_MM", LIDAR_HEADER), "10000")
+        self.assertIn("0 .. 10000 (`SIM_LIDAR_MAX_MM`)", d)
+
+    def test_lidar_errors_in_doc(self):
+        d = doc()
+        self.assertIn("an open with write access (`O_WRONLY` or `O_RDWR`) → `EPERM`", d)
+        self.assertIn("`write()` on a read-only fd →\n  `EBADF`", d)
+        self.assertIn("`read()` with fewer than 24 bytes → `EMSGSIZE`", d)
 
     def test_state_values(self):
         states = enum_values("SIM_MOTOR_")
         rows = table_rows("## States")
         self.assertEqual({r[0].strip("`"): int(r[1]) for r in rows},
                          {k: states[k] for k in ("IDLE", "OK", "EXPIRED", "DISCONNECTED")})
+
+    def test_mode_values(self):
+        modes = enum_values("SIM_MODE_")
+        self.assertEqual(modes, {"LIVE": 0, "REPLAY": 1})
+        self.assertIn("`mode` (0 live, 1 replay)", doc())
 
     def test_reason_values_and_errnos(self):
         reasons = enum_values("SIM_MOTOR_REASON_")
@@ -130,15 +187,22 @@ class TestConstantsMatchDoc(unittest.TestCase):
     def test_event_type_values(self):
         types = enum_values("SIM_MOTOR_EV_")
         self.assertEqual(types, {"WRITER_OPEN": 1, "ACCEPT": 2, "REJECT": 3, "EXPIRED": 4, "DISCONNECTED": 5})
-        self.assertIn("(1 WRITER_OPEN, 2 ACCEPT, 3 REJECT, 4 EXPIRED,\n5 DISCONNECTED)", doc())
+        self.assertIn("(1 WRITER_OPEN, 2 ACCEPT, 3 REJECT,\n4 EXPIRED, 5 DISCONNECTED)", doc())
+
+    def test_f5_and_l3_rules_in_doc(self):
+        d = doc()
+        self.assertIn("**0 when the command is rejected before its payload is read**", d)
+        self.assertIn("`last_accept_ns` and `last_accept_tick` to 0 and the state to IDLE", d)
 
     def test_doc_names_every_contract_ruling(self):
         d = doc()
-        for r in ("R3", "R4", "R5", "R6", "R10", "R15"):
+        for r in ("R3", "R4", "R5", "R6", "R15", "R31a", "R31c", "R32"):
             self.assertIn(r, d)
 
     def test_doc_links_are_qnx_8_docs_only(self):
-        for url in re.findall(r"\((https?://[^)]+)\)", doc()):
+        urls = re.findall(r"\((https?://[^)]+)\)", doc())
+        self.assertTrue(urls)
+        for url in urls:
             self.assertTrue(url.startswith("https://www.qnx.com/developers/docs/8.0/"), url)
 
 

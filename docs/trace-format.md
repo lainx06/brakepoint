@@ -1,0 +1,109 @@
+# Plant trace and accept log format (T-02)
+
+`simd` records every tick of a run in a plant trace and prints it on stdout between markers. The trace records the
+simulated robot's motion; it is what a checker judges (CONTEXT section 2), never the controller's own messages. The
+same lines, filtered, form the accept log that `simd --replay` takes. `host/evidence.py` parses these lines with the
+T-01b marker rules; `python3 -I host/evidence.py trace-hashes RUN_DIR` prints the hashes used for the determinism
+check (A2).
+
+## Section
+```
+=== CRASHLAB BEGIN simd.<label>
+SCENARIO ...
+REPLAY ...                       (replay mode only)
+... one block per tick, in tick order ...
+SUMMARY ...
+=== CRASHLAB END simd.<label> rc=<exit code>
+```
+- simd prints both markers itself. `--label L` (`[A-Za-z0-9-]{1,24}`) names the section `simd.L`; without it the
+  section is `simd`. One run of the sim suite has nine simd sections, and two sections with the same name make both
+  corrupt (T-01b rule), so every simd run in a suite gets its own label (ruling R32 Q2).
+- SCENARIO and REPLAY are printed before tick 0. All other lines are kept in memory during the run and printed after
+  the last tick, so simd does no I/O while the ticks run (its handlers never block, R31b). A simd that is killed
+  before its end prints no END marker: the section never ends, which makes it (and a following section) corrupt.
+- Per tick k, in this order: the STALL line (if any), the TRACE line, the CONTACT line (at the contact tick only),
+  then what happened during tick k, in order (WRITER and ACCEPT lines).
+
+## Lines
+Fields are separated by one space; numbers are decimal integers.
+
+```
+SCENARIO sha256=<hex> file=<basename> name=<n> ticks_total=<n> robot_start_mm=<n> person_x_mm=<n> person_appear_tick=<n|none> lidar_latency_ticks=<n> accel_mm_s2=<n> brake_mm_s2=<n> robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 mode=<live|replay>
+REPLAY sha256=<hex> file=<basename> entries=<n>
+STALL <tick> <gap_ms>
+TRACE <tick> <x_um> <v_um_s> <cmd_mm_s> <state> <range_true_mm> <range_rep_mm> <rep_tick> <rep_valid> <person> <contact> <wall_ns>
+CONTACT <tick> <x_um> <person_um>
+WRITER <tick> open|close
+ACCEPT <tick> <seq> <velocity_mm_s>
+SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>
+```
+
+| Line | Field | Meaning |
+|---|---|---|
+| SCENARIO | `sha256` | SHA-256 of the scenario file's bytes, as simd read them |
+| SCENARIO | the keys | every key as parsed (`docs/scenario-format.md`), then the constants, then the mode |
+| REPLAY | `sha256`, `entries` | SHA-256 of the accept log's bytes; the number of WRITER and ACCEPT entries in it |
+| STALL | `gap_ms` | wall time from tick k−1 to tick k, in ms with three decimals; printed when it exceeds 30 ms (three nominal ticks): a stopped or starved simd shows up |
+| TRACE | `tick` | k, from 0 to `ticks_total`, each exactly once |
+| TRACE | `x_um`, `v_um_s` | the robot's front and velocity at tick k |
+| TRACE | `cmd_mm_s` | the motor's commanded velocity after tick k's lease check |
+| TRACE | `state` | the motor state after tick k's lease check: `IDLE`, `OK`, `EXPIRED` or `DISCONNECTED` |
+| TRACE | `range_true_mm` | the lidar's true range at tick k |
+| TRACE | `range_rep_mm`, `rep_tick`, `rep_valid` | the reading a lidar read during tick k returns: its range, `measured_tick` and `valid` |
+| TRACE | `person`, `contact` | 1 if the person is present at tick k; 1 from the contact tick on |
+| TRACE | `wall_ns` | `CLOCK_MONOTONIC` when tick k started (for tick 0: when the timer was armed). Recorded only; never used by a plant rule. Always the last field |
+| CONTACT | | the contact tick, the front's position then, and the person's position (um); at most one per run |
+| WRITER | | a writer opened or closed during tick k |
+| ACCEPT | | a command accepted during tick k: its `seq` and velocity |
+| SUMMARY | `ticks` | the last tick run (equals `ticks_total` when the run ended normally) |
+| SUMMARY | `trace`, `accept`, `writer`, `stall` | how many of each line the section holds |
+| SUMMARY | `contact` | the contact tick, or `none` |
+| SUMMARY | `max_lateness_ns` | the largest tick lateness (below), signed |
+| SUMMARY | `lost` | records dropped because a buffer was full; any loss makes `complete=0` |
+| SUMMARY | `complete` | 1 when every tick ran, nothing was lost and the replay (if any) applied cleanly |
+
+**Tick lateness** (ruling R32 Q12): for tick k >= 1, `lateness_k = (wall_k − wall_(k−1)) − 10 ms`. It is measured from
+the previous tick, not from the timer's start: in the T-01b TCG runs the median timer period was 9.96 ms, so a fixed
+reference can drift early and hide a late tick.
+
+## simd's exit codes (the END marker's rc)
+| rc | Meaning |
+|---|---|
+| 0 | complete |
+| 1 | a system call failed (simd prints which to stderr) |
+| 2 | bad arguments, scenario file or accept log; nothing is attached and no section is printed |
+| 3 | records were lost (a buffer was full): `complete=0` |
+| 4 | a replay entry was refused at its tick (see below): the run stops there, `complete=0` |
+
+Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT records; 4096 STALL records.
+
+## Accept log and replay
+`simd --scenario FILE --replay LOG [--label L]` takes the motor's commands from LOG instead of a live writer.
+
+- LOG holds WRITER and ACCEPT lines in the trace's format and order. An accept log is exactly a trace's WRITER and
+  ACCEPT lines, each ending with `\n`, extracted in their order (for example `grep -E '^(WRITER|ACCEPT) '`). WRITER
+  lines are part of it because without them a replay could not reproduce IDLE and DISCONNECTED (ruling R32 Q6).
+  Committed schedules may also hold empty lines and `#` comment lines.
+- Refused when loading (rc 2): a malformed line, a `\r`, a tick lower than the line before, a tick >= `ticks_total`
+  (no command is handled during the last tick), more than 65536 entries, a file over 4 MiB.
+- Each entry for tick k is applied during tick k: after TRACE k (tick-0 entries after TRACE 0), in file order,
+  through the same open, command and close code a live writer uses. An entry the motor would refuse (an open while a
+  writer exists, a close with none, an ACCEPT with no writer, while EXPIRED, with an old `seq` or an out-of-range
+  velocity) stops the run with rc 4 and `complete=0`.
+- While replaying, a live open with write access gets `EBUSY`.
+
+**Determinism claim** (A2), exactly: for the same scenario file and accept log, every TRACE field except `wall_ns` is
+identical, and the replay's WRITER and ACCEPT lines equal the log. STALL lines, `wall_ns`, SUMMARY's
+`max_lateness_ns` and SCENARIO's `mode` may differ. "Replayable scenarios do not mean repeatable scheduling": the
+same commands at the same ticks give the same motion; a live run's timing decides which tick a command lands in.
+
+## Parser rules (`host/evidence.py`)
+- SCENARIO, REPLAY, STALL, TRACE, CONTACT, WRITER, ACCEPT and SUMMARY lines are result lines owned by a simd section
+  (one named `simd` or `simd.<label>`). One outside every simd section is a problem for the whole run; one inside
+  another section also makes that section corrupt.
+- Every T-01b rule still applies: nested or mismatched BEGIN/END, duplicated or unended sections, malformed markers,
+  and anything but exactly one DONE line make the affected sections (or the run) unusable, so their results are
+  INCONCLUSIVE or fail A6, never PASS.
+- The trace-hashes of a section: (a) SHA-256 of its TRACE lines without the last field, each followed by `\n`;
+  (b) SHA-256 of its WRITER and ACCEPT lines, each followed by `\n` (the accept log, so (b) of a live run equals the
+  REPLAY `sha256` of its replay); (c) SHA-256 of the whole section, markers included.

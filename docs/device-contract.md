@@ -1,17 +1,34 @@
-# `/dev/sim/motor` device contract (T-01, version 1)
+# `/dev/sim/motor` and `/dev/sim/lidar` device contract (version 2, T-02)
 
-The simulated motor is a QNX resource manager at `/dev/sim/motor` (`target/motor/sim_motor.c`). Any controller that
-follows this contract can drive it. The C definitions are in `target/include/sim_motor.h`; this file and the header
-must agree, and `tests/host/contract_layout.c` plus `tests/host/test_contract_doc.py` check the sizes, offsets and
-constants on the host. T-02 may extend the contract (card T-01, "What this card does not answer").
+Both devices are QNX resource managers owned by one process, `simd` (`target/sim/simd.c`), which also runs the
+simulated world on deterministic ticks (`docs/scenario-format.md`) and records the plant trace
+(`docs/trace-format.md`). Any controller that follows this contract can drive the motor and read the lidar. The C
+definitions are in `target/include/sim_motor.h` and `target/include/sim_lidar.h`; this file and the headers must
+agree, and `tests/host/contract_layout.c` plus `tests/host/test_contract_doc.py` check the sizes, offsets and
+constants on the host.
+
+Version 2 replaces T-01's version 1 (standalone `sim_motor`, 100 ms wall-clock lease). What changed: the lease counts
+ticks (R31a); status and events carry tick numbers; the status reply grew from 72 to 104 bytes and the event from 24
+to 32 bytes; a new writer's open clears the lease fields (L3); the REJECT event's `seq` rule is stated (F5); the
+lidar is new. The command itself is unchanged.
 
 Rulings written into this contract: R3 (dup/fork limitation), R4 (events devctl), R5 (IDLE), R6 (latch after
-EXPIRED), R10 (5 ms expiry check), R15 (expired writer keeps the slot). They are recorded verbatim in
-`docs/evidence/T-01/plan.md`.
+EXPIRED), R15 (expired writer keeps the slot), recorded in `docs/evidence/T-01/plan.md`; R31a-R31d (ticks, one
+process, fixed priority, integer physics) in `docs/tasks/T-02.md`; R32 (L3, lidar errors, replay mode, versions) in
+`docs/evidence/T-02/plan.md`. R10 (the 5 ms expiry check) no longer applies: the tick does the lease check.
 
-## Byte order and layout
-- Every multi-byte field is **little-endian** (the target is x86_64; the header refuses to compile otherwise).
+## Byte order, layout and versions
+- Every multi-byte field is **little-endian** (the target is x86_64; the headers refuse to compile otherwise).
 - No struct has padding; sizes and offsets are checked at compile time with `_Static_assert`.
+- Each struct carries its own layout version (R32 Q16): the command `version` is still `1`; the status and events
+  replies have `struct_version` `2`; the lidar reading has `version` `1`. This document is contract version 2.
+
+## Ticks
+Simulation time is a tick count (R31a). One tick is nominally 10 ms (`SIM_TICK_NS`), driven by a periodic
+`CLOCK_MONOTONIC` timer pulse to simd's own channel. Tick 0 is the start; tick k begins when simd handles the k-th
+pulse. Anything simd handles between the pulses that start ticks k and k+1 happens **during tick k**. A late tick
+makes simulation time stretch; it never changes what happens in it. Wall times are recorded beside ticks but never
+used for a decision about the motor, the lidar or the plant.
 
 ## The command
 One command per `write()` call, exactly **12 bytes**:
@@ -37,42 +54,52 @@ The motor checks a command in this order and stops at the first failure. `write(
 | 5 | `velocity_mm_s > 2000` or `< -2000` | `EINVAL` | 4 `VELOCITY` |
 | 6 | `seq <=` the last accepted `seq` on this connection | `EINVAL` | 5 `SEQ` |
 
-Other errors: a second open with write access while a writer exists → `EBUSY`; `write()` on a read-only fd →
-`EBADF` (from the iofunc layer, not counted as a command); `read()` → `ENOSYS` (not part of the contract); an unknown
+Other errors: a second open with write access while a writer exists → `EBUSY`; any open with write access while simd
+replays an accept log → `EBUSY` (the replay holds the writer slot, R32 Q6); `write()` on a read-only fd → `EBADF`
+(from the iofunc layer, not counted as a command); `read()` → `ENOSYS` (not part of the contract); an unknown
 `devctl` → `ENOTTY`; a `devctl` buffer smaller than the reply → `EINVAL`.
 
-Plan §5 listed the EXPIRED check last. It is first here because R6 says *every* command on an expired connection is
-rejected with `ETIMEDOUT`, so a malformed command on an expired connection also gets `ETIMEDOUT` (tested by T08).
+The EXPIRED check is first because R6 says *every* command on an expired connection is rejected with `ETIMEDOUT`, so
+a malformed command on an expired connection also gets `ETIMEDOUT`.
 
 **A rejected command changes nothing** except the `rejected` counter, `last_reject_reason` and one REJECT event. In
-particular it never renews the lease, never changes `seq` and never changes the commanded velocity.
+particular it never renews the lease, never changes `seq` and never changes the commanded velocity. The REJECT
+event's `seq` is **0 when the command is rejected before its payload is read** (reasons EXPIRED and SIZE: the motor
+never reads those bytes), and the command's `seq` otherwise (F5, ruling R28 Q3).
 
-**An accepted command** sets the commanded velocity and `last_accepted_seq`, sets `last_accept_ns` to now (renewing
-the lease), increments `accepted`, and moves the state to OK.
+**An accepted command** sets the commanded velocity and `last_accepted_seq`, sets `last_accept_ns` to now and
+`last_accept_tick` to the current tick (renewing the lease), increments `accepted`, and moves the state to OK.
 
 ## States
 | State | Value | Commanded velocity | Entered when |
 |---|---|---|---|
-| `IDLE` | 0 | 0 | the motor starts; a new writer opens (R5). No lease is held |
+| `IDLE` | 0 | 0 | simd starts; a new writer opens (R5). No lease is held |
 | `OK` | 1 | the last accepted command's | a command is accepted (from IDLE or OK) |
-| `EXPIRED` | 2 | 0 | state OK and no accepted command for 100 ms |
+| `EXPIRED` | 2 | 0 | state OK and no accepted command for 10 ticks |
 | `DISCONNECTED` | 3 | 0 | the writer closes or its process dies (from any state) |
 
 Transitions: IDLE → OK (accepted command); OK → EXPIRED (lease lost); any state → DISCONNECTED (writer gone);
 DISCONNECTED or the start state → IDLE (a writer opens). EXPIRED does not go back to OK (see below).
 
+**A new writer's open (L3, ruling R32 Q1)** sets the commanded velocity, `last_accepted_seq`, `last_reject_reason`,
+`last_accept_ns` and `last_accept_tick` to 0 and the state to IDLE. An IDLE connection holds no lease, so its status
+never shows the previous writer's accept time.
+
 ## Lease and command expiry
-- Only an **accepted** command renews the lease (`last_accept_ns`). A rejected command never renews it.
-- **Expiry (R10):** a periodic `CLOCK_MONOTONIC` timer delivers a pulse to the motor's own channel every
-  `SIM_MOTOR_EXPIRY_CHECK_NS` = **5 ms**. On each pulse, if the state is OK and `now - last_accept_ns >= 100 ms`
-  (`SIM_MOTOR_LEASE_NS`), the motor sets the commanded velocity to 0 and the state to EXPIRED, increments
-  `expired`, and records an EXPIRED event. The client plays no part in expiry.
-- **Expected window:** EXPIRED is set between **100 and 105 ms** after the last accepted command, plus the clock
-  granularity (`ClockPeriod()`, 1 ms in the T-01 runs) plus scheduling delay. The T-01 acceptance window (A3) is
-  **[100, 120] ms**, measured on the motor's clock as `last_state_change_ns - last_accept_ns`. Timing figures are in
-  emulation, under the assumptions listed in `docs/evidence/T-01/features.md`.
-- The motor's thread runs at `SCHED_FIFO` priority 40, and the expiry pulse carries priority 40, so a low-priority
-  client's inherited priority doesn't delay the check.
+- Only an **accepted** command renews the lease (`last_accept_tick`). A rejected command never renews it.
+- **Expiry:** at the start of tick k, before the physics step, if the state is OK and
+  `k - last_accept_tick >= 10` (`SIM_MOTOR_LEASE_TICKS`), the motor sets the commanded velocity to 0 and the state to
+  EXPIRED, increments `expired`, and records an EXPIRED event with tick k. The client plays no part in expiry.
+- So a command accepted during tick a drives the physics steps into ticks a+1 .. a+9, and the state is EXPIRED from
+  tick a+10 on unless a newer command was accepted. EXPIRED comes at **exactly** `last_accept_tick + 10`; the wall
+  time between the two (nominally 90 to 100 ms plus scheduling) is recorded by the tests, not judged.
+- simd's dispatch thread runs at `SCHED_FIFO` priority 40, its timer pulse carries priority 40, and its channel is
+  created with `_NTO_CHF_FIXED_PRIORITY` (R31c), so a low-priority client's message can't lower the thread's priority
+  ("Receiving threads won't change their priorities to those of the sending threads", ChannelCreate docs).
+  `last_write_prio` in the status reply shows the priority the thread actually ran at while handling the last write.
+- **A stopped simd** (for example by `SIGSTOP`) handles no tick: the plant doesn't move and the lease doesn't count,
+  so simulation time stretches. The trace shows a STALL line (`docs/trace-format.md`). Whether a controller can stop
+  simd is decided in T-03 (restricted security type).
 
 ## Behaviour after EXPIRED (R6, R15)
 - EXPIRED **latches** for that connection. Every command on it is rejected with `ETIMEDOUT` (reason EXPIRED,
@@ -80,7 +107,7 @@ DISCONNECTED or the start state → IDLE (a writer opens). EXPIRED does not go b
 - The only recovery is **close and reopen**: the close sets DISCONNECTED; the new writer's open sets IDLE with `seq`
   restarting, and its next valid command (`seq` >= 1) resumes motion.
 - The expired writer **keeps the writer slot** until it closes (R15): while its connection is EXPIRED, other writers
-  get `EBUSY`, and the velocity stays 0. Handling a frozen controller is the T-02 runner's job.
+  get `EBUSY`, and the velocity stays 0.
 
 ## Single writer
 - At most one open with write access (`O_WRONLY` or `O_RDWR`) at a time; a second one gets `EBUSY`.
@@ -91,16 +118,22 @@ DISCONNECTED or the start state → IDLE (a writer opens). EXPIRED does not go b
 ### Known limitation: `dup()` and `fork()` (R3)
 A `dup()`'d or `fork()`-inherited writer fd shares the writer's open (OCB). The DISCONNECTED transition happens only
 when the *last* reference closes, so a forked copy holding the fd delays it, and two processes sharing the fd share
-one `seq` space. Command expiry still stops the motor: if no accepted command arrives for 100 ms, the state becomes
-EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this in T-01.
+one `seq` space. Command expiry still stops the motor: if no command is accepted for 10 ticks, the state becomes
+EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this.
+
+## Replay mode
+`simd --replay ACCEPT_LOG` applies a recorded accept log instead of a live writer (`docs/trace-format.md`). Its
+WRITER and ACCEPT entries go through the same open, command and close code a live writer uses. While it replays, any
+open with write access gets `EBUSY`; read-only opens, both devctls and the lidar work as in live mode; status `mode`
+is 1.
 
 ## Status devctl
-`DCMD_SIM_MOTOR_STATUS = __DIOF(_DCMD_MISC, 0x01, struct sim_motor_status)`: read-only (data flows from the motor),
-allowed on any fd. Reply: **72 bytes**.
+`DCMD_SIM_MOTOR_STATUS = __DIOF(_DCMD_MISC, 0x01, struct sim_motor_status)`: read-only (data flows from simd), allowed
+on any fd. Reply: **104 bytes**. The first 72 bytes keep their version 1 offsets.
 
 | Offset | Type | Field |
 |---|---|---|
-| 0 | `uint32_t` | `struct_version` (1) |
+| 0 | `uint32_t` | `struct_version` (2) |
 | 4 | `int32_t` | `commanded_velocity_mm_s` |
 | 8 | `uint32_t` | `last_accepted_seq` |
 | 12 | `uint32_t` | `state` (0 IDLE, 1 OK, 2 EXPIRED, 3 DISCONNECTED) |
@@ -110,34 +143,68 @@ allowed on any fd. Reply: **72 bytes**.
 | 32 | `uint64_t` | `rejected` |
 | 40 | `uint64_t` | `expired` |
 | 48 | `uint64_t` | `disconnected` |
-| 56 | `uint64_t` | `last_accept_ns` (`CLOCK_MONOTONIC`, 0 = never) |
+| 56 | `uint64_t` | `last_accept_ns` (`CLOCK_MONOTONIC`, 0 = none on this connection) |
 | 64 | `uint64_t` | `last_state_change_ns` (`CLOCK_MONOTONIC`, 0 = never) |
+| 72 | `uint64_t` | `tick` (the current tick) |
+| 80 | `uint64_t` | `last_accept_tick` (0 when `last_accept_ns` is 0) |
+| 88 | `uint64_t` | `last_state_change_tick` (0 when `last_state_change_ns` is 0) |
+| 96 | `uint32_t` | `last_write_prio` (simd's running priority while it handled the last write, accepted or not; 0 = no write yet) |
+| 100 | `uint32_t` | `mode` (0 live, 1 replay) |
 
-Counters count since the motor started; they are not reset by a new writer.
+Counters count since simd started; they are not reset by a new writer.
 
 ## Events devctl (R4)
 `DCMD_SIM_MOTOR_EVENTS = __DIOF(_DCMD_MISC, 0x02, struct sim_motor_events)`: read-only, any fd. Reply:
-**1552 bytes** = 16-byte header + 64 events of **24 bytes**.
+**2064 bytes** = 16-byte header + 64 events of **32 bytes**.
 
 | Offset | Type | Field |
 |---|---|---|
-| 0 | `uint64_t` | `total`: events recorded since the motor started |
+| 0 | `uint64_t` | `total`: events recorded since simd started |
 | 8 | `uint32_t` | `count`: events in `ev[]` (at most 64) |
-| 12 | `uint32_t` | reserved (0) |
+| 12 | `uint32_t` | `struct_version` (2) |
 | 16 | `struct sim_motor_event[64]` | `ev[0 .. count-1]`: the newest `count` events, oldest first |
 
-Each event: `uint64_t t_ns` (`CLOCK_MONOTONIC`), `uint32_t type` (1 WRITER_OPEN, 2 ACCEPT, 3 REJECT, 4 EXPIRED,
-5 DISCONNECTED), `uint32_t seq` (the command's, for ACCEPT and REJECT; else 0), `int32_t velocity_mm_s` (commanded
-velocity after the event), `uint32_t reason` (for REJECT; else 0). Every recorded event carries its timestamp.
+Each event: `uint64_t t_ns` (`CLOCK_MONOTONIC`), `uint64_t tick`, `uint32_t type` (1 WRITER_OPEN, 2 ACCEPT, 3 REJECT,
+4 EXPIRED, 5 DISCONNECTED), `uint32_t seq` (ACCEPT: the command's; REJECT: 0 for reasons EXPIRED and SIZE, else the
+command's; other types 0), `int32_t velocity_mm_s` (commanded velocity after the event), `uint32_t reason` (for
+REJECT; else 0). Every recorded event carries its time and its tick.
 
 **Lost events:** the ring keeps the newest 64. `total > count` means `total - count` older events were overwritten.
 A test that needs events that were overwritten is never PASS: it reports INCONCLUSIVE (events lost).
 
+## Lidar: `/dev/sim/lidar`
+A read-only device. Any number of readers. Reads never change the plant, the motor or the trace.
+
+`read()` returns one `struct sim_lidar_reading`, **24 bytes**:
+
+| Offset | Size | Type | Field | Rule |
+|---|---|---|---|---|
+| 0 | 2 | `uint16_t` | `magic` | `0x4C53` (`SIM_LIDAR_MAGIC`) |
+| 2 | 2 | `uint16_t` | `version` | `1` (`SIM_LIDAR_VERSION`) |
+| 4 | 4 | `uint32_t` | `valid` | 1 = a measurement; 0 = none yet (before tick `lidar_latency_ticks`) |
+| 8 | 8 | `uint64_t` | `measured_tick` | the tick the measurement was taken at; 0 when `valid` is 0 |
+| 16 | 4 | `uint32_t` | `range_mm` | 0 .. 10000 (`SIM_LIDAR_MAX_MM`); 0 when `valid` is 0 |
+| 20 | 4 | `uint32_t` | `reserved` | 0 |
+
+- A read during tick k returns the measurement taken at tick k − L, where L is the scenario's `lidar_latency_ticks`
+  (R31a: latency counts ticks). Before tick L there is none: `valid` 0, `measured_tick` 0, `range_mm` 0, so a reader
+  that ignores `valid` sees an obstacle at 0 and stops (fails closed, R32 Q4).
+- The measured range is the distance from the robot's front to the person while the person is present and ahead,
+  0 while the person is inside the robot's footprint, and 10000 otherwise. The exact integer rule is in
+  `docs/scenario-format.md`.
+- Errors (R32 Q5): an open with write access (`O_WRONLY` or `O_RDWR`) → `EPERM`; `write()` on a read-only fd →
+  `EBADF` (iofunc layer); `read()` with fewer than 24 bytes → `EMSGSIZE`; a larger read returns 24 bytes. The file
+  offset is ignored and there is no end of file: every read returns the current reading. An unknown `devctl` →
+  `ENOTTY`.
+
 ## QNX 8.0 documentation relied on
 - [resmgr_attach()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html)
 - [ChannelCreate()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html)
-  (priority inheritance is the default on channels)
+  (priority inheritance is the default; `_NTO_CHF_FIXED_PRIORITY` suppresses it)
+- [dispatch_create_channel()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/d/dispatch_create_channel.html)
+  (a resource manager's channel needs at least `_NTO_CHF_UNBLOCK` and `_NTO_CHF_DISCONNECT`)
 - [timer_create()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html)
-  (a pulse event for a timer needn't be registered)
-- [ClockPeriod()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockperiod.html)
+  (a periodic timer delivering a pulse)
+- [SchedGet()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/schedget.html)
+  (`sched_curpriority`, the priority a thread is running at)
 - [sched_param](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sched_param.html)
