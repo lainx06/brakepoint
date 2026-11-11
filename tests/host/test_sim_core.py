@@ -227,10 +227,9 @@ class TestReplayAgainstModel(unittest.TestCase):
         self.assertEqual(s["contact"], "none" if m.contact is None else str(m.contact))
         contacts = [l for l in r.stdout.splitlines() if l.startswith("CONTACT ")]
         self.assertEqual(len(contacts), 0 if m.contact is None else 1)
-        for a, b in zip(rows, rows[1:]):   # no rounding: x advances by exactly v / 100 per tick
+        for a, b in zip(rows, rows[1:]):   # no rounding: x advances by exactly v / 100 on every tick (R33g)
             self.assertEqual(b[2] % 100, 0)
-            if b[0] != m.contact:          # at the contact tick x moved with the step's v, then v became 0
-                self.assertEqual(b[1] - a[1], b[2] // 100)
+            self.assertEqual(b[1] - a[1], b[2] // 100)
 
     def test_random_cases(self):
         for seed in range(80):
@@ -271,10 +270,19 @@ class TestReplayAgainstModel(unittest.TestCase):
         self.assertEqual([l for l in r.stdout.splitlines() if l.startswith("CONTACT ")],
                          ["CONTACT 200 1505000 1500000"])
         self.assertEqual(rows[199][5], 5)                       # 5 mm ahead the tick before
-        self.assertEqual(rows[200][1:3], (1505000, 0))          # 5 mm overlap kept, v = 0
+        self.assertEqual(rows[200][1:3], (1505000, 1000000))    # R33g: TRACE k keeps the v that moved it
         self.assertEqual(rows[200][5], 0)                       # inside the footprint: range 0
-        self.assertTrue(all(r[1:3] == (1505000, 0) and r[10] == 1 for r in rows[200:]))
+        self.assertTrue(all(r[10] == 1 for r in rows[200:]))
+        self.assertTrue(all(r[1:3] == (1505000, 0) for r in rows[201:]))   # stopped from tick k+1 on
         self.assertTrue(all(r[10] == 0 for r in rows[:200]))
+
+    def test_true_range_rounds_up(self):
+        # The robot moves 100, 300, 600 um in ticks 1-3 (speeding up at 1000 mm/s^2); the person is 3 mm ahead.
+        sc = scen(ticks_total=4, person_x_mm=3, person_appear_tick=0, lidar_latency_ticks=0)
+        rows = trace_rows(replay(sc, "WRITER 0 open\nACCEPT 0 1 2000\n").stdout)
+        self.assertEqual([(r[1], r[5]) for r in rows], [(0, 3), (100, 3), (300, 3), (600, 3), (1000, 2)])
+        sc = scen(ticks_total=1, person_x_mm=0, person_appear_tick=0, lidar_latency_ticks=0)
+        self.assertEqual(trace_rows(replay(sc, "").stdout)[0][5], 0)   # p = x: inside the footprint
 
     def test_same_replay_twice_is_identical(self):
         sc, log = sim_model.random_case(sim_model.rng_for(1234))
@@ -397,8 +405,8 @@ class TestMotorRules(unittest.TestCase):
     def test_lidar_reading(self):
         sc = scen(person_x_mm=3000, person_appear_tick=1, lidar_latency_ticks=2)
         out = script(["lidar", "tick", "lidar", "tick", "lidar", "tick", "lidar"], sc=sc)
-        self.assertEqual(out[0], "lidar magic=0x4c53 version=1 valid=0 measured_tick=0 range_mm=0")
-        self.assertEqual(out[2], "lidar magic=0x4c53 version=1 valid=0 measured_tick=0 range_mm=0")
+        self.assertEqual(out[0], "lidar magic=0x4c53 version=1 valid=0 measured_tick=0 range_mm=10000")   # R33h
+        self.assertEqual(out[2], "lidar magic=0x4c53 version=1 valid=0 measured_tick=0 range_mm=10000")
         self.assertEqual(out[4], "lidar magic=0x4c53 version=1 valid=1 measured_tick=0 range_mm=10000")
         self.assertEqual(out[6], "lidar magic=0x4c53 version=1 valid=1 measured_tick=1 range_mm=3000")
 
@@ -412,6 +420,43 @@ class TestMotorRules(unittest.TestCase):
         rows = trace_rows(text)
         self.assertEqual([r[0] for r in rows], [0, 1, 2, 3, 4, 5])   # no tick skipped by a stall
 
+    def test_nothing_is_recorded_after_the_last_tick(self):
+        """R33d: a writer still open at the end is not recorded as closing, and no late command is recorded."""
+        out = script(["open", "cmd 1 100", "tick 5", "events", "close", "cmd 2 100", "events", "trace"],
+                     sc=scen(ticks_total=5))
+        self.assertEqual(out[2], "tick now=5")
+        self.assertEqual(out[3], out[6])   # the motor event log did not grow
+        self.assertEqual([l for l in out if l.startswith(("WRITER ", "ACCEPT "))], ["WRITER 0 open", "ACCEPT 0 1 100"])
+        s = kv_line([l for l in out if l.startswith("SUMMARY ")][0])
+        self.assertEqual((s["writer"], s["accept"], s["complete"]), ("1", "1", "1"))
+
+
+class TestTickDeadline(unittest.TestCase):
+    """R33b: the one-shot timer's next deadline (sim_next_deadline)."""
+
+    def test_rule(self):
+        t = 10000000
+        cases = [((5 * t, 5 * t + 1000), 6 * t),         # on time: the fixed 10 ms grid
+                 ((5 * t, 5 * t + t - 1), 6 * t),         # late but the next deadline is still ahead
+                 ((5 * t, 6 * t), 7 * t),                 # the next deadline is now: restart from now
+                 ((5 * t, 5 * t + 250000000), 5 * t + 260000000)]   # after a 250 ms stop: no catch-up
+        r = host("deadline", write("".join("%d %d\n" % c for c, _ in cases)))
+        self.assertEqual([int(x) for x in r.stdout.split()], [want for _, want in cases])
+
+    def test_grid_does_not_drift_and_never_bursts(self):
+        t, d, now = 10000000, 0, 0
+        lines = []
+        for k in range(200):   # each tick handled 0.3 ms after its deadline; tick 100 handled 250 ms late
+            lines.append((d, now))
+            d = d + t if d + t > now else now + t
+            now = d + (250000000 if k == 99 else 300000)
+        r = host("deadline", write("".join("%d %d\n" % c for c in lines)))
+        got = [int(x) for x in r.stdout.split()]
+        self.assertEqual(len(got), 200)
+        for (prev, now), nxt in zip(lines, got):
+            self.assertGreater(nxt, now)
+            self.assertTrue(nxt == prev + t or nxt == now + t)
+        self.assertEqual(got[98] - got[0], 98 * t)     # on time: exactly on the grid, no drift
 
 class TestTraceLineFormat(unittest.TestCase):
     def test_head_and_end_lines(self):
@@ -421,9 +466,10 @@ class TestTraceLineFormat(unittest.TestCase):
         self.assertRegex(lines[1], r"^SCENARIO sha256=[0-9a-f]{64} file=f\d+ name=t ticks_total=3 .* mode=replay$")
         self.assertRegex(lines[2], r"^REPLAY sha256=[0-9a-f]{64} file=f\d+ entries=3$")
         self.assertEqual(lines[-1], "=== CRASHLAB END simd.S9 rc=0")
-        self.assertEqual(lines[3:-1][:2], ["TRACE 0 0 0 0 IDLE 10000 0 0 0 0 0 1000000000", "WRITER 0 open"])
-        self.assertIn("TRACE 1 0 0 0 IDLE 10000 0 0 0 0 0 1010000000", lines)
-        self.assertEqual(lines[lines.index("TRACE 1 0 0 0 IDLE 10000 0 0 0 0 0 1010000000") + 1], "ACCEPT 1 1 10")
+        self.assertEqual(lines[3:-1][:2], ["TRACE 0 0 0 0 IDLE 10000 10000 0 0 0 0 1000000000", "WRITER 0 open"])
+        self.assertIn("TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0 1010000000", lines)
+        self.assertEqual(lines[lines.index("TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0 1010000000") + 1],
+                         "ACCEPT 1 1 10")
         self.assertEqual(lines[-2], "SUMMARY ticks=3 trace=4 accept=1 writer=2 stall=0 contact=none "
                                     "max_lateness_ns=0 lost=0 complete=1")
 

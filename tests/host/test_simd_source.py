@@ -6,6 +6,8 @@
 - R31d: no floating point in simd or the headers it uses.
 - R31a: the portable core never reads a clock (wall time only comes in as an argument, so no rule can use it).
 - R31b: no handler does stdio or other I/O (the trace is printed after the last tick).
+- R33b: the tick timer is one-shot and absolute (every timer_settime() call has TIMER_ABSTIME and the interval is never
+  set), re-armed from the tick handler.
 These read the source text; the target tests (sim_test) check the behaviour. Each guard is also shown failing on a
 mutated copy of the real source (T-01 M5 lesson: show every checked condition failing once).
 """
@@ -19,7 +21,8 @@ SIMD = os.path.join(REPO, "target", "sim", "simd.c")
 CORE = [os.path.join(REPO, "target", "include", n) for n in ("sim_core.h", "sim_scenario.h", "sim_sha256.h",
                                                               "sim_motor.h", "sim_lidar.h")]
 HANDLERS = ("motor_open", "motor_write", "motor_read", "motor_devctl", "motor_close_ocb", "lidar_open", "lidar_read",
-            "lidar_write", "lidar_devctl", "on_tick", "running_prio", "now_ns")
+            "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns")
+C_KEYWORDS = {"if", "while", "for", "switch", "return", "sizeof"}
 IO_CALL = re.compile(r"\b(f?printf|puts|fputs|fwrite|write|fflush|fopen|open|read|sim_print_\w+|MsgSend\w*|sleep|"
                      r"usleep|nanosleep|delay)\s*\(")
 
@@ -90,8 +93,23 @@ def handler_problems(raw):
     fns, p = functions(strip(raw)), []
     p += ["no handler %s" % h for h in HANDLERS if h not in fns]
     p += ["I/O in %s" % h for h in HANDLERS if h in fns and IO_CALL.search(fns[h])]
-    if "on_tick" in fns and re.findall(r"\b(\w+)\s*\(", fns["on_tick"]) != ["sim_tick", "now_ns"]:
-        p.append("on_tick does more than sim_tick(now_ns())")
+    calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("on_tick", "")) if c not in C_KEYWORDS]
+    if calls != ["now_ns", "sim_tick", "arm_next"]:
+        p.append("on_tick calls %s, not just now_ns, sim_tick and arm_next" % calls)
+    return p
+
+
+def timer_problems(raw):
+    code, p = strip(raw), []
+    calls = re.findall(r"\btimer_settime\s*\(([^)]*)\)", code)
+    if not calls or any(not re.match(r"\s*\w+\s*,\s*TIMER_ABSTIME\s*,", c) for c in calls):
+        p.append("a timer_settime() call without TIMER_ABSTIME")
+    if re.search(r"\bit_interval\b", code):
+        p.append("it_interval is set (a periodic timer)")
+    if not re.search(r"\btimer_create\s*\(\s*CLOCK_MONOTONIC\b", code):
+        p.append("the timer is not on CLOCK_MONOTONIC")
+    if "arm_next" not in functions(code).get("on_tick", ""):
+        p.append("the tick handler does not re-arm the timer")
     return p
 
 
@@ -99,7 +117,7 @@ class TestRealSource(unittest.TestCase):
     def test_simd(self):
         raw = open(SIMD, encoding="utf-8").read()
         self.assertEqual(channel_problems(raw) + float_problems(raw) + simd_clock_problems(raw) +
-                         handler_problems(raw), [])
+                         handler_problems(raw) + timer_problems(raw), [])
 
     def test_core_headers(self):
         for path in CORE:
@@ -143,17 +161,34 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
     def test_clock_mutations(self):
         core = self.mutated("s->tick++;", "s->tick++; (void)time(0);", self.core)
         self.assertEqual(core_clock_problems(core), ["a clock read"])
-        simd = self.mutated("    sim_tick(&S, now_ns());",
-                            "    struct timespec t;\n    clock_gettime(CLOCK_MONOTONIC, &t);\n    sim_tick(&S, now_ns());")
+        simd = self.mutated("    uint64_t now = now_ns();\n\n    (void)ctp;",
+                            "    uint64_t now = now_ns();\n    struct timespec t;\n\n    clock_gettime(CLOCK_MONOTONIC, &t);"
+                            "\n    (void)ctp;")
         self.assertTrue(simd_clock_problems(simd))
 
     def test_io_mutations(self):
         simd = self.mutated("    sim_writer_closed(&S, now_ns());", "    sim_writer_closed(&S, now_ns());\n"
                             "        printf(\"closed\\n\");")
         self.assertIn("I/O in motor_close_ocb", handler_problems(simd))
-        simd = self.mutated("    sim_tick(&S, now_ns());", "    sim_tick(&S, now_ns());\n    fflush(stdout);")
-        self.assertIn("on_tick does more than sim_tick(now_ns())", handler_problems(simd))
+        simd = self.mutated("        arm_failed = 1;\n    }\n    return 0;", "        arm_failed = 1;\n    }\n    fflush(stdout);"
+                            "\n    return 0;")
+        self.assertTrue(any(x.startswith("on_tick calls") for x in handler_problems(simd)))
         self.assertIn("I/O in on_tick", handler_problems(simd))
+        simd = self.mutated("    return timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL);",
+                            "    printf(\"armed\\n\");\n    return timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL);")
+        self.assertIn("I/O in arm_next", handler_problems(simd))
+
+    def test_timer_mutations(self):
+        cases = [("timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL)", "timer_settime(tick_timer, 0, &its, NULL)",
+                  "without TIMER_ABSTIME"),
+                 ("    memset(&its, 0, sizeof its);", "    memset(&its, 0, sizeof its);\n    its.it_interval = its.it_value;",
+                  "it_interval is set"),
+                 ("timer_create(CLOCK_MONOTONIC,", "timer_create(CLOCK_REALTIME,", "CLOCK_MONOTONIC"),
+                 ("if (sim_tick(&S, now) == 0 && arm_next(now) != 0) {", "if (sim_tick(&S, now) == 0 && 0) {",
+                  "does not re-arm")]
+        for old, new, needle in cases:
+            with self.subTest(change=new):
+                self.assertTrue(any(needle in x for x in timer_problems(self.mutated(old, new))))
 
 
 if __name__ == "__main__":

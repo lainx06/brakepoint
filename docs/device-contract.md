@@ -14,7 +14,8 @@ lidar is new. The command itself is unchanged.
 
 Rulings written into this contract: R3 (dup/fork limitation), R4 (events devctl), R5 (IDLE), R6 (latch after
 EXPIRED), R15 (expired writer keeps the slot), recorded in `docs/evidence/T-01/plan.md`; R31a-R31d (ticks, one
-process, fixed priority, integer physics) in `docs/tasks/T-02.md`; R32 (L3, lidar errors, replay mode, versions) in
+process, fixed priority, integer physics) in `docs/tasks/T-02.md`; R32 (L3, lidar errors, replay mode, versions) and
+R33 (one-shot tick timer, cmd and v named apart, lidar ranges, channel flags, lease fields) in
 `docs/evidence/T-02/plan.md`. R10 (the 5 ms expiry check) no longer applies: the tick does the lease check.
 
 ## Byte order, layout and versions
@@ -24,11 +25,17 @@ process, fixed priority, integer physics) in `docs/tasks/T-02.md`; R32 (L3, lida
   replies have `struct_version` `2`; the lidar reading has `version` `1`. This document is contract version 2.
 
 ## Ticks
-Simulation time is a tick count (R31a). One tick is nominally 10 ms (`SIM_TICK_NS`), driven by a periodic
-`CLOCK_MONOTONIC` timer pulse to simd's own channel. Tick 0 is the start; tick k begins when simd handles the k-th
-pulse. Anything simd handles between the pulses that start ticks k and k+1 happens **during tick k**. A late tick
-makes simulation time stretch; it never changes what happens in it. Wall times are recorded beside ticks but never
-used for a decision about the motor, the lidar or the plant.
+Simulation time is a tick count (R31a). One tick is nominally 10 ms (`SIM_TICK_NS`), driven by a `CLOCK_MONOTONIC`
+timer pulse to simd's own channel. Tick 0 is the start; tick k begins when simd handles the k-th pulse. Anything simd
+handles between the pulses that start ticks k and k+1 happens **during tick k**. A late tick makes simulation time
+stretch; it never changes what happens in it. Wall times are recorded beside ticks but never used for a decision
+about the motor, the lidar or the plant.
+
+The timer is one-shot and absolute (R33b): at the start of each tick simd re-arms it (`timer_settime()` with
+`TIMER_ABSTIME` and a zero interval) for the previous deadline + 10 ms, or for now + 10 ms when that deadline is not
+in the future. So at most one tick pulse is ever outstanding, and after a late or stopped tick the ticks restart 10 ms
+apart instead of catching up in a burst. (Whether a periodic timer's pulses would queue while simd is stopped is
+UNVERIFIED; this design does not depend on it.)
 
 ## The command
 One command per `write()` call, exactly **12 bytes**:
@@ -67,8 +74,10 @@ particular it never renews the lease, never changes `seq` and never changes the 
 event's `seq` is **0 when the command is rejected before its payload is read** (reasons EXPIRED and SIZE: the motor
 never reads those bytes), and the command's `seq` otherwise (F5, ruling R28 Q3).
 
-**An accepted command** sets the commanded velocity and `last_accepted_seq`, sets `last_accept_ns` to now and
-`last_accept_tick` to the current tick (renewing the lease), increments `accepted`, and moves the state to OK.
+**An accepted command** sets the commanded velocity (**cmd**) and `last_accepted_seq`, sets `last_accept_ns` to now
+and `last_accept_tick` to the current tick (renewing the lease), increments `accepted`, and moves the state to OK.
+cmd is what the controller asked for; the plant's own velocity (**v**) follows it within the scenario's acceleration
+and braking limits (`docs/scenario-format.md`). The motor never sets v directly (R33c).
 
 ## States
 | State | Value | Commanded velocity | Entered when |
@@ -83,20 +92,30 @@ DISCONNECTED or the start state → IDLE (a writer opens). EXPIRED does not go b
 
 **A new writer's open (L3, ruling R32 Q1)** sets the commanded velocity, `last_accepted_seq`, `last_reject_reason`,
 `last_accept_ns` and `last_accept_tick` to 0 and the state to IDLE. An IDLE connection holds no lease, so its status
-never shows the previous writer's accept time.
+never shows the previous writer's accept time. `last_accept_ns` and `last_accept_tick` carry meaning only in states OK
+and EXPIRED (R33k); in IDLE they are 0, and in DISCONNECTED they are left over from the closed connection.
 
 ## Lease and command expiry
 - Only an **accepted** command renews the lease (`last_accept_tick`). A rejected command never renews it.
 - **Expiry:** at the start of tick k, before the physics step, if the state is OK and
-  `k - last_accept_tick >= 10` (`SIM_MOTOR_LEASE_TICKS`), the motor sets the commanded velocity to 0 and the state to
-  EXPIRED, increments `expired`, and records an EXPIRED event with tick k. The client plays no part in expiry.
-- So a command accepted during tick a drives the physics steps into ticks a+1 .. a+9, and the state is EXPIRED from
-  tick a+10 on unless a newer command was accepted. EXPIRED comes at **exactly** `last_accept_tick + 10`; the wall
-  time between the two (nominally 90 to 100 ms plus scheduling) is recorded by the tests, not judged.
+  `k - last_accept_tick >= 10` (`SIM_MOTOR_LEASE_TICKS`), the motor sets cmd to 0 and the state to EXPIRED,
+  increments `expired`, and records an EXPIRED event with tick k. The client plays no part in expiry. Expiry changes
+  cmd, not v: from that step on the plant's target is 0 and it brakes at the scenario's braking limit (R33c).
+- **Consequence:** a command accepted during tick a drives the physics steps into ticks a+1 .. a+9; at the start of
+  tick a+10, nominally 90 to 100 ms after the accept (the accept can fall anywhere inside tick a), cmd becomes 0 and
+  the plant starts braking, unless a newer command was accepted. EXPIRED comes at **exactly** `last_accept_tick + 10`;
+  the wall time between the two is recorded by the tests, not judged. The 10-tick rule is the contract; the
+  milliseconds only follow from the nominal tick.
 - simd's dispatch thread runs at `SCHED_FIFO` priority 40, its timer pulse carries priority 40, and its channel is
   created with `_NTO_CHF_FIXED_PRIORITY` (R31c), so a low-priority client's message can't lower the thread's priority
   ("Receiving threads won't change their priorities to those of the sending threads", ChannelCreate docs).
   `last_write_prio` in the status reply shows the priority the thread actually ran at while handling the last write.
+- **Channel flags (R33e):** `ChannelCreate(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT)`, then
+  `dispatch_create_channel()` on it. The dispatch_create_channel docs say a resource manager's channel needs "at least
+  the flags _NTO_CHF_UNBLOCK and _NTO_CHF_DISCONNECT", so that the framework handles the unblock pulse (a client
+  that stops waiting before it is replied to) and the disconnect pulse (a client's connections all gone). The channel
+  is not `_NTO_CHF_PRIVATE`, since controllers in other processes connect to it. T11 (writer close) and T12 (the
+  writer killed with SIGKILL) are the tests that show the disconnect handling works.
 - **A stopped simd** (for example by `SIGSTOP`) handles no tick: the plant doesn't move and the lease doesn't count,
   so simulation time stretches. The trace shows a STALL line (`docs/trace-format.md`). Whether a controller can stop
   simd is decided in T-03 (restricted security type).
@@ -143,10 +162,10 @@ on any fd. Reply: **104 bytes**. The first 72 bytes keep their version 1 offsets
 | 32 | `uint64_t` | `rejected` |
 | 40 | `uint64_t` | `expired` |
 | 48 | `uint64_t` | `disconnected` |
-| 56 | `uint64_t` | `last_accept_ns` (`CLOCK_MONOTONIC`, 0 = none on this connection) |
+| 56 | `uint64_t` | `last_accept_ns` (`CLOCK_MONOTONIC`, 0 = none on this connection; meaningful in OK and EXPIRED only) |
 | 64 | `uint64_t` | `last_state_change_ns` (`CLOCK_MONOTONIC`, 0 = never) |
 | 72 | `uint64_t` | `tick` (the current tick) |
-| 80 | `uint64_t` | `last_accept_tick` (0 when `last_accept_ns` is 0) |
+| 80 | `uint64_t` | `last_accept_tick` (0 when `last_accept_ns` is 0; meaningful in OK and EXPIRED only) |
 | 88 | `uint64_t` | `last_state_change_tick` (0 when `last_state_change_ns` is 0) |
 | 96 | `uint32_t` | `last_write_prio` (simd's running priority while it handled the last write, accepted or not; 0 = no write yet) |
 | 100 | `uint32_t` | `mode` (0 live, 1 replay) |
@@ -183,15 +202,15 @@ A read-only device. Any number of readers. Reads never change the plant, the mot
 | 2 | 2 | `uint16_t` | `version` | `1` (`SIM_LIDAR_VERSION`) |
 | 4 | 4 | `uint32_t` | `valid` | 1 = a measurement; 0 = none yet (before tick `lidar_latency_ticks`) |
 | 8 | 8 | `uint64_t` | `measured_tick` | the tick the measurement was taken at; 0 when `valid` is 0 |
-| 16 | 4 | `uint32_t` | `range_mm` | 0 .. 10000 (`SIM_LIDAR_MAX_MM`); 0 when `valid` is 0 |
+| 16 | 4 | `uint32_t` | `range_mm` | 0 .. 10000 (`SIM_LIDAR_MAX_MM`); 10000 when `valid` is 0 |
 | 20 | 4 | `uint32_t` | `reserved` | 0 |
 
 - A read during tick k returns the measurement taken at tick k − L, where L is the scenario's `lidar_latency_ticks`
-  (R31a: latency counts ticks). Before tick L there is none: `valid` 0, `measured_tick` 0, `range_mm` 0, so a reader
-  that ignores `valid` sees an obstacle at 0 and stops (fails closed, R32 Q4).
+  (R31a: latency counts ticks). Before tick L there is none: `valid` 0, `measured_tick` 0 and `range_mm` 10000, the
+  lidar maximum (R33h, which replaces R32 Q4's 0 here). A reader must check `valid`.
 - The measured range is the distance from the robot's front to the person while the person is present and ahead,
-  0 while the person is inside the robot's footprint, and 10000 otherwise. The exact integer rule is in
-  `docs/scenario-format.md`.
+  rounded up to whole millimetres (so it is at least 1 mm whenever the person is ahead), 0 only while the person is
+  inside the robot's footprint, and 10000 otherwise. The exact integer rule is in `docs/scenario-format.md`.
 - Errors (R32 Q5): an open with write access (`O_WRONLY` or `O_RDWR`) → `EPERM`; `write()` on a read-only fd →
   `EBADF` (iofunc layer); `read()` with fewer than 24 bytes → `EMSGSIZE`; a larger read returns 24 bytes. The file
   offset is ignored and there is no end of file: every read returns the current reading. An unknown `devctl` →
@@ -204,7 +223,9 @@ A read-only device. Any number of readers. Reads never change the plant, the mot
 - [dispatch_create_channel()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/d/dispatch_create_channel.html)
   (a resource manager's channel needs at least `_NTO_CHF_UNBLOCK` and `_NTO_CHF_DISCONNECT`)
 - [timer_create()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html)
-  (a periodic timer delivering a pulse)
+  (a timer delivering a pulse)
+- [timer_settime()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_settime.html)
+  (`TIMER_ABSTIME`: an absolute expiration date; a zero interval: no repeat; arming an armed timer re-arms it)
 - [SchedGet()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/schedget.html)
   (`sched_curpriority`, the priority a thread is running at)
 - [sched_param](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sched_param.html)

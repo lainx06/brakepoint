@@ -1,0 +1,16 @@
+# R33 red: the new tests/host/test_sim_core.py (with the R33 sim_model.py) against the committed core and harness
+# at c26a0da (target/include/*.h and tests/host/sim_host.c from git show c26a0da:...), in a scratch folder.
+# command: python3 -I tests/host/run.py <scratch folder>   (rc=1)
+# failures, collapsed per test (subtests counted):
+      1 TestMotorRules.test_lidar_reading
+      1 TestMotorRules.test_nothing_is_recorded_after_the_last_tick
+      1 TestReplayAgainstModel.test_contact_latches_and_overlap_is_kept
+     71 TestReplayAgainstModel.test_random_cases
+     40 TestReplayAgainstModel.test_random_contact_prone_cases
+      1 TestReplayAgainstModel.test_s1_worked_example_in_the_doc
+      1 TestReplayAgainstModel.test_true_range_rounds_up
+      1 TestTickDeadline.test_grid_does_not_drift_and_never_bursts
+      1 TestTickDeadline.test_rule
+      1 TestTraceLineFormat.test_head_and_end_lines
+FAILED (failures=119)
+host-test: FAIL (119 failures, 0 errors)

@@ -7,6 +7,7 @@
  *   sim_host sha256 FILE              SHA-256 of FILE, in hex
  *   sim_host scenario FILE            "OK <keys as formatted>" (exit 0) or "ERR <reason>" (exit 2)
  *   sim_host steps FILE               each line "v t dv_acc dv_brk" -> one line with sim_next_velocity()
+ *   sim_host deadline FILE            each line "prev_deadline now" -> one line with sim_next_deadline()
  *   sim_host replay SCENARIO LOG [L]  the section simd would print for a replay (exit = simd's rc; 2 on bad input)
  *   sim_host script SCENARIO SCRIPT [replay]
  *                                     motor operations, one per line, each printing one result line:
@@ -263,6 +264,21 @@ int main(int argc, char **argv)
     }
     if (argc == 3 && strcmp(argv[1], "steps") == 0) {
         return cmd_steps(argv[2]);
+    }
+    if (argc == 3 && strcmp(argv[1], "deadline") == 0) {
+        size_t len;
+        char *buf = slurp(argv[2], &len);
+        char *save = NULL;
+
+        for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+            unsigned long long a, b;
+
+            if (sscanf(l, "%llu %llu", &a, &b) != 2) {
+                return 2;
+            }
+            printf("%llu\n", (unsigned long long)sim_next_deadline(a, b));
+        }
+        return 0;
     }
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "replay") == 0) {
         return cmd_replay(argc, argv);

@@ -45,16 +45,16 @@ SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> contact=<tick|none> 
 | REPLAY | `sha256`, `entries` | SHA-256 of the accept log's bytes; the number of WRITER and ACCEPT entries in it |
 | STALL | `gap_ms` | wall time from tick k−1 to tick k, in ms with three decimals; printed when it exceeds 30 ms (three nominal ticks): a stopped or starved simd shows up |
 | TRACE | `tick` | k, from 0 to `ticks_total`, each exactly once |
-| TRACE | `x_um`, `v_um_s` | the robot's front and velocity at tick k |
-| TRACE | `cmd_mm_s` | the motor's commanded velocity after tick k's lease check |
+| TRACE | `x_um`, `v_um_s` | the robot's front and the plant velocity v at tick k |
+| TRACE | `cmd_mm_s` | the commanded velocity cmd after tick k's lease check (R33c: cmd and v are different things; v follows cmd within the scenario's limits) |
 | TRACE | `state` | the motor state after tick k's lease check: `IDLE`, `OK`, `EXPIRED` or `DISCONNECTED` |
 | TRACE | `range_true_mm` | the lidar's true range at tick k |
 | TRACE | `range_rep_mm`, `rep_tick`, `rep_valid` | the reading a lidar read during tick k returns: its range, `measured_tick` and `valid` |
 | TRACE | `person`, `contact` | 1 if the person is present at tick k; 1 from the contact tick on |
 | TRACE | `wall_ns` | `CLOCK_MONOTONIC` when tick k started (for tick 0: when the timer was armed). Recorded only; never used by a plant rule. Always the last field |
 | CONTACT | | the contact tick, the front's position then, and the person's position (um); at most one per run |
-| WRITER | | a writer opened or closed during tick k |
-| ACCEPT | | a command accepted during tick k: its `seq` and velocity |
+| WRITER | | a writer opened or closed during tick k (k < `ticks_total`: nothing is recorded at or after the end, R33d) |
+| ACCEPT | | a command accepted during tick k: its `seq` and velocity (k < `ticks_total`, R33d) |
 | SUMMARY | `ticks` | the last tick run (equals `ticks_total` when the run ended normally) |
 | SUMMARY | `trace`, `accept`, `writer`, `stall` | how many of each line the section holds |
 | SUMMARY | `contact` | the contact tick, or `none` |
@@ -65,6 +65,18 @@ SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> contact=<tick|none> 
 **Tick lateness** (ruling R32 Q12): for tick k >= 1, `lateness_k = (wall_k − wall_(k−1)) − 10 ms`. It is measured from
 the previous tick, not from the timer's start: in the T-01b TCG runs the median timer period was 9.96 ms, so a fixed
 reference can drift early and hide a late tick.
+
+**10-tick window** (ruling R33a): for k >= 0 with k + 10 <= `ticks_total`, `window_k = wall_(k+10) − wall_k`. A steady
+slowdown that keeps every single tick's lateness small still shows in the window. S5 judges both: every lateness
+<= 5 ms and every window <= 105 ms (both thresholds frozen by R33a).
+
+**After a stall** (ruling R33b): simd's tick timer is one-shot and re-armed at each tick for the previous deadline +
+10 ms, or now + 10 ms when that deadline has passed (`docs/scenario-format.md`, "The tick timer"). So a stopped simd
+shows one STALL gap and then normal ticks, not a burst of ticks with no time between them; S6 judges that each of the
+10 tick gaps after the STALL tick is >= 5 ms.
+
+**End of the run** (ruling R33d): recording freezes after TRACE `ticks_total`. Nothing that happens at or after the
+end of the run (for example a writer still open when simd detaches its devices) is recorded.
 
 ## simd's exit codes (the END marker's rc)
 | rc | Meaning |

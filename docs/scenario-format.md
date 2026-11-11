@@ -53,12 +53,12 @@ brake_mm_s2=2000
 ```
 
 ## Ticks
-Tick 0 is the start state, recorded when simd arms its 10 ms timer. Tick k (k >= 1) starts when simd handles the
-k-th timer pulse. At the start of tick k, in this order:
+Tick 0 is the start state, recorded when simd arms its tick timer. Tick k (k >= 1) starts when simd handles the k-th
+timer pulse. At the start of tick k, in this order:
 1. record the wall time (`CLOCK_MONOTONIC`; recorded, never used by a rule below), and a STALL record if it is more
-   than 30 ms after tick k−1's (`docs/trace-format.md`);
+   than 30 ms after tick k−1's (`docs/trace-format.md`); re-arm the timer for the next tick (below);
 2. the lease check (`docs/device-contract.md`): if the motor state is OK and `k − last_accept_tick >= 10`, the
-   commanded velocity becomes 0 and the state EXPIRED;
+   commanded velocity (cmd) becomes 0 and the state EXPIRED;
 3. the physics step from tick k−1 to tick k;
 4. the contact check;
 5. the lidar measurement for tick k;
@@ -67,55 +67,70 @@ k-th timer pulse. At the start of tick k, in this order:
 8. if k = `ticks_total`, the run ends.
 
 Everything simd handles between the pulses that start ticks k and k+1 (a writer's open, command or close; a lidar
-read) happens during tick k. A late, coalesced or bunched pulse only makes a tick later: every processed pulse is
-exactly one tick with dt = 10 ms, and no tick is skipped or computed from wall time (R31a).
+read) happens during tick k. A late pulse only makes a tick later: every processed pulse is exactly one tick with
+dt = 10 ms, and no tick is skipped or computed from wall time (R31a). The run ends after TRACE `ticks_total`, and
+nothing at or after the end is recorded (R33d): a writer that is still open when simd stops is not recorded as
+closing.
+
+**The tick timer** (R33b) is a one-shot `CLOCK_MONOTONIC` timer with an absolute expiry (`timer_settime()` with
+`TIMER_ABSTIME` and a zero interval). Tick 0's deadline is the time it was armed; at the start of each tick the next
+deadline is the previous deadline + 10 ms, or now + 10 ms if that is not in the future. While ticks are on time,
+deadlines stay on a fixed 10 ms grid, so the handler's own latency does not add up; at most one tick pulse is ever
+outstanding; and after a late or stopped tick the next tick comes 10 ms later, never as a catch-up burst. A stopped
+simd therefore shows one long gap (a STALL line) and then normal 10 ms ticks.
 
 ## Physics (per tick, k−1 → k)
-State: `x` = the robot's front (um), `v` = velocity (um/s). At tick 0: `x_0 = robot_start_mm × 1000`, `v_0 = 0`.
+Two velocities are kept apart (R33c): the **commanded velocity** `cmd` (mm/s), set by accepted commands and by the
+lease (`docs/device-contract.md`), and the **plant velocity** `v` (um/s), the robot's actual speed, which follows cmd
+within the limits below. Lease expiry sets cmd to 0; the plant then brakes.
+
+State: `x` = the robot's front (um), `v` (um/s). At tick 0: `x_0 = robot_start_mm × 1000`, `v_0 = 0`.
 
 Per-tick limits (exact integers, um/s per 10 ms tick):
 - `dv_acc = accel_mm_s2 × 10`
 - `dv_brk = brake_mm_s2 × 10`
 
-Target: `T_k = commanded_velocity_mm_s × 1000` if the motor state is OK after tick k's lease check, else `T_k = 0`.
+Target: `T_k = cmd × 1000` if the motor state is OK after tick k's lease check, else `T_k = 0`.
 
 Velocity, from `v = v_(k−1)` to `v_k`:
 - if `v = T_k`: `v_k = v`;
 - **slowing or reversing**, i.e. `v > 0` and `T_k < v`, or `v < 0` and `T_k > v`: v moves toward zero by at most
   `dv_brk` and never past the limit `max(T_k, 0)` (when `v > 0`) or `min(T_k, 0)` (when `v < 0`):
   `v_k = max(v − dv_brk, max(T_k, 0))` for `v > 0`; `v_k = min(v + dv_brk, min(T_k, 0))` for `v < 0`.
-  A reversal therefore brakes to exactly 0 first and speeds up the other way from the next tick;
+  A reversal therefore brakes to exactly 0 first and speeds up the other way from the next tick. This rule
+  supersedes the card's wording "by at most brake × dt (slowing or reversing)" (R33f): a reversal uses the brake
+  limit only down to 0, never past it within one tick;
 - **speeding up**, every other case (`v = 0`, or the same sign with `|T_k| > |v|`): v moves toward `T_k` by at most
-  `dv_acc`: `v_k = min(v + dv_acc, T_k)` if `T_k > v`, else `v_k = max(v − dv_acc, T_k)`.
+  `dv_acc`: `v_k = min(v + dv_acc, T_k)` if `T_k > v`, else `v_k = max(v − dv_acc, T_k)`;
+- **after contact** (below): `v_k = 0` from the tick after the contact tick on, whatever cmd is.
 
-Position: `x_k = x_(k−1) + v_k / 100`.
+Position: `x_k = x_(k−1) + v_k / 100`, on every tick (the contact tick included, R33g).
 
 **No rounding:** targets are multiples of 1000 um/s and every step is a multiple of 100 um/s, so every `v_k` is a
 multiple of 100 and `v_k / 100` is exact. A host test checks this invariant on random inputs.
-
-**After contact** (below), `v_k = 0` and `x_k = x_(k−1)` for every later tick, whatever is commanded.
 
 ## Person and contact
 - The person is a point obstacle at `p = person_x_mm × 1000` um, present at tick k when `person_appear_tick` is not
   `none` and `k >= person_appear_tick`.
 - The robot occupies `[x − 600000, x]` (um): its front at x, its length 600 mm behind it.
-- **Contact** (ruling R32 Q4): at tick k (tick 0 included), after the physics step, if there was no contact yet, the
-  person is present and `x_k − 600000 <= p <= x_k`, the plant records one CONTACT at tick k and sets `v_k = 0`. This
-  happens after the position update, so at the contact tick `x_k − x_(k−1)` is the step's motion while the recorded
-  `v_k` is 0; at every other tick `x_k − x_(k−1) = v_k / 100`. Moving
-  forward, this is the front reaching the person; it also covers a person appearing inside the footprint and a
-  reversing robot's rear reaching the person. From then on the plant holds `v = 0` and `x` constant (contact
-  latches), and every later TRACE line has contact flag 1. x is not clamped: an overlap of at most one tick's motion
-  (20 mm at 2000 mm/s) stays visible in the trace. CONTACT is a plant fact, not a verdict.
+- **Contact** (rulings R32 Q4, R33g): at tick k (tick 0 included), after the physics step, if there was no contact
+  yet, the person is present and `x_k − 600000 <= p <= x_k`, the plant records one CONTACT at tick k. TRACE k keeps
+  the `v_k` that moved the robot there; the robot stops from the next step: `v = 0` and x constant from tick k+1 on,
+  whatever is commanded (contact latches), and every TRACE line from tick k on has contact flag 1. Moving forward,
+  this is the front reaching the person; it also covers a person appearing inside the footprint and a reversing
+  robot's rear reaching the person. x is not clamped: an overlap of at most one tick's motion (20 mm at 2000 mm/s)
+  stays visible in the trace. CONTACT is a plant fact, not a verdict.
 
 ## Lidar
-- **True range at tick k** (mm): if the person is present and `p >= x_k`: `min((p − x_k) / 1000, 10000)`, an integer
-  division of a non-negative number (floor); if the person is present and inside the footprint (`x_k − 600000 <= p <
-  x_k`): 0; otherwise 10000.
+- **True range at tick k** (mm, R33h): if the person is present and `p >= x_k`: `min((p − x_k + 999) / 1000, 10000)`,
+  the distance rounded up to whole millimetres (an integer division of a non-negative number); if the person is
+  present and inside the footprint (`x_k − 600000 <= p < x_k`): 0; otherwise 10000. A range of 0 therefore means only
+  "inside the footprint" (`p = x_k` counts as inside, and gives 0 by the first rule too); any distance ahead is at
+  least 1 mm.
 - **Reported at tick k**, with L = `lidar_latency_ticks`: if `k >= L`, the reading is valid, its `measured_tick` is
   k − L and its range is the true range of tick k − L; if `k < L`, it is invalid: `valid` 0, `measured_tick` 0,
-  range 0 (fails closed: a reader that ignores `valid` sees an obstacle). A read of `/dev/sim/lidar` during tick k
-  returns tick k's reported reading.
+  range 10000, the lidar maximum (R33h; a reader must check `valid`). A read of `/dev/sim/lidar` during tick k returns
+  tick k's reported reading.
 - A person who appears at tick a first shows in the reported range at tick a + L.
 
 ## Closed forms (used to derive the S1 and S3 expected values)

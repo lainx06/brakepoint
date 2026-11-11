@@ -21,7 +21,8 @@
 #define SIM_LIDAR_MAX_MM 10000u          /* range when no person is ahead */
 
 /* One reading. 24 bytes. An invalid reading (before tick lidar_latency_ticks) has valid 0, measured_tick 0 and
- * range_mm 0, so a reader that ignores `valid` sees an obstacle at 0 (fails closed; ruling R32 Q4). */
+ * range_mm SIM_LIDAR_MAX_MM (ruling R33h, replacing R32 Q4's 0); a reader must check `valid`. A valid range is the
+ * distance to the person rounded up to whole millimetres, so 0 means only "inside the robot's footprint". */
 struct sim_lidar_reading {
     uint16_t magic;           /* SIM_LIDAR_MAGIC */
     uint16_t version;         /* SIM_LIDAR_VERSION */

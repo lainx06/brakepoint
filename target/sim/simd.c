@@ -17,8 +17,12 @@
  *   - the channel is created with _NTO_CHF_FIXED_PRIORITY (a client's message never changes the thread's priority)
  *     plus _NTO_CHF_UNBLOCK and _NTO_CHF_DISCONNECT, which the resource-manager layer needs (dispatch_create_channel
  *     docs); it is not private, since clients in other processes connect to it (T-01 M2 lesson);
- *   - a periodic CLOCK_MONOTONIC timer sends a priority-40 pulse every 10 ms to simd's own channel: each pulse is one
- *     tick (sim_tick); a late pulse makes a tick late, never different. Wall time is recorded, never decided on;
+ *   - a one-shot CLOCK_MONOTONIC timer with an absolute expiry sends a priority-40 pulse to simd's own channel; each
+ *     pulse is one tick (sim_tick), and each tick re-arms the timer for the previous deadline + 10 ms, or now + 10 ms
+ *     if that has passed (R33b, sim_next_deadline; timer_settime docs: TIMER_ABSTIME, zero interval = no repeat).
+ *     So at most one tick pulse is outstanding and a stall is never followed by a catch-up burst. A late pulse makes
+ *     a tick late, never different. Wall time is recorded, never decided on;
+ *   - recording freezes after the last tick (R33d, in sim_core.h): closing the devices at the end records nothing;
  *   - in replay mode the accept log's entries go through the same core functions a live open, write and close use,
  *     and any open with write access gets EBUSY.
  */
@@ -51,6 +55,9 @@ static iofunc_attr_t lidar_attr;
 /* All state; touched only from the dispatch thread. */
 static struct sim S;
 static iofunc_ocb_t *writer_ocb;        /* the single live writer's OCB, or NULL */
+static timer_t tick_timer;
+static uint64_t deadline_ns;            /* the armed tick deadline (CLOCK_MONOTONIC) */
+static int arm_failed;                  /* timer_settime failed inside a tick: the run stops (rc 1) */
 
 static uint64_t now_ns(void)
 {
@@ -226,13 +233,29 @@ static int lidar_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *o
 
 /* ---- ticks -------------------------------------------------------------------------------------------------- */
 
+/* Arm the one-shot timer for the next tick's absolute deadline (R33b). A kernel call, no I/O. */
+static int arm_next(uint64_t now)
+{
+    struct itimerspec its;
+
+    deadline_ns = sim_next_deadline(deadline_ns, now);
+    memset(&its, 0, sizeof its);   /* it_interval 0: no repeat */
+    its.it_value.tv_sec = (time_t)(deadline_ns / 1000000000ULL);
+    its.it_value.tv_nsec = (long)(deadline_ns % 1000000000ULL);
+    return timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL);
+}
+
 static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handle)
 {
+    uint64_t now = now_ns();
+
     (void)ctp;
     (void)code;
     (void)flags;
     (void)handle;
-    sim_tick(&S, now_ns());
+    if (sim_tick(&S, now) == 0 && arm_next(now) != 0) {
+        arm_failed = 1;
+    }
     return 0;
 }
 
@@ -324,8 +347,7 @@ int main(int argc, char **argv)
     dispatch_t *dpp;
     dispatch_context_t *ctp;
     struct sigevent ev;
-    struct itimerspec its;
-    timer_t tid;
+    uint64_t wall0;
     int chid;
     int motor_id;
     int lidar_id;
@@ -434,7 +456,7 @@ int main(int argc, char **argv)
         return fail("pulse_attach/message_connect");
     }
     SIGEV_PULSE_INIT(&ev, coid, SIMD_PRIO, code, 0);
-    if (timer_create(CLOCK_MONOTONIC, &ev, &tid) == -1) {
+    if (timer_create(CLOCK_MONOTONIC, &ev, &tick_timer) == -1) {
         return fail("timer_create");
     }
     ctp = dispatch_context_alloc(dpp);
@@ -442,14 +464,13 @@ int main(int argc, char **argv)
         return fail("dispatch_context_alloc");
     }
     /* Tick 0. No client message is handled before the loop below, so nothing can happen before tick 0. */
-    sim_start(&S, now_ns());
-    its.it_value.tv_sec = 0;
-    its.it_value.tv_nsec = (long)SIM_TICK_NS;
-    its.it_interval = its.it_value;
-    if (timer_settime(tid, 0, &its, NULL) == -1) {
+    wall0 = now_ns();
+    sim_start(&S, wall0);
+    deadline_ns = wall0;
+    if (arm_next(wall0) != 0) {
         return fail("timer_settime");
     }
-    while (!S.done) {
+    while (!S.done && !arm_failed) {
         dispatch_context_t *c = dispatch_block(ctp);
 
         if (c == NULL) {
@@ -461,10 +482,14 @@ int main(int argc, char **argv)
         ctp = c;
         dispatch_handler(ctp);
     }
-    timer_delete(tid);
+    timer_delete(tick_timer);
+    S.done = 1;   /* R33d: from here on nothing is recorded (e.g. the writer's close during the detach) */
     resmgr_detach(dpp, motor_id, _RESMGR_DETACH_ALL);
     resmgr_detach(dpp, lidar_id, _RESMGR_DETACH_ALL);
-    rc = sim_exit_code(&S);
+    rc = arm_failed ? 1 : sim_exit_code(&S);
+    if (arm_failed) {
+        fprintf(stderr, "simd: timer_settime failed at tick %llu\n", (unsigned long long)S.tick);
+    }
     if (S.replay_failed) {
         fprintf(stderr, "simd: %s\n", S.replay_err);
     }

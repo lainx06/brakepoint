@@ -88,8 +88,8 @@ class Run:
         return a is not None and k >= a
 
     def true_range(self, present):
-        if present and self.p >= self.x:
-            return min((self.p - self.x) // 1000, LIDAR_MAX_MM)
+        if present and self.p >= self.x:   # rounded up to whole mm (R33h)
+            return min((self.p - self.x + 999) // 1000, LIDAR_MAX_MM)
         if present and self.x - ROBOT_UM <= self.p < self.x:
             return 0
         return LIDAR_MAX_MM
@@ -97,14 +97,14 @@ class Run:
     def sample(self):
         k, pres, lat = self.tick, self.present(self.tick), self.sc["lidar_latency_ticks"]
         if self.contact is None and pres and self.x - ROBOT_UM <= self.p <= self.x:
-            self.contact, self.v = k, 0
+            self.contact = k                         # TRACE k keeps the v that moved it (R33g)
         rt = self.true_range(pres)
         if lat == 0:
             rep = (rt, k, 1)                         # this tick's own measurement
         elif k >= lat:
             rep = (self.rows[k - lat][5], k - lat, 1)
         else:
-            rep = (0, 0, 0)                          # invalid: fails closed (range 0)
+            rep = (LIDAR_MAX_MM, 0, 0)               # invalid: range at the lidar maximum (R33h)
         self.rows.append((k, self.x, self.v, self.m.cmd, self.m.state, rt) + rep +
                          (int(pres), int(self.contact is not None)))
 
@@ -113,7 +113,7 @@ class Run:
         k = self.tick
         self.m.lease(k)
         target = self.m.cmd * 1000 if self.m.state == "OK" else 0
-        if self.contact is not None:
+        if self.contact is not None:             # stopped from the step after the contact tick (R33g)
             self.v = 0
         else:
             self.v = next_velocity(self.v, target, self.sc["accel_mm_s2"] * 10, self.sc["brake_mm_s2"] * 10)

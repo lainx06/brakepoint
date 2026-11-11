@@ -15,6 +15,38 @@ Go: commits 1-8 per plan §10 (sandbox only; make host-test before each; explici
 Builder notes on R32: step 11 also runs `make secpol` and `make trace` (22 unsandboxed commands instead of 20), and
 A6 is judged with `features_table.py` on the three T-02 runs (sections 11 and 13 below are kept as posted).
 
+R33 (lead, 2026-11-10), received after commits 1-3 (`d965f87`, `3a0d2f0`, `c26a0da`):
+Lead amendments after an outside design review (Gemini, fact-checked by the lead). Add verbatim to plan.md as R33 (lead, 2026-11-10) and apply them to the docs, fixtures and code from now on. If an affected spec is already committed, change it in your next commit with "R33" in the message.
+
+R33a S5 adds a window rule: for every 10 consecutive ticks, wall_(k+10) - wall_k <= 105 ms (catches a steady slowdown that per-tick lateness misses). The per-tick 5 ms rule stays. Both thresholds are frozen from now.
+R33b No catch-up burst after a stall. Choose the mechanism from the QNX docs and cite the page (for example a one-shot timer re-armed from each tick's actual start, or draining queued tick pulses); whether timer pulses queue while simd is stopped is UNVERIFIED. S6 adds: each of the 10 tick gaps after the STALL tick is >= 5 ms.
+R33c Docs name the commanded velocity (cmd) and the plant velocity (v) separately. Lease expiry sets cmd to 0; the plant then brakes. State the consequence in the contract: a command accepted during tick a drives the steps into a+1 .. a+9 (90-100 ms after its accept). The 10-tick rule is unchanged.
+R33d Recording freezes after TRACE ticks_total: nothing at or after the end of the run is recorded (so teardown can't add WRITER ticks_total close).
+R33e Name the exact ChannelCreate flags the resource-manager layer needs (disconnect and unblock handling) from the QNX docs, cited; T11 and T12 are the guard.
+R33f Reversal rule stays (brake to exactly 0, then speed up the other way); docs say it supersedes the card's "by at most brake x dt (slowing or reversing)" wording.
+R33g Contact stops the robot from the next step: TRACE k keeps the v that moved it; v = 0 from tick k+1 on. Then x_k - x_(k-1) = v_k / 100 holds on every tick, including the contact tick. Regenerate s3.expect from the doc.
+R33h Lidar: true range uses ceiling division (min((p - x_k + 999) / 1000, 10000)), so 0 only means inside the footprint. An invalid reading (k < L) carries range_mm = 10000 (the lidar maximum), overturning that part of R32 Q4.
+R33i S2's 20 live reads must each have a different measured_tick >= 63, where the reported range changes every tick.
+R33j An S test is PASS only if simd exited 0 and its SUMMARY says complete=1 lost=0; otherwise INCONCLUSIVE (or FAIL if a value is wrong).
+R33k Docs: last_accept_tick and last_accept_ns carry meaning only in states OK and EXPIRED.
+Rejected, no change: replay without WRITER lines (R32 Q6 stands), printing the T tests' traces (R32 Q17 stands), optional scenario keys (R32 Q3 stands).
+Then continue with commits 1-8 and stop at the review package as before.
+
+Builder notes on R33:
+- R33b mechanism (timer_settime() docs: with `TIMER_ABSTIME` "the it_value member ... represents an absolute
+  expiration date"; a nonzero it_interval "specifies a repeat rate", so 0 means one expiry; "If it_value is non-zero,
+  then the timer is armed (or rearmed)"): simd arms a one-shot absolute `CLOCK_MONOTONIC` timer. At the start of each
+  tick it re-arms it for `deadline + 10 ms`, or for `now + 10 ms` when that deadline is not in the future
+  (`sim_next_deadline()` in `sim_core.h`). Deadlines stay on a fixed 10 ms grid while ticks are on time (no drift
+  from the handler's own latency), at most one tick pulse is ever outstanding, and after a late or stopped tick the
+  grid restarts from now (no catch-up burst). Whether a periodic timer's pulses queue while simd is stopped stays
+  UNVERIFIED; this design no longer depends on it. This replaces R31a's "periodic" timer and plan section 2.1.
+- R33a and R33b's S6 rule: in sim_test S5 and S6 (step 4), and re-checked on the host from the committed trace by
+  a6_check (step 6, stricter).
+- R33d: the core ignores every record (trace and motor event) once the last tick is done.
+- Commits: R33 changes to the committed docs, core, simd and host tests go into one commit after `c26a0da`, before
+  step 4 (sim_test and fixtures), which is written with R33 in it.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

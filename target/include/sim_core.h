@@ -26,6 +26,7 @@
 #include "sim_scenario.h"
 
 #define SIM_STALL_NS (3u * SIM_TICK_NS)        /* STALL: consecutive ticks more than 3 nominal ticks apart */
+#define SIM_LIDAR_MM_UM 1000                   /* um per mm, for the lidar's rounding up */
 #define SIM_TREV_CAP 65536u                    /* WRITER/ACCEPT records */
 #define SIM_STALL_CAP 4096u
 #define SIM_REPLAY_MAX_ENTRIES 65536u
@@ -172,10 +173,11 @@ static inline int sim_in_footprint(int64_t x_um, int64_t p_um)
     return x_um - (int64_t)SIM_ROBOT_LENGTH_MM * 1000 <= p_um && p_um <= x_um;
 }
 
+/* The distance to the person rounded up to whole mm (R33h), so 0 means only "inside the footprint". */
 static inline uint32_t sim_true_range_mm(int present, int64_t x_um, int64_t p_um)
 {
     if (present && p_um >= x_um) {
-        int64_t d = (p_um - x_um) / 1000;
+        int64_t d = (p_um - x_um + SIM_LIDAR_MM_UM - 1) / SIM_LIDAR_MM_UM;
 
         return d > (int64_t)SIM_LIDAR_MAX_MM ? SIM_LIDAR_MAX_MM : (uint32_t)d;
     }
@@ -187,9 +189,14 @@ static inline uint32_t sim_true_range_mm(int present, int64_t x_um, int64_t p_um
 
 /* ---- motor (docs/device-contract.md) ---------------------------------------------------------------------- */
 
+/* Motor events and trace records stop once the run is over (R33d): nothing at or after the end is recorded. */
 static inline void sim_record(struct sim *s, uint64_t now, uint32_t type, uint32_t seq, uint32_t reason)
 {
     struct sim_motor_event *e = &s->evlog.ev[s->evlog.total % SIM_MOTOR_EVENT_RING];
+
+    if (s->done) {
+        return;
+    }
 
     e->t_ns = now;
     e->tick = s->tick;
@@ -211,6 +218,9 @@ static inline void sim_set_state(struct sim *s, uint32_t state, uint64_t now)
 
 static inline void sim_trace_event(struct sim *s, uint32_t kind, uint32_t seq, int32_t v)
 {
+    if (s->done) {
+        return;   /* R33d */
+    }
     if (s->ntrev >= s->trev_cap) {
         s->lost++;
         return;
@@ -353,9 +363,22 @@ static inline void sim_lidar_read(const struct sim *s, struct sim_lidar_reading 
     r->range_mm = t->range_rep_mm;
 }
 
+/*
+ * The next tick's absolute deadline (R33b): one nominal tick after the previous deadline, or one tick after now if
+ * that is not in the future. While ticks are on time the deadlines stay on a fixed 10 ms grid; after a late or
+ * stopped tick the grid restarts from now, so there is never a catch-up burst. simd arms a one-shot timer with it.
+ */
+static inline uint64_t sim_next_deadline(uint64_t prev_deadline, uint64_t now)
+{
+    uint64_t d = prev_deadline + SIM_TICK_NS;
+
+    return d > now ? d : now + SIM_TICK_NS;
+}
+
 /* ---- ticks (docs/scenario-format.md, "Ticks") ------------------------------------------------------------- */
 
-/* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record. */
+/* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record. A contact at tick k keeps v_k
+ * (the v that moved the robot there); sim_tick holds v = 0 from tick k+1 on (R33g). */
 static inline void sim_sample(struct sim *s, uint64_t wall)
 {
     uint64_t k = s->tick;
@@ -366,7 +389,6 @@ static inline void sim_sample(struct sim *s, uint64_t wall)
     if (!s->contact && present && sim_in_footprint(s->x_um, s->person_um)) {
         s->contact = 1;
         s->contact_tick = k;
-        s->v_um_s = 0;
     }
     r->x_um = s->x_um;
     r->v_um_s = s->v_um_s;
@@ -381,9 +403,9 @@ static inline void sim_sample(struct sim *s, uint64_t wall)
         r->rep_tick = k - lat;
         r->range_rep_mm = s->rec[k - lat].range_true_mm;
     } else {
-        r->rep_valid = 0;
+        r->rep_valid = 0;            /* invalid: range at the lidar maximum (R33h) */
         r->rep_tick = 0;
-        r->range_rep_mm = 0;
+        r->range_rep_mm = SIM_LIDAR_MAX_MM;
     }
 }
 
@@ -479,7 +501,7 @@ static inline int sim_tick(struct sim *s, uint64_t wall)
     s->last_wall_ns = wall;
     sim_lease_check(s, wall);
     target = s->st.state == SIM_MOTOR_OK ? (int64_t)s->st.commanded_velocity_mm_s * 1000 : 0;
-    if (s->contact) {
+    if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g) */
         s->v_um_s = 0;
     } else {
         s->v_um_s = sim_next_velocity(s->v_um_s, target, (int64_t)s->sc.accel_mm_s2 * 10,
