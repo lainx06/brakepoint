@@ -1,0 +1,14 @@
+m5: no latch after EXPIRED: a command on an expired connection is accepted (R13 m5, ported to simd)
+Applied by `make sim MUTANT=m5` to a copy of a clean target/ in build/mutants/m5 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -281,7 +281,7 @@
+ /* Validation steps 1-2, before the payload is read: 0 to go on, or the errno of the rejection (seq 0, F5). */
+ static inline int sim_cmd_precheck(struct sim *s, size_t nbytes, uint64_t now)
+ {
+-    if (s->st.state == SIM_MOTOR_EXPIRED) {
++    if (0 && s->st.state == SIM_MOTOR_EXPIRED) {
+         return sim_reject(s, SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT, now);
+     }
+     if (nbytes != sizeof(struct sim_motor_cmd)) {

@@ -1,0 +1,14 @@
+m12: no STALL records: a stopped simd leaves no trace of the stop (M-01 red, R32 Q10)
+Applied by `make sim MUTANT=m12` to a copy of a clean target/ in build/mutants/m12 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -489,7 +489,7 @@
+     if (s->tick == 1 || (int64_t)gap - (int64_t)SIM_TICK_NS > s->max_lateness_ns) {
+         s->max_lateness_ns = (int64_t)gap - (int64_t)SIM_TICK_NS;
+     }
+-    if (gap > SIM_STALL_NS) {
++    if (0 && gap > SIM_STALL_NS) {
+         if (s->nstall < s->stall_cap) {
+             s->stalls[s->nstall].tick = s->tick;
+             s->stalls[s->nstall].gap_ns = gap;

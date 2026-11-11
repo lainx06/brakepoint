@@ -1,0 +1,14 @@
+m10: lease counted in wall time: EXPIRED when now - last_accept_ns >= 100 ms, checked at each tick (T-02)
+Applied by `make sim MUTANT=m10` to a copy of a clean target/ in build/mutants/m10 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -319,7 +319,7 @@
+ /* The lease check at the start of a tick: 1 if the lease ran out now. */
+ static inline int sim_lease_check(struct sim *s, uint64_t now)
+ {
+-    if (s->st.state == SIM_MOTOR_OK && s->tick - s->st.last_accept_tick >= SIM_MOTOR_LEASE_TICKS) {
++    if (s->st.state == SIM_MOTOR_OK && now - s->st.last_accept_ns >= SIM_MOTOR_LEASE_TICKS * SIM_TICK_NS) {
+         s->st.commanded_velocity_mm_s = 0;
+         s->st.expired++;
+         sim_set_state(s, SIM_MOTOR_EXPIRED, now);

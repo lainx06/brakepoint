@@ -1,0 +1,14 @@
+m11: channel without _NTO_CHF_FIXED_PRIORITY: priority inheritance is back (M-02 red, R32 Q10)
+Applied by `make sim MUTANT=m11` to a copy of a clean target/ in build/mutants/m11 (R16).
+
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -43,7 +43,7 @@
+ #include "sim_sha256.h"
+ 
+ #define SIMD_PRIO 40
+-#define SIMD_CHANNEL_FLAGS (_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT)
++#define SIMD_CHANNEL_FLAGS (_NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT)
+ 
+ static resmgr_connect_funcs_t motor_connect_funcs;
+ static resmgr_io_funcs_t motor_io_funcs;

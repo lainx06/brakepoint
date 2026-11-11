@@ -1,0 +1,15 @@
+m7: an uncounted ETIMEDOUT for a malformed write on an EXPIRED connection (T-01b m7, ported to simd)
+Applied by `make sim MUTANT=m7` to a copy of a clean target/ in build/mutants/m7 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -282,6 +282,9 @@
+ static inline int sim_cmd_precheck(struct sim *s, size_t nbytes, uint64_t now)
+ {
+     if (s->st.state == SIM_MOTOR_EXPIRED) {
++        if (nbytes != sizeof(struct sim_motor_cmd)) {
++            return ETIMEDOUT;
++        }
+         return sim_reject(s, SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT, now);
+     }
+     if (nbytes != sizeof(struct sim_motor_cmd)) {

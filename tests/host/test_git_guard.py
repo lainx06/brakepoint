@@ -125,15 +125,15 @@ class TestBlobs(RepoCase):
         self.r.append("target/hello/hello.c", "/* edit */\n")
         self.r.write("target/hello/extra.ignored.c", "int e;\n")       # ignored by .gitignore: git won't list it
         os.remove(self.r.path("target/secpol/policy.txt"))
-        os.symlink("../include/x.h", self.r.path("target/motor/link.h"))
+        os.symlink("../include/x.h", self.r.path("target/sim/link.h"))
         out = self.tree()
         self.assertIn("target/hello/hello.c DIFF", out)
         self.assertIn("target/hello/extra.ignored.c EXTRA", out)
         self.assertIn("target/secpol/policy.txt MISSING", out)
-        self.assertIn("target/motor/link.h SYMLINK", out)
+        self.assertIn("target/sim/link.h SYMLINK", out)
         self.assertEqual(kv(out)["src_blob_mismatches"], "4")
         self.assertEqual(self.r.git("ls-files", "--others", "--exclude-standard", "--", "target/").strip(),
-                         "target/motor/link.h")
+                         "target/sim/link.h")
 
     def test_dir_stands_in_for_the_prefix(self):
         copy = os.path.join(self.r.root, "copy")
@@ -218,13 +218,13 @@ class TestMakeTarget(RepoCase):
             self.assertIn("return X + 9;", f.read())
 
     def test_mutant_on_a_hidden_dirty_tree_is_refused(self):
-        self.assume_unchanged_edit("target/motor/motor.c")      # git diff/ls-files see nothing (R16 checks pass)
+        self.assume_unchanged_edit("target/sim/simd.c")      # git diff/ls-files see nothing (R16 checks pass)
         rc, out = self.r.make("target", "MUTANT=m1")
         self.assertNotEqual(rc, 0, out)
         self.assertIn("differs from HEAD before the patch", out)
 
     def test_mutant_with_an_uncommitted_patch_is_refused(self):
-        self.assume_unchanged_edit("docs/evidence/T-01/mutants/m1.patch", "\n")
+        self.assume_unchanged_edit("docs/evidence/T-02/mutants/m1.patch", "\n")
         rc, out = self.r.make("target", "MUTANT=m1")
         self.assertNotEqual(rc, 0, out)
         self.assertIn("differs from HEAD's blob", out)

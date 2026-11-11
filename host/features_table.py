@@ -19,7 +19,7 @@ A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
 Every row names the image that produced it (profile + manifest SHA-256, ruling R8) and its run folder.
 
 Usage: features_table.py RUN_DIR [RUN_DIR ...] [--pending ID:TEXT ...] [--locks DIR]
-(DIR holds the lab's lock files; default docs/evidence/T-01.)
+(DIR holds the lab's lock files; default locks/.)
 A check whose profile has no run among the given folders gets a "not run" row (counted as INCONCLUSIVE). Two given
 runs with the same profile are refused (exit 1), so a row can't silently come from the wrong run.
 Prints Markdown to stdout. Exit 0 if every expected check has a PASS/FAIL/NOT_AVAILABLE row; 3 if any row is

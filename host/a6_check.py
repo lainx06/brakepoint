@@ -18,7 +18,7 @@ which are A2 evidence and checked the same way except for rule 7):
   7. An acceptance run also needs TESTS total=15 pass=15 fail=0 inconclusive=0 and DONE rc=0 (T-01b scope 2).
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
-Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the accel lock; default docs/evidence/T-01)
+Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
 Exit 0 = A6 PASS (at least one acceptance run checked, every checked run passes); 1 = FAIL; 2 = bad arguments.
 """
 

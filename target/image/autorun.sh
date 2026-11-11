@@ -5,7 +5,9 @@
 # 1. "env" section: uname -a, the profile, the running kernel (pid 1), the IFS's procnto files, pidin info.
 # 2. One od dump per deployed binary (ruling R22: the host condenses each to one summary line and checks its
 #    SHA-256 against the deploy manifest).
-# 3. The profile's programs, each between BEGIN/END markers with its exit status.
+# 3. The profile's programs, each between BEGIN/END markers with its exit status. In the sim profile (T-02), the
+#    plant traces sim_test's S tests left in /data/crashlab/out follow, one file per simd run, in name order; each
+#    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself.
 # 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
 # Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
 
@@ -79,12 +81,15 @@ case "$PROFILE" in
         rc=$?
         echo "=== CRASHLAB END fc_trace rc=$rc"
         ;;
-    tests)
-        # The step-4 tests (plan §6.1). motor_test starts a fresh sim_motor for each test itself.
-        echo "=== CRASHLAB BEGIN motor_test"
-        "$D/bin/motor_test" "$D/bin"
+    sim)
+        # T-02: sim_test runs T00-T14 and S1-S6, starting simd itself for each test.
+        echo "=== CRASHLAB BEGIN sim_test"
+        "$D/bin/sim_test" "$D/bin" "$D/fixtures" "$D/out"
         rc=$?
-        echo "=== CRASHLAB END motor_test rc=$rc"
+        echo "=== CRASHLAB END sim_test rc=$rc"
+        for f in "$D"/out/*.trace; do
+            [ -f "$f" ] && cat "$f"
+        done
         ;;
     *)
         echo "autorun: profile '$PROFILE' has no programs yet"

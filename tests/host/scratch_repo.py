@@ -14,16 +14,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 
 HELLO = '#include "x.h"\n/* hello\n * line two\n */\nint main(void) { return X; }\n'
-MOTOR = '#include "x.h"\nint motor(void) { return X + 1; }\nint main(void) { return motor(); }\n'
+SIMD = '#include "x.h"\nint simd(void) { return X + 1; }\nint main(void) { return simd(); }\n'
 FILES = {
     ".gitignore": "/build/\n__pycache__/\n*.pyc\n*.ignored.c\n",
     "target/include/x.h": "#define X 0\n",
     "target/hello/hello.c": HELLO,
-    "target/motor/motor.c": MOTOR,
+    "target/sim/simd.c": SIMD,
     "target/image/autorun.sh": "#!/bin/sh\necho autorun\n",
     "target/image/post_start.custom": "/data/crashlab/autorun.sh\n",
     "target/secpol/policy.txt": "type x_t;\n",
     "README": "scratch repository for host tests\n",
+    "locks/card": "T-02\n",
+    "docs/evidence/T-02/plan.md": "scratch card folder\n",
 }
 COPIED = ("Makefile", "LICENSE", "host/src_stamp.py", "host/vmdk_extents.py", "host/a5-check.sh")
 
@@ -63,7 +65,7 @@ class ScratchRepo:
             self.copy_in(rel)
         for rel, text in FILES.items():
             self.write(rel, text)
-        self.write("docs/evidence/T-01/mutants/m1.patch",
+        self.write("docs/evidence/T-02/mutants/m1.patch",
                    mutant_patch(HELLO, HELLO.replace("return X;", "return X + 9;"), "target/hello/hello.c",
                                 "m1: test mutant"))
         os.makedirs(os.path.join(self.sdp, "host", "linux", "x86_64"))

@@ -1,8 +1,11 @@
-# Crash-Test Lab (working name): T-01 Makefile.
+# Crash-Test Lab (working name): Makefile (T-01, T-01b, T-02).
 #
-# Ruling R1: the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox, one approved
-# prompt each:   target  image  deploy PROFILE=...  boot-test  features  target-test  trace  secpol  qemu
+# Ruling R1 (extended by R32 Q14): the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox,
+# one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
+#                             qemu   (and `make -C build/clone2 target` for the second-clone check)
 # These run inside the sandbox:   help  check-prereqs  host-test  a5-check  a6-check  clean
+# T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
+# replace it.
 #
 # No recipe runs a network command. QEMU always runs with -nic none (see host/qemu-run.sh).
 # No recipe reads ~/.qnx (qcc reads its own license; nothing here touches that folder).
@@ -22,25 +25,29 @@ STAMP     := $(BUILD)/target/build-stamp.txt
 IMAGE_DIR := $(BUILD)/image
 STAGE     := $(IMAGE_DIR)/stage
 MANIFEST  := $(BUILD)/deploy-manifest.txt
-EVIDENCE  := docs/evidence/T-01
-# T-01b: new run evidence goes to this card's folder (CLAUDE.md); the locks (accel, host-tools.lock) stay in
-# $(EVIDENCE) (ruling R28 Q5). Not settable from the command line; host/qemu-run.sh also checks the form.
-override RUNS_DIR := docs/evidence/T-01b/runs
+# T-02 (card scope 9, R32 Q8/Q9): the lab's locks live in locks/, independent of any card. locks/card names the
+# current card (the lead changes it in each card commit); new run evidence goes to that card's folder. Neither is
+# settable from the command line; host/qemu-run.sh checks both again.
+LOCKS     := locks
+override CARD := $(shell cat $(LOCKS)/card 2>/dev/null)
+override RUNS_DIR := docs/evidence/$(CARD)/runs
 
-PROFILES  := none hello features tests trace secpol
+PROFILES  := none hello features sim trace secpol
 PROFILE   ?= none
-# Mutants (R13, R16): m1-m5 from T-01 in docs/evidence/T-01/mutants/, m6-m7 from T-01b scope 6 in
-# docs/evidence/T-01b/mutants/. Each patch is read from the folder of the list it is in.
-MUTANTS_T01  := m1 m2 m3 m4 m5
-MUTANTS_T01B := m6 m7
-MUTANTS      := $(MUTANTS_T01) $(MUTANTS_T01B)
-mutant_patch  = $(if $(filter $(1),$(MUTANTS_T01B)),docs/evidence/T-01b/mutants,$(EVIDENCE)/mutants)/$(1).patch
+# Mutants (R13, R16; T-02 scope 8): m1-m13, each docs/evidence/T-02/mutants/mN.patch against simd's sources. The
+# T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their commits.
+MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13
+mutant_patch  = docs/evidence/T-02/mutants/$(1).patch
 MUTANT    ?=
-# R24 (replaces R2's KVM): KVM is not available on this machine, so every run of this card uses TCG.
-# Not overridable from the command line; host/qemu-run.sh also checks the lock file docs/evidence/T-01/accel.
+# R24 (replaces R2's KVM): KVM is not available on this machine, so every run uses TCG.
+# Not overridable from the command line; host/qemu-run.sh also checks the lock file locks/accel.
 override ACCEL := tcg
 
-GROUPS    := hello features motor tests
+# The sim profile's fixtures (scenarios, accept logs, expected values): staged into the image, hashed in the
+# manifest and blob-checked against HEAD like autorun.sh.
+FIXTURES  := target/tests/fixtures
+
+GROUPS    := hello features sim tests
 QCC       := qcc
 QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
 
@@ -62,13 +69,14 @@ RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 GIT      := git -C "$(CURDIR)"
 STAMP_PY := python3 -I host/src_stamp.py
 
-.PHONY: help check-prereqs require-qnx git-guard target image deploy boot-test features target-test trace secpol \
-        qemu host-test a5-check a6-check clean
+.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim trace \
+        secpol qemu host-test a5-check a6-check clean
 
 help:
-	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features target-test"
-	echo "                          trace secpol qemu      (target-test also takes MUTANT=<$(MUTANTS)>)"
+	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim"
+	echo "                          trace secpol qemu      (sim also takes MUTANT=<$(MUTANTS)>)"
 	echo "Inside the sandbox:        check-prereqs host-test a5-check a6-check clean"
+	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
 
 # Print-only prerequisite checks. Installs nothing, changes nothing.
 check-prereqs:
@@ -91,6 +99,11 @@ require-qnx:
 # T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
 git-guard:
 	@$(STAMP_PY) check-env "$(CURDIR)"
+
+# T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
+card-check:
+	@[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
+	[ -d "docs/evidence/$(CARD)" ] || { echo "no folder docs/evidence/$(CARD) for the card in $(LOCKS)/card"; exit 1; }
 
 # Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
 # MUTANT=mN (R13, R16): build from a copy of a clean target/ with mN's patch applied (see MUTANTS above).
@@ -178,6 +191,15 @@ image: require-qnx git-guard
 	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
 	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
 	fi
+	if [ "$(PROFILE)" = sim ]; then
+	  # T-02: the fixtures sim_test and simd read, as plain files (no subfolders)
+	  ls $(FIXTURES)/* >/dev/null 2>&1 || { echo "no fixtures in $(FIXTURES)"; exit 1; }
+	  mkdir -p $(STAGE)/fixtures
+	  for f in $(FIXTURES)/*; do
+	    [ -f "$$f" ] && [ ! -L "$$f" ] || { echo "$$f is not a plain file"; exit 1; }
+	    cp -p "$$f" $(STAGE)/fixtures/
+	  done
+	fi
 	cp -p target/image/post_start.custom $(IMAGE_DIR)/local/snippets/post_start.custom
 	# data_files.custom: guest paths are relative to /data; host paths are relative to build/image/.
 	{
@@ -189,6 +211,14 @@ image: require-qnx git-guard
 	  done
 	  echo '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
 	  echo '[uid=0 gid=0 perms=444] crashlab/profile = stage/profile'
+	  if [ "$(PROFILE)" = sim ]; then
+	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures'
+	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/out'
+	    for f in $(STAGE)/fixtures/*; do
+	      n=$$(basename "$$f")
+	      echo "[uid=0 gid=0 perms=444] crashlab/fixtures/$$n = stage/fixtures/$$n"
+	    done
+	  fi
 	} > $(IMAGE_DIR)/local/snippets/data_files.custom
 	( cd $(IMAGE_DIR) && mkqnximage $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
@@ -199,6 +229,9 @@ image: require-qnx git-guard
 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
 	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
 	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
+	if [ "$(PROFILE)" = sim ]; then
+	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
+	fi
 	( cd $(IMAGE_DIR) && python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
 	{
 	  echo "profile=$(PROFILE)"
@@ -209,7 +242,7 @@ image: require-qnx git-guard
 	  cat $(BUILD)/stage-blobs.txt
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
-	      local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
+	      $$(ls stage/fixtures/* 2>/dev/null) local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
 	} > $(MANIFEST)
 	echo "wrote $(MANIFEST)"
 
@@ -219,28 +252,31 @@ deploy:
 
 # Headless runs: each deploys its own profile from a clean build, then boots once.
 # Timeouts are 2x the KVM-era values for TCG (R24): boot-test 300 -> 600 s; the others 600 -> 1200 s.
+boot-test features sim trace secpol qemu: card-check
+
 boot-test:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
 	$(MAKE) deploy PROFILE=hello
 	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 600
 
 features:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
 	$(MAKE) deploy PROFILE=features
 	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 1200
 
-target-test:
-	@suite=target-test$(if $(MUTANT),-$(MUTANT))
-	$(MAKE) deploy PROFILE=tests MUTANT=$(MUTANT)
-	CRASHLAB_MAKE_CMD="make target-test$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+# T-02: sim_test (T00-T14, S1-S6) on simd; MUTANT=mN builds simd from a clean copy with mN's patch (R16).
+sim:
+	@suite=sim$(if $(MUTANT),-$(MUTANT))
+	$(MAKE) deploy PROFILE=sim MUTANT=$(MUTANT)
+	CRASHLAB_MAKE_CMD="make sim$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
 
 trace:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
 	$(MAKE) deploy PROFILE=trace
 	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 1200
 
 secpol:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for target-test"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
 	$(MAKE) deploy PROFILE=secpol
 	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 1200
 
@@ -249,7 +285,7 @@ secpol:
 qemu:
 	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
 
-# Host-only tests (inside the sandbox). Never runs the step-4 tests.
+# Host-only tests (inside the sandbox). Never runs QNX code.
 host-test:
 	@mkdir -p $(BUILD)/host
 	if [ -e tests/host/contract_layout.c ]; then

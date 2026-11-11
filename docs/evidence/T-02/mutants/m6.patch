@@ -1,0 +1,14 @@
+m6: a second writer is admitted only while the first is OK (T-01b m6, ported to simd)
+Applied by `make sim MUTANT=m6` to a copy of a clean target/ in build/mutants/m6 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -239,7 +239,7 @@
+     if (s->mode == SIM_MODE_REPLAY && !from_replay) {
+         return EBUSY;
+     }
+-    if (s->st.writer_connected) {
++    if (s->st.writer_connected && s->st.state != SIM_MOTOR_OK) {
+         return EBUSY;
+     }
+     return 0;

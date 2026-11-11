@@ -1,0 +1,14 @@
+m2: a rejected command renews the lease (R13 m2, ported to simd)
+Applied by `make sim MUTANT=m2` to a copy of a clean target/ in build/mutants/m2 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -274,6 +274,8 @@
+ {
+     s->st.rejected++;
+     s->st.last_reject_reason = reason;
++    s->st.last_accept_ns = now;
++    s->st.last_accept_tick = s->tick;
+     sim_record(s, now, SIM_MOTOR_EV_REJECT, seq, reason);
+     return err;
+ }

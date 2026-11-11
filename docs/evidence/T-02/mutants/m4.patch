@@ -1,0 +1,14 @@
+m4: second writer allowed: no EBUSY for a second write open (R13 m4, ported to simd)
+Applied by `make sim MUTANT=m4` to a copy of a clean target/ in build/mutants/m4 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -239,7 +239,7 @@
+     if (s->mode == SIM_MODE_REPLAY && !from_replay) {
+         return EBUSY;
+     }
+-    if (s->st.writer_connected) {
++    if (0 && s->st.writer_connected) {
+         return EBUSY;
+     }
+     return 0;

@@ -44,8 +44,8 @@ def rest(start=1):
 BIN_SHA = "9" * 64
 RAW_SHA = "8" * 64
 IMG_SHA = "7" * 64
-# The default locks are the repo's (docs/evidence/T-01); the fixture's QEMU identity is the one the real lock pins.
-with open(os.path.join(HOST_DIR, "..", "docs", "evidence", "T-01", "host-tools.lock"), encoding="utf-8") as _f:
+# The default locks are the repo's (locks/, since T-02); the fixture's QEMU identity is the one the real lock pins.
+with open(os.path.join(HOST_DIR, "..", "locks", "host-tools.lock"), encoding="utf-8") as _f:
     QEMU_LINE = [l for l in _f.read().splitlines() if l.startswith("qemu-system-x86_64 ")][0]
 QEMU_SHA, QEMU_VER = QEMU_LINE.split(" sha256=", 1)[1].split(" version=", 1)
 

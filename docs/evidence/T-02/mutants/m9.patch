@@ -1,0 +1,23 @@
+m9: brake limit ignored: slowing stops at the target at once (T-02)
+Applied by `make sim MUTANT=m9` to a copy of a clean target/ in build/mutants/m9 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -141,13 +141,15 @@
+     }
+     if (v > 0 && t < v) {   /* slowing or reversing: brake toward max(t, 0) */
+         int64_t lim = t > 0 ? t : 0;
+-        int64_t n = v - dv_brk;
++        int64_t n = lim;
++
++        (void)dv_brk;
+ 
+         return n > lim ? n : lim;
+     }
+     if (v < 0 && t > v) {   /* slowing or reversing backwards: brake toward min(t, 0) */
+         int64_t lim = t < 0 ? t : 0;
+-        int64_t n = v + dv_brk;
++        int64_t n = lim;
+ 
+         return n < lim ? n : lim;
+     }

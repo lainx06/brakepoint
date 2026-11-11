@@ -180,7 +180,8 @@ def parse(text, feature_owner=None):
 
 # --- run cross-checks (T-01b scope 2) ------------------------------------------------------------------------------
 
-DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "docs", "evidence", "T-01")
+# The lab's lock files (accel, host-tools.lock), independent of any card since T-02 (scope 9, ruling R32 Q9).
+DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "locks")
 RUN_DIR_RE = re.compile(r"^(?P<suite>[a-z0-9-]+?)-(?P<ts>\d{8}T\d{6}Z)$")
 SUITE_PROFILE = {"boot-test": "hello", "features": "features", "trace": "trace", "secpol": "secpol"}
 EVIDENCE_FILES = ("deploy-manifest.txt", "deploy-manifest.sha256", "env.txt", "commands.txt", "result.txt",

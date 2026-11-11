@@ -1,5 +1,5 @@
 #!/bin/bash
-# host/qemu-run.sh: boot the T-01 QNX image in QEMU with no network device and collect the run's evidence.
+# host/qemu-run.sh: boot the lab's QNX image in QEMU with no network device and collect the run's evidence.
 #
 # Usage (from make; see the Makefile):
 #   host/qemu-run.sh --mode headless|interactive --accel kvm|tcg --runs-dir docs/evidence/<card>/runs --suite NAME
@@ -7,16 +7,18 @@
 #
 # Inputs:  build/image/output/ifs.bin, build/image/output/disk-qemu.vmdk, build/deploy-manifest.txt
 # Outputs: build/run/<run-id>/ (scratch, keeps the raw serial log) and <runs-dir>/<run-id>/ (evidence). The runs
-#          folder must be docs/evidence/T-<NN>[x]/runs and its card folder must exist (T-01b: new runs go to the
-#          card's own folder; the locks stay in docs/evidence/T-01/, ruling R28 Q5).
+#          folder must be docs/evidence/<card>/runs for the card named in locks/card, and that card's folder must
+#          exist (T-02 scope 9: the locks live in locks/, independent of any card; ruling R32 Q8, Q9).
 #
 # Rules this script enforces:
 #   - R1:  QEMU always runs with -nic none. No network command is run.
-#   - R2:  the accelerator must equal the card's lock file docs/evidence/T-01/accel (kvm). No fallback to TCG.
+#   - R2:  the accelerator must equal the lock file locks/accel (tcg since R24). No fallback.
 #   - QEMU always runs under `timeout`. It is stopped by guest shutdown, then the monitor's `quit`, then
 #     `kill <pid>` from QEMU's own pidfile. Never pkill -f.
 #   - The disk image is opened with snapshot=on: a run never changes it, so its manifest hash stays valid.
-#   - R20: the manifest's mutant id must fit the suite (target-test-mN needs mN; every other suite needs none).
+#   - R20: the manifest's mutant id must fit the suite (sim-mN needs mN; every other suite needs none).
+#   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m13, trace, secpol (headless) or qemu
+#     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7).
 #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
 #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
 #   - R17: env.txt records the three SDP version records.
@@ -26,7 +28,7 @@
 #   - R24: the card runs on TCG (lock file says tcg); the kvm branch is kept and tested.
 #   - T-01b scope 3 (R28 Q4): COMPLETE needs exactly one "=== CRASHLAB DONE" line in the raw log, so a program that
 #     prints an early or extra DONE can't produce a COMPLETE run.
-#   - T-01b scope 4 (finding E-01, ruling R28): QEMU must be the binary pinned in docs/evidence/T-01/host-tools.lock.
+#   - T-01b scope 4 (finding E-01, ruling R28): QEMU must be the binary pinned in locks/host-tools.lock.
 #     It is resolved on PATH once, hashed before it is ever run, its --version line compared, then run by that
 #     absolute path, and hashed again after it exits (a change makes the run INCONCLUSIVE). env.txt records
 #     qemu_identity=PINNED sha256=... version=.... There is no switch to skip this (R28 Q1).
@@ -58,9 +60,10 @@ here=${0%/*}
 [ "$here" != "$0" ] || here=.
 cd "$here/.."
 
-LOCK_DIR=docs/evidence/T-01   # the lab's lock files stay here for T-01b (ruling R28 Q5)
+LOCK_DIR=locks                 # the lab's lock files, independent of any card (T-02 scope 9)
 ACCEL_LOCK=$LOCK_DIR/accel
 HOST_TOOLS_LOCK=$LOCK_DIR/host-tools.lock
+CARD_LOCK=$LOCK_DIR/card       # the current card: runs go to docs/evidence/<card>/runs
 # Every external command used after the argument checks (QEMU is pinned by hash instead; qcc and the SDP tools are
 # only run for the env.txt record).
 TOOLS=(awk cat cp cut date df grep head ls mkdir python3 rm sed sha256sum sleep timeout tr uname)
@@ -92,6 +95,12 @@ case "$accel" in kvm|tcg) ;; *) die "--accel must be kvm or tcg" ;; esac
 [[ "$suite" =~ ^[a-z0-9-]{1,40}$ ]] || die "--suite must match [a-z0-9-]{1,40}"
 [[ "$runs_dir" =~ ^docs/evidence/T-[0-9]{2}[a-z]?/runs$ ]] || die "--runs-dir must be docs/evidence/T-<NN>[x]/runs"
 [ -d "${runs_dir%/runs}" ] || die "--runs-dir: card folder ${runs_dir%/runs} does not exist"
+# T-02 scope 9: the runs folder must be the current card's. Read with bash builtins only (before the tool checks).
+[ -s "$CARD_LOCK" ] || die "missing $CARD_LOCK (the current card)"
+card=$(< "$CARD_LOCK")
+[[ "$card" =~ ^T-[0-9]{2}[a-z]?$ ]] || die "$CARD_LOCK must hold exactly one card id like T-02"
+[ "$runs_dir" = "docs/evidence/$card/runs" ] \
+  || die "--runs-dir $runs_dir is not the current card's (docs/evidence/$card/runs, from $CARD_LOCK)"
 [[ "$timeout_s" =~ ^[0-9]+$ ]] && [ "$timeout_s" -ge 10 ] && [ "$timeout_s" -le 3600 ] \
   || die "--timeout must be 10..3600 seconds"
 post_wait=${CRASHLAB_POST_MARKER_WAIT_S:-30}
@@ -172,20 +181,23 @@ profile=$(sed -n 's/^profile=//p' "$MANIFEST")
 case "$suite" in
   boot-test)     want=hello ;;
   features)      want=features ;;
-  target-test*)  want=tests ;;
+  sim|sim-*)     want=sim ;;
   trace)         want=trace ;;
   secpol)        want=secpol ;;
-  *)             want=$profile ;;   # interactive `make qemu` boots whatever was deployed
+  qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
+                 want=$profile ;;   # interactive `make qemu` boots whatever was deployed
+  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m13 trace secpol; qemu interactive)" ;;
 esac
+[ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
 [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"
 
 # R20: the mutant id comes from the build stamp copied into the manifest, never from the command line.
 [ "$(grep -c '^mutant=' "$MANIFEST")" -eq 1 ] || die "manifest must have exactly one mutant= line (R20)"
 mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
 case "$suite" in
-  target-test-m[1-7]) want_mutant=${suite#target-test-} ;;   # m6, m7: T-01b scope 6
-  target-test-*)      die "unknown mutant suite $suite (m1..m7)" ;;
-  *)                  want_mutant=none ;;
+  sim-m[1-9]|sim-m1[0-3]) want_mutant=${suite#sim-} ;;   # T-02 scope 8: m1-m10, plus m11-m13 (R32 Q10)
+  sim-*)                  die "unknown mutant suite $suite (m1..m13)" ;;
+  *)                      want_mutant=none ;;
 esac
 [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"
 

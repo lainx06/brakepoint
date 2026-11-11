@@ -3,6 +3,8 @@
 Converted from docs/evidence/T-01/qemu-run-shim-check.md. The scratch copy's accelerator lock says tcg because
 /dev/kvm is not visible in the sandbox; the kvm branch itself is not exercised here. No real QEMU, no qcc.
 Also covers R17 (three SDP version records, paths with ~), R20 (mutant refusals) and R22 (condensed log).
+T-02: the locks live in locks/ (with locks/card naming the current card), the suites are an explicit list, and the
+mutant suites are sim-m1 .. sim-m13 (target-test was retired with sim_motor, ruling R32 Q7).
 """
 
 import hashlib
@@ -21,9 +23,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 HEX_LINE = re.compile(r"^\s*([0-9a-f]{2}\s+){7,}[0-9a-f]{2}\s*$")
 PAYLOAD = bytes(range(256)) * 2 + b"fake hello binary"
-RUNS_DIR = "docs/evidence/T-01b/runs"
+RUNS_DIR = "docs/evidence/T-02/runs"
 FAKE_VERSION = "QEMU emulator version FAKE (test stand-in)"
-LOCK = "docs/evidence/T-01/host-tools.lock"
+LOCK = "locks/host-tools.lock"
 VMDK_DESCRIPTOR = ('# Disk DescriptorFile\nversion=1\nencoding="UTF-8"\nparentCID=ffffffff\n'
                    'isNativeSnapshot="no"\ncreateType="monolithicFlat"\n\n# Extent description\n'
                    'RW %d FLAT "disk-qemu" 0\n')
@@ -42,13 +44,15 @@ class Scratch:
         self.home = os.path.join(root, "home")
         self.bin = os.path.join(root, "bin")
         os.makedirs(os.path.join(self.repo, "host"))
-        os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01"))
-        os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01b"))
+        os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-01b"))   # another card's folder
+        os.makedirs(os.path.join(self.repo, "docs", "evidence", "T-02"))
+        os.makedirs(os.path.join(self.repo, "locks"))
         os.makedirs(os.path.join(self.repo, "build", "image", "output"))
         os.makedirs(self.bin)
         for f in ("qemu-run.sh", "serial_dump.py", "vmdk_extents.py", "evidence.py"):
             shutil.copy2(os.path.join(REPO, "host", f), os.path.join(self.repo, "host", f))
-        self.write("docs/evidence/T-01/accel", "tcg\n")
+        self.write("locks/accel", "tcg\n")
+        self.write("locks/card", "T-02\n")
         self.payload = os.path.join(root, "hello.bin")
         with open(self.payload, "wb") as f:
             f.write(PAYLOAD)
@@ -300,7 +304,7 @@ class TestRefusals(QemuRunTestCase):
     def assert_refused(self, rc, out, needle):
         self.assertEqual(rc, 1, out)
         self.assertIn(needle, out)
-        self.assertFalse(os.path.exists(os.path.join(self.s.repo, "docs", "evidence", "T-01", "runs")))
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, "docs", "evidence", "T-01b", "runs")))
         self.assertFalse(os.path.exists(os.path.join(self.s.repo, RUNS_DIR)))
 
     def test_accelerator_differs_from_lock(self):
@@ -308,8 +312,27 @@ class TestRefusals(QemuRunTestCase):
         self.assert_refused(rc, out, "differs from the card's lock")
 
     def test_profile_does_not_fit_suite(self):
+        rc, out, _ = self.s.run(suite="sim")
+        self.assert_refused(rc, out, "needs an image built with PROFILE=sim")
+
+    # T-02: an explicit suite list
+    def test_retired_target_test_suite_is_refused(self):
+        self.s.write_manifest(profile="tests", mutant="none")
         rc, out, _ = self.s.run(suite="target-test")
-        self.assert_refused(rc, out, "needs an image built with PROFILE=tests")
+        self.assert_refused(rc, out, "unknown suite target-test")
+
+    def test_unknown_headless_suite_is_refused(self):
+        rc, out, _ = self.s.run(suite="whatever")
+        self.assert_refused(rc, out, "unknown suite whatever")
+
+    def test_qemu_suite_is_interactive_only(self):
+        rc, out, _ = self.s.run(suite="qemu")
+        self.assert_refused(rc, out, "suite qemu is for --mode interactive only")
+
+    def test_interactive_mode_is_only_for_qemu(self):
+        rc, out, _ = self.s.run(args=["--mode", "interactive", "--accel", "tcg", "--runs-dir", RUNS_DIR, "--suite",
+                                      "boot-test", "--timeout", "30"])
+        self.assert_refused(rc, out, "--mode interactive is only for suite qemu")
 
     def test_timeout_too_short(self):
         rc, out, _ = self.s.run(timeout=5)
@@ -339,8 +362,8 @@ class TestRefusals(QemuRunTestCase):
         self.assert_refused(rc, out, "--runs-dir must be docs/evidence/T-<NN>[x]/runs")
 
     def test_runs_dir_must_have_the_fixed_form(self):
-        for bad in ("build/runs", "/x/runs", "docs/evidence/T-01b/runs/", "docs/evidence/T-01b/../T-01b/runs",
-                    "docs/evidence/T-01b/other", "docs/evidence/T-1/runs", "docs/evidence/T-01bb/runs"):
+        for bad in ("build/runs", "/x/runs", "docs/evidence/T-02/runs/", "docs/evidence/T-02/../T-02/runs",
+                    "docs/evidence/T-02/other", "docs/evidence/T-2/runs", "docs/evidence/T-02bb/runs"):
             with self.subTest(runs_dir=bad):
                 rc, out, _ = self.s.run(args=self.base_args(bad))
                 self.assert_refused(rc, out, "--runs-dir must be")
@@ -349,27 +372,47 @@ class TestRefusals(QemuRunTestCase):
         rc, out, _ = self.s.run(args=self.base_args("docs/evidence/T-09/runs"))
         self.assert_refused(rc, out, "card folder docs/evidence/T-09 does not exist")
 
+    # T-02 scope 9: the runs folder follows locks/card
+    def test_runs_dir_must_be_the_current_cards(self):
+        rc, out, _ = self.s.run(args=self.base_args("docs/evidence/T-01b/runs"))
+        self.assert_refused(rc, out, "is not the current card's (docs/evidence/T-02/runs, from locks/card)")
+
+    def test_card_lock_missing_or_malformed_is_refused(self):
+        for text, needle in (("", "missing locks/card"), ("T-2\n", "must hold exactly one card id"),
+                             ("T-02\nT-03\n", "must hold exactly one card id"), ("T-02 \n", "must hold exactly")):
+            with self.subTest(text=text):
+                self.s.write("locks/card", text)
+                rc, out, _ = self.s.run(args=self.base_args(RUNS_DIR))
+                self.assert_refused(rc, out, needle)
+
+    def test_runs_follow_the_card_file(self):
+        os.makedirs(os.path.join(self.s.repo, "docs", "evidence", "T-03"))
+        self.s.write("locks/card", "T-03\n")
+        rc, out, ev = self.s.run(args=self.base_args("docs/evidence/T-03/runs"))
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(os.path.dirname(ev), os.path.join(self.s.repo, "docs", "evidence", "T-03", "runs"))
+
     def test_evidence_lands_in_the_runs_dir(self):
         rc, out, ev = self.s.run("clean")
         self.assertEqual(rc, 0, out)
         self.assertEqual(os.path.dirname(ev), os.path.join(self.s.repo, RUNS_DIR))
         cmds = open(os.path.join(ev, "commands.txt"), encoding="utf-8").read()
-        self.assertIn("--runs-dir docs/evidence/T-01b/runs", cmds)
+        self.assertIn("--runs-dir docs/evidence/T-02/runs", cmds)
 
     # R20
-    def test_target_test_refuses_a_mutant_image(self):
-        self.s.write_manifest(profile="tests", mutant="m1")
-        rc, out, _ = self.s.run(suite="target-test")
+    def test_sim_refuses_a_mutant_image(self):
+        self.s.write_manifest(profile="sim", mutant="m1")
+        rc, out, _ = self.s.run(suite="sim")
         self.assert_refused(rc, out, "needs manifest mutant=none, found 'm1'")
 
-    def test_target_test_mN_refuses_a_different_mutant(self):
-        self.s.write_manifest(profile="tests", mutant="m1")
-        rc, out, _ = self.s.run(suite="target-test-m2")
+    def test_sim_mN_refuses_a_different_mutant(self):
+        self.s.write_manifest(profile="sim", mutant="m1")
+        rc, out, _ = self.s.run(suite="sim-m2")
         self.assert_refused(rc, out, "needs manifest mutant=m2, found 'm1'")
 
-    def test_target_test_mN_refuses_an_unmutated_image(self):
-        self.s.write_manifest(profile="tests", mutant="none")
-        rc, out, _ = self.s.run(suite="target-test-m3")
+    def test_sim_mN_refuses_an_unmutated_image(self):
+        self.s.write_manifest(profile="sim", mutant="none")
+        rc, out, _ = self.s.run(suite="sim-m3")
         self.assert_refused(rc, out, "needs manifest mutant=m3, found 'none'")
 
     def test_other_suites_refuse_a_mutant_image(self):
@@ -383,15 +426,19 @@ class TestRefusals(QemuRunTestCase):
         self.assert_refused(rc, out, "exactly one mutant= line")
 
     def test_unknown_mutant_suite_is_refused(self):
-        self.s.write_manifest(profile="tests", mutant="m9")
-        rc, out, _ = self.s.run(suite="target-test-m9")
-        self.assert_refused(rc, out, "unknown mutant suite")
+        for m in ("m14", "m0", "m01", "x"):
+            with self.subTest(mutant=m):
+                self.s.write_manifest(profile="sim", mutant=m)
+                rc, out, _ = self.s.run(suite="sim-" + m)
+                self.assert_refused(rc, out, "unknown mutant suite")
 
     def test_matching_mutant_runs(self):
-        self.s.write_manifest(profile="tests", mutant="m1")
-        rc, out, ev = self.s.run(suite="target-test-m1")
-        self.assertEqual(rc, 0, out)
-        self.assertEqual(self.s.read_kv(os.path.join(ev, "env.txt"))["mutant"], "m1")
+        for m in ("m1", "m10", "m13"):
+            with self.subTest(mutant=m):
+                self.s.write_manifest(profile="sim", mutant=m)
+                rc, out, ev = self.s.run(suite="sim-" + m)
+                self.assertEqual(rc, 0, out)
+                self.assertEqual(self.s.read_kv(os.path.join(ev, "env.txt"))["mutant"], m)
 
 
 class TestDiskExtents(QemuRunTestCase):
@@ -459,7 +506,7 @@ class TestKvmUsable(QemuRunTestCase):
         d = os.path.join(self.s.root, "proc")
         self.s.write_abs(os.path.join(d, "misc"), misc)
         self.s.write_abs(os.path.join(d, "cpuinfo"), cpuinfo)
-        self.s.write("docs/evidence/T-01/accel", "kvm\n")
+        self.s.write("locks/accel", "kvm\n")
         return {"CRASHLAB_PROC_DIR": d}
 
     def test_no_kvm_in_misc_is_refused(self):
@@ -478,7 +525,7 @@ class TestKvmUsable(QemuRunTestCase):
     def test_missing_proc_files_are_refused(self):
         d = os.path.join(self.s.root, "emptyproc")
         os.makedirs(d)
-        self.s.write("docs/evidence/T-01/accel", "kvm\n")
+        self.s.write("locks/accel", "kvm\n")
         rc, out, _ = self.s.run(accel="kvm", extra_env={"CRASHLAB_PROC_DIR": d})
         self.assertEqual(rc, 1, out)
         self.assertIn("KVM not usable", out)
@@ -527,7 +574,7 @@ class TestQemuPin(QemuRunTestCase):
     def test_codex_e01_fake_qemu_not_in_the_lock_is_refused_and_never_run(self):
         self.s.pin_qemu(sha=self.REAL_SHA, version=self.REAL_VERSION)
         rc, out, _ = self.s.run("clean")
-        self.assert_refused(rc, out, "does not match docs/evidence/T-01/host-tools.lock (%s)" % self.REAL_SHA)
+        self.assert_refused(rc, out, "does not match locks/host-tools.lock (%s)" % self.REAL_SHA)
         self.assertEqual(self.s.executions(), [])
 
     def test_version_mismatch_is_refused(self):
@@ -538,7 +585,7 @@ class TestQemuPin(QemuRunTestCase):
 
     def test_bad_lock_is_refused(self):
         good = "qemu-system-x86_64 sha256=%s version=%s" % (self.REAL_SHA, self.REAL_VERSION)
-        for lines, needle in (([], "missing docs/evidence/T-01/host-tools.lock"),
+        for lines, needle in (([], "missing locks/host-tools.lock"),
                               (["# only a comment"], "needs exactly one qemu-system-x86_64 line"),
                               ([good, good], "needs exactly one qemu-system-x86_64 line"),
                               (["qemu-system-x86_64 sha256=abc version=x"], "malformed qemu-system-x86_64 line"),
@@ -695,8 +742,18 @@ class TestCardAccelerator(unittest.TestCase):
     """R24: the real repo's lock file and Makefile both say tcg, so no run of this card can use KVM."""
 
     def test_lock_file_says_tcg(self):
-        with open(os.path.join(REPO, "docs", "evidence", "T-01", "accel"), encoding="utf-8") as f:
+        with open(os.path.join(REPO, "locks", "accel"), encoding="utf-8") as f:
             self.assertEqual(f.read().strip(), "tcg")
+
+    def test_card_file_names_one_card_with_a_folder(self):
+        with open(os.path.join(REPO, "locks", "card"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertRegex(text, r"^T-[0-9]{2}[a-z]?\n$")
+        self.assertTrue(os.path.isdir(os.path.join(REPO, "docs", "evidence", text.strip())))
+
+    def test_old_lock_paths_are_gone(self):
+        for rel in ("docs/evidence/T-01/accel", "docs/evidence/T-01/host-tools.lock"):
+            self.assertFalse(os.path.exists(os.path.join(REPO, rel)), rel)
 
     def test_makefile_pins_tcg(self):
         with open(os.path.join(REPO, "Makefile"), encoding="utf-8") as f:
