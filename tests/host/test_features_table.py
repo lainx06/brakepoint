@@ -215,6 +215,13 @@ class TestRows(unittest.TestCase):
         self.assertIn("after DONE", detail[3])
         self.assertEqual(v[:3], ["PASS"] * 3)
 
+    # T-02 B-T02-07 (Codex round, R39): a failed guest DONE gives no PASS row
+    def test_done_rc_not_zero_makes_its_rows_inconclusive(self):
+        log = all_pass_log().replace("=== CRASHLAB DONE rc=0", "=== CRASHLAB DONE rc=1")
+        v, detail = self.verdicts(log)
+        self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+        self.assertIn("DONE rc=1 (expected 0)", detail[0])
+
     def test_run_not_complete_makes_its_rows_inconclusive(self):
         v, detail = self.verdicts(all_pass_log(), status="INCONCLUSIVE")
         self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
@@ -315,6 +322,37 @@ class TestCli(unittest.TestCase):
         p = self.run_cli([self.r.add(all_pass_log()), self.r.add(all_pass_log())])
         self.assertEqual(p.returncode, 1)
         self.assertIn("two runs with profile features", p.stderr)
+
+    # T-02 B-T02-07 (Codex round, R39): Codex's copy of the committed T-02 runs, only the features run's DONE rc changed
+    def test_codex_done_rc_1_copy_of_the_committed_runs(self):
+        runs = os.path.join(HOST_DIR, "..", "docs", "evidence", "T-02", "runs")
+        names = ("features-20261112T153435Z", "secpol-20261112T153549Z", "trace-20261112T153655Z")
+        with tempfile.TemporaryDirectory() as d:
+            dirs = []
+            for n in names:
+                dst = os.path.join(d, n)
+                subprocess.run(["cp", "-a", os.path.join(runs, n), dst], check=True)
+                dirs.append(dst)
+            log = os.path.join(dirs[0], "serial.log")
+            with open(log, encoding="latin-1") as f:
+                text = f.read()
+            self.assertEqual(text.count("=== CRASHLAB DONE rc=0"), 1)
+            with open(log, "w", encoding="latin-1") as f:
+                f.write(text.replace("=== CRASHLAB DONE rc=0", "=== CRASHLAB DONE rc=1"))
+            p = self.run_cli(dirs)
+            self.assertEqual(p.returncode, 3, p.stdout + p.stderr)
+            rows = [l for l in p.stdout.splitlines()[2:]]
+            self.assertEqual(sum("| INCONCLUSIVE |" in l and "DONE rc=1 (expected 0)" in l for l in rows), len(FEAT))
+            self.assertEqual(sum("| PASS |" in l for l in rows), len(features_table.CHECKS) - len(FEAT))
+
+    def test_committed_t02_and_t01b_feature_runs_still_pass(self):
+        ev = os.path.join(HOST_DIR, "..", "docs", "evidence")
+        for card, names in (("T-02", ("features-20261112T153435Z", "secpol-20261112T153549Z", "trace-20261112T153655Z")),
+                            ("T-01b", ("features-20261110T200839Z", "secpol-20261110T200947Z", "trace-20261110T201045Z"))):
+            with self.subTest(card=card):
+                p = self.run_cli([os.path.join(ev, card, "runs", n) for n in names])
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                self.assertEqual(p.stdout.count("| PASS |"), len(features_table.CHECKS))
 
     def test_every_doc_link_is_qnx_8_docs(self):
         for check in features_table.CHECKS:

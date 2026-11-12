@@ -1,0 +1,11 @@
+# T-02 R39 (Codex round): each fix's red, shown before the fix (sandbox). One section per finding, in commit order.
+
+## B-T02-07 (commit 2): features_table.py with a DONE rc of 1, before the fix (at f36289e + the new tests)
+$ cd tests/host && python3 -m unittest test_features_table.TestRows.test_done_rc_not_zero_makes_its_rows_inconclusive test_features_table.TestCli.test_codex_done_rc_1_copy_of_the_committed_runs test_features_table.TestCli.test_committed_t02_and_t01b_feature_runs_still_pass
+FAIL: test_done_rc_not_zero_makes_its_rows_inconclusive (test_features_table.TestRows.test_done_rc_not_zero_makes_its_rows_inconclusive)
+AssertionError: Lists differ: ['PASS', 'PASS', 'PASS', 'PASS', 'PASS', 'PASS', 'PASS'] != ['INCONCLUSIVE', 'INCONCLUSIVE', 'INCONCLUS[64 chars]IVE']
+FAIL: test_codex_done_rc_1_copy_of_the_committed_runs (test_features_table.TestCli.test_codex_done_rc_1_copy_of_the_committed_runs)
+AssertionError: 0 != 3 : | Feature | Verdict | Measured (from the FEATURE line) | Evidence | QNX 8.0 docs |
+Ran 3 tests in 0.084s
+FAILED (failures=2)
+# Red: 2 of 3 fail (7 PASS rows for DONE rc=1; Codex's copy exits 0 with 9 PASS). The third (the committed runs still pass) passes.

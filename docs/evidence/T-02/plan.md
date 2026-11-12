@@ -177,6 +177,18 @@ Builder notes on R39:
   - the rear footprint mutant and Codex's B-T02-03 edit survive today's `make host-test`;
   - the front `p < x` mutant already fails it, through `test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines`.
 
+R40 (lead, 2026-11-12), on plan-r39.md (`f36289e`):
+Lead ruling R40: plan-r39.md at f36289e approved as written. Record R40 in plan.md.
+Q1: the new fixture s2-early.scn. Q2: the full set U1-U19. Q3: accepted; a6's rule 9 output names the driver's blob
+hash, and the host test compiling it against 2eaa949, 7f579c5 and HEAD stays. Q4: accepted (semantic checks on
+acceptance runs; format checks on every sim run).
+Pre-approved: if U18's hashes of the fc_* and hello binaries differ from the R34 manifests, also run make features,
+make secpol, make trace, make boot-test (one prompt each, the same wrapper); if they are equal, skip them, as planned.
+Go: commits 2-9 in the plan's order, each red shown before its green. Same stop rules as R34/R38. After commit 9,
+stop for the lead (report.md updated with B-T02-01's limit and B-T02-02 open for T-03). No push.
+
+Builder note on R40: R40 is recorded in commit 2 (B-T02-07), the first commit of plan-r39.md's sequence.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

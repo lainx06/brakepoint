@@ -13,6 +13,7 @@ A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
   - the log's markers don't parse cleanly for that program (T-01b scope 3, finding E-05; the rules are in
     host/evidence.py): nested or mismatched BEGIN/END, a duplicated or unended section, a FEATURE line outside its
     own program's section, a malformed marker, or not exactly one DONE line;
+  - the run's DONE line has an rc other than 0 (T-02, Codex finding B-T02-07, ruling R39);
   - the program's BEGIN/END section is missing, or has no FEATURE line, or more than one;
   - the FEATURE id is not the one expected for that program;
   - the END exit code disagrees with the verdict (PASS 0, FAIL 1, NOT_AVAILABLE 3).
@@ -94,8 +95,11 @@ def run_info(run_dir, locks_dir=evidence.DEFAULT_LOCKS):
     elif dumps.get("overall") != "OK":
         problems.append("dump check %s" % dumps.get("overall", "missing"))
     problems += evidence.run_problems(run_dir, locks_dir)
+    parsed = evidence.parse(log, FEATURE_OWNER)
+    if len(parsed.done) == 1 and parsed.done[0] != 0:   # B-T02-07: a failed guest DONE gives no PASS row
+        problems.append("DONE rc=%d (expected 0)" % parsed.done[0])
     run_problem = "; ".join(problems) or None
-    return manifest.get("profile", "?"), image, run_problem, evidence.parse(log, FEATURE_OWNER)
+    return manifest.get("profile", "?"), image, run_problem, parsed
 
 
 def rows(run_dirs, locks_dir=evidence.DEFAULT_LOCKS):
