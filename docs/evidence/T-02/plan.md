@@ -206,6 +206,31 @@ corrupt-section name as a message); corrected, it lists 111 and flagged six more
 (mutants G-L, `r41-red.txt`). The sweep also gained a second kind, checks that return their problem by value: 8
 statements, 6 untested before (red), each now tested.
 
+R42 (lead, 2026-11-12), on Codex round 2:
+Lead ruling R42: Codex round 2, in docs/evidence/T-02/breaker/BREAKER-T02-R2.md (owner commit; the
+-wrong-checkout file ran at 2c0e067 and is not evidence, except its R2-03, merged below). All three findings are
+accepted. Host only; no change to simd, sim_core.h behaviour or any fixture; no target runs. Record R42 in plan.md.
+1. R2-01: (a) test_simd_source.py: the wall-side functions (sim_note_wall, sim_stamp) and the wrappers may contain no
+   cast to a pointer type, no offsetof, no (char *), no unary & of the sim struct or its members, and no pointer
+   arithmetic; self-tests: Codex's statement and two variants fail the guard, and every committed mutant except m10
+   leaves it passing. (b) a host test that replays every fixture with wall gaps of 1..40 ms in 1 ms steps, and with a
+   seeded jitter, and requires every plant field and CONTACT line to equal the perfect-clock replay. Red: Codex's
+   mutant survives today's make host-test; green: both (a) and (b) fail it. In report.md, narrow the wall-time claim:
+   the checks catch wall-time use through names, parameters, casts and the tested gaps, not every disguised C edit.
+2. R2-02: every git call in s5-plant-check.sh and in a6 rule 9 uses --no-replace-objects, and both refuse to run if
+   any GIT_* environment variable is set. Red: Codex's GIT_DIR+replace setup, and a replace ref in the repo's own
+   .git (scratch clone), each make today's check compile another commit's core; green: both refused or unaffected.
+3. R2-03 (both variants): features_table counts every line starting with "FEATURE " in the section; each must match
+   ^FEATURE <id> (PASS|FAIL|NOT_AVAILABLE) reason=\S+( \S+=\S*)*$, else the row is INCONCLUSIVE naming the line.
+   Red: Codex's trailing-BROKEN copy and the malformed extra line; green: INCONCLUSIVE. The committed T-01b/T-02
+   feature runs must still give 9 PASS.
+4. Rerun the drop sweep and acceptance-checks.sh; update report.md (R42 section, round 2 summary). Commit; stop.
+
+Builder notes on R42: the owner commits are `dcb80ac` ("lead: CLAUDE.md lesson": a weak-test hunter must recognise
+every assertion form and check its count against the runner's total) and `94456c4` (the round-2 report
+`breaker/BREAKER-T02-R2.md`, at `dcb80ac`, and the wrong-checkout report). CLAUDE.md asks for a plan before code:
+it is `plan-r42.md`, with one point for the lead (the harness sets GIT_* variables, section 0); waiting for the OK.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
