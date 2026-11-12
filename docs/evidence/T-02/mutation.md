@@ -1,0 +1,63 @@
+# T-02 mutation runs (acceptance A3; R13, R16, R20, R34)
+
+Each mutant is a one-place change of simd's rules, `docs/evidence/T-02/mutants/mN.patch`: m11 changes
+`target/sim/simd.c`, the others `target/include/sim_core.h` (each run's `mutant_src_blob` line). m1-m7 keep their
+T-01/T-01b meaning, rewritten for simd; m8-m10 are new; m11-m13 take out the M-02, M-01 and L3 fixes (plan section 5,
+R32 Q10). Each run was `make sim MUTANT=mN` at `2eaa949` (the L2 commit), outside the sandbox, one approved command per
+run (R34 runs 3-15). Each build is clean: `make target` removes `build/target` and `build/mutants` and patches a fresh
+copy of `target/` in `build/mutants/mN/` (checked equal to HEAD before the patch, R16); `make image` removes
+`build/image`. The mutant id comes from the build stamp (R20). Rule (R13): each mutant must make at least one test FAIL.
+
+The unmutated reference run is `runs/sim-20261112T153241Z` (R34 run 16): 21/21 PASS, `DONE rc=0`.
+
+| Mutant | Change | Expected to FAIL (review.md) | Caught by (FAIL) | INCONCLUSIVE | Pass / fail / inconclusive | Run | `simd` SHA-256 (prefix) |
+|---|---|---|---|---|---|---|---|
+| m1 | no lease expiry | T05, T07, T08-T10, T13, T14, S1, S5 | T05, T07, T08, T09, T10, T13, T14, S1, S6 | S4, S5 | 10 / 9 / 2 | `runs/sim-m1-20261112T150937Z` | `c5e6c7f7b5b0` |
+| m2 | a rejected command renews the lease | T05 | T05 | - | 20 / 1 / 0 | `runs/sim-m2-20261112T151145Z` | `d6e7bc4a4764` |
+| m3 | seq check off | T04 | T04, T05, T14, S4 | - | 17 / 4 / 0 | `runs/sim-m3-20261112T151327Z` | `089efad73e5e` |
+| m4 | a second writer is admitted | T06, T09 | T06, T09 | - | 19 / 2 / 0 | `runs/sim-m4-20261112T151509Z` | `b5602ba8cee4` |
+| m5 | no latch: a valid command on an EXPIRED connection is accepted | T08, T13 | T08, T13, S4 | - | 18 / 3 / 0 | `runs/sim-m5-20261112T151652Z` | `d8f4b49a3632` |
+| m6 | a second writer is admitted while the first is OK | T06 | T06 | - | 20 / 1 / 0 | `runs/sim-m6-20261112T151839Z` | `d7d5235026c8` |
+| m7 | an uncounted ETIMEDOUT for a malformed write on an EXPIRED connection | T08 | T08 | - | 20 / 1 / 0 | `runs/sim-m7-20261112T152020Z` | `edda19dce813` |
+| m8 | lidar latency off by one | S2 | S2 | - | 20 / 1 / 0 | `runs/sim-m8-20261112T152200Z` | `abacbe5129d2` |
+| m9 | brake limit ignored (instant stop) | S1, S6 | S1, S6 | - | 19 / 2 / 0 | `runs/sim-m9-20261112T152344Z` | `a17a5086b417` |
+| m10 | lease counted in wall time | T07, S6 | T05, T07, T08, T09, T10, T13, T14, S1, S4, S5, S6 | - | 10 / 11 / 0 | `runs/sim-m10-20261112T152532Z` | `adf65b037d13` |
+| m11 | channel without `_NTO_CHF_FIXED_PRIORITY` (M-02 red) | T01, S5 | T01, S5 | - | 19 / 2 / 0 | `runs/sim-m11-20261112T152718Z` | `dfcdee4115c3` |
+| m12 | no STALL records (M-01 red) | S6 | S6 | - | 20 / 1 / 0 | `runs/sim-m12-20261112T152906Z` | `eac6badb88de` |
+| m13 | L3 undone: an open keeps the previous writer's lease fields | T10, T11 | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m13-20261112T153052Z` | `4a0a73c20752` |
+
+Result: **13 of 13 mutants caught; none survives the suite.** Every run is `status=COMPLETE`, with its dump check OK
+(the guest ran exactly the binaries in its manifest), the image copies and the QEMU binary unchanged after the run, and
+`evidence.py check-run` PASS (0 problems). `a6_check.py` gives `A6 PASS ... (mutant mN, record only)` for each; all from
+`acceptance-checks.sh` (output in `acceptance-checks.txt`, section A3). The unmutated `simd` is `03d5a264edb9`.
+
+## Red and green for the carried fixes (plan section 8)
+| Item | Red (mutant run) | Green (`runs/sim-20261112T153241Z`) |
+|---|---|---|
+| M-02 (fixed priority) | m11: `TEST T01 FAIL valid_command_accepted write_prio=10(expected 40: fixed priority, R31c)`; S5 FAIL, `PRIO_BREAK result=BAD` (all 11 attempts `write_prio=10`) | T01 PASS; S5 PASS; `PRIO_BREAK result=no-repro` (all 11 attempts `ticks=10 write_prio=40`) |
+| M-01 (stall shows) | m12: `TEST S6 FAIL ... no_STALL_line_covering_the_251841636_ns_stop(stalls=0)` | S6 PASS: `STALL 63 261.863`, `min_gap_after_stall_ms=9.538` |
+| L3 (open resets the lease fields) | m13: `TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=49583299340 accept_tick=0(L3: 0)`; T11 the same | T10, T11 PASS |
+
+## Notes (each from the run's `serial.log`)
+- **m1, S5 came out INCONCLUSIVE, not FAIL as review.md expected.** prio_break's first four attempts were BAD (no
+  EXPIRED: `state=1 ... ticks=0`), each taking about 225 ticks (`accept_tick=2, 228, 453, 679`); the fifth gave
+  `PRIO_BREAK delay_ns=1000 setup_failed open_or_sem_errno=2`, so sim_test reported `TEST S5 INCONCLUSIVE
+  fixed_priority_under_load prio_break_rc=2(setup failed)`. errno 2 is ENOENT, which fits S5's 900-tick simd having
+  ended by then; that reading is UNVERIFIED. S4 was INCONCLUSIVE too (`live_send_after_lease_errno=0(expected
+  ETIMEDOUT) ... live_run_covers_too_little`): with no expiry the live run can't cover its EXPIRED phase. m1 is caught
+  by 9 FAILs either way, and S6 FAILs as well (`state_at_+9=OK at_+10=OK(expected OK, EXPIRED)`).
+- **m11's red is the handler's priority, not a broken lease.** Under m11 every prio_break lease still expired at
+  exactly +10 ticks (`ticks=10`); prio_break is BAD only on `write_prio=10`. With the tick-counted lease (R31a), the
+  write running at the client's priority doesn't stretch the lease in these runs; T01's and S5's priority checks are
+  what catch it.
+- **m13 is caught through `last_accept_ns` only.** In T10 and T11 the reopened connection still carried the previous
+  writer's `last_accept_ns` (49583299340 in T10); `last_accept_tick` read 0, the same as the reset value, so this run
+  doesn't tell the two apart on the tick field.
+- Mutants caught by more tests than expected: m3 (T05, T14, S4: they also send stale sequence numbers), m5 (S4: its live
+  writer sends after the lease), m10 (every test that checks expiry at exactly +10 ticks, plus S4: the live run and its
+  replay differ, `determinism.md`).
+- `sim_test`'s SHA-256 differs in each mutant run (for example `2ec9f0581389` for m1, `ad5b8f1d1798` unmutated): a
+  mutant build compiles from `build/mutants/mN/target`, and that relative path lands in the debug info (the path map
+  only replaces the checkout's absolute path with `.`). The unmutated `sim_test` equals R34 runs 21 and 22
+  (`second-clone.md`).
+- Timing figures in these runs are in emulation (QEMU TCG), under the assumptions listed in `report.md`.

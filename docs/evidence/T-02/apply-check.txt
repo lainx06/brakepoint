@@ -1,0 +1,12 @@
+# T-02 plan section 10 step 10: the committed L2 change equals the reviewed patch (sandbox, after commit 2eaa949)
+$ sha256sum docs/evidence/T-02/l2-prefix-map.patch
+5c5be20a55b289f3db46289dad60731993289fd04ecb714c805fe6d589a93299  docs/evidence/T-02/l2-prefix-map.patch
+$ git diff --name-only 2eaa949~1 2eaa949
+Makefile
+$ git show 2eaa949~1:Makefile > orig; patch -o expected orig < patch; git show 2eaa949:Makefile | cmp - expected
+orig bytes=16164 expected bytes=16701
+cmp: identical
+$ diff <(grep -E "^[-+]" patch) <(git diff 2eaa949~1 2eaa949 | grep -E "^[-+]")
+diff: no differences (12 lines)
+$ git apply --check -R docs/evidence/T-02/l2-prefix-map.patch
+rc=0 (applied)

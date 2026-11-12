@@ -1,0 +1,54 @@
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/features/fc_disconnect.c -> build/target/x86_64/fc_disconnect
+QCC target/features/fc_msgpass.c -> build/target/x86_64/fc_msgpass
+QCC target/features/fc_prio.c -> build/target/x86_64/fc_prio
+QCC target/features/fc_procdeath.c -> build/target/x86_64/fc_procdeath
+QCC target/features/fc_resmgr.c -> build/target/x86_64/fc_resmgr
+QCC target/features/fc_secpol.c -> build/target/x86_64/fc_secpol
+QCC target/features/fc_sigstop.c -> build/target/x86_64/fc_sigstop
+QCC target/features/fc_timer.c -> build/target/x86_64/fc_timer
+QCC target/features/fc_trace.c -> build/target/x86_64/fc_trace
+QCC target/sim/simd.c -> build/target/x86_64/simd
+QCC target/tests/prio_break.c -> build/target/x86_64/prio_break
+QCC target/tests/sim_client.c -> build/target/x86_64/sim_client
+QCC target/tests/sim_test.c -> build/target/x86_64/sim_test
+built 14 program(s) from target; stamp:
+mutant=none
+git_commit=2eaa9492ce016208c9b48a4a8cdb809ccf6c0e4c
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=37
+src_blob_mismatches=0
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    ~/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
+wrote build/deploy-manifest.txt
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-02/runs/boot-test-20261112T153808Z

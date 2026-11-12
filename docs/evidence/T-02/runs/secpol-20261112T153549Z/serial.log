@@ -1,0 +1,65 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Loading security policy
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+# ---> Starting devb
+---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+=== CRASHLAB BEGIN env
+uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+profile: secpol
+kernel (pid 1, from pidin -p 1 arg):
+     pid Arguments
+       1 procnto-smp-instr -mr -d 0777 -u 0777 
+procnto files in /proc/boot:
+procnto-smp-instr
+pidin info:
+CPU:X86_64 Release:8.0.0  FreeMem:882MB/1023MB BootTime:Nov 12 15:35:49 UTC 2026
+Processes: 19, Threads: 95
+Processor1: 686 AMD 686 F6M6S3 3875MHz FPU 
+Processor2: 686 AMD 686 F6M6S3 3875MHz FPU 
+=== CRASHLAB END env rc=0
+dump /data/crashlab/bin/fc_disconnect: 50488 B, sha256 6767f28fcd9c64f1ae1697f7d039198990c1f318bb629b6907f1c367fe204da4, matches manifest: yes
+dump /data/crashlab/bin/fc_msgpass: 22136 B, sha256 6f85190dbda0e0aa9f9732904a5732f6d979e60bdd471867e2efced3fc3747c9, matches manifest: yes
+dump /data/crashlab/bin/fc_prio: 22928 B, sha256 3fc7cbddc0a37ee3e6dc67e3bc01b312dba9db3415e36dc4dba39a38b17545e1, matches manifest: yes
+dump /data/crashlab/bin/fc_procdeath: 23760 B, sha256 e49a7fff5ccea24c6d90a7b09fa8556a8da61ed6d0eb0b84f99e085dc4672d69, matches manifest: yes
+dump /data/crashlab/bin/fc_resmgr: 42392 B, sha256 340a63a300219aaa0b881bc47e1ecda04b4797706bba88814aa7af7451c4d8e1, matches manifest: yes
+dump /data/crashlab/bin/fc_secpol: 48744 B, sha256 ed35086edc5fd60d4c4e8e81c00bb0caccc35bc835e3fa184d6a2c20536b5b96, matches manifest: yes
+dump /data/crashlab/bin/fc_sigstop: 20960 B, sha256 80473421c43e9517f77635c4ede06eaa8efa86faed86a94a3671e8678e36aa4f, matches manifest: yes
+dump /data/crashlab/bin/fc_timer: 23552 B, sha256 e2eb695c59c8ad4acfa2b00dcc0517b84b79b4c2c7544879fc84d552015217a3, matches manifest: yes
+dump /data/crashlab/bin/fc_trace: 32560 B, sha256 aeb3701dace71eab31803b301b7e83ad8be354df85afae19041908cf86a1debc, matches manifest: yes
+dump /data/crashlab/bin/hello: 11752 B, sha256 69acb4522b21c0feb6baeae0ca1729393a0177667d4edc27d12bcbd7271a5450, matches manifest: yes
+dump /data/crashlab/bin/prio_break: 26528 B, sha256 c1d2b573c2472c6b0d89190cc1d99c608fe0bfb7d9b84f30693ca6580814a0df, matches manifest: yes
+dump /data/crashlab/bin/sim_client: 19056 B, sha256 f0881e90945e6ea0e5a81f59363605872d947d26d4370ea11aa142c5c7ff8ef7, matches manifest: yes
+dump /data/crashlab/bin/sim_test: 193928 B, sha256 ad5b8f1d179840278b117554c6b75da753d31a934ac6589315225e277d67acbb, matches manifest: yes
+dump /data/crashlab/bin/simd: 127080 B, sha256 03d5a264edb985bff5cace83b2b32cfd92036b7da2bb71c07a5ce06194da4ea2, matches manifest: yes
+=== CRASHLAB BEGIN fc_secpol
+fc_secpol: orchestrator type=default mode=policy_enforced policy_file_exists=yes policy_file_readable=yes
+fc_secpol orchestrator: type_id=0 default_handle=ok errno=0 name_via_handle=default
+fc_secpol server: type=fc_guard_t get_permission=ok errno=0
+fc_secpol server: type_id=1 default_handle=ok errno=0 name_via_handle=fc_guard_t
+fc_secpol client: type=fc_allowed_t expected=fc_allowed_t open_write_errno=0
+fc_secpol client: type_id=2 default_handle=ok errno=0 name_via_handle=fc_allowed_t
+fc_secpol client: type=fc_rogue_t expected=fc_rogue_t open_write_errno=1
+fc_secpol client: type_id=3 default_handle=ok errno=0 name_via_handle=fc_rogue_t
+FEATURE secpol PASS reason=types_read_back_rogue_denied_allowed_permitted mode=policy_enforced type_readback=ok allowed_exit=0(expected=0) rogue_exit=1(expected=1,EPERM) types_launched=fc_guard_t,fc_allowed_t,fc_rogue_t mechanism=secpol_check_permission(fc_guard:write)
+=== CRASHLAB END fc_secpol rc=0
+=== CRASHLAB DONE rc=0
+
+# 

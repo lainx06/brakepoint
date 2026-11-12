@@ -28,5 +28,28 @@ red" did not occur).
 
 Both builds are also the first `qcc -Werror` builds of `simd`, `sim_test`, `sim_client` and `prio_break` (rc 0).
 
-## Green: with the path map
-After the L2 patch commit: R34 runs 21 and 22.
+## Green: with the path map (R34 runs 21 and 22, commit `2eaa949`)
+`2eaa949` applies the reviewed `l2-prefix-map.patch` and nothing else (`apply-check.txt`: the commit's Makefile equals
+the original with the patch applied, `cmp` identical, sha256 `5c5be20a…93299`). Before run 22 the clone was brought to
+the same commit in the sandbox: `git -C build/clone2 fetch -q origin && git -C build/clone2 merge -q --ff-only
+origin/master` (local; HEAD `2eaa949`, clean, `git diff --quiet 2eaa949 HEAD`).
+
+| Run | Command | Build stamp | Output |
+|---|---|---|---|
+| 21 | `make target` | `git_commit=2eaa949`, modified 0, untracked 0, `src_blob_mismatches=0` (37 files) | 14 programs, rc 0 (`r21-target.txt`) |
+| 22 | `make -C build/clone2 target` | the same | 14 programs, rc 0 (`r22-clone2-target.txt`) |
+
+`green-compare.txt`: the same 14 names on both sides, no empty file; **14 of 14 identical** (`files=14 same=14
+differ=0`, rc 0). Every file is 16 to 24 bytes smaller than at `10d904f` (for example `simd` 127080 bytes against
+127096 in run 1), and the two sides now have the same size.
+
+Checked in the sandbox after the runs, on `simd`: neither build holds the checkout's absolute path any more
+(`strings -a <bin> | grep -c <repo>` is 0), and both have the same GNU build ID `2f4ff22e12869411165f72b95e06860a`.
+The binaries the acceptance runs deployed are these bytes: `simd`, `sim_test`, `sim_client` and `prio_break` from run 21
+each match a hash in `runs/sim-20261112T153241Z/deploy-manifest.txt`, and `hello` (`69acb4522b21…`) matches the boot
+test's dump in `runs/boot-test-20261112T153808Z`.
+
+Result: **green**: with `-ffile-prefix-map=$(CURDIR)=.` the two builds are byte-identical (R34's stop condition "runs
+21/22 differ" did not occur). This also settles review.md's UNVERIFIED item on `qcc`: it passes the flag on to gcc,
+since with it the checkout's path is gone from the binaries and the two builds are identical. All 18 T-02 run manifests
+record `qcc_flags=... -ffile-prefix-map=<repo>=.` (the placeholder, no absolute path).
