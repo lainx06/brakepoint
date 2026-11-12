@@ -2,9 +2,10 @@
 
 `simd`: the simulated world on deterministic 10 ms ticks, integer physics, motor contract v2 (`/dev/sim/motor`), the
 lidar (`/dev/sim/lidar`), the plant trace and accept log, replay; `sim_test` (T00-T14 ported, S1-S6); mutants m1-m15;
-the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R41 are in `plan.md`. R38 accepted
-this report at `a6943b9`. This version adds the Codex round (R39, R40; findings in `breaker/BREAKER-T02.md`, plan in
-`plan-r39.md`); its code is `41c8e3d`.
+the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R43 are in `plan.md`. R38 accepted
+this report at `a6943b9`. It covers the Codex round (R39, R40; findings in `breaker/BREAKER-T02.md`, plan in
+`plan-r39.md`; its code is `41c8e3d`) and Codex round 2 (R42, R43; `breaker/BREAKER-T02-R2.md`, plan in
+`plan-r42.md`; host checks only, no change to simd, the core or any fixture).
 
 Verdict words: PASS / FAIL / INCONCLUSIVE for results; UNVERIFIED for anything not run or not checked. A PASS below
 means "no rule broken in these runs: these scenarios, these faults, these assumptions", in emulation (QEMU TCG); every
@@ -146,8 +147,13 @@ Limits (R33a, frozen): each tick at most 5 ms late (gap from the previous tick <
 (UNVERIFIED: nothing on the host was recorded at that moment). R37: it is recorded, it is not a catch, and nothing was
 re-run.
 
-Wall time drives no plant decision (R31a; since B-T02-03 the rules can't see it: `sim_rule_*` take no wall time, a
-source guard checks it), so a late tick changes no plant result. Shown mechanically twice:
+Wall time drives no plant decision in what has been tested (R31a). **What the checks catch (narrowed by R42):**
+wall-time use through names and parameters (since B-T02-03 the `sim_rule_*` rules take no wall time and contain no wall
+token); through casts, offsetof, unary & or *, and pointer arithmetic in the wall side and the wrappers (the C-level
+guard, R2-01a); and through any change that moves a plant field at the tested clocks (tick gaps of 1 to 40 ms and five
+seeded jitters, the wall-gap sweep, R2-01b). **They do not catch every disguised C edit:** an edit that the text rules
+don't see and that moves the plant only at an untested clock passes all of them. Within that scope, a late tick
+changes no plant result here. Shown mechanically twice:
 - `s5-plant-check.sh` (git objects of each run's commit) replays each run's own S5 accept log with a perfect clock:
   **33 of 35 EQUAL**, the m14 red run with its late tick among them; both m10 runs differ, as they must (m10's lease
   reads wall time).
@@ -206,6 +212,44 @@ runs' replays (`acceptance-checks.txt`, "A late tick while the robot moved"). S6
   `host/features_table.py`'s checks (its tightened tests are shown red by mutants C-F, K and L). A killed drop means
   some test fails without that statement. It does not show that the test covers every case of the check.
 - Tests: `make host-test` -> `host-test: PASS (367 tests, 0 skipped)` before the commit. No target runs (R41).
+
+### Codex round 2 (R42, R43): each finding, its fix, red then green
+| Finding | Fix (commit) | Red (`r42-red.txt`) | Green (`r42-green.txt`) |
+|---|---|---|---|
+| R2-03 a malformed FEATURE line (both variants) | every `FEATURE`/`FEATURE ` line of the section counts and must be `^FEATURE <id> (PASS\|FAIL\|NOT_AVAILABLE) reason=\S+( \S+=\S*)*$`, else INCONCLUSIVE naming the line (`c1bb20d`) | Codex's trailing-`BROKEN` copy and the extra `FEATURE resmgr PASS` line: 9 PASS, exit 0 | INCONCLUSIVE resmgr row naming the line, exit 3; the committed T-02 and T-01b feature runs still 9 PASS |
+| R2-02 replacement objects | `s5-plant-check.sh` and a6 rule 9 refuse any GIT_* variable and run git as `git --no-replace-objects` with `GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null`; their callers remove GIT_* and print the names (`9ea9bdd`) | (i) Codex's GIT_DIR setup and (ii) a replace ref in the clone's own `.git`: the script printed 2eaa949's `sim_core.h` blob `424c8e39e23a` for 41c8e3d and EQUAL; in (ii) rule 9 compiled another commit's core | (i) both refused; (ii) both unaffected: blob `41562414a081`, the run commit's core, A6 PASS |
+| R43's gap: `src_stamp.py` | the same for its git subcommands (check-env, tree, staged, tracked); new `check-caller-env` keeps T-01b's policy for the callers' own git; the Makefile and `a5-check.sh` run every `src_stamp.py` call with GIT_* removed (`9ea9bdd`) | a replace ref standing a commit of the edited tree in for HEAD: tree, tracked and staged reported the edited `sim_core.h` as ok, 0 mismatches | each reports the edit (DIFF, 1 mismatch) |
+| R2-01 wall time through a pointer | (a) the wall side may hold no offsetof, pointer cast, `(char *)`, unary & or *, or pointer arithmetic (`ddc7b7c`); (b) the wall-gap sweep (`02236e6`) | Codex's statement passed the guard and `make host-test` (376 tests); a macro alias of `x_um` passed commit 4's (378) | Codex's statement fails (a) and (b); the alias fails (b); each of the 11 inputs differs at the 21 ms gap only |
+
+- **R2-01(a), the rules** (`tests/host/test_simd_source.py`, on `sim_note_wall`, `sim_stamp` and the six wrappers,
+  without comments and strings):
+  - no `offsetof`; no cast to a pointer type; no `(char *)`; no unary & (any, which is stricter than R42's "of the sim
+    struct or its members"); no unary *;
+  - no pointer arithmetic, checked as: a pointer parameter only as `p->` or a whole call argument; no local pointer;
+    subscripts only on a member; no + or - next to a pointer or array member (`ev name rec replay_err rp stalls trev`,
+    read from the headers' struct definitions).
+  - Self-tests: Codex's statement and the variants `*(&s->tick + 1)` and `(&s->tick)[1]` fail with their messages; each
+    rule fails once on its own one-line edit; m1-m15 applied with `patch`: only m10 fails the guard.
+- **R2-01(b), the sweep** (`tests/host/test_sim_replay.py`, `TestWallGapSweep`). The inputs are the R39 acceptance
+  run's 10 simd sections, with their fixtures (hash-checked) and their own WRITER/ACCEPT lines, plus `t-motor.scn` with
+  an empty log. Between them they use every `*.scn` in `target/tests/fixtures`. Each input is replayed at 45 clocks,
+  and its plant fields must equal the perfect-clock replay's. With Codex's statement or the alias, each input differs
+  at 1 of 45 clocks, the 21 ms gap, from tick 1.
+- **R2-02 and R43, the environment:** in this builder's shell the harness sets nine GIT_* variables. The callers remove
+  all of them and print their names: `acceptance-checks.txt`'s first line, git-guard's `git_env_removed=...`, and A5's
+  output. Git works here without them, and `make host-test` stays green with `GIT_CONFIG_NOSYSTEM=1
+  GIT_CONFIG_GLOBAL=/dev/null` set inside the checks (R43: kept).
+- **Reruns** (R42 point 4):
+  - `a6_drop_sweep.py`: **122 statements, 122 killed, 0 survived**, rule 9's new refusal among them
+    (`a6-drop-sweep.txt`);
+  - `a6_fail_tests.py`: 112 FAIL-expecting tests, 0 flagged, plus 29 that expect no FAIL; 112 + 29 = 141, the number
+    `python3 -m unittest` runs for the same six files (`a6-fail-tests.txt`);
+  - `acceptance-checks.sh` at `02236e6`: `acceptance checks: PASS`, 161 CHECK PASS, 0 CHECK FAIL
+    (`acceptance-checks.txt`).
+- **Not changed, for the lead:** the Makefile's own git calls (`$(GIT) status`, `diff`, `ls-files`, `rev-parse`)
+  don't use `--no-replace-objects` (R42/R43 name src_stamp's). A replace ref makes the Makefile's `git status` report
+  a clean tree (`r42-red.txt`), but the blob stamp that a6 rule 1 checks now reports the edit.
+- Tests: `make host-test` -> `host-test: PASS (379 tests, 0 skipped)` before the commit. No target runs (R42).
 
 ### Points from R36
 - **m1, S5 INCONCLUSIVE** (accepted, R36 point 3), at `2eaa949` and again at `41c8e3d`: prio_break's fifth attempt
@@ -285,6 +329,10 @@ UNVERIFIED (not run or not checked):
 - The host replays (S5 check, rule 9, the mutant equivalence) use the host compiler's build of the same headers, not
   the target binary; the equivalence corpus does not compare events' `t_ns` (T14 checks event times on the target).
 - The authenticity of `serial.log` (B-T02-01's limit, above), and the guest windows of B-T02-02.
+- R42/R43's Makefile and `a5-check.sh` changes were exercised by host tests in a scratch repository with fake tools
+  (`make git-guard`, `make target`, `make image`, `a5-check.sh`). They were not exercised by a real image build or a
+  `make sim` (no target runs in R42).
+- Wall-time use the R42 guard doesn't see, at a clock the sweep doesn't test (the narrowed claim above).
 
 Deviations from the card and open questions:
 - Steps 5 and 7 are one commit (`b7cb005`): `test_mutants.py` checks the Makefile's mutant list and qemu-run's mutant
@@ -299,7 +347,12 @@ Deviations from the card and open questions:
 - R39 plan deviations: `tests/host/sim_replay.c` landed in commit 4, not 5 (the refactor's equivalence evidence used
   it); test_a6_sim's three PASS-expecting tests now use a committed acceptance run, because rule 9 recomputes every
   section and made-up traces are not what the core computes.
-- The banned-word scan matches only QNX's own API names `iofunc_write_verify` and `iofunc_read_verify` in `simd.c`.
+- The banned-word scan matches only API and config names: QNX's `iofunc_write_verify` and `iofunc_read_verify` in
+  `simd.c`, and git's ownership-check config key (T-01b's allowlist in `host/src_stamp.py`, and its tests).
+- R42/R43: the FEATURE count takes lines that are `FEATURE` or start with `FEATURE ` (the parser's result-line rule),
+  which is a little stricter than "starting with 'FEATURE '". `src_stamp.py check-caller-env` is the one subcommand
+  that reads a GIT_* environment; it runs no git. It keeps T-01b scope 1's refusal of redirecting variables for the
+  callers' own git calls, which would otherwise have lost it by removing the variables.
 - R34's owner commit was not in the repository when R34 arrived; runs 1-2 ran at `10d904f`. The owner commit
   `bce8ffa` came later (noted in plan.md, R36).
 - Closed (R38 a): S5 stays with its frozen limits; a timing-only S5 FAIL is always reported as FAIL, never
@@ -322,6 +375,11 @@ Mistakes this round:
 - Earlier in the card (before the review package): one hand-computed expected value in a host test was wrong
   (braking 300000 by at most 20000 gives 280000); fixed in the same commit with the stated reason. A shell `rm` with
   an unguarded variable was rejected by the owner; every `rm` now uses `${VAR:?}`.
+
+- R42: my first R2-02 red printed only a6's verdict lines, which hid why a6 FAILed in case (ii): the S2-early lookup
+  read the replacement. It was re-run with the problem lines shown. The first greens copied the fix into the clone
+  without committing it, so `tracked` also listed the copied files; they were re-run with the copy committed in the
+  clone. The sweep's failures were first reported as test names only; re-run to name the failing clocks.
 
 Lessons for CLAUDE.md (owner applies):
 - A checker that builds code to judge a run builds it from the git objects of the run's commit, never from the working

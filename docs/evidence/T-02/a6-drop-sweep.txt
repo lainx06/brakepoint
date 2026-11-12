@@ -1,249 +1,249 @@
-# T-02 R41: every problem-producing statement of host/a6_check.py and host/evidence.py dropped once (both kinds, a6_drop_sweep.py's docstring), against this commit's tests
+# T-02 R42: every problem-producing statement of host/a6_check.py and host/evidence.py dropped once (both kinds, a6_drop_sweep.py's docstring), against this commit's tests
 $ python3 -I docs/evidence/T-02/a6_drop_sweep.py
 baseline: rc=0 failing=none
-KILLED    host/a6_check.py:113  p = ["%s: %s" % (name, x) for x in log.section_problems(name)]   -> p = []
+KILLED    host/a6_check.py:116  p = ["%s: %s" % (name, x) for x in log.section_problems(name)]   -> p = []
           by test_a6_sim.TestRule8And10Messages.test_rule_8_names_a_corrupt_sections_reason
-KILLED    host/a6_check.py:115  p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
+KILLED    host/a6_check.py:118  p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
           by test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc
-KILLED    host/a6_check.py:119  p.append("%s: %d line(s) that are not plant-trace lines, first %r" % (name, len(bad), bad[0][:60]))
+KILLED    host/a6_check.py:122  p.append("%s: %d line(s) that are not plant-trace lines, first %r" % (name, len(bad), bad[0][:60]))
           by test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc
-KILLED    host/a6_check.py:121  p.append("%s: the first line is not SCENARIO" % name)
+KILLED    host/a6_check.py:124  p.append("%s: the first line is not SCENARIO" % name)
           by test_a6_sim.TestRule8And10Messages.test_rule_8
-KILLED    host/a6_check.py:125  p.append("%s: SCENARIO file=%s sha256=%s, expected %s with the manifest's %s" % ( name, sc.get("file"), sc.get
+KILLED    host/a6_check.py:128  p.append("%s: SCENARIO file=%s sha256=%s, expected %s with the manifest's %s" % ( name, sc.get("file"), sc.get
           by test_a6_sim.TestA6Sim.test_fixture_hashes_and_names
-KILLED    host/a6_check.py:128  p.append("%s: SCENARIO mode=%s, expected %s" % (name, sc.get("mode"), "live" if replay is None else "replay"))
+KILLED    host/a6_check.py:131  p.append("%s: SCENARIO mode=%s, expected %s" % (name, sc.get("mode"), "live" if replay is None else "replay"))
           by test_a6_sim.TestA6Sim.test_modes_and_replay_lines
-KILLED    host/a6_check.py:132  p.append("%s: a live run with a REPLAY line" % name)
+KILLED    host/a6_check.py:135  p.append("%s: a live run with a REPLAY line" % name)
           by test_a6_sim.TestA6Sim.test_modes_and_replay_lines
-KILLED    host/a6_check.py:134  p.append("%s: needs exactly one REPLAY line, right after SCENARIO" % name)
+KILLED    host/a6_check.py:137  p.append("%s: needs exactly one REPLAY line, right after SCENARIO" % name)
           by test_a6_sim.TestA6Sim.test_modes_and_replay_lines
-KILLED    host/a6_check.py:142  p.append("%s: REPLAY sha256=%s entries=%s, the live run's accept log has sha256=%s entries=%s" % (name, rp.get
+KILLED    host/a6_check.py:145  p.append("%s: REPLAY sha256=%s entries=%s, the live run's accept log has sha256=%s entries=%s" % (name, rp.get
           by test_a6_sim.TestA6Sim.test_live_replay_must_come_from_the_live_accept_log
-KILLED    host/a6_check.py:145  p.append("%s: REPLAY file=%s sha256=%s, expected %s with the manifest's %s" % ( name, rp.get("file"), rp.get("
+KILLED    host/a6_check.py:148  p.append("%s: REPLAY file=%s sha256=%s, expected %s with the manifest's %s" % ( name, rp.get("file"), rp.get("
           by test_a6_sim.TestA6Sim.test_fixture_hashes_and_names
-KILLED    host/a6_check.py:153  p.append("%s: TRACE lines are not ticks 0 .. ticks_total=%s, once each, 12 fields" % (name, total))
+KILLED    host/a6_check.py:156  p.append("%s: TRACE lines are not ticks 0 .. ticks_total=%s, once each, 12 fields" % (name, total))
           by test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc
-KILLED    host/a6_check.py:156  p.append("%s: needs exactly one SUMMARY line, last" % name)
+KILLED    host/a6_check.py:159  p.append("%s: needs exactly one SUMMARY line, last" % name)
           by test_a6_sim.TestRule8And10Messages.test_rule_8
-KILLED    host/a6_check.py:165  p.append("%s: SUMMARY disagrees with the section or is incomplete: %s" % (name, diff))
+KILLED    host/a6_check.py:168  p.append("%s: SUMMARY disagrees with the section or is incomplete: %s" % (name, diff))
           by test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc
-KILLED    host/a6_check.py:174  p.append("%s: malformed STALL line %r" % (name, line))
+KILLED    host/a6_check.py:177  p.append("%s: malformed STALL line %r" % (name, line))
           by test_a6_sim.TestRule10StallSummary.test_codex_copy_2_malformed_fields
-KILLED    host/a6_check.py:178  p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(SUMMARY_KEYS)))
+KILLED    host/a6_check.py:181  p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(SUMMARY_KEYS)))
           by test_a6_sim.TestRule8And10Messages.test_rule_10_summary_fields_in_order
-KILLED    host/a6_check.py:182  p.append("%s: SUMMARY %s=%r is malformed" % (name, k, v))
+KILLED    host/a6_check.py:185  p.append("%s: SUMMARY %s=%r is malformed" % (name, k, v))
           by test_a6_sim.TestRule10StallSummary.test_codex_copy_2_malformed_fields, test_a6_sim.TestRule10StallSummary.test_format_checks_apply_to_mutant_runs
-KILLED    host/a6_check.py:198  return ["%s: a TRACE line without a numeric tick and wall_ns" % name]   -> return []
+KILLED    host/a6_check.py:201  return ["%s: a TRACE line without a numeric tick and wall_ns" % name]   -> return []
           by test_a6_sim.TestRule8And10Messages.test_rule_10_a_trace_tick_that_is_not_a_number
-KILLED    host/a6_check.py:209  p.append("%s: STALL %d is not right before TRACE %d" % (name, k, k))
+KILLED    host/a6_check.py:212  p.append("%s: STALL %d is not right before TRACE %d" % (name, k, k))
           by test_a6_sim.TestRule8And10Messages.test_rule_10_stall_lines
-KILLED    host/a6_check.py:211  p.append("%s: a second STALL line for tick %d" % (name, k))
+KILLED    host/a6_check.py:214  p.append("%s: a second STALL line for tick %d" % (name, k))
           by test_a6_sim.TestRule8And10Messages.test_rule_10_stall_lines
-KILLED    host/a6_check.py:214  p.append("%s: STALL %d %s names no TRACE gap" % (name, k, ms))
+KILLED    host/a6_check.py:217  p.append("%s: STALL %d %s names no TRACE gap" % (name, k, ms))
           by test_a6_sim.TestRule8And10Messages.test_rule_10_stall_lines
-KILLED    host/a6_check.py:216  p.append("%s: STALL %d %s, but the TRACE gap at tick %d is %s ms" % (name, k, ms, k, gap_ms(gaps[k])))
+KILLED    host/a6_check.py:219  p.append("%s: STALL %d %s, but the TRACE gap at tick %d is %s ms" % (name, k, ms, k, gap_ms(gaps[k])))
           by test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall
-KILLED    host/a6_check.py:218  p.append("%s: the TRACE gap at tick %d is %s ms (> 30 ms), but there is no STALL line for it" % (name, k, want
+KILLED    host/a6_check.py:221  p.append("%s: the TRACE gap at tick %d is %s ms (> 30 ms), but there is no STALL line for it" % (name, k, want
           by test_a6_sim.TestRule10StallSummary.test_a_gap_over_30_ms_needs_its_stall_line
-KILLED    host/a6_check.py:224  p.append("%s: SUMMARY max_lateness_ns=%s, recomputed from the TRACE wall times: %d" % ( name, s["max_lateness_
+KILLED    host/a6_check.py:227  p.append("%s: SUMMARY max_lateness_ns=%s, recomputed from the TRACE wall times: %d" % ( name, s["max_lateness_
           by test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall
-KILLED    host/a6_check.py:228  p.append("%s: SUMMARY contact=%s, the first TRACE tick with contact=1 is %s" % (name, s["contact"], first))
+KILLED    host/a6_check.py:231  p.append("%s: SUMMARY contact=%s, the first TRACE tick with contact=1 is %s" % (name, s["contact"], first))
           by test_a6_sim.TestRule8And10Messages.test_rule_10_contact
-KILLED    host/a6_check.py:231  p.append("%s: CONTACT lines %s, expected %s" % (name, [c.split()[1] for c in contacts], "none" if first is Non
+KILLED    host/a6_check.py:234  p.append("%s: CONTACT lines %s, expected %s" % (name, [c.split()[1] for c in contacts], "none" if first is Non
           by test_a6_sim.TestRule8And10Messages.test_rule_10_contact
-KILLED    host/a6_check.py:294  return "line %d: the run has %r, the replay %r" % (i + 1, x[:120], y[:120])   -> return ""
+KILLED    host/a6_check.py:299  return "line %d: the run has %r, the replay %r" % (i + 1, x[:120], y[:120])   -> return ""
           by test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails
-KILLED    host/a6_check.py:307  return ["rule 9: refused, the git environment is redirected (%s)" % "; ".join(env)]   -> return []
+KILLED    host/a6_check.py:312  return ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)" % " ".join(names)]   -> return []
           by test_a6_sim.TestRule9FixtureChecks.test_refused_when_the_git_environment_is_redirected
-KILLED    host/a6_check.py:310  return ["rule 9: the manifest has no git_commit"]   -> return []
+KILLED    host/a6_check.py:315  return ["rule 9: the manifest has no git_commit"]   -> return []
           by test_a6_sim.TestRule9FixtureChecks.test_a_manifest_without_git_commit
-KILLED    host/a6_check.py:315  return ["rule 9: %s" % e]   -> return []
+KILLED    host/a6_check.py:320  return ["rule 9: %s" % e]   -> return []
           by test_a6_sim.TestRule9FixtureChecks.test_a_commit_the_repository_does_not_have
-KILLED    host/a6_check.py:327  p.append("rule 9: %s: no fixture %s at %s" % (name, sc.get("file"), commit[:7]))
+KILLED    host/a6_check.py:332  p.append("rule 9: %s: no fixture %s at %s" % (name, sc.get("file"), commit[:7]))
           by test_a6_sim.TestRule9FixtureChecks.test_a_scenario_file_missing_at_the_run_commit
-KILLED    host/a6_check.py:330  p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"), commit[
+KILLED    host/a6_check.py:335  p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"), commit[
           by test_a6_sim.TestRule9FixtureChecks.test_a_scenario_hash_that_is_not_the_fixtures
-KILLED    host/a6_check.py:346  p.append("rule 9: %s's WRITER/ACCEPT lines are not its replay source %s (%s)" % ( name, source[5:] + "'s" if s
+KILLED    host/a6_check.py:351  p.append("rule 9: %s's WRITER/ACCEPT lines are not its replay source %s (%s)" % ( name, source[5:] + "'s" if s
           by test_a6_sim.TestRule9Replay.test_a_replay_must_print_its_source_schedule
-KILLED    host/a6_check.py:360  p.append("rule 9: %s is not what the core computes from its scenario, its accept log and its " "recorded wall 
+KILLED    host/a6_check.py:365  p.append("rule 9: %s is not what the core computes from its scenario, its accept log and its " "recorded wall 
           by test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails
-KILLED    host/a6_check.py:364  p.append("rule 9: %s's plant fields are not what the core computes with a perfect 10 ms clock " "(replay rc=%d
+KILLED    host/a6_check.py:369  p.append("rule 9: %s's plant fields are not what the core computes with a perfect 10 ms clock " "(replay rc=%d
           by test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails
-KILLED    host/a6_check.py:380  p.append("unexpected simd section %s" % n)
+KILLED    host/a6_check.py:385  p.append("unexpected simd section %s" % n)
           by test_a6_sim.TestA6Sim.test_missing_and_unexpected_sections
-KILLED    host/a6_check.py:382  p.append("missing simd section %s" % n)
+KILLED    host/a6_check.py:387  p.append("missing simd section %s" % n)
           by test_a6_sim.TestA6Sim.test_missing_and_unexpected_sections
-KILLED    host/a6_check.py:385  p += sim_section_problems(n, sections[n], log, fixtures, sections)
+KILLED    host/a6_check.py:390  p += sim_section_problems(n, sections[n], log, fixtures, sections)
           by test_a6_sim.TestA6Sim.test_fixture_hashes_and_names, test_a6_sim.TestA6Sim.test_live_replay_must_come_from_the_live_accept_log, test_a6_sim.TestA6Sim.test_modes_and_replay_lines, test_a6_sim.TestRule8And10Messages.test_rule_8, test_a6_sim.TestRule8And10Messages.test_rule_8_names_a_corrupt_sections_reason, test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc
-KILLED    host/a6_check.py:386  q += stall_summary_problems(n, sections[n]["lines"])
+KILLED    host/a6_check.py:391  q += stall_summary_problems(n, sections[n]["lines"])
           by test_a6_sim.TestRule10StallSummary.test_a_gap_over_30_ms_needs_its_stall_line, test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall, test_a6_sim.TestRule8And10Messages.test_rule_10_a_trace_tick_that_is_not_a_number, test_a6_sim.TestRule8And10Messages.test_rule_10_contact, test_a6_sim.TestRule8And10Messages.test_rule_10_stall_lines
-KILLED    host/a6_check.py:392  p.append("A2: S4-replay1 and S4-replay2 differ (TRACE without wall time; sha256 %s / %s)" % ( evidence.sha_tex
+KILLED    host/a6_check.py:397  p.append("A2: S4-replay1 and S4-replay2 differ (TRACE without wall time; sha256 %s / %s)" % ( evidence.sha_tex
           by test_a6_sim.TestA6Sim.test_a2_pairs
-KILLED    host/a6_check.py:395  p.append("A2: S4-live and S4-live-replay differ (TRACE sha256 %s / %s, accept log sha256 %s / %s)" % ( evidenc
+KILLED    host/a6_check.py:400  p.append("A2: S4-live and S4-live-replay differ (TRACE sha256 %s / %s, accept log sha256 %s / %s)" % ( evidenc
           by test_a6_sim.TestA6Sim.test_a2_pairs
-KILLED    host/a6_check.py:403  p.append("S5: a STALL line")
+KILLED    host/a6_check.py:408  p.append("S5: a STALL line")
           by test_a6_sim.TestA6Sim.test_s5_lateness_and_window
-KILLED    host/a6_check.py:405  p.append("S5: a tick later than 5 ms (max lateness %s ns)" % (max(late) if late else None))
+KILLED    host/a6_check.py:410  p.append("S5: a tick later than 5 ms (max lateness %s ns)" % (max(late) if late else None))
           by test_a6_sim.TestA6Sim.test_s5_lateness_and_window
-KILLED    host/a6_check.py:407  p.append("S5: a 10-tick window over 105 ms (max %s ns, R33a)" % (max(windows) if windows else None))
+KILLED    host/a6_check.py:412  p.append("S5: a 10-tick window over 105 ms (max %s ns, R33a)" % (max(windows) if windows else None))
           by test_a6_sim.TestA6Sim.test_s5_lateness_and_window
-KILLED    host/a6_check.py:412  p.append("S6: no STALL line")
+KILLED    host/a6_check.py:417  p.append("S6: no STALL line")
           by test_a6_sim.TestA6Sim.test_s6_stall_and_no_burst
-KILLED    host/a6_check.py:417  p.append("S6: the 10 tick gaps after the STALL at tick %d are not all >= 5 ms (%s, R33b)" % (k, gaps))
+KILLED    host/a6_check.py:422  p.append("S6: the 10 tick gaps after the STALL at tick %d are not all >= 5 ms (%s, R33b)" % (k, gaps))
           by test_a6_sim.TestA6Sim.test_s6_stall_and_no_burst
-KILLED    host/a6_check.py:418  p += q
+KILLED    host/a6_check.py:423  p += q
           by test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall, test_a6_sim.TestRule8And10Messages.test_rule_10_contact
-KILLED    host/a6_check.py:419  p += replay_problems(run_name, {n: s for n, s in sections.items() if n in want}, man_text)
+KILLED    host/a6_check.py:424  p += replay_problems(run_name, {n: s for n, s in sections.items() if n in want}, man_text)
           by test_a6_sim.TestRule9Replay.test_a_replay_must_print_its_source_schedule, test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails, test_a6_sim.TestRule9Replay.test_the_committed_acceptance_runs_pass_and_name_the_driver
-KILLED    host/a6_check.py:430  problems.append("manifest has no sha256 for %s" % b)
+KILLED    host/a6_check.py:435  problems.append("manifest has no sha256 for %s" % b)
           by test_a6_check.TestA6.test_missing_binary_hash_fails
-KILLED    host/a6_check.py:434  problems.append("manifest has no sha256 for fixture %s" % f)
+KILLED    host/a6_check.py:439  problems.append("manifest has no sha256 for fixture %s" % f)
           by test_a6_sim.TestA6Sim.test_fixture_hashes_and_names
-KILLED    host/a6_check.py:439  problems.append("dumps.txt does not confirm %s" % b)
+KILLED    host/a6_check.py:444  problems.append("dumps.txt does not confirm %s" % b)
           by test_a6_check.TestA6.test_unconfirmed_dump_fails
-KILLED    host/a6_check.py:445  problems.append("env.txt %s missing" % k)
+KILLED    host/a6_check.py:450  problems.append("env.txt %s missing" % k)
           by test_a6_check.TestA6.test_missing_versions_fail
-KILLED    host/a6_check.py:448  problems.append("env.txt qcc_V block missing")
+KILLED    host/a6_check.py:453  problems.append("env.txt qcc_V block missing")
           by test_a6_check.TestA6.test_missing_versions_fail
-KILLED    host/a6_check.py:452  problems.append("commands.txt has no 'make: make %s' line" % suite)
+KILLED    host/a6_check.py:457  problems.append("commands.txt has no 'make: make %s' line" % suite)
           by test_a6_check.TestA6.test_missing_commands_fail
-KILLED    host/a6_check.py:454  problems.append("commands.txt has no full qemu command line")
+KILLED    host/a6_check.py:459  problems.append("commands.txt has no full qemu command line")
           by test_a6_check.TestA6.test_missing_commands_fail
-KILLED    host/a6_check.py:457  problems += ["serial.log: %s" % p for p in log.section_problems(program)]
+KILLED    host/a6_check.py:462  problems += ["serial.log: %s" % p for p in log.section_problems(program)]
           by test_a6_check.TestA6.test_nested_begin_inside_motor_test_fails, test_a6_check.TestA6.test_second_done_fails, test_a6_check.TestA6.test_test_line_after_done_fails, test_a6_check.TestA6.test_test_line_outside_motor_test_fails
-KILLED    host/a6_check.py:460  problems.append("serial.log has no complete %s section" % program)
+KILLED    host/a6_check.py:465  problems.append("serial.log has no complete %s section" % program)
           by test_a6_check.TestA6.test_unended_motor_test_section_fails
-KILLED    host/a6_check.py:470  problems.append("serial.log has %d TEST lines for %s in the %s section" % (n, t, program))
+KILLED    host/a6_check.py:475  problems.append("serial.log has %d TEST lines for %s in the %s section" % (n, t, program))
           by test_a6_check.TestA6.test_missing_or_duplicate_test_line_fails
-KILLED    host/a6_check.py:472  problems.append("serial.log has a TEST line for unknown test %s" % t)
+KILLED    host/a6_check.py:477  problems.append("serial.log has a TEST line for unknown test %s" % t)
           by test_a6_sim.TestA6Sim.test_unknown_test_id
-KILLED    host/a6_check.py:475  problems.append("serial.log has %d TESTS summary lines in the %s section (exactly 1 needed)" % (len(summaries)
+KILLED    host/a6_check.py:480  problems.append("serial.log has %d TESTS summary lines in the %s section (exactly 1 needed)" % (len(summaries)
           by test_a6_check.TestA6.test_tests_summary_must_agree_with_the_test_lines
-KILLED    host/a6_check.py:482  problems.append("TESTS total=%d pass=%d fail=%d inconclusive=%d disagrees with the TEST lines " "(%d/%d/%d/%d)
+KILLED    host/a6_check.py:487  problems.append("TESTS total=%d pass=%d fail=%d inconclusive=%d disagrees with the TEST lines " "(%d/%d/%d/%d)
           by test_a6_check.TestA6.test_tests_summary_must_agree_with_the_test_lines
-KILLED    host/a6_check.py:485  problems.append("acceptance run needs TESTS total=%d pass=%d fail=0 inconclusive=0, has total=%d " "pass=%d fa
+KILLED    host/a6_check.py:490  problems.append("acceptance run needs TESTS total=%d pass=%d fail=0 inconclusive=0, has total=%d " "pass=%d fa
           by test_a6_sim.TestA6Sim.test_acceptance_needs_21_of_21, test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_a6_check.TestA6.test_fail_line_in_an_acceptance_run_fails
-KILLED    host/a6_check.py:490  problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
+KILLED    host/a6_check.py:495  problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
           by test_a6_check.TestA6.test_done_rc_must_equal_end_rc_and_be_0
-KILLED    host/a6_check.py:492  problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
+KILLED    host/a6_check.py:497  problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
           by test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_a6_check.TestA6.test_done_rc_must_equal_end_rc_and_be_0
-KILLED    host/a6_check.py:496  problems += format_problems(n, s["lines"])
+KILLED    host/a6_check.py:501  problems += format_problems(n, s["lines"])
           by test_a6_sim.TestRule10StallSummary.test_codex_copy_2_malformed_fields, test_a6_sim.TestRule10StallSummary.test_format_checks_apply_to_mutant_runs, test_a6_sim.TestRule8And10Messages.test_rule_10_summary_fields_in_order
-KILLED    host/a6_check.py:498  problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
+KILLED    host/a6_check.py:503  problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
           by test_a6_sim.TestA6Sim.test_a2_pairs, test_a6_sim.TestRule10StallSummary.test_a_gap_over_30_ms_needs_its_stall_line, test_a6_sim.TestRule9Replay.test_a_replay_must_print_its_source_schedule, test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall, test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails, test_a6_sim.TestA6Sim.test_fixture_hashes_and_names, test_a6_sim.TestA6Sim.test_live_replay_must_come_from_the_live_accept_log, test_a6_sim.TestA6Sim.test_missing_and_unexpected_sections, test_a6_sim.TestA6Sim.test_modes_and_replay_lines, test_a6_sim.TestRule8And10Messages.test_rule_10_a_trace_tick_that_is_not_a_number, test_a6_sim.TestRule8And10Messages.test_rule_10_contact, test_a6_sim.TestRule8And10Messages.test_rule_10_stall_lines, test_a6_sim.TestRule8And10Messages.test_rule_8, test_a6_sim.TestRule8And10Messages.test_rule_8_names_a_corrupt_sections_reason, test_a6_sim.TestA6Sim.test_s5_lateness_and_window, test_a6_sim.TestA6Sim.test_s6_stall_and_no_burst, test_a6_sim.TestRule9Replay.test_the_committed_acceptance_runs_pass_and_name_the_driver, test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc
-KILLED    host/evidence.py:134  log.mark(name, "line %d: BEGIN %s after DONE" % (n, name))
+KILLED    host/evidence.py:135  log.mark(name, "line %d: BEGIN %s after DONE" % (n, name))
           by test_markers.TestParse.test_done_rules
-KILLED    host/evidence.py:137  log.mark(current, why)
+KILLED    host/evidence.py:138  log.mark(current, why)
           by test_features_table.TestRows.test_codex_e05_nested_markers, test_markers.TestParse.test_codex_e05_text_corrupts_both, test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt, test_a6_check.TestA6.test_nested_begin_inside_motor_test_fails
-KILLED    host/evidence.py:138  log.mark(name, why)
+KILLED    host/evidence.py:139  log.mark(name, why)
           by test_features_table.TestRows.test_codex_e05_nested_markers, test_markers.TestParse.test_codex_e05_text_corrupts_both, test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt
-KILLED    host/evidence.py:140  log.mark(name, "line %d: a second section named %s" % (n, name))
+KILLED    host/evidence.py:141  log.mark(name, "line %d: a second section named %s" % (n, name))
           by test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt, test_features_table.TestRows.test_duplicate_section_is_inconclusive, test_markers.TestParse.test_second_section_with_the_same_name
-KILLED    host/evidence.py:146  log.mark(name, "line %d: END %s after DONE" % (n, name))
+KILLED    host/evidence.py:147  log.mark(name, "line %d: END %s after DONE" % (n, name))
           by test_markers.TestParse.test_done_rules
-KILLED    host/evidence.py:148  log.mark(name, "line %d: END %s with no section open" % (n, name))
+KILLED    host/evidence.py:149  log.mark(name, "line %d: END %s with no section open" % (n, name))
           by test_features_table.TestRows.test_codex_e05_nested_markers, test_markers.TestParse.test_codex_e05_text_corrupts_both, test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt, test_markers.TestParse.test_stray_end
-KILLED    host/evidence.py:151  log.mark(current, why)
+KILLED    host/evidence.py:152  log.mark(current, why)
           by test_markers.TestParse.test_end_not_matching_corrupts_both
-KILLED    host/evidence.py:152  log.mark(name, why)
+KILLED    host/evidence.py:153  log.mark(name, why)
           by test_markers.TestParse.test_end_not_matching_corrupts_both, test_features_table.TestRows.test_end_that_does_not_match_makes_both_inconclusive
-KILLED    host/evidence.py:161  log.mark(current, "line %d: DONE inside open section %s" % (n, current))
+KILLED    host/evidence.py:162  log.mark(current, "line %d: DONE inside open section %s" % (n, current))
           by test_markers.TestParse.test_done_rules
-KILLED    host/evidence.py:166  log.mark(current, why)
+KILLED    host/evidence.py:167  log.mark(current, why)
           by test_markers.TestParse.test_malformed_marker, test_features_table.TestRows.test_malformed_marker_inside_a_section_is_inconclusive
-KILLED    host/evidence.py:168  log.problems.append(why)
+KILLED    host/evidence.py:169  log.problems.append(why)
           by test_markers.TestParse.test_malformed_marker
-KILLED    host/evidence.py:174  log.problems.append("line %d: plant-trace line %r after DONE" % (n, label))
+KILLED    host/evidence.py:175  log.problems.append("line %d: plant-trace line %r after DONE" % (n, label))
           by test_markers.TestParse.test_done_rules
-KILLED    host/evidence.py:177  log.problems.append(why)
+KILLED    host/evidence.py:178  log.problems.append(why)
           by test_markers.TestParse.test_done_rules, test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run, test_a6_sim.TestSimdMarkers.test_plant_line_outside_any_section_is_a_run_problem
-KILLED    host/evidence.py:179  log.mark(current, why)
+KILLED    host/evidence.py:180  log.mark(current, why)
           by test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run
-KILLED    host/evidence.py:187  log.mark(target, why)
+KILLED    host/evidence.py:188  log.mark(target, why)
           by test_markers.TestParse.test_done_rules, test_features_table.TestRows.test_feature_line_after_done_is_inconclusive, test_a6_check.TestA6.test_test_line_after_done_fails
-KILLED    host/evidence.py:189  log.problems.append(why)
+KILLED    host/evidence.py:190  log.problems.append(why)
           by test_markers.TestParse.test_done_rules
-KILLED    host/evidence.py:193  log.mark(owner, why)
+KILLED    host/evidence.py:194  log.mark(owner, why)
           by test_markers.TestParse.test_done_rules, test_markers.TestParse.test_feature_line_outside_any_section_corrupts_its_owner, test_features_table.TestRows.test_feature_line_outside_its_section_does_not_count, test_a6_check.TestA6.test_test_line_outside_motor_test_fails
-KILLED    host/evidence.py:195  log.problems.append(why)
+KILLED    host/evidence.py:196  log.problems.append(why)
           by test_markers.TestParse.test_done_rules, test_markers.TestParse.test_unknown_feature_id_outside_sections_is_a_run_problem
-KILLED    host/evidence.py:198  log.mark(owner, why)
+KILLED    host/evidence.py:199  log.mark(owner, why)
           by test_features_table.TestRows.test_feature_line_in_another_programs_section_makes_both_inconclusive, test_markers.TestParse.test_feature_line_in_another_section_corrupts_owner_and_host, test_markers.TestParse.test_motor_test_lines_belong_to_motor_test, test_a6_sim.TestSimdMarkers.test_test_line_inside_a_simd_section_corrupts_both, test_a6_sim.TestSimdMarkers.test_test_lines_belong_to_the_suites_program
-KILLED    host/evidence.py:199  log.mark(current, why)
+KILLED    host/evidence.py:200  log.mark(current, why)
           by test_markers.TestParse.test_feature_line_in_another_section_corrupts_owner_and_host, test_markers.TestParse.test_motor_test_lines_belong_to_motor_test, test_a6_sim.TestRule8And10Messages.test_rule_8_names_a_corrupt_sections_reason, test_a6_sim.TestSimdMarkers.test_test_line_inside_a_simd_section_corrupts_both, test_a6_sim.TestSimdMarkers.test_test_lines_belong_to_the_suites_program
-KILLED    host/evidence.py:203  log.mark(current, "section %s never ended" % current)
+KILLED    host/evidence.py:204  log.mark(current, "section %s never ended" % current)
           by test_markers.TestParse.test_unended_section, test_features_table.TestRows.test_unended_section_is_inconclusive
-KILLED    host/evidence.py:205  log.problems.append("%d '=== CRASHLAB DONE' lines (exactly 1 expected)" % len(log.done))
+KILLED    host/evidence.py:206  log.problems.append("%d '=== CRASHLAB DONE' lines (exactly 1 expected)" % len(log.done))
           by test_markers.TestParse.test_done_rules, test_a6_check.TestA6.test_second_done_fails, test_features_table.TestRows.test_second_done_makes_every_row_inconclusive, test_markers.TestParse.test_unended_section
-KILLED    host/evidence.py:282  return ["folder name %s is not <suite>-<YYYYmmddTHHMMSSZ> for a known suite" % name]   -> return []
+KILLED    host/evidence.py:283  return ["folder name %s is not <suite>-<YYYYmmddTHHMMSSZ> for a known suite" % name]   -> return []
           by test_check_run.TestCheckRun.test_a_folder_name_of_no_known_suite
-KILLED    host/evidence.py:284  p = ["%s missing or empty" % f for f, t in files.items() if not t]   -> p = []
+KILLED    host/evidence.py:285  p = ["%s missing or empty" % f for f, t in files.items() if not t]   -> p = []
           by test_a6_check.TestA6.test_missing_manifest_fails
-KILLED    host/evidence.py:293  p.append("deploy-manifest.sha256 says %s, deploy-manifest.txt hashes to %s" % (stored or "nothing", actual))
+KILLED    host/evidence.py:294  p.append("deploy-manifest.sha256 says %s, deploy-manifest.txt hashes to %s" % (stored or "nothing", actual))
           by test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_a6_check.TestA6.test_manifest_hash_records_must_match_the_manifest, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:295  p.append("env.txt manifest_sha256=%s, deploy-manifest.txt hashes to %s" % (env.get("manifest_sha256"), actual)
+KILLED    host/evidence.py:296  p.append("env.txt manifest_sha256=%s, deploy-manifest.txt hashes to %s" % (env.get("manifest_sha256"), actual)
           by test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_a6_check.TestA6.test_manifest_hash_records_must_match_the_manifest
-KILLED    host/evidence.py:298  p.append("env.txt run_id=%s, folder is %s" % (env.get("run_id"), name))
+KILLED    host/evidence.py:299  p.append("env.txt run_id=%s, folder is %s" % (env.get("run_id"), name))
           by test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_a6_check.TestA6.test_run_id_must_be_the_folder
-KILLED    host/evidence.py:301  p.append("env.txt %s=%s, folder %s says %s" % (key, env.get(key), name, exp[key]))
+KILLED    host/evidence.py:302  p.append("env.txt %s=%s, folder %s says %s" % (key, env.get(key), name, exp[key]))
           by test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_check_run.TestCheckRun.test_cross_check_problem_fails, test_a6_check.TestA6.test_labels_must_agree_with_the_folder, test_a6_sim.TestA6Sim.test_relabelled_mutant_run_fails, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:303  p.append("deploy-manifest.txt profile=%s, folder %s says %s" % (man.get("profile"), name, exp["profile"]))
+KILLED    host/evidence.py:304  p.append("deploy-manifest.txt profile=%s, folder %s says %s" % (man.get("profile"), name, exp["profile"]))
           by test_a6_check.TestA6.test_labels_must_agree_with_the_folder
-KILLED    host/evidence.py:306  p.append("deploy-manifest.txt has %d mutant= lines (R20: exactly 1)" % len(mutant_lines))
+KILLED    host/evidence.py:307  p.append("deploy-manifest.txt has %d mutant= lines (R20: exactly 1)" % len(mutant_lines))
           by test_a6_check.TestA6.test_labels_must_agree_with_the_folder
-KILLED    host/evidence.py:308  p.append("deploy-manifest.txt mutant=%s, folder %s says %s" % (man.get("mutant"), name, exp["mutant"]))
+KILLED    host/evidence.py:309  p.append("deploy-manifest.txt mutant=%s, folder %s says %s" % (man.get("mutant"), name, exp["mutant"]))
           by test_a6_check.TestA6.test_mutant_folder_labels_must_agree, test_a6_check.TestA6.test_mutant_manifest_fails
-KILLED    host/evidence.py:313  p.append("commands.txt make line(s) %s, folder %s says %r" % (makes, name, exp["make"]))
+KILLED    host/evidence.py:314  p.append("commands.txt make line(s) %s, folder %s says %r" % (makes, name, exp["make"]))
           by test_a6_check.TestA6.test_labels_must_agree_with_the_folder, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:323  p.append("commands.txt qemu-run --suite %s, folder %s says %s" % (suites, name, exp["suite"]))
+KILLED    host/evidence.py:324  p.append("commands.txt qemu-run --suite %s, folder %s says %s" % (suites, name, exp["suite"]))
           by test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails, test_a6_check.TestA6.test_labels_must_agree_with_the_folder
-KILLED    host/evidence.py:326  p.append("env.txt accelerator=%s, card lock says %s" % (env.get("accelerator"), locks["accel"]))
+KILLED    host/evidence.py:327  p.append("env.txt accelerator=%s, card lock says %s" % (env.get("accelerator"), locks["accel"]))
           by test_a6_check.TestA6.test_accelerator_must_match_lock, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:328  p.append("%s has no single well-formed qemu-system-x86_64 line" % locks["host_tools_lock"])
+KILLED    host/evidence.py:329  p.append("%s has no single well-formed qemu-system-x86_64 line" % locks["host_tools_lock"])
           by test_a6_check.TestA6.test_missing_or_bad_host_tools_lock_fails
-KILLED    host/evidence.py:332  p.append("env.txt qemu_identity=%s, the lock pins sha256=%s version=%s (T-01b scope 4)" % ((env.get("qemu_iden
+KILLED    host/evidence.py:333  p.append("env.txt qemu_identity=%s, the lock pins sha256=%s version=%s (T-01b scope 4)" % ((env.get("qemu_iden
           by test_a6_check.TestA6.test_qemu_identity_must_match_the_lock, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:335  p.append("env.txt qemu_version=%s, the lock pins %s" % (env.get("qemu_version"), locks["qemu"][1]))
+KILLED    host/evidence.py:336  p.append("env.txt qemu_version=%s, the lock pins %s" % (env.get("qemu_version"), locks["qemu"][1]))
           by test_a6_check.TestA6.test_qemu_identity_must_match_the_lock
-KILLED    host/evidence.py:338  p.append("result.txt %s=%s (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)" %
+KILLED    host/evidence.py:339  p.append("result.txt %s=%s (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)" %
           by test_a6_check.TestA6.test_image_checks_must_be_ok, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:346  p.append("deploy-manifest.txt lists no output/ image file")
+KILLED    host/evidence.py:347  p.append("deploy-manifest.txt lists no output/ image file")
           by test_check_run.TestCheckRun.test_run_checks_each_with_its_message
-KILLED    host/evidence.py:357  p.append("image-check.txt '%s' does not list the manifest's image files with their hashes" % section)
+KILLED    host/evidence.py:358  p.append("image-check.txt '%s' does not list the manifest's image files with their hashes" % section)
           by test_a6_check.TestA6.test_image_check_record_must_match_the_manifest, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:359  p.append("result.txt qemu_binary_after=%s (OK needed: the QEMU that ran must still be the pinned one)" % resul
+KILLED    host/evidence.py:360  p.append("result.txt qemu_binary_after=%s (OK needed: the QEMU that ran must still be the pinned one)" % resul
           by test_a6_check.TestA6.test_qemu_binary_must_be_unchanged_after_the_run, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:363  p.append("result.txt status=%s (not COMPLETE)" % result.get("status"))
+KILLED    host/evidence.py:364  p.append("result.txt status=%s (not COMPLETE)" % result.get("status"))
           by test_a6_check.TestA6.test_not_complete_fails
-KILLED    host/evidence.py:366  p.append("result.txt %s=%s (%s needed)" % (key, result.get(key), want))
+KILLED    host/evidence.py:367  p.append("result.txt %s=%s (%s needed)" % (key, result.get(key), want))
           by test_a6_check.TestA6.test_result_must_show_a_clean_stop, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:368  p.append("dumps.txt overall=%s (OK needed)" % dumps.get("overall"))
+KILLED    host/evidence.py:369  p.append("dumps.txt overall=%s (OK needed)" % dumps.get("overall"))
           by test_features_table.TestRows.test_dump_problem_makes_its_rows_inconclusive, test_check_run.TestCheckRun.test_run_checks_each_with_its_message
-KILLED    host/evidence.py:370  p.append("dumps.txt raw_serial_log_sha256=%s, serial-raw.sha256 says %s" % (dumps.get("raw_serial_log_sha256")
+KILLED    host/evidence.py:371  p.append("dumps.txt raw_serial_log_sha256=%s, serial-raw.sha256 says %s" % (dumps.get("raw_serial_log_sha256")
           by test_a6_check.TestA6.test_raw_log_hash_records_must_agree
-KILLED    host/evidence.py:379  p.append("deploy-manifest.txt lists no stage/bin binary")
+KILLED    host/evidence.py:380  p.append("deploy-manifest.txt lists no stage/bin binary")
           by test_check_run.TestCheckRun.test_run_checks_each_with_its_message
-KILLED    host/evidence.py:388  p.append("serial.log has %d dump lines for %s (exactly 1 needed)" % (len(got), b))
+KILLED    host/evidence.py:389  p.append("serial.log has %d dump lines for %s (exactly 1 needed)" % (len(got), b))
           by test_a6_check.TestA6.test_dump_lines_must_match_the_manifest
-KILLED    host/evidence.py:390  p.append("serial.log dump line for %s says sha256 %s, matches manifest: %s; manifest says %s" % (b, got[0][0],
+KILLED    host/evidence.py:391  p.append("serial.log dump line for %s says sha256 %s, matches manifest: %s; manifest says %s" % (b, got[0][0],
           by test_a6_check.TestA6.test_dump_lines_must_match_the_manifest, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:393  p.append("serial.log has a dump line for %s, which the manifest doesn't list" % b)
+KILLED    host/evidence.py:394  p.append("serial.log has a dump line for %s, which the manifest doesn't list" % b)
           by test_a6_check.TestA6.test_dump_lines_must_match_the_manifest
-KILLED    host/evidence.py:396  p.append("built from a tree with modified tracked files (%s) (R21)" % man.get("git_modified_tracked_files"))
+KILLED    host/evidence.py:397  p.append("built from a tree with modified tracked files (%s) (R21)" % man.get("git_modified_tracked_files"))
           by test_a6_check.TestA6.test_dirty_tree_fails_r21, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:398  p.append("built with untracked files in target/ (%s)" % man.get("git_untracked_target_files"))
+KILLED    host/evidence.py:399  p.append("built with untracked files in target/ (%s)" % man.get("git_untracked_target_files"))
           by test_a6_check.TestA6.test_untracked_target_files_fail
-KILLED    host/evidence.py:401  p.append("deploy-manifest.txt %s=%s (T-01b scope 1: 0 needed)" % (key, man.get(key)))
+KILLED    host/evidence.py:402  p.append("deploy-manifest.txt %s=%s (T-01b scope 1: 0 needed)" % (key, man.get(key)))
           by test_a6_check.TestA6.test_blob_stamp_must_be_clean, test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive
-KILLED    host/evidence.py:403  p.append("deploy-manifest.txt src_blob_files=%s (T-01b scope 1: at least 1 needed)" % man.get("src_blob_files"
+KILLED    host/evidence.py:404  p.append("deploy-manifest.txt src_blob_files=%s (T-01b scope 1: at least 1 needed)" % man.get("src_blob_files"
           by test_a6_check.TestA6.test_blob_stamp_must_be_clean, test_features_table.TestRows.test_committed_t01_features_run_lacks_the_t01b_fields
-KILLED    host/evidence.py:444  p.append("no complete hello section")
+KILLED    host/evidence.py:445  p.append("no complete hello section")
           by test_check_run.TestCheckRun.test_run_checks_each_with_its_message
-KILLED    host/evidence.py:447  p.append("END hello rc=%s (0 needed)" % sec["rc"])
+KILLED    host/evidence.py:448  p.append("END hello rc=%s (0 needed)" % sec["rc"])
           by test_check_run.TestCheckRun.test_a1_conditions
-KILLED    host/evidence.py:449  p.append("no 'hello from crashlab: QNX' line in the hello section")
+KILLED    host/evidence.py:450  p.append("no 'hello from crashlab: QNX' line in the hello section")
           by test_check_run.TestCheckRun.test_a1_conditions
-KILLED    host/evidence.py:476  problems += boot_test_problems(parse(read_text(os.path.join(a.run_dir, "serial.log")) or ""))
+KILLED    host/evidence.py:477  problems += boot_test_problems(parse(read_text(os.path.join(a.run_dir, "serial.log")) or ""))
           by test_check_run.TestCheckRun.test_a1_conditions, test_check_run.TestCheckRun.test_run_checks_each_with_its_message
 a6 drop sweep: 122 statements, 122 killed, 0 survived
 rc=0

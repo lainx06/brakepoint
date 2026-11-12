@@ -244,6 +244,15 @@ callers. If they can't be misled, record that and add --no-replace-objects anywa
 Go: commits 2-6 as planned, each red before green from fresh scratch clones. Host only; no target runs. Stop after
 commit 6 for the lead.
 
+Builder notes on R43:
+- src_stamp.py could be misled (`r42-red.txt`), so it got the full treatment. Its git subcommands refuse any GIT_*
+  variable. The callers would lose T-01b scope 1's refusal of redirecting variables for their own git calls if they
+  just removed GIT_*, so a new git-free subcommand, `check-caller-env`, applies that policy (R28) to the caller's own
+  environment first and prints the names the caller then removes.
+- GIT_CONFIG_NOSYSTEM=1 and GIT_CONFIG_GLOBAL=/dev/null are kept: `make host-test` stays green with them.
+- The Makefile's own git calls are not given --no-replace-objects (not named in R42/R43); this is noted in report.md
+  for the lead.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

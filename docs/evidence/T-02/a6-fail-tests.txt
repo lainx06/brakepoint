@@ -216,7 +216,7 @@ test_a6_sim.TestRule9FixtureChecks.test_a_scenario_hash_that_is_not_the_fixtures
     asserts: "rule 9: simd.S1: SCENARIO sha256=%s is not s1.scn's at 7f579c5" % ("0" * 64)
 test_a6_sim.TestRule9FixtureChecks.test_refused_when_the_git_environment_is_redirected
     expects: got equal
-    asserts: got == ["rule 9: refused, the git environment is redirected (GIT_DIR is set)"]
+    asserts: got == ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)" % names]
 test_a6_sim.TestRule9FixtureChecks.test_a_manifest_without_git_commit
     expects: a6_check.replay_problems(REAL, secs, man) equal
     asserts: a6_check.replay_problems(REAL, secs, man) == ["rule 9: the manifest has no git_commit"]
@@ -311,6 +311,9 @@ test_features_table.TestRows.test_no_feature_line_is_inconclusive
 test_features_table.TestRows.test_two_feature_lines_are_inconclusive
     expects: INCONCLUSIVE row
     asserts: "2 FEATURE lines in %s" % FEAT[0][0]
+test_features_table.TestRows.test_malformed_feature_line_is_inconclusive_naming_it
+    expects: INCONCLUSIVE row
+    asserts: detail[0] == "malformed FEATURE line: %r" % line
 test_features_table.TestRows.test_wrong_id_is_inconclusive
     expects: INCONCLUSIVE row
     asserts: "expected %s" % FEAT[0][1]
@@ -375,7 +378,7 @@ test_features_table.TestCli.test_exit_1_on_duplicate_profile
 test_features_table.TestCli.test_codex_done_rc_1_copy_of_the_committed_runs
     expects: exit 3
     asserts: "DONE rc=1 (expected 0)"
-Not FAIL-expecting (no FAIL assertion found): 26
+Not FAIL-expecting (no FAIL assertion found): 29
   test_a6_check.TestA6.test_complete_run_passes
   test_a6_check.TestA6.test_fail_lines_in_a_mutant_run_are_recorded
   test_a6_check.TestA6.test_unknown_folder_name_is_not_a_run
@@ -385,12 +388,14 @@ Not FAIL-expecting (no FAIL assertion found): 26
   test_a6_sim.TestA6Sim.test_mutant_run_is_record_only
   test_a6_sim.TestA6Sim.test_wall_time_alone_may_differ
   test_a6_sim.TestRule9Replay.test_the_committed_acceptance_runs_pass_and_name_the_driver
+  test_a6_sim.TestRule9ReplaceRefs.test_a_replace_ref_changes_nothing
   test_a6_sim.TestS2EarlySection.test_the_section_set_follows_the_run_commit
   test_a6_sim.TestTraceHashesCli.test_hashes_of_a_good_run
   test_a6_sim.TestT01bRunsStillCheck.test_a6_still_passes_on_t01b_runs
   test_a6_sim.TestT01bRunsStillCheck.test_features_table_still_gives_9_pass_rows
   test_sim_replay.TestSimReplay.test_every_build_gives_the_same_section
   test_sim_replay.TestSimReplay.test_recorded_walls_reproduce_a_committed_section
+  test_sim_replay.TestWallGapSweep.test_every_fixture_at_every_clock
   test_markers.TestParse.test_clean_log
   test_markers.TestParse.test_only_newline_splits_lines
   test_markers.TestParse.test_line_endings
@@ -398,8 +403,9 @@ Not FAIL-expecting (no FAIL assertion found): 26
   test_check_run.TestCheckRun.test_complete_boot_test_passes
   test_features_table.TestRows.test_all_pass
   test_features_table.TestRows.test_fail_and_not_available_are_kept
+  test_features_table.TestRows.test_well_formed_feature_lines_still_pass
   test_features_table.TestRows.test_each_row_comes_from_its_profile_run
   test_features_table.TestCli.test_markdown_and_exit_0_with_all_profiles
   test_features_table.TestCli.test_committed_t02_and_t01b_feature_runs_still_pass
   test_features_table.TestCli.test_every_doc_link_is_qnx_8_docs
-FAIL-expecting a6 tests: 111; flagged EXIT/COUNT ONLY: 0
+FAIL-expecting a6 tests: 112; flagged EXIT/COUNT ONLY: 0
