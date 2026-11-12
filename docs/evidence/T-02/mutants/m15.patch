@@ -1,0 +1,13 @@
+m15: the live lidar always says valid: r.valid = 1 after sim_lidar_read() in lidar_read(), so a read before tick L claims a measurement (Codex finding B-T02-06, R39)
+Applied by `make sim MUTANT=m15` to a copy of a clean target/ in build/mutants/m15 (R16). The core and the TRACE are unchanged; only live device replies differ.
+
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -212,6 +212,7 @@
+         return EMSGSIZE;
+     }
+     sim_lidar_read(&S, &r);
++    r.valid = 1;
+     _IO_SET_READ_NBYTES(ctp, sizeof r);
+     SETIOV(ctp->iov, &r, sizeof r);
+     return _RESMGR_NPARTS(1);

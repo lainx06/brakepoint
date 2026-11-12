@@ -34,9 +34,10 @@ override RUNS_DIR := docs/evidence/$(CARD)/runs
 
 PROFILES  := none hello features sim trace secpol
 PROFILE   ?= none
-# Mutants (R13, R16; T-02 scope 8; m14 from R36): m1-m14, each docs/evidence/T-02/mutants/mN.patch against simd's
-# sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their commits.
-MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14
+# Mutants (R13, R16; T-02 scope 8; m14 from R36, m15 from R39): m1-m15, each docs/evidence/T-02/mutants/mN.patch
+# against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
+# commits.
+MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
 mutant_patch  = docs/evidence/T-02/mutants/$(1).patch
 MUTANT    ?=
 # R24 (replaces R2's KVM): KVM is not available on this machine, so every run uses TCG.
