@@ -2,7 +2,8 @@
 
 `simd`: the simulated world on deterministic 10 ms ticks, integer physics, motor contract v2 (`/dev/sim/motor`), the
 lidar (`/dev/sim/lidar`), the plant trace and accept log, replay; `sim_test` (T00-T14 ported, S1-S6); mutants m1-m14;
-the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R37 are in `plan.md`.
+the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R38 are in `plan.md`; R38
+accepted this report (A1-A7).
 
 Verdict words: PASS / FAIL / INCONCLUSIVE for results; UNVERIFIED for anything not run or not checked. A PASS below
 means "no rule broken in these runs: these scenarios, these faults, these assumptions", in emulation (QEMU TCG); every
@@ -22,13 +23,14 @@ timing figure is in emulation, under the assumptions listed further down.
 | R36 `1091bea` (m14); `make sim MUTANT=m14` | 0 | COMPLETE; T10/T11 PASS (the gap); S5 FAIL on timing only, not a catch (R37) |
 | T10/T11 change `7f579c5`; `make sim MUTANT=m14` | 0 | COMPLETE; T10, T11 FAIL: m14 caught |
 | `make sim` (`7f579c5`) | 0 | COMPLETE, 21/21 PASS, `DONE rc=0` |
-| `docs/evidence/T-02/acceptance-checks.sh` (sandbox, at `cfa8a5b`) | 0 | 97 CHECK PASS, 0 FAIL (`acceptance-checks.txt`) |
+| R38 `d3d1539`; `make sim MUTANT=m13` (the changed T10/T11) | 0 | COMPLETE; T10, T11 FAIL: m13 caught |
+| `docs/evidence/T-02/acceptance-checks.sh` (sandbox, after the R38 run) | 0 | 106 CHECK PASS, 0 FAIL (`acceptance-checks.txt`) |
 
 `make` exits 0 when the run itself completed; test results are in each run's `serial.log` (`TESTS` and `DONE rc` lines).
 
 Acceptance:
 - **A1 PASS**: `python3 -I host/a6_check.py docs/evidence/T-02/runs` -> `A6 PASS run=sim-20261112T162255Z (acceptance)`
-  and `A6 PASS run=sim-20261112T153241Z (acceptance)`, `A6 PASS (17 run(s) checked, 0 failed)`. The card's run is
+  and `A6 PASS run=sim-20261112T153241Z (acceptance)`, `A6 PASS (18 run(s) checked, 0 failed)`. The card's run is
   `runs/sim-20261112T162255Z` (`make sim` at `7f579c5`): `status=COMPLETE`, `TESTS total=21 pass=21 fail=0
   inconclusive=0`, `=== CRASHLAB DONE rc=0`. The R34 run at `2eaa949` gives the same and stays as evidence.
   - S5: `TEST S5 PASS fixed_priority_under_load max_lateness_us=752 max_window_us=100754 leases_checked=11`,
@@ -43,7 +45,9 @@ Acceptance:
 - **A3 PASS**: every mutant makes at least one test FAIL; `mutation.md`. m1-m10 as the card asks (m8-m10 red by the
   mutant itself), plus m11-m13 (red for M-02, M-01, L3; R32 Q10) and m14 (R36). From `acceptance-checks.txt`, A3:
   `m1 ... FAIL: T05 T07 T08 T09 T10 T13 T14 S1 S6 INCONCLUSIVE: S4 S5` .. `m14 ... FAIL: T10 T11`, each
-  `CHECK PASS mN caught`.
+  `CHECK PASS mN caught`. m13 again with the changed T10/T11 (R38, `runs/sim-m13-20261112T165222Z` at `d3d1539`):
+  `TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=50637097922 accept_tick=1(L3: 0) previous_writer
+  accept_ns=50637097922 accept_tick=1`, and T11 the same.
 - **A4 PASS**: `docs/device-contract.md` (v2), `docs/scenario-format.md`, `docs/trace-format.md` written; `make
   host-test` -> `host-test: PASS (331 tests, 0 skipped)`, including `contract_layout.c` and `test_contract_doc.py`
   (sizes, offsets and constants of `sim_motor.h` and `sim_lidar.h` against the contract).
@@ -54,7 +58,7 @@ Acceptance:
   - L2: `second-clone.md`: 14 of 14 differ without the path map (`10d904f`), 14 of 14 identical with it (`2eaa949`);
     the acceptance run's `simd` is that build (`03d5a264edb985bf…`).
   - L3: ruled (R32 Q1), in the contract ("A new writer's open (L3, ruling R32 Q1)"), done in `sim_writer_opened()`;
-    T10/T11 PASS, m13 and m14 caught by T10/T11.
+    T10/T11 PASS, m13 (before and after the T10/T11 change) and m14 caught by T10/T11.
   - F5: `grep -n 'F5, ruling R28 Q3' docs/device-contract.md` -> line 75; T03/T08 check REJECT `seq` 0 (PASS).
   - `ls locks/` -> `accel card host-tools.lock`; `locks/card` = `T-02`; runs go to `docs/evidence/T-02/runs`.
 - **A6 PASS**: `runs/features-20261112T153435Z`, `runs/boot-test-20261112T153808Z` (and the re-run `secpol`, `trace`,
@@ -85,10 +89,11 @@ Limits (R33a, frozen): each tick at most 5 ms late (gap from the previous tick <
 | `sim-m11-20261112T152718Z` | `2eaa949` | 11.024 | 100.849 | no | FAIL (`write_prio=10`) |
 | `sim-m12-20261112T152906Z` | `2eaa949` | 12.054 | 101.869 | no | PASS |
 | `sim-m13-20261112T153052Z` | `2eaa949` | 10.877 | 101.312 | no | PASS |
+| `sim-m13-20261112T165222Z` | `d3d1539` | 12.638 | 102.828 | no | PASS |
 | `sim-m14-20261112T161128Z` | `1091bea` | **17.718** | **107.793** | **yes** | FAIL (timing only) |
 | `sim-m14-20261112T162108Z` | `7f579c5` | 11.978 | 102.071 | no | PASS |
 
-**1 of 17 sim runs over S5's limits; 0 of the 2 unmutated runs.** The one is the m14 red run: S5's tick 494 came
+**1 of 18 sim runs over S5's limits; 0 of the 2 unmutated runs.** The one is the m14 red run: S5's tick 494 came
 17.718 ms after tick 493. The motor had had no writer since tick 283, so m14's code had not run near it. Reading: a
 single emulation timing spike (UNVERIFIED: nothing on the host was recorded at that moment). R37: it is recorded, it
 is not a catch, and nothing was re-run.
@@ -97,14 +102,19 @@ Wall time drives no plant decision (R31a), so a late tick changes no plant resul
 `docs/evidence/T-02/s5-plant-check.sh runs/sim-*` (`s5-plant-check.txt`). It replays each run's own S5 accept log
 through the same core on the host (`tests/host/sim_host.c replay`, built against the run's own core, a fake clock with
 every tick exactly 10 ms apart) and compares every TRACE field except `wall_ns`:
-- **16 of 17 EQUAL**, among them the m14 red run (`EQUAL sim-m14-20261112T161128Z ... plant sha256
+- **17 of 18 EQUAL**, among them the m14 red run (`EQUAL sim-m14-20261112T161128Z ... plant sha256
   run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 17.718 ms at tick 494`).
 - **m10 differs**, as it must: its lease reads wall time, so the first lease expired at tick 13 on the target and at
   tick 12 with the perfect clock. The check would notice a core that used wall time.
 - Limit: at the m14 run's late tick the robot was standing still (v = 0, DISCONNECTED). The late tick could only have
-  shown in the motor state, and it didn't. While the robot moved, the longest tick gap in the 16 EQUAL runs was 10.668
-  to 10.996 ms. A late tick during motion is covered by S6 instead: a 250 ms stop with the robot moving, after which
-  every step is one tick's motion (S6 PASS in both acceptance runs).
+  shown in the motor state, and it didn't. While the robot moved, the longest S5 tick gap in the EQUAL runs was 10.668
+  to 10.996 ms.
+- A late tick **while the robot moved**, outside S5: in the R38 m13 run, S4-replay2's tick 239 came 69.321 ms after
+  tick 238 (`STALL 239 69.321`). The robot was backing up (v -180000 to -190000 µm/s, state OK), and the step was
+  exactly one tick's motion (x 1022900 to 1021000 µm, -1900 = v/100). S4-replay2's plant hash still equals
+  S4-replay1's (`6b0ff5df68d3b1f3…`), the same as the replays in both acceptance runs; S4 PASS
+  (`acceptance-checks.txt`, "A late tick while the robot moved"). S6 covers the same case on purpose: a 250 ms stop with
+  the robot moving, after which every step is one tick's motion (S6 PASS in both acceptance runs).
 
 ### Points from R36
 - **m1, S5 INCONCLUSIVE** (accepted, R36 point 3). prio_break's fifth attempt failed with
@@ -115,9 +125,11 @@ every tick exactly 10 ms apart) and compares every TRACE field except `wall_ns`:
   priority checks in T01 and S5 are the guard.
 - **m13/m14 gap** (fixed, R36 point 5). The previous writer's last accept was at tick 0, so a kept `last_accept_tick`
   read like a reset one. m14 survived T10/T11 at `1091bea`. After the T10/T11 change (`7f579c5`: the previous accept is
-  at a tick >= 1, checked, and both fields must reset), m14 fails both, with the same `simd` bytes.
+  at a tick >= 1, checked, and both fields must reset), m14 fails both, with the same `simd` bytes. m13, re-run with
+  the changed tests (R38), fails both too.
 
-Tests: `make host-test` -> `host-test: PASS (331 tests, 0 skipped)` at `7f579c5` and `cfa8a5b`. Target:
+Tests: `make host-test` -> `host-test: PASS (331 tests, 0 skipped)` at `7f579c5`, `cfa8a5b`, `d3d1539` and the R38
+evidence commit. Target:
 `sim_test` 21/21 PASS (`runs/sim-20261112T162255Z`). Compile check (sandbox, `ntox86_64-gcc -Werror`):
 `compile-check.txt`, PASS (33 OK lines: 5 programs, 14 mutant patches and their `simd` builds).
 
@@ -154,7 +166,8 @@ Hashes (SHA-256):
   `host/serial_dump.py` `2fde2ea3…e9b8`, `host/src_stamp.py` `53799cac…e1e1`, `host/a5-check.sh` `75a2512a…05f1`,
   `host/vmdk_extents.py` `994f0d81…834c`.
 
-Commit: evidence at `cfa8a5b`; this report in the next commit (not pushed).
+Commit: R34-R37 evidence at `cfa8a5b`, the report at `a6943b9` (accepted, R38), R38 at `d3d1539`; the m13 re-run and
+these R38 updates in the commit after `d3d1539` (not pushed).
 
 Model / effort used, and any escalation: Opus 5.5 / xhigh throughout; no escalation.
 
@@ -174,9 +187,11 @@ Assumptions every verdict depends on:
 UNVERIFIED (not run or not checked):
 - The m1 S5 reading (ENOENT because S5's simd had ended).
 - That the m14 red run's 7.718 ms late tick came from the host (emulation spike); nothing on the host was recorded.
-- That m1-m13 stay caught with the changed T10/T11 (they were run at `2eaa949`, before it; the change only adds checks).
+- That m1-m12 stay caught with the changed `sim_test` (they were run at `2eaa949`, before the T10/T11 change). Each is
+  caught by at least one test other than T10/T11, whose code did not change; m13, the mutant T10/T11 target, was re-run
+  with the change and is caught (R38).
 - Whether a periodic timer's pulses would queue while simd is stopped (no longer relied on, R33b).
-- How often S5's limits are exceeded in general: 1 of 17 runs here is a count, not a rate.
+- How often S5's limits are exceeded in general: 1 of 18 runs here is a count, not a rate.
 - Anything on real hardware or with KVM; timing on any other host.
 - The lidar read reply (`_IO_SET_READ_NBYTES`, `SETIOV`, `_RESMGR_NPARTS(1)`) is not described in the docs pages
   fetched. It works in these runs (S2 PASS), following T-01's `fc_resmgr.c`.
@@ -192,12 +207,13 @@ Deviations from the card and open questions:
 - The R36 mutant list change touches the evidence chain (`Makefile` `MUTANTS`, qemu-run.sh's mutant-suite pattern
   `sim-m1[0-4]`) and two host tests' pinned lists. These lines were not part of the R1/R26 review of `e447390`
   (`git diff --numstat 2eaa949 1091bea -- Makefile host/`: 3 lines in the Makefile, 4 in qemu-run.sh: the list, its
-  comment and messages).
+  comment and messages). **Reviewed and accepted by the lead (R38 c).**
 - The banned-word scan matches only QNX's own API names `iofunc_write_verify` and `iofunc_read_verify` in `simd.c`.
 - R34's owner commit was not in the repository when R34 arrived; runs 1-2 ran at `10d904f`. The owner commit
   `bce8ffa` came later (noted in plan.md, R36).
-- Open: S5's acceptance under emulation timing (R37 point 3, the lead rules in the card). The unmutated runs passed,
-  but a single spike can exceed the frozen limits (1 of 17 runs).
+- Closed (R38 a): S5 stays with its frozen limits, and A1 is met by `runs/sim-20261112T162255Z`. A timing-only S5
+  FAIL is always reported as FAIL, never reclassified or re-run away. From T-03 on, S5 is a lab self-test, reported
+  separately from controller verdicts.
 - Open for T-03 (CONTEXT v2, isolation): `/data/crashlab/out` is writable by any process in the image. That is
   acceptable while no controller runs.
 
@@ -215,9 +231,9 @@ Mistakes this round:
 Lessons for CLAUDE.md (owner applies):
 - A test that checks a field is reset must first make the old value nonzero (m13/m14: an accept at tick 0 hid a
   missing reset).
-- In emulation, a single late tick can exceed a timing limit with nothing changed on the target (1 of 17 S5 runs). A
-  timing FAIL in a mutant run is not a catch unless it comes from what the mutant changed.
+- In emulation, a single late tick can exceed a timing limit with nothing changed on the target (1 of 18 S5 runs; a
+  59 ms late tick in an S4 replay too). A timing FAIL in a mutant run is not a catch unless it comes from what the
+  mutant changed.
 - Counts in a report come from a listing made for that report (`ls | wc -l`), never from memory.
 
-The owner's first step: send `docs/evidence/T-02/report.md` (at the report commit) to the lead for review; no Codex
-round yet (R36).
+The owner's first step: run the Codex round (R38 d); the builder starts nothing else.

@@ -1,12 +1,14 @@
-# T-02 mutation runs (acceptance A3; R13, R16, R20, R34, R36, R37)
+# T-02 mutation runs (acceptance A3; R13, R16, R20, R34, R36, R37, R38)
 
 Each mutant is a one-place change of simd's rules, `docs/evidence/T-02/mutants/mN.patch`: m11 changes
 `target/sim/simd.c`, the others `target/include/sim_core.h` (each run's `mutant_src_blob` line). m1-m7 keep their
 T-01/T-01b meaning, rewritten for simd; m8-m10 are new; m11-m13 take out the M-02, M-01 and L3 fixes (plan section 5,
 R32 Q10); m14 takes out half of L3 (R36). Each run was `make sim MUTANT=mN`, outside the sandbox, one approved command
-per run: m1-m13 at `2eaa949` (the L2 commit; R34 runs 3-15), m14 red at `1091bea` and green at `7f579c5` (R36, R37). Each build is clean: `make target` removes `build/target` and `build/mutants` and patches a fresh
-copy of `target/` in `build/mutants/mN/` (checked equal to HEAD before the patch, R16); `make image` removes
-`build/image`. The mutant id comes from the build stamp (R20). Rule (R13): each mutant must make at least one test FAIL.
+per run: m1-m13 at `2eaa949` (the L2 commit; R34 runs 3-15), m14 red at `1091bea` and green at `7f579c5` (R36, R37), and
+m13 again at `d3d1539` with the changed T10/T11 (R38; `target/` as at `7f579c5`). Each build is clean: `make target`
+removes `build/target` and `build/mutants` and patches a fresh copy of `target/` in `build/mutants/mN/` (checked equal
+to HEAD before the patch, R16); `make image` removes `build/image`. The mutant id comes from the build stamp (R20). Rule
+(R13): each mutant must make at least one test FAIL.
 
 The unmutated reference runs are `runs/sim-20261112T153241Z` (R34 run 16, at `2eaa949`) and
 `runs/sim-20261112T162255Z` (R37, at `7f579c5`, with the changed T10/T11): both 21/21 PASS, `DONE rc=0`.
@@ -26,11 +28,14 @@ The unmutated reference runs are `runs/sim-20261112T153241Z` (R34 run 16, at `2e
 | m11 | channel without `_NTO_CHF_FIXED_PRIORITY` (M-02 red) | T01, S5 | T01, S5 | - | 19 / 2 / 0 | `runs/sim-m11-20261112T152718Z` | `dfcdee4115c3` |
 | m12 | no STALL records (M-01 red) | S6 | S6 | - | 20 / 1 / 0 | `runs/sim-m12-20261112T152906Z` | `eac6badb88de` |
 | m13 | L3 undone: an open keeps the previous writer's lease fields | T10, T11 | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m13-20261112T153052Z` | `4a0a73c20752` |
+| m13 (again, R38) | as above, with the changed T10/T11 | T10, T11 (R38) | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m13-20261112T165222Z` (`d3d1539`) | `4a0a73c20752` |
 | m14 | half of L3 undone: an open resets `last_accept_ns` but keeps `last_accept_tick` | T10 or T11 (R36, with the changed T10/T11) | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m14-20261112T162108Z` (green, `7f579c5`) | `cd5e31ed6a5a` |
 
-Result: **14 of 14 mutants caught**: m1-m13 by the suite at `2eaa949`, m14 by the suite at `7f579c5`. m14 needed the
-R36 change to T10 and T11; before it, T10 and T11 passed under m14 (red run below). m1-m13 were not re-run with the
-changed T10/T11; the change only adds checks, so they would stay caught, but that is UNVERIFIED. Every run is
+Result: **14 of 14 mutants caught**: m1-m13 by the suite at `2eaa949`, m14 by the suite at `7f579c5`, and m13 again
+by the suite at `d3d1539` (the changed T10/T11, R38). m14 needed the R36 change to T10 and T11; before it, T10 and T11
+passed under m14 (red run below). m1-m12 were not re-run with the changed T10/T11: each is caught by at least one test
+other than T10/T11, and those tests' code did not change, but their staying caught with the new `sim_test` binary is
+UNVERIFIED. Every run is
 `status=COMPLETE`, with its dump check OK
 (the guest ran exactly the binaries in its manifest), the image copies and the QEMU binary unchanged after the run, and
 `evidence.py check-run` PASS (0 problems). `a6_check.py` gives `A6 PASS ... (mutant mN, record only)` for each; all from
@@ -58,6 +63,9 @@ changed T10/T11; the change only adds checks, so they would stay caught, but tha
 - **m13 is caught through `last_accept_ns` only.** In T10 and T11 the reopened connection still carried the previous
   writer's `last_accept_ns` (49583299340 in T10); `last_accept_tick` read 0, the same as the reset value, so this run
   doesn't tell the two apart on the tick field. Closed in this card (R36): mutant m14 and the T10/T11 change, below.
+  With the changed T10/T11 (R38, `runs/sim-m13-20261112T165222Z`, the same `simd` bytes as the run above) both kept
+  fields show: `TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=50637097922 accept_tick=1(L3: 0)
+  previous_writer accept_ns=50637097922 accept_tick=1`, and T11 the same.
 - Mutants caught by more tests than expected: m3 (T05, T14, S4: they also send stale sequence numbers), m5 (S4: its live
   writer sends after the lease), m10 (every test that checks expiry at exactly +10 ticks, plus S4: the live run and its
   replay differ, `determinism.md`).

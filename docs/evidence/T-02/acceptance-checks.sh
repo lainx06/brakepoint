@@ -1,5 +1,5 @@
 #!/bin/bash
-# T-02 (R34, R36, R37; plan section 11): the mechanical checks on every T-02 run: a6_check, check-run on every run,
+# T-02 (R34, R36, R37, R38; plan section 11): the mechanical checks on every T-02 run: a6_check, check-run on every run,
 # the two acceptance sim runs (A1), trace-hashes (A2), the mutant runs including m14 red and green (A3), S5 timing
 # across every sim run and the S5 plant check (R37 point 4), the carried items (A5), features_table on the three T-02
 # feature runs (A6), the T-01b regression and the two second-clone comparisons (L2).
@@ -12,6 +12,7 @@ R=docs/evidence/T-02/runs
 L2=2eaa9492ce016208c9b48a4a8cdb809ccf6c0e4c   # R34 runs 3-22 (the L2 commit)
 M14=1091beacfafc1c65ee7f1dd40b5a5f26d1aefe95  # R36 5b: m14 red, sim_test before the T10/T11 change
 T1011=7f579c57d25a486790407de878abc78f3701d737 # R36 5d / R37: m14 green and the unmutated sim run, after it
+R38=d3d15394ec5c209b918af20a8cb865e3bec2669b   # R38 b: m13 again, with the changed T10/T11 (target/ as at T1011)
 bad=0
 expect() { if [ "$1" = "$2" ]; then echo "CHECK PASS  $3"; else echo "CHECK FAIL  $3 (got '$1', expected '$2')"; bad=1; fi; }
 runs_of() { ls -d "$R/$1"-2[0-9]* 2>/dev/null | grep -E "/$1-[0-9]{8}T[0-9]{6}Z$"; }
@@ -23,18 +24,21 @@ commit_of() { sed -n 's/^git_commit=//p' "$1/deploy-manifest.txt"; }
 test_line() { lines "$1" | grep -E "^TEST $2 "; }
 verdict() { test_line "$1" "$2" | awk '{print $3}'; }
 
-echo "commit: $(git rev-parse HEAD)"
-for f in host/a6_check.py host/features_table.py host/evidence.py docs/evidence/T-02/s5-plant-check.sh; do
+echo "commit: $(git rev-parse HEAD) (tracked files changed since: $(git status --porcelain --untracked-files=no | wc -l))"
+for f in docs/evidence/T-02/acceptance-checks.sh host/a6_check.py host/features_table.py host/evidence.py \
+         docs/evidence/T-02/s5-plant-check.sh; do
   echo "sha256 $(sha256sum "$f" | cut -d' ' -f1)  $f"
 done
 runs=$(ls -d "$R"/*/ | wc -l)
 echo "run folders in $R: $runs"
-expect "$runs" 21 "21 run folders (R34: 13 mutant, sim, features, secpol, trace, boot-test; R36/R37: m14 twice, sim)"
-a=0; b=0; c=0; o=0
+expect "$runs" 22 "22 run folders (R34: 13 mutant, sim, features, secpol, trace, boot-test; R36/R37: m14 twice, sim; R38: m13)"
+a=0; b=0; c=0; e=0; o=0
 for d in "$R"/*/; do
-  case "$(commit_of "${d%/}")" in "$L2") a=$((a + 1)) ;; "$M14") b=$((b + 1)) ;; "$T1011") c=$((c + 1)) ;; *) o=$((o + 1)) ;; esac
+  case "$(commit_of "${d%/}")" in
+    "$L2") a=$((a + 1)) ;; "$M14") b=$((b + 1)) ;; "$T1011") c=$((c + 1)) ;; "$R38") e=$((e + 1)) ;; *) o=$((o + 1)) ;;
+  esac
 done
-expect "$a/$b/$c/$o" "18/1/2/0" "runs per commit: 18 at ${L2:0:7}, 1 at ${M14:0:7}, 2 at ${T1011:0:7}, none elsewhere"
+expect "$a/$b/$c/$e/$o" "18/1/2/1/0" "runs per commit: 18 at ${L2:0:7}, 1 at ${M14:0:7}, 2 at ${T1011:0:7}, 1 at ${R38:0:7}, none elsewhere"
 
 echo; echo "## A6 checker on every T-02 run (both sim runs are acceptance runs; mutant runs are record only)"
 out=$(python3 -I host/a6_check.py "$R"); rc=$?
@@ -105,6 +109,25 @@ expect "$(verdict "$green" T10)/$(verdict "$green" T11)" "FAIL/FAIL" "m14 green:
 test_line "$green" T10; test_line "$green" T11
 expect "$(grep ' stage/bin/simd$' "$red/deploy-manifest.txt" | cut -d' ' -f1)" \
        "$(grep ' stage/bin/simd$' "$green/deploy-manifest.txt" | cut -d' ' -f1)" "m14: the same simd bytes red and green (only sim_test changed)"
+m13a=$(oldest sim-m13); m13b=$(newest sim-m13)
+echo "m13 at ${L2:0:7}: $(basename "$m13a"); m13 with the changed T10/T11 (R38 b): $(basename "$m13b")"
+expect "$(commit_of "$m13b")" "$R38" "m13 re-run built at ${R38:0:7}"
+expect "$(git diff --quiet "$T1011" "$R38" -- target/ && echo same)" same "target/ at ${R38:0:7} is as at ${T1011:0:7}"
+expect "$(verdict "$m13b" T10)/$(verdict "$m13b" T11)" "FAIL/FAIL" "m13 with the changed T10/T11: T10 and T11 FAIL"
+test_line "$m13b" T10; test_line "$m13b" T11
+expect "$(grep ' stage/bin/simd$' "$m13a/deploy-manifest.txt" | cut -d' ' -f1)" \
+       "$(grep ' stage/bin/simd$' "$m13b/deploy-manifest.txt" | cut -d' ' -f1)" "m13: the same simd bytes in both runs (only sim_test changed)"
+
+echo; echo "## A late tick while the robot moved (R31a): S4-replay2 in the R38 m13 run"
+th=$(python3 -I host/evidence.py trace-hashes "$m13b")
+s4r2=$(lines "$m13b" | awk '/^=== CRASHLAB BEGIN simd.S4-replay2$/{s=1; next} /^=== CRASHLAB END/{s=0} s')
+printf '%s\n' "$s4r2" | grep '^STALL '
+printf '%s\n' "$s4r2" | awk '$1 == "TRACE" && $2 >= 237 && $2 <= 240'
+expect "$(printf '%s\n' "$s4r2" | grep -c '^STALL 239 ')" 1 "S4-replay2 has a STALL at tick 239"
+expect "$(printf '%s\n' "$s4r2" | awk '$1 == "TRACE" && $2 == 238 {x = $3} $1 == "TRACE" && $2 == 239 {ok = ($3 - x == int($4 / 100)) && $4 != 0; print ok + 0}')" 1 \
+       "at tick 239 the robot moved, by exactly one tick's motion (x_239 - x_238 = v_239 / 100)"
+expect "$(field "$th" simd.S4-replay2 plant_sha256)" "$(field "$th" simd.S4-replay1 plant_sha256)" "S4-replay2 (with the late tick) has S4-replay1's plant hash"
+expect "$(field "$th" simd.S4-replay2 plant_sha256)" "$(printf '%s\n' $replays | sort -u)" "and the acceptance runs' replay plant hash"
 
 echo; echo "## S5 timing across every sim run (R33a limits, frozen: lateness <= 5 ms per tick, 10-tick window <= 105 ms)"
 n=0; k=0; ku=0

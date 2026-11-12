@@ -63,19 +63,25 @@ manifest's hash of `stage/fixtures/s4.scn`; every section is clean, rc 0, `SUMMA
 ## The same idea on the host, for S5 (R37 point 4)
 `s5-plant-check.sh` replays each sim run's own S5 accept log (33 WRITER/ACCEPT lines, from the live prio_break writer)
 through the same core on the host, with a fake clock that puts every tick exactly 10 ms after the one before, and
-compares every TRACE field except `wall_ns` with the run's (`s5-plant-check.txt`). **16 of 17 sim runs: EQUAL**, both
-unmutated runs and the m14 run with the 7.718 ms late tick among them: the recorded plant trace is what the core
-computes from the scenario and the accept log alone, so the runs' real tick timing changed no plant field. In these
+compares every TRACE field except `wall_ns` with the run's (`s5-plant-check.txt`). **17 of 18 sim runs: EQUAL** (18
+after R38's m13 run), both unmutated runs and the m14 run with the 7.718 ms late tick among them: the recorded plant
+trace is what the core computes from the scenario and the accept log alone, so the runs' real tick timing changed no
+plant field. In these
 runs, the longest tick gap while the robot was moving was 10.668 to 10.996 ms. **m10 differs**, as it must: it counts
 the lease in wall time, so on the target its first lease expired at tick 13, against tick 12 with the perfect clock
 (first differing line, `s5-plant-check.txt`).
 
+On the target, a late tick while the robot moved: in R38's m13 run (`runs/sim-m13-20261112T165222Z`), S4-replay2's tick
+239 came 69.321 ms after tick 238 (`STALL 239 69.321`) while the robot was backing up; that step was exactly one tick's
+motion, and S4-replay2's plant hash still equals S4-replay1's and the acceptance runs' replays (`6b0ff5df68d3b1f3…`;
+`acceptance-checks.txt`, "A late tick while the robot moved").
+
 ## The check can fail: mutant m10 on S4
 In the m10 run (`runs/sim-m10-20261112T152532Z`) sim_test gives `TEST S4 FAIL ... live_and_its_replay_differ
-plant_bytes=15612/15617`, and `trace-hashes` shows the same: `S4-live` plant `611da19f4e7d42f7…` against `S4-live-replay`
-plant `8434b88d4ba316f8…`, with the same accept log (`ad4ccc1fcab54e22…`) on both. The same accepted commands gave a
-different motion, because the lease depended on wall time. Mutant runs are record only for a6 (its S4 pair rule applies
-to acceptance runs); the mutation results are in `mutation.md`.
+plant_bytes=15612/15617`, and `trace-hashes` shows the same: `S4-live` plant `611da19f4e7d42f7…` against
+`S4-live-replay` plant `8434b88d4ba316f8…`, with the same accept log (`ad4ccc1fcab54e22…`) on both. The same accepted
+commands gave a different motion, because the lease depended on wall time. Mutant runs are record only for a6 (its S4
+pair rule applies to acceptance runs); the mutation results are in `mutation.md`.
 
 ## Scope and assumptions
 - Two acceptance runs on one `simd` build (`03d5a264edb985bf…`, the same bytes as R34 runs 21 and 22), in emulation:

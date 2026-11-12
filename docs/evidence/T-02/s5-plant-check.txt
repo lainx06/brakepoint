@@ -1,5 +1,5 @@
 $ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-*
-core: target/include at 7f579c5; sim_host.c sha256 e184b5659fd7f7c0
+core: target/include at d3d1539; sim_host.c sha256 e184b5659fd7f7c0
 scenario: target/tests/fixtures/s5.scn sha256 29d6d5fd45a02d6af1bf16e3491fc47ed2f37e8d2f146ed81ab3aedea472ec95
 EQUAL  sim-20261112T153241Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=98c443fd726f0afb replay=98c443fd726f0afb; longest tick gap in the run: 10.810 ms at tick 312; longest while moving: 10.735 ms at tick 31
 EQUAL  sim-20261112T162255Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=437848a23bd0fe83 replay=437848a23bd0fe83; longest tick gap in the run: 10.752 ms at tick 292; longest while moving: 10.676 ms at tick 11
@@ -8,6 +8,7 @@ DIFFER  sim-m10-20261112T152532Z: mutant=m10 core=m10 patch applied; replay rc=0
 EQUAL  sim-m11-20261112T152718Z: mutant=m11 core=unpatched (m11 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c55e7af84d444af7 replay=c55e7af84d444af7; longest tick gap in the run: 11.024 ms at tick 490; longest while moving: 10.833 ms at tick 271
 EQUAL  sim-m12-20261112T152906Z: mutant=m12 core=m12 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 12.054 ms at tick 28; longest while moving: 10.695 ms at tick 106
 EQUAL  sim-m13-20261112T153052Z: mutant=m13 core=m13 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=44b4362d1671d203 replay=44b4362d1671d203; longest tick gap in the run: 10.877 ms at tick 1; longest while moving: 10.788 ms at tick 31
+EQUAL  sim-m13-20261112T165222Z: mutant=m13 core=m13 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=4782602ee33f745c replay=4782602ee33f745c; longest tick gap in the run: 12.638 ms at tick 258; longest while moving: 10.744 ms at tick 31
 EQUAL  sim-m14-20261112T161128Z: mutant=m14 core=m14 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 17.718 ms at tick 494; longest while moving: 10.736 ms at tick 159
 EQUAL  sim-m14-20261112T162108Z: mutant=m14 core=m14 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=26fd77a6c432eb88 replay=26fd77a6c432eb88; longest tick gap in the run: 11.978 ms at tick 105; longest while moving: 10.734 ms at tick 219
 EQUAL  sim-m2-20261112T151145Z: mutant=m2 core=m2 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=e2720a94e7b61cc5 replay=e2720a94e7b61cc5; longest tick gap in the run: 11.448 ms at tick 1; longest while moving: 10.757 ms at tick 82
@@ -18,7 +19,7 @@ EQUAL  sim-m6-20261112T151839Z: mutant=m6 core=m6 patch applied; replay rc=0; TR
 EQUAL  sim-m7-20261112T152020Z: mutant=m7 core=m7 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=efb42054b7f02c7f replay=efb42054b7f02c7f; longest tick gap in the run: 11.145 ms at tick 233; longest while moving: 10.787 ms at tick 260
 EQUAL  sim-m8-20261112T152200Z: mutant=m8 core=m8 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c72fd248e03f995b replay=c72fd248e03f995b; longest tick gap in the run: 11.860 ms at tick 284; longest while moving: 10.781 ms at tick 219
 EQUAL  sim-m9-20261112T152344Z: mutant=m9 core=m9 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=abd15b7f7b84f2a7 replay=abd15b7f7b84f2a7; longest tick gap in the run: 11.025 ms at tick 1; longest while moving: 10.668 ms at tick 132
-s5 plant check: runs=17 equal=16 differ=1 (differ: sim-m10-20261112T152532Z)
+s5 plant check: runs=18 equal=17 differ=1 (differ: sim-m10-20261112T152532Z)
 rc=1
 
 # m10 (lease counted in wall time) is the one expected to differ; its first differing TRACE lines (run <, replay >):
