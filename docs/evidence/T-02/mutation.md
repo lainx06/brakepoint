@@ -1,14 +1,79 @@
-# T-02 mutation runs (acceptance A3; R13, R16, R20, R34, R36, R37, R38)
+# T-02 mutation runs (acceptance A3; R13, R16, R20, R34, R36-R40)
 
-Each mutant is a one-place change of simd's rules, `docs/evidence/T-02/mutants/mN.patch`: m11 changes
+Each mutant is a one-place change of simd, `docs/evidence/T-02/mutants/mN.patch`: m11 and m15 change
 `target/sim/simd.c`, the others `target/include/sim_core.h` (each run's `mutant_src_blob` line). m1-m7 keep their
 T-01/T-01b meaning, rewritten for simd; m8-m10 are new; m11-m13 take out the M-02, M-01 and L3 fixes (plan section 5,
-R32 Q10); m14 takes out half of L3 (R36). Each run was `make sim MUTANT=mN`, outside the sandbox, one approved command
-per run: m1-m13 at `2eaa949` (the L2 commit; R34 runs 3-15), m14 red at `1091bea` and green at `7f579c5` (R36, R37), and
-m13 again at `d3d1539` with the changed T10/T11 (R38; `target/` as at `7f579c5`). Each build is clean: `make target`
+R32 Q10); m14 takes out half of L3 (R36); m15 makes the live lidar always say valid (Codex finding B-T02-06, R39).
+Each run is `make sim MUTANT=mN`, outside the sandbox, one approved command per run. Each build is clean: `make target`
 removes `build/target` and `build/mutants` and patches a fresh copy of `target/` in `build/mutants/mN/` (checked equal
 to HEAD before the patch, R16); `make image` removes `build/image`. The mutant id comes from the build stamp (R20). Rule
 (R13): each mutant must make at least one test FAIL.
+
+## The card's code: m1-m15 at `41c8e3d` (R39 U2, U4-U17)
+`41c8e3d` has the wall-free core (B-T02-03), the changed T10/T11 (R36) and the new S2 (B-T02-06). The unmutated run
+at the same commit is `runs/sim-20261112T184819Z` (U3): 21/21 PASS, `DONE rc=0`, A6 PASS (rules 1-10), `simd`
+`a6429a799ff8`.
+
+| Mutant | Change | Caught by (FAIL) | INCONCLUSIVE | Pass / fail / inconclusive | Run | `simd` SHA-256 (prefix) |
+|---|---|---|---|---|---|---|
+| m1 | no lease expiry | T05, T07, T08, T09, T10, T13, T14, S1, S6 | S4, S5 | 10 / 9 / 2 | `runs/sim-m1-20261112T185009Z` | `1c33a8690554` |
+| m2 | a rejected command renews the lease | T05 | - | 20 / 1 / 0 | `runs/sim-m2-20261112T185223Z` | `66232a688d91` |
+| m3 | seq check off | T04, T05, T14, S4 | - | 17 / 4 / 0 | `runs/sim-m3-20261112T185406Z` | `318b3fdaee1a` |
+| m4 | a second writer is admitted | T06, T09 | - | 19 / 2 / 0 | `runs/sim-m4-20261112T185552Z` | `0d4dcf511bf0` |
+| m5 | no latch: a valid command on an EXPIRED connection is accepted | T08, T13, S4 | - | 18 / 3 / 0 | `runs/sim-m5-20261112T185737Z` | `9bfe6a55fdd6` |
+| m6 | a second writer is admitted while the first is OK | T06 | - | 20 / 1 / 0 | `runs/sim-m6-20261112T185922Z` | `2abe67f680f6` |
+| m7 | an uncounted ETIMEDOUT for a malformed write on an EXPIRED connection | T08 | - | 20 / 1 / 0 | `runs/sim-m7-20261112T190109Z` | `3a4c1b186e48` |
+| m8 | lidar latency off by one | S2 | - | 20 / 1 / 0 | `runs/sim-m8-20261112T190254Z` | `74344cc0903f` |
+| m9 | brake limit ignored (instant stop) | S1, S6 | - | 19 / 2 / 0 | `runs/sim-m9-20261112T190445Z` | `7753a386ab63` |
+| m10 | lease counted in wall time | T05, T07, T08, T09, T10, T13, T14, S1, S4, S5, S6 | - | 10 / 11 / 0 | `runs/sim-m10-20261112T190643Z` | `261c5cbd4ad7` |
+| m11 | channel without `_NTO_CHF_FIXED_PRIORITY` (M-02 red) | T01, S5 | - | 19 / 2 / 0 | `runs/sim-m11-20261112T190840Z` | `3b7ee5d10f71` |
+| m12 | no STALL records (M-01 red) | S6 | - | 20 / 1 / 0 | `runs/sim-m12-20261112T191031Z` | `bc85cc46d251` |
+| m13 | L3 undone: an open keeps both lease fields | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m13-20261112T191222Z` | `47538c2e84ce` |
+| m14 | half of L3 undone: an open keeps `last_accept_tick` | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m14-20261112T191411Z` | `e22e493d98af` |
+| m15 | the live lidar always says valid | S2 | - | 20 / 1 / 0 | `runs/sim-m15-20261112T184609Z` | `00ecaa5402cf` |
+
+Result: **15 of 15 mutants caught by the card's code**, each by the same tests as in its earlier run (m1-m13 at
+`2eaa949`, m14 at `7f579c5`, below), plus m8's S2, which now also fails the new per-read check (274 reads break the
+rule). This closes the UNVERIFIED item of `report.md` at `a6943b9` (m1-m12 with the new sim_test): they were re-run.
+m1's S4 and S5 are INCONCLUSIVE as at `2eaa949` (S5: `prio_break` setup failed with errno 2; the ENOENT reading is
+UNVERIFIED, R36). m10's S4 now reports `two_replays_differ` (at `2eaa949`: `live_and_its_replay_differ`): the
+wall-time lease makes the outcome depend on timing either way. Every run is `status=COMPLETE`, `check-run` PASS, and
+`a6_check.py` gives `A6 PASS ... (mutant mN, record only)` (rules 1-7 and rule 10's format checks;
+`acceptance-checks.txt`).
+
+### The regenerated patches (B-T02-03)
+The wall-free core changed the code ten patches touch. A fuzz-0 dry run (`patch --dry-run --fuzz=0`) decided which:
+m1, m2, m3, m5, m7, m8, m10, m12, m13, m14 were regenerated with the same meaning; m4, m6, m9, m11 apply unchanged.
+Two change form: m2 renews the lease as an accept does (`last_accept_tick`, and `last_accept_ns` through the stamp);
+m10's wall-time lease reads `s->last_wall_ns - s->st.last_accept_ns`, which `sim_note_wall()` sets to this tick's wall
+before the rules run. "The same meaning" is shown on the host in `mutant-equivalence.txt`: for each of the 13
+`sim_core.h` mutants, the old patch on the old core and the new patch on the new core give identical output over 729
+cases (every section of the 18 sim runs then committed, with recorded walls and a perfect clock; the fixtures; 400
+random motor scripts). On the target, every mutant is caught by the same tests as before (table above). m10 is the
+only mutant whose patched core fails the wall-free source guard (`test_simd_source.py`), as it must.
+
+### Host-only mutants (B-T02-05)
+`docs/evidence/T-02/mutants/host/`: never built for the target; every `make host-test` builds `sim_host` against each
+and requires the footprint edge tests to catch it (`test_sim_core.TestFootprintEdges.test_host_mutants_are_caught`).
+
+| Mutant | Change | Before the edge tests (`a288d60`) | With them (`2be857b` on) |
+|---|---|---|---|
+| h1 | the footprint's rear edge excluded (`x - 600 mm < p`) | survives `make host-test` (PASS, 334) | FAILs `make host-test` (`TestFootprintEdges.test_core`) |
+| h2 | the front edge excluded (`p < x`) | already FAILs it, through `test_fixtures.TestTraceReader` (no survive-red) | FAILs it (also `TestFootprintEdges`) |
+
+From `r39-red.txt` and `r39-green.txt`, both from clean clones.
+
+### m15 red and green (B-T02-06)
+- **Red**, U1: `runs/sim-m15-20261112T183956Z`, at `d7e6795` (S2 as it was): 21/21 PASS, so m15 survives. S2's asserted
+  reads were all valid ticks >= 63, and its early read checked only magic, version and reserved.
+- **Green**, U2: `runs/sim-m15-20261112T184609Z`, at `41c8e3d`: `TEST S2 FAIL ... s2_reads_breaking_the_validity_rule=10
+  first=valid_reading_before_tick_L(valid=1 measured_tick=0 range=10000 ticks=0..0) ...
+  s2_early_reads_breaking_the_validity_rule=165`. Only S2 fails.
+- The same `simd` bytes red and green (`00ecaa5402cf`): only sim_test and the fixtures changed between them.
+
+## Earlier rounds (each at its commit; kept as evidence)
+Per run: m1-m13 at `2eaa949` (the L2 commit; R34 runs 3-15), m14 red at `1091bea` and green at `7f579c5` (R36, R37),
+and m13 again at `d3d1539` with the changed T10/T11 (R38; `target/` as at `7f579c5`).
 
 The unmutated reference runs are `runs/sim-20261112T153241Z` (R34 run 16, at `2eaa949`) and
 `runs/sim-20261112T162255Z` (R37, at `7f579c5`, with the changed T10/T11): both 21/21 PASS, `DONE rc=0`.
@@ -31,11 +96,10 @@ The unmutated reference runs are `runs/sim-20261112T153241Z` (R34 run 16, at `2e
 | m13 (again, R38) | as above, with the changed T10/T11 | T10, T11 (R38) | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m13-20261112T165222Z` (`d3d1539`) | `4a0a73c20752` |
 | m14 | half of L3 undone: an open resets `last_accept_ns` but keeps `last_accept_tick` | T10 or T11 (R36, with the changed T10/T11) | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m14-20261112T162108Z` (green, `7f579c5`) | `cd5e31ed6a5a` |
 
-Result: **14 of 14 mutants caught**: m1-m13 by the suite at `2eaa949`, m14 by the suite at `7f579c5`, and m13 again
-by the suite at `d3d1539` (the changed T10/T11, R38). m14 needed the R36 change to T10 and T11; before it, T10 and T11
-passed under m14 (red run below). m1-m12 were not re-run with the changed T10/T11: each is caught by at least one test
-other than T10/T11, and those tests' code did not change, but their staying caught with the new `sim_test` binary is
-UNVERIFIED. Every run is
+Result then: **14 of 14 mutants caught**: m1-m13 by the suite at `2eaa949`, m14 by the suite at `7f579c5`, and m13
+again by the suite at `d3d1539` (the changed T10/T11, R38). m14 needed the R36 change to T10 and T11; before it, T10 and
+T11 passed under m14 (red run below). (m1-m12 with the new sim_test were UNVERIFIED then; R39 re-ran them, above.)
+Every run is
 `status=COMPLETE`, with its dump check OK
 (the guest ran exactly the binaries in its manifest), the image copies and the QEMU binary unchanged after the run, and
 `evidence.py check-run` PASS (0 problems). `a6_check.py` gives `A6 PASS ... (mutant mN, record only)` for each; all from

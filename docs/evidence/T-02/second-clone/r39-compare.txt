@@ -1,0 +1,19 @@
+# R39 U18-U19 (L2 for the wall-free core, commit 41c8e3d), compared in the sandbox after both runs:
+$ docs/evidence/T-02/second-clone/compare.sh build/target/x86_64 build/clone2/build/target/x86_64
+file              size_a    size_b sha256_a         sha256_b         result
+fc_disconnect      50488     50488 6767f28fcd9c64f1 6767f28fcd9c64f1 SAME
+fc_msgpass         22136     22136 6f85190dbda0e0aa 6f85190dbda0e0aa SAME
+fc_prio            22928     22928 3fc7cbddc0a37ee3 3fc7cbddc0a37ee3 SAME
+fc_procdeath       23760     23760 e49a7fff5ccea24c e49a7fff5ccea24c SAME
+fc_resmgr          42392     42392 340a63a300219aaa 340a63a300219aaa SAME
+fc_secpol          48744     48744 ed35086edc5fd60d ed35086edc5fd60d SAME
+fc_sigstop         20960     20960 80473421c43e9517 80473421c43e9517 SAME
+fc_timer           23552     23552 e2eb695c59c8ad4a e2eb695c59c8ad4a SAME
+fc_trace           32560     32560 aeb3701dace71eab aeb3701dace71eab SAME
+hello              11752     11752 69acb4522b21c0fe 69acb4522b21c0fe SAME
+prio_break         26528     26528 c1d2b573c2472c6b c1d2b573c2472c6b SAME
+sim_client         19056     19056 f0881e90945e6ea0 f0881e90945e6ea0 SAME
+sim_test          207424    207424 398501732c0feb82 398501732c0feb82 SAME
+simd              130440    130440 a6429a799ff8897c a6429a799ff8897c SAME
+files=14 same=14 differ=0
+rc=0

@@ -43,3 +43,13 @@ $ python3 -I host/a6_check.py docs/evidence/T-01b/runs | tail -1
 A6 PASS (11 run(s) checked, 0 failed)
 # Green: Codex's copies FAIL (rule 9 names both S4 replays, with the recorded walls and with a perfect clock; rule 10
 # names the stale STALL, the recomputed max_lateness_ns and the malformed fields); every committed run still passes.
+
+## B-T02-06 (commit 8, 41c8e3d): U2 and U3 (outside the sandbox, one approved command each, R40)
+# runs/sim-m15-20261112T184609Z: COMPLETE, mutant=m15, at 41c8e3d
+TEST S2 FAIL lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82 s2_reads_breaking_the_validity_rule=10 first=valid_reading_before_tick_L(valid=1 measured_tick=0 range=10000 ticks=0..0) all_reads=284 s2_early_reads_breaking_the_validity_rule=165 first=valid
+TESTS total=21 pass=20 fail=1 inconclusive=0
+# runs/sim-20261112T184819Z: COMPLETE, mutant=none, at 41c8e3d
+TEST S2 PASS lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82 all_reads=284 s2_early_reads=232 before_L=165 after_L=67
+TESTS total=21 pass=21 fail=0 inconclusive=0
+# Green: m15 is caught by S2 (early reads with valid=1 during tick 0); the unmutated run passes S2 with every read checked
+# (284 on s2.scn; 232 on S2-early, 165 before tick 50 and 67 after).

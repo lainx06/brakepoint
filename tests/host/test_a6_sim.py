@@ -502,7 +502,7 @@ class TestTraceHashesCli(unittest.TestCase):
         self.assertEqual(rows["simd.S4-replay1"]["plant_sha256"], rows["simd.S4-replay2"]["plant_sha256"])
         self.assertEqual(rows["simd.S4-live"]["accept_log_sha256"], base.sha(LIVE_LOG))
         self.assertEqual(rows["simd.S1"]["trace_lines"], "21")
-        self.assertIn("trace-hashes: 9 simd section(s), all clean", p.stdout)
+        self.assertIn("trace-hashes: 9 simd section(s), markers clean", p.stdout)   # B-T02-08 wording (R39)
 
 
 class TestFeaturesTableRefusesSim(unittest.TestCase):

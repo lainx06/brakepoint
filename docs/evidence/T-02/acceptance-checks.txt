@@ -1,37 +1,60 @@
-commit: d3d15394ec5c209b918af20a8cb865e3bec2669b (tracked files changed since: 6)
-sha256 eb3ad7d4259c86fbc46431913c3b9d9520851dbb6c8f677e6d274d58db289c40  docs/evidence/T-02/acceptance-checks.sh
-sha256 cb5ba22c513f65d0d182f3be2fc19466b795ea25b35a7c6da0994ac4086d2ce4  host/a6_check.py
-sha256 2f7dd2242b0f4e103b25e21fca66c392cb759ec52bf8af9f6d6d525bbb3b6eb7  host/features_table.py
-sha256 57d6082868e3bcf4514d5e9c87f0a55a9a850f633f93167aa61ce658c8178efe  host/evidence.py
-sha256 48950504dd942cd9622bb140c3e34c2f1c9d035b37ba11881edacc8b351417f8  docs/evidence/T-02/s5-plant-check.sh
-run folders in docs/evidence/T-02/runs: 22
-CHECK PASS  22 run folders (R34: 13 mutant, sim, features, secpol, trace, boot-test; R36/R37: m14 twice, sim; R38: m13)
-CHECK PASS  runs per commit: 18 at 2eaa949, 1 at 1091bea, 2 at 7f579c5, 1 at d3d1539, none elsewhere
+commit: 41c8e3d364a7fe7447e286cd51b79432979c23d4 (tracked files changed since: 4)
+sha256 6a0dd4f1e80e521d549d646adb59fc00f0a14394a7c8873b053db05ab7dd11a2  docs/evidence/T-02/acceptance-checks.sh
+sha256 bf30bc2ba973dbae5f1aeb2275d108b4ee957ed51e1435b7aae1045c76e76381  host/a6_check.py
+sha256 0925078766da8559eb501135de7a54e1496cdc96967adf3a85415461df3911b6  host/features_table.py
+sha256 98349dbbb0f19e80501555bebf7fd5b801a026485495f655ff9d1d4ef79cda7a  host/evidence.py
+sha256 fe1cad740e9783a074d36e855358464017faa8fe339434da1e8794c2786adf0f  docs/evidence/T-02/s5-plant-check.sh
+sha256 d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  tests/host/sim_replay.c
+run folders in docs/evidence/T-02/runs: 39
+CHECK PASS  39 run folders (R34 18; R36-R38 4; R39 17)
+CHECK PASS  runs per commit: 2eaa949 18, 1091bea 1, 7f579c5 2, d3d1539 1, d7e6795 1, 41c8e3d 16
+CHECK PASS  no run built at any other commit
 
-## A6 checker on every T-02 run (both sim runs are acceptance runs; mutant runs are record only)
+## A6 checker on every T-02 run (rules 1-10; the sim runs without a mutant are acceptance runs)
 $ python3 -I host/a6_check.py docs/evidence/T-02/runs
 A6 PASS run=sim-20261112T153241Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 2eaa949:target/include
 A6 PASS run=sim-20261112T162255Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 7f579c5:target/include
+A6 PASS run=sim-20261112T184819Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 41c8e3d:target/include
 A6 PASS run=sim-m1-20261112T150937Z (mutant m1, record only)
+A6 PASS run=sim-m1-20261112T185009Z (mutant m1, record only)
 A6 PASS run=sim-m10-20261112T152532Z (mutant m10, record only)
+A6 PASS run=sim-m10-20261112T190643Z (mutant m10, record only)
 A6 PASS run=sim-m11-20261112T152718Z (mutant m11, record only)
+A6 PASS run=sim-m11-20261112T190840Z (mutant m11, record only)
 A6 PASS run=sim-m12-20261112T152906Z (mutant m12, record only)
+A6 PASS run=sim-m12-20261112T191031Z (mutant m12, record only)
 A6 PASS run=sim-m13-20261112T153052Z (mutant m13, record only)
 A6 PASS run=sim-m13-20261112T165222Z (mutant m13, record only)
+A6 PASS run=sim-m13-20261112T191222Z (mutant m13, record only)
 A6 PASS run=sim-m14-20261112T161128Z (mutant m14, record only)
 A6 PASS run=sim-m14-20261112T162108Z (mutant m14, record only)
+A6 PASS run=sim-m14-20261112T191411Z (mutant m14, record only)
+A6 PASS run=sim-m15-20261112T183956Z (mutant m15, record only)
+A6 PASS run=sim-m15-20261112T184609Z (mutant m15, record only)
 A6 PASS run=sim-m2-20261112T151145Z (mutant m2, record only)
+A6 PASS run=sim-m2-20261112T185223Z (mutant m2, record only)
 A6 PASS run=sim-m3-20261112T151327Z (mutant m3, record only)
+A6 PASS run=sim-m3-20261112T185406Z (mutant m3, record only)
 A6 PASS run=sim-m4-20261112T151509Z (mutant m4, record only)
+A6 PASS run=sim-m4-20261112T185552Z (mutant m4, record only)
 A6 PASS run=sim-m5-20261112T151652Z (mutant m5, record only)
+A6 PASS run=sim-m5-20261112T185737Z (mutant m5, record only)
 A6 PASS run=sim-m6-20261112T151839Z (mutant m6, record only)
+A6 PASS run=sim-m6-20261112T185922Z (mutant m6, record only)
 A6 PASS run=sim-m7-20261112T152020Z (mutant m7, record only)
+A6 PASS run=sim-m7-20261112T190109Z (mutant m7, record only)
 A6 PASS run=sim-m8-20261112T152200Z (mutant m8, record only)
+A6 PASS run=sim-m8-20261112T190254Z (mutant m8, record only)
 A6 PASS run=sim-m9-20261112T152344Z (mutant m9, record only)
-A6 PASS (18 run(s) checked, 0 failed)
+A6 PASS run=sim-m9-20261112T190445Z (mutant m9, record only)
+A6 PASS (35 run(s) checked, 0 failed)
 rc=0
 CHECK PASS  a6_check exit 0
-CHECK PASS  two acceptance runs (the R34 and the R37 sim run)
+CHECK PASS  three acceptance runs (R34, R37, R39)
+CHECK PASS  rule 9 replayed each acceptance run and names the driver's blob (R40)
 
 ## evidence.py check-run on every run (boot-test rules included)
 PASS run=boot-test-20261112T153808Z (0 problem(s))
@@ -39,43 +62,66 @@ PASS run=features-20261112T153435Z (0 problem(s))
 PASS run=secpol-20261112T153549Z (0 problem(s))
 PASS run=sim-20261112T153241Z (0 problem(s))
 PASS run=sim-20261112T162255Z (0 problem(s))
+PASS run=sim-20261112T184819Z (0 problem(s))
 PASS run=sim-m1-20261112T150937Z (0 problem(s))
+PASS run=sim-m1-20261112T185009Z (0 problem(s))
 PASS run=sim-m10-20261112T152532Z (0 problem(s))
+PASS run=sim-m10-20261112T190643Z (0 problem(s))
 PASS run=sim-m11-20261112T152718Z (0 problem(s))
+PASS run=sim-m11-20261112T190840Z (0 problem(s))
 PASS run=sim-m12-20261112T152906Z (0 problem(s))
+PASS run=sim-m12-20261112T191031Z (0 problem(s))
 PASS run=sim-m13-20261112T153052Z (0 problem(s))
 PASS run=sim-m13-20261112T165222Z (0 problem(s))
+PASS run=sim-m13-20261112T191222Z (0 problem(s))
 PASS run=sim-m14-20261112T161128Z (0 problem(s))
 PASS run=sim-m14-20261112T162108Z (0 problem(s))
+PASS run=sim-m14-20261112T191411Z (0 problem(s))
+PASS run=sim-m15-20261112T183956Z (0 problem(s))
+PASS run=sim-m15-20261112T184609Z (0 problem(s))
 PASS run=sim-m2-20261112T151145Z (0 problem(s))
+PASS run=sim-m2-20261112T185223Z (0 problem(s))
 PASS run=sim-m3-20261112T151327Z (0 problem(s))
+PASS run=sim-m3-20261112T185406Z (0 problem(s))
 PASS run=sim-m4-20261112T151509Z (0 problem(s))
+PASS run=sim-m4-20261112T185552Z (0 problem(s))
 PASS run=sim-m5-20261112T151652Z (0 problem(s))
+PASS run=sim-m5-20261112T185737Z (0 problem(s))
 PASS run=sim-m6-20261112T151839Z (0 problem(s))
+PASS run=sim-m6-20261112T185922Z (0 problem(s))
 PASS run=sim-m7-20261112T152020Z (0 problem(s))
+PASS run=sim-m7-20261112T190109Z (0 problem(s))
 PASS run=sim-m8-20261112T152200Z (0 problem(s))
+PASS run=sim-m8-20261112T190254Z (0 problem(s))
 PASS run=sim-m9-20261112T152344Z (0 problem(s))
+PASS run=sim-m9-20261112T190445Z (0 problem(s))
 PASS run=trace-20261112T153655Z (0 problem(s))
 CHECK PASS  check-run PASS on every run
 
-## A1: the acceptance sim runs (the R37 run at 7f579c5 is the card's; the R34 run at 2eaa949 stays)
+## A1: the acceptance sim runs (the card's is the one at 41c8e3d; the R34 and R37 runs stay as evidence)
+CHECK PASS  the card's sim run is the one at 41c8e3d
 CHECK PASS  sim-20261112T153241Z status=COMPLETE
 CHECK PASS  sim-20261112T153241Z built without a mutant
 CHECK PASS  sim-20261112T153241Z: TESTS total=21 pass=21 fail=0 inconclusive=0
 CHECK PASS  sim-20261112T153241Z: DONE rc=0
-TEST T10 PASS recovery_by_reopen
-TEST T11 PASS writer_close_disconnected
+TEST S2 PASS lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82
 TEST S5 PASS fixed_priority_under_load max_lateness_us=810 max_window_us=100766 leases_checked=11
 TEST S6 PASS stalled_simd_shows_and_moves_nothing min_gap_after_stall_ms=9.538 stop_ms=254.982 stall_tick=63 stall_ms=261.863 stalls=1 last_accept_tick=62
 CHECK PASS  sim-20261112T162255Z status=COMPLETE
 CHECK PASS  sim-20261112T162255Z built without a mutant
 CHECK PASS  sim-20261112T162255Z: TESTS total=21 pass=21 fail=0 inconclusive=0
 CHECK PASS  sim-20261112T162255Z: DONE rc=0
-TEST T10 PASS recovery_by_reopen
-TEST T11 PASS writer_close_disconnected
+TEST S2 PASS lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82
 TEST S5 PASS fixed_priority_under_load max_lateness_us=752 max_window_us=100754 leases_checked=11
 TEST S6 PASS stalled_simd_shows_and_moves_nothing min_gap_after_stall_ms=9.757 stop_ms=252.474 stall_tick=64 stall_ms=252.731 stalls=1 last_accept_tick=63
-CHECK PASS  the newest sim run is at 7f579c5 (T10/T11 as changed in R36)
+CHECK PASS  sim-20261112T184819Z status=COMPLETE
+CHECK PASS  sim-20261112T184819Z built without a mutant
+CHECK PASS  sim-20261112T184819Z: TESTS total=21 pass=21 fail=0 inconclusive=0
+CHECK PASS  sim-20261112T184819Z: DONE rc=0
+TEST S2 PASS lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82 all_reads=284 s2_early_reads=232 before_L=165 after_L=67
+TEST S5 PASS fixed_priority_under_load max_lateness_us=964 max_window_us=100911 leases_checked=11
+TEST S6 PASS stalled_simd_shows_and_moves_nothing min_gap_after_stall_ms=9.503 stop_ms=252.394 stall_tick=63 stall_ms=259.615 stalls=1 last_accept_tick=62
+CHECK PASS  the card's run has the S2-early section (B-T02-06)
 
 ## A2: trace-hashes on each acceptance sim run
 $ python3 -I host/evidence.py trace-hashes docs/evidence/T-02/runs/sim-20261112T153241Z
@@ -88,9 +134,9 @@ simd.S4-replay1 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae687
 simd.S4-replay2 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae6878e1042d280f6cfaf55846ea650daf accept_log_sha256=67471006843a46569e0024553187d172014e63088a89909d57a07f5555ec1293 section_sha256=ee2b3edbd6bd4b33a177ff0be9183309d1bbeabfec5cd1776471d962442fb921
 simd.S5 trace_lines=901 plant_sha256=aa287b9c74366ce34b7e4a982a9a38f58f5277d218dc6b048424ee0b9d9c8f24 accept_log_sha256=429585debbbe50f30449758cf0bc64d2f07d7a5bfc5e93e21cfff2927551f061 section_sha256=804971ccff7df77165829b5a4fb7dd6f9e3d9be6dc13c1c350dcf4706fd8893e
 simd.S6 trace_lines=201 plant_sha256=ed797d3872ad34bd9d85bbc07a34263a5f2d0bb72ee48cc6493ffb23309fb528 accept_log_sha256=ca881ee309dac6a5fe3bc6d9fa216633091921c25280a20ca8fa00e09c8f9f2c section_sha256=4c97c6b38b947f3d2f02a7c206f29d23df302fbb8ac73a8d3a34976b4ad9baa5
-trace-hashes: 9 simd section(s), all clean
+trace-hashes: 9 simd section(s), markers clean
 rc=0
-CHECK PASS  sim-20261112T153241Z: trace-hashes exit 0 (every simd section clean)
+CHECK PASS  sim-20261112T153241Z: trace-hashes exit 0 (the markers of every simd section clean)
 CHECK PASS  sim-20261112T153241Z: S4-replay1 and S4-replay2 same plant_sha256
 CHECK PASS  sim-20261112T153241Z: S4-live and S4-live-replay same plant_sha256
 CHECK PASS  sim-20261112T153241Z: S4-replay1 and S4-replay2 same accept_log_sha256
@@ -105,74 +151,104 @@ simd.S4-replay1 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae687
 simd.S4-replay2 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae6878e1042d280f6cfaf55846ea650daf accept_log_sha256=67471006843a46569e0024553187d172014e63088a89909d57a07f5555ec1293 section_sha256=5c8d026a99d2272fc1c02739b2adaf62498d8ce9560a1efb02bee5ceb921607d
 simd.S5 trace_lines=901 plant_sha256=1d77de4eaf5d27ffd3abb05a3951aaea666d1fa7f3fabe57c059320960399827 accept_log_sha256=c7f40e63c630a2cc2da9153ea66f7253e43988c980a9159d6d89f54e11043c5b section_sha256=421df48f17381cac9379abb85602d5b0c80e871b571edbb8cd96b008d4a126db
 simd.S6 trace_lines=201 plant_sha256=37f62d10f7d4e29c3fd29c3918d9a8c1273ddcc2d04724578b06e4f9a910cc15 accept_log_sha256=6bb9f90067ef3afe4e0c72c304ea89f5fe0cfa4a0676179b66bd6b18c6496e21 section_sha256=483aea8602d56806aa5d24d042cd98b4027e606b48dd326b464bcaac833e1036
-trace-hashes: 9 simd section(s), all clean
+trace-hashes: 9 simd section(s), markers clean
 rc=0
-CHECK PASS  sim-20261112T162255Z: trace-hashes exit 0 (every simd section clean)
+CHECK PASS  sim-20261112T162255Z: trace-hashes exit 0 (the markers of every simd section clean)
 CHECK PASS  sim-20261112T162255Z: S4-replay1 and S4-replay2 same plant_sha256
 CHECK PASS  sim-20261112T162255Z: S4-live and S4-live-replay same plant_sha256
 CHECK PASS  sim-20261112T162255Z: S4-replay1 and S4-replay2 same accept_log_sha256
 CHECK PASS  sim-20261112T162255Z: S4-live and S4-live-replay same accept_log_sha256
-CHECK PASS  the S4 replays' plant hash is the same in both sim runs (same fixture, same simd bytes)
+$ python3 -I host/evidence.py trace-hashes docs/evidence/T-02/runs/sim-20261112T184819Z
+simd.S1 trace_lines=501 plant_sha256=16df375c46588c4549849f41254d2d1a4f8f7f99bc265392b21d6906602ab940 accept_log_sha256=4473afa259c67e967ad5546ddfa76b7e44f8e35b6f1c1622dd4592530e28097f section_sha256=a5dbcb3e2aacf53c9577e77e697f0cde57d0ff79d07abab321a903cf58a6f5f9
+simd.S2-early trace_lines=121 plant_sha256=3f6262fe0761230cf3c84d1fdeb0f764579ea38edd326f15012c962278709d5e accept_log_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 section_sha256=fb95b5a870db9a39641f85c73d6ae655ca9819e8f80ca71e2eea2d59eac0bbfe
+simd.S2 trace_lines=121 plant_sha256=45e3548c72ebc14073fc9e974df759cd083ff0e14b40e5e8ac2b0fb56b5eaa92 accept_log_sha256=7abd670a7537652f9e576a6c2fbc03bda3ab686a97dc7bc4ee13491735ba1848 section_sha256=2bd81f77567224ad4e67f48ee683e6dfa1684567bf514c3edea4fa43e17c8899
+simd.S3 trace_lines=261 plant_sha256=bfd306a073bed9c8c627b8f7ae8c5be123854b39e867b4a3ec7cfec804eff0a7 accept_log_sha256=9945dd8a4ba3eb852a089fe33387cac033c8bd8a50e865e27c44339b0fc7301c section_sha256=0e05598e8b1c2079f0ddc32e5da3e55338076d1e7bcf2686eeeabdcdff0e6858
+simd.S4-live-replay trace_lines=301 plant_sha256=8434b88d4ba316f8d9a986ef96b77bf6032e57fb46f1eb55c3c5c6bcef7692dd accept_log_sha256=35c9537ebb7b2d928f20736ee3c446c78433e9d682485d95515c377eacac36a2 section_sha256=48698aa6c1f830408fbd30f035c7c98d200c7865b028efc82f72490c1d070b24
+simd.S4-live trace_lines=301 plant_sha256=8434b88d4ba316f8d9a986ef96b77bf6032e57fb46f1eb55c3c5c6bcef7692dd accept_log_sha256=35c9537ebb7b2d928f20736ee3c446c78433e9d682485d95515c377eacac36a2 section_sha256=a45a1f0db8ea97a9fe7211b24143aa5662b4455122e6f89fcff306ab8ace0ad9
+simd.S4-replay1 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae6878e1042d280f6cfaf55846ea650daf accept_log_sha256=67471006843a46569e0024553187d172014e63088a89909d57a07f5555ec1293 section_sha256=c18e891a27322d6034a483b4343d8dec3abed3f36f440f57786081485b6a0fd9
+simd.S4-replay2 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae6878e1042d280f6cfaf55846ea650daf accept_log_sha256=67471006843a46569e0024553187d172014e63088a89909d57a07f5555ec1293 section_sha256=69952f28f08906db29193a3709011e57c832dbbaa30560f56eca085ff18f39d7
+simd.S5 trace_lines=901 plant_sha256=a441b33939a63cb5be1624b081681a12dc387cd0dc510a5571e4d6caa2d69f73 accept_log_sha256=c2e000dd72a953134691fb2ce06d977d5c6ea344841535d90270515cce2f6e5c section_sha256=897fd6cf0c8958563d97070016e5325c1488802357287ceaa5358bc5fdf21661
+simd.S6 trace_lines=201 plant_sha256=ed797d3872ad34bd9d85bbc07a34263a5f2d0bb72ee48cc6493ffb23309fb528 accept_log_sha256=ceda99c973890dbbe3fcd792bece1c1790e55a3020b078303629ef02f68c3089 section_sha256=e56e09603e1a65be915e4824e216652278dbc29b1df3acace390b0087bf0688f
+trace-hashes: 10 simd section(s), markers clean
+rc=0
+CHECK PASS  sim-20261112T184819Z: trace-hashes exit 0 (the markers of every simd section clean)
+CHECK PASS  sim-20261112T184819Z: S4-replay1 and S4-replay2 same plant_sha256
+CHECK PASS  sim-20261112T184819Z: S4-live and S4-live-replay same plant_sha256
+CHECK PASS  sim-20261112T184819Z: S4-replay1 and S4-replay2 same accept_log_sha256
+CHECK PASS  sim-20261112T184819Z: S4-live and S4-live-replay same accept_log_sha256
+CHECK PASS  the S4 replays' plant hash is the same in all three sim runs (same fixture; old and new core)
 
-## A3: each mutant makes at least one test FAIL (the newest run of each); m14 red and green (R36)
-m1 sim-m1-20261112T150937Z commit=2eaa949 status=COMPLETE mutant=m1 TESTS total=21 pass=10 fail=9 inconclusive=2 FAIL: T05 T07 T08 T09 T10 T13 T14 S1 S6  INCONCLUSIVE: S4 S5 
+## A3: at 41c8e3d, each of m1-m15 makes at least one test FAIL
+m1 sim-m1-20261112T185009Z status=COMPLETE mutant=m1 TESTS total=21 pass=10 fail=9 inconclusive=2 FAIL: T05 T07 T08 T09 T10 T13 T14 S1 S6  INCONCLUSIVE: S4 S5 
 CHECK PASS  m1: status COMPLETE, built as m1
 CHECK PASS  m1 caught
-m2 sim-m2-20261112T151145Z commit=2eaa949 status=COMPLETE mutant=m2 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: T05  INCONCLUSIVE: none
+m2 sim-m2-20261112T185223Z status=COMPLETE mutant=m2 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: T05  INCONCLUSIVE: none
 CHECK PASS  m2: status COMPLETE, built as m2
 CHECK PASS  m2 caught
-m3 sim-m3-20261112T151327Z commit=2eaa949 status=COMPLETE mutant=m3 TESTS total=21 pass=17 fail=4 inconclusive=0 FAIL: T04 T05 T14 S4  INCONCLUSIVE: none
+m3 sim-m3-20261112T185406Z status=COMPLETE mutant=m3 TESTS total=21 pass=17 fail=4 inconclusive=0 FAIL: T04 T05 T14 S4  INCONCLUSIVE: none
 CHECK PASS  m3: status COMPLETE, built as m3
 CHECK PASS  m3 caught
-m4 sim-m4-20261112T151509Z commit=2eaa949 status=COMPLETE mutant=m4 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T06 T09  INCONCLUSIVE: none
+m4 sim-m4-20261112T185552Z status=COMPLETE mutant=m4 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T06 T09  INCONCLUSIVE: none
 CHECK PASS  m4: status COMPLETE, built as m4
 CHECK PASS  m4 caught
-m5 sim-m5-20261112T151652Z commit=2eaa949 status=COMPLETE mutant=m5 TESTS total=21 pass=18 fail=3 inconclusive=0 FAIL: T08 T13 S4  INCONCLUSIVE: none
+m5 sim-m5-20261112T185737Z status=COMPLETE mutant=m5 TESTS total=21 pass=18 fail=3 inconclusive=0 FAIL: T08 T13 S4  INCONCLUSIVE: none
 CHECK PASS  m5: status COMPLETE, built as m5
 CHECK PASS  m5 caught
-m6 sim-m6-20261112T151839Z commit=2eaa949 status=COMPLETE mutant=m6 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: T06  INCONCLUSIVE: none
+m6 sim-m6-20261112T185922Z status=COMPLETE mutant=m6 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: T06  INCONCLUSIVE: none
 CHECK PASS  m6: status COMPLETE, built as m6
 CHECK PASS  m6 caught
-m7 sim-m7-20261112T152020Z commit=2eaa949 status=COMPLETE mutant=m7 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: T08  INCONCLUSIVE: none
+m7 sim-m7-20261112T190109Z status=COMPLETE mutant=m7 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: T08  INCONCLUSIVE: none
 CHECK PASS  m7: status COMPLETE, built as m7
 CHECK PASS  m7 caught
-m8 sim-m8-20261112T152200Z commit=2eaa949 status=COMPLETE mutant=m8 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: S2  INCONCLUSIVE: none
+m8 sim-m8-20261112T190254Z status=COMPLETE mutant=m8 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: S2  INCONCLUSIVE: none
 CHECK PASS  m8: status COMPLETE, built as m8
 CHECK PASS  m8 caught
-m9 sim-m9-20261112T152344Z commit=2eaa949 status=COMPLETE mutant=m9 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: S1 S6  INCONCLUSIVE: none
+m9 sim-m9-20261112T190445Z status=COMPLETE mutant=m9 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: S1 S6  INCONCLUSIVE: none
 CHECK PASS  m9: status COMPLETE, built as m9
 CHECK PASS  m9 caught
-m10 sim-m10-20261112T152532Z commit=2eaa949 status=COMPLETE mutant=m10 TESTS total=21 pass=10 fail=11 inconclusive=0 FAIL: T05 T07 T08 T09 T10 T13 T14 S1 S4 S5 S6  INCONCLUSIVE: none
+m10 sim-m10-20261112T190643Z status=COMPLETE mutant=m10 TESTS total=21 pass=10 fail=11 inconclusive=0 FAIL: T05 T07 T08 T09 T10 T13 T14 S1 S4 S5 S6  INCONCLUSIVE: none
 CHECK PASS  m10: status COMPLETE, built as m10
 CHECK PASS  m10 caught
-m11 sim-m11-20261112T152718Z commit=2eaa949 status=COMPLETE mutant=m11 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T01 S5  INCONCLUSIVE: none
+m11 sim-m11-20261112T190840Z status=COMPLETE mutant=m11 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T01 S5  INCONCLUSIVE: none
 CHECK PASS  m11: status COMPLETE, built as m11
 CHECK PASS  m11 caught
-m12 sim-m12-20261112T152906Z commit=2eaa949 status=COMPLETE mutant=m12 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: S6  INCONCLUSIVE: none
+m12 sim-m12-20261112T191031Z status=COMPLETE mutant=m12 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: S6  INCONCLUSIVE: none
 CHECK PASS  m12: status COMPLETE, built as m12
 CHECK PASS  m12 caught
-m13 sim-m13-20261112T165222Z commit=d3d1539 status=COMPLETE mutant=m13 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T10 T11  INCONCLUSIVE: none
+m13 sim-m13-20261112T191222Z status=COMPLETE mutant=m13 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T10 T11  INCONCLUSIVE: none
 CHECK PASS  m13: status COMPLETE, built as m13
 CHECK PASS  m13 caught
-m14 sim-m14-20261112T162108Z commit=7f579c5 status=COMPLETE mutant=m14 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T10 T11  INCONCLUSIVE: none
+m14 sim-m14-20261112T191411Z status=COMPLETE mutant=m14 TESTS total=21 pass=19 fail=2 inconclusive=0 FAIL: T10 T11  INCONCLUSIVE: none
 CHECK PASS  m14: status COMPLETE, built as m14
 CHECK PASS  m14 caught
-m14 red: sim-m14-20261112T161128Z; m14 green: sim-m14-20261112T162108Z
-CHECK PASS  m14 red built at 1091bea (sim_test before the T10/T11 change)
-CHECK PASS  m14 red: T10 and T11 PASS (the gap, R36 5b)
+m15 sim-m15-20261112T184609Z status=COMPLETE mutant=m15 TESTS total=21 pass=20 fail=1 inconclusive=0 FAIL: S2  INCONCLUSIVE: none
+CHECK PASS  m15: status COMPLETE, built as m15
+CHECK PASS  m15 caught
+## A3 history: the R34 runs at 2eaa949 (m1-m13), and each red/green pair
+CHECK PASS  m1 at 2eaa949 caught (T05 T07 T08 T09 T10 T13 T14 S1 S6 )
+CHECK PASS  m2 at 2eaa949 caught (T05 )
+CHECK PASS  m3 at 2eaa949 caught (T04 T05 T14 S4 )
+CHECK PASS  m4 at 2eaa949 caught (T06 T09 )
+CHECK PASS  m5 at 2eaa949 caught (T08 T13 S4 )
+CHECK PASS  m6 at 2eaa949 caught (T06 )
+CHECK PASS  m7 at 2eaa949 caught (T08 )
+CHECK PASS  m8 at 2eaa949 caught (S2 )
+CHECK PASS  m9 at 2eaa949 caught (S1 S6 )
+CHECK PASS  m10 at 2eaa949 caught (T05 T07 T08 T09 T10 T13 T14 S1 S4 S5 S6 )
+CHECK PASS  m11 at 2eaa949 caught (T01 S5 )
+CHECK PASS  m12 at 2eaa949 caught (S6 )
+CHECK PASS  m13 at 2eaa949 caught (T10 T11 )
+CHECK PASS  m14 red (sim-m14-20261112T161128Z): T10 and T11 PASS (the gap, R36 5b)
 CHECK PASS  m14 red: its only FAIL is S5 (timing; not a catch, R37 point 1)
-CHECK PASS  m14 green built at 7f579c5
-CHECK PASS  m14 green: T10 and T11 FAIL
-TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=0 accept_tick=1(L3: 0) previous_writer accept_ns=50179102565 accept_tick=1
-TEST T11 FAIL writer_close_disconnected after_reopen accept_ns=0 accept_tick=1(L3: 0) previous_writer accept_ns=50322887134 accept_tick=1
+CHECK PASS  m14 green (sim-m14-20261112T162108Z): T10 and T11 FAIL
 CHECK PASS  m14: the same simd bytes red and green (only sim_test changed)
-m13 at 2eaa949: sim-m13-20261112T153052Z; m13 with the changed T10/T11 (R38 b): sim-m13-20261112T165222Z
-CHECK PASS  m13 re-run built at d3d1539
-CHECK PASS  target/ at d3d1539 is as at 7f579c5
-CHECK PASS  m13 with the changed T10/T11: T10 and T11 FAIL
-TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=50637097922 accept_tick=1(L3: 0) previous_writer accept_ns=50637097922 accept_tick=1
-TEST T11 FAIL writer_close_disconnected after_reopen accept_ns=50779970998 accept_tick=1(L3: 0) previous_writer accept_ns=50779970998 accept_tick=1
-CHECK PASS  m13: the same simd bytes in both runs (only sim_test changed)
+CHECK PASS  m13 with the changed T10/T11 (sim-m13-20261112T165222Z): T10 and T11 FAIL
+CHECK PASS  m13: the same simd bytes at 2eaa949 and d3d1539 (only sim_test changed)
+CHECK PASS  m15 red (sim-m15-20261112T183956Z): 21/21 PASS, m15 survives S2 as it was (R39 U1)
+CHECK PASS  m15 green (sim-m15-20261112T184609Z): S2 FAIL (B-T02-06)
+TEST S2 FAIL lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82 s2_reads_breaking_the_validity_rule=10 first=valid_reading_before_tick_L(valid=1 measured_tick=0 range=10000 tic
+CHECK PASS  m15: the same simd bytes red and green (only sim_test and the fixtures changed)
+CHECK PASS  mutant-equivalence.txt: the wall-free core, and 13 mutant patches, give the same host output as before (B-T02-03)
 
 ## A late tick while the robot moved (R31a): S4-replay2 in the R38 m13 run
 STALL 239 69.321
@@ -189,67 +265,116 @@ CHECK PASS  and the acceptance runs' replay plant hash
 run                          commit   worst_gap_ms  worst_window_ms over      sim_test_S5
 sim-20261112T153241Z         2eaa949  10.810        100.766        no        PASS
 sim-20261112T162255Z         7f579c5  10.752        100.754        no        PASS
+sim-20261112T184819Z         41c8e3d  10.964        100.912        no        PASS
 sim-m1-20261112T150937Z      2eaa949  10.996        100.970        no        INCONCLUSIVE
+sim-m1-20261112T185009Z      41c8e3d  10.762        100.794        no        INCONCLUSIVE
 sim-m10-20261112T152532Z     2eaa949  13.476        103.128        no        FAIL
+sim-m10-20261112T190643Z     41c8e3d  11.213        101.247        no        FAIL
 sim-m11-20261112T152718Z     2eaa949  11.024        100.849        no        FAIL
+sim-m11-20261112T190840Z     41c8e3d  12.228        101.870        no        FAIL
 sim-m12-20261112T152906Z     2eaa949  12.054        101.869        no        PASS
+sim-m12-20261112T191031Z     41c8e3d  10.842        101.272        no        PASS
 sim-m13-20261112T153052Z     2eaa949  10.877        101.312        no        PASS
 sim-m13-20261112T165222Z     d3d1539  12.638        102.828        no        PASS
+sim-m13-20261112T191222Z     41c8e3d  12.951        103.421        no        PASS
 sim-m14-20261112T161128Z     1091bea  17.718        107.793        yes       FAIL
 sim-m14-20261112T162108Z     7f579c5  11.978        102.071        no        PASS
+sim-m14-20261112T191411Z     41c8e3d  12.023        102.227        no        PASS
+sim-m15-20261112T183956Z     d7e6795  10.859        100.936        no        PASS
+sim-m15-20261112T184609Z     41c8e3d  10.729        100.899        no        PASS
 sim-m2-20261112T151145Z      2eaa949  11.448        101.305        no        PASS
+sim-m2-20261112T185223Z      41c8e3d  11.851        102.032        no        PASS
 sim-m3-20261112T151327Z      2eaa949  12.503        102.322        no        PASS
+sim-m3-20261112T185406Z      41c8e3d  11.392        101.282        no        PASS
 sim-m4-20261112T151509Z      2eaa949  10.786        101.205        no        PASS
+sim-m4-20261112T185552Z      41c8e3d  10.861        101.422        no        PASS
 sim-m5-20261112T151652Z      2eaa949  10.842        101.038        no        PASS
+sim-m5-20261112T185737Z      41c8e3d  11.093        101.176        no        PASS
 sim-m6-20261112T151839Z      2eaa949  10.931        100.896        no        PASS
+sim-m6-20261112T185922Z      41c8e3d  12.838        102.862        no        PASS
 sim-m7-20261112T152020Z      2eaa949  11.145        101.167        no        PASS
+sim-m7-20261112T190109Z      41c8e3d  12.149        101.957        no        PASS
 sim-m8-20261112T152200Z      2eaa949  11.860        101.579        no        PASS
+sim-m8-20261112T190254Z      41c8e3d  11.742        101.934        no        PASS
 sim-m9-20261112T152344Z      2eaa949  11.025        100.939        no        PASS
-S5 timing over the limits: 1 of 18 sim runs (unmutated runs: 0)
+sim-m9-20261112T190445Z      41c8e3d  11.242        101.187        no        PASS
+S5 timing over the limits: 1 of 35 sim runs (unmutated runs: 0)
 CHECK PASS  no unmutated sim run over S5's limits
 
 ## R37 point 4: each run's S5 plant trace against a replay of its own accept log with a perfect clock
 $ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-*
-core: target/include at d3d1539; sim_host.c sha256 e184b5659fd7f7c0
-scenario: target/tests/fixtures/s5.scn sha256 29d6d5fd45a02d6af1bf16e3491fc47ed2f37e8d2f146ed81ab3aedea472ec95
-EQUAL  sim-20261112T153241Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=98c443fd726f0afb replay=98c443fd726f0afb; longest tick gap in the run: 10.810 ms at tick 312; longest while moving: 10.735 ms at tick 31
-EQUAL  sim-20261112T162255Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=437848a23bd0fe83 replay=437848a23bd0fe83; longest tick gap in the run: 10.752 ms at tick 292; longest while moving: 10.676 ms at tick 11
-EQUAL  sim-m1-20261112T150937Z: mutant=m1 core=m1 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=11 replay=11; plant sha256 run=42dc0fe59bf62a68 replay=42dc0fe59bf62a68; longest tick gap in the run: 10.996 ms at tick 679; longest while moving: 10.996 ms at tick 679
-DIFFER  sim-m10-20261112T152532Z: mutant=m10 core=m10 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=ad5c7ee23b3831e4 replay=368e3b6d55577edd; longest tick gap in the run: 13.476 ms at tick 435; longest while moving: 10.750 ms at tick 112
-EQUAL  sim-m11-20261112T152718Z: mutant=m11 core=unpatched (m11 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c55e7af84d444af7 replay=c55e7af84d444af7; longest tick gap in the run: 11.024 ms at tick 490; longest while moving: 10.833 ms at tick 271
-EQUAL  sim-m12-20261112T152906Z: mutant=m12 core=m12 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 12.054 ms at tick 28; longest while moving: 10.695 ms at tick 106
-EQUAL  sim-m13-20261112T153052Z: mutant=m13 core=m13 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=44b4362d1671d203 replay=44b4362d1671d203; longest tick gap in the run: 10.877 ms at tick 1; longest while moving: 10.788 ms at tick 31
-EQUAL  sim-m13-20261112T165222Z: mutant=m13 core=m13 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=4782602ee33f745c replay=4782602ee33f745c; longest tick gap in the run: 12.638 ms at tick 258; longest while moving: 10.744 ms at tick 31
-EQUAL  sim-m14-20261112T161128Z: mutant=m14 core=m14 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 17.718 ms at tick 494; longest while moving: 10.736 ms at tick 159
-EQUAL  sim-m14-20261112T162108Z: mutant=m14 core=m14 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=26fd77a6c432eb88 replay=26fd77a6c432eb88; longest tick gap in the run: 11.978 ms at tick 105; longest while moving: 10.734 ms at tick 219
-EQUAL  sim-m2-20261112T151145Z: mutant=m2 core=m2 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=e2720a94e7b61cc5 replay=e2720a94e7b61cc5; longest tick gap in the run: 11.448 ms at tick 1; longest while moving: 10.757 ms at tick 82
-EQUAL  sim-m3-20261112T151327Z: mutant=m3 core=m3 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=7ca33a429c72f4e4 replay=7ca33a429c72f4e4; longest tick gap in the run: 12.503 ms at tick 28; longest while moving: 10.689 ms at tick 66
-EQUAL  sim-m4-20261112T151509Z: mutant=m4 core=m4 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=1b85ae325cddaf64 replay=1b85ae325cddaf64; longest tick gap in the run: 10.786 ms at tick 281; longest while moving: 10.722 ms at tick 4
-EQUAL  sim-m5-20261112T151652Z: mutant=m5 core=m5 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=337e2ac5c3f73bdd replay=337e2ac5c3f73bdd; longest tick gap in the run: 10.842 ms at tick 534; longest while moving: 10.817 ms at tick 184
-EQUAL  sim-m6-20261112T151839Z: mutant=m6 core=m6 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=6a08ba02359dd8e2 replay=6a08ba02359dd8e2; longest tick gap in the run: 10.931 ms at tick 1; longest while moving: 10.768 ms at tick 38
-EQUAL  sim-m7-20261112T152020Z: mutant=m7 core=m7 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=efb42054b7f02c7f replay=efb42054b7f02c7f; longest tick gap in the run: 11.145 ms at tick 233; longest while moving: 10.787 ms at tick 260
-EQUAL  sim-m8-20261112T152200Z: mutant=m8 core=m8 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c72fd248e03f995b replay=c72fd248e03f995b; longest tick gap in the run: 11.860 ms at tick 284; longest while moving: 10.781 ms at tick 219
-EQUAL  sim-m9-20261112T152344Z: mutant=m9 core=m9 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=abd15b7f7b84f2a7 replay=abd15b7f7b84f2a7; longest tick gap in the run: 11.025 ms at tick 1; longest while moving: 10.668 ms at tick 132
-s5 plant check: runs=18 equal=17 differ=1 (differ: sim-m10-20261112T152532Z)
+EQUAL  sim-20261112T153241Z: mutant=none core=2eaa949:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=98c443fd726f0afb replay=98c443fd726f0afb; longest tick gap in the run: 10.810 ms at tick 312; longest while moving: 10.735 ms at tick 31
+EQUAL  sim-20261112T162255Z: mutant=none core=7f579c5:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=437848a23bd0fe83 replay=437848a23bd0fe83; longest tick gap in the run: 10.752 ms at tick 292; longest while moving: 10.676 ms at tick 11
+EQUAL  sim-20261112T184819Z: mutant=none core=41c8e3d:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=90f5a0b971ec4835 replay=90f5a0b971ec4835; longest tick gap in the run: 10.964 ms at tick 1; longest while moving: 10.946 ms at tick 166
+EQUAL  sim-m1-20261112T150937Z: mutant=m1 core=2eaa949:target/include + m1; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=11 replay=11; plant sha256 run=42dc0fe59bf62a68 replay=42dc0fe59bf62a68; longest tick gap in the run: 10.996 ms at tick 679; longest while moving: 10.996 ms at tick 679
+EQUAL  sim-m1-20261112T185009Z: mutant=m1 core=41c8e3d:target/include + m1; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=11 replay=11; plant sha256 run=837c9fd18c58e360 replay=837c9fd18c58e360; longest tick gap in the run: 10.762 ms at tick 472; longest while moving: 10.762 ms at tick 472
+DIFFER  sim-m10-20261112T152532Z: mutant=m10 core=2eaa949:target/include + m10; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=ad5c7ee23b3831e4 replay=368e3b6d55577edd; longest tick gap in the run: 13.476 ms at tick 435; longest while moving: 10.750 ms at tick 112
+DIFFER  sim-m10-20261112T190643Z: mutant=m10 core=41c8e3d:target/include + m10; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=d4164a6a3545b003 replay=71739f71bbc7afd3; longest tick gap in the run: 11.213 ms at tick 283; longest while moving: 10.623 ms at tick 108
+EQUAL  sim-m11-20261112T152718Z: mutant=m11 core=2eaa949:target/include (unpatched: m11 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c55e7af84d444af7 replay=c55e7af84d444af7; longest tick gap in the run: 11.024 ms at tick 490; longest while moving: 10.833 ms at tick 271
+EQUAL  sim-m11-20261112T190840Z: mutant=m11 core=41c8e3d:target/include (unpatched: m11 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=19ce7a0d8e69d0ff replay=19ce7a0d8e69d0ff; longest tick gap in the run: 12.228 ms at tick 29; longest while moving: 12.228 ms at tick 29
+EQUAL  sim-m12-20261112T152906Z: mutant=m12 core=2eaa949:target/include + m12; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 12.054 ms at tick 28; longest while moving: 10.695 ms at tick 106
+EQUAL  sim-m12-20261112T191031Z: mutant=m12 core=41c8e3d:target/include + m12; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=50c0a41fff647b24 replay=50c0a41fff647b24; longest tick gap in the run: 10.842 ms at tick 678; longest while moving: 10.735 ms at tick 57
+EQUAL  sim-m13-20261112T153052Z: mutant=m13 core=2eaa949:target/include + m13; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=44b4362d1671d203 replay=44b4362d1671d203; longest tick gap in the run: 10.877 ms at tick 1; longest while moving: 10.788 ms at tick 31
+EQUAL  sim-m13-20261112T165222Z: mutant=m13 core=d3d1539:target/include + m13; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=4782602ee33f745c replay=4782602ee33f745c; longest tick gap in the run: 12.638 ms at tick 258; longest while moving: 10.744 ms at tick 31
+EQUAL  sim-m13-20261112T191222Z: mutant=m13 core=41c8e3d:target/include + m13; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=6307e81dde492c00 replay=6307e81dde492c00; longest tick gap in the run: 12.951 ms at tick 28; longest while moving: 10.842 ms at tick 259
+EQUAL  sim-m14-20261112T161128Z: mutant=m14 core=1091bea:target/include + m14; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 17.718 ms at tick 494; longest while moving: 10.736 ms at tick 159
+EQUAL  sim-m14-20261112T162108Z: mutant=m14 core=7f579c5:target/include + m14; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=26fd77a6c432eb88 replay=26fd77a6c432eb88; longest tick gap in the run: 11.978 ms at tick 105; longest while moving: 10.734 ms at tick 219
+EQUAL  sim-m14-20261112T191411Z: mutant=m14 core=41c8e3d:target/include + m14; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=313a36de7bcc531f replay=313a36de7bcc531f; longest tick gap in the run: 12.023 ms at tick 28; longest while moving: 10.698 ms at tick 55
+EQUAL  sim-m15-20261112T183956Z: mutant=m15 core=d7e6795:target/include (unpatched: m15 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=50c0a41fff647b24 replay=50c0a41fff647b24; longest tick gap in the run: 10.859 ms at tick 693; longest while moving: 10.743 ms at tick 4
+EQUAL  sim-m15-20261112T184609Z: mutant=m15 core=41c8e3d:target/include (unpatched: m15 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=637d7bb1ffde0d73 replay=637d7bb1ffde0d73; longest tick gap in the run: 10.729 ms at tick 303; longest while moving: 10.686 ms at tick 245
+EQUAL  sim-m2-20261112T151145Z: mutant=m2 core=2eaa949:target/include + m2; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=e2720a94e7b61cc5 replay=e2720a94e7b61cc5; longest tick gap in the run: 11.448 ms at tick 1; longest while moving: 10.757 ms at tick 82
+EQUAL  sim-m2-20261112T185223Z: mutant=m2 core=41c8e3d:target/include + m2; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=daadc8f75cdd8d65 replay=daadc8f75cdd8d65; longest tick gap in the run: 11.851 ms at tick 105; longest while moving: 10.809 ms at tick 145
+EQUAL  sim-m3-20261112T151327Z: mutant=m3 core=2eaa949:target/include + m3; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=7ca33a429c72f4e4 replay=7ca33a429c72f4e4; longest tick gap in the run: 12.503 ms at tick 28; longest while moving: 10.689 ms at tick 66
+EQUAL  sim-m3-20261112T185406Z: mutant=m3 core=41c8e3d:target/include + m3; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=f749bffe41e7dd00 replay=f749bffe41e7dd00; longest tick gap in the run: 11.392 ms at tick 207; longest while moving: 10.752 ms at tick 234
+EQUAL  sim-m4-20261112T151509Z: mutant=m4 core=2eaa949:target/include + m4; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=1b85ae325cddaf64 replay=1b85ae325cddaf64; longest tick gap in the run: 10.786 ms at tick 281; longest while moving: 10.722 ms at tick 4
+EQUAL  sim-m4-20261112T185552Z: mutant=m4 core=41c8e3d:target/include + m4; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=54b8dd1edfe28864 replay=54b8dd1edfe28864; longest tick gap in the run: 10.861 ms at tick 1; longest while moving: 10.725 ms at tick 10
+EQUAL  sim-m5-20261112T151652Z: mutant=m5 core=2eaa949:target/include + m5; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=337e2ac5c3f73bdd replay=337e2ac5c3f73bdd; longest tick gap in the run: 10.842 ms at tick 534; longest while moving: 10.817 ms at tick 184
+EQUAL  sim-m5-20261112T185737Z: mutant=m5 core=41c8e3d:target/include + m5; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=cce4291ed9ecd8b9 replay=cce4291ed9ecd8b9; longest tick gap in the run: 11.093 ms at tick 28; longest while moving: 10.713 ms at tick 210
+EQUAL  sim-m6-20261112T151839Z: mutant=m6 core=2eaa949:target/include + m6; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=6a08ba02359dd8e2 replay=6a08ba02359dd8e2; longest tick gap in the run: 10.931 ms at tick 1; longest while moving: 10.768 ms at tick 38
+EQUAL  sim-m6-20261112T185922Z: mutant=m6 core=41c8e3d:target/include + m6; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=915efabf640f2f01 replay=915efabf640f2f01; longest tick gap in the run: 12.838 ms at tick 156; longest while moving: 10.682 ms at tick 4
+EQUAL  sim-m7-20261112T152020Z: mutant=m7 core=2eaa949:target/include + m7; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=efb42054b7f02c7f replay=efb42054b7f02c7f; longest tick gap in the run: 11.145 ms at tick 233; longest while moving: 10.787 ms at tick 260
+EQUAL  sim-m7-20261112T190109Z: mutant=m7 core=41c8e3d:target/include + m7; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=bd9e52039a3f892d replay=bd9e52039a3f892d; longest tick gap in the run: 12.149 ms at tick 232; longest while moving: 10.772 ms at tick 261
+EQUAL  sim-m8-20261112T152200Z: mutant=m8 core=2eaa949:target/include + m8; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c72fd248e03f995b replay=c72fd248e03f995b; longest tick gap in the run: 11.860 ms at tick 284; longest while moving: 10.781 ms at tick 219
+EQUAL  sim-m8-20261112T190254Z: mutant=m8 core=41c8e3d:target/include + m8; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=695ff5975c164254 replay=695ff5975c164254; longest tick gap in the run: 11.742 ms at tick 181; longest while moving: 10.808 ms at tick 157
+EQUAL  sim-m9-20261112T152344Z: mutant=m9 core=2eaa949:target/include + m9; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=abd15b7f7b84f2a7 replay=abd15b7f7b84f2a7; longest tick gap in the run: 11.025 ms at tick 1; longest while moving: 10.668 ms at tick 132
+EQUAL  sim-m9-20261112T190445Z: mutant=m9 core=41c8e3d:target/include + m9; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=edeb8aff1440f42d replay=edeb8aff1440f42d; longest tick gap in the run: 11.242 ms at tick 1; longest while moving: 10.725 ms at tick 83
+s5 plant check: runs=35 equal=33 differ=2 (differ: sim-m10-20261112T152532Z sim-m10-20261112T190643Z)
 rc=1
 CHECK PASS  sim-20261112T153241Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-20261112T162255Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-20261112T184819Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m1-20261112T150937Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m1-20261112T185009Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m10-20261112T152532Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m10-20261112T190643Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m11-20261112T152718Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m11-20261112T190840Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m12-20261112T152906Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m12-20261112T191031Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m13-20261112T153052Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m13-20261112T165222Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m13-20261112T191222Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m14-20261112T161128Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m14-20261112T162108Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m14-20261112T191411Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m15-20261112T183956Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m15-20261112T184609Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m2-20261112T151145Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m2-20261112T185223Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m3-20261112T151327Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m3-20261112T185406Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m4-20261112T151509Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m4-20261112T185552Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m5-20261112T151652Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m5-20261112T185737Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m6-20261112T151839Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m6-20261112T185922Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m7-20261112T152020Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m7-20261112T190109Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m8-20261112T152200Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m8-20261112T190254Z: S5 plant trace vs perfect-clock replay
 CHECK PASS  sim-m9-20261112T152344Z: S5 plant trace vs perfect-clock replay
+CHECK PASS  sim-m9-20261112T190445Z: S5 plant trace vs perfect-clock replay
 
 ## A5: carried items
 $ grep -n _NTO_CHF_FIXED_PRIORITY target/sim/simd.c
@@ -269,7 +394,7 @@ host-tools.lock
 CHECK PASS  locks/ holds accel, card, host-tools.lock
 CHECK PASS  locks/card names T-02
 
-## A6: the feature runs and the boot test
+## A6: the feature runs and the boot test (R34, at 2eaa949; not re-run in R39, see below)
 CHECK PASS  features-20261112T153435Z status=COMPLETE
 CHECK PASS  features-20261112T153435Z DONE rc=0
 CHECK PASS  secpol-20261112T153549Z status=COMPLETE
@@ -294,6 +419,16 @@ rc=0
 CHECK PASS  features_table exit 0
 CHECK PASS  features_table: 9 PASS rows
 CHECK PASS  features_table: no other verdict
+CHECK PASS  fc_disconnect at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_msgpass at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_prio at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_procdeath at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_resmgr at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_secpol at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_sigstop at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_timer at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  fc_trace at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
+CHECK PASS  hello at 41c8e3d (R39 U18) is byte-identical to the 4 R34 feature/boot-test runs' (so they needed no re-run, R40)
 
 ## Regression: the T-01b runs (historical target-test suite, R32 Q7) still pass the A6 checker
 $ python3 -I host/a6_check.py docs/evidence/T-01b/runs
@@ -315,8 +450,10 @@ CHECK PASS  a6_check on the T-01b runs exit 0
 ## L2: the committed second-clone comparisons
 files=14 same=0 differ=14
 files=14 same=14 differ=0
+files=14 same=14 differ=0
 CHECK PASS  red (runs 1-2, 10d904f): 14 of 14 differ
 CHECK PASS  green (runs 21-22, 2eaa949): 14 of 14 identical
-CHECK PASS  the R37 sim run's simd is the L2-green build's simd
+CHECK PASS  R39 U18-U19 (41c8e3d): 14 of 14 identical
+CHECK PASS  the card's sim run's simd is the U18 build's simd
 
 acceptance checks: PASS

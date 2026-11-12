@@ -1,0 +1,3 @@
+make: make sim MUTANT=m5
+qemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite sim-m5 --timeout 1200
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=build/run/sim-m5-20261112T185737Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel build/run/sim-m5-20261112T185737Z/image/output/ifs.bin -nic none -no-reboot -pidfile build/run/sim-m5-20261112T185737Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:build/run/sim-m5-20261112T185737Z/serial.log -monitor unix:build/run/sim-m5-20261112T185737Z/mon.sock\,server\,nowait

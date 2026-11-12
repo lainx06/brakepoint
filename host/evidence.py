@@ -467,7 +467,8 @@ def main(argv):
             print("%s trace_lines=%d plant_sha256=%s accept_log_sha256=%s section_sha256=%s%s"
                   % (name, n, plant, alog, whole, "" if not probs else " PROBLEMS: " + "; ".join(probs)))
         bad = not rows or any(r[5] for r in rows)
-        print("trace-hashes: %d simd section(s), %s" % (len(rows), "problems" if bad else "all clean"))
+        # B-T02-08 (R39): it checks the markers only, so it says so (a6's rules 9 and 10 check the content)
+        print("trace-hashes: %d simd section(s), %s" % (len(rows), "problems" if bad else "markers clean"))
         return 1 if bad else 0
     problems = run_problems(a.run_dir, a.locks)
     exp = expected_for(os.path.basename(os.path.normpath(a.run_dir)))

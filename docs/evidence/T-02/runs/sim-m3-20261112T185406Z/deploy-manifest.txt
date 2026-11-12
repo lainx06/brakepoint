@@ -1,0 +1,107 @@
+profile=sim
+mutant=m3
+git_commit=41c8e3d364a7fe7447e286cd51b79432979c23d4
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=72c68ab27b7f9d32095be9eaf13320fd38bdb340
+src_blob c99cd641e19973797a0319d8cce536be8993c029 target/features/fc_disconnect.c ok
+src_blob 6d4bd3e41275b8bd54de30522628f3dd9efb8499 target/features/fc_msgpass.c ok
+src_blob fa769c2a6a1e178029200bae899cd21b9409ea76 target/features/fc_prio.c ok
+src_blob 5cf7f6a094c05e27a652ce20aaa59c0780219e2d target/features/fc_procdeath.c ok
+src_blob f0f755de02627db38dfae83c8383fc7eb7204d66 target/features/fc_resmgr.c ok
+src_blob 25df43da27614e6d5705a0b32f3857e8a5c91dd2 target/features/fc_secpol.c ok
+src_blob 907463a2077f4644e0e5658941d6bc043d9c019e target/features/fc_sigstop.c ok
+src_blob 6d4270f4f0ceab3105d3c87a06c424c10c581d31 target/features/fc_timer.c ok
+src_blob 1b5075689e3e7110c5532a13d2aa53f630fcd66a target/features/fc_trace.c ok
+src_blob e3ca28d640cd45e61266dab5051e29c844d77c4d target/hello/hello.c ok
+src_blob 1562def9ba15b696c438d529af10feb70d40f645 target/image/autorun.sh ok
+src_blob f1aec347dfd871a609ce9f2ca7b7bafccd850b1a target/image/post_start.custom ok
+src_blob cc417be5a68e358b82756e5073c7df41953eeffe target/include/fc_common.h ok
+src_blob 41562414a081722c83ced7d1e635a553aa0bd337 target/include/sim_core.h ok
+src_blob d860699ce6440ee58ee1266605372d9d785d0e00 target/include/sim_lidar.h ok
+src_blob 720aebe5c198712422874a58d6ae880522835c41 target/include/sim_motor.h ok
+src_blob 420816d829b2dd77d6e5a38264eab8921c4d2333 target/include/sim_scenario.h ok
+src_blob 0c6b8fee6b977aed5467c2afbbd8a6d5d0f3c355 target/include/sim_sha256.h ok
+src_blob 9ae6c9b9b0dad0b0c4ede3e8d7a19e70cbe9c319 target/include/sim_trace_read.h ok
+src_blob 55317fd5df4d9188d205147222fda412afdbe0cf target/secpol/policy.txt ok
+src_blob c642abf2a5bca5544e27e9c6650af06f2e8a26da target/sim/simd.c ok
+src_blob 9c152385cc3f8778d1f729cc3c8cbfe774b262fd target/tests/fixtures/s1.accept ok
+src_blob 97e49d295a20494866f322a07d12015e932bf45f target/tests/fixtures/s1.expect ok
+src_blob 8111329a71364f9d92cc14b81f9d9302adaf09d5 target/tests/fixtures/s1.scn ok
+src_blob 76b8d0adc452b478f16a577e295b14691635b659 target/tests/fixtures/s2-early.scn ok
+src_blob 8f2765886c80d6ebee89d84cd49f866feee219f6 target/tests/fixtures/s2.accept ok
+src_blob 79183ce1c303809a991aa8b0e35fa16938f5e192 target/tests/fixtures/s2.scn ok
+src_blob 9edb0848d3a6acb1846deeda93fb886c43a7c11c target/tests/fixtures/s3.accept ok
+src_blob 1cd4070f42a9da70f0f338b0e6a2a97f6367aa20 target/tests/fixtures/s3.expect ok
+src_blob 0eeb06a20b9f5fc3edd6dd1e2c6b3ff13d9022ef target/tests/fixtures/s3.scn ok
+src_blob 17c6c1002e683e376b0bed31307a086613f3043b target/tests/fixtures/s4.accept ok
+src_blob 669532f5c0cce6d670665d572cca757f42f5c525 target/tests/fixtures/s4.scn ok
+src_blob fcfd12229066708b8767873285fe94c7dd43c6ae target/tests/fixtures/s5.scn ok
+src_blob f7cdab09dd940a77eed382f5dbfabed8b41cd374 target/tests/fixtures/s6.scn ok
+src_blob 524696218236068a64e761d8778a81f4de24a618 target/tests/fixtures/t-motor.scn ok
+src_blob 8c623479891ce3e9882a7a58c64c36b5bec42d0b target/tests/prio_break.c ok
+src_blob c687083ac975e704d89f62e3ff3addab09e15402 target/tests/sim_client.c ok
+src_blob 4aa6f67b16a1f9930daea9f93f9b7b1c20535b50 target/tests/sim_test.c ok
+src_blob_files=38
+src_blob_mismatches=0
+mutant_src_blob dddb71015c71a6ba6c13e134cc49af9f495fc87a target/include/sim_core.h DIFF
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+mkqnximage_cmd=cd build/image && mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none
+# git blobs of the files staged from the repo (paths relative to build/image/), compared with HEAD
+stage_blob 1562def9ba15b696c438d529af10feb70d40f645 target/image/autorun.sh stage/autorun.sh ok
+stage_blob f1aec347dfd871a609ce9f2ca7b7bafccd850b1a target/image/post_start.custom local/snippets/post_start.custom ok
+stage_blob 9c152385cc3f8778d1f729cc3c8cbfe774b262fd target/tests/fixtures/s1.accept stage/fixtures/s1.accept ok
+stage_blob 97e49d295a20494866f322a07d12015e932bf45f target/tests/fixtures/s1.expect stage/fixtures/s1.expect ok
+stage_blob 8111329a71364f9d92cc14b81f9d9302adaf09d5 target/tests/fixtures/s1.scn stage/fixtures/s1.scn ok
+stage_blob 76b8d0adc452b478f16a577e295b14691635b659 target/tests/fixtures/s2-early.scn stage/fixtures/s2-early.scn ok
+stage_blob 8f2765886c80d6ebee89d84cd49f866feee219f6 target/tests/fixtures/s2.accept stage/fixtures/s2.accept ok
+stage_blob 79183ce1c303809a991aa8b0e35fa16938f5e192 target/tests/fixtures/s2.scn stage/fixtures/s2.scn ok
+stage_blob 9edb0848d3a6acb1846deeda93fb886c43a7c11c target/tests/fixtures/s3.accept stage/fixtures/s3.accept ok
+stage_blob 1cd4070f42a9da70f0f338b0e6a2a97f6367aa20 target/tests/fixtures/s3.expect stage/fixtures/s3.expect ok
+stage_blob 0eeb06a20b9f5fc3edd6dd1e2c6b3ff13d9022ef target/tests/fixtures/s3.scn stage/fixtures/s3.scn ok
+stage_blob 17c6c1002e683e376b0bed31307a086613f3043b target/tests/fixtures/s4.accept stage/fixtures/s4.accept ok
+stage_blob 669532f5c0cce6d670665d572cca757f42f5c525 target/tests/fixtures/s4.scn stage/fixtures/s4.scn ok
+stage_blob fcfd12229066708b8767873285fe94c7dd43c6ae target/tests/fixtures/s5.scn stage/fixtures/s5.scn ok
+stage_blob f7cdab09dd940a77eed382f5dbfabed8b41cd374 target/tests/fixtures/s6.scn stage/fixtures/s6.scn ok
+stage_blob 524696218236068a64e761d8778a81f4de24a618 target/tests/fixtures/t-motor.scn stage/fixtures/t-motor.scn ok
+stage_blob_mismatches=0
+# sha256, paths relative to build/image/
+41db71f3f1aad5580a28b50228962e6bba0a36f8090a115bd8774fc95543790c  stage/bin/fc_disconnect
+1a5d3951549e12c36612daa6208bd7c48204578105f7670894c26be5c642ecd0  stage/bin/fc_msgpass
+001dc903ea058e4b43d804c651df922abeab93e646125af48e1e1a28104e9945  stage/bin/fc_prio
+ec1fa88600bc8fe610dfbcc54c4bb0e6b1fe0ee2f171c68dee80ee810a8e4c7a  stage/bin/fc_procdeath
+a4f67fa69abd2dd7dbf428a477269ff9d22731176b470308e68f2d24db6fa8e8  stage/bin/fc_resmgr
+edce1ae897a7e785ffe50ce8afb78ca411ffd838599795d48629972efa73bf66  stage/bin/fc_secpol
+eee46ccf46d96f3eec341e4c5e0ad29545d704ee0253b7ef8b6e5b08f743fa00  stage/bin/fc_sigstop
+d95a3d04948b6175dd464f80e776075b7b497634d6d068190c7e4cadcc9a110e  stage/bin/fc_timer
+16ad79605dd6770b6f3c6f63cdb5f00b19bf02e9f1380098945fde9cfcbd84a4  stage/bin/fc_trace
+cbcdb06a11b287abdec019edb4737aecdd0360724c42b34db1cd8ebe75d2eb70  stage/bin/hello
+440df8c265f3865a30336ab52750e210e3cd0a30d28d232b2657a936086e474a  stage/bin/prio_break
+961827164f442fe38607cb69b5a15af9c5c9ab4712e8b1f216895fb1532fad75  stage/bin/sim_client
+6746fc92a80fa79451b41925155f9f325dd79a1853756366d661ba8e822c45ed  stage/bin/sim_test
+318b3fdaee1ae14f63123b820ea7d0379ea4b1b8e61d14e1780bdde8a42faaea  stage/bin/simd
+153e90afd82bab9322ab9ebbcfde0d0d8b701501a8d3ca0d5779dcf227bce6ae  stage/autorun.sh
+95ff8959f8869c1d1967549df5fcfc661f51e4c0aea5ec69731a60db5ce29f3b  stage/profile
+b0ddb151eb2dc3913575783db5e0749c8fa67e166fb4bdabe2fa9f2f471983c8  stage/fixtures/s1.accept
+d0f21c50aca1d6cf9d30bb7fb4a0283fb1a81281b4f25184194f4f6c95004e56  stage/fixtures/s1.expect
+95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d  stage/fixtures/s1.scn
+870d553bd5633afa13cc25404eac3007e2c2f036c8497ebe804457a4a0da1787  stage/fixtures/s2-early.scn
+05fbe74dc318562d299d90fba27420a84b0b802b75296737a8d5e3bc400a0b97  stage/fixtures/s2.accept
+8082f018aab3ccce8616606bcc4225b493d0690e1804c082921ee709c3e4d30a  stage/fixtures/s2.scn
+bffbab84fd013bef755b8a9b686a292feae28bb801623849df7b6b30c78f249d  stage/fixtures/s3.accept
+c3a171fa0846c87251c5a0f9df76f7997237aa9d7b790d9b9f3478152323c8cc  stage/fixtures/s3.expect
+645586ea749976302343cd0784017c73ae3535de6359566d2eb823bb720b0e6e  stage/fixtures/s3.scn
+793e6a24b1f5074349f6efcdab00c24a8ba98d1d803c03c2600c1f8e7c3a8291  stage/fixtures/s4.accept
+e21fa2e0753b1eeba690403bd253545bb85d6de17ba40b625c2a1eddf11e4e23  stage/fixtures/s4.scn
+29d6d5fd45a02d6af1bf16e3491fc47ed2f37e8d2f146ed81ab3aedea472ec95  stage/fixtures/s5.scn
+761a9336831fed24a2ab36933030e712dd73dc1f28d99a38b125d7c6b6e2a698  stage/fixtures/s6.scn
+2f70fb98cfb169a7b048b4956d34e8aa63d44d6f1a0b7ac5894a5ff042bb7fae  stage/fixtures/t-motor.scn
+8bd69a3c25ef9313e954898c4e90a70282e9c46445355fad4bd4b288e8084241  local/snippets/data_files.custom
+7ee32f3096d77e1dafc554cb2c8c9ac01734518455dcc60d276d047fd4c2d30e  local/snippets/ifs_files.custom
+ecc8c0e321c38dfcc3d944ef4dc2e6700da4091046210afe5018bf6d6b3dbae1  local/snippets/ifs_start.custom
+cb6d1a48c8f90f823f1f0bdf88d9f2b68fc97edb011812697ccf999d36a6cbaf  local/snippets/post_start.custom
+3e91d4aeb39342b9a918df95ec12344d2c8d74088ebeb65f2c3d00c53cb1ff52  local/snippets/profile.custom
+59178699a35cd83dccabcf2f135408e1ce5e2ad6436b8510b7c6873e2023ec7d  local/snippets/system_files.custom
+1b679622828c5e71b0f788766fa4c19fa5337ab7e3e8760ba953417087f3340b  output/ifs.bin
+05cc13e2d5a2bb374642631b76a41128d6eccef776d574d0bbbe65f484a826ea  output/disk-qemu.vmdk
+223bc66d4ca040c485afdacd89a02f3b15e847eef843ac32a3697437d0341975  output/disk-qemu
