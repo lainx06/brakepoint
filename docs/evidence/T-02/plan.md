@@ -141,6 +141,42 @@ Builder notes on R38: this commit records R38 before the run, so the run builds 
 holds the ruling (`target/` as at `7f579c5`). The m13 run, mutation.md, acceptance-checks.sh and report.md follow in
 one commit.
 
+R39 (lead, 2026-11-12), on the Codex round (`docs/evidence/T-02/breaker/BREAKER-T02.md`, owner commit `e472676`):
+Lead ruling R39: the Codex round on T-02, in docs/evidence/T-02/breaker/BREAKER-T02.md (owner commit). The lead
+checked every finding against the code; all 8 are accepted. Record R39 in plan.md. Then PLAN ONLY, and wait:
+- B-T02-01: a6 rule 9 for sim acceptance runs. Replay every simd section on the host from its scenario fixture and
+  its own WRITER/ACCEPT lines, with the section's recorded wall_ns, through the run commit's core. Every TRACE field,
+  CONTACT and STALL line must match. Also replay with a perfect 10 ms clock; the plant fields must match there too.
+  Red: Codex's forged copy (x_um at TRACE 100 in both S4 replays) FAILs a6.
+- B-T02-03: the smallest structural change so the physics and motor step cannot see wall time: wall-free functions,
+  with wall time only stamped into records. Add a source-guard test that fails mechanically on Codex's mutation.
+  s5-plant-check and rule 9 build from `git show <run commit>:path`, never the working tree. Red: Codex's
+  working-tree edit. List which mutant patches need regenerating (same meaning) and every target rerun this forces.
+- B-T02-04: a6 cross-checks every STALL line (tick, gap_ms) with the TRACE gap at that tick, requires exactly one STALL
+  per gap > 30 ms, parses every SUMMARY field, and recomputes max_lateness_ns and contact. Red: both of Codex's copies.
+- B-T02-05: host tests at both footprint edges (p == x, p == x - 600 mm) and 1 um outside each. Red: the rear `<`
+  mutant and a front `p < x` mutant each FAIL make host-test (host-only mutants, listed in mutation.md).
+- B-T02-06: mutant m15 = `r.valid = 1;` after sim_lidar_read in lidar_read(). Red: make sim MUTANT=m15 with today's
+  sim_test (expected to survive). Then S2 checks every live read, early ones included, against contract v2's validity
+  rule. Design how in the plan, then green.
+- B-T02-07: features_table: a run whose DONE rc != 0 gives INCONCLUSIVE rows. Red: Codex's DONE rc=1 copy.
+- B-T02-08: reword determinism.md: one target check (sim_test) and two host checks reading the same serial.log.
+- B-T02-02: no change in T-02. Record it as open for T-03 (R35 isolation), covering both windows Codex names.
+Plan: every change by file, its red, its green, and the exact list of unsandboxed commands with an estimated time.
+Every fix red first. Nothing weakened. Stop after the plan.
+
+Builder notes on R39:
+- The plan is `docs/evidence/T-02/plan-r39.md`: commits 2-9, each finding's change, red and green, the mutant patches
+  to regenerate, 19 unsandboxed commands (about 33 min), and four questions for the lead.
+- **B-T02-02, open for T-03 (R35 isolation).** No change in T-02. Codex names two windows in which a guest process can
+  hand the host a section simd didn't write: (1) it replaces `out/<label>.trace` before sim_test's `trace_load()`
+  reads it; (2) it replaces it after that read and before `autorun.sh` cats `out/*.trace` to the serial log.
+  Rule 9 (B-T02-01) checks a section's consistency, not its authenticity, so that limit goes with this item.
+- Pre-checks for the plan (sandbox, throwaway, nothing committed; plan-r39.md section 0):
+  - rule 9's replay reproduces all 9 sections of both acceptance runs exactly;
+  - the rear footprint mutant and Codex's B-T02-03 edit survive today's `make host-test`;
+  - the front `p < x` mutant already fails it, through `test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines`.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
