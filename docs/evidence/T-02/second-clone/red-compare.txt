@@ -1,0 +1,19 @@
+# R34 runs 1-2 (L2 red, commit 10d904f), compared in the sandbox after both runs:
+$ docs/evidence/T-02/second-clone/compare.sh build/target/x86_64 build/clone2/build/target/x86_64
+file              size_a    size_b sha256_a         sha256_b         result
+fc_disconnect      50512     50528 f2b2f4eedd4dc0f2 60a8fc1cd78c926e DIFFER
+fc_msgpass         22152     22168 15c3bdb034ecd4fd 341fde1c97ce7ab4 DIFFER
+fc_prio            22952     22960 bc8831f5caaf8507 1a1d1d75086b2b19 DIFFER
+fc_procdeath       23784     23800 61a3e6e5342e0a89 43543fffd7128cd5 DIFFER
+fc_resmgr          42416     42424 ce61b521b0ec7476 eeb2d7eb7f349354 DIFFER
+fc_secpol          48768     48776 e6ea39ccd7e091b0 490b74365374037e DIFFER
+fc_sigstop         20976     20992 aeeb611fd3ce4e35 dcb72d6477fe5ca7 DIFFER
+fc_timer           23576     23592 6077b7c24a3d73bf d15fad28a529f3d3 DIFFER
+fc_trace           32584     32600 326c9dc9fd9f6d87 521edd8d0ca8fdb4 DIFFER
+hello              11776     11792 f8aa0d9f4a96a043 441f8a0152d47273 DIFFER
+prio_break         26552     26560 5fe996b5848f9d70 686c21f1cf642ad1 DIFFER
+sim_client         19080     19088 2931b22fd84dcfcb e1e1878afc14b20f DIFFER
+sim_test          193944    193960 116611cfacfe4cef fd757540919195c9 DIFFER
+simd              127096    127112 d01a4b46ffc15ef8 7d7d2239925b6ffd DIFFER
+files=14 same=0 differ=14
+rc=1
