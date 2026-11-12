@@ -4,7 +4,7 @@ Converted from docs/evidence/T-01/qemu-run-shim-check.md. The scratch copy's acc
 /dev/kvm is not visible in the sandbox; the kvm branch itself is not exercised here. No real QEMU, no qcc.
 Also covers R17 (three SDP version records, paths with ~), R20 (mutant refusals) and R22 (condensed log).
 T-02: the locks live in locks/ (with locks/card naming the current card), the suites are an explicit list, and the
-mutant suites are sim-m1 .. sim-m13 (target-test was retired with sim_motor, ruling R32 Q7).
+mutant suites are sim-m1 .. sim-m14 (target-test was retired with sim_motor, ruling R32 Q7; m14 from R36).
 """
 
 import hashlib
@@ -426,14 +426,14 @@ class TestRefusals(QemuRunTestCase):
         self.assert_refused(rc, out, "exactly one mutant= line")
 
     def test_unknown_mutant_suite_is_refused(self):
-        for m in ("m14", "m0", "m01", "x"):
+        for m in ("m15", "m0", "m01", "x"):
             with self.subTest(mutant=m):
                 self.s.write_manifest(profile="sim", mutant=m)
                 rc, out, _ = self.s.run(suite="sim-" + m)
                 self.assert_refused(rc, out, "unknown mutant suite")
 
     def test_matching_mutant_runs(self):
-        for m in ("m1", "m10", "m13"):
+        for m in ("m1", "m10", "m13", "m14"):
             with self.subTest(mutant=m):
                 self.s.write_manifest(profile="sim", mutant=m)
                 rc, out, ev = self.s.run(suite="sim-" + m)

@@ -1,5 +1,6 @@
-"""T-02 scope 8: the mutant list and its patch files agree (m1-m13 in docs/evidence/T-02/mutants/); every patch
-applies to a copy of target/ and changes only simd's sources (target/sim/simd.c or target/include/sim_core.h);
+"""T-02 scope 8: the mutant list and its patch files agree (m1-m14 in docs/evidence/T-02/mutants/; m14 from R36);
+every patch applies to a copy of target/ and changes only simd's sources (target/sim/simd.c or
+target/include/sim_core.h);
 `make target MUTANT=...` reads each patch from that folder and refuses names outside the list; qemu-run.sh accepts the
 sim-mN suites with a matching manifest.
 
@@ -31,7 +32,7 @@ def makefile_mutants():
 class TestMutantFiles(unittest.TestCase):
     def test_list_and_patch_files_agree(self):
         lists = makefile_mutants()
-        self.assertEqual(lists, ["m%d" % i for i in range(1, 14)])
+        self.assertEqual(lists, ["m%d" % i for i in range(1, 15)])
         found = sorted((os.path.basename(p)[:-len(".patch")] for p in glob.glob(os.path.join(REPO, FOLDER, "*.patch"))),
                        key=lambda m: int(m[1:]))
         self.assertEqual(found, lists)
@@ -79,11 +80,11 @@ class TestMakefileReadsTheMutantFolder(unittest.TestCase):
         self.assertIn("missing or empty docs/evidence/T-02/mutants/m2.patch", out)
 
     def test_unknown_mutant_is_refused(self):
-        for m in ("m14", "m0", "m01"):
+        for m in ("m15", "m0", "m01"):
             with self.subTest(mutant=m):
                 rc, out = self.r.make("target", "MUTANT=" + m)
                 self.assertNotEqual(rc, 0, out)
-                self.assertIn("MUTANT must be one of: m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13", out)
+                self.assertIn("MUTANT must be one of: m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14", out)
 
 
 class TestQemuRunMutantSuites(tq.QemuRunTestCase):

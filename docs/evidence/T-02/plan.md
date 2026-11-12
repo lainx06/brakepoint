@@ -69,6 +69,42 @@ Builder notes on R34:
 - The L2 red result is committed as evidence (`second-clone.md`) before the L2 patch commit (section 10, steps 9-10);
   its green part comes after runs 21-22, with `mutation.md` and `determinism.md`.
 
+R36 (lead, 2026-11-12), on the runs report (`5559597`):
+Lead ruling R36 on the runs report:
+1. Owner commit: now made (docs/CONTEXT.md only). Note it in plan.md.
+2. Your reading of INCONCLUSIVE (the run's status) is correct.
+3. m1 S5 INCONCLUSIVE: accepted, no fix. report.md records it, with the ENOENT reading marked UNVERIFIED.
+4. m11: accepted. report.md says the tick-counted lease removes the stretch, and the priority checks (T01, S5) are the guard.
+5. m13 gap, fixed in this card:
+   a. New mutant m14: a new writer's open resets last_accept_ns but keeps the previous writer's last_accept_tick.
+   b. Red first: make sim MUTANT=m14 with the current sim_test. Expected: m14 survives (no FAIL). Record it.
+   c. Change T10 and T11 so the previous writer's last accept is at a tick >= 1 before the reopen, and check both
+      fields reset. Stricter only; no other test changes. make host-test passes; commit.
+   d. Green: make sim MUTANT=m14 (m14 now FAILs T10 or T11), then make sim (21/21 PASS) at that commit.
+   Approved unsandboxed commands: exactly those 3, one prompt each, same wrapper as R34.
+   Update mutation.md (m14 row, red and green), determinism.md and acceptance-checks.sh for the new sim run. The older
+   runs stay as evidence at their commits.
+6. Same stop rules as R34. Then write report.md (WORKFLOW template, A1-A7, the assumption list) and stop for review.
+   No Codex round yet.
+
+Builder notes on R36:
+- The owner commit is `bce8ffa` ("lead: CONTEXT v2 (rules re-checked, scope for first place, R35)"), after `5559597`;
+  it changes only `docs/CONTEXT.md`. R34's runs 1-22 were made before it, at `10d904f` and `2eaa949` (above).
+- m14 is `docs/evidence/T-02/mutants/m14.patch`: it removes `s->st.last_accept_tick = 0;` from `sim_writer_opened()`
+  and keeps the `last_accept_ns` reset (m13 removes both lines). Adding it changes the mutant list in three places, each
+  with the same rules as m1-m13: the Makefile's `MUTANTS`, qemu-run.sh's mutant-suite pattern (`sim-m1[0-4]`), and the
+  host tests that pin the list (`test_mutants.py`, `test_qemu_run.py`: the list gains m14, and their "unknown mutant"
+  example moves from m14 to m15). `evidence.py` and `a6_check.py` already accept any `mN`.
+- Order: (1) this commit: R36, m14 and the list; (2) red: `make sim MUTANT=m14`, run folder committed; (3) T10 and T11
+  changed, own commit; (4) green: `make sim MUTANT=m14`, then `make sim`, at (3); (5) evidence: mutation.md,
+  determinism.md, acceptance-checks.sh; (6) report.md, then stop.
+- The T10/T11 change: each first waits until simd's tick is >= 1 (a new helper `wait_tick()`, polling the status
+  devctl as `wait_state()` does), so the previous writer's last accept lands at a tick >= 1. It reads that writer's
+  `last_accept_ns` and `last_accept_tick` before the close and needs both nonzero (otherwise INCONCLUSIVE: the test
+  couldn't tell a reset from a field that was 0 already); after the reopen both must be 0, as before. T11 applies the new
+  precondition only after its send succeeded, so an existing FAIL can't turn into INCONCLUSIVE (in sim_test, INCONCLUSIVE
+  outranks FAIL).
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

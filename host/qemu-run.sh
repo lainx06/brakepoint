@@ -17,7 +17,7 @@
 #     `kill <pid>` from QEMU's own pidfile. Never pkill -f.
 #   - The disk image is opened with snapshot=on: a run never changes it, so its manifest hash stays valid.
 #   - R20: the manifest's mutant id must fit the suite (sim-mN needs mN; every other suite needs none).
-#   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m13, trace, secpol (headless) or qemu
+#   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m14, trace, secpol (headless) or qemu
 #     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7).
 #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
 #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
@@ -186,7 +186,7 @@ case "$suite" in
   secpol)        want=secpol ;;
   qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
                  want=$profile ;;   # interactive `make qemu` boots whatever was deployed
-  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m13 trace secpol; qemu interactive)" ;;
+  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m14 trace secpol; qemu interactive)" ;;
 esac
 [ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
 [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"
@@ -195,8 +195,8 @@ esac
 [ "$(grep -c '^mutant=' "$MANIFEST")" -eq 1 ] || die "manifest must have exactly one mutant= line (R20)"
 mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
 case "$suite" in
-  sim-m[1-9]|sim-m1[0-3]) want_mutant=${suite#sim-} ;;   # T-02 scope 8: m1-m10, plus m11-m13 (R32 Q10)
-  sim-*)                  die "unknown mutant suite $suite (m1..m13)" ;;
+  sim-m[1-9]|sim-m1[0-4]) want_mutant=${suite#sim-} ;;   # T-02 scope 8: m1-m10, m11-m13 (R32 Q10), m14 (R36)
+  sim-*)                  die "unknown mutant suite $suite (m1..m14)" ;;
   *)                      want_mutant=none ;;
 esac
 [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"
