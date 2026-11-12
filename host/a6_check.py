@@ -23,7 +23,8 @@ Checks, per run:
      the TEST lines), has a complete test-program section with exactly one TEST line per test id and one TESTS line
      that agrees with them, and "END <program> rc=N" equal to "DONE rc=N".
   7. An acceptance run also needs every test PASS and DONE rc=0 (T-01b scope 2).
-  8. (sim acceptance runs, T-02) simd's sections: exactly the nine labels sim_test writes, each clean, ended with rc=0,
+  8. (sim acceptance runs, T-02) simd's sections: exactly the nine labels sim_test writes (ten, with S2-early, for a run
+     whose commit has target/tests/fixtures/s2-early.scn: Codex finding B-T02-06, R39), each clean, ended with rc=0,
      made of plant-trace lines only, with a SCENARIO line naming the expected fixture with its manifest hash and mode,
      a REPLAY line exactly for replays (a fixture's manifest hash, or for S4-live-replay the SHA-256 of S4-live's
      accept log), TRACE ticks 0 .. ticks_total once each, and a SUMMARY with complete=1, lost=0 and counts equal to
@@ -84,6 +85,10 @@ SIM_SECTIONS = {
     "S4-replay1": ("s4.scn", "s4.accept"), "S4-replay2": ("s4.scn", "s4.accept"), "S4-live": ("s4.scn", None),
     "S4-live-replay": ("s4.scn", "live:S4-live"), "S5": ("s5.scn", None), "S6": ("s6.scn", None),
 }
+# B-T02-06 (R39): S2's reads from both lidar phases, for runs whose commit has the fixture
+EARLY_FIXTURE = "target/tests/fixtures/s2-early.scn"
+EARLY_SECTIONS = {"S2-early": ("s2-early.scn", None)}
+ALL_SECTIONS = dict(SIM_SECTIONS, **EARLY_SECTIONS)
 TICK_NS = 10000000
 MAX_LATENESS_NS = 5000000          # S5, card + R33a (frozen)
 MAX_WINDOW_NS = 105000000          # S5, R33a (frozen)
@@ -104,7 +109,7 @@ def tokens_kv(line):
 def sim_section_problems(name, sec, log, fixtures, sections):
     """Rule 8 for one simd section; returns problems (strings)."""
     label = name[len("simd."):]
-    scen, replay = SIM_SECTIONS[label]
+    scen, replay = ALL_SECTIONS[label]
     p = ["%s: %s" % (name, x) for x in log.section_problems(name)]
     if not sec["ended"] or sec["rc"] != 0:
         p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
@@ -228,6 +233,23 @@ def stall_summary_problems(name, lines):
     return p
 
 
+def run_commit(man_text):
+    m = re.search(r"(?m)^git_commit=([0-9a-f]{40})$", man_text)
+    return m.group(1) if m else None
+
+
+def has_s2_early(man_text):
+    """Does the run's commit have s2-early.scn (so its sim_test writes S2-early)? A redirected git environment
+    counts as yes: the stricter set is required, and rule 9 reports the environment."""
+    c = run_commit(man_text)
+    if c is None:
+        return False
+    if src_stamp.env_problems(os.environ):
+        return True
+    return subprocess.run(["git", "-C", REPO, "cat-file", "-e", "%s:%s" % (c, EARLY_FIXTURE)],
+                          capture_output=True).returncode == 0
+
+
 def git(*args):
     r = subprocess.run(["git", "-C", REPO] + list(args), capture_output=True)
     if r.returncode != 0:
@@ -309,7 +331,7 @@ def replay_problems(run_name, sections, man_text):
                                                                               commit[:7]))
                 continue
             alog = [l for l in lines if l.startswith(("WRITER ", "ACCEPT "))]
-            source = SIM_SECTIONS.get(label, (None, None))[1]
+            source = ALL_SECTIONS.get(label, (None, None))[1]
             if source is not None:
                 if source.startswith("live:"):
                     want = [l for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
@@ -353,7 +375,7 @@ def sim_problems(log, man_text, run_name=""):
     fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
     sections = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
     p = []
-    want = {"simd." + l for l in SIM_SECTIONS}
+    want = {"simd." + l for l in (ALL_SECTIONS if has_s2_early(man_text) else SIM_SECTIONS)}
     for n in sorted(set(sections) - want):
         p.append("unexpected simd section %s" % n)
     for n in sorted(want - set(sections)):
@@ -406,7 +428,8 @@ def check_run(run_dir, locks_dir, acceptance, suite):
     for b in spec["binaries"]:
         if not re.search(r"(?m)^[0-9a-f]{64}  stage/bin/%s$" % re.escape(b), man_text):
             problems.append("manifest has no sha256 for %s" % b)
-    for f in spec["fixtures"]:
+    extra = tuple(s for s, _ in EARLY_SECTIONS.values()) if suite == "sim" and has_s2_early(man_text) else ()
+    for f in spec["fixtures"] + extra:
         if not re.search(r"(?m)^[0-9a-f]{64}  stage/fixtures/%s$" % re.escape(f), man_text):
             problems.append("manifest has no sha256 for fixture %s" % f)
 

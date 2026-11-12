@@ -34,7 +34,10 @@ SCENARIOS = {"t-motor": dict(ticks_total=6000, person_appear_tick=None),
              "s3": dict(name="s3-contact", ticks_total=260, person_x_mm=1500, person_appear_tick=0),
              "s4": dict(name="s4-determinism", ticks_total=300),
              "s5": dict(name="s5-prio", ticks_total=900, person_appear_tick=None),
-             "s6": dict(name="s6-stall", ticks_total=200, person_appear_tick=None)}
+             "s6": dict(name="s6-stall", ticks_total=200, person_appear_tick=None),
+             # B-T02-06 (R39): S2's long invalid lidar phase
+             "s2-early": dict(name="s2-early", ticks_total=120, person_x_mm=0, person_appear_tick=None,
+                              lidar_latency_ticks=50)}
 TMP = None
 EXE = {}
 
@@ -102,6 +105,19 @@ class TestFixtureFiles(unittest.TestCase):
         want = {s + ".scn" for s in SCENARIOS} | {"s1.accept", "s2.accept", "s3.accept", "s4.accept", "s1.expect",
                                                    "s3.expect"}
         self.assertEqual(set(os.listdir(FIX)), want)
+
+    def test_s2_early_lidar_phases(self):
+        # B-T02-06 (R39): with no writer, ticks 0-49 are invalid (range 10000, measured tick 0), from 50 on valid
+        r = run("sim_host", "replay", fixture("s2-early.scn"), write(""), "S2-early")
+        self.assertEqual(r.returncode, 0, r.stdout[-500:] + r.stderr)
+        rows = [l.split() for l in r.stdout.splitlines() if l.startswith("TRACE ")]
+        self.assertEqual(len(rows), 121)
+        for f in rows:
+            k = int(f[1])
+            want = ("10000", "0", "0") if k < 50 else ("10000", str(k - 50), "1")
+            self.assertEqual((f[7], f[8], f[9]), want, k)
+        m = sim_model.run(scenario("s2-early"), [])
+        self.assertEqual([tuple(map(str, row[6:9])) for row in m.rows], [(f[7], f[8], f[9]) for f in rows])
 
     def test_accept_logs_replay_cleanly(self):
         for stem in ("s1", "s2", "s3", "s4"):

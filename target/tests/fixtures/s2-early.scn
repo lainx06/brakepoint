@@ -1,0 +1,10 @@
+# S2-early (Codex finding B-T02-06, ruling R39): a long invalid lidar phase (L = 50 ticks, the format's maximum), so
+# S2's reads land in it whatever the emulator's timing, then reach the valid phase. No person, no writer.
+name=s2-early
+ticks_total=120
+robot_start_mm=0
+person_x_mm=0
+person_appear_tick=none
+lidar_latency_ticks=50
+accel_mm_s2=1000
+brake_mm_s2=2000

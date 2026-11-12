@@ -1214,6 +1214,84 @@ static void s1(void)
 static struct sim_lidar_reading s2_reads[20];
 static int s2_nreads;
 
+/* B-T02-06 (Codex round, R39): every live lidar read S2 makes, with simd's status tick read just before (t0) and just
+ * after (t1) it, so the read happened during a tick in [t0, t1]. */
+#define S2_ALL_MAX 4096
+
+struct lread {
+    struct sim_lidar_reading r;
+    uint64_t t0;
+    uint64_t t1;
+};
+
+static struct lread s2_all[S2_ALL_MAX];
+static int s2_nall;
+static struct lread s2e_all[S2_ALL_MAX];
+static int s2e_nall;
+
+static void keep_read(struct lread *xs, int *n, const struct sim_lidar_reading *r, uint64_t t0, uint64_t t1)
+{
+    if (*n < S2_ALL_MAX) {
+        xs[*n].r = *r;
+        xs[*n].t0 = t0;
+        xs[*n].t1 = t1;
+        (*n)++;
+    }
+}
+
+/* Contract v2's validity rule (docs/device-contract.md, "Lidar"), for a read during a tick in [t0, t1]: valid is 0 or
+ * 1; valid 0 means measured_tick 0 and range 10000, and is wrong once the tick is >= L; valid 1 is wrong before tick
+ * L, and its measured_tick is the tick - L. NULL if it holds, otherwise what broke. */
+static const char *lidar_rule(const struct lread *x, uint64_t L)
+{
+    if (x->r.valid > 1) {
+        return "valid_not_0_or_1";
+    }
+    if (x->r.valid == 0) {
+        if (x->r.measured_tick != 0 || x->r.range_mm != SIM_LIDAR_MAX_MM) {
+            return "invalid_reading_not_tick_0_range_10000";
+        }
+        return x->t0 >= L ? "invalid_reading_during_a_tick>=L" : NULL;
+    }
+    if (x->t1 < L) {
+        return "valid_reading_before_tick_L";
+    }
+    if (x->r.measured_tick + L < x->t0 || x->r.measured_tick + L > x->t1) {
+        return "measured_tick_is_not_the_read_tick-L";
+    }
+    return NULL;
+}
+
+/* Every kept read against the rule, and a valid one's range against the trace's true range at its measured tick.
+ * Counts the reads made surely before tick L (t1 < L) and surely after (t0 >= L). */
+static void check_reads(const char *what, const struct lread *xs, int n, uint64_t L, const struct trace *t,
+                        int *early, int *late)
+{
+    int bad = 0;
+    const char *why = NULL;
+    const struct lread *first = NULL;
+
+    for (int i = 0; i < n; i++) {
+        const struct lread *x = &xs[i];
+        const char *w = lidar_rule(x, L);
+
+        if (w == NULL && x->r.valid == 1 &&
+            (x->r.measured_tick >= t->nrows || x->r.range_mm != t->rows[x->r.measured_tick].rt)) {
+            w = "range_disagrees_with_the_trace";
+        }
+        if (w != NULL && bad++ == 0) {
+            why = w;
+            first = x;
+        }
+        *early += x->t1 < L;
+        *late += x->t0 >= L;
+    }
+    CHECK(bad == 0, "%s_reads_breaking_the_validity_rule=%d first=%s(valid=%u measured_tick=%llu range=%u ticks=%llu..%llu)",
+          what, bad, why ? why : "-", first ? first->r.valid : 0, first ? (unsigned long long)first->r.measured_tick : 0ULL,
+          first ? first->r.range_mm : 0, first ? (unsigned long long)first->t0 : 0ULL,
+          first ? (unsigned long long)first->t1 : 0ULL);
+}
+
 static void s2_during(pid_t pid)
 {
     unsigned char buf[64];
@@ -1222,6 +1300,7 @@ static void s2_during(pid_t pid)
 
     (void)pid;
     s2_nreads = 0;
+    s2_nall = 0;
     errno = 0;
     fd = open(SIM_LIDAR_PATH, O_WRONLY);
     CHECK(fd < 0 && errno == EPERM, "lidar_O_WRONLY fd=%d errno=%d(expected EPERM)", fd, errno);
@@ -1241,7 +1320,12 @@ static void s2_during(pid_t pid)
     CHECK(r == -1 && errno == EBADF, "lidar_write rc=%zd errno=%d(expected EBADF)", r, errno);
     r = read(fd, buf, sizeof(struct sim_lidar_reading) - 1);
     CHECK(r == -1 && errno == EMSGSIZE, "lidar_23_byte_read rc=%zd errno=%d(expected EMSGSIZE)", r, errno);
+    struct sim_motor_status st0;
+    struct sim_motor_status st1;
+    int s0 = status(&st0);
+
     r = read(fd, buf, sizeof buf);
+    int s1 = status(&st1);
     CHECK(r == (ssize_t)sizeof(struct sim_lidar_reading), "lidar_64_byte_read rc=%zd(expected 24)", r);
     if (r == (ssize_t)sizeof(struct sim_lidar_reading)) {
         struct sim_lidar_reading lr;
@@ -1249,6 +1333,9 @@ static void s2_during(pid_t pid)
         memcpy(&lr, buf, sizeof lr);
         CHECK(lr.magic == SIM_LIDAR_MAGIC && lr.version == SIM_LIDAR_VERSION && lr.reserved == 0,
               "lidar_magic=0x%x version=%u reserved=%u", lr.magic, lr.version, lr.reserved);
+        if (s0 == EOK && s1 == EOK) {
+            keep_read(s2_all, &s2_nall, &lr, st0.tick, st1.tick);   /* B-T02-06: the early read is checked too */
+        }
     }
     /* R33i: 20 reads, each with a different measured_tick >= 63 (where the reported range changes every tick). */
     uint64_t t0 = fc_now_ns();
@@ -1256,8 +1343,16 @@ static void s2_during(pid_t pid)
 
     while (s2_nreads < 20 && fc_now_ns() - t0 < 5000000000ULL) {
         struct sim_lidar_reading lr;
+        struct sim_motor_status a;
+        struct sim_motor_status b;
+        int sa = status(&a);
+        ssize_t n = read(fd, &lr, sizeof lr);
+        int sb = status(&b);
 
-        if (read(fd, &lr, sizeof lr) == (ssize_t)sizeof lr && lr.valid && lr.measured_tick >= 63 &&
+        if (n == (ssize_t)sizeof lr && sa == EOK && sb == EOK) {
+            keep_read(s2_all, &s2_nall, &lr, a.tick, b.tick);       /* B-T02-06: every read is checked */
+        }
+        if (n == (ssize_t)sizeof lr && lr.valid && lr.measured_tick >= 63 &&
             (s2_nreads == 0 || lr.measured_tick != last)) {
             s2_reads[s2_nreads++] = lr;
             last = lr.measured_tick;
@@ -1267,8 +1362,38 @@ static void s2_during(pid_t pid)
     close(fd);
 }
 
+/* S2-early (B-T02-06): read the lidar from the first moment until well past tick L = 50, every read bracketed. */
+static void s2e_during(pid_t pid)
+{
+    uint64_t t0 = fc_now_ns();
+    int fd;
+
+    (void)pid;
+    s2e_nall = 0;
+    fd = open(SIM_LIDAR_PATH, O_RDONLY);
+    if (fd < 0) {
+        return;   /* no reads: S2 is INCONCLUSIVE below */
+    }
+    while (s2e_nall < S2_ALL_MAX && fc_now_ns() - t0 < 5000000000ULL) {
+        struct sim_lidar_reading lr;
+        struct sim_motor_status a;
+        struct sim_motor_status b;
+
+        if (status(&a) != EOK || read(fd, &lr, sizeof lr) != (ssize_t)sizeof lr || status(&b) != EOK) {
+            break;
+        }
+        keep_read(s2e_all, &s2e_nall, &lr, a.tick, b.tick);
+        if (b.tick >= 70) {
+            break;   /* well past L: both phases covered */
+        }
+        fc_sleep_ms(2);
+    }
+    close(fd);
+}
+
 /* S2: reported range at tick k equals the true range at tick k - L; valid 0 before L; the person shows exactly L
- * ticks after person_appear_tick; live reads agree with the trace. */
+ * ticks after person_appear_tick; live reads agree with the trace. B-T02-06 (R39): every live read, the early ones
+ * included, against contract v2's validity rule; and on s2-early.scn (L = 50) reads from both phases. */
 static void s2(void)
 {
     static struct trace t;
@@ -1320,9 +1445,29 @@ static void s2(void)
     note("live_reads=%d valid=%d showing_person=%d first_measured_tick=%llu last=%llu", s2_nreads, valid_reads,
          person_reads, s2_nreads ? (unsigned long long)s2_reads[0].measured_tick : 0ULL,
          s2_nreads ? (unsigned long long)s2_reads[s2_nreads - 1].measured_tick : 0ULL);
+    {
+        int early = 0;
+        int late = 0;
+
+        check_reads("s2", s2_all, s2_nall, L, &t, &early, &late);
+        note("all_reads=%d", s2_nall);
+    }
+    trace_free(&t);
+    {
+        static struct trace t2;
+        int early = 0;
+        int late = 0;
+
+        if (run_sim("s2-early.scn", NULL, "S2-early", 10000, s2e_during, &t2) == 0) {
+            CHECK(scen_has(&t2, "lidar_latency_ticks=50"), "scenario_line_does_not_match_s2-early.scn");
+            check_reads("s2_early", s2e_all, s2e_nall, 50, &t2, &early, &late);
+            note("s2_early_reads=%d before_L=%d after_L=%d", s2e_nall, early, late);
+            trace_free(&t2);
+            NEED(early >= 1 && late >= 1, "s2_early_reads_do_not_cover_both_phases(L=50)");
+        }
+    }
     NEED(s2_nreads == 20 && valid_reads == 20 && person_reads == 20,
          "fewer_than_20_live_reads_at_distinct_ticks>=63(R33i)");
-    trace_free(&t);
 }
 
 /* S3: driving into the person records exactly one CONTACT; TRACE k keeps the v that moved the robot there, then

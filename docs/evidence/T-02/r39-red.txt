@@ -68,3 +68,10 @@ Ran 7 tests in 0.310s
 FAILED (failures=8)
 # Red: each of Codex's copies (the forged S4 x_um, the shifted S6 walls with a stale STALL, the nan/non-numeric
 # fields) and the other forgeries give A6 PASS (rc 0); the committed runs pass but print no rule 9 line.
+
+## B-T02-06 (commit 7, d7e6795): U1, make sim MUTANT=m15 with S2 as it was (outside the sandbox, one approved command, R40)
+# runs/sim-m15-20261112T183956Z: status=COMPLETE, check-run PASS, built as m15 at d7e6795
+TEST S2 PASS lidar_latency_in_ticks live_reads=20 valid=20 showing_person=20 first_measured_tick=63 last=82
+TESTS total=21 pass=21 fail=0 inconclusive=0
+=== CRASHLAB DONE rc=0
+# Red: m15 survives (21/21 PASS): S2's asserted reads were all valid ticks >= 63; its early read checked only magic, version, reserved.

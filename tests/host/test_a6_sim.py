@@ -18,6 +18,7 @@
 
 import glob
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -391,6 +392,46 @@ class TestRule9Replay(unittest.TestCase):
         rc, out = self.run_a6(REAL, files)
         self.assertEqual(rc, 1, out)
         self.assertIn("rule 9: simd.S3's WRITER/ACCEPT lines are not its replay source s3.accept", out)
+
+
+class TestS2EarlySection(unittest.TestCase):
+    """B-T02-06 (R39): S2-early is required exactly for runs whose commit has target/tests/fixtures/s2-early.scn."""
+
+    def test_the_section_set_follows_the_run_commit(self):
+        sys.path.insert(0, HOST)
+        import a6_check
+        with tempfile.TemporaryDirectory() as d:
+            def git(*a):
+                return subprocess.run(["git", "-C", d] + list(a), check=True, capture_output=True,
+                                      text=True).stdout.strip()
+            git("init", "-q")
+            git("config", "user.email", "t@example.invalid")
+            git("config", "user.name", "t")
+            os.makedirs(os.path.join(d, "target", "tests", "fixtures"))
+            with open(os.path.join(d, "target", "tests", "fixtures", "s1.scn"), "w") as f:
+                f.write("x\n")
+            git("add", "-A")
+            git("commit", "-q", "-m", "without")
+            without = git("rev-parse", "HEAD")
+            with open(os.path.join(d, a6_check.EARLY_FIXTURE), "w") as f:
+                f.write("x\n")
+            git("add", "-A")
+            git("commit", "-q", "-m", "with")
+            with_ = git("rev-parse", "HEAD")
+            saved = a6_check.REPO
+            a6_check.REPO = d
+            try:
+                self.assertFalse(a6_check.has_s2_early("git_commit=%s\n" % without))
+                self.assertTrue(a6_check.has_s2_early("git_commit=%s\n" % with_))
+                self.assertFalse(a6_check.has_s2_early("no commit\n"))
+            finally:
+                a6_check.REPO = saved
+        self.assertFalse(a6_check.has_s2_early("git_commit=%s\n" % git_commit_of(REAL)))   # 7f579c5: nine sections
+
+
+def git_commit_of(run):
+    with open(os.path.join(REPO, "docs", "evidence", "T-02", "runs", run, "deploy-manifest.txt")) as f:
+        return re.search(r"(?m)^git_commit=(\w+)$", f.read()).group(1)
 
 
 class TestRule10StallSummary(unittest.TestCase):
