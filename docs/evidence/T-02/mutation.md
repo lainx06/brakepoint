@@ -1,14 +1,15 @@
-# T-02 mutation runs (acceptance A3; R13, R16, R20, R34)
+# T-02 mutation runs (acceptance A3; R13, R16, R20, R34, R36, R37)
 
 Each mutant is a one-place change of simd's rules, `docs/evidence/T-02/mutants/mN.patch`: m11 changes
 `target/sim/simd.c`, the others `target/include/sim_core.h` (each run's `mutant_src_blob` line). m1-m7 keep their
 T-01/T-01b meaning, rewritten for simd; m8-m10 are new; m11-m13 take out the M-02, M-01 and L3 fixes (plan section 5,
-R32 Q10). Each run was `make sim MUTANT=mN` at `2eaa949` (the L2 commit), outside the sandbox, one approved command per
-run (R34 runs 3-15). Each build is clean: `make target` removes `build/target` and `build/mutants` and patches a fresh
+R32 Q10); m14 takes out half of L3 (R36). Each run was `make sim MUTANT=mN`, outside the sandbox, one approved command
+per run: m1-m13 at `2eaa949` (the L2 commit; R34 runs 3-15), m14 red at `1091bea` and green at `7f579c5` (R36, R37). Each build is clean: `make target` removes `build/target` and `build/mutants` and patches a fresh
 copy of `target/` in `build/mutants/mN/` (checked equal to HEAD before the patch, R16); `make image` removes
 `build/image`. The mutant id comes from the build stamp (R20). Rule (R13): each mutant must make at least one test FAIL.
 
-The unmutated reference run is `runs/sim-20261112T153241Z` (R34 run 16): 21/21 PASS, `DONE rc=0`.
+The unmutated reference runs are `runs/sim-20261112T153241Z` (R34 run 16, at `2eaa949`) and
+`runs/sim-20261112T162255Z` (R37, at `7f579c5`, with the changed T10/T11): both 21/21 PASS, `DONE rc=0`.
 
 | Mutant | Change | Expected to FAIL (review.md) | Caught by (FAIL) | INCONCLUSIVE | Pass / fail / inconclusive | Run | `simd` SHA-256 (prefix) |
 |---|---|---|---|---|---|---|---|
@@ -25,8 +26,12 @@ The unmutated reference run is `runs/sim-20261112T153241Z` (R34 run 16): 21/21 P
 | m11 | channel without `_NTO_CHF_FIXED_PRIORITY` (M-02 red) | T01, S5 | T01, S5 | - | 19 / 2 / 0 | `runs/sim-m11-20261112T152718Z` | `dfcdee4115c3` |
 | m12 | no STALL records (M-01 red) | S6 | S6 | - | 20 / 1 / 0 | `runs/sim-m12-20261112T152906Z` | `eac6badb88de` |
 | m13 | L3 undone: an open keeps the previous writer's lease fields | T10, T11 | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m13-20261112T153052Z` | `4a0a73c20752` |
+| m14 | half of L3 undone: an open resets `last_accept_ns` but keeps `last_accept_tick` | T10 or T11 (R36, with the changed T10/T11) | T10, T11 | - | 19 / 2 / 0 | `runs/sim-m14-20261112T162108Z` (green, `7f579c5`) | `cd5e31ed6a5a` |
 
-Result: **13 of 13 mutants caught; none survives the suite.** Every run is `status=COMPLETE`, with its dump check OK
+Result: **14 of 14 mutants caught**: m1-m13 by the suite at `2eaa949`, m14 by the suite at `7f579c5`. m14 needed the
+R36 change to T10 and T11; before it, T10 and T11 passed under m14 (red run below). m1-m13 were not re-run with the
+changed T10/T11; the change only adds checks, so they would stay caught, but that is UNVERIFIED. Every run is
+`status=COMPLETE`, with its dump check OK
 (the guest ran exactly the binaries in its manifest), the image copies and the QEMU binary unchanged after the run, and
 `evidence.py check-run` PASS (0 problems). `a6_check.py` gives `A6 PASS ... (mutant mN, record only)` for each; all from
 `acceptance-checks.sh` (output in `acceptance-checks.txt`, section A3). The unmutated `simd` is `03d5a264edb9`.
@@ -36,7 +41,7 @@ Result: **13 of 13 mutants caught; none survives the suite.** Every run is `stat
 |---|---|---|
 | M-02 (fixed priority) | m11: `TEST T01 FAIL valid_command_accepted write_prio=10(expected 40: fixed priority, R31c)`; S5 FAIL, `PRIO_BREAK result=BAD` (all 11 attempts `write_prio=10`) | T01 PASS; S5 PASS; `PRIO_BREAK result=no-repro` (all 11 attempts `ticks=10 write_prio=40`) |
 | M-01 (stall shows) | m12: `TEST S6 FAIL ... no_STALL_line_covering_the_251841636_ns_stop(stalls=0)` | S6 PASS: `STALL 63 261.863`, `min_gap_after_stall_ms=9.538` |
-| L3 (open resets the lease fields) | m13: `TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=49583299340 accept_tick=0(L3: 0)`; T11 the same | T10, T11 PASS |
+| L3 (open resets the lease fields) | m13: `TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=49583299340 accept_tick=0(L3: 0)`; T11 the same. m14 (tick field alone): T10, T11 PASS at `1091bea` (the gap), FAIL at `7f579c5` (below) | T10, T11 PASS in both sim runs |
 
 ## Notes (each from the run's `serial.log`)
 - **m1, S5 came out INCONCLUSIVE, not FAIL as review.md expected.** prio_break's first four attempts were BAD (no
@@ -52,7 +57,7 @@ Result: **13 of 13 mutants caught; none survives the suite.** Every run is `stat
   what catch it.
 - **m13 is caught through `last_accept_ns` only.** In T10 and T11 the reopened connection still carried the previous
   writer's `last_accept_ns` (49583299340 in T10); `last_accept_tick` read 0, the same as the reset value, so this run
-  doesn't tell the two apart on the tick field.
+  doesn't tell the two apart on the tick field. Closed in this card (R36): mutant m14 and the T10/T11 change, below.
 - Mutants caught by more tests than expected: m3 (T05, T14, S4: they also send stale sequence numbers), m5 (S4: its live
   writer sends after the lease), m10 (every test that checks expiry at exactly +10 ticks, plus S4: the live run and its
   replay differ, `determinism.md`).
@@ -78,11 +83,34 @@ resets `last_accept_ns` but keeps the previous writer's `last_accept_tick`. It i
   the motor had been DISCONNECTED since tick 283; the last writer open in S5 was at tick 258. So the code m14 changes
   (`sim_writer_opened()`) did not run in the 200 ticks before the late tick. The next tick (495) came 2.2 ms later,
   back on the 10 ms grid (R33b).
-- Across the 16 sim runs so far, S5's longest tick gap was 10.786 to 13.476 ms in the other 15 and 17.718 ms in this
-  one (`s5-timing.txt`). Reading: a single emulation timing spike, not an effect of m14. That reading is UNVERIFIED;
-  nothing on the host was recorded at that moment.
+- Across the 15 sim runs up to this one, S5's longest tick gap was 10.786 to 13.476 ms in the other 14 and 17.718 ms
+  in this one (`s5-timing.txt`). (Correction, R37 evidence commit: this line first said "16 sim runs ... the other 15";
+  `s5-timing.txt` lists 15 runs. The miscount went into the report to the lead and into R37's "now 1 of 16".) Reading:
+  a single emulation timing spike, not an effect of m14. That reading is UNVERIFIED; nothing on the host was recorded
+  at that moment. After R37's two runs: 1 of 17 sim runs over S5's limits, and 0 of the 2 unmutated ones
+  (`acceptance-checks.txt`, "S5 timing across every sim run").
+- The late tick changed no plant field: replaying this run's own S5 accept log through the m14 core with a perfect
+  clock gives the same 901 TRACE lines without `wall_ns` (`s5-plant-check.txt`: `EQUAL sim-m14-20261112T161128Z`,
+  plant sha256 `3ee826541b3045d3`). The robot was standing still at that tick (v = 0, DISCONNECTED), so this one late
+  tick could only have shown up through the motor state, and it didn't.
 - m14 is therefore **not counted as caught** by this run: its only FAIL doesn't come from the change. The run stays
   as the red evidence for T10/T11.
 
-Green (R36 5d): not run yet; stopped for the lead after this red run (plan section 10: a run that doesn't give the
-expected result is reported, and nothing is tuned).
+R37 ruled that this run stands as the red and that its S5 FAIL is not a catch.
+
+**The change** (R36 5c, commit `7f579c5`, stricter only): T10 and T11 first wait until simd's tick is >= 1, read the
+previous writer's `last_accept_ns` and `last_accept_tick` while its connection is EXPIRED (T10) or OK (T11), need both
+nonzero (otherwise INCONCLUSIVE), and after the reopen need both 0, as before.
+
+**Green** (R36 5d): `runs/sim-m14-20261112T162108Z`, `make sim MUTANT=m14` at `7f579c5`, `status=COMPLETE`,
+`check-run` PASS. `TESTS total=21 pass=19 fail=2 inconclusive=0`:
+- `TEST T10 FAIL recovery_by_reopen after_reopen accept_ns=0 accept_tick=1(L3: 0) previous_writer
+  accept_ns=50179102565 accept_tick=1`
+- `TEST T11 FAIL writer_close_disconnected after_reopen accept_ns=0 accept_tick=1(L3: 0) previous_writer
+  accept_ns=50322887134 accept_tick=1`
+
+The reopen reset `last_accept_ns` and kept the previous writer's tick 1: m14 caught. S5 PASS in this run
+(`max_lateness_us=1978 max_window_us=102070`). **The same `simd` bytes red and green** (`cd5e31ed6a5a…` in both
+manifests): only `sim_test` changed between them, so the T10/T11 change is what turned survive into caught. The
+unmutated run at the same commit (`runs/sim-20261112T162255Z`) passes T10 and T11, so the changed tests accept the
+fixed motor.

@@ -123,6 +123,10 @@ fake clock that puts every tick exactly 10 ms after the one before), fed the S5 
 and the S5 fixture, built against the run's own core (m14's patch applied for the m14 run); its TRACE lines without
 `wall_ns` are compared with the run's. Equal means the 7.718 ms late tick changed no plant field.
 
+Builder correction to R37 point 4's count: "now 1 of 16" came from the builder's report, which miscounted. When R37 was
+written there were 15 sim runs (`s5-timing.txt` at `2482866` lists 15), so it was 1 of 15. With R37's two runs it is
+1 of 17 (0 of the 2 unmutated runs). The ruling text above is kept as received.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
