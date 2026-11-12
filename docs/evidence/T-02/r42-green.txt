@@ -146,3 +146,75 @@ rc=0
 rc=0
 # Green (a): the guard names offsetof, the casts, unary * and the use of s; make host-test FAILs in
 # test_core_rules_are_wall_free (and the mutant self-test, whose copies carry the edit). Unedited: PASS.
+
+## R2-01(a)+(b), commit 5: Codex's statement fails both the guard and the wall-gap sweep
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-01 work   (commit 5: the guard and the wall-gap sweep)
+# fresh clone of HEAD ddc7b7c (work); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# overlay tests/host/test_sim_replay.py sha256 3ca38b0b47e704d3670f9a21c12ad126f890e21503083f34451fcbdad6022bc1
+# the overlay is committed in the clone, so each attack below starts from a clean tree
+# edit in the clone's target/include/sim_core.h (codex):
+#   +     *(int64_t *)((char *)s + offsetof(struct sim, tick) + sizeof s->tick) += gap == 21000000u;
+$ python3 -I -c '<wall_free_problems(sim_core.h)>'
+['sim_note_wall (the wall side) uses offsetof', "sim_note_wall (the wall side) casts to a pointer type: '(int64_t *)'", "sim_note_wall (the wall side) casts to a pointer type: '(char *)'", 'sim_note_wall (the wall side) has a (char *) cast', "sim_note_wall (the wall side) dereferences with unary *: '}     }     *(int64_t *)((char *'", "sim_note_wall (the wall side) uses its pointer parameter 's' other than as s-> or a whole call argument: '(int64_t *)((char *)s + offsetof(struct s'"]
+rc=0
+$ make host-test   (with the edit)
+FAIL: test_core_rules_are_wall_free
+FAIL: test_every_fixture_at_every_clock
+FAIL: test_only_the_wall_time_mutant_fails_the_guard
+host-test: FAIL (13 failures, 0 errors)
+rc=2
+$ (cd tests/host && python3 -m unittest test_sim_replay.TestWallGapSweep)   (with the edit)
+simd.S1: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S2-early: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S2: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S3: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-live-replay: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-live: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-replay1: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-replay2: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S5: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S6: plant fields differ from the perfect clock at 1 of 45 clocks
+t-motor.scn (no section): plant fields differ from the perfect clock at 1 of 45 clocks
+clocks that differ (first line): gap 21 ms: line 2
+rc=1
+$ make host-test   (the clone unedited)
+host-test: PASS (379 tests, 0 skipped)
+rc=0
+rc=0
+# Green: the guard test and the sweep both FAIL (each of the 11 inputs differs at the 21 ms gap only). Unedited: PASS.
+
+## R2-01(b), commit 5: the macro alias fails the wall-gap sweep
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-01-alias work   (commit 5: the guard and the wall-gap sweep)
+# fresh clone of HEAD ddc7b7c (work); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# overlay tests/host/test_sim_replay.py sha256 3ca38b0b47e704d3670f9a21c12ad126f890e21503083f34451fcbdad6022bc1
+# the overlay is committed in the clone, so each attack below starts from a clean tree
+# edit in the clone's target/include/sim_core.h (alias):
+#   + #define SIM_R42_POS x_um
+#   +     uint64_t r42_gap = wall >= s->last_wall_ns ? wall - s->last_wall_ns : 0;
+#   +     s->SIM_R42_POS += r42_gap == 21000000u;
+$ python3 -I -c '<wall_free_problems(sim_core.h)>'
+no problem
+rc=0
+$ make host-test   (with the edit)
+FAIL: test_every_fixture_at_every_clock
+host-test: FAIL (11 failures, 0 errors)
+rc=2
+$ (cd tests/host && python3 -m unittest test_sim_replay.TestWallGapSweep)   (with the edit)
+simd.S1: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S2-early: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S2: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S3: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-live-replay: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-live: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-replay1: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S4-replay2: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S5: plant fields differ from the perfect clock at 1 of 45 clocks
+simd.S6: plant fields differ from the perfect clock at 1 of 45 clocks
+t-motor.scn (no section): plant fields differ from the perfect clock at 1 of 45 clocks
+clocks that differ (first line): gap 21 ms: line 2
+rc=1
+$ make host-test   (the clone unedited)
+host-test: PASS (379 tests, 0 skipped)
+rc=0
+rc=0
+# Green (b): the guard still sees nothing (the limit), the sweep FAILs at the 21 ms gap for all 11 inputs.

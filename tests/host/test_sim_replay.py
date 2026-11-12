@@ -3,7 +3,9 @@ and R40): it compiles against the core headers of the T-02 run commits (git show
 section for the same input, with a perfect clock and with a run's recorded wall times. Against a committed acceptance
 run, its output equals the run's own section line for line."""
 
+import hashlib
 import os
+import random
 import re
 import subprocess
 import tempfile
@@ -99,6 +101,94 @@ class TestSimReplay(unittest.TestCase):
                            text=True, timeout=60)
         self.assertEqual(r.returncode, 2)
         self.assertIn("walls for", r.stderr)
+
+
+
+R39_RUN = os.path.join(REPO, "docs", "evidence", "T-02", "runs", "sim-20261112T184819Z")   # at 41c8e3d
+GAPS_MS = range(1, 41)
+SEEDS = range(1, 6)
+W0 = 1000000000
+
+
+def plant(lines):
+    """TRACE lines without wall_ns, and CONTACT lines (docs/trace-format.md's plant trace)."""
+    return [(" ".join(l.split()[:-1]) if l.startswith("TRACE ") else l) for l in lines
+            if l.startswith(("TRACE ", "CONTACT "))]
+
+
+class TestWallGapSweep(unittest.TestCase):
+    """Codex round 2, R2-01(b) (R42): no wall clock moves a plant field. Every fixture is replayed through the working
+    tree's core (sim_replay.c built against target/include) with tick gaps of 1, 2, ..., 40 ms and with 5 seeds of
+    jitter (each tick's gap uniform in 1..40 ms, in 1 us steps); every TRACE field but wall_ns and every CONTACT line
+    must equal the perfect-clock replay of the same input. The inputs: each simd section of the R39 acceptance run
+    (its fixture, hash-checked against the SCENARIO line, and its own WRITER/ACCEPT lines), and t-motor.scn, which no
+    section uses, with an empty accept log. This sees wall-time use at these clocks only."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls._t = tempfile.TemporaryDirectory()
+        cls.exe = os.path.join(cls._t.name, "sim_replay")
+        build(os.path.join(REPO, "target", "include"), cls.exe)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._t.cleanup()
+
+    def path(self, name, text):
+        p = os.path.join(self._t.name, name)
+        with open(p, "w", encoding="latin-1") as f:
+            f.write(text)
+        return p
+
+    def inputs(self):
+        with open(os.path.join(R39_RUN, "serial.log"), encoding="latin-1") as f:
+            text = f.read().replace("\r", "")
+        out = []
+        for name, body in re.findall(r"(?ms)^=== CRASHLAB BEGIN (simd\.\S+)\n(.*?)^=== CRASHLAB END \1 rc=0$", text):
+            lines = body.splitlines()
+            sc = dict(tok.split("=", 1) for tok in lines[0].split()[1:])
+            scn = os.path.join(FIXTURES, sc["file"])
+            with open(scn, "rb") as f:
+                self.assertEqual(hashlib.sha256(f.read()).hexdigest(), sc["sha256"], name)
+            alog = "".join(l + "\n" for l in lines if l.startswith(("WRITER ", "ACCEPT ")))
+            out.append((name, scn, alog, sum(1 for l in lines if l.startswith("TRACE "))))
+        with open(os.path.join(FIXTURES, "t-motor.scn"), encoding="latin-1") as f:
+            ticks = int(re.search(r"(?m)^ticks_total\s*[= ]\s*(\d+)", f.read()).group(1))
+        out.append(("t-motor.scn (no section)", os.path.join(FIXTURES, "t-motor.scn"), "", ticks + 1))
+        return out
+
+    def clocks(self, n):
+        for g in GAPS_MS:
+            yield "gap %d ms" % g, [W0 + k * g * 1000000 for k in range(n)]
+        for seed in SEEDS:
+            rnd, w, walls = random.Random(seed), W0, []
+            for k in range(n):
+                walls.append(w)
+                w += rnd.randint(1000, 40000) * 1000
+            yield "jitter seed %d" % seed, walls
+
+    def test_every_fixture_at_every_clock(self):
+        inputs = self.inputs()
+        used = {os.path.basename(scn) for _, scn, _, _ in inputs}
+        self.assertEqual(used, {f for f in os.listdir(FIXTURES) if f.endswith(".scn")})
+        self.assertEqual(len(inputs), 11)   # 10 sections and t-motor
+        for name, scn, alog, n in inputs:
+            with self.subTest(input=name):
+                log = self.path("in.log", alog)
+                r = subprocess.run([self.exe, scn, log, "-", "X"], capture_output=True, text=True, timeout=120)
+                want = plant(r.stdout.splitlines())
+                self.assertEqual(len([l for l in want if l.startswith("TRACE ")]), n, r.stderr)
+                bad = []
+                for clock, walls in self.clocks(n):
+                    wf = self.path("in.walls", "".join("%d\n" % w for w in walls))
+                    r = subprocess.run([self.exe, scn, log, wf, "X"], capture_output=True, text=True, timeout=120)
+                    got = plant(r.stdout.splitlines())
+                    if got != want:
+                        i = next((i for i, (a, b) in enumerate(zip(want, got)) if a != b), min(len(want), len(got)))
+                        bad.append("%s: line %d: perfect clock %r, this clock %r" % (
+                            clock, i + 1, want[i] if i < len(want) else "(none)", got[i] if i < len(got) else "(none)"))
+                self.assertEqual(bad, [], "%s: plant fields differ from the perfect clock at %d of %d clocks" % (
+                    name, len(bad), len(GAPS_MS) + len(SEEDS)))
 
 
 if __name__ == "__main__":

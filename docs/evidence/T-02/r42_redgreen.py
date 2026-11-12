@@ -238,6 +238,18 @@ def r2_01(c, tmp, kind):
     rc, out = sh([sys.executable, "-I", "-c", GUARD], c, tmp, show="python3 -I -c '<wall_free_problems(sim_core.h)>'")
     print(out.strip() + "\nrc=%d" % rc)
     host_test(c, tmp, "with the edit")
+    if os.path.exists(os.path.join(c, "tests", "host", "test_sim_replay.py")) and "TestWallGapSweep" in open(
+            os.path.join(c, "tests", "host", "test_sim_replay.py"), encoding="utf-8").read():
+        rc, out = sh([sys.executable, "-m", "unittest", "test_sim_replay.TestWallGapSweep"],
+                     os.path.join(c, "tests", "host"), tmp,
+                     show="(cd tests/host && python3 -m unittest test_sim_replay.TestWallGapSweep)   (with the edit)")
+        import re
+        flat = " ".join(out.split())
+        clocks = sorted(set(re.findall(r"(?:gap \d+ ms|jitter seed \d+): line \d+", flat)))
+        inputs = re.findall(r"((?:simd\.\S+|t-motor\.scn \(no section\)): plant fields differ from the perfect clock "
+                            r"at \d+ of \d+ clocks)", flat)
+        print("\n".join(sorted(set(inputs)) + ["clocks that differ (first line): " + ", ".join(clocks)]))
+        print("rc=%d" % rc)
     with open(core, "w", encoding="utf-8") as f:
         f.write(orig)
     host_test(c, tmp, "the clone unedited")

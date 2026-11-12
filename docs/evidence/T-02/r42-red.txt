@@ -117,3 +117,22 @@ host-test: PASS (376 tests, 0 skipped)
 rc=0
 rc=0
 # Red: the guard finds no problem and make host-test passes with Codex's statement in sim_note_wall.
+
+## R2-01(b): a disguise the guard does not see (a macro alias of x_um) survives make host-test at commit 4
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-01-alias base
+# fresh clone of HEAD ddc7b7c (base); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# edit in the clone's target/include/sim_core.h (alias):
+#   + #define SIM_R42_POS x_um
+#   +     uint64_t r42_gap = wall >= s->last_wall_ns ? wall - s->last_wall_ns : 0;
+#   +     s->SIM_R42_POS += r42_gap == 21000000u;
+$ python3 -I -c '<wall_free_problems(sim_core.h)>'
+no problem
+rc=0
+$ make host-test   (with the edit)
+host-test: PASS (378 tests, 0 skipped)
+rc=0
+$ make host-test   (the clone unedited)
+host-test: PASS (378 tests, 0 skipped)
+rc=0
+rc=0
+# Red: at ddc7b7c (the guard in), the alias edit passes the guard and make host-test (378 tests).
