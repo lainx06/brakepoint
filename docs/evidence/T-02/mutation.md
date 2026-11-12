@@ -61,3 +61,28 @@ Result: **13 of 13 mutants caught; none survives the suite.** Every run is `stat
   only replaces the checkout's absolute path with `.`). The unmutated `sim_test` equals R34 runs 21 and 22
   (`second-clone.md`).
 - Timing figures in these runs are in emulation (QEMU TCG), under the assumptions listed in `report.md`.
+
+## m14 (R36): half of L3 undone
+m14 (`mutants/m14.patch`) removes only `s->st.last_accept_tick = 0;` from `sim_writer_opened()`: a new writer's open
+resets `last_accept_ns` but keeps the previous writer's `last_accept_tick`. It is the gap the m13 note above found.
+
+**Red** (R36 5b, the current sim_test): `runs/sim-m14-20261112T161128Z`, `make sim MUTANT=m14` at `1091bea`,
+`status=COMPLETE`, `check-run` PASS, `simd` built as m14. `TESTS total=21 pass=20 fail=1 inconclusive=0`.
+- **T10 and T11 PASS**: as expected, the current tests don't see m14. The previous writer's last accept is at tick 0,
+  so a `last_accept_tick` that was kept reads the same as one that was reset.
+- **The one FAIL is S5, on timing, and not what R36 expected** ("m14 survives (no FAIL)"): `TEST S5 FAIL
+  fixed_priority_under_load ticks_later_than_5ms=1 10_tick_windows_over_105ms=1 max_lateness_us=7718
+  max_window_us=107792 leases_checked=11`. `PRIO_BREAK result=no-repro`.
+- In S5's trace, tick 494 started 17.718 ms after tick 493 (7.718 ms late), and the 10-tick window ending there is
+  107.793 ms (`s5-timing.txt`, recomputed from the committed trace; it agrees with sim_test's figures). At that point
+  the motor had been DISCONNECTED since tick 283; the last writer open in S5 was at tick 258. So the code m14 changes
+  (`sim_writer_opened()`) did not run in the 200 ticks before the late tick. The next tick (495) came 2.2 ms later,
+  back on the 10 ms grid (R33b).
+- Across the 16 sim runs so far, S5's longest tick gap was 10.786 to 13.476 ms in the other 15 and 17.718 ms in this
+  one (`s5-timing.txt`). Reading: a single emulation timing spike, not an effect of m14. That reading is UNVERIFIED;
+  nothing on the host was recorded at that moment.
+- m14 is therefore **not counted as caught** by this run: its only FAIL doesn't come from the change. The run stays
+  as the red evidence for T10/T11.
+
+Green (R36 5d): not run yet; stopped for the lead after this red run (plan section 10: a run that doesn't give the
+expected result is reported, and nothing is tuned).

@@ -1,0 +1,35 @@
+# S5 tick timing in every T-02 sim run so far (sandbox, from each committed serial.log; R36 red run included).
+# gap = wall_ns(k) - wall_ns(k-1); window = wall_ns(k) - wall_ns(k-10); S5's rules (R33a): gap - 10 ms <= 5 ms, window <= 105 ms.
+# $ for d in docs/evidence/T-02/runs/sim-*; do tr -d '\r' < $d/serial.log | awk <the script below>; done
+# awk -v n=RUN '/^=== CRASHLAB BEGIN simd.S5$/{s=1;next} /^=== CRASHLAB END/{s=0} s && /^TRACE /{w[$2]=$13; k=$2}
+#   END{for(i=1;i<=k;i++){g=w[i]-w[i-1]; if(g>maxg){maxg=g;mi=i}; if(g-10000000>5000000) c5++}
+#       for(i=10;i<=k;i++){x=w[i]-w[i-10]; if(x>mw){mw=x;wi=i}}
+#       printf "%-28s max_gap_ms=%.3f at tick %d  max_window_ms=%.3f ending tick %d  ticks_late_over_5ms=%d\n", n, maxg/1e6, mi, mw/1e6, wi, c5+0}'
+sim-20261112T153241Z         max_gap_ms=10.810 at tick 312  max_window_ms=100.766 ending tick 765  ticks_late_over_5ms=0
+sim-m1-20261112T150937Z      max_gap_ms=10.996 at tick 679  max_window_ms=100.970 ending tick 679  ticks_late_over_5ms=0
+sim-m10-20261112T152532Z     max_gap_ms=13.476 at tick 435  max_window_ms=103.128 ending tick 435  ticks_late_over_5ms=0
+sim-m11-20261112T152718Z     max_gap_ms=11.024 at tick 490  max_window_ms=100.849 ending tick 577  ticks_late_over_5ms=0
+sim-m12-20261112T152906Z     max_gap_ms=12.054 at tick 28  max_window_ms=101.869 ending tick 28  ticks_late_over_5ms=0
+sim-m13-20261112T153052Z     max_gap_ms=10.877 at tick 1  max_window_ms=101.312 ending tick 10  ticks_late_over_5ms=0
+sim-m14-20261112T161128Z     max_gap_ms=17.718 at tick 494  max_window_ms=107.793 ending tick 494  ticks_late_over_5ms=1
+sim-m2-20261112T151145Z      max_gap_ms=11.448 at tick 1  max_window_ms=101.305 ending tick 257  ticks_late_over_5ms=0
+sim-m3-20261112T151327Z      max_gap_ms=12.503 at tick 28  max_window_ms=102.322 ending tick 28  ticks_late_over_5ms=0
+sim-m4-20261112T151509Z      max_gap_ms=10.786 at tick 281  max_window_ms=101.205 ending tick 10  ticks_late_over_5ms=0
+sim-m5-20261112T151652Z      max_gap_ms=10.842 at tick 534  max_window_ms=101.038 ending tick 10  ticks_late_over_5ms=0
+sim-m6-20261112T151839Z      max_gap_ms=10.931 at tick 1  max_window_ms=100.896 ending tick 10  ticks_late_over_5ms=0
+sim-m7-20261112T152020Z      max_gap_ms=11.145 at tick 233  max_window_ms=101.167 ending tick 233  ticks_late_over_5ms=0
+sim-m8-20261112T152200Z      max_gap_ms=11.860 at tick 284  max_window_ms=101.579 ending tick 10  ticks_late_over_5ms=0
+sim-m9-20261112T152344Z      max_gap_ms=11.025 at tick 1  max_window_ms=100.939 ending tick 10  ticks_late_over_5ms=0
+
+# sim-m14-20261112T161128Z, simd.S5 around the late tick (TRACE fields: tick, state, wall_ns), and its last WRITER/ACCEPT lines:
+TRACE 490 DISCONNECTED 78005618843
+TRACE 491 DISCONNECTED 78015407787
+TRACE 492 DISCONNECTED 78025255296
+TRACE 493 DISCONNECTED 78035285115
+TRACE 494 DISCONNECTED 78053003160
+TRACE 495 DISCONNECTED 78055240705
+TRACE 496 DISCONNECTED 78065175029
+TRACE 497 DISCONNECTED 78075832899
+WRITER 258 open
+ACCEPT 258 1 500
+WRITER 283 close
