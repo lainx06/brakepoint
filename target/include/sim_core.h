@@ -5,9 +5,13 @@
  * Specs: docs/scenario-format.md (ticks, physics, contact, lidar), docs/device-contract.md (the motor),
  * docs/trace-format.md (the trace, the accept log, replay).
  *
- * Every function takes the wall time it should record (`now`, CLOCK_MONOTONIC ns) as an argument and never reads a
- * clock; wall times are recorded, never used by a rule (R31a). The caller serializes all calls (simd: one dispatch
- * thread, no locks).
+ * Wall time (R31a; Codex finding B-T02-03, ruling R39). The rules are the sim_rule_* functions and the helpers they
+ * call: they take no wall time and never read or write a wall field, so no decision can depend on one. Where a rule
+ * makes a record that carries a time, it marks what is to be stamped (stamp_state, stamp_accept, and the events from
+ * an index on). The wall side is sim_note_wall() (the gap, lateness and STALL records) and sim_stamp() (writes the
+ * time into those records); the public functions that take `now` or `wall` (CLOCK_MONOTONIC ns) are thin wrappers:
+ * the rule, then the stamp. No function reads a clock. tests/host/test_simd_source.py checks this split. The caller
+ * serializes all calls (simd: one dispatch thread, no locks).
  *
  * sim_test (target/tests/sim_test.c) must not include this file: it checks simd against the documents, not
  * against simd's own code (checked by tests/host/test_sim_core.py).
@@ -50,6 +54,9 @@ struct sim_tick_rec {
 
 enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3 };
 
+/* What sim_stamp() writes into last_accept_ns after a rule (B-T02-03): nothing, the time now, or 0. */
+enum sim_accept_stamp { SIM_STAMP_KEEP = 0, SIM_STAMP_NOW = 1, SIM_STAMP_CLEAR = 2 };
+
 /* A WRITER or ACCEPT record (also the form of an accept-log entry). */
 struct sim_trev {
     uint64_t tick;
@@ -91,6 +98,8 @@ struct sim {
     int replay_failed;
     char replay_err[200];
     int done;
+    uint8_t stamp_state;             /* a rule changed the motor state: last_state_change_ns gets the stamp */
+    uint8_t stamp_accept;            /* enum sim_accept_stamp: what last_accept_ns gets */
 };
 
 static inline const char *sim_state_name(uint32_t s)
@@ -187,10 +196,11 @@ static inline uint32_t sim_true_range_mm(int present, int64_t x_um, int64_t p_um
     return SIM_LIDAR_MAX_MM;
 }
 
-/* ---- motor (docs/device-contract.md) ---------------------------------------------------------------------- */
+/* ---- motor rules (docs/device-contract.md) ---------------------------------------------------------------- */
 
-/* Motor events and trace records stop once the run is over (R33d): nothing at or after the end is recorded. */
-static inline void sim_record(struct sim *s, uint64_t now, uint32_t type, uint32_t seq, uint32_t reason)
+/* Motor events and trace records stop once the run is over (R33d): nothing at or after the end is recorded. The
+ * event's time is written by sim_stamp() after the rule that made it (B-T02-03). */
+static inline void sim_record(struct sim *s, uint32_t type, uint32_t seq, uint32_t reason)
 {
     struct sim_motor_event *e = &s->evlog.ev[s->evlog.total % SIM_MOTOR_EVENT_RING];
 
@@ -198,7 +208,6 @@ static inline void sim_record(struct sim *s, uint64_t now, uint32_t type, uint32
         return;
     }
 
-    e->t_ns = now;
     e->tick = s->tick;
     e->type = type;
     e->seq = seq;
@@ -207,12 +216,12 @@ static inline void sim_record(struct sim *s, uint64_t now, uint32_t type, uint32
     s->evlog.total++;
 }
 
-static inline void sim_set_state(struct sim *s, uint32_t state, uint64_t now)
+static inline void sim_set_state(struct sim *s, uint32_t state)
 {
     if (s->st.state != state) {
         s->st.state = state;
-        s->st.last_state_change_ns = now;
         s->st.last_state_change_tick = s->tick;
+        s->stamp_state = 1;
     }
 }
 
@@ -246,87 +255,143 @@ static inline int sim_writer_can_open(const struct sim *s, int from_replay)
 }
 
 /* A writer opened (R5; L3: the lease fields are cleared, ruling R32 Q1). */
-static inline void sim_writer_opened(struct sim *s, uint64_t now)
+static inline void sim_rule_writer_opened(struct sim *s)
 {
     s->st.writer_connected = 1;
     s->st.commanded_velocity_mm_s = 0;
     s->st.last_accepted_seq = 0;
     s->st.last_reject_reason = SIM_MOTOR_REASON_NONE;
-    s->st.last_accept_ns = 0;
     s->st.last_accept_tick = 0;
-    sim_set_state(s, SIM_MOTOR_IDLE, now);
-    sim_record(s, now, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
+    s->stamp_accept = SIM_STAMP_CLEAR;
+    sim_set_state(s, SIM_MOTOR_IDLE);
+    sim_record(s, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
     sim_trace_event(s, SIM_TR_OPEN, 0, 0);
 }
 
 /* The writer closed or died. */
-static inline void sim_writer_closed(struct sim *s, uint64_t now)
+static inline void sim_rule_writer_closed(struct sim *s)
 {
     s->st.writer_connected = 0;
     s->st.commanded_velocity_mm_s = 0;
     s->st.disconnected++;
-    sim_set_state(s, SIM_MOTOR_DISCONNECTED, now);
-    sim_record(s, now, SIM_MOTOR_EV_DISCONNECTED, 0, 0);
+    sim_set_state(s, SIM_MOTOR_DISCONNECTED);
+    sim_record(s, SIM_MOTOR_EV_DISCONNECTED, 0, 0);
     sim_trace_event(s, SIM_TR_CLOSE, 0, 0);
 }
 
-static inline int sim_reject(struct sim *s, uint32_t reason, uint32_t seq, int err, uint64_t now)
+static inline int sim_reject(struct sim *s, uint32_t reason, uint32_t seq, int err)
 {
     s->st.rejected++;
     s->st.last_reject_reason = reason;
-    sim_record(s, now, SIM_MOTOR_EV_REJECT, seq, reason);
+    sim_record(s, SIM_MOTOR_EV_REJECT, seq, reason);
     return err;
 }
 
 /* Validation steps 1-2, before the payload is read: 0 to go on, or the errno of the rejection (seq 0, F5). */
-static inline int sim_cmd_precheck(struct sim *s, size_t nbytes, uint64_t now)
+static inline int sim_rule_cmd_precheck(struct sim *s, size_t nbytes)
 {
     if (s->st.state == SIM_MOTOR_EXPIRED) {
-        return sim_reject(s, SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT, now);
+        return sim_reject(s, SIM_MOTOR_REASON_EXPIRED, 0, ETIMEDOUT);
     }
     if (nbytes != sizeof(struct sim_motor_cmd)) {
-        return sim_reject(s, SIM_MOTOR_REASON_SIZE, 0, EMSGSIZE, now);
+        return sim_reject(s, SIM_MOTOR_REASON_SIZE, 0, EMSGSIZE);
     }
     return 0;
 }
 
 /* Validation steps 3-6 on the payload, then acceptance: 0 (accepted) or the errno of the rejection. */
-static inline int sim_cmd_apply(struct sim *s, const struct sim_motor_cmd *c, uint64_t now)
+static inline int sim_rule_cmd_apply(struct sim *s, const struct sim_motor_cmd *c)
 {
     if (c->magic != SIM_MOTOR_MAGIC) {
-        return sim_reject(s, SIM_MOTOR_REASON_MAGIC, c->seq, EPROTO, now);
+        return sim_reject(s, SIM_MOTOR_REASON_MAGIC, c->seq, EPROTO);
     }
     if (c->version != SIM_MOTOR_VERSION) {
-        return sim_reject(s, SIM_MOTOR_REASON_VERSION, c->seq, EPROTO, now);
+        return sim_reject(s, SIM_MOTOR_REASON_VERSION, c->seq, EPROTO);
     }
     if (c->velocity_mm_s > SIM_MOTOR_VMAX_MM_S || c->velocity_mm_s < -SIM_MOTOR_VMAX_MM_S) {
-        return sim_reject(s, SIM_MOTOR_REASON_VELOCITY, c->seq, EINVAL, now);
+        return sim_reject(s, SIM_MOTOR_REASON_VELOCITY, c->seq, EINVAL);
     }
     if (c->seq <= s->st.last_accepted_seq) {
-        return sim_reject(s, SIM_MOTOR_REASON_SEQ, c->seq, EINVAL, now);
+        return sim_reject(s, SIM_MOTOR_REASON_SEQ, c->seq, EINVAL);
     }
     s->st.commanded_velocity_mm_s = c->velocity_mm_s;
     s->st.last_accepted_seq = c->seq;
-    s->st.last_accept_ns = now;
     s->st.last_accept_tick = s->tick;
+    s->stamp_accept = SIM_STAMP_NOW;
     s->st.accepted++;
-    sim_set_state(s, SIM_MOTOR_OK, now);
-    sim_record(s, now, SIM_MOTOR_EV_ACCEPT, c->seq, 0);
+    sim_set_state(s, SIM_MOTOR_OK);
+    sim_record(s, SIM_MOTOR_EV_ACCEPT, c->seq, 0);
     sim_trace_event(s, SIM_TR_ACCEPT, c->seq, c->velocity_mm_s);
     return 0;
 }
 
 /* The lease check at the start of a tick: 1 if the lease ran out now. */
-static inline int sim_lease_check(struct sim *s, uint64_t now)
+static inline int sim_rule_lease(struct sim *s)
 {
     if (s->st.state == SIM_MOTOR_OK && s->tick - s->st.last_accept_tick >= SIM_MOTOR_LEASE_TICKS) {
         s->st.commanded_velocity_mm_s = 0;
         s->st.expired++;
-        sim_set_state(s, SIM_MOTOR_EXPIRED, now);
-        sim_record(s, now, SIM_MOTOR_EV_EXPIRED, 0, 0);
+        sim_set_state(s, SIM_MOTOR_EXPIRED);
+        sim_record(s, SIM_MOTOR_EV_EXPIRED, 0, 0);
         return 1;
     }
     return 0;
+}
+
+/* ---- wall time, stamped into records only (R31a, B-T02-03) --------------------------------------------------- */
+
+/* Write `now` into what the rules just recorded: the events from index ev0 on, the state change, the accept time
+ * (set to now, or cleared to 0 by an open: the last rule wins). */
+static inline void sim_stamp(struct sim *s, uint64_t now, uint64_t ev0)
+{
+    for (uint64_t i = ev0; i < s->evlog.total; i++) {
+        s->evlog.ev[i % SIM_MOTOR_EVENT_RING].t_ns = now;
+    }
+    if (s->stamp_state) {
+        s->st.last_state_change_ns = now;
+    }
+    if (s->stamp_accept == SIM_STAMP_NOW) {
+        s->st.last_accept_ns = now;
+    } else if (s->stamp_accept == SIM_STAMP_CLEAR) {
+        s->st.last_accept_ns = 0;
+    }
+    s->stamp_state = 0;
+    s->stamp_accept = SIM_STAMP_KEEP;
+}
+
+/* The motor operations simd's handlers call, at wall time `now`: the rule, then the stamp. */
+static inline void sim_writer_opened(struct sim *s, uint64_t now)
+{
+    uint64_t ev0 = s->evlog.total;
+
+    sim_rule_writer_opened(s);
+    sim_stamp(s, now, ev0);
+}
+
+static inline void sim_writer_closed(struct sim *s, uint64_t now)
+{
+    uint64_t ev0 = s->evlog.total;
+
+    sim_rule_writer_closed(s);
+    sim_stamp(s, now, ev0);
+}
+
+static inline int sim_cmd_precheck(struct sim *s, size_t nbytes, uint64_t now)
+{
+    uint64_t ev0 = s->evlog.total;
+    int r = sim_rule_cmd_precheck(s, nbytes);
+
+    sim_stamp(s, now, ev0);
+    return r;
+}
+
+static inline int sim_cmd_apply(struct sim *s, const struct sim_motor_cmd *c, uint64_t now)
+{
+    uint64_t ev0 = s->evlog.total;
+    int r = sim_rule_cmd_apply(s, c);
+
+    sim_stamp(s, now, ev0);
+    return r;
 }
 
 static inline void sim_status_copy(const struct sim *s, struct sim_motor_status *out)
@@ -377,9 +442,10 @@ static inline uint64_t sim_next_deadline(uint64_t prev_deadline, uint64_t now)
 
 /* ---- ticks (docs/scenario-format.md, "Ticks") ------------------------------------------------------------- */
 
-/* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record. A contact at tick k keeps v_k
- * (the v that moved the robot there); sim_tick holds v = 0 from tick k+1 on (R33g). */
-static inline void sim_sample(struct sim *s, uint64_t wall)
+/* Steps 4-6 for the current tick: contact, the lidar measurement, the TRACE record (its wall_ns is stamped by the
+ * caller). A contact at tick k keeps v_k (the v that moved the robot there); sim_rule_tick holds v = 0 from tick
+ * k+1 on (R33g). */
+static inline void sim_rule_sample(struct sim *s)
 {
     uint64_t k = s->tick;
     uint64_t lat = s->sc.lidar_latency_ticks;
@@ -392,7 +458,6 @@ static inline void sim_sample(struct sim *s, uint64_t wall)
     }
     r->x_um = s->x_um;
     r->v_um_s = s->v_um_s;
-    r->wall_ns = wall;
     r->cmd_mm_s = s->st.commanded_velocity_mm_s;
     r->state = (uint8_t)s->st.state;
     r->person = (uint8_t)present;
@@ -409,8 +474,8 @@ static inline void sim_sample(struct sim *s, uint64_t wall)
     }
 }
 
-/* Step 7: apply the accept log's entries for the current tick, through the live code paths. */
-static inline void sim_replay_step(struct sim *s, uint64_t now)
+/* Step 7: apply the accept log's entries for the current tick, through the live rules. */
+static inline void sim_rule_replay(struct sim *s)
 {
     while (!s->replay_failed && s->rp_next < s->nrp && s->rp[s->rp_next].tick == s->tick) {
         const struct sim_trev *e = &s->rp[s->rp_next++];
@@ -419,11 +484,11 @@ static inline void sim_replay_step(struct sim *s, uint64_t now)
         if (e->kind == SIM_TR_OPEN) {
             r = sim_writer_can_open(s, 1);
             if (r == 0) {
-                sim_writer_opened(s, now);
+                sim_rule_writer_opened(s);
             }
         } else if (e->kind == SIM_TR_CLOSE) {
             if (s->st.writer_connected) {
-                sim_writer_closed(s, now);
+                sim_rule_writer_closed(s);
             } else {
                 r = EBADF;
             }
@@ -432,9 +497,9 @@ static inline void sim_replay_step(struct sim *s, uint64_t now)
         } else {
             struct sim_motor_cmd c = { SIM_MOTOR_MAGIC, SIM_MOTOR_VERSION, e->seq, e->v_mm_s };
 
-            r = sim_cmd_precheck(s, sizeof c, now);
+            r = sim_rule_cmd_precheck(s, sizeof c);
             if (r == 0) {
-                r = sim_cmd_apply(s, &c, now);
+                r = sim_rule_cmd_apply(s, &c);
             }
         }
         if (r != 0) {
@@ -467,39 +532,20 @@ static inline void sim_init(struct sim *s, const struct sim_scenario *sc, uint32
     s->nrp = nrp;
 }
 
-/* Tick 0, at the wall time the timer was armed: its TRACE record, then the tick-0 replay entries. */
-static inline void sim_start(struct sim *s, uint64_t wall0)
+/* Tick 0's rules: its TRACE record, then the tick-0 replay entries. */
+static inline void sim_rule_start(struct sim *s)
 {
-    s->last_wall_ns = wall0;
-    sim_sample(s, wall0);
-    sim_replay_step(s, wall0);
+    sim_rule_sample(s);
+    sim_rule_replay(s);
 }
 
-/* Start the next tick at wall time `wall` (steps 1-8). Returns 1 when the run is over. */
-static inline int sim_tick(struct sim *s, uint64_t wall)
+/* The rules of the next tick (steps 1-8; no wall time). Returns 1 when the run is over. */
+static inline int sim_rule_tick(struct sim *s)
 {
-    uint64_t gap;
     int64_t target;
 
-    if (s->done) {
-        return 1;
-    }
     s->tick++;
-    gap = wall >= s->last_wall_ns ? wall - s->last_wall_ns : 0;
-    if (s->tick == 1 || (int64_t)gap - (int64_t)SIM_TICK_NS > s->max_lateness_ns) {
-        s->max_lateness_ns = (int64_t)gap - (int64_t)SIM_TICK_NS;
-    }
-    if (gap > SIM_STALL_NS) {
-        if (s->nstall < s->stall_cap) {
-            s->stalls[s->nstall].tick = s->tick;
-            s->stalls[s->nstall].gap_ns = gap;
-            s->nstall++;
-        } else {
-            s->lost++;
-        }
-    }
-    s->last_wall_ns = wall;
-    sim_lease_check(s, wall);
+    sim_rule_lease(s);
     target = s->st.state == SIM_MOTOR_OK ? (int64_t)s->st.commanded_velocity_mm_s * 1000 : 0;
     if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g) */
         s->v_um_s = 0;
@@ -508,12 +554,62 @@ static inline int sim_tick(struct sim *s, uint64_t wall)
                                       (int64_t)s->sc.brake_mm_s2 * 10);
         s->x_um += s->v_um_s / 100;
     }
-    sim_sample(s, wall);
-    sim_replay_step(s, wall);
+    sim_rule_sample(s);
+    sim_rule_replay(s);
     if (s->tick >= s->sc.ticks_total) {
         s->done = 1;
     }
     return s->done;
+}
+
+/* Records only, for the tick about to start (k = tick + 1): the gap since the last tick began, max_lateness_ns and
+ * a STALL record. No rule reads any of them. */
+static inline void sim_note_wall(struct sim *s, uint64_t wall)
+{
+    uint64_t k = s->tick + 1;
+    uint64_t gap = wall >= s->last_wall_ns ? wall - s->last_wall_ns : 0;
+
+    if (k == 1 || (int64_t)gap - (int64_t)SIM_TICK_NS > s->max_lateness_ns) {
+        s->max_lateness_ns = (int64_t)gap - (int64_t)SIM_TICK_NS;
+    }
+    if (gap > SIM_STALL_NS) {
+        if (s->nstall < s->stall_cap) {
+            s->stalls[s->nstall].tick = k;
+            s->stalls[s->nstall].gap_ns = gap;
+            s->nstall++;
+        } else {
+            s->lost++;
+        }
+    }
+    s->last_wall_ns = wall;
+}
+
+/* Tick 0, at the wall time the timer was armed. */
+static inline void sim_start(struct sim *s, uint64_t wall0)
+{
+    uint64_t ev0 = s->evlog.total;
+
+    s->last_wall_ns = wall0;
+    sim_rule_start(s);
+    s->rec[s->tick].wall_ns = wall0;
+    sim_stamp(s, wall0, ev0);
+}
+
+/* Start the next tick at wall time `wall`: note the wall time, run the tick's rules, stamp their records. Returns 1
+ * when the run is over. */
+static inline int sim_tick(struct sim *s, uint64_t wall)
+{
+    uint64_t ev0 = s->evlog.total;
+    int over;
+
+    if (s->done) {
+        return 1;
+    }
+    sim_note_wall(s, wall);
+    over = sim_rule_tick(s);
+    s->rec[s->tick].wall_ns = wall;
+    sim_stamp(s, wall, ev0);
+    return over;
 }
 
 static inline int sim_complete(const struct sim *s)

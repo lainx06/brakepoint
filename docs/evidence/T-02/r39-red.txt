@@ -21,3 +21,22 @@ FAIL: test_reads_stall_and_contact_lines (test_fixtures.TestTraceReader.test_rea
 [exited with code 0]
 # Red: h1 survives (host-test PASS, as Codex reported). h2 is already caught today, incidentally, by
 # test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines: it has no survive-red; recorded, not hidden.
+
+## B-T02-03 (commits 4, 5) part 1: Codex's wall-time edit against the host tests as at 2be857b (before the wall-free core)
+$ git clone -q . $TMPDIR/b03red && cd $TMPDIR/b03red; (the edit below, uncommitted); make host-test
+2be857b T-02: footprint edge tests and host-only mutants h1/h2 (B-T02-05)
+== Codex's B-T02-03 edit (uncommitted):
+-        s->x_um += s->v_um_s / 100;
++        s->x_um += s->v_um_s / 100 + ((gap > 20000000u && gap < SIM_STALL_NS && s->v_um_s != 0) ? 1 : 0);
+make host-test rc=0 -> host-test: PASS (337 tests, 0 skipped)
+# Red: the wall-dependent plant survives make host-test.
+
+## B-T02-03 part 2: the same edit in the working tree, and s5-plant-check.sh as it was when Codex ran it (a clean clone at a288d60;
+## at 2be857b the old script refuses every run instead, because commit 3 changed sim_host.c after the runs' commits)
+$ git clone -q . $TMPDIR/b03red2 && cd $TMPDIR/b03red2 && git checkout -q a288d60; (the edit, uncommitted); docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T162255Z
+core: target/include at a288d60; sim_host.c sha256 e184b5659fd7f7c0
+EQUAL  sim-20261112T162255Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=437848a23bd0fe83 replay=437848a23bd0fe83
+s5 plant check: runs=1 equal=1 differ=0
+$ sha256sum < build/s5-plant/sim-20261112T162255Z/target/include/sim_core.h; git show 7f579c5:target/include/sim_core.h | sha256sum
+compiled sim_core.h sha256: 1808afb05b564241 (the working-tree edit); the run commit's blob: 8530a0d943908d5f
+# Red: the script compiled the edited working-tree header and still printed core=unpatched and EQUAL.

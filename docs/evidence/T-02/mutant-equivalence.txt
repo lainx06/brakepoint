@@ -1,0 +1,90 @@
+# T-02 R39, B-T02-03: the wall-free core behaves as the old one (2be857b, whose sim_core.h is 7f579c5's), and each mutant
+# patch on the new core as its old version on the old core (sandbox, before commit 4; NEW = the working tree's target/include,
+# committed unchanged in commit 4). Tool: docs/evidence/T-02/core_equivalence.py (corpora A, B, C in its docstring).
+# m11 changes target/sim/simd.c only: its core is the unpatched one, covered by the first block.
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include
+old=git:2be857b new=target/include
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m1.patch --new-patch docs/evidence/T-02/mutants/m1.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m1.patch new=target/include + docs/evidence/T-02/mutants/m1.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m2.patch --new-patch docs/evidence/T-02/mutants/m2.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m2.patch new=target/include + docs/evidence/T-02/mutants/m2.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m3.patch --new-patch docs/evidence/T-02/mutants/m3.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m3.patch new=target/include + docs/evidence/T-02/mutants/m3.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m4.patch --new-patch docs/evidence/T-02/mutants/m4.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m4.patch new=target/include + docs/evidence/T-02/mutants/m4.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m5.patch --new-patch docs/evidence/T-02/mutants/m5.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m5.patch new=target/include + docs/evidence/T-02/mutants/m5.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m6.patch --new-patch docs/evidence/T-02/mutants/m6.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m6.patch new=target/include + docs/evidence/T-02/mutants/m6.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m7.patch --new-patch docs/evidence/T-02/mutants/m7.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m7.patch new=target/include + docs/evidence/T-02/mutants/m7.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m8.patch --new-patch docs/evidence/T-02/mutants/m8.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m8.patch new=target/include + docs/evidence/T-02/mutants/m8.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m9.patch --new-patch docs/evidence/T-02/mutants/m9.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m9.patch new=target/include + docs/evidence/T-02/mutants/m9.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m10.patch --new-patch docs/evidence/T-02/mutants/m10.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m10.patch new=target/include + docs/evidence/T-02/mutants/m10.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m12.patch --new-patch docs/evidence/T-02/mutants/m12.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m12.patch new=target/include + docs/evidence/T-02/mutants/m12.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m13.patch --new-patch docs/evidence/T-02/mutants/m13.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m13.patch new=target/include + docs/evidence/T-02/mutants/m13.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+$ python3 -I docs/evidence/T-02/core_equivalence.py git:2be857b target/include --old-patch git:2be857b:docs/evidence/T-02/mutants/m14.patch --new-patch docs/evidence/T-02/mutants/m14.patch
+old=git:2be857b + git:2be857b:docs/evidence/T-02/mutants/m14.patch new=target/include + docs/evidence/T-02/mutants/m14.patch
+cases: A=322 (sections of the committed sim runs, recorded walls and perfect clock) B=7 (fixtures) C=400 (random scripts, seed 39)
+core equivalence: IDENTICAL (0 of 729 cases differ)
+rc=0
+
+# NEW target/include/sim_core.h compared above: sha256 d493af8c2ad404182abacb1163bc5c0aa48a1548d7be3b087cef88817ed5b6a6

@@ -1,14 +1,14 @@
 m3: seq check off (R13 m3, ported to simd)
-Applied by `make sim MUTANT=m3` to a copy of a clean target/ in build/mutants/m3 (R16).
+Applied by `make sim MUTANT=m3` to a copy of a clean target/ in build/mutants/m3 (R16). Regenerated for the wall-free core (R39, B-T02-03): the same meaning.
 
 --- a/target/include/sim_core.h
 +++ b/target/include/sim_core.h
-@@ -302,7 +302,7 @@
+@@ -311,7 +311,7 @@
      if (c->velocity_mm_s > SIM_MOTOR_VMAX_MM_S || c->velocity_mm_s < -SIM_MOTOR_VMAX_MM_S) {
-         return sim_reject(s, SIM_MOTOR_REASON_VELOCITY, c->seq, EINVAL, now);
+         return sim_reject(s, SIM_MOTOR_REASON_VELOCITY, c->seq, EINVAL);
      }
 -    if (c->seq <= s->st.last_accepted_seq) {
 +    if (0 && c->seq <= s->st.last_accepted_seq) {
-         return sim_reject(s, SIM_MOTOR_REASON_SEQ, c->seq, EINVAL, now);
+         return sim_reject(s, SIM_MOTOR_REASON_SEQ, c->seq, EINVAL);
      }
      s->st.commanded_velocity_mm_s = c->velocity_mm_s;

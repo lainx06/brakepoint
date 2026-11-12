@@ -1,10 +1,10 @@
 m8: lidar latency off by one: a read during tick k reports tick k - L - 1 (T-02)
-Applied by `make sim MUTANT=m8` to a copy of a clean target/ in build/mutants/m8 (R16).
+Applied by `make sim MUTANT=m8` to a copy of a clean target/ in build/mutants/m8 (R16). Regenerated for the wall-free core (R39, B-T02-03): the same meaning.
 
 --- a/target/include/sim_core.h
 +++ b/target/include/sim_core.h
-@@ -382,7 +382,7 @@
- static inline void sim_sample(struct sim *s, uint64_t wall)
+@@ -448,7 +448,7 @@
+ static inline void sim_rule_sample(struct sim *s)
  {
      uint64_t k = s->tick;
 -    uint64_t lat = s->sc.lidar_latency_ticks;

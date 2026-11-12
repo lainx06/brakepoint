@@ -1,13 +1,13 @@
 m14: half of L3 undone: a new writer's open resets last_accept_ns but keeps the previous writer's last_accept_tick (R36)
-Applied by `make sim MUTANT=m14` to a copy of a clean target/ in build/mutants/m14 (R16).
+Applied by `make sim MUTANT=m14` to a copy of a clean target/ in build/mutants/m14 (R16). Regenerated for the wall-free core (R39, B-T02-03): the same meaning.
 
 --- a/target/include/sim_core.h
 +++ b/target/include/sim_core.h
-@@ -253,7 +253,6 @@
+@@ -261,7 +261,6 @@
+     s->st.commanded_velocity_mm_s = 0;
      s->st.last_accepted_seq = 0;
      s->st.last_reject_reason = SIM_MOTOR_REASON_NONE;
-     s->st.last_accept_ns = 0;
 -    s->st.last_accept_tick = 0;
-     sim_set_state(s, SIM_MOTOR_IDLE, now);
-     sim_record(s, now, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
-     sim_trace_event(s, SIM_TR_OPEN, 0, 0);
+     s->stamp_accept = SIM_STAMP_CLEAR;
+     sim_set_state(s, SIM_MOTOR_IDLE);
+     sim_record(s, SIM_MOTOR_EV_WRITER_OPEN, 0, 0);
