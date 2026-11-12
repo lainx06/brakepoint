@@ -60,3 +60,4 @@
 - 2026-11-10 (T-01b): serial logs keep CRLF line ends; strip the trailing \r before matching lines.
 - 2026-11-10 (T-01b): acceptance scripts must check the runs the card names, not count every folder; the owner adds a card-close run.
 - A test that checks a field is reset must first make the old value nonzero (T-02 m13/m14).
+- A timing FAIL in a mutant run is a catch only if it comes from what the mutant changed; in emulation one late tick can exceed a limit (T-02 S5).
