@@ -62,3 +62,4 @@
 - A test that checks a field is reset must first make the old value nonzero (T-02 m13/m14).
 - A timing FAIL in a mutant run is a catch only if it comes from what the mutant changed; in emulation one late tick can exceed a limit (T-02 S5).
 - Counts in a report come from a listing made for that report (ls | wc -l), never from memory.
+- A script that hunts weak tests must recognise every assertion form; check its count against the test runner's total (T-02 R41).
