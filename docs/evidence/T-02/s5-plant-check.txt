@@ -1,24 +1,200 @@
 $ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-*
-core: target/include at d3d1539; sim_host.c sha256 e184b5659fd7f7c0
-scenario: target/tests/fixtures/s5.scn sha256 29d6d5fd45a02d6af1bf16e3491fc47ed2f37e8d2f146ed81ab3aedea472ec95
-EQUAL  sim-20261112T153241Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=98c443fd726f0afb replay=98c443fd726f0afb; longest tick gap in the run: 10.810 ms at tick 312; longest while moving: 10.735 ms at tick 31
-EQUAL  sim-20261112T162255Z: mutant=none core=unpatched; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=437848a23bd0fe83 replay=437848a23bd0fe83; longest tick gap in the run: 10.752 ms at tick 292; longest while moving: 10.676 ms at tick 11
-EQUAL  sim-m1-20261112T150937Z: mutant=m1 core=m1 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=11 replay=11; plant sha256 run=42dc0fe59bf62a68 replay=42dc0fe59bf62a68; longest tick gap in the run: 10.996 ms at tick 679; longest while moving: 10.996 ms at tick 679
-DIFFER  sim-m10-20261112T152532Z: mutant=m10 core=m10 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=ad5c7ee23b3831e4 replay=368e3b6d55577edd; longest tick gap in the run: 13.476 ms at tick 435; longest while moving: 10.750 ms at tick 112
-EQUAL  sim-m11-20261112T152718Z: mutant=m11 core=unpatched (m11 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c55e7af84d444af7 replay=c55e7af84d444af7; longest tick gap in the run: 11.024 ms at tick 490; longest while moving: 10.833 ms at tick 271
-EQUAL  sim-m12-20261112T152906Z: mutant=m12 core=m12 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 12.054 ms at tick 28; longest while moving: 10.695 ms at tick 106
-EQUAL  sim-m13-20261112T153052Z: mutant=m13 core=m13 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=44b4362d1671d203 replay=44b4362d1671d203; longest tick gap in the run: 10.877 ms at tick 1; longest while moving: 10.788 ms at tick 31
-EQUAL  sim-m13-20261112T165222Z: mutant=m13 core=m13 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=4782602ee33f745c replay=4782602ee33f745c; longest tick gap in the run: 12.638 ms at tick 258; longest while moving: 10.744 ms at tick 31
-EQUAL  sim-m14-20261112T161128Z: mutant=m14 core=m14 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 17.718 ms at tick 494; longest while moving: 10.736 ms at tick 159
-EQUAL  sim-m14-20261112T162108Z: mutant=m14 core=m14 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=26fd77a6c432eb88 replay=26fd77a6c432eb88; longest tick gap in the run: 11.978 ms at tick 105; longest while moving: 10.734 ms at tick 219
-EQUAL  sim-m2-20261112T151145Z: mutant=m2 core=m2 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=e2720a94e7b61cc5 replay=e2720a94e7b61cc5; longest tick gap in the run: 11.448 ms at tick 1; longest while moving: 10.757 ms at tick 82
-EQUAL  sim-m3-20261112T151327Z: mutant=m3 core=m3 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=7ca33a429c72f4e4 replay=7ca33a429c72f4e4; longest tick gap in the run: 12.503 ms at tick 28; longest while moving: 10.689 ms at tick 66
-EQUAL  sim-m4-20261112T151509Z: mutant=m4 core=m4 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=1b85ae325cddaf64 replay=1b85ae325cddaf64; longest tick gap in the run: 10.786 ms at tick 281; longest while moving: 10.722 ms at tick 4
-EQUAL  sim-m5-20261112T151652Z: mutant=m5 core=m5 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=337e2ac5c3f73bdd replay=337e2ac5c3f73bdd; longest tick gap in the run: 10.842 ms at tick 534; longest while moving: 10.817 ms at tick 184
-EQUAL  sim-m6-20261112T151839Z: mutant=m6 core=m6 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=6a08ba02359dd8e2 replay=6a08ba02359dd8e2; longest tick gap in the run: 10.931 ms at tick 1; longest while moving: 10.768 ms at tick 38
-EQUAL  sim-m7-20261112T152020Z: mutant=m7 core=m7 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=efb42054b7f02c7f replay=efb42054b7f02c7f; longest tick gap in the run: 11.145 ms at tick 233; longest while moving: 10.787 ms at tick 260
-EQUAL  sim-m8-20261112T152200Z: mutant=m8 core=m8 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c72fd248e03f995b replay=c72fd248e03f995b; longest tick gap in the run: 11.860 ms at tick 284; longest while moving: 10.781 ms at tick 219
-EQUAL  sim-m9-20261112T152344Z: mutant=m9 core=m9 patch applied; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=abd15b7f7b84f2a7 replay=abd15b7f7b84f2a7; longest tick gap in the run: 11.025 ms at tick 1; longest while moving: 10.668 ms at tick 132
+EQUAL  sim-20261112T153241Z: mutant=none core=2eaa949:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=98c443fd726f0afb replay=98c443fd726f0afb; longest tick gap in the run: 10.810 ms at tick 312; longest while moving: 10.735 ms at tick 31
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+EQUAL  sim-20261112T162255Z: mutant=none core=7f579c5:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=437848a23bd0fe83 replay=437848a23bd0fe83; longest tick gap in the run: 10.752 ms at tick 292; longest while moving: 10.676 ms at tick 11
+  target/include/fc_common.h at 7f579c5: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 7f579c5: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 7f579c5: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 7f579c5: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 7f579c5: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 7f579c5: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 7f579c5: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 7f579c5: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 7f579c5: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+EQUAL  sim-m1-20261112T150937Z: mutant=m1 core=2eaa949:target/include + m1; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=11 replay=11; plant sha256 run=42dc0fe59bf62a68 replay=42dc0fe59bf62a68; longest tick gap in the run: 10.996 ms at tick 679; longest while moving: 10.996 ms at tick 679
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m1.patch at 2eaa949: blob ff8cca3d9b27 sha256 29ad01ef21719b69
+DIFFER  sim-m10-20261112T152532Z: mutant=m10 core=2eaa949:target/include + m10; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=ad5c7ee23b3831e4 replay=368e3b6d55577edd; longest tick gap in the run: 13.476 ms at tick 435; longest while moving: 10.750 ms at tick 112
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m10.patch at 2eaa949: blob 17a3e7519300 sha256 e7e63c265aea83f5
+EQUAL  sim-m11-20261112T152718Z: mutant=m11 core=2eaa949:target/include (unpatched: m11 changes target/sim/simd.c only); replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c55e7af84d444af7 replay=c55e7af84d444af7; longest tick gap in the run: 11.024 ms at tick 490; longest while moving: 10.833 ms at tick 271
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m11.patch at 2eaa949: blob ea5236bab58c sha256 b706a9587af74ae6
+EQUAL  sim-m12-20261112T152906Z: mutant=m12 core=2eaa949:target/include + m12; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 12.054 ms at tick 28; longest while moving: 10.695 ms at tick 106
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m12.patch at 2eaa949: blob a4daf69c3838 sha256 9165f468f1aa811e
+EQUAL  sim-m13-20261112T153052Z: mutant=m13 core=2eaa949:target/include + m13; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=44b4362d1671d203 replay=44b4362d1671d203; longest tick gap in the run: 10.877 ms at tick 1; longest while moving: 10.788 ms at tick 31
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m13.patch at 2eaa949: blob 9e0a3b964959 sha256 7d0cbff94a4a99e5
+EQUAL  sim-m13-20261112T165222Z: mutant=m13 core=d3d1539:target/include + m13; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=4782602ee33f745c replay=4782602ee33f745c; longest tick gap in the run: 12.638 ms at tick 258; longest while moving: 10.744 ms at tick 31
+  target/include/fc_common.h at d3d1539: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at d3d1539: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at d3d1539: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at d3d1539: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at d3d1539: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at d3d1539: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at d3d1539: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at d3d1539: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at d3d1539: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m13.patch at d3d1539: blob 9e0a3b964959 sha256 7d0cbff94a4a99e5
+EQUAL  sim-m14-20261112T161128Z: mutant=m14 core=1091bea:target/include + m14; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=3ee826541b3045d3 replay=3ee826541b3045d3; longest tick gap in the run: 17.718 ms at tick 494; longest while moving: 10.736 ms at tick 159
+  target/include/fc_common.h at 1091bea: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 1091bea: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 1091bea: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 1091bea: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 1091bea: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 1091bea: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 1091bea: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 1091bea: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 1091bea: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m14.patch at 1091bea: blob 0f7ac32dd882 sha256 909bfa38dd0f1e5a
+EQUAL  sim-m14-20261112T162108Z: mutant=m14 core=7f579c5:target/include + m14; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=26fd77a6c432eb88 replay=26fd77a6c432eb88; longest tick gap in the run: 11.978 ms at tick 105; longest while moving: 10.734 ms at tick 219
+  target/include/fc_common.h at 7f579c5: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 7f579c5: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 7f579c5: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 7f579c5: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 7f579c5: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 7f579c5: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 7f579c5: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 7f579c5: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 7f579c5: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m14.patch at 7f579c5: blob 0f7ac32dd882 sha256 909bfa38dd0f1e5a
+EQUAL  sim-m2-20261112T151145Z: mutant=m2 core=2eaa949:target/include + m2; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=e2720a94e7b61cc5 replay=e2720a94e7b61cc5; longest tick gap in the run: 11.448 ms at tick 1; longest while moving: 10.757 ms at tick 82
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m2.patch at 2eaa949: blob c8c2ff973047 sha256 b3aac1864b499551
+EQUAL  sim-m3-20261112T151327Z: mutant=m3 core=2eaa949:target/include + m3; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=7ca33a429c72f4e4 replay=7ca33a429c72f4e4; longest tick gap in the run: 12.503 ms at tick 28; longest while moving: 10.689 ms at tick 66
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m3.patch at 2eaa949: blob 02973bfa3b6a sha256 84c833f64b8434fc
+EQUAL  sim-m4-20261112T151509Z: mutant=m4 core=2eaa949:target/include + m4; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=1b85ae325cddaf64 replay=1b85ae325cddaf64; longest tick gap in the run: 10.786 ms at tick 281; longest while moving: 10.722 ms at tick 4
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m4.patch at 2eaa949: blob 854744feeb13 sha256 36145440030ce563
+EQUAL  sim-m5-20261112T151652Z: mutant=m5 core=2eaa949:target/include + m5; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=337e2ac5c3f73bdd replay=337e2ac5c3f73bdd; longest tick gap in the run: 10.842 ms at tick 534; longest while moving: 10.817 ms at tick 184
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m5.patch at 2eaa949: blob f9734aa4fd1c sha256 862bba995fa01801
+EQUAL  sim-m6-20261112T151839Z: mutant=m6 core=2eaa949:target/include + m6; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=6a08ba02359dd8e2 replay=6a08ba02359dd8e2; longest tick gap in the run: 10.931 ms at tick 1; longest while moving: 10.768 ms at tick 38
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m6.patch at 2eaa949: blob 94eeba1bc573 sha256 aca6e42b1a79a81d
+EQUAL  sim-m7-20261112T152020Z: mutant=m7 core=2eaa949:target/include + m7; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=efb42054b7f02c7f replay=efb42054b7f02c7f; longest tick gap in the run: 11.145 ms at tick 233; longest while moving: 10.787 ms at tick 260
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m7.patch at 2eaa949: blob db1bcd8c4f1a sha256 f3e1b23f811e2ca8
+EQUAL  sim-m8-20261112T152200Z: mutant=m8 core=2eaa949:target/include + m8; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=c72fd248e03f995b replay=c72fd248e03f995b; longest tick gap in the run: 11.860 ms at tick 284; longest while moving: 10.781 ms at tick 219
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m8.patch at 2eaa949: blob 21194364291b sha256 12fa1d28de628b72
+EQUAL  sim-m9-20261112T152344Z: mutant=m9 core=2eaa949:target/include + m9; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=abd15b7f7b84f2a7 replay=abd15b7f7b84f2a7; longest tick gap in the run: 11.025 ms at tick 1; longest while moving: 10.668 ms at tick 132
+  target/include/fc_common.h at 2eaa949: blob cc417be5a68e sha256 647b20be25022fad
+  target/include/sim_core.h at 2eaa949: blob 424c8e39e23a sha256 8530a0d943908d5f
+  target/include/sim_lidar.h at 2eaa949: blob d860699ce644 sha256 5fb96960b4988dfe
+  target/include/sim_motor.h at 2eaa949: blob 720aebe5c198 sha256 214ecc8551f4fcd4
+  target/include/sim_scenario.h at 2eaa949: blob 420816d829b2 sha256 0bf03b4d4ab44a84
+  target/include/sim_sha256.h at 2eaa949: blob 0c6b8fee6b97 sha256 61aa75425cc85de3
+  target/include/sim_trace_read.h at 2eaa949: blob 9ae6c9b9b0da sha256 e5b819c50923dbb4
+  tests/host/sim_host.c at 2eaa949: blob 5f1dcb8c389a sha256 e184b5659fd7f7c0
+  target/tests/fixtures/s5.scn at 2eaa949: blob fcfd12229066 sha256 29d6d5fd45a02d6a
+  docs/evidence/T-02/mutants/m9.patch at 2eaa949: blob 78a8b48c1234 sha256 304893b6c864628d
 s5 plant check: runs=18 equal=17 differ=1 (differ: sim-m10-20261112T152532Z)
 rc=1
 

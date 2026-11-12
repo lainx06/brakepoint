@@ -40,3 +40,8 @@ s5 plant check: runs=1 equal=1 differ=0
 $ sha256sum < build/s5-plant/sim-20261112T162255Z/target/include/sim_core.h; git show 7f579c5:target/include/sim_core.h | sha256sum
 compiled sim_core.h sha256: 1808afb05b564241 (the working-tree edit); the run commit's blob: 8530a0d943908d5f
 # Red: the script compiled the edited working-tree header and still printed core=unpatched and EQUAL.
+
+## B-T02-03 part 2, with the script as committed at 112446c: tests/host/test_s5_plant_check.py run against it (before commit 5)
+# (a clone runs the clone's committed script): both tests FAIL; at 112446c the old script refuses every run:
+FAIL  sim-20261112T162255Z: target/include, sim_host.c or s5.scn changed since its commit 7f579c5
+# (its check compared HEAD's files with the run commit's; Codex's run at a288d60, above, is where it built the edited header).

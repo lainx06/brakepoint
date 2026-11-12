@@ -16,3 +16,15 @@ FAIL: test_host_mutants_are_caught (test_sim_core.TestFootprintEdges.test_host_m
 FAIL: test_host_mutants_are_caught (test_sim_core.TestFootprintEdges.test_host_mutants_are_caught) (mutant='h2.patch')
 # Green: both fail make host-test through TestFootprintEdges.test_core (the edge cases). test_host_mutants_are_caught also
 # fails here only because the clone's base header is already patched (its own copies can't apply).
+
+## B-T02-03 part 1 (commit 4, 112446c): Codex's expression on the wall-free core, where gap is now in scope (sim_note_wall), in a clean clone
+$ git clone -q . $TMPDIR/b03green && cd $TMPDIR/b03green; (the edit below, uncommitted); make host-test
+112446c T-02: wall-free core rules, wall time only stamped (B-T02-03)
+== Codex's B-T02-03 expression, placed where gap is in scope now (sim_note_wall), uncommitted:
++    s->x_um += (gap > 20000000u && gap < SIM_STALL_NS && s->v_um_s != 0) ? 1 : 0;
+make host-test rc=2 -> make: *** [Makefile:296: host-test] Error 1
+FAIL: test_core_rules_are_wall_free (test_simd_source.TestRealSource.test_core_rules_are_wall_free)
+FAIL: test_only_the_wall_time_mutant_fails_the_guard (test_simd_source.TestWallFreeGuardFails.test_only_the_wall_time_mutant_fails_the_guard)
+AssertionError: Lists differ: ["sim_note_wall (the wall side) touches the rule field 'x_um'"] != []
+"sim_note_wall (the wall side) touches the rule field 'x_um'"
+# Green: make host-test FAILs on the guard (the edit also fails the mutant-guard test, whose base is the edited copy).
