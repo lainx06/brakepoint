@@ -1,0 +1,28 @@
+# T-02 R42/R43: the green runs of Codex round 2's findings, each on a fresh scratch clone of HEAD with the fix copied
+# over it (docs/evidence/T-02/r42_redgreen.py FINDING work; each copied file listed with its sha256).
+
+## R2-03: a malformed FEATURE line makes its row INCONCLUSIVE, naming the line
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-03 work
+# fresh clone of HEAD 64dd6a8 (work); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# overlay host/evidence.py sha256 bd4aeb835008c00a4e1708f99311fa75efdc7a917b92c0cf74b79b724196a4bd
+# overlay host/features_table.py sha256 1699e6ce3e789db29b15ded6f5ef674c58a2eb7f033268b62e1a89aef4cf8560
+# overlay tests/host/test_features_table.py sha256 6048e00099da2126a56b69246a0f6f4d80ea35eb0cc7ea12cf6a394c45c01258
+
+## unedited copies
+$ python3 -I host/features_table.py <tmp>/runs0/features-20261112T153435Z <tmp>/runs0/secpol-20261112T153549Z <tmp>/runs0/trace-20261112T153655Z
+rc=0; rows: 9 PASS, 0 INCONCLUSIVE
+resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | PASS | `reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7bb7) | [resmgr_attach](https://www.qnx.com/developers/d
+
+## Codex (round 2): ' BROKEN' after the reason value
+$ python3 -I host/features_table.py <tmp>/runs1/features-20261112T153435Z <tmp>/runs1/secpol-20261112T153549Z <tmp>/runs1/trace-20261112T153655Z
+rc=3; rows: 8 PASS, 1 INCONCLUSIVE
+resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `malformed FEATURE line: 'FEATURE resmgr PASS reason=open_read_stat_match BROKEN path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_s'` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7
+
+## wrong-checkout R2-03: an extra 'FEATURE resmgr PASS' line after the valid one
+$ python3 -I host/features_table.py <tmp>/runs2/features-20261112T153435Z <tmp>/runs2/secpol-20261112T153549Z <tmp>/runs2/trace-20261112T153655Z
+rc=3; rows: 8 PASS, 1 INCONCLUSIVE
+resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | INCONCLUSIVE | `malformed FEATURE line: 'FEATURE resmgr PASS'` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7bb7) | [resmgr_attach](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/r
+rc=0
+# Green: both malformed copies give an INCONCLUSIVE resmgr row naming its line, exit 3; the unedited copies 9 PASS.
+$ python3 -I host/features_table.py docs/evidence/T-01b/runs/{features-20261110T200839Z,secpol-20261110T200947Z,trace-20261110T201045Z}   (this checkout, the fix)
+T-01b: rc=0 PASS rows=9 INCONCLUSIVE rows=0

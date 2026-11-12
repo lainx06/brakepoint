@@ -1,0 +1,23 @@
+# T-02 R42/R43: the red runs of Codex round 2's findings (docs/evidence/T-02/breaker/BREAKER-T02-R2.md), each on a
+# fresh scratch clone of HEAD before the fix (docs/evidence/T-02/r42_redgreen.py FINDING base).
+
+## R2-03: a malformed FEATURE line still gives PASS (both variants)
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-03 base
+# fresh clone of HEAD 64dd6a8 (base); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+
+## unedited copies
+$ python3 -I host/features_table.py <tmp>/runs0/features-20261112T153435Z <tmp>/runs0/secpol-20261112T153549Z <tmp>/runs0/trace-20261112T153655Z
+rc=0; rows: 9 PASS, 0 INCONCLUSIVE
+resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | PASS | `reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7bb7) | [resmgr_attach](https://www.qnx.com/developers/d
+
+## Codex (round 2): ' BROKEN' after the reason value
+$ python3 -I host/features_table.py <tmp>/runs1/features-20261112T153435Z <tmp>/runs1/secpol-20261112T153549Z <tmp>/runs1/trace-20261112T153655Z
+rc=0; rows: 9 PASS, 0 INCONCLUSIVE
+resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | PASS | `reason=open_read_stat_match BROKEN path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7bb7) | [resmgr_attach](https://www.qnx.com/devel
+
+## wrong-checkout R2-03: an extra 'FEATURE resmgr PASS' line after the valid one
+$ python3 -I host/features_table.py <tmp>/runs2/features-20261112T153435Z <tmp>/runs2/secpol-20261112T153549Z <tmp>/runs2/trace-20261112T153655Z
+rc=0; rows: 9 PASS, 0 INCONCLUSIVE
+resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | PASS | `reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7bb7) | [resmgr_attach](https://www.qnx.com/developers/d
+rc=0
+# Red: both malformed copies give 9 PASS rows, exit 0.

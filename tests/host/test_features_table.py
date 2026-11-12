@@ -151,6 +151,36 @@ class TestRows(unittest.TestCase):
         self.assertEqual(v[0], "INCONCLUSIVE")
         self.assertIn("2 FEATURE lines in %s" % FEAT[0][0], detail[0])   # R41: its own message
 
+    # Codex round 2, R2-03 (R42): every FEATURE line must have the whole format, or the row is INCONCLUSIVE naming it
+    def test_malformed_feature_line_is_inconclusive_naming_it(self):
+        fid = FEAT[0][1]
+        good = "FEATURE %s PASS reason=because k=v" % fid
+        for what, line, extra in (
+                ("a word after the reason value (Codex round 2)", "FEATURE %s PASS reason=because BROKEN k=v" % fid,
+                 None),
+                ("an extra line without reason= (the wrong-checkout R2-03)", "FEATURE %s PASS" % fid, good),
+                ("a verdict that is not PASS, FAIL or NOT_AVAILABLE", "FEATURE %s OK reason=because k=v" % fid, None),
+                ("no reason= field", "FEATURE %s PASS k=v" % fid, None),
+                ("a field without '='", "FEATURE %s PASS reason=because k=v junk" % fid, None),
+                ("trailing space", "FEATURE %s PASS reason=because k=v " % fid, None),
+                ("FEATURE alone", "FEATURE", good)):
+            with self.subTest(what=what):
+                body = (extra + "\r\n" + line) if extra else line
+                sec = "=== CRASHLAB BEGIN %s\r\n%s\r\n=== CRASHLAB END %s rc=0\r\n" % (FEAT[0][0], body, FEAT[0][0])
+                v, detail = self.verdicts(log_of(sec, *rest()))
+                self.assertEqual(v[0], "INCONCLUSIVE")
+                self.assertEqual(detail[0], "malformed FEATURE line: %r" % line)
+                self.assertEqual(v[1:], ["PASS"] * (len(FEAT) - 1))
+
+    def test_well_formed_feature_lines_still_pass(self):
+        fid = FEAT[0][1]
+        for line, want in (("FEATURE %s PASS reason=because" % fid, "reason=because"),
+                           ("FEATURE %s PASS reason=because k= j=2" % fid, "reason=because k= j=2")):
+            with self.subTest(line=line):
+                sec = "=== CRASHLAB BEGIN %s\r\n%s\r\n=== CRASHLAB END %s rc=0\r\n" % (FEAT[0][0], line, FEAT[0][0])
+                v, detail = self.verdicts(log_of(sec, *rest()))
+                self.assertEqual((v[0], detail[0]), ("PASS", want))
+
     def test_wrong_id_is_inconclusive(self):
         v, detail = self.verdicts(log_of(section(FEAT[0][0], "something_else"), *rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")

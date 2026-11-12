@@ -231,6 +231,19 @@ every assertion form and check its count against the runner's total) and `94456c
 `breaker/BREAKER-T02-R2.md`, at `dcb80ac`, and the wrong-checkout report). CLAUDE.md asks for a plan before code:
 it is `plan-r42.md`, with one point for the lead (the harness sets GIT_* variables, section 0); waiting for the OK.
 
+R43 (lead, 2026-11-12), on plan-r42.md (`64dd6a8`):
+Lead ruling R43 on plan-r42.md (64dd6a8): approved. Record R43 in plan.md.
+Q1: keep the literal rule. a6 rule 9 and s5-plant-check.sh refuse to run if any GIT_* variable is set. Their callers
+(acceptance-checks.sh, the host tests) run them with every GIT_* variable removed and record the removed names.
+Allowing the harness's variables by name is rejected (GIT_CONFIG_* can inject config). Also, inside those checks,
+git runs with GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null set by the check itself; keep that if host-test stays
+green, otherwise report why.
+Gap: in commit 3, also test src_stamp.py's git calls (a6 rule 1, A5) with a replace ref in a scratch clone's own
+.git (red if they can be misled), then give them the same --no-replace-objects, the GIT_* refusal and clean-env
+callers. If they can't be misled, record that and add --no-replace-objects anyway.
+Go: commits 2-6 as planned, each red before green from fresh scratch clones. Host only; no target runs. Stop after
+commit 6 for the lead.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

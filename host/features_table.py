@@ -14,7 +14,10 @@ A row is INCONCLUSIVE (never PASS) when its evidence is missing or inconsistent:
     host/evidence.py): nested or mismatched BEGIN/END, a duplicated or unended section, a FEATURE line outside its
     own program's section, a malformed marker, or not exactly one DONE line;
   - the run's DONE line has an rc other than 0 (T-02, Codex finding B-T02-07, ruling R39);
-  - the program's BEGIN/END section is missing, or has no FEATURE line, or more than one;
+  - the program's BEGIN/END section is missing, or has no FEATURE line, or more than one (a FEATURE line is any line
+    that is "FEATURE" or starts with "FEATURE ");
+  - a FEATURE line is not exactly "FEATURE <id> <PASS|FAIL|NOT_AVAILABLE> reason=<word>" followed only by " key=value"
+    fields (Codex round 2, R2-03, ruling R42; the row names the line);
   - the FEATURE id is not the one expected for that program;
   - the END exit code disagrees with the verdict (PASS 0, FAIL 1, NOT_AVAILABLE 3).
 Every row names the image that produced it (profile + manifest SHA-256, ruling R8) and its run folder.
@@ -130,9 +133,12 @@ def rows(run_dirs, locks_dir=evidence.DEFAULT_LOCKS):
         elif sec is None or not sec["ended"]:
             detail = "no complete BEGIN/END section for %s" % prog
         else:
-            found = [FEATURE_RE.match(l) for l in sec["lines"]]
-            found = [m for m in found if m]
-            if len(found) != 1:
+            lines = [l for l in sec["lines"] if l == "FEATURE" or l.startswith("FEATURE ")]
+            bad = [l for l in lines if not FEATURE_RE.match(l)]
+            found = [FEATURE_RE.match(l) for l in lines]
+            if bad:
+                detail = "malformed FEATURE line: %r" % bad[0][:120]
+            elif len(found) != 1:
                 detail = "%d FEATURE lines in %s" % (len(found), prog)
             elif found[0].group(1) != fid:
                 detail = "FEATURE id %s, expected %s" % (found[0].group(1), fid)
