@@ -100,3 +100,20 @@ rc=0
 rc=0
 # Red: misled. With HEAD replaced by a commit of the edited tree, tree, tracked and staged all report the edited
 # sim_core.h as ok (0 mismatches), git status is clean, and HEAD still names the real commit.
+
+## R2-01: a wall-time edit through a pointer survives the guard and make host-test
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-01 base
+# fresh clone of HEAD 9ea9bdd (base); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# edit in the clone's target/include/sim_core.h (codex):
+#   +     *(int64_t *)((char *)s + offsetof(struct sim, tick) + sizeof s->tick) += gap == 21000000u;
+$ python3 -I -c '<wall_free_problems(sim_core.h)>'
+no problem
+rc=0
+$ make host-test   (with the edit)
+host-test: PASS (376 tests, 0 skipped)
+rc=0
+$ make host-test   (the clone unedited)
+host-test: PASS (376 tests, 0 skipped)
+rc=0
+rc=0
+# Red: the guard finds no problem and make host-test passes with Codex's statement in sim_note_wall.

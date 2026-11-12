@@ -10,6 +10,12 @@
   wall time even through a struct field; the wall side (sim_note_wall, sim_stamp) and the public wrappers touch no
   plant or motor-rule field, and each wrapper calls only its rule and the stamp (sim_tick: sim_note_wall,
   sim_rule_tick, sim_stamp).
+- R31a, at the C level (Codex round 2, R2-01, ruling R42): the wall side and the wrappers can't write a rule field
+  through a pointer either: no offsetof, no cast to a pointer type, no (char *), no unary & or *, and no pointer
+  arithmetic (a pointer parameter only as p-> or a whole call argument, no local pointer, subscripts only on a member,
+  no + or - next to a pointer or array member). This reads the text: a disguise it doesn't see (a macro alias of a
+  field, an out-of-bounds subscript of an array member) is caught only by tests/host/test_sim_replay.py's wall-gap
+  sweep, and only at the gaps it tests.
 - R31b: no handler does stdio or other I/O (the trace is printed after the last tick).
 - R33b: the tick timer is one-shot and absolute (every timer_settime() call has TIMER_ABSTIME and the interval is never
   set), re-armed from the tick handler.
@@ -71,8 +77,90 @@ WRAPPERS = {"sim_start": {"sim_rule_start", "sim_stamp"}, "sim_tick": {"sim_note
             "sim_cmd_apply": {"sim_rule_cmd_apply", "sim_stamp"}}
 
 
-def wall_free_problems(raw):
-    """B-T02-03: the rules can't see wall time; the wall side and the wrappers don't touch the rules' state."""
+CAST_TO_POINTER = re.compile(r"\(\s*(?:(?:const|volatile|struct|union|enum|unsigned|signed)\s+)*\w+(?:\s+\w+)*\s*\*"
+                             r"[\s*]*(?:const\s*)?\)")
+CHAR_CAST = re.compile(r"\(\s*(?:(?:const|volatile|unsigned|signed)\s+)*char\s*\*")
+LOCAL_POINTER = re.compile(r"(?:^|[;{}])\s*(?:(?:const|volatile|register|static)\s+)*(?:(?:struct|union|enum)\s+)?\w+"
+                           r"\s*\*+\s*(?:const\s+)?\w+\s*[=;,\[]", re.M)
+NOT_OPERANDS = ("return", "sizeof", "case")
+
+
+def pointer_fields(texts):
+    """The pointer and array fields of every struct defined in the given header texts (R42)."""
+    out = set()
+    for text in texts:
+        for body in re.findall(r"\bstruct\s+\w+\s*\{(.*?)\};", strip(text), flags=re.S):
+            for decl in body.split(";"):
+                d = " ".join(decl.split())
+                m = re.search(r"(\w+)\s*(\[[^\]]*\])?$", d)
+                if m and ("*" in d or m.group(2)):
+                    out.add(m.group(1))
+    return out
+
+
+def unary_uses(code, op):
+    """The places where op ('&' or '*') is a unary operator: not part of &&, &= or *=, and not after an operand (a
+    name, a number, ')' or ']'; return, sizeof and case are not operands)."""
+    out = []
+    for m in re.finditer(re.escape(op), code):
+        i = m.start()
+        if code[i + 1:i + 2] == "=" or (op == "&" and (code[i + 1:i + 2] == "&" or code[i - 1:i] == "&")):
+            continue
+        before = code[:i].rstrip()
+        word = re.search(r"(\w+)$", before)
+        if before and re.search(r"[\w)\]]$", before) and not (word and word.group(1) in NOT_OPERANDS):
+            continue
+        out.append(code[max(0, i - 20):i + 20].replace("\n", " ").strip())
+    return out
+
+
+def wall_side_c_problems(name, params, body, fields):
+    """R42 (Codex round 2, R2-01): the wall side reaches memory only as s->field, s->array[i] or a whole argument."""
+    p = []
+    if re.search(r"\boffsetof\b", body):
+        p.append("%s (the wall side) uses offsetof" % name)
+    for m in CAST_TO_POINTER.finditer(body):
+        p.append("%s (the wall side) casts to a pointer type: %r" % (name, " ".join(m.group(0).split())))
+    if CHAR_CAST.search(body):
+        p.append("%s (the wall side) has a (char *) cast" % name)
+    for where in unary_uses(body, "&"):
+        p.append("%s (the wall side) takes an address with unary &: %r" % (name, where))
+    for where in unary_uses(body, "*"):
+        p.append("%s (the wall side) dereferences with unary *: %r" % (name, where))
+    for ptr in re.findall(r"\*\s*(\w+)\s*(?:,|$)", params):
+        for m in re.finditer(r"\b%s\b" % re.escape(ptr), body):
+            before, after = body[:m.start()].rstrip(), body[m.end():].lstrip()
+            if after.startswith("->") or (before.endswith(("(", ",")) and after.startswith((",", ")"))):
+                continue
+            p.append("%s (the wall side) uses its pointer parameter %r other than as %s-> or a whole call argument: %r"
+                     % (name, ptr, ptr, body[max(0, m.start() - 20):m.end() + 20].replace("\n", " ").strip()))
+    for m in LOCAL_POINTER.finditer(body):
+        decl = " ".join(m.group(0).strip("{};").split())
+        p.append("%s (the wall side) declares a pointer variable: %r" % (name, decl))
+    for m in re.finditer(r"\[", body):
+        before = body[:m.start()].rstrip()
+        if not (re.search(r"(?:->|\.)\s*\w+$", before) or before.endswith("]")):
+            p.append("%s (the wall side) subscripts something that is not a member: %r" % (
+                name, before[-20:].replace("\n", " ").strip() + "["))
+    if fields:
+        alt = "|".join(sorted(fields))
+        member = r"(?:->|\.)\s*(?:%s)\b(?!\s*(?:\[|\.|->|\())" % alt
+        chain = r"(?:\+|-)\s*\(?\s*\w+(?:\s*(?:->|\.)\s*\w+)*?\s*"
+        for m in re.finditer(member + r"\s*(?:\+|-(?!>))|" + chain + member, body):
+            p.append("%s (the wall side) does pointer arithmetic on a pointer or array member: %r" % (
+                name, " ".join(m.group(0).split())))
+    return p
+
+
+def wall_free_problems(raw, others=None):
+    """B-T02-03: the rules can't see wall time; the wall side and the wrappers don't touch the rules' state (R42: not
+    through a pointer either). others: the texts of the other core headers (default: this checkout's)."""
+    if others is None:
+        others = []
+        for path in CORE[1:]:
+            with open(path, encoding="utf-8") as f:
+                others.append(f.read())
+    fields = pointer_fields([raw] + list(others))
     fns, p = definitions(strip(raw)), []
     rules = sorted(n for n in fns if n.startswith("sim_rule_"))
     if "sim_rule_tick" not in rules:
@@ -99,6 +187,7 @@ def wall_free_problems(raw):
         m = RULE_FIELD.search(fns[n][1])
         if m:
             p.append("%s (the wall side) touches the rule field %r" % (n, m.group(1)))
+        p += wall_side_c_problems(n, fns[n][0], fns[n][1], fields)
         if n in WRAPPERS:
             calls = {c for c in re.findall(r"\b(\w+)\s*\(", fns[n][1]) if c not in C_KEYWORDS}
             if calls != WRAPPERS[n]:
@@ -295,6 +384,61 @@ class TestWallFreeGuardFails(unittest.TestCase):
                 probs = wall_free_problems(self.mutated(old, new))
                 self.assertTrue(any(needle in x for x in probs), probs)
 
+    # Codex round 2, R2-01 (R42): the wall side can't reach a rule field through a pointer
+    NOTE_WALL = "    s->last_wall_ns = wall;\n}\n\n/* Tick 0"
+
+    def note_wall(self, stmt):
+        return wall_free_problems(self.mutated(self.NOTE_WALL, "    " + stmt + "\n" + self.NOTE_WALL))
+
+    def test_codex_round_2_statement_and_two_variants(self):
+        n = "sim_note_wall (the wall side) "
+        for stmt, needles in (
+                ("*(int64_t *)((char *)s + offsetof(struct sim, tick) + sizeof s->tick) += gap == 21000000u;",
+                 ("uses offsetof", "casts to a pointer type: '(int64_t *)'", "casts to a pointer type: '(char *)'",
+                  "has a (char *) cast", "dereferences with unary *",
+                  "uses its pointer parameter 's' other than as s-> or a whole call argument")),
+                ("*(&s->tick + 1) += gap == 21000000u;",
+                 ("takes an address with unary &", "dereferences with unary *")),
+                ("(&s->tick)[1] += gap == 21000000u;",
+                 ("takes an address with unary &", "subscripts something that is not a member"))):
+            with self.subTest(stmt=stmt):
+                probs = self.note_wall(stmt)
+                for needle in needles:
+                    self.assertTrue(any(x.startswith(n + needle) for x in probs), (needle, probs))
+
+    def test_each_c_rule_fails_on_its_own_edit(self):
+        for stmt, needle in (
+                ("s->lost += offsetof(struct sim, lost) == 0;", "sim_note_wall (the wall side) uses offsetof"),
+                ("s->lost += (const void *)s->rec != 0;",
+                 "sim_note_wall (the wall side) casts to a pointer type: '(const void *)'"),
+                ("s->lost += (char *)s->replay_err != 0;", "sim_note_wall (the wall side) has a (char *) cast"),
+                ("s->lost += &s->lost != 0;", "sim_note_wall (the wall side) takes an address with unary &"),
+                ("s->lost += *s->replay_err;", "sim_note_wall (the wall side) dereferences with unary *"),
+                ("s->lost += s == 0;", "sim_note_wall (the wall side) uses its pointer parameter 's' other than as "
+                                       "s-> or a whole call argument"),
+                ("uint64_t *r42 = 0;", "sim_note_wall (the wall side) declares a pointer variable: 'uint64_t *r42 ='"),
+                ("uint64_t r42[1] = {0}; s->lost += r42[0];",
+                 "sim_note_wall (the wall side) subscripts something that is not a member"),
+                ("s->lost += s->rec + 1 != 0;",
+                 "sim_note_wall (the wall side) does pointer arithmetic on a pointer or array member: '->rec +'"),
+                ("s->lost += 1 + s->stalls != 0;",
+                 "sim_note_wall (the wall side) does pointer arithmetic on a pointer or array member: '+ s->stalls'")):
+            with self.subTest(stmt=stmt):
+                probs = self.note_wall(stmt)
+                self.assertTrue(any(x.startswith(needle) for x in probs), probs)
+        # the wrappers and sim_stamp too
+        for old, new, needle in (
+                ("    over = sim_rule_tick(s);\n", "    over = sim_rule_tick(s);\n    s->lost += &s->lost != 0;\n",
+                 "sim_tick (the wall side) takes an address with unary &"),
+                ("    int r = sim_rule_cmd_apply(s, c);\n",
+                 "    int r = sim_rule_cmd_apply(s, c);\n\n    r += c == 0;\n",
+                 "sim_cmd_apply (the wall side) uses its pointer parameter 'c'"),
+                ("    s->stamp_state = 0;\n", "    s->stamp_state = 0;\n    s->lost += (char *)s->replay_err != 0;\n",
+                 "sim_stamp (the wall side) has a (char *) cast")):
+            with self.subTest(change=new.strip()[-40:]):
+                probs = wall_free_problems(self.mutated(old, new))
+                self.assertTrue(any(x.startswith(needle) for x in probs), probs)
+
     def test_only_the_wall_time_mutant_fails_the_guard(self):
         """m10 (the lease counted in wall time) must fail it; every other mutant patch leaves it passing."""
         import subprocess
@@ -308,9 +452,11 @@ class TestWallFreeGuardFails(unittest.TestCase):
                     r = subprocess.run(["patch", "-p1", "--batch", "--forward", "--fuzz=0", "-d", d], stdin=f,
                                        capture_output=True, text=True, timeout=30)
                 self.assertEqual(r.returncode, 0, name + r.stdout + r.stderr)
-                with open(os.path.join(d, "target", "include", "sim_core.h"), encoding="utf-8") as f:
-                    core = f.read()
-                if wall_free_problems(core):
+                texts = []
+                for path in CORE:   # the copy's own headers (R42: the pointer fields come from all of them)
+                    with open(os.path.join(d, os.path.relpath(path, REPO)), encoding="utf-8") as f:
+                        texts.append(f.read())
+                if wall_free_problems(texts[0], texts[1:]):
                     failing.append(name[:-len(".patch")])
         self.assertEqual(failing, ["m10"])
 

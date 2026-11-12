@@ -2,7 +2,7 @@
 """T-02 R42/R43: the red and green runs of Codex round 2's findings, each in a fresh scratch clone (sandbox, host only).
 
 Usage: r42_redgreen.py FINDING MODE
-  FINDING  r2-03 | r2-02 | src-stamp | r2-01
+  FINDING  r2-03 | r2-02 | src-stamp | r2-01 | r2-01-alias
   MODE     base: a fresh clone of this repository's HEAD (the commit before the fix);
            work: a fresh clone of HEAD with this checkout's changed or new files under OVERLAY copied over it (the
                  fix; each copied file is listed with its sha256) and committed in the clone.
@@ -205,7 +205,46 @@ def src_stamp_red(c, tmp):
         print("rc=%d" % rc)
 
 
-FINDINGS = {"r2-03": r2_03, "r2-02": r2_02, "src-stamp": src_stamp_red}
+ANCHOR = "    s->last_wall_ns = wall;\n}\n\n/* Tick 0"
+EDITS = {
+    # Codex round 2, R2-01: one statement in sim_note_wall, x_um (the field after tick) += 1 on a 21 ms gap
+    "codex": (ANCHOR, "    *(int64_t *)((char *)s + offsetof(struct sim, tick) + sizeof s->tick) += gap == 21000000u;\n"
+              + ANCHOR),
+    # a disguise the text rules do not see: x_um through a macro alias (the narrowed claim's limit, R42)
+    "alias": ("static inline void sim_note_wall(struct sim *s, uint64_t wall)\n{\n",
+              "#define SIM_R42_POS x_um\nstatic inline void sim_note_wall(struct sim *s, uint64_t wall)\n{\n"
+              "    uint64_t r42_gap = wall >= s->last_wall_ns ? wall - s->last_wall_ns : 0;\n\n"
+              "    s->SIM_R42_POS += r42_gap == 21000000u;\n"),
+}
+GUARD = ("import sys; sys.path.insert(0, 'tests/host'); import test_simd_source as g; "
+         "print(g.wall_free_problems(open('target/include/sim_core.h').read()) or 'no problem')")
+
+
+def host_test(c, tmp, what):
+    rc, out = sh(["make", "--no-print-directory", "host-test"], c, tmp, show="make host-test   (%s)" % what)
+    failed = sorted({l.split(" (")[0] for l in out.splitlines() if l.startswith(("FAIL: ", "ERROR: "))})
+    print("\n".join(failed + [l for l in out.splitlines() if l.startswith("host-test:")]) + "\nrc=%d" % rc)
+
+
+def r2_01(c, tmp, kind):
+    """R2-01: a wall-time edit in the wall side, the guard on it, and make host-test with it."""
+    core = os.path.join(c, "target", "include", "sim_core.h")
+    with open(core, encoding="utf-8") as f:
+        orig = f.read()
+    old, new = EDITS[kind]
+    print("# edit in the clone's target/include/sim_core.h (%s):" % kind)
+    print("".join("#   + " + l + "\n" for l in new.split("\n") if l and l not in old.split("\n")).rstrip())
+    edit(core, old, new)
+    rc, out = sh([sys.executable, "-I", "-c", GUARD], c, tmp, show="python3 -I -c '<wall_free_problems(sim_core.h)>'")
+    print(out.strip() + "\nrc=%d" % rc)
+    host_test(c, tmp, "with the edit")
+    with open(core, "w", encoding="utf-8") as f:
+        f.write(orig)
+    host_test(c, tmp, "the clone unedited")
+
+
+FINDINGS = {"r2-03": r2_03, "r2-02": r2_02, "src-stamp": src_stamp_red,
+            "r2-01": lambda c, tmp: r2_01(c, tmp, "codex"), "r2-01-alias": lambda c, tmp: r2_01(c, tmp, "alias")}
 
 
 def main(argv):

@@ -124,3 +124,25 @@ rc=0
 rc=0
 # Green: tree, tracked and staged each report the edit (DIFF, 1 mismatch). git status itself is still misled (the
 # Makefile's own git calls are not in R42/R43; the stamp a6 rule 1 checks catches the edit).
+
+## R2-01(a), commit 4: the wall-side guard
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-01 work   (commit 4: the guard)
+# fresh clone of HEAD 9ea9bdd (work); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# overlay tests/host/test_simd_source.py sha256 973e58a8bfcf065c67350c40b7e6b1c6b1d5546a2791d53f17b2063679c6e735
+# the overlay is committed in the clone, so each attack below starts from a clean tree
+# edit in the clone's target/include/sim_core.h (codex):
+#   +     *(int64_t *)((char *)s + offsetof(struct sim, tick) + sizeof s->tick) += gap == 21000000u;
+$ python3 -I -c '<wall_free_problems(sim_core.h)>'
+['sim_note_wall (the wall side) uses offsetof', "sim_note_wall (the wall side) casts to a pointer type: '(int64_t *)'", "sim_note_wall (the wall side) casts to a pointer type: '(char *)'", 'sim_note_wall (the wall side) has a (char *) cast', "sim_note_wall (the wall side) dereferences with unary *: '}     }     *(int64_t *)((char *'", "sim_note_wall (the wall side) uses its pointer parameter 's' other than as s-> or a whole call argument: '(int64_t *)((char *)s + offsetof(struct s'"]
+rc=0
+$ make host-test   (with the edit)
+FAIL: test_core_rules_are_wall_free
+FAIL: test_only_the_wall_time_mutant_fails_the_guard
+host-test: FAIL (2 failures, 0 errors)
+rc=2
+$ make host-test   (the clone unedited)
+host-test: PASS (378 tests, 0 skipped)
+rc=0
+rc=0
+# Green (a): the guard names offsetof, the casts, unary * and the use of s; make host-test FAILs in
+# test_core_rules_are_wall_free (and the mutant self-test, whose copies carry the edit). Unedited: PASS.
