@@ -5,6 +5,12 @@
 - host/a6_check.py: a complete, self-consistent sim run passes; each rule-8 condition (simd sections, fixture
   hashes, modes, REPLAY sources, tick sequence, SUMMARY, the A2 pairs, S5's lateness and window, S6's stall and the
   gaps after it) fails it alone; mutant runs are record-only.
+- host/a6_check.py rule 9 (Codex finding B-T02-01, ruling R39): every simd section of an acceptance run is replayed
+  through the run commit's core, with its recorded wall times and with a perfect clock; Codex's forged copy fails.
+  Rule 10 (B-T02-04): STALL lines against the TRACE gaps, every SUMMARY field parsed, max_lateness_ns and contact
+  recomputed; both of Codex's copies fail. Because rule 9 recomputes every section, a run that must PASS is built
+  from a committed acceptance run (made-up traces are not what the core computes); the rule-8 tests keep their
+  made-up runs, which now also fail rule 9.
 - host/features_table.py refuses a sim run (it gives no row).
 - Regression: the committed T-01b runs still give A6 PASS and the same 9 PASS feature rows with the new parser and
   the moved locks (plan fact F5).
@@ -12,6 +18,7 @@
 
 import glob
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -34,6 +41,29 @@ TESTS = ["T%02d" % i for i in range(15)] + ["S%d" % i for i in range(1, 7)]
 W0 = 1000000000
 LIVE_EVENTS = {0: ["WRITER 0 open"], 1: ["ACCEPT 1 1 100"], 4: ["ACCEPT 4 2 200"]}
 LIVE_LOG = "WRITER 0 open\nACCEPT 1 1 100\nACCEPT 4 2 200\n"
+
+
+REAL = "sim-20261112T162255Z"       # the R37 acceptance run, at 7f579c5
+REAL_R34 = "sim-20261112T153241Z"   # the R34 acceptance run, at 2eaa949
+
+
+def real_files(name=REAL):
+    """Every file of a committed acceptance run (rule 9 replays its sections through its own commit's core)."""
+    d = os.path.join(REPO, "docs", "evidence", "T-02", "runs", name)
+    out = {}
+    for f in sorted(os.listdir(d)):
+        with open(os.path.join(d, f), encoding="latin-1", newline="") as fh:
+            out[f] = fh.read()
+    return out
+
+
+def edit_section(text, label, fn):
+    """Apply fn to every line of one simd section of a CRLF serial log."""
+    lines = text.split(base.EOL)
+    begin = lines.index("=== CRASHLAB BEGIN simd.%s" % label)
+    end = next(i for i in range(begin, len(lines)) if lines[i].startswith("=== CRASHLAB END simd.%s " % label))
+    lines[begin + 1:end] = [fn(l) for l in lines[begin + 1:end]]
+    return base.EOL.join(lines)
 
 
 def fx(name):
@@ -180,6 +210,26 @@ class SimCase(base.Case):
         super().__init__(runs)
 
 
+with open(os.path.join(REPO, "locks", "host-tools.lock"), encoding="utf-8") as _f:
+    _REAL_QEMU = [l for l in _f.read().splitlines() if l.startswith("qemu-system-x86_64 ")][0]
+REAL_QEMU_SHA, REAL_QEMU_VER = _REAL_QEMU.split(" sha256=", 1)[1].split(" version=", 1)
+
+
+class RealCase(base.Case):
+    """A runs folder with the repository's own locks: a committed run carries the real QEMU identity."""
+
+    def __init__(self, runs):
+        super().__init__(runs)
+        for name in ("accel", "host-tools.lock"):
+            shutil.copy(os.path.join(REPO, "locks", name), os.path.join(self.card, name))
+
+
+def with_real_qemu(files):
+    """A made-up run that names the real QEMU identity, so it can sit next to a committed run (one lock)."""
+    files["env.txt"] = files["env.txt"].replace(base.QEMU_SHA, REAL_QEMU_SHA).replace(base.QEMU_VER, REAL_QEMU_VER)
+    return files
+
+
 class TestA6Sim(unittest.TestCase):
     def run_a6(self, runs):
         return SimCase(runs).run()
@@ -189,14 +239,16 @@ class TestA6Sim(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertIn(needle, out)
 
+    # These two expected PASS on made-up runs before rule 9; rule 9 recomputes every section, so the acceptance run is
+    # now a committed one (R39, B-T02-01). The made-up runs still check every rule-8 condition below.
     def test_complete_sim_run_passes(self):
-        rc, out = self.run_a6({SRUN: good_sim_files()})
+        rc, out = RealCase({REAL: real_files()}).run()
         self.assertEqual(rc, 0, out)
-        self.assertIn("A6 PASS run=%s (acceptance)" % SRUN, out)
+        self.assertIn("A6 PASS run=%s (acceptance)" % REAL, out)
 
     def test_mutant_run_is_record_only(self):
-        files = good_sim_files(run=SMRUN, mutant="m8", fails=("S2",), secs={})
-        rc, out = self.run_a6({SRUN: good_sim_files(), SMRUN: files})
+        files = with_real_qemu(good_sim_files(run=SMRUN, mutant="m8", fails=("S2",), secs={}))
+        rc, out = RealCase({REAL: real_files(), SMRUN: files}).run()
         self.assertEqual(rc, 0, out)
         self.assertIn("A6 PASS run=%s (mutant m8, record only)" % SMRUN, out)
 
@@ -242,10 +294,16 @@ class TestA6Sim(unittest.TestCase):
         self.assert_fails(good_sim_files(secs=sections(**{"S4-live-replay": bad})), "A2: S4-live and S4-live-replay")
 
     def test_wall_time_alone_may_differ(self):
-        other = [W0 + 5 + k * 10000000 for k in range(21)]
-        s = sections(**{"S4-replay2": simd_section("S4-replay2", "s4.scn", "replay",
-                                                   (fx("s4.accept"), "s4.accept", 3), walls=other)})
-        rc, out = self.run_a6({SRUN: good_sim_files(secs=s)})
+        # every wall time of S4-replay2 5 ns later: the gaps, STALL lines and lateness stay as they were (R39: the
+        # section must still be what the core computes from those wall times)
+        def later(l):
+            if not l.startswith("TRACE "):
+                return l
+            f = l.split(" ")
+            return " ".join(f[:-1] + [str(int(f[-1]) + 5)])
+        files = real_files()
+        files["serial.log"] = edit_section(files["serial.log"], "S4-replay2", later)
+        rc, out = RealCase({REAL: files}).run()
         self.assertEqual(rc, 0, out)
 
     def test_tick_sequence_summary_and_rc(self):
@@ -292,6 +350,99 @@ class TestA6Sim(unittest.TestCase):
     def test_relabelled_mutant_run_fails(self):
         files = good_sim_files(run=SMRUN, mutant="m8")
         self.assert_fails(files, "env.txt mutant=m8, folder %s says none" % SRUN, run=SRUN)
+
+
+class TestRule9Replay(unittest.TestCase):
+    """B-T02-01 (Codex round, R39, R40): rule 9 replays every section of an acceptance run through its commit's core."""
+
+    def run_a6(self, name, files):
+        return RealCase({name: files}).run()
+
+    def test_the_committed_acceptance_runs_pass_and_name_the_driver(self):
+        blob = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD:tests/host/sim_replay.c"], check=True,
+                              capture_output=True, text=True).stdout.strip()
+        for name, commit in ((REAL, "7f579c5"), (REAL_R34, "2eaa949")):
+            with self.subTest(run=name):
+                rc, out = self.run_a6(name, real_files(name))
+                self.assertEqual(rc, 0, out)
+                self.assertIn("rule 9: replay driver tests/host/sim_replay.c at HEAD, blob %s; core %s:target/include"
+                              % (blob[:12], commit), out)
+
+    def test_codex_forged_copy_fails(self):
+        files = real_files()
+        for label in ("S4-replay1", "S4-replay2"):
+            files["serial.log"] = edit_section(files["serial.log"], label,
+                                               lambda l: l.replace("TRACE 100 484000 ", "TRACE 100 123456789 "))
+        self.assertEqual(files["serial.log"].count("TRACE 100 123456789 "), 2)
+        rc, out = self.run_a6(REAL, files)
+        self.assertEqual(rc, 1, out)
+        for label in ("S4-replay1", "S4-replay2"):   # both replays: with the recorded walls and a perfect clock
+            self.assertIn("rule 9: simd.%s is not what the core computes from its scenario, its accept log and its "
+                          "recorded wall times" % label, out)
+            self.assertIn("rule 9: simd.%s's plant fields are not what the core computes with a perfect 10 ms clock"
+                          % label, out)
+        self.assertIn("TRACE 100 123456789", out)
+
+    def test_a_replay_must_print_its_source_schedule(self):
+        files = real_files()
+        files["serial.log"] = edit_section(files["serial.log"], "S3",
+                                           lambda l: l.replace("ACCEPT 5 2 ", "ACCEPT 5 3 ") if l.startswith(
+                                               "ACCEPT 5 ") else l)
+        rc, out = self.run_a6(REAL, files)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("rule 9: simd.S3's WRITER/ACCEPT lines are not its replay source s3.accept", out)
+
+
+class TestRule10StallSummary(unittest.TestCase):
+    """B-T02-04 (Codex round, R39, R40): STALL lines against the TRACE gaps; every SUMMARY field parsed; lateness and
+    contact recomputed. Semantic checks on acceptance runs, format checks on every sim run."""
+
+    def run_a6(self, runs):
+        return RealCase(runs).run()
+
+    def test_codex_copy_1_shifted_walls_keep_a_stale_stall(self):
+        def shift(l):
+            if not l.startswith("TRACE "):
+                return l
+            f = l.split(" ")
+            return " ".join(f[:-1] + [str(int(f[-1]) - 242731496)]) if int(f[1]) >= 64 else l
+        files = real_files()
+        self.assertIn("STALL 64 252.731", files["serial.log"])
+        files["serial.log"] = edit_section(files["serial.log"], "S6", shift)
+        rc, out = self.run_a6({REAL: files})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("simd.S6: STALL 64 252.731, but the TRACE gap at tick 64 is 10.000 ms", out)
+        self.assertIn("simd.S6: SUMMARY max_lateness_ns=242731496, recomputed from the TRACE wall times", out)
+
+    def test_codex_copy_2_malformed_fields(self):
+        def bad(l):
+            l = l.replace("STALL 64 252.731", "STALL 64 nan")
+            return l.replace("contact=none", "contact=abc").replace("max_lateness_ns=242731496", "max_lateness_ns=xyz")
+        files = real_files()
+        files["serial.log"] = edit_section(files["serial.log"], "S6", bad)
+        rc, out = self.run_a6({REAL: files})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("simd.S6: malformed STALL line 'STALL 64 nan'", out)
+        self.assertIn("simd.S6: SUMMARY contact='abc' is malformed", out)
+        self.assertIn("simd.S6: SUMMARY max_lateness_ns='xyz' is malformed", out)
+
+    def test_a_gap_over_30_ms_needs_its_stall_line(self):
+        files = real_files()
+        files["serial.log"] = edit_section(files["serial.log"], "S6",
+                                           lambda l: "" if l == "STALL 64 252.731" else l).replace(
+            base.EOL + base.EOL, base.EOL)
+        rc, out = self.run_a6({REAL: files})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("simd.S6: the TRACE gap at tick 64 is 252.731 ms (> 30 ms), but there is no STALL line for it", out)
+
+    def test_format_checks_apply_to_mutant_runs(self):
+        s = sections()
+        s["S1"] = [l.replace("max_lateness_ns=0", "max_lateness_ns=1.5") for l in s["S1"]]
+        files = with_real_qemu(good_sim_files(run=SMRUN, mutant="m8", fails=("S2",), secs=s))
+        rc, out = self.run_a6({REAL: real_files(), SMRUN: files})
+        self.assertEqual(rc, 1, out)
+        self.assertIn("A6 FAIL run=%s (mutant m8, record only)" % SMRUN, out)
+        self.assertIn("simd.S1: SUMMARY max_lateness_ns='1.5' is malformed", out)
 
 
 class TestTraceHashesCli(unittest.TestCase):

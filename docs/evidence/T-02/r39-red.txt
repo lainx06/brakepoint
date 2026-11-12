@@ -45,3 +45,26 @@ compiled sim_core.h sha256: 1808afb05b564241 (the working-tree edit); the run co
 # (a clone runs the clone's committed script): both tests FAIL; at 112446c the old script refuses every run:
 FAIL  sim-20261112T162255Z: target/include, sim_host.c or s5.scn changed since its commit 7f579c5
 # (its check compared HEAD's files with the run commit's; Codex's run at a288d60, above, is where it built the edited header).
+
+## B-T02-01 and B-T02-04 (commit 6): the new rule 9 / rule 10 tests against a6_check.py as at 2e1c4c0 (before the fix)
+$ cd tests/host && python3 -m unittest test_a6_sim.TestRule9Replay test_a6_sim.TestRule10StallSummary
+FAIL: test_a_replay_must_print_its_source_schedule (test_a6_sim.TestRule9Replay.test_a_replay_must_print_its_source_schedule)
+AssertionError: 0 != 1 : A6 PASS run=sim-20261112T162255Z (acceptance)
+FAIL: test_codex_forged_copy_fails (test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails)
+AssertionError: 0 != 1 : A6 PASS run=sim-20261112T162255Z (acceptance)
+FAIL: test_the_committed_acceptance_runs_pass_and_name_the_driver (test_a6_sim.TestRule9Replay.test_the_committed_acceptance_runs_pass_and_name_the_driver) (run='sim-20261112T162255Z')
+AssertionError: 'rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 7f579c5:target/include' not found in 'A6 PASS run=sim-20261112T162255Z (acceptance)\nA6 PASS (1 run(s) checked, 0 failed)\n'
+FAIL: test_the_committed_acceptance_runs_pass_and_name_the_driver (test_a6_sim.TestRule9Replay.test_the_committed_acceptance_runs_pass_and_name_the_driver) (run='sim-20261112T153241Z')
+AssertionError: 'rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 2eaa949:target/include' not found in 'A6 PASS run=sim-20261112T153241Z (acceptance)\nA6 PASS (1 run(s) checked, 0 failed)\n'
+FAIL: test_a_gap_over_30_ms_needs_its_stall_line (test_a6_sim.TestRule10StallSummary.test_a_gap_over_30_ms_needs_its_stall_line)
+AssertionError: 'simd.S6: the TRACE gap at tick 64 is 252.731 ms (> 30 ms), but there is no STALL line for it' not found in "A6 FAIL run=sim-20261112T162255Z (acceptance)\n  - simd.S6: SUMMARY disagrees with the section 
+FAIL: test_codex_copy_1_shifted_walls_keep_a_stale_stall (test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall)
+AssertionError: 0 != 1 : A6 PASS run=sim-20261112T162255Z (acceptance)
+FAIL: test_codex_copy_2_malformed_fields (test_a6_sim.TestRule10StallSummary.test_codex_copy_2_malformed_fields)
+AssertionError: 0 != 1 : A6 PASS run=sim-20261112T162255Z (acceptance)
+FAIL: test_format_checks_apply_to_mutant_runs (test_a6_sim.TestRule10StallSummary.test_format_checks_apply_to_mutant_runs)
+AssertionError: 0 != 1 : A6 PASS run=sim-20261112T162255Z (acceptance)
+Ran 7 tests in 0.310s
+FAILED (failures=8)
+# Red: each of Codex's copies (the forged S4 x_um, the shifted S6 walls with a stale STALL, the nan/non-numeric
+# fields) and the other forgeries give A6 PASS (rc 0); the committed runs pass but print no rule 9 line.

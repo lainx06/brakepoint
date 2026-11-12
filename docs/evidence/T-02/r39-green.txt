@@ -28,3 +28,18 @@ FAIL: test_only_the_wall_time_mutant_fails_the_guard (test_simd_source.TestWallF
 AssertionError: Lists differ: ["sim_note_wall (the wall side) touches the rule field 'x_um'"] != []
 "sim_note_wall (the wall side) touches the rule field 'x_um'"
 # Green: make host-test FAILs on the guard (the edit also fails the mutant-guard test, whose base is the edited copy).
+
+## B-T02-01 and B-T02-04 (commit 6): the same tests against the new a6_check.py, and a6 on every committed run
+$ cd tests/host && python3 -m unittest test_a6_sim.TestRule9Replay test_a6_sim.TestRule10StallSummary
+Ran 7 tests in 2.478s
+OK
+$ python3 -I host/a6_check.py docs/evidence/T-02/runs | grep -A1 acceptance; ... | tail -1
+A6 PASS run=sim-20261112T153241Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 2eaa949:target/include
+A6 PASS run=sim-20261112T162255Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 7f579c5:target/include
+A6 PASS (18 run(s) checked, 0 failed)
+$ python3 -I host/a6_check.py docs/evidence/T-01b/runs | tail -1
+A6 PASS (11 run(s) checked, 0 failed)
+# Green: Codex's copies FAIL (rule 9 names both S4 replays, with the recorded walls and with a perfect clock; rule 10
+# names the stale STALL, the recomputed max_lateness_ns and the malformed fields); every committed run still passes.

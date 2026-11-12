@@ -31,6 +31,19 @@ Checks, per run:
      do S4-live and S4-live-replay, whose accept logs are also identical. S5 and S6 again from the committed trace
      (stricter than relying on sim_test): S5 has no STALL line, every tick's lateness <= 5 ms and every 10-tick window
      <= 105 ms (R33a); S6 has a STALL line and the 10 tick gaps after the longest one are each >= 5 ms (R33b).
+  9. (sim acceptance runs; Codex finding B-T02-01, rulings R39 and R40) every simd section is recomputed on the host:
+     tests/host/sim_replay.c (as committed at HEAD; its blob id is printed) is compiled against the run commit's own
+     core (git show <git_commit>:target/include/..., never the working tree) and replays the section from its scenario
+     fixture (<git_commit>:target/tests/fixtures/<file>, whose sha256 must be the SCENARIO line's) and its own
+     WRITER/ACCEPT lines. A replay section's WRITER/ACCEPT lines must also be its replay source (the fixture's lines,
+     or S4-live's for S4-live-replay). With the section's recorded wall_ns, every TRACE, CONTACT, STALL, SUMMARY,
+     WRITER and ACCEPT line must equal the run's, in order; with a perfect 10 ms clock, the plant fields (TRACE
+     without wall_ns, CONTACT) must equal. This checks that a section is what the core computes from its inputs, not
+     that the serial log is authentic: a section whose accept log and trace were changed together stays consistent.
+ 10. (Codex finding B-T02-04, R40) STALL and SUMMARY lines, without the core: in every sim run, each STALL line is
+     `STALL <tick> <ms>.<3 digits>` and each SUMMARY has exactly its nine fields in order, each well formed; in
+     acceptance runs, the STALL lines are exactly one per TRACE gap over 30 ms (3 nominal ticks), each with that gap,
+     and SUMMARY's max_lateness_ns and contact equal the values recomputed from the TRACE lines.
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
 Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
@@ -38,13 +51,20 @@ Exit 0 = A6 PASS (at least one acceptance run checked, every checked run passes)
 """
 
 import argparse
+import atexit
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 # python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared checks.
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import evidence  # noqa: E402
+import src_stamp  # noqa: E402
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+DRIVER = "tests/host/sim_replay.c"
 
 RUN_RE = re.compile(r"^(target-test|sim)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
 TEST_RE = re.compile(r"^TEST ([TS]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")
@@ -68,6 +88,12 @@ TICK_NS = 10000000
 MAX_LATENESS_NS = 5000000          # S5, card + R33a (frozen)
 MAX_WINDOW_NS = 105000000          # S5, R33a (frozen)
 MIN_GAP_AFTER_STALL_NS = 5000000   # S6, R33b
+STALL_NS = 3 * TICK_NS             # SIM_STALL_NS: a STALL line for every gap over 3 nominal ticks
+SUMMARY_KEYS = ("ticks", "trace", "accept", "writer", "stall", "contact", "max_lateness_ns", "lost", "complete")
+SUMMARY_VALUE = {"contact": r"\d+|none", "max_lateness_ns": r"-?\d+", "complete": r"[01]"}
+STALL_RE = re.compile(r"^STALL (\d+) (\d+)\.(\d{3})$")
+REPLAYED = ("TRACE ", "CONTACT ", "STALL ", "SUMMARY ", "WRITER ", "ACCEPT ")
+RULE9_INFO = {}                    # run name -> the rule 9 line printed with its verdict (R40: names the driver)
 read = evidence.read_text
 
 
@@ -135,12 +161,195 @@ def sim_section_problems(name, sec, log, fixtures, sections):
     return p
 
 
+def format_problems(name, lines):
+    """Rule 10, every sim run: STALL and SUMMARY lines are well formed."""
+    p = []
+    for line in lines:
+        if line.startswith("STALL ") and not STALL_RE.match(line):
+            p.append("%s: malformed STALL line %r" % (name, line))
+        if line.startswith("SUMMARY "):
+            toks = line.split()[1:]
+            if [x.split("=", 1)[0] for x in toks] != list(SUMMARY_KEYS) or any("=" not in x for x in toks):
+                p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(SUMMARY_KEYS)))
+                continue
+            for k, v in (x.split("=", 1) for x in toks):
+                if not re.fullmatch(SUMMARY_VALUE.get(k, r"\d+"), v):
+                    p.append("%s: SUMMARY %s=%r is malformed" % (name, k, v))
+    return p
+
+
+def gap_ms(g):
+    return "%d.%03d" % (g // 1000000, g // 1000 % 1000)   # as simd prints it (sim_print_trace)
+
+
+def stall_summary_problems(name, lines):
+    """Rule 10, acceptance runs: STALL lines against the TRACE gaps; SUMMARY's lateness and contact recomputed."""
+    p = []
+    traces = [l.split() for l in lines if l.startswith("TRACE ")]
+    try:
+        w = [int(f[-1]) for f in traces]
+        ticks = [int(f[1]) for f in traces]
+    except (ValueError, IndexError):
+        return ["%s: a TRACE line without a numeric tick and wall_ns" % name]
+    gaps = {ticks[i]: max(w[i] - w[i - 1], 0) for i in range(1, len(w))}
+    want = {k: gap_ms(g) for k, g in gaps.items() if g > STALL_NS}
+    seen = set()
+    for i, line in enumerate(lines):
+        m = STALL_RE.match(line)
+        if not m:
+            continue
+        k, ms = int(m.group(1)), "%s.%s" % (m.group(2), m.group(3))
+        nxt = next((l for l in lines[i + 1:] if l.startswith("TRACE ")), "")
+        if not nxt.startswith("TRACE %d " % k):
+            p.append("%s: STALL %d is not right before TRACE %d" % (name, k, k))
+        if k in seen:
+            p.append("%s: a second STALL line for tick %d" % (name, k))
+        seen.add(k)
+        if k not in gaps:
+            p.append("%s: STALL %d %s names no TRACE gap" % (name, k, ms))
+        elif want.get(k) != ms:
+            p.append("%s: STALL %d %s, but the TRACE gap at tick %d is %s ms" % (name, k, ms, k, gap_ms(gaps[k])))
+    for k in sorted(set(want) - seen):
+        p.append("%s: the TRACE gap at tick %d is %s ms (> 30 ms), but there is no STALL line for it" % (name, k, want[k]))
+    summary = [l for l in lines if l.startswith("SUMMARY ")]
+    if len(summary) == 1 and not format_problems(name, summary):
+        s = tokens_kv(summary[0])
+        late = max(g - TICK_NS for g in gaps.values()) if gaps else None
+        if late is not None and int(s["max_lateness_ns"]) != late:
+            p.append("%s: SUMMARY max_lateness_ns=%s, recomputed from the TRACE wall times: %d" % (
+                name, s["max_lateness_ns"], late))
+        first = next((int(f[1]) for f in traces if len(f) == 13 and f[11] == "1"), None)
+        if s["contact"] != ("none" if first is None else str(first)):
+            p.append("%s: SUMMARY contact=%s, the first TRACE tick with contact=1 is %s" % (name, s["contact"], first))
+        contacts = [l for l in lines if l.startswith("CONTACT ")]
+        if [c.split()[1] for c in contacts] != ([] if first is None else [str(first)]):
+            p.append("%s: CONTACT lines %s, expected %s" % (name, [c.split()[1] for c in contacts],
+                                                            "none" if first is None else "one at tick %s" % first))
+    return p
+
+
+def git(*args):
+    r = subprocess.run(["git", "-C", REPO] + list(args), capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError("git %s: %s" % (" ".join(args), r.stderr.decode("utf-8", "replace").strip()))
+    return r.stdout
+
+
+_TMP = []
+_DRIVERS = {}
+
+
+def replay_driver(commit):
+    """HEAD's replay driver built against <commit>'s core headers (git objects only); returns (exe, driver blob)."""
+    if commit in _DRIVERS:
+        return _DRIVERS[commit]
+    if not _TMP:
+        _TMP.append(tempfile.TemporaryDirectory())
+        atexit.register(_TMP[0].cleanup)
+    d = os.path.join(_TMP[0].name, commit)
+    inc = os.path.join(d, "include")
+    os.makedirs(inc)
+    for name in git("ls-tree", "--name-only", commit, "target/include/").decode().split():
+        with open(os.path.join(inc, os.path.basename(name)), "wb") as f:
+            f.write(git("show", "%s:%s" % (commit, name)))
+    blob = git("rev-parse", "HEAD:" + DRIVER).decode().strip()
+    src = os.path.join(d, "sim_replay.c")
+    with open(src, "wb") as f:
+        f.write(git("show", "HEAD:" + DRIVER))
+    exe = os.path.join(d, "sim_replay")
+    r = subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", inc, "-o", exe, src],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("the replay driver does not build against %s's core: %s" % (commit[:7], r.stderr[:300]))
+    _DRIVERS[commit] = (exe, blob)
+    return _DRIVERS[commit]
+
+
+def first_difference(a, b):
+    for i in range(max(len(a), len(b))):
+        x, y = (a[i] if i < len(a) else "(none)"), (b[i] if i < len(b) else "(none)")
+        if x != y:
+            return "line %d: the run has %r, the replay %r" % (i + 1, x[:120], y[:120])
+    return ""
+
+
+def plant(lines):
+    return [(" ".join(l.split()[:-1]) if l.startswith("TRACE ") else l) for l in lines
+            if l.startswith(("TRACE ", "CONTACT "))]
+
+
+def replay_problems(run_name, sections, man_text):
+    """Rule 9 (sim acceptance runs): every section is what the run commit's core computes from its inputs."""
+    env = src_stamp.env_problems(os.environ)
+    if env:
+        return ["rule 9: refused, the git environment is redirected (%s)" % "; ".join(env)]
+    m = re.search(r"(?m)^git_commit=([0-9a-f]{40})$", man_text)
+    if not m:
+        return ["rule 9: the manifest has no git_commit"]
+    commit = m.group(1)
+    try:
+        exe, blob = replay_driver(commit)
+    except (RuntimeError, OSError) as e:
+        return ["rule 9: %s" % e]
+    RULE9_INFO[run_name] = "rule 9: replay driver %s at HEAD, blob %s; core %s:target/include" % (
+        DRIVER, blob[:12], commit[:7])
+    p = []
+    with tempfile.TemporaryDirectory() as d:
+        for name in sorted(sections):
+            label = name[len("simd."):]
+            lines = sections[name]["lines"]
+            sc = tokens_kv(lines[0]) if lines and lines[0].startswith("SCENARIO ") else {}
+            try:
+                scen = git("show", "%s:target/tests/fixtures/%s" % (commit, sc.get("file", "")))
+            except RuntimeError:
+                p.append("rule 9: %s: no fixture %s at %s" % (name, sc.get("file"), commit[:7]))
+                continue
+            if evidence.sha_text(scen.decode("latin-1")) != sc.get("sha256"):
+                p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"),
+                                                                              commit[:7]))
+                continue
+            alog = [l for l in lines if l.startswith(("WRITER ", "ACCEPT "))]
+            source = SIM_SECTIONS.get(label, (None, None))[1]
+            if source is not None:
+                if source.startswith("live:"):
+                    want = [l for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
+                            if l.startswith(("WRITER ", "ACCEPT "))]
+                else:
+                    try:
+                        text = git("show", "%s:target/tests/fixtures/%s" % (commit, source)).decode("latin-1")
+                    except RuntimeError:
+                        text = ""
+                    want = [l.rstrip("\r") for l in text.split("\n") if l.strip() and not l.startswith("#")]
+                if alog != want:
+                    p.append("rule 9: %s's WRITER/ACCEPT lines are not its replay source %s (%s)" % (
+                        name, source[5:] + "'s" if source.startswith("live:") else source, first_difference(alog, want)))
+            files = {}
+            for key, text in (("scn", scen.decode("latin-1")), ("log", "".join(l + "\n" for l in alog)),
+                              ("walls", "".join(l.split()[-1] + "\n" for l in lines if l.startswith("TRACE ")))):
+                files[key] = os.path.join(d, "%s.%s" % (label, key))
+                with open(files[key], "w", encoding="latin-1") as f:
+                    f.write(text)
+            run_lines = [l for l in lines if l.startswith(REPLAYED)]
+            for walls, what in ((files["walls"], "recorded"), ("-", "perfect")):
+                r = subprocess.run([exe, files["scn"], files["log"], walls, label], capture_output=True, text=True,
+                                   timeout=120)
+                got = [l for l in r.stdout.splitlines() if l.startswith(REPLAYED)]
+                if what == "recorded" and (r.returncode != 0 or got != run_lines):
+                    p.append("rule 9: %s is not what the core computes from its scenario, its accept log and its "
+                             "recorded wall times (replay rc=%d; %s)" % (name, r.returncode,
+                                                                         first_difference(run_lines, got)))
+                if what == "perfect" and (r.returncode != 0 or plant(got) != plant(run_lines)):
+                    p.append("rule 9: %s's plant fields are not what the core computes with a perfect 10 ms clock "
+                             "(replay rc=%d; %s)" % (name, r.returncode, first_difference(plant(run_lines), plant(got))))
+    return p
+
+
 def walls(sec):
     return [int(l.split()[-1]) for l in sec["lines"] if l.startswith("TRACE ")]
 
 
-def sim_problems(log, man_text):
-    """Rule 8 (sim acceptance runs)."""
+def sim_problems(log, man_text, run_name=""):
+    """Rules 8, 9 and 10 (sim acceptance runs)."""
     fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
     sections = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
     p = []
@@ -149,10 +358,12 @@ def sim_problems(log, man_text):
         p.append("unexpected simd section %s" % n)
     for n in sorted(want - set(sections)):
         p.append("missing simd section %s" % n)
+    q = []   # rule 10, reported after rule 8's own findings
     for n in sorted(want & set(sections)):
         p += sim_section_problems(n, sections[n], log, fixtures, sections)
+        q += stall_summary_problems(n, sections[n]["lines"])
     if p:
-        return p
+        return p + q
     pt = {n[len("simd."):]: evidence.plant_text(s["lines"]) for n, s in sections.items()}
     al = {n[len("simd."):]: evidence.accept_log(s["lines"]) for n, s in sections.items()}
     if not pt["S4-replay1"] or pt["S4-replay1"] != pt["S4-replay2"]:
@@ -182,6 +393,8 @@ def sim_problems(log, man_text):
         gaps = [w[j] - w[j - 1] for j in range(k + 1, k + 11) if j < len(w)]
         if len(gaps) != 10 or min(gaps) < MIN_GAP_AFTER_STALL_NS:
             p.append("S6: the 10 tick gaps after the STALL at tick %d are not all >= 5 ms (%s, R33b)" % (k, gaps))
+    p += q
+    p += replay_problems(run_name, {n: s for n, s in sections.items() if n in want}, man_text)
     return p
 
 
@@ -254,8 +467,12 @@ def check_run(run_dir, locks_dir, acceptance, suite):
             problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
         if acceptance and log.done[0] != 0:
             problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
+    if suite == "sim":
+        for n, s in sorted(log.sections.items()):
+            if evidence.is_simd_section(n):
+                problems += format_problems(n, s["lines"])
     if suite == "sim" and acceptance:
-        problems += sim_problems(log, man_text)
+        problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
     return problems
 
 
@@ -290,6 +507,8 @@ def main(argv):
                 print("  - %s" % p)
         else:
             print("A6 PASS run=%s (%s)" % (r, label))
+        if r in RULE9_INFO:
+            print("  %s" % RULE9_INFO[r])
     print("A6 %s (%d run(s) checked, %d failed)" % ("FAIL" if failed else "PASS", len(runs), failed))
     return 1 if failed else 0
 
