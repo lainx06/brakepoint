@@ -10,6 +10,11 @@
 # Prints each command and its output; exit 0 only if every check below gave its expected result.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
+# R42/R43: a6's rule 9 and s5-plant-check.sh refuse to run with any GIT_* variable set; everything below runs with
+# them removed, and their names are recorded here.
+removed=$(compgen -e | grep '^GIT_' | tr '\n' ' ')
+for v in $removed; do unset "$v"; done
+echo "GIT_* variables removed: ${removed:-none}"
 R=docs/evidence/T-02/runs
 L2=2eaa9492ce016208c9b48a4a8cdb809ccf6c0e4c    # R34 runs 3-22 (the L2 commit)
 M14=1091beacfafc1c65ee7f1dd40b5a5f26d1aefe95   # R36 5b: m14 red, sim_test before the T10/T11 change

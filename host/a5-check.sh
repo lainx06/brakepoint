@@ -8,12 +8,16 @@
 # Run it OUTSIDE the sandbox: inside it, the sandbox's placeholder files make `git status` look dirty.
 # Usage: host/a5-check.sh   (from make a5-check, which writes the report to build/a5/a5.txt, T-01b scope 7).
 # Exit 0 = A5 PASS, 1 = FAIL. T-01b scope 1 (E-02): it refuses (exit 1) when a variable redirects git
-# (host/src_stamp.py check-env), and every git call names this repository explicitly (git -C "$root").
+# (host/src_stamp.py check-caller-env), and every git call names this repository explicitly (git -C "$root").
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
 root=$(pwd -P)
-python3 -I host/src_stamp.py check-env "$root" || { echo "A5 FAIL (refused: see the git environment message above)"; exit 1; }
+python3 -I host/src_stamp.py check-caller-env || { echo "A5 FAIL (refused: see the git environment message above)"; exit 1; }
+# R42/R43 (Codex round 2): src_stamp.py runs git only with every GIT_* variable removed (check-caller-env above printed
+# their names); every src_stamp.py call goes through this function, which removes them.
+stamp() { env $(compgen -e | grep '^GIT_' | sed 's/^/-u /') python3 -I host/src_stamp.py "$@"; }
+stamp check-env "$root" || { echo "A5 FAIL (refused: see the git environment message above)"; exit 1; }
 # Every git call below goes through this function, so each one names this repository explicitly (T-01b scope 1).
 git() { command git -C "$root" "$@"; }
 fail=0
@@ -30,7 +34,7 @@ report "git status --porcelain is empty" "$([ -z "$st" ] && echo 0 || echo 1)" "
 
 # 1b. content of every tracked file equals HEAD's blob, hashed by host/src_stamp.py (an assume-unchanged or
 #     skip-worktree bit, or an fsmonitor, can hide a change from git status)
-tb=$(python3 -I host/src_stamp.py tracked "$root" 2>&1); tb_rc=$?
+tb=$(stamp tracked "$root" 2>&1); tb_rc=$?
 report "every tracked file's content equals HEAD's blob (not via git status)" \
     "$([ "$tb_rc" = 0 ] && printf '%s\n' "$tb" | grep -qx 'tracked_blob_mismatches=0' && echo 0 || echo 1)" \
     "$(printf '%s\n' "$tb" | grep -v '^tracked_blob_mismatches=0$' | head -20 | scrub)"

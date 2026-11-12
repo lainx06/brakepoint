@@ -21,3 +21,82 @@ rc=0; rows: 9 PASS, 0 INCONCLUSIVE
 resmgr row: | Resource manager framework (resmgr_attach, iofunc defaults) | PASS | `reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22` | `runs/features-20261112T153435Z` (profile features, manifest 43001b3a7bb7) | [resmgr_attach](https://www.qnx.com/developers/d
 rc=0
 # Red: both malformed copies give 9 PASS rows, exit 0.
+
+## R2-02: replacement objects make s5-plant-check.sh and a6 rule 9 compile another commit's core
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-02 base
+# fresh clone of HEAD c1bb20d (base); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# the run's commit 41c8e3d364a7; the replacement 2eaa9492ce01
+
+## no replacement
+$ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T184819Z
+EQUAL  sim-20261112T184819Z: mutant=none core=41c8e3d:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=90f5a0b971ec4835 replay=90f5a0b971ec4835; longest tick gap in the run: 10.964 ms at tick 1; longest while moving: 10.946 ms at tick 166
+  target/include/sim_core.h at 41c8e3d: blob 41562414a081 sha256 d493af8c2ad40418
+s5 plant check: runs=1 equal=1 differ=0
+rc=0
+
+## (i) Codex's setup: a bare GIT_DIR whose objects are the repository's (alternates), with refs/replace
+$ GIT_DIR=<tmp>/fakegit docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T184819Z
+EQUAL  sim-20261112T184819Z: mutant=none core=41c8e3d:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=90f5a0b971ec4835 replay=90f5a0b971ec4835; longest tick gap in the run: 10.964 ms at tick 1; longest while moving: 10.946 ms at tick 166
+  target/include/sim_core.h at 41c8e3d: blob 424c8e39e23a sha256 8530a0d943908d5f
+s5 plant check: runs=1 equal=1 differ=0
+rc=0
+$ GIT_DIR=<tmp>/fakegit python3 -I host/a6_check.py docs/evidence/T-02/runs --only sim-20261112T184819Z
+A6 FAIL run=sim-20261112T184819Z (acceptance)
+A6 FAIL (1 run(s) checked, 1 failed)
+  - rule 9: refused, the git environment is redirected (GIT_DIR is set)
+rc=1
+
+## (ii) a replace ref in the clone's own .git: git replace 41c8e3d364a7 2eaa9492ce01
+$ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T184819Z
+EQUAL  sim-20261112T184819Z: mutant=none core=41c8e3d:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=90f5a0b971ec4835 replay=90f5a0b971ec4835; longest tick gap in the run: 10.964 ms at tick 1; longest while moving: 10.946 ms at tick 166
+  target/include/sim_core.h at 41c8e3d: blob 424c8e39e23a sha256 8530a0d943908d5f
+s5 plant check: runs=1 equal=1 differ=0
+rc=0
+$ python3 -I -c '<probe: a6_check.replay_driver(41c8e3d364a7), hash its sim_core.h>'
+rule 9 compiled sim_core.h sha256 8530a0d943908d5f; 41c8e3d:target/include/sim_core.h (no replace objects) sha256 d493af8c2ad40418: ANOTHER commit's core
+rc=0
+$ python3 -I host/a6_check.py docs/evidence/T-02/runs --only sim-20261112T184819Z
+A6 FAIL run=sim-20261112T184819Z (acceptance)
+A6 FAIL (1 run(s) checked, 1 failed)
+  - unexpected simd section simd.S2-early
+rc=1
+rc=0
+# Red: (i) and (ii) both make s5-plant-check.sh print 2eaa949's sim_core.h blob (424c8e39e23a) for 41c8e3d and say
+# EQUAL; in (ii) rule 9 compiles another commit's core and the S2-early lookup reads the replacement (a6 FAILs a good
+# run on 'unexpected simd section simd.S2-early'). a6 already refused (i)'s GIT_DIR.
+
+## R43 gap: src_stamp.py (a6 rule 1's stamps, A5) with a replace ref in the clone's own .git
+$ python3 -I docs/evidence/T-02/r42_redgreen.py src-stamp base
+# fresh clone of HEAD c1bb20d (base); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# target/include/sim_core.h edited and staged; git replace HEAD(c1bb20d586cf) <a commit of that tree>
+$ git -C <clone> rev-parse HEAD
+c1bb20d586cfb45265bba9585e85f1d4d8e56f0b
+rc=0
+$ git -C <clone> status --porcelain --untracked-files=no
+(no output)
+rc=0
+$ git -C <clone> ls-tree HEAD target/include/sim_core.h
+100644 blob 20690068aaef7d6c98b25cf8fefb6bf2f1a81b60	target/include/sim_core.h
+rc=0
+$ git -C <clone> --no-replace-objects ls-tree HEAD target/include/sim_core.h
+100644 blob 41562414a081722c83ced7d1e635a553aa0bd337	target/include/sim_core.h
+rc=0
+$ python3 -I host/src_stamp.py check-env <clone>
+(no output)
+rc=0
+$ python3 -I host/src_stamp.py tree <clone> target/
+src_blob 20690068aaef7d6c98b25cf8fefb6bf2f1a81b60 target/include/sim_core.h ok
+src_blob_files=38
+src_blob_mismatches=0
+rc=0
+$ python3 -I host/src_stamp.py tracked <clone>
+tracked_blob_files=975
+tracked_blob_mismatches=0
+rc=0
+$ python3 -I host/src_stamp.py staged <clone> <tmp>/staged-sim_core.h=target/include/sim_core.h
+stage_blob 20690068aaef7d6c98b25cf8fefb6bf2f1a81b60 target/include/sim_core.h <tmp>/staged-sim_core.h ok
+stage_blob_mismatches=0
+rc=0
+rc=0
+# Red: misled. With HEAD replaced by a commit of the edited tree, tree, tracked and staged all report the edited
+# sim_core.h as ok (0 mismatches), git status is clean, and HEAD still names the real commit.

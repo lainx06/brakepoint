@@ -26,3 +26,101 @@ rc=0
 # Green: both malformed copies give an INCONCLUSIVE resmgr row naming its line, exit 3; the unedited copies 9 PASS.
 $ python3 -I host/features_table.py docs/evidence/T-01b/runs/{features-20261110T200839Z,secpol-20261110T200947Z,trace-20261110T201045Z}   (this checkout, the fix)
 T-01b: rc=0 PASS rows=9 INCONCLUSIVE rows=0
+
+## R2-02: refused, or unaffected
+$ python3 -I docs/evidence/T-02/r42_redgreen.py r2-02 work
+# fresh clone of HEAD c1bb20d (work); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# overlay Makefile sha256 b4206c7e90e7c085d16ee8f1ea406d0c92afa4bbce7b572492f4f7fe2f6319e3
+# overlay docs/evidence/T-02/acceptance-checks.sh sha256 ff895eb1ca61a3ea9d1f55928a5cd6a736faeb01bff39181934e42a9f79ce4cc
+# overlay docs/evidence/T-02/s5-plant-check.sh sha256 14b899b3a6aefa81e98c42d64db15d9e3e17ecdb7565ceeaf717bda66a5935b3
+# overlay host/a5-check.sh sha256 ce4975b968da6e68f42258c7e869ea2a60f77cc1b3a9255e8f7aaa0bb4ad1e9b
+# overlay host/a6_check.py sha256 bd878b38362f4ca4a411368baba596c002a1dc9e3a3303462e43399208e72339
+# overlay host/src_stamp.py sha256 746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434
+# overlay tests/host/test_a6_check.py sha256 fc5a5967e48f63f42ce13424ec05ebec4c2cd002f42e19d3e6770a4d1f16365f
+# overlay tests/host/test_a6_sim.py sha256 8359dee0f5cedf41541be3db1293e79a35aff1f43fc1a394f591cb3153f0a962
+# overlay tests/host/test_git_guard.py sha256 d8181907042be1e1c16fdbf5999e2822365a62f0ec2a246b7a2a8173e14bc2ba
+# overlay tests/host/test_s5_plant_check.py sha256 9a0849ba9a2b4d472a56084b68b83e2b8b224ab7afcf544ad8b1667cdd1f616a
+# the overlay is committed in the clone, so each attack below starts from a clean tree
+# the run's commit 41c8e3d364a7; the replacement 2eaa9492ce01
+
+## no replacement
+$ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T184819Z
+EQUAL  sim-20261112T184819Z: mutant=none core=41c8e3d:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=90f5a0b971ec4835 replay=90f5a0b971ec4835; longest tick gap in the run: 10.964 ms at tick 1; longest while moving: 10.946 ms at tick 166
+  target/include/sim_core.h at 41c8e3d: blob 41562414a081 sha256 d493af8c2ad40418
+s5 plant check: runs=1 equal=1 differ=0
+rc=0
+
+## (i) Codex's setup: a bare GIT_DIR whose objects are the repository's (alternates), with refs/replace
+$ GIT_DIR=<tmp>/fakegit docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T184819Z
+s5 plant check: refused, GIT_* variables are set (GIT_DIR); run it with them removed (R43)
+rc=2
+$ GIT_DIR=<tmp>/fakegit python3 -I host/a6_check.py docs/evidence/T-02/runs --only sim-20261112T184819Z
+A6 FAIL run=sim-20261112T184819Z (acceptance)
+A6 FAIL (1 run(s) checked, 1 failed)
+  - rule 9: refused, GIT_* variables are set (GIT_DIR); run it with them removed (R43)
+rc=1
+
+## (ii) a replace ref in the clone's own .git: git replace 41c8e3d364a7 2eaa9492ce01
+$ docs/evidence/T-02/s5-plant-check.sh docs/evidence/T-02/runs/sim-20261112T184819Z
+EQUAL  sim-20261112T184819Z: mutant=none core=41c8e3d:target/include; replay rc=0; TRACE lines run=901 replay=901; accept log lines run=33 replay=33; plant sha256 run=90f5a0b971ec4835 replay=90f5a0b971ec4835; longest tick gap in the run: 10.964 ms at tick 1; longest while moving: 10.946 ms at tick 166
+  target/include/sim_core.h at 41c8e3d: blob 41562414a081 sha256 d493af8c2ad40418
+s5 plant check: runs=1 equal=1 differ=0
+rc=0
+$ python3 -I -c '<probe: a6_check.replay_driver(41c8e3d364a7), hash its sim_core.h>'
+rule 9 compiled sim_core.h sha256 d493af8c2ad40418; 41c8e3d:target/include/sim_core.h (no replace objects) sha256 d493af8c2ad40418: the run commit's
+rc=0
+$ python3 -I host/a6_check.py docs/evidence/T-02/runs --only sim-20261112T184819Z
+A6 PASS run=sim-20261112T184819Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 41c8e3d:target/include
+A6 PASS (1 run(s) checked, 0 failed)
+rc=0
+rc=0
+# Green: (i) both refused; (ii) both unaffected (41c8e3d's blob 41562414a081, the run commit's core, A6 PASS).
+
+## R43 gap: src_stamp.py sees the edit through the replace ref
+$ python3 -I docs/evidence/T-02/r42_redgreen.py src-stamp work
+# fresh clone of HEAD c1bb20d (work); GIT_* removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND
+# overlay Makefile sha256 b4206c7e90e7c085d16ee8f1ea406d0c92afa4bbce7b572492f4f7fe2f6319e3
+# overlay docs/evidence/T-02/acceptance-checks.sh sha256 ff895eb1ca61a3ea9d1f55928a5cd6a736faeb01bff39181934e42a9f79ce4cc
+# overlay docs/evidence/T-02/s5-plant-check.sh sha256 14b899b3a6aefa81e98c42d64db15d9e3e17ecdb7565ceeaf717bda66a5935b3
+# overlay host/a5-check.sh sha256 ce4975b968da6e68f42258c7e869ea2a60f77cc1b3a9255e8f7aaa0bb4ad1e9b
+# overlay host/a6_check.py sha256 bd878b38362f4ca4a411368baba596c002a1dc9e3a3303462e43399208e72339
+# overlay host/src_stamp.py sha256 746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434
+# overlay tests/host/test_a6_check.py sha256 fc5a5967e48f63f42ce13424ec05ebec4c2cd002f42e19d3e6770a4d1f16365f
+# overlay tests/host/test_a6_sim.py sha256 8359dee0f5cedf41541be3db1293e79a35aff1f43fc1a394f591cb3153f0a962
+# overlay tests/host/test_git_guard.py sha256 d8181907042be1e1c16fdbf5999e2822365a62f0ec2a246b7a2a8173e14bc2ba
+# overlay tests/host/test_s5_plant_check.py sha256 9a0849ba9a2b4d472a56084b68b83e2b8b224ab7afcf544ad8b1667cdd1f616a
+# the overlay is committed in the clone, so each attack below starts from a clean tree
+# target/include/sim_core.h edited and staged; git replace HEAD(aedf6e8caac3) <a commit of that tree>
+$ git -C <clone> rev-parse HEAD
+aedf6e8caac3818e30b614c0ff2a017628ebcce6
+rc=0
+$ git -C <clone> status --porcelain --untracked-files=no
+(no output)
+rc=0
+$ git -C <clone> ls-tree HEAD target/include/sim_core.h
+100644 blob 20690068aaef7d6c98b25cf8fefb6bf2f1a81b60	target/include/sim_core.h
+rc=0
+$ git -C <clone> --no-replace-objects ls-tree HEAD target/include/sim_core.h
+100644 blob 41562414a081722c83ced7d1e635a553aa0bd337	target/include/sim_core.h
+rc=0
+$ python3 -I host/src_stamp.py check-env <clone>
+(no output)
+rc=0
+$ python3 -I host/src_stamp.py tree <clone> target/
+src_blob 20690068aaef7d6c98b25cf8fefb6bf2f1a81b60 target/include/sim_core.h DIFF
+src_blob_files=38
+src_blob_mismatches=1
+rc=0
+$ python3 -I host/src_stamp.py tracked <clone>
+tracked_blob target/include/sim_core.h DIFF
+tracked_blob_files=975
+tracked_blob_mismatches=1
+rc=0
+$ python3 -I host/src_stamp.py staged <clone> <tmp>/staged-sim_core.h=target/include/sim_core.h
+stage_blob 20690068aaef7d6c98b25cf8fefb6bf2f1a81b60 target/include/sim_core.h <tmp>/staged-sim_core.h DIFF
+stage_blob_mismatches=1
+rc=0
+rc=0
+# Green: tree, tracked and staged each report the edit (DIFF, 1 mismatch). git status itself is still misled (the
+# Makefile's own git calls are not in R42/R43; the stamp a6 rule 1 checks catches the edit).

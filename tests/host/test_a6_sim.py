@@ -465,7 +465,12 @@ class TestRule8And10Messages(unittest.TestCase):
 
 class TestRule9FixtureChecks(unittest.TestCase):
     """R41: rule 9's own fixture checks, called directly (rule 8 refuses these sections before rule 9 would see them
-    through the CLI)."""
+    through the CLI). Called as its callers call it since R43: with every GIT_* variable removed."""
+
+    def setUp(self):
+        p = base.without_git_env()
+        p.start()
+        self.addCleanup(p.stop)
 
     def sections_and_manifest(self):
         sys.path.insert(0, HOST)
@@ -489,10 +494,16 @@ class TestRule9FixtureChecks(unittest.TestCase):
 
     # R41: rule 9's refusals, each with its own message (untested before: a6_drop_sweep.py, its second kind)
     def test_refused_when_the_git_environment_is_redirected(self):
+        # R43: any GIT_* variable, not only a redirect
+        # (before R43 the message was "the git environment is redirected (GIT_DIR is set)")
         a6_check, secs, man = self.sections_and_manifest()
-        with mock.patch.dict(os.environ, {"GIT_DIR": os.path.join(REPO, ".git")}):
-            got = a6_check.replay_problems(REAL, secs, man)
-        self.assertEqual(got, ["rule 9: refused, the git environment is redirected (GIT_DIR is set)"])
+        for env, names in (({"GIT_DIR": os.path.join(REPO, ".git")}, "GIT_DIR"),
+                           ({"GIT_ASKPASS": "x", "GIT_CONFIG_COUNT": "0"}, "GIT_ASKPASS GIT_CONFIG_COUNT")):
+            with self.subTest(names=names), mock.patch.dict(os.environ, env):
+                got = a6_check.replay_problems(REAL, secs, man)
+                self.assertEqual(got, ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)"
+                                       % names])
+                self.assertTrue(a6_check.has_s2_early(man), "any GIT_* variable asks for the stricter section set")
 
     def test_a_manifest_without_git_commit(self):
         a6_check, secs, man = self.sections_and_manifest()
@@ -508,8 +519,48 @@ class TestRule9FixtureChecks(unittest.TestCase):
         self.assertTrue(got[0].startswith("rule 9: git ls-tree --name-only %s target/include/: " % missing), got)
 
 
+class TestRule9ReplaceRefs(unittest.TestCase):
+    """Codex round 2, R2-02 (R42/R43): a replace ref in the repository's own .git (run commit 41c8e3d -> 2eaa949)
+    changes neither the core rule 9 compiles nor rule 8's S2-early lookup (git --no-replace-objects)."""
+    PROBE = ("import os, subprocess, sys; sys.path.insert(0, 'host'); import a6_check; c = sys.argv[1]; "
+             "exe, _ = a6_check.replay_driver(c); "
+             "got = open(os.path.join(os.path.dirname(exe), 'include', 'sim_core.h'), 'rb').read(); "
+             "real = subprocess.run(['git', '--no-replace-objects', 'cat-file', 'blob', "
+             "c + ':target/include/sim_core.h'], capture_output=True, check=True).stdout; "
+             "print('the run commit core' if got == real else 'another commit core')")
+
+    def test_a_replace_ref_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            clone = os.path.join(d, "repo")
+            subprocess.run(["git", "clone", "-q", REPO, clone], check=True, capture_output=True, timeout=120)
+            for name in os.listdir(HOST):   # this checkout's a6 and the modules it imports
+                if name.endswith(".py"):
+                    shutil.copy(os.path.join(HOST, name), os.path.join(clone, "host", name))
+
+            def full(c):
+                return subprocess.run(["git", "-C", clone, "rev-parse", c + "^{commit}"], check=True,
+                                      capture_output=True, text=True).stdout.strip()
+            new, old = full("41c8e3d"), full("2eaa949")
+            subprocess.run(["git", "-C", clone, "replace", new, old], check=True, capture_output=True)
+            env = base.no_git_env()
+            p = subprocess.run([sys.executable, "-I", "-c", self.PROBE, new], cwd=clone, env=env, capture_output=True,
+                               text=True, timeout=300)
+            self.assertEqual((p.returncode, p.stdout), (0, "the run commit core\n"), p.stderr)
+            p = subprocess.run([sys.executable, "-I", os.path.join(clone, "host", "a6_check.py"),
+                                os.path.join(clone, "docs", "evidence", "T-02", "runs"),
+                                "--only", "sim-20261112T184819Z"],
+                               cwd=clone, env=env, capture_output=True, text=True, timeout=600)
+            self.assertEqual(p.returncode, 0, p.stdout)
+            self.assertIn("A6 PASS run=sim-20261112T184819Z (acceptance)", p.stdout)
+
+
 class TestS2EarlySection(unittest.TestCase):
     """B-T02-06 (R39): S2-early is required exactly for runs whose commit has target/tests/fixtures/s2-early.scn."""
+
+    def setUp(self):
+        p = base.without_git_env()   # R43: as a6's callers run it
+        p.start()
+        self.addCleanup(p.stop)
 
     def test_the_section_set_follows_the_run_commit(self):
         sys.path.insert(0, HOST)
@@ -641,7 +692,7 @@ class TestT01bRunsStillCheck(unittest.TestCase):
 
     def test_a6_still_passes_on_t01b_runs(self):
         p = subprocess.run([sys.executable, "-I", os.path.join(HOST, "a6_check.py"), self.RUNS],
-                           capture_output=True, text=True, timeout=120)
+                           capture_output=True, text=True, timeout=120, env=base.no_git_env())
         self.assertEqual(p.returncode, 0, p.stdout)
         self.assertRegex(p.stdout, r"A6 PASS \(\d+ run\(s\) checked, 0 failed\)")
 

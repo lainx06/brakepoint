@@ -10,11 +10,20 @@
 # (<commit>:tests/host/sim_host.c), the scenario (<commit>:target/tests/fixtures/s5.scn) and, for a mutant run, its
 # patch (<commit>:docs/evidence/T-02/mutants/mN.patch, applied as `make target` applies it). Each extracted file's
 # git blob id is checked against the commit's, and printed with its sha256.
+# R42/R43 (Codex round 2, R2-02): it refuses to run (exit 2) if any GIT_* variable is set (its callers remove them),
+# and every git call goes through the git() function below: git --no-replace-objects, with GIT_CONFIG_NOSYSTEM=1 and
+# GIT_CONFIG_GLOBAL=/dev/null set here, so a replace ref can't stand another commit's objects in for the run commit's.
 # Host only; runs inside the sandbox; writes only under build/s5-plant/.
 # Usage, from the repository root: docs/evidence/T-02/s5-plant-check.sh RUN_DIR...
 # Exit 0 only if every run's S5 plant trace equals its replay.
 set -uo pipefail
 cd "$(cd "${0%/*}" && pwd -P)/../../.." || exit 2
+names=$(compgen -e | grep '^GIT_' | tr '\n' ' ')
+if [ -n "$names" ]; then
+  echo "s5 plant check: refused, GIT_* variables are set (${names% }); run it with them removed (R43)"
+  exit 2
+fi
+git() { GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null command git --no-replace-objects "$@"; }
 w=build/s5-plant
 rm -rf "${w:?}" && mkdir -p "$w"
 bad=0

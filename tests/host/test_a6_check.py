@@ -8,8 +8,20 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "host", "a6_check.py")
+
+
+def no_git_env():
+    """R43: a6's rule 9 refuses to run with any GIT_* variable set; its callers (acceptance-checks.sh and these tests)
+    run it with every one removed."""
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def without_git_env():
+    """os.environ without GIT_* for in-process calls (R43)."""
+    return mock.patch.dict(os.environ, no_git_env(), clear=True)
 RUN = "target-test-20261110T010000Z"
 MRUN = "target-test-m1-20261110T020000Z"
 BINS = {"motor_client": "1" * 64, "motor_test": "2" * 64, "sim_motor": "3" * 64}
@@ -113,7 +125,7 @@ class Case:
 
     def run(self, *extra):
         p = subprocess.run([sys.executable, "-I", SCRIPT, self.runs, "--locks", self.card, *extra],
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, timeout=30, env=no_git_env())
         self._t.cleanup()
         return p.returncode, p.stdout
 

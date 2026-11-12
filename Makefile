@@ -72,9 +72,16 @@ MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none
 RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 
 # T-01b scope 1 (E-02): every git call names this repository explicitly, and only after host/src_stamp.py
-# check-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
+# check-caller-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
 GIT      := git -C "$(CURDIR)"
-STAMP_PY := python3 -I host/src_stamp.py
+# R42/R43 (Codex round 2): src_stamp.py runs git only with every GIT_* variable removed (it refuses otherwise, and runs
+# its own git calls with --no-replace-objects and no system or global config). git-guard first checks this make's
+# real environment (src_stamp.py check-caller-env, T-01b scope 1) and prints the names; every src_stamp.py call then
+# runs without them: the GIT_* variables from the environment or the command line.
+STAMP_GIT_NAMES := $(sort $(foreach v,$(filter GIT_%,$(.VARIABLES)),\
+                     $(if $(filter environment command,$(firstword $(origin $(v)))),$(v))))
+STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
+STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
 
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim trace \
         secpol qemu host-test a5-check a6-check clean
@@ -105,6 +112,7 @@ require-qnx:
 
 # T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
 git-guard:
+	@python3 -I host/src_stamp.py check-caller-env
 	@$(STAMP_PY) check-env "$(CURDIR)"
 
 # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
@@ -239,7 +247,7 @@ image: require-qnx git-guard
 	if [ "$(PROFILE)" = sim ]; then
 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
 	fi
-	( cd $(IMAGE_DIR) && python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
+	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
 	{
 	  echo "profile=$(PROFILE)"
 	  cat $(STAMP)

@@ -25,9 +25,12 @@ class TestS5PlantCheck(unittest.TestCase):
     def tearDown(self):
         self._t.cleanup()
 
-    def run_check(self, *runs):
+    def run_check(self, *runs, env=None):
+        """As its callers run it since R43: with every GIT_* variable removed (then env applied)."""
+        e = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        e.update(env or {})
         return subprocess.run([os.path.join(self.clone, "docs", "evidence", "T-02", "s5-plant-check.sh")] + list(runs),
-                              cwd=self.clone, capture_output=True, text=True, timeout=300)
+                              cwd=self.clone, capture_output=True, text=True, timeout=300, env=e)
 
     def blob(self, commit, path):
         return subprocess.run(["git", "-C", self.clone, "rev-parse", "%s:%s" % (commit, path)], check=True,
@@ -64,6 +67,30 @@ class TestS5PlantCheck(unittest.TestCase):
         r = self.run_check(RUN)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertIn("DIFFER  sim-20261112T162255Z", r.stdout)
+
+    # Codex round 2, R2-02 (R42/R43)
+    def test_any_git_variable_is_refused(self):
+        for env, names in (({"GIT_DIR": os.path.join(self.clone, ".git")}, "GIT_DIR"),
+                           ({"GIT_ASKPASS": "x", "GIT_CONFIG_COUNT": "0"}, "GIT_ASKPASS GIT_CONFIG_COUNT")):
+            with self.subTest(names=names):
+                r = self.run_check(RUN, env=env)
+                self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+                self.assertEqual(r.stdout, "s5 plant check: refused, GIT_* variables are set (%s); run it with them "
+                                           "removed (R43)\n" % names)
+
+    def test_a_replace_ref_in_the_repositorys_own_git_changes_nothing(self):
+        def full(c):
+            return subprocess.run(["git", "-C", self.clone, "rev-parse", c + "^{commit}"], check=True,
+                                  capture_output=True, text=True).stdout.strip()
+        new, old = full("41c8e3d"), full("2eaa949")
+        want, other = self.blob(new, "target/include/sim_core.h"), self.blob(old, "target/include/sim_core.h")
+        self.assertNotEqual(want, other)
+        subprocess.run(["git", "-C", self.clone, "replace", new, old], check=True, capture_output=True)
+        r = self.run_check("docs/evidence/T-02/runs/sim-20261112T184819Z")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("  target/include/sim_core.h at 41c8e3d: blob %s " % want[:12], r.stdout)
+        self.assertNotIn(other[:12], r.stdout)
+        self.assertIn("EQUAL  sim-20261112T184819Z", r.stdout)
 
 
 if __name__ == "__main__":

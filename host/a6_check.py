@@ -41,6 +41,9 @@ Checks, per run:
      WRITER and ACCEPT line must equal the run's, in order; with a perfect 10 ms clock, the plant fields (TRACE
      without wall_ns, CONTACT) must equal. This checks that a section is what the core computes from its inputs, not
      that the serial log is authentic: a section whose accept log and trace were changed together stays consistent.
+     R42/R43 (Codex round 2, R2-02): rule 9 refuses to run (a FAIL) if any GIT_* variable is set (its callers remove
+     them), and its git calls, like the S2-early lookup of rule 8, run as git --no-replace-objects with
+     GIT_CONFIG_NOSYSTEM=1 and GIT_CONFIG_GLOBAL=/dev/null, so a replace ref can't stand another commit's core in.
  10. (Codex finding B-T02-04, R40) STALL and SUMMARY lines, without the core: in every sim run, each STALL line is
      `STALL <tick> <ms>.<3 digits>` and each SUMMARY has exactly its nine fields in order, each well formed; in
      acceptance runs, the STALL lines are exactly one per TRACE gap over 30 ms (3 nominal ticks), each with that gap,
@@ -239,19 +242,21 @@ def run_commit(man_text):
 
 
 def has_s2_early(man_text):
-    """Does the run's commit have s2-early.scn (so its sim_test writes S2-early)? A redirected git environment
-    counts as yes: the stricter set is required, and rule 9 reports the environment."""
+    """Does the run's commit have s2-early.scn (so its sim_test writes S2-early)? Any GIT_* variable set counts as
+    yes (R43): the stricter set is required, and rule 9 reports the environment."""
     c = run_commit(man_text)
     if c is None:
         return False
-    if src_stamp.env_problems(os.environ):
+    if src_stamp.git_env_names(os.environ):
         return True
-    return subprocess.run(["git", "-C", REPO, "cat-file", "-e", "%s:%s" % (c, EARLY_FIXTURE)],
-                          capture_output=True).returncode == 0
+    return subprocess.run(["git", "--no-replace-objects", "-C", REPO, "cat-file", "-e", "%s:%s" % (c, EARLY_FIXTURE)],
+                          capture_output=True, env=src_stamp.git_run_env()).returncode == 0
 
 
 def git(*args):
-    r = subprocess.run(["git", "-C", REPO] + list(args), capture_output=True)
+    """Rule 9's git (R42/R43): no replacement objects, no system or global config; the caller removed GIT_*."""
+    r = subprocess.run(["git", "--no-replace-objects", "-C", REPO] + list(args), capture_output=True,
+                       env=src_stamp.git_run_env())
     if r.returncode != 0:
         raise RuntimeError("git %s: %s" % (" ".join(args), r.stderr.decode("utf-8", "replace").strip()))
     return r.stdout
@@ -302,9 +307,9 @@ def plant(lines):
 
 def replay_problems(run_name, sections, man_text):
     """Rule 9 (sim acceptance runs): every section is what the run commit's core computes from its inputs."""
-    env = src_stamp.env_problems(os.environ)
-    if env:
-        return ["rule 9: refused, the git environment is redirected (%s)" % "; ".join(env)]
+    names = src_stamp.git_env_names(os.environ)
+    if names:
+        return ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)" % " ".join(names)]
     m = re.search(r"(?m)^git_commit=([0-9a-f]{40})$", man_text)
     if not m:
         return ["rule 9: the manifest has no git_commit"]

@@ -25,7 +25,11 @@ class RepoCase(unittest.TestCase):
         self._t.cleanup()
 
     def stamp_py(self, *args, extra_env=None, cwd=None):
-        return self.r.run([sys.executable, "-I", SCRIPT] + list(args), extra_env, cwd)
+        """Run src_stamp.py as its callers do since R43: with every GIT_* variable of this process removed, then
+        extra_env applied."""
+        env = {k: None for k in os.environ if k.startswith("GIT_")}
+        env.update(extra_env or {})
+        return self.r.run([sys.executable, "-I", SCRIPT] + list(args), env, cwd)
 
     def assume_unchanged_edit(self, rel, text="/* hidden edit */\n"):
         self.r.git("update-index", "--assume-unchanged", rel)
@@ -34,17 +38,23 @@ class RepoCase(unittest.TestCase):
 
 
 class TestCheckEnv(RepoCase):
+    # R43: check-caller-env keeps T-01b scope 1's policy (R28) for a caller's own environment; check-env, tree, staged
+    # and tracked run git, and refuse any GIT_* variable (their callers remove them all).
     def test_clean_environment_passes(self):
-        rc, out = self.stamp_py("check-env", self.r.repo)
-        self.assertEqual((rc, out), (0, ""))
+        self.assertEqual(self.stamp_py("check-env", self.r.repo), (0, ""))
+        self.assertEqual(self.stamp_py("check-caller-env"), (0, "git_env_removed=none\n"))
 
     def test_each_redirecting_variable_is_refused_by_name_only(self):
         for var in src_stamp.REDIRECT_VARS:
             for value in (SECRET, ""):
                 with self.subTest(var=var, value=value):
-                    rc, out = self.stamp_py("check-env", self.r.repo, extra_env={var: value})
+                    rc, out = self.stamp_py("check-caller-env", extra_env={var: value})
                     self.assertEqual(rc, 1, out)
                     self.assertIn("%s is set" % var, out)
+                    self.assertNotIn(SECRET, out)
+                    rc, out = self.stamp_py("check-env", self.r.repo, extra_env={var: value})
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("GIT_* variables are set (%s)" % var, out)
                     self.assertNotIn(SECRET, out)
 
     def test_injected_config_outside_the_allowed_sections_is_refused(self):
@@ -52,30 +62,43 @@ class TestCheckEnv(RepoCase):
                     "include.path", "safe.directoryx"):
             with self.subTest(key=key):
                 env = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": key, "GIT_CONFIG_VALUE_0": SECRET}
-                rc, out = self.stamp_py("check-env", self.r.repo, extra_env=env)
+                rc, out = self.stamp_py("check-caller-env", extra_env=env)
                 self.assertEqual(rc, 1, out)
                 self.assertIn("injected git config key %s is not allowed" % key, out)
                 self.assertNotIn(SECRET, out)
-                env = {"GIT_CONFIG_COUNT": "0", "GIT_CONFIG_PARAMETERS": "'%s'='%s'" % (key, SECRET)}
                 rc, out = self.stamp_py("check-env", self.r.repo, extra_env=env)
                 self.assertEqual(rc, 1, out)
+                self.assertIn("GIT_* variables are set (GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0)", out)
+                self.assertNotIn(SECRET, out)
+                env = {"GIT_CONFIG_COUNT": "0", "GIT_CONFIG_PARAMETERS": "'%s'='%s'" % (key, SECRET)}
+                rc, out = self.stamp_py("check-caller-env", extra_env=env)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("injected git config key %s is not allowed" % key, out)
                 self.assertNotIn(SECRET, out)
 
-    def test_allowed_injected_keys_pass(self):
+    def test_allowed_injected_keys_pass_the_caller_check_only(self):
         env = {"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*",
                "GIT_CONFIG_KEY_1": "http.proxyAuthMethod", "GIT_CONFIG_VALUE_1": "basic",
                "GIT_CONFIG_PARAMETERS": "'credential.http://127.0.0.1:9.helper'='x' 'http.proxy'='y'"}
+        names = ("GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_KEY_1", "GIT_CONFIG_PARAMETERS",
+                 "GIT_CONFIG_VALUE_0", "GIT_CONFIG_VALUE_1")
+        self.assertEqual(self.stamp_py("check-caller-env", extra_env=env),
+                         (0, "git_env_removed=%s\n" % ",".join(names)))
         rc, out = self.stamp_py("check-env", self.r.repo, extra_env=env)
-        self.assertEqual((rc, out), (0, ""))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GIT_* variables are set (%s)" % " ".join(names), out)
 
     def test_malformed_injection_is_refused(self):
-        for env in ({"GIT_CONFIG_COUNT": "x"}, {"GIT_CONFIG_COUNT": "-1"},
-                    {"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*"},
-                    {"GIT_CONFIG_COUNT": "0", "GIT_CONFIG_PARAMETERS": "'unterminated"}):
+        for env, why in (({"GIT_CONFIG_COUNT": "x"}, "GIT_CONFIG_COUNT is not a non-negative integer"),
+                         ({"GIT_CONFIG_COUNT": "-1"}, "GIT_CONFIG_COUNT is not a non-negative integer"),
+                         ({"GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_VALUE_0": "*"},
+                          "GIT_CONFIG_COUNT is 2 but GIT_CONFIG_KEY_1 is not set"),
+                         ({"GIT_CONFIG_COUNT": "0", "GIT_CONFIG_PARAMETERS": "'unterminated"},
+                          "GIT_CONFIG_PARAMETERS cannot be parsed")):
             with self.subTest(env=env):
-                env = dict({"GIT_CONFIG_PARAMETERS": "", "GIT_CONFIG_KEY_1": None}, **env)
-                rc, out = self.stamp_py("check-env", self.r.repo, extra_env=env)
+                rc, out = self.stamp_py("check-caller-env", extra_env=env)
                 self.assertEqual(rc, 1, out)
+                self.assertIn(why, out)
 
     def test_probe_injected_config_quiets_git_status(self):
         # Why injected config is refused at all: these two keys hide an untracked file from `git status` and from
@@ -100,9 +123,80 @@ class TestCheckEnv(RepoCase):
         self.assertIn("is not the top folder", out)
 
     def test_other_subcommands_also_refuse(self):
-        rc, out = self.stamp_py("tree", self.r.repo, "target/", extra_env={"GIT_DIR": SECRET})
-        self.assertEqual(rc, 1, out)
-        self.assertIn("GIT_DIR is set", out)
+        for args in (("tree", self.r.repo, "target/"), ("tracked", self.r.repo),
+                     ("staged", self.r.repo, "x=target/hello/hello.c")):
+            for var in ("GIT_DIR", "GIT_ASKPASS"):
+                with self.subTest(cmd=args[0], var=var):
+                    rc, out = self.stamp_py(*args, extra_env={var: SECRET})
+                    self.assertEqual(rc, 1, out)
+                    self.assertIn("refusing: GIT_* variables are set (%s); the caller runs this with every GIT_* "
+                                  "variable removed (R43)" % var, out)
+                    self.assertNotIn(SECRET, out)
+
+
+class TestReplaceRefs(RepoCase):
+    """R43 (the gap in R2-02): a replace ref in the repository's own .git can stand a commit of an edited tree in for
+    HEAD's; src_stamp.py reads HEAD's tree with --no-replace-objects, so the edit still shows."""
+
+    def replace_head_with_the_edited_tree(self, rel):
+        self.r.append(rel, "/* an edit that is not in HEAD */\n")
+        self.r.git("add", rel)
+        tree = self.r.git("write-tree").strip()
+        head = self.r.git("rev-parse", "HEAD").strip()
+        fake = self.r.git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit-tree", tree, "-p", head,
+                          "-m", "replacement").strip()
+        self.r.git("replace", head, fake)
+        self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "",
+                         "with the replace ref, git status shows nothing")
+        return self.r.git("hash-object", rel).strip()
+
+    def test_tree_tracked_and_staged_see_the_edit(self):
+        rel = "target/hello/hello.c"
+        sha = self.replace_head_with_the_edited_tree(rel)
+        rc, out = self.stamp_py("tree", self.r.repo, "target/")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("src_blob %s %s DIFF" % (sha, rel), out)
+        self.assertEqual(kv(out)["src_blob_mismatches"], "1")
+        rc, out = self.stamp_py("tracked", self.r.repo)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("tracked_blob %s DIFF" % rel, out)
+        self.assertEqual(kv(out)["tracked_blob_mismatches"], "1")
+        rc, out = self.stamp_py("staged", self.r.repo, "%s=%s" % (self.r.path(rel), rel))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("stage_blob %s %s %s DIFF" % (sha, rel, self.r.path(rel)), out)
+
+
+class TestCallersRemoveGitEnv(RepoCase):
+    """R43: the Makefile and host/a5-check.sh check their own environment (check-caller-env) and run every
+    src_stamp.py call with every GIT_* variable removed, printing the names."""
+
+    def test_make_git_guard_removes_and_names_them(self):
+        env = {k: None for k in os.environ if k.startswith("GIT_")}
+        env.update({"GIT_ASKPASS": SECRET, "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "http.proxy",
+                    "GIT_CONFIG_VALUE_0": SECRET})
+        rc, out = self.r.make("git-guard", extra_env=env)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("git_env_removed=GIT_ASKPASS,GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_VALUE_0", out)
+        self.assertNotIn(SECRET, out)
+
+    def test_make_still_refuses_a_redirect_on_the_command_line(self):
+        rc, out = self.r.make("git-guard", "GIT_DIR=" + SECRET)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("src_stamp: refusing: GIT_DIR is set", out)
+        self.assertNotIn(SECRET, out)
+
+    def test_every_src_stamp_call_goes_through_the_clean_env(self):
+        for path, clean in (("Makefile", ("$(STAMP_ENV) python3 -I ../../host/src_stamp.py",
+                                          "STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py")),
+                            ("host/a5-check.sh", ("stamp() { env $(compgen -e | grep '^GIT_' | sed 's/^/-u /') "
+                                                  "python3 -I host/src_stamp.py",))):
+            with open(os.path.join(REPO, path), encoding="utf-8") as f:
+                code = [l for l in f.read().split("\n") if not l.lstrip().startswith("#")]
+            calls = [l for l in code if "src_stamp.py" in l]
+            with self.subTest(path=path):
+                self.assertTrue(calls)
+                for l in calls:
+                    self.assertTrue(any(c in l for c in clean) or "src_stamp.py check-caller-env" in l, l)
 
 
 class TestBlobs(RepoCase):
