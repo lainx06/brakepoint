@@ -35,22 +35,34 @@ CONTEXT.md wins on scope; this file wins on process.
 - Scenarios, thresholds and reference fixtures are never edited to make a check pass.
 - The lead names the model and effort for each card and each builder step (see Model routing).
 
-## Model routing (lead ruling, 2026-11-09)
+## Model routing (lead ruling, 2026-11-09; Fable notes 2026-11-12)
 | Model / effort | Use for | Examples |
 |---|---|---|
 | Sonnet 5.5 / medium | Mechanical runs, no design decisions | Re-running suites, classifying results, determinism and second-clone runs, Gate B clean-clone check, evidence formatting |
 | Sonnet 5.5 / high | Low-risk building | Dashboard replay UI, host CLI wrappers, tutorial formatting |
 | Opus 5.5 / high (default) | All product code | T-01, `simd` physics, lidar/log devices, runner, reference and buggy-fast controllers, README first draft |
 | Opus 5.5 / xhigh | Trust boundaries and stubborn bugs | Checker card, device-contract changes, F4 security policy, fixes after Codex findings, a bug that survived two tries |
-| Fable 5.2 / high | Scarce (one reset) | 1st: the checker card. 2nd: a blocker Opus xhigh failed twice. 3rd: the hardest Gate A fixes |
+| Fable 5.2 / high | Scarce (one reset): only where hard engineering decides the score | 1st: the checker card (T-04). 2nd: the hero-demo card (V1 + V2: kernel trace ↔ replay tick link, the System Profiler evidence path). 3rd: a non-security blocker Opus xhigh failed twice |
 
 Rules:
 - Switch models at card boundaries. Exception: escalate in the **same terminal** after two failed attempts on the
   same problem; the report notes the switch.
 - Escalate one step at a time: Opus high → Opus xhigh → Fable. Max effort only when the lead names it for a step.
-- No Fable on F4, security-policy or Codex-attack work: its extra cybersecurity safeguards may cause friction
-  (UNVERIFIED). Its pricing is also UNVERIFIED; check docs.claude.com before relying on it.
 - The coding agent used in the AI scene is a separate decision (CONTEXT §7), recorded honestly either way.
+
+### Fable 5.2 sessions (checked 2026-11-12 against Anthropic's "Prompting Claude Fable 5.2" guide)
+- **Effort high**, not xhigh: the guide says most of the gain comes at high and gains above it are uneven. To make a
+  step cheaper, lower the effort; an instruction to "think less" no longer works, per the guide.
+- **Approvals name the action** ("Yes: run U1-U3, then stop"), never a bare "go". Our rulings already do this.
+- **No ownership sentence.** Per the guide, telling Fable it owns the codebase raises output tokens by about 70-80%
+  and brings changes nobody asked for. We want small, reviewable diffs.
+- **"Never" is read as absolute.** Keep it only for real hard limits (push, sudo, secrets, the baseline, committed
+  evidence). For anything with exceptions, write the condition ("ask before deleting files").
+- **Refusals:** Fable runs safety classifiers that can decline even benign cybersecurity work. No Fable on F4,
+  security policy, fault injection or Codex-attack work; those steps stay on Opus 5.5. Describe work plainly as testing
+  our own software in an emulator. If a Fable step is declined, redo it on Opus 5.5 / xhigh and note it in the report.
+- A Fable session starts fresh (new terminal) at a card boundary, never by switching models mid-session.
+- Pricing and plan limits: UNVERIFIED; check docs.claude.com before relying on them.
 
 ## Review gates
 | Gate | When | Who | Scope |
@@ -69,7 +81,9 @@ Gates may run earlier when cards finish early; the dates are the latest acceptab
 ### How a review round runs
 - **Codex:** a throwaway clone at the reviewed commit, inside Linux (`~/breaker/<card>`), Codex started in that folder
   in its workspace-write sandbox mode, Daybreak Blue at xhigh effort, the report written inside the clone. Writes
-  outside the clone are refused.
+  outside the clone are refused. The ChatGPT desktop app works too: give it the path that
+  `wslpath -w ~/breaker/<card>` prints, check with `uname -a` and `pwd` that its commands run in Linux inside the
+  clone, and use the permission mode that limits writes to the workspace.
 - **Gemini top-issues:** the owner gives Gemini only the files the lead names (from the mirror folder), with the lead's
   prompt: the top 10 issues, ranked by how much each would hurt the entry, each with file and line, what is wrong,
   and why it matters; no style comments.
@@ -151,3 +165,4 @@ The owner's first step: <one line>
 - Commit evidence before stopping; shut WSL down cleanly.
 - Fact-check every reviewer claim (one invented a reference; Gemini got a QNX flag backwards on this project).
 - Run Codex inside its clone with writes limited to it (T-01: it wrote its report into the real repo).
+- Copy files out of the mirror before `lead-sync`, which wipes it (T-02: the CONTEXT v2 copy was lost once).
