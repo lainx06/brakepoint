@@ -163,6 +163,28 @@ static int wait_state(uint32_t want, unsigned ms, struct sim_motor_status *s)
     }
 }
 
+/* Poll status every 1 ms until simd's current tick is >= min or ms elapse (T10, T11: R36). Returns 0 reached,
+ * ETIMEDOUT, or a devctl error. */
+static int wait_tick(uint64_t min, unsigned ms, struct sim_motor_status *s)
+{
+    uint64_t t0 = fc_now_ns();
+    int r;
+
+    for (;;) {
+        r = status(s);
+        if (r != EOK) {
+            return r;
+        }
+        if (s->tick >= min) {
+            return 0;
+        }
+        if (fc_now_ns() - t0 >= (uint64_t)ms * 1000000ULL) {
+            return ETIMEDOUT;
+        }
+        fc_sleep_ms(1);
+    }
+}
+
 /* The status pair says EXPIRED came exactly LEASE ticks after the last accept. */
 static int expired_on_tick(const struct sim_motor_status *s)
 {
@@ -892,19 +914,30 @@ static void t09(void)
     close(w);
 }
 
+/* T10. R36: the previous writer's last accept is at a tick >= 1 (checked), so a lease field that a reopen kept can't
+ * read the same as one it reset; after the reopen both must be 0 (L3). */
 static void t10(void)
 {
     struct sim_motor_status s;
-    int w = expired_writer(&s);
+    uint64_t prev_ns;
+    uint64_t prev_tick;
+    int w;
     int r;
 
+    NEED(wait_tick(1, 500, &s) == 0, "tick_not_1_within_500ms tick=%llu", (unsigned long long)s.tick);
+    w = expired_writer(&s);
     if (w < 0 || v != V_PASS) {
         if (w >= 0) {
             close(w);
         }
         return;
     }
+    prev_ns = s.last_accept_ns;     /* status at EXPIRED: the lease fields carry meaning (R33k) */
+    prev_tick = s.last_accept_tick;
     close(w);
+    NEED(prev_ns != 0 && prev_tick >= 1,
+         "previous_writer accept_ns=%llu accept_tick=%llu(precondition: both nonzero)", (unsigned long long)prev_ns,
+         (unsigned long long)prev_tick);
     NEED(wait_state(SIM_MOTOR_DISCONNECTED, 500, &s) == 0, "no_DISCONNECTED_after_close state=%u", s.state);
     CHECK(s.commanded_velocity_mm_s == 0, "v=%d", s.commanded_velocity_mm_s);
     w = open_writer();
@@ -912,8 +945,10 @@ static void t10(void)
     NEED(status(&s) == EOK, "status_devctl_failed");
     CHECK(s.state == SIM_MOTOR_IDLE && s.last_accepted_seq == 0, "after_reopen state=%u seq=%u", s.state,
           s.last_accepted_seq);
-    CHECK(s.last_accept_ns == 0 && s.last_accept_tick == 0, "after_reopen accept_ns=%llu accept_tick=%llu(L3: 0)",
-          (unsigned long long)s.last_accept_ns, (unsigned long long)s.last_accept_tick);
+    CHECK(s.last_accept_ns == 0 && s.last_accept_tick == 0,
+          "after_reopen accept_ns=%llu accept_tick=%llu(L3: 0) previous_writer accept_ns=%llu accept_tick=%llu",
+          (unsigned long long)s.last_accept_ns, (unsigned long long)s.last_accept_tick, (unsigned long long)prev_ns,
+          (unsigned long long)prev_tick);
     r = SEND(w, 1, 250);
     CHECK(r == 0, "seq1_after_reopen_errno=%d(seq must restart)", r);
     NEED(status(&s) == EOK, "status_devctl_failed");
@@ -922,14 +957,31 @@ static void t10(void)
     close(w);
 }
 
+/* T11. R36: as T10, the previous writer's last accept is at a tick >= 1 (checked after a successful send only, so
+ * an existing FAIL can't turn into INCONCLUSIVE), and after the reopen both lease fields must be 0 (L3). */
 static void t11(void)
 {
     struct sim_motor_status s;
-    int w = open_writer();
+    uint64_t prev_ns = 0;
+    uint64_t prev_tick = 0;
+    int w;
     int r;
 
+    NEED(wait_tick(1, 500, &s) == 0, "tick_not_1_within_500ms tick=%llu", (unsigned long long)s.tick);
+    w = open_writer();
     NEED(w >= 0, "open_writer_errno=%d", errno);
     CHECK((r = SEND(w, 1, 100)) == 0, "send1_errno=%d", r);
+    if (r == 0) {
+        int sr = status(&s);
+
+        prev_ns = s.last_accept_ns;
+        prev_tick = s.last_accept_tick;
+        if (sr != EOK || (s.state != SIM_MOTOR_OK && s.state != SIM_MOTOR_EXPIRED) || prev_ns == 0 || prev_tick < 1) {
+            close(w);
+            NEED(0, "previous_writer status_rc=%d state=%u accept_ns=%llu accept_tick=%llu(precondition: OK or EXPIRED, "
+                 "both nonzero)", sr, s.state, (unsigned long long)prev_ns, (unsigned long long)prev_tick);
+        }
+    }
     close(w);
     NEED(wait_state(SIM_MOTOR_DISCONNECTED, 500, &s) == 0, "no_DISCONNECTED_after_close state=%u", s.state);
     CHECK(s.commanded_velocity_mm_s == 0 && s.disconnected == 1 && s.writer_connected == 0,
@@ -941,8 +993,9 @@ static void t11(void)
         NEED(status(&s) == EOK, "status_devctl_failed");
         CHECK(s.state == SIM_MOTOR_IDLE, "after_reopen state=%u", s.state);
         CHECK(s.last_accept_ns == 0 && s.last_accept_tick == 0,
-              "after_reopen accept_ns=%llu accept_tick=%llu(L3: 0)", (unsigned long long)s.last_accept_ns,
-              (unsigned long long)s.last_accept_tick);
+              "after_reopen accept_ns=%llu accept_tick=%llu(L3: 0) previous_writer accept_ns=%llu accept_tick=%llu",
+              (unsigned long long)s.last_accept_ns, (unsigned long long)s.last_accept_tick,
+              (unsigned long long)prev_ns, (unsigned long long)prev_tick);
         close(w);
     }
 }

@@ -105,6 +105,24 @@ Builder notes on R36:
   precondition only after its send succeeded, so an existing FAIL can't turn into INCONCLUSIVE (in sim_test, INCONCLUSIVE
   outranks FAIL).
 
+R37 (lead, 2026-11-12), after the m14 red run (`2482866`):
+Lead ruling R37:
+1. The m14 red run stands (T10/T11 PASS shows the gap). Its S5 timing FAIL stays recorded and is not a catch. No rerun.
+2. Go: the T10/T11 change as designed in plan.md's R36 notes. host-test passes, commit. Then the two remaining approved
+   runs: make sim MUTANT=m14, then make sim.
+3. Decided before the green run: thresholds frozen; no rerun of anything. If the unmutated make sim FAILs S5 on timing
+   only, stop and report; I rule on S5's acceptance in the card, never by rerunning.
+4. report.md gets an "S5 timing across all runs" table: every sim run (old and new) with S5's worst tick gap and
+   slowest 10-tick window, counted as k of n over the limits (now 1 of 16). Note that wall time drives no plant
+   decision (R31a), so a late tick changes no plant result; show that with the m14 run's plant trace if it can be
+   shown mechanically, otherwise say so as UNVERIFIED.
+5. Then update mutation.md, determinism.md and acceptance-checks.sh as in R36, write report.md, and stop for review.
+
+Builder note on R37 point 4: the mechanical check planned is `tests/host/sim_host.c replay` (the same core, with a
+fake clock that puts every tick exactly 10 ms after the one before), fed the S5 section's recorded WRITER/ACCEPT lines
+and the S5 fixture, built against the run's own core (m14's patch applied for the m14 run); its TRACE lines without
+`wall_ns` are compared with the run's. Equal means the 7.718 ms late tick changed no plant field.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
