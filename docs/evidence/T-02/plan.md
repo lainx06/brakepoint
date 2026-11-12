@@ -127,6 +127,20 @@ Builder correction to R37 point 4's count: "now 1 of 16" came from the builder's
 written there were 15 sim runs (`s5-timing.txt` at `2482866` lists 15), so it was 1 of 15. With R37's two runs it is
 1 of 17 (0 of the 2 unmutated runs). The ruling text above is kept as received.
 
+R38 (lead, 2026-11-12), on report.md (`a6943b9`):
+Lead ruling R38: report.md accepted (A1-A7).
+a. S5: stays with frozen limits; A1 is met by sim-20261112T162255Z. A timing-only S5 FAIL is always reported as FAIL,
+   never reclassified or rerun away. From T-03 on, S5 is a lab self-test reported separately from controller
+   verdicts. Record this in plan.md and in report.md's open questions (now closed).
+b. One approved command: make sim MUTANT=m13 at HEAD (the changed T10/T11). Expected: T10/T11 FAIL. Add the row to
+   mutation.md and acceptance-checks.sh, and remove that UNVERIFIED line from report.md if it holds. Same stop rules.
+c. The 7 m14 lines in Makefile/qemu-run.sh are reviewed and accepted; note it in report.md.
+d. Commit, then stop. Next is the Codex round, run by the owner. Don't start anything else.
+
+Builder notes on R38: this commit records R38 before the run, so the run builds from a clean tree at a commit that
+holds the ruling (`target/` as at `7f579c5`). The m13 run, mutation.md, acceptance-checks.sh and report.md follow in
+one commit.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
