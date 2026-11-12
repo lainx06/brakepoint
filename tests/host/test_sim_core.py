@@ -292,6 +292,84 @@ class TestReplayAgainstModel(unittest.TestCase):
         self.assertEqual(trace_rows(a.stdout), trace_rows(b.stdout))
 
 
+HOST_MUTANTS = os.path.join(REPO, "docs", "evidence", "T-02", "mutants", "host")
+X = 600000
+# T-02 B-T02-05 (Codex round, R39): the footprint [x - 600 mm, x] includes both edges (docs/scenario-format.md,
+# "Contact"); the true range is 0 inside, rounded up to whole mm ahead, the maximum behind ("Lidar").
+# (x_um, p_um, present) -> (in the footprint, true range mm), derived by hand from those sections.
+EDGES = [((X, X, 1), (1, 0)), ((X, X + 1, 1), (0, 1)), ((X, X - 600000, 1), (1, 0)), ((X, X - 600001, 1), (0, 10000)),
+         ((X, X, 0), (1, 10000)), ((X, X - 600000, 0), (1, 10000))]
+# End to end through a replay: (name, scenario keys, accept log, tick, contact tick or None, true range, x_um at tick).
+# accel_mm_s2=10 moves the robot exactly 1 um in its first tick (v = 100 um/s, x += v / 100).
+E2E = [
+    ("rear edge inside", dict(robot_start_mm=600, person_x_mm=0, person_appear_tick=0, lidar_latency_ticks=0,
+                              ticks_total=1), "", 0, 0, 0, 600000),
+    ("front edge inside", dict(robot_start_mm=600, person_x_mm=600, person_appear_tick=0, lidar_latency_ticks=0,
+                               ticks_total=1), "", 0, 0, 0, 600000),
+    ("rear 1 um outside", dict(robot_start_mm=600, person_x_mm=0, person_appear_tick=1, lidar_latency_ticks=0,
+                               ticks_total=1, accel_mm_s2=10), "WRITER 0 open\nACCEPT 0 1 1\n", 1, None, 10000, 600001),
+    ("front 1 um outside", dict(robot_start_mm=1, person_x_mm=1, person_appear_tick=1, lidar_latency_ticks=0,
+                                ticks_total=1, accel_mm_s2=10), "WRITER 0 open\nACCEPT 0 1 -1\n", 1, None, 1, 999),
+]
+
+
+def edge_problems(exe):
+    """Every footprint edge case through the sim_host at exe; the list of mismatches (empty: all as documented)."""
+    probs = []
+    fp = write("".join("%d %d %d\n" % c for c, _ in EDGES))
+    r = subprocess.run([exe, "footprint", fp], capture_output=True, text=True, timeout=60)
+    got = r.stdout.splitlines()
+    for (c, (inside, rng)), line in zip(EDGES, got + [""] * len(EDGES)):
+        if line != "in=%d range=%d" % (inside, rng):
+            probs.append("footprint %s: %r, expected in=%d range=%d" % (c, line, inside, rng))
+    for name, keys, log, k, contact, rng, x in E2E:
+        r = subprocess.run([exe, "replay", write(sim_model.scenario_text(scen(**keys))), write(log), "E"],
+                           capture_output=True, text=True, timeout=60)
+        rows = trace_rows(r.stdout)
+        contacts = [l for l in r.stdout.splitlines() if l.startswith("CONTACT ")]
+        want = [] if contact is None else ["CONTACT %d %d %d" % (contact, x, keys["person_x_mm"] * 1000)]
+        if r.returncode != 0 or len(rows) <= k or contacts != want or rows[k][1] != x or rows[k][5] != rng \
+                or rows[k][10] != (contact is not None):
+            probs.append("%s: rc=%d row %s contacts %s, expected x=%d range=%d contact %s" % (
+                name, r.returncode, rows[k] if len(rows) > k else None, contacts, x, rng, want))
+    return probs
+
+
+class TestFootprintEdges(unittest.TestCase):
+    """B-T02-05: both footprint edges, and 1 um outside each, in the core, in the model and end to end."""
+
+    def test_core(self):
+        self.assertEqual(edge_problems(EXE), [])
+
+    def test_model(self):
+        for (x, p, present), (inside, rng) in EDGES:
+            self.assertEqual((int(sim_model.in_footprint(x, p)), sim_model.true_range_mm(present, x, p)),
+                             (inside, rng), (x, p, present))
+        for name, keys, log, k, contact, rng, x in E2E:
+            entries = []
+            for f in (l.split() for l in log.splitlines()):
+                entries.append((int(f[1]), f[2]) if f[0] == "WRITER" else (int(f[1]), "accept", int(f[2]), int(f[3])))
+            m = sim_model.run(scen(**keys), entries)
+            self.assertEqual((m.rows[k][1], m.rows[k][5], m.contact), (x, rng, contact), name)
+
+    def test_host_mutants_are_caught(self):
+        patches = sorted(f for f in os.listdir(HOST_MUTANTS) if f.endswith(".patch"))
+        self.assertEqual(patches, ["h1.patch", "h2.patch"])
+        for name in patches:
+            with self.subTest(mutant=name), tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, "target"))
+                subprocess.run(["cp", "-a", INCLUDE, os.path.join(d, "target", "include")], check=True)
+                with open(os.path.join(HOST_MUTANTS, name), "rb") as f:
+                    p = subprocess.run(["patch", "-p1", "--batch", "--forward", "-d", d], stdin=f, capture_output=True,
+                                       text=True, timeout=30)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+                exe = os.path.join(d, "sim_host")
+                subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I",
+                                os.path.join(d, "target", "include"), "-o", exe, HOST_C],
+                               check=True, capture_output=True, timeout=120)
+                self.assertNotEqual(edge_problems(exe), [], "%s survives the footprint edge tests" % name)
+
+
 class TestReplayRefusals(unittest.TestCase):
     def test_load_refusals(self):
         sc = scen(ticks_total=50)

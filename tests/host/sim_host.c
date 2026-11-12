@@ -8,6 +8,7 @@
  *   sim_host scenario FILE            "OK <keys as formatted>" (exit 0) or "ERR <reason>" (exit 2)
  *   sim_host steps FILE               each line "v t dv_acc dv_brk" -> one line with sim_next_velocity()
  *   sim_host deadline FILE            each line "prev_deadline now" -> one line with sim_next_deadline()
+ *   sim_host footprint FILE           each line "x_um p_um present" -> "in=<sim_in_footprint> range=<sim_true_range_mm>"
  *   sim_host replay SCENARIO LOG [L]  the section simd would print for a replay (exit = simd's rc; 2 on bad input)
  *   sim_host script SCENARIO SCRIPT [replay]
  *                                     motor operations, one per line, each printing one result line:
@@ -277,6 +278,22 @@ int main(int argc, char **argv)
                 return 2;
             }
             printf("%llu\n", (unsigned long long)sim_next_deadline(a, b));
+        }
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "footprint") == 0) {   /* T-02 B-T02-05: the footprint and range edges */
+        size_t len;
+        char *buf = slurp(argv[2], &len);
+        char *save = NULL;
+
+        for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+            long long x, pp;
+            int present;
+
+            if (sscanf(l, "%lld %lld %d", &x, &pp, &present) != 3) {
+                return 2;
+            }
+            printf("in=%d range=%u\n", sim_in_footprint(x, pp), sim_true_range_mm(present, x, pp));
         }
         return 0;
     }

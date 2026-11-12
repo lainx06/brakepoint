@@ -1,0 +1,14 @@
+h2: host-only (B-T02-05): the footprint's front edge excluded (p < x instead of <=)
+Applied by tests/host/test_sim_core.py (TestFootprintEdges) to a copy of target/include; never built for the target.
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -170,7 +170,7 @@
+ /* The person at p is inside the robot's footprint [x - length, x]. */
+ static inline int sim_in_footprint(int64_t x_um, int64_t p_um)
+ {
+-    return x_um - (int64_t)SIM_ROBOT_LENGTH_MM * 1000 <= p_um && p_um <= x_um;
++    return x_um - (int64_t)SIM_ROBOT_LENGTH_MM * 1000 <= p_um && p_um < x_um;
+ }
+ 
+ /* The distance to the person rounded up to whole mm (R33h), so 0 means only "inside the footprint". */

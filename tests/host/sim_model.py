@@ -73,6 +73,20 @@ class Motor:
             self.state, self.cmd = "EXPIRED", 0
 
 
+def in_footprint(x, p):
+    """The person at p is inside the robot's footprint [x - 600 mm, x], both edges included (scenario-format.md)."""
+    return x - ROBOT_UM <= p <= x
+
+
+def true_range_mm(present, x, p):
+    """The true range: ahead (p >= x) rounded up to whole mm (R33h); 0 inside the footprint; otherwise the maximum."""
+    if present and p >= x:
+        return min((p - x + 999) // 1000, LIDAR_MAX_MM)
+    if present and x - ROBOT_UM <= p < x:
+        return 0
+    return LIDAR_MAX_MM
+
+
 class Run:
     """One run, tick by tick. rows[k] = (tick, x_um, v_um_s, cmd_mm_s, state, range_true_mm, range_rep_mm,
     rep_tick, rep_valid, person, contact): the TRACE fields without wall_ns."""
@@ -88,15 +102,11 @@ class Run:
         return a is not None and k >= a
 
     def true_range(self, present):
-        if present and self.p >= self.x:   # rounded up to whole mm (R33h)
-            return min((self.p - self.x + 999) // 1000, LIDAR_MAX_MM)
-        if present and self.x - ROBOT_UM <= self.p < self.x:
-            return 0
-        return LIDAR_MAX_MM
+        return true_range_mm(present, self.x, self.p)
 
     def sample(self):
         k, pres, lat = self.tick, self.present(self.tick), self.sc["lidar_latency_ticks"]
-        if self.contact is None and pres and self.x - ROBOT_UM <= self.p <= self.x:
+        if self.contact is None and pres and in_footprint(self.x, self.p):
             self.contact = k                         # TRACE k keeps the v that moved it (R33g)
         rt = self.true_range(pres)
         if lat == 0:

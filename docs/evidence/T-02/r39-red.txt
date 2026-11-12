@@ -9,3 +9,15 @@ AssertionError: 0 != 3 : | Feature | Verdict | Measured (from the FEATURE line) 
 Ran 3 tests in 0.084s
 FAILED (failures=2)
 # Red: 2 of 3 fail (7 PASS rows for DONE rc=1; Codex's copy exits 0 with 9 PASS). The third (the committed runs still pass) passes.
+
+## B-T02-05 (commit 3): the host-only footprint mutants h1 (rear edge) and h2 (front edge) against the host tests as at a288d60 (before the edge tests)
+$ git clone -q . $TMPDIR/b05red && cd $TMPDIR/b05red; for m in h1 h2: patch -p1 < docs/evidence/T-02/mutants/host/$m.patch; make host-test
+a288d60 T-02: features_table gives INCONCLUSIVE for a failed DONE (B-T02-07); R40
+== h1 applied: 1 1 target/include/sim_core.h
+h1: make host-test rc=0 -> host-test: PASS (334 tests, 0 skipped)
+== h2 applied: 1 1 target/include/sim_core.h
+h2: make host-test rc=2 -> make: *** [Makefile:296: host-test] Error 1
+FAIL: test_reads_stall_and_contact_lines (test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines)
+[exited with code 0]
+# Red: h1 survives (host-test PASS, as Codex reported). h2 is already caught today, incidentally, by
+# test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines: it has no survive-red; recorded, not hidden.
