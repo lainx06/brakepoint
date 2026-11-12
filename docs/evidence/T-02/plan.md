@@ -52,6 +52,23 @@ mutant list and qemu-run's mutant suites, so the mutant port had to land with th
 pass at every commit; the old motor sources were removed there too. The review package is
 `docs/evidence/T-02/review.md`.
 
+R34 (lead, 2026-11-12), review of `e447390`:
+Lead ruling R34 (review of e447390): the package is approved. Append R34 to plan.md's rulings, commit, then start
+the 22 unsandboxed runs in the order of review.md.
+- HEAD has one new owner commit (docs/CONTEXT.md v2, docs only). Treat it as "this commit" for runs 1-2.
+- Report each result as it comes. Tune nothing. Thresholds, fixtures and tests stay frozen.
+- Stop and report (no re-run, no fix) if: run 2 is NOT red (identical hashes without the patch); any run times out or
+  is INCONCLUSIVE; S5 or S6 FAIL on the unmutated sim run; a mutant makes no test FAIL; runs 21/22 differ.
+- After all 22: a6_check, features_table, trace-hashes; write mutation.md and determinism.md; commit; stop before
+  report.md and tell me "runs done".
+
+Builder notes on R34:
+- When R34 arrived, HEAD was `e447390` and no owner commit for `docs/CONTEXT.md` was in the repository
+  (`git log -- docs/CONTEXT.md` shows `f658dd2` as its last change). Runs 1-2 are at the R34 commit, which changes only
+  this file after `e447390` (docs only), so its `target/` and Makefile are those of `e447390`.
+- The L2 red result is committed as evidence (`second-clone.md`) before the L2 patch commit (section 10, steps 9-10);
+  its green part comes after runs 21-22, with `mutation.md` and `determinism.md`.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
