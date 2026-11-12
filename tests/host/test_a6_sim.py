@@ -24,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import test_a6_check as base  # noqa: E402
@@ -181,24 +182,32 @@ class TestSimdMarkers(unittest.TestCase):
     def test_plant_line_in_another_section_corrupts_it_and_the_run(self):
         log = self.parse(["=== CRASHLAB BEGIN sim_test", "TRACE 0 0 0 0 IDLE 1 1 0 1 0 0 5",
                           "=== CRASHLAB END sim_test rc=0"])
-        self.assertIn("sim_test", log.corrupt)
-        self.assertTrue(log.problems)
+        # R41: the problem itself, both as the run problem and as the reason the section is corrupt
+        want = "line 2: plant-trace line 'TRACE' outside a simd section"
+        self.assertEqual(log.problems, [want])
+        self.assertEqual(log.corrupt, {"sim_test": [want]})
 
     def test_test_lines_belong_to_the_suites_program(self):
         lines = ["=== CRASHLAB BEGIN motor_test", "TEST T00 PASS x", "=== CRASHLAB END motor_test rc=0"]
         self.assertEqual(self.parse(lines, owner=evidence.MOTOR_TEST).corrupt, {})
-        self.assertIn("motor_test", self.parse(lines, owner=evidence.SIM_TEST).corrupt)
+        why = "line 2: result line 'TEST T00' for sim_test inside section motor_test"
+        self.assertEqual(self.parse(lines, owner=evidence.SIM_TEST).corrupt, {"sim_test": [why], "motor_test": [why]})
 
     def test_test_line_inside_a_simd_section_corrupts_both(self):
         sec = simd_section("S1", "s1.scn", "live", ticks=1)
         log = self.parse([sec[0], "TEST S1 PASS forged"] + sec[1:])
-        self.assertIn("simd.S1", log.corrupt)
-        self.assertIn("sim_test", log.corrupt)
+        why = "line 2: result line 'TEST S1' for sim_test inside section simd.S1"
+        self.assertEqual(log.corrupt, {"simd.S1": [why], "sim_test": [why]})
 
     def test_duplicate_or_nested_simd_sections_are_corrupt(self):
         a = simd_section("S1", "s1.scn", "live", ticks=1)
-        self.assertIn("simd.S1", self.parse(a + a).corrupt)
-        self.assertIn("simd.S2", self.parse(a[:3] + simd_section("S2", "s2.scn", "live", ticks=1) + a[3:]).corrupt)
+        n = len(a)
+        self.assertEqual(self.parse(a + a).corrupt, {"simd.S1": ["line %d: a second section named simd.S1" % (n + 1)]})
+        # S2 opens inside S1 (line 4), closes S1's section as its own, and S1's END then finds no section open
+        nested = self.parse(a[:3] + simd_section("S2", "s2.scn", "live", ticks=1) + a[3:]).corrupt
+        why = "line 4: BEGIN simd.S2 inside open section simd.S1"
+        self.assertEqual(nested, {"simd.S1": [why, "line %d: END simd.S1 with no section open" % (2 * n)],
+                                  "simd.S2": [why]})
 
     def test_section_names(self):
         for name, ok in (("simd", True), ("simd.S4-live", True), ("simd.", False), ("simd.a.b", False),
@@ -394,6 +403,111 @@ class TestRule9Replay(unittest.TestCase):
         self.assertIn("rule 9: simd.S3's WRITER/ACCEPT lines are not its replay source s3.accept", out)
 
 
+class TestRule8And10Messages(unittest.TestCase):
+    """R41: each rule-8 and rule-10 check of a sim acceptance run, asserted with its own message on an edited copy of
+    a committed run (each was untested before: a6_drop_sweep.py)."""
+
+    def assert_fails_with(self, label, fn, needle):
+        files = real_files()
+        files["serial.log"] = edit_section(files["serial.log"], label, fn)
+        rc, out = RealCase({REAL: files}).run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("  - " + needle, out)
+
+    def test_rule_8(self):
+        self.assert_fails_with("S1", lambda l: "" if l.startswith("SCENARIO ") else l,
+                               "simd.S1: the first line is not SCENARIO")
+        self.assert_fails_with("S1", lambda l: "" if l.startswith("SUMMARY ") else l,
+                               "simd.S1: needs exactly one SUMMARY line, last")
+
+    def test_rule_8_names_a_corrupt_sections_reason(self):
+        # a result line of sim_test inside simd.S1 marks both; the simd section's own reason (not evidence.py's
+        # "serial.log: ..." copy for sim_test) is rule 8's
+        files = real_files()
+        def after_scenario(l):
+            return l + base.EOL + "TEST T99 PASS x" if l.startswith("SCENARIO ") else l
+        files["serial.log"] = edit_section(files["serial.log"], "S1", after_scenario)
+        n = files["serial.log"].split(base.EOL).index("TEST T99 PASS x") + 1
+        rc, out = RealCase({REAL: files}).run()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("  - simd.S1: line %d: result line 'TEST T99' for sim_test inside section simd.S1" % n, out)
+
+    def test_rule_10_a_trace_tick_that_is_not_a_number(self):
+        self.assert_fails_with("S1", lambda l: l.replace("TRACE 5 ", "TRACE x ", 1) if l.startswith("TRACE 5 ") else l,
+                               "simd.S1: a TRACE line without a numeric tick and wall_ns")
+
+    def test_rule_10_summary_fields_in_order(self):
+        def swap(l):
+            return l.replace("SUMMARY ticks=500 trace=501 ", "SUMMARY trace=501 ticks=500 ") if l.startswith(
+                "SUMMARY ") else l
+        self.assert_fails_with("S1", swap, "simd.S1: SUMMARY does not have exactly the fields ticks trace accept "
+                                           "writer stall contact max_lateness_ns lost complete in order")
+
+    def test_rule_10_stall_lines(self):
+        stall = "STALL 64 252.731"
+        def after_its_trace(l):
+            return "" if l == stall else (l + base.EOL + stall if l.startswith("TRACE 64 ") else l)
+        def twice(l):
+            return l + base.EOL + stall if l == stall else l
+        def at_tick_0(l):
+            return "STALL 0 1.000" + base.EOL + l if l.startswith("TRACE 0 ") else l
+        self.assert_fails_with("S6", after_its_trace, "simd.S6: STALL 64 is not right before TRACE 64")
+        self.assert_fails_with("S6", twice, "simd.S6: a second STALL line for tick 64")
+        self.assert_fails_with("S6", at_tick_0, "simd.S6: STALL 0 1.000 names no TRACE gap")
+
+    def test_rule_10_contact(self):
+        self.assert_fails_with("S3",
+                               lambda l: l.replace("contact=200", "contact=201") if l.startswith("SUMMARY ") else l,
+                               "simd.S3: SUMMARY contact=201, the first TRACE tick with contact=1 is 200")
+        self.assert_fails_with("S3", lambda l: "" if l.startswith("CONTACT ") else l,
+                               "simd.S3: CONTACT lines [], expected one at tick 200")
+
+
+class TestRule9FixtureChecks(unittest.TestCase):
+    """R41: rule 9's own fixture checks, called directly (rule 8 refuses these sections before rule 9 would see them
+    through the CLI)."""
+
+    def sections_and_manifest(self):
+        sys.path.insert(0, HOST)
+        import a6_check
+        files = real_files()
+        log = evidence.parse(files["serial.log"], test_owner=evidence.SIM_TEST)
+        return a6_check, {n: s for n, s in log.sections.items() if n == "simd.S1"}, files["deploy-manifest.txt"]
+
+    def test_a_scenario_file_missing_at_the_run_commit(self):
+        a6_check, secs, man = self.sections_and_manifest()
+        secs["simd.S1"]["lines"][0] = secs["simd.S1"]["lines"][0].replace("file=s1.scn", "file=nofile.scn")
+        self.assertIn("rule 9: simd.S1: no fixture nofile.scn at 7f579c5", a6_check.replay_problems(REAL, secs, man))
+
+    def test_a_scenario_hash_that_is_not_the_fixtures(self):
+        a6_check, secs, man = self.sections_and_manifest()
+        line = secs["simd.S1"]["lines"][0]
+        sha = line.split("sha256=", 1)[1].split()[0]
+        secs["simd.S1"]["lines"][0] = line.replace(sha, "0" * 64)
+        self.assertIn("rule 9: simd.S1: SCENARIO sha256=%s is not s1.scn's at 7f579c5" % ("0" * 64),
+                      a6_check.replay_problems(REAL, secs, man))
+
+    # R41: rule 9's refusals, each with its own message (untested before: a6_drop_sweep.py, its second kind)
+    def test_refused_when_the_git_environment_is_redirected(self):
+        a6_check, secs, man = self.sections_and_manifest()
+        with mock.patch.dict(os.environ, {"GIT_DIR": os.path.join(REPO, ".git")}):
+            got = a6_check.replay_problems(REAL, secs, man)
+        self.assertEqual(got, ["rule 9: refused, the git environment is redirected (GIT_DIR is set)"])
+
+    def test_a_manifest_without_git_commit(self):
+        a6_check, secs, man = self.sections_and_manifest()
+        man = re.sub(r"(?m)^git_commit=.*\n", "", man)
+        self.assertEqual(a6_check.replay_problems(REAL, secs, man), ["rule 9: the manifest has no git_commit"])
+
+    def test_a_commit_the_repository_does_not_have(self):
+        a6_check, secs, man = self.sections_and_manifest()
+        missing = "0" * 40
+        man = re.sub(r"(?m)^git_commit=.*$", "git_commit=" + missing, man)
+        got = a6_check.replay_problems(REAL, secs, man)
+        self.assertEqual(len(got), 1, got)
+        self.assertTrue(got[0].startswith("rule 9: git ls-tree --name-only %s target/include/: " % missing), got)
+
+
 class TestS2EarlySection(unittest.TestCase):
     """B-T02-06 (R39): S2-early is required exactly for runs whose commit has target/tests/fixtures/s2-early.scn."""
 
@@ -474,7 +588,8 @@ class TestRule10StallSummary(unittest.TestCase):
             base.EOL + base.EOL, base.EOL)
         rc, out = self.run_a6({REAL: files})
         self.assertEqual(rc, 1, out)
-        self.assertIn("simd.S6: the TRACE gap at tick 64 is 252.731 ms (> 30 ms), but there is no STALL line for it", out)
+        self.assertIn("simd.S6: the TRACE gap at tick 64 is 252.731 ms (> 30 ms), but there is no STALL line for it",
+                      out)
 
     def test_format_checks_apply_to_mutant_runs(self):
         s = sections()

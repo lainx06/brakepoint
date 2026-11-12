@@ -1,0 +1,186 @@
+# T-02 R41: the tightened tests, each red against a mutated a6, evidence.py or features_table.py that drops (or
+# replaces) the check it targets; then the drop sweep's reds (both kinds).
+# A clean clone of 37c6392; 'old' = the tests as committed, 'new' = the tightened tests (this commit).
+
+## Mutant A: host/a6_check.py without the --only check ('if a.only and set(a.only) - set(runs):' -> 'if False:')
+$ python3 -m unittest test_a6_check.TestA6.test_only_selects_and_rejects_unknown   (old)
+OK
+$ python3 -m unittest test_a6_check.TestA6.test_only_selects_and_rejects_unknown   (new)
+AssertionError: 'a6_check: not found or not a target-test or sim run: target-test-20990101T000000Z' not found in 'A6 FAIL: no target-test run found and no sim run found in <tmp>/T-01/runs (mutant runs alone are not acceptance evidence)\n'
+FAILED (failures=1)
+# Old passes on the mutant (a6 still exits 1, as 'no target-test run found'): the wrong reason. New FAILs: red.
+
+## Mutant B: host/evidence.py's plant-line check reports another problem instead (as if another check fired)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run   (old)
+OK
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run   (new)
+AssertionError: Lists differ: ['line 2: some other problem'] != ["line 2: plant-trace line 'TRACE' outside a simd section"]
+FAILED (failures=1)
+# Old passes (a non-empty problem list and a corrupt sim_test, for another reason). New FAILs: red.
+
+## Mutant B': the same check dropped outright ('if not is_simd_section(current):' -> 'if False:')
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run   (old)
+AssertionError: 'sim_test' not found in {}
+FAILED (failures=1)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run   (new)
+AssertionError: Lists differ: [] != ["line 2: plant-trace line 'TRACE' outside a simd section"]
+FAILED (failures=1)
+# Both FAIL here: with that input, the old non-empty check already noticed an outright drop; mutant B is the case it missed.
+
+
+# features_table tests tightened under R41 (the tool's own checks are not in the drop sweep): each on a mutant, old and new.
+
+## Mutant C: evidence.py no longer marks an unended section
+(mutation applied)
+$ python3 -m unittest test_features_table.TestRows.test_unended_section_is_inconclusive   (old)
+OK
+$ python3 -m unittest test_features_table.TestRows.test_unended_section_is_inconclusive   (new)
+AssertionError: 'section fc_resmgr never ended' not found in "0 '=== CRASHLAB DONE' lines (exactly 1 expected)"
+FAILED (failures=1)
+# Old passes (every row is INCONCLUSIVE anyway, for the missing DONE line): the wrong reason. New FAILs: red.
+
+## Mutant D: features_table.py accepts two FEATURE lines
+(mutation applied)
+$ python3 -m unittest test_features_table.TestRows.test_two_feature_lines_are_inconclusive   (old)
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+FAILED (failures=1)
+$ python3 -m unittest test_features_table.TestRows.test_two_feature_lines_are_inconclusive   (new)
+AssertionError: 'PASS' != 'INCONCLUSIVE'
+FAILED (failures=1)
+# Both FAIL (the first line's PASS shows through); the new test also names the check's message.
+
+## Mutant E: features_table.py without its own dump check
+(mutation applied)
+$ python3 -m unittest test_features_table.TestRows.test_dump_problem_makes_its_rows_inconclusive   (old)
+OK
+$ python3 -m unittest test_features_table.TestRows.test_dump_problem_makes_its_rows_inconclusive   (new)
+AssertionError: 'dump check PROBLEM' not found in 'dumps.txt overall=PROBLEM (OK needed)'
+FAILED (failures=1)
+# Old passes (evidence.py's run check still makes the rows INCONCLUSIVE): the wrong reason. New FAILs: red.
+
+## Mutant F: the missing-profile row reports another problem
+(mutation applied)
+$ python3 -m unittest test_features_table.TestCli.test_exit_3_when_a_profile_is_missing   (old)
+OK
+$ python3 -m unittest test_features_table.TestCli.test_exit_3_when_a_profile_is_missing   (new)
+AssertionError: '| INCONCLUSIVE | `not run: no secpol-profile run given` |' not found in '| Feature | Verdict | Measured (from the FEATURE line) | Evidence | QNX 8.0 docs |\n|---|---|---|---|---|\n| Resource manager fram
+FAILED (failures=1)
+# Old passes (still exit 3). New FAILs: red.
+
+# test_codex_done_rc_1_copy_of_the_committed_runs already asserted the message inside a sum(); it gains an explicit
+# assertIn (the listing could not read the sum), so it has no red of its own.
+# (A first attempt at mutant C used a 12-space pattern for an 8-space line, so it did not apply and both runs passed;
+# this block stops when a mutation does not apply, and was re-run.)
+
+# The drop sweep before any R41 tightening (a6_drop_sweep.py; a scratch clone; each statement replaced by 'pass').
+## Against the a6 tests alone (test_a6_check, test_a6_sim), as they were:
+baseline: rc=0 failing=none
+a6 drop sweep: 114 statements, 84 killed, 30 survived
+## The 30 survivors again, against every test of the two files (+ test_markers, test_check_run, test_features_table):
+SURVIVED  host/a6_check.py:121  p.append("%s: the first line is not SCENARIO" % name)
+SURVIVED  host/a6_check.py:156  p.append("%s: needs exactly one SUMMARY line, last" % name)
+SURVIVED  host/a6_check.py:178  p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(SUMMARY_KEYS)))
+SURVIVED  host/a6_check.py:209  p.append("%s: STALL %d is not right before TRACE %d" % (name, k, k))
+SURVIVED  host/a6_check.py:211  p.append("%s: a second STALL line for tick %d" % (name, k))
+SURVIVED  host/a6_check.py:214  p.append("%s: STALL %d %s names no TRACE gap" % (name, k, ms))
+SURVIVED  host/a6_check.py:228  p.append("%s: SUMMARY contact=%s, the first TRACE tick with contact=1 is %s" % (name, s["contact"], first))
+SURVIVED  host/a6_check.py:231  p.append("%s: CONTACT lines %s, expected %s" % (name, [c.split()[1] for c in contacts], "none" if first is Non
+SURVIVED  host/a6_check.py:327  p.append("rule 9: %s: no fixture %s at %s" % (name, sc.get("file"), commit[:7]))
+SURVIVED  host/a6_check.py:330  p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"), commit[
+SURVIVED  host/a6_check.py:452  problems.append("commands.txt has no 'make: make %s' line" % suite)
+SURVIVED  host/evidence.py:134  log.mark(name, "line %d: BEGIN %s after DONE" % (n, name))
+SURVIVED  host/evidence.py:174  log.problems.append("line %d: plant-trace line %r after DONE" % (n, label))
+SURVIVED  host/evidence.py:189  log.problems.append(why)
+SURVIVED  host/evidence.py:346  p.append("deploy-manifest.txt lists no output/ image file")
+SURVIVED  host/evidence.py:368  p.append("dumps.txt overall=%s (OK needed)" % dumps.get("overall"))
+SURVIVED  host/evidence.py:379  p.append("deploy-manifest.txt lists no stage/bin binary")
+SURVIVED  host/evidence.py:444  p.append("no complete hello section")
+a6 drop sweep: 30 statements, 12 killed, 18 survived
+# Red: 18 checks whose drop no test noticed (an untested check, or a test passing on another check's message).
+
+
+# The drop sweep's second kind (a check that hands back its problem by value: 'return [<message>]' -> 'return []',
+# 'p = [<message> for ...]' -> 'p = []', a message-or-"" function's message -> 'return ""'), its 8 statements, run
+# before their tests were written (inputs: host/a6_check.py bf30bc2b..., host/evidence.py 98349dbb...,
+# tests/host/test_a6_sim.py cf79933f..., tests/host/test_check_run.py 4ee1de5d..., sha256):
+$ python3 -I docs/evidence/T-02/a6_drop_sweep.py --only host/a6_check.py:113 --only host/a6_check.py:198 --only host/a6_check.py:294 --only host/a6_check.py:307 --only host/a6_check.py:310 --only host/a6_check.py:315 --only host/evidence.py:282 --only host/evidence.py:284
+baseline: rc=0 failing=none
+SURVIVED  host/a6_check.py:113  p = ["%s: %s" % (name, x) for x in log.section_problems(name)]   -> p = []
+SURVIVED  host/a6_check.py:198  return ["%s: a TRACE line without a numeric tick and wall_ns" % name]   -> return []
+KILLED    host/a6_check.py:294  return "line %d: the run has %r, the replay %r" % (i + 1, x[:120], y[:120])   -> return ""
+          by test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails
+SURVIVED  host/a6_check.py:307  return ["rule 9: refused, the git environment is redirected (%s)" % "; ".join(env)]   -> return []
+SURVIVED  host/a6_check.py:310  return ["rule 9: the manifest has no git_commit"]   -> return []
+SURVIVED  host/a6_check.py:315  return ["rule 9: %s" % e]   -> return []
+SURVIVED  host/evidence.py:282  return ["folder name %s is not <suite>-<YYYYmmddTHHMMSSZ> for a known suite" % name]   -> return []
+KILLED    host/evidence.py:284  p = ["%s missing or empty" % f for f, t in files.items() if not t]   -> p = []
+          by test_a6_check.TestA6.test_missing_manifest_fails
+a6 drop sweep: 8 statements, 2 killed, 6 survived
+rc=1
+# Red: 6 checks no test noticed being dropped. Green: a6-drop-sweep.txt (the full sweep, both kinds).
+
+
+# R41, second pass: the six tests the corrected listing flagged, red against a clean clone of 37c6392 with one
+# check dropped; 'old' = the tests as committed at 37c6392, 'new' = this commit's tests.
+
+## Mutant G: host/evidence.py the result-line check no longer marks the line's owner ('log.mark(owner, why)' -> 'pass')
+(mutation applied)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_test_lines_belong_to_the_suites_program   (old)
+OK
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_test_lines_belong_to_the_suites_program   (new)
+AssertionError: {'motor_test': ["line 2: result line 'TEST [41 chars]st"]} != {'sim_test': ["line 2: result line 'TEST T0[128 chars]st"]}
+FAILED (failures=1)
+
+## Mutant H: host/evidence.py the result-line check no longer marks the open section ('log.mark(current, why)' -> 'pass')
+(mutation applied)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_test_line_inside_a_simd_section_corrupts_both   (old)
+AssertionError: 'simd.S1' not found in {'sim_test': ["line 2: result line 'TEST S1' for sim_test inside section simd.S1"]}
+FAILED (failures=1)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_test_line_inside_a_simd_section_corrupts_both   (new)
+AssertionError: {'sim_test': ["line 2: result line 'TEST S1' f[32 chars]S1"]} != {'simd.S1': ["line 2: result line 'TEST S1' fo[114 chars]S1"]}
+FAILED (failures=1)
+
+## Mutant I: host/evidence.py no 'a second section named' check ('log.mark(name, ...)' -> 'pass')
+(mutation applied)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt   (old)
+AssertionError: 'simd.S1' not found in {}
+FAILED (failures=1)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt   (new)
+AssertionError: {} != {'simd.S1': ['line 7: a second section named simd.S1']}
+FAILED (failures=1)
+
+## Mutant J: host/evidence.py a BEGIN inside an open section no longer marks the open one ('log.mark(current, why)' -> 'pass')
+(mutation applied)
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt   (old)
+OK
+$ python3 -m unittest test_markers.TestParse.test_codex_e05_text_corrupts_both   (old)
+OK
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt   (new)
+AssertionError: {'simd.S2': ['line 4: BEGIN simd.S2 inside open s[70 chars]en']} != {'simd.S1': ['line 4: BEGIN simd.S2 inside open s[123 chars]S1']}
+FAILED (failures=1)
+$ python3 -m unittest test_markers.TestParse.test_codex_e05_text_corrupts_both   (new)
+AssertionError: {'fc_[85 chars]line 6: END fc_resmgr with no section open']} != {'fc_[85 chars]line 3: BEGIN fc_msgpass inside open section f[52 chars]en']}
+FAILED (failures=1)
+
+## Mutant K: host/features_table.py a row no longer needs its own profile's run (a missing profile reads the features run)
+(mutation applied)
+$ python3 -m unittest test_features_table.TestRows.test_secpol_row_ignores_a_features_run_that_mentions_it   (old)
+OK
+$ python3 -m unittest test_features_table.TestRows.test_secpol_row_ignores_a_features_run_that_mentions_it   (new)
+AssertionError: "line 25: BEGIN fc_secpol after DONE; lin[76 chars]DONE" != 'not run: no secpol-profile run given'
+FAILED (failures=1)
+
+## Mutant L: host/features_table.py no refusal of two runs with one profile ('if profile in by_profile:' -> 'if False:')
+(mutation applied)
+$ python3 -m unittest test_features_table.TestRows.test_two_runs_with_one_profile_are_refused   (old)
+AssertionError: ValueError not raised
+FAILED (failures=1)
+$ python3 -m unittest test_features_table.TestRows.test_two_runs_with_one_profile_are_refused   (new)
+AssertionError: ValueError not raised
+FAILED (failures=1)
+
+## No mutation, the new tests
+$ python3 -m unittest test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt test_a6_sim.TestSimdMarkers.test_test_line_inside_a_simd_section_corrupts_both test_a6_sim.TestSimdMarkers.test_test_lines_belong_to_the_suites_program test_features_table.TestRows.test_secpol_row_ignores_a_features_run_that_mentions_it test_features_table.TestRows.test_two_runs_with_one_profile_are_refused test_markers.TestParse.test_codex_e05_text_corrupts_both
+OK
+# G, J (both tests) and K: the old test passes on the mutant, for the wrong reason; the new one FAILs: red.
+# H, I and L: the old test already FAILed on the outright drop; the new one FAILs too and asserts the message.

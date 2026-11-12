@@ -169,7 +169,9 @@ class TestA6(unittest.TestCase):
         self.assert_fails(with_change("env.txt", "accelerator=tcg", "accelerator=kvm"), "card lock says tcg", only=True)
 
     def test_missing_commands_fail(self):
-        self.assert_fails(with_change("commands.txt", "make: make target-test\n", ""), "make target-test")
+        # R41: a6's own message (evidence.py's make-line check also mentions "make target-test")
+        self.assert_fails(with_change("commands.txt", "make: make target-test\n", ""),
+                          "commands.txt has no 'make: make target-test' line")
         self.assert_fails(with_change("commands.txt", " -nic none", ""), "no full qemu command line", only=True)
 
     def test_missing_or_duplicate_test_line_fails(self):
@@ -204,6 +206,8 @@ class TestA6(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         rc, out = Case({RUN: good_files()}).run("--only", "target-test-20990101T000000Z")
         self.assertEqual(rc, 1, out)
+        # R41: its own message (without that check, an unknown --only run still fails, as "no target-test run found")
+        self.assertIn("a6_check: not found or not a target-test or sim run: target-test-20990101T000000Z", out)
 
     # --- T-01b scope 2 (finding E-03): the evidence files must agree ----------------------------------------------
     def test_manifest_hash_records_must_match_the_manifest(self):

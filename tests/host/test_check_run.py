@@ -32,14 +32,14 @@ def files(hello="hello from crashlab: QNX localhost 8.0.0 x86_64", rc=0):
             "serial.log": log}
 
 
-def check(fs):
+def check(fs, run=RUN):
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "locks"))
         with open(os.path.join(d, "locks", "accel"), "w") as f:
             f.write("tcg\n")
         with open(os.path.join(d, "locks", "host-tools.lock"), "w") as f:
             f.write("qemu-system-x86_64 sha256=%s version=V\n" % ("6" * 64))
-        run = os.path.join(d, RUN)
+        run = os.path.join(d, run)
         os.makedirs(run)
         for name, text in fs.items():
             with open(os.path.join(run, name), "w", newline="") as f:
@@ -62,6 +62,38 @@ class TestCheckRun(unittest.TestCase):
                 rc, out = check(fs)
                 self.assertEqual(rc, 1, out)
                 self.assertIn(needle, out)
+
+    # R41: each run check asserted with its own message (each was untested: a6_drop_sweep.py)
+    def test_run_checks_each_with_its_message(self):
+        def with_manifest(fs, man):
+            msha = hashlib.sha256(man.encode()).hexdigest()
+            old = fs["deploy-manifest.sha256"].strip()
+            fs["deploy-manifest.txt"], fs["deploy-manifest.sha256"] = man, msha + "\n"
+            fs["env.txt"] = fs["env.txt"].replace("manifest_sha256=" + old, "manifest_sha256=" + msha)
+            return fs
+        cases = []
+        fs = files()
+        cases.append((with_manifest(fs, fs["deploy-manifest.txt"].replace("%s  output/ifs.bin\n" % IMG, "")),
+                      "deploy-manifest.txt lists no output/ image file"))
+        fs = files()
+        cases.append((with_manifest(fs, fs["deploy-manifest.txt"].replace("%s  stage/bin/hello\n" % BIN, "")),
+                      "deploy-manifest.txt lists no stage/bin binary"))
+        fs = files()
+        fs["dumps.txt"] = fs["dumps.txt"].replace("overall=OK", "overall=FAIL")
+        cases.append((fs, "dumps.txt overall=FAIL (OK needed)"))
+        fs = files()
+        fs["serial.log"] = fs["serial.log"].replace("=== CRASHLAB END hello rc=0\r\n", "")
+        cases.append((fs, "no complete hello section"))
+        for fs, needle in cases:
+            with self.subTest(needle=needle):
+                rc, out = check(fs)
+                self.assertEqual(rc, 1, out)
+                self.assertIn("  - " + needle, out)
+
+    def test_a_folder_name_of_no_known_suite(self):
+        rc, out = check(files(), run="bogus-20261110T030000Z")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("  - folder name bogus-20261110T030000Z is not <suite>-<YYYYmmddTHHMMSSZ> for a known suite", out)
 
     def test_cross_check_problem_fails(self):
         fs = files()

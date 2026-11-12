@@ -189,6 +189,23 @@ stop for the lead (report.md updated with B-T02-01's limit and B-T02-02 open for
 
 Builder note on R40: R40 is recorded in commit 2 (B-T02-07), the first commit of plan-r39.md's sequence.
 
+R41 (lead, 2026-11-12), on the report at `0dbc589`:
+Lead ruling R41: the R39/R40 fixes are accepted (report at 0dbc589). HEAD now has one owner commit (docs/WORKFLOW.md
+only). Record R41 in plan.md. One check before close: every a6 test that expects FAIL must assert its own specific
+problem message, so rule 9 can't make it pass for the wrong reason. List each FAIL-expecting test in tests/host with
+the message it asserts. If any only asserts a failing exit or a nonzero problem count, tighten it (stricter only),
+shown red by a mutated a6 that drops that one check. make host-test passes; commit; stop. No target runs.
+
+Builder notes on R41: the owner commit is `37c6392` ("lead: WORKFLOW Fable 5.2 notes and slots", docs/WORKFLOW.md
+only). The list is generated from the tests' syntax trees (`a6-fail-tests.txt`). Besides the tests that assert only an
+exit code or a problem count, a needle can be satisfied by another check's message; so every problem-producing
+statement of host/a6_check.py and host/evidence.py is also dropped once in a scratch clone (`a6_drop_sweep.py`), and
+each drop must make an a6 test fail (stricter; sandbox only). Correction during R41: the listing's first version
+missed tests (it did not read assert_fails_with, *_problems() results, row[1] rows or assertRaises, and counted a
+corrupt-section name as a message); corrected, it lists 111 and flagged six more, each tightened and shown red
+(mutants G-L, `r41-red.txt`). The sweep also gained a second kind, checks that return their problem by value: 8
+statements, 6 untested before (red), each now tested.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 
 `simd`: the simulated world on deterministic 10 ms ticks, integer physics, motor contract v2 (`/dev/sim/motor`), the
 lidar (`/dev/sim/lidar`), the plant trace and accept log, replay; `sim_test` (T00-T14 ported, S1-S6); mutants m1-m15;
-the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R40 are in `plan.md`. R38 accepted
+the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R41 are in `plan.md`. R38 accepted
 this report at `a6943b9`. This version adds the Codex round (R39, R40; findings in `breaker/BREAKER-T02.md`, plan in
 `plan-r39.md`); its code is `41c8e3d`.
 
@@ -158,6 +158,54 @@ A late tick while the robot moved: in R38's m13 run, S4-replay2's tick 239 came 
 robot was backing up; the step was exactly one tick's motion, and the plant hash equals S4-replay1's and the acceptance
 runs' replays (`acceptance-checks.txt`, "A late tick while the robot moved"). S6 covers the same case on purpose: a
 250 ms stop with the robot moving, after which every step is one tick's motion (S6 PASS in all three acceptance runs).
+
+### The R41 check: every FAIL-expecting test asserts its own message
+- **The list** (`a6-fail-tests.txt`, from `python3 -I docs/evidence/T-02/a6_fail_tests.py`, which reads the tests'
+  syntax trees): **111 FAIL-expecting tests** in the a6 tests, rule 9's driver tests and the tests of the evidence.py
+  checks a6 runs: test_a6_check 35, test_a6_sim 35, test_sim_replay 1, test_markers 11, test_check_run 4,
+  test_features_table 25, each with the message(s) it asserts; **0 flagged** as asserting only an exit code or a count.
+  The other 26 tests of those files are listed as not FAIL-expecting (PASS or clean-parse tests); 111 + 26 = 137, the
+  number `python3 -m unittest` runs for the six files.
+- **Correction within R41**: the listing's first version found 93 tests and flagged none, but it missed tests. It did
+  not read the `assert_fails_with` helper, problems returned by a `*_problems()` call, `row[1]` rows or
+  `assertRaises`, and it counted a corrupt-section name as a message, against its own docstring. The corrected
+  version flagged six more tests (second pass below).
+- **Asserted only an exit code, a count, section names or an exception type** (now each asserts its message; red in
+  `r41-red.txt`):
+  - `test_a6_check.TestA6.test_only_selects_and_rejects_unknown` (exit 1 only): with a6's `--only` check dropped,
+    a6 still exits 1, as "no target-test run found", so the old test passed for the wrong reason (mutant A).
+  - `test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run` (a non-empty problem
+    list): it passed on another message (mutant B).
+  - In `test_markers.py`: the tests that asserted only which sections are corrupt, or a problem count (end not
+    matching, stray END, FEATURE line outside or inside another section, unknown feature, the motor_test lines, the
+    malformed markers, a late section). Each now asserts the exact problems and corrupt reasons.
+  - In `test_features_table.py`: an unended section, two FEATURE lines, a dump problem, a missing profile (mutants C-F:
+    C, E and F passed the old tests for the wrong reason); and Codex's DONE copy, which gains an explicit assertIn.
+  - Second pass (mutants G-L, on a clean clone of `37c6392`): three `test_a6_sim.TestSimdMarkers` tests (TEST lines in
+    another program's section, a TEST line in a simd section, duplicate or nested simd sections) and
+    `test_markers.TestParse.test_codex_e05_text_corrupts_both` now assert the exact corrupt reasons;
+    `test_features_table`'s secpol row asserts its detail, and the two-runs refusal its exception text. G, J (both
+    tests) and K: the old test passed on the mutant for the wrong reason (K: the secpol row was INCONCLUSIVE for the
+    after-DONE section instead); H, I and L: the old test already failed on the outright drop.
+- **Needles another check's message also satisfied, and untested checks**: found by `a6_drop_sweep.py`, which drops each
+  problem-producing statement of `host/a6_check.py` and `host/evidence.py` once, in a scratch clone, and runs the tests
+  of the two files.
+  - The append/mark statements (114): before R41, 18 survivors (`r41-red.txt`); among them a6's commands-line check
+    (its test's needle "make target-test" was also in evidence.py's message) and rule 9's two fixture checks. New tests
+    or exact needles for each: `test_a6_sim` (rule 8, rule 10's STALL, SUMMARY and contact checks, rule 9's fixture
+    checks), `test_markers` (BEGIN, a result line and a plant-trace line after DONE), `test_check_run` (no image file,
+    no binary, dumps not OK, no complete hello section), `test_a6_check` (the full commands-line message).
+  - A second kind, added in this round: a check that hands back its problem by value (a `return [<message>]`, a problem
+    list built with its messages, the replay's difference message). 8 statements, 6 survivors before their tests
+    (`r41-red.txt`): rule 9's three refusals (git environment redirected, no git_commit, driver not built), rule 8's
+    corrupt-section reason, rule 10's non-numeric TRACE tick, and evidence.py's unknown folder name. New tests for
+    each in `test_a6_sim` (`TestRule8And10Messages`, `TestRule9FixtureChecks`) and `test_check_run`.
+  - After: **122 statements, 122 killed, 0 survived** (`a6-drop-sweep.txt`).
+- **Scope**: the sweep drops only the statement forms its docstring names, in `host/a6_check.py` and
+  `host/evidence.py`. A check that reports its problem some other way is not swept, and neither are
+  `host/features_table.py`'s checks (its tightened tests are shown red by mutants C-F, K and L). A killed drop means
+  some test fails without that statement. It does not show that the test covers every case of the check.
+- Tests: `make host-test` -> `host-test: PASS (367 tests, 0 skipped)` before the commit. No target runs (R41).
 
 ### Points from R36
 - **m1, S5 INCONCLUSIVE** (accepted, R36 point 3), at `2eaa949` and again at `41c8e3d`: prio_break's fifth attempt

@@ -41,17 +41,19 @@ class TestParse(unittest.TestCase):
                     "FEATURE msgpass PASS reason=forged_by_fc_resmgr reply_ok=no pulse_rcvid=-1",
                     "=== CRASHLAB END fc_msgpass rc=0",
                     "=== CRASHLAB END fc_resmgr rc=1", DONE)
-        self.assertEqual(sorted(log.corrupt), ["fc_msgpass", "fc_resmgr"])
-        self.assertIn("line 3: BEGIN fc_msgpass inside open section fc_resmgr", log.corrupt["fc_msgpass"])
-        self.assertIn("line 6: END fc_resmgr with no section open", log.corrupt["fc_resmgr"])
+        why = "line 3: BEGIN fc_msgpass inside open section fc_resmgr"
+        self.assertEqual(log.corrupt, {"fc_msgpass": [why],
+                                       "fc_resmgr": [why, "line 6: END fc_resmgr with no section open"]})
 
+    # R41: each structural fault is asserted with its own reason, not only the sections it corrupts
     def test_end_not_matching_corrupts_both(self):
         log = parse("=== CRASHLAB BEGIN a", "=== CRASHLAB END b rc=0", DONE)
-        self.assertEqual(sorted(log.corrupt), ["a", "b"])
+        why = ["line 2: END b does not match open section a"]
+        self.assertEqual((log.corrupt, log.problems), ({"a": why, "b": why}, []))
 
     def test_stray_end(self):
         log = parse("=== CRASHLAB END a rc=0", DONE)
-        self.assertEqual(list(log.corrupt), ["a"])
+        self.assertEqual((log.corrupt, log.problems), ({"a": ["line 1: END a with no section open"]}, []))
 
     def test_second_section_with_the_same_name(self):
         log = parse(*sec("a"), *sec("a"), DONE)
@@ -64,30 +66,33 @@ class TestParse(unittest.TestCase):
 
     def test_feature_line_outside_any_section_corrupts_its_owner(self):
         log = parse("FEATURE msgpass PASS reason=x", *sec("fc_msgpass", "FEATURE msgpass PASS reason=y"), DONE)
-        self.assertEqual(list(log.corrupt), ["fc_msgpass"])
+        self.assertEqual((log.corrupt, log.problems),
+                         ({"fc_msgpass": ["line 1: result line 'FEATURE msgpass' outside any section"]}, []))
 
     def test_feature_line_in_another_section_corrupts_owner_and_host(self):
         log = parse(*sec("fc_resmgr", "FEATURE msgpass PASS reason=x"), DONE)
-        self.assertEqual(sorted(log.corrupt), ["fc_msgpass", "fc_resmgr"])
+        why = ["line 2: result line 'FEATURE msgpass' for fc_msgpass inside section fc_resmgr"]
+        self.assertEqual((log.corrupt, log.problems), ({"fc_msgpass": why, "fc_resmgr": why}, []))
 
     def test_unknown_feature_id_outside_sections_is_a_run_problem(self):
         log = parse("FEATURE nobody PASS reason=x", DONE)
-        self.assertEqual(log.corrupt, {})
-        self.assertEqual(len(log.problems), 1)
+        self.assertEqual((log.corrupt, log.problems),
+                         ({}, ["line 1: result line 'FEATURE nobody' outside any section"]))
 
     def test_motor_test_lines_belong_to_motor_test(self):
         for line in ("TEST T05 PASS x", "TESTS total=15", "TRIAL T07 n=1", "EXPIRY_TRIALS measured=20/20"):
             with self.subTest(line=line):
                 log = parse(*sec("env", line), *sec("motor_test", "TEST T00 PASS x"), DONE)
-                self.assertEqual(sorted(log.corrupt), ["env", "motor_test"])
+                label = line if line.startswith(("TESTS ", "EXPIRY_TRIALS ")) else " ".join(line.split()[:2])
+                why = ["line 2: result line %r for motor_test inside section env" % label]
+                self.assertEqual((log.corrupt, log.problems), ({"env": why, "motor_test": why}, []))
         self.assert_clean(parse(*sec("motor_test", "TESTING is not a result line", "TEST T00 PASS x"), DONE))
 
     def test_malformed_marker(self):
         log = parse(*sec("a", "=== CRASHLAB BEGINa"), DONE)
-        self.assertEqual(list(log.corrupt), ["a"])
+        self.assertEqual((log.corrupt, log.problems), ({"a": ["line 2: malformed marker '=== CRASHLAB BEGINa'"]}, []))
         log = parse("=== CRASHLAB END", DONE)
-        self.assertEqual(log.corrupt, {})
-        self.assertEqual(len(log.problems), 1)
+        self.assertEqual((log.corrupt, log.problems), ({}, ["line 1: malformed marker '=== CRASHLAB END'"]))
 
     def test_done_rules(self):
         self.assertIn("2 '=== CRASHLAB DONE' lines (exactly 1 expected)", parse(DONE, DONE).problems)
@@ -96,9 +101,20 @@ class TestParse(unittest.TestCase):
         self.assertIn("line 2: DONE inside open section a", log.corrupt["a"])
         self.assertIn("line 3: END a after DONE", log.corrupt["a"])
         log = parse(*sec("fc_resmgr", "FEATURE resmgr PASS reason=x"), DONE, *sec("late"))
-        self.assertEqual(list(log.corrupt), ["late"])
+        self.assertEqual((log.corrupt, log.problems),
+                         ({"late": ["line 5: BEGIN late after DONE", "line 6: END late after DONE"]}, []))
         log = parse(*sec("fc_resmgr", "FEATURE resmgr PASS reason=x"), DONE, "FEATURE resmgr PASS reason=late")
-        self.assertIn("after DONE", log.corrupt["fc_resmgr"][0])
+        self.assertEqual((log.corrupt, log.problems), ({"fc_resmgr": [
+            "line 5: result line 'FEATURE resmgr' after DONE",
+            "line 5: result line 'FEATURE resmgr' outside any section"]}, []))
+        # R41: a result line with no owning section after DONE, and a plant-trace line after DONE, are run problems
+        log = parse(DONE, "FEATURE nobody PASS reason=x")
+        self.assertEqual((log.corrupt, log.problems),
+                         ({}, ["line 2: result line 'FEATURE nobody' after DONE",
+                               "line 2: result line 'FEATURE nobody' outside any section"]))
+        log = evidence.parse(DONE + "\nTRACE 0 0 0 0 IDLE 1 1 0 1 0 0 5\n", test_owner=evidence.SIM_TEST)
+        self.assertEqual((log.corrupt, log.problems), ({}, ["line 2: plant-trace line 'TRACE' after DONE",
+                                                            "line 2: plant-trace line 'TRACE' outside a simd section"]))
 
     def test_only_newline_splits_lines(self):
         # str.splitlines() would split at \x0c and \x85 and see a marker; this parser sees one ordinary line.

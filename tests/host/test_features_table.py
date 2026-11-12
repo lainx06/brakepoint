@@ -137,8 +137,9 @@ class TestRows(unittest.TestCase):
         self.assertIn("no complete BEGIN/END", detail[0])
 
     def test_unended_section_is_inconclusive(self):
-        v, _ = self.verdicts(section(*FEAT[0], ended=False))
+        v, detail = self.verdicts(section(*FEAT[0], ended=False))
         self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+        self.assertIn("section %s never ended" % FEAT[0][0], detail[0])   # R41: its own message
 
     def test_no_feature_line_is_inconclusive(self):
         v, detail = self.verdicts(log_of(section(*FEAT[0], feature_lines=0), *rest()))
@@ -146,8 +147,9 @@ class TestRows(unittest.TestCase):
         self.assertIn("0 FEATURE lines", detail[0])
 
     def test_two_feature_lines_are_inconclusive(self):
-        v, _ = self.verdicts(log_of(section(*FEAT[0], feature_lines=2), *rest()))
+        v, detail = self.verdicts(log_of(section(*FEAT[0], feature_lines=2), *rest()))
         self.assertEqual(v[0], "INCONCLUSIVE")
+        self.assertIn("2 FEATURE lines in %s" % FEAT[0][0], detail[0])   # R41: its own message
 
     def test_wrong_id_is_inconclusive(self):
         v, detail = self.verdicts(log_of(section(FEAT[0][0], "something_else"), *rest()))
@@ -228,8 +230,11 @@ class TestRows(unittest.TestCase):
         self.assertIn("run status INCONCLUSIVE", detail[0])
 
     def test_dump_problem_makes_its_rows_inconclusive(self):
-        v, _ = self.verdicts(all_pass_log(), dumps="PROBLEM")
+        v, detail = self.verdicts(all_pass_log(), dumps="PROBLEM")
         self.assertEqual(v, ["INCONCLUSIVE"] * len(FEAT))
+        # R41: both checks' own messages (features_table's, and evidence.py's run check)
+        self.assertIn("dump check PROBLEM", detail[0])
+        self.assertIn("dumps.txt overall=PROBLEM (OK needed)", detail[0])
 
     # T-01b scope 2 (finding E-03): a run whose evidence files disagree gives no row
     def test_run_cross_check_failure_makes_every_row_inconclusive(self):
@@ -287,11 +292,13 @@ class TestRows(unittest.TestCase):
         rows = features_table.rows([self.r.add(log)])
         row = [r for r, c in zip(rows, features_table.CHECKS) if c[1] == sec_id][0]
         self.assertEqual(row[1], "INCONCLUSIVE")
+        self.assertEqual(row[2], "not run: no secpol-profile run given")
 
     def test_two_runs_with_one_profile_are_refused(self):
         a, b = self.r.add(all_pass_log()), self.r.add(all_pass_log())
-        with self.assertRaises(ValueError):
+        with self.assertRaises(ValueError) as cm:
             features_table.rows([a, b])
+        self.assertEqual(str(cm.exception), "two runs with profile features: %s and %s" % (a, b))
 
 
 class TestCli(unittest.TestCase):
@@ -317,6 +324,7 @@ class TestCli(unittest.TestCase):
     def test_exit_3_when_a_profile_is_missing(self):
         p = self.run_cli([self.r.add(all_pass_log())])
         self.assertEqual(p.returncode, 3)
+        self.assertIn("| INCONCLUSIVE | `not run: no secpol-profile run given` |", p.stdout)   # R41: its own row
 
     def test_exit_1_on_duplicate_profile(self):
         p = self.run_cli([self.r.add(all_pass_log()), self.r.add(all_pass_log())])
@@ -341,14 +349,16 @@ class TestCli(unittest.TestCase):
                 f.write(text.replace("=== CRASHLAB DONE rc=0", "=== CRASHLAB DONE rc=1"))
             p = self.run_cli(dirs)
             self.assertEqual(p.returncode, 3, p.stdout + p.stderr)
+            self.assertIn("DONE rc=1 (expected 0)", p.stdout)
             rows = [l for l in p.stdout.splitlines()[2:]]
             self.assertEqual(sum("| INCONCLUSIVE |" in l and "DONE rc=1 (expected 0)" in l for l in rows), len(FEAT))
             self.assertEqual(sum("| PASS |" in l for l in rows), len(features_table.CHECKS) - len(FEAT))
 
     def test_committed_t02_and_t01b_feature_runs_still_pass(self):
         ev = os.path.join(HOST_DIR, "..", "docs", "evidence")
-        for card, names in (("T-02", ("features-20261112T153435Z", "secpol-20261112T153549Z", "trace-20261112T153655Z")),
-                            ("T-01b", ("features-20261110T200839Z", "secpol-20261110T200947Z", "trace-20261110T201045Z"))):
+        t02 = ("features-20261112T153435Z", "secpol-20261112T153549Z", "trace-20261112T153655Z")
+        t01b = ("features-20261110T200839Z", "secpol-20261110T200947Z", "trace-20261110T201045Z")
+        for card, names in (("T-02", t02), ("T-01b", t01b)):
             with self.subTest(card=card):
                 p = self.run_cli([os.path.join(ev, card, "runs", n) for n in names])
                 self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
