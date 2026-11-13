@@ -23,7 +23,7 @@ What each one covers:
 2. **make host-test:** every host test, including R42's guard, the wall-gap sweep, the replace-ref tests and the
    stricter FEATURE lines.
 3. **acceptance-checks.sh:**
-   - a6 (rules 1-10) on all 40 T-02 runs, and check-run on every run;
+   - a6 (rules 1-10) on the 36 sim runs it checks, and check-run on all 40 run folders;
    - A1-A3 on the acceptance and mutant runs;
    - the S5 timing table and the S5 plant check;
    - the carried items;
