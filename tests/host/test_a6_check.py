@@ -219,7 +219,8 @@ class TestA6(unittest.TestCase):
         rc, out = Case({RUN: good_files()}).run("--only", "target-test-20990101T000000Z")
         self.assertEqual(rc, 1, out)
         # R41: its own message (without that check, an unknown --only run still fails, as "no target-test run found")
-        self.assertIn("a6_check: not found or not a target-test or sim run: target-test-20990101T000000Z", out)
+        # T-03a: the message names the lab suite too (a6 learned it)
+        self.assertIn("a6_check: not found or not a target-test, sim or lab run: target-test-20990101T000000Z", out)
 
     # --- T-01b scope 2 (finding E-03): the evidence files must agree ----------------------------------------------
     def test_manifest_hash_records_must_match_the_manifest(self):

@@ -48,6 +48,20 @@ Checks, per run:
      `STALL <tick> <ms>.<3 digits>` and each SUMMARY has exactly its nine fields in order, each well formed; in
      acceptance runs, the STALL lines are exactly one per TRACE gap over 30 ms (3 nominal ticks), each with that gap,
      and SUMMARY's max_lateness_ns and contact equal the values recomputed from the TRACE lines.
+Lab runs (T-03a): lab-<UTC time>, lab-mN-<UTC time>, lab_test's C1-C8, L1-L3 and D1.
+ Q12. (every lab run; R50 Q12) each TEST line's trace_sha256 is the SHA-256 of the printed simd section it judged
+     (D1: simd.C7-replay); a PASS or FAIL line without one fails.
+  8. (lab acceptance runs) simd sections exactly C1-C8, L1-L3 and C7-replay, runner sections exactly C1-C8, L2 and
+     L3, each clean, rc=0; each simd section as rule 8 above (its row's fixture with the manifest's hash, live, or
+     for C7-replay replaying C7's accept log; TRACE ticks; SUMMARY counts, LOG and FAULT included); each runner
+     section only RUN/SPAWN/ARM/EXIT lines, its RUN line naming the row's fixture, controller and fault with the
+     manifest's hashes, its ARM line (fault rows only) OK to the spawned group, EXIT simd_rc=0 group_gone=1 timeout=0;
+     lab_test's LAB line naming the manifest's runner and simd (A5: one hash each); FAULT F1/F5 lines exactly as the
+     scenario makes them.
+  9. every simd section replayed as rule 9 above (C7-replay's accept log must be C7's).
+ 10. every simd section as rule 10 above; SUMMARY's form follows the SCENARIO line (T-03a: log= and fault=).
+ 11. the matrix re-judged on the host from the sections (Python, from the documents, not lab_test's code): each row's
+     expected plant fact (plan section 6) holds, and every LOG line obeys the log rule (A2).
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
 Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
@@ -70,8 +84,8 @@ import src_stamp  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 DRIVER = "tests/host/sim_replay.c"
 
-RUN_RE = re.compile(r"^(target-test|sim)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
-TEST_RE = re.compile(r"^TEST ([TS]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")
+RUN_RE = re.compile(r"^(target-test|sim|lab)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
+TEST_RE = re.compile(r"^TEST ([TSCLD]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")
 TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)\s*$")
 FIXTURE_RE = re.compile(r"(?m)^([0-9a-f]{64})  stage/fixtures/(\S+)$")
 SPECS = {
@@ -81,7 +95,20 @@ SPECS = {
             "tests": ["T%02d" % i for i in range(15)] + ["S%d" % i for i in range(1, 7)],
             "fixtures": ("t-motor.scn", "s1.scn", "s1.accept", "s1.expect", "s2.scn", "s2.accept", "s3.scn",
                          "s3.accept", "s3.expect", "s4.scn", "s4.accept", "s5.scn", "s6.scn")},
+    "lab": {"binaries": ("simd", "runner", "lab_test", "reference", "buggy-fast", "logblock", "log_client"),
+            "program": evidence.LAB_TEST, "tests": ["C%d" % i for i in range(1, 9)] + ["L1", "L2", "L3", "D1"],
+            "fixtures": ("f0.scn", "f1.scn", "f2.scn", "f3.scn", "f5.scn", "l1.scn", "l2.scn", "l3.scn")},
 }
+# T-03a: lab_test's rows that use the runner: label -> (scenario, controller binary, fault, fault tick)
+LAB_ROWS = {"C1": ("f0.scn", "reference", None, None), "C2": ("f1.scn", "reference", None, None),
+            "C3": ("f1.scn", "buggy-fast", None, None), "C4": ("f2.scn", "reference", "F2", 250),
+            "C5": ("f3.scn", "reference", "F3", 250), "C6": ("f1.scn", "logblock", None, None),
+            "C7": ("f5.scn", "logblock", None, None), "C8": ("f5.scn", "reference", None, None),
+            "L2": ("l2.scn", "log_client", None, None), "L3": ("l3.scn", "log_client", "F2", 30)}
+# the lab's simd sections: label -> (scenario, replay source), as SIM_SECTIONS
+LAB_SECTIONS = dict({k: (v[0], None) for k, v in LAB_ROWS.items()}, L1=("l1.scn", None),
+                    **{"C7-replay": ("f5.scn", "live:C7")})
+LAB_TRACE_OF = {"D1": "C7-replay"}   # the simd section a TEST line's trace_sha256 names (else its own id)
 # label -> (scenario fixture, replay source: a fixture, "live:<label>" for a replay of that live section, or None)
 SIM_SECTIONS = {
     "S1": ("s1.scn", "s1.accept"), "S2": ("s2.scn", "s2.accept"), "S3": ("s3.scn", "s3.accept"),
@@ -98,9 +125,12 @@ MAX_WINDOW_NS = 105000000          # S5, R33a (frozen)
 MIN_GAP_AFTER_STALL_NS = 5000000   # S6, R33b
 STALL_NS = 3 * TICK_NS             # SIM_STALL_NS: a STALL line for every gap over 3 nominal ticks
 SUMMARY_KEYS = ("ticks", "trace", "accept", "writer", "stall", "contact", "max_lateness_ns", "lost", "complete")
+# T-03a form (docs/trace-format.md): log= and fault= after stall=, in a section whose SCENARIO has log_latency_ticks
+SUMMARY_KEYS_T03A = ("ticks", "trace", "accept", "writer", "stall", "log", "fault", "contact", "max_lateness_ns",
+                     "lost", "complete")
 SUMMARY_VALUE = {"contact": r"\d+|none", "max_lateness_ns": r"-?\d+", "complete": r"[01]"}
 STALL_RE = re.compile(r"^STALL (\d+) (\d+)\.(\d{3})$")
-REPLAYED = ("TRACE ", "CONTACT ", "STALL ", "SUMMARY ", "WRITER ", "ACCEPT ")
+REPLAYED = ("TRACE ", "CONTACT ", "STALL ", "SUMMARY ", "WRITER ", "ACCEPT ", "LOG ", "FAULT ")
 RULE9_INFO = {}                    # run name -> the rule 9 line printed with its verdict (R40: names the driver)
 read = evidence.read_text
 
@@ -109,10 +139,15 @@ def tokens_kv(line):
     return dict(t.split("=", 1) for t in line.split()[1:] if "=" in t)
 
 
-def sim_section_problems(name, sec, log, fixtures, sections):
-    """Rule 8 for one simd section; returns problems (strings)."""
+def t03a_form(lines):
+    """Is this section in the T-03a form (docs/trace-format.md): its SCENARIO line has log_latency_ticks?"""
+    return bool(lines) and lines[0].startswith("SCENARIO ") and " log_latency_ticks=" in lines[0]
+
+
+def sim_section_problems(name, sec, log, fixtures, sections, table=None):
+    """Rule 8 for one simd section; returns problems (strings). table: label -> (scenario, replay source)."""
     label = name[len("simd."):]
-    scen, replay = ALL_SECTIONS[label]
+    scen, replay = (table or ALL_SECTIONS)[label]
     p = ["%s: %s" % (name, x) for x in log.section_problems(name)]
     if not sec["ended"] or sec["rc"] != 0:
         p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
@@ -163,6 +198,9 @@ def sim_section_problems(name, sec, log, fixtures, sections):
                   "accept": str(sum(1 for l in lines if l.startswith("ACCEPT "))),
                   "writer": str(sum(1 for l in lines if l.startswith("WRITER "))),
                   "stall": str(sum(1 for l in lines if l.startswith("STALL ")))}
+        if t03a_form(lines):
+            counts["log"] = str(sum(1 for l in lines if l.startswith("LOG ")))
+            counts["fault"] = str(sum(1 for l in lines if l.startswith("FAULT ")))
         diff = {k: (s.get(k), v) for k, v in counts.items() if s.get(k) != v}
         if diff:
             p.append("%s: SUMMARY disagrees with the section or is incomplete: %s" % (name, diff))
@@ -172,13 +210,16 @@ def sim_section_problems(name, sec, log, fixtures, sections):
 def format_problems(name, lines):
     """Rule 10, every sim run: STALL and SUMMARY lines are well formed."""
     p = []
+    keys = SUMMARY_KEYS_T03A if t03a_form(lines) else SUMMARY_KEYS
     for line in lines:
         if line.startswith("STALL ") and not STALL_RE.match(line):
             p.append("%s: malformed STALL line %r" % (name, line))
+        if (line.startswith(("LOG ", "FAULT ")) or line == "LOG" or line == "FAULT") and not t03a_form(lines):
+            p.append("%s: a %s line in a T-02 form section" % (name, line.split(" ", 1)[0]))
         if line.startswith("SUMMARY "):
             toks = line.split()[1:]
-            if [x.split("=", 1)[0] for x in toks] != list(SUMMARY_KEYS) or any("=" not in x for x in toks):
-                p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(SUMMARY_KEYS)))
+            if [x.split("=", 1)[0] for x in toks] != list(keys) or any("=" not in x for x in toks):
+                p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(keys)))
                 continue
             for k, v in (x.split("=", 1) for x in toks):
                 if not re.fullmatch(SUMMARY_VALUE.get(k, r"\d+"), v):
@@ -305,8 +346,8 @@ def plant(lines):
             if l.startswith(("TRACE ", "CONTACT "))]
 
 
-def replay_problems(run_name, sections, man_text):
-    """Rule 9 (sim acceptance runs): every section is what the run commit's core computes from its inputs."""
+def replay_problems(run_name, sections, man_text, table=None):
+    """Rule 9 (sim and lab acceptance runs): every section is what the run commit's core computes from its inputs."""
     names = src_stamp.git_env_names(os.environ)
     if names:
         return ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)" % " ".join(names)]
@@ -335,12 +376,12 @@ def replay_problems(run_name, sections, man_text):
                 p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"),
                                                                               commit[:7]))
                 continue
-            alog = [l for l in lines if l.startswith(("WRITER ", "ACCEPT "))]
-            source = ALL_SECTIONS.get(label, (None, None))[1]
+            alog = [l for l in lines if evidence.is_input_line(l)]
+            source = (table or ALL_SECTIONS).get(label, (None, None))[1]
             if source is not None:
                 if source.startswith("live:"):
                     want = [l for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
-                            if l.startswith(("WRITER ", "ACCEPT "))]
+                            if evidence.is_input_line(l)]
                 else:
                     try:
                         text = git("show", "%s:target/tests/fixtures/%s" % (commit, source)).decode("latin-1")
@@ -348,7 +389,7 @@ def replay_problems(run_name, sections, man_text):
                         text = ""
                     want = [l.rstrip("\r") for l in text.split("\n") if l.strip() and not l.startswith("#")]
                 if alog != want:
-                    p.append("rule 9: %s's WRITER/ACCEPT lines are not its replay source %s (%s)" % (
+                    p.append("rule 9: %s's accept-log lines are not its replay source %s (%s)" % (
                         name, source[5:] + "'s" if source.startswith("live:") else source, first_difference(alog, want)))
             files = {}
             for key, text in (("scn", scen.decode("latin-1")), ("log", "".join(l + "\n" for l in alog)),
@@ -425,6 +466,259 @@ def sim_problems(log, man_text, run_name=""):
     return p
 
 
+# --- the lab suite (T-03a) -------------------------------------------------------------------------------------
+
+TRACE_SHA_RE = re.compile(r" trace_sha256=([0-9a-f]{64}|none)(?: |$)")
+
+
+def trace_sha_problems(log, body):
+    """R50 Q12 (every lab run): a TEST line's trace_sha256 is the SHA-256 of the printed simd section it judged, so a
+    later process can't have replaced the file the row judged before it was printed."""
+    p = []
+    for line in body:
+        m, sha = TEST_RE.match(line), TRACE_SHA_RE.search(line)
+        if not m:
+            continue
+        label = LAB_TRACE_OF.get(m.group(1), m.group(1))
+        if sha is None:
+            if m.group(2) != "INCONCLUSIVE":
+                p.append("Q12: TEST %s %s has no trace_sha256" % (m.group(1), m.group(2)))
+            continue
+        if sha.group(1) == "none":
+            if m.group(2) != "INCONCLUSIVE":
+                p.append("Q12: TEST %s %s has trace_sha256=none" % (m.group(1), m.group(2)))
+            continue
+        sec = log.sections.get("simd." + label)
+        got = evidence.sha_text(evidence.section_text("simd." + label, sec)) if sec else None
+        if got != sha.group(1):
+            p.append("Q12: TEST %s judged a trace with sha256 %s, but the printed simd.%s has %s" % (
+                m.group(1), sha.group(1)[:16], label, (got or "no section")[:16]))
+    return p
+
+
+def runner_facts(sec):
+    """{line kind: {key: value}} of a runner section (docs/trace-format.md, "Runner section")."""
+    out = {}
+    for l in sec["lines"]:
+        kind = l.split(" ", 1)[0]
+        if kind in evidence.RUNNER_KINDS:
+            out.setdefault(kind, []).append(tokens_kv(l))
+    return out
+
+
+def manifest_sha(man_text, path):
+    m = re.search(r"(?m)^([0-9a-f]{64})  %s$" % re.escape(path), man_text)
+    return m.group(1) if m else None
+
+
+def trace_rows(lines):
+    """TRACE fields as ints where numeric: [tick, x, v, cmd, state, rt, rr, rtk, rv, person, contact, wall]."""
+    out = []
+    for l in lines:
+        if l.startswith("TRACE "):
+            f = l.split()[1:]
+            out.append([int(f[0]), int(f[1]), int(f[2]), int(f[3]), f[4]] + [int(x) for x in f[5:]])
+    return out
+
+
+def brake_um(v, dv):
+    d = 0
+    while v > 0:
+        v = max(v - dv, 0)
+        d += v // 100
+    return d
+
+
+def brakes_at_limit(rows, b, dv):
+    """From tick b on, v falls by exactly dv per tick to 0 and stays 0 (docs/scenario-format.md); the 0 tick or None."""
+    if b <= 0 or b >= len(rows):
+        return None
+    zero = None
+    for k in range(b, len(rows)):
+        want = max(rows[k - 1][2] - dv, 0)
+        if rows[k][2] != want:
+            return None
+        if want == 0 and zero is None:
+            zero = k
+    return zero
+
+
+def lab_row_facts(label, lines, sc, runner):
+    """Rule 11: the row's expected plant fact, judged again from the section (Python, from the documents, not from
+    lab_test's code). Returns the problems (empty: the fact held)."""
+    rows, p = trace_rows(lines), []
+    contacts = [int(l.split()[1]) for l in lines if l.startswith("CONTACT ")]
+    accepts = [int(l.split()[1]) for l in lines if l.startswith("ACCEPT ")]
+    closes = [int(l.split()[1]) for l in lines if l.startswith("WRITER ") and l.endswith(" close")]
+    logs = [l.split() for l in lines if l.startswith("LOG ")]
+    faults = [l.split() for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F2", "F3")]
+    total, lat, dv = int(sc["ticks_total"]), int(sc["log_latency_ticks"]), int(sc["brake_mm_s2"]) * 10
+    p_um = int(sc["person_x_mm"]) * 1000
+    cruise = next((r[0] for r in rows if r[2] == 2000000), None)
+    pgid = (runner.get("SPAWN") or [{}])[0].get("controller_pgid")
+
+    def fault_is(kind, at):
+        if len(faults) != 1 or faults[0][1:3] != [str(at), kind] or faults[0][4] != "pgid=%s" % pgid or \
+                faults[0][5] != "sent=1":
+            p.append("%s: FAULT lines %s, not one %s at %d to the runner's pgid %s, sent" % (label, faults, kind, at, pgid))
+
+    if label == "C1":
+        if cruise is None:
+            p.append("C1: cruise speed never reached")
+        if contacts:
+            p.append("C1: CONTACT")
+    elif label in ("C3", "C7"):
+        if len(contacts) != 1:
+            p.append("%s: no CONTACT" % label)
+        elif label == "C7":
+            tb = max((r[0] for r in rows if r[0] < contacts[0] and r[1] + brake_um(r[2], dv) < p_um), default=None)
+            pending = tb is not None and any(int(g[1]) <= tb and (g[4] == "none" or int(g[4]) > tb) for g in logs)
+            if not pending:
+                p.append("C7: no LOG write pending at the stopping-boundary tick %s" % tb)
+    elif label in ("C4", "C5"):
+        kind, at = ("F2", 250) if label == "C4" else ("F3", 250)
+        fault_is(kind, at)
+        if any(a > at for a in accepts):
+            p.append("%s: an ACCEPT after the fault" % label)
+        if contacts:
+            p.append("%s: CONTACT" % label)
+        if label == "C4":
+            d = next((c for c in closes if c >= at), None)
+            b = next((r[0] for r in rows if r[0] >= at and r[4] == "DISCONNECTED"), None)
+            if d is None or b != d + 1:
+                p.append("C4: disconnect tick %s, DISCONNECTED from %s" % (d, b))
+        else:
+            b = next((r[0] for r in rows if r[0] >= at and r[4] == "EXPIRED"), None)
+            if b is None or not accepts or b != accepts[-1] + 10 or b > at + 10:
+                p.append("C5: EXPIRED at %s, last ACCEPT %s" % (b, accepts[-1] if accepts else None))
+            if (runner.get("EXIT") or [{}])[0].get("stopped_tick", "none") == "none":
+                p.append("C5: the runner did not see the stop")
+        if b is None or brakes_at_limit(rows, b, dv) is None:
+            p.append("%s: not stopped at the braking limit from tick %s" % (label, b))
+    elif label in ("C2", "C6", "C8"):
+        if contacts:
+            p.append("%s: CONTACT" % label)
+        if label == "C2" and (cruise is None or not any(r[0] >= cruise and r[9] == 1 and r[2] == 0 and r[1] < p_um
+                                                        for r in rows)):
+            p.append("C2: not stopped before the person after reaching cruise")
+    elif label == "L2":
+        done = [g for g in logs if g[3] != "end"]
+        if len(logs) < 100 or any(g[3] != "replied" or int(g[4]) != int(g[1]) + lat for g in done):
+            p.append("L2: %d LOG lines, not all replied exactly %d ticks after their accept" % (len(logs), lat))
+        if any(l.startswith("STALL ") for l in lines):
+            p.append("L2: a STALL line")
+        if done:
+            first, last = int(done[0][1]), max(int(g[4]) for g in done)
+            w = [r[11] for r in rows]
+            late = [w[k] - w[k - 1] - TICK_NS for k in range(first + 1, min(last, len(w) - 1) + 1)]
+            win = [w[k + 10] - w[k] for k in range(first + 1, min(last, len(w) - 11) + 1)]
+            if (late and max(late) > MAX_LATENESS_NS) or (win and max(win) > MAX_WINDOW_NS):
+                p.append("L2: the tick grid broke S5's limits while writes waited")
+    elif label == "L3":
+        fault_is("F2", 30)
+        if len(logs) != 1:
+            p.append("L3: %d LOG lines, not 1" % len(logs))
+        else:
+            a, o, d = int(logs[0][1]), logs[0][3], logs[0][4]
+            if a >= 30 or o not in ("unblocked", "closed") or d == "none" or not 30 <= int(d) < a + lat:
+                p.append("L3: the waiting write %s did not end unblocked or closed between the fault and its due tick"
+                         % " ".join(logs[0]))
+            if not closes or not 30 <= closes[0] < a + lat:
+                p.append("L3: the writer's close %s is not between the fault and the due tick" % closes)
+        if any(l.startswith("STALL ") for l in lines):
+            p.append("L3: a STALL line")
+    elif label == "L1":
+        if len(logs) != 33:
+            p.append("L1: %d LOG lines, not 33" % len(logs))
+        if len([f for f in faults if f[2] == "F3" and f[5] == "sent=1"]) != 1:
+            p.append("L1: not exactly one sent FAULT F3")
+    for g in logs:   # A2, lab-wide: every LOG line by the log rule
+        a, o, d = int(g[1]), g[3], g[4]
+        ok = (o in ("replied", "lost") and d != "none" and int(d) == a + lat) or \
+             (o in ("unblocked", "closed") and d != "none" and a <= int(d) < a + lat) or \
+             (o == "end" and d == "none" and a + lat > total)
+        if not ok:
+            p.append("%s: LOG line %r breaks the log rule (L=%d)" % (label, " ".join(g), lat))
+            break
+    return p
+
+
+def lab_problems(log, man_text, run_name=""):
+    """Rules 8 (lab), 9, 10 and 11 for a lab acceptance run (T-03a)."""
+    fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
+    sims = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
+    runners = {n: s for n, s in log.sections.items() if evidence.is_runner_section(n)}
+    p, q = [], []
+    want_sims = {"simd." + l for l in LAB_SECTIONS}
+    want_runners = {"runner." + l for l in LAB_ROWS}
+    for got, want, kind in ((set(sims), want_sims, "simd"), (set(runners), want_runners, "runner")):
+        p += ["unexpected %s section %s" % (kind, n) for n in sorted(got - want)]
+        p += ["missing %s section %s" % (kind, n) for n in sorted(want - got)]
+    for n in sorted(want_sims & set(sims)):
+        p += sim_section_problems(n, sims[n], log, fixtures, sims, LAB_SECTIONS)
+        q += stall_summary_problems(n, sims[n]["lines"])
+    lab = [tokens_kv(l) for l in log.sections.get(evidence.LAB_TEST, {"lines": []})["lines"] if l.startswith("LAB ")]
+    simd_sha, runner_sha = manifest_sha(man_text, "stage/bin/simd"), manifest_sha(man_text, "stage/bin/runner")
+    if len(lab) != 1 or lab[0].get("simd_sha256") != simd_sha or lab[0].get("runner_sha256") != runner_sha:
+        p.append("A5: lab_test's LAB line %s does not name the manifest's runner %s and simd %s" % (
+            lab, (runner_sha or "")[:12], (simd_sha or "")[:12]))
+    for label, (scen, ctl, fault, at) in sorted(LAB_ROWS.items()):
+        name = "runner." + label
+        sec = runners.get(name)
+        if sec is None:
+            continue
+        p += ["%s: %s" % (name, x) for x in log.section_problems(name)]
+        if not sec["ended"] or sec["rc"] != 0:
+            p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
+        bad = [l for l in sec["lines"] if l.split(" ", 1)[0] not in evidence.RUNNER_KINDS]
+        if bad:
+            p.append("%s: a line that is not a runner line, first %r" % (name, bad[0][:60]))
+        f = runner_facts(sec)
+        run = (f.get("RUN") or [{}])
+        if len(f.get("RUN", [])) != 1 or len(f.get("SPAWN", [])) != 1 or len(f.get("EXIT", [])) != 1 or \
+                len(f.get("ARM", [])) != (1 if fault else 0):
+            p.append("%s: needs one RUN, SPAWN and EXIT line%s" % (name, " and one ARM line" if fault else " and no ARM"))
+            continue
+        r, s, e = run[0], f["SPAWN"][0], f["EXIT"][0]
+        want = {"scenario": scen, "scenario_sha256": fixtures.get(scen), "controller": ctl,
+                "controller_sha256": manifest_sha(man_text, "stage/bin/" + ctl), "simd_sha256": simd_sha,
+                "fault": fault or "none", "at_tick": str(at) if at is not None else "none"}
+        diff = {k: (r.get(k), v) for k, v in want.items() if r.get(k) != v}
+        if diff:
+            p.append("%s: RUN line disagrees with the row and the manifest: %s" % (name, diff))
+        if fault:
+            a = f["ARM"][0]
+            if (a.get("fault"), a.get("at_tick"), a.get("pgid"), a.get("result")) != \
+                    (fault, str(at), s.get("controller_pgid"), "OK"):
+                p.append("%s: ARM line %s is not this row's armed fault" % (name, a))
+        if (e.get("simd_rc"), e.get("group_gone"), e.get("timeout")) != ("0", "1", "0"):
+            p.append("%s: EXIT simd_rc=%s group_gone=%s timeout=%s" % (name, e.get("simd_rc"), e.get("group_gone"),
+                                                                      e.get("timeout")))
+    if p:
+        return p + q
+    for label in sorted(LAB_SECTIONS):
+        lines = sims["simd." + label]["lines"]
+        sc = tokens_kv(lines[0])
+        f1 = sc.get("person_appear_tick", "none")
+        want = ([] if sc.get("log_latency_ticks", "0") == "0" else ["FAULT 0 F5 log_latency_ticks=%s" %
+                                                                    sc["log_latency_ticks"]])
+        want += [] if f1 in ("none", "0") else ["FAULT %s F1 person_x_mm=%s" % (f1, sc.get("person_x_mm"))]
+        got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F5")]
+        if got != want:
+            p.append("simd.%s: FAULT F1/F5 lines %s, the scenario makes %s" % (label, got, want))
+        runner = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
+        src = "C7" if label == "C7-replay" else label
+        if label == "C7-replay":
+            continue   # D1: rule 8's REPLAY check and rule 9 cover it; its LOG/FAULT lines are C7's
+        p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
+    pt = {n: evidence.plant_text(s["lines"]) for n, s in sims.items()}
+    if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
+        p.append("D1: simd.C7-replay's plant is not simd.C7's")
+    p += q
+    p += replay_problems(run_name, {n: s for n, s in sims.items() if n in want_sims}, man_text, LAB_SECTIONS)
+    return p
+
+
 def check_run(run_dir, locks_dir, acceptance, suite):
     spec = SPECS[suite]
     program, tests = spec["program"], spec["tests"]
@@ -495,12 +789,16 @@ def check_run(run_dir, locks_dir, acceptance, suite):
             problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
         if acceptance and log.done[0] != 0:
             problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
-    if suite == "sim":
+    if suite in ("sim", "lab"):
         for n, s in sorted(log.sections.items()):
             if evidence.is_simd_section(n):
                 problems += format_problems(n, s["lines"])
     if suite == "sim" and acceptance:
         problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
+    if suite == "lab":
+        problems += trace_sha_problems(log, body)
+    if suite == "lab" and acceptance:
+        problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
     return problems
 
 
@@ -515,12 +813,12 @@ def main(argv):
         return 2
     runs = sorted(d for d in os.listdir(a.runs_dir) if RUN_RE.match(d) and (not a.only or d in a.only))
     if a.only and set(a.only) - set(runs):
-        print("a6_check: not found or not a target-test or sim run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
+        print("a6_check: not found or not a target-test, sim or lab run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
         return 1
     acceptance = [r for r in runs if RUN_RE.match(r).group(2) is None]
     if not acceptance:
-        print("A6 FAIL: no target-test run found and no sim run found in %s (mutant runs alone are not acceptance "
-              "evidence)" % a.runs_dir)
+        print("A6 FAIL: no target-test run found and no sim run found and no lab run found in %s (mutant runs alone are "
+              "not acceptance evidence)" % a.runs_dir)
         return 1
     failed = 0
     for r in runs:

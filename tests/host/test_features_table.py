@@ -330,6 +330,13 @@ class TestRows(unittest.TestCase):
             features_table.rows([a, b])
         self.assertEqual(str(cm.exception), "two runs with profile features: %s and %s" % (a, b))
 
+    def test_a_lab_run_gives_no_row(self):
+        """T-03a: features_table refuses a lab-profile run, as it refuses sim runs (it has no feature row)."""
+        d = self.r.add(all_pass_log(), profile="lab")
+        with self.assertRaises(ValueError) as cm:
+            features_table.rows([d])
+        self.assertIn("profile lab gives no feature row", str(cm.exception))
+
 
 class TestCli(unittest.TestCase):
     def setUp(self):

@@ -19,6 +19,9 @@ A later controller under test shares this console, so a program can print marker
     program) and the section it appeared in, if any;
   - (T-02) a plant-trace line outside every simd section is a problem for the whole run (its owner can't be told),
     and it also corrupts the section it appeared in, if any;
+  - (T-03a) LOG and FAULT are plant-trace lines too; RUN, SPAWN, ARM and EXIT belong in a runner section
+    (runner.<label>) and are treated the same way (outside every runner section: a run problem, and the section they
+    appeared in is corrupt); LAB lines belong to the test program (lab_test), like TEST;
   - any other line starting with "=== CRASHLAB" is a malformed marker: it corrupts the open section, or is a
     problem for the whole run if no section is open;
   - a log must have exactly one DONE line, outside any section; otherwise that is a problem for the whole run.
@@ -49,8 +52,9 @@ Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every fe
 CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
 a clean hello section with "hello from crashlab: QNX" and END hello rc=0). Exit 0 = no problem, 1 = problems.
      evidence.py trace-hashes RUN_DIR   (T-02, A2: for every simd section, its TRACE line count and the SHA-256 of
-(a) its TRACE lines without wall_ns, (b) its WRITER/ACCEPT lines (the accept log), (c) the whole section, markers
-included; each line ends with "\n"). Exit 0 if there is at least one simd section and none is corrupt.
+(a) its TRACE lines without wall_ns, (b) its accept log (WRITER, ACCEPT, LOG and FAULT F2/F3 lines; T-02 sections have
+only the first two), (c) the whole section, markers included; each line ends with "\n"). Exit 0 if there is at least
+one simd section and none is corrupt.
 """
 
 import argparse
@@ -66,16 +70,25 @@ END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
 DONE_RE = re.compile(r"^=== CRASHLAB DONE rc=(-?\d+)\s*$")
 # The whole line, field by field: "reason=<word>" then only " key=value" fields (Codex round 2, R2-03, ruling R42).
 FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)((?: \S+=\S*)*)$")
-SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "SUMMARY")
-RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS|%s)(?: |$)" % "|".join(SIMD_KINDS))
+SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
+RUNNER_KINDS = ("RUN", "SPAWN", "ARM", "EXIT")   # T-03a: a runner section's lines (docs/trace-format.md)
+RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS|LAB|%s|%s)(?: |$)" % ("|".join(SIMD_KINDS),
+                                                                                       "|".join(RUNNER_KINDS)))
 MOTOR_TEST = "motor_test"
 SIM_TEST = "sim_test"
+LAB_TEST = "lab_test"
 SIMD_OWNER = "<a simd section>"
+RUNNER_OWNER = "<a runner section>"
 SIMD_SECTION_RE = re.compile(r"^simd(?:\.[A-Za-z0-9-]{1,24})?$")
+RUNNER_SECTION_RE = re.compile(r"^runner\.[A-Za-z0-9-]{1,24}$")
 
 
 def is_simd_section(name):
     return bool(name) and SIMD_SECTION_RE.match(name) is not None
+
+
+def is_runner_section(name):
+    return bool(name) and RUNNER_SECTION_RE.match(name) is not None
 
 
 def lines_of(text):
@@ -116,6 +129,8 @@ def result_owner(line, feature_owner, test_owner=MOTOR_TEST):
         return feature_owner.get(parts[1], "") if len(parts) > 1 else ""
     if m.group(1) in SIMD_KINDS:
         return SIMD_OWNER
+    if m.group(1) in RUNNER_KINDS:
+        return RUNNER_OWNER
     return test_owner
 
 
@@ -169,12 +184,14 @@ def parse(text, feature_owner=None, test_owner=MOTOR_TEST):
                     log.problems.append(why)
             continue
         owner = result_owner(line, feature_owner, test_owner)
-        if owner == SIMD_OWNER:
+        if owner in (SIMD_OWNER, RUNNER_OWNER):
             label = line.split(" ", 1)[0]
+            kind, inside = ("plant-trace", is_simd_section) if owner == SIMD_OWNER else ("runner", is_runner_section)
             if after_done:
-                log.problems.append("line %d: plant-trace line %r after DONE" % (n, label))
-            if not is_simd_section(current):
-                why = "line %d: plant-trace line %r outside a simd section" % (n, label)
+                log.problems.append("line %d: %s line %r after DONE" % (n, kind, label))
+            if not inside(current):
+                why = "line %d: %s line %r outside a %s section" % (n, kind, label,
+                                                                  "simd" if owner == SIMD_OWNER else "runner")
                 log.problems.append(why)
                 if current is not None:
                     log.mark(current, why)
@@ -245,11 +262,11 @@ def expected_for(folder):
     if not m:
         return None
     suite = m.group("suite")
-    s = re.match(r"^sim(?:-(m[0-9]+))?$", suite)
+    s = re.match(r"^(sim|lab)(?:-(m[0-9]+))?$", suite)
     if s:
-        mutant = s.group(1)
-        return {"suite": suite, "profile": "sim", "mutant": mutant or "none",
-                "make": "make sim" + (" MUTANT=%s" % mutant if mutant else "")}
+        mutant = s.group(2)
+        return {"suite": suite, "profile": s.group(1), "mutant": mutant or "none",
+                "make": "make %s" % s.group(1) + (" MUTANT=%s" % mutant if mutant else "")}
     t = re.match(r"^target-test(?:-(m[0-9]+))?$", suite)
     if t:
         mutant = t.group(1)
@@ -412,9 +429,18 @@ def plant_text(lines):
     return "".join(l.rsplit(" ", 1)[0] + "\n" for l in lines if l.startswith("TRACE "))
 
 
+INPUT_FAULT_RE = re.compile(r"^FAULT \d+ F[23] ")
+
+
+def is_input_line(line):
+    """A line of the accept log (docs/trace-format.md): WRITER, ACCEPT, LOG, FAULT F2/F3 (not F1/F5: computed)."""
+    return line.startswith(("WRITER ", "ACCEPT ", "LOG ")) or INPUT_FAULT_RE.match(line) is not None
+
+
 def accept_log(lines):
-    """The WRITER and ACCEPT lines, each with "\n": the accept log a replay takes."""
-    return "".join(l + "\n" for l in lines if l.startswith(("WRITER ", "ACCEPT ")))
+    """The accept log a replay takes, each line with "\n": WRITER, ACCEPT, LOG and FAULT F2/F3 lines (T-03a); a T-02
+    section has only WRITER and ACCEPT lines, so its accept log is unchanged."""
+    return "".join(l + "\n" for l in lines if is_input_line(l))
 
 
 def section_text(name, sec):

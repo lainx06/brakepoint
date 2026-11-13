@@ -400,7 +400,8 @@ class TestRule9Replay(unittest.TestCase):
                                                "ACCEPT 5 ") else l)
         rc, out = self.run_a6(REAL, files)
         self.assertEqual(rc, 1, out)
-        self.assertIn("rule 9: simd.S3's WRITER/ACCEPT lines are not its replay source s3.accept", out)
+        # T-03a: the accept log also holds LOG and FAULT F2/F3 lines, so the message says accept-log lines
+        self.assertIn("rule 9: simd.S3's accept-log lines are not its replay source s3.accept", out)
 
 
 class TestRule8And10Messages(unittest.TestCase):
