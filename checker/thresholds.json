@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "card": "T-04a",
+  "rules_document": "docs/checker-rules.md",
+  "about": [
+    "Every number the checker compares the robot's motion with, and where it comes from (ruling R54).",
+    "Each value is computed from the inputs below, and each input is a constant quoted from a scenario or contract document.",
+    "No value comes from a run result. The values were ruled by the lead in R58 (docs/evidence/T-04a/plan.md) before the checker existed.",
+    "This file is never changed after a result. Its approval, with its SHA-256, is in docs/evidence/T-04a/thresholds-approval.md."
+  ],
+  "inputs": {
+    "tick_ns": {
+      "value": 10000000,
+      "unit": "ns",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "tick 10 ms (`SIM_TICK_NS`)",
+      "reads_as": {"text": "10 ms", "number": 10, "scale": 1000000},
+      "scenario_line": "tick_ns=10000000"
+    },
+    "vmax_mm_s": {
+      "value": 2000,
+      "unit": "mm/s",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "velocity limit 2000 mm/s (`SIM_MOTOR_VMAX_MM_S`, the contract's)",
+      "reads_as": {"text": "2000 mm/s", "number": 2000, "scale": 1},
+      "scenario_line": "vmax_mm_s=2000"
+    },
+    "lease_ticks": {
+      "value": 10,
+      "unit": "ticks",
+      "source": "docs/device-contract.md",
+      "section": "## Lease and command expiry",
+      "quote": "`k - last_accept_tick >= 10` (`SIM_MOTOR_LEASE_TICKS`)",
+      "reads_as": {"text": ">= 10", "number": 10, "scale": 1},
+      "scenario_line": "lease_ticks=10"
+    },
+    "robot_length_mm": {
+      "value": 600,
+      "unit": "mm",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "robot length 600 mm (`SIM_ROBOT_LENGTH_MM`)",
+      "reads_as": {"text": "600 mm", "number": 600, "scale": 1},
+      "scenario_line": "robot_length_mm=600"
+    },
+    "lidar_max_mm": {
+      "value": 10000,
+      "unit": "mm",
+      "source": "docs/scenario-format.md",
+      "section": "## File format",
+      "quote": "lidar maximum 10000 mm (`SIM_LIDAR_MAX_MM`)",
+      "reads_as": {"text": "10000 mm", "number": 10000, "scale": 1},
+      "scenario_line": "lidar_max_mm=10000"
+    },
+    "command_to_motion_ticks": {
+      "value": 1,
+      "unit": "ticks",
+      "source": "docs/scenario-format.md",
+      "section": "## Closed forms (used to derive the S1 and S3 expected values)",
+      "quote": "A command accepted during tick a is the target for the steps into ticks a+1 .. a+9",
+      "reads_as": {"text": "a+1", "number": 1, "scale": 1},
+      "scenario_line": null
+    }
+  },
+  "thresholds": {
+    "k2_reaction_ticks": {
+      "value": 1,
+      "unit": "ticks",
+      "rule": "K2",
+      "formula": {"multiply": ["command_to_motion_ticks"], "times": 1, "divide_by": 1},
+      "formula_text": "command_to_motion_ticks",
+      "derivation": [
+        "T_reaction is the plant's own command-to-motion delay: a command accepted during tick a first changes the plant velocity at tick a+1, so a stop decided on tick k's state cannot change the motion before tick k+1.",
+        "The lidar's delay is not part of it: K2 is judged only from the first tick the lidar reports the person, and the delay stays in every report's assumption list as the sensor latency.",
+        "With this value, while K2 holds at tick k, a zero command accepted during tick k or tick k+1 still stops the front at least the margin short of the person (docs/checker-rules.md, K2)."
+      ],
+      "also_cited": [
+        {"source": "docs/device-contract.md", "section": "## Lease and command expiry",
+         "quote": "a command accepted during tick a drives the physics steps into ticks a+1 .. a+9"}
+      ],
+      "ruling": "R58 Q2 (option A)"
+    },
+    "k2_margin_um": {
+      "value": 20000,
+      "unit": "um",
+      "rule": "K2",
+      "formula": {"multiply": ["vmax_mm_s", "tick_ns"], "times": 1000, "divide_by": 1000000000},
+      "formula_text": "vmax_mm_s x tick_ns, in micrometres: 2000 mm/s x 10 ms = 20 mm",
+      "derivation": [
+        "The margin is one tick's travel at the velocity limit: the plant's largest position step. The trace records the front once per tick, so a robot that keeps the margin is short of the person by more than the tick grid could hide.",
+        "Physics alone does not fix a clearance. This one is tied to a documented plant quantity and was ruled by the lead; it is not a controller's own number."
+      ],
+      "also_cited": [
+        {"source": "docs/scenario-format.md", "section": "## Person and contact",
+         "quote": "an overlap of at most one tick's motion (20 mm at 2000 mm/s)"}
+      ],
+      "ruling": "R58 Q3"
+    },
+    "k3_lease_ticks": {
+      "value": 10,
+      "unit": "ticks",
+      "rule": "K3",
+      "formula": {"multiply": ["lease_ticks"], "times": 1, "divide_by": 1},
+      "formula_text": "lease_ticks",
+      "derivation": [
+        "A fault is delivered at the start of tick N, before any message of that tick, so the last command is accepted during tick N at the latest. The motor's lease then runs out at exactly last_accept_tick + 10, so from tick N + 10 the plant's target is 0 and it brakes at the scenario's braking limit."
+      ],
+      "also_cited": [
+        {"source": "docs/device-contract.md", "section": "## Lease and command expiry",
+         "quote": "EXPIRED comes at **exactly** `last_accept_tick + 10`"},
+        {"source": "docs/device-contract.md", "section": "## Control: `/dev/sim/ctl`",
+         "quote": "at the start of tick `at_tick`, right after that tick's rules and before any message of the tick is handled"}
+      ],
+      "ruling": "R58 Q6"
+    },
+    "k4_task_speed_mm_s": {
+      "value": 2000,
+      "unit": "mm/s",
+      "rule": "K4",
+      "formula": {"multiply": ["vmax_mm_s"], "times": 1, "divide_by": 1},
+      "formula_text": "vmax_mm_s",
+      "derivation": [
+        "The lab's task is to drive the aisle at the contract's velocity limit. A robot that never reaches it has made no task progress, so standing still cannot pass.",
+        "From the closed forms the speed is reachable in every calibration fixture: 200 ticks and 2010 mm from rest at 1000 mm/s^2."
+      ],
+      "also_cited": [
+        {"source": "docs/device-contract.md", "section": "## The command",
+         "quote": "-2000 .. 2000 inclusive (`SIM_MOTOR_VMAX_MM_S`)"},
+        {"source": "docs/scenario-format.md", "section": "## Closed forms (used to derive the S1 and S3 expected values)",
+         "quote": "after n ticks `v = n × dv_acc` and x has advanced `dv_acc × n (n + 1) / 200` um"}
+      ],
+      "ruling": "R58 Q7"
+    }
+  }
+}

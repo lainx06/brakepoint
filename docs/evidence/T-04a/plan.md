@@ -5,8 +5,39 @@ Status: posted for the lead's review. No code is written until the lead's OK. Ba
 emulator. No Fable step was declined so far.
 
 ## Rulings received
-None yet for this plan. The card carries R52-R55. Rulings on this plan are recorded here verbatim as the owner
-relays them.
+The card carries R52-R55. Rulings on this plan are recorded here verbatim as the owner relays them.
+
+R58 (lead), on plan.md (`9fbfa19`):
+Lead ruling R58 on plan.md (9fbfa19): approved. Record R58 verbatim in plan.md's Rulings section. HEAD has one owner
+commit on top (docs/evidence/T-03a/breaker/ only).
+Q1: R57 was issued in chat after T-03a's builder stopped; it goes into the T-03b card and does not affect T-04a.
+Q2: option A, T_reaction = 1 tick (the plant's command-to-motion delay). Q3: margin = 20 mm.
+Q4: report the first break and the largest shortfall; the headline uses the largest; yes, list any LOG write pending
+at the break tick, as a fact, never as the cause. Q5: FAIL with a flag and a sentence. Q6, Q7: accepted (K4 = 2000
+mm/s). Q8: accepted; record for T-04b that a6 needs a mode separating evidence rules from calibration facts.
+Q9: runner RUN/SPAWN lines for identity only, and the row gate also requires SPAWN controller_pid == controller_pgid
+and RUN args to match the row (stricter; from Codex finding B-T03a-02); import host/evidence.py's parser, guarded by
+its hash. Q10: accepted. Q11: (a)-(d) all accepted. Q12: accepted, listed as a limit. Q13: the owner tags checker-v1
+at close. Q14: accepted.
+Yes: write commit 1 only (docs/checker-rules.md, checker/thresholds.json with A and 20 mm, and the section 2.6 test),
+make host-test, commit, then stop for the lead's thresholds approval.
+
+Builder notes on R58:
+- The owner commit on top is `8af6fa8` (`git show --stat 8af6fa8` -> `docs/evidence/T-03a/breaker/BREAKER-T03a.md`
+  only). Commit 1 is made on it.
+- Q9, "RUN args to match the row": I read it as `args=0` for every judged row. The lab passes no argument to a
+  controller under test; only its own `log_client` gets any (`docs/trace-format.md`, "Runner section"; B-T03a-02's
+  example changes C1's `args=0`). `docs/checker-rules.md` says so in the row gate. If the lead meant something else,
+  this is the line to correct before the thresholds approval.
+- Q4: `docs/checker-rules.md` uses "braked X m too late" only when the largest shortfall falls on the tick just
+  before braking started; otherwise the headline is "came X m closer than its stopping distance allows". A robot
+  that brakes softly, or never, did not simply brake late, and the sentence should not say it did.
+- Q8, for T-04b (goes into the report's open items): a6 needs a mode that reports its evidence rules (1-6, 8-10,
+  Q12) apart from the calibration facts (rules 7 and 11), or a run that is not the calibration matrix can only be
+  INCONCLUSIVE.
+- Q12, Q13: K3's FAIL is shown on host traces only (a limit in the report); the owner tags `checker-v1` at close.
+- Commit 1 holds no checker code. Its test (`tests/host/test_checker_thresholds.py`) reads only
+  `checker/thresholds.json` and the documents; it reads no run folder.
 
 ## 0. Facts found while planning
 | # | Fact | Command | Consequence |
