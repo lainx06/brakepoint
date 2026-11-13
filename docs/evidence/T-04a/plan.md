@@ -39,6 +39,20 @@ Builder notes on R58:
 - Commit 1 holds no checker code. Its test (`tests/host/test_checker_thresholds.py`) reads only
   `checker/thresholds.json` and the documents; it reads no run folder.
 
+R59 (lead), on commit 1 (`3d720a0`):
+Lead ruling R59: thresholds approved. checker/thresholds.json sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6
+and docs/checker-rules.md sha256 63fd0c045345901446056e7e5811c17ede4e0688d5542b06d589917ec9cf0018, at 3d720a0, are approved
+and frozen. Extras 1-3 accepted (args=0 for judged rows; the two headline sentences as written; the stricter row
+gate checks). K2 smallest slack on PASS and K3 INCONCLUSIVE when the run ends while slowing: accepted.
+Yes: record this in docs/evidence/T-04a/thresholds-approval.md with both hashes and this ruling, commit it, then do
+commits 2-7 as planned (gates, rules, report and CLI, independence and mutants and drop sweep, the gate, calibration
+on the committed T-03a run). make host-test before each commit, every red before its green. Follow the plan's stop
+rule at calibration: if any verdict differs from the card's scope 4 table, change nothing, commit it as it is, and
+stop. Otherwise continue to commit 8, the proposed baseline, and stop there for the owner.
+
+Builder notes on R59: recorded in `thresholds-approval.md` with the command that re-computes both hashes. From here
+on neither file changes; the checker reads no recorded lab run before commit 7.
+
 ## 0. Facts found while planning
 | # | Fact | Command | Consequence |
 |---|---|---|---|
