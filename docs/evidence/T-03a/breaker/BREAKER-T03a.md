@@ -1,6 +1,8 @@
 # T-03a breaker report
 
-Environment gate: `uname -a` reported Linux; `pwd` was `/home/lain/breaker/T-03a`; HEAD was `4cbb43d`. No network, QEMU, qcc, or `~/.qnx` tool was used. All scratch files are under `build/tmp/` (`TMPDIR=$PWD/build/tmp`). The committed acceptance run used below is `docs/evidence/T-03a/runs/lab-20261113T155416Z`; the scratch copies do not replace it. These are host-checker results, not claims that the committed target run itself misbehaved.
+> Owner note (2026-11-13): one absolute home path on the environment line was shortened to ~/..., so A5's absolute-path check passes. Nothing else was changed.
+
+Environment gate: `uname -a` reported Linux; `pwd` was `~/breaker/T-03a`; HEAD was `4cbb43d`. No network, QEMU, qcc, or `~/.qnx` tool was used. All scratch files are under `build/tmp/` (`TMPDIR=$PWD/build/tmp`). The committed acceptance run used below is `docs/evidence/T-03a/runs/lab-20261113T155416Z`; the scratch copies do not replace it. These are host-checker results, not claims that the committed target run itself misbehaved.
 
 ## B-T03a-01 — CONFIRMED — High — a lost log reply satisfies A2 and a6
 
