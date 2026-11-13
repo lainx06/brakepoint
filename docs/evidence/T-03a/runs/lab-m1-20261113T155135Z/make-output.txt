@@ -1,0 +1,66 @@
+git_env_removed=GIT_ASKPASS,GIT_EDITOR
+patching file target/include/sim_core.h
+Hunk #1 succeeded at 361 (offset 33 lines).
+QCC build/mutants/m1/target/hello/hello.c -> build/target/x86_64/hello
+QCC build/mutants/m1/target/features/fc_disconnect.c -> build/target/x86_64/fc_disconnect
+QCC build/mutants/m1/target/features/fc_msgpass.c -> build/target/x86_64/fc_msgpass
+QCC build/mutants/m1/target/features/fc_prio.c -> build/target/x86_64/fc_prio
+QCC build/mutants/m1/target/features/fc_procdeath.c -> build/target/x86_64/fc_procdeath
+QCC build/mutants/m1/target/features/fc_resmgr.c -> build/target/x86_64/fc_resmgr
+QCC build/mutants/m1/target/features/fc_secpol.c -> build/target/x86_64/fc_secpol
+QCC build/mutants/m1/target/features/fc_sigstop.c -> build/target/x86_64/fc_sigstop
+QCC build/mutants/m1/target/features/fc_timer.c -> build/target/x86_64/fc_timer
+QCC build/mutants/m1/target/features/fc_trace.c -> build/target/x86_64/fc_trace
+QCC build/mutants/m1/target/sim/simd.c -> build/target/x86_64/simd
+QCC build/mutants/m1/target/tests/lab_test.c -> build/target/x86_64/lab_test
+QCC build/mutants/m1/target/tests/log_client.c -> build/target/x86_64/log_client
+QCC build/mutants/m1/target/tests/prio_break.c -> build/target/x86_64/prio_break
+QCC build/mutants/m1/target/tests/sim_client.c -> build/target/x86_64/sim_client
+QCC build/mutants/m1/target/tests/sim_test.c -> build/target/x86_64/sim_test
+QCC build/mutants/m1/target/runner/runner.c -> build/target/x86_64/runner
+QCC build/mutants/m1/target/controllers/buggy-fast.c -> build/target/x86_64/buggy-fast
+QCC build/mutants/m1/target/controllers/logblock.c -> build/target/x86_64/logblock
+QCC build/mutants/m1/target/controllers/reference.c -> build/target/x86_64/reference
+built 20 program(s) from build/mutants/m1/target; stamp:
+mutant=m1
+git_commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=5b0ee0f4747f03675c90a4f094aad8b0cb64f589
+src_blob_files=56
+src_blob_mismatches=0
+mutant_src_blob 495203d7a39f5a504b9ccfaa2808b3ae2959aef4 target/include/sim_core.h DIFF
+mutant_src_blob 8d38b084e6262a1d5c5f19f13465b6855658094f target/include/sim_core.h.orig EXTRA
+git_env_removed=GIT_ASKPASS,GIT_EDITOR
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    ~/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
+wrote build/deploy-manifest.txt
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-03a/runs/lab-m1-20261113T155135Z

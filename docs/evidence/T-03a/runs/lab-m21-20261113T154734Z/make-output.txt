@@ -1,0 +1,64 @@
+git_env_removed=GIT_ASKPASS,GIT_EDITOR
+patching file target/sim/simd.c
+QCC build/mutants/m21/target/hello/hello.c -> build/target/x86_64/hello
+QCC build/mutants/m21/target/features/fc_disconnect.c -> build/target/x86_64/fc_disconnect
+QCC build/mutants/m21/target/features/fc_msgpass.c -> build/target/x86_64/fc_msgpass
+QCC build/mutants/m21/target/features/fc_prio.c -> build/target/x86_64/fc_prio
+QCC build/mutants/m21/target/features/fc_procdeath.c -> build/target/x86_64/fc_procdeath
+QCC build/mutants/m21/target/features/fc_resmgr.c -> build/target/x86_64/fc_resmgr
+QCC build/mutants/m21/target/features/fc_secpol.c -> build/target/x86_64/fc_secpol
+QCC build/mutants/m21/target/features/fc_sigstop.c -> build/target/x86_64/fc_sigstop
+QCC build/mutants/m21/target/features/fc_timer.c -> build/target/x86_64/fc_timer
+QCC build/mutants/m21/target/features/fc_trace.c -> build/target/x86_64/fc_trace
+QCC build/mutants/m21/target/sim/simd.c -> build/target/x86_64/simd
+QCC build/mutants/m21/target/tests/lab_test.c -> build/target/x86_64/lab_test
+QCC build/mutants/m21/target/tests/log_client.c -> build/target/x86_64/log_client
+QCC build/mutants/m21/target/tests/prio_break.c -> build/target/x86_64/prio_break
+QCC build/mutants/m21/target/tests/sim_client.c -> build/target/x86_64/sim_client
+QCC build/mutants/m21/target/tests/sim_test.c -> build/target/x86_64/sim_test
+QCC build/mutants/m21/target/runner/runner.c -> build/target/x86_64/runner
+QCC build/mutants/m21/target/controllers/buggy-fast.c -> build/target/x86_64/buggy-fast
+QCC build/mutants/m21/target/controllers/logblock.c -> build/target/x86_64/logblock
+QCC build/mutants/m21/target/controllers/reference.c -> build/target/x86_64/reference
+built 20 program(s) from build/mutants/m21/target; stamp:
+mutant=m21
+git_commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=953a42ef5e13099b51460d0543e5050f9ad862cd
+src_blob_files=56
+src_blob_mismatches=0
+mutant_src_blob 57727591ff958591eb224062c1b8e570a7479965 target/sim/simd.c DIFF
+git_env_removed=GIT_ASKPASS,GIT_EDITOR
+Options changed
+Generating output/build/mount_fs.sh
+Generating output/build/expandfs.sh
+Generating output/build/post_startup.sh
+Generating output/build/start_net.sh
+Generating output/build/startup.sh
+Generating output/build/passwd
+Generating output/build/group
+Generating output/build/shadow
+Generating output/build/ifs.build
+Generating output/build/system.build
+Generating output/build/data.build
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+Building boot partition . . .
+Building disk . . .
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    ~/qnx800/target/qnx
+
+Options with non-default values:
+
+
+For full list of options, run "mkqnximage --options"
+wrote build/deploy-manifest.txt
+qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evidence in docs/evidence/T-03a/runs/lab-m21-20261113T154734Z

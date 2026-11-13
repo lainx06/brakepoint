@@ -7,3 +7,140 @@ $ free -m
                total        used        free      shared  buff/cache   available
 Mem:           20003        1912       14462           4        3888       18091
 Swap:           8192           0        8192
+## U1 (restart after R56) make lab MUTANT=m16 (2026-11-13T15:29:14Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1888       17405           4         944       18115
+Swap:           8192           0        8192
+## U2 make lab MUTANT=m17 (2026-11-13T15:32:14Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1890       17004           4        1345       18112
+Swap:           8192           0        8192
+(builder note: U2 did not follow this record. The U1 restart run lab-m16-20261113T152925Z was built with this file modified, git_modified_tracked_files=1, which fails R21; from here every record goes to build/console/t03a-pre-run.txt, untracked, until the runs end, and U1 runs again on a clean tree.)
+## U1 (second restart: clean tree) make lab MUTANT=m16 (2026-11-13T15:33:00Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1885       17009           4        1345       18117
+Swap:           8192           0        8192
+## U2 make lab MUTANT=m17 (2026-11-13T15:35:49Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1956       16928           4        1355       18046
+Swap:           8192           0        8192
+## U3 make lab MUTANT=m18 (2026-11-13T15:38:30Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1888       16992           4        1359       18114
+Swap:           8192           0        8192
+## U4 make lab MUTANT=m19 (2026-11-13T15:41:49Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1900       16608           4        1734       18103
+Swap:           8192           0        8192
+## U5 make lab MUTANT=m20 (2026-11-13T15:44:45Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1895       16607           4        1740       18108
+Swap:           8192           0        8192
+## U6 make lab MUTANT=m21 (2026-11-13T15:47:22Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1917       16571           4        1754       18086
+Swap:           8192           0        8192
+## U7 make lab MUTANT=m1 (2026-11-13T15:51:23Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1903       16578           4        1761       18099
+Swap:           8192           0        8192
+## U8 make lab (2026-11-13T15:54:02Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1923       16552           4        1767       18079
+Swap:           8192           0        8192
+## U9 make sim (2026-11-13T15:57:25Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1896       16574           4        1772       18106
+Swap:           8192           0        8192
+## U10 make features (2026-11-13T15:59:29Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1907       16559           4        1776       18095
+Swap:           8192           0        8192
+## U11 make boot-test (2026-11-13T16:00:50Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1917       16546           4        1780       18086
+Swap:           8192           0        8192
+## U12 make secpol (2026-11-13T16:02:08Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1920       16539           4        1783       18082
+Swap:           8192           0        8192
+## U13 make trace (2026-11-13T16:03:39Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1924       16530           4        1788       18078
+Swap:           8192           0        8192
+## U14 make target (2026-11-13T16:05:23Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1936       16486           4        1821       18066
+Swap:           8192           0        8192
+## U15 make -C build/clone2 target (2026-11-13T16:05:45Z)
+$ df -h --output=avail .
+Avail
+ 933G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1932       16490           4        1821       18070
+Swap:           8192           0        8192

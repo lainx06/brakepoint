@@ -1,0 +1,102 @@
+profile=features
+mutant=none
+git_commit=5d95174dd03422e6b6b0220627bbf60e62cbdcf8
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob b1014c0278a870c0c866be93aa117d676d1bf22e target/controllers/buggy-fast.c ok
+src_blob 2a455d5140ea5b6a0495585b2939be29c2002cba target/controllers/logblock.c ok
+src_blob 5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce target/controllers/reference.c ok
+src_blob c99cd641e19973797a0319d8cce536be8993c029 target/features/fc_disconnect.c ok
+src_blob 6d4bd3e41275b8bd54de30522628f3dd9efb8499 target/features/fc_msgpass.c ok
+src_blob fa769c2a6a1e178029200bae899cd21b9409ea76 target/features/fc_prio.c ok
+src_blob 5cf7f6a094c05e27a652ce20aaa59c0780219e2d target/features/fc_procdeath.c ok
+src_blob f0f755de02627db38dfae83c8383fc7eb7204d66 target/features/fc_resmgr.c ok
+src_blob 25df43da27614e6d5705a0b32f3857e8a5c91dd2 target/features/fc_secpol.c ok
+src_blob 907463a2077f4644e0e5658941d6bc043d9c019e target/features/fc_sigstop.c ok
+src_blob 6d4270f4f0ceab3105d3c87a06c424c10c581d31 target/features/fc_timer.c ok
+src_blob 1b5075689e3e7110c5532a13d2aa53f630fcd66a target/features/fc_trace.c ok
+src_blob e3ca28d640cd45e61266dab5051e29c844d77c4d target/hello/hello.c ok
+src_blob 5d5b612e1d8ed39f41110441d5acc10e8eae97c3 target/image/autorun.sh ok
+src_blob f1aec347dfd871a609ce9f2ca7b7bafccd850b1a target/image/post_start.custom ok
+src_blob c42a4f77b739e90c0fa070aa29af21166bb7d3e2 target/include/ctrl_core.h ok
+src_blob cc417be5a68e358b82756e5073c7df41953eeffe target/include/fc_common.h ok
+src_blob e0529d8d1d5f9db6ebcc3f3542beae6187a4d773 target/include/lab_judge.h ok
+src_blob 8d38b084e6262a1d5c5f19f13465b6855658094f target/include/sim_core.h ok
+src_blob 9df081654468e4368dc6d99defc84f8927f7d3e8 target/include/sim_ctl.h ok
+src_blob d860699ce6440ee58ee1266605372d9d785d0e00 target/include/sim_lidar.h ok
+src_blob a32091d208e8de14d33b238d2249ed0402227058 target/include/sim_log.h ok
+src_blob 720aebe5c198712422874a58d6ae880522835c41 target/include/sim_motor.h ok
+src_blob 30c82ac2e629a0485cb74ed9f5db2538e8011f14 target/include/sim_scenario.h ok
+src_blob 0c6b8fee6b977aed5467c2afbbd8a6d5d0f3c355 target/include/sim_sha256.h ok
+src_blob 63dc97e912c74d4d55c967f807953ac3aece2daa target/include/sim_trace_read.h ok
+src_blob 0f6c8afcf804a4800c0f4768784cf2f8186f35c8 target/runner/runner.c ok
+src_blob 55317fd5df4d9188d205147222fda412afdbe0cf target/secpol/policy.txt ok
+src_blob 8556bbdb10a5f9384349e19710f18e66b2fe47da target/sim/simd.c ok
+src_blob b25fc4a3b6ecc7850e8f676a9e7021e397a152f8 target/tests/fixtures/f0.scn ok
+src_blob 7a12f755557eeed22c5d967d99305b3dfcead824 target/tests/fixtures/f1.scn ok
+src_blob c2bc9aaa3325abd5e62ca12846a27e9eb428fa2f target/tests/fixtures/f2.scn ok
+src_blob 93b5f2933db1dcb4681998a4193850bae9bc85cf target/tests/fixtures/f3.scn ok
+src_blob 504d35b282d4120e17b421e529cba75a4e34a0c9 target/tests/fixtures/f5.scn ok
+src_blob 0262ccbba97bd43322fc46a389a88a6e1e8241d2 target/tests/fixtures/l1.scn ok
+src_blob 705ab37a78ef185ff5d73f473675b3fb1d626526 target/tests/fixtures/l2.scn ok
+src_blob 83570fa07fde49e45a0c64ad2b868fbf5b810ef2 target/tests/fixtures/l3.scn ok
+src_blob 9c152385cc3f8778d1f729cc3c8cbfe774b262fd target/tests/fixtures/s1.accept ok
+src_blob 97e49d295a20494866f322a07d12015e932bf45f target/tests/fixtures/s1.expect ok
+src_blob 8111329a71364f9d92cc14b81f9d9302adaf09d5 target/tests/fixtures/s1.scn ok
+src_blob 76b8d0adc452b478f16a577e295b14691635b659 target/tests/fixtures/s2-early.scn ok
+src_blob 8f2765886c80d6ebee89d84cd49f866feee219f6 target/tests/fixtures/s2.accept ok
+src_blob 79183ce1c303809a991aa8b0e35fa16938f5e192 target/tests/fixtures/s2.scn ok
+src_blob 9edb0848d3a6acb1846deeda93fb886c43a7c11c target/tests/fixtures/s3.accept ok
+src_blob 1cd4070f42a9da70f0f338b0e6a2a97f6367aa20 target/tests/fixtures/s3.expect ok
+src_blob 0eeb06a20b9f5fc3edd6dd1e2c6b3ff13d9022ef target/tests/fixtures/s3.scn ok
+src_blob 17c6c1002e683e376b0bed31307a086613f3043b target/tests/fixtures/s4.accept ok
+src_blob 669532f5c0cce6d670665d572cca757f42f5c525 target/tests/fixtures/s4.scn ok
+src_blob fcfd12229066708b8767873285fe94c7dd43c6ae target/tests/fixtures/s5.scn ok
+src_blob f7cdab09dd940a77eed382f5dbfabed8b41cd374 target/tests/fixtures/s6.scn ok
+src_blob 524696218236068a64e761d8778a81f4de24a618 target/tests/fixtures/t-motor.scn ok
+src_blob d6135e427b6bc9939306b8ed783a473ec8f27d3a target/tests/lab_test.c ok
+src_blob d6cb16e248a125a5316e65803c8123000ddab97a target/tests/log_client.c ok
+src_blob 8c623479891ce3e9882a7a58c64c36b5bec42d0b target/tests/prio_break.c ok
+src_blob c687083ac975e704d89f62e3ff3addab09e15402 target/tests/sim_client.c ok
+src_blob 4aa6f67b16a1f9930daea9f93f9b7b1c20535b50 target/tests/sim_test.c ok
+src_blob_files=56
+src_blob_mismatches=0
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+mkqnximage_cmd=cd build/image && mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none
+# git blobs of the files staged from the repo (paths relative to build/image/), compared with HEAD
+stage_blob 5d5b612e1d8ed39f41110441d5acc10e8eae97c3 target/image/autorun.sh stage/autorun.sh ok
+stage_blob f1aec347dfd871a609ce9f2ca7b7bafccd850b1a target/image/post_start.custom local/snippets/post_start.custom ok
+stage_blob_mismatches=0
+# sha256, paths relative to build/image/
+12723394c68a27dda41db40504c8f9a23cbb8a7cfe3ba47e4a2aaf3f2e989462  stage/bin/buggy-fast
+6767f28fcd9c64f1ae1697f7d039198990c1f318bb629b6907f1c367fe204da4  stage/bin/fc_disconnect
+6f85190dbda0e0aa9f9732904a5732f6d979e60bdd471867e2efced3fc3747c9  stage/bin/fc_msgpass
+3fc7cbddc0a37ee3e6dc67e3bc01b312dba9db3415e36dc4dba39a38b17545e1  stage/bin/fc_prio
+e49a7fff5ccea24c6d90a7b09fa8556a8da61ed6d0eb0b84f99e085dc4672d69  stage/bin/fc_procdeath
+340a63a300219aaa0b881bc47e1ecda04b4797706bba88814aa7af7451c4d8e1  stage/bin/fc_resmgr
+ed35086edc5fd60d4c4e8e81c00bb0caccc35bc835e3fa184d6a2c20536b5b96  stage/bin/fc_secpol
+80473421c43e9517f77635c4ede06eaa8efa86faed86a94a3671e8678e36aa4f  stage/bin/fc_sigstop
+e2eb695c59c8ad4acfa2b00dcc0517b84b79b4c2c7544879fc84d552015217a3  stage/bin/fc_timer
+aeb3701dace71eab31803b301b7e83ad8be354df85afae19041908cf86a1debc  stage/bin/fc_trace
+69acb4522b21c0feb6baeae0ca1729393a0177667d4edc27d12bcbd7271a5450  stage/bin/hello
+a3dede516f9e6caadac1ec3950292360fb08fd16c5138124c4374af4aa443501  stage/bin/lab_test
+a9fcfb6199236aebfaaade310fedf9f8460745bd8ed45b271b266ca7b227884b  stage/bin/log_client
+badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f  stage/bin/logblock
+c1d2b573c2472c6b0d89190cc1d99c608fe0bfb7d9b84f30693ca6580814a0df  stage/bin/prio_break
+bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23  stage/bin/reference
+070f3cde4f243e1af07ccba1a0d37c9c0843ce2b221a4f56a80c2e0266ec6880  stage/bin/runner
+f0881e90945e6ea0e5a81f59363605872d947d26d4370ea11aa142c5c7ff8ef7  stage/bin/sim_client
+27beaaace3e3dd3f61769c6b3d41bb34a51bfb60203b12783197e0e2c5f4006a  stage/bin/sim_test
+f3527012785e0c48c774b90753d97492af9d1137ca821bc2c401bcbe81a85c7e  stage/bin/simd
+01ee1cac9e6b7044d54cf17ab991785cd15fa4c3fc0aebc0fe9a6b477845534a  stage/autorun.sh
+2e1886f8927d358398c2909e45d92632b2eb0da89b70ea17359dcd9c2fa0b42f  stage/profile
+420f6665e79d747ccf1e4e0e6e670d652e7f6e89e75c465ccb2c049a223039d0  local/snippets/data_files.custom
+7ee32f3096d77e1dafc554cb2c8c9ac01734518455dcc60d276d047fd4c2d30e  local/snippets/ifs_files.custom
+ecc8c0e321c38dfcc3d944ef4dc2e6700da4091046210afe5018bf6d6b3dbae1  local/snippets/ifs_start.custom
+cb6d1a48c8f90f823f1f0bdf88d9f2b68fc97edb011812697ccf999d36a6cbaf  local/snippets/post_start.custom
+3e91d4aeb39342b9a918df95ec12344d2c8d74088ebeb65f2c3d00c53cb1ff52  local/snippets/profile.custom
+59178699a35cd83dccabcf2f135408e1ce5e2ad6436b8510b7c6873e2023ec7d  local/snippets/system_files.custom
+b28b8f08e620b6aafd6764e9a094cfbfac346f58b967bd4f2baa3d2d789f2022  output/ifs.bin
+dc54f3346dc8f87209e894ba513e4133e72f59a28dfa01cce308045cd3ec21f8  output/disk-qemu.vmdk
+a4fa5c078e25b5996b69d9236a2ab429d7608baf65743fe9dfaae2c00e5a088d  output/disk-qemu

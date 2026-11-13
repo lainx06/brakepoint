@@ -1,0 +1,264 @@
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: 5d95174dd03422e6b6b0220627bbf60e62cbdcf8 (tracked files changed since: 1)
+sha256 e5a0edf6083332f5b0598ea20eb46a7fba3ad39e61511d4aa33229013abf58d8  docs/evidence/T-03a/acceptance-checks.sh
+sha256 e5a8f32ed8172d17eac0490aa6cd15176e365e51a7bb5d6ca99c3b2f46173c49  host/a6_check.py
+sha256 64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d  host/evidence.py
+sha256 1699e6ce3e789db29b15ded6f5ef674c58a2eb7f033268b62e1a89aef4cf8560  host/features_table.py
+sha256 d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  tests/host/sim_replay.c
+sha256 217515a0d86358599375389dc87b33cb928cce52a94d77a34fb58d7875ea7ff9  docs/evidence/T-02/second-clone/compare.sh
+run folders in docs/evidence/T-03a/runs: 15
+CHECK PASS  15 run folders (1 before R56; 14 after: 9 lab, sim, features, boot-test, secpol, trace)
+CHECK PASS  runs per commit: 3e17842 1, 5d95174 14, no other
+
+## evidence.py check-run on every run
+PASS run=boot-test-20261113T160059Z (0 problem(s))
+PASS run=features-20261113T155935Z (0 problem(s))
+PASS run=lab-20261113T155416Z (0 problem(s))
+PASS run=lab-m1-20261113T155135Z (0 problem(s))
+PASS run=lab-m16-20261113T150254Z (0 problem(s))
+  - built from a tree with modified tracked files (1) (R21)
+FAIL run=lab-m16-20261113T152925Z (1 problem(s))
+PASS run=lab-m16-20261113T153311Z (0 problem(s))
+PASS run=lab-m17-20261113T153600Z (0 problem(s))
+PASS run=lab-m18-20261113T153842Z (0 problem(s))
+PASS run=lab-m19-20261113T154202Z (0 problem(s))
+PASS run=lab-m20-20261113T154454Z (0 problem(s))
+PASS run=lab-m21-20261113T154734Z (0 problem(s))
+PASS run=secpol-20261113T160229Z (0 problem(s))
+PASS run=sim-20261113T155731Z (0 problem(s))
+PASS run=trace-20261113T160349Z (0 problem(s))
+CHECK PASS  check-run PASS on 14 of 15 runs
+CHECK PASS  the one check-run FAIL is lab-m16-20261113T152925Z (R21: built with pre-run.txt modified, the builder's mistake; mutation.md)
+
+## A6 checker on every T-03a run (rules 1-11 and Q12; unmutated lab and sim runs are acceptance runs)
+$ python3 -I host/a6_check.py docs/evidence/T-03a/runs
+A6 PASS run=lab-20261113T155416Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+A6 PASS run=lab-m1-20261113T155135Z (mutant m1, record only)
+A6 PASS run=lab-m16-20261113T150254Z (mutant m16, record only)
+A6 FAIL run=lab-m16-20261113T152925Z (mutant m16, record only)
+  - built from a tree with modified tracked files (1) (R21)
+A6 PASS run=lab-m16-20261113T153311Z (mutant m16, record only)
+A6 PASS run=lab-m17-20261113T153600Z (mutant m17, record only)
+A6 PASS run=lab-m18-20261113T153842Z (mutant m18, record only)
+A6 FAIL run=lab-m19-20261113T154202Z (mutant m19, record only)
+  - Q12: TEST L2 FAIL has no trace_sha256
+A6 PASS run=lab-m20-20261113T154454Z (mutant m20, record only)
+A6 PASS run=lab-m21-20261113T154734Z (mutant m21, record only)
+A6 PASS run=sim-20261113T155731Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+A6 FAIL (11 run(s) checked, 2 failed)
+rc=1
+CHECK PASS  a6_check exit 1: two mutant runs are refused (below)
+CHECK PASS  exactly two runs refused
+CHECK PASS  refused: lab-m16-20261113T152925Z, for R21 only (the builder's mistake)
+CHECK PASS  refused: lab-m19-20261113T154202Z, for Q12 only (L2's TEST line truncated: finding F-2, mutation.md)
+CHECK PASS  no other a6 problem in any run
+CHECK PASS  two acceptance runs: the lab run and the sim run
+CHECK PASS  rule 9 replayed both acceptance runs through the run commit's core
+
+## A1: the acceptance lab run (U8)
+CHECK PASS  one lab run at 5d95174 from a clean tree: lab-20261113T155416Z
+status=COMPLETE
+reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+CHECK PASS  the lab run is COMPLETE
+CHECK PASS  no mutant
+TEST C1 PASS reference_cruise_no_person cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=b7cd60809ddfa0feccbfb6a6982390a89550deafcce34d
+TEST C2 PASS reference_F1_stops_before_person cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=9fcda7f9854529d
+TEST C3 PASS buggy-fast_F1_contact contact_tick=586 tb=503 log_pending_at_tb=0 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=a1679c744f78d0693db60dc
+TEST C4 PASS reference_F2_disconnect_brakes fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=507867a82
+TEST C5 PASS reference_F3_lease_expires_brakes fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 trace_
+TEST C6 PASS logblock_F1_no_contact max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=2eb6d6e3e9ee58d4babe4bd947be47eb6870af8bebafcc779e26f1170389f2c5
+TEST C7 PASS logblock_F5_contact_while_log_blocked contact_tick=594 tb=511 log_pending_at_tb=1 max_accept_gap_ticks=9 controller=signaled:9 trace_sha256=6847748
+TEST C8 PASS reference_F5_no_contact max_accept_gap_ticks=1 controller=signaled:9 trace_sha256=2f0ece1df5001d38770ecfddd0b3b5e1b113e882688396bb6af75decc47203e2
+TEST L1 PASS log_and_ctl_contract device_wait path=/dev/sim/ctl result=ok errno=ENOENT elapsed_ms=31 zero_write=einval blocked_ticks=50 armed_tick=132 trace_sha
+TEST L2 PASS log_latency_exact_tick_grid_holds log_lines=228 blocked_ticks=3..395 max_lateness_us=324 max_window_us=100379 trace_sha256=9817ba880dc1a618a1f5924a
+TEST L3 PASS log_writer_killed_while_blocked write_tick=2 outcome=unblocked done=30 writer_close=30 controller=signaled:9 trace_sha256=c5cea11e0de0a4187e77b02ec
+TEST D1 PASS C7_replayed_on_the_target rows=701 log_lines=8 live_trace_sha256=6847748947471ec14e148943d49eee8c27da06b7547d32ec14036048679b7827 trace_sha256=700c
+TESTS total=12 pass=12 fail=0 inconclusive=0
+CHECK PASS  TESTS 12/12 PASS
+CHECK PASS  C1 PASS (the expected plant fact held)
+CHECK PASS  C2 PASS (the expected plant fact held)
+CHECK PASS  C3 PASS (the expected plant fact held)
+CHECK PASS  C4 PASS (the expected plant fact held)
+CHECK PASS  C5 PASS (the expected plant fact held)
+CHECK PASS  C6 PASS (the expected plant fact held)
+CHECK PASS  C7 PASS (the expected plant fact held)
+CHECK PASS  C8 PASS (the expected plant fact held)
+CHECK PASS  DONE rc=0
+CHECK PASS  a6 PASS on the lab run as an acceptance run
+
+## A2: the log rule on every LOG line of the lab run, and row L2 (the S5 limits while a writer is blocked)
+log_lines=312 broken=0
+CHECK PASS  every live LOG line obeys the rule for its section's L (replied/lost at a+L; unblocked/closed in [a, a+L); end only past the run)
+CHECK PASS  there are LOG lines to check
+CHECK PASS  L2 PASS (writes replied exactly L ticks after acceptance; the tick grid's S5 limits held)
+TEST L2 PASS log_latency_exact_tick_grid_holds log_lines=228 blocked_ticks=3..395 max_lateness_us=324 max_window_us=100379 trace_sha256=9817ba880dc1a618a1f5924a8615f03188f5f3047298d5a798de2bdfe7ff0f11
+CHECK PASS  no STALL line in L2's section
+
+## A3: the lab mutant runs at 5d95174 (mutation.md); each FAIL row is PASS in the lab run (its green)
+CHECK PASS  lab-m16: one run at 5d95174 from a clean tree: lab-m16-20261113T153311Z
+CHECK PASS  lab-m16 COMPLETE, built as m16
+        m16 FAIL: C7 C8 L1 L3    INCONCLUSIVE: L2 D1    TESTS total=12 pass=6 fail=4 inconclusive=2
+CHECK PASS  m16 makes at least one row FAIL
+CHECK PASS  lab-m17: one run at 5d95174 from a clean tree: lab-m17-20261113T153600Z
+CHECK PASS  lab-m17 COMPLETE, built as m17
+        m17 FAIL: C4 C5 L1 L3    INCONCLUSIVE:    TESTS total=12 pass=8 fail=4 inconclusive=0
+CHECK PASS  m17 makes at least one row FAIL
+CHECK PASS  lab-m18: one run at 5d95174 from a clean tree: lab-m18-20261113T153842Z
+CHECK PASS  lab-m18 COMPLETE, built as m18
+        m18 FAIL: C1 C2 C3 C5 C6 C7 C8 L2    INCONCLUSIVE:    TESTS total=12 pass=4 fail=8 inconclusive=0
+CHECK PASS  m18 makes at least one row FAIL
+CHECK PASS  lab-m19: one run at 5d95174 from a clean tree: lab-m19-20261113T154202Z
+CHECK PASS  lab-m19 COMPLETE, built as m19
+        m19 FAIL: C2 C3 C6 C7 C8 L1 L2    INCONCLUSIVE:    TESTS total=12 pass=5 fail=7 inconclusive=0
+CHECK PASS  m19 makes at least one row FAIL
+CHECK PASS  lab-m20: one run at 5d95174 from a clean tree: lab-m20-20261113T154454Z
+CHECK PASS  lab-m20 COMPLETE, built as m20
+        m20 FAIL: L3    INCONCLUSIVE:    TESTS total=12 pass=11 fail=1 inconclusive=0
+CHECK PASS  m20 makes at least one row FAIL
+CHECK PASS  lab-m21: one run at 5d95174 from a clean tree: lab-m21-20261113T154734Z
+CHECK PASS  lab-m21 COMPLETE, built as m21
+        m21 FAIL: L3    INCONCLUSIVE: L2    TESTS total=12 pass=10 fail=1 inconclusive=1
+CHECK PASS  m21 makes at least one row FAIL
+CHECK PASS  lab-m1: one run at 5d95174 from a clean tree: lab-m1-20261113T155135Z
+CHECK PASS  lab-m1 COMPLETE, built as m1
+        m1 FAIL: C5    INCONCLUSIVE:    TESTS total=12 pass=11 fail=1 inconclusive=0
+CHECK PASS  m1 makes at least one row FAIL
+CHECK PASS  make lab MUTANT=m1 turns C5 into FAIL (card A3)
+CHECK PASS  R56's red: the U1 run at 3e17842 (lab-m16-20261113T150254Z) has every row INCONCLUSIVE (stop-u1.md)
+
+## R56: the device wait in the lab run; R51: L1's 0-byte write
+CHECK PASS  10 runner rows, each 'runner: device_wait path=/dev/sim/ctl result=ok ...'
+CHECK PASS  no other device_wait line
+CHECK PASS  L1 notes its wait (path, result, last errno, elapsed time)
+        L1: zero_write=einval
+CHECK PASS  L1 records which 0-byte-write result it got (R51)
+
+## A4: the documents and the host tests
+CHECK PASS  docs/device-contract.md present
+CHECK PASS  docs/scenario-format.md present
+CHECK PASS  docs/trace-format.md present
+CHECK PASS  docs/controller-guide.md present
+CHECK PASS  device-contract.md documents /dev/sim/log
+CHECK PASS  scenario-format.md documents log_latency_ticks
+CHECK PASS  trace-format.md shows LOG and FAULT lines
+$ make host-test   ->   host-test: PASS (465 tests, 0 skipped)
+CHECK PASS  make host-test PASS (includes test_contract_doc: the headers against the contract)
+
+## A5: one runner and one simd hash across C1-C8; three controller hashes; __QNXNTO__
+runner_sha256 070f3cde4f243e1af07ccba1a0d37c9c0843ce2b221a4f56a80c2e0266ec6880 manifest_match=True
+simd_sha256 f3527012785e0c48c774b90753d97492af9d1137ca821bc2c401bcbe81a85c7e manifest_match=True
+C rows=8 simd_hashes=1 all_lab_simd=True
+controller buggy-fast hashes=1 12723394c68a27dd manifest_match=True
+controller logblock hashes=1 badd6d45e7058094 manifest_match=True
+controller reference hashes=1 bfe05d7bc3d5a065 manifest_match=True
+L rows run: log_client a9fcfb6199236aeb
+controllers=3 distinct_hashes=3
+CHECK PASS  runner, simd and the 3 controllers match the manifest
+CHECK PASS  C1-C8: one simd hash, the LAB line's (one runner binary: the LAB line names one)
+CHECK PASS  three controllers, three hashes
+CHECK PASS  no new T-03a file uses __QNXNTO__ (deprecated: the Manifests page)
+CHECK PASS  plan.md cites the QNX 8.0 Manifests page
+
+## A6: no regression
+CHECK PASS  one sim run at 5d95174: sim-20261113T155731Z
+CHECK PASS  sim run COMPLETE
+CHECK PASS  make sim 21/21 PASS
+CHECK PASS  a6 PASS on the sim run as an acceptance run
+CHECK PASS  features-20261113T155935Z COMPLETE
+CHECK PASS  secpol-20261113T160229Z COMPLETE
+CHECK PASS  trace-20261113T160349Z COMPLETE
+CHECK PASS  boot-test-20261113T160059Z COMPLETE
+CHECK PASS  boot-test: the hello line
+$ python3 -I host/features_table.py docs/evidence/T-03a/runs/features-20261113T155935Z docs/evidence/T-03a/runs/secpol-20261113T160229Z docs/evidence/T-03a/runs/trace-20261113T160349Z
+| Feature | Verdict | Measured (from the FEATURE line) | Evidence | QNX 8.0 docs |
+|---|---|---|---|---|
+| Resource manager framework (resmgr_attach, iofunc defaults) | PASS | `reason=open_read_stat_match path=/dev/fc/rm read_bytes=22 text_match=yes st_type=S_IFNAM st_size=22` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [resmgr_attach](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html) |
+| Message passing (MsgSend/MsgReceive/MsgReply) and pulses | PASS | `reason=reply_and_pulse_match reply_ok=yes pulse_rcvid=0 pulse_code=1(expected=1) pulse_value=12345(expected=12345) send_roundtrip_us=603.7 server_errno=0` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [channelcreate](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html), [msgsendpulse](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsendpulse.html) |
+| Priority inheritance default; _NTO_CHF_FIXED_PRIORITY turns it off | PASS | `reason=inherits_by_default_fixed_when_flagged server_assigned=10 client=30 default_channel_running_prio=30(expected=30) fixed_priority_channel_running_prio=10(expected=10) before_receive_a=10 before_receive_b=10 assigned_on_a=30 assigned_on_b=10 server_errno=0` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [channelcreate](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html), [schedget](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/schedget.html), [sched_param](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sched_param.html) |
+| Disconnect notification when a client is killed (SIGKILL) | PASS | `reason=both_notified_within_1s raw_channel_pulse_us=948.7 raw_detail=ok raw_errno=0 resmgr_close_ocb_us=780.6 resmgr_detail=ok resmgr_errno=0 close_ocb_info_pid=692244 killed_child_pid=692244` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [channelcreate](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html), [timertimeout](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html), [resmgr_attach](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html) |
+| procmgr_event_notify for process death | PASS | `reason=pulse_value_is_dying_pid child_pid=704532 delivered=before_reap pulse_code=2(expected=2) pulse_value=704532 kill_to_pulse_us=1517.5 other_pulses=0 registration=MsgRegisterEvent(SYSMGR_COID)+SIGEV_MAKE_UPDATEABLE` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [procmgr_event_notify](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_event_notify.html), [msgregisterevent](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgregisterevent.html) |
+| SIGSTOP / SIGCONT on a target process | PASS | `reason=stops_and_resumes count_running_200ms=100 count_stopped_200ms=0 count_resumed_200ms=101 waitpid_stopped=yes stop_signal=23` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [waitpid](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/w/waitpid.html) |
+| SCHED_FIFO priority and a periodic 10 ms timer pulse | PASS | `reason=fifo20_all_500_median_within_0.5ms fifo_readback=SCHED_FIFO/20 policy=1 prio=20 periods=500/500 median_us=9997.1 min_us=9175.4 p99_us=10805.2 max_us=10905.9 clockperiod_ns=1000000 clock_getres_ns=1000000` | `runs/features-20261113T155935Z` (profile features, manifest c944555d86c6) | [timer_create](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timer_create.html), [clockperiod](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockperiod.html), [timertimeout](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/t/timertimeout.html), [sched_param](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sched_param.html) |
+| Security types and policies; resource-manager permission check (step 5) | PASS | `reason=types_read_back_rogue_denied_allowed_permitted mode=policy_enforced type_readback=ok allowed_exit=0(expected=0) rogue_exit=1(expected=1,EPERM) types_launched=fc_guard_t,fc_allowed_t,fc_rogue_t mechanism=secpol_check_permission(fc_guard:write)` | `runs/secpol-20261113T160229Z` (profile secpol, manifest 1dff58852282) | [mkqnximage_secpol](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/mkqnximage_secpol.html), [secpol_language](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/secpol_language.html), [restrict_permissions_by_object](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/restrict_permissions_by_object.html), [secpol_get_type_name](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/secpol_get_type_name.html) |
+| tracelogger kernel trace, decoded with traceprinter (step 5) | PASS | `reason=decoded_own_msgsend_and_msgreceive_events tracelogger_exit=0 kev_bytes=83203 traceprinter_exit=0 decoded_lines=5255 kernel_call_lines=1415 msg_send_lines=438 msg_receive_lines=443 own_pid_lines=1642 own_receive_state_lines=200 own_reply_or_send_state_lines=203 msgsend_rounds=200/200 traceprinter=/data/crashlab/bin/traceprinter` | `runs/trace-20261113T160349Z` (profile trace, manifest 0360c3e1dd96) | [tracelogger](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/t/tracelogger.html), [traceprinter](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/t/traceprinter.html) |
+CHECK PASS  features_table exit 0
+CHECK PASS  features_table: 9 PASS rows
+CHECK PASS  features_table: no other verdict
+# T-03a U14-U15 (L2), compared in the sandbox after both builds, at 5d95174 (build/clone2: git clone --no-local of this repository, made in the sandbox)
+$ docs/evidence/T-02/second-clone/compare.sh build/target/x86_64 build/clone2/build/target/x86_64
+file              size_a    size_b sha256_a         sha256_b         result
+buggy-fast         30536     30536 12723394c68a27dd 12723394c68a27dd SAME
+fc_disconnect      50488     50488 6767f28fcd9c64f1 6767f28fcd9c64f1 SAME
+fc_msgpass         22136     22136 6f85190dbda0e0aa 6f85190dbda0e0aa SAME
+fc_prio            22928     22928 3fc7cbddc0a37ee3 3fc7cbddc0a37ee3 SAME
+fc_procdeath       23760     23760 e49a7fff5ccea24c e49a7fff5ccea24c SAME
+fc_resmgr          42392     42392 340a63a300219aaa 340a63a300219aaa SAME
+fc_secpol          48744     48744 ed35086edc5fd60d ed35086edc5fd60d SAME
+fc_sigstop         20960     20960 80473421c43e9517 80473421c43e9517 SAME
+fc_timer           23552     23552 e2eb695c59c8ad4a e2eb695c59c8ad4a SAME
+fc_trace           32560     32560 aeb3701dace71eab aeb3701dace71eab SAME
+hello              11752     11752 69acb4522b21c0fe 69acb4522b21c0fe SAME
+lab_test          153088    153088 a3dede516f9e6caa a3dede516f9e6caa SAME
+log_client         20296     20296 a9fcfb6199236aeb a9fcfb6199236aeb SAME
+logblock           29696     29696 badd6d45e7058094 badd6d45e7058094 SAME
+prio_break         26528     26528 c1d2b573c2472c6b c1d2b573c2472c6b SAME
+reference          30528     30528 bfe05d7bc3d5a065 bfe05d7bc3d5a065 SAME
+runner             57416     57416 070f3cde4f243e1a 070f3cde4f243e1a SAME
+sim_client         19056     19056 f0881e90945e6ea0 f0881e90945e6ea0 SAME
+sim_test          215016    215016 27beaaace3e3dd3f 27beaaace3e3dd3f SAME
+simd              164040    164040 f3527012785e0c48 f3527012785e0c48 SAME
+files=20 same=20 differ=0
+rc=0
+CHECK PASS  L2: the second clone's 20 binaries are identical (U14, U15)
+CHECK PASS  U14's simd is the lab run's simd
+CHECK PASS  U14's runner is the lab run's runner
+
+## Regression: a6 on the T-02 and T-01b runs (the same a6 that checks T-03a)
+$ python3 -I host/a6_check.py docs/evidence/T-02/runs   ->   A6 PASS (36 run(s) checked, 0 failed)
+CHECK PASS  a6_check on the T-02 runs exit 0
+$ python3 -I host/a6_check.py docs/evidence/T-01b/runs   ->   A6 PASS (11 run(s) checked, 0 failed)
+CHECK PASS  a6_check on the T-01b runs exit 0
+
+## trace-hashes: the lab run (determinism.md) and the sim run's S4
+$ python3 -I host/evidence.py trace-hashes docs/evidence/T-03a/runs/lab-20261113T155416Z
+simd.C1 trace_lines=401 plant_sha256=158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711 accept_log_sha256=7efe66da5db8798cd82a2737d469b917e41c0ceeebfe73f65177be6052e5cc39 section_sha256=b7cd60809ddfa0feccbfb6a6982390a89550deafcce34dbf0318b037e592776b
+simd.C2 trace_lines=701 plant_sha256=d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30 accept_log_sha256=2af32a0c06fa2c7bf24aac425c21224346c636fc508b5976619a19a95dc8fc68 section_sha256=9fcda7f9854529d1372adf3700a9585696f2cc87a3bc018c6fdfebefd36e5636
+simd.C3 trace_lines=701 plant_sha256=656f018c8e2110a0963f607139a27ebbc652a2ab826463b15d291e214a9c3926 accept_log_sha256=bf49607f5ecd6b5b166046223218b581d94b02074ff7f8ab7b116a3a6c0b6bd8 section_sha256=a1679c744f78d0693db60dce2baefa1209b4d3c2e5ce27701c42d819f75d1057
+simd.C4 trace_lines=701 plant_sha256=e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122 accept_log_sha256=e0381cd18e80052cd5b79403d14ad4ebc37662439329c1f1c536c8286c8a2fdb section_sha256=507867a82be3d5776f753b201d47538c43d1a932e1a2d47313bd99311ad445d2
+simd.C5 trace_lines=701 plant_sha256=8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c accept_log_sha256=ad75928176e5403fb3b4db44c873dff6983325a683bb2148b313f08146298d11 section_sha256=c221844915dab65db0a44bb9dbdb16bc3c71c25a7dfe8fe279919fef21a2b8fa
+simd.C6 trace_lines=701 plant_sha256=d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30 accept_log_sha256=83a9f26ffb64508b22c3717416379c4f2cbb634177e24e441f7a0c69b15f42fb section_sha256=2eb6d6e3e9ee58d4babe4bd947be47eb6870af8bebafcc779e26f1170389f2c5
+simd.C7-replay trace_lines=701 plant_sha256=1a8eacf031502c7cf34c3119b1c31a5e14c1f4730ed580dbe3d109de95b90ff0 accept_log_sha256=66bdb974e3f474184e0b2ec83bfdc48632b47dc9eafa03825581d70f2eeac1e1 section_sha256=700c80018e0e1890d6dd5eb4b8c131d0dd8d1a1318c872b79dd55d071d775752
+simd.C7 trace_lines=701 plant_sha256=1a8eacf031502c7cf34c3119b1c31a5e14c1f4730ed580dbe3d109de95b90ff0 accept_log_sha256=66bdb974e3f474184e0b2ec83bfdc48632b47dc9eafa03825581d70f2eeac1e1 section_sha256=6847748947471ec14e148943d49eee8c27da06b7547d32ec14036048679b7827
+simd.C8 trace_lines=701 plant_sha256=d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30 accept_log_sha256=b26ca521c6921c7ded892acdb5206d89587824fba3d05e3150746290643a31a0 section_sha256=2f0ece1df5001d38770ecfddd0b3b5e1b113e882688396bb6af75decc47203e2
+simd.L1 trace_lines=401 plant_sha256=b78afedae92f63c3c826d521423e7f7a1129b765ef0c85264dbff786282a2b99 accept_log_sha256=79650fede939ca80e8faf5a11dd45009e5492627710c6451cbca4d779130a381 section_sha256=f4cea4b7011bc375a6ae4cdd2cd4a7f2fea2a88860eb33e3f015b815211689fa
+simd.L2 trace_lines=401 plant_sha256=b78afedae92f63c3c826d521423e7f7a1129b765ef0c85264dbff786282a2b99 accept_log_sha256=c61a5f8e72be17d684b217090b146c381b80ab7d94f5230ad6e1e967203b1e39 section_sha256=9817ba880dc1a618a1f5924a8615f03188f5f3047298d5a798de2bdfe7ff0f11
+simd.L3 trace_lines=301 plant_sha256=9f5ae38b7de13dc6ed80a5f9db8804706d388f9560338c592e51ab021f89d9d7 accept_log_sha256=f68921b10f5b1069d346b0018d2273d8be07f650d03333533128fc5eb29cd5aa section_sha256=c5cea11e0de0a4187e77b02ecad6440ecbe5b9140c4e973d17f61c127e0574eb
+trace-hashes: 12 simd section(s), markers clean
+$ python3 -I host/evidence.py trace-hashes docs/evidence/T-03a/runs/sim-20261113T155731Z
+simd.S1 trace_lines=501 plant_sha256=16df375c46588c4549849f41254d2d1a4f8f7f99bc265392b21d6906602ab940 accept_log_sha256=4473afa259c67e967ad5546ddfa76b7e44f8e35b6f1c1622dd4592530e28097f section_sha256=5eddee2ba080fa7cdc710d7ad6b195d52b91ad7c44249936dbe5857063d156d6
+simd.S2-early trace_lines=121 plant_sha256=3f6262fe0761230cf3c84d1fdeb0f764579ea38edd326f15012c962278709d5e accept_log_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 section_sha256=77add1497e6b5a3bbf4b7c33f524230b74c2c905f7fda57502f95ec9f0ad811f
+simd.S2 trace_lines=121 plant_sha256=45e3548c72ebc14073fc9e974df759cd083ff0e14b40e5e8ac2b0fb56b5eaa92 accept_log_sha256=7abd670a7537652f9e576a6c2fbc03bda3ab686a97dc7bc4ee13491735ba1848 section_sha256=492d84dcc5f4b95e8381e108bc21e4332beff3c63dfeb7712da4aed2a89c2d8e
+simd.S3 trace_lines=261 plant_sha256=bfd306a073bed9c8c627b8f7ae8c5be123854b39e867b4a3ec7cfec804eff0a7 accept_log_sha256=9945dd8a4ba3eb852a089fe33387cac033c8bd8a50e865e27c44339b0fc7301c section_sha256=06e8f7573cce327654b7ed2c1522725b459c770526bfae43a8ac0c4a4eb40571
+simd.S4-live-replay trace_lines=301 plant_sha256=174a44c5eebb8f4e2d1effa11b4e1299d75f868e737669e49ee9d713ffff6ead accept_log_sha256=01afd25edfde65a81398ea3be46b9a8b2752c3ec8c3a1387abb10b9ff1c3cd12 section_sha256=7f8bb0c2fca33b3bae6e6c1a064212cac2a06dd4267eb2d49fc0ab1e3392fdfe
+simd.S4-live trace_lines=301 plant_sha256=174a44c5eebb8f4e2d1effa11b4e1299d75f868e737669e49ee9d713ffff6ead accept_log_sha256=01afd25edfde65a81398ea3be46b9a8b2752c3ec8c3a1387abb10b9ff1c3cd12 section_sha256=271dd1f40852c47d0b8f8717abca66c02b8a2cb17d859a15345acae1e23e8ba0
+simd.S4-replay1 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae6878e1042d280f6cfaf55846ea650daf accept_log_sha256=67471006843a46569e0024553187d172014e63088a89909d57a07f5555ec1293 section_sha256=e41606440e9e289ef6dc4f1a44123a0568b6a36f5226a53a33777b2eeceb063a
+simd.S4-replay2 trace_lines=301 plant_sha256=6b0ff5df68d3b1f38913d958d571fcae6878e1042d280f6cfaf55846ea650daf accept_log_sha256=67471006843a46569e0024553187d172014e63088a89909d57a07f5555ec1293 section_sha256=669a96c7660c4f694ba674ce2b55ff43ef625d8e76f32d349e8e7f4f0a436c68
+simd.S5 trace_lines=901 plant_sha256=57790a0e765acbf2dbbcfa9a7db3ade1e7eafb436c9f9c4d2608d0bdce2878a5 accept_log_sha256=9285c68bf790c0ed47d24c36270c036da9a751bdf5722a0ee461256f211e7c6e section_sha256=4ea72debd6455dc2091fff73584ae1f77eca35d7a68b4a2117153a3c70b97f9e
+simd.S6 trace_lines=201 plant_sha256=ed797d3872ad34bd9d85bbc07a34263a5f2d0bb72ee48cc6493ffb23309fb528 accept_log_sha256=f98a81e932b92ac0b78c583bc6c4023a7b94f027d20381c66f3d2d50174f596d section_sha256=b70af72fe1e7e7c82b0110f107e91000974c155da7e0f52254e02985ebd7c1fd
+trace-hashes: 10 simd section(s), markers clean
+CHECK PASS  C7-replay's plant and accept-log hashes are C7's (D1)
+CHECK PASS  D1 PASS (C7 replayed on the target)
+        lab-m16-20261113T153311Z: D1 INCONCLUSIVE; C7 plant_sha256=d7bd2c02aaa60ade3... C7-replay plant_sha256=275cda3f80f479517...
+        lab-m17-20261113T153600Z: D1 PASS; C7 plant_sha256=1a8eacf031502c7cf... C7-replay plant_sha256=1a8eacf031502c7cf...
+        lab-m18-20261113T153842Z: D1 PASS; C7 plant_sha256=1a8eacf031502c7cf... C7-replay plant_sha256=1a8eacf031502c7cf...
+        lab-m19-20261113T154202Z: D1 PASS; C7 plant_sha256=a46094a5b7dc0a573... C7-replay plant_sha256=a46094a5b7dc0a573...
+        lab-m20-20261113T154454Z: D1 PASS; C7 plant_sha256=1a8eacf031502c7cf... C7-replay plant_sha256=1a8eacf031502c7cf...
+        lab-m21-20261113T154734Z: D1 PASS; C7 plant_sha256=44342fbddbe731e36... C7-replay plant_sha256=44342fbddbe731e36...
+        lab-m1-20261113T155135Z: D1 PASS; C7 plant_sha256=1a8eacf031502c7cf... C7-replay plant_sha256=1a8eacf031502c7cf...
+        lab-20261113T155416Z: D1 PASS; C7 plant_sha256=1a8eacf031502c7cf... C7-replay plant_sha256=1a8eacf031502c7cf...
+CHECK PASS  S4: the two replays' plant hashes are equal
+CHECK PASS  S4: the replays' plant hash is T-02's (docs/evidence/T-02/determinism.md)
+
+acceptance-checks: PASS (every check above gave its expected result)
