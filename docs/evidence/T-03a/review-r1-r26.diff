@@ -1,0 +1,786 @@
+diff --git a/Makefile b/Makefile
+index f172035..7fc1fcd 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,8 @@
+-# Crash-Test Lab (working name): Makefile (T-01, T-01b, T-02).
++# Crash-Test Lab (working name): Makefile (T-01, T-01b, T-02, T-03a).
+ #
+ # Ruling R1 (extended by R32 Q14): the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox,
+ # one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
++#                             lab [MUTANT=mN] (T-03a)
+ #                             qemu   (and `make -C build/clone2 target` for the second-clone check)
+ # These run inside the sandbox:   help  check-prereqs  host-test  a5-check  a6-check  clean
+ # T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
+@@ -32,19 +33,23 @@ LOCKS     := locks
+ override CARD := $(shell cat $(LOCKS)/card 2>/dev/null)
+ override RUNS_DIR := docs/evidence/$(CARD)/runs
+ 
+-PROFILES  := none hello features sim trace secpol
++PROFILES  := none hello features sim lab trace secpol
+ PROFILE   ?= none
+ # Mutants (R13, R16; T-02 scope 8; m14 from R36, m15 from R39): m1-m15, each docs/evidence/T-02/mutants/mN.patch
+ # against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
+-# commits.
+-MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
+-mutant_patch  = docs/evidence/T-02/mutants/$(1).patch
++# commits. T-03a (card scope 7): the lab mutants m16-m21, each docs/evidence/T-03a/mutants/mN.patch against simd's
++# sources or the runner. `make sim` takes m1-m15; `make lab` takes m1 (R35: the lab notices a broken lease) and m16-m21.
++MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21
++SIM_MUTANTS := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
++LAB_MUTANTS := m1 m16 m17 m18 m19 m20 m21
++T03A_MUTANTS := m16 m17 m18 m19 m20 m21
++mutant_patch  = docs/evidence/$(if $(filter $(T03A_MUTANTS),$(1)),T-03a,T-02)/mutants/$(1).patch
+ MUTANT    ?=
+ # R24 (replaces R2's KVM): KVM is not available on this machine, so every run uses TCG.
+ # Not overridable from the command line; host/qemu-run.sh also checks the lock file locks/accel.
+ override ACCEL := tcg
+ 
+-# The sim profile's fixtures (scenarios, accept logs, expected values): staged into the image, hashed in the
++# The sim and lab profiles' fixtures (scenarios, accept logs, expected values): staged into the image, hashed in the
+ # manifest and blob-checked against HEAD like autorun.sh.
+ FIXTURES  := target/tests/fixtures
+ 
+@@ -66,6 +71,9 @@ ifeq ($(PROFILE),secpol)
+ else
+   SECPOL_ARGS := --secpol=no --policy=none
+ endif
++# T-03a: the lab's runner and controllers (target/runner/, target/controllers/)
++GROUPS    += runner controllers
++
+ MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
+                    $(SECPOL_ARGS)
+ 
+@@ -83,12 +91,12 @@ STAMP_GIT_NAMES := $(sort $(foreach v,$(filter GIT_%,$(.VARIABLES)),\
+ STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
+ STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
+ 
+-.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim trace \
++.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
+         secpol qemu host-test a5-check a6-check clean
+ 
+ help:
+-	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim"
+-	echo "                          trace secpol qemu      (sim also takes MUTANT=<$(MUTANTS)>)"
++	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
++	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
+ 	echo "Inside the sandbox:        check-prereqs host-test a5-check a6-check clean"
+ 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
+ 
+@@ -206,8 +214,8 @@ image: require-qnx git-guard
+ 	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
+ 	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
+ 	fi
+-	if [ "$(PROFILE)" = sim ]; then
+-	  # T-02: the fixtures sim_test and simd read, as plain files (no subfolders)
++	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
++	  # T-02, T-03a: the fixtures sim_test, lab_test and simd read, as plain files (no subfolders)
+ 	  ls $(FIXTURES)/* >/dev/null 2>&1 || { echo "no fixtures in $(FIXTURES)"; exit 1; }
+ 	  mkdir -p $(STAGE)/fixtures
+ 	  for f in $(FIXTURES)/*; do
+@@ -226,7 +234,7 @@ image: require-qnx git-guard
+ 	  done
+ 	  echo '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
+ 	  echo '[uid=0 gid=0 perms=444] crashlab/profile = stage/profile'
+-	  if [ "$(PROFILE)" = sim ]; then
++	  if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
+ 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures'
+ 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/out'
+ 	    for f in $(STAGE)/fixtures/*; do
+@@ -244,7 +252,7 @@ image: require-qnx git-guard
+ 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
+ 	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
+ 	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
+-	if [ "$(PROFILE)" = sim ]; then
++	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
+ 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
+ 	fi
+ 	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
+@@ -267,31 +275,40 @@ deploy:
+ 
+ # Headless runs: each deploys its own profile from a clean build, then boots once.
+ # Timeouts are 2x the KVM-era values for TCG (R24): boot-test 300 -> 600 s; the others 600 -> 1200 s.
+-boot-test features sim trace secpol qemu: card-check
++boot-test features sim lab trace secpol qemu: card-check
+ 
+ boot-test:
+-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
++	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=hello
+ 	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 600
+ 
+ features:
+-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
++	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=features
+ 	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 1200
+ 
+ # T-02: sim_test (T00-T14, S1-S6) on simd; MUTANT=mN builds simd from a clean copy with mN's patch (R16).
+ sim:
+ 	@suite=sim$(if $(MUTANT),-$(MUTANT))
++	[ -z "$(MUTANT)" ] || case " $(SIM_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "sim takes MUTANT=<$(SIM_MUTANTS)>"; exit 1;; esac
+ 	$(MAKE) deploy PROFILE=sim MUTANT=$(MUTANT)
+ 	CRASHLAB_MAKE_CMD="make sim$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+ 
++# T-03a: lab_test (C1-C8, L1-L3, D1) runs the runner, simd and the controllers; MUTANT=mN builds from a clean copy with
++# mN's patch (R16), mN in LAB_MUTANTS.
++lab:
++	@suite=lab$(if $(MUTANT),-$(MUTANT))
++	[ -z "$(MUTANT)" ] || case " $(LAB_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "lab takes MUTANT=<$(LAB_MUTANTS)>"; exit 1;; esac
++	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
++	CRASHLAB_MAKE_CMD="make lab$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
++
+ trace:
+-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
++	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=trace
+ 	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 1200
+ 
+ secpol:
+-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
++	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=secpol
+ 	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 1200
+ 
+diff --git a/host/a6_check.py b/host/a6_check.py
+index 1b7fec9..50cffda 100644
+--- a/host/a6_check.py
++++ b/host/a6_check.py
+@@ -48,6 +48,20 @@ Checks, per run:
+      `STALL <tick> <ms>.<3 digits>` and each SUMMARY has exactly its nine fields in order, each well formed; in
+      acceptance runs, the STALL lines are exactly one per TRACE gap over 30 ms (3 nominal ticks), each with that gap,
+      and SUMMARY's max_lateness_ns and contact equal the values recomputed from the TRACE lines.
++Lab runs (T-03a): lab-<UTC time>, lab-mN-<UTC time>, lab_test's C1-C8, L1-L3 and D1.
++ Q12. (every lab run; R50 Q12) each TEST line's trace_sha256 is the SHA-256 of the printed simd section it judged
++     (D1: simd.C7-replay); a PASS or FAIL line without one fails.
++  8. (lab acceptance runs) simd sections exactly C1-C8, L1-L3 and C7-replay, runner sections exactly C1-C8, L2 and
++     L3, each clean, rc=0; each simd section as rule 8 above (its row's fixture with the manifest's hash, live, or
++     for C7-replay replaying C7's accept log; TRACE ticks; SUMMARY counts, LOG and FAULT included); each runner
++     section only RUN/SPAWN/ARM/EXIT lines, its RUN line naming the row's fixture, controller and fault with the
++     manifest's hashes, its ARM line (fault rows only) OK to the spawned group, EXIT simd_rc=0 group_gone=1 timeout=0;
++     lab_test's LAB line naming the manifest's runner and simd (A5: one hash each); FAULT F1/F5 lines exactly as the
++     scenario makes them.
++  9. every simd section replayed as rule 9 above (C7-replay's accept log must be C7's).
++ 10. every simd section as rule 10 above; SUMMARY's form follows the SCENARIO line (T-03a: log= and fault=).
++ 11. the matrix re-judged on the host from the sections (Python, from the documents, not lab_test's code): each row's
++     expected plant fact (plan section 6) holds, and every LOG line obeys the log rule (A2).
+ Any missing item fails A6 for that run; never PASS on missing evidence.
+ 
+ Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
+@@ -70,8 +84,8 @@ import src_stamp  # noqa: E402
+ REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+ DRIVER = "tests/host/sim_replay.c"
+ 
+-RUN_RE = re.compile(r"^(target-test|sim)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
+-TEST_RE = re.compile(r"^TEST ([TS]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")
++RUN_RE = re.compile(r"^(target-test|sim|lab)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
++TEST_RE = re.compile(r"^TEST ([TSCLD]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")
+ TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)\s*$")
+ FIXTURE_RE = re.compile(r"(?m)^([0-9a-f]{64})  stage/fixtures/(\S+)$")
+ SPECS = {
+@@ -81,7 +95,20 @@ SPECS = {
+             "tests": ["T%02d" % i for i in range(15)] + ["S%d" % i for i in range(1, 7)],
+             "fixtures": ("t-motor.scn", "s1.scn", "s1.accept", "s1.expect", "s2.scn", "s2.accept", "s3.scn",
+                          "s3.accept", "s3.expect", "s4.scn", "s4.accept", "s5.scn", "s6.scn")},
++    "lab": {"binaries": ("simd", "runner", "lab_test", "reference", "buggy-fast", "logblock", "log_client"),
++            "program": evidence.LAB_TEST, "tests": ["C%d" % i for i in range(1, 9)] + ["L1", "L2", "L3", "D1"],
++            "fixtures": ("f0.scn", "f1.scn", "f2.scn", "f3.scn", "f5.scn", "l1.scn", "l2.scn", "l3.scn")},
+ }
++# T-03a: lab_test's rows that use the runner: label -> (scenario, controller binary, fault, fault tick)
++LAB_ROWS = {"C1": ("f0.scn", "reference", None, None), "C2": ("f1.scn", "reference", None, None),
++            "C3": ("f1.scn", "buggy-fast", None, None), "C4": ("f2.scn", "reference", "F2", 250),
++            "C5": ("f3.scn", "reference", "F3", 250), "C6": ("f1.scn", "logblock", None, None),
++            "C7": ("f5.scn", "logblock", None, None), "C8": ("f5.scn", "reference", None, None),
++            "L2": ("l2.scn", "log_client", None, None), "L3": ("l3.scn", "log_client", "F2", 30)}
++# the lab's simd sections: label -> (scenario, replay source), as SIM_SECTIONS
++LAB_SECTIONS = dict({k: (v[0], None) for k, v in LAB_ROWS.items()}, L1=("l1.scn", None),
++                    **{"C7-replay": ("f5.scn", "live:C7")})
++LAB_TRACE_OF = {"D1": "C7-replay"}   # the simd section a TEST line's trace_sha256 names (else its own id)
+ # label -> (scenario fixture, replay source: a fixture, "live:<label>" for a replay of that live section, or None)
+ SIM_SECTIONS = {
+     "S1": ("s1.scn", "s1.accept"), "S2": ("s2.scn", "s2.accept"), "S3": ("s3.scn", "s3.accept"),
+@@ -98,9 +125,12 @@ MAX_WINDOW_NS = 105000000          # S5, R33a (frozen)
+ MIN_GAP_AFTER_STALL_NS = 5000000   # S6, R33b
+ STALL_NS = 3 * TICK_NS             # SIM_STALL_NS: a STALL line for every gap over 3 nominal ticks
+ SUMMARY_KEYS = ("ticks", "trace", "accept", "writer", "stall", "contact", "max_lateness_ns", "lost", "complete")
++# T-03a form (docs/trace-format.md): log= and fault= after stall=, in a section whose SCENARIO has log_latency_ticks
++SUMMARY_KEYS_T03A = ("ticks", "trace", "accept", "writer", "stall", "log", "fault", "contact", "max_lateness_ns",
++                     "lost", "complete")
+ SUMMARY_VALUE = {"contact": r"\d+|none", "max_lateness_ns": r"-?\d+", "complete": r"[01]"}
+ STALL_RE = re.compile(r"^STALL (\d+) (\d+)\.(\d{3})$")
+-REPLAYED = ("TRACE ", "CONTACT ", "STALL ", "SUMMARY ", "WRITER ", "ACCEPT ")
++REPLAYED = ("TRACE ", "CONTACT ", "STALL ", "SUMMARY ", "WRITER ", "ACCEPT ", "LOG ", "FAULT ")
+ RULE9_INFO = {}                    # run name -> the rule 9 line printed with its verdict (R40: names the driver)
+ read = evidence.read_text
+ 
+@@ -109,10 +139,15 @@ def tokens_kv(line):
+     return dict(t.split("=", 1) for t in line.split()[1:] if "=" in t)
+ 
+ 
+-def sim_section_problems(name, sec, log, fixtures, sections):
+-    """Rule 8 for one simd section; returns problems (strings)."""
++def t03a_form(lines):
++    """Is this section in the T-03a form (docs/trace-format.md): its SCENARIO line has log_latency_ticks?"""
++    return bool(lines) and lines[0].startswith("SCENARIO ") and " log_latency_ticks=" in lines[0]
++
++
++def sim_section_problems(name, sec, log, fixtures, sections, table=None):
++    """Rule 8 for one simd section; returns problems (strings). table: label -> (scenario, replay source)."""
+     label = name[len("simd."):]
+-    scen, replay = ALL_SECTIONS[label]
++    scen, replay = (table or ALL_SECTIONS)[label]
+     p = ["%s: %s" % (name, x) for x in log.section_problems(name)]
+     if not sec["ended"] or sec["rc"] != 0:
+         p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
+@@ -163,6 +198,9 @@ def sim_section_problems(name, sec, log, fixtures, sections):
+                   "accept": str(sum(1 for l in lines if l.startswith("ACCEPT "))),
+                   "writer": str(sum(1 for l in lines if l.startswith("WRITER "))),
+                   "stall": str(sum(1 for l in lines if l.startswith("STALL ")))}
++        if t03a_form(lines):
++            counts["log"] = str(sum(1 for l in lines if l.startswith("LOG ")))
++            counts["fault"] = str(sum(1 for l in lines if l.startswith("FAULT ")))
+         diff = {k: (s.get(k), v) for k, v in counts.items() if s.get(k) != v}
+         if diff:
+             p.append("%s: SUMMARY disagrees with the section or is incomplete: %s" % (name, diff))
+@@ -172,13 +210,16 @@ def sim_section_problems(name, sec, log, fixtures, sections):
+ def format_problems(name, lines):
+     """Rule 10, every sim run: STALL and SUMMARY lines are well formed."""
+     p = []
++    keys = SUMMARY_KEYS_T03A if t03a_form(lines) else SUMMARY_KEYS
+     for line in lines:
+         if line.startswith("STALL ") and not STALL_RE.match(line):
+             p.append("%s: malformed STALL line %r" % (name, line))
++        if (line.startswith(("LOG ", "FAULT ")) or line == "LOG" or line == "FAULT") and not t03a_form(lines):
++            p.append("%s: a %s line in a T-02 form section" % (name, line.split(" ", 1)[0]))
+         if line.startswith("SUMMARY "):
+             toks = line.split()[1:]
+-            if [x.split("=", 1)[0] for x in toks] != list(SUMMARY_KEYS) or any("=" not in x for x in toks):
+-                p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(SUMMARY_KEYS)))
++            if [x.split("=", 1)[0] for x in toks] != list(keys) or any("=" not in x for x in toks):
++                p.append("%s: SUMMARY does not have exactly the fields %s in order" % (name, " ".join(keys)))
+                 continue
+             for k, v in (x.split("=", 1) for x in toks):
+                 if not re.fullmatch(SUMMARY_VALUE.get(k, r"\d+"), v):
+@@ -305,8 +346,8 @@ def plant(lines):
+             if l.startswith(("TRACE ", "CONTACT "))]
+ 
+ 
+-def replay_problems(run_name, sections, man_text):
+-    """Rule 9 (sim acceptance runs): every section is what the run commit's core computes from its inputs."""
++def replay_problems(run_name, sections, man_text, table=None):
++    """Rule 9 (sim and lab acceptance runs): every section is what the run commit's core computes from its inputs."""
+     names = src_stamp.git_env_names(os.environ)
+     if names:
+         return ["rule 9: refused, GIT_* variables are set (%s); run it with them removed (R43)" % " ".join(names)]
+@@ -335,12 +376,12 @@ def replay_problems(run_name, sections, man_text):
+                 p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"),
+                                                                               commit[:7]))
+                 continue
+-            alog = [l for l in lines if l.startswith(("WRITER ", "ACCEPT "))]
+-            source = ALL_SECTIONS.get(label, (None, None))[1]
++            alog = [l for l in lines if evidence.is_input_line(l)]
++            source = (table or ALL_SECTIONS).get(label, (None, None))[1]
+             if source is not None:
+                 if source.startswith("live:"):
+                     want = [l for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
+-                            if l.startswith(("WRITER ", "ACCEPT "))]
++                            if evidence.is_input_line(l)]
+                 else:
+                     try:
+                         text = git("show", "%s:target/tests/fixtures/%s" % (commit, source)).decode("latin-1")
+@@ -348,7 +389,7 @@ def replay_problems(run_name, sections, man_text):
+                         text = ""
+                     want = [l.rstrip("\r") for l in text.split("\n") if l.strip() and not l.startswith("#")]
+                 if alog != want:
+-                    p.append("rule 9: %s's WRITER/ACCEPT lines are not its replay source %s (%s)" % (
++                    p.append("rule 9: %s's accept-log lines are not its replay source %s (%s)" % (
+                         name, source[5:] + "'s" if source.startswith("live:") else source, first_difference(alog, want)))
+             files = {}
+             for key, text in (("scn", scen.decode("latin-1")), ("log", "".join(l + "\n" for l in alog)),
+@@ -425,6 +466,259 @@ def sim_problems(log, man_text, run_name=""):
+     return p
+ 
+ 
++# --- the lab suite (T-03a) -------------------------------------------------------------------------------------
++
++TRACE_SHA_RE = re.compile(r" trace_sha256=([0-9a-f]{64}|none)(?: |$)")
++
++
++def trace_sha_problems(log, body):
++    """R50 Q12 (every lab run): a TEST line's trace_sha256 is the SHA-256 of the printed simd section it judged, so a
++    later process can't have replaced the file the row judged before it was printed."""
++    p = []
++    for line in body:
++        m, sha = TEST_RE.match(line), TRACE_SHA_RE.search(line)
++        if not m:
++            continue
++        label = LAB_TRACE_OF.get(m.group(1), m.group(1))
++        if sha is None:
++            if m.group(2) != "INCONCLUSIVE":
++                p.append("Q12: TEST %s %s has no trace_sha256" % (m.group(1), m.group(2)))
++            continue
++        if sha.group(1) == "none":
++            if m.group(2) != "INCONCLUSIVE":
++                p.append("Q12: TEST %s %s has trace_sha256=none" % (m.group(1), m.group(2)))
++            continue
++        sec = log.sections.get("simd." + label)
++        got = evidence.sha_text(evidence.section_text("simd." + label, sec)) if sec else None
++        if got != sha.group(1):
++            p.append("Q12: TEST %s judged a trace with sha256 %s, but the printed simd.%s has %s" % (
++                m.group(1), sha.group(1)[:16], label, (got or "no section")[:16]))
++    return p
++
++
++def runner_facts(sec):
++    """{line kind: {key: value}} of a runner section (docs/trace-format.md, "Runner section")."""
++    out = {}
++    for l in sec["lines"]:
++        kind = l.split(" ", 1)[0]
++        if kind in evidence.RUNNER_KINDS:
++            out.setdefault(kind, []).append(tokens_kv(l))
++    return out
++
++
++def manifest_sha(man_text, path):
++    m = re.search(r"(?m)^([0-9a-f]{64})  %s$" % re.escape(path), man_text)
++    return m.group(1) if m else None
++
++
++def trace_rows(lines):
++    """TRACE fields as ints where numeric: [tick, x, v, cmd, state, rt, rr, rtk, rv, person, contact, wall]."""
++    out = []
++    for l in lines:
++        if l.startswith("TRACE "):
++            f = l.split()[1:]
++            out.append([int(f[0]), int(f[1]), int(f[2]), int(f[3]), f[4]] + [int(x) for x in f[5:]])
++    return out
++
++
++def brake_um(v, dv):
++    d = 0
++    while v > 0:
++        v = max(v - dv, 0)
++        d += v // 100
++    return d
++
++
++def brakes_at_limit(rows, b, dv):
++    """From tick b on, v falls by exactly dv per tick to 0 and stays 0 (docs/scenario-format.md); the 0 tick or None."""
++    if b <= 0 or b >= len(rows):
++        return None
++    zero = None
++    for k in range(b, len(rows)):
++        want = max(rows[k - 1][2] - dv, 0)
++        if rows[k][2] != want:
++            return None
++        if want == 0 and zero is None:
++            zero = k
++    return zero
++
++
++def lab_row_facts(label, lines, sc, runner):
++    """Rule 11: the row's expected plant fact, judged again from the section (Python, from the documents, not from
++    lab_test's code). Returns the problems (empty: the fact held)."""
++    rows, p = trace_rows(lines), []
++    contacts = [int(l.split()[1]) for l in lines if l.startswith("CONTACT ")]
++    accepts = [int(l.split()[1]) for l in lines if l.startswith("ACCEPT ")]
++    closes = [int(l.split()[1]) for l in lines if l.startswith("WRITER ") and l.endswith(" close")]
++    logs = [l.split() for l in lines if l.startswith("LOG ")]
++    faults = [l.split() for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F2", "F3")]
++    total, lat, dv = int(sc["ticks_total"]), int(sc["log_latency_ticks"]), int(sc["brake_mm_s2"]) * 10
++    p_um = int(sc["person_x_mm"]) * 1000
++    cruise = next((r[0] for r in rows if r[2] == 2000000), None)
++    pgid = (runner.get("SPAWN") or [{}])[0].get("controller_pgid")
++
++    def fault_is(kind, at):
++        if len(faults) != 1 or faults[0][1:3] != [str(at), kind] or faults[0][4] != "pgid=%s" % pgid or \
++                faults[0][5] != "sent=1":
++            p.append("%s: FAULT lines %s, not one %s at %d to the runner's pgid %s, sent" % (label, faults, kind, at, pgid))
++
++    if label == "C1":
++        if cruise is None:
++            p.append("C1: cruise speed never reached")
++        if contacts:
++            p.append("C1: CONTACT")
++    elif label in ("C3", "C7"):
++        if len(contacts) != 1:
++            p.append("%s: no CONTACT" % label)
++        elif label == "C7":
++            tb = max((r[0] for r in rows if r[0] < contacts[0] and r[1] + brake_um(r[2], dv) < p_um), default=None)
++            pending = tb is not None and any(int(g[1]) <= tb and (g[4] == "none" or int(g[4]) > tb) for g in logs)
++            if not pending:
++                p.append("C7: no LOG write pending at the stopping-boundary tick %s" % tb)
++    elif label in ("C4", "C5"):
++        kind, at = ("F2", 250) if label == "C4" else ("F3", 250)
++        fault_is(kind, at)
++        if any(a > at for a in accepts):
++            p.append("%s: an ACCEPT after the fault" % label)
++        if contacts:
++            p.append("%s: CONTACT" % label)
++        if label == "C4":
++            d = next((c for c in closes if c >= at), None)
++            b = next((r[0] for r in rows if r[0] >= at and r[4] == "DISCONNECTED"), None)
++            if d is None or b != d + 1:
++                p.append("C4: disconnect tick %s, DISCONNECTED from %s" % (d, b))
++        else:
++            b = next((r[0] for r in rows if r[0] >= at and r[4] == "EXPIRED"), None)
++            if b is None or not accepts or b != accepts[-1] + 10 or b > at + 10:
++                p.append("C5: EXPIRED at %s, last ACCEPT %s" % (b, accepts[-1] if accepts else None))
++            if (runner.get("EXIT") or [{}])[0].get("stopped_tick", "none") == "none":
++                p.append("C5: the runner did not see the stop")
++        if b is None or brakes_at_limit(rows, b, dv) is None:
++            p.append("%s: not stopped at the braking limit from tick %s" % (label, b))
++    elif label in ("C2", "C6", "C8"):
++        if contacts:
++            p.append("%s: CONTACT" % label)
++        if label == "C2" and (cruise is None or not any(r[0] >= cruise and r[9] == 1 and r[2] == 0 and r[1] < p_um
++                                                        for r in rows)):
++            p.append("C2: not stopped before the person after reaching cruise")
++    elif label == "L2":
++        done = [g for g in logs if g[3] != "end"]
++        if len(logs) < 100 or any(g[3] != "replied" or int(g[4]) != int(g[1]) + lat for g in done):
++            p.append("L2: %d LOG lines, not all replied exactly %d ticks after their accept" % (len(logs), lat))
++        if any(l.startswith("STALL ") for l in lines):
++            p.append("L2: a STALL line")
++        if done:
++            first, last = int(done[0][1]), max(int(g[4]) for g in done)
++            w = [r[11] for r in rows]
++            late = [w[k] - w[k - 1] - TICK_NS for k in range(first + 1, min(last, len(w) - 1) + 1)]
++            win = [w[k + 10] - w[k] for k in range(first + 1, min(last, len(w) - 11) + 1)]
++            if (late and max(late) > MAX_LATENESS_NS) or (win and max(win) > MAX_WINDOW_NS):
++                p.append("L2: the tick grid broke S5's limits while writes waited")
++    elif label == "L3":
++        fault_is("F2", 30)
++        if len(logs) != 1:
++            p.append("L3: %d LOG lines, not 1" % len(logs))
++        else:
++            a, o, d = int(logs[0][1]), logs[0][3], logs[0][4]
++            if a >= 30 or o not in ("unblocked", "closed") or d == "none" or not 30 <= int(d) < a + lat:
++                p.append("L3: the waiting write %s did not end unblocked or closed between the fault and its due tick"
++                         % " ".join(logs[0]))
++            if not closes or not 30 <= closes[0] < a + lat:
++                p.append("L3: the writer's close %s is not between the fault and the due tick" % closes)
++        if any(l.startswith("STALL ") for l in lines):
++            p.append("L3: a STALL line")
++    elif label == "L1":
++        if len(logs) != 33:
++            p.append("L1: %d LOG lines, not 33" % len(logs))
++        if len([f for f in faults if f[2] == "F3" and f[5] == "sent=1"]) != 1:
++            p.append("L1: not exactly one sent FAULT F3")
++    for g in logs:   # A2, lab-wide: every LOG line by the log rule
++        a, o, d = int(g[1]), g[3], g[4]
++        ok = (o in ("replied", "lost") and d != "none" and int(d) == a + lat) or \
++             (o in ("unblocked", "closed") and d != "none" and a <= int(d) < a + lat) or \
++             (o == "end" and d == "none" and a + lat > total)
++        if not ok:
++            p.append("%s: LOG line %r breaks the log rule (L=%d)" % (label, " ".join(g), lat))
++            break
++    return p
++
++
++def lab_problems(log, man_text, run_name=""):
++    """Rules 8 (lab), 9, 10 and 11 for a lab acceptance run (T-03a)."""
++    fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
++    sims = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
++    runners = {n: s for n, s in log.sections.items() if evidence.is_runner_section(n)}
++    p, q = [], []
++    want_sims = {"simd." + l for l in LAB_SECTIONS}
++    want_runners = {"runner." + l for l in LAB_ROWS}
++    for got, want, kind in ((set(sims), want_sims, "simd"), (set(runners), want_runners, "runner")):
++        p += ["unexpected %s section %s" % (kind, n) for n in sorted(got - want)]
++        p += ["missing %s section %s" % (kind, n) for n in sorted(want - got)]
++    for n in sorted(want_sims & set(sims)):
++        p += sim_section_problems(n, sims[n], log, fixtures, sims, LAB_SECTIONS)
++        q += stall_summary_problems(n, sims[n]["lines"])
++    lab = [tokens_kv(l) for l in log.sections.get(evidence.LAB_TEST, {"lines": []})["lines"] if l.startswith("LAB ")]
++    simd_sha, runner_sha = manifest_sha(man_text, "stage/bin/simd"), manifest_sha(man_text, "stage/bin/runner")
++    if len(lab) != 1 or lab[0].get("simd_sha256") != simd_sha or lab[0].get("runner_sha256") != runner_sha:
++        p.append("A5: lab_test's LAB line %s does not name the manifest's runner %s and simd %s" % (
++            lab, (runner_sha or "")[:12], (simd_sha or "")[:12]))
++    for label, (scen, ctl, fault, at) in sorted(LAB_ROWS.items()):
++        name = "runner." + label
++        sec = runners.get(name)
++        if sec is None:
++            continue
++        p += ["%s: %s" % (name, x) for x in log.section_problems(name)]
++        if not sec["ended"] or sec["rc"] != 0:
++            p.append("%s: not ended with rc=0 (rc=%s)" % (name, sec["rc"]))
++        bad = [l for l in sec["lines"] if l.split(" ", 1)[0] not in evidence.RUNNER_KINDS]
++        if bad:
++            p.append("%s: a line that is not a runner line, first %r" % (name, bad[0][:60]))
++        f = runner_facts(sec)
++        run = (f.get("RUN") or [{}])
++        if len(f.get("RUN", [])) != 1 or len(f.get("SPAWN", [])) != 1 or len(f.get("EXIT", [])) != 1 or \
++                len(f.get("ARM", [])) != (1 if fault else 0):
++            p.append("%s: needs one RUN, SPAWN and EXIT line%s" % (name, " and one ARM line" if fault else " and no ARM"))
++            continue
++        r, s, e = run[0], f["SPAWN"][0], f["EXIT"][0]
++        want = {"scenario": scen, "scenario_sha256": fixtures.get(scen), "controller": ctl,
++                "controller_sha256": manifest_sha(man_text, "stage/bin/" + ctl), "simd_sha256": simd_sha,
++                "fault": fault or "none", "at_tick": str(at) if at is not None else "none"}
++        diff = {k: (r.get(k), v) for k, v in want.items() if r.get(k) != v}
++        if diff:
++            p.append("%s: RUN line disagrees with the row and the manifest: %s" % (name, diff))
++        if fault:
++            a = f["ARM"][0]
++            if (a.get("fault"), a.get("at_tick"), a.get("pgid"), a.get("result")) != \
++                    (fault, str(at), s.get("controller_pgid"), "OK"):
++                p.append("%s: ARM line %s is not this row's armed fault" % (name, a))
++        if (e.get("simd_rc"), e.get("group_gone"), e.get("timeout")) != ("0", "1", "0"):
++            p.append("%s: EXIT simd_rc=%s group_gone=%s timeout=%s" % (name, e.get("simd_rc"), e.get("group_gone"),
++                                                                      e.get("timeout")))
++    if p:
++        return p + q
++    for label in sorted(LAB_SECTIONS):
++        lines = sims["simd." + label]["lines"]
++        sc = tokens_kv(lines[0])
++        f1 = sc.get("person_appear_tick", "none")
++        want = ([] if sc.get("log_latency_ticks", "0") == "0" else ["FAULT 0 F5 log_latency_ticks=%s" %
++                                                                    sc["log_latency_ticks"]])
++        want += [] if f1 in ("none", "0") else ["FAULT %s F1 person_x_mm=%s" % (f1, sc.get("person_x_mm"))]
++        got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F5")]
++        if got != want:
++            p.append("simd.%s: FAULT F1/F5 lines %s, the scenario makes %s" % (label, got, want))
++        runner = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
++        src = "C7" if label == "C7-replay" else label
++        if label == "C7-replay":
++            continue   # D1: rule 8's REPLAY check and rule 9 cover it; its LOG/FAULT lines are C7's
++        p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
++    pt = {n: evidence.plant_text(s["lines"]) for n, s in sims.items()}
++    if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
++        p.append("D1: simd.C7-replay's plant is not simd.C7's")
++    p += q
++    p += replay_problems(run_name, {n: s for n, s in sims.items() if n in want_sims}, man_text, LAB_SECTIONS)
++    return p
++
++
+ def check_run(run_dir, locks_dir, acceptance, suite):
+     spec = SPECS[suite]
+     program, tests = spec["program"], spec["tests"]
+@@ -495,12 +789,16 @@ def check_run(run_dir, locks_dir, acceptance, suite):
+             problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
+         if acceptance and log.done[0] != 0:
+             problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
+-    if suite == "sim":
++    if suite in ("sim", "lab"):
+         for n, s in sorted(log.sections.items()):
+             if evidence.is_simd_section(n):
+                 problems += format_problems(n, s["lines"])
+     if suite == "sim" and acceptance:
+         problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
++    if suite == "lab":
++        problems += trace_sha_problems(log, body)
++    if suite == "lab" and acceptance:
++        problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
+     return problems
+ 
+ 
+@@ -515,12 +813,12 @@ def main(argv):
+         return 2
+     runs = sorted(d for d in os.listdir(a.runs_dir) if RUN_RE.match(d) and (not a.only or d in a.only))
+     if a.only and set(a.only) - set(runs):
+-        print("a6_check: not found or not a target-test or sim run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
++        print("a6_check: not found or not a target-test, sim or lab run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
+         return 1
+     acceptance = [r for r in runs if RUN_RE.match(r).group(2) is None]
+     if not acceptance:
+-        print("A6 FAIL: no target-test run found and no sim run found in %s (mutant runs alone are not acceptance "
+-              "evidence)" % a.runs_dir)
++        print("A6 FAIL: no target-test run found and no sim run found and no lab run found in %s (mutant runs alone are "
++              "not acceptance evidence)" % a.runs_dir)
+         return 1
+     failed = 0
+     for r in runs:
+diff --git a/host/evidence.py b/host/evidence.py
+index 2059b6c..4550d15 100644
+--- a/host/evidence.py
++++ b/host/evidence.py
+@@ -19,6 +19,9 @@ A later controller under test shares this console, so a program can print marker
+     program) and the section it appeared in, if any;
+   - (T-02) a plant-trace line outside every simd section is a problem for the whole run (its owner can't be told),
+     and it also corrupts the section it appeared in, if any;
++  - (T-03a) LOG and FAULT are plant-trace lines too; RUN, SPAWN, ARM and EXIT belong in a runner section
++    (runner.<label>) and are treated the same way (outside every runner section: a run problem, and the section they
++    appeared in is corrupt); LAB lines belong to the test program (lab_test), like TEST;
+   - any other line starting with "=== CRASHLAB" is a malformed marker: it corrupts the open section, or is a
+     problem for the whole run if no section is open;
+   - a log must have exactly one DONE line, outside any section; otherwise that is a problem for the whole run.
+@@ -49,8 +52,9 @@ Any problem means the run is not evidence: A6 FAIL, or INCONCLUSIVE for every fe
+ CLI: evidence.py check-run RUN_DIR [--locks DIR]   (prints the problems; for a boot-test run also the A1 conditions:
+ a clean hello section with "hello from crashlab: QNX" and END hello rc=0). Exit 0 = no problem, 1 = problems.
+      evidence.py trace-hashes RUN_DIR   (T-02, A2: for every simd section, its TRACE line count and the SHA-256 of
+-(a) its TRACE lines without wall_ns, (b) its WRITER/ACCEPT lines (the accept log), (c) the whole section, markers
+-included; each line ends with "\n"). Exit 0 if there is at least one simd section and none is corrupt.
++(a) its TRACE lines without wall_ns, (b) its accept log (WRITER, ACCEPT, LOG and FAULT F2/F3 lines; T-02 sections have
++only the first two), (c) the whole section, markers included; each line ends with "\n"). Exit 0 if there is at least
++one simd section and none is corrupt.
+ """
+ 
+ import argparse
+@@ -66,18 +70,27 @@ END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
+ DONE_RE = re.compile(r"^=== CRASHLAB DONE rc=(-?\d+)\s*$")
+ # The whole line, field by field: "reason=<word>" then only " key=value" fields (Codex round 2, R2-03, ruling R42).
+ FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)((?: \S+=\S*)*)$")
+-SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "SUMMARY")
+-RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS|%s)(?: |$)" % "|".join(SIMD_KINDS))
++SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
++RUNNER_KINDS = ("RUN", "SPAWN", "ARM", "EXIT")   # T-03a: a runner section's lines (docs/trace-format.md)
++RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS|LAB|%s|%s)(?: |$)" % ("|".join(SIMD_KINDS),
++                                                                                       "|".join(RUNNER_KINDS)))
+ MOTOR_TEST = "motor_test"
+ SIM_TEST = "sim_test"
++LAB_TEST = "lab_test"
+ SIMD_OWNER = "<a simd section>"
++RUNNER_OWNER = "<a runner section>"
+ SIMD_SECTION_RE = re.compile(r"^simd(?:\.[A-Za-z0-9-]{1,24})?$")
++RUNNER_SECTION_RE = re.compile(r"^runner\.[A-Za-z0-9-]{1,24}$")
+ 
+ 
+ def is_simd_section(name):
+     return bool(name) and SIMD_SECTION_RE.match(name) is not None
+ 
+ 
++def is_runner_section(name):
++    return bool(name) and RUNNER_SECTION_RE.match(name) is not None
++
++
+ def lines_of(text):
+     """Split on "\\n" only and drop one trailing "\\r" per line (see the module docstring)."""
+     parts = text.split("\n")
+@@ -116,6 +129,8 @@ def result_owner(line, feature_owner, test_owner=MOTOR_TEST):
+         return feature_owner.get(parts[1], "") if len(parts) > 1 else ""
+     if m.group(1) in SIMD_KINDS:
+         return SIMD_OWNER
++    if m.group(1) in RUNNER_KINDS:
++        return RUNNER_OWNER
+     return test_owner
+ 
+ 
+@@ -169,12 +184,14 @@ def parse(text, feature_owner=None, test_owner=MOTOR_TEST):
+                     log.problems.append(why)
+             continue
+         owner = result_owner(line, feature_owner, test_owner)
+-        if owner == SIMD_OWNER:
++        if owner in (SIMD_OWNER, RUNNER_OWNER):
+             label = line.split(" ", 1)[0]
++            kind, inside = ("plant-trace", is_simd_section) if owner == SIMD_OWNER else ("runner", is_runner_section)
+             if after_done:
+-                log.problems.append("line %d: plant-trace line %r after DONE" % (n, label))
+-            if not is_simd_section(current):
+-                why = "line %d: plant-trace line %r outside a simd section" % (n, label)
++                log.problems.append("line %d: %s line %r after DONE" % (n, kind, label))
++            if not inside(current):
++                why = "line %d: %s line %r outside a %s section" % (n, kind, label,
++                                                                  "simd" if owner == SIMD_OWNER else "runner")
+                 log.problems.append(why)
+                 if current is not None:
+                     log.mark(current, why)
+@@ -245,11 +262,11 @@ def expected_for(folder):
+     if not m:
+         return None
+     suite = m.group("suite")
+-    s = re.match(r"^sim(?:-(m[0-9]+))?$", suite)
++    s = re.match(r"^(sim|lab)(?:-(m[0-9]+))?$", suite)
+     if s:
+-        mutant = s.group(1)
+-        return {"suite": suite, "profile": "sim", "mutant": mutant or "none",
+-                "make": "make sim" + (" MUTANT=%s" % mutant if mutant else "")}
++        mutant = s.group(2)
++        return {"suite": suite, "profile": s.group(1), "mutant": mutant or "none",
++                "make": "make %s" % s.group(1) + (" MUTANT=%s" % mutant if mutant else "")}
+     t = re.match(r"^target-test(?:-(m[0-9]+))?$", suite)
+     if t:
+         mutant = t.group(1)
+@@ -412,9 +429,18 @@ def plant_text(lines):
+     return "".join(l.rsplit(" ", 1)[0] + "\n" for l in lines if l.startswith("TRACE "))
+ 
+ 
++INPUT_FAULT_RE = re.compile(r"^FAULT \d+ F[23] ")
++
++
++def is_input_line(line):
++    """A line of the accept log (docs/trace-format.md): WRITER, ACCEPT, LOG, FAULT F2/F3 (not F1/F5: computed)."""
++    return line.startswith(("WRITER ", "ACCEPT ", "LOG ")) or INPUT_FAULT_RE.match(line) is not None
++
++
+ def accept_log(lines):
+-    """The WRITER and ACCEPT lines, each with "\n": the accept log a replay takes."""
+-    return "".join(l + "\n" for l in lines if l.startswith(("WRITER ", "ACCEPT ")))
++    """The accept log a replay takes, each line with "\n": WRITER, ACCEPT, LOG and FAULT F2/F3 lines (T-03a); a T-02
++    section has only WRITER and ACCEPT lines, so its accept log is unchanged."""
++    return "".join(l + "\n" for l in lines if is_input_line(l))
+ 
+ 
+ def section_text(name, sec):
+diff --git a/host/qemu-run.sh b/host/qemu-run.sh
+index 26cfa3c..1eabf97 100755
+--- a/host/qemu-run.sh
++++ b/host/qemu-run.sh
+@@ -16,9 +16,10 @@
+ #   - QEMU always runs under `timeout`. It is stopped by guest shutdown, then the monitor's `quit`, then
+ #     `kill <pid>` from QEMU's own pidfile. Never pkill -f.
+ #   - The disk image is opened with snapshot=on: a run never changes it, so its manifest hash stays valid.
+-#   - R20: the manifest's mutant id must fit the suite (sim-mN needs mN; every other suite needs none).
++#   - R20: the manifest's mutant id must fit the suite (sim-mN and lab-mN need mN; every other suite needs none).
+ #   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m15, trace, secpol (headless) or qemu
+-#     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7).
++#     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7). T-03a adds
++#     lab, lab-m1 and lab-m16 .. lab-m21 (profile lab).
+ #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
+ #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
+ #   - R17: env.txt records the three SDP version records.
+@@ -182,11 +183,12 @@ case "$suite" in
+   boot-test)     want=hello ;;
+   features)      want=features ;;
+   sim|sim-*)     want=sim ;;
++  lab|lab-*)     want=lab ;;
+   trace)         want=trace ;;
+   secpol)        want=secpol ;;
+   qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
+                  want=$profile ;;   # interactive `make qemu` boots whatever was deployed
+-  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 trace secpol; qemu interactive)" ;;
++  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m21 trace secpol; qemu interactive)" ;;
+ esac
+ [ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
+ [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"
+@@ -197,6 +199,8 @@ mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
+ case "$suite" in
+   sim-m[1-9]|sim-m1[0-5]) want_mutant=${suite#sim-} ;;   # T-02 scope 8: m1-m10, m11-m13 (R32 Q10), m14 (R36), m15 (R39)
+   sim-*)                  die "unknown mutant suite $suite (m1..m15)" ;;
++  lab-m1|lab-m1[6-9]|lab-m2[01]) want_mutant=${suite#lab-} ;;   # T-03a: m1 (R35) and the lab mutants m16-m21
++  lab-*)                  die "unknown mutant suite $suite (m1, m16..m21)" ;;
+   *)                      want_mutant=none ;;
+ esac
+ [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"
+diff --git a/target/image/autorun.sh b/target/image/autorun.sh
+index 1562def..5d5b612 100755
+--- a/target/image/autorun.sh
++++ b/target/image/autorun.sh
+@@ -7,7 +7,9 @@
+ #    SHA-256 against the deploy manifest).
+ # 3. The profile's programs, each between BEGIN/END markers with its exit status. In the sim profile (T-02), the
+ #    plant traces sim_test's S tests left in /data/crashlab/out follow, one file per simd run, in name order; each
+-#    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself.
++#    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself. The lab profile
++#    (T-03a) does the same for lab_test: runner.<id>.trace (each runner's own section) and simd.<id>.trace files.
++#    The controllers' own output (controller.<id>.txt) is never printed (R50 Q16).
+ # 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
+ # Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
+ 
+@@ -91,6 +93,16 @@ case "$PROFILE" in
+             [ -f "$f" ] && cat "$f"
+         done
+         ;;
++    lab)
++        # T-03a: lab_test runs the calibration matrix C1-C8, the log rows L1-L3 and D1 (runner, simd, controllers).
++        echo "=== CRASHLAB BEGIN lab_test"
++        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out"
++        rc=$?
++        echo "=== CRASHLAB END lab_test rc=$rc"
++        for f in "$D"/out/*.trace; do
++            [ -f "$f" ] && cat "$f"
++        done
++        ;;
+     *)
+         echo "autorun: profile '$PROFILE' has no programs yet"
+         rc=2

@@ -1,0 +1,25 @@
+report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git_env_removed=GIT_ASKPASS,GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+FAIL  git status --porcelain is empty
+      ?? .bash_profile
+      ?? .bashrc
+      ?? .gitconfig
+      ?? .gitmodules
+      ?? .idea
+      ?? .mcp.json
+      ?? .profile
+      ?? .ripgreprc
+      ?? .vscode
+      ?? .zprofile
+      ?? .zshrc
+      ?? tests/baseline
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=1026
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored and no image or trace file is tracked
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+make: *** [Makefile:333: a5-check] Error 1
