@@ -2,10 +2,11 @@
 
 `simd`: the simulated world on deterministic 10 ms ticks, integer physics, motor contract v2 (`/dev/sim/motor`), the
 lidar (`/dev/sim/lidar`), the plant trace and accept log, replay; `sim_test` (T00-T14 ported, S1-S6); mutants m1-m15;
-the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R43 are in `plan.md`. R38 accepted
+the carried items (L2, locks, runs per card). Builder: Opus 5.5 / xhigh. Rulings R32-R44 are in `plan.md`. R38 accepted
 this report at `a6943b9`. It covers the Codex round (R39, R40; findings in `breaker/BREAKER-T02.md`, plan in
 `plan-r39.md`; its code is `41c8e3d`) and Codex round 2 (R42, R43; `breaker/BREAKER-T02-R2.md`, plan in
-`plan-r42.md`; host checks only, no change to simd, the core or any fixture).
+`plan-r42.md`; host checks only, no change to simd, the core or any fixture), and the close preparation (R44: one
+`make sim` at `301eb1e`, `runs/sim-20261113T002053Z`).
 
 Verdict words: PASS / FAIL / INCONCLUSIVE for results; UNVERIFIED for anything not run or not checked. A PASS below
 means "no rule broken in these runs: these scenarios, these faults, these assumptions", in emulation (QEMU TCG); every
@@ -30,12 +31,16 @@ timing figure is in emulation, under the assumptions listed further down.
 | Commit 8 `41c8e3d` (S2's per-read check, `s2-early.scn`) | `make host-test` 0 | B-T02-06 |
 | R39 U2-U17 at `41c8e3d`: `make sim MUTANT=m15`, `make sim`, `MUTANT=m1` .. `m14` | 0 each | all COMPLETE; m15 caught by S2; 21/21 PASS; m1-m14 caught |
 | R39 U18-U19 `make target`, `make -C build/clone2 target` (`41c8e3d`) | 0 each | 14 of 14 identical; fc_* and hello equal to the R34 runs' bytes (features, secpol, trace, boot-test not re-run, R40) |
-| `docs/evidence/T-02/acceptance-checks.sh` (sandbox, after U19) | 0 | 161 CHECK PASS, 0 FAIL (`acceptance-checks.txt`) |
+| `docs/evidence/T-02/acceptance-checks.sh` (sandbox, after U19) | 0 | 161 CHECK PASS, 0 FAIL (`acceptance-checks.txt` at the time) |
+| R42/R43 commits 2-6 (`c1bb20d` .. `f02f908`) | `make host-test` 0 at each | Codex round 2 fixed, host only (red then green, `r42-red.txt`, `r42-green.txt`) |
+| R44 `301eb1e`; `make sim` (the close run) | 0 | COMPLETE, 21/21 PASS, `DONE rc=0`; A6 PASS (`runs/sim-20261113T002053Z`) |
+| `acceptance-checks.sh` with the close run (sandbox) | 0 | 181 CHECK PASS, 0 FAIL (`acceptance-checks.txt`) |
 
 `make` exits 0 when the run itself completed; test results are in each run's `serial.log` (`TESTS` and `DONE rc` lines).
 
 Acceptance:
-- **A1 PASS**: `python3 -I host/a6_check.py docs/evidence/T-02/runs` -> `A6 PASS (35 run(s) checked, 0 failed)`, with
+- **A1 PASS**: `python3 -I host/a6_check.py docs/evidence/T-02/runs` -> `A6 PASS (35 run(s) checked, 0 failed)` before
+  R44, `A6 PASS (36 run(s) checked, 0 failed)` with the close run (`acceptance-checks.txt`), with
   `A6 PASS run=sim-20261112T184819Z (acceptance)` and its line `rule 9: replay driver tests/host/sim_replay.c at HEAD,
   blob db6c86f78714; core 41c8e3d:target/include` (and the same for the R34 and R37 acceptance runs at `2eaa949` and
   `7f579c5`). The card's run is `runs/sim-20261112T184819Z` (`make sim` at `41c8e3d`, the card's code):
@@ -49,10 +54,14 @@ Acceptance:
     stall_ms=259.615 stalls=1 last_accept_tick=62`.
   - T10/T11 (changed in R36): PASS.
   - S5 (R38 a): its limits stay frozen, and A1 rests on the card's run; a timing-only S5 FAIL is always FAIL.
+  - R44's close run `runs/sim-20261113T002053Z` (`make sim` at `301eb1e`; `target/` as at `41c8e3d`, the same `simd`
+    bytes): `status=COMPLETE`, `TESTS total=21 pass=21`, `DONE rc=0`, A6 PASS (rule 9 core `301eb1e`); `TEST S5 PASS
+    ... max_lateness_us=2331 max_window_us=102369`.
 - **A2 PASS**: `python3 -I host/evidence.py trace-hashes docs/evidence/T-02/runs/sim-20261112T184819Z` -> `trace-hashes:
   10 simd section(s), markers clean`; `S4-replay1` = `S4-replay2` (plant `6b0ff5df68d3b1f3…`, accept log
   `67471006843a4656…`); `S4-live` = `S4-live-replay` (plant `8434b88d4ba316f8…`, accept log `35c9537ebb7b2d92…`). The
-  same holds in the R34 and R37 runs, and the replays' plant hash is equal across all three (old and new core).
+  same holds in the R34 and R37 runs and in R44's close run, and the replays' plant hash is equal across all four (old
+  and new core).
   `determinism.md`, including which checks are independent (B-T02-08).
 - **A3 PASS**: every mutant makes at least one test FAIL; `mutation.md`. At the card's code (`41c8e3d`), m1-m15: 15 of
   15 caught (m1-m10 as the card asks, m8-m10 red by the mutant itself; m11-m13, red for M-02, M-01, L3, R32 Q10; m14,
@@ -109,6 +118,7 @@ Limits (R33a, frozen): each tick at most 5 ms late (gap from the previous tick <
 | `sim-20261112T153241Z` | `2eaa949` | 10.810 | 100.766 | no | PASS |
 | `sim-20261112T162255Z` | `7f579c5` | 10.752 | 100.754 | no | PASS |
 | `sim-20261112T184819Z` | `41c8e3d` | 10.964 | 100.912 | no | PASS |
+| `sim-20261113T002053Z` | `301eb1e` | 12.332 | 102.370 | no | PASS |
 | `sim-m1-20261112T150937Z` | `2eaa949` | 10.996 | 100.970 | no | INCONCLUSIVE |
 | `sim-m1-20261112T185009Z` | `41c8e3d` | 10.762 | 100.794 | no | INCONCLUSIVE |
 | `sim-m2-20261112T151145Z` | `2eaa949` | 11.448 | 101.305 | no | PASS |
@@ -142,7 +152,8 @@ Limits (R33a, frozen): each tick at most 5 ms late (gap from the previous tick <
 | `sim-m15-20261112T183956Z` | `d7e6795` | 10.859 | 100.936 | no | PASS |
 | `sim-m15-20261112T184609Z` | `41c8e3d` | 10.729 | 100.899 | no | PASS |
 
-**1 of 35 sim runs over S5's limits; 0 of the 3 unmutated runs.** The one is the m14 red run: S5's tick 494 came
+**1 of 36 sim runs over S5's limits; 0 of the 4 unmutated runs** (R44's close run added;
+`acceptance-checks.txt`). The one is the m14 red run: S5's tick 494 came
 17.718 ms after tick 493, with no writer connected since tick 283. Reading: a single emulation timing spike
 (UNVERIFIED: nothing on the host was recorded at that moment). R37: it is recorded, it is not a catch, and nothing was
 re-run.
@@ -155,7 +166,8 @@ seeded jitters, the wall-gap sweep, R2-01b). **They do not catch every disguised
 don't see and that moves the plant only at an untested clock passes all of them. Within that scope, a late tick
 changes no plant result here. Shown mechanically twice:
 - `s5-plant-check.sh` (git objects of each run's commit) replays each run's own S5 accept log with a perfect clock:
-  **33 of 35 EQUAL**, the m14 red run with its late tick among them; both m10 runs differ, as they must (m10's lease
+  **34 of 36 EQUAL** with R44's close run (33 of 35 before it, `s5-plant-check.txt`), the m14 red run with its late
+  tick among them; both m10 runs differ, as they must (m10's lease
   reads wall time).
 - a6's rule 9 replays every section of the three acceptance runs with their recorded walls and with a perfect clock;
   every line and every plant field match.
@@ -248,8 +260,35 @@ runs' replays (`acceptance-checks.txt`, "A late tick while the robot moved"). S6
     (`acceptance-checks.txt`).
 - **Not changed, for the lead:** the Makefile's own git calls (`$(GIT) status`, `diff`, `ls-files`, `rev-parse`)
   don't use `--no-replace-objects` (R42/R43 name src_stamp's). A replace ref makes the Makefile's `git status` report
-  a clean tree (`r42-red.txt`), but the blob stamp that a6 rule 1 checks now reports the edit.
+  a clean tree (`r42-red.txt`), but the blob stamp that a6 rule 1 checks now reports the edit. Recorded as an open
+  Gate A item (R44, below).
 - Tests: `make host-test` -> `host-test: PASS (379 tests, 0 skipped)` before the commit. No target runs (R42).
+
+### Close preparation (R44)
+- **The close run**: one approved unsandboxed command, `timeout --kill-after=30 1500 make sim >
+  build/console/t02-close-sim.txt 2>&1`, at `301eb1e` (the R44 record). `runs/sim-20261113T002053Z`: COMPLETE, the
+  guest shut QEMU down, every dump matches the manifest, `TESTS total=21 pass=21`, `DONE rc=0`; `python3 -I
+  host/a6_check.py docs/evidence/T-02/runs --only sim-20261113T002053Z` (GIT_* removed) -> `A6 PASS`, rule 9 core
+  `301eb1e:target/include`. Its `simd` is byte-identical to the card run's (`a6429a799ff8…`; `target/` is unchanged
+  since `41c8e3d`).
+- **R42/R43's paths on a real build**:
+  - `make sim`'s git-guard printed `git_env_removed=GIT_ASKPASS,GIT_EDITOR` twice (outside the sandbox only those two
+    are set);
+  - the build's src_stamp stamps read `src_blob_mismatches=0`, `stage_blob_mismatches=0`;
+  - `make a5-check` (inside the sandbox) ran `check-caller-env`, then the strict `check-env` and `tracked` with
+    GIT_* removed: `PASS  every tracked file's content equals HEAD's blob`, `tracked_blob_files=986`.
+  The UNVERIFIED line about scratch-repository tests only is therefore removed.
+- **`make a5-check`: A5 FAIL** (`a5-sandbox.txt`), on two items:
+  - git status, from the sandbox's placeholder files only (outside the sandbox: `owner-close.md`, command 1);
+  - the absolute-path item, on line 33 of `breaker/BREAKER-T02-R2-wrong-checkout.md` (owner commit `94456c4`), where
+    Codex quoted a Windows user-profile path. That file is the owner's evidence; I did not edit it. **For the lead.**
+- **`acceptance-checks.sh` with the close run**: `acceptance checks: PASS`, 181 CHECK PASS, 0 CHECK FAIL
+  (`acceptance-checks.txt`). It covers a6 on all 36 sim runs, check-run on all 40, and the close run's own checks (its
+  commit, `target/` unchanged, the same `simd`, git-guard's names, the four stamps at 0). The changed counts (40
+  folders, a seventh commit, four acceptance runs) come from adding the close run, as R44 asks.
+- **Open Gate A item** (R44 point 3): the Makefile's own git calls follow replace refs. The blob stamp catches edits.
+  This joins T-01b's list (the Makefile's unpinned tool lookups, the SDP's `make` on PATH).
+- **`owner-close.md`**: the owner's close commands with their expected last lines.
 
 ### Points from R36
 - **m1, S5 INCONCLUSIVE** (accepted, R36 point 3), at `2eaa949` and again at `41c8e3d`: prio_break's fifth attempt
@@ -322,16 +361,13 @@ UNVERIFIED (not run or not checked):
 - The m1 S5 reading (ENOENT because S5's simd had ended).
 - That the m14 red run's 7.718 ms late tick came from the host (emulation spike); nothing on the host was recorded.
 - Whether a periodic timer's pulses would queue while simd is stopped (no longer relied on, R33b).
-- How often S5's limits are exceeded in general: 1 of 35 runs here is a count, not a rate.
+- How often S5's limits are exceeded in general: 1 of 36 runs here is a count, not a rate.
 - Anything on real hardware or with KVM; timing on any other host.
 - The lidar read reply (`_IO_SET_READ_NBYTES`, `SETIOV`, `_RESMGR_NPARTS(1)`) is not described in the docs pages
   fetched. It works in these runs (S2 PASS, every read checked), following T-01's `fc_resmgr.c`.
 - The host replays (S5 check, rule 9, the mutant equivalence) use the host compiler's build of the same headers, not
   the target binary; the equivalence corpus does not compare events' `t_ns` (T14 checks event times on the target).
 - The authenticity of `serial.log` (B-T02-01's limit, above), and the guest windows of B-T02-02.
-- R42/R43's Makefile and `a5-check.sh` changes were exercised by host tests in a scratch repository with fake tools
-  (`make git-guard`, `make target`, `make image`, `a5-check.sh`). They were not exercised by a real image build or a
-  `make sim` (no target runs in R42).
 - Wall-time use the R42 guard doesn't see, at a clock the sweep doesn't test (the narrowed claim above).
 
 Deviations from the card and open questions:
@@ -357,6 +393,10 @@ Deviations from the card and open questions:
   `bce8ffa` came later (noted in plan.md, R36).
 - Closed (R38 a): S5 stays with its frozen limits; a timing-only S5 FAIL is always reported as FAIL, never
   reclassified or re-run away. From T-03 on, S5 is a lab self-test, reported separately from controller verdicts.
+- Open Gate A items: the Makefile's own git calls follow replace refs (R44; the blob stamp catches edits); from
+  T-01b, the Makefile's unpinned tool lookups and the SDP's `make` on PATH.
+- For the lead (R44): `make a5-check`'s absolute-path item fails on a path Codex quoted in the owner's
+  `breaker/BREAKER-T02-R2-wrong-checkout.md`.
 - Open for T-03 (R35 isolation): B-T02-02 (both windows, above) with B-T02-01's authenticity limit; and
   `/data/crashlab/out` is writable by any process in the image, acceptable while no controller runs.
 

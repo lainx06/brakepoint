@@ -1,5 +1,5 @@
 #!/bin/bash
-# T-02 (R34, R36-R40; plan section 11, plan-r39.md): the mechanical checks on every T-02 run: a6_check (rules 1-10),
+# T-02 (R34, R36-R40, R44; plan section 11, plan-r39.md): the mechanical checks on every T-02 run: a6_check (rules 1-10),
 # check-run on every run, the acceptance sim runs (A1), trace-hashes (A2), the mutant runs (A3: m1-m15 at the final
 # commit, and the red/green pairs of m13, m14 and m15), S5 timing across every sim run and the S5 plant check (R37
 # point 4), the carried items (A5), features_table on the T-02 feature runs and why they were not re-run (A6), the
@@ -22,6 +22,7 @@ T1011=7f579c57d25a486790407de878abc78f3701d737 # R36 5d / R37: m14 green and the
 R38=d3d15394ec5c209b918af20a8cb865e3bec2669b   # R38 b: m13 with the changed T10/T11
 M15R=d7e679576c080e60a21de4d394ace03f554c60db  # R39 U1: m15 red, S2 before the B-T02-06 change
 FINAL=41c8e3d364a7fe7447e286cd51b79432979c23d4 # R39 U2-U19: the wall-free core and the new S2 (the card's code)
+CLOSE=301eb1e82d01c804562e8ce3cad74b640ea7eef8 # R44: the close run (make sim at the R44 record; target/ as at FINAL)
 bad=0
 expect() { if [ "$1" = "$2" ]; then echo "CHECK PASS  $3"; else echo "CHECK FAIL  $3 (got '$1', expected '$2')"; bad=1; fi; }
 runs_of() { ls -d "$R/$1"-2[0-9]* 2>/dev/null | grep -E "/$1-[0-9]{8}T[0-9]{6}Z$"; }
@@ -45,19 +46,19 @@ for f in docs/evidence/T-02/acceptance-checks.sh host/a6_check.py host/features_
 done
 runs=$(ls -d "$R"/*/ | wc -l)
 echo "run folders in $R: $runs"
-expect "$runs" 39 "39 run folders (R34 18; R36-R38 4; R39 17)"
+expect "$runs" 40 "40 run folders (R34 18; R36-R38 4; R39 17; R44 1)"
 declare -A per
 for d in "$R"/*/; do c=$(commit_of "${d%/}"); per[$c]=$(( ${per[$c]:-0} + 1 )); done
-got=""; for c in $L2 $M14 $T1011 $R38 $M15R $FINAL; do got="$got${per[$c]:-0}/"; done
-expect "$got" "18/1/2/1/1/16/" "runs per commit: ${L2:0:7} 18, ${M14:0:7} 1, ${T1011:0:7} 2, ${R38:0:7} 1, ${M15R:0:7} 1, ${FINAL:0:7} 16"
-expect "${#per[@]}" 6 "no run built at any other commit"
+got=""; for c in $L2 $M14 $T1011 $R38 $M15R $FINAL $CLOSE; do got="$got${per[$c]:-0}/"; done
+expect "$got" "18/1/2/1/1/16/1/" "runs per commit: ${L2:0:7} 18, ${M14:0:7} 1, ${T1011:0:7} 2, ${R38:0:7} 1, ${M15R:0:7} 1, ${FINAL:0:7} 16, ${CLOSE:0:7} 1"
+expect "${#per[@]}" 7 "no run built at any other commit"
 
 echo; echo "## A6 checker on every T-02 run (rules 1-10; the sim runs without a mutant are acceptance runs)"
 out=$(python3 -I host/a6_check.py "$R"); rc=$?
 echo "\$ python3 -I host/a6_check.py $R"; echo "$out"; echo "rc=$rc"
 expect "$rc" 0 "a6_check exit 0"
-expect "$(printf '%s\n' "$out" | grep -c '(acceptance)$')" 3 "three acceptance runs (R34, R37, R39)"
-expect "$(printf '%s\n' "$out" | grep -c '^  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob ')" 3 \
+expect "$(printf '%s\n' "$out" | grep -c '(acceptance)$')" 4 "four acceptance runs (R34, R37, R39, R44's close run)"
+expect "$(printf '%s\n' "$out" | grep -c '^  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob ')" 4 \
        "rule 9 replayed each acceptance run and names the driver's blob (R40)"
 
 echo; echo "## evidence.py check-run on every run (boot-test rules included)"
@@ -70,9 +71,11 @@ for d in "$R"/*/; do
 done
 expect "$n" "$runs" "check-run PASS on every run"
 
-echo; echo "## A1: the acceptance sim runs (the card's is the one at ${FINAL:0:7}; the R34 and R37 runs stay as evidence)"
+echo; echo "## A1: the acceptance sim runs (the card's is the one at ${FINAL:0:7}, the close run the one at ${CLOSE:0:7}; the R34 and R37 runs stay as evidence)"
 card=$(run_at sim "$FINAL")
-expect "$([ -n "$card" ] && basename "$card")" "$(basename "$(runs_of sim | tail -1)")" "the card's sim run is the one at ${FINAL:0:7}"
+close=$(run_at sim "$CLOSE")
+expect "$([ -n "$card" ] && echo one)" one "one sim run at ${FINAL:0:7}, the card's"
+expect "$([ -n "$close" ] && basename "$close")" "$(basename "$(runs_of sim | tail -1)")" "the close run (R44) is the latest sim run, at ${CLOSE:0:7}"
 for sim in $(runs_of sim); do
   s=$(basename "$sim")
   expect "$(sed -n 's/^status=//p' "$sim/result.txt")" COMPLETE "$s status=COMPLETE"
@@ -82,6 +85,7 @@ for sim in $(runs_of sim); do
   lines "$sim" | grep -E '^TEST (S2|S5|S6) ' | cut -c1-200
 done
 expect "$(lines "$card" | grep -c '^=== CRASHLAB BEGIN simd.S2-early$')" 1 "the card's run has the S2-early section (B-T02-06)"
+expect "$(lines "$close" | grep -c '^=== CRASHLAB BEGIN simd.S2-early$')" 1 "the close run has the S2-early section"
 
 echo; echo "## A2: trace-hashes on each acceptance sim run"
 field() { printf '%s\n' "$1" | awk -v s="$2" -v k="$3" '$1 == s { for (i = 2; i <= NF; i++) if (index($i, k "=") == 1) print substr($i, length(k) + 2) }'; }
@@ -100,7 +104,7 @@ for sim in $(runs_of sim); do
   done
   replays="$replays $(field "$th" simd.S4-replay1 plant_sha256)"
 done
-expect "$(printf '%s\n' $replays | sort -u | wc -l)" 1 "the S4 replays' plant hash is the same in all three sim runs (same fixture; old and new core)"
+expect "$(printf '%s\n' $replays | sort -u | wc -l)" 1 "the S4 replays' plant hash is the same in all four sim runs (same fixture; old and new core)"
 
 echo; echo "## A3: at ${FINAL:0:7}, each of m1-m15 makes at least one test FAIL"
 for m in m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15; do
@@ -214,6 +218,15 @@ expect "$(grep -c '^files=14 same=0 differ=14$' "$S/red-compare.txt")" 1 "red (r
 expect "$(grep -c '^files=14 same=14 differ=0$' "$S/green-compare.txt")" 1 "green (runs 21-22, ${L2:0:7}): 14 of 14 identical"
 expect "$(grep -c '^files=14 same=14 differ=0$' "$S/r39-compare.txt")" 1 "R39 U18-U19 (${FINAL:0:7}): 14 of 14 identical"
 expect "$(simd_of "$card")" "$(awk '$2 == "simd" {print $1}' "$S/r39-u18-sha256.txt")" "the card's sim run's simd is the U18 build's simd"
+
+echo; echo "## R44: the close run exercises R42/R43's Makefile and src_stamp paths on a real image build"
+expect "$(commit_of "$close")" "$CLOSE" "the close run was built at ${CLOSE:0:7}"
+expect "$(git diff --stat "$FINAL" "$CLOSE" -- target/ | wc -l)" 0 "target/ is unchanged from ${FINAL:0:7} to ${CLOSE:0:7}"
+expect "$(simd_of "$close")" "$(simd_of "$card")" "the close run's simd is byte-identical to the card run's"
+expect "$(grep -c '^git_env_removed=' "$close/make-output.txt")" 2 "make sim's git-guard ran twice and named the GIT_* variables it removed (R43)"
+for k in git_modified_tracked_files git_untracked_target_files src_blob_mismatches stage_blob_mismatches; do
+  expect "$(sed -n "s/^$k=//p" "$close/deploy-manifest.txt")" 0 "the close run's manifest: $k=0 (src_stamp.py on the real build)"
+done
 
 echo
 [ "$bad" = 0 ] && echo "acceptance checks: PASS" || echo "acceptance checks: FAIL"

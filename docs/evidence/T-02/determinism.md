@@ -10,7 +10,9 @@ emulation (QEMU TCG), within the scope stated at the end.
 | `runs/sim-20261112T162255Z` | `7f579c5` (T10/T11 changed, R36) | R37's run; stays as evidence at its commit | the same |
 | `runs/sim-20261112T153241Z` | `2eaa949` (the L2 commit) | R34 run 16; stays as evidence at its commit | the same |
 
-Each was `make sim` outside the sandbox, one approved command. The R34 and R37 runs deployed the same `simd` bytes
+R44's close run (`runs/sim-20261113T002053Z`, `make sim` at `301eb1e`, the same `simd` as the R39 run) passes the
+same A2 checks (`acceptance-checks.txt`, section A2); its hashes are not tabled here. Each was `make sim` outside the
+sandbox, one approved command. The R34 and R37 runs deployed the same `simd` bytes
 (`03d5a264edb985bf…`); the R39 run deployed the wall-free core's `simd` (`a6429a799ff8897c…`, the R39 L2 build,
 `second-clone/r39-compare.txt`).
 
@@ -75,7 +77,8 @@ manifest's hash of `stage/fixtures/s4.scn`; every section is clean, rc 0, `SUMMA
 ## The same idea on the host, for S5 (R37 point 4)
 `s5-plant-check.sh` replays each sim run's own S5 accept log through the run commit's core on the host (git objects
 only, B-T02-03; `tests/host/sim_host.c replay`, every tick exactly 10 ms apart) and compares every TRACE field except
-`wall_ns` (`s5-plant-check.txt`). **33 of 35 sim runs: EQUAL**, every unmutated run and the m14 run with the 7.718 ms
+`wall_ns` (`s5-plant-check.txt`). **33 of 35 sim runs: EQUAL** (34 of 36 with R44's close run,
+`acceptance-checks.txt`), every unmutated run and the m14 run with the 7.718 ms
 late tick among them: the recorded plant trace is what the core computes from the scenario and the accept log alone.
 **Both m10 runs differ**, as they must: m10 counts the lease in wall time.
 
