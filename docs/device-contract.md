@@ -259,7 +259,7 @@ A write-only device that stands for slow storage (fault F5, ruling R47). Any num
   `unblocked` (the signal's unblock comes first); either outcome frees its slot and is recorded.
 - **Errors:** an open with read access (`O_RDONLY` or `O_RDWR`) → `EPERM`; `read()` on a write-only fd → `EBADF`
   (iofunc layer); a write of 0 bytes → `EINVAL`; a write of more than 256 bytes → `EMSGSIZE`; more than 32 waiting
-  writes → `EAGAIN`; a non-default xtype → `ENOSYS`; any `devctl` → `ENOTTY`. None of these is recorded.
+  writes → `EAGAIN`; a non-default xtype → `ENOSYS`; an unknown `devctl` → `ENOTTY`. None of these is recorded.
 - **Replay mode** (`simd --replay`): every open gets `EBUSY`; the accept log's LOG entries stand in for the writes.
 
 ## Control: `/dev/sim/ctl`
@@ -286,7 +286,7 @@ at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
   never resumed (no SIGCONT). The arm itself is not a plant event and is not in the trace (the runner records it).
 - **Errors:** a write that is not exactly 24 bytes → `EMSGSIZE`; magic or version wrong → `EPROTO`; `fault` not 2 or
   3, `reserved` not 0, `pgid` not > 1 or simd's own group, or `at_tick` not after the current tick and before
-  `ticks_total` → `EINVAL`; a second arm → `EBUSY`; `read()` → `ENOSYS`; any `devctl` → `ENOTTY`; replay mode: every
+  `ticks_total` → `EINVAL`; a second arm → `EBUSY`; `read()` → `ENOSYS`; an unknown `devctl` → `ENOTTY`; replay mode: every
   open → `EBUSY`.
 - Not protected by a security policy in contract version 3 (T-03b adds that); within it the guard is "first open
   wins".

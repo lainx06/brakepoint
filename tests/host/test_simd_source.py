@@ -19,6 +19,10 @@
 - R31b: no handler does stdio or other I/O (the trace is printed after the last tick).
 - R33b: the tick timer is one-shot and absolute (every timer_settime() call has TIMER_ABSTIME and the interval is never
   set), re-armed from the tick handler.
+- T-03a (R47, R50): the log and control handlers do no I/O either; the tick handler calls only now_ns, sim_tick,
+  arm_next and then step 10's fire_fault and reply_due_logs (docs/scenario-format.md); log_write defers its reply
+  (_RESMGR_NOREPLY) and never replies itself (MsgReply only in reply_due_logs); fire_fault signals the process group
+  (kill with a negative pid) and records it; the run's end answers every still-waiting write (MsgError EIO).
 These read the source text; the target tests (sim_test) check the behaviour. Each guard is also shown failing on a
 mutated copy of the real source (T-01 M5 lesson: show every checked condition failing once).
 """
@@ -31,7 +35,9 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 SIMD = os.path.join(REPO, "target", "sim", "simd.c")
 CORE = [os.path.join(REPO, "target", "include", n) for n in ("sim_core.h", "sim_scenario.h", "sim_sha256.h",
                                                               "sim_motor.h", "sim_lidar.h")]
-HANDLERS = ("motor_open", "motor_write", "motor_read", "motor_devctl", "motor_close_ocb", "lidar_open", "lidar_read",
+HANDLERS = ("log_open", "log_write", "log_read", "log_devctl", "log_unblock", "log_close_dup", "reply_due_logs",
+            "ctl_open", "ctl_write", "ctl_read", "ctl_devctl", "fire_fault",
+            "motor_open", "motor_write", "motor_read", "motor_devctl", "motor_close_ocb", "lidar_open", "lidar_read",
             "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns")
 C_KEYWORDS = {"if", "while", "for", "switch", "return", "sizeof"}
 IO_CALL = re.compile(r"\b(f?printf|puts|fputs|fwrite|write|fflush|fopen|open|read|sim_print_\w+|MsgSend\w*|sleep|"
@@ -246,8 +252,28 @@ def handler_problems(raw):
     p += ["no handler %s" % h for h in HANDLERS if h not in fns]
     p += ["I/O in %s" % h for h in HANDLERS if h in fns and IO_CALL.search(fns[h])]
     calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("on_tick", "")) if c not in C_KEYWORDS]
-    if calls != ["now_ns", "sim_tick", "arm_next"]:
-        p.append("on_tick calls %s, not just now_ns, sim_tick and arm_next" % calls)
+    if calls != ["now_ns", "sim_tick", "arm_next", "fire_fault", "reply_due_logs"]:
+        p.append("on_tick calls %s, not just now_ns, sim_tick, arm_next, fire_fault and reply_due_logs" % calls)
+    return p
+
+
+def deferral_problems(raw):
+    """T-03a: the log device defers, replies only from the tick handler's step, and the fault goes to a group."""
+    code, p = strip(raw), []
+    fns = functions(code)
+    if "_RESMGR_NOREPLY" not in fns.get("log_write", ""):
+        p.append("log_write does not defer its reply (_RESMGR_NOREPLY)")
+    repliers = sorted(n for n, b in fns.items() if re.search(r"\bMsgReply\s*\(", b))
+    if repliers != ["reply_due_logs"]:
+        p.append("MsgReply in %s, not only in reply_due_logs" % repliers)
+    if not re.search(r"\bkill\s*\(\s*-", fns.get("fire_fault", "")) or "sim_rule_fault" not in fns.get("fire_fault", ""):
+        p.append("fire_fault does not signal the process group and record it")
+    if not re.search(r"MsgError\s*\(\s*logwait\[i\]\.rcvid\s*,\s*EIO\s*\)", fns.get("main", "")):
+        p.append("the end of the run does not answer the still-waiting writes")
+    if "sim_rule_log_resolve" not in fns.get("log_unblock", "") or "EINTR" not in fns.get("log_unblock", ""):
+        p.append("log_unblock does not answer EINTR and record it")
+    if "sim_rule_log_resolve" not in fns.get("log_close_dup", "") or "EBADF" not in fns.get("log_close_dup", ""):
+        p.append("log_close_dup does not answer EBADF and record it")
     return p
 
 
@@ -269,7 +295,7 @@ class TestRealSource(unittest.TestCase):
     def test_simd(self):
         raw = open(SIMD, encoding="utf-8").read()
         self.assertEqual(channel_problems(raw) + float_problems(raw) + simd_clock_problems(raw) +
-                         handler_problems(raw) + timer_problems(raw), [])
+                         handler_problems(raw) + timer_problems(raw) + deferral_problems(raw), [])
 
     def test_core_headers(self):
         for path in CORE:
@@ -326,7 +352,7 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
         simd = self.mutated("    sim_writer_closed(&S, now_ns());", "    sim_writer_closed(&S, now_ns());\n"
                             "        printf(\"closed\\n\");")
         self.assertIn("I/O in motor_close_ocb", handler_problems(simd))
-        simd = self.mutated("        arm_failed = 1;\n    }\n    return 0;", "        arm_failed = 1;\n    }\n    fflush(stdout);"
+        simd = self.mutated("    reply_due_logs();\n    return 0;", "    reply_due_logs();\n    fflush(stdout);"   # T-03a: on_tick ends after step 10
                             "\n    return 0;")
         self.assertTrue(any(x.startswith("on_tick calls") for x in handler_problems(simd)))
         self.assertIn("I/O in on_tick", handler_problems(simd))
@@ -334,13 +360,36 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
                             "    printf(\"armed\\n\");\n    return timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL);")
         self.assertIn("I/O in arm_next", handler_problems(simd))
 
+    def test_deferral_mutations(self):
+        cases = [("    return _RESMGR_NOREPLY;   /* deferred", "    return EOK;   /* deferred",
+                  "log_write does not defer"),
+                 ("    logwait[slot].nbytes = (uint32_t)nbytes;\n",
+                  "    logwait[slot].nbytes = (uint32_t)nbytes;\n    MsgReply(ctp->rcvid, 1, NULL, 0);\n",
+                  "MsgReply in ['log_write', 'reply_due_logs']"),
+                 ("r = kill(-(pid_t)fault_arm.pgid, sig);", "r = kill((pid_t)fault_arm.pgid, sig);",
+                  "fire_fault does not signal the process group"),
+                 ("            MsgError(logwait[i].rcvid, EIO);", "            (void)i;", "does not answer the still-waiting"),
+                 ("            MsgError(ctp->rcvid, EINTR);", "            MsgError(ctp->rcvid, EOK);", "log_unblock does not"),
+                 ("            sim_rule_log_resolve(&S, i, SIM_LOG_CLOSED);", "            (void)i;",
+                  "log_close_dup does not"),
+                 ("    fire_fault();       /* step 10", "    /* fire_fault() removed: step 10", "on_tick calls")]
+        for old, new, needle in cases:
+            with self.subTest(change=new[:40]):
+                m = self.mutated(old, new)
+                self.assertTrue(any(needle in x for x in deferral_problems(m) + handler_problems(m)),
+                                deferral_problems(m) + handler_problems(m))
+        m = self.mutated("    reply_due_logs();\n    return 0;", "    reply_due_logs();\n    printf(\"x\");\n    return 0;")
+        self.assertIn("I/O in on_tick", handler_problems(m))
+        m = self.mutated("    sim_rule_fault(&S, fault_arm.fault", "    printf(\"f\");\n    sim_rule_fault(&S, fault_arm.fault")
+        self.assertIn("I/O in fire_fault", handler_problems(m))
+
     def test_timer_mutations(self):
         cases = [("timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL)", "timer_settime(tick_timer, 0, &its, NULL)",
                   "without TIMER_ABSTIME"),
                  ("    memset(&its, 0, sizeof its);", "    memset(&its, 0, sizeof its);\n    its.it_interval = its.it_value;",
                   "it_interval is set"),
                  ("timer_create(CLOCK_MONOTONIC,", "timer_create(CLOCK_PROCESS_CPUTIME_ID,", "CLOCK_MONOTONIC"),
-                 ("if (sim_tick(&S, now) == 0 && arm_next(now) != 0) {", "if (sim_tick(&S, now) == 0 && 0) {",
+                 ("    if (!over && arm_next(now) != 0) {", "    if (!over && 0) {",   # T-03a: on_tick's new form
                   "does not re-arm")]
         for old, new, needle in cases:
             with self.subTest(change=new):

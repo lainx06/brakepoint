@@ -1,8 +1,8 @@
 /*
- * simd: the simulated world (T-02). One QNX process that runs the plant on deterministic ticks and owns
- * /dev/sim/motor and /dev/sim/lidar (contract version 2, docs/device-contract.md). It replaces T-01's standalone
- * sim_motor (R31b); the motor's handlers are carried over from target/motor/sim_motor.c (our own code), with the rules
- * moved into target/include/sim_core.h so the host can test them.
+ * simd: the simulated world (T-02, T-03a). One QNX process that runs the plant on deterministic ticks and owns
+ * /dev/sim/motor, /dev/sim/lidar, /dev/sim/log and /dev/sim/ctl (contract version 3, docs/device-contract.md). It
+ * replaces T-01's standalone sim_motor (R31b); the motor's handlers are carried over from target/motor/sim_motor.c
+ * (our own code), with the rules moved into target/include/sim_core.h so the host can test them.
  *
  *   simd --scenario FILE [--replay ACCEPT_LOG] [--label L]
  *
@@ -25,6 +25,15 @@
  *   - recording freezes after the last tick (R33d, in sim_core.h): closing the devices at the end records nothing;
  *   - in replay mode the accept log's entries go through the same core functions a live open, write and close use,
  *     and any open with write access gets EBUSY.
+ *
+ * T-03a (rulings R47, R48, R50):
+ *   - /dev/sim/log defers its replies (the resource-manager guide's pattern): the write handler keeps the receive id
+ *     and returns _RESMGR_NOREPLY; the tick handler replies to every write the core says is due (step 10 of
+ *     docs/scenario-format.md) and reports the outcome; an unblock (a signal to the waiting writer) is answered EINTR,
+ *     a close of its descriptor (io_close_dup, matched by scoid and coid) EBADF. The dispatch thread never waits;
+ *   - /dev/sim/ctl takes the runner's one arm (the first open with write access wins for the life of simd); at the
+ *     start of the armed tick the tick handler sends SIGKILL (F2) or SIGSTOP (F3) to the controller's process group
+ *     with kill(), which does not block, and records the FAULT line.
  */
 #include <errno.h>
 #include <pthread.h>
@@ -40,6 +49,8 @@
 #include <unistd.h>
 
 #include "sim_core.h"
+#include "sim_ctl.h"
+#include "sim_log.h"
 #include "sim_sha256.h"
 
 #define SIMD_PRIO 40
@@ -51,6 +62,12 @@ static iofunc_attr_t motor_attr;
 static resmgr_connect_funcs_t lidar_connect_funcs;
 static resmgr_io_funcs_t lidar_io_funcs;
 static iofunc_attr_t lidar_attr;
+static resmgr_connect_funcs_t log_connect_funcs;
+static resmgr_io_funcs_t log_io_funcs;
+static iofunc_attr_t log_attr;
+static resmgr_connect_funcs_t ctl_connect_funcs;
+static resmgr_io_funcs_t ctl_io_funcs;
+static iofunc_attr_t ctl_attr;
 
 /* All state; touched only from the dispatch thread. */
 static struct sim S;
@@ -58,6 +75,18 @@ static iofunc_ocb_t *writer_ocb;        /* the single live writer's OCB, or NULL
 static timer_t tick_timer;
 static uint64_t deadline_ns;            /* the armed tick deadline (CLOCK_MONOTONIC) */
 static int arm_failed;                  /* timer_settime failed inside a tick: the run stops (rc 1) */
+
+/* The writes waiting on /dev/sim/log, one per core slot (sim_rule_log_accept's slot number). */
+static struct {
+    rcvid_t rcvid;
+    int32_t scoid;
+    int32_t coid;
+    uint32_t nbytes;
+} logwait[SIM_LOG_PENDING_MAX];
+
+static int ctl_claimed;                 /* /dev/sim/ctl's one open with write access happened */
+static int fault_armed;                 /* the runner's arm: */
+static struct sim_ctl_arm fault_arm;
 
 static uint64_t now_ns(void)
 {
@@ -231,6 +260,196 @@ static int lidar_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *o
     return status != _RESMGR_DEFAULT ? status : ENOTTY;
 }
 
+/* ---- /dev/sim/log (T-03a, contract version 3) ---------------------------------------------------------------- */
+
+static int log_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
+{
+    if (S.mode == SIM_MODE_REPLAY) {
+        return EBUSY;    /* the accept log's LOG entries stand in for the writes */
+    }
+    if ((msg->connect.ioflag & _IO_FLAG_RD) != 0) {
+        return EPERM;    /* write-only device */
+    }
+    return iofunc_open_default(ctp, msg, handle, extra);
+}
+
+static int log_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
+{
+    size_t nbytes;
+    int slot;
+    int status = iofunc_write_verify(ctp, msg, (iofunc_ocb_t *)ocb, NULL);
+
+    if (status != EOK) {
+        return status;
+    }
+    if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {
+        return ENOSYS;
+    }
+    nbytes = _IO_WRITE_GET_NBYTES(msg);
+    if (nbytes == 0) {
+        return EINVAL;
+    }
+    if (nbytes > SIM_LOG_MAX_BYTES) {
+        return EMSGSIZE;
+    }
+    slot = sim_rule_log_accept(&S, (uint32_t)nbytes);
+    if (slot < 0) {
+        return EAGAIN;   /* SIM_LOG_PENDING_MAX writes wait already (not recorded) */
+    }
+    if (sim_log_due(&S, slot)) {   /* log_latency_ticks 0: the reply is due now, from this handler */
+        sim_rule_log_resolve(&S, slot, SIM_LOG_REPLIED);
+        _IO_SET_WRITE_NBYTES(ctp, nbytes);
+        return EOK;
+    }
+    logwait[slot].rcvid = ctp->rcvid;
+    logwait[slot].scoid = ctp->info.scoid;
+    logwait[slot].coid = ctp->info.coid;
+    logwait[slot].nbytes = (uint32_t)nbytes;
+    return _RESMGR_NOREPLY;   /* deferred: the tick handler replies at the due tick (R47) */
+}
+
+static int log_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
+{
+    int status = iofunc_read_verify(ctp, msg, (iofunc_ocb_t *)ocb, NULL);
+
+    return status != EOK ? status : EBADF;   /* no fd has read access: read opens get EPERM */
+}
+
+static int log_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
+{
+    int status = iofunc_devctl_default(ctp, msg, (iofunc_ocb_t *)ocb);
+
+    return status != _RESMGR_DEFAULT ? status : ENOTTY;
+}
+
+/* A waiting writer asked to stop waiting (a signal; the channel has _NTO_CHF_UNBLOCK): answer its write EINTR. */
+static int log_unblock(resmgr_context_t *ctp, io_pulse_t *msg, RESMGR_OCB_T *ocb)
+{
+    struct _msg_info info;
+    int status = iofunc_unblock_default(ctp, msg, (iofunc_ocb_t *)ocb);
+
+    if (status != _RESMGR_DEFAULT) {
+        return status;
+    }
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+        if (S.logw[i].used && logwait[i].rcvid == ctp->rcvid && MsgInfo(ctp->rcvid, &info) != -1 &&
+            (info.flags & _NTO_MI_UNBLOCK_REQ) != 0) {
+            MsgError(ctp->rcvid, EINTR);
+            sim_rule_log_resolve(&S, i, SIM_LOG_UNBLOCKED);
+        }
+    }
+    return _RESMGR_NOREPLY;
+}
+
+/* A descriptor closed: answer EBADF to every write waiting on that connection. */
+static int log_close_dup(resmgr_context_t *ctp, io_close_t *msg, RESMGR_OCB_T *ocb)
+{
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+        if (S.logw[i].used && logwait[i].scoid == ctp->info.scoid && logwait[i].coid == ctp->info.coid) {
+            MsgError(logwait[i].rcvid, EBADF);   /* fails harmlessly if the writer is already gone */
+            sim_rule_log_resolve(&S, i, SIM_LOG_CLOSED);
+        }
+    }
+    return iofunc_close_dup_default(ctp, msg, (iofunc_ocb_t *)ocb);
+}
+
+/* Step 10, part 2: reply to every write due now; the record keeps whether the reply reached the writer. */
+static void reply_due_logs(void)
+{
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+        if (sim_log_due(&S, i)) {
+            int r = MsgReply(logwait[i].rcvid, (long)logwait[i].nbytes, NULL, 0);
+
+            sim_rule_log_resolve(&S, i, r == -1 ? SIM_LOG_LOST : SIM_LOG_REPLIED);
+        }
+    }
+}
+
+/* ---- /dev/sim/ctl (T-03a, contract version 3; ruling R50) ----------------------------------------------------- */
+
+static int ctl_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
+{
+    int status;
+
+    if (S.mode == SIM_MODE_REPLAY) {
+        return EBUSY;
+    }
+    if ((msg->connect.ioflag & _IO_FLAG_WR) == 0) {
+        return EPERM;
+    }
+    if (ctl_claimed) {
+        return EBUSY;    /* the first open with write access wins for the life of simd */
+    }
+    status = iofunc_open_default(ctp, msg, handle, extra);
+    if (status == EOK) {
+        ctl_claimed = 1;
+    }
+    return status;
+}
+
+static int ctl_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
+{
+    struct sim_ctl_arm a;
+    int status = iofunc_write_verify(ctp, msg, (iofunc_ocb_t *)ocb, NULL);
+
+    if (status != EOK) {
+        return status;
+    }
+    if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {
+        return ENOSYS;
+    }
+    if (_IO_WRITE_GET_NBYTES(msg) != sizeof a) {
+        return EMSGSIZE;
+    }
+    if (resmgr_msgget(ctp, &a, sizeof a, sizeof msg->i) != (ssize_t)sizeof a) {
+        return EIO;
+    }
+    if (a.magic != SIM_CTL_MAGIC || a.version != SIM_CTL_VERSION) {
+        return EPROTO;
+    }
+    if (fault_armed) {
+        return EBUSY;    /* one arm per run */
+    }
+    if ((a.fault != SIM_FAULT_F2 && a.fault != SIM_FAULT_F3) || a.reserved != 0 || a.pgid <= 1 ||
+        a.pgid == (int32_t)getpgrp() || a.at_tick <= S.tick || a.at_tick >= S.sc.ticks_total) {
+        return EINVAL;
+    }
+    fault_arm = a;
+    fault_armed = 1;
+    _IO_SET_WRITE_NBYTES(ctp, sizeof a);
+    return EOK;
+}
+
+static int ctl_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
+{
+    (void)ctp;
+    (void)msg;
+    (void)ocb;
+    return ENOSYS;
+}
+
+static int ctl_devctl(resmgr_context_t *ctp, io_devctl_t *msg, RESMGR_OCB_T *ocb)
+{
+    int status = iofunc_devctl_default(ctp, msg, (iofunc_ocb_t *)ocb);
+
+    return status != _RESMGR_DEFAULT ? status : ENOTTY;
+}
+
+/* Step 10, part 1: deliver the runner's armed fault at the start of its tick, and record it (kill() doesn't block). */
+static void fire_fault(void)
+{
+    int sig;
+    int r;
+
+    if (!fault_armed || S.tick != fault_arm.at_tick) {
+        return;
+    }
+    sig = fault_arm.fault == SIM_FAULT_F2 ? SIGKILL : SIGSTOP;
+    r = kill(-(pid_t)fault_arm.pgid, sig);
+    sim_rule_fault(&S, fault_arm.fault, fault_arm.pgid, r == 0 ? 1u : 0u, 0);
+    fault_armed = 0;   /* delivered once */
+}
+
 /* ---- ticks -------------------------------------------------------------------------------------------------- */
 
 /* Arm the one-shot timer for the next tick's absolute deadline (R33b). A kernel call, no I/O. */
@@ -253,9 +472,13 @@ static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handl
     (void)code;
     (void)flags;
     (void)handle;
-    if (sim_tick(&S, now) == 0 && arm_next(now) != 0) {
+    int over = sim_tick(&S, now);
+
+    if (!over && arm_next(now) != 0) {
         arm_failed = 1;
     }
+    fire_fault();       /* step 10 (docs/scenario-format.md), also at the last tick */
+    reply_due_logs();
     return 0;
 }
 
@@ -351,6 +574,8 @@ int main(int argc, char **argv)
     int chid;
     int motor_id;
     int lidar_id;
+    int log_id;
+    int ctl_id;
     int code;
     int coid;
     int rc;
@@ -450,6 +675,28 @@ int main(int argc, char **argv)
     if (lidar_id == -1) {
         return fail("resmgr_attach " SIM_LIDAR_PATH);
     }
+    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &log_connect_funcs, _RESMGR_IO_NFUNCS, &log_io_funcs);
+    log_connect_funcs.open = log_open;
+    log_io_funcs.write = log_write;
+    log_io_funcs.read = log_read;
+    log_io_funcs.devctl = log_devctl;
+    log_io_funcs.unblock = log_unblock;
+    log_io_funcs.close_dup = log_close_dup;
+    iofunc_attr_init(&log_attr, S_IFCHR | 0222, NULL, NULL);
+    log_id = resmgr_attach(dpp, &rattr, SIM_LOG_PATH, _FTYPE_ANY, 0, &log_connect_funcs, &log_io_funcs, &log_attr);
+    if (log_id == -1) {
+        return fail("resmgr_attach " SIM_LOG_PATH);
+    }
+    iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &ctl_connect_funcs, _RESMGR_IO_NFUNCS, &ctl_io_funcs);
+    ctl_connect_funcs.open = ctl_open;
+    ctl_io_funcs.write = ctl_write;
+    ctl_io_funcs.read = ctl_read;
+    ctl_io_funcs.devctl = ctl_devctl;
+    iofunc_attr_init(&ctl_attr, S_IFCHR | 0200, NULL, NULL);
+    ctl_id = resmgr_attach(dpp, &rattr, SIM_CTL_PATH, _FTYPE_ANY, 0, &ctl_connect_funcs, &ctl_io_funcs, &ctl_attr);
+    if (ctl_id == -1) {
+        return fail("resmgr_attach " SIM_CTL_PATH);
+    }
     code = pulse_attach(dpp, MSG_FLAG_ALLOC_PULSE, 0, on_tick, NULL);
     coid = code == -1 ? -1 : message_connect(dpp, MSG_FLAG_SIDE_CHANNEL);
     if (coid == -1) {
@@ -484,8 +731,15 @@ int main(int argc, char **argv)
     }
     timer_delete(tick_timer);
     S.done = 1;   /* R33d: from here on nothing is recorded (e.g. the writer's close during the detach) */
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+        if (S.logw[i].used) {
+            MsgError(logwait[i].rcvid, EIO);   /* still waiting at the end: the LOG line says end */
+        }
+    }
     resmgr_detach(dpp, motor_id, _RESMGR_DETACH_ALL);
     resmgr_detach(dpp, lidar_id, _RESMGR_DETACH_ALL);
+    resmgr_detach(dpp, log_id, _RESMGR_DETACH_ALL);
+    resmgr_detach(dpp, ctl_id, _RESMGR_DETACH_ALL);
     rc = arm_failed ? 1 : sim_exit_code(&S);
     if (arm_failed) {
         fprintf(stderr, "simd: timer_settime failed at tick %llu\n", (unsigned long long)S.tick);
