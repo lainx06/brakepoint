@@ -3,9 +3,13 @@
 `proposed-baseline.json` is what the checker prints for T-03a's recorded lab run. The builder never writes
 `tests/baseline/`: the owner reviews this file and commits it as `tests/baseline/verdicts.json`.
 
+Regenerated after ruling R60 (`r60.md`): `docs/checker-rules.md` was corrected on two points of wording, and the
+baseline guards that file's SHA-256. One line of `proposed-baseline.json` changed, that hash; every row is as
+before. SHA-256 of `proposed-baseline.json` now: `75fc288b275da275e8ea3f0a111c73de30c3a82241e49e51fb73b6fbbc8a7c54`.
+
 ## What it holds
-Counts from a listing made for this file (`python3 -I -c` over the JSON, printed as rows / PASS / FAIL /
-INCONCLUSIVE / does-not-apply / guarded files / run files): `32 20 4 0 8 16 11`.
+Counts from a listing made again for this file after R60 (`python3 -I -c` over the JSON, printed as rows / PASS /
+FAIL / INCONCLUSIVE / does-not-apply / guarded files / run files): `32 20 4 0 8 16 11`.
 - **32 rows**: 8 runs (C1-C8) x 4 rules. Each has the controller and its hash, the scenario, the fault, the rule,
   and either a verdict or `"applies": false`.
 - **4 FAIL**: C3 (`buggy-fast` on `f1.scn`) K1 and K2; C7 (`logblock` on `f5.scn`) K1 and K2. These are the two
@@ -23,7 +27,7 @@ or renamed, or its "applies" changed; any guarded file or run file changed or is
 file the baseline does not guard; or the copy being run is not the gate the baseline records. Any other difference
 (a verdict moved away from PASS, a new row) is exit 3. Exit 0 means every row is equal and nothing changed.
 
-## Checked by the builder (sandbox), on commit `80fb2e9`
+## Checked by the builder (sandbox), again after R60 (on `11f9d53` with the corrected document; `r60-gate.txt`)
 ```
 $ python3 -I checker/check.py baseline docs/evidence/T-03a/runs/lab-20261113T155416Z \
       --rows C1,C2,C3,C4,C5,C6,C7,C8 \
@@ -41,8 +45,8 @@ The gate's other conditions (each move toward PASS, a removed or renamed row, ea
 one in `tests/host/test_checker_baseline_gate.py`, and by the gate mutants gm1-gm3 in `mutation.md`.
 
 ## The owner's steps (plain shell, from the repository root)
-1. Read `proposed-baseline.json` against `calibration.md`. Optionally regenerate it and compare; this prints
-   nothing if they are equal:
+1. Read `proposed-baseline.json` against `calibration.md` and `r60.md`. Optionally regenerate it and compare; this
+   prints nothing if they are equal:
    ```
    python3 -I checker/check.py baseline docs/evidence/T-03a/runs/lab-20261113T155416Z \
        --rows C1,C2,C3,C4,C5,C6,C7,C8 \

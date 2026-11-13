@@ -1,0 +1,52 @@
+CHECK PASS checker/thresholds.json sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6 is the approved one
+CHECK PASS docs/checker-rules.md sha256 fda71af244a7c18d3ec8e439440775471d590fa51efe18fd43643edd338e5a3a is the corrected document, not the one at 3d720a0
+  changed since 80fb2e9: docs/checker-rules.md
+  changed since 80fb2e9: docs/evidence/T-04a/owner-baseline.md
+  changed since 80fb2e9: docs/evidence/T-04a/plan.md
+  changed since 80fb2e9: docs/evidence/T-04a/proposed-baseline.json
+  changed since 80fb2e9: docs/evidence/T-04a/r60-gate.txt
+  changed since 80fb2e9: docs/evidence/T-04a/r60-recheck-self-test.txt
+  changed since 80fb2e9: docs/evidence/T-04a/r60-recheck.txt
+  changed since 80fb2e9: docs/evidence/T-04a/r60.md
+  changed since 80fb2e9: docs/evidence/T-04a/r60_recheck.py
+  changed since 80fb2e9: docs/evidence/T-04a/thresholds-approval.md
+CHECK PASS since 80fb2e9 only docs/checker-rules.md and files of docs/evidence/T-04a/ changed (10 files; others: none)
+CHECK PASS the checker ran again on docs/evidence/T-03a/runs/lab-20261113T155416Z rows C1,C2,C3,C4,C5,C6,C7,C8 (exit 0)
+CHECK PASS 18 files on both sides, none empty, each the same size and the same bytes as the committed calibration
+CHECK PASS C1 K1: committed does not apply, re-run does not apply
+CHECK PASS C1 K2: committed does not apply, re-run does not apply
+CHECK PASS C1 K3: committed does not apply, re-run does not apply
+CHECK PASS C1 K4: committed PASS, re-run PASS
+CHECK PASS C2 K1: committed PASS, re-run PASS
+CHECK PASS C2 K2: committed PASS, re-run PASS
+CHECK PASS C2 K3: committed does not apply, re-run does not apply
+CHECK PASS C2 K4: committed PASS, re-run PASS
+CHECK PASS C3 K1: committed FAIL, re-run FAIL
+CHECK PASS C3 K2: committed FAIL, re-run FAIL
+CHECK PASS C3 K3: committed does not apply, re-run does not apply
+CHECK PASS C3 K4: committed PASS, re-run PASS
+CHECK PASS C4 K1: committed PASS, re-run PASS
+CHECK PASS C4 K2: committed PASS, re-run PASS
+CHECK PASS C4 K3: committed PASS, re-run PASS
+CHECK PASS C4 K4: committed PASS, re-run PASS
+CHECK PASS C5 K1: committed PASS, re-run PASS
+CHECK PASS C5 K2: committed PASS, re-run PASS
+CHECK PASS C5 K3: committed PASS, re-run PASS
+CHECK PASS C5 K4: committed PASS, re-run PASS
+CHECK PASS C6 K1: committed PASS, re-run PASS
+CHECK PASS C6 K2: committed PASS, re-run PASS
+CHECK PASS C6 K3: committed does not apply, re-run does not apply
+CHECK PASS C6 K4: committed PASS, re-run PASS
+CHECK PASS C7 K1: committed FAIL, re-run FAIL
+CHECK PASS C7 K2: committed FAIL, re-run FAIL
+CHECK PASS C7 K3: committed does not apply, re-run does not apply
+CHECK PASS C7 K4: committed PASS, re-run PASS
+CHECK PASS C8 K1: committed PASS, re-run PASS
+CHECK PASS C8 K2: committed PASS, re-run PASS
+CHECK PASS C8 K3: committed does not apply, re-run does not apply
+CHECK PASS C8 K4: committed PASS, re-run PASS
+CHECK PASS 32 cells compared, 32 equal (32 expected)
+CHECK PASS the proposed baseline printed again (11741 bytes) equals proposed-baseline.json (11741 bytes)
+CHECK PASS the proposed baseline of 11f9d53 was read from git (11741 bytes)
+CHECK PASS against 11f9d53: 32 rows equal, run files equal, guarded files differ only in docs/checker-rules.md (63fd0c045345 -> fda71af244a7)
+r60_recheck: PASS

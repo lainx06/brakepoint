@@ -32,6 +32,32 @@ $ git diff --stat 3d720a0 -- checker/thresholds.json docs/checker-rules.md
 (no output: both files are as committed)
 ```
 
+## R60: a wording correction of the rules document, after the calibration
+Added after commit 8 (`11f9d53`). The sections above are left as written when R59 was recorded; for
+`docs/checker-rules.md` this section replaces "neither is changed after a result", for the two points below only.
+
+The ruling, verbatim:
+
+Lead ruling R60: before the owner's baseline, align docs/checker-rules.md with the code on exactly two points:
+(1) "braking started" excludes the plant's own stop after a contact; (2) K2 with no judgeable tick after the first
+report gives INCONCLUSIVE. Change nothing else in the document; checker/thresholds.json does not change.
+Yes: record R60 in plan.md and in thresholds-approval.md with the document's new SHA-256 (doc-only correction, no
+threshold change, no verdict change); re-run the calibration and show mechanically that every verdict equals the
+committed calibration; re-run make host-test; regenerate proposed-baseline.json and owner-baseline.md's counts;
+commit; stop for the owner.
+
+```
+d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json   (unchanged, as approved at 3d720a0)
+fda71af244a7c18d3ec8e439440775471d590fa51efe18fd43643edd338e5a3a  docs/checker-rules.md     (R60; was 63fd0c04... at 3d720a0)
+```
+
+- It is a correction of the document only: no threshold changed, no checker code changed, no verdict changed.
+- The document now says what the checker has done since commits `2cea232` (rules) and `90c2fcc` (reports), which
+  is what the calibration ran on. The two behaviours are older than the calibration, not a reaction to it.
+- The diff, the tests that hold the two behaviours, and the calibration run again are in `r60.md`.
+- `acceptance-checks.sh` (commit 9) checks the two hashes of this section, and that the document differs from
+  `3d720a0` only in the lines `r60.md` lists.
+
 ## The values
 | Threshold | Value | Ruling |
 |---|---|---|

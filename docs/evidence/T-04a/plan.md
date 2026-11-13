@@ -53,6 +53,25 @@ stop. Otherwise continue to commit 8, the proposed baseline, and stop there for 
 Builder notes on R59: recorded in `thresholds-approval.md` with the command that re-computes both hashes. From here
 on neither file changes; the checker reads no recorded lab run before commit 7.
 
+R60 (lead), after commit 8 (`11f9d53`), before the owner's baseline:
+Lead ruling R60: before the owner's baseline, align docs/checker-rules.md with the code on exactly two points:
+(1) "braking started" excludes the plant's own stop after a contact; (2) K2 with no judgeable tick after the first
+report gives INCONCLUSIVE. Change nothing else in the document; checker/thresholds.json does not change.
+Yes: record R60 in plan.md and in thresholds-approval.md with the document's new SHA-256 (doc-only correction, no
+threshold change, no verdict change); re-run the calibration and show mechanically that every verdict equals the
+committed calibration; re-run make host-test; regenerate proposed-baseline.json and owner-baseline.md's counts;
+commit; stop for the owner.
+
+Builder notes on R60:
+- This replaces "neither file changes" above for `docs/checker-rules.md` only, and only for these two points. Its
+  SHA-256 is now `fda71af244a7c18d3ec8e439440775471d590fa51efe18fd43643edd338e5a3a`. `checker/thresholds.json` is
+  unchanged (`d677b9dd...`). No file of `checker/`, `host/` or `tests/` changed.
+- Point 1 is one added sentence in "The evidence chain of a FAIL", item 4. Point 2 is one added bullet in K2's
+  "Exact" list, and the same case named in the list of rule inputs under "When the answer is INCONCLUSIVE" (gate 3),
+  so the document does not say two things about it. That paragraph was re-wrapped; its other words are unchanged.
+- The record, the diff and the re-run are in `r60.md`. `calibration.md` and `calibration-inputs.txt` are left as
+  they were committed: they record the first calibration, made with the document as approved at `3d720a0`.
+
 ## 0. Facts found while planning
 | # | Fact | Command | Consequence |
 |---|---|---|---|

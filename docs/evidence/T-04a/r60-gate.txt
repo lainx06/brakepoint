@@ -1,0 +1,12 @@
+# R60: the baseline gate (a copy of HEAD's host/baseline_gate.py outside the tree) after the document correction
+$ sha256sum docs/checker-rules.md
+fda71af244a7c18d3ec8e439440775471d590fa51efe18fd43643edd338e5a3a  docs/checker-rules.md
+
+$ python3 -I <copy>/baseline_gate.py --repo . --baseline <the proposed baseline of 11f9d53>
+GATE FAIL: guarded file docs/checker-rules.md changed or is gone (baseline 63fd0c045345, now fda71af244a7)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1
+
+$ python3 -I <copy>/baseline_gate.py --repo . --baseline docs/evidence/T-04a/proposed-baseline.json   (regenerated)
+baseline gate: PASS (every row equal, every guarded file unchanged)
+exit=0

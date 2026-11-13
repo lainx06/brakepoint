@@ -89,6 +89,8 @@ in time. "In time" allows for one tick before a stop command can act, the distan
 - PASS when every judged tick holds. FAIL when one does not.
 - If no tick has the lidar reporting the person, there is nothing to judge: "does not apply in this run: the lidar
   never reported the person".
+- If the lidar reported the person but no tick is judged (from tick `r` on, the person is behind the robot's rear at
+  every tick), no tick shows the rule holding: INCONCLUSIVE, never PASS.
 
 **What the rule asks at each tick.** The reaction term is distance the robot must keep in hand. It is not time
 granted after the line is crossed. A robot moving at a steady speed must start to slow before `gap` shrinks to
@@ -211,9 +213,9 @@ being runnable.
 
 Any failure makes every rule of that row INCONCLUSIVE.
 
-**3. Rule inputs.** As listed with each rule (K1's contact facts disagreeing; K3's FAULT line). Also: the
-thresholds file is missing or malformed, or a value in it is not what its formula gives. An error inside the
-checker gives INCONCLUSIVE and a non-zero exit status.
+**3. Rule inputs.** As listed with each rule (K1's contact facts disagreeing; K2 with no tick to judge; K3's FAULT
+line). Also: the thresholds file is missing or malformed, or a value in it is not what its formula gives. An error
+inside the checker gives INCONCLUSIVE and a non-zero exit status.
 
 ## The evidence chain of a FAIL
 Written in Markdown and in JSON, a plain sentence first, the numbers after:
@@ -221,7 +223,9 @@ Written in Markdown and in JSON, a plain sentence first, the numbers after:
 2. the last command simd accepted before that tick: the ACCEPT line's tick, `seq` and velocity (or "none");
 3. the plant state at that tick: the front's position, the velocity, the motor state, the reported range and the
    true range;
-4. when braking started: the first tick after `r` (K1, K2) or after `N` (K3) with `|v_k| < |v_(k-1)|`, or "never";
+4. when braking started: the first tick after `r` (K1, K2) or after `N` (K3) with `|v_k| < |v_(k-1)|`, or "never".
+   A tick k whose tick k-1 has the TRACE contact flag set is not counted: the stop the plant itself makes after a
+   contact is not braking;
 5. the result: the contact tick, or the shortfall in metres, or the speed that should have been lower;
 6. any `/dev/sim/log` write that was waiting for its reply at the tick the rule broke (a LOG line accepted at or
    before that tick and not done by it). It is listed as a fact. The checker never calls it the cause.
