@@ -4,7 +4,55 @@ Status: posted for the lead's review. No code is written until the lead's OK. Ba
 R46-R49). Baseline: `make host-test` -> `host-test: PASS (379 tests, 0 skipped)` (fact P1).
 
 ## Rulings received
-None yet beyond R46-R49 in the card. Rulings on this plan will be recorded here verbatim.
+Recorded verbatim as relayed by the owner.
+
+R50 (lead), on plan.md (`f79d574`):
+Lead ruling R50 on plan.md (f79d574): approved. Record R50 verbatim in plan.md's Rulings section.
+Q1: the recommended design (runner arms /dev/sim/ctl; simd sends the signal at the start of tick N and records it).
+This amends R48; user-facing wording: "armed by the runner, delivered by simd at the stated tick".
+Q2-Q5: accepted as proposed. Q6: the recommended logblock (blocking write on decision-change lines). Note for T-04
+only: a real AI patch may log every iteration; record that risk in the report, change nothing now.
+Q7: accepted; the numbers are frozen by the host model's sweep and committed in the review package, never changed
+after a target result. Q8-Q10: accepted.
+Q11: no re-run of m1-m15; check they apply and compile; the report lists "m1-m15 not re-run against the T-03a simd"
+as UNVERIFIED.
+Q12: accepted (only our three controllers and log_client before T-03b); build the trace-hash check (each TEST line
+records its trace file's SHA-256 and a6 requires the printed section to match).
+Q13: approved: read-only www.qnx.com/developers/docs/8.0/ pages only, each cited where used; no other host.
+Q14: re-run make secpol and make trace too. Q15: the 15 commands of section 14 are approved, but only after the
+lead's OK on the review package. Q16, Q17: accepted. Q18: yes, build it.
+Go: commits 1-8 as planned, make host-test before each, every red before its green. Stop at the review package
+(commit 8) for the lead. No push.
+
+Builder notes on R50:
+- Q13, pages read (read-only, 2026-11-12), and what they settle:
+  - [Manifests](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/manifests.html):
+    `__QNX__` "The target is for a QNX operating system (QNX OS)", its value the version times 100 (8.0 is 800);
+    `__QNXNTO__` "Deprecated". New code uses `__QNX__` (scope 8). The
+    [qcc page](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/q/qcc.html) names neither
+    and points to Manifests.
+  - [Handling client unblocking due to signals or timeouts](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/signals_HANDLING_UNBLOCKING.html):
+    with `_NTO_CHF_UNBLOCK` the library turns the unblock pulse into an `_IO_UNBLOCK` message; the handler walks its
+    table of blocked rcvids, replies to the original call with `MsgError()` (EINTR), returns `_RESMGR_NOREPLY`, and
+    calls the default handler first; without a handler, a client "left REPLY-blocked on the server is expected
+    behavior". [ChannelCreate()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html):
+    with `_NTO_CHF_UNBLOCK` a REPLY-blocked thread does not unblock on a signal until the server replies, the pulse's
+    value is the rcvid. So a writer killed while blocked is expected to show `unblocked` (L3).
+  - [Unblocking if someone closes a file descriptor](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_unblocking.html):
+    the handler is `io_close_dup()`, matching blocked clients by `scoid` and `coid`, `MsgError()` with `EBADF`, then
+    `iofunc_close_dup_default()`. The plan said `close_ocb`; the code follows the docs (`log_close_dup`).
+  - [MsgReply()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreply.html) and
+    [MsgError()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgerror.html): no
+    blocking state; replies may come in any order; `ESRCH` when the rcvid's thread "doesn't exist, or is no longer
+    REPLY-blocked" (the `lost` outcome).
+  - [posix_spawn()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/posix_spawn.html):
+    `POSIX_SPAWN_SETPGROUP` with group 0 puts the child "in a new process group with a process group ID equal to its
+    process ID"; `FD_CLOEXEC` descriptors are closed in the child.
+    [posix_spawnattr_setpgroup()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/p/posix_spawnattr_setpgroup.html).
+  - [kill()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/k/kill.html): a pid below -1
+    signals every member of process group -pid; "This call doesn't block"; when a signal terminates a process, the
+    cleanup runs at the sending thread's priority by default. simd sends at priority 40, so a killed controller's
+    cleanup runs at simd's priority: C4 and L3 record their tick gaps, and L3's no-STALL condition stays (stricter).
 
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |

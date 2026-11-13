@@ -1,4 +1,4 @@
-# Plant trace and accept log format (T-02)
+# Plant trace and accept log format (T-02; T-03a adds LOG, FAULT and the runner section)
 
 `simd` records every tick of a run in a plant trace and prints it on stdout between markers. The trace records the
 simulated robot's motion; it is what a checker judges (CONTEXT section 2), never the controller's own messages. The
@@ -22,7 +22,8 @@ SUMMARY ...
   the last tick, so simd does no I/O while the ticks run (its handlers never block, R31b). A simd that is killed
   before its end prints no END marker: the section never ends, which makes it (and a following section) corrupt.
 - Per tick k, in this order: the STALL line (if any), the TRACE line, the CONTACT line (at the contact tick only),
-  then what happened during tick k, in order (WRITER and ACCEPT lines).
+  then what happened during tick k, in order (FAULT, WRITER, ACCEPT and LOG lines). The FAULT lines the scenario
+  makes and an armed F2/F3 come first, since they happen at the start of the tick.
 
 ## Lines
 Fields are separated by one space; numbers are decimal integers.
@@ -35,8 +36,18 @@ TRACE <tick> <x_um> <v_um_s> <cmd_mm_s> <state> <range_true_mm> <range_rep_mm> <
 CONTACT <tick> <x_um> <person_um>
 WRITER <tick> open|close
 ACCEPT <tick> <seq> <velocity_mm_s>
-SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>
+LOG <tick> <bytes> <outcome> <done_tick|none>
+FAULT <tick> F1 person_x_mm=<n>
+FAULT <tick> F2 signal=SIGKILL pgid=<n> sent=<0|1>
+FAULT <tick> F3 signal=SIGSTOP pgid=<n> sent=<0|1>
+FAULT 0 F5 log_latency_ticks=<n>
+SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> log=<n> fault=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>
 ```
+The SCENARIO line carries `log_latency_ticks=<n>` after `brake_mm_s2` (T-03a). A section is in the **T-03a form**
+when its SCENARIO line has that field: its SUMMARY then has `log=` and `fault=`, as above. Runs made before T-03a
+are in the **T-02 form**: no `log_latency_ticks` in SCENARIO, no LOG or FAULT lines, and `SUMMARY ticks=<n> trace=<n>
+accept=<n> writer=<n> stall=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>`. A section that
+mixes the two is malformed.
 
 | Line | Field | Meaning |
 |---|---|---|
@@ -55,8 +66,12 @@ SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> contact=<tick|none> 
 | CONTACT | | the contact tick, the front's position then, and the person's position (um); at most one per run |
 | WRITER | | a writer opened or closed during tick k (k < `ticks_total`: nothing is recorded at or after the end, R33d) |
 | ACCEPT | | a command accepted during tick k: its `seq` and velocity (k < `ticks_total`, R33d) |
+| LOG | `tick`, `bytes` | a `/dev/sim/log` write of 1 .. 256 bytes accepted during tick k (`docs/device-contract.md`, "Log"); printed in tick k's block |
+| LOG | `outcome`, `done_tick` | `replied` or `lost`: done_tick = tick + L_log exactly (L_log = SCENARIO's `log_latency_ticks`); `unblocked` or `closed`: tick <= done_tick < tick + L_log; `end` (still waiting when the run ended): `none`, and tick + L_log > `ticks_total` |
+| FAULT | F1, F5 | made from the scenario (`docs/scenario-format.md`): F1 at `person_appear_tick` when it is >= 1; F5 at tick 0 when L_log >= 1 |
+| FAULT | F2, F3 | the runner's armed fault, delivered by simd at the start of that tick: the signal, the process group, and `sent=1` if `kill()` succeeded (`docs/device-contract.md`, "Control") |
 | SUMMARY | `ticks` | the last tick run (equals `ticks_total` when the run ended normally) |
-| SUMMARY | `trace`, `accept`, `writer`, `stall` | how many of each line the section holds |
+| SUMMARY | `trace`, `accept`, `writer`, `stall`, `log`, `fault` | how many of each line the section holds (`log` and `fault` in the T-03a form only) |
 | SUMMARY | `contact` | the contact tick, or `none` |
 | SUMMARY | `max_lateness_ns` | the largest tick lateness (below), signed |
 | SUMMARY | `lost` | records dropped because a buffer was full; any loss makes `complete=0` |
@@ -87,35 +102,81 @@ end of the run (for example a writer still open when simd detaches its devices) 
 | 3 | records were lost (a buffer was full): `complete=0` |
 | 4 | a replay entry was refused at its tick (see below): the run stops there, `complete=0` |
 
-Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT records; 4096 STALL records.
+Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records together; 4096 STALL records.
 
 ## Accept log and replay
 `simd --scenario FILE --replay LOG [--label L]` takes the motor's commands from LOG instead of a live writer.
 
-- LOG holds WRITER and ACCEPT lines in the trace's format and order. An accept log is exactly a trace's WRITER and
-  ACCEPT lines, each ending with `\n`, extracted in their order (for example `grep -E '^(WRITER|ACCEPT) '`). WRITER
-  lines are part of it because without them a replay could not reproduce IDLE and DISCONNECTED (ruling R32 Q6).
-  Committed schedules may also hold empty lines and `#` comment lines.
+- LOG holds the trace's input lines in the trace's format and order. An accept log is exactly a trace's WRITER,
+  ACCEPT, LOG and FAULT F2/F3 lines, each ending with `\n`, extracted in their order (for example
+  `grep -E '^(WRITER |ACCEPT |LOG |FAULT [0-9]+ F[23] )'`). WRITER lines are part of it because without them a replay
+  could not reproduce IDLE and DISCONNECTED (ruling R32 Q6); LOG and FAULT F2/F3 lines (T-03a) because they are what
+  happened. FAULT F1/F5 lines are not input: the core makes them from the scenario, and the parser refuses them. A T-02
+  accept log (WRITER and ACCEPT only) is still a valid accept log, with the same hash. Committed schedules may also
+  hold empty lines and `#` comment lines.
 - Refused when loading (rc 2): a malformed line, a `\r`, a tick lower than the line before, a tick >= `ticks_total`
-  (no command is handled during the last tick), more than 65536 entries, a file over 4 MiB.
+  (no command is handled during the last tick), more than 65536 entries, a file over 4 MiB; and (T-03a) a FAULT F1 or
+  F5 line, a FAULT F2/F3 line whose signal does not match its fault or whose pgid is not > 1, a LOG line with bytes
+  outside 1 .. 256, an `end` with a done tick or any other outcome without one, or a done tick before its LOG tick.
 - Each entry for tick k is applied during tick k: after TRACE k (tick-0 entries after TRACE 0), in file order,
   through the same open, command and close code a live writer uses. An entry the motor would refuse (an open while a
   writer exists, a close with none, an ACCEPT with no writer, while EXPIRED, with an old `seq` or an out-of-range
   velocity) stops the run with rc 4 and `complete=0`.
-- While replaying, a live open with write access gets `EBUSY`.
+- (T-03a) A LOG entry for tick a is accepted during tick a like a live write; the log rule then resolves it, and the
+  entry's recorded outcome must agree: `replied`/`lost` exactly at its due tick a + L_log (between steps 2 and 3 of
+  that tick, or right away when L_log = 0); `unblocked`/`closed` at its recorded done tick, which must be before the
+  due tick; `end` must still be waiting at the end. Anything else stops the run with rc 4 and names the line. More
+  than 32 entries waiting at once also stops it (a live simd refuses the 33rd with `EAGAIN`). A FAULT F2/F3 entry is
+  recorded at its tick; no signal is sent.
+- While replaying, a live open with write access gets `EBUSY`, and so does every open of `/dev/sim/log` and
+  `/dev/sim/ctl`.
 
 **Determinism claim** (A2), exactly: for the same scenario file and accept log, every TRACE field except `wall_ns` is
-identical, and the replay's WRITER and ACCEPT lines equal the log. STALL lines, `wall_ns`, SUMMARY's
+identical, every CONTACT and FAULT line is identical, and the replay's WRITER, ACCEPT, LOG and FAULT F2/F3 lines
+equal the log. STALL lines, `wall_ns`, SUMMARY's
 `max_lateness_ns` and SCENARIO's `mode` may differ. "Replayable scenarios do not mean repeatable scheduling": the
 same commands at the same ticks give the same motion; a live run's timing decides which tick a command lands in.
 
 ## Parser rules (`host/evidence.py`)
-- SCENARIO, REPLAY, STALL, TRACE, CONTACT, WRITER, ACCEPT and SUMMARY lines are result lines owned by a simd section
-  (one named `simd` or `simd.<label>`). One outside every simd section is a problem for the whole run; one inside
+- SCENARIO, REPLAY, STALL, TRACE, CONTACT, WRITER, ACCEPT, LOG, FAULT and SUMMARY lines are result lines owned by a
+  simd section (one named `simd` or `simd.<label>`). RUN, SPAWN, ARM and EXIT lines are owned by a runner section
+  (`runner.<label>`, below); LAB, TEST and TESTS lines by the suite's test program (`lab_test` in the lab suite). One outside every simd section is a problem for the whole run; one inside
   another section also makes that section corrupt.
 - Every T-01b rule still applies: nested or mismatched BEGIN/END, duplicated or unended sections, malformed markers,
   and anything but exactly one DONE line make the affected sections (or the run) unusable, so their results are
   INCONCLUSIVE or fail A6, never PASS.
 - The trace-hashes of a section: (a) SHA-256 of its TRACE lines without the last field, each followed by `\n`;
-  (b) SHA-256 of its WRITER and ACCEPT lines, each followed by `\n` (the accept log, so (b) of a live run equals the
-  REPLAY `sha256` of its replay); (c) SHA-256 of the whole section, markers included.
+  (b) SHA-256 of its accept log: its WRITER, ACCEPT, LOG and FAULT F2/F3 lines, each followed by `\n` (so (b) of a
+  live run equals the REPLAY `sha256` of its replay; for a T-02 section, which has none of the T-03a lines, (b) is
+  unchanged); (c) SHA-256 of the whole section, markers included.
+
+## Runner section (T-03a)
+`runner` (`target/runner/runner.c`) runs one scenario with one controller and at most one armed F2/F3, and prints
+its own section. It writes no plant fact: its lines are about processes and files, and the plant facts are simd's.
+```
+=== CRASHLAB BEGIN runner.<label>
+RUN scenario=<file> scenario_sha256=<hex> controller=<name> controller_sha256=<hex> simd_sha256=<hex> fault=<none|F2|F3> at_tick=<n|none> args=<n>
+SPAWN simd_pid=<n> controller_pid=<n> controller_pgid=<n> controller_tick=<n>
+ARM fault=<F2|F3> at_tick=<n> pgid=<n> result=<OK|errno name>
+EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> timeout=<0|1>
+=== CRASHLAB END runner.<label> rc=<n>
+```
+| Line | Field | Meaning |
+|---|---|---|
+| RUN | the hashes | SHA-256 of the scenario file, the controller binary and simd, as the runner read them before running them |
+| RUN | `args` | how many arguments the runner passed to the controller (after `--`) |
+| SPAWN | | simd's pid; the controller's pid and process group (its own, equal to its pid); the tick at which the controller was started (from the motor's status devctl) |
+| ARM | | only for `--fault F2` or `F3`: the arm written to `/dev/sim/ctl` and its result (`OK`, or the errno name) |
+| EXIT | `simd_rc` | simd's exit code |
+| EXIT | `controller` | how the controller ended: `exited:N`, `signaled:N` (the signal number), or `running` if it could not be reaped |
+| EXIT | `stopped_tick`, `exit_tick` | the tick at which the runner saw the controller stop (F3) or end, or `none` |
+| EXIT | `killed_by_runner`, `group_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; 1 if no process of that group is left (`kill(-pgid, 0)` fails with `ESRCH`); 1 if the run hit the runner's hard timeout |
+
+The runner's exit code (the END marker's rc): 0 the run finished (whatever the plant did); 1 a system call failed;
+2 bad arguments; 3 the hard timeout (`ticks_total` x 10 ms x 4 + 30 s of wall time, used only to end a hung run,
+never for a plant decision); 4 simd did not start or exited with rc != 0; 5 the arm was refused.
+
+The lab suite's `lab_test` prints, inside its own section, one `LAB runner_sha256=<hex> simd_sha256=<hex>` line (the
+binaries it runs) and one `TEST <id> PASS|FAIL|INCONCLUSIVE <name> ... trace_sha256=<hex>` line per row, where
+`trace_sha256` is the SHA-256 of the simd trace file the row judged (ruling R50 Q12): the section printed later must
+have that hash. The controller's own output goes to a file in the guest and is never printed (R50 Q16).

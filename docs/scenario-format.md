@@ -1,4 +1,4 @@
-# Scenario format and plant rules (T-02)
+# Scenario format and plant rules (T-02; T-03a adds `log_latency_ticks` and the FAULT records)
 
 A scenario file sets the simulated world that `simd` runs (`simd --scenario FILE`). This document is the spec for
 the file format and for every rule simd applies per tick: the motor lease (detail in `docs/device-contract.md`), the
@@ -14,7 +14,10 @@ they say nothing about a real robot.
 - ASCII text. Every line ends with `\n`, including the last; a `\r` anywhere is refused (CRLF files are refused).
 - At most 4096 bytes in total and at most 120 characters per line (the `\n` not counted).
 - A line is empty, a comment (its first character is `#`), or `key=value` with no spaces anywhere.
-- Every key below appears exactly once (ruling R32 Q3: all keys are required; nothing is filled in silently).
+- Every key below appears exactly once (ruling R32 Q3: all keys are required; nothing is filled in silently), except
+  `log_latency_ticks` (T-03a): it may be left out and is then 0 (ruling R47, "default 0", so the T-02 fixtures don't
+  change; R50 Q3). Its value is always printed in the SCENARIO line, so the value used is never silent. It may appear
+  at most once.
 - Numbers are decimal: `0` or `[1-9][0-9]{0,8}`. No sign, no leading zeros, no other characters.
 - simd refuses the file, before it attaches any device, when a key is missing, unknown, duplicated, malformed or out
   of range, or when a line breaks a rule above. It prints the file, the line number and the reason to stderr and
@@ -30,6 +33,7 @@ they say nothing about a real robot.
 | `lidar_latency_ticks` | 0 .. 50 | L: a lidar read during tick k returns the measurement of tick k − L | 2 |
 | `accel_mm_s2` | 10 .. 20000, a multiple of 10 | the acceleration limit when speeding up | 1000 |
 | `brake_mm_s2` | 10 .. 20000, a multiple of 10 | the deceleration limit when slowing or reversing | 2000 |
+| `log_latency_ticks` | 0 .. 100; optional, 0 when absent | L_log: a `/dev/sim/log` write accepted during tick a is replied at the start of tick a + L_log (fault F5) | 0 |
 
 The standard values are the card's defaults (T-02 scope 1); the fixtures use them unless a test needs another value.
 Accel and brake must be multiples of 10 so that every per-tick velocity step is a multiple of 100 um/s, which makes
@@ -63,14 +67,18 @@ timer pulse. At the start of tick k, in this order:
 4. the contact check;
 5. the lidar measurement for tick k;
 6. the TRACE record for tick k;
-7. in replay mode, the accept log's entries for tick k (`docs/trace-format.md`);
-8. if k = `ticks_total`, the run ends.
+7. the FAULT records the scenario makes for tick k (T-03a, below);
+8. in replay mode, the accept log's entries for tick k (`docs/trace-format.md`);
+9. if k = `ticks_total`, the run ends (after step 10, which still runs at the last tick).
+10. (live mode, T-03a, right after the rules above and before any message of tick k is handled) the F2/F3 fault armed
+    for tick k, if any (`docs/device-contract.md`, "Control"), then the replies of the log writes due at tick k.
 
-Everything simd handles between the pulses that start ticks k and k+1 (a writer's open, command or close; a lidar
-read) happens during tick k. A late pulse only makes a tick later: every processed pulse is exactly one tick with
-dt = 10 ms, and no tick is skipped or computed from wall time (R31a). The run ends after TRACE `ticks_total`, and
-nothing at or after the end is recorded (R33d): a writer that is still open when simd stops is not recorded as
-closing.
+In replay mode the log writes due at tick k are resolved between steps 2 and 3, so the record of each reply carries tick
+k in both modes. Everything simd handles between the pulses that start ticks k and k+1 (a writer's open, command or
+close; a lidar read; a log write, unblock or close) happens during tick k. A late pulse only makes a tick later: every
+processed pulse is exactly one tick with dt = 10 ms, and no tick is skipped or computed from wall time (R31a). The run
+ends after TRACE `ticks_total`, and nothing at or after the end is recorded (R33d): a writer that is still open when
+simd stops is not recorded as closing.
 
 **The tick timer** (R33b) is a one-shot `CLOCK_MONOTONIC` timer with an absolute expiry (`timer_settime()` with
 `TIMER_ABSTIME` and a zero interval). Tick 0's deadline is the time it was armed; at the start of each tick the next
@@ -132,6 +140,21 @@ multiple of 100 and `v_k / 100` is exact. A host test checks this invariant on r
   range 10000, the lidar maximum (R33h; a reader must check `valid`). A read of `/dev/sim/lidar` during tick k returns
   tick k's reported reading.
 - A person who appears at tick a first shows in the reported range at tick a + L.
+
+## Faults in the scenario and the FAULT records (T-03a, rulings R48 and R50)
+The scenario carries two faults; simd records each with a FAULT line at the tick it takes effect
+(`docs/trace-format.md`). Both are computed from the scenario, in live and replay mode alike:
+- **F1, a person steps out:** when `person_appear_tick` is 1 or more, `FAULT <person_appear_tick> F1
+  person_x_mm=<n>` at that tick. A person present from tick 0 is a standing obstacle, not an injected fault: no FAULT
+  line (R50 Q2).
+- **F5, a slow log device:** when `log_latency_ticks` is 1 or more, `FAULT 0 F5 log_latency_ticks=<n>` at tick 0.
+
+The other two (F2, controller crash; F3, controller freeze) are armed by the runner and delivered by simd at the
+stated tick (`docs/device-contract.md`, "Control"); their FAULT lines are events, kept in the accept log.
+
+**The log rule:** a write accepted during tick a is due at tick a + L_log. A due write is replied at the start of its
+due tick (step 10 live; between steps 2 and 3 in replay); with L_log = 0 it is replied during tick a, from the write
+handler. At most 32 writes wait at once. A log write never changes the plant, the motor or the lidar.
 
 ## Closed forms (used to derive the S1 and S3 expected values)
 - Speeding up from rest toward a target at least `n × dv_acc` away: after n ticks `v = n × dv_acc` and x has advanced

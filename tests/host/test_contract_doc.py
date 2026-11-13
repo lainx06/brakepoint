@@ -1,6 +1,7 @@
-"""A4 support: docs/device-contract.md agrees with target/include/sim_motor.h and sim_lidar.h (layout, constants,
-enum values). Contract version 2 (T-02); the version 1 values this file checked at T-01 changed with the card (the
-lease counts ticks, the status reply is 104 bytes, events are 32 bytes, the lidar is new)."""
+"""A4 support: docs/device-contract.md agrees with target/include/sim_motor.h, sim_lidar.h, sim_log.h and sim_ctl.h
+(layout, constants, enum values). Contract version 2 (T-02): the version 1 values this file checked at T-01 changed
+with the card (the lease counts ticks, the status reply is 104 bytes, events are 32 bytes, the lidar is new).
+Contract version 3 (T-03a) adds /dev/sim/log and /dev/sim/ctl and changes nothing in version 2's devices."""
 
 import os
 import re
@@ -12,6 +13,8 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 INCLUDE = os.path.join(REPO, "target", "include")
 HEADER = os.path.join(INCLUDE, "sim_motor.h")
 LIDAR_HEADER = os.path.join(INCLUDE, "sim_lidar.h")
+LOG_HEADER = os.path.join(INCLUDE, "sim_log.h")
+CTL_HEADER = os.path.join(INCLUDE, "sim_ctl.h")
 DOC = os.path.join(REPO, "docs", "device-contract.md")
 LAYOUT_C = os.path.join(REPO, "tests", "host", "contract_layout.c")
 
@@ -26,7 +29,9 @@ def layout():
     fields, sizes = {}, {}
     for line in out.splitlines():
         parts = line.split()
-        if parts[0] == "sizeof":
+        if parts[0] == "const":
+            sizes["const " + parts[1]] = int(parts[2])
+        elif parts[0] == "sizeof":
             sizes[parts[1]] = int(parts[2])
         else:
             fields[parts[0]] = (int(parts[1]), int(parts[2]))
@@ -42,8 +47,8 @@ def define(name, path=HEADER):
     return m.group(1).rstrip("uUlL")
 
 
-def enum_values(prefix):
-    return {m.group(1): int(m.group(2)) for m in re.finditer(r"\b%s(\w+)\s*=\s*(\d+)" % prefix, header())}
+def enum_values(prefix, path=HEADER):
+    return {m.group(1): int(m.group(2)) for m in re.finditer(r"\b%s(\w+)\s*=\s*(\d+)" % prefix, header(path))}
 
 
 def doc():
@@ -71,12 +76,30 @@ class TestLayoutMatchesDoc(unittest.TestCase):
         self.fields, self.sizes = layout()
 
     def test_struct_sizes_in_doc(self):
-        self.assertEqual(self.sizes, {"cmd": 12, "status": 104, "event": 32, "events": 2064, "lidar": 24})
+        self.assertEqual({k: v for k, v in self.sizes.items() if not k.startswith("const ")},
+                         {"cmd": 12, "status": 104, "event": 32, "events": 2064, "lidar": 24, "arm": 24})
         d = doc()
         self.assertIn("exactly **12 bytes**", d)
         self.assertIn("Reply: **104 bytes**", d)
         self.assertIn("**2064 bytes** = 16-byte header + 64 events of **32 bytes**", d)
         self.assertIn("`struct sim_lidar_reading`, **24 bytes**", d)
+        self.assertIn("`struct sim_ctl_arm`, **24 bytes**", d)
+
+    def test_arm_table_offsets_and_sizes(self):
+        rows = table_rows("## Control: `/dev/sim/ctl`")
+        self.assertEqual(len(rows), 6)
+        for off, size, _type, field, _rule in rows:
+            name = "arm." + field.strip("`")
+            self.assertEqual(self.fields[name], (int(off), int(size)), name)
+
+    def test_log_constants_in_header_and_doc(self):
+        self.assertEqual(self.sizes["const log_max_bytes"], 256)
+        self.assertEqual(self.sizes["const log_pending_max"], 32)
+        self.assertEqual(self.sizes["const log_latency_max"], 100)
+        d = doc()
+        self.assertIn("**`write()` of 1 .. 256 bytes** (`SIM_LOG_MAX_BYTES`)", d)
+        self.assertIn("**At most 32 writes wait for their reply at once** (`SIM_LOG_PENDING_MAX`)", d)
+        self.assertIn("100, `SIM_LOG_LATENCY_MAX`", d)
 
     def test_command_table_offsets_and_sizes(self):
         rows = table_rows("## The command")
@@ -160,6 +183,42 @@ class TestConstantsMatchDoc(unittest.TestCase):
         self.assertIn("`write()` on a read-only fd →\n  `EBADF`", d)
         self.assertIn("`read()` with fewer than 24 bytes → `EMSGSIZE`", d)
 
+    def test_log_and_ctl_paths_and_magic(self):
+        d = doc()
+        self.assertEqual(define("SIM_LOG_PATH", LOG_HEADER), '"/dev/sim/log"')
+        self.assertEqual(define("SIM_CTL_PATH", CTL_HEADER), '"/dev/sim/ctl"')
+        self.assertEqual(define("SIM_CTL_MAGIC", CTL_HEADER), "0x4353")
+        self.assertIn("`0x4353` (`SIM_CTL_MAGIC`)", d)
+        self.assertEqual(define("SIM_CTL_VERSION", CTL_HEADER), "1")
+        self.assertIn("`1` (`SIM_CTL_VERSION`)", d)
+        self.assertIn("## Log: `/dev/sim/log`", d)
+        self.assertIn("This document is contract version 3.", d)
+
+    def test_log_outcome_values(self):
+        outcomes = enum_values("SIM_LOG_", LOG_HEADER)
+        rows = table_rows("## Log: `/dev/sim/log`")
+        self.assertEqual({r[1].strip("`").upper(): int(r[0]) for r in rows},
+                         {k: outcomes[k] for k in ("REPLIED", "LOST", "UNBLOCKED", "CLOSED", "END")})
+        self.assertEqual(outcomes["PENDING"], 0)
+
+    def test_fault_values(self):
+        faults = enum_values("SIM_FAULT_", CTL_HEADER)
+        self.assertEqual(faults, {"F2": 2, "F3": 3})
+        self.assertIn("2 (F2, SIGKILL) or 3 (F3, SIGSTOP) (`enum sim_fault`)", doc())
+
+    def test_log_and_ctl_errors_in_doc(self):
+        d = doc()
+        for s in ("an open with read access (`O_RDONLY` or `O_RDWR`) → `EPERM`", "a write of 0 bytes → `EINVAL`",
+                  "a write of more than 256 bytes → `EMSGSIZE`", "more than 32 waiting\n  writes → `EAGAIN`",
+                  "a second arm → `EBUSY`", "a write that is not exactly 24 bytes → `EMSGSIZE`",
+                  "The first open with write access wins for the life of simd"):
+            self.assertIn(s, d)
+
+    def test_new_headers_use_no_deprecated_qnx_macro(self):
+        """Scope 8 (R50, Manifests page): __QNXNTO__ is deprecated; new contract headers don't use it."""
+        for path in (LOG_HEADER, CTL_HEADER):
+            self.assertNotIn("__QNXNTO__", header(path), path)
+
     def test_state_values(self):
         states = enum_values("SIM_MOTOR_")
         rows = table_rows("## States")
@@ -196,7 +255,7 @@ class TestConstantsMatchDoc(unittest.TestCase):
 
     def test_doc_names_every_contract_ruling(self):
         d = doc()
-        for r in ("R3", "R4", "R5", "R6", "R15", "R31a", "R31c", "R32"):
+        for r in ("R3", "R4", "R5", "R6", "R15", "R31a", "R31c", "R32", "R47", "R48", "R50"):
             self.assertIn(r, d)
 
     def test_doc_links_are_qnx_8_docs_only(self):

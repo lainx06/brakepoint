@@ -1,13 +1,19 @@
-# `/dev/sim/motor` and `/dev/sim/lidar` device contract (version 2, T-02)
+# `/dev/sim/motor`, `/dev/sim/lidar`, `/dev/sim/log` and `/dev/sim/ctl` device contract (version 3, T-03a)
 
-Both devices are QNX resource managers owned by one process, `simd` (`target/sim/simd.c`), which also runs the
+All four devices are QNX resource managers owned by one process, `simd` (`target/sim/simd.c`), which also runs the
 simulated world on deterministic ticks (`docs/scenario-format.md`) and records the plant trace
-(`docs/trace-format.md`). Any controller that follows this contract can drive the motor and read the lidar. The C
-definitions are in `target/include/sim_motor.h` and `target/include/sim_lidar.h`; this file and the headers must
-agree, and `tests/host/contract_layout.c` plus `tests/host/test_contract_doc.py` check the sizes, offsets and
+(`docs/trace-format.md`). Any controller that follows this contract can drive the motor, read the lidar and write
+the log; `docs/controller-guide.md` says how. The C definitions are in `target/include/sim_motor.h`,
+`target/include/sim_lidar.h`, `target/include/sim_log.h` and `target/include/sim_ctl.h`; this file and the headers
+must agree, and `tests/host/contract_layout.c` plus `tests/host/test_contract_doc.py` check the sizes, offsets and
 constants on the host.
 
-Version 2 replaces T-01's version 1 (standalone `sim_motor`, 100 ms wall-clock lease). What changed: the lease counts
+Version 3 (T-03a) adds two devices and changes nothing in version 2's: `/dev/sim/log`, a write-only device whose
+replies are deferred by the scenario's `log_latency_ticks` (fault F5, ruling R47), and `/dev/sim/ctl`, through which
+the runner arms faults F2 and F3, which simd delivers at the stated tick (ruling R50, amending R48). The motor and the
+lidar are exactly as in version 2.
+
+Version 2 replaced T-01's version 1 (standalone `sim_motor`, 100 ms wall-clock lease). What changed: the lease counts
 ticks (R31a); status and events carry tick numbers; the status reply grew from 72 to 104 bytes and the event from 24
 to 32 bytes; a new writer's open clears the lease fields (L3); the REJECT event's `seq` rule is stated (F5); the
 lidar is new. The command itself is unchanged.
@@ -16,13 +22,16 @@ Rulings written into this contract: R3 (dup/fork limitation), R4 (events devctl)
 EXPIRED), R15 (expired writer keeps the slot), recorded in `docs/evidence/T-01/plan.md`; R31a-R31d (ticks, one
 process, fixed priority, integer physics) in `docs/tasks/T-02.md`; R32 (L3, lidar errors, replay mode, versions) and
 R33 (one-shot tick timer, cmd and v named apart, lidar ranges, channel flags, lease fields) in
-`docs/evidence/T-02/plan.md`. R10 (the 5 ms expiry check) no longer applies: the tick does the lease check.
+`docs/evidence/T-02/plan.md`; R47 (the slow log is a deferred reply), R48 (faults recorded by simd) in
+`docs/tasks/T-03a.md`, and R50 (F2/F3 armed by the runner, delivered by simd) in `docs/evidence/T-03a/plan.md`.
+R10 (the 5 ms expiry check) no longer applies: the tick does the lease check.
 
 ## Byte order, layout and versions
 - Every multi-byte field is **little-endian** (the target is x86_64; the headers refuse to compile otherwise).
 - No struct has padding; sizes and offsets are checked at compile time with `_Static_assert`.
 - Each struct carries its own layout version (R32 Q16): the command `version` is still `1`; the status and events
-  replies have `struct_version` `2`; the lidar reading has `version` `1`. This document is contract version 2.
+  replies have `struct_version` `2`; the lidar reading has `version` `1`; the control device's arm command has
+  `version` `1`. This document is contract version 3.
 
 ## Ticks
 Simulation time is a tick count (R31a). One tick is nominally 10 ms (`SIM_TICK_NS`), driven by a `CLOCK_MONOTONIC`
@@ -118,7 +127,7 @@ and EXPIRED (R33k); in IDLE they are 0, and in DISCONNECTED they are left over f
   writer killed with SIGKILL) are the tests that show the disconnect handling works.
 - **A stopped simd** (for example by `SIGSTOP`) handles no tick: the plant doesn't move and the lease doesn't count,
   so simulation time stretches. The trace shows a STALL line (`docs/trace-format.md`). Whether a controller can stop
-  simd is decided in T-03 (restricted security type).
+  simd is decided in T-03b (restricted security type).
 
 ## Behaviour after EXPIRED (R6, R15)
 - EXPIRED **latches** for that connection. Every command on it is rejected with `ETIMEDOUT` (reason EXPIRED,
@@ -216,6 +225,72 @@ A read-only device. Any number of readers. Reads never change the plant, the mot
   offset is ignored and there is no end of file: every read returns the current reading. An unknown `devctl` →
   `ENOTTY`.
 
+## Log: `/dev/sim/log`
+A write-only device that stands for slow storage (fault F5, ruling R47). Any number of connections. Constants in
+`target/include/sim_log.h`.
+
+- **`write()` of 1 .. 256 bytes** (`SIM_LOG_MAX_BYTES`) is accepted during tick a, and simd replies with the byte
+  count at the start of tick a + L, where L is the scenario's `log_latency_ticks` (`docs/scenario-format.md`, 0 ..
+  100, `SIM_LOG_LATENCY_MAX`). With L = 0 the reply is sent from the write handler itself, during tick a. The writer
+  is blocked until the reply; simd is not: the write handler stores the receive id and returns without replying
+  (`_RESMGR_NOREPLY`), and simd's single dispatch thread goes on handling ticks and other clients (R31b). Latency is
+  counted in ticks (R31a); wall time decides nothing.
+- **The bytes are never read or kept.** The trace records the count only (a LOG line), so nothing a controller writes
+  reaches simd's output.
+- **Who decides and who records:** the core rule says when a write is due (tick >= accept tick + L); simd sends the
+  reply and then reports what happened, and the LOG record is made from that report.
+- **At most 32 writes wait for their reply at once** (`SIM_LOG_PENDING_MAX`); a write beyond that gets `EAGAIN` and
+  is not recorded.
+- **Outcomes** (`enum sim_log_outcome`; the LOG line's outcome, `docs/trace-format.md`):
+
+| Value | Outcome | When | The writer's `write()` returns |
+|---|---|---|---|
+| 1 | `replied` | the reply at the due tick a + L was sent | the byte count |
+| 2 | `lost` | the reply at the due tick failed (`ESRCH`: the writer was already gone) | (nothing: gone) |
+| 3 | `unblocked` | the writer asked to stop waiting (a signal), before the due tick | -1, `EINTR` |
+| 4 | `closed` | the writer's file descriptor was closed while it waited, before the due tick | -1, `EBADF` |
+| 5 | `end` | still waiting when the run ended | -1, `EIO` (sent after the last tick; not recorded, R33d) |
+
+- **Unblock and close** (the resource-manager guide's pattern, pages below): the channel has `_NTO_CHF_UNBLOCK`, so a
+  waiting writer that receives a signal stays REPLY-blocked until simd replies; the resource-manager library turns the
+  kernel's unblock pulse into an unblock message, and simd's unblock handler looks the writer's receive id up in its
+  table of waiting writes, replies `EINTR` and frees the slot. A close of the descriptor (`io_close_dup`) replies
+  `EBADF` to every write waiting on that connection. **A writer killed while blocked** is therefore expected to show
+  `unblocked` (the signal's unblock comes first); either outcome frees its slot and is recorded.
+- **Errors:** an open with read access (`O_RDONLY` or `O_RDWR`) → `EPERM`; `read()` on a write-only fd → `EBADF`
+  (iofunc layer); a write of 0 bytes → `EINVAL`; a write of more than 256 bytes → `EMSGSIZE`; more than 32 waiting
+  writes → `EAGAIN`; a non-default xtype → `ENOSYS`; any `devctl` → `ENOTTY`. None of these is recorded.
+- **Replay mode** (`simd --replay`): every open gets `EBUSY`; the accept log's LOG entries stand in for the writes.
+
+## Control: `/dev/sim/ctl`
+The runner's fault arm (ruling R50, amending R48): faults F2 and F3 are **armed by the runner and delivered by simd
+at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
+
+- **Only the runner opens it.** The first open with write access wins for the life of simd, and every later open
+  gets `EBUSY`, even after the first one closed. An open without write access → `EPERM`. The runner opens it
+  close-on-exec before it starts the controller, so the controller neither inherits it nor can open it.
+- **One arm per run.** The runner writes one `struct sim_ctl_arm`, **24 bytes**:
+
+| Offset | Size | Type | Field | Rule |
+|---|---|---|---|---|
+| 0 | 2 | `uint16_t` | `magic` | `0x4353` (`SIM_CTL_MAGIC`) |
+| 2 | 2 | `uint16_t` | `version` | `1` (`SIM_CTL_VERSION`) |
+| 4 | 4 | `uint32_t` | `fault` | 2 (F2, SIGKILL) or 3 (F3, SIGSTOP) (`enum sim_fault`) |
+| 8 | 8 | `uint64_t` | `at_tick` | the current tick < `at_tick` < `ticks_total` |
+| 16 | 4 | `int32_t` | `pgid` | the controller's process group: > 1 and not simd's own |
+| 20 | 4 | `uint32_t` | `reserved` | 0 |
+
+- **Delivery:** at the start of tick `at_tick`, right after that tick's rules and before any message of the tick is
+  handled, simd sends SIGKILL (F2) or SIGSTOP (F3) to every process in group `pgid` (`kill(-pgid, sig)`, which does
+  not block) and records `FAULT <at_tick> F2|F3 signal=... pgid=... sent=1`, or `sent=0` if the call failed. F3 is
+  never resumed (no SIGCONT). The arm itself is not a plant event and is not in the trace (the runner records it).
+- **Errors:** a write that is not exactly 24 bytes → `EMSGSIZE`; magic or version wrong → `EPROTO`; `fault` not 2 or
+  3, `reserved` not 0, `pgid` not > 1 or simd's own group, or `at_tick` not after the current tick and before
+  `ticks_total` → `EINVAL`; a second arm → `EBUSY`; `read()` → `ENOSYS`; any `devctl` → `ENOTTY`; replay mode: every
+  open → `EBUSY`.
+- Not protected by a security policy in contract version 3 (T-03b adds that); within it the guard is "first open
+  wins".
+
 ## QNX 8.0 documentation relied on
 - [resmgr_attach()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html)
 - [ChannelCreate()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/channelcreate.html)
@@ -229,3 +304,14 @@ A read-only device. Any number of readers. Reads never change the plant, the mot
 - [SchedGet()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/schedget.html)
   (`sched_curpriority`, the priority a thread is running at)
 - [sched_param](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/s/sched_param.html)
+- [MsgReply()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgreply.html)
+  (no blocking state; replies in any order; `ESRCH` when the thread is no longer REPLY-blocked)
+- [MsgError()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgerror.html)
+  (the client's `MsgSend()` returns -1 with errno set to the error)
+- [Handling client unblocking due to signals or timeouts](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/signals_HANDLING_UNBLOCKING.html)
+  (the unblock message, the table of blocked rcvids, `MsgError()` with EINTR, `_RESMGR_NOREPLY`)
+- [Unblocking if someone closes a file descriptor](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_unblocking.html)
+  (`io_close_dup()`, matching by `scoid` and `coid`, `MsgError()` with `EBADF`)
+- [iofunc_unblock_default()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_unblock_default.html)
+- [kill()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/k/kill.html)
+  (a pid below -1 signals a process group; the call doesn't block)

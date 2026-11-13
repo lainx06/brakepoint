@@ -1,5 +1,6 @@
 /*
- * Host check of the device contract's wire layout (target/include/sim_motor.h, target/include/sim_lidar.h). The
+ * Host check of the device contract's wire layout (target/include/sim_motor.h, sim_lidar.h, and since contract
+ * version 3 (T-03a) sim_ctl.h and sim_log.h). The
  * headers' _Static_asserts already fail the build on a size or offset change; this program also prints every
  * field's offset and size so tests/host/test_contract_doc.py can compare them with docs/device-contract.md.
  * Output lines: "<struct>.<field> <offset> <size>" and "sizeof <struct> <size>".
@@ -7,7 +8,9 @@
 #include <stddef.h>
 #include <stdio.h>
 
+#include "sim_ctl.h"
 #include "sim_lidar.h"
+#include "sim_log.h"
 #include "sim_motor.h"
 
 #define F(s, tag, f) printf("%s.%s %zu %zu\n", tag, #f, offsetof(struct s, f), sizeof(((struct s *)0)->f))
@@ -51,10 +54,20 @@ int main(void)
     F(sim_lidar_reading, "lidar", measured_tick);
     F(sim_lidar_reading, "lidar", range_mm);
     F(sim_lidar_reading, "lidar", reserved);
+    F(sim_ctl_arm, "arm", magic);
+    F(sim_ctl_arm, "arm", version);
+    F(sim_ctl_arm, "arm", fault);
+    F(sim_ctl_arm, "arm", at_tick);
+    F(sim_ctl_arm, "arm", pgid);
+    F(sim_ctl_arm, "arm", reserved);
     printf("sizeof cmd %zu\n", sizeof(struct sim_motor_cmd));
     printf("sizeof status %zu\n", sizeof(struct sim_motor_status));
     printf("sizeof event %zu\n", sizeof(struct sim_motor_event));
     printf("sizeof events %zu\n", sizeof(struct sim_motor_events));
     printf("sizeof lidar %zu\n", sizeof(struct sim_lidar_reading));
+    printf("sizeof arm %zu\n", sizeof(struct sim_ctl_arm));
+    printf("const log_max_bytes %u\n", SIM_LOG_MAX_BYTES);
+    printf("const log_pending_max %u\n", SIM_LOG_PENDING_MAX);
+    printf("const log_latency_max %u\n", SIM_LOG_LATENCY_MAX);
     return 0;
 }
