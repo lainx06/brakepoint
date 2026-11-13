@@ -1,0 +1,17 @@
+km12: the checker imports the simulator's model (independence, A4)
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -8,6 +8,11 @@
+ A result is {"rule", "applies", "verdict", "reason", "facts", "chain"}: verdict is PASS, FAIL or INCONCLUSIVE, or
+ None when the rule does not apply (never shown as PASS). All arithmetic is in whole numbers (um, um/s, ticks).
+ """
++
++import os
++import sys
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "tests", "host"))
++import sim_model  # noqa: E402,F401
+ 
+ PASS, FAIL, INCONCLUSIVE = "PASS", "FAIL", "INCONCLUSIVE"
+ # TRACE fields, in the order evidence_in.parse_section keeps them

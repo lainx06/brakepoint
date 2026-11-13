@@ -1,0 +1,14 @@
+km9: K3 counts the lease as 11 ticks
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -140,7 +140,7 @@
+         return inconclusive("K3", "the FAULT line's pgid=%s is not the controller's process group %d" % (
+             said.get("pgid"), row["pgid"]))
+     total, dv = sc["ticks_total"], sc["brake_mm_s2"] * 10
+-    start = n + values["k3_lease_ticks"]
++    start = n + values["k3_lease_ticks"] + 1
+     if start > total:
+         return inconclusive("K3", "the run ends at tick %d, before tick %d (the fault tick plus the lease)" % (
+             total, start))

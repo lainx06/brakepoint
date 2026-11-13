@@ -1,0 +1,14 @@
+km1: K1 never fails: a contact is ignored
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -79,7 +79,7 @@
+                                 said, [c[0] for c in row["contacts"]] or "none",
+                                 "none" if flagged is None else flagged, "" if flags_hold else " and do not hold",
+                                 row["summary"].get("contact")))
+-    if own is None:
++    if own is None or True:
+         return passed("K1", {"contact_tick": None})
+     return failed("K1", {"contact_tick": own, "x_um": trace[own][X], "person_um": p, "v_um_s": trace[own][V]},
+                   evidence_chain(row, own, first_report(row)))

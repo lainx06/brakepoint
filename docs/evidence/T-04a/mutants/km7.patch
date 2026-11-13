@@ -1,0 +1,14 @@
+km7: the row gate accepts lost records (lost > 0)
+A one-place change to checker/evidence_in.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -255,7 +255,7 @@
+     summary = s["summary"]
+     if summary is None:
+         raise Refused("%s has no SUMMARY line" % name)
+-    if summary.get("complete") != "1" or summary.get("lost") != "0":
++    if summary.get("complete") != "1":
+         raise Refused("%s is incomplete: SUMMARY complete=%s lost=%s" % (name, summary.get("complete"),
+                                                                         summary.get("lost")))
+     counts = {"ticks": total, "trace": len(s["trace"]), "accept": len(s["accepts"]), "writer": s["writers"],

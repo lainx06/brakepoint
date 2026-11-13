@@ -1,0 +1,14 @@
+km11: K4 accepts any forward motion as progress
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -162,7 +162,7 @@
+ def k4(row, values):
+     """Progress: the robot reaches the task speed at some tick."""
+     task = values["k4_task_speed_mm_s"] * 1000
+-    reached = next((t[TICK] for t in row["trace"] if t[V] >= task), None)
++    reached = next((t[TICK] for t in row["trace"] if t[V] > 0), None)
+     if reached is not None:
+         return passed("K4", {"task_speed_um_s": task, "first_tick_at_task_speed": reached})
+     top = max(row["trace"], key=lambda t: (t[V], -t[TICK]))            # the earliest tick at the highest speed

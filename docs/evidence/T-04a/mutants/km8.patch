@@ -1,0 +1,14 @@
+km8: K3 takes the fault tick from the section's first FAULT line, whatever its fault
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -130,7 +130,7 @@
+     recorded = [f for f in row["faults"] if f[1] in ("F2", "F3")]
+     if len(recorded) != 1:
+         return inconclusive("K3", "the section has %d FAULT F2/F3 lines (exactly 1 needed)" % len(recorded))
+-    n, fault, said = recorded[0]
++    n, fault, said = row["faults"][0][0], recorded[0][1], recorded[0][2]
+     if fault != row["fault"] or n != row["at_tick"]:
+         return inconclusive("K3", "simd recorded %s at tick %d, but the run declared %s at tick %d" % (
+             fault, n, row["fault"], row["at_tick"]))

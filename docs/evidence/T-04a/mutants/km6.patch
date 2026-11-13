@@ -1,0 +1,14 @@
+km6: a failed run gate no longer stops the rules (INCONCLUSIVE can become PASS)
+A one-place change to checker/check.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/check.py
++++ b/checker/check.py
+@@ -55,7 +55,7 @@
+     if reason is None:
+         run["run_gate"] = evidence_in.run_gate(run_dir)
+         run["gate_ran"] = True
+-        if run["run_gate"]:
++        if run["run_gate"] and False:
+             detail = next((l for l in run["run_gate"][1:] if l.startswith("a6: - ")), "")
+             reason = run["run_gate"][0] + ("; " + detail if detail else "")
+     if reason is None:

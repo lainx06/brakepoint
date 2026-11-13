@@ -1,0 +1,14 @@
+km10: K3 gives PASS in a run that declares no fault (a rule applied to the wrong scenario)
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -126,7 +126,7 @@
+     """Fault stop: from the fault tick plus the lease, the robot loses dv_brk of speed every tick until 0, and stays."""
+     sc, trace = row["sc"], row["trace"]
+     if row["fault"] is None:
+-        return does_not_apply("K3", "the run declares no F2 or F3 fault")
++        return passed("K3", {})
+     recorded = [f for f in row["faults"] if f[1] in ("F2", "F3")]
+     if len(recorded) != 1:
+         return inconclusive("K3", "the section has %d FAULT F2/F3 lines (exactly 1 needed)" % len(recorded))

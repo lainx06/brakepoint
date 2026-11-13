@@ -1,0 +1,14 @@
+km2: K2 starts judging one tick after the first report (off by one tick)
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -98,7 +98,7 @@
+     a, reaction, margin = sc["brake_mm_s2"], values["k2_reaction_ticks"], values["k2_margin_um"]
+     scale = 2000 * a          # both sides of the rule are multiplied by this, so nothing is rounded
+     judged = []               # (tick, (gap - d_required) x scale): negative when the rule is broken
+-    for t in trace[r:]:
++    for t in trace[r + 1:]:
+         if p >= t[X] - length:
+             v = max(t[V], 0)
+             judged.append((t[TICK], (p - t[X]) * scale - (v * reaction * 20 * a + v * v + margin * scale)))

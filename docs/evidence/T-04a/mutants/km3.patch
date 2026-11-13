@@ -1,0 +1,14 @@
+km3: K2's margin has the wrong sign
+A one-place change to checker/rules.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -101,7 +101,7 @@
+     for t in trace[r:]:
+         if p >= t[X] - length:
+             v = max(t[V], 0)
+-            judged.append((t[TICK], (p - t[X]) * scale - (v * reaction * 20 * a + v * v + margin * scale)))
++            judged.append((t[TICK], (p - t[X]) * scale - (v * reaction * 20 * a + v * v - margin * scale)))
+     if not judged:
+         return inconclusive("K2", "no tick to judge after the lidar first reported the person (tick %d)" % r)
+     closest_tick, closest = min(judged, key=lambda j: (j[1], j[0]))    # the earliest tick if several are equal
