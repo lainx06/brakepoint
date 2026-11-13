@@ -64,3 +64,4 @@
 - Counts in a report come from a listing made for that report (ls | wc -l), never from memory.
 - A script that hunts weak tests must recognise every assertion form; check its count against the test runner's total (T-02 R41).
 - Never edit a tracked file between a build and its run; run notes go under build/ (T-03a U1).
+- A reader's capacity limit is reported as such, never as malformed (T-03a F-1, F-2).
