@@ -1,0 +1,13 @@
+gm3: the gate ignores a removed row
+A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -146,7 +146,6 @@
+     for row in base["rows"]:
+         key = key_of(row)
+         if key not in current:
+-            found.append((TOWARD_PASS, "row %s is gone or renamed" % shown(key)))
+             continue
+         got = current[key]
+         if got["controller_sha256"] != row["controller_sha256"]:

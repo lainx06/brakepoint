@@ -360,7 +360,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn("no such run folder", err.getvalue())
         with open(os.path.join(cl.REPO, "checker", "check.py"), encoding="utf-8") as f:
             options = sorted(set(re.findall(r"add_argument\(\"(--[a-z-]+)\"", f.read())))
-        self.assertEqual(options, ["--out", "--rows"])                     # no option skips or redirects a gate
+        self.assertEqual(options, ["--guard", "--out", "--rows"])          # no option skips or redirects a gate
 
     def test_exit_0_and_the_matrix_on_stdout(self):
         out = io.StringIO()

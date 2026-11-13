@@ -197,5 +197,22 @@ def matrix(run):
     return obj, "\n".join(md)
 
 
+def baseline(run, run_path, run_files, guarded):
+    """The proposed verdict baseline (ruling R55): one row per controller x scenario x rule, the recorded run's files
+    and every file a verdict depends on, each with its SHA-256. The owner reviews it and commits it; the checker
+    never writes tests/baseline/."""
+    rows = []
+    for entry in run["rows"]:
+        ident = entry["identity"]
+        for r in entry["results"]:
+            rows.append({"row": entry["row"], "controller": ident["controller"] if ident else None,
+                         "controller_sha256": ident["controller_sha256"] if ident else None,
+                         "scenario": ident["scenario"] if ident else None,
+                         "fault": fault_word(ident) if ident else None,
+                         "rule": r["rule"], "applies": r["applies"], "verdict": r["verdict"]})
+    return {"format": 1, "card": "T-04a", "run": {"path": run_path, "files": run_files},
+            "rows_judged": [entry["row"] for entry in run["rows"]], "guarded": guarded, "rows": rows}
+
+
 def dump(obj):
     return json.dumps(obj, indent=2, sort_keys=True) + "\n"

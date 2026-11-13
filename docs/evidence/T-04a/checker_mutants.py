@@ -75,7 +75,8 @@ def own_message(out, test):
     m = re.search(r"^(?:FAIL|ERROR): %s \(%s\.%s\.%s\).*?\n-{20,}\n(.*?)(?=\n={20,}|\n-{20,}\nRan )" % (
         name, mod, cls, name), out, re.M | re.S)
     lines = [l for l in (m.group(1).strip().split("\n") if m else []) if l.strip()]
-    return (lines[-1].strip() if lines else "(no message found)")[:160]
+    named = [l for l in lines if re.match(r"^\w+(?:Error|Exception)\b", l)]   # the exception line, not a diff's tail
+    return ((named or lines or ["(no message found)"])[0 if named else -1].strip())[:160]
 
 
 def one(name):

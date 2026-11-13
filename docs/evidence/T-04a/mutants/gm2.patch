@@ -1,0 +1,14 @@
+gm2: the gate ignores a changed thresholds file
+A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -98,7 +98,7 @@
+     for path in REQUIRED:
+         if path not in guarded:
+             found.append((TOWARD_PASS, "the baseline does not guard %s" % path))
+-    for path, want in sorted(guarded.items()):
++    for path, want in sorted(i for i in guarded.items() if i[0] != "checker/thresholds.json"):
+         got = sha_file(os.path.join(tree, path))
+         if got != want:
+             found.append((TOWARD_PASS, "guarded file %s changed or is gone (baseline %s, now %s)" % (

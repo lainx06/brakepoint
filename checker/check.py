@@ -4,6 +4,12 @@
   check.py matrix RUN_DIR --rows C1,C2,... [--out DIR]
       Judges the named rows of the lab run folder RUN_DIR by the rules K1-K4 (docs/checker-rules.md) and prints the
       verdict matrix. With --out, also writes <row>.md and <row>.json for every row, and matrix.md and matrix.json.
+  check.py baseline RUN_DIR --rows C1,C2,... [--guard PATH ...]
+      Judges the same way and prints a proposed verdict baseline as JSON (ruling R55): every row x rule, and the
+      SHA-256 of every file of the run, of the checker's own files, of the run gate's program, of the rules document
+      and of the fixtures the rows ran. Each --guard PATH (inside the repository) adds one more file to guard; the
+      baseline gate says which ones it requires. It writes nothing: the owner reviews the output and commits
+      tests/baseline/verdicts.json. RUN_DIR must be inside the repository.
 
 Verdicts are PASS, FAIL or INCONCLUSIVE; a rule that has nothing to judge is reported as "does not apply". Missing or
 incomplete evidence is INCONCLUSIVE, never PASS: the run gate, the row gate and each rule's inputs are checked first
@@ -28,6 +34,8 @@ import rules  # noqa: E402
 REPO = os.path.dirname(HERE)
 CHECKER_FILES = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
                  "host/evidence.py")
+# the files the checker itself knows a verdict depends on; the run gate's program and the rows' fixtures are added
+GUARDED_FILES = CHECKER_FILES + ("checker/thresholds.json", "docs/checker-rules.md")
 LABEL_RE = re.compile(r"[A-Za-z0-9-]{1,24}")
 
 
@@ -38,8 +46,12 @@ def blocked(reason):
 
 
 def file_sha(path):
-    with open(os.path.join(REPO, path), "rb") as f:
-        return evidence_in.sha256(f.read())
+    """The SHA-256 of a file of this repository, or None if it cannot be read."""
+    try:
+        with open(os.path.join(REPO, path), "rb") as f:
+            return evidence_in.sha256(f.read())
+    except OSError:
+        return None
 
 
 def judge_run(run_dir, labels, fixtures_dir=evidence_in.FIXTURES):
@@ -112,9 +124,30 @@ def main(argv):
     m.add_argument("run_dir")
     m.add_argument("--rows", required=True, type=parse_rows)
     m.add_argument("--out")
+    b = sub.add_parser("baseline", help="judge the named rows and print a proposed verdict baseline (JSON)")
+    b.add_argument("run_dir")
+    b.add_argument("--rows", required=True, type=parse_rows)
+    b.add_argument("--guard", action="append", default=[])
     a = ap.parse_args(argv)
     if not os.path.isdir(a.run_dir):
         ap.error("no such run folder: %s" % a.run_dir)
+    if a.command == "baseline":
+        inside = os.path.relpath(os.path.realpath(a.run_dir), REPO)
+        if inside.split(os.sep)[0] == os.pardir:
+            ap.error("the run folder of a baseline must be inside the repository")
+        extra = [os.path.relpath(os.path.realpath(os.path.join(REPO, g)), REPO) for g in a.guard]
+        if any(os.path.isabs(g) or e.split(os.sep)[0] == os.pardir for g, e in zip(a.guard, extra)):
+            ap.error("--guard takes paths inside the repository, relative to its root")
+        run = judge_run(a.run_dir, a.rows)
+        gate_program = os.path.relpath(evidence_in.RUN_GATE, REPO)
+        guarded = {p.replace(os.sep, "/"): file_sha(p) for p in GUARDED_FILES + (gate_program,) + tuple(extra)}
+        for entry in run["rows"]:
+            if entry["identity"] is not None:
+                path = "target/tests/fixtures/" + entry["identity"]["scenario"]
+                guarded[path] = file_sha(path)
+        run_files = {n: file_sha(os.path.join(inside, n)) for n in sorted(os.listdir(a.run_dir))}
+        sys.stdout.write(report.dump(report.baseline(run, inside.replace(os.sep, "/"), run_files, guarded)))
+        return 3 if run["errors"] else 0
     run = judge_run(a.run_dir, a.rows)
     matrix_obj, matrix_md = report.matrix(run)
     files = {"matrix.json": report.dump(matrix_obj), "matrix.md": matrix_md}

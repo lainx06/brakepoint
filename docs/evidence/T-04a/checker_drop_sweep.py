@@ -9,7 +9,9 @@ A verdict-producing statement is one that produces a verdict, a reason or an INC
                            `return failed(...)`;
   checker/check.py         every statement that blocks a row or a rule (`reason = ...`, `entry["results"] =
                            blocked(...)`, `entry["results"].append(rules.inconclusive(...))`) or counts a checker
-                           error (`run["errors"] += 1`).
+                           error (`run["errors"] += 1`);
+  host/baseline_gate.py    every finding (`found.append((...))`) and the two failing exits of main (`return 1`,
+                           `return 3`).
 Each is replaced by `pass` (or emptied), one at a time, in a clone of HEAD, and the checker's tests
 (tests/host/test_checker_*.py) run against it. A drop that leaves every test passing is a SURVIVOR: no test asserts
 that statement's own verdict or reason.
@@ -18,7 +20,7 @@ Two counts are checked (CLAUDE.md lesson T-02 R41): the statements found by pars
 made with regular expressions over the source lines, and the tests run are printed for comparison with the test
 runner's total.
 
-The script refuses to run if checker/ or tests/host/ differ from HEAD.
+The script refuses to run if checker/, host/ or tests/host/ differ from HEAD.
 
 Usage: checker_drop_sweep.py [--only FILE:LINE ...] [--jobs N]
 Prints one line per statement (KILLED by <n tests> / SURVIVED) and a summary; exit 0 only if every drop was killed.
@@ -36,7 +38,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-FILES = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py")
+FILES = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "host/baseline_gate.py")
 RESULTS = ("does_not_apply", "inconclusive", "passed", "failed")
 # the separate listing: one regular expression per kind of statement, counted over source lines
 LISTING = {
@@ -44,6 +46,7 @@ LISTING = {
     "checker/rules.py": [r"^\s+return (?:%s)\(" % "|".join(RESULTS)],
     "checker/check.py": [r"^\s+reason = (?:str\(e\)|run\[)", r"^\s+entry\[\"results\"\] = blocked\(",
                          r"^\s+entry\[\"results\"\]\.append\(rules\.inconclusive\($", r"^\s+run\[\"errors\"\] \+= 1"],
+    "host/baseline_gate.py": [r"^\s+found\.append\(\(", r"^        return [13]$"],
 }
 FAILED_RE = re.compile(r"^(?:FAIL|ERROR): (\w+) \((\w+)\.(\w+)\.\w+\)", re.M)
 
@@ -52,7 +55,7 @@ def call_name(node):
     return node.func.id if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) else None
 
 
-def replacement(node, function):
+def replacement(node, function, path):
     """What the statement is replaced by ("pass" or an emptied return), or None if it is not verdict-producing."""
     if isinstance(node, ast.Raise) and call_name(node.exc) == "Refused":
         return "pass"
@@ -69,6 +72,11 @@ def replacement(node, function):
         return "pass"
     if isinstance(node, ast.AugAssign) and ast.unparse(node.target) == "run['errors']":
         return "pass"
+    if isinstance(node, ast.Expr) and ast.unparse(node).startswith("found.append(("):
+        return "pass"
+    if isinstance(node, ast.Return) and function == "main" and path == "host/baseline_gate.py" and \
+            isinstance(node.value, ast.Constant) and node.value.value in (1, 3):
+        return "pass"
     return None
 
 
@@ -79,7 +87,7 @@ def statements(path):
     tree = ast.parse(src)
     for fn in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)):
         for node in ast.walk(fn):
-            new = replacement(node, fn.name) if isinstance(node, ast.stmt) else None
+            new = replacement(node, fn.name, path) if isinstance(node, ast.stmt) else None
             if new:
                 found[node.lineno] = (node.lineno, node.end_lineno, node.col_offset, new)
     return src, sorted(found.values())

@@ -1,0 +1,14 @@
+gm1: the gate accepts FAIL -> INCONCLUSIVE (not counted as toward PASS)
+A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -34,7 +34,7 @@
+ import subprocess
+ import sys
+ 
+-RANK = {"FAIL": 0, "INCONCLUSIVE": 1, "PASS": 2}
++RANK = {"FAIL": 0, "INCONCLUSIVE": 0, "PASS": 2}
+ GATE_PATH = "host/baseline_gate.py"
+ REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
+             "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
