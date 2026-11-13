@@ -103,7 +103,8 @@ The demo shows swapping controller binaries with **no lab changes**.
 must PASS every core fault, and one deliberately broken controller per core fault (labelled as a deliberate mutation)
 must FAIL that fault. Some faults are handled by the lab's own devices (for example, the motor's command lease stops the
 robot in F2/F3 whatever the controller does). For those, the calibration is the lab's own mutants (the m-series), and
-the table says so rather than inventing a controller bug. The T-03 card fixes the list. The table appears in the
+the table says so rather than inventing a controller bug. T-03a fixes the first list: `buggy-fast` for F1, `logblock`
+(a blocking log write in the control loop) for F5, m1 for F2/F3; T-03b adds F4's. The table appears in the
 report card (V4) as "the lab checks itself", and the committed expected results are compared after every change.
 
 ### The AI scene (honest version)
@@ -163,12 +164,12 @@ and rogue-access faults; 120-145 s the agent's fix and the green PASS; 145-165 s
 | `lab` CLI + dashboard | Host (Linux/WSL) | `lab run <controller> <scenario>`; report (Markdown + JSON), replay (2D aisle view + timeline), report card |
 
 QNX-specific features (each confirmed on the target before relying on it): resource managers (`resmgr_attach`,
-`iofunc`; **`secpol_resmgr_attach()` from T-03**, as QNX's 8.0 docs recommend for drivers), native message passing
+`iofunc`; **`secpol_resmgr_attach()` from T-03b**, as QNX's 8.0 docs recommend for drivers), native message passing
 and pulses, fixed-priority channels, disconnect handling and `procmgr_event_notify`, security types and policies
 (compiled at image build, processes launched under a type), `tracelogger` with the instrumented kernel,
 `SCHED_FIFO` priorities.
 
-**Isolation (R35; a T-03 requirement):** the code under test never grades itself or touches its own evidence. The
+**Isolation (R35; a T-03b requirement):** the code under test never grades itself or touches its own evidence. The
 controller runs under a restricted security type and cannot write the fixtures, `simd`'s trace files or the output
 folder (today `/data/crashlab/out` is writable by any process, which is acceptable only while no controller exists).
 Every run boots a fresh copy of the image (QEMU `snapshot=on`) under a hard timeout, and QEMU is stopped through its own
@@ -201,9 +202,10 @@ senders. Without a security policy, `secpol_resmgr_attach()` behaves like `resmg
 | Dates | Goal | Checkpoint |
 |---|---|---|
 | Nov 9-11 | T-01, T-01b: QNX in QEMU, feature checks, motor with command expiry, evidence chain hardened | Done |
-| Nov 12-15 | T-02: `simd` physics on ticks, motor v2, lidar, replay | Codex round at card end |
-| Nov 16-20 | T-03: runner, `/dev/sim/log`, F1-F5, controllers, `secpol_resmgr_attach()`, controller isolation, baseline gate | F1-F5 PASS/FAIL correctly on reference and buggy-fast; Codex round |
-| Nov 21-26 | T-04: checker, report, evidence summary (V7), AI scene recorded | Full core suite end to end; Gemini plan review; Codex round; **gate for the conditional features** |
+| Nov 12-13 | T-02: `simd` physics on ticks, motor v2, lidar, replay | Done (pushed `bb1ff12`; two Codex rounds) |
+| Nov 13-18 | T-03a: runner, `/dev/sim/log`, F1-F3 and F5, controllers `reference`, `buggy-fast`, `logblock`, calibration matrix | Matrix C1-C8 holds on QNX (R46-R49) |
+| Nov 18-21 | T-03b: F4, security policy, `secpol_resmgr_attach()`, controller isolation (incl. T-02's B-T02-02) | Codex round |
+| Nov 21-26 | T-04: checker, verdicts, baseline gate (moved from T-03, R46), report, evidence summary (V7), AI scene recorded | Full core suite end to end; Gemini plan review; Codex round; **gate for the conditional features** |
 | Nov 26-Dec 2 | Visible results: replay + overlay (V3), trace link (V2), report card (V4), System Profiler capture (V1, V10); conditional fuzzer and sweep if the gate passed | Gate A by Nov 29 |
 | Dec 1-5 | README (V8), codelab (V9), `verify.sh` (V5), judge bundle (V6) | Claims review Dec 6; **feature freeze Dec 6** |
 | Dec 7-12 | Film, edit, final checks | Gate B Dec 10 |
@@ -228,5 +230,5 @@ F1-F5, running on QNX 8.0.
 - Which coding agent and model for the AI scene (recorded honestly either way).
 - Is QNX System Profiler (Momentics IDE) in the installed SDP, and how does the `.kev` file leave the target (needs a
   reviewed evidence-chain change)? UNVERIFIED.
-- Is `__QNXNTO__` deprecated in QNX 8.0 in favour of `__QNX__` (a deep-research claim)? UNVERIFIED; check in T-03.
+- Is `__QNXNTO__` deprecated in QNX 8.0 in favour of `__QNX__` (a deep-research claim)? UNVERIFIED; check in T-03a.
 - Who the final judges are (the public list may change).
