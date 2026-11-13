@@ -142,13 +142,35 @@ def plant(lines):
             if l.startswith(("TRACE ", "CONTACT "))]
 
 
+def t03a_log(name, sc):
+    """A made-up accept log for a lab fixture: a writer opened at tick 0 commanding 2000 mm/s every 5 ticks, a LOG
+    write every 3 ticks (replied, or end near the end), and for f2 (F2) a FAULT and the writer's close at tick 250,
+    for f3 (F3) a FAULT at 250 and no command after it."""
+    lat, total = sim_model.log_latency(sc), sc["ticks_total"]
+    lines, seq = ["WRITER 0 open"], 0
+    for k in range(total):
+        if name == "f2.scn" and k == 250:
+            lines += ["FAULT 250 F2 signal=SIGKILL pgid=4242 sent=1", "WRITER 250 close"]
+        if name == "f3.scn" and k == 250:
+            lines.append("FAULT 250 F3 signal=SIGSTOP pgid=4242 sent=1")
+        stopped = (name == "f2.scn" and k >= 250) or (name == "f3.scn" and k >= 250)
+        if k % 5 == 0 and not stopped:
+            seq += 1
+            lines.append("ACCEPT %d %d 2000" % (k, seq))
+        if k % 3 == 0:
+            lines.append("LOG %d 32 replied %d" % (k, k + lat) if k + lat <= total else "LOG %d 32 end none" % k)
+    return "".join(l + "\n" for l in lines)
+
+
 class TestWallGapSweep(unittest.TestCase):
     """Codex round 2, R2-01(b) (R42): no wall clock moves a plant field. Every fixture is replayed through the working
     tree's core (sim_replay.c built against target/include) with tick gaps of 1, 2, ..., 40 ms and with 5 seeds of
     jitter (each tick's gap uniform in 1..40 ms, in 1 us steps); every TRACE field but wall_ns and every CONTACT line
     must equal the perfect-clock replay of the same input. The inputs: each simd section of the R39 acceptance run
     (its fixture, hash-checked against the SCENARIO line, and its own WRITER/ACCEPT lines), and t-motor.scn, which no
-    section uses, with an empty accept log. This sees wall-time use at these clocks only."""
+    section uses, with an empty accept log. T-03a: each lab fixture (f*.scn, l*.scn) with a made-up accept log
+    (t03a_log: a writer cruising at 2000 mm/s, LOG writes every 3 ticks, and f2/f3's fault at tick 250), so the
+    LOG and FAULT replay is swept too. This sees wall-time use at these clocks only."""
 
     @classmethod
     def setUpClass(cls):
@@ -181,6 +203,10 @@ class TestWallGapSweep(unittest.TestCase):
         with open(os.path.join(FIXTURES, "t-motor.scn"), encoding="latin-1") as f:
             ticks = int(re.search(r"(?m)^ticks_total\s*[= ]\s*(\d+)", f.read()).group(1))
         out.append(("t-motor.scn (no section)", os.path.join(FIXTURES, "t-motor.scn"), "", ticks + 1))
+        for f in sorted(os.listdir(FIXTURES)):
+            if re.fullmatch(r"[fl]\d\.scn", f):
+                sc = sim_model.parse_scenario(open(os.path.join(FIXTURES, f), encoding="ascii").read())
+                out.append((f + " (made-up log)", os.path.join(FIXTURES, f), t03a_log(f, sc), sc["ticks_total"] + 1))
         return out
 
     def clocks(self, n):
@@ -197,7 +223,7 @@ class TestWallGapSweep(unittest.TestCase):
         inputs = self.inputs()
         used = {os.path.basename(scn) for _, scn, _, _ in inputs}
         self.assertEqual(used, {f for f in os.listdir(FIXTURES) if f.endswith(".scn")})
-        self.assertEqual(len(inputs), 11)   # 10 sections and t-motor
+        self.assertEqual(len(inputs), 19)   # 10 sections, t-motor, and the 8 lab fixtures (T-03a)
         for name, scn, alog, n in inputs:
             with self.subTest(input=name):
                 log = self.path("in.log", alog)

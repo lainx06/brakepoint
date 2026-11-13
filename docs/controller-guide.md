@@ -74,7 +74,11 @@ any), waits for the scenario's last tick, then stops the controller's whole grou
 | `buggy-fast` | **a deliberate mutation** of `reference`, labelled in its source: it brakes at `v^2 / (2 x a)` only, without the reaction and margin terms, so it brakes too late |
 | `logblock` | **a deliberate mutation** of `reference`, labelled in its source: it writes its decision lines with a blocking `write()` inside the control loop, so a slow log delays its brake command |
 
-The numbers above are the proposed ones; `tests/host/test_ctrl.py` (a host model of the loops on the real core) fixes
-them before any target run, and this table states the frozen values. The lab uses these controllers to show that it
+These numbers are frozen (ruling R50 Q7). They were fixed before any target run by a host model of the loops on the
+real core (`tests/host/ctrl_model.c`, `tests/host/test_ctrl.py`; output in `docs/evidence/T-03a/host-model-sweep.txt`):
+over loop phases, 0 to 3 ticks of controller lateness at the critical moment and startup offsets of 0 to 20 ticks,
+the reference stops at least 60 mm before the person in the F1 and F5 scenarios (up to 5 ticks of lateness, 20 mm),
+while buggy-fast, and logblock with the slow log, reach the person in every case. That is a model result; the target
+rows are the evidence, in emulation, under the assumptions listed with them. The lab uses these controllers to show that it
 tells them apart by the robot's motion alone (the calibration matrix, `docs/evidence/T-03a/`). Whether any controller
 is acceptable is not decided here: verdicts come with the checker (T-04).

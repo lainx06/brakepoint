@@ -37,7 +37,19 @@ SCENARIOS = {"t-motor": dict(ticks_total=6000, person_appear_tick=None),
              "s6": dict(name="s6-stall", ticks_total=200, person_appear_tick=None),
              # B-T02-06 (R39): S2's long invalid lidar phase
              "s2-early": dict(name="s2-early", ticks_total=120, person_x_mm=0, person_appear_tick=None,
-                              lidar_latency_ticks=50)}
+                              lidar_latency_ticks=50),
+             # T-03a (the lab suite; numbers frozen by tests/host/test_ctrl.py, R50 Q7)
+             "f0": dict(name="f0-cruise", ticks_total=400, person_appear_tick=None, lidar_latency_ticks=2),
+             "f1": dict(name="f1-person", ticks_total=700, person_x_mm=9000, person_appear_tick=300,
+                        lidar_latency_ticks=2),
+             "f2": dict(name="f2-crash", ticks_total=700, person_x_mm=7000, person_appear_tick=0, lidar_latency_ticks=2),
+             "f3": dict(name="f3-freeze", ticks_total=700, person_x_mm=7000, person_appear_tick=0,
+                        lidar_latency_ticks=2),
+             "f5": dict(name="f5-slowlog", ticks_total=700, person_x_mm=9000, person_appear_tick=300,
+                        lidar_latency_ticks=2, log_latency_ticks=8),
+             "l1": dict(name="l1-contract", ticks_total=400, person_appear_tick=None, log_latency_ticks=50),
+             "l2": dict(name="l2-latency", ticks_total=400, person_appear_tick=None, log_latency_ticks=7),
+             "l3": dict(name="l3-killed", ticks_total=300, person_appear_tick=None, log_latency_ticks=50)}
 TMP = None
 EXE = {}
 

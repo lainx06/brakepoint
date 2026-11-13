@@ -1,0 +1,50 @@
+# T-03a host model sweep (plan section 5.5, ruling R50 Q7). Frozen before any target run.
+# The real target/include/ctrl_core.h and sim_core.h; the controllers' loops modelled (tests/host/ctrl_model.c).
+# Each sweep: loop phase 0..9 ms x lateness 0..3 ticks (from the person's appearance on) x startup offset 0..20 ticks (step 5) = 200 cases.
+# Build: gcc -std=c11 -O2 -Wall -Wextra -Werror -Itarget/include -o build/host/ctrl_model tests/host/ctrl_model.c
+# gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# Inputs (sha256):
+#   752d7acca06461fb7219b6fccd8ac076e2609207290ceac92238f1aa9ffaf9d2  target/include/ctrl_core.h
+#   e153130d9f8629e3e700980a298e2f2e4600017753f69761d8d498cae239bd9f  target/include/sim_core.h
+#   8039c8483ccab417699c95fadcd0ac2fcb1ccfa61c096c37a65efe37de799a56  tests/host/ctrl_model.c
+#   5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14  target/tests/fixtures/f0.scn
+#   327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248  target/tests/fixtures/f1.scn
+#   cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec  target/tests/fixtures/f2.scn
+#   ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402  target/tests/fixtures/f3.scn
+#   b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b  target/tests/fixtures/f5.scn
+
+$ ctrl_model required
+reference=1150 buggy-fast=1000
+$ ctrl_model sweep target/tests/fixtures/f1.scn reference
+cases=200 contacts=0 min_stop_gap_mm=60 min_overshoot_ticks=-1 pending_at_tb=0 expired_before_brake=0 max_cruise_tick=220 min_brake_tick=496 max_brake_tick=514
+$ ctrl_model sweep target/tests/fixtures/f1.scn buggy-fast
+cases=200 contacts=200 min_stop_gap_mm=-1 min_overshoot_ticks=3 pending_at_tb=0 expired_before_brake=0 max_cruise_tick=220 min_brake_tick=504 max_brake_tick=522
+$ ctrl_model sweep target/tests/fixtures/f1.scn logblock
+cases=200 contacts=0 min_stop_gap_mm=60 min_overshoot_ticks=-1 pending_at_tb=0 expired_before_brake=0 max_cruise_tick=220 min_brake_tick=496 max_brake_tick=514
+$ ctrl_model sweep target/tests/fixtures/f5.scn reference
+cases=200 contacts=0 min_stop_gap_mm=60 min_overshoot_ticks=-1 pending_at_tb=0 expired_before_brake=0 max_cruise_tick=220 min_brake_tick=496 max_brake_tick=514
+$ ctrl_model sweep target/tests/fixtures/f5.scn logblock
+cases=200 contacts=200 min_stop_gap_mm=-1 min_overshoot_ticks=3 pending_at_tb=200 expired_before_brake=0 max_cruise_tick=228 min_brake_tick=507 max_brake_tick=522
+$ ctrl_model sweep target/tests/fixtures/f0.scn reference
+cases=200 contacts=0 min_stop_gap_mm=-5550 min_overshoot_ticks=-1 pending_at_tb=0 expired_before_brake=0 max_cruise_tick=223 min_brake_tick=-1 max_brake_tick=-1
+$ ctrl_model sweep target/tests/fixtures/f2.scn reference F2 250
+cases=200 contacts=0 min_stop_gap_mm=3040 min_overshoot_ticks=-1 pending_at_tb=0 expired_before_brake=0 max_cruise_tick=223 min_brake_tick=-1 max_brake_tick=-1
+$ ctrl_model sweep target/tests/fixtures/f3.scn reference F3 250
+cases=200 contacts=0 min_stop_gap_mm=2880 min_overshoot_ticks=-1 pending_at_tb=0 expired_before_brake=200 max_cruise_tick=223 min_brake_tick=-1 max_brake_tick=-1
+
+# The reference's margin beyond the sweep (phase 0, start 0): lateness 4, 5 and 6 ticks
+$ ctrl_model run target/tests/fixtures/f1.scn reference 0 4 0
+contact=-1 stop_gap_mm=40 brake_tick=496 slow_tick=501 tb=-1 pending_at_tb=0 expired_before_brake=-1 cruise_tick=202 fault_tick=-1
+$ ctrl_model run target/tests/fixtures/f1.scn reference 0 5 0
+contact=-1 stop_gap_mm=20 brake_tick=496 slow_tick=502 tb=-1 pending_at_tb=0 expired_before_brake=-1 cruise_tick=202 fault_tick=-1
+$ ctrl_model run target/tests/fixtures/f1.scn reference 0 6 0
+contact=601 stop_gap_mm=-1 brake_tick=496 slow_tick=503 tb=501 pending_at_tb=0 expired_before_brake=-1 cruise_tick=202 fault_tick=-1
+
+# Reading notes:
+# - f0 has no person (person_x_mm=0 is behind the robot), so its min_stop_gap_mm is meaningless; what counts there is
+#   max_cruise_tick (cruise reached in every case).
+# - f3: expired_before_brake=200 is the lab's lease stopping the frozen controller (no brake decision was ever made),
+#   as expected for F3; min_brake_tick=-1 in f2/f3 means the fault came while the reference was still cruising.
+# - The model is a model of the controllers' loops (one loop per 10 ms tick, lateness as extra ticks between a
+#   decision and its command); the target rows (lab_test C1-C8) are what the card judges. In emulation (QEMU TCG),
+#   a controller later than 5 ticks (50 ms) at the critical moment can make the reference reach the person.
