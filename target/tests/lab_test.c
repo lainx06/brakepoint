@@ -1,0 +1,739 @@
+/*
+ * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and D1 (card scope 5; plan section 6;
+ * rulings R49, R50), run on the QNX target in the lab profile.
+ *
+ *   lab_test [BIN_DIR [FIXTURE_DIR [OUT_DIR]]]   (defaults /data/crashlab/bin, /data/crashlab/fixtures,
+ *                                                 /data/crashlab/out)
+ *
+ * Prints "LAB runner_sha256=.. simd_sha256=.." (the binaries it runs), one line per row, then a summary, and exits 0
+ * only if every row PASSes:
+ *     TEST <id> <PASS|FAIL|INCONCLUSIVE> <name> [facts] trace_sha256=<hex>
+ *     TESTS total=12 pass=.. fail=.. inconclusive=..
+ * PASS means "the expected plant fact held" (R49), never that a controller is acceptable: verdicts come with the
+ * checker (T-04). Rows C1-C8, L2 and L3 run `runner` (one runner and one simd binary for all of them); L1 starts simd
+ * itself and probes the log and control devices; D1 replays C7's accept log on the target with simd --replay
+ * (R50 Q18). Every simd trace is judged from the file the row wrote, whose SHA-256 the TEST line records (R50 Q12;
+ * host/a6_check.py requires the printed section to have it).
+ *
+ * INCONCLUSIVE means missing evidence: the runner did not finish (rc != 0) or its section is missing; the simd trace
+ * is missing, malformed or incomplete; the trace's scenario is not the fixture lab_test read itself (hash and keys);
+ * the runner ran other binaries than the ones in BIN_DIR; an armed F2/F3 was not sent (sent=0). A wrong value is FAIL.
+ * Every row also needs the controller's process group gone after the run, checked by lab_test itself (kill(-pgid, 0)
+ * fails with ESRCH): a group left running is a FAIL (mutant m18), and lab_test then kills it so later rows run clean.
+ *
+ * This file reads simd only through the device contract and the trace format: it includes neither sim_core.h nor
+ * sim_scenario.h (checked on the host), and reads each fixture with its own small reader.
+ */
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <signal.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include "fc_common.h"
+#include "sim_ctl.h"
+#include "sim_lidar.h"
+#include "sim_log.h"
+#include "sim_motor.h"
+#include "sim_sha256.h"
+#include "sim_trace_read.h"
+#include "lab_judge.h"
+
+#define F_AT 250u                       /* C4, C5: the runner arms F2/F3 at this tick */
+#define L3_AT 30u                       /* L3: F2 at this tick, while the writer waits */
+#define MAX_FILE (8u * 1024u * 1024u)
+
+static const char *const VNAME[] = { "PASS", "FAIL", "INCONCLUSIVE" };   /* enum lj_verdict */
+
+static char bin_dir[200];
+static const char *fix_dir;
+static const char *out_dir;
+static char runner_sha[65];
+static char simd_sha[65];
+static struct lj_ctx cx;        /* the current row's verdict and facts (lab_judge.h) */
+
+#define note(...) lj_note(&cx, __VA_ARGS__)
+#define worsen(w) lj_worsen(&cx, (w))
+#define V_PASS LJ_PASS
+#define V_FAIL LJ_FAIL
+#define V_INC LJ_INC
+#define CHECK(cond, ...) LJ_CHECK(&cx, cond, __VA_ARGS__)
+
+#define NEED(cond, ...)             \
+    do {                            \
+        if (!(cond)) {              \
+            note(__VA_ARGS__);      \
+            worsen(V_INC);          \
+            return;                 \
+        }                           \
+    } while (0)
+
+/* ---- files ---------------------------------------------------------------------------------------------------- */
+
+static char *slurp(const char *path, size_t *len)
+{
+    FILE *f = fopen(path, "rb");
+    char *b;
+    size_t n;
+
+    if (f == NULL) {
+        return NULL;
+    }
+    b = malloc(MAX_FILE + 1);
+    if (b == NULL) {
+        fclose(f);
+        return NULL;
+    }
+    n = fread(b, 1, MAX_FILE + 1, f);
+    fclose(f);
+    if (n > MAX_FILE) {
+        free(b);
+        return NULL;
+    }
+    b[n] = '\0';
+    *len = n;
+    return b;
+}
+
+static int hash_path(const char *path, char hex[65])
+{
+    size_t n;
+    char *b = slurp(path, &n);
+
+    if (b == NULL) {
+        return -1;
+    }
+    sim_sha256_hex(b, n, hex);
+    free(b);
+    return 0;
+}
+
+/* The fixture, read by lab_test itself (docs/scenario-format.md): only the keys the rows use. */
+struct fix {
+    char sha[65];
+    long ticks_total, person_x_mm, appear, brake, log_latency, lidar_latency;   /* appear -1 = none */
+    struct lj_fix j;            /* the same values, for lab_judge.h */
+};
+
+static int fix_read(const char *name, struct fix *f)
+{
+    char path[300];
+    size_t n;
+    char *b;
+    char *save = NULL;
+
+    snprintf(path, sizeof path, "%s/%s", fix_dir, name);
+    b = slurp(path, &n);
+    if (b == NULL) {
+        return -1;
+    }
+    sim_sha256_hex(b, n, f->sha);
+    f->ticks_total = f->person_x_mm = f->brake = f->lidar_latency = -1;
+    f->appear = -1;
+    f->log_latency = 0;
+    for (char *l = strtok_r(b, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        char *eq = strchr(l, '=');
+
+        if (l[0] == '#' || eq == NULL) {
+            continue;
+        }
+        *eq = '\0';
+        long val = strcmp(eq + 1, "none") == 0 ? -1 : strtol(eq + 1, NULL, 10);
+
+        if (strcmp(l, "ticks_total") == 0) {
+            f->ticks_total = val;
+        } else if (strcmp(l, "person_x_mm") == 0) {
+            f->person_x_mm = val;
+        } else if (strcmp(l, "person_appear_tick") == 0) {
+            f->appear = val;
+        } else if (strcmp(l, "brake_mm_s2") == 0) {
+            f->brake = val;
+        } else if (strcmp(l, "log_latency_ticks") == 0) {
+            f->log_latency = val;
+        } else if (strcmp(l, "lidar_latency_ticks") == 0) {
+            f->lidar_latency = val;
+        }
+    }
+    free(b);
+    f->j.ticks_total = f->ticks_total;
+    f->j.person_x_mm = f->person_x_mm;
+    f->j.appear = f->appear;
+    f->j.brake = f->brake;
+    f->j.log_latency = f->log_latency;
+    return f->ticks_total > 0 && f->brake > 0 ? 0 : -1;
+}
+
+/* Load and parse OUT_DIR/simd.<label>.trace; its SHA-256 goes into hex (before parsing, which edits the buffer). */
+static int load_trace(const char *label, struct trace *t, char hex[65], char *why, size_t whylen)
+{
+    char path[300];
+    size_t n;
+    char *b;
+    int r;
+
+    snprintf(path, sizeof path, "%s/simd.%s.trace", out_dir, label);
+    b = slurp(path, &n);
+    if (b == NULL) {
+        snprintf(why, whylen, "%s_trace_missing", label);
+        return -1;
+    }
+    sim_sha256_hex(b, n, hex);
+    r = trace_parse(b, n, label, t, why, whylen);
+    free(b);
+    return r;
+}
+
+/* The trace's SCENARIO line names this fixture: its hash and the keys the rows use. */
+static int scenario_is(const struct trace *t, const struct fix *f)
+{
+    char kv[90];   /* the longest is sha256=<64 hex>, 71 characters; trace_scen_has adds two spaces into 96 */
+    int ok = 1;
+
+    snprintf(kv, sizeof kv, "sha256=%s", f->sha);
+    ok = ok && trace_scen_has(t, kv);
+    snprintf(kv, sizeof kv, "ticks_total=%ld", f->ticks_total);
+    ok = ok && trace_scen_has(t, kv);
+    snprintf(kv, sizeof kv, "person_x_mm=%ld", f->person_x_mm);
+    ok = ok && trace_scen_has(t, kv);
+    snprintf(kv, sizeof kv, "brake_mm_s2=%ld", f->brake);
+    ok = ok && trace_scen_has(t, kv);
+    snprintf(kv, sizeof kv, "log_latency_ticks=%ld", f->log_latency);
+    ok = ok && trace_scen_has(t, kv);
+    if (f->appear < 0) {
+        ok = ok && trace_scen_has(t, "person_appear_tick=none");
+    } else {
+        snprintf(kv, sizeof kv, "person_appear_tick=%ld", f->appear);
+        ok = ok && trace_scen_has(t, kv);
+    }
+    return ok && trace_scen_has(t, "mode=live");
+}
+
+/* ---- the runner's section ------------------------------------------------------------------------------------- */
+
+struct run {
+    int rc;                     /* the END marker's rc, or -1 */
+    long pgid;
+    long simd_rc;
+    int group_gone, timeout;
+    long stopped_tick;          /* -1 = none */
+    char controller[24];        /* EXIT controller=... */
+    char ctl_sha[65], simd_sha[65], scen_sha[65];
+};
+
+static int kv_get(const char *line, const char *key, char *out, size_t n)
+{
+    char k[40];
+    const char *p;
+    size_t i = 0;
+
+    snprintf(k, sizeof k, " %s=", key);
+    p = strstr(line, k);
+    if (p == NULL) {
+        return -1;
+    }
+    p += strlen(k);
+    while (p[i] != '\0' && p[i] != ' ' && i + 1 < n) {
+        out[i] = p[i];
+        i++;
+    }
+    out[i] = '\0';
+    return 0;
+}
+
+static long kv_long(const char *line, const char *key)
+{
+    char b[32];
+
+    if (kv_get(line, key, b, sizeof b) != 0 || strcmp(b, "none") == 0) {
+        return -1;
+    }
+    return strtol(b, NULL, 10);
+}
+
+static int read_runner(const char *label, struct run *r)
+{
+    char path[300], begin[80], end[80];
+    size_t n;
+    char *b;
+    char *save = NULL;
+    int lines = 0, ok_begin = 0;
+
+    memset(r, 0, sizeof *r);
+    r->rc = -1;
+    r->pgid = r->simd_rc = r->stopped_tick = -1;
+    snprintf(path, sizeof path, "%s/runner.%s.trace", out_dir, label);
+    b = slurp(path, &n);
+    if (b == NULL) {
+        return -1;
+    }
+    snprintf(begin, sizeof begin, "=== CRASHLAB BEGIN runner.%s", label);
+    snprintf(end, sizeof end, "=== CRASHLAB END runner.%s rc=", label);
+    for (char *l = strtok_r(b, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        if (lines++ == 0) {
+            ok_begin = strcmp(l, begin) == 0;
+        } else if (strncmp(l, "RUN ", 4) == 0) {
+            kv_get(l, "controller_sha256", r->ctl_sha, sizeof r->ctl_sha);
+            kv_get(l, "simd_sha256", r->simd_sha, sizeof r->simd_sha);
+            kv_get(l, "scenario_sha256", r->scen_sha, sizeof r->scen_sha);
+        } else if (strncmp(l, "SPAWN ", 6) == 0) {
+            r->pgid = kv_long(l, "controller_pgid");
+        } else if (strncmp(l, "EXIT ", 5) == 0) {
+            r->simd_rc = kv_long(l, "simd_rc");
+            r->group_gone = kv_long(l, "group_gone") == 1;
+            r->timeout = kv_long(l, "timeout") == 1;
+            r->stopped_tick = kv_long(l, "stopped_tick");
+            kv_get(l, "controller", r->controller, sizeof r->controller);
+        } else if (strncmp(l, end, strlen(end)) == 0) {
+            r->rc = (int)strtol(l + strlen(end), NULL, 10);
+        }
+    }
+    free(b);
+    return ok_begin && r->rc >= 0 ? 0 : -1;
+}
+
+/* Run the runner for one row; its section goes to OUT_DIR/runner.<label>.trace. Returns 0 if it ran to its end. */
+static int run_runner(const char *label, const char *ctl, const char *scn, const char *fault, unsigned at,
+                      const char *arg)
+{
+    char rpath[300], spath[300], cpath[300], fpath[300], out[300], atb[24];
+    char *argv[20];
+    int a = 0, st = 0, fd;
+    pid_t pid;
+
+    snprintf(rpath, sizeof rpath, "%s/runner", bin_dir);
+    snprintf(spath, sizeof spath, "%s/simd", bin_dir);
+    snprintf(cpath, sizeof cpath, "%s/%s", bin_dir, ctl);
+    snprintf(fpath, sizeof fpath, "%s/%s", fix_dir, scn);
+    snprintf(out, sizeof out, "%s/runner.%s.trace", out_dir, label);
+    snprintf(atb, sizeof atb, "%u", at);
+    argv[a++] = "runner";
+    argv[a++] = "--simd";
+    argv[a++] = spath;
+    argv[a++] = "--controller";
+    argv[a++] = cpath;
+    argv[a++] = "--scenario";
+    argv[a++] = fpath;
+    argv[a++] = "--label";
+    argv[a++] = (char *)label;
+    argv[a++] = "--out";
+    argv[a++] = (char *)out_dir;
+    if (fault != NULL) {
+        argv[a++] = "--fault";
+        argv[a++] = (char *)fault;
+        argv[a++] = "--at-tick";
+        argv[a++] = atb;
+    }
+    if (arg != NULL) {
+        argv[a++] = "--";
+        argv[a++] = (char *)arg;
+    }
+    argv[a] = NULL;
+    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) {
+        return -1;
+    }
+    pid = fork();
+    if (pid == 0) {
+        dup2(fd, STDOUT_FILENO);
+        execv(rpath, argv);
+        _exit(127);
+    }
+    close(fd);
+    if (pid < 0 || waitpid(pid, &st, 0) != pid) {
+        return -1;
+    }
+    return 0;
+}
+
+/* The checks every runner row shares; returns 0 if the row can go on (else INCONCLUSIVE noted). */
+static int common(const char *label, const char *ctl, const struct fix *f, struct run *r, struct trace *t,
+                  char hex[65])
+{
+    char why[200], want_ctl[65], path[300];
+
+    if (read_runner(label, r) != 0) {
+        note("runner_section_missing_or_unended");
+        worsen(V_INC);
+        return -1;
+    }
+    snprintf(path, sizeof path, "%s/%s", bin_dir, ctl);
+    if (hash_path(path, want_ctl) != 0 || strcmp(r->ctl_sha, want_ctl) != 0 || strcmp(r->simd_sha, simd_sha) != 0 ||
+        strcmp(r->scen_sha, f->sha) != 0) {
+        note("runner_ran_other_files");
+        worsen(V_INC);
+        return -1;
+    }
+    if (r->pgid > 1 && !(kill(-(pid_t)r->pgid, 0) == -1 && errno == ESRCH)) {   /* m18's catch, by lab_test itself */
+        note("controller_group_left_running pgid=%ld", r->pgid);
+        worsen(V_FAIL);
+        killpg((pid_t)r->pgid, SIGKILL);
+    }
+    CHECK(r->group_gone == 1, "runner_says_group_not_gone");
+    if (r->rc != 0 || r->timeout) {
+        note("runner_rc=%d timeout=%d", r->rc, r->timeout);
+        worsen(V_INC);
+        return -1;
+    }
+    if (load_trace(label, t, hex, why, sizeof why) != 0) {
+        note("%s", why);
+        worsen(V_INC);
+        return -1;
+    }
+    if (!scenario_is(t, f)) {
+        note("trace_scenario_is_not_%s", "the_fixture");
+        worsen(V_INC);
+        return -1;
+    }
+    return 0;
+}
+
+/* ---- the rows ------------------------------------------------------------------------------------------------- */
+
+struct row {
+    const char *id, *name, *ctl, *scn, *fault, *arg;
+    unsigned at;
+};
+
+static void row_plain(const struct row *rw)
+{
+    struct fix f;
+    struct run r;
+    struct trace t;
+    char hex[65] = "none";
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+        trace_free(&t);
+        return;
+    }
+    lj_judge_c(&cx, rw->id, &t, &f.j, rw->at, r.pgid, r.stopped_tick);
+    note("controller=%s trace_sha256=%s", r.controller, hex);
+    trace_free(&t);
+}
+
+static void row_l2(const struct row *rw)
+{
+    struct fix f;
+    struct run r;
+    struct trace t;
+    char hex[65] = "none";
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, NULL, 0, rw->arg) == 0, "runner_did_not_run");
+    if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+        trace_free(&t);
+        return;
+    }
+    lj_judge_l2(&cx, &t, &f.j);
+    note("trace_sha256=%s", hex);
+    trace_free(&t);
+}
+
+static void row_l3(const struct row *rw)
+{
+    struct fix f;
+    struct run r;
+    struct trace t;
+    char hex[65] = "none";
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+        trace_free(&t);
+        return;
+    }
+    lj_judge_l3(&cx, &t, &f.j, rw->at, r.pgid);
+    note("controller=%s trace_sha256=%s", r.controller, hex);
+    trace_free(&t);
+}
+
+/* ---- L1: the log and control contracts, against a simd lab_test starts itself ---------------------------------- */
+
+static int l1_fds[3] = { -1, -1, -1 };
+static volatile int l1_started;
+static int l1_results[SIM_LOG_PENDING_MAX];
+
+static void *l1_writer(void *arg)
+{
+    long i = (long)arg;
+
+    __atomic_add_fetch(&l1_started, 1, __ATOMIC_SEQ_CST);
+    l1_results[i] = (int)write(l1_fds[i % 3], "x", 1);
+    return NULL;
+}
+
+static long status_tick(int fd)
+{
+    struct sim_motor_status st;
+
+    memset(&st, 0, sizeof st);
+    return devctl(fd, DCMD_SIM_MOTOR_STATUS, &st, sizeof st, NULL) == EOK ? (long)st.tick : -1;
+}
+
+static int err_of(ssize_t r)
+{
+    return r < 0 ? errno : 0;
+}
+
+static int arm(int fd, uint16_t magic, uint32_t fault, uint64_t at, int32_t pgid, uint32_t reserved, size_t n)
+{
+    struct sim_ctl_arm a;
+    unsigned char buf[32];
+
+    memset(&a, 0, sizeof a);
+    a.magic = magic;
+    a.version = SIM_CTL_VERSION;
+    a.fault = fault;
+    a.at_tick = at;
+    a.pgid = pgid;
+    a.reserved = reserved;
+    memset(buf, 0, sizeof buf);
+    memcpy(buf, &a, sizeof a);
+    return err_of(write(fd, buf, n));
+}
+
+static void l1(const struct row *rw)
+{
+    struct fix f;
+    struct trace t;
+    char hex[65] = "none", why[200], sp[300], fp[300], out[300], lc[300];
+    pthread_t th[SIM_LOG_PENDING_MAX];
+    char big[SIM_LOG_MAX_BYTES + 1];
+    int st, motor, ctl, fd, armed_tick, stopped = 0;
+    long t0, t1;
+    pid_t simd, helper;
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    snprintf(sp, sizeof sp, "%s/simd", bin_dir);
+    snprintf(fp, sizeof fp, "%s/%s", fix_dir, rw->scn);
+    snprintf(out, sizeof out, "%s/simd.%s.trace", out_dir, rw->id);
+    snprintf(lc, sizeof lc, "%s/log_client", bin_dir);
+    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    NEED(fd >= 0, "cannot_create_trace_file");
+    simd = fork();
+    if (simd == 0) {
+        dup2(fd, STDOUT_FILENO);
+        execl(sp, "simd", "--scenario", fp, "--label", rw->id, (char *)NULL);
+        _exit(127);
+    }
+    close(fd);
+    NEED(simd > 0, "simd_spawn_failed");
+    for (int i = 0; i < 1000 && access(SIM_CTL_PATH, F_OK) != 0; i++) {
+        fc_sleep_ms(5);
+    }
+    motor = open(SIM_MOTOR_PATH, O_RDONLY);
+    NEED(motor >= 0 && access(SIM_LOG_PATH, F_OK) == 0, "simd_did_not_start");
+
+    /* the log device */
+    CHECK(open(SIM_LOG_PATH, O_RDONLY) == -1 && errno == EPERM, "log_rdonly_open_not_eperm");
+    CHECK(open(SIM_LOG_PATH, O_RDWR) == -1 && errno == EPERM, "log_rdwr_open_not_eperm");
+    for (int i = 0; i < 3; i++) {
+        l1_fds[i] = open(SIM_LOG_PATH, O_WRONLY);
+        CHECK(l1_fds[i] >= 0, "log_writer_%d_open_errno=%d", i, errno);
+    }
+    if (l1_fds[0] >= 0) {
+        char c;
+        struct sim_motor_status s;
+
+        CHECK(err_of(read(l1_fds[0], &c, 1)) == EBADF, "log_read_not_ebadf");
+        CHECK(err_of(write(l1_fds[0], big, 0)) == EINVAL, "log_write_0_not_einval");
+        memset(big, 'L', sizeof big);
+        CHECK(err_of(write(l1_fds[0], big, SIM_LOG_MAX_BYTES + 1)) == EMSGSIZE, "log_write_257_not_emsgsize");
+        CHECK(devctl(l1_fds[0], DCMD_SIM_MOTOR_STATUS, &s, sizeof s, NULL) == ENOTTY, "log_devctl_not_enotty");
+        t0 = status_tick(motor);
+        CHECK(write(l1_fds[0], big, SIM_LOG_MAX_BYTES) == (ssize_t)SIM_LOG_MAX_BYTES, "log_write_256_failed");
+        t1 = status_tick(motor);
+        CHECK(t0 >= 0 && t1 - t0 >= f.log_latency, "write_blocked_%ld_ticks_not_%ld", t1 - t0, f.log_latency);
+        note("blocked_ticks=%ld", t1 - t0);
+        for (long i = 0; i < (long)SIM_LOG_PENDING_MAX; i++) {
+            pthread_create(&th[i], NULL, l1_writer, (void *)i);
+        }
+        for (int i = 0; i < 400 && l1_started < (int)SIM_LOG_PENDING_MAX; i++) {
+            fc_sleep_ms(1);
+        }
+        fc_sleep_ms(80);   /* let the 32 writes reach simd (well inside the 50-tick latency) */
+        CHECK(err_of(write(l1_fds[1], "y", 1)) == EAGAIN, "write_33_not_eagain");
+        for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+            pthread_join(th[i], NULL);
+            CHECK(l1_results[i] == 1, "waiting_write_%d_returned_%d", i, l1_results[i]);
+        }
+    }
+
+    /* the control device */
+    ctl = open(SIM_CTL_PATH, O_WRONLY);
+    CHECK(ctl >= 0, "ctl_first_open_failed_errno=%d", errno);
+    CHECK(open(SIM_CTL_PATH, O_WRONLY) == -1 && errno == EBUSY, "ctl_second_open_not_ebusy");
+    CHECK(open(SIM_CTL_PATH, O_RDONLY) == -1 && errno == EPERM, "ctl_rdonly_open_not_eperm");
+    helper = fork();
+    if (helper == 0) {
+        setpgid(0, 0);
+        execl(lc, "log_client", "idle", (char *)NULL);
+        _exit(127);
+    }
+    if (helper > 0) {
+        setpgid(helper, helper);
+    }
+    if (ctl >= 0 && helper > 0) {
+        long now = status_tick(motor);
+        char c;
+
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, (uint64_t)now + 30, helper, 0, 20) == EMSGSIZE, "arm_size_not_emsgsize");
+        CHECK(arm(ctl, 0x1234, 3, (uint64_t)now + 30, helper, 0, 24) == EPROTO, "arm_magic_not_eproto");
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 4, (uint64_t)now + 30, helper, 0, 24) == EINVAL, "arm_fault_not_einval");
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, (uint64_t)now + 30, helper, 1, 24) == EINVAL, "arm_reserved_not_einval");
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, (uint64_t)now + 30, 1, 0, 24) == EINVAL, "arm_pgid_not_einval");
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, 0, helper, 0, 24) == EINVAL, "arm_past_tick_not_einval");
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, (uint64_t)f.ticks_total, helper, 0, 24) == EINVAL, "arm_late_tick_not_einval");
+        CHECK(err_of(read(ctl, &c, 1)) == ENOSYS, "ctl_read_not_enosys");
+        armed_tick = (int)now + 30;
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, (uint64_t)armed_tick, helper, 0, 24) == 0, "valid_arm_refused");
+        CHECK(arm(ctl, SIM_CTL_MAGIC, 3, (uint64_t)armed_tick + 1, helper, 0, 24) == EBUSY, "second_arm_not_ebusy");
+        for (int i = 0; i < 300 && !stopped; i++) {
+            if (waitpid(helper, &st, WNOHANG | WUNTRACED) == helper && WIFSTOPPED(st)) {
+                stopped = 1;
+            }
+            fc_sleep_ms(10);
+        }
+        CHECK(stopped, "helper_not_stopped_by_the_armed_F3");
+        note("armed_tick=%d", armed_tick);
+    } else {
+        armed_tick = -1;
+    }
+    if (helper > 0) {
+        killpg(helper, SIGKILL);
+        waitpid(helper, NULL, 0);
+    }
+    for (int i = 0; i < 3; i++) {
+        if (l1_fds[i] >= 0) {
+            close(l1_fds[i]);
+        }
+    }
+    NEED(waitpid(simd, &st, 0) == simd && WIFEXITED(st), "simd_did_not_end");
+    if (load_trace(rw->id, &t, hex, why, sizeof why) != 0) {
+        note("%s", why);
+        worsen(V_INC);
+        return;
+    }
+    if (!scenario_is(&t, &f)) {
+        note("trace_scenario_is_not_the_fixture");
+        worsen(V_INC);
+        trace_free(&t);
+        return;
+    }
+    lj_judge_l1(&cx, &t, &f.j, 1 + SIM_LOG_PENDING_MAX, armed_tick, (long)helper);   /* refused writes: no line */
+    note("trace_sha256=%s", hex);
+    trace_free(&t);
+}
+
+/* ---- D1: C7's accept log replayed on the target (R50 Q18) ------------------------------------------------------ */
+
+static void d1(const struct row *rw)
+{
+    struct trace live, rep;
+    char hex[65], rhex[65], why[200], alog[300], sp[300], fp[300], out[300];
+    int st, fd;
+    pid_t pid;
+
+    memset(&live, 0, sizeof live);
+    memset(&rep, 0, sizeof rep);
+    NEED(load_trace("C7", &live, hex, why, sizeof why) == 0, "C7_trace_unusable_%s", why);
+    snprintf(alog, sizeof alog, "%s/C7.accept", out_dir);
+    {
+        FILE *a = fopen(alog, "wb");
+
+        NEED(a != NULL && live.alog != NULL, "cannot_write_the_accept_log");
+        fwrite(live.alog, 1, live.alog_len, a);
+        fclose(a);
+    }
+    snprintf(sp, sizeof sp, "%s/simd", bin_dir);
+    snprintf(fp, sizeof fp, "%s/%s", fix_dir, rw->scn);
+    snprintf(out, sizeof out, "%s/simd.%s.trace", out_dir, rw->arg);
+    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    NEED(fd >= 0, "cannot_create_trace_file");
+    pid = fork();
+    if (pid == 0) {
+        dup2(fd, STDOUT_FILENO);
+        execl(sp, "simd", "--scenario", fp, "--replay", alog, "--label", rw->arg, (char *)NULL);
+        _exit(127);
+    }
+    close(fd);
+    NEED(pid > 0 && waitpid(pid, &st, 0) == pid && WIFEXITED(st), "replay_simd_did_not_end");
+    NEED(load_trace(rw->arg, &rep, rhex, why, sizeof why) == 0, "%s", why);
+    lj_judge_d1(&cx, &live, &rep);
+    note("live_trace_sha256=%s trace_sha256=%s", hex, rhex);
+    trace_free(&live);
+    trace_free(&rep);
+}
+
+/* ---- main ----------------------------------------------------------------------------------------------------- */
+
+static const struct row ROWS[] = {
+    { "C1", "reference_cruise_no_person", "reference", "f0.scn", NULL, NULL, 0 },
+    { "C2", "reference_F1_stops_before_person", "reference", "f1.scn", NULL, NULL, 0 },
+    { "C3", "buggy-fast_F1_contact", "buggy-fast", "f1.scn", NULL, NULL, 0 },
+    { "C4", "reference_F2_disconnect_brakes", "reference", "f2.scn", "F2", NULL, F_AT },
+    { "C5", "reference_F3_lease_expires_brakes", "reference", "f3.scn", "F3", NULL, F_AT },
+    { "C6", "logblock_F1_no_contact", "logblock", "f1.scn", NULL, NULL, 0 },
+    { "C7", "logblock_F5_contact_while_log_blocked", "logblock", "f5.scn", NULL, NULL, 0 },
+    { "C8", "reference_F5_no_contact", "reference", "f5.scn", NULL, NULL, 0 },
+    { "L1", "log_and_ctl_contract", NULL, "l1.scn", NULL, NULL, 0 },
+    { "L2", "log_latency_exact_tick_grid_holds", "log_client", "l2.scn", NULL, "stream", 0 },
+    { "L3", "log_writer_killed_while_blocked", "log_client", "l3.scn", "F2", "block", L3_AT },
+    { "D1", "C7_replayed_on_the_target", NULL, "f5.scn", NULL, "C7-replay", 0 },
+};
+
+int main(int argc, char **argv)
+{
+    const char *bin = argc > 1 ? argv[1] : "/data/crashlab/bin";
+    int counts[3] = { 0, 0, 0 };
+    unsigned n = sizeof ROWS / sizeof ROWS[0];
+    char path[300];
+
+    fix_dir = argc > 2 ? argv[2] : "/data/crashlab/fixtures";
+    out_dir = argc > 3 ? argv[3] : "/data/crashlab/out";
+    snprintf(bin_dir, sizeof bin_dir, "%s", bin);
+    alarm(900);
+    signal(SIGPIPE, SIG_IGN);
+    snprintf(path, sizeof path, "%s/runner", bin_dir);
+    if (hash_path(path, runner_sha) != 0) {
+        snprintf(runner_sha, sizeof runner_sha, "none");
+    }
+    snprintf(path, sizeof path, "%s/simd", bin_dir);
+    if (hash_path(path, simd_sha) != 0) {
+        snprintf(simd_sha, sizeof simd_sha, "none");
+    }
+    printf("LAB runner_sha256=%s simd_sha256=%s\n", runner_sha, simd_sha);
+    fflush(stdout);
+    for (unsigned i = 0; i < n; i++) {
+        const struct row *rw = &ROWS[i];
+
+        lj_reset(&cx);
+        if (strcmp(rw->id, "L1") == 0) {
+            l1(rw);
+        } else if (strcmp(rw->id, "L2") == 0) {
+            row_l2(rw);
+        } else if (strcmp(rw->id, "L3") == 0) {
+            row_l3(rw);
+        } else if (strcmp(rw->id, "D1") == 0) {
+            d1(rw);
+        } else {
+            row_plain(rw);
+        }
+        printf("TEST %s %s %s%s\n", rw->id, VNAME[cx.v], rw->name, cx.detail);
+        fflush(stdout);
+        counts[cx.v]++;
+    }
+    printf("TESTS total=%u pass=%d fail=%d inconclusive=%d\n", n, counts[V_PASS], counts[V_FAIL], counts[V_INC]);
+    fflush(stdout);
+    return counts[V_PASS] == (int)n ? 0 : 1;
+}

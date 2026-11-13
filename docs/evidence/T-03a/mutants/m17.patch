@@ -1,0 +1,14 @@
+m17: the FAULT F2/F3 line is not recorded (the signal is still sent) (T-03a lab mutant)
+Applied by `make lab MUTANT=m17` to a copy of a clean target/ in build/mutants/m17 (R16).
+
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -446,7 +446,7 @@
+     }
+     sig = fault_arm.fault == SIM_FAULT_F2 ? SIGKILL : SIGSTOP;
+     r = kill(-(pid_t)fault_arm.pgid, sig);
+-    sim_rule_fault(&S, fault_arm.fault, fault_arm.pgid, r == 0 ? 1u : 0u, 0);
++    (void)r;   /* m17: no FAULT record */
+     fault_armed = 0;   /* delivered once */
+ }
+ 

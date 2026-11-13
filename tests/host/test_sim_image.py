@@ -48,6 +48,20 @@ class SimImageTest(unittest.TestCase):
         self.assertIn("[uid=0 gid=0 type=dir dperms=755] crashlab/out\n", data)
         self.assertIn("[uid=0 gid=0 perms=444] crashlab/fixtures/a.scn = stage/fixtures/a.scn\n", data)
 
+    def test_lab_profile_stages_the_same_fixtures_and_folders(self):
+        """T-03a: the lab profile stages the fixtures and makes /data/crashlab/out exactly as the sim profile does."""
+        rc, out = self.build("lab")
+        self.assertEqual(rc, 0, out)
+        man = self.r.manifest()
+        self.assertEqual(kv(man)["profile"], "lab")
+        for f in ("a.scn", "b.accept"):
+            self.assertRegex(man, r"(?m)^[0-9a-f]{64}  stage/fixtures/%s$" % re.escape(f))
+            self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/tests/fixtures/%s stage/fixtures/%s ok$"
+                             % (re.escape(f), re.escape(f)))
+        data = self.r.read("build/image/local/snippets/data_files.custom")
+        self.assertIn("[uid=0 gid=0 type=dir dperms=755] crashlab/out\n", data)
+        self.assertIn("[uid=0 gid=0 perms=444] crashlab/fixtures/b.accept = stage/fixtures/b.accept\n", data)
+
     def test_a_hidden_fixture_change_is_a_mismatch(self):
         self.r.git("update-index", "--assume-unchanged", "target/tests/fixtures/a.scn")
         self.r.append("target/tests/fixtures/a.scn", "ticks_total=1\n")

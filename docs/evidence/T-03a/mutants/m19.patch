@@ -1,0 +1,14 @@
+m19: a log write is replied one tick late (accept tick + L + 1) (T-03a lab mutant)
+Applied by `make lab MUTANT=m19` to a copy of a clean target/ in build/mutants/m19 (R16).
+
+--- a/target/include/sim_core.h
++++ b/target/include/sim_core.h
+@@ -408,7 +408,7 @@
+     }
+     memset(&s->logw[slot], 0, sizeof s->logw[slot]);
+     s->logw[slot].used = 1;
+-    s->logw[slot].due = s->tick + s->sc.log_latency_ticks;
++    s->logw[slot].due = s->tick + s->sc.log_latency_ticks + 1;   /* m19: one tick late */
+     s->logw[slot].rec = sim_rec_new(s, SIM_TR_LOG);
+     if (s->logw[slot].rec != SIM_REC_NONE) {
+         s->trev[s->logw[slot].rec].bytes = nbytes;

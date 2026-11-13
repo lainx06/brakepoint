@@ -7,7 +7,9 @@
 #    SHA-256 against the deploy manifest).
 # 3. The profile's programs, each between BEGIN/END markers with its exit status. In the sim profile (T-02), the
 #    plant traces sim_test's S tests left in /data/crashlab/out follow, one file per simd run, in name order; each
-#    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself.
+#    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself. The lab profile
+#    (T-03a) does the same for lab_test: runner.<id>.trace (each runner's own section) and simd.<id>.trace files.
+#    The controllers' own output (controller.<id>.txt) is never printed (R50 Q16).
 # 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
 # Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
 
@@ -87,6 +89,16 @@ case "$PROFILE" in
         "$D/bin/sim_test" "$D/bin" "$D/fixtures" "$D/out"
         rc=$?
         echo "=== CRASHLAB END sim_test rc=$rc"
+        for f in "$D"/out/*.trace; do
+            [ -f "$f" ] && cat "$f"
+        done
+        ;;
+    lab)
+        # T-03a: lab_test runs the calibration matrix C1-C8, the log rows L1-L3 and D1 (runner, simd, controllers).
+        echo "=== CRASHLAB BEGIN lab_test"
+        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out"
+        rc=$?
+        echo "=== CRASHLAB END lab_test rc=$rc"
         for f in "$D"/out/*.trace; do
             [ -f "$f" ] && cat "$f"
         done

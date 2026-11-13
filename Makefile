@@ -1,7 +1,8 @@
-# Crash-Test Lab (working name): Makefile (T-01, T-01b, T-02).
+# Crash-Test Lab (working name): Makefile (T-01, T-01b, T-02, T-03a).
 #
 # Ruling R1 (extended by R32 Q14): the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox,
 # one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
+#                             lab [MUTANT=mN] (T-03a)
 #                             qemu   (and `make -C build/clone2 target` for the second-clone check)
 # These run inside the sandbox:   help  check-prereqs  host-test  a5-check  a6-check  clean
 # T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
@@ -32,19 +33,23 @@ LOCKS     := locks
 override CARD := $(shell cat $(LOCKS)/card 2>/dev/null)
 override RUNS_DIR := docs/evidence/$(CARD)/runs
 
-PROFILES  := none hello features sim trace secpol
+PROFILES  := none hello features sim lab trace secpol
 PROFILE   ?= none
 # Mutants (R13, R16; T-02 scope 8; m14 from R36, m15 from R39): m1-m15, each docs/evidence/T-02/mutants/mN.patch
 # against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
-# commits.
-MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
-mutant_patch  = docs/evidence/T-02/mutants/$(1).patch
+# commits. T-03a (card scope 7): the lab mutants m16-m21, each docs/evidence/T-03a/mutants/mN.patch against simd's
+# sources or the runner. `make sim` takes m1-m15; `make lab` takes m1 (R35: the lab notices a broken lease) and m16-m21.
+MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21
+SIM_MUTANTS := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
+LAB_MUTANTS := m1 m16 m17 m18 m19 m20 m21
+T03A_MUTANTS := m16 m17 m18 m19 m20 m21
+mutant_patch  = docs/evidence/$(if $(filter $(T03A_MUTANTS),$(1)),T-03a,T-02)/mutants/$(1).patch
 MUTANT    ?=
 # R24 (replaces R2's KVM): KVM is not available on this machine, so every run uses TCG.
 # Not overridable from the command line; host/qemu-run.sh also checks the lock file locks/accel.
 override ACCEL := tcg
 
-# The sim profile's fixtures (scenarios, accept logs, expected values): staged into the image, hashed in the
+# The sim and lab profiles' fixtures (scenarios, accept logs, expected values): staged into the image, hashed in the
 # manifest and blob-checked against HEAD like autorun.sh.
 FIXTURES  := target/tests/fixtures
 
@@ -66,6 +71,9 @@ ifeq ($(PROFILE),secpol)
 else
   SECPOL_ARGS := --secpol=no --policy=none
 endif
+# T-03a: the lab's runner and controllers (target/runner/, target/controllers/)
+GROUPS    += runner controllers
+
 MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
                    $(SECPOL_ARGS)
 
@@ -83,12 +91,12 @@ STAMP_GIT_NAMES := $(sort $(foreach v,$(filter GIT_%,$(.VARIABLES)),\
 STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
 STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
 
-.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim trace \
+.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
         secpol qemu host-test a5-check a6-check clean
 
 help:
-	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim"
-	echo "                          trace secpol qemu      (sim also takes MUTANT=<$(MUTANTS)>)"
+	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
+	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
 	echo "Inside the sandbox:        check-prereqs host-test a5-check a6-check clean"
 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
 
@@ -206,8 +214,8 @@ image: require-qnx git-guard
 	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
 	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
 	fi
-	if [ "$(PROFILE)" = sim ]; then
-	  # T-02: the fixtures sim_test and simd read, as plain files (no subfolders)
+	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
+	  # T-02, T-03a: the fixtures sim_test, lab_test and simd read, as plain files (no subfolders)
 	  ls $(FIXTURES)/* >/dev/null 2>&1 || { echo "no fixtures in $(FIXTURES)"; exit 1; }
 	  mkdir -p $(STAGE)/fixtures
 	  for f in $(FIXTURES)/*; do
@@ -226,7 +234,7 @@ image: require-qnx git-guard
 	  done
 	  echo '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
 	  echo '[uid=0 gid=0 perms=444] crashlab/profile = stage/profile'
-	  if [ "$(PROFILE)" = sim ]; then
+	  if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures'
 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/out'
 	    for f in $(STAGE)/fixtures/*; do
@@ -244,7 +252,7 @@ image: require-qnx git-guard
 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
 	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
 	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
-	if [ "$(PROFILE)" = sim ]; then
+	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
 	fi
 	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
@@ -267,31 +275,40 @@ deploy:
 
 # Headless runs: each deploys its own profile from a clean build, then boots once.
 # Timeouts are 2x the KVM-era values for TCG (R24): boot-test 300 -> 600 s; the others 600 -> 1200 s.
-boot-test features sim trace secpol qemu: card-check
+boot-test features sim lab trace secpol qemu: card-check
 
 boot-test:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=hello
 	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 600
 
 features:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=features
 	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 1200
 
 # T-02: sim_test (T00-T14, S1-S6) on simd; MUTANT=mN builds simd from a clean copy with mN's patch (R16).
 sim:
 	@suite=sim$(if $(MUTANT),-$(MUTANT))
+	[ -z "$(MUTANT)" ] || case " $(SIM_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "sim takes MUTANT=<$(SIM_MUTANTS)>"; exit 1;; esac
 	$(MAKE) deploy PROFILE=sim MUTANT=$(MUTANT)
 	CRASHLAB_MAKE_CMD="make sim$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
 
+# T-03a: lab_test (C1-C8, L1-L3, D1) runs the runner, simd and the controllers; MUTANT=mN builds from a clean copy with
+# mN's patch (R16), mN in LAB_MUTANTS.
+lab:
+	@suite=lab$(if $(MUTANT),-$(MUTANT))
+	[ -z "$(MUTANT)" ] || case " $(LAB_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "lab takes MUTANT=<$(LAB_MUTANTS)>"; exit 1;; esac
+	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
+	CRASHLAB_MAKE_CMD="make lab$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+
 trace:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=trace
 	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 1200
 
 secpol:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim"; exit 1; }
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=secpol
 	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 1200
 

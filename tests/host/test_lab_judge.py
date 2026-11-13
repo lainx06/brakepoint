@@ -1,0 +1,272 @@
+"""T-03a: lab_test's judgments (target/include/lab_judge.h), run on the host through tests/host/lab_judge_host.c on
+traces the core prints (tests/host/sim_host.c's script mode, on the real lab fixtures) and on edited copies. For each
+row: a trace where the expected fact holds gives PASS, and each condition of the row's PASS expression is shown
+failing once (T-01 M5 lesson). The traces are made up (the commands are scripted, not a controller's); lab_test on the
+target judges real ones with the same code."""
+
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import sim_model  # noqa: E402
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+INCLUDE = os.path.join(REPO, "target", "include")
+FIX = os.path.join(REPO, "target", "tests", "fixtures")
+TMP = None
+EXE = {}
+
+
+def setUpModule():
+    global TMP
+    TMP = tempfile.TemporaryDirectory()
+    for name in ("sim_host", "lab_judge_host"):
+        EXE[name] = os.path.join(TMP.name, name)
+        subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", EXE[name],
+                        os.path.join(REPO, "tests", "host", name + ".c")], check=True, capture_output=True, timeout=120)
+
+
+def tearDownModule():
+    TMP.cleanup()
+
+
+_n = [0]
+
+
+def write(text):
+    _n[0] += 1
+    path = os.path.join(TMP.name, "f%d" % _n[0])
+    with open(path, "w", encoding="ascii") as f:
+        f.write(text)
+    return path
+
+
+def fixture(name):
+    return os.path.join(FIX, name)
+
+
+def values(name):
+    sc = sim_model.parse_scenario(open(fixture(name), encoding="ascii").read())
+    return [str(sc["ticks_total"]), str(sc["person_x_mm"]),
+            str(-1 if sc["person_appear_tick"] is None else sc["person_appear_tick"]), str(sc["brake_mm_s2"]),
+            str(sim_model.log_latency(sc))]
+
+
+def drive(name, cmd_at, extra=None, stop=None):
+    """A section (label "script") from sim_host's script mode on a real fixture: a writer opened at tick 0, the
+    command cmd_at(k) (or none) during tick k, extra[k] ops first in tick k; the run goes to its last tick."""
+    sc = sim_model.parse_scenario(open(fixture(name), encoding="ascii").read())
+    ops, seq = ["open"], 0
+    for k in range(sc["ticks_total"]):
+        ops += (extra or {}).get(k, [])
+        v = cmd_at(k)
+        if v is not None:
+            seq += 1
+            ops.append("cmd %d %d" % (seq, v))
+        ops.append("tick")
+    ops.append("trace")
+    out = subprocess.run([EXE["sim_host"], "script", fixture(name), write("".join(o + "\n" for o in ops))],
+                         capture_output=True, text=True, timeout=120).stdout.splitlines()
+    keys = subprocess.run([EXE["sim_host"], "scenario", fixture(name)], capture_output=True,
+                          text=True).stdout.strip()[3:]
+    first = next(i for i, l in enumerate(out) if l.startswith(("TRACE ", "STALL ")))
+    return "=== CRASHLAB BEGIN simd.script\nSCENARIO sha256=%s file=%s %s mode=live\n" % ("0" * 64, name, keys) + \
+        "".join(l + "\n" for l in out[first:])
+
+
+def judge(row, text, *args):
+    r = subprocess.run([EXE["lab_judge_host"], row, write(text), "script"] + list(args), capture_output=True,
+                       text=True, timeout=60)
+    assert r.returncode == 0, r.stdout + r.stderr
+    return r.stdout.strip()
+
+
+def cruise_then_brake(at):
+    return lambda k: 2000 if k < at else 0
+
+
+class TestRowsC(unittest.TestCase):
+    def c(self, row, text, fx, at=0, pgid=-1, stopped=-1):
+        return judge(row, text, *(values(fx) + [str(at), str(pgid), str(stopped)]))
+
+    def test_c1(self):
+        self.assertTrue(self.c("C1", drive("f0.scn", lambda k: 2000), "f0.scn").startswith("PASS"))
+        self.assertIn("FAIL cruise_never_reached", self.c("C1", drive("f0.scn", lambda k: 1500), "f0.scn"))
+        t = drive("f0.scn", lambda k: 2000, {100: ["fault F2 777 1"]})
+        self.assertIn("unexpected_fault_F2", self.c("C1", t, "f0.scn"))
+        t = drive("f1.scn", lambda k: 2000)   # drives into f1's person
+        self.assertRegex(self.c("C1", t, "f1.scn"), r"^FAIL.* contact_at=\d+")
+
+    def test_c2_c6_c8_and_c3(self):
+        good = drive("f1.scn", cruise_then_brake(496))   # the model's brake tick (host-model-sweep.txt)
+        late = drive("f1.scn", cruise_then_brake(504))
+        for row in ("C2", "C6", "C8"):
+            with self.subTest(row=row):
+                self.assertTrue(self.c(row, good, "f1.scn").startswith("PASS"), self.c(row, good, "f1.scn"))
+                self.assertRegex(self.c(row, late, "f1.scn"), r"^FAIL contact_at=\d+")
+        self.assertTrue(self.c("C3", late, "f1.scn").startswith("PASS"))
+        self.assertIn("FAIL no_contact", self.c("C3", good, "f1.scn"))
+        slow = drive("f1.scn", lambda k: 1500 if k < 496 else 0)
+        self.assertIn("cruise_never_reached", self.c("C2", slow, "f1.scn"))
+        never = drive("f1.scn", lambda k: 2000 if k < 496 else 100)   # creeps on: never stops before the person
+        self.assertIn("never_stopped_before_the_person", self.c("C2", never, "f1.scn"))
+        bad_log = drive("f5.scn", cruise_then_brake(496), {10: ["autoreply off", "log 30", "tick", "resolve 0 replied"]})
+        self.assertIn("log_rule_broken", self.c("C8", bad_log, "f5.scn"))
+
+    def test_c7(self):
+        # logblock's shape: the decision line written where the reference brakes (496), the brake 8 ticks later
+        good = drive("f5.scn", cruise_then_brake(496 + 8), {496: ["log 40"]})
+        self.assertTrue(self.c("C7", good, "f5.scn").startswith("PASS"), self.c("C7", good, "f5.scn"))
+        no_wait = drive("f5.scn", cruise_then_brake(512), {300: ["log 40"]})   # its write was replied long before tb
+        got = self.c("C7", no_wait, "f5.scn")
+        self.assertTrue(got.startswith("FAIL ") and "no_log_write_pending_at_the_stopping_boundary" in got, got)
+        self.assertIn("FAIL no_contact", self.c("C7", drive("f5.scn", cruise_then_brake(496)), "f5.scn"))
+
+    def f2(self, extra=None, cmd=None):
+        ex = {250: ["fault F2 777 1", "close"]}
+        ex.update(extra or {})
+        return drive("f2.scn", cmd or (lambda k: 2000 if k < 250 else None), ex)
+
+    def test_c4(self):
+        self.assertTrue(self.c("C4", self.f2(), "f2.scn", 250, 777).startswith("PASS"),
+                        self.c("C4", self.f2(), "f2.scn", 250, 777))
+        self.assertIn("fault_F2_at_250_pgid_777_not_F2_at_250_pgid_778", self.c("C4", self.f2(), "f2.scn", 250, 778))
+        self.assertIn("not_F2_at_251", self.c("C4", self.f2(), "f2.scn", 251, 777))
+        unsent = self.f2().replace("pgid=777 sent=1", "pgid=777 sent=0")
+        self.assertTrue(self.c("C4", unsent, "f2.scn", 250, 777).startswith("INCONCLUSIVE fault_not_sent"))
+        no_close = drive("f2.scn", lambda k: 2000 if k < 250 else None, {250: ["fault F2 777 1"]})
+        self.assertIn("no_disconnect_after_the_fault", self.c("C4", no_close, "f2.scn", 250, 777))
+        reopened = self.f2({260: ["open"]}, lambda k: 2000 if k < 250 or k >= 260 else None)
+        self.assertIn("accept_after_the_fault", self.c("C4", reopened, "f2.scn", 250, 777))
+        two = self.f2({100: ["fault F3 777 1"]})
+        self.assertIn("fault_lines=2_not_1", self.c("C4", two, "f2.scn", 250, 777))
+
+    def test_braking_limit_and_contact_in_c4(self):
+        t = self.f2().splitlines()
+        i = next(i for i, l in enumerate(t) if l.startswith("TRACE 260 "))
+        f = t[i].split()
+        f[3] = str(int(f[3]) - 100)   # one step that is not exactly the brake limit
+        f[2] = str(int(f[2]))
+        t[i] = " ".join(f)
+        self.assertIn("C4_not_at_brake_limit tick=260", self.c("C4", "\n".join(t) + "\n", "f2.scn", 250, 777))
+        far = drive("f2.scn", lambda k: 2000 if k < 420 else None, {420: ["fault F2 777 1", "close"]})
+        self.assertRegex(self.c("C4", far, "f2.scn", 420, 777), r"contact_at=\d+")   # a fault too late to stop
+
+    def f3(self, last=249, at=250, extra=None):
+        ex = {at: ["fault F3 777 1"]}
+        ex.update(extra or {})
+        return drive("f3.scn", lambda k: 2000 if k <= last else None, ex)
+
+    def test_c5(self):
+        self.assertTrue(self.c("C5", self.f3(), "f3.scn", 250, 777, 251).startswith("PASS"),
+                        self.c("C5", self.f3(), "f3.scn", 250, 777, 251))
+        self.assertIn("runner_did_not_see_the_stop", self.c("C5", self.f3(), "f3.scn", 250, 777, -1))
+        self.assertIn("accept_after_the_fault", self.c("C5", self.f3(last=255), "f3.scn", 250, 777, 251))
+        early = self.f3(last=249, at=238)   # EXPIRED at 259, more than a lease after a fault at 238
+        self.assertIn("expired_tick=259_after_fault_plus_lease", self.c("C5", early, "f3.scn", 238, 777, 240))
+        t = self.f3().replace("TRACE 259 ", "TRACE 259 ").replace(" EXPIRED ", " OK ", 1)
+        self.assertRegex(self.c("C5", t, "f3.scn", 250, 777, 251), r"expired_tick=\d+_last_accept=249")
+        self.assertIn("not_F3", self.c("C5", self.f2(), "f2.scn", 250, 777, 251))
+
+
+class TestRowsL(unittest.TestCase):
+    def l2_trace(self, extra=None):
+        sc_total = 400
+        ex = {}
+        for k in range(5, sc_total - 10):   # four writers: each writes again when replied (every 7 ticks)
+            if (k - 5) % 7 == 0:
+                ex[k] = ["log 32"] * 4
+        ex.update(extra or {})
+        return drive("l2.scn", lambda k: None, ex)
+
+    def test_l2(self):
+        good = self.l2_trace()
+        self.assertTrue(judge("L2", good, *values("l2.scn")).startswith("PASS"), judge("L2", good, *values("l2.scn")))
+        few = drive("l2.scn", lambda k: None, {5: ["log 32"] * 4})
+        self.assertIn("log_lines=4_below_100", judge("L2", few, *values("l2.scn")))
+        early = self.l2_trace({100: ["autoreply off", "log 32", "resolve 4 replied", "autoreply on"]})
+        self.assertIn("not_replied_at_plus_7", judge("L2", early, *values("l2.scn")))
+        late = self.l2_trace({100: ["gap 16"]})   # one tick 6 ms late while writes wait
+        self.assertIn("tick_later_than_5ms", judge("L2", late, *values("l2.scn")))
+        stall = self.l2_trace({100: ["gap 40"]})
+        self.assertIn("stall_lines=1", judge("L2", stall, *values("l2.scn")))
+        slow = self.l2_trace({k: ["gap 12"] for k in range(100, 112)})   # 2 ms late, every other tick: 110 ms
+        self.assertIn("window_over_105ms", judge("L2", slow, *values("l2.scn")))
+
+    def l3_trace(self, outcome="unblocked", close_at=30, fault=True):
+        ex = {5: ["log 39"]}
+        ex[30] = (["fault F2 777 1"] if fault else []) + (["resolve 0 %s" % outcome] if outcome else [])
+        ex.setdefault(close_at, []).append("close")
+        return drive("l3.scn", lambda k: None, ex)
+
+    def l3(self, text, pgid=777):
+        return judge("L3", text, *(values("l3.scn") + ["30", str(pgid)]))
+
+    def test_l3(self):
+        self.assertTrue(self.l3(self.l3_trace()).startswith("PASS"), self.l3(self.l3_trace()))
+        self.assertTrue(self.l3(self.l3_trace("closed")).startswith("PASS"))
+        self.assertIn("outcome_replied", self.l3(self.l3_trace(outcome=None)))   # replied at its due tick 55
+        self.assertIn("writer_close_60_not_in_fault..due", self.l3(self.l3_trace(close_at=60)))
+        self.assertIn("fault_lines=0_not_1", self.l3(self.l3_trace(fault=False)))
+        two = drive("l3.scn", lambda k: None, {5: ["log 39", "log 1"], 30: ["fault F2 777 1", "resolve 0 unblocked",
+                                                                           "resolve 1 unblocked", "close"]})
+        self.assertIn("log_lines=2_not_1", self.l3(two))
+        late = drive("l3.scn", lambda k: None, {31: ["log 39"], 30: ["fault F2 777 1"], 40: ["resolve 0 unblocked",
+                                                                                            "close"]})
+        self.assertIn("write_accepted_at_31_not_before_the_fault", self.l3(late))
+
+    def test_l1(self):
+        ex = {3: ["log 256"], 60: ["log 1"] * 32, 140: ["fault F3 999 1"]}
+        good = drive("l1.scn", lambda k: None, ex)
+        args = values("l1.scn")
+        self.assertTrue(judge("L1", good, *(args + ["33", "140", "999"])).startswith("PASS"))
+        self.assertIn("log_lines=33_not_34", judge("L1", good, *(args + ["34", "140", "999"])))
+        self.assertIn("fault_F3_tick=140_pgid=999_sent=1", judge("L1", good, *(args + ["33", "141", "999"])))
+        self.assertIn("F3_lines=0_not_1", judge("L1", drive("l1.scn", lambda k: None, {3: ["log 256"]}),
+                                                *(args + ["1", "140", "999"])))
+
+    def test_d1(self):
+        live = drive("f5.scn", cruise_then_brake(512), {504: ["log 40"]})
+        alog = "".join(l + "\n" for l in live.splitlines()
+                       if l.startswith(("WRITER ", "ACCEPT ", "LOG ")) or re.match(r"^FAULT \d+ F[23] ", l))
+        rep = subprocess.run([EXE["sim_host"], "replay", fixture("f5.scn"), write(alog), "R"], capture_output=True,
+                             text=True).stdout
+        ok = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "script", write(rep), "R"], capture_output=True,
+                            text=True).stdout
+        self.assertTrue(ok.startswith("PASS"), ok)
+        cut = "".join(l + "\n" for l in alog.splitlines() if not l.startswith("ACCEPT 400 "))
+        other = subprocess.run([EXE["sim_host"], "replay", fixture("f5.scn"), write(cut), "R"], capture_output=True,
+                               text=True).stdout
+        bad = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "script", write(other), "R"],
+                             capture_output=True, text=True).stdout
+        self.assertIn("accept_log_differs", bad)
+        live_rep = live.replace("mode=live", "mode=replay")
+        notrep = subprocess.run([EXE["lab_judge_host"], "D1", write(live), "script", write(live.replace(
+            "simd.script", "simd.R")), "R"], capture_output=True, text=True).stdout
+        self.assertIn("replay_not_in_replay_mode", notrep)
+        self.assertTrue(live_rep)
+
+
+class TestIndependence(unittest.TestCase):
+    def test_lab_test_does_not_include_simds_rules(self):
+        inc = os.path.join(REPO, "target", "include")
+        allowed = {"fc_common.h", "sim_ctl.h", "sim_lidar.h", "sim_log.h", "sim_motor.h", "sim_sha256.h",
+                   "sim_trace_read.h", "lab_judge.h"}
+        seen, todo = set(), re.findall(r'(?m)^#include "([^"]+)"',
+                                       open(os.path.join(REPO, "target", "tests", "lab_test.c")).read())
+        while todo:
+            h = todo.pop()
+            if h not in seen:
+                seen.add(h)
+                todo += re.findall(r'(?m)^#include "([^"]+)"', open(os.path.join(inc, h)).read())
+        self.assertLessEqual(seen, allowed)
+        self.assertNotIn("sim_core.h", seen)
+        self.assertNotIn("sim_scenario.h", seen)
+
+
+if __name__ == "__main__":
+    unittest.main()

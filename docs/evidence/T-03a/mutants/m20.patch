@@ -1,0 +1,25 @@
+m20: unblock and close don't release a waiting log write: it is replied at its due tick (T-03a lab mutant)
+Applied by `make lab MUTANT=m20` to a copy of a clean target/ in build/mutants/m20 (R16).
+
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -334,8 +334,7 @@
+     for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+         if (S.logw[i].used && logwait[i].rcvid == ctp->rcvid && MsgInfo(ctp->rcvid, &info) != -1 &&
+             (info.flags & _NTO_MI_UNBLOCK_REQ) != 0) {
+-            MsgError(ctp->rcvid, EINTR);
+-            sim_rule_log_resolve(&S, i, SIM_LOG_UNBLOCKED);
++            (void)i;   /* m20: the waiting write is not answered */
+         }
+     }
+     return _RESMGR_NOREPLY;
+@@ -346,8 +345,7 @@
+ {
+     for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+         if (S.logw[i].used && logwait[i].scoid == ctp->info.scoid && logwait[i].coid == ctp->info.coid) {
+-            MsgError(logwait[i].rcvid, EBADF);   /* fails harmlessly if the writer is already gone */
+-            sim_rule_log_resolve(&S, i, SIM_LOG_CLOSED);
++            (void)i;   /* m20: the waiting write is not answered */
+         }
+     }
+     return iofunc_close_dup_default(ctp, msg, (iofunc_ocb_t *)ocb);

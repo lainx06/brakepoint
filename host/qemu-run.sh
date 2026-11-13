@@ -16,9 +16,10 @@
 #   - QEMU always runs under `timeout`. It is stopped by guest shutdown, then the monitor's `quit`, then
 #     `kill <pid>` from QEMU's own pidfile. Never pkill -f.
 #   - The disk image is opened with snapshot=on: a run never changes it, so its manifest hash stays valid.
-#   - R20: the manifest's mutant id must fit the suite (sim-mN needs mN; every other suite needs none).
+#   - R20: the manifest's mutant id must fit the suite (sim-mN and lab-mN need mN; every other suite needs none).
 #   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m15, trace, secpol (headless) or qemu
-#     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7).
+#     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7). T-03a adds
+#     lab, lab-m1 and lab-m16 .. lab-m21 (profile lab).
 #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
 #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
 #   - R17: env.txt records the three SDP version records.
@@ -182,11 +183,12 @@ case "$suite" in
   boot-test)     want=hello ;;
   features)      want=features ;;
   sim|sim-*)     want=sim ;;
+  lab|lab-*)     want=lab ;;
   trace)         want=trace ;;
   secpol)        want=secpol ;;
   qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
                  want=$profile ;;   # interactive `make qemu` boots whatever was deployed
-  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 trace secpol; qemu interactive)" ;;
+  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m21 trace secpol; qemu interactive)" ;;
 esac
 [ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
 [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"
@@ -197,6 +199,8 @@ mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
 case "$suite" in
   sim-m[1-9]|sim-m1[0-5]) want_mutant=${suite#sim-} ;;   # T-02 scope 8: m1-m10, m11-m13 (R32 Q10), m14 (R36), m15 (R39)
   sim-*)                  die "unknown mutant suite $suite (m1..m15)" ;;
+  lab-m1|lab-m1[6-9]|lab-m2[01]) want_mutant=${suite#lab-} ;;   # T-03a: m1 (R35) and the lab mutants m16-m21
+  lab-*)                  die "unknown mutant suite $suite (m1, m16..m21)" ;;
   *)                      want_mutant=none ;;
 esac
 [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"

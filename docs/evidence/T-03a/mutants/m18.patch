@@ -1,0 +1,14 @@
+m18: the runner leaves the controller's process group running after the run (T-03a lab mutant)
+Applied by `make lab MUTANT=m18` to a copy of a clean target/ in build/mutants/m18 (R16).
+
+--- a/target/runner/runner.c
++++ b/target/runner/runner.c
+@@ -423,7 +423,7 @@
+ 
+ stop:
+     if (ctl_pid > 0 && !ctl_done) {
+-        if (killpg(ctl_pid, SIGKILL) == 0) {   /* the whole group; a stopped process dies too */
++        if (0 && killpg(ctl_pid, SIGKILL) == 0) {   /* m18: the group is not stopped */
+             killed_by_runner = 1;
+         }
+         for (uint64_t t0 = mono_ns(); !ctl_done && mono_ns() - t0 < REAP_WAIT_NS;) {

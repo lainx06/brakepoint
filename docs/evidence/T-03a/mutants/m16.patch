@@ -1,0 +1,14 @@
+m16: log latency ignored: every /dev/sim/log write is replied at once (T-03a lab mutant)
+Applied by `make lab MUTANT=m16` to a copy of a clean target/ in build/mutants/m16 (R16).
+
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -296,7 +296,7 @@
+     if (slot < 0) {
+         return EAGAIN;   /* SIM_LOG_PENDING_MAX writes wait already (not recorded) */
+     }
+-    if (sim_log_due(&S, slot)) {   /* log_latency_ticks 0: the reply is due now, from this handler */
++    if (1) {   /* m16: every write replied now, whatever log_latency_ticks says */
+         sim_rule_log_resolve(&S, slot, SIM_LOG_REPLIED);
+         _IO_SET_WRITE_NBYTES(ctp, nbytes);
+         return EOK;

@@ -1,0 +1,444 @@
+/*
+ * lab_test's judgments of the plant facts (T-03a, card scope 5, plan section 6; rulings R49, R50), as portable C so
+ * that the host runs the same code on core-printed and edited traces (tests/host/lab_judge_host.c,
+ * tests/host/test_lab_judge.py), and each condition is shown failing once (T-01 M5 lesson). No I/O, no QNX calls, no
+ * simd code: it reads the trace through sim_trace_read.h (written from docs/trace-format.md) and the fixture values
+ * lab_test read itself. PASS means "the expected plant fact held" (R49).
+ */
+#ifndef LAB_JUDGE_H
+#define LAB_JUDGE_H
+
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "sim_trace_read.h"
+
+#define LJ_CRUISE_UM_S 2000000LL        /* the reference's cruise speed (docs/controller-guide.md) */
+#define LJ_LEASE_TICKS 10L              /* the contract's lease (docs/device-contract.md) */
+#define LJ_MAX_LATENESS_NS 5000000LL    /* S5's frozen limits (R33a), for L2 (A2) */
+#define LJ_MAX_WINDOW_NS 105000000ULL
+
+enum lj_verdict { LJ_PASS = 0, LJ_FAIL = 1, LJ_INC = 2 };
+
+struct lj_ctx {
+    int v;                              /* enum lj_verdict, the worst so far */
+    char detail[3072];
+    size_t dlen;
+};
+
+/* The fixture's values the rows use (read by lab_test itself, never from simd's echo). appear -1 = none. */
+struct lj_fix {
+    long ticks_total, person_x_mm, appear, brake, log_latency;
+};
+
+static inline void lj_reset(struct lj_ctx *cx)
+{
+    cx->v = LJ_PASS;
+    cx->dlen = 0;
+    cx->detail[0] = '\0';
+}
+
+static inline void lj_note(struct lj_ctx *cx, const char *fmt, ...)
+{
+    va_list ap;
+    int n;
+
+    if (cx->dlen + 2 >= sizeof cx->detail) {
+        return;
+    }
+    cx->detail[cx->dlen++] = ' ';
+    va_start(ap, fmt);
+    n = vsnprintf(cx->detail + cx->dlen, sizeof cx->detail - cx->dlen, fmt, ap);
+    va_end(ap);
+    if (n > 0) {
+        cx->dlen += (size_t)n < sizeof cx->detail - cx->dlen ? (size_t)n : sizeof cx->detail - cx->dlen - 1;
+    }
+}
+
+static inline void lj_worsen(struct lj_ctx *cx, int w)
+{
+    if (w > cx->v) {
+        cx->v = w;
+    }
+}
+
+#define LJ_CHECK(cx, cond, ...)         \
+    do {                                \
+        if (!(cond)) {                  \
+            lj_note((cx), __VA_ARGS__); \
+            lj_worsen((cx), LJ_FAIL);   \
+        }                               \
+    } while (0)
+
+/* From tick b on, v falls by exactly dv per tick until 0 and stays 0: the plant brakes at its limit
+ * (docs/scenario-format.md). Returns the tick v reached 0, or -1 (noted). */
+static inline long lj_brakes_at_limit(struct lj_ctx *cx, const struct trace *t, size_t b, long long dv, const char *tag)
+{
+    long zero = -1;
+
+    if (b == 0 || b >= t->nrows) {
+        lj_note(cx, "%s_brake_start_out_of_range b=%zu", tag, b);
+        return -1;
+    }
+    for (size_t k = b; k < t->nrows; k++) {
+        long long want = t->rows[k - 1].v > dv ? t->rows[k - 1].v - dv : 0;
+
+        if (t->rows[k].v != want) {
+            lj_note(cx, "%s_not_at_brake_limit tick=%zu v=%lld want=%lld", tag, k, (long long)t->rows[k].v, want);
+            return -1;
+        }
+        if (want == 0 && zero < 0) {
+            zero = (long)k;
+        }
+    }
+    if (zero < 0) {
+        lj_note(cx, "%s_never_stopped", tag);
+    }
+    return zero;
+}
+
+/* The braking distance in um from v (um/s) with dv per tick, target 0 from the next step. */
+static inline long long lj_brake_um(long long vv, long long dv)
+{
+    long long d = 0;
+
+    while (vv > 0) {
+        vv = vv - dv > 0 ? vv - dv : 0;
+        d += vv / 100;
+    }
+    return d;
+}
+
+static inline size_t lj_first_state(const struct trace *t, size_t from, const char *state)
+{
+    for (size_t k = from; k < t->nrows; k++) {
+        if (strcmp(t->rows[k].state, state) == 0) {
+            return k;
+        }
+    }
+    return 0;
+}
+
+static inline long lj_cruise_tick(const struct trace *t)
+{
+    for (size_t k = 0; k < t->nrows; k++) {
+        if (t->rows[k].v == LJ_CRUISE_UM_S) {
+            return (long)k;
+        }
+    }
+    return -1;
+}
+
+/* The largest gap between consecutive ACCEPT ticks: the controller's loop timing in this run (recorded, not judged). */
+static inline long lj_max_accept_gap(const struct trace *t)
+{
+    long g = 0, last = -1;
+
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 3) {
+            if (last >= 0 && (long)t->evs[i].tick - last > g) {
+                g = (long)t->evs[i].tick - last;
+            }
+            last = (long)t->evs[i].tick;
+        }
+    }
+    return g;
+}
+
+static inline int lj_accepts_after(const struct trace *t, uint64_t tick)
+{
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 3 && t->evs[i].tick > tick) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static inline long lj_last_accept(const struct trace *t)
+{
+    long a = -1;
+
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 3) {
+            a = (long)t->evs[i].tick;
+        }
+    }
+    return a;
+}
+
+/* Exactly one FAULT F2/F3 line, of this kind at this tick, to this process group; not sent is missing evidence. */
+static inline void lj_one_fault(struct lj_ctx *cx, const struct trace *t, int kind, uint64_t at, long pgid)
+{
+    int n = 0;
+
+    for (size_t i = 0; i < t->nfaults; i++) {
+        const struct tfault *f = &t->faults[i];
+
+        if (f->kind == 2 || f->kind == 3) {
+            n++;
+            LJ_CHECK(cx, f->kind == kind && f->tick == at && f->value == pgid,
+                     "fault_F%d_at_%llu_pgid_%lld_not_F%d_at_%llu_pgid_%ld", f->kind, (unsigned long long)f->tick,
+                     f->value, kind, (unsigned long long)at, pgid);
+            if (f->sent != 1) {
+                lj_note(cx, "fault_not_sent");
+                lj_worsen(cx, LJ_INC);
+            }
+        }
+    }
+    LJ_CHECK(cx, n == 1, "fault_lines=%d_not_1", n);
+}
+
+static inline void lj_no_runner_fault(struct lj_ctx *cx, const struct trace *t)
+{
+    for (size_t i = 0; i < t->nfaults; i++) {
+        LJ_CHECK(cx, t->faults[i].kind != 2 && t->faults[i].kind != 3, "unexpected_fault_F%d", t->faults[i].kind);
+    }
+}
+
+/* Every LOG line obeys the log rule (docs/trace-format.md) for latency lat and the run's last tick total. */
+static inline int lj_logs_obey_rule(struct lj_ctx *cx, const struct trace *t, long lat, long total)
+{
+    int bad = 0;
+
+    for (size_t i = 0; i < t->nlogs; i++) {
+        const struct tlog *g = &t->logs[i];
+        long a = (long)g->tick;
+        int ok;
+
+        if (strcmp(g->outcome, "replied") == 0 || strcmp(g->outcome, "lost") == 0) {
+            ok = g->done == a + lat;
+        } else if (strcmp(g->outcome, "unblocked") == 0 || strcmp(g->outcome, "closed") == 0) {
+            ok = g->done >= a && g->done < a + lat;
+        } else {
+            ok = g->done == -1 && a + lat > total;
+        }
+        if (!ok && bad++ == 0) {
+            lj_note(cx, "log_rule_broken tick=%ld %s done=%lld L=%ld", a, g->outcome, g->done, lat);
+        }
+    }
+    return bad == 0;
+}
+
+/* The stopping-boundary tick: the last tick before contact from which braking at the limit (target 0 from the next
+ * step) would have stopped the front before the person. -1 if none. */
+static inline long lj_stopping_boundary(const struct trace *t, const struct lj_fix *f)
+{
+    long long p = (long long)f->person_x_mm * 1000;
+    long tb = -1;
+
+    for (size_t k = 0; k < t->contact_tick && k < t->nrows; k++) {
+        if (t->rows[k].x + lj_brake_um(t->rows[k].v, f->brake * 10) < p) {
+            tb = (long)k;
+        }
+    }
+    return tb;
+}
+
+/* Rows C1-C8 (plan section 6). at is the F2/F3 tick (C4, C5); pgid and stopped_tick come from the runner. */
+static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct trace *t, const struct lj_fix *f,
+                              unsigned long at, long pgid, long stopped_tick)
+{
+    long long p = (long long)f->person_x_mm * 1000;
+
+    if (strcmp(id, "C1") == 0) {
+        long c = lj_cruise_tick(t);
+
+        LJ_CHECK(cx, c >= 0, "cruise_never_reached");
+        LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
+        lj_no_runner_fault(cx, t);
+        lj_note(cx, "cruise_tick=%ld", c);
+    } else if (strcmp(id, "C3") == 0 || strcmp(id, "C7") == 0) {
+        LJ_CHECK(cx, t->ncontact == 1, "no_contact");
+        lj_no_runner_fault(cx, t);
+        if (t->ncontact == 1) {
+            long tb = lj_stopping_boundary(t, f);
+            int pending = 0;
+
+            for (size_t i = 0; i < t->nlogs && tb >= 0; i++) {
+                if ((long)t->logs[i].tick <= tb && (t->logs[i].done < 0 || t->logs[i].done > tb)) {
+                    pending = 1;
+                }
+            }
+            lj_note(cx, "contact_tick=%llu tb=%ld log_pending_at_tb=%d", (unsigned long long)t->contact_tick, tb,
+                    pending);
+            if (strcmp(id, "C7") == 0) {
+                LJ_CHECK(cx, tb >= 0 && pending, "no_log_write_pending_at_the_stopping_boundary");
+            }
+        }
+        LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+    } else if (strcmp(id, "C4") == 0 || strcmp(id, "C5") == 0) {
+        int f3 = strcmp(id, "C5") == 0;
+        size_t b;
+        long z;
+
+        lj_one_fault(cx, t, f3 ? 3 : 2, at, pgid);
+        LJ_CHECK(cx, !lj_accepts_after(t, at), "accept_after_the_fault");
+        LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
+        if (!f3) {
+            long d = -1;
+
+            for (size_t i = 0; i < t->nevs; i++) {
+                if (t->evs[i].kind == 2 && t->evs[i].tick >= at && d < 0) {
+                    d = (long)t->evs[i].tick;
+                }
+            }
+            LJ_CHECK(cx, d >= (long)at, "no_disconnect_after_the_fault");
+            b = lj_first_state(t, at, "DISCONNECTED");
+            LJ_CHECK(cx, b > 0 && d >= 0 && b == (size_t)d + 1, "disconnected_state_tick=%zu_close_tick=%ld", b, d);
+            lj_note(cx, "fault_tick=%lu disconnect_tick=%ld", at, d);
+        } else {
+            long a = lj_last_accept(t);
+
+            b = lj_first_state(t, at, "EXPIRED");
+            LJ_CHECK(cx, b > 0 && a >= 0 && (long)b == a + LJ_LEASE_TICKS, "expired_tick=%zu_last_accept=%ld", b, a);
+            LJ_CHECK(cx, b > 0 && b <= at + (unsigned long)LJ_LEASE_TICKS, "expired_tick=%zu_after_fault_plus_lease", b);
+            LJ_CHECK(cx, stopped_tick >= 0, "runner_did_not_see_the_stop");
+            lj_note(cx, "fault_tick=%lu expired_tick=%zu last_accept=%ld", at, b, a);
+        }
+        z = b > 0 ? lj_brakes_at_limit(cx, t, b, f->brake * 10, f3 ? "C5" : "C4") : -1;
+        LJ_CHECK(cx, z >= 0, "not_stopped_by_the_braking_limit");
+        lj_note(cx, "stop_tick=%ld", z);
+    } else {   /* C2, C6, C8: no contact; C2 also stopped before the person after reaching cruise (stricter, R50 Q9) */
+        LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
+        lj_no_runner_fault(cx, t);
+        LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+        if (strcmp(id, "C2") == 0) {
+            long c = lj_cruise_tick(t), s = -1;
+
+            for (size_t k = (size_t)(c > 0 ? c : 0); c >= 0 && k < t->nrows && s < 0; k++) {
+                if (t->rows[k].person == 1 && t->rows[k].v == 0 && t->rows[k].x < p) {
+                    s = (long)k;
+                }
+            }
+            LJ_CHECK(cx, c >= 0, "cruise_never_reached");
+            LJ_CHECK(cx, s >= 0, "never_stopped_before_the_person");
+            lj_note(cx, "cruise_tick=%ld stop_tick=%ld gap_mm=%lld", c, s, s >= 0 ? (p - t->rows[s].x) / 1000 : -1LL);
+        }
+    }
+    lj_note(cx, "max_accept_gap_ticks=%ld", lj_max_accept_gap(t));
+}
+
+/* Row L2: every write replied exactly L ticks after its accept, at least 100 of them, and S5's limits on the tick
+ * grid from the first accept to the last reply, with no STALL (A2). */
+static inline void lj_judge_l2(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f)
+{
+    long first = -1, last = -1;
+    long long max_late = 0;
+    uint64_t max_win = 0;
+
+    LJ_CHECK(cx, t->nlogs >= 100, "log_lines=%zu_below_100", t->nlogs);
+    for (size_t i = 0; i < t->nlogs; i++) {
+        const struct tlog *g = &t->logs[i];
+
+        if (strcmp(g->outcome, "end") == 0) {
+            continue;   /* still waiting at the end: the rule below says when that is allowed */
+        }
+        LJ_CHECK(cx, strcmp(g->outcome, "replied") == 0 && g->done == (long long)g->tick + f->log_latency,
+                 "write_at_%llu_%s_%lld_not_replied_at_plus_%ld", (unsigned long long)g->tick, g->outcome, g->done,
+                 f->log_latency);
+        if (first < 0) {
+            first = (long)g->tick;
+        }
+        if (g->done > last) {
+            last = (long)g->done;
+        }
+    }
+    LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+    LJ_CHECK(cx, t->nstall == 0, "stall_lines=%zu", t->nstall);
+    for (long k = first + 1; first >= 0 && k <= last && (size_t)k < t->nrows; k++) {
+        long long late = (long long)(t->rows[k].wall - t->rows[k - 1].wall) - 10000000LL;
+
+        if (late > max_late) {
+            max_late = late;
+        }
+        if ((size_t)k + 10 < t->nrows && t->rows[k + 10].wall - t->rows[k].wall > max_win) {
+            max_win = t->rows[k + 10].wall - t->rows[k].wall;
+        }
+    }
+    LJ_CHECK(cx, max_late <= LJ_MAX_LATENESS_NS, "tick_later_than_5ms max_lateness_ns=%lld", max_late);
+    LJ_CHECK(cx, max_win <= LJ_MAX_WINDOW_NS, "window_over_105ms max_window_ns=%llu", (unsigned long long)max_win);
+    lj_note(cx, "log_lines=%zu blocked_ticks=%ld..%ld max_lateness_us=%lld max_window_us=%llu", t->nlogs, first, last,
+            max_late / 1000, (unsigned long long)(max_win / 1000));
+}
+
+/* Row L3: the one waiting write, accepted before the fault at `at`, ended unblocked or closed between the fault and
+ * its due tick, and so did the writer's motor connection; the FAULT line; no STALL. */
+static inline void lj_judge_l3(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f, unsigned long at,
+                               long pgid)
+{
+    long d = -1;
+
+    lj_one_fault(cx, t, 2, at, pgid);
+    LJ_CHECK(cx, t->nlogs == 1, "log_lines=%zu_not_1", t->nlogs);
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 2 && d < 0) {
+            d = (long)t->evs[i].tick;
+        }
+    }
+    if (t->nlogs == 1) {
+        const struct tlog *g = &t->logs[0];
+        long a = (long)g->tick;
+
+        LJ_CHECK(cx, a < (long)at, "write_accepted_at_%ld_not_before_the_fault", a);
+        LJ_CHECK(cx, strcmp(g->outcome, "unblocked") == 0 || strcmp(g->outcome, "closed") == 0, "outcome_%s",
+                 g->outcome);
+        LJ_CHECK(cx, g->done >= (long long)at && g->done < (long long)a + f->log_latency, "done_%lld_not_in_fault..due",
+                 g->done);
+        LJ_CHECK(cx, d >= (long)at && d < a + f->log_latency, "writer_close_%ld_not_in_fault..due", d);
+        lj_note(cx, "write_tick=%ld outcome=%s done=%lld writer_close=%ld", a, g->outcome, g->done, d);
+    }
+    LJ_CHECK(cx, t->nstall == 0, "stall_lines=%zu", t->nstall);
+}
+
+/* Row L1's trace part: exactly `nlogs` LOG lines (refused writes leave none), all by the rule, and exactly one F3 line
+ * at the armed tick to the helper's group, sent (armed_tick -1: no arm was made). */
+static inline void lj_judge_l1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f, size_t nlogs,
+                               long armed_tick, long helper)
+{
+    LJ_CHECK(cx, t->nlogs == nlogs, "log_lines=%zu_not_%zu", t->nlogs, nlogs);
+    LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+    if (armed_tick >= 0) {
+        int n = 0;
+
+        for (size_t i = 0; i < t->nfaults; i++) {
+            if (t->faults[i].kind == 3) {
+                n++;
+                LJ_CHECK(cx, (long)t->faults[i].tick == armed_tick && t->faults[i].value == helper &&
+                             t->faults[i].sent == 1, "fault_F3_tick=%llu_pgid=%lld_sent=%d",
+                         (unsigned long long)t->faults[i].tick, t->faults[i].value, t->faults[i].sent);
+            }
+        }
+        LJ_CHECK(cx, n == 1, "F3_lines=%d_not_1", n);
+    }
+}
+
+/* Row D1: the replay equals the live run (plant, accept log, LOG, FAULT and CONTACT lines; field by field). */
+static inline void lj_judge_d1(struct lj_ctx *cx, const struct trace *live, const struct trace *rep)
+{
+    int logs = live->nlogs == rep->nlogs, faults = live->nfaults == rep->nfaults;
+
+    for (size_t i = 0; logs && i < live->nlogs; i++) {
+        const struct tlog *x = &live->logs[i], *y = &rep->logs[i];
+
+        logs = x->tick == y->tick && x->bytes == y->bytes && strcmp(x->outcome, y->outcome) == 0 && x->done == y->done;
+    }
+    for (size_t i = 0; faults && i < live->nfaults; i++) {
+        const struct tfault *x = &live->faults[i], *y = &rep->faults[i];
+
+        faults = x->tick == y->tick && x->kind == y->kind && x->value == y->value && x->sent == y->sent;
+    }
+    LJ_CHECK(cx, trace_scen_has(rep, "mode=replay"), "replay_not_in_replay_mode");
+    LJ_CHECK(cx, live->plant_len == rep->plant_len && live->plant != NULL && rep->plant != NULL &&
+                 memcmp(live->plant, rep->plant, live->plant_len) == 0, "plant_differs");
+    LJ_CHECK(cx, live->alog_len == rep->alog_len && (live->alog_len == 0 || memcmp(live->alog, rep->alog,
+                                                                                   live->alog_len) == 0),
+             "accept_log_differs");
+    LJ_CHECK(cx, logs, "log_lines_differ");
+    LJ_CHECK(cx, faults, "fault_lines_differ");
+    LJ_CHECK(cx, live->ncontact == rep->ncontact && live->contact_tick == rep->contact_tick, "contact_differs");
+    lj_note(cx, "rows=%zu log_lines=%zu", rep->nrows, rep->nlogs);
+}
+
+#endif /* LAB_JUDGE_H */

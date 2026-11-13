@@ -1,0 +1,13 @@
+m21: simd's log write handler waits the latency itself, blocking the dispatch thread (T-03a lab mutant)
+Applied by `make lab MUTANT=m21` to a copy of a clean target/ in build/mutants/m21 (R16).
+
+--- a/target/sim/simd.c
++++ b/target/sim/simd.c
+@@ -301,6 +301,7 @@
+         _IO_SET_WRITE_NBYTES(ctp, nbytes);
+         return EOK;
+     }
++    delay((unsigned)S.sc.log_latency_ticks * 10u);   /* m21: the dispatch thread waits */
+     logwait[slot].rcvid = ctp->rcvid;
+     logwait[slot].scoid = ctp->info.scoid;
+     logwait[slot].coid = ctp->info.coid;
