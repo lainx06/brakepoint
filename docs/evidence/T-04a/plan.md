@@ -72,6 +72,21 @@ Builder notes on R60:
 - The record, the diff and the re-run are in `r60.md`. `calibration.md` and `calibration-inputs.txt` are left as
   they were committed: they record the first calibration, made with the document as approved at `3d720a0`.
 
+R61 (lead), on the R60 commit (`e854b85`):
+Lead ruling R61: R60 accepted (rules doc fda71af2..5a3a; keep point 2 in both places; "Braking started: never" when
+the lidar never reported is a known limit for T-04b's report wording, no change now). The owner committed two things
+on top: the R61 redaction of BREAKER-T03a.md, and tests/baseline/verdicts.json. The gate on it from a copy outside the
+tree gave PASS, exit 0. Yes: do commit 9 (the gate on the owner's baseline, acceptance-checks.sh with no
+sandbox-only variables, report.md), then stop for the lead. No push.
+
+Builder notes on R61:
+- The owner's commits are `2c3932f` (the breaker report) and `eb9ece6` (`tests/baseline/verdicts.json`, byte-identical
+  to `proposed-baseline.json` of `e854b85`). Commit 9 is made on `eb9ece6`.
+- `r60_recheck.py` is a record of R60 at `e854b85`. Its check "since `80fb2e9` only the rules document and files of
+  `docs/evidence/T-04a/` changed" no longer holds after the owner's two commits, by design; it is not part of
+  `acceptance-checks.sh`, which makes the same comparison of the calibration without that listing.
+- "Braking started: never" with no first report goes into the report as a known limit, for T-04b.
+
 ## 0. Facts found while planning
 | # | Fact | Command | Consequence |
 |---|---|---|---|
