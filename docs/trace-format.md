@@ -174,7 +174,26 @@ EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> 
 
 The runner's exit code (the END marker's rc): 0 the run finished (whatever the plant did); 1 a system call failed;
 2 bad arguments; 3 the hard timeout (`ticks_total` x 10 ms x 4 + 30 s of wall time, used only to end a hung run,
-never for a plant decision); 4 simd did not start or exited with rc != 0; 5 the arm was refused.
+never for a plant decision); 4 simd did not start (it could not be started, or its devices did not all open: the
+device wait below) or exited with rc != 0; 5 the arm was refused. A section with no SPAWN line means that no
+controller was started.
+
+**The device wait** (ruling R56). The runner waits for simd's devices by retrying
+`open("/dev/sim/ctl", O_WRONLY | O_CLOEXEC)` every 5 ms for at most 5 s. This is the open it needs next anyway,
+and simd attaches all four paths before it serves any open. It never uses `stat()` or `access()`, because simd's
+ctl and log open handlers refuse the connects those send (`docs/evidence/T-03a/stop-u1.md`). It then opens
+`/dev/sim/log` write-only, and `/dev/sim/motor` and `/dev/sim/lidar` read-only. Each outcome is one line on the
+runner's stderr, not in its section:
+```
+runner: device_wait path=<path> result=<ok|simd_ended|timeout|open_failed> errno=<name|none|E<n>> elapsed_ms=<n>
+```
+`errno` is the errno of the last failed open (`none` if no open failed); `elapsed_ms` counts from the start of the
+wait. Every result other than `ok` ends the run with rc 4 and no SPAWN line. Under `lab_test` the runner inherits
+lab_test's stderr, which `autorun.sh` does not redirect, so these lines are meant to reach the serial log inside the
+`lab_test` section (first shown by the lab run after R56); the evidence chain reads no result from them.
+`lab_test` reports a runner section with no SPAWN line first, as
+`runner_rc=4 device_wait_failed` (INCONCLUSIVE). Its row L1 waits for its own simd the same way and notes
+`device_wait path=... result=... errno=... elapsed_ms=...` (or `device_wait_failed ...`) on its TEST line.
 
 The lab suite's `lab_test` prints, inside its own section, one `LAB runner_sha256=<hex> simd_sha256=<hex>` line (the
 binaries it runs) and one `TEST <id> PASS|FAIL|INCONCLUSIVE <name> ... trace_sha256=<hex>` line per row, where

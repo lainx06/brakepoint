@@ -9,6 +9,11 @@ and mutant m18 check the behaviour. Each condition is also shown failing once on
 - After simd ends, the runner SIGKILLs the controller's whole group (killpg) and checks that none of it is left
   (kill(-pgid, 0) and ESRCH).
 - The output files it creates are close-on-exec, so the controller inherits none of them except its own stdout.
+- R56, the device wait: no stat() or access() (simd's ctl and log open handlers refuse the connects they send;
+  docs/evidence/T-03a/stop-u1.md). The runner retries a write-only, close-on-exec open of /dev/sim/ctl, then opens
+  log (write-only), motor and lidar (read-only), all close-on-exec, before the controller starts. Each outcome
+  prints one stderr line with the path, the result, the last errno and the elapsed time. Every failure there gives
+  rc 4 after its line, and success prints an "ok" line.
 """
 
 import os
@@ -50,6 +55,38 @@ def problems(raw):
     opens = re.findall(r"\bopen\s*\(\s*path\s*,([^)]*)\)", code)
     if not opens or any("O_CLOEXEC" not in o for o in opens):
         p.append("an output file is not close-on-exec")
+    p += device_wait_problems(code, ctl_spawn)
+    return p
+
+
+def device_wait_problems(code, ctl_spawn):
+    """R56: the runner waits for simd's devices by opening them, never by stat() or access()."""
+    p = []
+    if re.search(r"\b(?:l?stat|fstatat|access)\s*\(", code):
+        p.append("calls stat() or access(), whose connects simd's ctl and log open handlers refuse")
+    wait = re.search(r"for\s*\(\s*;\s*;\s*\)\s*\{\s*ctl_fd\s*=\s*open\s*\(\s*SIM_CTL_PATH\s*,\s*O_WRONLY\s*\|"
+                     r"\s*O_CLOEXEC\s*\)\s*;", code)
+    log = re.search(r"open\s*\(\s*SIM_LOG_PATH\s*,\s*O_WRONLY\s*\|\s*O_CLOEXEC\s*\)", code)
+    motor = re.search(r"open\s*\(\s*SIM_MOTOR_PATH\s*,\s*O_RDONLY\s*\|\s*O_CLOEXEC\s*\)", code)
+    lidar = re.search(r"open\s*\(\s*SIM_LIDAR_PATH\s*,\s*O_RDONLY\s*\|\s*O_CLOEXEC\s*\)", code)
+    if not wait or not log or "nap(" not in code[wait.end():log.start()]:
+        p.append("the device wait is not a retried write-only open of /dev/sim/ctl")
+    if not (wait and log and motor and lidar and ctl_spawn and
+            wait.start() < log.start() < motor.start() < lidar.start() < ctl_spawn.start()):
+        p.append("log, motor and lidar are not opened, with their allowed access, after ctl and before the controller")
+    if '"runner: device_wait path=%s result=%s errno=%s elapsed_ms=%llu\\n"' not in code:
+        p.append("the device wait does not print its path, result, last errno and elapsed time")
+    end = code.find("cargv = calloc")
+    if wait and lidar and end > lidar.start():
+        region = code[wait.start():end]
+        lines = re.findall(r'device_wait_line\s*\(\s*SIM_\w+_PATH\s*,\s*"(\w+)"', region)
+        fails = [r for r in lines if r != "ok"]
+        rcs = re.findall(r"\brc\s*=\s*([^;]+);", region)
+        after = re.findall(r'device_wait_line\s*\([^;]*"(?!ok")\w+"[^;]*\)\s*;\s*rc\s*=\s*4\s*;', region)
+        if "ok" not in lines or not fails or rcs != ["4"] * len(fails) or len(after) != len(fails):
+            p.append("a device wait outcome does not print its line, or a failure does not give rc 4 right after it")
+    else:
+        p.append("a device wait outcome does not print its line, or a failure does not give rc 4 right after it")
     return p
 
 
@@ -78,6 +115,28 @@ class TestRunnerSource(unittest.TestCase):
             ("group_gone = kill(-ctl_pid, 0) == -1 && errno == ESRCH;", "group_gone = 1;", "group is gone"),
             ("O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644", "O_WRONLY | O_CREAT | O_TRUNC, 0644",
              "not close-on-exec"),
+            # R56: the device wait
+            ("    wait0 = mono_ns();\n", "    wait0 = mono_ns();\n    (void)access(SIM_CTL_PATH, F_OK);\n",
+             "calls stat() or access()"),
+            ("    wait0 = mono_ns();\n", "    wait0 = mono_ns();\n    { struct stat sb; (void)stat(SIM_CTL_PATH, &sb); }\n",
+             "calls stat() or access()"),
+            ("        nap(5000000L);\n    }\n    device_wait_line(SIM_CTL_PATH, \"ok\"",
+             "        break;\n    }\n    device_wait_line(SIM_CTL_PATH, \"ok\"", "not a retried write-only open"),
+            ("    for (;;) {\n        ctl_fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);",
+             "    for (;;) {\n        ctl_fd = open(SIM_CTL_PATH, O_RDWR | O_CLOEXEC);", "not a retried write-only open"),
+            ("log_fd = open(SIM_LOG_PATH, O_WRONLY | O_CLOEXEC);", "log_fd = open(SIM_LOG_PATH, O_RDWR | O_CLOEXEC);",
+             "log, motor and lidar are not opened"),
+            ("motor_fd = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);", "motor_fd = open(SIM_MOTOR_PATH, O_RDONLY);",
+             "log, motor and lidar are not opened"),
+            ("lidar_fd = open(SIM_LIDAR_PATH, O_RDONLY | O_CLOEXEC);", "lidar_fd = -1;",
+             "log, motor and lidar are not opened"),
+            ('"runner: device_wait path=%s result=%s errno=%s elapsed_ms=%llu\\n"',
+             '"runner: device_wait path=%s result=%s elapsed_ms=%llu\\n"', "does not print its path"),
+            ('device_wait_line(SIM_CTL_PATH, "timeout", last, wait0);\n            rc = 4;',
+             'device_wait_line(SIM_CTL_PATH, "timeout", last, wait0);\n            rc = 1;', "does not give rc 4"),
+            ('device_wait_line(SIM_LIDAR_PATH, "open_failed", errno, wait0);\n        rc = 4;',
+             'rc = 4;', "does not give rc 4"),
+            ('    device_wait_line(SIM_CTL_PATH, "ok", last, wait0);\n', "\n", "does not give rc 4"),
         ]
         for old, new, needle in cases:
             with self.subTest(change=new[:50]):

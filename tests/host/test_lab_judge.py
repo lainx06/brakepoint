@@ -285,6 +285,74 @@ class TestRowsL(unittest.TestCase):
         self.assertTrue(live_rep)
 
 
+def device_wait_problems(raw):
+    """R56, lab_test.c's device waits (stop-u1.md): no stat() or access(). L1 waits by retrying a write-only open of
+    /dev/sim/ctl (its first ctl open), then opens log write-only, motor and lidar read-only. Every outcome is noted
+    with the path, the result, the last errno and the elapsed time, and every failure is noted before it returns.
+    A runner row whose section has no SPAWN line is reported first, as runner_rc=4 device_wait_failed."""
+    code, p = re.sub(r"/\*.*?\*/", " ", raw, flags=re.S), []
+    if re.search(r"\b(?:l?stat|fstatat|access)\s*\(", code):
+        p.append("calls stat() or access()")
+    a = code.find("static int l1_wait(")
+    w = code[a:code.find("\n}\n", a)] if a >= 0 else ""
+    loop = re.search(r"for\s*\(\s*;\s*;\s*\)\s*\{\s*fd\s*=\s*open\s*\(\s*SIM_CTL_PATH\s*,\s*O_WRONLY\s*\)\s*;", w)
+    log = re.search(r"open\s*\(\s*SIM_LOG_PATH\s*,\s*O_WRONLY\s*\)", w)
+    motor = re.search(r"open\s*\(\s*SIM_MOTOR_PATH\s*,\s*O_RDONLY\s*\)", w)
+    lidar = re.search(r"open\s*\(\s*SIM_LIDAR_PATH\s*,\s*O_RDONLY\s*\)", w)
+    if not loop or not log or "fc_sleep_ms(" not in w[loop.end():log.start()]:
+        p.append("L1 does not wait by retrying a write-only open of /dev/sim/ctl")
+    if not (loop and log and motor and lidar and loop.start() < log.start() < motor.start() < lidar.start()):
+        p.append("L1 does not open log, motor and lidar with their allowed access after ctl")
+    b = code.find("static void l1(const struct row *rw)")
+    body = code[b:code.find("/* ---- D1:", b)] if b >= 0 else ""
+    first_open = re.search(r"\bopen\s*\(\s*SIM_\w+_PATH", body)
+    call = body.find("ctl = l1_wait(simd, &motor);")
+    if call < 0 or (first_open and first_open.start() < call):
+        p.append("L1 opens a device before its wait")
+    fails, rets = len(re.findall(r"wait_note\s*\(\s*1\s*,", w)), len(re.findall(r"return\s+-1\s*;", w))
+    if '"device_wait%s path=%s result=%s errno=%s elapsed_ms=%ld"' not in code or \
+            len(re.findall(r'wait_note\s*\(\s*0\s*,\s*SIM_CTL_PATH\s*,\s*"ok"', w)) != 1 or fails != rets or not fails:
+        p.append("a device wait outcome is not noted with its path, result, last errno and elapsed time")
+    if not re.search(r'note\("runner_section_missing_or_unended"\);\s*worsen\(V_INC\);\s*return -1;\s*\}\s*'
+                     r'if \(r->pgid == -1\) \{\s*note\("runner_rc=%d %s", r->rc, r->rc == 4 \? "device_wait_failed" : '
+                     r'"no_spawn_line"\);\s*worsen\(V_INC\);\s*return -1;', code):
+        p.append("a missing SPAWN line is not reported first as runner_rc=4 device_wait_failed")
+    return p
+
+
+class TestDeviceWaitSource(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(REPO, "target", "tests", "lab_test.c"), encoding="utf-8") as fh:
+            self.raw = fh.read()
+
+    def test_real_source(self):
+        self.assertEqual(device_wait_problems(self.raw), [])
+
+    def test_each_condition_fails_once(self):
+        cases = [
+            ("    ctl = l1_wait(simd, &motor);", "    (void)access(SIM_LOG_PATH, F_OK);\n    ctl = l1_wait(simd, &motor);",
+             "calls stat() or access()"),
+            ("        fc_sleep_ms(5);\n    }\n    wait_note(0", "        break;\n    }\n    wait_note(0",
+             "does not wait by retrying"),
+            ("        fd = open(SIM_CTL_PATH, O_WRONLY);", "        fd = open(SIM_CTL_PATH, O_RDWR);",
+             "does not wait by retrying"),
+            ("lidar = open(SIM_LIDAR_PATH, O_RDONLY);", "lidar = -1;", "does not open log, motor and lidar"),
+            ("    ctl = l1_wait(simd, &motor);", "    (void)open(SIM_LOG_PATH, O_WRONLY);\n    ctl = l1_wait(simd, &motor);",
+             "opens a device before its wait"),
+            ('"device_wait%s path=%s result=%s errno=%s elapsed_ms=%ld"',
+             '"device_wait%s path=%s result=%s elapsed_ms=%ld"', "is not noted"),
+            ('        wait_note(1, SIM_MOTOR_PATH, "open_failed", errno, t0);\n', "", "is not noted"),
+            ("    if (r->pgid == -1) {", "    if (r->pgid == -2) {", "missing SPAWN line"),
+            ('r->rc == 4 ? "device_wait_failed" : "no_spawn_line"', 'r->rc == 4 ? "wait" : "no_spawn_line"',
+             "missing SPAWN line"),
+        ]
+        for old, new, needle in cases:
+            with self.subTest(change=new[:50]):
+                self.assertIn(old, self.raw)
+                got = device_wait_problems(self.raw.replace(old, new, 1))
+                self.assertTrue(any(needle in x for x in got), got)
+
+
 class TestIndependence(unittest.TestCase):
     def test_lab_test_does_not_include_simds_rules(self):
         inc = os.path.join(REPO, "target", "include")

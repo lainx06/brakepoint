@@ -84,6 +84,56 @@ Builder notes on R51:
   failing once (`tests/host/test_lab_judge.py`). `review.md` point 10 ("L1 checks it strictly") is superseded by R51
   and stays as committed.
 
+R56 (lead), on stop-u1.md (`f983907`):
+Lead ruling R56 on stop-u1.md (f983907): accepted. Record R56 in plan.md.
+1. Fix option 1: the runner and L1 wait by opening /dev/sim/ctl write-only (the runner's next step anyway), then open
+   log, motor and lidar with each device's allowed access. First confirm in simd.c that every device is attached
+   before the dispatch loop serves any open; record that in plan.md. simd and the contract stay unchanged.
+2. Every wait prints the path, the last errno and the elapsed time; lab_test reports a missing SPAWN line as
+   runner_rc=4 device_wait_failed before any other note.
+3. Option 2 rejected; add an open item for T-03b: stat() and ls -l on /dev/sim/log and /dev/sim/ctl likely fail with
+   EPERM (UNVERIFIED).
+4. Red is the committed U1 run; green is the next U1. The owner set locks/card back to T-03a (owner commit on top).
+   make host-test, compile check, commit, then restart the order at U1 with the same approved commands and stop rules.
+
+Builder notes on R56:
+- **Item 1, checked in `target/sim/simd.c` at `07d397b` (unchanged since `3e17842`):**
+  - simd has one thread. The file has no `pthread_create` and no thread pool; `main` makes the dispatch structure
+    with `dispatch_create_channel()` (line 648).
+  - The four `resmgr_attach()` calls come in this order: motor (line 662), lidar (673), log (686), ctl (696). Each
+    returns `fail(...)` on error, so simd exits before serving anything.
+  - The only place simd receives a message is `dispatch_block()` (line 721), inside the loop that follows them. Between
+    the last attach and that loop come only `pulse_attach()`, `message_connect()`, `timer_create()`,
+    `dispatch_context_alloc()`, `sim_start()` and the first timer arm.
+  - So a connect that reaches any path is served only after all four are attached. An open of `/dev/sim/ctl`, the
+    last one attached, fails with ENOENT until then, and once it succeeds all four paths exist.
+- **Item 1, the change:**
+  - The runner retries `open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC)` every 5 ms for at most 5 s, or until simd ends.
+    It then opens log `O_WRONLY | O_CLOEXEC` (closed again), motor `O_RDONLY | O_CLOEXEC` (kept for its tick
+    records) and lidar `O_RDONLY | O_CLOEXEC` (closed again). The old ctl or motor open failure, rc 1, is now part of
+    the wait: rc 4, as `docs/trace-format.md` now says.
+  - L1's `l1_wait()` does the same without `O_CLOEXEC` (lab_test starts nothing after it that could inherit). Its
+    ctl open is L1's first ctl open, the one that must win, so L1's later "ctl first open" check is now this wait.
+  - An open or close of log or lidar is not recorded by simd (only accepted writes are, and motor write opens).
+  - simd, the contract and the evidence chain (`host/`, the Makefile) are unchanged.
+- **Item 2, where the wait facts go:**
+  - The runner: one stderr line per outcome, `runner: device_wait path=... result=... errno=... elapsed_ms=...`.
+    A runner section allows only RUN/SPAWN/ARM/EXIT lines (a6), so the line can't go there without an
+    evidence-chain change.
+  - Under lab_test the runner inherits lab_test's stderr, which `autorun.sh` doesn't redirect. So the lines should
+    reach the serial log inside the `lab_test` section, where a6 reads only LAB/TEST/TESTS lines and `RESULT_RE`
+    can't match `runner:`. UNVERIFIED until the next lab run shows them.
+  - L1: the same facts as a note on its TEST line, `device_wait ...` or `device_wait_failed ...`.
+  - `common()`: a runner section with no SPAWN line is noted first, as `runner_rc=<rc> device_wait_failed` when rc
+    is 4 (`no_spawn_line` for any other rc, which only a failed controller spawn gives), INCONCLUSIVE.
+- **Item 3, open item B-T03a-01, for T-03b:** `stat()` and `ls -l` on `/dev/sim/log` and `/dev/sim/ctl` likely fail
+  with EPERM (UNVERIFIED). simd's log open handler refuses a connect with `_IO_FLAG_RD` and its ctl handler one
+  without `_IO_FLAG_WR`, and `stat()` connects with access mode O_RDONLY (stop-u1.md). It goes in report.md's open
+  items.
+- **Item 4:** the red is `runs/lab-m16-20261113T150254Z` (`f983907`). The host guards were red before the change and
+  green after (`r56/red.txt`, `r56/green.txt`); the sandbox compile check is `r56/compile-check.txt`. The target green
+  is the next U1.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|

@@ -7,8 +7,9 @@
  *   runner --simd PATH --controller PATH --scenario FILE --label L --out DIR [--fault F2|F3 --at-tick N] [-- ARG...]
  *
  * Steps: hash the scenario, the controller and simd (the files it is about to run); start simd with its output in
- * DIR/simd.L.trace (stderr DIR/simd.L.err); wait for simd's four devices; open /dev/sim/ctl close-on-exec (always,
- * so nothing else can take it) and /dev/sim/motor read-only (its status devctl gives the runner's tick records);
+ * DIR/simd.L.trace (stderr DIR/simd.L.err); wait for simd's devices by opening /dev/sim/ctl write-only and
+ * close-on-exec (always, so nothing else can take it; R56), then open /dev/sim/log write-only, /dev/sim/motor
+ * read-only (its status devctl gives the runner's tick records) and /dev/sim/lidar read-only;
  * start the controller in a new process group (pgid = its pid), its output in DIR/controller.L.txt, never printed
  * (R50 Q16); write the arm for F2/F3; wait for simd to end its run; then SIGKILL the controller's whole group, reap it
  * and check that no process of the group is left. A hard wall-time timeout (ticks_total x 10 ms x 4 + 30 s) only ends
@@ -52,8 +53,6 @@
 #define MAX_FILE (16u * 1024u * 1024u)
 
 extern char **environ;
-
-static const char *const DEVICES[] = { SIM_MOTOR_PATH, SIM_LIDAR_PATH, SIM_LOG_PATH, SIM_CTL_PATH };
 
 static uint64_t mono_ns(void)
 {
@@ -186,6 +185,22 @@ static const char *errno_name(int e)
     }
 }
 
+/* The device wait's line on stderr (R56): the path waited for or opened, the result (ok, simd_ended, timeout,
+ * open_failed), the last errno (none if the first try succeeded) and the time since the wait began. Under lab_test
+ * it reaches the serial log inside the lab_test section. */
+static void device_wait_line(const char *path, const char *result, int err, uint64_t wait0)
+{
+    char num[16];
+    const char *name = err == 0 ? "none" : errno_name(err);
+
+    if (strcmp(name, "E?") == 0) {
+        snprintf(num, sizeof num, "E%d", err);
+        name = num;
+    }
+    fprintf(stderr, "runner: device_wait path=%s result=%s errno=%s elapsed_ms=%llu\n", path, result, name,
+            (unsigned long long)((mono_ns() - wait0) / 1000000ULL));
+}
+
 static int open_out(const char *dir, const char *prefix, const char *label, const char *suffix)
 {
     char path[512];
@@ -251,7 +266,8 @@ int main(int argc, char **argv)
     long ticks;
     pid_t simd_pid = -1, ctl_pid = -1;
     int trace_fd, err_fd, cout_fd;
-    int ctl_fd = -1, motor_fd = -1;
+    int ctl_fd = -1, motor_fd = -1, log_fd, lidar_fd, last = 0;
+    uint64_t wait0;
     int rc = 0, timeout = 0, killed_by_runner = 0, group_gone = 0;
     int simd_status = 0, simd_done = 0, ctl_status = 0, ctl_done = 0;
     int arm_result = -1;
@@ -326,35 +342,52 @@ int main(int argc, char **argv)
     close(trace_fd);
     close(err_fd);
 
-    /* simd's four devices, unless simd ends first */
-    for (uint64_t t0 = mono_ns();;) {
-        int up = 1;
-        struct stat sb;
-
-        for (size_t d = 0; d < sizeof DEVICES / sizeof DEVICES[0]; d++) {
-            up = up && stat(DEVICES[d], &sb) == 0;
-        }
-        if (up) {
+    /* simd's devices (R56). Wait by opening /dev/sim/ctl write-only, the open the runner needs next anyway: simd
+     * attaches all four paths before its one dispatch thread serves any open (simd.c, main), so once ctl opens, the
+     * others are attached. stat() and access() can't be used: simd's ctl and log open handlers refuse the connects
+     * they send (docs/evidence/T-03a/stop-u1.md). Then log, motor and lidar, each with its allowed access. Every
+     * outcome prints one stderr line; every failure is rc 4 (simd did not start). */
+    wait0 = mono_ns();
+    for (;;) {
+        ctl_fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);
+        if (ctl_fd >= 0) {
             break;
         }
+        last = errno;
         if (waitpid(simd_pid, &simd_status, WNOHANG) == simd_pid) {
             simd_done = 1;
+            device_wait_line(SIM_CTL_PATH, "simd_ended", last, wait0);
             rc = 4;
             goto report;
         }
-        if (mono_ns() - t0 > DEVICE_WAIT_NS) {
+        if (mono_ns() - wait0 > DEVICE_WAIT_NS) {
+            device_wait_line(SIM_CTL_PATH, "timeout", last, wait0);
             rc = 4;
             goto stop;
         }
         nap(5000000L);
     }
-    ctl_fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);
-    motor_fd = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);
-    if (ctl_fd < 0 || motor_fd < 0) {
-        fprintf(stderr, "runner: cannot open %s or %s: %s\n", SIM_CTL_PATH, SIM_MOTOR_PATH, strerror(errno));
-        rc = 1;
+    device_wait_line(SIM_CTL_PATH, "ok", last, wait0);
+    log_fd = open(SIM_LOG_PATH, O_WRONLY | O_CLOEXEC);
+    if (log_fd < 0) {
+        device_wait_line(SIM_LOG_PATH, "open_failed", errno, wait0);
+        rc = 4;
         goto stop;
     }
+    close(log_fd);
+    motor_fd = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);
+    if (motor_fd < 0) {
+        device_wait_line(SIM_MOTOR_PATH, "open_failed", errno, wait0);
+        rc = 4;
+        goto stop;
+    }
+    lidar_fd = open(SIM_LIDAR_PATH, O_RDONLY | O_CLOEXEC);
+    if (lidar_fd < 0) {
+        device_wait_line(SIM_LIDAR_PATH, "open_failed", errno, wait0);
+        rc = 4;
+        goto stop;
+    }
+    close(lidar_fd);
 
     cargv = calloc((size_t)nargs + 2, sizeof *cargv);
     if (cargv == NULL) {

@@ -1,0 +1,8 @@
+# R56 green: the same guards after the change (sandbox, host)
+$ python3 -I -c '<unittest discover tests/host, pattern test_runner_source.py, then test_lab_judge.py, verbosity 2>'
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_runner_source.py: ran 3, failures 0, errors 0
+test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) ... ok
+test_real_source (test_lab_judge.TestDeviceWaitSource.test_real_source) ... ok
+test_lab_judge.py: ran 15, failures 0, errors 0

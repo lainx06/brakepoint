@@ -1,0 +1,47 @@
+# R56 red: the device-wait guards before the change (sandbox, host; message lines cut at 160 characters)
+# The target red is the committed U1 run (runs/lab-m16-20261113T150254Z, stop-u1.md).
+$ python3 -I -c '<unittest discover tests/host, pattern test_runner_source.py, then test_lab_judge.py, verbosity 2>'
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='    wait0 = mono_ns();\n    (void)access(SIM_
+AssertionError: '    wait0 = mono_ns();\n' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario with one controller and at most one fault F2 or 
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='    wait0 = mono_ns();\n    { struct stat sb;
+AssertionError: '    wait0 = mono_ns();\n' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario with one controller and at most one fault F2 or 
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='        break;\n    }\n    device_wait_line(S
+AssertionError: '        nap(5000000L);\n    }\n    device_wait_line(SIM_CTL_PATH, "ok"' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario wi
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='    for (;;) {\n        ctl_fd = open(SIM_CTL
+AssertionError: '    for (;;) {\n        ctl_fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);' not found in '/*\n * runner (T-03a, card scope 2): runs one scenari
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='log_fd = open(SIM_LOG_PATH, O_RDWR | O_CLOEXE
+AssertionError: 'log_fd = open(SIM_LOG_PATH, O_WRONLY | O_CLOEXEC);' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario with one controller an
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='lidar_fd = -1;')
+AssertionError: 'lidar_fd = open(SIM_LIDAR_PATH, O_RDONLY | O_CLOEXEC);' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario with one controlle
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='"runner: device_wait path=%s result=%s elapse
+AssertionError: '"runner: device_wait path=%s result=%s errno=%s elapsed_ms=%llu\\n"' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario with 
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='device_wait_line(SIM_CTL_PATH, "timeout", las
+AssertionError: 'device_wait_line(SIM_CTL_PATH, "timeout", last, wait0);\n            rc = 4;' not found in '/*\n * runner (T-03a, card scope 2): runs one scena
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='rc = 4;')
+AssertionError: 'device_wait_line(SIM_LIDAR_PATH, "open_failed", errno, wait0);\n        rc = 4;' not found in '/*\n * runner (T-03a, card scope 2): runs one sc
+FAIL: test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) (change='\n')
+AssertionError: '    device_wait_line(SIM_CTL_PATH, "ok", last, wait0);\n' not found in '/*\n * runner (T-03a, card scope 2): runs one scenario with one control
+FAIL: test_real_source (test_runner_source.TestRunnerSource.test_real_source)
+AssertionError: Lists differ: ["calls stat() or access(), whose connects[385 chars] it'] != []
+test_runner_source.py: ran 3, failures 11, errors 0
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='    (void)access(SIM_LOG_PATH, F_OK);\n    ct
+AssertionError: '    ctl = l1_wait(simd, &motor);' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and D1 (car
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='        break;\n    }\n    wait_note(0')
+AssertionError: '        fc_sleep_ms(5);\n    }\n    wait_note(0' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='        fd = open(SIM_CTL_PATH, O_RDWR);')
+AssertionError: '        fd = open(SIM_CTL_PATH, O_WRONLY);' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, a
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='lidar = -1;')
+AssertionError: 'lidar = open(SIM_LIDAR_PATH, O_RDONLY);' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and 
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='    (void)open(SIM_LOG_PATH, O_WRONLY);\n    
+AssertionError: '    ctl = l1_wait(simd, &motor);' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and D1 (car
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='"device_wait%s path=%s result=%s elapsed_ms=%
+AssertionError: '"device_wait%s path=%s result=%s errno=%s elapsed_ms=%ld"' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log devic
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='')
+AssertionError: '        wait_note(1, SIM_MOTOR_PATH, "open_failed", errno, t0);\n' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the l
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='    if (r->pgid == -2) {')
+AssertionError: '    if (r->pgid == -1) {' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and D1 (card scope 
+FAIL: test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) (change='r->rc == 4 ? "wait" : "no_spawn_line"')
+AssertionError: 'r->rc == 4 ? "device_wait_failed" : "no_spawn_line"' not found in '/*\n * T-03a target tests: the calibration matrix C1-C8, the log device rows
+FAIL: test_real_source (test_lab_judge.TestDeviceWaitSource.test_real_source)
+AssertionError: Lists differ: ['calls stat() or access()', 'L1 does not [330 chars]led'] != []
+test_lab_judge.py: ran 15, failures 10, errors 0

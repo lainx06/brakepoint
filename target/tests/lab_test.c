@@ -363,6 +363,11 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         worsen(V_INC);
         return -1;
     }
+    if (r->pgid == -1) {   /* R56: no SPAWN line, so no controller ran (the runner's stderr line says why) */
+        note("runner_rc=%d %s", r->rc, r->rc == 4 ? "device_wait_failed" : "no_spawn_line");
+        worsen(V_INC);
+        return -1;
+    }
     snprintf(path, sizeof path, "%s/%s", bin_dir, ctl);
     if (hash_path(path, want_ctl) != 0 || strcmp(r->ctl_sha, want_ctl) != 0 || strcmp(r->simd_sha, simd_sha) != 0 ||
         strcmp(r->scen_sha, f->sha) != 0) {
@@ -503,6 +508,89 @@ static int arm(int fd, uint16_t magic, uint32_t fault, uint64_t at, int32_t pgid
     return err_of(write(fd, buf, n));
 }
 
+#define L1_WAIT_NS 5000000000ULL   /* 5 s for simd's devices, as the runner's DEVICE_WAIT_NS */
+
+/* The errno names the device-wait notes use (R56); any other as E<number>. */
+static const char *errname(int e)
+{
+    static char num[16];
+
+    switch (e) {
+    case 0:
+        return "none";
+    case ENOENT:
+        return "ENOENT";
+    case EPERM:
+        return "EPERM";
+    case EACCES:
+        return "EACCES";
+    case EBUSY:
+        return "EBUSY";
+    case EINVAL:
+        return "EINVAL";
+    default:
+        snprintf(num, sizeof num, "E%d", e);
+        return num;
+    }
+}
+
+/* One device-wait note (R56): the path, the result, the last errno, the time since the wait began. */
+static void wait_note(int failed, const char *path, const char *result, int err, uint64_t t0)
+{
+    note("device_wait%s path=%s result=%s errno=%s elapsed_ms=%ld", failed ? "_failed" : "", path, result,
+         errname(err), (long)((fc_now_ns() - t0) / 1000000ULL));
+}
+
+/* R56: wait for simd's devices by opening /dev/sim/ctl write-only. This is L1's first ctl open, the one that must
+ * win. simd attaches all four paths before its one dispatch thread serves any open, so once ctl opens, the others are
+ * attached. stat() and access() can't be used: simd's ctl and log open handlers refuse the connects they send
+ * (stop-u1.md). Then log write-only, motor and lidar read-only. Returns the ctl fd and sets *motor, or -1 (noted). */
+static int l1_wait(pid_t simd, int *motor)
+{
+    uint64_t t0 = fc_now_ns();
+    int fd, lfd, lidar, st, last = 0;
+
+    for (;;) {
+        fd = open(SIM_CTL_PATH, O_WRONLY);
+        if (fd >= 0) {
+            break;
+        }
+        last = errno;
+        if (waitpid(simd, &st, WNOHANG) == simd) {
+            wait_note(1, SIM_CTL_PATH, "simd_ended", last, t0);
+            return -1;
+        }
+        if (fc_now_ns() - t0 > L1_WAIT_NS) {
+            wait_note(1, SIM_CTL_PATH, "timeout", last, t0);
+            return -1;
+        }
+        fc_sleep_ms(5);
+    }
+    wait_note(0, SIM_CTL_PATH, "ok", last, t0);
+    lfd = open(SIM_LOG_PATH, O_WRONLY);
+    if (lfd < 0) {
+        wait_note(1, SIM_LOG_PATH, "open_failed", errno, t0);
+        close(fd);
+        return -1;
+    }
+    close(lfd);
+    *motor = open(SIM_MOTOR_PATH, O_RDONLY);
+    if (*motor < 0) {
+        wait_note(1, SIM_MOTOR_PATH, "open_failed", errno, t0);
+        close(fd);
+        return -1;
+    }
+    lidar = open(SIM_LIDAR_PATH, O_RDONLY);
+    if (lidar < 0) {
+        wait_note(1, SIM_LIDAR_PATH, "open_failed", errno, t0);
+        close(*motor);
+        close(fd);
+        return -1;
+    }
+    close(lidar);
+    return fd;
+}
+
 static void l1(const struct row *rw)
 {
     struct fix f;
@@ -510,7 +598,7 @@ static void l1(const struct row *rw)
     char hex[65] = "none", why[200], sp[300], fp[300], out[300], lc[300];
     pthread_t th[SIM_LOG_PENDING_MAX];
     char big[SIM_LOG_MAX_BYTES + 1];
-    int st, motor, ctl, fd, armed_tick, stopped = 0;
+    int st, motor = -1, ctl, fd, armed_tick, stopped = 0;
     long t0, t1;
     pid_t simd, helper;
 
@@ -530,11 +618,13 @@ static void l1(const struct row *rw)
     }
     close(fd);
     NEED(simd > 0, "simd_spawn_failed");
-    for (int i = 0; i < 1000 && access(SIM_CTL_PATH, F_OK) != 0; i++) {
-        fc_sleep_ms(5);
+    ctl = l1_wait(simd, &motor);
+    if (ctl < 0) {   /* noted by l1_wait; simd must not hold the paths for the next row */
+        kill(simd, SIGKILL);
+        waitpid(simd, NULL, 0);
+        worsen(V_INC);
+        return;
     }
-    motor = open(SIM_MOTOR_PATH, O_RDONLY);
-    NEED(motor >= 0 && access(SIM_LOG_PATH, F_OK) == 0, "simd_did_not_start");
 
     /* the log device */
     CHECK(open(SIM_LOG_PATH, O_RDONLY) == -1 && errno == EPERM, "log_rdonly_open_not_eperm");
@@ -589,9 +679,7 @@ static void l1(const struct row *rw)
         }
     }
 
-    /* the control device */
-    ctl = open(SIM_CTL_PATH, O_WRONLY);
-    CHECK(ctl >= 0, "ctl_first_open_failed_errno=%d", errno);
+    /* the control device: ctl is L1's first open, made by l1_wait, and it won */
     CHECK(open(SIM_CTL_PATH, O_WRONLY) == -1 && errno == EBUSY, "ctl_second_open_not_ebusy");
     CHECK(open(SIM_CTL_PATH, O_RDONLY) == -1 && errno == EPERM, "ctl_rdonly_open_not_eperm");
     helper = fork();
