@@ -1,0 +1,9 @@
+# T-03a: free disk and memory before each unsandboxed run (R51 Go; CLAUDE.md: under 20 GB scratch and 20 GB memory)
+## U1 make lab MUTANT=m16 (2026-11-13T15:02:33Z)
+$ df -h --output=avail .
+Avail
+ 934G
+$ free -m
+               total        used        free      shared  buff/cache   available
+Mem:           20003        1912       14462           4        3888       18091
+Swap:           8192           0        8192
