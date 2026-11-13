@@ -1,5 +1,7 @@
 # T-02 breaker, round 2
 
+> Owner note (2026-11-13): one Windows path on the 'Surviving mutant' line was replaced with words, so A5's absolute-path check passes. Nothing else was changed.
+
 Host-only review, 2026-11-12. No network, QEMU, qcc, or `~/.qnx` tool was used. Controlled copies and captured output are under `build/r2-*`; the temporary `sim_core.h` edit was restored. The host suite unexpectedly selected Windows' default temporary directory despite `TMP`/`TEMP` pointing inside the repo; its results are excluded below. Findings describe **this checkout** and are ordered by severity.
 
 ## Checkout scope
@@ -30,5 +32,5 @@ This checkout is at `2c0e067` and does **not** contain the stated R39–R41 fixe
 ## Other probes and limits
 
 - **A6 rule 10 and run-commit compilation:** Neither rule 9 nor rule 10 exists in `host/a6_check.py` here. `s5-plant-check.sh:32-48` still uses `git diff "$c" HEAD` and copies the current `target/include`; the first-round B-T02-03 already demonstrated the resulting worktree-source gap. I did not count that same mechanism again as a new finding.
-- **Surviving mutant:** I attempted the host suite with `python -B -I tests/host/run.py tests/host`. On this Windows/UNC host it ran 286 tests but ended with 4 failures and 148 errors involving unavailable POSIX tools and host compiler execution. The suite's own `tempfile` calls selected `C:\Users\...\Temp` despite my `TMP`/`TEMP` override; this violated the requested write boundary, and I stopped this line of testing. The run is not a valid `make host-test` comparison. I make no new surviving-mutant claim and did not run a target-only attack.
+- **Surviving mutant:** I attempted the host suite with `python -B -I tests/host/run.py tests/host`. On this Windows/UNC host it ran 286 tests but ended with 4 failures and 148 errors involving unavailable POSIX tools and host compiler execution. The suite's own `tempfile` calls selected the Windows user temp folder (path removed by the owner) despite my `TMP`/`TEMP` override; this violated the requested write boundary, and I stopped this line of testing. The run is not a valid `make host-test` comparison. I make no new surviving-mutant claim and did not run a target-only attack.
 - **Claims audit:** I checked the principal A1–A3 and determinism/mutation claims against the committed run folders and the verifier paths. The earlier “own core”/independence issues remain in the first-round report and the absent R39–R41 revision; I found no distinct new claim mismatch in this checkout.
