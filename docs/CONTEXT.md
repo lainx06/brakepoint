@@ -204,8 +204,9 @@ senders. Without a security policy, `secpol_resmgr_attach()` behaves like `resmg
 | Nov 9-11 | T-01, T-01b: QNX in QEMU, feature checks, motor with command expiry, evidence chain hardened | Done |
 | Nov 12-13 | T-02: `simd` physics on ticks, motor v2, lidar, replay | Done (pushed `bb1ff12`; two Codex rounds) |
 | Nov 13-18 | T-03a: runner, `/dev/sim/log`, F1-F3 and F5, controllers `reference`, `buggy-fast`, `logblock`, calibration matrix | Matrix C1-C8 holds on QNX (R46-R49) |
-| Nov 18-21 | T-03b: F4, security policy, `secpol_resmgr_attach()`, controller isolation (incl. T-02's B-T02-02) | Codex round |
-| Nov 21-26 | T-04: checker, verdicts, baseline gate (moved from T-03, R46), report, evidence summary (V7), AI scene recorded | Full core suite end to end; Gemini plan review; Codex round; **gate for the conditional features** |
+| Nov 13-16 | T-04a (Fable 5.2, R52): the checker, verdicts K1-K4, thresholds from physics, baseline gate | Calibration verdicts on T-03a's run; Gemini plan review; Codex round |
+| Nov 16-21 | T-03b: F4 (and its verdict rule), security policy, `secpol_resmgr_attach()`, controller isolation (incl. T-02's B-T02-02) | Codex round |
+| Nov 21-26 | T-04b: AI scene recorded, supervisor controller, run report and evidence summary (V7) | Full core suite end to end; Codex round; **gate for the conditional features** |
 | Nov 26-Dec 2 | Visible results: replay + overlay (V3), trace link (V2), report card (V4), System Profiler capture (V1, V10); conditional fuzzer and sweep if the gate passed | Gate A by Nov 29 |
 | Dec 1-5 | README (V8), codelab (V9), `verify.sh` (V5), judge bundle (V6) | Claims review Dec 6; **feature freeze Dec 6** |
 | Dec 7-12 | Film, edit, final checks | Gate B Dec 10 |
