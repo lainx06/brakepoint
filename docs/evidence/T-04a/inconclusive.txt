@@ -1,0 +1,29 @@
+A3 control       exit=0 cells=32 PASS=20 FAIL=4 INCONCLUSIVE=0 does-not-apply=8
+     the unedited copy gives the calibration's matrix: yes
+A3 corrupt       exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - serial.log: line 944: plant-trace line 'SCENARIO' outside a simd section
+     (7 more reason lines)
+A3 lost          exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - Q12: TEST C2 judged a trace with sha256 9fcda7f9854529d1, but the printed simd.C2 has b4d8874a404fd790
+     (2 more reason lines)
+A3 a6-failure    exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - result.txt status=TIMEOUT (not COMPLETE)
+     (2 more reason lines)
+A3 replay        exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - Q12: TEST C6 judged a trace with sha256 2eb6d6e3e9ee58d4, but the printed simd.C6 has 2b0ec6cf330a41f3
+     (4 more reason lines)
+A3 no-fault-line exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - Q12: TEST C4 judged a trace with sha256 507867a82be3d577, but the printed simd.C4 has 21961f079cc1e2e9
+     (2 more reason lines)
+A3 copies: 6 cases, 6 as expected, 0 not
+exit=0

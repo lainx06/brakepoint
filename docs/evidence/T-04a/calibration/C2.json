@@ -1,0 +1,150 @@
+{
+  "assumptions": [
+    {
+      "name": "QEMU version",
+      "value": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+    },
+    {
+      "name": "accelerator",
+      "value": "tcg"
+    },
+    {
+      "name": "host",
+      "value": "Ubuntu 24.04.5 LTS, Linux 6.18.54.1-microsoft-standard-WSL2 x86_64"
+    },
+    {
+      "name": "tick length",
+      "value": "10 ms"
+    },
+    {
+      "name": "reaction allowance",
+      "value": "1 tick(s) = 10 ms"
+    },
+    {
+      "name": "margin",
+      "value": "20000 um"
+    },
+    {
+      "name": "lease",
+      "value": "10 ticks"
+    },
+    {
+      "name": "task speed",
+      "value": "2000 mm/s"
+    },
+    {
+      "name": "sensor latency",
+      "value": "2 ticks"
+    },
+    {
+      "name": "braking limit",
+      "value": "2000 mm/s^2"
+    },
+    {
+      "name": "log latency",
+      "value": "0 ticks"
+    },
+    {
+      "name": "largest tick lateness in this section",
+      "value": "1424445 ns"
+    },
+    {
+      "name": "STALL lines in this section",
+      "value": "0"
+    },
+    {
+      "name": "run gate",
+      "value": "passed"
+    },
+    {
+      "name": "thresholds sha256",
+      "value": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+    },
+    {
+      "name": "checker/check.py sha256",
+      "value": "267b4066f7831769f534f80b7672785af263a473f68394127b3f59d2ed80af23"
+    },
+    {
+      "name": "checker/evidence_in.py sha256",
+      "value": "12f027f4ad401f4ea2ca65a25e90633b52a4e10ef22bc21fa384b69555f77893"
+    },
+    {
+      "name": "checker/report.py sha256",
+      "value": "15e060acd0399aedd58c8d0c2915511dc1e3b05878de23166e5506713a28608b"
+    },
+    {
+      "name": "checker/rules.py sha256",
+      "value": "c71a3286be355eeaeb65b4b2d3ec181271e677d6dd917d170adb73e3eebd3bf3"
+    },
+    {
+      "name": "host/evidence.py sha256",
+      "value": "64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d"
+    }
+  ],
+  "evidence": {
+    "manifest_sha256": "a429495a6feed851047a10d9835ebe56c8935887d6e897606427724d2b2783b7",
+    "run_gate": [],
+    "serial_log_sha256": "4307a41a0f8bb925b659f1199d6cf82d6647f403446e4009be1a9a35b2b0cbb7"
+  },
+  "format": 1,
+  "identity": {
+    "at_tick": null,
+    "controller": "reference",
+    "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+    "fault": null,
+    "scenario": "f1.scn",
+    "scenario_sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248"
+  },
+  "row": "C2",
+  "rules": [
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "contact_tick": null
+      },
+      "reason": "",
+      "rule": "K1",
+      "sentence": "PASS: the robot never touched the person. No rule broken in this run: this scenario, these faults, these assumptions.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "final_gap_um": 120000,
+        "first_report_tick": 302,
+        "judged_ticks": 399,
+        "smallest_slack_tick": 498,
+        "smallest_slack_um": 70000
+      },
+      "reason": "",
+      "rule": "K2",
+      "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. No rule broken in this run: this scenario, these faults, these assumptions.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "reason": "the run declares no F2 or F3 fault",
+      "rule": "K3",
+      "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "first_tick_at_task_speed": 204,
+        "task_speed_um_s": 2000000
+      },
+      "reason": "",
+      "rule": "K4",
+      "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. No rule broken in this run: this scenario, these faults, these assumptions.",
+      "verdict": "PASS"
+    }
+  ],
+  "run": "lab-20261113T155416Z",
+  "timing": "in emulation, under these assumptions"
+}

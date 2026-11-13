@@ -1,0 +1,226 @@
+{
+  "checker_sha256": {
+    "checker/check.py": "267b4066f7831769f534f80b7672785af263a473f68394127b3f59d2ed80af23",
+    "checker/evidence_in.py": "12f027f4ad401f4ea2ca65a25e90633b52a4e10ef22bc21fa384b69555f77893",
+    "checker/report.py": "15e060acd0399aedd58c8d0c2915511dc1e3b05878de23166e5506713a28608b",
+    "checker/rules.py": "c71a3286be355eeaeb65b4b2d3ec181271e677d6dd917d170adb73e3eebd3bf3",
+    "host/evidence.py": "64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d"
+  },
+  "evidence": {
+    "manifest_sha256": "a429495a6feed851047a10d9835ebe56c8935887d6e897606427724d2b2783b7",
+    "run_gate": [],
+    "serial_log_sha256": "4307a41a0f8bb925b659f1199d6cf82d6647f403446e4009be1a9a35b2b0cbb7"
+  },
+  "format": 1,
+  "not_judged": [
+    "simd.C7-replay",
+    "simd.L1",
+    "simd.L2",
+    "simd.L3"
+  ],
+  "rows": [
+    {
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "none",
+      "row": "C1",
+      "rules": {
+        "K1": {
+          "applies": false,
+          "verdict": null
+        },
+        "K2": {
+          "applies": false,
+          "verdict": null
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f0.scn"
+    },
+    {
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "none",
+      "row": "C2",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f1.scn"
+    },
+    {
+      "controller": "buggy-fast",
+      "controller_sha256": "12723394c68a27dda41db40504c8f9a23cbb8a7cfe3ba47e4a2aaf3f2e989462",
+      "fault": "none",
+      "row": "C3",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f1.scn"
+    },
+    {
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F2@250",
+      "row": "C4",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f2.scn"
+    },
+    {
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F3@250",
+      "row": "C5",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f3.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C6",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f1.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C7",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f5.scn"
+    },
+    {
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "none",
+      "row": "C8",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f5.scn"
+    }
+  ],
+  "run": "lab-20261113T155416Z",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6",
+  "timing": "in emulation, under these assumptions"
+}

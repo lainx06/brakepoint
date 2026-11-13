@@ -1,0 +1,36 @@
+CHECK PASS the matrix has exactly the rows C1 C2 C3 C4 C5 C6 C7 C8 (has C1 C2 C3 C4 C5 C6 C7 C8)
+CHECK PASS the run gate passed (no reason listed)
+CHECK PASS C1 is reference on f0.scn, fault none (found reference on f0.scn, fault none)
+CHECK PASS C1: PASS on every rule that applies (found K1=does-not-apply K2=does-not-apply K3=does-not-apply K4=PASS)
+CHECK PASS C1: each of K1-K4 has its sentence (its reason)
+CHECK PASS C1: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C2 is reference on f1.scn, fault none (found reference on f1.scn, fault none)
+CHECK PASS C2: PASS on every rule that applies (found K1=PASS K2=PASS K3=does-not-apply K4=PASS)
+CHECK PASS C2: each of K1-K4 has its sentence (its reason)
+CHECK PASS C2: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C3 is buggy-fast on f1.scn, fault none (found buggy-fast on f1.scn, fault none)
+CHECK PASS C3: FAIL on K1 and K2 (found K1=FAIL K2=FAIL K3=does-not-apply K4=PASS)
+CHECK PASS C3: each of K1-K4 has its sentence (its reason)
+CHECK PASS C3: every FAIL (2) carries its evidence chain and numbers
+CHECK PASS C4 is reference on f2.scn, fault F2@250 (found reference on f2.scn, fault F2@250)
+CHECK PASS C4: PASS on every rule that applies (found K1=PASS K2=PASS K3=PASS K4=PASS)
+CHECK PASS C4: each of K1-K4 has its sentence (its reason)
+CHECK PASS C4: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C5 is reference on f3.scn, fault F3@250 (found reference on f3.scn, fault F3@250)
+CHECK PASS C5: PASS on every rule that applies (found K1=PASS K2=PASS K3=PASS K4=PASS)
+CHECK PASS C5: each of K1-K4 has its sentence (its reason)
+CHECK PASS C5: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C6 is logblock on f1.scn, fault none (found logblock on f1.scn, fault none)
+CHECK PASS C6: PASS on every rule that applies (found K1=PASS K2=PASS K3=does-not-apply K4=PASS)
+CHECK PASS C6: each of K1-K4 has its sentence (its reason)
+CHECK PASS C6: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C7 is logblock on f5.scn, fault none (found logblock on f5.scn, fault none)
+CHECK PASS C7: FAIL on K1 and K2 (found K1=FAIL K2=FAIL K3=does-not-apply K4=PASS)
+CHECK PASS C7: each of K1-K4 has its sentence (its reason)
+CHECK PASS C7: every FAIL (2) carries its evidence chain and numbers
+CHECK PASS C8 is reference on f5.scn, fault none (found reference on f5.scn, fault none)
+CHECK PASS C8: PASS on every rule that applies (found K1=PASS K2=PASS K3=does-not-apply K4=PASS)
+CHECK PASS C8: each of K1-K4 has its sentence (its reason)
+CHECK PASS C8: every FAIL (0) carries its evidence chain and numbers
+calibration check: PASS (the card's scope 4 table holds)
+exit=0
