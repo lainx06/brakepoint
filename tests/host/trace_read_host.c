@@ -2,8 +2,9 @@
  * Host harness for target/include/sim_trace_read.h (sim_test's trace and expect readers), used by
  * tests/host/test_fixtures.py.
  *
- *   trace_read_host trace FILE LABEL   "OK rows=.. events=.. stalls=.. contacts=.. contact_tick=.. max_lateness=.."
- *                                      then the plant text, a line "--", the accept log (exit 0); or "ERR why" (2)
+ *   trace_read_host trace FILE LABEL   "OK rows=.. events=.. stalls=.. contacts=.. contact_tick=.. max_lateness=..
+ *                                      logs=.. faults=.." then the plant text, a line "--", the accept log, a line
+ *                                      "--", one line per parsed LOG and FAULT (T-03a) (exit 0); or "ERR why" (2)
  *   trace_read_host expect FILE        one line per parsed entry (exit 0), or "ERR" (2)
  */
 #define _POSIX_C_SOURCE 200809L
@@ -46,11 +47,21 @@ int main(int argc, char **argv)
             printf("ERR %s\n", why);
             return 2;
         }
-        printf("OK rows=%zu events=%zu stalls=%zu contacts=%zu contact_tick=%llu max_lateness=%lld\n", t.nrows,
-               t.nevs, t.nstall, t.ncontact, (unsigned long long)t.contact_tick, t.max_lateness);
+        printf("OK rows=%zu events=%zu stalls=%zu contacts=%zu contact_tick=%llu max_lateness=%lld logs=%zu "
+               "faults=%zu\n", t.nrows, t.nevs, t.nstall, t.ncontact, (unsigned long long)t.contact_tick,
+               t.max_lateness, t.nlogs, t.nfaults);
         fputs(t.plant ? t.plant : "", stdout);
         printf("--\n");
         fputs(t.alog ? t.alog : "", stdout);
+        printf("--\n");
+        for (size_t i = 0; i < t.nlogs; i++) {
+            printf("log %llu %u %s %lld\n", (unsigned long long)t.logs[i].tick, t.logs[i].bytes, t.logs[i].outcome,
+                   t.logs[i].done);
+        }
+        for (size_t i = 0; i < t.nfaults; i++) {
+            printf("fault %llu F%d %lld %d\n", (unsigned long long)t.faults[i].tick, t.faults[i].kind,
+                   t.faults[i].value, t.faults[i].sent);
+        }
         return 0;
     }
     if (argc == 3 && strcmp(argv[1], "expect") == 0) {

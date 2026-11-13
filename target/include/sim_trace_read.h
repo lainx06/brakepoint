@@ -3,6 +3,8 @@
  * Portable C (stdio, stdlib, string only), written from the documents: it does not include sim_core.h or
  * sim_scenario.h, so sim_test checks simd's output against the format, not against simd's own printer. The host
  * compiles it too (tests/host/trace_read_host.c) and checks it on traces printed by the core (test_fixtures.py).
+ * T-03a: lab_test uses it too; it reads the T-03a form (LOG and FAULT lines, SUMMARY with log= and fault=), the only
+ * form the T-03a simd prints.
  */
 #ifndef SIM_TRACE_READ_H
 #define SIM_TRACE_READ_H
@@ -37,6 +39,22 @@ struct tev {
     int v;
 };
 
+/* A LOG line (T-03a): a /dev/sim/log write accepted at tick, of bytes bytes. */
+struct tlog {
+    uint64_t tick;
+    unsigned bytes;
+    char outcome[16];           /* replied lost unblocked closed end */
+    long long done;             /* the done tick, or -1 for none */
+};
+
+/* A FAULT line (T-03a). */
+struct tfault {
+    uint64_t tick;
+    int kind;                   /* 1, 2, 3 or 5 (F1, F2, F3, F5) */
+    long long value;            /* F1: person_x_mm; F5: log_latency_ticks; F2/F3: pgid */
+    int sent;                   /* F2/F3: 0 or 1; else -1 */
+};
+
 struct trace {
     struct trow *rows;
     size_t nrows;
@@ -50,8 +68,12 @@ struct trace {
     char scenario[800];         /* the SCENARIO line, with a trailing space */
     char *plant;                /* TRACE lines without wall_ns, each with "\n" */
     size_t plant_len;
-    char *alog;                 /* WRITER and ACCEPT lines, each with "\n" (the accept log) */
+    char *alog;                 /* WRITER, ACCEPT, LOG, FAULT F2/F3 lines, each with "\n" (the accept log) */
     size_t alog_len;
+    struct tlog *logs;
+    size_t nlogs;
+    struct tfault *faults;
+    size_t nfaults;
     long long max_lateness;     /* largest (wall_k - wall_(k-1)) - 10 ms */
 };
 
@@ -61,6 +83,8 @@ static inline void trace_free(struct trace *t)
     free(t->evs);
     free(t->plant);
     free(t->alog);
+    free(t->logs);
+    free(t->faults);
     memset(t, 0, sizeof *t);
 }
 
@@ -92,6 +116,7 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
     char *save = NULL;
     int stage = 0;              /* 0 BEGIN, 1 SCENARIO, 2 body, 3 after SUMMARY, 4 after END */
     long long s_ticks = -1, s_trace = -1, s_accept = -1, s_writer = -1, s_stall = -1, s_lost = -1, s_complete = -1;
+    long long s_log = -1, s_fault = -1;
     char s_contact[16] = "";
     size_t naccept = 0, nwriter = 0;
     int end_rc = -1;
@@ -215,10 +240,94 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
             t->evs[t->nevs++] = e;
             continue;
         }
-        if (stage == 2 && sscanf(l, "SUMMARY ticks=%lld trace=%lld accept=%lld writer=%lld stall=%lld contact=%15s "
-                                 "max_lateness_ns=%lld lost=%lld complete=%lld%n", &s_ticks, &s_trace, &s_accept,
-                                 &s_writer, &s_stall, s_contact, &x, &s_lost, &s_complete, &n) == 9 && n > 0 &&
-            l[n] == '\0') {
+        if (stage == 2 && strncmp(l, "LOG ", 4) == 0) {   /* T-03a */
+            char o[16], d[24];
+            struct tlog g;
+            struct tlog *gp;
+            int okd;
+
+            memset(&g, 0, sizeof g);
+            if (sscanf(l, "LOG %llu %u %15s %23s%n", &tk, &u1, o, d, &n) != 4 || n <= 0 || l[n] != '\0' ||
+                t->nrows == 0 || tk != t->nrows - 1 || u1 < 1 || u1 > 256) {
+                goto bad;
+            }
+            if (strcmp(o, "end") == 0) {
+                okd = strcmp(d, "none") == 0;
+                g.done = -1;
+            } else {
+                char *e = NULL;
+
+                g.done = (long long)strtoull(d, &e, 10);
+                okd = (strcmp(o, "replied") == 0 || strcmp(o, "lost") == 0 || strcmp(o, "unblocked") == 0 ||
+                       strcmp(o, "closed") == 0) && d[0] >= '0' && d[0] <= '9' && e != NULL && *e == '\0' &&
+                      g.done >= (long long)tk;
+            }
+            if (!okd) {
+                goto bad;
+            }
+            g.tick = tk;
+            g.bytes = u1;
+            snprintf(g.outcome, sizeof g.outcome, "%s", o);
+            gp = (struct tlog *)realloc(t->logs, (t->nlogs + 1) * sizeof *gp);
+            if (gp == NULL) {
+                goto bad;
+            }
+            t->logs = gp;
+            if (trace_append(&t->alog, &t->alog_len, l, strlen(l)) != 0) {
+                goto bad;
+            }
+            t->logs[t->nlogs++] = g;
+            continue;
+        }
+        if (stage == 2 && strncmp(l, "FAULT ", 6) == 0) {   /* T-03a */
+            struct tfault fl;
+            struct tfault *fp;
+            int pg = 0;
+            int input = 0;
+
+            memset(&fl, 0, sizeof fl);
+            fl.sent = -1;
+            if (sscanf(l, "FAULT %llu F1 person_x_mm=%u%n", &tk, &u1, &n) == 2 && n > 0 && l[n] == '\0') {
+                fl.kind = 1;
+                fl.value = u1;
+            } else if (sscanf(l, "FAULT %llu F5 log_latency_ticks=%u%n", &tk, &u1, &n) == 2 && n > 0 && l[n] == '\0' &&
+                       tk == 0 && u1 >= 1) {
+                fl.kind = 5;
+                fl.value = u1;
+            } else if (sscanf(l, "FAULT %llu F2 signal=SIGKILL pgid=%d sent=%u%n", &tk, &pg, &u1, &n) == 3 && n > 0 &&
+                       l[n] == '\0' && pg > 1 && u1 <= 1) {
+                fl.kind = 2;
+                fl.value = pg;
+                fl.sent = (int)u1;
+                input = 1;
+            } else if (sscanf(l, "FAULT %llu F3 signal=SIGSTOP pgid=%d sent=%u%n", &tk, &pg, &u1, &n) == 3 && n > 0 &&
+                       l[n] == '\0' && pg > 1 && u1 <= 1) {
+                fl.kind = 3;
+                fl.value = pg;
+                fl.sent = (int)u1;
+                input = 1;
+            } else {
+                goto bad;
+            }
+            if (t->nrows == 0 || tk != t->nrows - 1) {
+                goto bad;
+            }
+            fl.tick = tk;
+            fp = (struct tfault *)realloc(t->faults, (t->nfaults + 1) * sizeof *fp);
+            if (fp == NULL) {
+                goto bad;
+            }
+            t->faults = fp;
+            if (input && trace_append(&t->alog, &t->alog_len, l, strlen(l)) != 0) {
+                goto bad;
+            }
+            t->faults[t->nfaults++] = fl;
+            continue;
+        }
+        if (stage == 2 && sscanf(l, "SUMMARY ticks=%lld trace=%lld accept=%lld writer=%lld stall=%lld log=%lld "
+                                 "fault=%lld contact=%15s max_lateness_ns=%lld lost=%lld complete=%lld%n", &s_ticks,
+                                 &s_trace, &s_accept, &s_writer, &s_stall, &s_log, &s_fault, s_contact, &x, &s_lost,
+                                 &s_complete, &n) == 11 && n > 0 && l[n] == '\0') {
             stage = 3;
             continue;
         }
@@ -235,7 +344,8 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
     }
     if (end_rc != 0 || s_complete != 1 || s_lost != 0 || s_trace != (long long)t->nrows ||
         s_ticks != (long long)t->nrows - 1 || s_accept != (long long)naccept || s_writer != (long long)nwriter ||
-        s_stall != (long long)t->nstall || t->ncontact > 1 ||
+        s_stall != (long long)t->nstall || s_log != (long long)t->nlogs || s_fault != (long long)t->nfaults ||
+        t->ncontact > 1 ||
         (t->ncontact == 0 ? strcmp(s_contact, "none") != 0 : strtoull(s_contact, NULL, 10) != t->contact_tick)) {
         snprintf(why, whylen, "%s_trace_incomplete_or_inconsistent rc=%d complete=%lld lost=%lld rows=%zu", label,
                  end_rc, s_complete, s_lost, t->nrows);

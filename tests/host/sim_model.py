@@ -4,6 +4,11 @@ compares the two and checks the S1/S3 expected values (target/tests/fixtures/*.e
 
 Model limits: scenario and accept-log files are assumed well-formed (the refusal rules are tested against the C
 parser directly); wall time, STALL and lateness are not modelled.
+
+T-03a: the optional key log_latency_ticks (0 when absent), the FAULT F1/F5 lines the scenario makes, the log rule
+(a write accepted at tick a is due at a + L; replied or lost exactly then, unblocked or closed before it, end if still
+waiting), random log writes for the replay tests, and to_t02_form(), which maps a T-03a section to the T-02 form
+(docs/trace-format.md) so tests can compare it with a T-02 core's output.
 """
 
 import random
@@ -15,6 +20,9 @@ LIDAR_MAX_MM = 10000
 VMAX = 2000
 KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
         "accel_mm_s2", "brake_mm_s2")
+OPTIONAL = ("log_latency_ticks",)   # T-03a: 0 when absent (R47, R50 Q3)
+LOG_MAX_BYTES = 256
+LOG_PENDING_MAX = 32
 
 
 def parse_scenario(text):
@@ -23,12 +31,93 @@ def parse_scenario(text):
         if line and not line.startswith("#"):
             k, v = line.split("=", 1)
             sc[k] = v if k == "name" else (None if v == "none" else int(v))
-    assert set(sc) == set(KEYS), sorted(sc)
+    assert set(KEYS) <= set(sc) <= set(KEYS) | set(OPTIONAL), sorted(sc)
     return sc
 
 
+def log_latency(sc):
+    return sc.get("log_latency_ticks", 0)
+
+
 def scenario_text(sc):
-    return "".join("%s=%s\n" % (k, "none" if sc[k] is None else sc[k]) for k in KEYS)
+    keys = KEYS + tuple(k for k in OPTIONAL if k in sc)
+    return "".join("%s=%s\n" % (k, "none" if sc[k] is None else sc[k]) for k in keys)
+
+
+def scenario_faults(sc):
+    """The FAULT lines the scenario makes (docs/scenario-format.md): [(tick, line)], in print order."""
+    out = []
+    if log_latency(sc) >= 1:
+        out.append((0, "FAULT 0 F5 log_latency_ticks=%d" % log_latency(sc)))
+    a = sc["person_appear_tick"]
+    if a is not None and a >= 1:
+        out.append((a, "FAULT %d F1 person_x_mm=%d" % (a, sc["person_x_mm"])))
+    return out
+
+
+def log_done_ok(sc, tick, outcome, done):
+    """The LOG line's rule (docs/trace-format.md): is (outcome, done) what the log rule allows for a write at tick?"""
+    due = tick + log_latency(sc)
+    if outcome in ("replied", "lost"):
+        return done == due and due <= sc["ticks_total"]
+    if outcome in ("unblocked", "closed"):
+        return done is not None and tick <= done < due
+    return outcome == "end" and done is None and due > sc["ticks_total"]
+
+
+def random_log_writes(rng, sc):
+    """Random log writes valid by the log rule, at most LOG_PENDING_MAX waiting at once, no write during the last
+    tick: [(tick, bytes, outcome, done)] sorted by tick."""
+    lat, total = log_latency(sc), sc["ticks_total"]
+    writes, waiting = [], []
+    for k in range(total):
+        waiting = [w for w in waiting if w > k]
+        for _ in range(rng.choice([0, 0, 0, 0, 1, 1, 2, 5])):
+            if len(waiting) >= LOG_PENDING_MAX:
+                break
+            due = k + lat
+            kinds = ["replied", "replied", "lost"] if due <= total else ["end"]
+            if lat >= 1:
+                kinds += ["unblocked", "closed"]
+            o = rng.choice(kinds)
+            if o in ("replied", "lost"):
+                done, free_at = due, due
+            elif o == "end":
+                done, free_at = None, total + 1
+            else:
+                done = rng.randint(k, min(due - 1, total - 1))
+                free_at = done + 1   # the replay frees it after that tick's own entries
+            writes.append((k, rng.choice([1, LOG_MAX_BYTES, rng.randint(1, LOG_MAX_BYTES)]), o, done))
+            if free_at > k:
+                waiting.append(free_at)
+    return writes
+
+
+def log_write_line(w):
+    tick, nbytes, outcome, done = w
+    return "LOG %d %d %s %s" % (tick, nbytes, outcome, "none" if done is None else done)
+
+
+def to_t02_form(lines):
+    """A T-03a section's lines in the T-02 form (docs/trace-format.md): the SCENARIO line without log_latency_ticks,
+    no FAULT F1/F5 lines, SUMMARY without log= and fault=. Refuses (AssertionError) a section the T-02 form cannot
+    hold: a LOG or FAULT F2/F3 line, a log latency other than 0, or SUMMARY counts that disagree."""
+    out, nfault = [], 0
+    for l in lines:
+        if l.startswith("LOG ") or (l.startswith("FAULT ") and l.split()[2] in ("F2", "F3")):
+            raise AssertionError("a T-03a line the T-02 form has no place for: %r" % l)
+        if l.startswith("FAULT "):
+            nfault += 1
+            continue
+        if l.startswith("SCENARIO "):
+            assert " log_latency_ticks=0 " in l, l
+            l = l.replace(" log_latency_ticks=0 ", " ", 1)
+        if l.startswith("SUMMARY "):
+            toks = l.split()
+            assert toks[6] == "log=0" and toks[7] == "fault=%d" % nfault, (toks, nfault)
+            l = " ".join(toks[:6] + toks[8:])
+        out.append(l)
+    return out
 
 
 def next_velocity(v, t, dv_acc, dv_brk):

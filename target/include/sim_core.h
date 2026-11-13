@@ -13,8 +13,14 @@
  * the rule, then the stamp. No function reads a clock. tests/host/test_simd_source.py checks this split. The caller
  * serializes all calls (simd: one dispatch thread, no locks).
  *
- * sim_test (target/tests/sim_test.c) must not include this file: it checks simd against the documents, not
- * against simd's own code (checked by tests/host/test_sim_core.py).
+ * T-03a adds the log rule (/dev/sim/log: a write accepted during tick a is due at tick a + log_latency_ticks; at most
+ * SIM_LOG_PENDING_MAX wait at once; docs/device-contract.md, "Log") and the FAULT records (F1/F5 made from the
+ * scenario, F2/F3 recorded when simd delivers the runner's armed fault). Neither carries a wall time. The core decides
+ * when a write is due; the caller (simd) sends the reply and reports the outcome (sim_rule_log_resolve), which is what
+ * the LOG record keeps. In replay mode the core resolves due writes itself, from the accept log's recorded outcomes.
+ *
+ * sim_test (target/tests/sim_test.c) and lab_test must not include this file: they check simd against the documents,
+ * not against simd's own code (checked by tests/host/test_sim_core.py).
  */
 #ifndef SIM_CORE_H
 #define SIM_CORE_H
@@ -25,17 +31,23 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "sim_ctl.h"
 #include "sim_lidar.h"
+#include "sim_log.h"
 #include "sim_motor.h"
 #include "sim_scenario.h"
 
 #define SIM_STALL_NS (3u * SIM_TICK_NS)        /* STALL: consecutive ticks more than 3 nominal ticks apart */
 #define SIM_LIDAR_MM_UM 1000                   /* um per mm, for the lidar's rounding up */
-#define SIM_TREV_CAP 65536u                    /* WRITER/ACCEPT records */
+#define SIM_TREV_CAP 65536u                    /* WRITER/ACCEPT/LOG/FAULT records */
 #define SIM_STALL_CAP 4096u
 #define SIM_REPLAY_MAX_ENTRIES 65536u
 #define SIM_REPLAY_MAX_BYTES (4u * 1024u * 1024u)
 #define SIM_REPLAY_LINE_MAX 64u
+#define SIM_TICK_NONE UINT64_MAX               /* a LOG record's done tick while its write still waits */
+#define SIM_REC_NONE UINT32_MAX                /* no record (the buffer was full) */
+#define SIM_FAULT_F1 1u                        /* FAULT kinds; F2 and F3 are enum sim_fault (sim_ctl.h) */
+#define SIM_FAULT_F5 5u
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {
@@ -52,18 +64,36 @@ struct sim_tick_rec {
     uint8_t rep_valid;
 };
 
-enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3 };
+enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3, SIM_TR_LOG = 4, SIM_TR_FAULT = 5 };
 
 /* What sim_stamp() writes into last_accept_ns after a rule (B-T02-03): nothing, the time now, or 0. */
 enum sim_accept_stamp { SIM_STAMP_KEEP = 0, SIM_STAMP_NOW = 1, SIM_STAMP_CLEAR = 2 };
 
-/* A WRITER or ACCEPT record (also the form of an accept-log entry). */
+/* A WRITER, ACCEPT, LOG or FAULT record (also the form of an accept-log entry). For a LOG entry read from an accept
+ * log, outcome and done_tick are the recorded ones, which the replay must reproduce. */
 struct sim_trev {
     uint64_t tick;
     uint32_t kind;          /* enum sim_trev_kind */
-    uint32_t seq;
-    int32_t v_mm_s;
+    uint32_t seq;           /* ACCEPT */
+    int32_t v_mm_s;         /* ACCEPT */
     uint32_t line;          /* accept-log line number (replay input only) */
+    uint64_t done_tick;     /* LOG: the tick its write was resolved, SIM_TICK_NONE while it waits */
+    uint32_t bytes;         /* LOG: 1 .. SIM_LOG_MAX_BYTES */
+    uint32_t outcome;       /* LOG: enum sim_log_outcome */
+    uint32_t fault;         /* FAULT: SIM_FAULT_F1, SIM_FAULT_F2, SIM_FAULT_F3 or SIM_FAULT_F5 */
+    int32_t pgid;           /* FAULT F2/F3: the process group signalled */
+    uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded */
+    uint32_t value;         /* FAULT F1: person_x_mm; F5: log_latency_ticks */
+};
+
+/* A log write waiting for its reply (one of SIM_LOG_PENDING_MAX slots). */
+struct sim_log_wait {
+    uint32_t used;
+    uint32_t rec;           /* its LOG record, or SIM_REC_NONE */
+    uint64_t due;           /* accept tick + log_latency_ticks */
+    uint32_t want;          /* replay: the recorded outcome */
+    uint32_t line;          /* replay: the accept-log line */
+    uint64_t want_done;     /* replay: the recorded done tick */
 };
 
 struct sim_stall {
@@ -98,6 +128,8 @@ struct sim {
     int replay_failed;
     char replay_err[200];
     int done;
+    struct sim_log_wait logw[SIM_LOG_PENDING_MAX];
+    uint32_t nlogw;                  /* log writes waiting */
     uint8_t stamp_state;             /* a rule changed the motor state: last_state_change_ns gets the stamp */
     uint8_t stamp_accept;            /* enum sim_accept_stamp: what last_accept_ns gets */
 };
@@ -234,6 +266,7 @@ static inline void sim_trace_event(struct sim *s, uint32_t kind, uint32_t seq, i
         s->lost++;
         return;
     }
+    memset(&s->trev[s->ntrev], 0, sizeof s->trev[0]);
     s->trev[s->ntrev].tick = s->tick;
     s->trev[s->ntrev].kind = kind;
     s->trev[s->ntrev].seq = seq;
@@ -336,6 +369,167 @@ static inline int sim_rule_lease(struct sim *s)
         return 1;
     }
     return 0;
+}
+
+/* ---- the log device and the FAULT records (T-03a; docs/device-contract.md "Log" and "Control") --------------- */
+
+/* A new LOG or FAULT record at the current tick, or SIM_REC_NONE (the buffer was full: counted in lost; or the run is
+ * over, R33d). */
+static inline uint32_t sim_rec_new(struct sim *s, uint32_t kind)
+{
+    struct sim_trev *e;
+
+    if (s->done) {
+        return SIM_REC_NONE;
+    }
+    if (s->ntrev >= s->trev_cap) {
+        s->lost++;
+        return SIM_REC_NONE;
+    }
+    e = &s->trev[s->ntrev];
+    memset(e, 0, sizeof *e);
+    e->tick = s->tick;
+    e->kind = kind;
+    e->done_tick = SIM_TICK_NONE;
+    return s->ntrev++;
+}
+
+/* A log write of nbytes accepted during the current tick: its waiting slot, or -1 when SIM_LOG_PENDING_MAX writes wait
+ * already (the caller refuses it with EAGAIN, unrecorded). The write is due at tick + log_latency_ticks. */
+static inline int sim_rule_log_accept(struct sim *s, uint32_t nbytes)
+{
+    uint32_t slot = 0;
+
+    if (s->nlogw >= SIM_LOG_PENDING_MAX) {
+        return -1;
+    }
+    while (s->logw[slot].used) {
+        slot++;
+    }
+    memset(&s->logw[slot], 0, sizeof s->logw[slot]);
+    s->logw[slot].used = 1;
+    s->logw[slot].due = s->tick + s->sc.log_latency_ticks;
+    s->logw[slot].rec = sim_rec_new(s, SIM_TR_LOG);
+    if (s->logw[slot].rec != SIM_REC_NONE) {
+        s->trev[s->logw[slot].rec].bytes = nbytes;
+        s->trev[s->logw[slot].rec].outcome = SIM_LOG_PENDING;
+    }
+    s->nlogw++;
+    return (int)slot;
+}
+
+/* Is the write in this slot due now (its reply belongs to the current tick)? */
+static inline int sim_log_due(const struct sim *s, int slot)
+{
+    return slot >= 0 && slot < (int)SIM_LOG_PENDING_MAX && s->logw[slot].used && s->tick >= s->logw[slot].due;
+}
+
+/* The caller resolved the write in this slot during the current tick (replied, lost, unblocked or closed): the LOG
+ * record keeps that outcome and tick, and the slot is freed. This fills in an existing record, so it is kept even at
+ * the last tick, where the writes due at ticks_total are replied (docs/scenario-format.md, step 10). */
+static inline void sim_rule_log_resolve(struct sim *s, int slot, uint32_t outcome)
+{
+    uint32_t rec;
+
+    if (slot < 0 || slot >= (int)SIM_LOG_PENDING_MAX || !s->logw[slot].used) {
+        return;
+    }
+    rec = s->logw[slot].rec;
+    if (rec != SIM_REC_NONE) {
+        s->trev[rec].outcome = outcome;
+        s->trev[rec].done_tick = s->tick;
+    }
+    memset(&s->logw[slot], 0, sizeof s->logw[slot]);
+    s->nlogw--;
+}
+
+/* A FAULT record at the current tick. */
+static inline void sim_rule_fault(struct sim *s, uint32_t fault, int32_t pgid, uint32_t sent, uint32_t value)
+{
+    uint32_t rec = sim_rec_new(s, SIM_TR_FAULT);
+
+    if (rec != SIM_REC_NONE) {
+        s->trev[rec].fault = fault;
+        s->trev[rec].pgid = pgid;
+        s->trev[rec].sent = sent;
+        s->trev[rec].value = value;
+    }
+}
+
+/* Step 7: the FAULT records the scenario makes for the current tick (docs/scenario-format.md): F5 at tick 0 when the
+ * log latency is at least 1; F1 at person_appear_tick when it is at least 1 (a person there from tick 0 is a standing
+ * obstacle, ruling R50 Q2). */
+static inline void sim_rule_scenario_faults(struct sim *s)
+{
+    if (s->tick == 0 && s->sc.log_latency_ticks >= 1) {
+        sim_rule_fault(s, SIM_FAULT_F5, 0, 0, s->sc.log_latency_ticks);
+    }
+    if (s->sc.person_appear_tick != SIM_APPEAR_NONE && s->sc.person_appear_tick >= 1 &&
+        s->tick == s->sc.person_appear_tick) {
+        sim_rule_fault(s, SIM_FAULT_F1, 0, 0, s->sc.person_x_mm);
+    }
+}
+
+static inline const char *sim_log_outcome_name(uint32_t o)
+{
+    switch (o) {
+    case SIM_LOG_REPLIED:
+        return "replied";
+    case SIM_LOG_LOST:
+        return "lost";
+    case SIM_LOG_UNBLOCKED:
+        return "unblocked";
+    case SIM_LOG_CLOSED:
+        return "closed";
+    default:
+        return "end";   /* still waiting when the run ended (PENDING is printed as end) */
+    }
+}
+
+/* Replay: stop the run at a log entry the rule does not reproduce. */
+static inline void sim_log_replay_fail(struct sim *s, uint32_t line, const char *why)
+{
+    s->replay_failed = 1;
+    s->done = 1;
+    snprintf(s->replay_err, sizeof s->replay_err, "replay entry on line %u at tick %llu refused (%s)", line,
+             (unsigned long long)s->tick, why);
+}
+
+/* Replay, between steps 2 and 3 (and right after an accept when the latency is 0): every write due now is resolved
+ * with its recorded outcome, which must be replied or lost at exactly this tick. */
+static inline void sim_rule_log_replay_due(struct sim *s)
+{
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX && !s->replay_failed; i++) {
+        if (!sim_log_due(s, i)) {
+            continue;
+        }
+        if ((s->logw[i].want == SIM_LOG_REPLIED || s->logw[i].want == SIM_LOG_LOST) && s->logw[i].want_done == s->tick) {
+            sim_rule_log_resolve(s, i, s->logw[i].want);
+        } else {
+            sim_log_replay_fail(s, s->logw[i].line, "LOG not replied at its due tick");
+        }
+    }
+}
+
+/* Replay, after the tick's entries: writes recorded as unblocked or closed during this tick (before their due tick). */
+static inline void sim_rule_log_replay_events(struct sim *s)
+{
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
+        if (s->logw[i].used && (s->logw[i].want == SIM_LOG_UNBLOCKED || s->logw[i].want == SIM_LOG_CLOSED) &&
+            s->logw[i].want_done == s->tick) {
+            sim_rule_log_resolve(s, i, s->logw[i].want);
+        }
+    }
+}
+
+/* Replay, at the end: every write still waiting must have been recorded as end. */
+static inline void sim_rule_log_replay_end(struct sim *s)
+{
+    for (int i = 0; i < (int)SIM_LOG_PENDING_MAX && !s->replay_failed; i++) {
+        if (s->logw[i].used && s->logw[i].want != SIM_LOG_END) {
+            sim_log_replay_fail(s, s->logw[i].line, "LOG still waiting at the end");
+        }
+    }
 }
 
 /* ---- wall time, stamped into records only (R31a, B-T02-03) --------------------------------------------------- */
@@ -492,6 +686,23 @@ static inline void sim_rule_replay(struct sim *s)
             } else {
                 r = EBADF;
             }
+        } else if (e->kind == SIM_TR_FAULT) {   /* T-03a: an F2/F3 the live run delivered; no signal is sent */
+            sim_rule_fault(s, e->fault, e->pgid, e->sent, 0);
+            continue;
+        } else if (e->kind == SIM_TR_LOG) {     /* T-03a: a log write, resolved by the log rule */
+            int slot = sim_rule_log_accept(s, e->bytes);
+
+            if (slot < 0) {
+                sim_log_replay_fail(s, e->line, "more than 32 LOG writes waiting");
+                return;
+            }
+            s->logw[slot].want = e->outcome;
+            s->logw[slot].want_done = e->done_tick;
+            s->logw[slot].line = e->line;
+            if (sim_log_due(s, slot)) {   /* latency 0: resolved at once */
+                sim_rule_log_replay_due(s);
+            }
+            continue;
         } else if (!s->st.writer_connected) {
             r = EBADF;
         } else {
@@ -532,11 +743,15 @@ static inline void sim_init(struct sim *s, const struct sim_scenario *sc, uint32
     s->nrp = nrp;
 }
 
-/* Tick 0's rules: its TRACE record, then the tick-0 replay entries. */
+/* Tick 0's rules: its TRACE record, the scenario's FAULT records, then the tick-0 replay entries. */
 static inline void sim_rule_start(struct sim *s)
 {
     sim_rule_sample(s);
+    sim_rule_scenario_faults(s);
     sim_rule_replay(s);
+    if (s->mode == SIM_MODE_REPLAY) {
+        sim_rule_log_replay_events(s);
+    }
 }
 
 /* The rules of the next tick (steps 1-8; no wall time). Returns 1 when the run is over. */
@@ -546,6 +761,9 @@ static inline int sim_rule_tick(struct sim *s)
 
     s->tick++;
     sim_rule_lease(s);
+    if (s->mode == SIM_MODE_REPLAY) {   /* T-03a: in replay the core resolves the log writes due now */
+        sim_rule_log_replay_due(s);
+    }
     target = s->st.state == SIM_MOTOR_OK ? (int64_t)s->st.commanded_velocity_mm_s * 1000 : 0;
     if (s->contact) {   /* contact at an earlier tick: stopped from this step on (R33g) */
         s->v_um_s = 0;
@@ -555,8 +773,15 @@ static inline int sim_rule_tick(struct sim *s)
         s->x_um += s->v_um_s / 100;
     }
     sim_rule_sample(s);
+    sim_rule_scenario_faults(s);
     sim_rule_replay(s);
-    if (s->tick >= s->sc.ticks_total) {
+    if (s->mode == SIM_MODE_REPLAY) {
+        sim_rule_log_replay_events(s);
+    }
+    if (s->tick >= s->sc.ticks_total && !s->done) {
+        if (s->mode == SIM_MODE_REPLAY) {
+            sim_rule_log_replay_end(s);
+        }
         s->done = 1;
     }
     return s->done;
@@ -652,13 +877,14 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
         const char *l = buf + pos;
         const char *nl = (const char *)memchr(l, '\n', len - pos);
         size_t ln = (size_t)(nl - l);
-        const char *f[5];
-        size_t fl[5];
+        const char *f[6];
+        size_t fl[6];
         unsigned nf = 0;
         size_t i = 0;
         uint64_t tick = 0;
         uint64_t seq = 0;
         uint64_t mag = 0;
+        uint64_t u = 0;
         struct sim_trev e;
 
         line++;
@@ -688,7 +914,7 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
             while (i < ln && l[i] != ' ') {
                 i++;
             }
-            if (i == st || nf == 5) {
+            if (i == st || nf == 6) {
                 nf = 99;
                 break;
             }
@@ -714,9 +940,61 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
             e.kind = SIM_TR_ACCEPT;
             e.seq = (uint32_t)seq;
             e.v_mm_s = f[3][0] == '-' ? -(int32_t)mag : (int32_t)mag;
+        } else if (nf == 5 && fl[0] == 3 && memcmp(f[0], "LOG", 3) == 0) {   /* T-03a */
+            static const char *const on[] = { "replied", "lost", "unblocked", "closed", "end" };
+            static const uint32_t ov[] = { SIM_LOG_REPLIED, SIM_LOG_LOST, SIM_LOG_UNBLOCKED, SIM_LOG_CLOSED, SIM_LOG_END };
+            int o = -1;
+
+            for (int j = 0; j < 5; j++) {
+                if (fl[3] == strlen(on[j]) && memcmp(f[3], on[j], fl[3]) == 0) {
+                    o = j;
+                }
+            }
+            if (!sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick) || !sim_parse_uint(f[2], fl[2], SIM_LOG_MAX_BYTES, &u) ||
+                u < 1 || o < 0) {
+                snprintf(err, errlen, "line %u: not 'LOG <tick> <1..256 bytes> <outcome> <done_tick|none>'", line);
+                return 1;
+            }
+            e.kind = SIM_TR_LOG;
+            e.bytes = (uint32_t)u;
+            e.outcome = ov[o];
+            if (ov[o] == SIM_LOG_END) {
+                if (!(fl[4] == 4 && memcmp(f[4], "none", 4) == 0)) {
+                    snprintf(err, errlen, "line %u: a LOG line with outcome end has done tick none", line);
+                    return 1;
+                }
+                e.done_tick = SIM_TICK_NONE;
+            } else if (!sim_parse_uint(f[4], fl[4], SIM_TICKS_MAX, &u) || u < tick || u > ticks_total) {
+                snprintf(err, errlen, "line %u: a LOG line's done tick is from its tick to ticks_total", line);
+                return 1;
+            } else {
+                e.done_tick = u;
+            }
+        } else if (nf >= 3 && fl[0] == 5 && memcmp(f[0], "FAULT", 5) == 0) {   /* T-03a: F2/F3 only */
+            int f2 = fl[2] == 2 && memcmp(f[2], "F2", 2) == 0;
+            int f3 = fl[2] == 2 && memcmp(f[2], "F3", 2) == 0;
+            const char *sig = f2 ? "signal=SIGKILL" : "signal=SIGSTOP";
+
+            if (!f2 && !f3) {
+                snprintf(err, errlen, "line %u: only FAULT F2 and F3 lines are input (F1 and F5 come from the scenario)",
+                         line);
+                return 1;
+            }
+            if (nf != 6 || !sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick) || fl[3] != strlen(sig) ||
+                memcmp(f[3], sig, fl[3]) != 0 || fl[4] < 6 || memcmp(f[4], "pgid=", 5) != 0 ||
+                !sim_parse_uint(f[4] + 5, fl[4] - 5, INT32_MAX, &u) || u < 2 ||
+                !(fl[5] == 6 && (memcmp(f[5], "sent=0", 6) == 0 || memcmp(f[5], "sent=1", 6) == 0))) {
+                snprintf(err, errlen, "line %u: not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP pgid=<n> "
+                         "sent=<0|1>'", line);
+                return 1;
+            }
+            e.kind = SIM_TR_FAULT;
+            e.fault = f2 ? SIM_FAULT_F2 : SIM_FAULT_F3;
+            e.pgid = (int32_t)u;
+            e.sent = f[5][5] == '1';
         } else {
-            snprintf(err, errlen, "line %u: not 'WRITER <tick> open|close' or 'ACCEPT <tick> <seq> <velocity>'",
-                     line);
+            snprintf(err, errlen, "line %u: not 'WRITER <tick> open|close', 'ACCEPT <tick> <seq> <velocity>', "
+                     "'LOG ...' or 'FAULT ...'", line);
             return 1;
         }
         if (tick >= ticks_total) {
@@ -775,6 +1053,9 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
     uint32_t si = 0;
     uint32_t ei = 0;
     uint32_t naccept = 0;
+    uint32_t nwriter = 0;
+    uint32_t nlog = 0;
+    uint32_t nfault = 0;
     char sec[40];
 
     for (uint64_t k = 0; k <= s->tick; k++) {
@@ -801,21 +1082,44 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
             if (e->kind == SIM_TR_ACCEPT) {
                 fprintf(f, "ACCEPT %llu %u %d\n", (unsigned long long)k, e->seq, (int)e->v_mm_s);
                 naccept++;
+            } else if (e->kind == SIM_TR_LOG) {
+                if (e->outcome == SIM_LOG_PENDING || e->outcome == SIM_LOG_END || e->done_tick == SIM_TICK_NONE) {
+                    fprintf(f, "LOG %llu %u end none\n", (unsigned long long)k, e->bytes);
+                } else {
+                    fprintf(f, "LOG %llu %u %s %llu\n", (unsigned long long)k, e->bytes,
+                            sim_log_outcome_name(e->outcome), (unsigned long long)e->done_tick);
+                }
+                nlog++;
+            } else if (e->kind == SIM_TR_FAULT) {
+                if (e->fault == SIM_FAULT_F1) {
+                    fprintf(f, "FAULT %llu F1 person_x_mm=%u\n", (unsigned long long)k, e->value);
+                } else if (e->fault == SIM_FAULT_F5) {
+                    fprintf(f, "FAULT %llu F5 log_latency_ticks=%u\n", (unsigned long long)k, e->value);
+                } else {
+                    fprintf(f, "FAULT %llu %s signal=%s pgid=%d sent=%u\n", (unsigned long long)k,
+                            e->fault == SIM_FAULT_F2 ? "F2" : "F3", e->fault == SIM_FAULT_F2 ? "SIGKILL" : "SIGSTOP",
+                            (int)e->pgid, e->sent ? 1u : 0u);
+                }
+                nfault++;
             } else {
                 fprintf(f, "WRITER %llu %s\n", (unsigned long long)k, e->kind == SIM_TR_OPEN ? "open" : "close");
+                nwriter++;
             }
             ei++;
         }
     }
+    /* The T-03a form (docs/trace-format.md): log= and fault= after stall=. */
     if (s->contact) {
-        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u contact=%llu max_lateness_ns=%lld "
-                "lost=%llu complete=%d\n", (unsigned long long)s->tick, (unsigned long long)(s->tick + 1), naccept,
-                ei - naccept, si, (unsigned long long)s->contact_tick, (long long)s->max_lateness_ns,
-                (unsigned long long)s->lost, sim_complete(s));
+        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=%llu "
+                "max_lateness_ns=%lld lost=%llu complete=%d\n", (unsigned long long)s->tick,
+                (unsigned long long)(s->tick + 1), naccept, nwriter, si, nlog, nfault,
+                (unsigned long long)s->contact_tick, (long long)s->max_lateness_ns, (unsigned long long)s->lost,
+                sim_complete(s));
     } else {
-        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u contact=none max_lateness_ns=%lld "
-                "lost=%llu complete=%d\n", (unsigned long long)s->tick, (unsigned long long)(s->tick + 1), naccept,
-                ei - naccept, si, (long long)s->max_lateness_ns, (unsigned long long)s->lost, sim_complete(s));
+        fprintf(f, "SUMMARY ticks=%llu trace=%llu accept=%u writer=%u stall=%u log=%u fault=%u contact=none "
+                "max_lateness_ns=%lld lost=%llu complete=%d\n", (unsigned long long)s->tick,
+                (unsigned long long)(s->tick + 1), naccept, nwriter, si, nlog, nfault, (long long)s->max_lateness_ns,
+                (unsigned long long)s->lost, sim_complete(s));
     }
     fprintf(f, "=== CRASHLAB END %s rc=%d\n", sim_section(label, sec, sizeof sec), rc);
 }

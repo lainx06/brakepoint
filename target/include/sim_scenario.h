@@ -1,6 +1,7 @@
 /*
  * Scenario file parser for simd (T-02). The format and every rule are in docs/scenario-format.md; ruling R32 Q3:
- * every key is required, so nothing is filled in silently. Portable C (no QNX calls): tests/host/sim_host.c compiles
+ * every key is required, so nothing is filled in silently, except log_latency_ticks (T-03a, rulings R47 and R50 Q3):
+ * absent means 0, and its value is always printed in the SCENARIO line. Portable C (no QNX calls): tests/host/sim_host.c compiles
  * it on the host, and tests/host/test_sim_core.py checks each refusal rule.
  */
 #ifndef SIM_SCENARIO_H
@@ -12,6 +13,7 @@
 #include <string.h>
 
 #include "sim_lidar.h"
+#include "sim_log.h"
 #include "sim_motor.h"
 
 #define SIM_ROBOT_LENGTH_MM 600            /* constant, not a key */
@@ -34,6 +36,7 @@ struct sim_scenario {
     uint32_t lidar_latency_ticks;
     uint32_t accel_mm_s2;
     uint32_t brake_mm_s2;
+    uint32_t log_latency_ticks;            /* T-03a: optional, 0 when absent (R47) */
 };
 
 /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
@@ -59,12 +62,12 @@ static inline int sim_parse_uint(const char *s, size_t n, uint64_t max, uint64_t
 
 enum sim_key {
     SIM_K_NAME, SIM_K_TICKS, SIM_K_START, SIM_K_PERSON_X, SIM_K_APPEAR, SIM_K_LATENCY, SIM_K_ACCEL, SIM_K_BRAKE,
-    SIM_K_COUNT
+    SIM_K_LOG_LATENCY, SIM_K_COUNT
 };
 
 static const char *const sim_key_names[SIM_K_COUNT] = {
     "name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
-    "accel_mm_s2", "brake_mm_s2"
+    "accel_mm_s2", "brake_mm_s2", "log_latency_ticks"
 };
 
 /*
@@ -198,6 +201,10 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
                 sc->brake_mm_s2 = (uint32_t)v;
             }
             break;
+        case SIM_K_LOG_LATENCY:
+            ok = sim_parse_uint(val, vlen, SIM_LOG_LATENCY_MAX, &v);
+            sc->log_latency_ticks = (uint32_t)v;
+            break;
         default:
             break;
         }
@@ -208,8 +215,8 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         }
     }
     for (int i = 0; i < SIM_K_COUNT; i++) {
-        if (line_of[i] == 0) {
-            snprintf(err, errlen, "missing key '%s' (every key is required)", sim_key_names[i]);
+        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY) {   /* the one optional key: 0 when absent */
+            snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks is required)", sim_key_names[i]);
             return 1;
         }
     }
@@ -233,10 +240,10 @@ static inline void sim_scenario_format(const struct sim_scenario *sc, char *out,
     }
     snprintf(out, n,
              "name=%s ticks_total=%u robot_start_mm=%u person_x_mm=%u person_appear_tick=%s lidar_latency_ticks=%u "
-             "accel_mm_s2=%u brake_mm_s2=%u robot_length_mm=%d vmax_mm_s=%d lidar_max_mm=%u tick_ns=%llu "
-             "lease_ticks=%u",
+             "accel_mm_s2=%u brake_mm_s2=%u log_latency_ticks=%u robot_length_mm=%d vmax_mm_s=%d lidar_max_mm=%u "
+             "tick_ns=%llu lease_ticks=%u",
              sc->name, sc->ticks_total, sc->robot_start_mm, sc->person_x_mm, appear, sc->lidar_latency_ticks,
-             sc->accel_mm_s2, sc->brake_mm_s2, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S, SIM_LIDAR_MAX_MM,
+             sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S, SIM_LIDAR_MAX_MM,
              (unsigned long long)SIM_TICK_NS, SIM_MOTOR_LEASE_TICKS);
 }
 

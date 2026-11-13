@@ -15,6 +15,11 @@
  *                                     open | close | cmd SEQ V | raw NBYTES | magic SEQ V | version SEQ V |
  *                                     tick [N] | gap MS (one tick, MS ms after the last) | status | events |
  *                                     lidar | trace (the section's trace lines, label "script")
+ *                                     T-03a, the log device and faults, as simd does them:
+ *                                     log NBYTES (accept a write; with latency 0 it is replied at once) |
+ *                                     resolve SLOT replied|lost|unblocked|closed | fault F2|F3 PGID SENT |
+ *                                     autoreply on|off (default on: after each tick, every due write is replied,
+ *                                     as simd's tick handler does)
  */
 #define _POSIX_C_SOURCE 200809L
 
@@ -150,6 +155,29 @@ static void print_events(const struct sim *s)
     printf("\n");
 }
 
+/* simd's step 10 (docs/scenario-format.md): reply to every log write due now. */
+static void reply_due(struct sim *s, int autoreply)
+{
+    for (int i = 0; autoreply && i < (int)SIM_LOG_PENDING_MAX; i++) {
+        if (sim_log_due(s, i)) {
+            sim_rule_log_resolve(s, i, SIM_LOG_REPLIED);
+        }
+    }
+}
+
+static int outcome_of(const char *name)
+{
+    static const char *const n[] = { "replied", "lost", "unblocked", "closed" };
+    static const int v[] = { SIM_LOG_REPLIED, SIM_LOG_LOST, SIM_LOG_UNBLOCKED, SIM_LOG_CLOSED };
+
+    for (int i = 0; i < 4; i++) {
+        if (strcmp(name, n[i]) == 0) {
+            return v[i];
+        }
+    }
+    return -1;
+}
+
 static int cmd_script(int argc, char **argv)
 {
     struct sim_scenario sc;
@@ -159,6 +187,7 @@ static int cmd_script(int argc, char **argv)
     char *buf;
     char *save = NULL;
     uint32_t mode = argc > 4 && strcmp(argv[4], "replay") == 0 ? SIM_MODE_REPLAY : SIM_MODE_LIVE;
+    int autoreply = 1;
 
     load_scenario(argv[2], &sc, sha);
     buf = slurp(argv[3], &len);
@@ -168,6 +197,7 @@ static int cmd_script(int argc, char **argv)
         unsigned a = 0;
         int b = 0;
         int rc;
+        char w[16];
 
         if (strcmp(l, "open") == 0) {
             rc = sim_writer_can_open(&r.s, 0);
@@ -200,11 +230,33 @@ static int cmd_script(int argc, char **argv)
 
             for (unsigned i = 0; i < k && !r.s.done; i++) {
                 sim_tick(&r.s, r.s.last_wall_ns + SIM_TICK_NS);
+                reply_due(&r.s, autoreply);
             }
             printf("tick now=%llu\n", (unsigned long long)r.s.tick);
         } else if (sscanf(l, "gap %u", &a) == 1) {
             sim_tick(&r.s, r.s.last_wall_ns + (uint64_t)a * 1000000u);
+            reply_due(&r.s, autoreply);
             printf("gap now=%llu\n", (unsigned long long)r.s.tick);
+        } else if (sscanf(l, "log %u", &a) == 1) {
+            int slot = sim_rule_log_accept(&r.s, a);
+
+            if (slot < 0) {
+                printf("log %u EAGAIN\n", a);
+            } else {
+                if (sim_log_due(&r.s, slot)) {   /* latency 0: replied from the write handler */
+                    sim_rule_log_resolve(&r.s, slot, SIM_LOG_REPLIED);
+                }
+                printf("log %u slot=%d waiting=%u\n", a, slot, r.s.nlogw);
+            }
+        } else if (sscanf(l, "resolve %u %15s", &a, w) == 2 && outcome_of(w) > 0) {
+            sim_rule_log_resolve(&r.s, (int)a, (uint32_t)outcome_of(w));
+            printf("resolve %u %s waiting=%u\n", a, w, r.s.nlogw);
+        } else if (sscanf(l, "fault %15s %d %u", w, &b, &a) == 3 && (strcmp(w, "F2") == 0 || strcmp(w, "F3") == 0)) {
+            sim_rule_fault(&r.s, w[1] == '2' ? SIM_FAULT_F2 : SIM_FAULT_F3, b, a, 0);
+            printf("fault %s\n", w);
+        } else if (sscanf(l, "autoreply %15s", w) == 1) {
+            autoreply = strcmp(w, "on") == 0;
+            printf("autoreply %s\n", autoreply ? "on" : "off");
         } else if (strcmp(l, "trace") == 0) {
             sim_print_trace(&r.s, stdout, "script", sim_exit_code(&r.s));
         } else if (strcmp(l, "status") == 0) {

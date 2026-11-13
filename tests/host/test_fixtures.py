@@ -192,7 +192,7 @@ class TestTraceReader(unittest.TestCase):
             with self.subTest(stem=stem):
                 self.assertEqual(r.returncode, 0, r.stdout[:300])
                 head, rest = r.stdout.split("\n", 1)
-                plant, alog = rest.split("--\n", 1)
+                plant, alog, _ = rest.split("--\n", 2)
                 want_plant = "".join(l.rsplit(" ", 1)[0] + "\n" for l in text.splitlines() if l.startswith("TRACE "))
                 want_alog = "".join(l + "\n" for l in text.splitlines() if l.startswith(("WRITER ", "ACCEPT ")))
                 self.assertEqual(plant, want_plant)
@@ -210,6 +210,47 @@ class TestTraceReader(unittest.TestCase):
         r = run("trace_read_host", "trace", write(sec), "script")
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertRegex(r.stdout, r"^OK rows=9 events=2 stalls=1 contacts=1 contact_tick=0 ")
+
+    def test_reads_log_and_fault_lines(self):
+        """T-03a: LOG and FAULT lines are read exactly; the accept log holds LOG and FAULT F2/F3, never F1/F5."""
+        sp = write(sim_model.scenario_text(dict(scenario("s3"), ticks_total=30, person_x_mm=9000, person_appear_tick=4,
+                                                log_latency_ticks=3)))
+        ops = write("open\ncmd 1 100\nlog 10\ntick 2\nfault F3 4321 1\nlog 256\nresolve 0 unblocked\n"
+                    "tick 26\nlog 9\ntick 2\ntrace\n")
+        lines = subprocess.run([EXE["sim_host"], "script", sp, ops], capture_output=True, text=True).stdout.splitlines()
+        first = next(i for i, l in enumerate(lines) if l.startswith(("TRACE ", "STALL ")))
+        sec = "=== CRASHLAB BEGIN simd.script\nSCENARIO sha256=%s file=x name=s3-contact\n" % ("0" * 64) + \
+            "".join(l + "\n" for l in lines[first:])
+        r = run("trace_read_host", "trace", write(sec), "script")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertRegex(r.stdout, r"^OK rows=31 events=2 stalls=0 contacts=0 contact_tick=0 max_lateness=0 logs=3 faults=3\n")
+        _, alog, parsed = r.stdout.split("\n", 1)[1].split("--\n", 2)
+        self.assertEqual(alog, "WRITER 0 open\nACCEPT 0 1 100\nLOG 0 10 unblocked 2\n"
+                               "FAULT 2 F3 signal=SIGSTOP pgid=4321 sent=1\nLOG 2 256 replied 5\nLOG 28 9 end none\n")
+        self.assertEqual(parsed, "log 0 10 unblocked 2\nlog 2 256 replied 5\nlog 28 9 end -1\n"
+                                 "fault 0 F5 3 -1\nfault 2 F3 4321 1\nfault 4 F1 9000 -1\n")
+        bad = [
+            ("LOG 0 10 unblocked 2", "LOG 0 0 unblocked 2"), ("LOG 0 10 unblocked 2", "LOG 0 257 unblocked 2"),
+            ("LOG 0 10 unblocked 2", "LOG 0 10 waiting 2"), ("LOG 28 9 end none", "LOG 28 9 end 29"),
+            ("LOG 0 10 unblocked 2", "LOG 0 10 unblocked none"), ("LOG 2 256 replied 5", "LOG 2 256 replied 1"),
+            ("LOG 0 10 unblocked 2", "LOG 0 10 unblocked 2 x"), ("LOG 0 10 unblocked 2", "LOG 1 10 unblocked 2"),
+            ("FAULT 2 F3 signal=SIGSTOP pgid=4321 sent=1", "FAULT 2 F3 signal=SIGKILL pgid=4321 sent=1"),
+            ("FAULT 2 F3 signal=SIGSTOP pgid=4321 sent=1", "FAULT 2 F3 signal=SIGSTOP pgid=1 sent=1"),
+            ("FAULT 2 F3 signal=SIGSTOP pgid=4321 sent=1", "FAULT 2 F3 signal=SIGSTOP pgid=4321 sent=2"),
+            ("FAULT 2 F3 signal=SIGSTOP pgid=4321 sent=1", "FAULT 2 F4 signal=SIGSTOP pgid=4321 sent=1"),
+            ("FAULT 0 F5 log_latency_ticks=3", "FAULT 0 F5 log_latency_ticks=0"),
+            ("FAULT 4 F1 person_x_mm=9000", "FAULT 5 F1 person_x_mm=9000"),
+        ]
+        for old, new in bad:
+            with self.subTest(line=new):
+                self.assertIn(old + "\n", sec)
+                self.refused(sec.replace(old + "\n", new + "\n", 1), "script", "malformed_line")
+        for old, new in (("log=3 ", "log=2 "), ("fault=3 ", "fault=4 ")):
+            with self.subTest(summary=new):
+                self.assertIn(old, sec)
+                self.refused(sec.replace(old, new, 1), "script", "incomplete_or_inconsistent")
+        t02 = re.sub(r" log=\d+ fault=\d+", "", sec)   # the T-02 SUMMARY form is not read by the T-03a reader
+        self.refused(t02, "script", "malformed_line")
 
     def refused(self, text, label, needle):
         r = run("trace_read_host", "trace", write(text), label)

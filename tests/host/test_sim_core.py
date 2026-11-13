@@ -114,10 +114,11 @@ class TestScenarioParse(unittest.TestCase):
     def test_valid_file_formats_every_key_and_constant(self):
         r = self.parse(sim_model.scenario_text(STD))
         self.assertEqual(r.returncode, 0, r.stdout)
+        # T-03a (R50 Q3, Q5): log_latency_ticks is printed after brake_mm_s2, 0 when absent; nothing else changed.
         self.assertEqual(r.stdout.strip(),
                          "OK name=t ticks_total=100 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none "
-                         "lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 robot_length_mm=600 vmax_mm_s=2000 "
-                         "lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10")
+                         "lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 "
+                         "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10")
 
     def test_comments_and_empty_lines_are_allowed(self):
         r = self.parse("# a comment, with spaces = and all\n\n" + sim_model.scenario_text(STD) + "#end\n")
@@ -548,7 +549,8 @@ class TestTraceLineFormat(unittest.TestCase):
         self.assertIn("TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0 1010000000", lines)
         self.assertEqual(lines[lines.index("TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0 1010000000") + 1],
                          "ACCEPT 1 1 10")
-        self.assertEqual(lines[-2], "SUMMARY ticks=3 trace=4 accept=1 writer=2 stall=0 contact=none "
+        # T-03a form (R50 Q5): log= and fault= after stall=; the other fields as in T-02.
+        self.assertEqual(lines[-2], "SUMMARY ticks=3 trace=4 accept=1 writer=2 stall=0 log=0 fault=0 contact=none "
                                     "max_lateness_ns=0 lost=0 complete=1")
 
 

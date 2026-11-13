@@ -1,15 +1,25 @@
 """tests/host/sim_replay.c, the replay driver of host/a6_check.py's rule 9 (T-02, Codex finding B-T02-01, rulings R39
 and R40): it compiles against the core headers of the T-02 run commits (git show), and every build gives the same
 section for the same input, with a perfect clock and with a run's recorded wall times. Against a committed acceptance
-run, its output equals the run's own section line for line."""
+run, its output equals the run's own section line for line.
+
+T-03a (R50 Q5): a T-03a core prints the T-03a form (docs/trace-format.md: log_latency_ticks in SCENARIO, FAULT F1/F5
+lines, SUMMARY with log= and fault=). Its output is compared after sim_model.to_t02_form(), which removes exactly
+those additions and refuses a section the T-02 form cannot hold (a LOG or FAULT F2/F3 line, a log latency other than
+0, SUMMARY counts that disagree). So every other line must still be byte-identical across the T-02 and T-03a cores.
+test_both_forms_are_compared checks that the comparison covers both forms."""
 
 import hashlib
 import os
 import random
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import sim_model  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DRIVER = os.path.join(REPO, "tests", "host", "sim_replay.c")
@@ -65,12 +75,28 @@ class TestSimReplay(unittest.TestCase):
             f.write(text)
         return path
 
+    FORMS = {}   # build name -> "T-02" or "T-03a", as seen in its output
+
     def run_all(self, args):
         outs = {}
         for c, exe in self.exes.items():
             r = subprocess.run([exe] + args, capture_output=True, text=True, timeout=60)
-            outs[c] = (r.returncode, r.stdout)
+            out = r.stdout
+            if re.search(r"(?m)^SCENARIO .* log_latency_ticks=", out):
+                self.FORMS[c] = "T-03a"
+                out = "".join(l + "\n" for l in sim_model.to_t02_form(out.splitlines()))
+            elif out.startswith("=== CRASHLAB BEGIN"):
+                self.FORMS[c] = "T-02"
+            outs[c] = (r.returncode, out)
         return outs
+
+    def test_both_forms_are_compared(self):
+        self.run_all([os.path.join(FIXTURES, "s4.scn"), os.path.join(FIXTURES, "s4.accept")])
+        self.assertEqual(self.FORMS["2eaa949"], "T-02")
+        self.assertEqual(self.FORMS["tree"], "T-03a")
+        raw = subprocess.run([self.exes["tree"], os.path.join(FIXTURES, "s4.scn"), os.path.join(FIXTURES, "s4.accept")],
+                             capture_output=True, text=True, timeout=60).stdout
+        self.assertIn("FAULT 100 F1 person_x_mm=2500\n", raw)   # removed by the mapping, so it was there
 
     def test_every_build_gives_the_same_section(self):
         for scn, log in (("s1.scn", "s1.accept"), ("s3.scn", "s3.accept"), ("s4.scn", "s4.accept")):
