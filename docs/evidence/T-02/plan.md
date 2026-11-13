@@ -253,6 +253,23 @@ Builder notes on R43:
 - The Makefile's own git calls are not given --no-replace-objects (not named in R42/R43); this is noted in report.md
   for the lead.
 
+R44 (lead, 2026-11-12), on the report at `f02f908`:
+Lead ruling R44: R42/R43 accepted (f02f908). Record R44 in plan.md. Close preparation:
+1. One approved unsandboxed command: make sim at HEAD (usual wrapper). It exercises the changed Makefile, a5-check
+   and src_stamp paths on a real image build. Expected: COMPLETE, 21/21 PASS, a6 rules 1-10 PASS.
+2. Run make a5-check (if it applies to T-02), a6_check on all T-02 runs, and acceptance-checks.sh updated to
+   include this close run. Remove the "Makefile/a5-check.sh only exercised in a scratch repo" UNVERIFIED line from
+   report.md if it holds; otherwise stop and report.
+3. Record the open Gate A item: the Makefile's own git calls follow replace refs (the blob stamp catches edits).
+4. Write docs/evidence/T-02/owner-close.md, like T-01b's: the exact commands the owner runs to close (host-test,
+   acceptance-checks.sh, git status), each with its expected last line.
+5. Commit, stop. Same stop rules as R34/R38. No push.
+
+Builder notes on R44: the close run is built at the commit that records R44 (this text). Stop rules (R34, R38): stop
+and report if the run times out or is not COMPLETE, or if any test FAILs or is INCONCLUSIVE (a timing-only S5 FAIL
+stays a FAIL, R38 a). The card's A5 is "carried items" (acceptance-checks.sh); `make a5-check` is T-01's repository
+check, run here because it calls the changed src_stamp paths.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
