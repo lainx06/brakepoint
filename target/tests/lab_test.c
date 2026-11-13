@@ -32,6 +32,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/iomsg.h>
+#include <sys/neutrino.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -546,7 +548,25 @@ static void l1(const struct row *rw)
         struct sim_motor_status s;
 
         CHECK(err_of(read(l1_fds[0], &c, 1)) == EBADF, "log_read_not_ebadf");
-        CHECK(err_of(write(l1_fds[0], big, 0)) == EINVAL, "log_write_0_not_einval");
+        {   /* R51: the raw 0-byte write message reaches simd whatever libc does (MsgSend() takes a coid made by open());
+             * then libc's write(fd, buf, 0), which QNX's write() page says returns 0 with no other effect */
+            struct _io_write m;
+            long rr, wr;
+            int re, we;
+
+            memset(&m, 0, sizeof m);
+            m.type = _IO_WRITE;
+            m.combine_len = sizeof m;
+            m.nbytes = 0;
+            m.xtype = _IO_XTYPE_NONE;
+            errno = 0;
+            rr = MsgSend(l1_fds[0], &m, sizeof m, NULL, 0);
+            re = errno;
+            errno = 0;
+            wr = (long)write(l1_fds[0], big, 0);
+            we = errno;
+            lj_judge_l1_zero(&cx, rr, re, wr, we);
+        }
         memset(big, 'L', sizeof big);
         CHECK(err_of(write(l1_fds[0], big, SIM_LOG_MAX_BYTES + 1)) == EMSGSIZE, "log_write_257_not_emsgsize");
         CHECK(devctl(l1_fds[0], DCMD_SIM_MOTOR_STATUS, &s, sizeof s, NULL) == ENOTTY, "log_devctl_not_enotty");

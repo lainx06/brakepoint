@@ -258,8 +258,16 @@ A write-only device that stands for slow storage (fault F5, ruling R47). Any num
   `EBADF` to every write waiting on that connection. **A writer killed while blocked** is therefore expected to show
   `unblocked` (the signal's unblock comes first); either outcome frees its slot and is recorded.
 - **Errors:** an open with read access (`O_RDONLY` or `O_RDWR`) → `EPERM`; `read()` on a write-only fd → `EBADF`
-  (iofunc layer); a write of 0 bytes → `EINVAL`; a write of more than 256 bytes → `EMSGSIZE`; more than 32 waiting
+  (iofunc layer); a write message of 0 bytes → `EINVAL`; a write of more than 256 bytes → `EMSGSIZE`; more than 32 waiting
   writes → `EAGAIN`; a non-default xtype → `ENOSYS`; an unknown `devctl` → `ENOTTY`. None of these is recorded.
+- **A 0-byte `write()`** (ruling R51): the [write()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/w/write.html) page
+  says "If nbytes is zero, write() returns zero, and has no other effect." So a client's `write(fd, buf, 0)` gets
+  either -1, `EINVAL` from simd (libc sent the message),
+  or 0 with no message reaching simd (libc did not send it);
+  either way no LOG line is recorded, and both meet this contract. lab_test's row L1 first sends a 0-byte write
+  message to simd itself ([MsgSend()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html) on the
+  descriptor: its `coid` may come from `open()`) and requires `EINVAL`, then records which of the two
+  `write(fd, buf, 0)` gave: `zero_write=einval` or `zero_write=rc0` on its TEST line.
 - **Replay mode** (`simd --replay`): every open gets `EBUSY`; the accept log's LOG entries stand in for the writes.
 
 ## Control: `/dev/sim/ctl`
@@ -308,6 +316,10 @@ at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
   (no blocking state; replies in any order; `ESRCH` when the thread is no longer REPLY-blocked)
 - [MsgError()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgerror.html)
   (the client's `MsgSend()` returns -1 with errno set to the error)
+- [MsgSend()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html) (R51: `coid` "established by calling ConnectAttach() or
+  one of its cover functions, such as name_open() or open()"; a `MsgError()` reply gives -1 and its errno)
+- [write()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/w/write.html) (R51: "If nbytes is zero, write() returns zero, and has no other
+  effect.")
 - [Handling client unblocking due to signals or timeouts](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/signals_HANDLING_UNBLOCKING.html)
   (the unblock message, the table of blocked rcvids, `MsgError()` with EINTR, `_RESMGR_NOREPLY`)
 - [Unblocking if someone closes a file descriptor](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_unblocking.html)

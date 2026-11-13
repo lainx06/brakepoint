@@ -8,6 +8,7 @@
 #ifndef LAB_JUDGE_H
 #define LAB_JUDGE_H
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -412,6 +413,21 @@ static inline void lj_judge_l1(struct lj_ctx *cx, const struct trace *t, const s
         }
         LJ_CHECK(cx, n == 1, "F3_lines=%d_not_1", n);
     }
+}
+
+/* Row L1's 0-byte write (ruling R51; contract 3, "Log"). raw_*: the 0-byte write message lab_test sends simd itself
+ * (MsgSend on the log descriptor), which reaches simd whatever libc does: it must get EINVAL. w_*: libc's
+ * write(fd, buf, 0), which QNX's write() page says "returns zero, and has no other effect": either simd's EINVAL (libc
+ * sent the message) or rc 0 (libc did not: had it, simd would have answered EINVAL as it answered the raw message).
+ * No LOG line in either case: lj_judge_l1's exact count, and the reader refuses a LOG line of 0 bytes. Records which. */
+static inline void lj_judge_l1_zero(struct lj_ctx *cx, long raw_rc, int raw_errno, long w_rc, int w_errno)
+{
+    int einval = w_rc == -1 && w_errno == EINVAL, rc0 = w_rc == 0;
+
+    LJ_CHECK(cx, raw_rc == -1 && raw_errno == EINVAL, "raw_0_byte_message_rc=%ld_errno=%d_not_einval", raw_rc,
+             raw_errno);
+    LJ_CHECK(cx, einval || rc0, "write_0_rc=%ld_errno=%d_neither_einval_nor_rc0", w_rc, w_errno);
+    lj_note(cx, "zero_write=%s", einval ? "einval" : rc0 ? "rc0" : "neither");
 }
 
 /* Row D1: the replay equals the live run (plant, accept log, LOG, FAULT and CONTACT lines; field by field). */

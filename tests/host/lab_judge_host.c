@@ -7,6 +7,7 @@
  *   lab_judge_host L3 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY AT PGID
  *   lab_judge_host L1 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY NLOGS ARMED_TICK HELPER
  *   lab_judge_host D1 LIVE LIVE_LABEL REPLAY REPLAY_LABEL
+ *   lab_judge_host L1Z RAW_RC RAW_ERRNO WRITE_RC WRITE_ERRNO     (L1's 0-byte write, ruling R51; host errno values)
  * APPEAR -1 means none.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -54,7 +55,9 @@ int main(int argc, char **argv)
     struct lj_fix f;
 
     lj_reset(&cx);
-    if (argc == 6 && strcmp(argv[1], "D1") == 0) {
+    if (argc == 6 && strcmp(argv[1], "L1Z") == 0) {
+        lj_judge_l1_zero(&cx, atol(argv[2]), atoi(argv[3]), atol(argv[4]), atoi(argv[5]));
+    } else if (argc == 6 && strcmp(argv[1], "D1") == 0) {
         if (load(argv[2], argv[3], &t) != 0 || load(argv[4], argv[5], &t2) != 0) {
             return 2;
         }

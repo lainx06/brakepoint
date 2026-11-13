@@ -1,0 +1,9 @@
+# R51 green: the same tests after the change (sandbox, host)
+$ python3 -I -c '<unittest discover tests/host, pattern test_lab_judge.py, then test_contract_doc.py, verbosity 2>'
+test_l1 (test_lab_judge.TestRowsL.test_l1) ... ok
+test_l1_sends_the_raw_zero_byte_message (test_lab_judge.TestRowsL.test_l1_sends_the_raw_zero_byte_message)
+test_l1_zero_write (test_lab_judge.TestRowsL.test_l1_zero_write)
+test_lab_judge.py: ran 13, failures 0, errors 0
+test_log_and_ctl_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_errors_in_doc) ... ok
+test_log_and_ctl_paths_and_magic (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_paths_and_magic) ... ok
+test_contract_doc.py: ran 25, failures 0, errors 0

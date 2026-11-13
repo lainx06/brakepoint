@@ -208,7 +208,10 @@ class TestConstantsMatchDoc(unittest.TestCase):
 
     def test_log_and_ctl_errors_in_doc(self):
         d = doc()
-        for s in ("an open with read access (`O_RDONLY` or `O_RDWR`) → `EPERM`", "a write of 0 bytes → `EINVAL`",
+        # R51: a 0-byte write message gets EINVAL; libc's write(fd, buf, 0) may never send one (both stated).
+        for s in ("an open with read access (`O_RDONLY` or `O_RDWR`) → `EPERM`", "a write message of 0 bytes → `EINVAL`",
+                  "**A 0-byte `write()`** (ruling R51)", "`EINVAL` from simd (libc sent the message)",
+                  "0 with no message reaching simd (libc did not send it)", "either way no LOG line is recorded",
                   "a write of more than 256 bytes → `EMSGSIZE`", "more than 32 waiting\n  writes → `EAGAIN`",
                   "a second arm → `EBUSY`", "a write that is not exactly 24 bytes → `EMSGSIZE`",
                   "The first open with write access wins for the life of simd"):

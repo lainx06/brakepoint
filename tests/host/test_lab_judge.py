@@ -4,6 +4,7 @@ row: a trace where the expected fact holds gives PASS, and each condition of the
 failing once (T-01 M5 lesson). The traces are made up (the commands are scripted, not a controller's); lab_test on the
 target judges real ones with the same code."""
 
+import errno
 import os
 import re
 import subprocess
@@ -228,6 +229,39 @@ class TestRowsL(unittest.TestCase):
         self.assertIn("fault_F3_tick=140_pgid=999_sent=1", judge("L1", good, *(args + ["33", "141", "999"])))
         self.assertIn("F3_lines=0_not_1", judge("L1", drive("l1.scn", lambda k: None, {3: ["log 256"]}),
                                                 *(args + ["1", "140", "999"])))
+
+    def test_l1_zero_write(self):
+        """Ruling R51: L1's 0-byte write. The raw 0-byte write message lab_test sends simd itself must get EINVAL;
+        write(fd, buf, 0) may get simd's EINVAL (libc sent it) or return 0 (libc did not: QNX's write() page); the
+        TEST line records which. Each condition fails once (T-01 M5)."""
+        e, o = str(errno.EINVAL), str(errno.EIO)
+
+        def z(*a):
+            r = subprocess.run([EXE["lab_judge_host"], "L1Z"] + list(a), capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            return r.stdout.strip()
+
+        self.assertEqual(z("-1", e, "-1", e), "PASS zero_write=einval")
+        self.assertEqual(z("-1", e, "0", "0"), "PASS zero_write=rc0")
+        self.assertEqual(z("0", "0", "0", "0"), "FAIL raw_0_byte_message_rc=0_errno=0_not_einval zero_write=rc0")
+        self.assertEqual(z("-1", o, "-1", e),
+                         "FAIL raw_0_byte_message_rc=-1_errno=%s_not_einval zero_write=einval" % o)
+        self.assertEqual(z("-1", e, "-1", o), "FAIL write_0_rc=-1_errno=%s_neither_einval_nor_rc0 zero_write=neither"
+                         % o)
+        self.assertEqual(z("-1", e, "1", "0"), "FAIL write_0_rc=1_errno=0_neither_einval_nor_rc0 zero_write=neither")
+
+    def test_l1_sends_the_raw_zero_byte_message(self):
+        """R51: lab_test's L1 sends the 0-byte _IO_WRITE message on the log descriptor itself (MsgSend), then makes the
+        libc write(fd, buf, 0), and judges both with lj_judge_l1_zero; the strict libc-only check is gone."""
+        with open(os.path.join(REPO, "target", "tests", "lab_test.c"), encoding="utf-8") as fh:
+            src = fh.read()
+        body = src[src.index("static void l1(const struct row *rw)"):src.index("/* ---- D1:")]
+        for s in ("m.type = _IO_WRITE;", "m.combine_len = sizeof m;", "m.nbytes = 0;", "m.xtype = _IO_XTYPE_NONE;",
+                  "MsgSend(l1_fds[0], &m, sizeof m, NULL, 0)", "write(l1_fds[0], big, 0)",
+                  "lj_judge_l1_zero(&cx, rr, re, wr, we);"):
+            self.assertIn(s, body)
+        self.assertLess(body.index("MsgSend(l1_fds[0]"), body.index("write(l1_fds[0], big, 0)"))
+        self.assertNotIn("log_write_0_not_einval", src)
 
     def test_d1(self):
         live = drive("f5.scn", cruise_then_brake(512), {504: ["log 40"]})

@@ -1,0 +1,10 @@
+# R51 red: the new tests before the change (sandbox, host; AssertionError lines cut at 160 characters)
+$ python3 -I -c '<unittest discover tests/host, pattern test_lab_judge.py, then test_contract_doc.py, verbosity 2>'
+FAIL: test_l1_sends_the_raw_zero_byte_message (test_lab_judge.TestRowsL.test_l1_sends_the_raw_zero_byte_message)
+AssertionError: 'm.type = _IO_WRITE;' not found in 'static void l1(const struct row *rw)\n{\n    struct fix f;\n    struct trace t;\n    char hex[65] = "none", 
+FAIL: test_l1_zero_write (test_lab_judge.TestRowsL.test_l1_zero_write)
+AssertionError: 2 != 0 : ERR usage
+test_lab_judge.py: ran 13, failures 2, errors 0
+FAIL: test_log_and_ctl_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_errors_in_doc)
+AssertionError: 'a write message of 0 bytes → `EINVAL`' not found in '# `/dev/sim/motor`, `/dev/sim/lidar`, `/dev/sim/log` and `/dev/sim/ctl` device contract 
+test_contract_doc.py: ran 25, failures 1, errors 0

@@ -54,6 +54,36 @@ Builder notes on R50:
     cleanup runs at the sending thread's priority by default. simd sends at priority 40, so a killed controller's
     cleanup runs at simd's priority: C4 and L3 record their tick gaps, and L3's no-STALL condition stays (stricter).
 
+R51 (lead), on the review package (`8e1bc71`):
+Lead ruling R51: the review package at 8e1bc71 is approved (diff sha256 e9ab0488...8b36 checked; io_close_dup
+accepted; the frozen numbers accepted). Record R51 in plan.md.
+Pre-ruling before any run: L1's 0-byte write accepts either EINVAL from simd, or rc 0 with no LOG line and no message
+reaching simd (libc not sending it); the TEST line records which; docs/device-contract.md states both. Make that one
+change, make host-test, commit, before U1.
+A timing-only FAIL in C2/C8 stays a FAIL: stop and report, no re-run, numbers unchanged.
+Go: U1-U15 in review.md's order, the same wrapper and stop rules (R34, R38). After the last run: a6, trace-hashes,
+mutation.md, determinism.md, acceptance-checks.sh, report.md; commit; stop for the lead. No push.
+
+Builder notes on R51:
+- Pages read (read-only, 2026-11-13, Q13):
+  - [write()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/w/write.html): "If nbytes is
+    zero, write() returns zero, and has no other effect." The page does not say whether a message is sent. So rc 0 is
+    the expected result, and the old strict check would most likely have failed.
+  - [MsgSend()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/m/msgsend.html): `coid` is
+    a connection "established by calling ConnectAttach() or one of its cover functions, such as name_open() or open()";
+    after `MsgError()`, `MsgSend()` "returns -1 and sets errno to the value passed to MsgError()".
+- How L1 tells "no message reached simd": rc 0 alone can't show that. So before the libc call, L1 sends a 0-byte
+  `_IO_WRITE` message to simd itself (`MsgSend()` on the log descriptor; the `struct _io_write` layout from the SDP's
+  `sys/iomsg.h`) and requires `EINVAL`. That message reaches simd whatever libc does. Then `write(fd, buf, 0)` passes
+  with -1/`EINVAL` (`zero_write=einval`) or with 0 (`zero_write=rc0`). If libc had sent the message, simd would have
+  answered `EINVAL`, as it did for the raw one; so rc 0 means no message reached simd. No LOG line in either case:
+  `lj_judge_l1`'s exact count of 33, and the reader refuses a LOG line of 0 bytes.
+  This raw-message check is a builder addition and is stricter: without it, simd's own 0-byte `EINVAL` would go
+  untested whenever libc returns 0. It adds one risk: if the message is built wrongly, L1 FAILs and U8 stops (R34).
+- The judgment is portable (`lj_judge_l1_zero` in `target/include/lab_judge.h`) and host-tested with each condition
+  failing once (`tests/host/test_lab_judge.py`). `review.md` point 10 ("L1 checks it strictly") is superseded by R51
+  and stays as committed.
+
 ## 0. Facts found while planning that shape the design
 | # | Fact | Command | Consequence |
 |---|---|---|---|
