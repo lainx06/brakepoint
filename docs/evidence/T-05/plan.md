@@ -126,6 +126,47 @@ docs/evidence/T-05/system-profiler.md has an uncommitted owner edit (the System 
 never stage it; I will commit it myself.
 Go: Tier 1, then stop for the lead's screenshot check. No push.
 
+R79 (lead, owner-approved), as R81 relays it: docs/CONTEXT.md version 3 is adopted (owner commit `b858698`). Its own
+text is the ruling; section 4, "Wording in user-facing text (R79, item 7)", binds this card.
+
+R81 (lead, owner-approved), relayed by the owner on 2026-11-14, on the Tier 1 stop (`e174fe0`):
+Lead ruling R81 (owner-approved). Read first: docs/CONTEXT.md (now version 3, R79; section 4 "Wording" in
+particular) and docs/design/hero-design.md (the lead amendments at the top first, then the whole file).
+
+The hero page's look is replaced by docs/design/hero-design.md. It supersedes R78's layout, palette and Tier 2
+(item 9), and the lead's Tier 1 screenshot fixes, except these two, which still apply:
+- "cycle", not "tick", in all viewer-facing text (CONTEXT v3, section 4); the evidence panel defines once
+  "one cycle = one 10 ms simd tick".
+- T1-5: in the evidence panel, C7's K4 line ends "No rule broken in this run: ...", which is false for a row with
+  FAILs. Report where that sentence comes from. If the page adds it, show it only on rows whose whole-run result is
+  PASS. If it is the checker's own text, show it verbatim and tell me (no checker change).
+
+Unchanged from R78: the time rule, verdicts only from the checker, R74, item 7's marker logic, item 8's comparison
+wording, make hero-test, determinism, one offline file.
+
+Also in R81, owner-approved additions:
+(1) In the single-run slow-log view, a faint outline of the normal-log robot at the same cycle, labelled
+    "Normal-log run, same cycle" (same projection, from C6's recorded positions; outline only, non-text colour).
+(2) One 20 px line under the kernel lane: "Waiting for a reply is what QNX calls REPLY-blocked: the controller sent
+    a message and can't continue until the log device answers."
+(3) In the Results view, a speed-over-time chart of both runs from the recorded speeds, with log request, rule
+    broken and braking-start marks.
+(4) In Demo mode only, a 2 s title card "Same controller. One difference: the log device is slow.", labelled as a
+    title card, which never advances the displayed cycle.
+
+Owner's housekeeping since your stop (for your records, no action): 20aff10 and 25a86a4 commit the owner's System
+Profiler screenshot and result block; b858698 commits CONTEXT v3 and the design spec; the sandbox's empty placeholder
+files at the repo root are now hidden locally through .git/info/exclude.
+
+Record R79 (CONTEXT v3 adopted) and R81 in plan.md. Plan first and wait for my OK: map each section of the spec and
+each addition to the generator and to tests (pixel regions, the 7:1 pairs from the token table, the 20 px minimum,
+no text box crossed by a line within 8 px where computable, 0 ms data transitions, the lidar beam ending exactly at
+front + reported range, the Results view rules, the stacked layout). Then build, tests red then green, make
+host-test and make hero-test, A5 alone and read it, commit, and stop for the lead's screenshot check. No push.
+
+Builder's note on R79 and R81 (mine): no ruling numbered R80 and no list of "Tier 1 screenshot fixes" has reached
+this session; of that list I know only the two items R81 keeps. The plan for R81 is section 15.
+
 Builder's note on R78 (mine): R75, R76 and R77 have not reached this session and are in no committed file
 (`git grep -n -E 'R7[5-7]'` at `541ddb4` prints nothing). The plan for R78 is section 14; it is built from R78's
 own text and from R65-R74. Question Q78-1 asks what of R75-R77 still binds.
@@ -769,3 +810,118 @@ The card's remaining steps (the owner's System Profiler result, `acceptance-chec
 - Mistake while planning: my first reading of C7's section took the `simd.C7-replay` section (a pattern without
   an end anchor); caught by its `mode=replay` field and redone with the lab's own parser. The numbers above are
   from the live section.
+
+## 15. R81: the page rebuilt to docs/design/hero-design.md (plan, posted for the lead's OK)
+Status: plan only; no code for R81 is written. Base `94367d9`. Read: docs/CONTEXT.md version 3 (section 4), and
+docs/design/hero-design.md whole, the lead amendments (A1-A10 below) first. "Spec 3" means the spec's section 3.
+
+### 15.1 Answers owed and facts found
+| # | Fact | Source | Consequence |
+|---|---|---|---|
+| G1 | **T1-5: the sentence is the checker's own.** `checker/report.py` line 11 holds it (`SCOPE`), line 74 adds it to every PASS sentence of a rule; the frozen rules document says the same (docs/checker-rules.md line 248). The page adds nothing: it prints each rule's sentence from the checker's JSON. C7.json has it once (K4), C6.json three times. | `grep -n -E 'No rule broken\|SCOPE' checker/report.py`; `grep -c 'No rule broken'` on both JSON files -> 1, 3 | Shown verbatim, in the evidence panel only, as R81 says. For the lead: the checker's per-rule PASS sentence speaks of "this run" on a row whose other rules FAIL. No checker change is made. |
+| G2 | The checker's sentences and assumption names hold the word "tick" ("at tick 594", "tick length"). | the two JSON files | They are shown verbatim in the evidence panel only, under the one definition "one cycle = one 10 ms simd tick". The main view never prints a checker sentence; it uses the spec's phrases with the checker's numbers. |
+| G3 | The token table's ratios recompute to the spec's two decimals (for example coral 9.51 / 8.55, instrument line 7.58 / 6.81). A8's lane-line colour #6B5E2E has 3.01 / 2.71. | the contrast function of tests/host/test_hero_page.py | The page's colours are the ten tokens and #6B5E2E, and nothing else. R78's red #FF836E goes. |
+| G4 | The spec's projection (union of recorded positions of both runs, 0.5 m at each end) is -1.10 m .. 9.50 m: 104.9 px per metre in the single view, 85.3 in the stacked one. The robot's 0.60 m is 63 px; the 1.03 m gap at cycle 510 is 108 px; C6's final 0.12 m is 13 px. | TRACE `x_um` of both rows, person at 9.00 m | The whole aisle is in view at one fixed scale, as the spec rules. The robot is drawn where it is, not where a mock-up put it (Q81-6). |
+| G5 | The lidar's reported range is in every TRACE line. It is 10000 mm (the lidar's maximum, nothing in range) until cycle 301, and lags the true range by 2 cycles after: at cycle 510 it says 1070 mm while the gap is 1030 mm. Cycles 0 and 1 have no valid reading. | TRACE fields `range_rep_mm`, `rep_valid` | The beam's end line is drawn where the record says: 0.04 m beyond the person's boundary at cycle 510. With 10.00 m reported the end lies outside the view (Q81-3). |
+| G6 | Trace window, spec 4: 30 cycles at 52 px. Displayed cycle 510 gives the window 500..530; the flags of 506, 510, 514, 515 stand at x = 600, 808, 1016, 1068. | arithmetic on the spec's rule | Four labels of about 200 px fit two tracks only by placing them in turn; the spec's fallback applies when they do not. |
+| G7 | This machine cannot measure text. | no browser, no font tool | Every "does it fit" and "does a line cross it" check uses an estimated width: characters x 0.60 em (prose), x 0.62 em (numeric stack). Real fonts differ: the look stays UNVERIFIED until the screenshots. |
+| G8 | The run records `sdp_version_owner=8.0.5` and `accelerator=tcg`. | the run's `env.txt` | The footer's "QNX 8.0" and "TCG" come from the record; a missing value prints "Version not recorded". |
+
+### 15.2 How it is built
+- `host/hero_page.py` keeps its inputs, its refusals and R67's rule. The data block (format 3) gains per cycle the
+  lidar's reported range and validity, and per row the event list with stable ids, the caption state table, the
+  results metrics and the endpoint. The spec's rectangles become one table of named regions in the generator.
+- The page's script turns (view, mode, cycle) into **one display list**: every text, line, rectangle and polygon
+  with its region, position, size and colour token. Drawing is a plain serialisation of that list into one
+  1920x1080 SVG; buttons are HTML at the spec's rectangles. No CSS transition or animation exists in the file (the
+  spec's optional 120 ms panel fade is not used). The display list is what the tests read.
+- Views: Single, Both, Results (reached when playback reaches the last cycle, or from the evidence panel;
+  scrubbing leaves it for Both at the chosen cycle), and the evidence panel over the upper composition.
+- The time rule is R78's, unchanged: at cycle k only what was recorded up to the end of cycle k; the trace right of
+  the playhead is an empty bed "Not yet replayed". Results and the evidence panel are the whole-run views.
+
+### 15.3 Spec section -> generator -> tests
+| Spec part | Generator and script | Tests (`make hero-test` unless marked H = host-test) |
+|---|---|---|
+| 2 tokens, pairs | the palette: ten tokens + A8's lane colour; text only in primary, secondary, cyan, coral, green, amber on canvas or surface; canvas text on the five inverse fills | H: palette equals the table; every listed pair >= 7:1, the spec's ratios to two decimals; instrument line and scenery never a text colour. Every text item of every sampled frame names a permitted (text, background) pair |
+| 2 typography, spacing | the sizes 20, 24, 28, 32, 56, 72 only; the two font stacks; tabular figures; control height >= 56 | H: no size outside that set, none under 20. Display list: key measurements (speed, gap, seconds, results metrics) at 56; verdict at 72; every control rectangle >= 56 high |
+| 3 single-run layout | the region table; header, tabs, readouts, scene bands | every item of every cycle inside its region's rectangle (text by estimated width); the table itself equals the spec's numbers (a literal copy in the test) |
+| 3 scene geometry | one projection from the union of both rows' positions, x = 96..1208 (single), 96..1000 (stacked); fixed for the whole replay | robot front, rear, person boundary, bracket ends at the projected recorded values at every cycle, all modes; same projection in both stacked scenes and in the results cards |
+| 3 stacked layout | Both view regions; readout columns; shared event list (8 rows, tagged Slow / Normal); paired lanes on one axis | regions; both scenes same scale and robot height; both lanes same x mapping and window; one master cycle; event rows carry their run |
+| 3 Results | cards from the checker's whole-run result; endpoints labelled with their own cycle; metrics; common trace window; "Run endpoints" | shown only at the last cycle or on request; verdict word = the checker's worst rule verdict; "No contact" for a run without contact, never a speed of zero; window = the decisive events of both runs, two cycles of context, one scale; scrubbing returns to Both |
+| 4 caption, checker callout | caption state per cycle by the spec's priority (contact, stopped, braking, waiting, person, cruising), each from records (15.4); callout = the checker's latest finding at or before k, coral outline only then; "Checking recorded motion" before | the state at every cycle recomputed from the evidence files; no verdict word in Single or Both; the callout's cycles are the checker's (510, 594) |
+| 4 value plate, bracket | plate 288x104 over the robot, clamped; bracket at y=560, value plate below it, min 240 px; "<0.01" and "Overlap" rules | plate inside the annotation band at every cycle; bracket ends = boundaries; the plate never under the line; formatting rules on made-up values |
+| 4 marker | R78 item 7's logic unchanged (fixed, from the checker's K2 report, speed condition); label "Brake by here · 2.00 m/s", second line "Boundary crossed" from the checker's first break | the existing tests kept: `rules.k2` on the row cut after each cycle, and the margin from the rules document; label placement left, right, short form: no overlap with the speed plate |
+| 4 event list | the spec's fixed phrases; latest four (eight in Both); order by cycle then id | rows = events with cycle <= k, the last four; seeking back removes later rows |
+| 4 kernel lane | the five encodings; true widths (no minimum width; A5 keeps the brief-wait class); cycle ticks on a wait; hatching only for no coverage; window = floor(k/10)x10 - 10, 30 cycles | lane rectangles = the aligned intervals cut at the end of cycle k, every sampled cycle; class geometry (full height, middle third, 3 px stroke); the window rule at every cycle; nothing right of the playhead |
+| 4 flags | symbols per kind; plates on two tracks (one per lane in Both) placed in time order; a label that does not fit is dropped, its tick stays | each flag from its cycle on; plates never overlap (12 px apart), never leave the panel; every tick kept |
+| 4 controls, keys | rectangles as listed; "1x recorded", "0.25x", "0.05x"; scrubber marks by the time rule, clusters; keys of the spec and A7 | the tick-at-millisecond tests kept; Shift+arrows, Home, End; marks <= k |
+| 5 motion contract | 0 ms everywhere; a cycle is one coherent frame | H: no `transition`, `animation`, `@keyframes`, timers other than the animation frame. Backward pass and jumps give the same display list |
+| A1 lidar | wedge at 16% opacity from the front to front + reported range, dashed centre line, solid end line; none without a valid reading | **end line x = projection of (front + reported range) at every cycle**; no beam at cycles 0 and 1; state line "Lidar reports N.NN m" equals the record |
+| A2, A3, A4 | "Braking: on/off" from the recorded speed; seconds = cycle x 10 ms "s simulated"; footer text | braking on from the first slower cycle (C7 515, C6 500); footer literal; the panel states the origin |
+| A6 demo, addition 4 | schedule = a 2 s title card, then R78 item 5; label "Demo sequence" in the controls; the card says "Title card" | the card holds the first cycle for 2000 ms and exists only in demo; the R78 table shifted by 2000 ms; holds never advance |
+| A8 scenery | static artwork inside the physical scene band only | no scenery item outside 72,368,1160,160 (or the stacked bodies); none changes with the cycle |
+| Addition 1 | in the slow-log single view, C6's robot at the same cycle as an instrument-line outline; fixed legend entry "Normal-log run, same cycle" | outline x = C6's recorded front at every cycle; absent in every other view; only when 14.1's conditions for a comparison hold |
+| Addition 2 | the sentence, 20 px, in the trace panel (Q81-2) | literal text; inside the panel; no line within 8 px |
+| Addition 3 | Results: recorded speeds of both runs over one cycle range, as step lines (a value per cycle, no smoothing), marks for log request, rule broken, braking start (Q81-1) | each plotted point = the recorded speed; marks at 499, 500 (C6) and 506, 510, 515 (C7) |
+| Acceptance checks | the frames the spec lists, plus made-up rows: INCONCLUSIVE, missing values, a tiny gap, dense events | regions, pairs, 20 px, and **no line within 8 px of a text box** (its own plate edge excepted), on every one of them and on every 10th cycle of each mode |
+Kept unchanged in host-test: determinism, the verdicts are the checker's, the lane only when the records agree,
+the refusals, the comparison wording, the forbidden words (with "tick" added for the main view). The Tier 1 tests of
+layout, palette and labels are rewritten, reason R81. Red: the new tests on the page of `e174fe0`.
+
+### 15.4 Words on the main view (please approve; all else is in the spec)
+| Where | Text | When (from records) |
+|---|---|---|
+| Headline | "The robot approaches." | moving, no person yet |
+| Headline, new | "The run begins." | before the robot first moves |
+| Headline | "A person enters the aisle." | from the person's cycle |
+| Headline | "A log reply stalls the controller." | a traced wait of the control thread on its log write covers the cycle |
+| Headline | "The log reply arrives." | the reply's cycle |
+| Headline | "Braking starts too late." / "The robot begins braking." | from the braking cycle; "too late" only if the checker's K2 broke at or before it |
+| Headline | "The robot makes contact." | the contact cycle |
+| Headline | "The robot stops before the person." / "The robot stops." | recorded speed 0 after moving; "before the person" only without contact |
+| Explanation | "The robot keeps moving while the controller waits." | waiting and speed above 0; otherwise one plain line of the same kind per state |
+| Checker callout | "Stopping-distance rule broken" (K2), "No-contact rule broken" (K1), "Checking recorded motion" | the checker's cycles |
+| Event, new | "Log requested and answered" | a log write replied in its own cycle (C6) |
+| Both, headline | "Same controller. Only the log device differs." | always (14.1); the explanation line carries 14.1's clauses from their cycles |
+| Results | "Two log devices. Two outcomes." and "Judged from recorded motion" | only if the checker's results are one FAIL and one PASS; otherwise "Results of the recorded runs" |
+
+### 15.5 Where the spec is silent or cannot be met to the letter (my default in each; say if wrong)
+- **Q81-1, the speed chart (addition 3).** The Results grid has no room for it. Proposed: the row y=248..656
+  becomes three columns of 592 px: slow-log card, normal-log card, chart at x=1280. Inside a card: verdict (72 px)
+  as specified; the two metrics side by side (260 px each); below them the endpoint scene (240 px) and the event
+  rows (280 px, 20/28). The chart shows the cycles from 20 before the first decisive event to 20 after the later
+  standstill.
+- **Q81-2, the REPLY-blocked sentence (addition 2).** The single-run trace panel has no free line under the axis.
+  Proposed: legend, flag tracks, lane and axis move up by 4 to 16 px and the sentence takes y=908..936. In Both and
+  Results the panel is full; the sentence is then in the evidence panel only.
+- **Q81-3, the beam when nothing is in range.** The record then says 10.00 m and the end is outside the view.
+  Proposed: the wedge is cut at the scene's edge, no end line is drawn, and the state line reads "Lidar reports
+  10.00 m (its maximum)". Cycles without a valid reading: no beam, "Lidar: no reading".
+- **Q81-4, the opening frame.** The page opens paused on the first row's checker cycle (510), as the spec says.
+  Play goes on from the displayed cycle; Home goes to the first cycle; in the opening frame, before anything else
+  is pressed, Play starts from the first cycle ("Replay from start" is then the button's label).
+- **Q81-5, Results from a single-run view.** Reaching the last cycle shows Results with both cards in every mode.
+  (R78's reading, one strip in a single-row mode, goes with the strips.)
+- **Q81-6, the scale.** By the spec's own projection rule the whole 10.6 m are in view (G4). If the lead's mock-up
+  shows a closer view, the rule and the mock-up differ; I follow the rule.
+- **Q81-7, the robot's "static shaded faces" (A8).** A second tone of cyan would be a colour outside the table.
+  Proposed: the faces are marked with 2 px canvas-colour lines on the cyan body, no new colour.
+- **Q81-8, metrics of a run with contact.** C7: "CONTACT SPEED · m/s" 0.40 (the checker's K1 number) and, in the
+  gap field, "Contact · cycle 594" at 24 px instead of a number. C6: "MINIMUM GAP · m" 0.12 (the smallest recorded
+  gap, required by a test to equal the checker's final gap) and "No contact".
+- The address fragment becomes `#row=C7&cycle=510`.
+
+### 15.6 Sequence
+1. This plan, committed. **Stop for the lead's OK.**
+2. Tests and the made-up rows; the generator and the script; `make host-test`, `make hero-test`; A5 alone, read;
+   commit. Then, from fresh clones as in R78: red on `e174fe0`'s page, green, mutants of the new rules (among them
+   the beam's end, a line through a text box, a text pair outside the table, a transition, a lane minimum width),
+   determinism twice and from a second clone; commit the records and a stop note. **Stop for the lead's screenshot
+   check.** No push. `docs/evidence/T-05/r78-*` stay as the records of Tier 1.
+
+### 15.7 UNVERIFIED, and what this plan cannot promise
+- The look. Every fit and clearance check rests on estimated text widths (G7); a font wider than the estimate can
+  still overflow a region or touch a line on the real page.
+- The spec's acceptance list asks for the supported system-font fallbacks: not checkable here.
+- R78's red #FF836E and the test that derives it go with R78's palette; the spec's coral #FF9B8A takes its place.
