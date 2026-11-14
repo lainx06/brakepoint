@@ -29,7 +29,7 @@ broken on purpose, and the page says so.
 | R82 (`6bb456b` plan, `6d4be9a`): the six items, tests first | 0 | `r82-redgreen.txt` (below) |
 | The lead's design review of the R82 screenshots | - | thirteen more items, R83 |
 | R83 (`f0d7458` plan, `8b51351`): the thirteen items, tests first; `hero-design.md` amendment 11 | 0 | `r83-redgreen.txt` (below) |
-| `acceptance-checks.sh`, run again after R83 | see "Acceptance run" | `acceptance-checks.txt` |
+| `acceptance-checks.sh`, run again after R83, on `a616cf7` | 0 | 75 CHECK PASS, 0 CHECK FAIL (`acceptance-checks.txt`) |
 
 ### R82, the six polish items
 Tests were written first this time and run on the unchanged page: `hero-test: FAIL (6 failures, 0 errors)`, one
@@ -252,6 +252,14 @@ and timestamp is from QEMU under TCG, under the assumptions above.
 
 ### Acceptance run
 First run: `acceptance-checks.sh` on the clean tree of `3ece5fc`, before R83: exit 0, 73 CHECK PASS, 0 CHECK FAIL
-(the output committed in `add5eb3`). R83 changed the generator, so the script now names the R83 record and the new
-test counts, and was run again; its output replaces `acceptance-checks.txt`. The second run's commit and counts are
-filled in here by the commit that adds that output.
+(its output is the `acceptance-checks.txt` of commit `add5eb3`). R83 changed the generator, so the script now names
+the R83 record and the new test counts (`a616cf7`), and was run again.
+
+Second run, the one `acceptance-checks.txt` now holds: `docs/evidence/T-05/acceptance-checks.sh`, once, on the clean
+tree of `a616cf7` ("tracked files changed since: 0"), in the sandbox: exit 0, 75 CHECK PASS, 0 CHECK FAIL
+(`grep -c '^CHECK PASS'`, `grep -c '^CHECK FAIL'`), last line `T-05 acceptance checks: ALL PASS`. In it:
+`host-test: PASS (842 tests, 0 skipped)`, `hero-test: PASS (56 tests, 0 skipped)`, the baseline gate
+`PASS (every row equal, every guarded file unchanged before and after the checker ran)` on that commit, the three
+generated pages identical to the committed one, and the R83 record's counts (100 CHECK PASS, 68 mutants). The
+commit that adds this output changes only `acceptance-checks.txt` and this section and one table row. Not run in
+a plain shell by me: that is the owner's first step.
