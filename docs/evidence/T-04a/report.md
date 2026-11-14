@@ -121,8 +121,71 @@ Lessons for CLAUDE.md (owner applies):
 - A drop sweep only removes; add the forms that insert (an early return) and force (a branch) before trusting it.
 - A gate that checks files and then runs a program must check them again after the program exits.
 
-The owner's next step: `owner-baseline.md`, steps 1-3 (commit `proposed-baseline.json` as the baseline, then the
+The owner's next step (done: `52c59b5`, see R64): `owner-baseline.md`, steps 1-3 (commit `proposed-baseline.json` as the baseline, then the
 gate from the new commit with `--baseline-commit`).
+
+## R64: acceptance on the owner's R63 baseline (Opus 5.5 / xhigh)
+R64 accepted R63 (the rules document `e2f7450d...`, the snapshot with its own git objects, the extra row-gate bullet
+and the stricter repeated-key checks). On top of `5ce2e16`: `c7a3a64` (`docs/WORKFLOW.md`, the gate command) and the
+owner's baseline `52c59b5` (`tests/baseline/verdicts.json`, byte-identical to `proposed-baseline.json`, SHA-256
+`4b9997c4...`). R64 reports the owner's gate run from that commit as PASS, exit 0. R64 recorded verbatim in `plan.md`.
+
+`acceptance-checks.sh` now uses the R63 gate command and names that baseline commit; its output is
+`acceptance-checks-r64.txt`: `T-04a acceptance checks: ALL PASS`, exit 0, run in the sandbox on `52c59b5` with this
+commit's `acceptance-checks.sh` and `plan.md` changed (the output's first lines print the commit, the count of changed
+tracked files and the script's SHA-256, `921e8c3b...`, which is the committed script's). `grep -c '^CHECK PASS'` -> 126
+(92 are the script's own, 34 are printed by `calibration_check.py` inside it); `grep -c '^CHECK FAIL'` -> 0.
+`acceptance-checks.txt` stays as commit 9's record.
+
+| Step | Exit code | Result |
+|---|---|---|
+| `acceptance-checks.sh`, first trial run | 0 | ALL PASS, 126 / 0; two printed lines held temporary paths (see mistakes): not kept |
+| `acceptance-checks.sh` > `acceptance-checks-r64.txt` | 0 | ALL PASS, 126 CHECK PASS, 0 CHECK FAIL |
+| `make host-test` (inside it) | 0 | `host-test: PASS (701 tests, 0 skipped)`; 236 checker tests, each ok |
+
+What the script checks now that it did not, or checks differently (each a CHECK line in the output):
+- **A1:** each of the 18 reports written now is the committed one with the hash of the one checker file R63 changed
+  (`checker/evidence_in.py`, printed in 17 of the 18) replaced, same size, byte for byte; and all 32 cells of
+  `matrix.json` equal. The old byte-for-byte check cannot hold after R63 by design.
+- **A2:** 21 mutants run again (21 caught; the unpatched clone passes its 236 tests); the committed sweep
+  `r63/drop-sweep.txt` (on `74fc57d`; no checker, host or test file changed since) has 256 KILLED, 0 SURVIVED, its two
+  summary lines and 13 counts each equal to its separate listing; the 6 recorded-run tests pass.
+- **A4:** 8 independence tests, km12 and km14 caught by them (km14 by the audit hook).
+- **A5:** the gate from `52c59b5` with `--baseline-commit 52c59b5...` on this tree: PASS, exit 0; inside the tree:
+  exit 1; without `--baseline-commit`: exit 2; naming `HEAD`: exit 1. In a temporary clone: each of the 16 guarded
+  files and 11 run files changed in the working copy (16 of 16, 11 of 11), a change committed in HEAD with the
+  working copy put back (found in HEAD's snapshot), Codex's `gcc` wrapper aimed at the working copy and at the
+  snapshot (exit 1 each), Codex's row removal from the working copy's baseline (exit 1), and six edited baselines
+  committed in the clone and named (FAIL -> PASS 1, INCONCLUSIVE -> PASS 1, PASS -> FAIL 3, C8 renamed 1, a changed
+  "applies" 1, C3 K2 missing 1 before HEAD is copied). A row added to the baseline is now refused by the grid, so the
+  "gone or renamed" case renames C8's rows instead.
+- **A6:** the rules document's three hashes (R59, R60, R63) and the 17 word-diff lines of R60 and R63 since
+  `3d720a0`; the only commits touching it after `3d720a0` are `e854b85` and `55e52ba`; the commit order extended to
+  `eb9ece6 < 55e52ba < 52c59b5`.
+- **Determinism:** `determinism.sh` (commit `80fb2e9`) compares with the committed calibration byte for byte, which
+  R63's hash change ends by design; the script now compares a second run, and a run from a clone of HEAD with that
+  clone's own checker, with the first run (18 files byte-identical each). `determinism.sh` is not called and not
+  changed.
+
+UNVERIFIED (R64):
+- `acceptance-checks.sh` in a plain shell: run in the sandbox only (it uses `mktemp -d`, no sandbox-only variable).
+- The owner's gate run that R64 reports: I did not see its output; mine, in the sandbox, is in
+  `acceptance-checks-r64.txt`.
+- `--rerun-sweep` was not run for R64 (about 30 minutes); the sweep's committed output is from `74fc57d`, and the script
+  checks that no checker, host or test file changed since.
+
+Mistakes (R64):
+- Commit 9's `acceptance-checks.txt` holds one absolute temporary path (line 72, the sandbox's temporary folder from
+  the checker's "wrote 18 files to" line; no user name). A5 does not look for temporary paths, and I did not either.
+  The file is kept as commit 9's record, not edited.
+- The first R64 trial printed two such lines again (that one, and a mutant's assertion message). The script now prints
+  its temporary folder as `$D` and Python's as `$TMP`; the run kept is the one after that change.
+
+Still open from earlier (unchanged by R63 and R64): deviation 3 (`matrix.md` does not print the thresholds hash); the
+known limit "Braking started: never" for T-04b's wording; a6's evidence-only mode for T-04b (R58 Q8); a6 `tokens_kv`
+for T-03b.
+
+The lead's next step: triage this section; the builder stops here (no push).
 
 ## Commit 9, as reported at `2b2041d` (Fable 5.2 / high)
 Kept as written. Superseded by the R63 section above where they differ: the gate's command line (A5, now

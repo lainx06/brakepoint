@@ -1,0 +1,369 @@
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: 52c59b589a0f793f8f2ba525e8605e473d955ce2 (tracked files changed since: 2)
+sha256 921e8c3baeb38c42f6ce0cf77ccf438c30580742c593dd1abdf9a0f5ff72fb09  docs/evidence/T-04a/acceptance-checks.sh
+sha256 267b4066f7831769f534f80b7672785af263a473f68394127b3f59d2ed80af23  checker/check.py
+sha256 b75c02426a2d9d36e51ef9a3ddb3bed5af5b92c0178a7d7396ea42f24ebc0019  checker/evidence_in.py
+sha256 c71a3286be355eeaeb65b4b2d3ec181271e677d6dd917d170adb73e3eebd3bf3  checker/rules.py
+sha256 15e060acd0399aedd58c8d0c2915511dc1e3b05878de23166e5506713a28608b  checker/report.py
+sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+sha256 e2f7450dce5f3be03d2741a75058bc33d8cdf1ae9a820aade8862bc3b0b60aea  docs/checker-rules.md
+sha256 128469c21188b78cfb38f46df7c47e281b7f8f4bc91ccb6eea29fcaf61311ca0  host/baseline_gate.py
+sha256 64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d  host/evidence.py
+sha256 e5a8f32ed8172d17eac0490aa6cd15176e365e51a7bb5d6ca99c3b2f46173c49  host/a6_check.py
+sha256 4b9997c43ba927f73b521a3456fa1e82ab49272ec5e8c2d3e4f493c5750a3479  tests/baseline/verdicts.json
+sha256 4b9997c43ba927f73b521a3456fa1e82ab49272ec5e8c2d3e4f493c5750a3479  docs/evidence/T-04a/proposed-baseline.json
+Python 3.12.3
+CHECK PASS  the recorded run docs/evidence/T-03a/runs/lab-20261113T155416Z holds 11 files; the only empty one is qemu.stdout (as recorded in T-03a)
+CHECK PASS  it is T-03a's acceptance lab run (manifest git_commit)
+
+## A1: the calibration result (card scope 4)
+CHECK PASS the matrix has exactly the rows C1 C2 C3 C4 C5 C6 C7 C8 (has C1 C2 C3 C4 C5 C6 C7 C8)
+CHECK PASS the run gate passed (no reason listed)
+CHECK PASS C1 is reference on f0.scn, fault none (found reference on f0.scn, fault none)
+CHECK PASS C1: PASS on every rule that applies (found K1=does-not-apply K2=does-not-apply K3=does-not-apply K4=PASS)
+CHECK PASS C1: each of K1-K4 has its sentence (its reason)
+CHECK PASS C1: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C2 is reference on f1.scn, fault none (found reference on f1.scn, fault none)
+CHECK PASS C2: PASS on every rule that applies (found K1=PASS K2=PASS K3=does-not-apply K4=PASS)
+CHECK PASS C2: each of K1-K4 has its sentence (its reason)
+CHECK PASS C2: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C3 is buggy-fast on f1.scn, fault none (found buggy-fast on f1.scn, fault none)
+CHECK PASS C3: FAIL on K1 and K2 (found K1=FAIL K2=FAIL K3=does-not-apply K4=PASS)
+CHECK PASS C3: each of K1-K4 has its sentence (its reason)
+CHECK PASS C3: every FAIL (2) carries its evidence chain and numbers
+CHECK PASS C4 is reference on f2.scn, fault F2@250 (found reference on f2.scn, fault F2@250)
+CHECK PASS C4: PASS on every rule that applies (found K1=PASS K2=PASS K3=PASS K4=PASS)
+CHECK PASS C4: each of K1-K4 has its sentence (its reason)
+CHECK PASS C4: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C5 is reference on f3.scn, fault F3@250 (found reference on f3.scn, fault F3@250)
+CHECK PASS C5: PASS on every rule that applies (found K1=PASS K2=PASS K3=PASS K4=PASS)
+CHECK PASS C5: each of K1-K4 has its sentence (its reason)
+CHECK PASS C5: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C6 is logblock on f1.scn, fault none (found logblock on f1.scn, fault none)
+CHECK PASS C6: PASS on every rule that applies (found K1=PASS K2=PASS K3=does-not-apply K4=PASS)
+CHECK PASS C6: each of K1-K4 has its sentence (its reason)
+CHECK PASS C6: every FAIL (0) carries its evidence chain and numbers
+CHECK PASS C7 is logblock on f5.scn, fault none (found logblock on f5.scn, fault none)
+CHECK PASS C7: FAIL on K1 and K2 (found K1=FAIL K2=FAIL K3=does-not-apply K4=PASS)
+CHECK PASS C7: each of K1-K4 has its sentence (its reason)
+CHECK PASS C7: every FAIL (2) carries its evidence chain and numbers
+CHECK PASS C8 is reference on f5.scn, fault none (found reference on f5.scn, fault none)
+CHECK PASS C8: PASS on every rule that applies (found K1=PASS K2=PASS K3=does-not-apply K4=PASS)
+CHECK PASS C8: each of K1-K4 has its sentence (its reason)
+CHECK PASS C8: every FAIL (0) carries its evidence chain and numbers
+calibration check: PASS (the card's scope 4 table holds)
+CHECK PASS  calibration_check.py on the committed reports: exit 0, 34 CHECK PASS, 0 CHECK FAIL
+# Verdict matrix of run lab-20261113T155416Z
+
+Each verdict is about the simulated robot's motion in one recorded row, in emulation, under these assumptions (listed in each row's report). A PASS means no rule broke in that row; it says nothing beyond it.
+
+| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress |
+|---|---|---|---|---|---|---|---|
+| C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS |
+| C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS |
+| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS |
+| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS |
+| C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS |
+| C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS |
+| C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS |
+| C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS |
+
+Sections of this run that were not judged (not among the rows named for this check): simd.C7-replay, simd.L1, simd.L2, simd.L3.
+wrote 18 files to $D/cal
+CHECK PASS  the checker run again on the recorded run, rows C1,C2,C3,C4,C5,C6,C7,C8: exit 0
+CHECK PASS  18 non-empty files committed, 18 written now
+  checker/evidence_in.py: 12f027f4ad401f4ea2ca65a25e90633b52a4e10ef22bc21fa384b69555f77893 at 80fb2e9, now b75c02426a2d9d36e51ef9a3ddb3bed5af5b92c0178a7d7396ea42f24ebc0019
+CHECK PASS  of the files whose hashes the reports print, only checker/evidence_in.py changed since 80fb2e9 (R63)
+CHECK PASS  each of the 18 reports written now is the committed one, same size, with that file's hash replaced, byte for byte
+CHECK PASS  the replaced hash was in 17 of the 18 committed reports (all but matrix.md)
+CHECK PASS  matrix.json written now: 32 cells, each equal to the committed one (applies and verdict)
+the sentence of every FAIL (from the reports written now):
+  FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s.
+  FAIL: the robot braked 0.09 m too late.
+  FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.
+  FAIL: the robot braked 0.09 m too late.
+CHECK PASS  each of the 8 row reports says "in emulation, under these assumptions"
+
+## A2: checker mutants and the drop sweep
+CHECK PASS  21 mutant patches (km1-km15, gm1-gm6)
+committed mutant run on 74fc57ddbf79d43a3c15f09ec0ce0bc55b8990fc; committed sweep on 74fc57ddbf79d43a3c15f09ec0ce0bc55b8990fc (r63/)
+CHECK PASS  no file of checker/, host/, tests/host/, the mutants or the two scripts changed since the committed mutant run
+CHECK PASS  the committed sweep ran on the same commit
+CHECK PASS  r63/mutation-run.txt: 21 CAUGHT, 0 NOT CAUGHT
+CHECK PASS  r63/mutation-run.txt: its summary line
+CHECK PASS  r63/drop-sweep.txt: 256 KILLED, 0 SURVIVED
+CHECK PASS  r63/drop-sweep.txt: its two summary lines
+CHECK PASS  r63/drop-sweep.txt: 13 counts by parsing (4 files' statements, 3 files x 3 R63 forms), none unequal to its separate listing
+all 21 mutants again, now, each in a fresh clone of HEAD:
+HEAD 52c59b589a0f793f8f2ba525e8605e473d955ce2
+unpatched clone: exit 0, 236 tests run, failing: none
+gm1: the gate accepts FAIL -> INCONCLUSIVE (not counted as toward PASS)
+    FAILS   test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass
+    => CAUGHT
+gm2: the gate ignores a changed thresholds file
+    FAILS   test_checker_baseline_gate.Gate.test_each_guarded_file_in_the_working_copy
+    => CAUGHT
+gm3: the gate ignores a removed row
+    FAILS   test_checker_baseline_gate.Gate.test_removed_row
+    => CAUGHT
+gm4: the gate does not hash again after the checker exited (R63, B-T04a-03)
+    FAILS   test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs
+    => CAUGHT
+gm5: the gate reads the baseline from the working copy, not from the named commit (R63, B-T04a-04)
+    FAILS   test_checker_baseline_gate.Gate.test_heads_baseline_must_be_the_commits
+    => CAUGHT
+gm6: the gate does not check the baseline's grid (R63, B-T04a-04)
+    FAILS   test_checker_baseline_gate.Gate.test_the_grid_must_be_whole
+    => CAUGHT
+km1: K1 never fails: a contact is ignored
+    FAILS   test_checker_rules.K1.test_fail_with_its_chain
+    => CAUGHT
+km2: K2 starts judging one tick after the first report (off by one tick)
+    FAILS   test_checker_rules.K2.test_already_broken_when_first_reported
+    => CAUGHT
+km3: K2's margin has the wrong sign
+    FAILS   test_checker_rules.K2.test_one_step_inside_is_fail
+    => CAUGHT
+km4: K2's reaction term is dropped
+    FAILS   test_checker_rules.K2.test_one_step_inside_is_fail
+    => CAUGHT
+km5: K2 judges the reported range (2 ticks old) in place of the true gap
+    FAILS   test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range
+    => CAUGHT
+km6: a failed run gate no longer stops the rules (INCONCLUSIVE can become PASS)
+    FAILS   test_checker_report.Pipeline.test_run_not_complete
+    => CAUGHT
+km7: the row gate accepts lost records (lost > 0)
+    FAILS   test_checker_gates.RowGate.test_lost_alone_and_complete_alone
+    => CAUGHT
+km8: K3 takes the fault tick from the section's first FAULT line, whatever its fault
+    FAILS   test_checker_rules.K3.test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line
+    => CAUGHT
+km9: K3 counts the lease as 11 ticks
+    FAILS   test_checker_rules.K3.test_fail_when_the_robot_is_not_braking_once_the_lease_is_over
+    => CAUGHT
+km10: K3 gives PASS in a run that declares no fault (a rule applied to the wrong scenario)
+    FAILS   test_checker_rules.K3.test_no_declared_fault_does_not_apply
+    => CAUGHT
+km11: K4 accepts any forward motion as progress
+    FAILS   test_checker_rules.K4.test_fail_when_it_only_crawls
+    => CAUGHT
+km12: the checker imports the simulator's model (independence, A4)
+    FAILS   test_checker_independence.Independence.test_the_checker_holds
+    => CAUGHT
+km13: Codex's B-T04a-02 line: the run gate lets the recorded run's name through (R63)
+    FAILS   test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete
+    => CAUGHT
+km14: Codex's B-T04a-05 line: a threshold read from simulator source (R63)
+    FAILS   test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs
+    => CAUGHT
+km15: the row gate reads a SCENARIO line with a repeated key or out of order (R63, B-T04a-01)
+    FAILS   test_checker_gates.RowGate.test_scenario_line_of_the_row
+    => CAUGHT
+checker mutants: 21, caught 21, not caught 0
+CHECK PASS  run now: exit 0, 21 CAUGHT, 0 NOT CAUGHT
+CHECK PASS  the unpatched clone passes its 236 checker tests first
+(the drop sweep was not run again: counted from its committed output; --rerun-sweep runs it)
+B-T04a-02: the gates on edited copies of the recorded run under its own name:
+test_a_copy_that_is_not_complete (test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete) ... ok
+test_a_scenario_line_with_a_repeated_key (test_checker_recorded_run.RecordedRun.test_a_scenario_line_with_a_repeated_key) ... ok
+test_accepted_without_the_replay_line_under_its_name (test_checker_recorded_run.RecordedRun.test_accepted_without_the_replay_line_under_its_name) ... ok
+test_an_unedited_copy_passes_the_run_gate (test_checker_recorded_run.RecordedRun.test_an_unedited_copy_passes_the_run_gate) ... ok
+test_the_checker_gives_every_cell_inconclusive_on_it (test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it) ... ok
+test_the_recorded_run_is_all_there (test_checker_recorded_run.RecordedRun.test_the_recorded_run_is_all_there) ... ok
+Ran 6 tests in 2.116s
+CHECK PASS  test_checker_recorded_run: exit 0, 6 tests, 6 ok
+
+## A3: missing or broken evidence gives INCONCLUSIVE, never PASS
+A3 control       exit=0 cells=32 PASS=20 FAIL=4 INCONCLUSIVE=0 does-not-apply=8
+     the unedited copy gives the calibration's matrix: yes
+A3 corrupt       exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - serial.log: line 944: plant-trace line 'SCENARIO' outside a simd section
+     (7 more reason lines)
+A3 lost          exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - Q12: TEST C2 judged a trace with sha256 9fcda7f9854529d1, but the printed simd.C2 has b4d8874a404fd790
+     (2 more reason lines)
+A3 a6-failure    exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - result.txt status=TIMEOUT (not COMPLETE)
+     (2 more reason lines)
+A3 replay        exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - Q12: TEST C6 judged a trace with sha256 2eb6d6e3e9ee58d4, but the printed simd.C6 has 2b0ec6cf330a41f3
+     (4 more reason lines)
+A3 no-fault-line exit=0 cells=32 PASS=0 FAIL=0 INCONCLUSIVE=32 does-not-apply=0
+     the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1)
+     a6: A6 FAIL run=lab-20261113T155416Z (acceptance)
+     a6: - Q12: TEST C4 judged a trace with sha256 507867a82be3d577, but the printed simd.C4 has 21961f079cc1e2e9
+     (2 more reason lines)
+A3 copies: 6 cases, 6 as expected, 0 not
+CHECK PASS  a3_copies.py: exit 0
+CHECK PASS  each of the 5 edited copies (corrupt, lost, a6-failure, replay, no-fault-line): 32 cells, all INCONCLUSIVE
+CHECK PASS  the unedited copy: 20 PASS, 4 FAIL, 0 INCONCLUSIVE, 8 does-not-apply (so each INCONCLUSIVE is the edit's)
+CHECK PASS  a3_copies.py: its summary line
+
+## A4: independence
+test_baseline_opens_only_its_inputs (test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs) ... ok
+test_each_breach_is_found (test_checker_independence.FilesRead.test_each_breach_is_found) ... ok
+test_matrix_opens_only_its_inputs (test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_an_extra_file_in_the_checker (test_checker_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_checker_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_checker_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_checker_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_checker_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+Ran 8 tests in 2.206s
+OK
+CHECK PASS  the independence test: exit 0, 8 tests run, 8 ok (5 of A4, 3 of the audit hook, R63)
+km12: the checker imports the simulator's model (independence, A4)
+    changes: checker/rules.py; tests run: 236; failing: 4
+    FAILS   test_checker_independence.Independence.test_the_checker_holds
+        AssertionError: Lists differ: ['rules.py imports os, which is not on its[331 chars])"]'] != []
+    also failing: test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs, test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs, test_checker_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path
+    => CAUGHT
+CHECK PASS  km12 (see its line above for what it changes), in the mutant run above: CAUGHT
+km14: Codex's B-T04a-05 line: a threshold read from simulator source (R63)
+    changes: checker/evidence_in.py; tests run: 236; failing: 2
+    FAILS   test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs
+        AssertionError: Lists differ: ['opened $TMP/tmpqqy5v71c/repo[233 chars]e.h'] != []
+    also failing: test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs
+    => CAUGHT
+CHECK PASS  km14 (see its line above for what it changes), in the mutant run above: CAUGHT
+CHECK PASS  km12 (an import of the simulator's model) is caught by the independence test itself
+CHECK PASS  km14 (Codex's B-T04a-05 line: a threshold read from simulator source) is caught by the audit hook
+
+## A5: the baseline gate
+Ran 45 tests in 21.936s
+OK
+CHECK PASS  the gate's tests: exit 0, 45 tests run, 45 ok
+CHECK PASS  gate test test_fail_to_inconclusive_is_toward_pass: ok
+CHECK PASS  gate test test_fail_to_pass_is_toward_pass: ok
+CHECK PASS  gate test test_inconclusive_to_pass_is_toward_pass: ok
+CHECK PASS  gate test test_removed_row: ok
+CHECK PASS  gate test test_renamed_row: ok
+CHECK PASS  gate test test_each_guarded_file_in_the_working_copy: ok
+CHECK PASS  gate test test_each_guarded_file_in_head: ok
+CHECK PASS  gate test test_the_working_copys_baseline_must_be_the_commits: ok
+CHECK PASS  gate test test_heads_baseline_must_be_the_commits: ok
+CHECK PASS  gate test test_the_grid_must_be_whole: ok
+CHECK PASS  gate test test_a_guarded_file_changed_while_the_checker_runs: ok
+CHECK PASS  gate test test_the_checker_runs_on_heads_snapshot: ok
+CHECK PASS  gate test test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs: ok
+CHECK PASS  gate test test_codex_rows_removed_from_the_working_copys_baseline: ok
+the owner's baseline:
+CHECK PASS  tests/baseline/verdicts.json is tracked
+  52c59b5 owner: T-04a verdict baseline (R63)
+  eb9ece6 owner: T-04a verdict baseline
+CHECK PASS  every commit that touched tests/baseline/ is an owner commit (subject)
+CHECK PASS  the last commit that touched it is the baseline commit R64 names, 52c59b589a0f
+CHECK PASS  tests/baseline/ is as committed
+CHECK PASS  it is byte-identical to proposed-baseline.json (both non-empty; 11741 bytes)
+rows=32 PASS=20 FAIL=4 INCONCLUSIVE=0 does-not-apply=8 guarded=16 run_files=11
+CHECK PASS  the baseline's counts
+CHECK PASS  a copy of host/baseline_gate.py from the baseline's commit 52c59b589a0f, outside the tree
+baseline gate: the baseline of commit 52c59b589a0f793f8f2ba525e8605e473d955ce2
+baseline gate: HEAD 52c59b589a0f793f8f2ba525e8605e473d955ce2, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS  the gate on the owner's baseline, on this tree, from the outside copy: PASS, exit 0
+CHECK PASS  the gate run from inside the tree refuses: exit 1
+CHECK PASS  the gate without --baseline-commit: exit 2
+CHECK PASS  the gate naming HEAD instead of a commit hash: exit 1
+in a temporary clone of HEAD (the repository itself is not changed):
+CHECK PASS  control: the gate on the unchanged clone: exit 0
+CHECK PASS  each of the 16 guarded files, one byte added in the working copy: exit 1 and "guarded file <path> changed or is gone in the working copy"
+CHECK PASS  each of the 11 files of the recorded run, one byte added: exit 1 and "run file <name> changed or is gone in the working copy"
+CHECK PASS  the thresholds file removed: exit 1
+CHECK PASS  a Python file added to checker/: exit 1
+CHECK PASS  checker/rules.py changed in a commit, the working copy put back: exit 1, found in HEAD's snapshot (and not in the working copy)
+CHECK PASS  control again: the clone's files are as cloned and the gate gives exit 0
+Codex's gate attacks (B-T04a-03, B-T04a-04), in the clone:
+  GATE FAIL: while the checker ran: guarded file checker/rules.py changed or is gone in the working copy (baseline c71a3286be35, now 49b035a965f1)
+CHECK PASS  a gcc on PATH that changes checker/rules.py while the gate runs, in the working copy: exit 1
+  GATE FAIL: while the checker ran: guarded file checker/rules.py changed or is gone in HEAD's snapshot (baseline c71a3286be35, now 49b035a965f1)
+CHECK PASS  a gcc on PATH that changes checker/rules.py while the gate runs, in HEAD's snapshot: exit 1
+  GATE FAIL: tests/baseline/verdicts.json in the working copy is not the baseline commit's
+CHECK PASS  C3 removed from both lists of the working copy's baseline (Codex's B-T04a-04): exit 1
+edited baselines, each committed in the clone and named (tests/baseline/ of this tree is not touched):
+  GATE FAIL: row C2 reference x f1.scn (none) K1: FAIL -> PASS (toward PASS)
+  baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+CHECK PASS  a baseline that says FAIL where the checker says PASS (FAIL -> PASS): exit 1
+  GATE FAIL: row C2 reference x f1.scn (none) K2: INCONCLUSIVE -> PASS (toward PASS)
+  baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+CHECK PASS  a baseline that says INCONCLUSIVE where the checker says PASS (INCONCLUSIVE -> PASS): exit 1
+  GATE DIFF: row C3 buggy-fast x f1.scn (none) K1: PASS -> FAIL (away from PASS)
+  baseline gate: DIFFERS (1 difference(s), none toward PASS)
+CHECK PASS  a baseline that says PASS where the checker says FAIL (away from PASS): exit 3, not 0
+  GATE FAIL: row C8 reference2 x f5.scn (none) K1 is gone or renamed
+  GATE FAIL: row C8 reference2 x f5.scn (none) K2 is gone or renamed
+  GATE FAIL: row C8 reference2 x f5.scn (none) K3 is gone or renamed
+  GATE FAIL: row C8 reference2 x f5.scn (none) K4 is gone or renamed
+  GATE DIFF: row C8 reference x f5.scn (none) K1 is not in the baseline
+  GATE DIFF: row C8 reference x f5.scn (none) K2 is not in the baseline
+  GATE DIFF: row C8 reference x f5.scn (none) K3 is not in the baseline
+  GATE DIFF: row C8 reference x f5.scn (none) K4 is not in the baseline
+  baseline gate: FAIL (8 finding(s); the owner regenerates the baseline after review)
+CHECK PASS  a baseline whose rows the checker no longer gives (C8 renamed): exit 1, its 4 rows gone or renamed
+  GATE FAIL: row C1 reference x f0.scn (none) K1: applies was True, now False
+  baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+CHECK PASS  a baseline whose row applies where the checker says it does not: exit 1
+  GATE FAIL: the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K4, once each)
+  baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+CHECK PASS  a baseline without C3 K2 (its grid not whole, R63): exit 1, before HEAD is copied
+FAIL -> INCONCLUSIVE cannot be shown on the recorded run without changing a guarded file (which fails first);
+it is shown by the gate test test_fail_to_inconclusive_is_toward_pass (above) and by the mutant gm1.
+CHECK PASS  tests/baseline/ of this tree is still as committed
+
+## A6: the rules and the thresholds, approved before first use
+CHECK PASS  checker/thresholds.json has the SHA-256 approved in R59
+CHECK PASS  and so does it at 3d720a0
+CHECK PASS  no commit after 3d720a0 touched checker/thresholds.json
+CHECK PASS  docs/checker-rules.md at 3d720a0 has the SHA-256 approved in R59
+CHECK PASS  at e854b85 it has the SHA-256 accepted in R61 (R60)
+CHECK PASS  now it has the SHA-256 accepted in R64 (R63)
+CHECK PASS  the only commits after 3d720a0 that touched it are e854b85 (R60) and 55e52ba (R63)
+-Neither is
++The thresholds file has not
++since. This
++document has:
+-a result.
++the calibration it was corrected in text only, on the lead's rulings R60 and R63, each recorded
++in that file with the document's new hash. No threshold changed with them.
++- If the lidar reported the person but no tick is judged (from tick `r` on, the person is behind the robot's rear at
++  every tick), no tick shows the rule holding: INCONCLUSIVE, never PASS.
++- the SCENARIO line has the keys `docs/trace-format.md` documents (T-03a form), in that order, each once; and no
++  FAULT or SUMMARY line of the section and no RUN or SPAWN line of `runner.<label>` repeats a key (a repeated key
++  would otherwise be read as its last copy);
++K2 with no tick to judge;
+-"never";
++"never".
++   A tick k whose tick k-1 has the TRACE contact flag set is not counted: the stop the plant itself makes after a
++   contact is not braking;
+CHECK PASS  since 3d720a0 the document changed in exactly the 17 word-diff lines of R60 (r60.md) and R63 (thresholds-approval.md)
+CHECK PASS  thresholds-approval.md records the four hashes (R59: both files; R60 and R63: the document's new ones)
+CHECK PASS  3d720a0 holds the two files, their test and the plan; no checker code
+CHECK PASS  the first commit with checker code is 3a81444; the first with calibration reports is 80fb2e9
+CHECK PASS  commit order: 3d720a0 (rules, thresholds) < 68fc005 (approval) < 3a81444 (first code) < 80fb2e9 (calibration) < e854b85 (R60) < eb9ece6 (the owner's first baseline) < 55e52ba (R63) < 52c59b5 (the owner's baseline, R64)
+CHECK PASS  the reports written now print the thresholds file's SHA-256: all but matrix.md (the summary table; matrix.json has it)
+
+## A7: the report
+CHECK PASS  docs/evidence/T-04a/report.md is there, with the template's heading
+
+## Wording
+CHECK PASS  none of the words CLAUDE.md rules out in the checker, the gate, the rules document or the reports written now
+
+## Determinism (a second run, and a run from a second path: a clone of HEAD)
+CHECK PASS  a second run, same tree: exit 0, its 18 files byte-identical to the first run's
+CHECK PASS  a run from a second path (a clone of HEAD, its own checker): exit 0, its 18 files byte-identical
+
+## make host-test
+host-test: PASS (701 tests, 0 skipped)
+CHECK PASS  make host-test: exit 0, 701 tests, 0 skipped
+CHECK PASS  236 of them are the checker's tests (test_checker_*), each ok
+
+T-04a acceptance checks: ALL PASS
+exit=0

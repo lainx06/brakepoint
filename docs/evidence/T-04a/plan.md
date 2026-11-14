@@ -149,6 +149,26 @@ Builder notes on R63 (Opus 5.5 / xhigh from here on):
 - `acceptance-checks.sh` and `acceptance-checks.txt` stay the record of commit 9 (`2b2041d`): their A5 and A6 parts
   use the old gate's command line and `eb9ece6`'s baseline. They are rewritten after the owner's new baseline.
 
+R64 (lead), on the R63 commits (`55e52ba`, `74fc57d`, `5ce2e16`):
+Lead ruling R64: R63 accepted (rules doc e2f7450d..0aea; snapshot with its own git objects; the extra rules-doc
+bullet; the stricter repeated-key checks). The owner committed WORKFLOW (gate command) and then the new baseline at
+52c59b589a0f793f8f2ba525e8605e473d955ce2; the gate copied from that commit with --baseline-commit
+52c59b589a0f793f8f2ba525e8605e473d955ce2 gave PASS, exit 0.
+Yes: update docs/evidence/T-04a/acceptance-checks.sh to the new gate command and that baseline commit (no
+sandbox-only variables; keep the old acceptance-checks.txt as commit 9's record and write the new output beside it),
+run it, update report.md with R63/R64, commit, and stop for the lead. No push.
+
+Builder notes on R64:
+- The two commits on top are `c7a3a64` (`docs/WORKFLOW.md` only, the gate command) and `52c59b5`
+  (`tests/baseline/verdicts.json`, byte-identical to `proposed-baseline.json` of `5ce2e16`).
+- The new output is `acceptance-checks-r64.txt`; `acceptance-checks.txt` is left as commit 9's record.
+- Two checks of the old script cannot hold after R63 and are replaced, not dropped: the calibration reports are
+  compared with the committed ones after replacing the hash of the one checker file R63 changed (it is printed in 17
+  of the 18 reports), with all 32 cells compared as well; and `determinism.sh` (commit `80fb2e9`), which compares with
+  the committed calibration byte for byte, is not called: the script compares a second run and a run from a clone with
+  the first run instead. The gate's edited baselines are commits in the temporary clone (the gate no longer takes a
+  file), and a baseline with a row added is now refused by the grid, so the "row gone or renamed" case renames C8.
+
 ## 0. Facts found while planning
 | # | Fact | Command | Consequence |
 |---|---|---|---|
