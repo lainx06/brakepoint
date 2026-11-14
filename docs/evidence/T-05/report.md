@@ -1,0 +1,214 @@
+## T-05 report
+
+Builder: Fable 5.2 / high, in three sessions (the first ended when its process was lost; the second became too
+large to resume, R76; this is the third). Everything is committed locally; **nothing is pushed**. Every result
+below is about one recorded run of our own software on QNX 8.0 in an emulator (QEMU 8.2.2, TCG), under the
+assumptions listed further down. A PASS says only that no checked rule broke in that row of that run.
+
+What the card built: two lab rows (C7: the `logblock` controller with a slow log device, C6: the same controller with
+a normal one) recorded under QNX `tracelogger`; a host program that aligns the kernel trace with simd's ticks and
+cross-checks it against simd's own LOG lines; and one offline HTML page that replays the recorded motion, the
+frozen checker's findings and the controller thread's kernel states on one clock. `logblock` is a controller
+broken on purpose, and the page says so.
+
+| Step | Exit code | Result |
+|---|---|---|
+| Plan and rulings R65-R82, verbatim in `plan.md` | - | sections 0-16 |
+| `2cdc93f`, `fe7950d`: trace capture inside the lab suite; the review package (`review.md`, `review-r1-r26.diff`) | 0 (`make host-test`) | approved, R71 |
+| U1, capture trial 1: `make lab` -> `runs/lab-20261114T041215Z` (`38786f6`) | 0 | run COMPLETE, 12/12; **tracelogger did not end by itself**, both rows `stop_timeout`, no trace kept; stopped (`stop-u1.md`) |
+| R72 (`dd13114`): one SIGTERM after the trace stop, `ok` only on exit status 0 | 0 | red then green in `r72-red.txt`, `r72-redgreen.txt`; diff approved, R73 |
+| Capture trial 2: `make lab` -> `runs/lab-20261114T043339Z` (`539431b`); decode with QNX `traceprinter` | 0, 0 | COMPLETE, 12/12; both `.kev` dumped and hashed; `timeline/<run>/decode.txt` |
+| Alignment and cross-check (`8d32963`) | 1 | **DISAGREE by the plan's count rule**; stopped (`stop-crosscheck.md`) |
+| R74 (`56306a3`): the cross-check compares LOG lines with the writes simd received | 0 | both rows AGREE; red and green in `r74-red.txt`, `r74-green.txt`; the earlier reports kept in `timeline/<run>/before-r74/` |
+| The frozen checker on the run (`verdicts/<run>/`) | 0 | C7: K1 FAIL, K2 FAIL, K4 PASS; C6: K1, K2, K4 PASS |
+| The hero page, first form (`67df149`); U3 `make sim` -> `runs/sim-20261114T054220Z`; the baseline gate (`541ddb4`) | 0, 0, 0 | 21/21; gate PASS (`gate-67df149.txt`); stopped for the owner (`stop-owner.md`) |
+| The owner's System Profiler step (`20aff10`, `25a86a4`) | - | opened in Momentics 8.0.3; the same interval found (`system-profiler.md`, `system-profiler-C7.png`) |
+| R78 Tier 1: the page redesigned, `make hero-test` (`b65c37d`, `d87f154`, `e174fe0`) | 0 | `r78-redgreen.txt`; stopped (`stop-r78-tier1.md`) |
+| R81: the page rebuilt to `docs/design/hero-design.md` (`9991831` plan, `ead3696`, `be5d70b`, `e1c81d1`) | 0 | `r81-redgreen.txt`: 53 CHECK PASS, 27 of 27 mutants caught; stopped (`stop-r81.md`) |
+| The lead's screenshot check of R81 (Chrome, 1920x1080, 12 frames, E, D) | - | accepted; six polish items, R82 |
+| R82 (`6bb456b` plan, `6d4be9a`): the six items, tests first | 0 | `r82-redgreen.txt` (below) |
+| `acceptance-checks.sh` | see "Acceptance" | `acceptance-checks.txt` |
+
+### R82, the six polish items
+Tests were written first this time and run on the unchanged page: `hero-test: FAIL (6 failures, 0 errors)`, one
+failure per item, each for the item's own reason; then the generator was changed. `r82-redgreen.txt` repeats this
+from fresh clones.
+
+| Item | What the page does now | Reading of mine the lead may overrule |
+|---|---|---|
+| P1 | The other run's outline is a 2 px dashed line in the instrument-line colour, 28 px above the robot's base, at C6's recorded position; the legend sample is dashed the same way. | The far lane line was 10 px above the base. I moved it (and the floor band's far edge) up to 28 px in the single view so that the outline stands on it. The stacked view has no outline and keeps its floor. |
+| P2 | One canvas-colour line a quarter of the body's height from its top; a 3 px primary-colour line on the body's front edge, its right side at the recorded front. | The accepted page drew no front-edge line on the robot. What looked like one at cycle 510 was probably the outline's right edge, 15 px ahead. I added a real one. |
+| P3 | Three shelf units per scene as filled shapes (two uprights, three boards, three or four item blocks), fill "scenery" only, no stroke. | - |
+| P4 | Both Results scenes on one projection, 1.50 m before the person to 0.30 m past, 240 px wide; caption "Close-up · last 1.5 m"; C6 has the gap bracket, C7 a mark at the person and the word "Contact". | Rows without one common person position (made-up data only) keep the whole-aisle scale and get no caption. |
+| P5 | The callout's two lines sit at baselines y=156 and y=190: their middle is y=168, the box's middle. | By the estimated glyph box (0.8 em above, 0.22 em below the baseline). |
+| P6 | The event list's last row is highlighted only while its cycle is inside the trace window (window start <= cycle < window end, the rule the flags use). | - |
+
+Acceptance:
+- A1 PASS: `docs/evidence/T-05/acceptance-checks.sh`, section A1 -> the lab run is COMPLETE under TCG; the evidence
+  check prints `PASS run=lab-20261114T043339Z (0 problem(s))`; `A6 PASS run=lab-20261114T043339Z (acceptance)`;
+  `TESTS total=12 pass=12 fail=0 inconclusive=0`; for C6 and C7 `state=ok ... match=yes ... logger_lines=0
+  usable=yes`, and each committed `.kev` has the recorded size and SHA-256. Lost events: none seen (buffer numbers
+  consecutive on every CPU, every kernel-call entry with its exit, every tick found).
+- A2 PASS: `python3 -I host/ktrace.py check <run> --row <ROW> --text <ROW>.filtered.txt --verdict <ROW>.json --out
+  <dir>` for both rows -> exit 0, the reports and alignment files equal the committed ones byte for byte;
+  `crosscheck: AGREE`; `A2 PASS: every tick found, and the kernel's and simd's records of each log write simd
+  received agree within one tick`; all 8 writes of each row with difference 0. On edited copies:
+  `tests/host/test_ktrace.py`, 32 tests ok.
+- A3 PASS: the page written twice and from a second clone equals the committed page (346 547 bytes); the page's
+  whole-run words are the checker's (C7 FAIL, C6 PASS); it opens on row C7 at cycle 510, the checker's K2 first
+  break; no claim word. `test_hero_page.py` 35 tests ok; `make hero-test` 44 tests.
+- A4 PASS: `A4 PASS block_covers_break: the checker's K2 first break is tick 510: the control thread's write of 53
+  bytes waits from tick 506 to tick 514 in the kernel trace (simd: 506 to 514), which covers it`; C6: `A4 PASS
+  no_block: ... the longest wait spans 0 tick(s) (at most 1 allowed)`.
+- A5 PASS: the baseline gate, run from a copy outside the tree, on the owner's baseline `52c59b5`: exit 0,
+  `baseline gate: PASS`; the checker's files equal the tag `checker-v1`; `make lab` 12/12 (trial 2 itself) and
+  `make sim` 21/21 (`runs/sim-20261114T054220Z`), both with a6 PASS as acceptance runs.
+- A6 PASS: `system-profiler.md` with the owner's result block: opened in System Profiler (Momentics
+  8.0.3.202602121122), the file's SHA-256 is the committed `C7.kev`'s, the same interval as the page; screenshot
+  committed.
+- A7 PASS: this file.
+The exact lines, the count of checks and the commit they ran on are in `acceptance-checks.txt` and in the
+section "Acceptance run" at the end of this report.
+
+Tests: `make host-test`: `host-test: PASS (841 tests, 0 skipped)`. `make hero-test` (needs nodejs, never skips):
+`hero-test: PASS (44 tests, 0 skipped)`.
+`python3 -I docs/evidence/T-05/r82_redgreen.py 6d4be9a e1c81d1` (fresh clones under `build/r82/`): exit 0 on its
+first run, 61 CHECK PASS, 0 CHECK FAIL (`r82-redgreen.txt`): the 7 tests of the six items fail on the page of
+`e1c81d1` and the other 72 tests of the two files pass there; all 79 pass on `6d4be9a`; 43 of 43 mutants are caught
+by their named tests (16 for R82, and R81's 27 again on the new page); the page generated twice and from a second
+clone equals the committed one.
+
+Tool versions and exact command lines:
+- QNX SDP 8.0 (the owner's reading of QNX Software Center: 8.0.5), `qcc` 12.2.0 `gcc_ntox86_64`; QEMU 8.2.2
+  (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator TCG; host Ubuntu 24.04.5 LTS under WSL2; all from the run's `env.txt`.
+- QNX `tracelogger` in the guest (SHA-256 `ed4d46d1...1083e4`, equal to the SDP's file) and QNX `traceprinter`
+  1.02 on the host (`timeline/<run>/decode.txt`). Momentics IDE 8.0.3 (the owner).
+- Python 3.12.3; nodejs v18.19.1 (the only one tried).
+- Runs: `timeout --kill-after=30 1500 make lab` (trials 1 and 2, outside the sandbox, one approved command each;
+  `pre-run.txt`, `pre-run-2.txt`); `. ~/qnx800/qnxsdp-env.sh; timeout --kill-after=30 1500 make sim` (U3;
+  `pre-run-3.txt`). The page: `python3 -I host/hero_page.py --run <run> --rows C7,C6 --verdicts <dir> --timeline
+  <dir> --checker-label checker-v1 --out docs/evidence/T-05/hero/hero.html`.
+
+Hashes (SHA-256; the full list with sizes is at the head of `acceptance-checks.txt`):
+- `runs/lab-20261114T043339Z/serial.log` `0796bd9d...4fec0267`; `ktrace/C7.kev` `5717531e...7fa91afcb`;
+  `ktrace/C6.kev` `ea7be4ae...95069b21`; the binaries of the run are in its `deploy-manifest.txt`.
+- `verdicts/<run>/C7.json` `a877d1b4...19751fa2`, `C6.json` `317fcc63...b8c0fe65`.
+- `timeline/<run>/C7.filtered.txt` `03656f11...072904f7`, `C6.filtered.txt` `9b0c8632...36776b13`.
+- `hero/hero.html` `2bd880b334cc9b0ced0c6556741f86c1f6226f6753c999235da00a4ee7e3f9d6`, written by
+  `host/hero_page.py` `a8bf72b5...8aa3ac0d`.
+
+Commit: the commit that carries this report (not pushed); the page and its tests are `6d4be9a`.
+
+Model / effort used, and any escalation: Fable 5.2 / high throughout. No step was declined and nothing was
+escalated in the sessions whose records I have.
+
+Assumptions every verdict depends on (from the checker's JSON for the row; "in emulation, under these assumptions"):
+- QEMU 8.2.2, accelerator TCG, host Ubuntu 24.04.5 LTS under WSL2; tick length 10 ms.
+- Reaction allowance 1 tick; margin 0.02 m; lease 10 ticks; task speed 2.00 m/s; sensor latency 2 ticks; braking
+  limit 2.00 m/s^2; log latency 8 ticks (C7) or none (C6); thresholds file `d677b9dd...`, checker files equal to
+  tag `checker-v1`.
+- The run gate passed; no STALL line; the largest tick lateness in C7's section was 942 717 ns.
+- For the kernel timeline: one recorded run; ticks are simd's; kernel timestamps are the trace's cycle counts; the
+  decode is QNX `traceprinter`'s.
+
+UNVERIFIED (not run or not checked):
+- **The six R82 changes have not been seen in a browser.** This machine has none. The lead's check accepted the
+  page of `e1c81d1`; the page of `6d4be9a` differs in the six items only by intent, but nobody has looked at it.
+- Text widths are estimated; the lead's screenshots were the measurement for R81, not for R82's new texts
+  ("Close-up · last 1.5 m", "Contact" in the Results card).
+- The page under any nodejs but v18.19.1; any browser but the lead's Chrome; the system-font fallbacks.
+- Playback on a real screen is tested with made-up frame times only.
+- `acceptance-checks.sh` does not run QEMU or `traceprinter` again: the two runs and the decode are the recorded
+  ones. Whether a new capture gives the same picture is not shown; this is one run.
+- Whether tracelogger's handling of SIGTERM always writes out what the stop flushed (`stop-r72.md`); in trial 2 the
+  host's completeness checks found nothing missing.
+
+Deviations from the card and open questions:
+- **R75.** U3 (`make sim`) was run as `. ~/qnx800/qnxsdp-env.sh; timeout --kill-after=30 1500 make sim`, one more
+  word than the approved command, because the new shell had no QNX environment (`pre-run-3.txt`). Environment
+  set-up only; accepted by the lead.
+- **R74, stated plainly.** The cross-check's rule was refined after trial 2's data had been seen. The plan's rule
+  required the kernel trace and simd to show the same number of log writes; trial 2 showed 9 against 8 in both
+  rows, so the first result was DISAGREE and I stopped (`8d32963`, reports kept in `before-r74/`). The ninth is a
+  49-byte send in tick 700, after the run's last tick, which the kernel ended with errno 9 and simd never
+  received. The refined rule compares simd's LOG lines with the writes simd received, and tolerates an
+  unreceived send only if the kernel shows it failed, simd has no receive event for it, and it was sent at or
+  after the last tick; each tolerated send is listed (one per row). It touches only that post-run send: the
+  eight writes inside the run, the block from tick 506 to 514 among them, agreed with difference 0 before and
+  after. A rule changed after seeing the data is weaker evidence than one fixed before; a second capture judged
+  by the refined rule would remove that doubt and has not been made.
+- **R76.** The card says one session; it took three (above). Scope unchanged.
+- **Capture change.** R66 forbids simulator changes; simd, the runner, the controllers, the contract, the fixtures
+  and the checker are unchanged (the gate guards 16 files; checker files equal `checker-v1`). The capture changed
+  `target/tests/lab_test.c`, `target/include/lab_ktrace.h`, the Makefile, `host/qemu-run.sh` and the image's
+  autorun script, as reviewed (R71, R73).
+- **The page is not the card's scope 3 to the letter**, by rulings R78 and R81: no simd lane (the spec draws the
+  controller's lane only); the "red stopping line" is a "Brake by here · 2.00 m/s" marker from the checker's K2
+  numbers, shown only while the recorded speed is that speed (Q78-2); the checker's sentences are in the
+  evidence panel (E), the main view uses fixed plain phrases; "cycle" for "tick" in what a viewer reads.
+- **`stop-r81.md` lists 13 deviations** from the spec's pixel rows and from the plan; the lead's check accepted
+  the result. R82's three readings are in the table above.
+- **Plan before code, R82.** I recorded R82 and a short plan (`6bb456b`) and went on without waiting, because R82
+  names its items and its sequence. Say if that was wrong.
+- **Order of work.** In R78 and R81 the generator was written before the tests and the red was run afterwards on
+  the old page. In R82 the tests came first.
+- **Trial 1's run folder is kept** as the record of the failed capture; the acceptance script lists it and checks
+  only that a6 does not refuse it.
+- **Open bug B-T05-01 (for T-04b).** The checker appends "No rule broken in this run: ..." to every PASS rule
+  sentence, also on a row where another rule FAILed (C7's K4 line; `checker/report.py` lines 11 and 74). Not
+  changed here; the page shows the sentence word for word in the evidence panel only. To be fixed in a new
+  checker version before the AI scene is judged, with the owner re-approving the baseline.
+- Open question: does the lead want another look at the six R82 changes before the push?
+
+Mistakes this round (what went wrong, how it was caught, what was redone):
+- Capture: my size estimate (2-3 MB per row; measured 5.4 MB) and the assumption that tracelogger ends by itself
+  after the stop. Trial 1 was there to find out; R72 fixed it.
+- The cross-check's count rule (R74, above), caught by the rule itself printing DISAGREE.
+- The first parser refused the real `traceprinter` text (field lines with long names start in column 0); fixed
+  before any result.
+- At `dd13114` I chained the commit to the A5 listing instead of reading it first. Since then A5 is run alone and
+  read; at the page's first commit that reading caught a test file holding two forbidden path prefixes.
+- I appended to the committed `pre-run.txt` once and undid it at once; later records are separate files.
+- A test that recomputed the whole check once per event ran for over ten minutes; stopped by its task id, fixed.
+- More than once a read or an edit of mine meant for C7's section also hit `simd.C7-replay` (in tests, and
+  while planning R78); the lab's own parser is used since.
+- `r72_redgreen.py` read its arguments one position off on its first run. `r78_redgreen.py` ended its first run
+  with 3 CHECK FAIL that were the script's (a failure inside a subTest has no result line; a test listed as a red
+  that the old page also passes). `r81_redgreen.py` needed three runs (my harness stopped on the old page; the
+  script judged a test it should only print). Each failed record is committed beside the final one.
+- R78: the page's script could start two animation-frame chains when the speed was changed during playback; found
+  by reading, fixed with a per-run id, tested. R81: events of one cycle were sorted by their id as text ("e10"
+  before "e9"); found by the event-list test.
+- R81: the harness lost the end of a large output by exiting right after writing to a pipe.
+- Wrong expectations of mine in new tests, each corrected to what the program rightly does, for a stated reason:
+  about a dozen over the card (listed in `stop-owner.md`, `stop-r78-tier1.md`, `stop-r81.md`).
+- R81: six text-to-line clearance problems in my first layout, found by the new 8 px test, fixed by moving rows.
+- R82 and the close: the first draft of `acceptance-checks.sh` had three faults, found by running it before
+  committing it: it took `--out` of `ktrace.py check` for a file (it is a folder); it ran the baseline gate from
+  inside the tree (the gate refuses, as T-04a built it); and its match for a test's "ok" line also counted the
+  next test's. A first try of one changed host test named the module wrongly and ran nothing. None known beyond
+  these in what has been tested.
+
+Lessons for CLAUDE.md (owner applies):
+- A rule that compares two records should say in the plan what happens after the run's last tick; both sides keep
+  working there for a moment.
+- A tool that must end before its output is read is ended explicitly and judged by its exit status, never
+  assumed to end by itself.
+- When a page cannot be seen on the build machine, turn the drawing into data (a display list) and test the data;
+  say UNVERIFIED for the look until someone has seen it.
+- A red/green script must run its harness on the old code before it is trusted: an old page can fail for the
+  harness's reasons.
+- Try an acceptance script once before committing it; its own faults look like findings.
+
+The owner's first step: in a plain shell at the repo root, `docs/evidence/T-05/acceptance-checks.sh >
+/tmp/t05-acceptance.txt; echo $?` (several minutes; it runs `make host-test` and `make hero-test`), then open
+`docs/evidence/T-05/hero/hero.html#row=C7&cycle=510` and `#row=both&cycle=700&view=results` to look at the six
+R82 changes.
+
+### What this card does not answer
+Whether an AI agent produces this hazard (T-04b). Anything about a real robot. Timing outside emulation: every tick
+and timestamp is from QEMU under TCG, under the assumptions above.
+
+### Acceptance run
+The script's output, `acceptance-checks.txt`, is added by the commit after the one that first carries this report;
+its counts are filled in here by that commit.
