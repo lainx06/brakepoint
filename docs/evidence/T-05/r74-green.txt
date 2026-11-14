@@ -1,0 +1,5 @@
+R74 green: the same tests/host/test_ktrace.py, run against host/ktrace.py with the R74 rule
+command: python3 -I -m unittest discover -s tests/host -t tests/host -p test_ktrace.py
+host/ktrace.py sha256: 75375408024487cc0f89783747c5a086c3ed67703453305e59c3eee28aa3ac0d; tests/host/test_ktrace.py sha256: 5e7018dd1d6d6e30fba65558f300a7ea211a665a30912a458f172bd6abcf8c2c
+Ran 32 tests in 20.373s
+OK

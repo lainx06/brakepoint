@@ -54,6 +54,17 @@ plus R72's 900 s rule. If it is clean, continue as R71 said: U2 decode, commit t
 (ktrace.py, alignment, cross-check, the checker's C6/C7 reports, the hero page), stopping on DISAGREE or an
 INCONCLUSIVE trace; U3 at the regression step; stop for the owner's System Profiler step. No push.
 
+R74 (lead), on stop-crosscheck.md (`8d32963`), relayed with the owner's instruction to commit the stop state first:
+Lead ruling R74 on stop-crosscheck.md: proposal A accepted. The cross-check compares simd's LOG lines with the
+writes simd received. A controller send with no receive event is tolerated only if (1) the kernel shows it failed with
+an error, (2) there is no receive event for it, and (3) it was sent at or after tick ticks_total (recording frozen);
+any other unreceived send stays DISAGREE. Every tolerated send is counted and listed in the crosscheck output and the
+report. Trial 2 may be the demo run; the report states plainly that this rule was refined after trial 2's data, why,
+and that it touches only the post-run write. Record R74 in plan.md. Yes: change crosscheck() with tests (red: a
+tolerated-looking send inside the run, or without an error, or with a receive event, each still DISAGREE), regenerate
+the crosscheck and align outputs, commit, then continue to commit 5 (the hero page) and the rest as R71/R73 said:
+U3 (make sim) at the regression step, then stop for the owner's System Profiler step. No push.
+
 Builder's notes on R70 (mine, not the lead's words):
 - The committed card (`7143b3a`) is byte-identical to the copy this plan was written against
   (`sha256sum docs/tasks/T-05.md` -> `6db5395093cbe82fc8b0441efea0b41f7473948101a6131906caa5a7b3e9829e`), so no

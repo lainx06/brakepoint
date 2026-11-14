@@ -1,0 +1,41 @@
+R74 red: tests/host/test_ktrace.py as rewritten for the R74 rule, run against host/ktrace.py at 8d32963 (the count rule)
+command: python3 -I -m unittest discover -s tests/host -t tests/host -p test_ktrace.py
+host/ktrace.py sha256: 937fc717fce72d27480c432a9c3094e4aa1911f94e4e16d43d6bff6ea2acaf66; at 8d32963: 937fc717fce72d27480c432a9c3094e4aa1911f94e4e16d43d6bff6ea2acaf66
+ERROR: test_the_block_must_cover_the_checkers_break_tick (test_ktrace.TestAgreePath.test_the_block_must_cover_the_checkers_break_tick) (tick=505)
+IndexError: list index out of range
+ERROR: test_the_block_must_cover_the_checkers_break_tick (test_ktrace.TestAgreePath.test_the_block_must_cover_the_checkers_break_tick) (tick=506)
+IndexError: list index out of range
+ERROR: test_the_block_must_cover_the_checkers_break_tick (test_ktrace.TestAgreePath.test_the_block_must_cover_the_checkers_break_tick) (tick=513)
+IndexError: list index out of range
+ERROR: test_the_block_must_cover_the_checkers_break_tick (test_ktrace.TestAgreePath.test_the_block_must_cover_the_checkers_break_tick) (tick=514)
+IndexError: list index out of range
+ERROR: test_the_block_must_cover_the_checkers_break_tick (test_ktrace.TestAgreePath.test_the_block_must_cover_the_checkers_break_tick) (tick=520)
+IndexError: list index out of range
+ERROR: test_1_a_send_without_an_error_is_not_tolerated (test_ktrace.TestUnreceivedSends.test_1_a_send_without_an_error_is_not_tolerated)
+KeyError: 'tolerated'
+ERROR: test_2_a_received_write_without_a_log_line_is_not_tolerated (test_ktrace.TestUnreceivedSends.test_2_a_received_write_without_a_log_line_is_not_tolerated)
+KeyError: 'tolerated'
+ERROR: test_3_a_failed_send_inside_the_run_is_not_tolerated (test_ktrace.TestUnreceivedSends.test_3_a_failed_send_inside_the_run_is_not_tolerated)
+KeyError: 'tolerated'
+ERROR: test_a_trace_without_the_send_after_the_run_agrees_with_none_tolerated (test_ktrace.TestUnreceivedSends.test_a_trace_without_the_send_after_the_run_agrees_with_none_tolerated)
+KeyError: 'tolerated'
+ERROR: test_the_rule_on_made_up_records (test_ktrace.TestUnreceivedSends.test_the_rule_on_made_up_records)
+TypeError: crosscheck() takes 2 positional arguments but 3 were given
+FAIL: test_a_missing_log_line_or_an_unchecked_outcome (test_ktrace.TestAgreePath.test_a_missing_log_line_or_an_unchecked_outcome)
+AssertionError: 'simd received 8 write(s) in the kernel trace and recorded 7 LOG lines: DISAGREE' not found in ['the kernel trace has 9 writes to the log, simd recorded 7 LOG lines', 'write 1: thread 
+FAIL: test_a_shifted_block_disagrees_and_one_tick_is_within_the_rule (test_ktrace.TestAgreePath.test_a_shifted_block_disagrees_and_one_tick_is_within_the_rule) (new=b'LOG 507 53 replied 515')
+AssertionError: Tuples differ: ('COMPLETE', 'DISAGREE') != ('COMPLETE', 'AGREE')
+FAIL: test_agree_and_the_cards_conditions (test_ktrace.TestAgreePath.test_agree_and_the_cards_conditions)
+AssertionError: Tuples differ: ('COMPLETE', 'DISAGREE') != ('COMPLETE', 'AGREE')
+FAIL: test_check_cli_exits_0_only_when_everything_holds (test_ktrace.TestFilterAndCli.test_check_cli_exits_0_only_when_everything_holds)
+AssertionError: 1 != 0 : kernel trace of row C7, run lab-20261114T043339Z (in emulation (QEMU TCG), for this one recorded row; ticks are simd's, timestamps are the kernel trace's cycle counts)
+FAIL: test_check_cli_writes_the_two_files_and_exits_0_on_the_recorded_row (test_ktrace.TestFilterAndCli.test_check_cli_writes_the_two_files_and_exits_0_on_the_recorded_row)
+AssertionError: 1 != 0 : kernel trace of row C7, run lab-20261114T043339Z (in emulation (QEMU TCG), for this one recorded row; ticks are simd's, timestamps are the kernel trace's cycle counts)
+FAIL: test_the_recorded_rows (test_ktrace.TestRecordedRows.test_the_recorded_rows) (row='C6')
+AssertionError: 'the kernel trace has 9 writes to the log, simd recorded 8 LOG lines' != 'the kernel trace has 8 write(s) to the log that simd received [60 chars]ines'
+FAIL: test_the_recorded_rows (test_ktrace.TestRecordedRows.test_the_recorded_rows) (row='C7')
+AssertionError: 'the kernel trace has 9 writes to the log, simd recorded 8 LOG lines' != 'the kernel trace has 8 write(s) to the log that simd received [60 chars]ines'
+FAIL: test_the_recorded_rows (test_ktrace.TestRecordedRows.test_the_recorded_rows)
+AssertionError: Lists differ: [] != [('block_covers_break', 'PASS')]
+Ran 32 tests in 18.793s
+FAILED (failures=8, errors=10)

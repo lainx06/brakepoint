@@ -2,7 +2,8 @@ kernel trace of row C6, run lab-20261114T043339Z (in emulation (QEMU TCG), for t
 decoded text sha256: 9b0c8632146f3ebd88fff8249cb2b60997b7e6cf44cf7ee8be4c4f3836776b13
 trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..167, cpu1 1..167; every kernel-call entry of the three threads has its exit; every tick found)
 alignment: every one of the 700 ticks is named by simd's TimerSettime deadline, equal to the nanosecond to the one the plant trace gives; 1 other pulse(s) to simd
-the kernel trace has 9 writes to the log, simd recorded 8 LOG lines
+the kernel trace has 8 write(s) to the log that simd received and 1 send(s) that never reached simd; simd recorded 8 LOG lines
+send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it
 write 1: thread 1, bytes kernel=56 simd=56, accept tick kernel=5 simd=5 (difference 0), reply tick kernel=5 simd=5 (difference 0): agree
 write 2: thread 2, bytes kernel=33 simd=33, accept tick kernel=104 simd=104 (difference 0), reply tick kernel=104 simd=104 (difference 0): agree
 write 3: thread 2, bytes kernel=34 simd=34, accept tick kernel=204 simd=204 (difference 0), reply tick kernel=204 simd=204 (difference 0): agree
@@ -11,8 +12,10 @@ write 5: thread 2, bytes kernel=34 simd=34, accept tick kernel=404 simd=404 (dif
 write 6: thread 1, bytes kernel=53 simd=53, accept tick kernel=499 simd=499 (difference 0), reply tick kernel=499 simd=499 (difference 0): agree
 write 7: thread 2, bytes kernel=31 simd=31, accept tick kernel=504 simd=504 (difference 0), reply tick kernel=504 simd=504 (difference 0): agree
 write 8: thread 2, bytes kernel=31 simd=31, accept tick kernel=604 simd=604 (difference 0), reply tick kernel=604 simd=604 (difference 0): agree
-crosscheck: DISAGREE
-A2 FAIL: every tick found, and the kernel's and simd's records of each log write do not agree (the run is not used as the demo)
+tolerated sends that never reached simd: 1
+crosscheck: AGREE
+A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+A4 PASS no_block: no log latency in this row: 2 write(s) of the control thread, the longest wait spans 0 tick(s) (at most 1 allowed)
 measured, not required: one clock offset fits every tick (wall_k between its pulse and its TimerSettime entry): yes; offset between -101107236 and -101102130 ns
 measured, not required: from a tick's pulse to its TimerSettime entry: median 17551 ns, largest 452448 ns
 measured, not required: cycles per second (trace header): 3931785948

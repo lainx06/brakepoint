@@ -19,10 +19,15 @@ It reads the text QNX's traceprinter decoded from a row's .kev file (never the b
          one timer pulse received between two of them and one after the last. T_k is the kernel timestamp at which
          the k-th pulse was received (T_0: the first TimerSettime entry); an event at time t is in tick k when
          T_k <= t < T_(k+1). No clock is converted.
-      3. cross-check (R67): every write to /dev/sim/log the kernel recorded for the controller (its byte count, the
-         tick in which simd received it, the tick in which simd replied) against simd's own LOG lines, in order.
-         AGREE needs the same number of writes, equal byte counts, and accept and reply ticks at most one tick
-         apart (ruling R70 Q8); every difference is printed. Otherwise DISAGREE, or INCOMPLETE.
+      3. cross-check (R67, R74): the writes to /dev/sim/log that simd RECEIVED according to the kernel trace (the
+         byte count, the tick in which simd received it, the tick in which simd replied) against simd's own LOG
+         lines, in order. AGREE needs the same number of them, equal byte counts, and accept and reply ticks at
+         most one tick apart (ruling R70 Q8); every difference is printed. Otherwise DISAGREE, or INCOMPLETE.
+         A send of the controller that simd never received (R74; the rule was refined after capture trial 2's
+         data, where the controller's loop sends once more after the run's end) is tolerated only if (1) the kernel
+         shows it failed with an error, (2) there is no receive event for it, and (3) it was sent at or after tick
+         ticks_total, where simd's recording is frozen. Any other unreceived send is DISAGREE. Every tolerated
+         send is listed and counted.
       4. the card's A4, where it applies: with no log latency, no write keeps the control thread waiting over more
          than one tick; where the checker's K2 is FAIL, one write of the control thread covers its first break tick.
       It prints the report and, with --out, writes ROW.align.json and ROW.crosscheck.txt there.
@@ -411,13 +416,15 @@ def kernel_writes(events, t, row, coid):
         if who is not None and who[0] == ctl and e["ev"] in ("MSG_SENDV", "MSG_SENDVNC") and e["cls"] == "KER_CALL":
             if number(e, "coid") == coid and words(e, "msg[0]")[0] & 0xffff == IO_WRITE:
                 w = {"tid": who[1], "bytes": words(e, "msg[0]")[1], "send_t": e["t"], "line": e["line"],
-                     "recv_t": None, "reply_t": None, "reply": None, "exit_t": None}
+                     "recv_t": None, "reply_t": None, "reply": None, "exit_t": None, "errno": None}
                 out.append(w)
                 waiting[who[1]] = w
         elif who is not None and who[0] == ctl and e["ev"] in ("MSG_SENDV", "MSG_SENDVNC") and e["cls"] == "KER_EXIT":
             w = waiting.pop(who[1], None)
             if w is not None:
                 w["exit_t"] = e["t"]
+                if e["f"].get("ret_val", "").rstrip(",") == "-1":      # "ret_val:-1, errno:<n>": the call failed
+                    w["errno"] = number(e, "errno")
         elif who == simd and e["cls"] == "KER_EXIT" and e["ev"] == "MSG_RECEIVEV" and \
                 e["f"].get("info->pid") == str(ctl) and number(e, "rcvid") != 0:
             w = waiting.get(number(e, "info->tid"))
@@ -436,13 +443,42 @@ def kernel_writes(events, t, row, coid):
     return out
 
 
-def crosscheck(writes, logs):
-    """(result, lines): AGREE, DISAGREE or INCOMPLETE, and one line per write with every difference (R67, R70 Q8)."""
-    lines, result = [], "AGREE"
-    if len(writes) != len(logs):
-        lines.append("the kernel trace has %d writes to the log, simd recorded %d LOG lines" % (len(writes), len(logs)))
+def received(writes):
+    """The writes simd received according to the kernel trace: the ones its LOG lines are compared with (R74)."""
+    return [w for w in writes if w["recv_tick"] is not None]
+
+
+def crosscheck(writes, logs, ticks_total):
+    """(result, lines, tolerated): AGREE, DISAGREE or INCOMPLETE; one line per write with every difference (R67,
+    R70 Q8); and how many sends that never reached simd were tolerated (R74). Each write also gets "tolerated"."""
+    got = received(writes)
+    lines = ["the kernel trace has %d write(s) to the log that simd received and %d send(s) that never reached simd; "
+             "simd recorded %d LOG lines" % (len(got), len(writes) - len(got), len(logs))]
+    result, tolerated = "AGREE", 0
+    for w in writes:
+        w["tolerated"] = False
+        if w["recv_tick"] is not None:
+            continue                                   # (2) it has a receive event: it needs its LOG line, below
+        what = "thread %d, %d bytes, sent in tick %d" % (w["tid"], w["bytes"], w["send_tick"])
+        if w["errno"] is None:                         # (1) the kernel must show that the send failed
+            lines.append("send not delivered: %s; the kernel shows no error for it and simd has no receive event for "
+                         "it: DISAGREE" % what)
+            result = "DISAGREE"
+        elif w["send_tick"] < ticks_total:             # (3) only at or after the run's last tick
+            lines.append("send not delivered: %s, inside the run (before tick %d); the kernel ended the call with "
+                         "errno %d and simd has no receive event for it: DISAGREE" % (what, ticks_total, w["errno"]))
+            result = "DISAGREE"
+        else:
+            w["tolerated"] = True
+            tolerated += 1
+            lines.append("send not delivered, tolerated (R74): %s (at or after the run's last tick %d, where simd "
+                         "records nothing); the kernel ended the call with errno %d; simd has no receive event for it"
+                         % (what, ticks_total, w["errno"]))
+    if len(got) != len(logs):
+        lines.append("simd received %d write(s) in the kernel trace and recorded %d LOG lines: DISAGREE" % (
+            len(got), len(logs)))
         result = "DISAGREE"
-    for i, (w, g) in enumerate(zip(writes, logs), 1):
+    for i, (w, g) in enumerate(zip(got, logs), 1):
         if g["outcome"] != "replied":
             lines.append("write %d: simd's outcome %s is not cross-checked by this program" % (i, g["outcome"]))
             result = "INCOMPLETE" if result == "AGREE" else result
@@ -460,7 +496,8 @@ def crosscheck(writes, logs):
                          g["done_tick"], dd, "agree" if ok else "DISAGREE"))
         if not ok:
             result = "DISAGREE"
-    return result, lines
+    lines.append("tolerated sends that never reached simd: %d" % tolerated)
+    return result, lines, tolerated
 
 
 def a4(writes, logs, row, k2):
@@ -511,7 +548,8 @@ def measurements(header, al, row):
 def run_check(run_dir, row_label, text, verdict):
     """Everything `check` does, as one object for the report writers. Never raises for a bad trace."""
     res = {"run": os.path.basename(os.path.normpath(run_dir)), "row": row_label, "trace": "INCONCLUSIVE",
-           "reason": None, "crosscheck": None, "lines": [], "conditions": [], "measurements": [], "align": None,
+           "reason": None, "crosscheck": None, "tolerated": 0, "lines": [], "conditions": [], "measurements": [],
+           "align": None,
            "text_sha256": sha256(text.encode("latin-1"))}
     try:
         row = read_row(run_dir, row_label)
@@ -542,9 +580,9 @@ def run_check(run_dir, row_label, text, verdict):
             raise Refused("the trace does not show the controller opening %s" % LOG_PATH)
         writes = kernel_writes(events, al["t"], row, coid)
         res["trace"] = "COMPLETE"
-        res["crosscheck"], res["lines"] = crosscheck(writes, row["logs"])
+        res["crosscheck"], res["lines"], res["tolerated"] = crosscheck(writes, row["logs"], row["ticks_total"])
         k2 = next((r for r in verdict.get("rules", []) if r.get("rule") == "K2"), {})
-        res["conditions"] = a4(writes, row["logs"], row, k2) if res["crosscheck"] == "AGREE" else []
+        res["conditions"] = a4(received(writes), row["logs"], row, k2) if res["crosscheck"] == "AGREE" else []
         res["measurements"] = measurements(header, al, row)
         ln = lanes(events, al["t"], set(threads[:2]))
         res["align"] = {"format": 1, "run": res["run"], "row": row_label, "ticks_total": row["ticks_total"],
@@ -554,11 +592,11 @@ def run_check(run_dir, row_label, text, verdict):
                         "tick_cycles": al["t"], "other_pulses": al["other_pulses"],
                         "lanes": {"control": ln[threads[1]], "simd": ln[threads[0]]},
                         "writes": [{k: w[k] for k in ("tid", "bytes", "send_tick", "recv_tick", "reply_tick",
-                                                      "exit_tick", "reply")} | {
+                                                      "exit_tick", "reply", "errno", "tolerated")} | {
                                        "send": list(position(al["t"], w["send_t"])),
                                        "exit": None if w["exit_t"] is None else list(position(al["t"], w["exit_t"]))}
                                    for w in writes],
-                        "logs": row["logs"], "crosscheck": res["crosscheck"],
+                        "logs": row["logs"], "crosscheck": res["crosscheck"], "tolerated_sends": res["tolerated"],
                         "text_sha256": res["text_sha256"], "serial_log_sha256": row["serial_log_sha256"]}
     except Refused as e:
         res["reason"] = str(e)
@@ -586,7 +624,7 @@ def report_text(res):
     out.append("crosscheck: %s" % res["crosscheck"])
     if res["reason"]:
         out.append("INCONCLUSIVE: %s" % res["reason"])
-    out.append("A2 %s: every tick found, and the kernel's and simd's records of each log write %s" % (
+    out.append("A2 %s: every tick found, and the kernel's and simd's records of each log write simd received %s" % (
         "PASS" if res["crosscheck"] == "AGREE" else "FAIL",
         "agree within one tick" if res["crosscheck"] == "AGREE" else "do not agree (the run is not used as the demo)"))
     out += ["A4 %s %s: %s" % (v, name, text) for name, v, text in res["conditions"]]
