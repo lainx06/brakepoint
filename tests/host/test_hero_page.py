@@ -633,18 +633,22 @@ class TestSpecTokens(unittest.TestCase):
         self.assertLessEqual(used, set(root))
         self.assertEqual(re.findall(r"#[0-9a-fA-F]{6}\b", self.css.split("}", 1)[1] + self.js + self.static), [])
         self.assertIn('function C(c){return c?"var(--"+c+")":"none";}', self.js)      # the script names tokens, never a colour
-        self.assertNotIn("opacity", self.css.replace("#scrub{position:absolute;left:0;top:0;width:664px;height:56px;margin:0;opacity:0;", ""))
+        self.assertNotIn("opacity", self.css.replace("#scrub{position:absolute;left:0;top:0;width:660px;height:56px;margin:0;opacity:0;", ""))
         self.assertEqual(self.js.count("op:0.16"), 2)                           # A1: only the lidar wedge is translucent
 
     def test_type_sizes_and_stacks(self):
         sizes = [int(x) for x in re.findall(r"font-size:\s*(\d+)px", self.css)]
         self.assertGreaterEqual(len(sizes), 12)
         self.assertLessEqual(set(sizes), set(hero_page.FONT_SIZES))
-        self.assertEqual(hero_page.FONT_SIZES, (20, 24, 28, 32, 56, 72))
+        self.assertEqual(hero_page.FONT_SIZES, (20, 22, 24, 28, 32, 40, 56, 72))     # R83: 22 (trace flags), 40 (stacked headline)
         self.assertEqual((min(sizes), hero_page.MIN_FONT_PX, hero_page.KEY_FONT_PX), (20, 20, 56))
         self.assertEqual(re.findall(r"font-size:\s*[\d.]+(?!\d|px)\w*", self.css), [])       # no em, rem or percent
-        self.assertIn(".s20{font-size:20px}.s24{font-size:24px}.s28{font-size:28px}.s32{font-size:32px}.s56{font-size:56px}"
-                      ".s72{font-size:72px}", self.css)
+        self.assertIn(".s20{font-size:20px}.s22{font-size:22px}.s24{font-size:24px}.s28{font-size:28px}.s32{font-size:32px}"
+                      ".s40{font-size:40px}\n.s56{font-size:56px}.s72{font-size:72px}", self.css)
+        # R83: weights 600 (trace flags) and 650 (the Events heading) beside 700; a text names its weight by class
+        self.assertIn(".b{font-weight:700}.w600{font-weight:600}.w650{font-weight:650}", self.css)
+        self.assertIn('(it.weight?" w"+it.weight:(it.bold?" b":""))', self.js)
+        self.assertEqual(sorted(set(re.findall(r"font-weight:(\d+)", self.css))), ["600", "650", "700"])
         for needle in ("font-size", "fontSize", "font:", ".font"):
             self.assertNotIn(needle, self.js)                                                # sizes come from the CSS only
             self.assertNotIn(needle, self.static)
@@ -671,8 +675,12 @@ class TestSpecTokens(unittest.TestCase):
         self.assertEqual([rect("#tab-0"), rect("#tab-1"), rect("#tab-both")],
                          [(1336, 24, 184, 56), (1520, 24, 216, 56), (1736, 24, 136, 56)])
         self.assertEqual(rect("#play"), (48, 972, 112, 56))
-        self.assertEqual([rect("#sp-0"), rect("#sp-1"), rect("#sp-2")], [(176, 972, 208, 56), (384, 972, 96, 56), (480, 972, 96, 56)])
-        self.assertEqual(rect("#scrubwrap"), (600, 972, 664, 56))
+        # R83 item 2: 32 px after Play, 12 px between the speeds; the scrubber's line runs from x=616 to 1252, its
+        # slider 12 px wider at each end (the thumb's radius)
+        self.assertEqual([rect("#sp-0"), rect("#sp-1"), rect("#sp-2")], [(192, 972, 192, 56), (396, 972, 88, 56), (496, 972, 88, 56)])
+        self.assertEqual(rect("#scrubwrap"), (604, 972, 660, 56))
+        self.assertRegex(self.css, r"#scrub\{[^}]*width:660px")
+        self.assertIn("xs=function(t){return 616+636*t/END;}", self.js)
         self.assertEqual(rect("#ev"), (48, 104, 1824, 552))
         self.assertRegex(self.css, r"#close,#results\{[^}]*height:56px")
         # two controls the spec itself makes lower than its 56 px minimum: "All events" (its 32 px row; 40 here) and
@@ -682,6 +690,26 @@ class TestSpecTokens(unittest.TestCase):
         self.assertIn("button:focus-visible,#scrubwrap:focus-within{outline:4px solid var(--cyan);outline-offset:4px}", self.css)
         self.assertNotIn("outline:none", self.css)
         self.assertNotIn("outline:0", self.css)
+
+    def test_r83_the_run_selector_is_one_group(self):
+        def body(sel):
+            return re.search(re.escape(sel) + r"\{([^}]*)\}", self.css).group(1)
+        # one outline of 2 px in the instrument-line colour, 8 px radius at the outer corners only, and 1 px
+        # dividers at x=1520 and x=1736 (the left edges of the second and third button); square inner corners
+        self.assertRegex(self.css, r"(?m)^button\{[^}]*border:2px solid var\(--line\);border-radius:8px")
+        self.assertTrue(body("#tab-0").endswith("left:1336px;top:24px;width:184px;height:56px;border-radius:8px 0 0 8px;border-right:0"))
+        self.assertTrue(body("#tab-1").endswith("left:1520px;top:24px;width:216px;height:56px;border-radius:0;"
+                                                "border-left:1px solid var(--line);border-right:0"))
+        self.assertTrue(body("#tab-both").endswith("left:1736px;top:24px;width:136px;height:56px;border-radius:0 8px 8px 0;"
+                                                   "border-left:1px solid var(--line)"))
+        self.assertEqual((1336 + 184, 1520 + 216, 1736 + 136), (1520, 1736, 1872))           # the three meet edge to edge
+        self.assertIn("#tab-0.on,#tab-1.on,#tab-both.on{border-color:var(--line)}", self.css)   # the outline stays one colour
+        self.assertIn("button:focus-visible{z-index:1}", self.css)                           # the focus outline is not covered
+        # a selector of one button (one row) keeps its whole outline
+        solo = "#tab-0{border-radius:8px;border-right:2px solid var(--line)}"
+        self.assertNotIn(solo, self.css)
+        one = hero_page.build_html(hero_page.load(RUN_DIR, ["C7"], VER, TL, "checker-v1"))
+        self.assertEqual((one.count(solo), one.count('id="tab-1"'), one.count('id="tab-both"')), (1, 0, 0))
 
     def test_nothing_is_shown_only_on_hover_and_the_state_is_in_the_fragment(self):
         self.assertNotIn(":hover", self.css)

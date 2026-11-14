@@ -28,6 +28,37 @@ all match to two decimals. Mockup "C" on the lead's design canvas follows this f
    docs/checker-rules.md inside the evidence panel.
 10. **Already decided and unchanged:** R78's time rule, the checker as the only source of verdicts, R74, the 7:1 guard,
     one offline file, determinism.
+11. **Polish after the screenshot checks (R82, R83, 2026-11-14) — the page as built; these numbers override the
+    sections below where they differ:**
+    - **Type:** sizes 20, 22, 24, 28, 32, 40, 56, 72 px. 22 px (line 28, weight 600) is for trace flag labels only;
+      40 px (line 48, weight 700) for the stacked view's headline only. The Events heading is 24/32, weight 650.
+    - **Figures:** single view: robot 104 px high, person 144 px (body and head), both standing on y=520; stacked
+      view: robot 88 px, person 112 px. Lengths, x positions and contact boundaries are data and unchanged. The
+      robot has one canvas-colour line a quarter down from its top and a 3 px primary-colour line on its front
+      edge, whose right side is the recorded front. The other run's outline (slow-log single view) is a 2 px dashed
+      instrument-line rectangle of the robot's size, 28 px higher, standing on the far lane line. Shelves are
+      filled shapes in the scenery colour with a few item blocks; no outlines.
+    - **Speed plate:** 1 px #8EA5B7 outline (surface fill, 8 px radius, 56 px value as below).
+    - **"Brake by here" label:** in the annotation band, its text starting at the marker's x where that keeps 16 px
+      from the speed plate; otherwise on the nearer side of the plate, 16 px from it.
+    - **Distance value:** number, 12 px, unit as one group centred under the bracket's midpoint, row y=576 h=64,
+      moved only as far as needed to stay inside x=72..1232.
+    - **Checker box:** 8 px corner radius, 2 px coral border only while reporting a violation; text at x=1304;
+      cycle label row y=132 h=28, message row y=168 h=32, the same in every state.
+    - **Left edges:** scene notes and the outline's legend at x=72 (legend text x=108); stacked run labels at x=48;
+      the Events heading at the list's first text column (single x=1292, stacked x=1388). An event row is
+      highlighted only while its cycle is inside the trace window.
+    - **Header run selector:** one group: 2 px #8EA5B7 outer border, 8 px outer radius, 1 px dividers at x=1520 and
+      x=1736, square inner corners.
+    - **Controls:** Play x=48 w=112; speeds x=192 w=192, x=396 w=88, x=496 w=88; y=972 h=56; the scrubber's line
+      runs from x=616 to x=1252.
+    - **Paired trace (Both and Results):** legend y=732 h=28; upper flags y=764 h=28, upper lane y=801 h=32; lower
+      flags y=839 h=28, lower lane y=876 h=32; axis y=916 h=28; run labels centred on their lanes. (R83 ruled
+      768 / 800 / 840 / 872; each moved by at most 4 px so that a 22 px flag label keeps 8 px from the tick of an
+      unlabelled event and from the lanes.) Sleeping: 3 px #8EA5B7 stroke. Axis text 20/28.
+    - **Results:** both endpoint scenes on one close-up projection, 1.5 m before the person to 0.3 m past, caption
+      "Close-up · last 1.5 m" (20 px), with the gap bracket or the word "Contact" from the record. Speed graph:
+      3 px lines, the normal-log line dashed 10/8, event symbols with a 2 px #111B24 outline.
 
 ---
 

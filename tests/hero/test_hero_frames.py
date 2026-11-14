@@ -9,7 +9,7 @@ the evidence files themselves (the run's serial.log, the checker's JSON reports,
 not from the page's own data block.
 
 - Pixel regions: the spec's rectangles, and every drawn item inside its region.
-- Text rules: sizes 20/24/28/32/56/72 only, key measurements at 56, the verdict at 72, only the token table's
+- Text rules: sizes 20/22/24/28/32/40/56/72 only, key measurements at 56, the verdict at 72, only the token table's
   text-on-background pairs, no "tick" in a text a viewer reads, no verdict word outside Results.
 - No visible line or shape within 8 px of a text box (its own plate excepted), on the sampled frames.
 - The time rule: at cycle k only what was recorded up to the end of cycle k (events, flags, caption, checker
@@ -22,6 +22,9 @@ not from the page's own data block.
 - Playback: the schedule as a function of elapsed milliseconds, the title card, holds, keys, buttons.
 - R82, the polish after the lead's screenshot check: the outline dashed on the far lane line, one face line and
   the front edge, filled shelves, the Results close-up, the centred callout, the event highlight (TestR82Polish).
+- R83, the final polish: heights, the scrubber, the paired trace rows, the 40 px stacked headline, 22 px flag
+  labels, the speed graph, the speed plate, the marker label, the distance value, the checker box, left edges, the
+  Events heading (TestR83Polish; the buttons' rectangles and the run selector are CSS, tests/host).
 Text widths are estimated (0.3 to 0.9 em per character): how the page really looks is UNVERIFIED until it is seen.
 """
 
@@ -382,7 +385,7 @@ class TestTextRules(unittest.TestCase):
                 if it["t"] != "text":
                     continue
                 texts += 1
-                self.assertIn(it["size"], (20, 24, 28, 32, 56, 72), it)
+                self.assertIn(it["size"], (20, 22, 24, 28, 32, 40, 56, 72), it)      # R83 adds 22 and 40
                 self.assertIn((it["col"], it["bg"]), PAIRS, (mode, k, it["k"], it["s"]))
                 seen.add((it["col"], it["bg"]))
                 self.assertIsNone(re.search(r"(?i)\btick", it["s"]), (mode, k, it["s"]))       # CONTEXT v3: "cycle"
@@ -543,13 +546,13 @@ class TestTheTimeRule(unittest.TestCase):
     def test_the_lane_shows_nothing_after_the_displayed_cycle(self):
         checked = 0
         for mode, rows in MODES.items():
-            h = 36 if mode == "both" else 48
+            h = 32 if mode == "both" else 48                     # R83 item 3
             for k in sorted(int(q) for q in OUT["views"][mode]["full"]):
                 p0, pe, zs = window(k)
                 end = min((k + 1) * 1000, pe)
                 items = full(mode, k)
                 for i, row in enumerate(rows):
-                    y = (802, 884)[i] if mode == "both" else 824
+                    y = (801, 876)[i] if mode == "both" else 824
                     want = [(c, a, min(b, end)) for a, b, c in REC[row]["lane"] if b > p0 and a < end]
                     got = by(items, "iv", row)
                     self.assertEqual([(g["c"], g["from"], g["to"]) for g in got], want, (mode, row, k))
@@ -713,8 +716,8 @@ class TestTheSceneIsTheRecordedValues(unittest.TestCase):
             self.assertEqual([q["tick"] for q in f["rows"]], [k, k])                    # one master cycle
         for k in sorted(int(q) for q in OUT["views"]["both"]["full"]):
             ivs = by(full("both", k), "iv")
-            self.assertEqual({(it.get("y", it.get("y1"))) for it in ivs if it["row"] == "C7" and it["c"] in (0, 1)} - {802}, set())
-            self.assertEqual({(it.get("y", it.get("y1"))) for it in ivs if it["row"] == "C6" and it["c"] in (0, 1)} - {884}, set())
+            self.assertEqual({(it.get("y", it.get("y1"))) for it in ivs if it["row"] == "C7" and it["c"] in (0, 1)} - {801}, set())
+            self.assertEqual({(it.get("y", it.get("y1"))) for it in ivs if it["row"] == "C6" and it["c"] in (0, 1)} - {876}, set())
 
 
 def k2_margins(row):
@@ -874,7 +877,7 @@ class TestResultsView(unittest.TestCase):
     def test_the_common_trace_window(self):
         self.assertEqual(OUT["results"]["frame"]["win"], [497, 527])       # 499 .. 515, two cycles of context, 30-cycle scale
         self.assertIn("cycles 497 to 527", one(self.items, "t_expl")["s"])
-        for row, y in (("C7", 802), ("C6", 884)):
+        for row, y in (("C7", 801), ("C6", 876)):
             ivs = by(self.items, "iv", row)
             want = [(c, a, min(b, 527000)) for a, b, c in REC[row]["lane"] if b > 497000 and a < 527000]
             self.assertEqual([(g["c"], g["from"], g["to"]) for g in ivs], want, row)       # the whole window, one scale
@@ -1021,6 +1024,247 @@ class TestR82Polish(unittest.TestCase):
         self.assertEqual(one(small("C7", 510), "ev_bar")["fill"], "coral")
 
 
+def est_px(s, size, mono=False, bold=False):
+    """The page's stated width estimate (see TestTextRules), for texts whose plate width a test works out."""
+    if mono:
+        return len(s) * 0.61 * size
+    w = sum(0.30 if c == " " else 0.33 if c in "iljtfrI.,:;'()|!·-" else 0.58 if c.isdigit() else
+            0.90 if c in "mwMW" else 0.70 if "A" <= c <= "Z" else 0.56 for c in s)
+    return w * size * (1.06 if bold else 1)
+
+
+def text_row(y, h, size):
+    """The baseline of a text of `size` px centred in the row (y, h), as plan.md section 17 reads R83's rows."""
+    return round(y + (h - size) / 2 + 0.8 * size)
+
+
+class TestR83Polish(unittest.TestCase):
+    """R83: the final polish from the design review of the R82 screenshots (plan.md section 17). Items 2 (the
+    buttons' rectangles) and 13 (the run selector) are CSS: tests/host/test_hero_page.py."""
+
+    def frames(self, mode):
+        return sorted(int(q) for q in OUT["views"][mode]["full"])
+
+    def test_01_robot_and_person_heights(self):
+        checked = 0
+        for mode, rows in MODES.items():
+            rh, ph = (88, 112) if mode == "both" else (104, 144)
+            for k in self.frames(mode):
+                items = full(mode, k)
+                for i, row in enumerate(rows):
+                    robot = one(items, "robot", row)
+                    top = 368 if mode != "both" else SPEC["b_scene_%d" % i][1]
+                    floor = 520 if mode != "both" else top + 152
+                    self.assertEqual((robot["y"], robot["h"]), (floor - rh, rh), (mode, row, k))
+                    self.assertAlmostEqual(robot["w"], px(ROBOT_UM, mode) - px(0, mode), places=6)     # the length is data
+                    body = one(items, "person", row)
+                    if body is not None:
+                        head = [it for it in by(items, "person_head") if it["reg"] == body["reg"]]
+                        self.assertEqual(len(head), 1, (mode, row, k))
+                        self.assertEqual(body["y"] + body["h"], floor, (mode, row, k))
+                        self.assertEqual(head[0]["cy"] - head[0]["r"], floor - ph, (mode, row, k))     # body and head: ph px
+                        self.assertGreaterEqual(floor - ph, top, (mode, row, k))
+                        if mode == "both":                       # clear of the scene's title line
+                            label = [it for it in by(items, "run_label") if it["reg"] == body["reg"]][0]
+                            self.assertGreaterEqual(floor - ph - box(label)[3], 8, (mode, row, k))
+                    checked += 1
+                if mode == "C7":                                 # the outline keeps its 28 px at the new height
+                    ghost, robot = one(items, "ghost"), one(items, "robot", "C7")
+                    self.assertEqual((ghost["y"], ghost["h"]), (robot["y"] - 28, rh), k)
+        self.assertGreater(checked, 400)
+
+    def test_02_the_drawn_scrubber_runs_from_616_to_1252(self):
+        for mode, rows in MODES.items():
+            for k in self.frames(mode):
+                items = full(mode, k)
+                line = one(items, "scrub_line")
+                self.assertEqual((line["x1"], line["x2"], line["y1"], line["sw"]), (616, 1252, 1000, 6), (mode, k))
+                self.assertAlmostEqual(one(items, "scrub_thumb")["cx"], 616 + 636 * k / 700, places=6, msg=(mode, k))
+                self.assertAlmostEqual(one(items, "scrub_played")["x2"], 616 + 636 * k / 700, places=6)
+                for m in by(items, "scrub_mark"):
+                    self.assertAlmostEqual(m["x1"], 616 + 636 * m["tick"] / 700, places=6, msg=(mode, k))
+
+    def test_03_the_paired_trace_rows(self):
+        lists = [("both", k, full("both", k)) for k in self.frames("both")] + [("results", 700, OUT["results"]["list"])]
+        plates = 0
+        for mode, k, items in lists:
+            for it in by(items, "legend"):
+                self.assertEqual(it["y"], text_row(732, 28, 20), (mode, k))
+            # ruled: flags 768 and 840, lanes 800 and 872. Used: flags 764 and 839, lanes 801 and 876, each within the
+            # 4 px R83 allows "if the 8 px clearance test needs it" (it does: as ruled, a 22 px label is 7 px above
+            # the tick of an unlabelled event and the lane)
+            for it in by(items, "flag_plate"):
+                self.assertEqual((it["y"], it["h"]), ((764, 839)[ROWS.index(it["row"])], 28), (mode, k))
+                plates += 1
+            for i, row in enumerate(ROWS):
+                y = (801, 876)[i]
+                bed = [it for it in items if it.get("id") == "bed-" + row][0]
+                self.assertEqual((bed["y"], bed["h"]), (y, 32), (mode, k))
+                for it in by(items, "iv", row):
+                    if it["c"] in (0, 1):
+                        self.assertEqual((it["y"], it["h"]), (y, 32), (mode, k))
+                    elif it["c"] == 2:
+                        self.assertEqual((it["y1"], it["y2"]), (y + 16, y + 16), (mode, k))
+            labels = by(items, "lane_label")
+            self.assertEqual([it["s"] for it in labels], [NAME[r] for r in ROWS], (mode, k))
+            for it, y in zip(labels, (801, 876)):                # run labels centred on their lanes
+                b = box(it)
+                self.assertLessEqual(abs((b[1] + b[3]) / 2 - (y + 16)), 0.5, (mode, k))
+            axis = [it for it in by(items, "axis") + by(items, "axis_name") if it["reg"] == "trace"]
+            self.assertGreaterEqual(len(axis), 8, (mode, k))
+            for it in axis:
+                self.assertEqual((it["y"], it["size"], it["own"]), (text_row(916, 28, 20), 20, ""), (mode, k, it["s"]))
+                self.assertGreaterEqual(952 - box(it)[3], 8 + 1, (mode, k))          # 8 px above the panel's 2 px border
+        self.assertGreater(plates, 50)                           # 85 by a listing of this run's frames
+        for used, ruled in ((764, 768), (839, 840), (801, 800), (876, 872)):
+            self.assertLessEqual(abs(used - ruled), 4)
+
+    def test_04_the_stacked_headline_is_40_px_and_nothing_else_is(self):
+        for k in range(701):
+            items = small("both", k)
+            head, sentence = one(items, "headline"), one(items, "explain")
+            self.assertEqual((head["x"], head["y"], head["size"], head["bold"]), (48, text_row(104, 48, 40), 40, True), k)
+            self.assertEqual((sentence["x"], sentence["y"], sentence["size"]), (48, text_row(160, 32, 24), 24), k)
+            self.assertLessEqual(48 + head["w"], 1872, k)
+        self.assertEqual((text_row(104, 48, 40), text_row(160, 32, 24)), (140, 183))
+        for mode, k, items in sampled_frames():
+            for it in items:
+                if it["t"] == "text" and it["size"] == 40:
+                    self.assertEqual((mode, it["k"]), ("both", "headline"), (k, it["s"]))
+                if it["t"] == "text" and it["size"] == 22:
+                    self.assertEqual(it["k"], "flag", (mode, k, it["s"]))
+
+    def test_05_flag_labels_sleeping_stroke_and_axis_text(self):
+        flags = sleeping = 0
+        for mode, k, items in sampled_frames():
+            for it in by(items, "flag"):
+                self.assertEqual((it["size"], it.get("weight")), (22, 600), (mode, k, it["s"]))
+                self.assertIn(it["col"], ("primary", "coral"), (mode, k))
+                self.assertEqual(it["col"] == "coral", it["s"].startswith(("Rule broken", "Contact")), (mode, k, it["s"]))
+                self.assertAlmostEqual(it["w"], est_px(it["s"], 22, bold=True), places=6)
+                flags += 1
+            for it in by(items, "flag_plate"):
+                self.assertEqual(it["h"], 28, (mode, k))
+            for it in by(items, "iv"):
+                if it["c"] == 2:
+                    self.assertEqual((it["t"], it["sw"], it["col"]), ("line", 3, "line"), (mode, k))
+                    sleeping += 1
+            for it in by(items, "axis") + by(items, "axis_name"):
+                if it["reg"] == "trace":                         # the speed graph's axes are lines of the same key
+                    self.assertEqual(it["size"], 20, (mode, k))
+        self.assertGreater(flags, 150)                           # 167 by a listing of the sampled frames
+        self.assertGreater(sleeping, 1000)
+
+    def test_06_the_speed_graph(self):
+        items = OUT["results"]["list"]
+        c0, c1 = 479, 619
+        vmax = max(REC[r]["v"][k] for r in ROWS for k in range(c0, c1 + 1))
+        slow, normal = one(items, "speed_line", "C7"), one(items, "speed_line", "C6")
+        self.assertEqual((slow["sw"], slow["dash"], normal["sw"], normal["dash"]), (3, "", 3, "10 8"))
+        keys = [it for it in by(items, "key") if it["reg"] == "r_chart" and it["t"] == "line"]
+        self.assertEqual([(it["sw"], it["dash"]) for it in keys], [(3, ""), (3, "10 8")])
+        marks = by(items, "chart_mark")
+        self.assertEqual(len(marks), 5)
+        for m in marks:                                          # a 2 px outline in the surface colour; positions unchanged
+            self.assertEqual((m["stroke"], m["sw"]), ("surface", 2), m)
+            b = box(m)
+            self.assertAlmostEqual((b[0] + b[2]) / 2, 1368 + (m["tick"] - c0) * 480 / (c1 - c0), places=6, msg=m)
+            self.assertAlmostEqual((b[1] + b[3]) / 2, 552 - REC[m["row"]]["v"][m["tick"]] * 240 / vmax, places=6, msg=m)
+
+    def test_07_the_speed_plates_outline(self):
+        for row in ROWS:
+            for k in range(701):
+                plate = one(small(row, k), "plate_speed")
+                self.assertEqual((plate["stroke"], plate["sw"], plate["fill"], plate["rx"], plate["h"]), ("line", 1, "surface", 8, 104), (row, k))
+                self.assertEqual(one(small(row, k), "plate_speed_v")["size"], 56)
+
+    def test_08_the_marker_label_is_as_close_to_its_marker_as_the_speed_plate_allows(self):
+        crossed_w = est_px("Boundary crossed", 20, bold=True)
+        near = moved = 0
+        for row in ROWS:
+            for k in range(701):
+                items = small(row, k)
+                m = one(items, "marker", row)
+                if m is None:
+                    self.assertIsNone(one(items, "plate_marker"), (row, k))
+                    continue
+                sp, want = one(items, "plate_speed"), None
+                for text in ("Brake by here · 2.00 m/s", "Brake by here"):
+                    w = max(est_px(text, 20), crossed_w) + 16
+                    ideal = max(72, min(m["mx"] - 8, 1232 - w))          # its text starts at the marker's x
+                    if ideal + w + 16 <= sp["x"] or sp["x"] + sp["w"] + 16 <= ideal:
+                        want = (text, ideal, w, True)
+                        break
+                    sides = [x for x in (sp["x"] - 16 - w, sp["x"] + sp["w"] + 16) if 72 <= x and x + w <= 1232]
+                    if sides:
+                        want = (text, min(sides, key=lambda x: abs(x - ideal)), w, False)
+                        break
+                plate, label = one(items, "plate_marker"), one(items, "marker_label")
+                if want is None:
+                    self.assertEqual((plate, label), (None, None), (row, k))
+                    continue
+                self.assertEqual(label["s"], want[0], (row, k))
+                self.assertAlmostEqual(plate["x"], want[1], places=6, msg=(row, k))
+                self.assertAlmostEqual(plate["w"], want[2], places=6, msg=(row, k))
+                self.assertEqual((plate["y"], plate["h"], plate["reg"], label["reg"]), (276, 64, "scene_annot", "scene_annot"), (row, k))
+                self.assertAlmostEqual(label["x"], plate["x"] + 8, places=6)
+                near, moved = near + want[3], moved + (not want[3])
+        self.assertGreater(near, 100)                            # both cases happen in the recorded runs
+        self.assertGreater(moved, 100)
+
+    def test_09_the_distance_value_is_centred_under_the_bracket(self):
+        centred = 0
+        for row in ROWS:
+            r = REC[row]
+            for k in range(r["appear"], 701):
+                items = small(row, k)
+                value, unit, plate = one(items, "gap_value"), one(items, "gap_unit"), one(items, "plate_gap")
+                contact = r["contact"] is not None and k >= r["contact"]
+                mid = px(PERSON_UM, row) if contact else (px(r["x"][k], row) + px(PERSON_UM, row)) / 2
+                self.assertAlmostEqual(unit["x"], value["x"] + value["w"] + 12, places=6, msg=(row, k))
+                group = unit["x"] + unit["w"] - value["x"]
+                self.assertAlmostEqual(value["x"], max(72, min(mid - group / 2, 1232 - group)), places=6, msg=(row, k))
+                self.assertEqual((value["y"], unit["y"]), (text_row(576, 64, 56), text_row(576, 64, 56)), (row, k))
+                self.assertEqual((plate["y"], plate["h"]), (576, 64), (row, k))
+                self.assertTrue(plate["x"] <= value["x"] and unit["x"] + unit["w"] <= plate["x"] + plate["w"], (row, k))
+                centred += 72 < mid - group / 2 and mid + group / 2 < 1232
+        # in the recorded runs the group is exactly centred while the robot is some way off, and reaches the scene's
+        # right edge when the gap is small or the unit reads "m overlap" (the person stands 77 px from that edge)
+        self.assertGreater(centred, 400)
+        self.assertGreater(802 - centred, 100)
+        self.assertEqual(sum(701 - REC[r]["appear"] for r in ROWS), 802)
+
+    def test_10_the_checker_box(self):
+        for row in ROWS:
+            for k in range(701):
+                items = small(row, k)
+                plate, label, msg = one(items, "callout"), one(items, "callout_label"), one(items, "callout_msg")
+                self.assertEqual((plate["x"], plate["y"], plate["w"], plate["h"], plate["rx"]), (1280, 104, 592, 128, 8), (row, k))
+                self.assertEqual(plate["sw"], 2 if plate["stroke"] else 0, (row, k))
+                self.assertEqual((label["x"], label["y"], label["size"]), (1304, text_row(132, 28, 20), 20), (row, k))
+                self.assertEqual((msg["x"], msg["y"], msg["size"]), (1304, text_row(168, 32, 28), 28), (row, k))
+        self.assertEqual((text_row(132, 28, 20), text_row(168, 32, 28)), (152, 192))
+        self.assertEqual({one(small("C7", k), "callout")["stroke"] for k in (0, 509)}, {""})
+        self.assertEqual(one(small("C7", 510), "callout")["stroke"], "coral")
+
+    def test_11_left_edges(self):
+        for k in self.frames("C7"):
+            items = full("C7", k)
+            self.assertEqual((one(items, "scene_label")["x"], one(items, "ghost_key")["x"], one(items, "ghost_label")["x"]), (72, 72, 108), k)
+        self.assertEqual(one(full("C6", 0), "scene_label")["x"], 72)
+        for k in self.frames("both"):
+            self.assertEqual([it["x"] for it in by(full("both", k), "run_label")], [48, 48], k)
+
+    def test_12_the_events_heading(self):
+        for mode, x in (("C7", 1292), ("C6", 1292), ("both", 1388)):
+            for k in self.frames(mode):
+                items = full(mode, k)
+                title = one(items, "ev_title")
+                self.assertEqual((title["x"], title["size"], title.get("weight"), title["s"]), (x, 24, 650, "Events"), (mode, k))
+                for row_text in by(items, "ev_row"):             # the first text column of the list
+                    self.assertEqual(row_text["x"], x, (mode, k))
+
+
 def lists_of(data, frames):
     """The display lists of `frames` ([view, mode, cycle, card]) from a page built on `data`."""
     tmp = tempfile.mkdtemp()
@@ -1050,7 +1294,7 @@ class TestMadeUpRows(unittest.TestCase):
             self.assertTrue(b[0] >= x - 0.5 and b[1] >= y - 0.5 and b[2] <= x + w + 0.5 and b[3] <= y + h + 0.5,
                             (what, it["reg"], it["k"], it.get("s"), [round(v, 1) for v in b]))
             if it["t"] == "text":
-                self.assertIn(it["size"], (20, 24, 28, 32, 56, 72), (what, it["s"]))
+                self.assertIn(it["size"], (20, 22, 24, 28, 32, 40, 56, 72), (what, it["s"]))
                 self.assertIn((it["col"], it["bg"]), PAIRS, (what, it["s"]))
         self.assertEqual(clearance_problems(items)[:4], [], what)
 
