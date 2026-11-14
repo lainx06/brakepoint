@@ -318,6 +318,7 @@ class Gate(unittest.TestCase):
                 self.assertEqual(got[0], 1, got[1])
                 self.assertIn("GATE FAIL: the baseline does not guard %s" % path, got[1])
                 self.assertFalse(self.checker_was_run())
+                self.assertEqual([l for l in got[1] if "run in a snapshot" in l], [])
 
     def test_refuses_to_run_from_inside_the_tree(self):
         rc, out = self.gate(gate=os.path.join(self.tree, "host", "baseline_gate.py"))
@@ -462,6 +463,9 @@ class Gate(unittest.TestCase):
                 self.assertEqual(rc, 1, out)
                 self.assertEqual([l for l in out if l.startswith("GATE")], ["GATE FAIL: " + w for w in want])
                 self.assertFalse(self.checker_was_run())
+                # a baseline that fails its own checks stops the gate before HEAD is even copied (the drop sweep's
+                # [branch] form found this order unasserted: R63)
+                self.assertEqual([l for l in out if "run in a snapshot" in l], [])
 
     def test_checker_gives_no_usable_result(self):
         message = "GATE FAIL: the snapshot's checker gave no usable result for the baseline's run"

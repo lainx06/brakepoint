@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 import json
+from unittest import mock
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -73,6 +74,20 @@ class RecordedRun(unittest.TestCase):
         got = ei.run_gate(self.copy([("result.txt", b"status=COMPLETE", b"status=TIMEOUT")]))
         self.assertEqual(got[0], "the run gate did not accept run %s as an acceptance run (a6 exit 1)" % RUN)
         self.assertIn("a6: - result.txt status=TIMEOUT (not COMPLETE)", got)
+
+    def test_accepted_without_the_replay_line_under_its_name(self):
+        # the drop sweep's R63 forms: Codex's line inserted after a6's PASS check survived until this test (the other
+        # run gate tests use a made-up run's name); a6 is replaced by a stub that accepts the run by its real name
+        stub = os.path.join(tempfile.mkdtemp(dir=self.root), "stub.py")
+        folder = self.copy()
+        for body in ("print(%r)\n" % ("A6 PASS run=%s (acceptance)" % RUN),
+                     "print(%r)\nprint('A6 PASS (1 run(s) checked, 0 failed)')\n" % ("A6 PASS run=%s (acceptance)" % RUN)):
+            with self.subTest(body=body):
+                with open(stub, "w") as f:
+                    f.write(body)
+                with mock.patch.object(ei, "RUN_GATE", stub):
+                    self.assertEqual(ei.run_gate(folder),
+                                     ["the run gate accepted run %s without its rule 9 replay line" % RUN])
 
     def test_the_checker_gives_every_cell_inconclusive_on_it(self):
         matrix = self.matrix(self.copy([("result.txt", b"status=COMPLETE", b"status=TIMEOUT")]))
