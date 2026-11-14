@@ -212,6 +212,38 @@ Builder's note on R82 (mine): R82 names its six items and gives the sequence thr
 so I take it as the go for them; the plan is section 16, committed before any code, and its three readings are
 listed there for the lead to overrule.
 
+R83 (lead), from a design review of the R82 screenshots, relayed by the owner on 2026-11-14:
+Lead ruling R83: final polish of the hero page from a design review of the R82 screenshots, owner-approved. Record
+R83 in plan.md, and update docs/design/hero-design.md's lead amendments so the spec matches the page (new type sizes
+22 and 40 px; speed-plate outline; checker box; the new rows and sizes below). Plan briefly, then go without waiting
+(the items and sequence are named here).
+1. Robot and person heights: single view robot 104 px, person 144 px, bottoms at y=520; stacked view robot 88 px,
+   person 112 px (must stay inside the scene body, clear of the title band). Widths, x positions and contact
+   boundaries unchanged (data). The raised ghost outline keeps its 28 px offset at the new height.
+2. Controls: Play x=48 w=112; speed buttons x=192 w=192, x=396 w=88, x=496 w=88 (32 px after Play, 12 px between);
+   y=972 h=56; scrubber starts at x=616, right end unchanged at 1252.
+3. Paired trace (Both and Results): legend y=732 h=28; upper flags 768/28; upper lane 800/32; lower flags 840/28;
+   lower lane 872/32; axis 916/28, leaving 8 px above the panel border; run labels centred on their lanes. Adjust by
+   up to 4 px if the 8 px clearance test needs it.
+4. Stacked-view headline 40 px / 48 px, weight 700, at y=104; its sentence 24/32 at y=160.
+5. Trace flag labels 22 px / 28 px, weight 600, colours unchanged; sleeping stroke 3 px #8EA5B7; axis text 20/28.
+6. Results speed graph: 3 px lines; normal log dashed 10/8; event symbols get a 2 px outline in #111B24; sample
+   positions unchanged.
+7. Speed plate outline: 1 px #8EA5B7 (fill, radius and the 56 px value unchanged).
+8. "Brake by here" label: as close to its marker as the speed plate allows (16 px from the plate), still in the
+   annotation band; do not move it into the physical scene band.
+9. Distance value: the number-and-unit group centred under the bracket midpoint, y=576 h=64, clamped inside
+   x=72..1232 only when needed.
+10. Checker box: 8 px corner radius, 2 px border kept, 24 px horizontal padding (text at x=1304); cycle label at
+    y=132 h=28, message at y=168 h=32; the same text positions in the unbordered states.
+11. Left edges: single-view scene notes and ghost legend start at x=72 (ghost text x=108); stacked run labels at x=48.
+12. Events heading aligned with the first text column (single x=1292, stacked x=1388), 24/32 weight 650.
+13. Header run selector as one group: 2 px #8EA5B7 outer border, 8 px outer radius, 1 px dividers at x=1520 and
+    x=1736, square inner corners.
+Tests first (red on the current page, then green), make host-test, make hero-test, determinism, A5 alone and read it,
+re-run docs/evidence/T-05/acceptance-checks.sh and commit its output, add an R83 section to report.md, commit, stop
+before any push.
+
 Builder's note on R79 and R81 (mine): no ruling numbered R80 and no list of "Tier 1 screenshot fixes" has reached
 this session; of that list I know only the two items R81 keeps. The plan for R81 is section 15.
 
@@ -1008,3 +1040,29 @@ second clone. Then `make host-test`, `make hero-test`, A5 alone and read, commit
 Then the close: `acceptance-checks.sh` (plain shell; `make host-test`, `make hero-test`, the page regenerated and
 compared, the named runs) with its output committed, and `report.md`. Stop before any push.
 UNVERIFIED after R82 until seen again: the six changes in a browser.
+
+## 17. R83: final polish (brief plan, committed before the code; R83 says to go without waiting)
+Tests first in `tests/hero/test_hero_frames.py` (class `TestR83Polish`, one test per item where the display list
+shows it) and `tests/host/test_hero_page.py` (the CSS items: 2, 13, the type sizes and weights), red on the page of
+`6d4be9a`, then the generator. How each row of pixels is read (a text row "y, h" with a line height: the baseline
+is y + (h - size)/2 + 0.8 x size, rounded to a whole pixel):
+
+| Item | Reading and numbers |
+|---|---|
+| 1 | Single: robot rect 416..520, person from 376 (body and head together 144 px) to 520; stacked: robot 88, person 112 above the floor at top+152, so the person's top is 40 px under the scene's top and 13 px under the run label. The outline's box is the robot's, 28 px higher. The beam, the marker and the face line follow the new heights. |
+| 2 | CSS rectangles as ruled; the drawn scrubber line and the slider run from x=616 to 1252 (the slider's box 604..1264, 12 px for the thumb's radius at each end). |
+| 3 | As ruled. Flag text of 22 px with its baseline 19 px under the row's top in the paired view (20 px in the single view): the only place where the 8 px rule needs a choice; the rows themselves stay as ruled. The axis text no longer needs its exception from the clearance test. |
+| 4 | Baselines y=140 (40 px) and y=183 (24 px). 40 px is used for this headline only. |
+| 5 | 22 px is used for flag labels only; weight 600 is a new class; the width estimate treats 600 and 650 as bold (the wider guess). Sleeping stroke and axis text are already as ruled; tests pin them. |
+| 6 | Dash "10 8" for the normal-log line and its key; each chart mark gets stroke "surface" 2 px. |
+| 7 | Stroke "line" 1 px. |
+| 8 | The label's plate is as wide as its text plus 16 px. Wanted place: its text starts at the marker's x (clamped into 72..1232). If that is within 16 px of the speed plate, it goes to the nearer side of the plate, 16 px from it, where it fits; the short label "Brake by here" if the long one fits on neither side; no label if neither fits. |
+| 9 | Value, 12 px, unit: this group's middle is the bracket's midpoint (the person's boundary when there is overlap); moved only as far as needed to stay in 72..1232. The invisible plate keeps its 240 px minimum. |
+| 10 | Baselines y=152 (20 px label) and y=192 (28 px message), x=1304; rx=8. R82's centring test still holds (the middle of the two text boxes is y=167). |
+| 11, 12 | As ruled. |
+| 13 | CSS on the three tab buttons: one outline (2 px, radius 8 px at the outer corners only), 1 px dividers at the left edges of the second and third. With one row only, the single button keeps a full outline. |
+
+`docs/design/hero-design.md`: a new amendment block (A11) with these numbers. Record: `r83_redgreen.py` (red on
+`6d4be9a`, green, R83's mutants, R82's 16 and R81's 27 again with their anchors carried over where R83 changed the
+line), determinism. `acceptance-checks.sh` then names the R83 record in place of R82's (reason: the generator
+changed), is run again, and its output committed; `report.md` gets an R83 section. Stop before any push.
