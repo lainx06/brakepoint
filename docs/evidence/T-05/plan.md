@@ -46,6 +46,14 @@ Record R72 in plan.md. Yes: make that change in lab_test.c and lab_ktrace.h with
 on a capture that needed SIGTERM), compile check, make host-test, commit; show the lead the diff of lab_test.c and
 lab_ktrace.h with its sha256 in a short stop note, then stop. U1 is not re-run before the lead's OK on that diff.
 
+R73 (lead), on the R72 diff (`dd13114`):
+Lead ruling R73: the R72 diff at dd13114 is approved (sha256 0bc9b51b...6e2a checked; the 500 ms flush pause and the
+clock-measured wait accepted). Record R73 in plan.md.
+Yes: run trial 2 (timeout --kill-after=30 1500 make lab > build/console/t05-lab-2.txt 2>&1) with the same stop rules
+plus R72's 900 s rule. If it is clean, continue as R71 said: U2 decode, commit the run and traces, then commits 4 and 5
+(ktrace.py, alignment, cross-check, the checker's C6/C7 reports, the hero page), stopping on DISAGREE or an
+INCONCLUSIVE trace; U3 at the regression step; stop for the owner's System Profiler step. No push.
+
 Builder's notes on R70 (mine, not the lead's words):
 - The committed card (`7143b3a`) is byte-identical to the copy this plan was written against
   (`sha256sum docs/tasks/T-05.md` -> `6db5395093cbe82fc8b0441efea0b41f7473948101a6131906caa5a7b3e9829e`), so no
