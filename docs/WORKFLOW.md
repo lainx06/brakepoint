@@ -94,6 +94,16 @@ Gates may run earlier when cards finish early; the dates are the latest acceptab
 `tests/baseline/verdicts.json` holds the expected verdict for every controller × scenario. Only the owner writes it.
 A script fails on any verdict moving toward PASS, any removed or renamed test, or any changed scenario or threshold
 file, until the owner regenerates the baseline. The script runs from outside what it checks.
+Built in T-04a (R55, hardened in R63): `host/baseline_gate.py`, always run as a copy taken from the baseline commit,
+outside the tree, with the commit given explicitly (the gate refuses a branch name, a working copy that differs from
+that commit, and an incomplete row grid; it judges a snapshot and rehashes every guarded file afterwards):
+```
+B=<the owner's baseline commit hash>; D=$(mktemp -d)
+git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"
+python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"; rm -rf -- "${D:?}"
+```
+Exit 0: every row equal. Exit 1: a verdict moved toward PASS, a row is missing or renamed, or a guarded file changed.
+Exit 3: any other difference.
 
 ## Task card template
 ```markdown
