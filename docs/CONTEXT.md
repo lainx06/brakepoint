@@ -205,7 +205,8 @@ senders. Without a security policy, `secpol_resmgr_attach()` behaves like `resmg
 | Nov 12-13 | T-02: `simd` physics on ticks, motor v2, lidar, replay | Done (pushed `bb1ff12`; two Codex rounds) |
 | Nov 13-18 | T-03a: runner, `/dev/sim/log`, F1-F3 and F5, controllers `reference`, `buggy-fast`, `logblock`, calibration matrix | Matrix C1-C8 holds on QNX (R46-R49) |
 | Nov 13-16 | T-04a (Fable 5.2, R52): the checker, verdicts K1-K4, thresholds from physics, baseline gate | Calibration verdicts on T-03a's run; Gemini plan review; Codex round |
-| Nov 16-21 | T-03b: F4 (and its verdict rule), security policy, `secpol_resmgr_attach()`, controller isolation (incl. T-02's B-T02-02) | Codex round |
+| Nov 14-17 | T-05 (Fable 5.2, R65): hero demo, the replay, the checker's verdict and the QNX kernel trace on the same tick (V1, V2, the replay base of V3); System Profiler shot (Momentics IDE 8.0.3 installed 2026-11-14) | Traced C7/C6 on QNX; kernel block and simd LOG lines agree (R67) |
+| Nov 17-21 | T-03b: F4 (and its verdict rule), security policy, `secpol_resmgr_attach()`, controller isolation (incl. T-02's B-T02-02) | Codex round |
 | Nov 21-26 | T-04b: AI scene recorded, supervisor controller, run report and evidence summary (V7) | Full core suite end to end; Codex round; **gate for the conditional features** |
 | Nov 26-Dec 2 | Visible results: replay + overlay (V3), trace link (V2), report card (V4), System Profiler capture (V1, V10); conditional fuzzer and sweep if the gate passed | Gate A by Nov 29 |
 | Dec 1-5 | README (V8), codelab (V9), `verify.sh` (V5), judge bundle (V6) | Claims review Dec 6; **feature freeze Dec 6** |
@@ -229,7 +230,9 @@ F1-F5, running on QNX 8.0.
 ## 7. Open questions
 - Final name.
 - Which coding agent and model for the AI scene (recorded honestly either way).
-- Is QNX System Profiler (Momentics IDE) in the installed SDP, and how does the `.kev` file leave the target (needs a
-  reviewed evidence-chain change)? UNVERIFIED.
-- Is `__QNXNTO__` deprecated in QNX 8.0 in favour of `__QNX__` (a deep-research claim)? UNVERIFIED; check in T-03a.
+- System Profiler: QNX Momentics IDE 8.0.3 installed by the owner (2026-11-14) and its QNX System Profiler
+  perspective is listed. Whether it opens an 8.0.5 `.kev` is UNVERIFIED until T-05. How the `.kev` leaves the target is
+  T-05's reviewed evidence-chain change.
+- `__QNXNTO__`: QNX 8.0's Manifests page marks it deprecated (T-03a); the T-01 header `sim_motor.h` moves to
+  `__QNX__` in T-03b.
 - Who the final judges are (the public list may change).
