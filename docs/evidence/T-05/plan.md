@@ -26,6 +26,14 @@ and the .kev hash recorded. Q13: confirmed. Q14: approved. Q15: no lab mutant.
 Yes: do commit 2 (the capture change, its tests, the trace-format section, review.md and the full R1/R26 diff,
 compile check), then stop for the lead.
 
+R71 (lead), on the review package (`fe7950d`):
+Lead ruling R71: the review package at fe7950d is approved (diff sha256 a36477e2...3658f08 checked; points 1-12
+accepted). Record R71 in plan.md.
+Yes: run U1 (the capture trial) with review.md's exact command and stop rules. If U1 is clean, run U2 (decode), commit
+the run, ktrace.txt, the .kev files and the timeline inputs, then continue with commits 4 and 5 (ktrace.py, the
+alignment and cross-check, the checker's C6/C7 reports, the hero page). Stop if a cross-check is DISAGREE or a trace
+is INCONCLUSIVE (plan section 10). Run U3 at the regression step. Stop for the owner's System Profiler step. No push.
+
 Builder's notes on R70 (mine, not the lead's words):
 - The committed card (`7143b3a`) is byte-identical to the copy this plan was written against
   (`sha256sum docs/tasks/T-05.md` -> `6db5395093cbe82fc8b0441efea0b41f7473948101a6131906caa5a7b3e9829e`), so no
