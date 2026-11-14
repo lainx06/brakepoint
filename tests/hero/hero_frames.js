@@ -168,7 +168,7 @@ if (out.api.tickAt && D.demo) {
   for (let ms = 0; ms <= out.demo.total + 500; ms++) {
     out.demo.ticks.push(H.tickAt(D.demo.steps, ms));
     out.demo.paces.push(H.paceAt(D.demo.steps, ms));
-    out.demo.cards.push(H.cardAt(D.demo.steps, ms) ? 1 : 0);
+    out.demo.cards.push(typeof H.cardAt === "function" && H.cardAt(D.demo.steps, ms) ? 1 : 0);   // a page without a title card
   }
   out.demo.half = [H.tickAt(D.demo.steps, 6999.5), H.tickAt(D.demo.steps, 7000.25), H.tickAt(D.demo.steps, -3)];
 }
