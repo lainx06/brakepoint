@@ -1,0 +1,374 @@
+T-05 R83: red, green, mutants and determinism of the hero page after the final polish
+commit under test: 8b51351; the page before R83: host/hero_page.py of 6d4be9a
+python3 3.12.3; nodejs v18.19.1
+every clone is made here from this repository (build/r83/ removed first); tests run as:
+  $ python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/hero -t tests/hero -p test_hero_frames.py
+  $ python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_hero_page.py
+
+== RED: the tests on the page before R83 ==
+$ git clone . build/r83/red; git checkout 8b51351; git checkout 6d4be9a -- host/hero_page.py docs/evidence/T-05/hero/hero.html
+host/hero_page.py sha256 a8bf72b52c3d6b76fee4a7a88970de070cefaccd3f012a2e2a654849b9487bd1 (the generator before R83)
+  test_hero_frames.py: FAILED (failures=14)
+  test_hero_page.py: FAILED (failures=4)
+CHECK PASS RED item 1 robot and person heights: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_01_robot_and_person_heights
+          AssertionError: Tuples differ: (440, 80) != (416, 104)
+CHECK PASS RED item 2 controls: the speed buttons and the scrubber: 2 of 2 tests fail on the old page
+    FAIL  TestR83Polish.test_02_the_drawn_scrubber_runs_from_616_to_1252
+          AssertionError: Tuples differ: (612, 1252, 1000, 6) != (616, 1252, 1000, 6)
+    FAIL  TestSpecTokens.test_the_controls_are_buttons_at_the_specs_rectangles
+          AssertionError: Lists differ: [(176, 972, 208, 56), (384, 972, 96, 56), (480, 972, 96, 56)] != [(192, 972, 192, 56), (396, 972, 88, 56), (496, 972, 88, 56)]
+CHECK PASS RED item 3 the paired trace's rows: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_03_the_paired_trace_rows
+          AssertionError: 757 != 752 : ('both', 0)
+CHECK PASS RED item 4 the stacked headline at 40 px; the type sizes: 2 of 2 tests fail on the old page
+    FAIL  TestR83Polish.test_04_the_stacked_headline_is_40_px_and_nothing_else_is
+          AssertionError: Tuples differ: (48, 134, 32, True) != (48, 140, 40, True)
+    FAIL  TestSpecTokens.test_type_sizes_and_stacks
+          AssertionError: Tuples differ: (20, 24, 28, 32, 56, 72) != (20, 22, 24, 28, 32, 40, 56, 72)
+CHECK PASS RED item 5 flag labels 22 px, weight 600; sleeping stroke; axis text: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_05_flag_labels_sleeping_stroke_and_axis_text
+          AssertionError: Tuples differ: (20, None) != (22, 600)
+CHECK PASS RED item 6 the speed graph: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_06_the_speed_graph
+          AssertionError: Tuples differ: (3, '', 3, '10 6') != (3, '', 3, '10 8')
+CHECK PASS RED item 7 the speed plate's outline: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_07_the_speed_plates_outline
+          AssertionError: Tuples differ: ('cyan', 2, 'surface', 8, 104) != ('line', 1, 'surface', 8, 104)
+CHECK PASS RED item 8 the marker label near its marker: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_08_the_marker_label_is_as_close_to_its_marker_as_the_speed_plate_allows
+          AssertionError: 99.52386342199588 != 980.8 within 6 places (881.2761365780041 difference) : ('C7', 302)
+CHECK PASS RED item 9 the distance value centred under the bracket: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_09_the_distance_value_is_centred_under_the_bracket
+          AssertionError: 773.0707413695529 != 795.9507413695529 within 6 places (22.879999999999995 difference) : ('C7', 300)
+CHECK PASS RED item 10 the checker box: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_10_the_checker_box
+          AssertionError: Tuples differ: (1280, 104, 592, 128, 0) != (1280, 104, 592, 128, 8)
+CHECK PASS RED item 11 left edges: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_11_left_edges
+          AssertionError: Tuples differ: (84, 84, 120) != (72, 72, 108)
+CHECK PASS RED item 12 the Events heading: 1 of 1 tests fail on the old page
+    FAIL  TestR83Polish.test_12_the_events_heading
+          AssertionError: Tuples differ: (1280, 24, None, 'Events') != (1292, 24, 650, 'Events')
+CHECK PASS RED item 13 the run selector as one group: 1 of 1 tests fail on the old page
+    FAIL  TestSpecTokens.test_r83_the_run_selector_is_one_group
+          AssertionError: False is not true
+CHECK PASS RED besides these, only the 3 older tests whose numbers R83 changed fail on the old page; the other 74 tests of both files pass there
+    FAIL  test_hero_frames.TestTheSceneIsTheRecordedValues.test_both_scenes_share_one_scale_and_one_cycle
+          AssertionError: Items in the first set but not the second:
+    FAIL  test_hero_frames.TestTheTimeRule.test_the_lane_shows_nothing_after_the_displayed_cycle
+          AssertionError: Tuples differ: (814, 12) != (811.6666666666666, 10.666666666666666)
+    FAIL  test_hero_page.TestSpecTokens.test_every_permitted_text_pair_reaches_7
+          AssertionError: 'opacity' unexpectedly found in '\n:root{--amber:#ffd680;--canvas:#090e13;--coral:#ff9b8a;--cyan:#67d5ff;--green:#9ce6b3;--lane:#6b5e2e;--line:#8ea5b7;--primary:#f4f7fa;--scenery:#24333f;--secondary:#b9c9d6;--surfa
+
+== GREEN: the same tests on the commit under test ==
+$ git clone . build/r83/green; git checkout 8b51351
+host/hero_page.py sha256 ba96400f1c95650c26796a51e60d81f05611e605f6aa0eb5e7bb2cb04ace1143
+  test_hero_frames.py: OK
+  test_hero_page.py: OK
+CHECK PASS GREEN item 1 robot and person heights: 1 of 1 tests pass
+CHECK PASS GREEN item 2 controls: the speed buttons and the scrubber: 2 of 2 tests pass
+CHECK PASS GREEN item 3 the paired trace's rows: 1 of 1 tests pass
+CHECK PASS GREEN item 4 the stacked headline at 40 px; the type sizes: 2 of 2 tests pass
+CHECK PASS GREEN item 5 flag labels 22 px, weight 600; sleeping stroke; axis text: 1 of 1 tests pass
+CHECK PASS GREEN item 6 the speed graph: 1 of 1 tests pass
+CHECK PASS GREEN item 7 the speed plate's outline: 1 of 1 tests pass
+CHECK PASS GREEN item 8 the marker label near its marker: 1 of 1 tests pass
+CHECK PASS GREEN item 9 the distance value centred under the bracket: 1 of 1 tests pass
+CHECK PASS GREEN item 10 the checker box: 1 of 1 tests pass
+CHECK PASS GREEN item 11 left edges: 1 of 1 tests pass
+CHECK PASS GREEN item 12 the Events heading: 1 of 1 tests pass
+CHECK PASS GREEN item 13 the run selector as one group: 1 of 1 tests pass
+CHECK PASS GREEN every test of both files passes (92 tests: 56 in test_hero_frames.py, 36 in test_hero_page.py)
+
+== MUTANTS (R83's mutants): one change to host/hero_page.py each, in a fresh clone; the named test must catch it ==
+CHECK PASS qm1 caught: the single view's figures at their old heights
+    FAIL test_hero_frames.TestR83Polish.test_01_robot_and_person_heights
+          AssertionError: Tuples differ: (440, 80) != (416, 104)
+          also failing: 1 other test(s)
+CHECK PASS qm2 caught: the person's body 0.8 of the height again (body and head no longer 144 px)
+    FAIL test_hero_frames.TestR83Polish.test_01_robot_and_person_heights
+          AssertionError: 381 != 376 : ('C7', 'C7', 300)
+          also failing: 1 other test(s)
+CHECK PASS qm3 caught: the scrubber drawn from x=612
+    FAIL test_hero_frames.TestR83Polish.test_02_the_drawn_scrubber_runs_from_616_to_1252
+          AssertionError: 612 != 616.0 within 6 places (4.0 difference) : ('C7', 0)
+          also failing: 2 other test(s)
+CHECK PASS qm4 caught: the second speed button where it was
+    FAIL test_hero_page.TestSpecTokens.test_the_controls_are_buttons_at_the_specs_rectangles
+          AssertionError: Lists differ: [(192, 972, 192, 56), (384, 972, 88, 56), (496, 972, 88, 56)] != [(192, 972, 192, 56), (396, 972, 88, 56), (496, 972, 88, 56)]
+          also failing: 1 other test(s)
+CHECK PASS qm5 caught: the paired rows exactly as R83 rules them (768/800/840/872): a flag label then comes within 8 px of a stroke
+    FAIL test_hero_frames.TestNoLineWithin8pxOfText.test_on_every_sampled_frame
+          AssertionError: Lists differ: [('flag', 'Log request · 4', 'rect', 'bed'[537 chars]06])] != []
+          also failing: 7 other test(s)
+CHECK PASS qm6 caught: the paired axis back at the panel's border
+    FAIL test_hero_frames.TestR83Polish.test_03_the_paired_trace_rows
+          AssertionError: Tuples differ: (946, 20, '') != (936, 20, '')
+          also failing: 5 other test(s)
+CHECK PASS qm7 caught: the stacked headline at 32 px
+    FAIL test_hero_frames.TestR83Polish.test_04_the_stacked_headline_is_40_px_and_nothing_else_is
+          AssertionError: Tuples differ: (48, 140, 32, True) != (48, 140, 40, True)
+          also failing: 1 other test(s)
+CHECK PASS qm8 caught: a second 40 px text (the single view's headline)
+    FAIL test_hero_frames.TestR83Polish.test_04_the_stacked_headline_is_40_px_and_nothing_else_is
+          AssertionError: Tuples differ: ('C7', 'headline') != ('both', 'headline')
+          also failing: 1 other test(s)
+CHECK PASS qm9 caught: flag labels at 20 px
+    FAIL test_hero_frames.TestR83Polish.test_05_flag_labels_sleeping_stroke_and_axis_text
+          AssertionError: Tuples differ: (20, 600) != (22, 600)
+          also failing: 1 other test(s)
+CHECK PASS qm10 caught: flag labels without their weight
+    FAIL test_hero_frames.TestR83Polish.test_05_flag_labels_sleeping_stroke_and_axis_text
+          AssertionError: Tuples differ: (22, 0) != (22, 600)
+          also failing: 1 other test(s)
+CHECK PASS qm11 caught: the normal-log line dashed 10/6
+    FAIL test_hero_frames.TestR83Polish.test_06_the_speed_graph
+          AssertionError: Tuples differ: (3, '', 3, '10 6') != (3, '', 3, '10 8')
+          also failing: 1 other test(s)
+CHECK PASS qm12 caught: the graph's event symbols without their outline
+    FAIL test_hero_frames.TestR83Polish.test_06_the_speed_graph
+          AssertionError: Tuples differ: ('', 0) != ('surface', 2)
+          also failing: 1 other test(s)
+CHECK PASS qm13 caught: the speed plate's 2 px cyan outline
+    FAIL test_hero_frames.TestR83Polish.test_07_the_speed_plates_outline
+          AssertionError: Tuples differ: ('cyan', 2, 'surface', 8, 104) != ('line', 1, 'surface', 8, 104)
+          also failing: 1 other test(s)
+CHECK PASS qm14 caught: the marker label always left of the speed plate
+    FAIL test_hero_frames.TestR83Polish.test_08_the_marker_label_is_as_close_to_its_marker_as_the_speed_plate_allows
+          AssertionError: 168.3238634219958 != 980.8 within 6 places (812.4761365780041 difference) : ('C7', 302)
+          also failing: 1 other test(s)
+CHECK PASS qm15 caught: the marker label 8 px from the speed plate
+    FAIL test_hero_frames.TestR83Polish.test_08_the_marker_label_is_as_close_to_its_marker_as_the_speed_plate_allows
+          AssertionError: 974.8590831918506 != 411.6590831918506 within 6 places (563.2 difference) : ('C7', 418)
+          also failing: 2 other test(s)
+CHECK PASS qm16 caught: the distance value 20 px off the bracket's midpoint
+    FAIL test_hero_frames.TestR83Polish.test_09_the_distance_value_is_centred_under_the_bracket
+          AssertionError: 775.9507413695529 != 795.9507413695529 within 6 places (20.0 difference) : ('C7', 300)
+          also failing: 1 other test(s)
+CHECK PASS qm17 caught: the checker's message at its old x
+    FAIL test_hero_frames.TestR83Polish.test_10_the_checker_box
+          AssertionError: Tuples differ: (1296, 192, 28) != (1304, 192, 28)
+          also failing: 1 other test(s)
+CHECK PASS qm18 caught: the checker box with square corners
+    FAIL test_hero_frames.TestR83Polish.test_10_the_checker_box
+          AssertionError: Tuples differ: (1280, 104, 592, 128, 0) != (1280, 104, 592, 128, 8)
+          also failing: 1 other test(s)
+CHECK PASS qm19 caught: the scene note 12 px in
+    FAIL test_hero_frames.TestR83Polish.test_11_left_edges
+          AssertionError: Tuples differ: (84, 72, 108) != (72, 72, 108)
+          also failing: 1 other test(s)
+CHECK PASS qm20 caught: the stacked run labels 12 px in
+    FAIL test_hero_frames.TestR83Polish.test_11_left_edges
+          AssertionError: Lists differ: [60, 60] != [48, 48]
+          also failing: 1 other test(s)
+CHECK PASS qm21 caught: the Events heading at the list's edge, not its text column
+    FAIL test_hero_frames.TestR83Polish.test_12_the_events_heading
+          AssertionError: Tuples differ: (1280, 24, 650, 'Events') != (1292, 24, 650, 'Events')
+          also failing: 1 other test(s)
+CHECK PASS qm22 caught: the Events heading at weight 700
+    FAIL test_hero_frames.TestR83Polish.test_12_the_events_heading
+          AssertionError: Tuples differ: (1388, 24, 0, 'Events') != (1388, 24, 650, 'Events')
+          also failing: 1 other test(s)
+CHECK PASS qm23 caught: the middle tab with rounded corners
+    FAIL test_hero_page.TestSpecTokens.test_r83_the_run_selector_is_one_group
+          AssertionError: False is not true
+          also failing: 1 other test(s)
+CHECK PASS qm24 caught: the selected tab changes the group's outline colour
+    FAIL test_hero_page.TestSpecTokens.test_r83_the_run_selector_is_one_group
+          AssertionError: '#tab-0.on,#tab-1.on,#tab-both.on{border-color:var(--line)}' not found in '\n:root{--amber:#ffd680;--canvas:#090e13;--coral:#ff9b8a;--cyan:#67d5ff;--green:#9ce6b3;--lane:#6b5e2e;--line:#8ea5b7;--primary:#f4f7fa;--s
+          also failing: 1 other test(s)
+CHECK PASS qm25 caught: a 22 px size class missing from the CSS
+    FAIL test_hero_page.TestSpecTokens.test_type_sizes_and_stacks
+          AssertionError: '.s20{font-size:20px}.s22{font-size:22px}.s24{font-size:24px}.s28{font-size:28px}.s32{font-size:32px}.s40{font-size:40px}\n.s56{font-size:56px}.s72{font-size:72px}' not found in '\n:root{--amber:#ffd680;--canvas:#0
+          also failing: 1 other test(s)
+
+== MUTANTS (R82's mutants again, on the page after R83): one change to host/hero_page.py each, in a fresh clone; the named test must catch it ==
+CHECK PASS pm1 caught: the outline not dashed
+    FAIL test_hero_frames.TestR82Polish.test_p1_the_other_runs_outline_is_dashed_and_stands_on_the_far_lane_line
+          AssertionError: '' is not true : (0, 'the outline is not dashed')
+          also failing: 1 other test(s)
+CHECK PASS pm2 caught: the outline on the robot's own base again
+    FAIL test_hero_frames.TestR82Polish.test_p1_the_other_runs_outline_is_dashed_and_stands_on_the_far_lane_line
+          AssertionError: 520 != 492 : 0
+          also failing: 2 other test(s)
+CHECK PASS pm3 caught (carried over): the legend sample solid
+    FAIL test_hero_frames.TestR82Polish.test_p1_the_other_runs_outline_is_dashed_and_stands_on_the_far_lane_line
+          AssertionError: Tuples differ: ('line', 2, '', '') != ('line', 2, '', '6 4')
+          also failing: 1 other test(s)
+CHECK PASS pm4 caught: the far lane line 10 px above the base, as before (the outline floats above it)
+    FAIL test_hero_frames.TestR82Polish.test_p1_the_other_runs_outline_is_dashed_and_stands_on_the_far_lane_line
+          AssertionError: 510 != 492 : 0
+          also failing: 1 other test(s)
+CHECK PASS pm5 caught: the second face line back (the crosshair)
+    FAIL test_hero_frames.TestR82Polish.test_p2_one_face_line_a_quarter_down_and_a_front_edge_at_the_recorded_front
+          AssertionError: 2 != 1 : ('C7', 'C7', 0, 'one face line, not a crosshair')
+          also failing: 1 other test(s)
+CHECK PASS pm6 caught: the front-edge line centred on the front (1.5 px past the contact boundary)
+    FAIL test_hero_frames.TestR82Polish.test_p2_one_face_line_a_quarter_down_and_a_front_edge_at_the_recorded_front
+          AssertionError: 212.8744576495001 != 211.3744576495001 within 6 places (1.5 difference) : ('C7', 'C7', 0)
+          also failing: 1 other test(s)
+CHECK PASS pm7 caught: a shelf unit with an outline box around it
+    FAIL test_hero_frames.TestR82Polish.test_p3_shelves_are_filled_units_with_item_blocks_in_the_scenery_colour
+          AssertionError: Tuples differ: ('rect', '', 'scenery') != ('rect', 'scenery', '')
+          also failing: 1 other test(s)
+CHECK PASS pm8 caught: item blocks floating 3 px above their boards
+    FAIL test_hero_frames.TestR82Polish.test_p3_shelves_are_filled_units_with_item_blocks_in_the_scenery_colour
+          AssertionError: False is not true : ('C7', 'scene_phys', 0, (249, 408, 277, 432))
+          also failing: 1 other test(s)
+CHECK PASS pm9 caught: the Results scenes on the whole-aisle scale again
+    FAIL test_hero_frames.TestR82Polish.test_p4_results_scenes_are_one_close_up_of_the_last_metre_and_a_half
+          AssertionError: 300.68138087153363 != 272.26666666666665 within 6 places (28.414714204866982 difference) : C7
+          also failing: 1 other test(s)
+CHECK PASS pm10 caught: the second card on its own scale
+    FAIL test_hero_frames.TestR82Polish.test_p4_results_scenes_are_one_close_up_of_the_last_metre_and_a_half
+          AssertionError: 841.3333333333334 != 872.0 within 6 places (30.66666666666663 difference) : C6
+          also failing: 1 other test(s)
+CHECK PASS pm11 caught: the word Contact on a run without a recorded contact
+    ERROR test_hero_frames.TestR82Polish.test_p4_results_scenes_are_one_close_up_of_the_last_metre_and_a_half
+          TypeError: 'NoneType' object is not subscriptable
+          also failing: 1 other test(s)
+CHECK PASS pm12 caught: the close-up caption missing
+    ERROR test_hero_frames.TestR82Polish.test_p4_results_scenes_are_one_close_up_of_the_last_metre_and_a_half
+          TypeError: 'NoneType' object is not subscriptable
+          also failing: 1 other test(s)
+CHECK PASS pm13 caught: the close-up starts 2.0 m before the person while its caption says 1.5 m
+    FAIL test_hero_page.TestWhatAppearsWhen.test_the_results_cards
+          AssertionError: {'hea[34 chars].', 'expl': 'Judged from recorded motion. Resu[196 chars] m'}} != {'hea[34 chars].', 'wide': False, 'window': [497, 527], 'char[196 chars] m'}}
+          also failing: 2 other test(s)
+CHECK PASS pm14 caught (carried over): the callout's first line where it was (not centred)
+    FAIL test_hero_frames.TestR82Polish.test_p5_the_callouts_two_lines_are_centred_in_their_box
+          AssertionError: 8.920000000000016 not less than or equal to 1.0 : ('C7', 0, 120.0, 198.16)
+          also failing: 2 other test(s)
+CHECK PASS pm15 caught: the latest event always highlighted (the stale highlight)
+    FAIL test_hero_frames.TestR82Polish.test_p6_an_event_is_highlighted_only_while_its_cycle_is_in_the_trace_window
+          AssertionError: 1 != 0 : ('C7', 30)
+          also failing: 1 other test(s)
+CHECK PASS pm16 caught: an event of the window's first cycle not highlighted
+    FAIL test_hero_frames.TestR82Polish.test_p6_an_event_is_highlighted_only_while_its_cycle_is_in_the_trace_window
+          AssertionError: 0 != 1 : ('C6', 510)
+          also failing: 1 other test(s)
+
+== MUTANTS (R81's mutants again, on the page after R83): one change to host/hero_page.py each, in a fresh clone; the named test must catch it ==
+CHECK PASS rm1 caught: the beam's end 3 px off
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_the_lidar_beam_ends_exactly_at_front_plus_reported_range
+          AssertionError: 1162.54272778721 != 1159.54272778721 within 6 places (3.0 difference) : ('C7', 'C7', 302)
+          also failing: 1 other test(s)
+CHECK PASS rm2 caught: a beam on a cycle without a reading
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_the_lidar_beam_ends_exactly_at_front_plus_reported_range
+          AssertionError: 1 != 0 : ('C7', 0)
+          also failing: 2 other test(s)
+CHECK PASS rm3 caught: a line through a text box (under the headline)
+    FAIL test_hero_frames.TestNoLineWithin8pxOfText.test_on_every_sampled_frame
+          AssertionError: Lists differ: [('headline', 'The run begins.', 'line', '[155 chars]70])] != []
+          also failing: 4 other test(s)
+CHECK PASS rm4 caught: a text in the instrument-line colour (6.81:1 on the surface, not a text token)
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: ('line', 'canvas') not found in {('amber', 'surface'), ('green', 'surface'), ('coral', 'canvas'), ('secondary', 'canvas'), ('amber', 'canvas'), ('cyan', 'surface'), ('green', 'canvas'), ('primary', 'surface'), ('co
+          also failing: 4 other test(s)
+CHECK PASS rm5 caught: a text of 18 px
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: 18 not found in (20, 22, 24, 28, 32, 40, 56, 72) : {'t': 'text', 'reg': 'footer', 'k': 'footer', 'x': 48, 'y': 1060, 's': 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v1', 'size': 18, 'col': 'secondary', 
+          also failing: 4 other test(s)
+CHECK PASS rm6 caught: a transition on the robot's position
+    FAIL test_hero_page.TestSpecTokens.test_nothing_moves_by_itself
+          AssertionError: 'transition' unexpectedly found in '\n:root{--amber:#ffd680;--canvas:#090e13;--coral:#ff9b8a;--cyan:#67d5ff;--green:#9ce6b3;--lane:#6b5e2e;--line:#8ea5b7;--primary:#f4f7fa;--scenery:#24333f;--secondary:#b9c9d6;--su
+          also failing: 1 other test(s)
+CHECK PASS rm7 caught: a minimum width on lane intervals
+    FAIL test_hero_frames.TestTheTimeRule.test_the_lane_shows_nothing_after_the_displayed_cycle
+          AssertionError: 2 != 0.20800000000002683 within 6 places (1.7919999999999732 difference)
+          also failing: 1 other test(s)
+CHECK PASS rm8 caught: the lane not cut at the displayed cycle
+    FAIL test_hero_frames.TestTheTimeRule.test_the_lane_shows_nothing_after_the_displayed_cycle
+          AssertionError: Lists differ: [(3, 1515, 1518), (3, 1518, 1520), (0, 152[7907 chars]000)] != []
+          also failing: 1 other test(s)
+CHECK PASS rm9 caught: every event one cycle early
+    FAIL test_hero_frames.TestTheTimeRule.test_the_event_list_is_the_latest_recorded_events
+          AssertionError: Lists differ: [(4, 'Log requested; controller waits')] != []
+          also failing: 3 other test(s)
+CHECK PASS rm10 caught: the marker shown as crossed one cycle early
+    FAIL test_hero_frames.TestBrakeByHereMarker.test_crossed_exactly_when_the_checkers_k2_function_says_fail
+          AssertionError: Lists differ: [509, 510, 511, 512, 513, 514, 515, 516, 51[912 chars] 700] != [510, 511, 512, 513, 514, 515, 516, 517, 51[907 chars] 700]
+          also failing: 4 other test(s)
+CHECK PASS rm11 caught: the marker crossed by position alone (so also in C6)
+    FAIL test_hero_frames.TestBrakeByHereMarker.test_crossed_exactly_when_the_k2_margin_is_negative
+          AssertionError: Lists differ: [503, 504, 505, 506, 507, 508, 509, 510, 5[943 chars] 700] != []
+          also failing: 5 other test(s)
+CHECK PASS rm12 caught: the robot drawn one cycle ahead
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_robot_person_gap_and_readouts_at_every_cycle
+          AssertionError: 211.38494623655913 != 211.3744576495001 within 6 places (0.010488587059029442 difference) : ('C7', 'C7', 12)
+          also failing: 4 other test(s)
+CHECK PASS rm13 caught (carried over): the two stacked scenes on different scales
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_both_scenes_share_one_scale_and_one_cycle
+          AssertionError: 51.16015846066779 != 45.500848896434604 within 6 places (5.659309564233183 difference)
+          also failing: 6 other test(s)
+CHECK PASS rm14 caught: a verdict word that is not the checker's
+    FAIL test_hero_frames.TestResultsView.test_verdicts_are_the_checkers_and_metrics_are_recorded
+          AssertionError: Tuples differ: ('PASS', 72, 'green', 'r_card_0') != ('FAIL', 72, 'coral', 'r_card_0')
+          also failing: 2 other test(s)
+CHECK PASS rm15 caught: a contact speed of zero for a run without contact
+    FAIL test_hero_frames.TestResultsView.test_verdicts_are_the_checkers_and_metrics_are_recorded
+          AssertionError: {0: '0.12', 1: '0.00'} != {0: '0.12', 1: 'No contact'}
+          also failing: 2 other test(s)
+CHECK PASS rm16 caught: the speed chart smoothed between cycles
+    FAIL test_hero_frames.TestResultsView.test_the_speed_chart_is_the_recorded_speeds
+          AssertionError: 314.4 != 312.0 within 6 places (2.3999999999999773 difference)
+          also failing: 1 other test(s)
+CHECK PASS rm17 caught: the title card advances the cycle
+    FAIL test_hero_frames.TestPlayback.test_the_cycle_at_every_millisecond
+          AssertionError: Lists differ: [(100, 1, 0), (101, 1, 0), (102, 1, 0), (103, 1, 0), (104, 1, 0)] != []
+          also failing: 4 other test(s)
+CHECK PASS rm18 caught: the other run's outline in every single view
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_the_other_runs_outline_only_in_the_slow_log_single_view
+          AssertionError: Lists differ: [{'t': 'rect', 'reg': 'scene_phys', 'k': '[441 chars]007}] != []
+          also failing: 1 other test(s)
+CHECK PASS rm19 caught: the speed plate not kept inside its band
+    FAIL test_hero_frames.TestPixelRegions.test_every_item_lies_inside_its_region
+          AssertionError: False is not true : ('C7', 0, 'scene_annot', 'plate_speed', None, [35.9, 256, 323.9, 360])
+          also failing: 3 other test(s)
+CHECK PASS rm20 caught: tick for cycle in the clock
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: <re.Match object; span=(0, 4), match='Tick'> is not None : ('C7', 0, 'Tick 0')
+          also failing: 4 other test(s)
+CHECK PASS rm21 caught: a verdict word in the replay (the checker callout)
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: <re.Match object; span=(0, 4), match='FAIL'> is not None : ('C7', 510, 'FAIL: stopping-distance rule broken')
+          also failing: 3 other test(s)
+CHECK PASS rm22 caught: flag plates allowed to overlap
+    FAIL test_hero_frames.TestTheTimeRule.test_flag_plates_never_overlap_and_no_stem_passes_a_plate
+          AssertionError: False is not true : ('C7', 510, {'t': 'rect', 'reg': 'trace', 'k': 'flag_plate', 'x': 798, 'y': 760, 'w': 228.39000000000004, 'h': 28, 'fill': 'surface', 'stroke': '', 'sw': 0, 'rx': 0, 'id': 'fp-C7-e6', 'dash': ''
+          also failing: 5 other test(s)
+CHECK PASS rm23 caught: R78's first red in place of the token (5.87:1 on R78's surface)
+    FAIL test_hero_page.TestSpecTokens.test_the_palette_is_the_token_table_and_its_ratios
+          AssertionError: {'amber': '#ffd680', 'canvas': '#090e13', '[161 chars]b24'} != {'canvas': '#090e13', 'surface': '#111b24',[161 chars]33f'}
+          also failing: 2 other test(s)
+CHECK PASS rm24 caught: a brief wait drawn as running
+    FAIL test_hero_page.TestWhatItShows.test_the_kernel_lane_and_the_blocked_write
+          AssertionError: Lists differ: [0, 1, 2] != [0, 1, 2, 3]
+          also failing: 3 other test(s)
+CHECK PASS rm25 caught: the comparison counts from the other row's log write (the 15-cycle wording)
+    FAIL test_hero_page.TestWhatAppearsWhen.test_the_comparison_says_only_what_was_confirmed
+          AssertionError: Lists differ: [{'ro[53 chars]arts 15 cycles after the log write.', 'text': [352 chars]d)'}] != [{'ro[53 chars]arts 9 cycles after the log write.', 'text': '[348 chars]d)'}]
+          also failing: 2 other test(s)
+CHECK PASS rm26 caught: a state kept between cycles (the scrubber never goes back)
+    FAIL test_hero_frames.TestTheTimeRule.test_scrubbing_backward_and_jumping_give_the_same_frames
+          AssertionError: Tuples differ: ('', 701, [699, 698, 697, 696, 695, 694, 693, 692, 6[3344 chars], 0]) != ('', 701, [])
+          also failing: 2 other test(s)
+CHECK PASS rm27 caught: the checker's sentence on the main view
+    FAIL test_hero_page.TestWhatItShows.test_the_labels_and_where_the_checkers_words_are
+          AssertionError: 'sentence' unexpectedly found in '\n(function(){\n"use strict";\nvar D=DATA,R=D.regions,G=D.geom,WIN=D.window,END=D.rows[0].ticks;\nvar S={view:"replay",mode:D.rows[0].row,tick:D.rows[0].jump===null?0:D.rows[0].jum
+          also failing: 5 other test(s)
+
+== DETERMINISM: the page generated twice, and from a second clone ==
+CHECK PASS the page in the working tree is the page of 8b51351 (348117 B, sha256 9d0ea039119ddd4ddea2dba8b505593d1ac92ef30f4f4b931d39c5767bcdb551)
+$ (cd build/r83/green && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out ../page-first.html)
+wrote page-first.html (348117 bytes, sha256 9d0ea039119ddd4ddea2dba8b505593d1ac92ef30f4f4b931d39c5767bcdb551)
+$ (cd build/r83/green && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out ../page-second.html)
+wrote page-second.html (348117 bytes, sha256 9d0ea039119ddd4ddea2dba8b505593d1ac92ef30f4f4b931d39c5767bcdb551)
+$ git clone . build/r83/clone2; (cd build/r83/clone2 && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out page-clone2.html)
+wrote page-clone2.html (348117 bytes, sha256 9d0ea039119ddd4ddea2dba8b505593d1ac92ef30f4f4b931d39c5767bcdb551)
+CHECK PASS identical to the committed page: first (348117 B)
+CHECK PASS identical to the committed page: second (348117 B)
+CHECK PASS identical to the committed page: second clone (348117 B)
+
+r83 red/green: ALL PASS

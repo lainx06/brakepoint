@@ -1,5 +1,5 @@
 #!/bin/bash
-# T-05 (card acceptance A1-A7; rulings R65-R82): the mechanical checks, on the runs this card names:
+# T-05 (card acceptance A1-A7; rulings R65-R83): the mechanical checks, on the runs this card names:
 #   capture trial 2, docs/evidence/T-05/runs/lab-20261114T043339Z (rows C7 and C6 under tracelogger; the demo run),
 #   and the regression run docs/evidence/T-05/runs/sim-20261114T054220Z (U3). Trial 1 (lab-20261114T041215Z) is kept
 #   as the record of the first capture attempt and is only listed.
@@ -9,7 +9,7 @@
 #       for byte; it says AGREE and A2 PASS for both rows. "Failing on an edited copy": tests/host/test_ktrace.py.
 # - A3: the page written twice here and from a clone of HEAD made here: each identical to the committed page; the
 #       generator's tests (verdicts as the checker's JSON says, the opening cycle is the K2 break, no claim word);
-#       the page's script under nodejs (make hero-test); the committed red/green record of R82.
+#       the page's script under nodejs (make hero-test); the committed red/green record of R83 (and R82's, counted).
 # - A4: C7's block covers the checker's K2 break; C6 has no wait over one tick (from the reports written here).
 # - A5: the baseline gate on the owner's baseline (exit 0); the checker's files equal the tag checker-v1; the lab
 #       run 12/12 and the sim run 21/21.
@@ -140,8 +140,8 @@ for f in "$D/a/hero.html" "$D/b/hero.html" "$D/clone/hero-clone.html"; do
 done
 python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_hero_page.py > "$D/page-tests.txt" 2>&1; rc=$?
 grep '^Ran \|^OK\|^FAILED' "$D/page-tests.txt"
-expect "$rc/$(sed -n 's/^Ran \([0-9]*\) tests.*/\1/p' "$D/page-tests.txt")/$(count ' \.\.\. ok$' "$D/page-tests.txt")" "0/35/35" "test_hero_page.py: exit 0, 35 tests, 35 ok"
-for t in test_the_verdicts_are_the_checkers test_only_the_three_verdict_words test_no_claim_word \
+expect "$rc/$(sed -n 's/^Ran \([0-9]*\) tests.*/\1/p' "$D/page-tests.txt")/$(count ' \.\.\. ok$' "$D/page-tests.txt")" "0/36/36" "test_hero_page.py: exit 0, 36 tests, 36 ok"
+for t in test_the_verdicts_are_the_checkers test_only_the_three_verdict_words test_no_claim_word test_r83_the_run_selector_is_one_group \
          test_the_jump_and_the_stopping_line_come_from_the_checkers_numbers test_the_committed_page_is_what_the_program_writes \
          test_no_clock_no_path_no_network_no_library test_a_disagreement test_an_incomplete_trace; do
   expect "$(test_ok "$t" "$D/page-tests.txt")" 1 "generator test $t: ok"
@@ -165,15 +165,20 @@ expect "$rc/$(grep -c '^C7 page=FAIL checker=FAIL ' "$D/words.txt")/$(grep -c '^
 expect "$(grep -cx 'opens row=C7 cycle=510 k2_first_break=510' "$D/words.txt")" 1 "the page opens on row C7 at the checker's K2 first break, cycle 510"
 expect "$(grep -ciwE 'proven|verified|safe|secure|guaranteed|certified|real-time' "$PAGE")" 0 "no claim word in the committed page (whole words, any case)"
 expect "$(grep -cE 'https?://|src=|href=|@import|url\(' "$PAGE")" 0 "the page loads nothing: no address, no src, no href, no import"
-R82=$E/r82-redgreen.txt
-R82_HEAD=$(sed -n 's/^commit under test: \([0-9a-f]*\);.*/\1/p' "$R82")
-echo "the committed red/green record of R82 ran on ${R82_HEAD:-?}"
-expect "$(git diff --name-only "$R82_HEAD" HEAD -- host/hero_page.py tests/hero tests/host/test_hero_page.py "$PAGE" | wc -l)" 0 \
+# R83 changed the generator after R82's record: the record that covers today's page is R83's (it runs R82's and
+# R81's mutants again). R82's stays as the record of that round and is only counted.
+R83=$E/r83-redgreen.txt
+R83_HEAD=$(sed -n 's/^commit under test: \([0-9a-f]*\);.*/\1/p' "$R83")
+echo "the committed red/green record of R83 ran on ${R83_HEAD:-?}"
+expect "$(git diff --name-only "$R83_HEAD" HEAD -- host/hero_page.py tests/hero tests/host/test_hero_page.py "$PAGE" | wc -l)" 0 \
        "the generator, its two test files, the harness and the page are unchanged since that record"
+expect "$(count '^CHECK PASS' "$R83")/$(count '^CHECK FAIL' "$R83")/$(grep -cx 'r83 red/green: ALL PASS' "$R83")" "100/0/1" \
+       "r83-redgreen.txt: 100 CHECK PASS, 0 CHECK FAIL, ALL PASS"
+expect "$(grep -c '^CHECK PASS RED ' "$R83")/$(grep -c '^CHECK PASS GREEN ' "$R83")/$(grep -c '^CHECK PASS [pqr]m[0-9]* caught' "$R83")/$(grep -c '^CHECK PASS identical to the committed page: ' "$R83")" \
+       "14/14/68/3" "of them: 14 red, 14 green, 68 mutants caught (25 of R83, R82's 16 and R81's 27 again), the page identical 3 times (and 1: the working tree's page is the commit's)"
+R82=$E/r82-redgreen.txt
 expect "$(count '^CHECK PASS' "$R82")/$(count '^CHECK FAIL' "$R82")/$(grep -cx 'r82 red/green: ALL PASS' "$R82")" "61/0/1" \
-       "r82-redgreen.txt: 61 CHECK PASS, 0 CHECK FAIL, ALL PASS"
-expect "$(grep -c '^CHECK PASS RED ' "$R82")/$(grep -c '^CHECK PASS GREEN ' "$R82")/$(grep -c '^CHECK PASS [pr]m[0-9]* caught: ' "$R82")/$(grep -c '^CHECK PASS identical to the committed page: ' "$R82")" \
-       "7/7/43/3" "of them: 7 red, 7 green, 43 mutants caught (16 of R82, R81's 27 again), the page identical 3 times (and 1: the working tree's page is the commit's)"
+       "r82-redgreen.txt (the record of R82's round, on $(sed -n 's/^commit under test: \([0-9a-f]*\);.*/\1/p' "$R82")): 61 CHECK PASS, 0 CHECK FAIL, ALL PASS"
 
 echo; echo "## A5: no regression"
 mkdir "$D/gate"            # the gate refuses to run from inside the tree it checks: a copy from the baseline's commit
@@ -211,10 +216,10 @@ expect "$(grep -c '^## T-05 report' $E/report.md)" 1 "it is the T-05 report"
 echo; echo "## The host tests and the page's script"
 make host-test > "$D/host-test.txt" 2>&1; rc=$?
 tail -1 "$D/host-test.txt"
-expect "$rc/$(tail -1 "$D/host-test.txt")" "0/host-test: PASS (841 tests, 0 skipped)" "make host-test: exit 0, 841 tests, 0 skipped"
+expect "$rc/$(tail -1 "$D/host-test.txt")" "0/host-test: PASS (842 tests, 0 skipped)" "make host-test: exit 0, 842 tests, 0 skipped"
 make hero-test > "$D/hero-test.txt" 2>&1; rc=$?
 head -1 "$D/hero-test.txt"; tail -1 "$D/hero-test.txt"
-expect "$rc/$(tail -1 "$D/hero-test.txt")" "0/hero-test: PASS (44 tests, 0 skipped)" "make hero-test: exit 0, 44 tests, 0 skipped (the page's script under nodejs)"
+expect "$rc/$(tail -1 "$D/hero-test.txt")" "0/hero-test: PASS (56 tests, 0 skipped)" "make hero-test: exit 0, 56 tests, 0 skipped (the page's script under nodejs)"
 
 echo
 if [ "$bad" = 0 ]; then echo "T-05 acceptance checks: ALL PASS"; else echo "T-05 acceptance checks: FAILED"; fi
