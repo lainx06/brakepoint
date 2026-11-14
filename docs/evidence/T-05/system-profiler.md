@@ -52,14 +52,19 @@ The times are in emulation (QEMU TCG), for this one recorded run.
 - The result block below, filled in. If the IDE could not read the file, that is the result: write its message.
 
 ```
-Momentics IDE version (Help > About):
-SHA-256 of the file opened (sha256sum):
-Opened in System Profiler: yes / no
-If no, the IDE's message:
-Thread 1 of logblock (pid 774167) in the Reply state from ____ ms to ____ ms (duration ____ ms):
-Same interval as the hero page (5190.685 ms to 5268.585 ms, 77.900 ms): yes / no / not comparable, because:
-Screenshot committed: yes (system-profiler-C7.png) / no
-Date:
+Momentics IDE version (Help > About): 8.0.3.202602121122
+SHA-256 of the file opened (sha256sum): 5717531e717dd78b410ac07059b79bd320a44c00b875d24ffaa7a2a7fa91afcb
+Opened in System Profiler: yes (Summary: C7.kev (OK), 7.192 s, 141,195 events, 0 of 332 buffers dropped, 2 CPUs, OS 8.0.0)
+If no, the IDE's message: n/a
+Thread 1 of logblock (pid 774167) in the Reply state from 5190.694 ms to 5268.539 ms (duration 77.845 ms):
+event 103353 at 5s 190ms 685us is logblock Thread 1 MsgSend (64) Enter, type _IO_WRITE(258); at 689us the message
+is sent to simd (pid 774166); at 694us Thread 1 enters Reply. At 5s 268ms 537us simd replies, and at 539us
+Thread 1 is Ready.
+Same interval as the hero page (5190.685 ms to 5268.585 ms, 77.900 ms): yes. The start is the same kernel event
+(MsgSend Enter at 5190.685 ms). The IDE's Reply state runs 9 us after the send to 46 us before the hero page's
+end, which uses the thread's kernel-call exit event.
+Screenshot committed: yes (system-profiler-C7.png)
+Date: 2026-11-14
 ```
 
 ## What this step does not show
