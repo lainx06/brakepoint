@@ -1,0 +1,201 @@
+$ python3 -I docs/evidence/T-05/r81_redgreen.py ead36962485cebdb3c66e5168c9c1abd8e9e163e e174fe0   (exit 1; first run)
+The frame harness stopped on the old page (no title-card function), so the frame tests could not set up there: 8 CHECK FAIL, all in the red section. Fixed in be5d70b. See stop-r81.md.
+T-05 R81: red, green, mutants and determinism of the hero page
+commit under test: ead36962485cebdb3c66e5168c9c1abd8e9e163e; the page before R81: host/hero_page.py of e174fe0
+python3 3.12.3; nodejs v18.19.1
+every clone is made here from this repository (build/r81/ removed first); tests run as:
+  $ python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/hero -t tests/hero -p test_hero_frames.py
+  $ python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_hero_page.py
+
+== RED: the new tests on the page before R81 ==
+$ git clone . build/r81/red; git checkout ead3696; git checkout e174fe0 -- host/hero_page.py docs/evidence/T-05/hero/hero.html
+host/hero_page.py sha256 69232bfd24f1be082a9fe0d15d91a84918d933039b6b38d0fb8d4b963c2e5157 (the old generator)
+  test_hero_frames.py: FAILED (errors=1); setUpModule of test_hero_frames failed
+  test_hero_page.py: FAILED (failures=12, errors=7)
+CHECK FAIL RED pixel regions: 0 of 2 tests fail on the old page
+    missing TestPixelRegions.test_the_regions_are_the_specs
+          did not run
+    missing TestPixelRegions.test_every_item_lies_inside_its_region
+          did not run
+CHECK FAIL RED the 7:1 pairs of the token table: 2 of 3 tests fail on the old page
+    FAIL  TestSpecTokens.test_the_palette_is_the_token_table_and_its_ratios
+          AssertionError: {'bg': '#090e13', 'dim': '#acbac7', 'fail':[123 chars]e28'} != {'canvas': '#090e13', 'surface': '#111b24',[161 chars]33f'}
+    FAIL  TestSpecTokens.test_every_permitted_text_pair_reaches_7
+          AssertionError: 12 != 17
+    missing TestTextRules.test_sizes_pairs_and_words
+          did not run
+CHECK PASS RED the 20 px minimum and the type sizes: 1 of 1 tests fail on the old page
+    ERROR TestSpecTokens.test_type_sizes_and_stacks
+          AttributeError: module 'hero_page' has no attribute 'FONT_SIZES'
+CHECK FAIL RED no line within 8 px of a text box: 0 of 1 tests fail on the old page
+    missing TestNoLineWithin8pxOfText.test_on_every_sampled_frame
+          did not run
+CHECK PASS RED 0 ms data transitions: 1 of 1 tests fail on the old page
+    FAIL  TestSpecTokens.test_nothing_moves_by_itself
+          AssertionError: 'transition' unexpectedly found in '\n:root{--bg:#090e13;--dim:#acbac7;--fail:#ff836e;--ink:#f3f6f8;--line:#334453;--pass:#79dfa8;--person:#ffd078;--run:#62c8ff;--surface:#141e28;}\n*{box-sizing:border-box}\nhtml,b
+CHECK FAIL RED the lidar beam ends at front + reported range: 0 of 1 tests fail on the old page
+    missing TestTheSceneIsTheRecordedValues.test_the_lidar_beam_ends_exactly_at_front_plus_reported_range
+          did not run
+CHECK FAIL RED the Results view: 0 of 3 tests fail on the old page
+    missing TestResultsView.test_verdicts_are_the_checkers_and_metrics_are_recorded
+          did not run
+    missing TestResultsView.test_the_speed_chart_is_the_recorded_speeds
+          did not run
+    missing TestResultsView.test_the_common_trace_window
+          did not run
+CHECK FAIL RED the stacked layout: 0 of 1 tests fail on the old page
+    missing TestTheSceneIsTheRecordedValues.test_both_scenes_share_one_scale_and_one_cycle
+          did not run
+CHECK PASS RED cycle for tick; the checker's words only in the evidence panel: 1 of 1 tests fail on the old page
+    ERROR TestWhatItShows.test_the_labels_and_where_the_checkers_words_are
+          AttributeError: 'NoneType' object has no attribute 'group'
+CHECK FAIL RED the additions: the other run's outline, the title card: 0 of 3 tests fail on the old page
+    missing TestTheSceneIsTheRecordedValues.test_the_other_runs_outline_only_in_the_slow_log_single_view
+          did not run
+    missing TestPlayback.test_the_cycle_at_every_millisecond
+          did not run
+    missing TestPlayback.test_the_title_card_exists_only_in_the_demo
+          did not run
+CHECK FAIL the old page, too, drew the same frame whichever way a tick was reached (no red for this test; mutant rm26 shows it failing): TestTheTimeRule.test_scrubbing_backward_and_jumping_give_the_same_frames
+
+== GREEN: the same tests on the commit under test ==
+$ git clone . build/r81/green; git checkout ead3696
+host/hero_page.py sha256 37beec7e8a92ce225a6e3e345e6387dc1849a306f92cbc4ebe40469f54f8eeb1
+  test_hero_frames.py: OK
+  test_hero_page.py: OK
+CHECK PASS GREEN pixel regions: 2 of 2 tests pass
+CHECK PASS GREEN the 7:1 pairs of the token table: 3 of 3 tests pass
+CHECK PASS GREEN the 20 px minimum and the type sizes: 1 of 1 tests pass
+CHECK PASS GREEN no line within 8 px of a text box: 1 of 1 tests pass
+CHECK PASS GREEN 0 ms data transitions: 1 of 1 tests pass
+CHECK PASS GREEN the lidar beam ends at front + reported range: 1 of 1 tests pass
+CHECK PASS GREEN the Results view: 3 of 3 tests pass
+CHECK PASS GREEN the stacked layout: 1 of 1 tests pass
+CHECK PASS GREEN cycle for tick; the checker's words only in the evidence panel: 1 of 1 tests pass
+CHECK PASS GREEN the additions: the other run's outline, the title card: 3 of 3 tests pass
+CHECK PASS GREEN scrubbing backward and jumping give the same frames
+CHECK PASS GREEN every test of both files passes (73 tests: 38 in test_hero_frames.py, 35 in test_hero_page.py)
+
+== MUTANTS: one change to host/hero_page.py each, in a fresh clone; the named test must catch it ==
+CHECK PASS rm1 caught: the beam's end 3 px off
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_the_lidar_beam_ends_exactly_at_front_plus_reported_range
+          AssertionError: 1162.54272778721 != 1159.54272778721 within 6 places (3.0 difference) : ('C7', 'C7', 302)
+          also failing: 1 other test(s)
+CHECK PASS rm2 caught: a beam on a cycle without a reading
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_the_lidar_beam_ends_exactly_at_front_plus_reported_range
+          AssertionError: 1 != 0 : ('C7', 0)
+          also failing: 2 other test(s)
+CHECK PASS rm3 caught: a line through a text box (under the headline)
+    FAIL test_hero_frames.TestNoLineWithin8pxOfText.test_on_every_sampled_frame
+          AssertionError: Lists differ: [('headline', 'The run begins.', 'line', '[155 chars]70])] != []
+          also failing: 4 other test(s)
+CHECK PASS rm4 caught: a text in the instrument-line colour (6.81:1 on the surface, not a text token)
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: ('line', 'canvas') not found in {('secondary', 'canvas'), ('green', 'surface'), ('green', 'canvas'), ('primary', 'surface'), ('coral', 'surface'), ('amber', 'canvas'), ('primary', 'canvas'), ('coral', 'canvas'), ('
+          also failing: 4 other test(s)
+CHECK PASS rm5 caught: a text of 18 px
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: 18 not found in (20, 24, 28, 32, 56, 72) : {'t': 'text', 'reg': 'footer', 'k': 'footer', 'x': 48, 'y': 1060, 's': 'Recorded in emulation (QEMU, TCG) · QNX 8.0 · checker-v1', 'size': 18, 'col': 'secondary', 'bg': 'c
+          also failing: 4 other test(s)
+CHECK PASS rm6 caught: a transition on the robot's position
+    FAIL test_hero_page.TestSpecTokens.test_nothing_moves_by_itself
+          AssertionError: 'transition' unexpectedly found in '\n:root{--amber:#ffd680;--canvas:#090e13;--coral:#ff9b8a;--cyan:#67d5ff;--green:#9ce6b3;--lane:#6b5e2e;--line:#8ea5b7;--primary:#f4f7fa;--scenery:#24333f;--secondary:#b9c9d6;--su
+          also failing: 1 other test(s)
+CHECK PASS rm7 caught: a minimum width on lane intervals
+    FAIL test_hero_frames.TestTheTimeRule.test_the_lane_shows_nothing_after_the_displayed_cycle
+          AssertionError: 2 != 0.20800000000002683 within 6 places (1.7919999999999732 difference)
+          also failing: 1 other test(s)
+CHECK PASS rm8 caught: the lane not cut at the displayed cycle
+    FAIL test_hero_frames.TestTheTimeRule.test_the_lane_shows_nothing_after_the_displayed_cycle
+          AssertionError: Lists differ: [(3, 1515, 1518), (3, 1518, 1520), (0, 152[7907 chars]000)] != []
+          also failing: 1 other test(s)
+CHECK PASS rm9 caught: every event one cycle early
+    FAIL test_hero_frames.TestTheTimeRule.test_the_event_list_is_the_latest_recorded_events
+          AssertionError: Lists differ: [(4, 'Log requested; controller waits')] != []
+          also failing: 2 other test(s)
+CHECK PASS rm10 caught: the marker shown as crossed one cycle early
+    FAIL test_hero_frames.TestBrakeByHereMarker.test_crossed_exactly_when_the_checkers_k2_function_says_fail
+          AssertionError: Lists differ: [509, 510, 511, 512, 513, 514, 515, 516, 51[912 chars] 700] != [510, 511, 512, 513, 514, 515, 516, 517, 51[907 chars] 700]
+          also failing: 4 other test(s)
+CHECK PASS rm11 caught: the marker crossed by position alone (so also in C6)
+    FAIL test_hero_frames.TestBrakeByHereMarker.test_crossed_exactly_when_the_k2_margin_is_negative
+          AssertionError: Lists differ: [503, 504, 505, 506, 507, 508, 509, 510, 5[943 chars] 700] != []
+          also failing: 5 other test(s)
+CHECK PASS rm12 caught: the robot drawn one cycle ahead
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_robot_person_gap_and_readouts_at_every_cycle
+          AssertionError: 211.38494623655913 != 211.3744576495001 within 6 places (0.010488587059029442 difference) : ('C7', 'C7', 12)
+          also failing: 2 other test(s)
+CHECK PASS rm13 caught: the two stacked scenes on different scales
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_both_scenes_share_one_scale_and_one_cycle
+          AssertionError: 51.16015846066779 != 45.500848896434604 within 6 places (5.659309564233183 difference)
+          also failing: 4 other test(s)
+CHECK PASS rm14 caught: a verdict word that is not the checker's
+    FAIL test_hero_frames.TestResultsView.test_verdicts_are_the_checkers_and_metrics_are_recorded
+          AssertionError: Tuples differ: ('PASS', 72, 'green', 'r_card_0') != ('FAIL', 72, 'coral', 'r_card_0')
+          also failing: 2 other test(s)
+CHECK PASS rm15 caught: a contact speed of zero for a run without contact
+    FAIL test_hero_frames.TestResultsView.test_verdicts_are_the_checkers_and_metrics_are_recorded
+          AssertionError: {0: '0.12', 1: '0.00'} != {0: '0.12', 1: 'No contact'}
+          also failing: 2 other test(s)
+CHECK PASS rm16 caught: the speed chart smoothed between cycles
+    FAIL test_hero_frames.TestResultsView.test_the_speed_chart_is_the_recorded_speeds
+          AssertionError: 314.4 != 312.0 within 6 places (2.3999999999999773 difference)
+          also failing: 1 other test(s)
+CHECK PASS rm17 caught: the title card advances the cycle
+    FAIL test_hero_frames.TestPlayback.test_the_cycle_at_every_millisecond
+          AssertionError: Lists differ: [(100, 1, 0), (101, 1, 0), (102, 1, 0), (103, 1, 0), (104, 1, 0)] != []
+          also failing: 4 other test(s)
+CHECK PASS rm18 caught: the other run's outline in every single view
+    FAIL test_hero_frames.TestTheSceneIsTheRecordedValues.test_the_other_runs_outline_only_in_the_slow_log_single_view
+          AssertionError: Lists differ: [{'t': 'rect', 'reg': 'scene_phys', 'k': '[412 chars]007}] != []
+          also failing: 1 other test(s)
+CHECK PASS rm19 caught: the speed plate not kept inside its band
+    FAIL test_hero_frames.TestPixelRegions.test_every_item_lies_inside_its_region
+          AssertionError: False is not true : ('C7', 0, 'scene_annot', 'plate_speed', None, [35.9, 256, 323.9, 360])
+          also failing: 3 other test(s)
+CHECK PASS rm20 caught: tick for cycle in the clock
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: <re.Match object; span=(0, 4), match='Tick'> is not None : ('C7', 0, 'Tick 0')
+          also failing: 4 other test(s)
+CHECK PASS rm21 caught: a verdict word in the replay (the checker callout)
+    FAIL test_hero_frames.TestTextRules.test_sizes_pairs_and_words
+          AssertionError: <re.Match object; span=(0, 4), match='FAIL'> is not None : ('C7', 510, 'FAIL: stopping-distance rule broken')
+          also failing: 3 other test(s)
+CHECK PASS rm22 caught: flag plates allowed to overlap
+    FAIL test_hero_frames.TestTheTimeRule.test_flag_plates_never_overlap_and_no_stem_passes_a_plate
+          AssertionError: False is not true : ('C7', 510, {'t': 'rect', 'reg': 'trace', 'k': 'flag_plate', 'x': 798, 'y': 760, 'w': 201.00000000000003, 'h': 24, 'fill': 'surface', 'stroke': '', 'sw': 0, 'rx': 0, 'id': 'fp-C7-e6', 'row': 'C7
+          also failing: 5 other test(s)
+CHECK PASS rm23 caught: R78's first red in place of the token (5.87:1 on R78's surface)
+    FAIL test_hero_page.TestSpecTokens.test_the_palette_is_the_token_table_and_its_ratios
+          AssertionError: {'amber': '#ffd680', 'canvas': '#090e13', '[161 chars]b24'} != {'canvas': '#090e13', 'surface': '#111b24',[161 chars]33f'}
+          also failing: 2 other test(s)
+CHECK PASS rm24 caught: a brief wait drawn as running
+    FAIL test_hero_page.TestWhatItShows.test_the_kernel_lane_and_the_blocked_write
+          AssertionError: Lists differ: [0, 1, 2] != [0, 1, 2, 3]
+          also failing: 3 other test(s)
+CHECK PASS rm25 caught: the comparison counts from the other row's log write (the 15-cycle wording)
+    FAIL test_hero_page.TestWhatAppearsWhen.test_the_comparison_says_only_what_was_confirmed
+          AssertionError: Lists differ: [{'ro[53 chars]arts 15 cycles after the log write.', 'text': [352 chars]d)'}] != [{'ro[53 chars]arts 9 cycles after the log write.', 'text': '[348 chars]d)'}]
+          also failing: 2 other test(s)
+CHECK PASS rm26 caught: a state kept between cycles (the scrubber never goes back)
+    FAIL test_hero_frames.TestTheTimeRule.test_scrubbing_backward_and_jumping_give_the_same_frames
+          AssertionError: Tuples differ: ('', 701, [699, 698, 697, 696, 695, 694, 693, 692, 6[3344 chars], 0]) != ('', 701, [])
+          also failing: 2 other test(s)
+CHECK PASS rm27 caught: the checker's sentence on the main view
+    FAIL test_hero_page.TestWhatItShows.test_the_labels_and_where_the_checkers_words_are
+          AssertionError: 'sentence' unexpectedly found in '\n(function(){\n"use strict";\nvar D=DATA,R=D.regions,G=D.geom,WIN=D.window,END=D.rows[0].ticks;\nvar S={view:"replay",mode:D.rows[0].row,tick:D.rows[0].jump===null?0:D.rows[0].jum
+          also failing: 5 other test(s)
+
+== DETERMINISM: the page generated twice, and from a second clone ==
+CHECK PASS the page in the working tree is the page of ead3696 (344313 B, sha256 e3c36a35c03b2fb6e8db9df8e17636e1a690bc7a3a928f2a3f0c4a0cb6f8f80d)
+$ (cd build/r81/green && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out ../page-first.html)
+wrote page-first.html (344313 bytes, sha256 e3c36a35c03b2fb6e8db9df8e17636e1a690bc7a3a928f2a3f0c4a0cb6f8f80d)
+$ (cd build/r81/green && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out ../page-second.html)
+wrote page-second.html (344313 bytes, sha256 e3c36a35c03b2fb6e8db9df8e17636e1a690bc7a3a928f2a3f0c4a0cb6f8f80d)
+$ git clone . build/r81/clone2; (cd build/r81/clone2 && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out page-clone2.html)
+wrote page-clone2.html (344313 bytes, sha256 e3c36a35c03b2fb6e8db9df8e17636e1a690bc7a3a928f2a3f0c4a0cb6f8f80d)
+CHECK PASS identical to the committed page: first (344313 B)
+CHECK PASS identical to the committed page: second (344313 B)
+CHECK PASS identical to the committed page: second clone (344313 B)
+
+r81 red/green: 8 FAILED

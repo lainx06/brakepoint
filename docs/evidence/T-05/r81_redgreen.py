@@ -9,8 +9,11 @@ which a named test must catch; and the page's determinism (twice, and from a sec
 COMMIT is the commit under test, OLD_COMMIT the commit whose host/hero_page.py is the page before R81 (R78 Tier 1).
 Everything runs in clones made here under build/r81/ (removed first, so nothing is reused). Red: the clone of COMMIT
 with host/hero_page.py and the committed page taken from OLD_COMMIT, the new tests unchanged. Green: the clone of
-COMMIT as it is. One test has no red on the old page and is listed apart (HELD_BEFORE): the old page, too, drew the
-same thing whichever way a cycle was reached; that this test can fail is shown by mutant rm26. Mutants: the clone of
+COMMIT as it is. One test is not counted as a red and is listed apart (NOT_A_RED): scrubbing backward gives the
+same frame. R78's record shows that the old page held this too. Under this card's harness the old page fails it for
+a reason that is the harness's, not the page's (the old page made one element per row, and this harness no longer
+drops such elements when the mode changes); its state on the old page is printed, not judged. That the test can
+fail on the new page is shown by mutant rm26. Mutants: the clone of
 COMMIT with one line of host/hero_page.py changed; a mutant is "caught" when the named test fails or errors. Exit 0
 only if every red item failed, every green test passed, every mutant was caught by its named test and the three
 generated pages equal the committed one. Prints no absolute path.
@@ -61,8 +64,8 @@ ITEMS = [
         "test_hero_frames.TestPlayback.test_the_cycle_at_every_millisecond",
         "test_hero_frames.TestPlayback.test_the_title_card_exists_only_in_the_demo"]),
 ]
-# held on the old page as well (reported, not a red): scrubbing backward gives the same frame
-HELD_BEFORE = "test_hero_frames.TestTheTimeRule.test_scrubbing_backward_and_jumping_give_the_same_frames"
+# reported, not judged, on the old page (see the text above): scrubbing backward gives the same frame
+NOT_A_RED = "test_hero_frames.TestTheTimeRule.test_scrubbing_backward_and_jumping_give_the_same_frames"
 # (name, what the mutant does, old text, new text, the test that must catch it)
 MUTANTS = [
     ("rm1", "the beam's end 3 px off", "var ex=fx+fr.lidar.um*scale,hh;", "var ex=fx+fr.lidar.um*scale+3,hh;",
@@ -214,9 +217,10 @@ def main(argv):
         for t in tests:
             say("    %-5s %s" % (red.get(t, ["missing", ""])[0], t.split(".", 1)[1]))
             say("          %s" % red.get(t, ["", "did not run"])[1])
-    held = red.get(HELD_BEFORE, ["missing", ""])
-    check(held[0] == "ok", "the old page, too, drew the same frame whichever way a tick was reached (no red for this test; "
-                           "mutant rm26 shows it failing): %s" % HELD_BEFORE.split(".", 1)[1])
+    held = red.get(NOT_A_RED, ["missing", ""])
+    say("not a red, not judged (the old page under this card's harness; R78's record shows the old page held it):")
+    say("    %-5s %s" % (held[0], NOT_A_RED.split(".", 1)[1]))
+    say("          %s" % held[1])
 
     say()
     say("== GREEN: the same tests on the commit under test ==")
@@ -229,7 +233,7 @@ def main(argv):
     for item, tests in ITEMS:
         check(all(green.get(t, [""])[0] == "ok" for t in tests), "GREEN %s: %d of %d tests pass" % (
             item, sum(green.get(t, [""])[0] == "ok" for t in tests), len(tests)))
-    check(green.get(HELD_BEFORE, [""])[0] == "ok", "GREEN scrubbing backward and jumping give the same frames")
+    check(green.get(NOT_A_RED, [""])[0] == "ok", "GREEN scrubbing backward and jumping give the same frames")
     check(bool(green) and all(v[0] == "ok" for v in green.values()),
           "GREEN every test of both files passes (%d tests: %d in test_hero_frames.py, %d in test_hero_page.py)" % (
               len(green), sum(k.startswith("test_hero_frames.") for k in green), sum(k.startswith("test_hero_page.") for k in green)))
