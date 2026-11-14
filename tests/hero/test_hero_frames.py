@@ -20,6 +20,8 @@ not from the page's own data block.
   after that cycle, says FAIL, and exactly when the K2 margin written here from docs/checker-rules.md is negative.
 - The kernel lane: recorded widths, five encodings, the window rule. The stacked view and the Results view.
 - Playback: the schedule as a function of elapsed milliseconds, the title card, holds, keys, buttons.
+- R82, the polish after the lead's screenshot check: the outline dashed on the far lane line, one face line and
+  the front edge, filled shelves, the Results close-up, the centred callout, the event highlight (TestR82Polish).
 Text widths are estimated (0.3 to 0.9 em per character): how the page really looks is UNVERIFIED until it is seen.
 """
 
@@ -848,10 +850,7 @@ class TestResultsView(unittest.TestCase):
         self.assertEqual(one(self.items, "headline")["s"], "Two log devices. Two outcomes.")
         self.assertEqual(one(self.items, "explain")["s"], "Judged from recorded motion. Results apply to these recorded runs and checked rules.")
         self.assertEqual(one(self.items, "clock_cycle")["s"], "Run endpoints")
-        for row in ROWS:                                         # each card at its own endpoint, one projection
-            end = one(self.items, "end_robot", row)
-            card_x = SPEC["r_card_%d" % ROWS.index(row)][0]
-            self.assertAlmostEqual(end["front"] - card_x, 24 + (REC[row]["x"][700] + 1100000) * 240 / 10602000, places=6)
+        # each card at its own endpoint, on one projection: TestR82Polish, P4 (R82 replaced the whole-aisle scale)
 
     def test_the_speed_chart_is_the_recorded_speeds(self):
         c0, c1 = 499 - 20, max(REC["C7"]["stopped"], REC["C6"]["stopped"]) + 20
@@ -881,6 +880,145 @@ class TestResultsView(unittest.TestCase):
             self.assertEqual([(g["c"], g["from"], g["to"]) for g in ivs], want, row)       # the whole window, one scale
             self.assertEqual(by(self.items, "cursor", row), [])
         self.assertIn("Rule broken · 510", [it["s"] for it in by(self.items, "flag")])
+
+
+class TestR82Polish(unittest.TestCase):
+    """R82: the six polish items after the lead's screenshot check of R81 (plan.md section 16)."""
+
+    def test_p1_the_other_runs_outline_is_dashed_and_stands_on_the_far_lane_line(self):
+        for k in range(701):
+            items = small("C7", k)
+            ghost, robot = one(items, "ghost"), one(items, "robot", "C7")
+            self.assertEqual((ghost["stroke"], ghost["sw"], ghost["fill"]), ("line", 2, ""), k)   # instrument-line colour
+            self.assertTrue(ghost.get("dash"), (k, "the outline is not dashed"))
+            self.assertEqual(ghost["y"] + ghost["h"], robot["y"] + robot["h"] - 28, k)           # 28 px above the robot's base
+            self.assertEqual(ghost["h"], robot["h"], k)
+            self.assertAlmostEqual(ghost["x"] + ghost["w"], px(REC["C6"]["x"][k], "C7"), places=6, msg=k)   # C6's record
+            self.assertAlmostEqual(ghost["x"], px(REC["C6"]["x"][k] - ROBOT_UM, "C7"), places=6, msg=k)
+        frames = sorted(int(q) for q in OUT["views"]["C7"]["full"])
+        for k in frames:
+            items = full("C7", k)
+            ghost = one(items, "ghost")
+            lanes = sorted(it["y1"] for it in by(items, "scenery") if it["t"] == "line" and it["col"] == "lane")
+            self.assertEqual(len(lanes), 2, k)
+            self.assertEqual(lanes[0], ghost["y"] + ghost["h"], k)                               # it stands on the far lane line
+            key = one(items, "ghost_key")
+            self.assertEqual((key["stroke"], key["sw"], key["fill"], key.get("dash")), ("line", 2, "", ghost["dash"]), k)
+        self.assertIn(510, frames)
+
+    def test_p2_one_face_line_a_quarter_down_and_a_front_edge_at_the_recorded_front(self):
+        checked = 0
+        for mode, rows in MODES.items():
+            for k in sorted(int(q) for q in OUT["views"][mode]["full"]):
+                items = full(mode, k)
+                for row in rows:
+                    robot = one(items, "robot", row)
+                    faces = [it for it in by(items, "face") if it["reg"] == robot["reg"]]
+                    self.assertEqual(len(faces), 1, (mode, row, k, "one face line, not a crosshair"))
+                    f = faces[0]
+                    self.assertEqual((f["t"], f["col"], f["sw"], f["y1"]), ("line", "canvas", 2, f["y2"]), (mode, row, k))
+                    self.assertEqual(f["y1"], robot["y"] + round(robot["h"] / 4), (mode, row, k))       # a quarter down from the top
+                    self.assertTrue(robot["x"] <= f["x1"] < f["x2"] <= robot["x"] + robot["w"], (mode, row, k))
+                    edge = one(items, "front_edge", row)
+                    self.assertIsNotNone(edge, (mode, row, k, "no front-edge line"))
+                    self.assertEqual((edge["col"], edge["x1"], edge["y1"], edge["y2"]),
+                                     ("primary", edge["x2"], robot["y"], robot["y"] + robot["h"]), (mode, row, k))
+                    # the line lies on the body and its right side is the recorded front: the contact boundary
+                    self.assertAlmostEqual(edge["x1"] + edge["sw"] / 2, px(REC[row]["x"][k], mode), places=6, msg=(mode, row, k))
+                    self.assertEqual(edge["reg"], robot["reg"])
+                    checked += 1
+        self.assertGreater(checked, 400)
+
+    def test_p3_shelves_are_filled_units_with_item_blocks_in_the_scenery_colour(self):
+        for mode, regs in (("C7", ["scene_phys"]), ("C6", ["scene_phys"]), ("both", ["b_scene_0", "b_scene_1"])):
+            art = by(full(mode, 0), "scenery")
+            for it in art:
+                if it["t"] == "line":
+                    self.assertEqual(it["col"], "lane", (mode, it))                  # the only scenery lines: the two lane lines
+                else:                                                               # filled, never an outline box
+                    self.assertEqual((it["t"], it["fill"], it["stroke"]), ("rect", "scenery", ""), (mode, it))
+            for reg in regs:
+                mine = [it for it in art if it["reg"] == reg]
+                self.assertEqual(sorted({it["unit"] for it in mine if "unit" in it}), [0, 1, 2], (mode, reg))
+                for u in range(3):
+                    frame = [box(it) for it in mine if it.get("part") == "shelf" and it["unit"] == u]
+                    blocks = [box(it) for it in mine if it.get("part") == "shelf_item" and it["unit"] == u]
+                    self.assertGreaterEqual(len(frame), 4, (mode, reg, u))          # two uprights and at least two boards
+                    self.assertGreaterEqual(len(blocks), 2, (mode, reg, u))         # "a few item blocks"
+                    x0, y0 = min(b[0] for b in frame), min(b[1] for b in frame)
+                    x1, y1 = max(b[2] for b in frame), max(b[3] for b in frame)
+                    for b in blocks:
+                        self.assertTrue(x0 < b[0] < b[2] < x1 and y0 < b[1] < b[3] < y1, (mode, reg, u, b))
+                        # it stands on a board
+                        self.assertTrue(any(abs(f[1] - b[3]) < 1e-6 and f[0] <= b[0] and b[2] <= f[2] for f in frame), (mode, reg, u, b))
+                        for c in blocks:
+                            if c is not b:
+                                self.assertTrue(b[2] <= c[0] or c[2] <= b[0] or b[3] <= c[1] or c[3] <= b[1], (mode, reg, u, b, c))
+
+    def test_p4_results_scenes_are_one_close_up_of_the_last_metre_and_a_half(self):
+        items = OUT["results"]["list"]
+        left, span = PERSON_UM - 1500000, 1800000                # 1.5 m before the person to 0.3 m past them
+        for i, row in enumerate(ROWS):
+            reg = "r_card_%d" % i
+            a = SPEC[reg][0] + 24
+            x = REC[row]["x"][700]
+            end, person, floor = one(items, "end_robot", row), one(items, "end_person", row), one(items, "end_floor", row)
+            self.assertAlmostEqual(end["front"], a + (x - left) * 240 / span, places=6, msg=row)   # one projection, both cards
+            self.assertAlmostEqual(end["x"] + end["w"], a + (x - left) * 240 / span, places=6, msg=row)
+            self.assertAlmostEqual(end["w"], ROBOT_UM * 240 / span, places=6, msg=row)             # 0.6 m is 80 px in both
+            self.assertAlmostEqual(person["x"], a + 200, places=6, msg=row)                        # 1.5 m of 1.8 m
+            self.assertEqual((floor["x1"], floor["x2"]), (a, a + 240), row)
+            cap = one(items, "end_caption", row)
+            self.assertEqual((cap["s"], cap["size"], cap["reg"]), ("Close-up · last 1.5 m", 20, reg), row)
+            self.assertGreaterEqual(box(cap)[1], floor["y1"] + 8, row)                             # under its scene
+            self.assertTrue(a <= box(cap)[0] and box(cap)[2] <= a + 240, row)
+            gap, word, tick = one(items, "end_gap", row), one(items, "end_contact", row), one(items, "end_tick", row)
+            if REC[row]["contact"] is None:                      # a gap bracket from the recorded front to the person
+                self.assertGreater(PERSON_UM - x, 0)
+                self.assertAlmostEqual(gap["x1"], end["front"], places=6)
+                self.assertAlmostEqual(gap["x2"], person["x"], places=6)
+                self.assertEqual((word, tick), (None, None), row)
+            else:                                                # the run recorded a contact: a mark and the word
+                self.assertIsNone(gap, row)
+                self.assertEqual((word["s"], word["size"]), ("Contact", 20), row)
+                self.assertAlmostEqual(tick["x1"], person["x"], places=6)
+        self.assertEqual([REC[r]["contact"] for r in ROWS], [594, None])
+        self.assertEqual(len(by(items, "end_caption")), 2)
+
+    def test_p5_the_callouts_two_lines_are_centred_in_their_box(self):
+        for row in ROWS:
+            for k in range(701):
+                items = small(row, k)
+                plate, label, msg = one(items, "callout"), one(items, "callout_label"), one(items, "callout_msg")
+                self.assertEqual((plate["y"], plate["h"]), (104, 128), (row, k))
+                top, bottom = box(label)[1], box(msg)[3]
+                self.assertLessEqual(abs((top + bottom) / 2 - (104 + 64)), 1.0, (row, k, top, bottom))
+                self.assertGreaterEqual(top - 104, 8, (row, k))
+                self.assertGreaterEqual(232 - bottom, 8, (row, k))
+                self.assertLess(box(label)[3], box(msg)[1], (row, k))                 # the two lines do not touch
+
+    def test_p6_an_event_is_highlighted_only_while_its_cycle_is_in_the_trace_window(self):
+        for mode, rows in MODES.items():
+            merged = sorted((t, i, j, chk) for i, row in enumerate(rows) for j, (t, _, _, chk) in enumerate(events(row)))
+            lit = plain = 0
+            for k in range(701):
+                items = small(mode, k)
+                texts, bars = list(zip(by(items, "ev_row"), by(items, "ev_msg"))), by(items, "ev_bar")
+                past = [e for e in merged if e[0] <= k]
+                lo, hi, _ = window(k)
+                on = bool(past) and lo <= past[-1][0] * 1000 < hi
+                self.assertEqual(len(bars), 1 if on else 0, (mode, k))
+                for n, pair in enumerate(texts):
+                    for it in pair:
+                        if on and n == len(texts) - 1:
+                            self.assertEqual((it["col"], it["bold"]), ("coral" if past[-1][3] else "cyan", True), (mode, k))
+                        else:                                    # otherwise every row is secondary text
+                            self.assertEqual((it["col"], it["bold"]), ("secondary", False), (mode, k, it["s"]))
+                lit, plain = lit + on, plain + (not on)
+            self.assertGreater(lit, 50, mode)
+            self.assertGreater(plain, 400, mode)
+        self.assertEqual(by(small("C7", 100), "ev_bar"), [])                          # the lead's frame: cycle 12 is not current
+        self.assertEqual(one(small("C7", 510), "ev_bar")["fill"], "coral")
 
 
 def lists_of(data, frames):

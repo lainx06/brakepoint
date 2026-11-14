@@ -417,7 +417,16 @@ class TestWhatAppearsWhen(unittest.TestCase):
                                         "rows": ["Cycle 500 · braking begins", "Cycle 599 · stopped", "Cycle 700 · recording ends"]})
         self.assertEqual(BASE["data"]["results"], {
             "head": "Two log devices. Two outcomes.", "wide": False, "window": [497, 527], "chart": [479, 619],
-            "expl": "Judged from recorded motion. Results apply to these recorded runs and checked rules."})
+            "expl": "Judged from recorded motion. Results apply to these recorded runs and checked rules.",
+            "closeup": {"left_um": 7500000, "right_um": 9300000, "caption": "Close-up · last 1.5 m"}})
+        # R82 P4: the endpoint scenes' one projection is the person's position less 1.5 m and plus 0.3 m; rows
+        # without one common person position have no close-up (the whole aisle is then shown, without a caption)
+        self.assertEqual((c7["person_um"], c6["person_um"]), (9000000, 9000000))
+        self.assertEqual((hero_page.CLOSEUP_BEFORE_UM, hero_page.CLOSEUP_PAST_UM), (1500000, 300000))
+        self.assertIsNone(hero_page.results_view([dict(c7), dict(c6, person_um=8000000)], None)["closeup"])
+        self.assertIsNone(hero_page.results_view([dict(c7), dict(c6, appear=None)], None)["closeup"])
+        self.assertEqual(hero_page.results_view([dict(c7, person_um=8000000), dict(c6, person_um=8000000)], None)["closeup"],
+                         {"left_um": 6500000, "right_um": 8300000, "caption": "Close-up · last 1.5 m"})
         # missing values read "Not recorded", never zero; a verdict that is not the checker's own is impossible here
         bare = {"ticks": 3, "appear": None, "contact": None, "x": [0, 1, 2, 3], "person_um": 9, "events": [], "worst": "INCONCLUSIVE"}
         card = hero_page.result_card(bare, None, None)

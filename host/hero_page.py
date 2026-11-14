@@ -78,6 +78,10 @@ REGIONS = {
 CLOSING = "Results apply to these recorded runs and checked rules."
 SPEEDS = (("1× recorded", 1), ("0.25×", 4), ("0.05×", 20))
 TITLE_CARD = "Same controller. One difference: the log device is slow."
+# R82 P4: the Results endpoint scenes show the end of the aisle, from this far before the person to this far past
+CLOSEUP_BEFORE_UM = 1500000
+CLOSEUP_PAST_UM = 300000
+CLOSEUP_CAPTION = "Close-up · last 1.5 m"
 REPLY_BLOCKED = ("Waiting for a reply is what QNX calls REPLY-blocked: the controller sent a message and can't continue "
                  "until the log device answers.")
 EVENT_ORDER = ["person", "sensor", "log_request", "log_reply", "k2_break", "slowing", "contact", "k1_break", "stopped"]
@@ -507,7 +511,8 @@ def demo_steps(row, speeds, compare):
 def results_view(rows, compare):
     """What the Results view needs beyond the cards: its headline (the comparison statement only when the checker's
     results establish it), the common trace window (the decisive log, rule and braking events of every row, two
-    cycles of context, one scale of at least WINDOW_CYCLES), and the speed chart's cycle range."""
+    cycles of context, one scale of at least WINDOW_CYCLES), the speed chart's cycle range, and the one close-up
+    projection of the endpoint scenes (R82 P4; None unless every row has the person at one common position)."""
     decisive = [e["tick"] for r in rows for e in r["events"] if e["kind"] in ("k2_break", "slowing") or
                 (e["kind"] in ("log_request", "log_reply") and r["slow"] is not None and
                  r["slow"]["tick"] - 20 <= e["tick"] <= r["slow"]["tick"])]
@@ -517,10 +522,15 @@ def results_view(rows, compare):
     stops = [r["stopped"] if r["stopped"] is not None else end for r in rows]
     words = sorted(r["worst"] for r in rows)
     two = compare is not None and words == ["FAIL", "PASS"]
+    persons = {r["person_um"] for r in rows}
+    closeup = None
+    if len(persons) == 1 and all(r["appear"] is not None for r in rows):
+        closeup = {"left_um": min(persons) - CLOSEUP_BEFORE_UM, "right_um": min(persons) + CLOSEUP_PAST_UM,
+                   "caption": CLOSEUP_CAPTION}
     return {"head": "Two log devices. Two outcomes." if two else "Results of the recorded runs",
             "expl": "Judged from recorded motion. " + CLOSING, "window": [a, a + span],
             "chart": [max((min(decisive) if decisive else 0) - 20, 0), min(max(stops) + 20, end)],
-            "wide": any(r["worst"] == "INCONCLUSIVE" for r in rows)}
+            "wide": any(r["worst"] == "INCONCLUSIVE" for r in rows), "closeup": closeup}
 
 
 def load(run_dir, rows, verdict_dir, timeline_dir, checker_label):
@@ -693,7 +703,7 @@ function list(){var L=[];
   L.text=function(reg,k,x,y,s,size,col,bg,o){o=o||{};var it={t:"text",reg:reg,k:k,x:x,y:y,s:String(s),size:size,col:col,bg:bg,
     anchor:o.anchor||"start",bold:!!o.bold,mono:!!o.mono,own:o.own||""};it.w=est(it.s,size,it.mono,it.bold);return more(it,o.d);};
   L.rect=function(reg,k,x,y,w,h,fill,stroke,sw,o){o=o||{};return more({t:"rect",reg:reg,k:k,x:x,y:y,w:w,h:h,fill:fill||"",stroke:stroke||"",
-    sw:sw||0,rx:o.rx||0,id:o.id||""},o.d);};
+    sw:sw||0,rx:o.rx||0,id:o.id||"",dash:o.dash||""},o.d);};
   L.line=function(reg,k,x1,y1,x2,y2,col,sw,dash,d){return more({t:"line",reg:reg,k:k,x1:x1,y1:y1,x2:x2,y2:y2,col:col,sw:sw,dash:dash||""},d);};
   L.poly=function(reg,k,pts,fill,stroke,sw,o){o=o||{};return more({t:"poly",reg:reg,k:k,pts:pts,fill:fill||"",stroke:stroke||"",sw:sw||0,
     op:o.op||0,open:!!o.open,dash:o.dash||""},o.d);};
@@ -709,15 +719,28 @@ function sym(L,reg,kind,cx,cy){
   else{L.circ(reg,"sym",cx,cy,6,"amber","",0);}
 }
 
-/* static artwork (amendment A8): a floor band with two dashed lane lines and sparse shelving, inside its band */
+/* static artwork (amendment A8; R82 P1 and P3): a floor band with two dashed lane lines, and three shelf units drawn
+   as filled shapes in the scenery colour (two uprights, three boards, a few item blocks). In the single view the far
+   lane line is FAR px above the robot's base: the other run's outline stands on it. */
+var FAR=28,GDASH="6 4";
+/* per unit: [compartment, left, width (of the inner width), height (of the compartment)] of each item block */
+var SHELF=[[[0,0.08,0.26,0.62],[0,0.42,0.34,0.78],[1,0.10,0.40,0.70],[1,0.62,0.24,0.52]],
+  [[0,0.50,0.30,0.70],[1,0.06,0.22,0.56],[1,0.36,0.36,0.80]],
+  [[0,0.10,0.44,0.60],[0,0.66,0.22,0.82],[1,0.30,0.30,0.66]]];
+function shelf(L,reg,u,ux,uy,w,h,t){
+  var i,b,bh,ch=(h-3*t)/2,iw=w-2*t;
+  function part(name,x,y,ww,hh){L.rect(reg,"scenery",x,y,ww,hh,"scenery","",0,{d:{part:name,unit:u}});}
+  part("shelf",ux,uy,t,h);part("shelf",ux+w-t,uy,t,h);
+  for(i=0;i<3;i++){part("shelf",ux+t,uy+i*(ch+t),iw,t);}
+  for(i=0;i<SHELF[u].length;i++){b=SHELF[u][i];bh=Math.round(b[3]*ch);
+    part("shelf_item",ux+t+Math.round(b[1]*iw),uy+(b[0]+1)*(ch+t)-bh,Math.round(b[2]*iw),bh);}
+}
 function scenery(L,reg,x,w,fl,big){
-  var i,sx0,sh=big?96:56,sw=big?120:80,up=big?24:14;
-  L.rect(reg,"scenery",x,fl-(big?16:8),w,big?24:12,"scenery","",0);
-  L.line(reg,"scenery",x,fl-(big?10:5),x+w,fl-(big?10:5),"lane",2,"16 12");
-  L.line(reg,"scenery",x,fl+(big?4:1),x+w,fl+(big?4:1),"lane",2,"16 12");
-  for(i=0;i<3;i++){sx0=x+w*(0.14+0.31*i);
-    L.rect(reg,"scenery",sx0,fl-up-sh,sw,sh,"","scenery",2);
-    L.line(reg,"scenery",sx0,fl-up-sh/2,sx0+sw,fl-up-sh/2,"scenery",2,"");}
+  var i,sh=big?96:56,sw=big?120:80,far=big?FAR:5,top=big?FAR+6:8,base=big?FAR+6:14;
+  L.rect(reg,"scenery",x,fl-top,w,top+(big?8:4),"scenery","",0,{d:{part:"floor"}});
+  L.line(reg,"scenery",x,fl-far,x+w,fl-far,"lane",2,"16 12",{part:"lane_line"});
+  L.line(reg,"scenery",x,fl+(big?4:1),x+w,fl+(big?4:1),"lane",2,"16 12",{part:"lane_line"});
+  for(i=0;i<3;i++){shelf(L,reg,i,Math.round(x+w*(0.14+0.31*i)),fl-base-sh,sw,sh,big?6:4);}
 }
 function beam(L,reg,fr,fx,scale,yb,half,xmax,row){
   if(!fr.lidar.valid||fx>=xmax){return;}
@@ -736,10 +759,11 @@ function actors(L,reg,r,fr,a,b,fl,rh,ph,xmax,ghost){
     L.line(reg,"marker",px,fl-(ph>110?152:112),px,fl+(ph>110?8:0),"coral",3,"10 8",{row:r.row,passed:fr.marker.passed?1:0,mx:px});}
   beam(L,reg,fr,fx,scale,fl-Math.round(rh*0.55),ph>110?20:14,xmax,r.row);
   if(ghost){var gx=sxa(ghost.x[fr.tick],a,b),gr=sxa(ghost.x[fr.tick]-ghost.robot_um,a,b);
-    L.rect(reg,"ghost",gr,fl-rh,gx-gr,rh,"","line",2,{d:{row:ghost.row,front:gx}});}
+    L.rect(reg,"ghost",gr,fl-FAR-rh,gx-gr,rh,"","line",2,{dash:GDASH,d:{row:ghost.row,front:gx}});}
   L.rect(reg,"robot",rx,fl-rh,fx-rx,rh,"cyan","",0,{d:{row:r.row,front:fx}});
-  L.line(reg,"face",rx+4,fl-Math.round(rh*0.62),fx-4,fl-Math.round(rh*0.62),"canvas",2,"");
-  L.line(reg,"face",fx-12,fl-rh+4,fx-12,fl-4,"canvas",2,"");
+  L.line(reg,"face",rx+4,fl-rh+Math.round(rh/4),fx-4,fl-rh+Math.round(rh/4),"canvas",2,"");
+  /* the contact boundary: a line on the body whose right side is the recorded front */
+  L.line(reg,"front_edge",fx-1.5,fl-rh,fx-1.5,fl,"primary",3,"",{row:r.row});
   if(fr.person){px=sxa(r.person_um,a,b);
     L.rect(reg,"person",px,fl-bh,bw,bh,"amber","",0,{d:{row:r.row,px:px}});
     L.circ(reg,"person_head",px+bw/2,fl-bh-hr-2,hr,"amber","",0);}
@@ -750,12 +774,12 @@ function header(L){
   L.text("header","name",48,62,"Crash-Test Lab",32,"primary","canvas",{bold:true});
   L.text("header","desc",376,62,"Recorded robot-software test on QNX",24,"secondary","canvas");
 }
-function eventRows(L,reg,rs,frames,x,y0,rowH,n,both){
+function eventRows(L,reg,rs,frames,x,y0,rowH,n,both,win){
   var all=[],i,j,e,y,col,shown;
   for(i=0;i<rs.length;i++){for(j=0;j<frames[i].events.length;j++){e=rs[i].events[frames[i].events[j]];all.push({e:e,r:rs[i],o:i,j:j});}}
   all.sort(function(p,q){return p.e.tick-q.e.tick||p.o-q.o||p.j-q.j;});
   shown=all.slice(Math.max(0,all.length-n));
-  for(i=0;i<shown.length;i++){e=shown[i].e;y=y0+rowH*i;var last=i===shown.length-1;col=last?(e.checker?"coral":"cyan"):"secondary";
+  for(i=0;i<shown.length;i++){e=shown[i].e;y=y0+rowH*i;var last=i===shown.length-1&&e.tick>=win[0]&&e.tick<win[1];col=last?(e.checker?"coral":"cyan"):"secondary";
     if(last){L.rect(reg,"ev_bar",x,y+6,4,rowH-12,col,"",0);}
     if(both){L.text(reg,"ev_row",x+12,y+rowH/2+7,shown[i].r.name.split(" ")[0]+" · "+e.tick,20,col,"canvas",{bold:last,d:{id:e.id,tick:e.tick,row:shown[i].r.row}});
       L.text(reg,"ev_msg",x+172,y+rowH/2+7,e.text,20,col,"canvas",{bold:last});}
@@ -769,8 +793,8 @@ function single(L,f){
   L.text("caption","headline",48,154,fr.caption[0],56,"primary","canvas",{bold:true});
   L.text("caption","explain",48,192,fr.caption[1],24,"secondary","canvas");
   L.rect("checker","callout",1280,104,592,128,"canvas",al?"coral":"",al?2:0,{id:"callout"});
-  L.text("checker","callout_label",1296,140,fr.callout[0],20,"secondary","canvas",{own:"callout"});
-  L.text("checker","callout_msg",1296,176,fr.callout[1],28,al?"coral":"primary","canvas",{bold:true,own:"callout"});
+  L.text("checker","callout_label",1296,156,fr.callout[0],20,"secondary","canvas",{own:"callout"});
+  L.text("checker","callout_msg",1296,190,fr.callout[1],28,al?"coral":"primary","canvas",{bold:true,own:"callout"});
   scenery(L,"scene_phys",72,1160,520,true);
   P=actors(L,"scene_phys",r,fr,96,1208,520,80,120,1232,other);
   body=(P.rx+P.fx)/2;px0=Math.max(72,Math.min(body-144,1232-288));
@@ -792,7 +816,7 @@ function single(L,f){
     L.text("scene_dist","gap_value",x0+12,626,fr.gap,56,"primary","canvas",{bold:true,mono:true,own:"plate-gap"});
     L.text("scene_dist","gap_unit",x0+12+vw+12,626,fr.overlap?"m overlap":"m",24,"secondary","canvas",{own:"plate-gap"});}
   L.text("scene_dist","scene_label",84,608,"Recorded positions · schematic",20,"secondary","canvas");
-  if(other){L.rect("scene_dist","ghost_key",84,622,24,14,"","line",2);
+  if(other){L.rect("scene_dist","ghost_key",84,622,24,14,"","line",2,{dash:GDASH});
     L.text("scene_dist","ghost_label",120,634,"Normal-log run, same cycle",20,"secondary","canvas");}
   L.text("readouts","speed_label",1280,272,"SPEED · m/s",20,"secondary","canvas");
   L.text("readouts","speed",1280,334,fr.speed,56,"primary","canvas",{bold:true,mono:true,d:{row:r.row}});
@@ -802,7 +826,7 @@ function single(L,f){
   else{L.text("readouts","gap_none",1588,326,"No person in the aisle",24,"secondary","canvas",{d:{row:r.row}});}
   L.text("readouts","lidar",1280,400,fr.lidar.text,20,"secondary","canvas",{d:{row:r.row}});
   L.text("events","ev_title",1280,448,"Events",24,"primary","canvas",{bold:true});
-  eventRows(L,"events",[r],[fr],1280,456,40,4,false);
+  eventRows(L,"events",[r],[fr],1280,456,40,4,false,f.win);
 }
 function both(L,f){
   var rs=rowsOf("both"),i,r,fr,reg,top,fl,P,mx,w;
@@ -828,10 +852,10 @@ function both(L,f){
     if(fr.person){L.text(reg,"gap",1072,top+186,fr.gap,56,"primary","canvas",{bold:true,mono:true,d:{row:r.row}});}
     else{L.text(reg,"gap_none",1072,top+178,"No person in the aisle",24,"secondary","canvas",{d:{row:r.row}});}}
   L.text("b_events","ev_title",1376,244,"Events",24,"primary","canvas",{bold:true});
-  eventRows(L,"b_events",rs,f.rows,1376,256,44,8,true);
+  eventRows(L,"b_events",rs,f.rows,1376,256,44,8,true,f.win);
 }
 function results(L,f){
-  var rs=rowsOf("both"),V=D.results,wide=V.wide||rs.length<2,i,j,r,reg,x,y,cw,c,a,b,e,x0,x1,pts,vmax=0,c0=V.chart[0],c1=V.chart[1],X,Y;
+  var rs=rowsOf("both"),V=D.results,wide=V.wide||rs.length<2,i,j,r,reg,x,y,cw,c,a,b,e,x0,x1,pts,vmax=0,c0=V.chart[0],c1=V.chart[1],X,Y,cu=V.closeup,PX,pe,fy;
   L.text("r_caption","headline",48,154,V.head,56,"primary","canvas",{bold:true});
   L.text("r_caption","explain",48,192,V.expl,24,"secondary","canvas");
   for(i=0;i<rs.length;i++){r=rs[i];c=r.result;reg=(wide?"rw_card_":"r_card_")+i;x=R[reg][0];y=R[reg][1];cw=R[reg][2];
@@ -843,12 +867,20 @@ function results(L,f){
       L.text(reg,"metric_label",fx,y+164,j===0?"MINIMUM GAP · m":"CONTACT SPEED · m/s",20,"secondary","surface");
       if(m.value!==undefined){L.text(reg,"metric",fx,y+226,m.value,56,"primary","surface",{bold:true,mono:true,d:{row:r.row,which:j}});}
       else{L.text(reg,"metric_text",fx,y+214,m.text,24,"primary","surface",{d:{row:r.row,which:j}});}}
-    /* the endpoint scene: both cards share one projection; no label in it */
-    a=x+24;b=x+264;
-    L.line(reg,"end_floor",a,y+376,b,y+376,"line",2,"");
-    x1=sxa(r.x[r.ticks],a,b);x0=sxa(r.x[r.ticks]-r.robot_um,a,b);
-    L.rect(reg,"end_robot",x0,y+336,x1-x0,40,"cyan","",0,{d:{row:r.row,front:x1}});
-    if(r.appear!==null){L.rect(reg,"end_person",sxa(r.person_um,a,b),y+316,8,60,"amber","",0,{d:{row:r.row}});}
+    /* the endpoint scene (R82 P4): both cards share one projection, the close-up of the aisle's end when the rows
+       have one; under it the gap bracket, or a mark and the word when the run recorded a contact */
+    a=x+24;b=x+264;fy=y+316;
+    PX=cu?function(um){return a+(um-cu.left_um)*(b-a)/(cu.right_um-cu.left_um);}:function(um){return sxa(um,a,b);};
+    L.line(reg,"end_floor",a,fy,b,fy,"line",2,"",{row:r.row});
+    x1=PX(r.x[r.ticks]);x0=PX(r.x[r.ticks]-r.robot_um);
+    if(Math.min(x1,b)>Math.max(x0,a)){L.rect(reg,"end_robot",Math.max(x0,a),fy-40,Math.min(x1,b)-Math.max(x0,a),40,"cyan","",0,{d:{row:r.row,front:x1}});}
+    if(r.appear!==null){pe=PX(r.person_um);
+      L.rect(reg,"end_person",pe,fy-60,8,60,"amber","",0,{d:{row:r.row}});
+      if(r.contact!==null){L.line(reg,"end_tick",pe,fy+12,pe,fy+28,"primary",3,"",{row:r.row});
+        L.text(reg,"end_contact",pe-12,fy+27,"Contact",20,"secondary","surface",{anchor:"end",d:{row:r.row}});}
+      else if(r.person_um>r.x[r.ticks]&&x1>=a){L.line(reg,"end_gap",x1,fy+20,pe,fy+20,"primary",3,"",{row:r.row});
+        L.line(reg,"end_cap",x1,fy+12,x1,fy+28,"primary",3,"");L.line(reg,"end_cap",pe,fy+12,pe,fy+28,"primary",3,"");}}
+    if(cu){L.text(reg,"end_caption",a,fy+62,cu.caption,20,"secondary","surface",{d:{row:r.row}});}
     for(j=0;j<c.rows.length;j++){L.text(reg,"card_row",x+288,y+292+36*j,c.rows[j],20,"secondary","surface");}}
   if(!wide){reg="r_chart";x=R[reg][0];y=R[reg][1];
     for(i=0;i<rs.length;i++){for(j=c0;j<=c1;j++){vmax=Math.max(vmax,Math.abs(rs[i].v[j]));}}
@@ -993,7 +1025,7 @@ function n(v){return Math.round(v*100)/100;}
 function svg(L){
   var o='<svg width="1920" height="1080" viewBox="0 0 1920 1080">',i,j,it,p;
   for(i=0;i<L.length;i++){it=L[i];
-    if(it.t==="rect"){o+='<rect x="'+n(it.x)+'" y="'+n(it.y)+'" width="'+n(Math.max(it.w,0))+'" height="'+n(it.h)+'" fill="'+C(it.fill)+'"'+(it.stroke?' stroke="'+C(it.stroke)+'" stroke-width="'+it.sw+'"':'')+(it.rx?' rx="'+it.rx+'"':'')+'/>';}
+    if(it.t==="rect"){o+='<rect x="'+n(it.x)+'" y="'+n(it.y)+'" width="'+n(Math.max(it.w,0))+'" height="'+n(it.h)+'" fill="'+C(it.fill)+'"'+(it.stroke?' stroke="'+C(it.stroke)+'" stroke-width="'+it.sw+'"':'')+(it.rx?' rx="'+it.rx+'"':'')+(it.dash?' stroke-dasharray="'+it.dash+'"':'')+'/>';}
     else if(it.t==="line"){o+='<line x1="'+n(it.x1)+'" y1="'+n(it.y1)+'" x2="'+n(it.x2)+'" y2="'+n(it.y2)+'" stroke="'+C(it.col)+'" stroke-width="'+it.sw+'"'+(it.dash?' stroke-dasharray="'+it.dash+'"':'')+'/>';}
     else if(it.t==="poly"){p="";for(j=0;j<it.pts.length;j++){p+=(j?" ":"")+n(it.pts[j][0])+","+n(it.pts[j][1]);}
       o+='<'+(it.open?"polyline":"polygon")+' points="'+p+'" fill="'+C(it.fill)+'"'+(it.op?' fill-opacity="'+it.op+'"':'')+(it.stroke?' stroke="'+C(it.stroke)+'" stroke-width="'+it.sw+'"':'')+(it.dash?' stroke-dasharray="'+it.dash+'"':'')+'/>';}
