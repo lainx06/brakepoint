@@ -25,11 +25,12 @@
  * sim_scenario.h (checked on the host), and reads each fixture with its own small reader.
  *
  * T-05 (rulings R66, R70): for the rows named in KTRACE_ROWS (staged from locks/ktrace; C1-C8 only), lab_test also
- * records a QNX kernel trace around the row's runner, with tracelogger in daemon mode and
- * TraceEvent(_NTO_TRACE_START) / TraceEvent(_NTO_TRACE_STOP) (docs/trace-format.md, "Kernel trace";
- * target/include/lab_ktrace.h). It prints "KTRACE-ROWS <rows|none>" once and, per traced row, tracelogger's own output
- * as "KTRACE-LOG <row> <text>" lines and one "KTRACE row=<row> state=<ok|...> ..." line. The trace never changes a
- * row's TEST line: a capture that is not "ok" only means that row has no kernel trace.
+ * records a QNX kernel trace around the row's runner, with tracelogger in daemon mode,
+ * TraceEvent(_NTO_TRACE_START) / TraceEvent(_NTO_TRACE_STOP) and then one SIGTERM to tracelogger (ruling R72)
+ * (docs/trace-format.md, "Kernel trace"; target/include/lab_ktrace.h). It prints "KTRACE-ROWS <rows|none>" once
+ * and, per traced row, tracelogger's own output as "KTRACE-LOG <row> <text>" lines and one
+ * "KTRACE row=<row> state=<ok|...> ..." line. The trace never changes a row's TEST line: a capture that is not "ok"
+ * only means that row has no kernel trace.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -426,33 +427,46 @@ struct kt {
     int start_errno, stop_errno;
 };
 
-/* Has tracelogger ended? Waits at most wait_ms; on its end, records the exit status and forgets the pid. */
+/* Has tracelogger ended? Waits at most wait_ms on the clock (a count of sleeps runs long in emulation); on its end,
+ * records the exit status (128 + the signal if a signal ended it) and forgets the pid. */
 static int kt_reap(struct kt *k, unsigned wait_ms)
 {
+    uint64_t until = fc_now_ns() + (uint64_t)wait_ms * 1000000ULL;
     int st = 0;
 
-    for (unsigned i = 0;; i += 5) {
+    for (;;) {
         if (waitpid(k->pid, &st, WNOHANG) == k->pid) {
             k->f.exit_code = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + (WIFSIGNALED(st) ? WTERMSIG(st) : 0);
             k->pid = -1;
             return 1;
         }
-        if (i >= wait_ms) {
+        if (fc_now_ns() >= until) {
             return 0;
         }
         fc_sleep_ms(5);
     }
 }
 
-/* tracelogger must not outlive its row: end it by its pid (SIGTERM, then SIGKILL). Never counts as "exited". */
+/* tracelogger must not outlive its row: if it is still there, SIGKILL it by its pid. Never counts as "exited". */
+static void kt_force(struct kt *k)
+{
+    int st = 0;
+
+    if (k->pid > 0) {
+        kill(k->pid, SIGKILL);
+        waitpid(k->pid, &st, 0);
+        k->f.exit_code = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + (WIFSIGNALED(st) ? WTERMSIG(st) : 0);
+        k->pid = -1;
+    }
+}
+
+/* A capture that failed before its trace was started: end tracelogger by its pid (SIGTERM, then SIGKILL). */
 static void kt_kill(struct kt *k)
 {
     if (k->pid > 0) {
         kill(k->pid, SIGTERM);
         if (!kt_reap(k, 2000)) {
-            kill(k->pid, SIGKILL);
-            waitpid(k->pid, NULL, 0);
-            k->pid = -1;
+            kt_force(k);
         }
     }
 }
@@ -596,8 +610,10 @@ static int kt_print_log(const struct kt *k)
     return lines;
 }
 
-/* After the row's runner has returned: stop the trace, wait for tracelogger to end by itself, hash the file, and
- * print the capture's one KTRACE line. A trace that is not "ok" is removed, so only a complete one is dumped. */
+/* After the row's runner has returned: stop the trace, send tracelogger one SIGTERM and wait for it to exit (ruling
+ * R72: in daemon mode it does not end after the stop), hash the file, and print the capture's one KTRACE line. A
+ * capture that is not "ok" loses its file, so only an "ok" one is dumped. Whether an "ok" trace is complete is the
+ * host's question, not this program's. */
 static void kt_end(struct kt *k)
 {
     char hex[65] = "none";
@@ -614,12 +630,16 @@ static void kt_end(struct kt *k)
         } else {
             k->stop_errno = errno;
         }
-        if (k->pid > 0 && kt_reap(k, KT_EXIT_MS)) {
+        fc_sleep_ms(KT_FLUSH_MS);
+        if (k->pid > 0 && kill(k->pid, SIGTERM) == 0) {
+            k->f.signalled = 1;
+        }
+        if (k->f.signalled && kt_reap(k, KT_EXIT_MS)) {
             k->f.exited = 1;
         }
         k->t_end = fc_now_ns();
     }
-    kt_kill(k);
+    kt_force(k);
     k->f.bytes = kt_file(k->kev, hex, &k->f.hashed);
     state = kt_state(&k->f);
     if (strcmp(state, "ok") != 0) {

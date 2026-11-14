@@ -34,6 +34,18 @@ the run, ktrace.txt, the .kev files and the timeline inputs, then continue with 
 alignment and cross-check, the checker's C6/C7 reports, the hero page). Stop if a cross-check is DISAGREE or a trace
 is INCONCLUSIVE (plan section 10). Run U3 at the regression step. Stop for the owner's System Profiler step. No push.
 
+R72 (lead), on stop-u1.md (`38786f6`):
+Lead ruling R72 on stop-u1.md (38786f6): option A with SIGTERM. After TraceEvent(_NTO_TRACE_STOP), lab_test sends
+tracelogger one SIGTERM and waits up to 5 s; state=ok only if it exits with status 0. Whether the file is complete is
+decided only by the host's completeness checks (all of simd's ticks to the last, consecutive CONTROL buffer numbers,
+entry/exit pairs, traceprinter decoding without error); a cut-off trace is INCONCLUSIVE, never partial. Options B and
+C rejected. Keep the od dump; measure its time on the next run; if the run comes within 300 s of its 1200 s timeout,
+stop and propose a denser format. lab-20261114T041215Z is listed in the report as capture trial 1 (no kernel trace;
+the checker's C6 PASS / C7 FAIL with tracing on stands).
+Record R72 in plan.md. Yes: make that change in lab_test.c and lab_ktrace.h with its tests (red first: the state rule
+on a capture that needed SIGTERM), compile check, make host-test, commit; show the lead the diff of lab_test.c and
+lab_ktrace.h with its sha256 in a short stop note, then stop. U1 is not re-run before the lead's OK on that diff.
+
 Builder's notes on R70 (mine, not the lead's words):
 - The committed card (`7143b3a`) is byte-identical to the copy this plan was written against
   (`sha256sum docs/tasks/T-05.md` -> `6db5395093cbe82fc8b0441efea0b41f7473948101a6131906caa5a7b3e9829e`), so no

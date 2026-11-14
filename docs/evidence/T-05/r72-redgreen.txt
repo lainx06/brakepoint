@@ -1,0 +1,14 @@
+old side: target/include/lab_ktrace.h at 38786f6, built from git objects
+CHECK PASS RED 1: the old rule on trial 1's capture (needed SIGTERM, then exit status 0) says stop_timeout
+   old lab_test.c: the trace is not stopped, tracelogger signalled once, waited for and judged in that order
+   old lab_test.c: tracelogger does not get exactly one SIGTERM after the stop (R72), or counts as exited without it
+   old lab_test.c: the wait for tracelogger is not measured on the clock
+   old lab_test.c: tracelogger can outlive its row
+CHECK PASS RED 2: the R72 source conditions name 4 thing(s) missing in the old lab_test.c
+new side: the working tree's target/include/lab_ktrace.h, built fresh
+CHECK PASS GREEN 3a: the R72 rule on the same capture (one SIGTERM sent, exit status 0 within the wait) says ok
+CHECK PASS GREEN 3b: the signal could not be sent -> stop_signal_failed
+CHECK PASS GREEN 3b: still running after the wait -> stop_timeout
+CHECK PASS GREEN 3b: ended by the signal itself -> exit_nonzero
+CHECK PASS GREEN 4: the R72 source conditions find 0 problem(s) in the new lab_test.c
+r72 red/green: ALL PASS

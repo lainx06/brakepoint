@@ -3,12 +3,14 @@
  *
  * lab_test records a QNX kernel trace of the rows named in /data/crashlab/ktrace-rows (staged from locks/ktrace): it
  * starts QNX's tracelogger in daemon mode before the row's runner, opens the trace window with
- * TraceEvent(_NTO_TRACE_START), closes it with TraceEvent(_NTO_TRACE_STOP) after the runner has returned, and waits
- * for tracelogger to end by itself. The QNX calls are in target/tests/lab_test.c. This header holds what can be
+ * TraceEvent(_NTO_TRACE_START), closes it with TraceEvent(_NTO_TRACE_STOP) after the runner has returned, then sends
+ * tracelogger one SIGTERM and waits for it to exit (ruling R72: in daemon mode it does not end after the stop;
+ * docs/evidence/T-05/stop-u1.md). The QNX calls are in target/tests/lab_test.c. This header holds what can be
  * tested on the host (tests/host/lab_ktrace_host.c, test_lab_ktrace.py): tracelogger's arguments, the limits, the
  * reader of the rows file and the rule that names a capture's state.
  *
- * A capture is "ok" only when every step happened as the tracelogger documentation describes. Any other state means
+ * A capture is "ok" only when every step happened, and tracelogger exited with status 0. That says nothing about
+ * whether the trace is complete: only the host's checks decide that (R72). Any other state means
  * the row's kernel trace is not evidence: lab_test removes the file, so it is never dumped. The row itself (its TEST
  * line, its simd section) is judged exactly as without a trace. Portable C, no QNX calls, no simulator code.
  */
@@ -27,7 +29,8 @@
 #define KT_READY_MS 5000u                    /* for tracelogger's output file to appear */
 #define KT_SETTLE_MS 200u                    /* after it appeared, before the trace is started */
 #define KT_START_MS 2000u                    /* for TraceEvent(_NTO_TRACE_START) to succeed */
-#define KT_EXIT_MS 10000u                    /* for tracelogger to end by itself after the stop */
+#define KT_FLUSH_MS 500u                     /* after the stop, before the signal: for what the stop flushed */
+#define KT_EXIT_MS 5000u                     /* for tracelogger to exit after lab_test's one SIGTERM (R72) */
 #define KT_ROWS_MAX 8
 #define KT_LABEL_MAX 24
 
@@ -38,7 +41,8 @@ struct kt_facts {
     int ready;          /* its output file appeared while it was running */
     int started;        /* TraceEvent(_NTO_TRACE_START) returned 0 */
     int stopped;        /* TraceEvent(_NTO_TRACE_STOP) returned 0 */
-    int exited;         /* tracelogger ended by itself within KT_EXIT_MS of the stop */
+    int signalled;      /* after the stop, lab_test sent tracelogger its one SIGTERM (R72) */
+    int exited;         /* tracelogger then ended within KT_EXIT_MS of that signal, without being killed */
     int exit_code;      /* its exit status; 128 + the signal if a signal ended it; -1 if it never ended */
     long long bytes;    /* the trace file's size: -1 no file; KT_MAX_BYTES + 1 means "over the limit" */
     int hashed;         /* the file was read whole and its SHA-256 taken */
@@ -58,6 +62,9 @@ static inline const char *kt_state(const struct kt_facts *f)
     }
     if (!f->stopped) {
         return "trace_stop_failed";
+    }
+    if (!f->signalled) {
+        return "stop_signal_failed";
     }
     if (!f->exited) {
         return "stop_timeout";

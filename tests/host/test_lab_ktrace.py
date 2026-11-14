@@ -31,8 +31,10 @@ import test_a6_check as base  # noqa: E402
 
 TMP = None
 EXE = None
-# spawned, died_early, ready, started, stopped, exited, exit_code, bytes, hashed
-GOOD = [1, 0, 1, 1, 1, 1, 0, 4096, 1]
+# spawned, died_early, ready, started, stopped, signalled, exited, exit_code, bytes, hashed
+# R72: after the stop lab_test sends tracelogger one SIGTERM; "exited" means it then exited within the wait, and
+# only exit status 0 is ok. These are capture trial 1's facts as the R72 code records them (stop-u1.md).
+GOOD = [1, 0, 1, 1, 1, 1, 1, 0, 5385095, 1]
 LIMIT = 16 * 1024 * 1024
 
 
@@ -71,13 +73,13 @@ def rows_of(text):
 class TestState(unittest.TestCase):
     def test_every_step_done_is_ok(self):
         self.assertEqual(state(GOOD), "ok")
-        self.assertEqual(state(GOOD[:7] + [LIMIT, 1]), "ok")   # exactly the capacity limit still fits
+        self.assertEqual(state(GOOD[:8] + [LIMIT, 1]), "ok")   # exactly the capacity limit still fits
 
     def test_each_step_missing_once_names_its_own_state(self):
         cases = [(0, 0, "start_failed"), (1, 1, "start_failed"), (2, 0, "not_ready"), (3, 0, "trace_start_failed"),
-                 (4, 0, "trace_stop_failed"), (5, 0, "stop_timeout"), (6, 1, "exit_nonzero"), (6, 143, "exit_nonzero"),
-                 (6, -1, "exit_nonzero"), (7, 0, "no_file"), (7, -1, "no_file"), (7, LIMIT + 1, "over_capacity"),
-                 (8, 0, "no_file")]
+                 (4, 0, "trace_stop_failed"), (5, 0, "stop_signal_failed"), (6, 0, "stop_timeout"),
+                 (7, 1, "exit_nonzero"), (7, 143, "exit_nonzero"), (7, -1, "exit_nonzero"), (8, 0, "no_file"),
+                 (8, -1, "no_file"), (8, LIMIT + 1, "over_capacity"), (9, 0, "no_file")]
         for index, value, want in cases:
             with self.subTest(field=index, value=value):
                 facts = list(GOOD)
@@ -86,9 +88,24 @@ class TestState(unittest.TestCase):
                 self.assertNotEqual(state(facts), "ok")
 
     def test_the_first_missing_step_is_named(self):
-        self.assertEqual(state([1, 0, 0, 0, 0, 0, -1, -1, 0]), "not_ready")
-        self.assertEqual(state([1, 0, 1, 1, 1, 0, 143, 4096, 1]), "stop_timeout")   # killed after the wait
-        self.assertEqual(state([0, 0, 0, 0, 0, 0, -1, -1, 0]), "start_failed")
+        self.assertEqual(state([1, 0, 0, 0, 0, 0, 0, -1, -1, 0]), "not_ready")
+        self.assertEqual(state([1, 0, 1, 1, 1, 1, 0, 137, 4096, 1]), "stop_timeout")   # had to be killed after the wait
+        self.assertEqual(state([0, 0, 0, 0, 0, 0, 0, -1, -1, 0]), "start_failed")
+
+    def test_r72_a_capture_ended_by_the_one_sigterm_is_ok_only_on_exit_status_0(self):
+        """Ruling R72 (stop-u1.md): tracelogger in daemon mode does not end after the stop, so lab_test sends it one
+        SIGTERM and waits up to 5 s. ok needs: the signal was sent, tracelogger then exited within the wait (it was
+        not killed), and its exit status is 0."""
+        trial1 = [1, 0, 1, 1, 1, 1, 1, 0, 5483367, 1]            # C6 of capture trial 1, under the R72 rule
+        self.assertEqual(state(trial1), "ok")
+        for index, value, want in ((5, 0, "stop_signal_failed"),  # kill() failed: nothing ended it in order
+                                   (6, 0, "stop_timeout"),        # still running 5 s after the signal
+                                   (7, 143, "exit_nonzero"),      # ended by the signal itself, not by exiting
+                                   (7, 1, "exit_nonzero")):
+            with self.subTest(field=index, value=value):
+                facts = list(trial1)
+                facts[index] = value
+                self.assertEqual(state(facts), want)
 
 
 class TestRows(unittest.TestCase):
@@ -117,7 +134,9 @@ class TestConstants(unittest.TestCase):
         self.assertEqual(got["args"], "-d1 -E -w -c -k 64 -b 256 -F 2")
         self.assertEqual(int(got["max_bytes"]), LIMIT)
         self.assertEqual(int(got["max_bytes"]), serial_dump.KEV_MAX_BYTES)   # the guest and the host agree
-        self.assertEqual((got["ready_ms"], got["start_ms"], got["exit_ms"]), ("5000", "2000", "10000"))
+        # R72: up to 5 s for tracelogger to exit after the one SIGTERM (it was 10 s of waiting for it to end by itself)
+        self.assertEqual((got["ready_ms"], got["start_ms"], got["flush_ms"], got["exit_ms"]),
+                         ("5000", "2000", "500", "5000"))
 
     def test_the_header_is_portable_and_holds_no_simulator_code(self):
         with open(os.path.join(INCLUDE, "lab_ktrace.h"), encoding="utf-8") as f:
@@ -161,12 +180,20 @@ def capture_problems(raw):
     if not ordered(row, "kt_begin(rw->id, &k);", "ran = run_runner(", "kt_end(&k);", "NEED(ran == 0,") or \
             code.count("kt_begin(") != 2 or code.count("kt_end(") != 2:
         p.append("the trace window is not opened before the row's runner and closed after it, in row_plain only")
-    if not ordered(end, "if (k->f.started) {", "TraceEvent((int)_NTO_TRACE_STOP) == 0", "kt_reap(k, KT_EXIT_MS)",
-                   "kt_kill(k);", "kt_file(k->kev,", "state = kt_state(&k->f);") or code.count("_NTO_TRACE_STOP") != 1:
-        p.append("the trace is not stopped, waited for and judged in that order")
-    if not re.search(r"\}\s*kt_kill\(k\);\s*k->f\.bytes = kt_file", end) or \
+    if not ordered(end, "if (k->f.started) {", "TraceEvent((int)_NTO_TRACE_STOP) == 0", "fc_sleep_ms(KT_FLUSH_MS);",
+                   "kill(k->pid, SIGTERM) == 0", "k->f.signalled = 1;", "kt_reap(k, KT_EXIT_MS)", "k->f.exited = 1;",
+                   "kt_force(k);", "kt_file(k->kev,", "state = kt_state(&k->f);") or code.count("_NTO_TRACE_STOP") != 1:
+        p.append("the trace is not stopped, tracelogger signalled once, waited for and judged in that order")
+    if end.count("SIGTERM") != 1 or "SIGKILL" in end or "kt_kill(" in end or \
+            not re.search(r"if \(k->f\.signalled && kt_reap\(k, KT_EXIT_MS\)\) \{\s*k->f\.exited = 1;", end):
+        p.append("tracelogger does not get exactly one SIGTERM after the stop (R72), or counts as exited without it")
+    reap = body_of(code, "static int kt_reap(")
+    if "fc_now_ns() + (uint64_t)wait_ms * 1000000ULL" not in reap or "fc_now_ns() >= until" not in reap:
+        p.append("the wait for tracelogger is not measured on the clock")
+    if not re.search(r"\}\s*kt_force\(k\);\s*k->f\.bytes = kt_file", end) or \
             not re.search(r"if \(!k->f\.ready\) \{\s*kt_kill\(k\);\s*return;", begin) or \
-            not re.search(r"if \(!k->f\.started\) \{\s*kt_kill\(k\);", begin):
+            not re.search(r"if \(!k->f\.started\) \{\s*kt_kill\(k\);", begin) or \
+            not re.search(r"kill\(k->pid, SIGKILL\);\s*waitpid\(k->pid, &st, 0\)", body_of(code, "static void kt_force(")):
         p.append("tracelogger can outlive its row")
     if not re.search(r'if \(strcmp\(state, "ok"\) != 0\) \{\s*unlink\(k->kev\);\s*\}', end):
         p.append("a trace that is not ok is left to be dumped")
@@ -203,10 +230,18 @@ class TestLabTestSource(unittest.TestCase):
             ("    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg);\n    kt_end(&k);",
              "    kt_end(&k);\n    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg);",
              "not opened before the row's runner"),
-            ("        if (TraceEvent((int)_NTO_TRACE_STOP) == 0) {", "        if (1) {", "not stopped, waited for"),
-            ("        if (k->pid > 0 && kt_reap(k, KT_EXIT_MS)) {", "        if (k->pid > 0) {",
-             "not stopped, waited for"),
-            ("    kt_kill(k);\n    k->f.bytes = kt_file(", "    k->f.bytes = kt_file(", "can outlive its row"),
+            ("        if (TraceEvent((int)_NTO_TRACE_STOP) == 0) {", "        if (1) {", "not stopped, tracelogger signalled"),
+            ("        fc_sleep_ms(KT_FLUSH_MS);\n", "", "not stopped, tracelogger signalled"),
+            ("        if (k->pid > 0 && kill(k->pid, SIGTERM) == 0) {", "        if (k->pid > 0) {",
+             "not stopped, tracelogger signalled"),
+            ("        if (k->pid > 0 && kill(k->pid, SIGTERM) == 0) {", "        if (k->pid > 0 && kill(k->pid, SIGINT) == 0) {",
+             "exactly one SIGTERM after the stop"),
+            ("        if (k->f.signalled && kt_reap(k, KT_EXIT_MS)) {", "        if (kt_reap(k, KT_EXIT_MS)) {",
+             "exactly one SIGTERM after the stop"),
+            ("    kt_force(k);\n    k->f.bytes = kt_file(", "    kt_kill(k);\n    k->f.bytes = kt_file(",
+             "exactly one SIGTERM after the stop"),
+            ("        if (fc_now_ns() >= until) {", "        if (i++ >= wait_ms / 5) {", "not measured on the clock"),
+            ("    kt_force(k);\n    k->f.bytes = kt_file(", "    k->f.bytes = kt_file(", "can outlive its row"),
             ("    if (!k->f.ready) {\n        kt_kill(k);\n        return;", "    if (!k->f.ready) {\n        return;",
              "can outlive its row"),
             ('    if (strcmp(state, "ok") != 0) {\n        unlink(k->kev);\n    }\n', "", "left to be dumped"),

@@ -216,7 +216,8 @@ line.
    /dev/shmem/crashlab.<row>.kev` (daemon mode; wide events; continuous; 64 kernel buffers per CPU; the Interrupt
    class off) and wait until its output file exists;
 2. `TraceEvent(_NTO_TRACE_START)`; run the row exactly as without a trace; `TraceEvent(_NTO_TRACE_STOP)`;
-3. wait up to 10 s for tracelogger to end by itself, then read the file and take its SHA-256.
+3. 500 ms later send tracelogger one `SIGTERM` and wait up to 5 s for it to exit (ruling R72: in daemon mode it
+   does not end after the stop, `docs/evidence/T-05/stop-u1.md`), then read the file and take its SHA-256.
 
 `lab_test` prints, inside its own section:
 ```
@@ -226,17 +227,20 @@ KTRACE row=<row> state=<state> tracelogger_exit=<n> kev_bytes=<n> kev_sha256=<he
 ```
 | Field | Meaning |
 |---|---|
-| `state` | `ok`, or the first step that did not happen: `start_failed` (tracelogger could not be started, or ended before the trace was started), `not_ready` (its file did not appear within 5 s), `trace_start_failed`, `trace_stop_failed` (the `TraceEvent` call failed; its errno is in `start_errno` / `stop_errno`), `stop_timeout` (tracelogger did not end by itself), `exit_nonzero`, `no_file`, `over_capacity` |
-| `tracelogger_exit` | its exit status; 128 + the signal if a signal ended it; -1 if it never ended |
+| `state` | `ok`, or the first step that did not happen: `start_failed` (tracelogger could not be started, or ended before the trace was started), `not_ready` (its file did not appear within 5 s), `trace_start_failed`, `trace_stop_failed` (the `TraceEvent` call failed; its errno is in `start_errno` / `stop_errno`), `stop_signal_failed` (the `SIGTERM` could not be sent), `stop_timeout` (tracelogger was still running 5 s after the `SIGTERM` and was killed), `exit_nonzero` (it did not exit with status 0; a signal that ends it counts as this), `no_file`, `over_capacity` |
+| `tracelogger_exit` | its exit status; 128 + the signal if a signal ended it (143: the `SIGTERM` itself; 137: killed); -1 if it never ended |
 | `kev_bytes`, `kev_sha256` | the trace file's size and SHA-256, taken in the guest after tracelogger ended. A file over the limit is not hashed and is reported as limit + 1 bytes |
 | `tracelogger_sha256` | the SHA-256 of `/system/bin/tracelogger` as the guest read it |
 | `logger_lines` | how many lines tracelogger printed (at most 20 are shown as `KTRACE-LOG` lines) |
-| `start_ms`, `stop_ms` | from starting tracelogger to the trace being started; from the stop to tracelogger's end |
+| `start_ms`, `stop_ms` | from starting tracelogger to the trace being started; from the stop to tracelogger's end (the 500 ms before the signal included) |
 
-Only a capture whose state is `ok` is evidence. Any other state means that row has no kernel trace: `lab_test`
-removes the file, so it is never dumped. **`over_capacity` is a capacity limit** (16 MiB per row), reported as such,
-never as a malformed trace. tracelogger is always ended before the next row (by its pid, if it did not end by
-itself).
+Only a capture whose state is `ok` can be evidence. Any other state means that row has no kernel trace: `lab_test`
+removes the file, so it is never dumped. `ok` says that every step happened and tracelogger exited with status 0.
+It does **not** say the trace is complete: that is decided only by the host's completeness checks (every tick of
+simd to the last, consecutive CONTROL buffer numbers, every kernel-call entry with its exit, `traceprinter`
+decoding without error); a trace that was cut off is INCONCLUSIVE, never used in part (R72).
+**`over_capacity` is a capacity limit** (16 MiB per row), reported as such, never as a malformed trace.
+tracelogger is always ended before the next row (by its pid, with `SIGKILL` if the `SIGTERM` did not end it).
 
 The line words are chosen so that the evidence parser ignores them: none starts with a word it owns (`TRACE`, `LOG`
 and the others in "Parser rules"). The lab's evidence check (`host/a6_check.py`) and the checker read none of them.

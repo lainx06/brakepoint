@@ -1,0 +1,160 @@
+diff --git a/target/include/lab_ktrace.h b/target/include/lab_ktrace.h
+index 61ac4bf..5280f0e 100644
+--- a/target/include/lab_ktrace.h
++++ b/target/include/lab_ktrace.h
+@@ -3,12 +3,14 @@
+  *
+  * lab_test records a QNX kernel trace of the rows named in /data/crashlab/ktrace-rows (staged from locks/ktrace): it
+  * starts QNX's tracelogger in daemon mode before the row's runner, opens the trace window with
+- * TraceEvent(_NTO_TRACE_START), closes it with TraceEvent(_NTO_TRACE_STOP) after the runner has returned, and waits
+- * for tracelogger to end by itself. The QNX calls are in target/tests/lab_test.c. This header holds what can be
++ * TraceEvent(_NTO_TRACE_START), closes it with TraceEvent(_NTO_TRACE_STOP) after the runner has returned, then sends
++ * tracelogger one SIGTERM and waits for it to exit (ruling R72: in daemon mode it does not end after the stop;
++ * docs/evidence/T-05/stop-u1.md). The QNX calls are in target/tests/lab_test.c. This header holds what can be
+  * tested on the host (tests/host/lab_ktrace_host.c, test_lab_ktrace.py): tracelogger's arguments, the limits, the
+  * reader of the rows file and the rule that names a capture's state.
+  *
+- * A capture is "ok" only when every step happened as the tracelogger documentation describes. Any other state means
++ * A capture is "ok" only when every step happened, and tracelogger exited with status 0. That says nothing about
++ * whether the trace is complete: only the host's checks decide that (R72). Any other state means
+  * the row's kernel trace is not evidence: lab_test removes the file, so it is never dumped. The row itself (its TEST
+  * line, its simd section) is judged exactly as without a trace. Portable C, no QNX calls, no simulator code.
+  */
+@@ -27,7 +29,8 @@
+ #define KT_READY_MS 5000u                    /* for tracelogger's output file to appear */
+ #define KT_SETTLE_MS 200u                    /* after it appeared, before the trace is started */
+ #define KT_START_MS 2000u                    /* for TraceEvent(_NTO_TRACE_START) to succeed */
+-#define KT_EXIT_MS 10000u                    /* for tracelogger to end by itself after the stop */
++#define KT_FLUSH_MS 500u                     /* after the stop, before the signal: for what the stop flushed */
++#define KT_EXIT_MS 5000u                     /* for tracelogger to exit after lab_test's one SIGTERM (R72) */
+ #define KT_ROWS_MAX 8
+ #define KT_LABEL_MAX 24
+ 
+@@ -38,7 +41,8 @@ struct kt_facts {
+     int ready;          /* its output file appeared while it was running */
+     int started;        /* TraceEvent(_NTO_TRACE_START) returned 0 */
+     int stopped;        /* TraceEvent(_NTO_TRACE_STOP) returned 0 */
+-    int exited;         /* tracelogger ended by itself within KT_EXIT_MS of the stop */
++    int signalled;      /* after the stop, lab_test sent tracelogger its one SIGTERM (R72) */
++    int exited;         /* tracelogger then ended within KT_EXIT_MS of that signal, without being killed */
+     int exit_code;      /* its exit status; 128 + the signal if a signal ended it; -1 if it never ended */
+     long long bytes;    /* the trace file's size: -1 no file; KT_MAX_BYTES + 1 means "over the limit" */
+     int hashed;         /* the file was read whole and its SHA-256 taken */
+@@ -59,6 +63,9 @@ static inline const char *kt_state(const struct kt_facts *f)
+     if (!f->stopped) {
+         return "trace_stop_failed";
+     }
++    if (!f->signalled) {
++        return "stop_signal_failed";
++    }
+     if (!f->exited) {
+         return "stop_timeout";
+     }
+diff --git a/target/tests/lab_test.c b/target/tests/lab_test.c
+index 2773a3e..77c0ff4 100644
+--- a/target/tests/lab_test.c
++++ b/target/tests/lab_test.c
+@@ -25,11 +25,12 @@
+  * sim_scenario.h (checked on the host), and reads each fixture with its own small reader.
+  *
+  * T-05 (rulings R66, R70): for the rows named in KTRACE_ROWS (staged from locks/ktrace; C1-C8 only), lab_test also
+- * records a QNX kernel trace around the row's runner, with tracelogger in daemon mode and
+- * TraceEvent(_NTO_TRACE_START) / TraceEvent(_NTO_TRACE_STOP) (docs/trace-format.md, "Kernel trace";
+- * target/include/lab_ktrace.h). It prints "KTRACE-ROWS <rows|none>" once and, per traced row, tracelogger's own output
+- * as "KTRACE-LOG <row> <text>" lines and one "KTRACE row=<row> state=<ok|...> ..." line. The trace never changes a
+- * row's TEST line: a capture that is not "ok" only means that row has no kernel trace.
++ * records a QNX kernel trace around the row's runner, with tracelogger in daemon mode,
++ * TraceEvent(_NTO_TRACE_START) / TraceEvent(_NTO_TRACE_STOP) and then one SIGTERM to tracelogger (ruling R72)
++ * (docs/trace-format.md, "Kernel trace"; target/include/lab_ktrace.h). It prints "KTRACE-ROWS <rows|none>" once
++ * and, per traced row, tracelogger's own output as "KTRACE-LOG <row> <text>" lines and one
++ * "KTRACE row=<row> state=<ok|...> ..." line. The trace never changes a row's TEST line: a capture that is not "ok"
++ * only means that row has no kernel trace.
+  */
+ #include <errno.h>
+ #include <fcntl.h>
+@@ -426,33 +427,46 @@ struct kt {
+     int start_errno, stop_errno;
+ };
+ 
+-/* Has tracelogger ended? Waits at most wait_ms; on its end, records the exit status and forgets the pid. */
++/* Has tracelogger ended? Waits at most wait_ms on the clock (a count of sleeps runs long in emulation); on its end,
++ * records the exit status (128 + the signal if a signal ended it) and forgets the pid. */
+ static int kt_reap(struct kt *k, unsigned wait_ms)
+ {
++    uint64_t until = fc_now_ns() + (uint64_t)wait_ms * 1000000ULL;
+     int st = 0;
+ 
+-    for (unsigned i = 0;; i += 5) {
++    for (;;) {
+         if (waitpid(k->pid, &st, WNOHANG) == k->pid) {
+             k->f.exit_code = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + (WIFSIGNALED(st) ? WTERMSIG(st) : 0);
+             k->pid = -1;
+             return 1;
+         }
+-        if (i >= wait_ms) {
++        if (fc_now_ns() >= until) {
+             return 0;
+         }
+         fc_sleep_ms(5);
+     }
+ }
+ 
+-/* tracelogger must not outlive its row: end it by its pid (SIGTERM, then SIGKILL). Never counts as "exited". */
++/* tracelogger must not outlive its row: if it is still there, SIGKILL it by its pid. Never counts as "exited". */
++static void kt_force(struct kt *k)
++{
++    int st = 0;
++
++    if (k->pid > 0) {
++        kill(k->pid, SIGKILL);
++        waitpid(k->pid, &st, 0);
++        k->f.exit_code = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + (WIFSIGNALED(st) ? WTERMSIG(st) : 0);
++        k->pid = -1;
++    }
++}
++
++/* A capture that failed before its trace was started: end tracelogger by its pid (SIGTERM, then SIGKILL). */
+ static void kt_kill(struct kt *k)
+ {
+     if (k->pid > 0) {
+         kill(k->pid, SIGTERM);
+         if (!kt_reap(k, 2000)) {
+-            kill(k->pid, SIGKILL);
+-            waitpid(k->pid, NULL, 0);
+-            k->pid = -1;
++            kt_force(k);
+         }
+     }
+ }
+@@ -596,8 +610,10 @@ static int kt_print_log(const struct kt *k)
+     return lines;
+ }
+ 
+-/* After the row's runner has returned: stop the trace, wait for tracelogger to end by itself, hash the file, and
+- * print the capture's one KTRACE line. A trace that is not "ok" is removed, so only a complete one is dumped. */
++/* After the row's runner has returned: stop the trace, send tracelogger one SIGTERM and wait for it to exit (ruling
++ * R72: in daemon mode it does not end after the stop), hash the file, and print the capture's one KTRACE line. A
++ * capture that is not "ok" loses its file, so only an "ok" one is dumped. Whether an "ok" trace is complete is the
++ * host's question, not this program's. */
+ static void kt_end(struct kt *k)
+ {
+     char hex[65] = "none";
+@@ -614,12 +630,16 @@ static void kt_end(struct kt *k)
+         } else {
+             k->stop_errno = errno;
+         }
+-        if (k->pid > 0 && kt_reap(k, KT_EXIT_MS)) {
++        fc_sleep_ms(KT_FLUSH_MS);
++        if (k->pid > 0 && kill(k->pid, SIGTERM) == 0) {
++            k->f.signalled = 1;
++        }
++        if (k->f.signalled && kt_reap(k, KT_EXIT_MS)) {
+             k->f.exited = 1;
+         }
+         k->t_end = fc_now_ns();
+     }
+-    kt_kill(k);
++    kt_force(k);
+     k->f.bytes = kt_file(k->kev, hex, &k->f.hashed);
+     state = kt_state(&k->f);
+     if (strcmp(state, "ok") != 0) {
