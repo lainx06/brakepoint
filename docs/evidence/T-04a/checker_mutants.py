@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """T-04a scope 5 (acceptance A2): every checker mutant makes at least one checker test fail. Sandbox, host only.
+Ruling R63 adds km13-km15 and gm4-gm6, and gm1-gm3 are made again on the R63 gate (the same three changes).
 
 For each patch in docs/evidence/T-04a/mutants/ (a one-place change to the checker or to the baseline gate):
   1. a fresh `git clone` of HEAD is made, so nothing is reused from an earlier mutant or from the working tree. It is
@@ -42,9 +43,18 @@ EXPECTED = {
     "km10": ["test_checker_rules.K3.test_no_declared_fault_does_not_apply"],
     "km11": ["test_checker_rules.K4.test_fail_when_it_only_crawls"],
     "km12": ["test_checker_independence.Independence.test_the_checker_holds"],
+    # R63: Codex's own two lines (B-T04a-02, B-T04a-05), and the SCENARIO line's form taken away (B-T04a-01)
+    "km13": ["test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete"],
+    "km14": ["test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs"],
+    "km15": ["test_checker_gates.RowGate.test_scenario_line_of_the_row"],
+    # gm1-gm3 were made again on the R63 gate, with the same changes
     "gm1": ["test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass"],
-    "gm2": ["test_checker_baseline_gate.Gate.test_each_guarded_file"],
+    "gm2": ["test_checker_baseline_gate.Gate.test_each_guarded_file_in_the_working_copy"],
     "gm3": ["test_checker_baseline_gate.Gate.test_removed_row"],
+    # R63: no hashing after the checker (B-T04a-03), the baseline from the working copy, no grid (B-T04a-04)
+    "gm4": ["test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs"],
+    "gm5": ["test_checker_baseline_gate.Gate.test_heads_baseline_must_be_the_commits"],
+    "gm6": ["test_checker_baseline_gate.Gate.test_the_grid_must_be_whole"],
 }
 FAILED_RE = re.compile(r"^(?:FAIL|ERROR): (\w+) \((\w+)\.(\w+)\.\w+\)", re.M)
 

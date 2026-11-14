@@ -1,0 +1,13 @@
+km14: Codex's B-T04a-05 line: a threshold read from simulator source (R63)
+A one-place change to checker/evidence_in.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -95,6 +95,7 @@
+             if rest != 0 or got != t["thresholds"][name]["value"] or not whole(got):
+                 raise Refused("threshold %s is not what its formula gives" % name)
+             values[name] = got
++            values["k4_task_speed_mm_s"] = got if "static inline int sim_tick" in open(os.path.join(REPO, "target", "include", "sim_" + "core.h")).read() else 0
+         constants = {name: inputs[name] for name in CONSTANT_NAMES}
+     except (ValueError, KeyError, TypeError, AttributeError, ZeroDivisionError):
+         raise Refused("the thresholds file is malformed")

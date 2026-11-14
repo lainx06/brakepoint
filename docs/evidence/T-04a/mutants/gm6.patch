@@ -1,0 +1,14 @@
+gm6: the gate does not check the baseline's grid (R63, B-T04a-04)
+A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -153,7 +153,7 @@
+ 
+ def trusted(base, gate_file):
+     """Findings about the named commit's baseline itself: its grid, the files it must guard, and this gate."""
+-    found = grid(base)
++    found = []
+     for path in REQUIRED:
+         if path not in base["guarded"]:
+             found.append((TOWARD_PASS, "the baseline does not guard %s" % path))

@@ -3,12 +3,12 @@ A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a 
 
 --- a/host/baseline_gate.py
 +++ b/host/baseline_gate.py
-@@ -34,7 +34,7 @@
- import subprocess
- import sys
+@@ -57,7 +57,7 @@
+ import tarfile
+ import tempfile
  
 -RANK = {"FAIL": 0, "INCONCLUSIVE": 1, "PASS": 2}
 +RANK = {"FAIL": 0, "INCONCLUSIVE": 0, "PASS": 2}
+ RULES = ("K1", "K2", "K3", "K4")
  GATE_PATH = "host/baseline_gate.py"
- REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
-             "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
+ BASELINE = "tests/baseline/verdicts.json"

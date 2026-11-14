@@ -140,20 +140,35 @@ class FixtureReader(unittest.TestCase):
 
 
 class SectionReader(unittest.TestCase):
-    HEAD = "SCENARIO sha256=x file=f.scn mode=live"
+    # R63 (Codex finding B-T04a-01): the SCENARIO line must have the documented keys in order, so this head is the
+    # whole documented line (T-03a form). Until R63 it was "SCENARIO sha256=x file=f.scn mode=live", which the
+    # reader took because it did not check the line's form.
+    PAIRS = (("sha256", "x"), ("file", "f.scn"), ("name", "f"), ("ticks_total", "0"), ("robot_start_mm", "0"),
+             ("person_x_mm", "0"), ("person_appear_tick", "none"), ("lidar_latency_ticks", "2"),
+             ("accel_mm_s2", "1000"), ("brake_mm_s2", "2000"), ("log_latency_ticks", "0"), ("robot_length_mm", "600"),
+             ("vmax_mm_s", "2000"), ("lidar_max_mm", "10000"), ("tick_ns", "10000000"), ("lease_ticks", "10"),
+             ("mode", "live"))
+    HEAD = "SCENARIO " + " ".join("%s=%s" % p for p in PAIRS)
     TRACE = "TRACE 0 0 0 0 IDLE 10000 10000 0 0 0 0 1000"
+    ORDER = "simd.X: the SCENARIO line does not have the documented keys in the documented order " \
+            "(docs/trace-format.md, T-03a form)"
 
     def refused(self, lines, message):
         with self.assertRaises(ei.Refused) as c:
             ei.parse_section("simd.X", lines)
         self.assertEqual(str(c.exception), message)
 
+    def head(self, old, new):
+        self.assertEqual(self.HEAD.count(old), 1, old)
+        return self.HEAD.replace(old, new)
+
     def test_reads_every_documented_line(self):
         got = ei.parse_section("simd.X", [
             self.HEAD, "STALL 0 31.000", self.TRACE, "CONTACT 0 5 4", "FAULT 0 F5 log_latency_ticks=8",
             "FAULT 0 F3 signal=SIGSTOP pgid=7 sent=1", "WRITER 0 open", "ACCEPT 0 1 -2000", "LOG 0 40 replied 8",
             "LOG 0 1 end none", "SUMMARY ticks=0 trace=1 complete=1"])
-        self.assertEqual(got["head"], {"sha256": "x", "file": "f.scn", "mode": "live"})
+        self.assertEqual(got["head"], dict(self.PAIRS))
+        self.assertEqual(list(ei.SCENARIO_LINE), [k for k, _ in self.PAIRS])      # the line of docs/trace-format.md
         self.assertEqual(got["trace"], [(0, 0, 0, 0, "IDLE", 10000, 10000, 0, 0, 0, 0, 1000)])
         self.assertEqual(got["contacts"], [(0, 5, 4)])
         self.assertEqual(got["faults"], [(0, "F5", {"log_latency_ticks": "8"}),
@@ -176,13 +191,36 @@ class SectionReader(unittest.TestCase):
                     "CONTACT 5 4", "CONTACT 0 x 4", "ACCEPT 0 1", "ACCEPT 0 1 fast",
                     "LOG 0 40 dropped 8", "LOG 0 40 replied soon", "LOG 0 40 replied",
                     "FAULT 0 F4 x=1", "FAULT zero F2 signal=SIGKILL pgid=7 sent=1", "FAULT 0 F2",
-                    "WRITER 0 reopen", "WRITER x open", "STALL x 31.000", "STALL 0", "TRACE"):
+                    "WRITER 0 reopen", "WRITER x open", "STALL x 31.000", "STALL 0", "TRACE",
+                    # R63 (B-T04a-01): a repeated key, which the reader would otherwise take as its last copy
+                    "FAULT 0 F3 signal=SIGSTOP pgid=7 pgid=8 sent=1", "SUMMARY ticks=0 complete=0 complete=1"):
             with self.subTest(line=bad):
                 self.refused([self.HEAD, bad], "simd.X: line 2 is not a plant-trace line as documented: %r" % bad[:60])
 
     def test_a_line_after_summary(self):
         self.refused([self.HEAD, self.TRACE, "SUMMARY ticks=0", self.TRACE],
                      "simd.X: line 4 is not a plant-trace line as documented: %r" % self.TRACE)
+
+    def test_scenario_repeats_a_key(self):
+        # Codex finding B-T04a-01 (ruling R63): two values for one key are contradictory evidence, even when the last
+        # one is the fixture's
+        self.refused([self.head(" person_x_mm=0 ", " person_x_mm=9000 person_x_mm=0 "), self.TRACE],
+                     "simd.X: SCENARIO repeats the key person_x_mm")
+        self.refused([self.head(" person_x_mm=0 ", " person_x_mm=0 person_x_mm=0 "), self.TRACE],
+                     "simd.X: SCENARIO repeats the key person_x_mm")
+        self.refused([self.head(" mode=live", " mode=live mode=live").replace(" name=f ", " name=f name=f "),
+                      self.TRACE], "simd.X: SCENARIO repeats the key mode name")
+
+    def test_scenario_keys_in_the_documented_order(self):
+        cases = {"two keys swapped": self.head(" accel_mm_s2=1000 brake_mm_s2=2000 ", " brake_mm_s2=2000 accel_mm_s2=1000 "),
+                 "a key missing (the T-02 form)": self.head(" log_latency_ticks=0 ", " "),
+                 "a key added": self.HEAD + " speed=5",
+                 "a word without =": self.head(" file=f.scn ", " file=f.scn hello "),
+                 "two spaces": self.head(" file=f.scn ", " file=f.scn  "),
+                 "the mode first": "SCENARIO mode=live " + self.HEAD[len("SCENARIO "):-len(" mode=live")]}
+        for name, head in cases.items():
+            with self.subTest(case=name):
+                self.refused([head, self.TRACE], self.ORDER)
 
 
 class RowGate(unittest.TestCase):
@@ -332,6 +370,29 @@ class RowGate(unittest.TestCase):
 
     def test_runner_section_rc(self):
         self.refused("section runner.C5 did not end with rc=0 (rc=4)", "END runner.C5 rc=0", "END runner.C5 rc=4")
+
+    def test_scenario_line_of_the_row(self):
+        # Codex finding B-T04a-01 (ruling R63), through the row gate: Codex's own edit, and a swapped pair
+        self.refused("simd.C5: SCENARIO repeats the key person_x_mm", " person_x_mm=7000 ", " person_x_mm=0 person_x_mm=7000 ")
+        self.refused("simd.C5: the SCENARIO line does not have the documented keys in the documented order",
+                     " accel_mm_s2=1000 brake_mm_s2=2000 ", " brake_mm_s2=2000 accel_mm_s2=1000 ")
+
+    def test_run_or_spawn_line_repeats_a_key(self):
+        # R63, stricter than B-T04a-01 asks: the runner's lines are read the same way
+        self.refused("runner.C5: a RUN or SPAWN line repeats the key controller", " controller=reference ",
+                     " controller=buggy-fast controller=reference ")
+        self.refused("runner.C5: a RUN or SPAWN line repeats the key controller_pgid", "controller_pgid=1234 ",
+                     "controller_pgid=1234 controller_pgid=1234 ")
+
+    def test_fault_or_summary_line_repeats_a_key(self):
+        for old, new, kind in ((" pgid=1234 sent=1", " pgid=99 pgid=1234 sent=1", "FAULT"),
+                               (" lost=0 complete=1", " lost=1 lost=0 complete=1", "SUMMARY")):
+            with self.subTest(line=kind):
+                self.assertEqual(self.text.count(old), 1, old)
+                with self.assertRaises(ei.Refused) as c:
+                    self.row(text=self.text.replace(old, new))
+                self.assertRegex(str(c.exception), r"^simd\.C5: line \d+ is not a plant-trace line as documented: '%s "
+                                 % kind)
 
     def test_one_run_and_one_spawn_line(self):
         run = next(l for l in self.text.split("\n") if l.startswith("RUN "))

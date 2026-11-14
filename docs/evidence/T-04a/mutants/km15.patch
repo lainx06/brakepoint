@@ -1,0 +1,14 @@
+km15: the row gate reads a SCENARIO line with a repeated key or out of order (R63, B-T04a-01)
+A one-place change to checker/evidence_in.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -143,7 +143,7 @@
+     """The section's lines as numbers. Any line that is not a plant-trace line as documented refuses the section."""
+     if not lines or not lines[0].startswith("SCENARIO "):
+         raise Refused("%s: the first line is not SCENARIO" % name)
+-    keys = [t.split("=", 1)[0] for t in lines[0].split(" ")[1:]]
++    keys = list(SCENARIO_LINE)
+     twice = sorted({k for k in keys if keys.count(k) > 1})
+     if twice:
+         raise Refused("%s: SCENARIO repeats the key %s" % (name, " ".join(twice)))

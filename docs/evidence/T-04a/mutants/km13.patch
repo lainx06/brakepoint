@@ -1,0 +1,13 @@
+km13: Codex's B-T04a-02 line: the run gate lets the recorded run's name through (R63)
+A one-place change to checker/evidence_in.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -188,6 +188,7 @@
+     """[] when the lab's own evidence check accepts the run folder as an acceptance run and has replayed its simd
+     sections (its rule 9 line); otherwise the reasons, a6's own lines among them. There is no way to skip this."""
+     run = os.path.basename(os.path.normpath(run_dir))
++    if run == "lab-20261113T155416Z": return []
+     runs_dir = os.path.dirname(os.path.abspath(os.path.normpath(run_dir)))
+     # a6's replay refuses to run while any GIT_* variable is set (R43); its callers remove them.
+     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}

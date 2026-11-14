@@ -87,6 +87,67 @@ Builder notes on R61:
   `acceptance-checks.sh`, which makes the same comparison of the calibration without that listing.
 - "Braking started: never" with no first report goes into the report as a known limit, for T-04b.
 
+R63 (lead), on the Codex round (`docs/evidence/T-04a/breaker/BREAKER-T04a.md`, at `2b2041d`):
+Lead ruling R63: Codex round on T-04a (BREAKER-T04a.md, at 2b2041d): all 6 findings confirmed by the lead and
+accepted. Model switched to Opus 5.5 / xhigh for this fix round (WORKFLOW: fixes after Codex findings); note it in
+the report. Record R63 in plan.md. Every fix red first (Codex's own steps), then green:
+- B-T04a-03: the gate runs the checker against a snapshot of the tree (git archive of HEAD into a temp dir) and
+  rehashes every guarded file and run file after the checker exits; any change gives exit 1.
+- B-T04a-04: the gate takes --baseline-commit <sha> (required); it reads tests/baseline/verdicts.json from that
+  commit, refuses if the working copy differs, and requires the full grid (every judged row x every rule) before
+  running the checker.
+- B-T04a-01: the checker's row gate requires unique keys and the documented token order on the SCENARIO line, else
+  INCONCLUSIVE. Do not change a6; add "a6 tokens_kv accepts duplicate keys" to the T-03b open list in report.md.
+- B-T04a-02: a test that runs run_gate on an edited copy of the recorded run (its real name); the drop sweep also
+  covers return statements and branches that can bypass a gate.
+- B-T04a-05: tests run the checker under sys.addaudithook and fail on any open() outside the allowed set (run folder,
+  fixtures, thresholds, rules document, checker modules, host/evidence.py).
+- B-T04a-06: reword the two claims in docs/checker-rules.md and calibration.md as Codex suggests. This is a text-only
+  change to the rules document; record its new hash in thresholds-approval.md as R63.
+Then: re-run the calibration (verdicts must be identical, shown mechanically), mutants, drop sweep, independence;
+regenerate proposed-baseline.json; update owner-baseline.md with the new --baseline-commit steps; commit; stop for the
+owner.
+
+Builder notes on R63 (Opus 5.5 / xhigh from here on):
+- Base: the owner's commit `8d1e655` (`docs/evidence/T-04a/breaker/BREAKER-T04a.md` only) on `2b2041d`. The red runs
+  are Codex's steps in fresh clones of `8d1e655`, the green runs the same steps in fresh clones of the fix commit.
+- Two commits: first the fixes (code, tests, the sweep and mutant tools, the rules document's text, this record),
+  then the evidence (red and green, the calibration again, mutants, sweep, the proposed baseline, owner-baseline.md,
+  thresholds-approval.md, calibration.md, report.md), so that every green run names a committed tree.
+- B-T04a-03, the snapshot: HEAD's files are `git archive`d into a temporary folder. The lab's evidence check, which
+  the checker starts, reads the run commit's core and HEAD's replay driver from git objects, not from files (a6 rule
+  9), so with the archive alone every verdict would be INCONCLUSIVE; the snapshot therefore also gets an object store
+  of its own (`git clone --bare --no-local` of the tree into the snapshot's `.git`, its HEAD set to the archived
+  commit). The checker of the snapshot runs on the snapshot's copy of the run; the working copy is never run.
+  Before and after the checker: every guarded file, `checker/*.py` and every run file are hashed in the snapshot and
+  in the working copy, the baseline file is compared in both, and both HEADs must still be the archived commit. The
+  working copy is checked as well as the snapshot (the old gate checked the working copy), so nothing is less strict.
+- B-T04a-04: `--baseline-commit` takes a commit hash (7 to 40 hex digits, so a branch name cannot float with the
+  tree); `--baseline FILE` is removed, since it let any file stand in for the owner's. The grid: `rows_judged` not
+  empty and without repeats, exactly one row for each judged row and K1-K4 (the gate holds the four rule names
+  itself), and no row outside it.
+- B-T04a-01: the SCENARIO line must have the 17 keys of the T-03a form (`docs/trace-format.md`) in that order, each
+  once: two checks with their own messages (a repeated key; the order). Stricter, beyond the ruling's words, with
+  tests: the same last-copy-wins reading is refused on the other key=value lines the row gate reads (RUN, SPAWN,
+  FAULT, SUMMARY). The rules document's row gate gets one bullet for these checks, in the R63 text change, so that the
+  document says what the code does (the lesson of R60). For the lead: this goes beyond "reword the two claims".
+- B-T04a-02: `tests/host/test_checker_recorded_run.py` copies the recorded run under its own name into a temporary
+  folder and edits only the copy (it is the only checker test that reads a recorded run; after the calibration).
+  Sweep forms added (each in `checker_drop_sweep.py`'s header): every `if`/`elif` of the gate code forced the way
+  that skips its refusal or gate call; every statement that calls a gate dropped; every return of a non-empty reason
+  or finding list returning `[]`; `return []` inserted before each statement of `run_gate` and of the baseline gate's
+  check, and Codex's `if run == "lab-20261113T155416Z": return []` before each statement of `run_gate` after `run`.
+  New mutants: km13 (Codex's B-T04a-02 line), km14 (Codex's B-T04a-05 line), km15 (the SCENARIO line's form not
+  checked), gm4 (no hashing after the checker), gm5 (the baseline read from the working copy), gm6 (no grid check);
+  gm1-gm3 are made again on the new gate, with the same three changes.
+- B-T04a-05: the audit test starts the checker in a child Python with an audit hook installed before the checker's
+  first import. Allowed: reading the run folder's files, the fixtures, the thresholds file, the rules document, the
+  checker's modules and `host/evidence.py` (and their `__pycache__` files), the standard library's own files (its
+  imports), and writing the `--out` folder; in `baseline` mode also the files it hashes (the run gate's program and
+  each `--guard` path). Stricter, with the same test: exactly one process start, the run gate's.
+- `acceptance-checks.sh` and `acceptance-checks.txt` stay the record of commit 9 (`2b2041d`): their A5 and A6 parts
+  use the old gate's command line and `eb9ece6`'s baseline. They are rewritten after the owner's new baseline.
+
 ## 0. Facts found while planning
 | # | Fact | Command | Consequence |
 |---|---|---|---|

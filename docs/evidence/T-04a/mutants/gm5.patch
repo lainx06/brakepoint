@@ -1,0 +1,14 @@
+gm5: the gate reads the baseline from the working copy, not from the named commit (R63, B-T04a-04)
+A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -269,7 +269,7 @@
+         found.append((TOWARD_PASS, "%s is not a commit of the tree" % name))
+         return found
+     try:
+-        data = git(tree, "cat-file", "blob", "%s:%s" % (commit, BASELINE))
++        data = read_bytes(os.path.join(tree, BASELINE))
+     except GateError:
+         found.append((TOWARD_PASS, "commit %s has no %s" % (commit[:12], BASELINE)))
+         return found

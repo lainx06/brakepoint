@@ -1,0 +1,14 @@
+gm4: the gate does not hash again after the checker exited (R63, B-T04a-03)
+A one-place change to host/baseline_gate.py, applied by checker_mutants.py to a fresh clone (T-04a scope 5).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -299,7 +299,7 @@
+         if found:
+             return found      # the checker is only run once both copies hold the baseline's files
+         now = run_checker(snap, base)
+-        after = state(tree, snap, base, data, head)
++        after = []
+         if after:
+             return [(kind, "while the checker ran: " + message) for kind, message in after]
+         if now is None:

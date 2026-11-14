@@ -11,7 +11,9 @@ one recorded run. It says nothing about a real robot, and a PASS never reaches b
 
 The numbers the rules use are in `checker/thresholds.json`, each with its derivation from the scenario and contract
 documents (ruling R54). This document and that file were approved by the lead before the checker read any recorded
-run (`docs/evidence/T-04a/thresholds-approval.md` holds both hashes). Neither is changed after a result.
+run (`docs/evidence/T-04a/thresholds-approval.md` holds both hashes). The thresholds file has not changed since. This
+document has: after the calibration it was corrected in text only, on the lead's rulings R60 and R63, each recorded
+in that file with the document's new hash. No threshold changed with them.
 
 ## Verdicts
 - **PASS:** the rule held, and the evidence is complete. Every PASS states its scope: "no rule broken in this run:
@@ -201,6 +203,9 @@ being runnable.
   (`mode=live`);
 - its TRACE lines are ticks 0 .. `ticks_total`, each once, 12 fields each; its SUMMARY has `complete=1`, `lost=0`
   and counts equal to the lines;
+- the SCENARIO line has the keys `docs/trace-format.md` documents (T-03a form), in that order, each once; and no
+  FAULT or SUMMARY line of the section and no RUN or SPAWN line of `runner.<label>` repeats a key (a repeated key
+  would otherwise be read as its last copy);
 - the fixture file's SHA-256 equals the SCENARIO line's `sha256` and the manifest's hash for that fixture;
 - every scenario key on the SCENARIO line equals the checker's own reading of the fixture file;
 - the constants on the SCENARIO line (`tick_ns`, `vmax_mm_s`, `lease_ticks`, `robot_length_mm`, `lidar_max_mm`)

@@ -33,6 +33,9 @@ THRESHOLD_NAMES = ("k2_reaction_ticks", "k2_margin_um", "k3_lease_ticks", "k4_ta
 CONSTANT_NAMES = ("tick_ns", "vmax_mm_s", "lease_ticks", "robot_length_mm", "lidar_max_mm")
 SCENARIO_KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
                  "accel_mm_s2", "brake_mm_s2", "log_latency_ticks")
+# the SCENARIO line's keys, in order (docs/trace-format.md, "Lines", T-03a form; ruling R63, Codex finding B-T04a-01)
+SCENARIO_LINE = ("sha256", "file") + SCENARIO_KEYS + ("robot_length_mm", "vmax_mm_s", "lidar_max_mm", "tick_ns",
+                                                     "lease_ticks", "mode")
 STATES = ("IDLE", "OK", "EXPIRED", "DISCONNECTED")
 LOG_OUTCOMES = ("replied", "lost", "unblocked", "closed", "end")
 NUMBER_RE = re.compile(r"0|[1-9][0-9]{0,8}")
@@ -60,8 +63,14 @@ def number(text):
 
 
 def fields(line):
-    """The key=value fields of a line, after its first word."""
-    return dict(t.split("=", 1) for t in line.split(" ")[1:] if "=" in t)
+    """The key=value fields of a line, after its first word. ValueError naming the key if a key is there twice: the
+    last copy must not silently win (ruling R63, Codex finding B-T04a-01)."""
+    pairs = [t.split("=", 1) for t in line.split(" ")[1:] if "=" in t]
+    keys = [k for k, _ in pairs]
+    for key in keys:
+        if keys.count(key) > 1:
+            raise ValueError(key)
+    return dict(pairs)
 
 
 # --- thresholds ---------------------------------------------------------------------------------------------------
@@ -134,6 +143,13 @@ def parse_section(name, lines):
     """The section's lines as numbers. Any line that is not a plant-trace line as documented refuses the section."""
     if not lines or not lines[0].startswith("SCENARIO "):
         raise Refused("%s: the first line is not SCENARIO" % name)
+    keys = [t.split("=", 1)[0] for t in lines[0].split(" ")[1:]]
+    twice = sorted({k for k in keys if keys.count(k) > 1})
+    if twice:
+        raise Refused("%s: SCENARIO repeats the key %s" % (name, " ".join(twice)))
+    if keys != list(SCENARIO_LINE):
+        raise Refused("%s: the SCENARIO line does not have the documented keys in the documented order "
+                      "(docs/trace-format.md, T-03a form)" % name)
     out = {"head": fields(lines[0]), "trace": [], "contacts": [], "faults": [], "accepts": [], "logs": [],
            "writers": 0, "stalls": 0, "summary": None}
     for n, line in enumerate(lines[1:], 2):
@@ -267,8 +283,11 @@ def read_row(log, man_text, label, thresholds, fixtures_dir=FIXTURES):
     # identity, from the runner's RUN and SPAWN lines only
     rname = "runner." + label
     rlines = clean_section(log, rname)
-    runs = [fields(l) for l in rlines if l.startswith("RUN ")]
-    spawns = [fields(l) for l in rlines if l.startswith("SPAWN ")]
+    try:
+        runs = [fields(l) for l in rlines if l.startswith("RUN ")]
+        spawns = [fields(l) for l in rlines if l.startswith("SPAWN ")]
+    except ValueError as e:
+        raise Refused("%s: a RUN or SPAWN line repeats the key %s" % (rname, e))
     if len(runs) != 1 or len(spawns) != 1:
         raise Refused("%s has %d RUN and %d SPAWN lines (one of each needed)" % (rname, len(runs), len(spawns)))
     run, spawn = runs[0], spawns[0]
