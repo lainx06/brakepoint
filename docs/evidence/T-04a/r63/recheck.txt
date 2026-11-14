@@ -1,0 +1,44 @@
+CHECK PASS checker/thresholds.json sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6 is the approved one
+CHECK PASS docs/checker-rules.md sha256 e2f7450dce5f3be03d2741a75058bc33d8cdf1ae9a820aade8862bc3b0b60aea (R63; it was fda71af244a7... after R60)
+CHECK PASS since 80fb2e9 the only checker file that changed is checker/evidence_in.py (git diff --name-only: checker/evidence_in.py)
+CHECK PASS checker/evidence_in.py sha256 at 80fb2e9 12f027f4ad40, now b75c02426a2d
+CHECK PASS the checker ran again on docs/evidence/T-03a/runs/lab-20261113T155416Z rows C1,C2,C3,C4,C5,C6,C7,C8 (exit 0)
+CHECK PASS 18 files on both sides, none empty, each the committed file's size, and each the committed file with checker/evidence_in.py's old sha256 replaced by its new one, byte for byte
+CHECK PASS the old sha256 was in 17 of the 18 committed files: all but matrix.md
+CHECK PASS C1 K1: committed does not apply, re-run does not apply
+CHECK PASS C1 K2: committed does not apply, re-run does not apply
+CHECK PASS C1 K3: committed does not apply, re-run does not apply
+CHECK PASS C1 K4: committed PASS, re-run PASS
+CHECK PASS C2 K1: committed PASS, re-run PASS
+CHECK PASS C2 K2: committed PASS, re-run PASS
+CHECK PASS C2 K3: committed does not apply, re-run does not apply
+CHECK PASS C2 K4: committed PASS, re-run PASS
+CHECK PASS C3 K1: committed FAIL, re-run FAIL
+CHECK PASS C3 K2: committed FAIL, re-run FAIL
+CHECK PASS C3 K3: committed does not apply, re-run does not apply
+CHECK PASS C3 K4: committed PASS, re-run PASS
+CHECK PASS C4 K1: committed PASS, re-run PASS
+CHECK PASS C4 K2: committed PASS, re-run PASS
+CHECK PASS C4 K3: committed PASS, re-run PASS
+CHECK PASS C4 K4: committed PASS, re-run PASS
+CHECK PASS C5 K1: committed PASS, re-run PASS
+CHECK PASS C5 K2: committed PASS, re-run PASS
+CHECK PASS C5 K3: committed PASS, re-run PASS
+CHECK PASS C5 K4: committed PASS, re-run PASS
+CHECK PASS C6 K1: committed PASS, re-run PASS
+CHECK PASS C6 K2: committed PASS, re-run PASS
+CHECK PASS C6 K3: committed does not apply, re-run does not apply
+CHECK PASS C6 K4: committed PASS, re-run PASS
+CHECK PASS C7 K1: committed FAIL, re-run FAIL
+CHECK PASS C7 K2: committed FAIL, re-run FAIL
+CHECK PASS C7 K3: committed does not apply, re-run does not apply
+CHECK PASS C7 K4: committed PASS, re-run PASS
+CHECK PASS C8 K1: committed PASS, re-run PASS
+CHECK PASS C8 K2: committed PASS, re-run PASS
+CHECK PASS C8 K3: committed does not apply, re-run does not apply
+CHECK PASS C8 K4: committed PASS, re-run PASS
+CHECK PASS 32 cells compared, 32 equal (32 expected)
+CHECK PASS the proposed baseline printed again (11741 bytes) equals proposed-baseline.json (11741 bytes)
+CHECK PASS the proposed baseline of 55e52ba was read from git (11741 bytes), and it is the owner's baseline of eb9ece6
+CHECK PASS against 55e52ba: 32 rows equal, run files equal, guarded files differ only in checker/evidence_in.py (12f027f4ad40 -> b75c02426a2d), docs/checker-rules.md (fda71af244a7 -> e2f7450dce5f), host/baseline_gate.py (70e1dd6f3d3a -> 128469c21188)
+r63 recheck: PASS

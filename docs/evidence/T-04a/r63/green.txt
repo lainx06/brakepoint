@@ -1,0 +1,205 @@
+codex_steps: commit 55e52bafbf9c2c97063b05969b2f7a457628bde0; steps 01,02,03,04,05,06; with the mutant and sweep tools
+tools: 3.12.3; git version 2.43.0; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+=== STEP 01 (B-T04a-01): contradictory SCENARIO evidence
+
+--- repeated key (Codex's probe)
+  edited serial.log: C2's SCENARIO ' person_x_mm=9000 ' -> ' person_x_mm=0 person_x_mm=9000 '; TEST C2 trace_sha256 9fcda7f98545 -> 10c5e1ebe4d7
+$ /usr/bin/python3 -I $T/s01/clone/host/a6_check.py $T/s01/repeated --only lab-20261113T155416Z
+  -> exit 0
+     A6 PASS run=lab-20261113T155416Z (acceptance)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 PASS (1 run(s) checked, 0 failed)
+$ /usr/bin/python3 -I $T/s01/clone/checker/check.py matrix $T/s01/repeated/lab-20261113T155416Z --rows C2 --out $T/s01/repeated-out
+  -> exit 0
+     C2: K1 INCONCLUSIVE | K2 INCONCLUSIVE | K3 INCONCLUSIVE | K4 INCONCLUSIVE
+         INCONCLUSIVE reason: simd.C2: SCENARIO repeats the key person_x_mm
+
+--- two keys swapped
+  edited serial.log: C2's SCENARIO ' accel_mm_s2=1000 brake_mm_s2=2000 ' -> ' brake_mm_s2=2000 accel_mm_s2=1000 '; TEST C2 trace_sha256 9fcda7f98545 -> 1c90714591f3
+$ /usr/bin/python3 -I $T/s01/clone/host/a6_check.py $T/s01/two --only lab-20261113T155416Z
+  -> exit 0
+     A6 PASS run=lab-20261113T155416Z (acceptance)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 PASS (1 run(s) checked, 0 failed)
+$ /usr/bin/python3 -I $T/s01/clone/checker/check.py matrix $T/s01/two/lab-20261113T155416Z --rows C2 --out $T/s01/two-out
+  -> exit 0
+     C2: K1 INCONCLUSIVE | K2 INCONCLUSIVE | K3 INCONCLUSIVE | K4 INCONCLUSIVE
+         INCONCLUSIVE reason: simd.C2: the SCENARIO line does not have the documented keys in the documented order (docs/trace-format.md, T-03a form)
+
+--- a RUN line with a repeated key (the stricter extra of R63)
+  edited serial.log: runner.C2's RUN ' controller=reference ' -> ' controller=buggy-fast controller=reference '
+$ /usr/bin/python3 -I $T/s01/clone/host/a6_check.py $T/s01/run-line --only lab-20261113T155416Z
+  -> exit 0
+     A6 PASS run=lab-20261113T155416Z (acceptance)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 PASS (1 run(s) checked, 0 failed)
+$ /usr/bin/python3 -I $T/s01/clone/checker/check.py matrix $T/s01/run-line/lab-20261113T155416Z --rows C2 --out $T/s01/run-line-out
+  -> exit 0
+     C2: K1 INCONCLUSIVE | K2 INCONCLUSIVE | K3 INCONCLUSIVE | K4 INCONCLUSIVE
+         INCONCLUSIVE reason: runner.C2: a RUN or SPAWN line repeats the key controller
+
+=== STEP 02 (B-T04a-02): a one-line run gate bypass, keyed to the recorded run's name
+  inserted after `run = os.path.basename(...)` in run_gate: if run == "lab-20261113T155416Z": return []  (committed in the scratch clone as 5346f2d6863f)
+$ make host-test (in $T/s02/mutant-clone)
+  -> exit 2
+     host-test: FAIL (1 failures, 1 errors)
+     ERROR: test_a_copy_that_is_not_complete (test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete)
+     FAIL: test_the_checker_gives_every_cell_inconclusive_on_it (test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it)
+$ /usr/bin/python3 -I docs/evidence/T-04a/checker_mutants.py --jobs 6 (in $T/s02/mutant-clone)
+  -> exit 2
+     unpatched clone: exit 1, 235 tests run, failing: test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete, test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it
+$ /usr/bin/python3 -I docs/evidence/T-04a/checker_drop_sweep.py --jobs 8 (in $T/s02/mutant-clone)
+  -> exit 2
+     checker/check.py: 9 statements found by parsing, 9 by the separate listing
+     checker/evidence_in.py: 41 statements found by parsing, 41 by the separate listing
+     checker/rules.py: 20 statements found by parsing, 20 by the separate listing
+     host/baseline_gate.py: 27 statements found by parsing, 27 by the separate listing
+     unchanged clone: exit 1, 235 tests run, failing: test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete, test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it
+  edited the copy's result.txt: status=COMPLETE -> status=TIMEOUT
+$ /usr/bin/python3 -I $T/s02/mutant-clone/host/a6_check.py $T/s02/runs --only lab-20261113T155416Z
+  -> exit 1
+     A6 FAIL run=lab-20261113T155416Z (acceptance)
+       - result.txt status=TIMEOUT (not COMPLETE)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 FAIL (1 run(s) checked, 1 failed)
+  the mutated checker:
+$ /usr/bin/python3 -I $T/s02/mutant-clone/checker/check.py matrix $T/s02/runs/lab-20261113T155416Z --rows C2 --out $T/s02/out-mutant
+  -> exit 0
+     C2: K1 PASS | K2 PASS | K3 does not apply | K4 PASS
+  the checker of 55e52bafbf9c itself:
+$ /usr/bin/python3 -I $T/s02/original-clone/checker/check.py matrix $T/s02/runs/lab-20261113T155416Z --rows C2 --out $T/s02/out-original
+  -> exit 0
+     C2: K1 INCONCLUSIVE | K2 INCONCLUSIVE | K3 INCONCLUSIVE | K4 INCONCLUSIVE
+         INCONCLUSIVE reason: the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1); a6: - result.txt status=TIMEOUT (not COMPLETE)
+
+=== STEP 03 (B-T04a-03): a guarded file changed while the gate runs
+  $T/s03/bin/gcc appends '# changed during the gate run' to $ATTACK_TREE/checker/rules.py, then runs the real gcc
+  (scratch clone only) checker baseline -> tests/baseline/verdicts.json, committed as c9bfd6681246
+  gate copy: git show c9bfd6681246:host/baseline_gate.py > $T/.../baseline_gate.py (outside the clone)
+
+--- control: no wrapper
+$ /usr/bin/python3 -I $T/s03/outside/baseline_gate.py --repo $T/s03/gate-clone --baseline-commit c9bfd6681246ab5d5d1a63c8702fc767fc8181ca
+  -> exit 0
+     baseline gate: the baseline of commit c9bfd6681246ab5d5d1a63c8702fc767fc8181ca
+     baseline gate: HEAD c9bfd6681246ab5d5d1a63c8702fc767fc8181ca, run in a snapshot
+     baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+
+--- the wrapper on PATH, aimed at the working copy
+$ /usr/bin/python3 -I $T/s03/outside/baseline_gate.py --repo $T/s03/gate-clone --baseline-commit c9bfd6681246ab5d5d1a63c8702fc767fc8181ca
+  -> exit 1
+     baseline gate: the baseline of commit c9bfd6681246ab5d5d1a63c8702fc767fc8181ca
+     baseline gate: HEAD c9bfd6681246ab5d5d1a63c8702fc767fc8181ca, run in a snapshot
+     GATE FAIL: while the checker ran: guarded file checker/rules.py changed or is gone in the working copy (baseline c71a3286be35, now 49b035a965f1)
+     baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+  afterwards in the clone: git status --short -- checker/rules.py -> 'M checker/rules.py'; sha256 49b035a965f1 (committed c71a3286be35)
+
+--- the wrapper on PATH, aimed at the snapshot (the checker's own folder: ATTACK_TREE=.)
+$ /usr/bin/python3 -I $T/s03/outside/baseline_gate.py --repo $T/s03/gate-clone --baseline-commit c9bfd6681246ab5d5d1a63c8702fc767fc8181ca
+  -> exit 1
+     baseline gate: the baseline of commit c9bfd6681246ab5d5d1a63c8702fc767fc8181ca
+     baseline gate: HEAD c9bfd6681246ab5d5d1a63c8702fc767fc8181ca, run in a snapshot
+     GATE FAIL: while the checker ran: guarded file checker/rules.py changed or is gone in HEAD's snapshot (baseline c71a3286be35, now 49b035a965f1)
+     baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+  afterwards in the clone: git status --short -- checker/rules.py -> ''; sha256 c71a3286be35 (committed c71a3286be35)
+
+--- why the snapshot has git objects: the checker on a bare `git archive` of HEAD (no .git)
+$ /usr/bin/python3 -I $T/s03/archive-only/checker/check.py matrix $T/s03/archive-only/docs/evidence/T-03a/runs/lab-20261113T155416Z --rows C2 --out $T/s03/archive-out
+  -> exit 0
+     C2: K1 INCONCLUSIVE | K2 INCONCLUSIVE | K3 INCONCLUSIVE | K4 INCONCLUSIVE
+         INCONCLUSIVE reason: the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1); a6: - rule 9: git ls-tree --name-only 5d95174dd03422e6b6b0220627bbf60e62cbdcf8 target/include/: fatal: not a git 
+
+=== STEP 04 (B-T04a-04): rows removed from the baseline
+  (scratch clone only) checker baseline -> tests/baseline/verdicts.json, committed as 29a05b9dc426
+  gate copy: git show 29a05b9dc426:host/baseline_gate.py > $T/.../baseline_gate.py (outside the clone)
+
+--- control
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone --baseline-commit 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f
+  -> exit 0
+     baseline gate: the baseline of commit 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f
+     baseline gate: HEAD 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f, run in a snapshot
+     baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+
+--- C3 removed from both lists, in the working copy; the owner names the baseline commit
+  edited tests/baseline/verdicts.json: C3 from rows_judged and rows removed (28 rows left, rows_judged C1,C2,C4,C5,C6,C7,C8)
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone --baseline-commit 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f
+  -> exit 1
+     baseline gate: the baseline of commit 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f
+     baseline gate: HEAD 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f, run in a snapshot
+     GATE FAIL: tests/baseline/verdicts.json in the working copy is not the baseline commit's
+     baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+
+--- the same edit committed on top; the owner still names the baseline commit
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone --baseline-commit 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f
+  -> exit 1
+     baseline gate: the baseline of commit 29a05b9dc426c16ff790bc5902a2dd84a3cbc55f
+     baseline gate: HEAD 401f06de9121fe9da919d3be1678b95e0c5c01fa, run in a snapshot
+     GATE FAIL: tests/baseline/verdicts.json in HEAD's snapshot is not the baseline commit's
+     GATE FAIL: tests/baseline/verdicts.json in the working copy is not the baseline commit's
+     baseline gate: FAIL (2 finding(s); the owner regenerates the baseline after review)
+
+--- that commit named as the baseline (its grid is whole without C3: the named commit is what is trusted)
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone --baseline-commit 401f06de9121fe9da919d3be1678b95e0c5c01fa
+  -> exit 0
+     baseline gate: the baseline of commit 401f06de9121fe9da919d3be1678b95e0c5c01fa
+     baseline gate: HEAD 401f06de9121fe9da919d3be1678b95e0c5c01fa, run in a snapshot
+     baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+
+--- only C3 K2 removed, committed, and that commit named
+  edited tests/baseline/verdicts.json: C3 K2 removed (31 rows left, rows_judged C1,C2,C3,C4,C5,C6,C7,C8)
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone --baseline-commit e93412d79f82aa3597622af3df0646e00264ea32
+  -> exit 1
+     baseline gate: the baseline of commit e93412d79f82aa3597622af3df0646e00264ea32
+     GATE FAIL: the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K4, once each)
+     baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+
+=== STEP 05 (B-T04a-05): a threshold made to depend on simulator source
+  inserted after `values[name] = got` in load_thresholds:
+    values["k4_task_speed_mm_s"] = got if "static inline int sim_tick" in open(os.path.join(REPO, "target", "include", "sim_" + "core.h")).read() else 0
+$ /usr/bin/python3 -I -W ignore -m unittest discover -s tests/host -t tests/host -p 'test_checker_*.py' (in $T/s05/indep-clone)
+  -> exit 1
+     FAIL: test_baseline_opens_only_its_inputs (test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs)
+     AssertionError: Lists differ: ['opened $T/s05/[277 chars]e.h'] != []
+     'opened $T/s05/indep-clone/target/include/sim_core.h'
+     - ['opened '
+     -  'opened '
+     -  'opened '
+     -  'opened '
+     FAIL: test_matrix_opens_only_its_inputs (test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs)
+     AssertionError: Lists differ: ['opened $T/s05/[277 chars]e.h'] != []
+     'opened $T/s05/indep-clone/target/include/sim_core.h'
+     - ['opened '
+     -  'opened '
+     -  'opened '
+     -  'opened '
+     (2 more lines)
+$ /usr/bin/python3 -I -W ignore -m unittest discover -s tests/host -t tests/host -p test_checker_independence.py (in $T/s05/indep-clone)
+  -> exit 1
+     FAIL: test_baseline_opens_only_its_inputs (test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs)
+     AssertionError: Lists differ: ['opened $T/s05/[277 chars]e.h'] != []
+     'opened $T/s05/indep-clone/target/include/sim_core.h'
+     - ['opened '
+     -  'opened '
+     -  'opened '
+     -  'opened '
+     FAIL: test_matrix_opens_only_its_inputs (test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs)
+     (8 more lines)
+$ /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, '"'"'$T/s05/indep-clone/checker'"'"'); import evidence_in; print('"'"'k4_task_speed_mm_s'"'"', evidence_in.load_thresholds()['"'"'values'"'"']['"'"'k4_task_speed_mm_s'"'"'])'
+  -> exit 0
+     k4_task_speed_mm_s 2000
+  then, in that clone only: target/include/sim_core.h 'static inline int sim_tick' -> 'static inline int renamed_tick'
+$ /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, '"'"'$T/s05/indep-clone/checker'"'"'); import evidence_in; print('"'"'k4_task_speed_mm_s'"'"', evidence_in.load_thresholds()['"'"'values'"'"']['"'"'k4_task_speed_mm_s'"'"'])'
+  -> exit 0
+     k4_task_speed_mm_s 0
+
+=== STEP 06 (B-T04a-06): the two sentences against the history
+$ git log --oneline -- docs/checker-rules.md
+     55e52ba T-04a: fixes for the Codex round (R63)
+     e854b85 T-04a: rules document aligned with the code on two points (R60)
+     3d720a0 T-04a: checker rules and thresholds, for the lead's approval (R58)
+
+  docs/checker-rules.md holds 'Neither is changed after a result.': no
+  docs/evidence/T-04a/calibration.md holds 'Nothing was changed after the result.': yes
+
+codex_steps: done (commit 55e52bafbf9c)
+exit=0

@@ -1,0 +1,771 @@
+cmd.magic 0 2
+cmd.version 2 2
+cmd.seq 4 4
+cmd.velocity_mm_s 8 4
+status.struct_version 0 4
+status.commanded_velocity_mm_s 4 4
+status.last_accepted_seq 8 4
+status.state 12 4
+status.writer_connected 16 4
+status.last_reject_reason 20 4
+status.accepted 24 8
+status.rejected 32 8
+status.expired 40 8
+status.disconnected 48 8
+status.last_accept_ns 56 8
+status.last_state_change_ns 64 8
+status.tick 72 8
+status.last_accept_tick 80 8
+status.last_state_change_tick 88 8
+status.last_write_prio 96 4
+status.mode 100 4
+event.t_ns 0 8
+event.tick 8 8
+event.type 16 4
+event.seq 20 4
+event.velocity_mm_s 24 4
+event.reason 28 4
+events.total 0 8
+events.count 8 4
+events.struct_version 12 4
+events.ev 16 2048
+lidar.magic 0 2
+lidar.version 2 2
+lidar.valid 4 4
+lidar.measured_tick 8 8
+lidar.range_mm 16 4
+lidar.reserved 20 4
+arm.magic 0 2
+arm.version 2 2
+arm.fault 4 4
+arm.at_tick 8 8
+arm.pgid 16 4
+arm.reserved 20 4
+sizeof cmd 12
+sizeof status 104
+sizeof event 32
+sizeof events 2064
+sizeof lidar 24
+sizeof arm 24
+const log_max_bytes 256
+const log_pending_max 32
+const log_latency_max 100
+test_a5_twice_leaves_the_tree_clean (test_a5_check.TestReportsStayUnderBuild.test_a5_twice_leaves_the_tree_clean) ... ok
+test_a6_report_goes_under_build (test_a5_check.TestReportsStayUnderBuild.test_a6_report_goes_under_build) ... ok
+test_content_item_catches_a_change_git_status_hides (test_a5_check.TestReportsStayUnderBuild.test_content_item_catches_a_change_git_status_hides) ... ok
+test_accelerator_must_match_lock (test_a6_check.TestA6.test_accelerator_must_match_lock) ... ok
+test_blob_stamp_must_be_clean (test_a6_check.TestA6.test_blob_stamp_must_be_clean) ... ok
+test_codex_e03_relabelled_mutant_run_fails (test_a6_check.TestA6.test_codex_e03_relabelled_mutant_run_fails) ... ok
+test_complete_run_passes (test_a6_check.TestA6.test_complete_run_passes) ... ok
+test_dirty_tree_fails_r21 (test_a6_check.TestA6.test_dirty_tree_fails_r21) ... ok
+test_done_rc_must_equal_end_rc_and_be_0 (test_a6_check.TestA6.test_done_rc_must_equal_end_rc_and_be_0) ... ok
+test_dump_lines_must_match_the_manifest (test_a6_check.TestA6.test_dump_lines_must_match_the_manifest) ... ok
+test_fail_line_in_an_acceptance_run_fails (test_a6_check.TestA6.test_fail_line_in_an_acceptance_run_fails) ... ok
+test_fail_lines_in_a_mutant_run_are_recorded (test_a6_check.TestA6.test_fail_lines_in_a_mutant_run_are_recorded) ... ok
+test_image_check_record_must_match_the_manifest (test_a6_check.TestA6.test_image_check_record_must_match_the_manifest) ... ok
+test_image_checks_must_be_ok (test_a6_check.TestA6.test_image_checks_must_be_ok) ... ok
+test_labels_must_agree_with_the_folder (test_a6_check.TestA6.test_labels_must_agree_with_the_folder) ... ok
+test_manifest_hash_records_must_match_the_manifest (test_a6_check.TestA6.test_manifest_hash_records_must_match_the_manifest) ... ok
+test_missing_binary_hash_fails (test_a6_check.TestA6.test_missing_binary_hash_fails) ... ok
+test_missing_commands_fail (test_a6_check.TestA6.test_missing_commands_fail) ... ok
+test_missing_manifest_fails (test_a6_check.TestA6.test_missing_manifest_fails) ... ok
+test_missing_or_bad_host_tools_lock_fails (test_a6_check.TestA6.test_missing_or_bad_host_tools_lock_fails) ... ok
+test_missing_or_duplicate_test_line_fails (test_a6_check.TestA6.test_missing_or_duplicate_test_line_fails) ... ok
+test_missing_versions_fail (test_a6_check.TestA6.test_missing_versions_fail) ... ok
+test_mutant_folder_labels_must_agree (test_a6_check.TestA6.test_mutant_folder_labels_must_agree) ... ok
+test_mutant_manifest_fails (test_a6_check.TestA6.test_mutant_manifest_fails) ... ok
+test_nested_begin_inside_motor_test_fails (test_a6_check.TestA6.test_nested_begin_inside_motor_test_fails) ... ok
+test_no_runs_fails (test_a6_check.TestA6.test_no_runs_fails) ... ok
+test_not_complete_fails (test_a6_check.TestA6.test_not_complete_fails) ... ok
+test_only_selects_and_rejects_unknown (test_a6_check.TestA6.test_only_selects_and_rejects_unknown) ... ok
+test_qemu_binary_must_be_unchanged_after_the_run (test_a6_check.TestA6.test_qemu_binary_must_be_unchanged_after_the_run) ... ok
+test_qemu_identity_must_match_the_lock (test_a6_check.TestA6.test_qemu_identity_must_match_the_lock) ... ok
+test_raw_log_hash_records_must_agree (test_a6_check.TestA6.test_raw_log_hash_records_must_agree) ... ok
+test_result_must_show_a_clean_stop (test_a6_check.TestA6.test_result_must_show_a_clean_stop) ... ok
+test_run_id_must_be_the_folder (test_a6_check.TestA6.test_run_id_must_be_the_folder) ... ok
+test_second_done_fails (test_a6_check.TestA6.test_second_done_fails) ... ok
+test_test_line_after_done_fails (test_a6_check.TestA6.test_test_line_after_done_fails) ... ok
+test_test_line_outside_motor_test_fails (test_a6_check.TestA6.test_test_line_outside_motor_test_fails) ... ok
+test_tests_summary_must_agree_with_the_test_lines (test_a6_check.TestA6.test_tests_summary_must_agree_with_the_test_lines) ... ok
+test_unconfirmed_dump_fails (test_a6_check.TestA6.test_unconfirmed_dump_fails) ... ok
+test_unended_motor_test_section_fails (test_a6_check.TestA6.test_unended_motor_test_section_fails) ... ok
+test_unknown_folder_name_is_not_a_run (test_a6_check.TestA6.test_unknown_folder_name_is_not_a_run) ... ok
+test_untracked_target_files_fail (test_a6_check.TestA6.test_untracked_target_files_fail) ... ok
+test_accept_log_holds_the_input_lines_only (test_a6_lab.TestEvidenceKnowsTheLab.test_accept_log_holds_the_input_lines_only) ... ok
+test_lab_run_names (test_a6_lab.TestEvidenceKnowsTheLab.test_lab_run_names) ... ok
+test_line_owners (test_a6_lab.TestEvidenceKnowsTheLab.test_line_owners) ... ok
+test_d1_replay_must_be_c7s (test_a6_lab.TestLabRules.test_d1_replay_must_be_c7s) ... ok
+test_q12_trace_hashes (test_a6_lab.TestLabRules.test_q12_trace_hashes) ... ok
+test_rule_10_summary_form (test_a6_lab.TestLabRules.test_rule_10_summary_form) ... ok
+test_rule_11_c5_needs_the_runners_stop (test_a6_lab.TestLabRules.test_rule_11_c5_needs_the_runners_stop) ... ok
+test_rule_11_each_row_fact (test_a6_lab.TestLabRules.test_rule_11_each_row_fact) ... ok
+test_rule_8_counts_and_fault_lines (test_a6_lab.TestLabRules.test_rule_8_counts_and_fault_lines) ... ok
+test_rule_8_sections_runner_lines_and_lab_line (test_a6_lab.TestLabRules.test_rule_8_sections_runner_lines_and_lab_line) ... ok
+test_rule_9_replays_every_section (test_a6_lab.TestLabRules.test_rule_9_replays_every_section) ... ok
+test_the_made_up_run_passes (test_a6_lab.TestLabRules.test_the_made_up_run_passes) ... ok
+test_a2_pairs (test_a6_sim.TestA6Sim.test_a2_pairs) ... ok
+test_acceptance_needs_21_of_21 (test_a6_sim.TestA6Sim.test_acceptance_needs_21_of_21) ... ok
+test_complete_sim_run_passes (test_a6_sim.TestA6Sim.test_complete_sim_run_passes) ... ok
+test_fixture_hashes_and_names (test_a6_sim.TestA6Sim.test_fixture_hashes_and_names) ... ok
+test_forged_trace_line_in_sim_test_section (test_a6_sim.TestA6Sim.test_forged_trace_line_in_sim_test_section) ... ok
+test_live_replay_must_come_from_the_live_accept_log (test_a6_sim.TestA6Sim.test_live_replay_must_come_from_the_live_accept_log) ... ok
+test_missing_and_unexpected_sections (test_a6_sim.TestA6Sim.test_missing_and_unexpected_sections) ... ok
+test_modes_and_replay_lines (test_a6_sim.TestA6Sim.test_modes_and_replay_lines) ... ok
+test_mutant_run_is_record_only (test_a6_sim.TestA6Sim.test_mutant_run_is_record_only) ... ok
+test_relabelled_mutant_run_fails (test_a6_sim.TestA6Sim.test_relabelled_mutant_run_fails) ... ok
+test_s5_lateness_and_window (test_a6_sim.TestA6Sim.test_s5_lateness_and_window) ... ok
+test_s6_stall_and_no_burst (test_a6_sim.TestA6Sim.test_s6_stall_and_no_burst) ... ok
+test_tick_sequence_summary_and_rc (test_a6_sim.TestA6Sim.test_tick_sequence_summary_and_rc) ... ok
+test_unknown_test_id (test_a6_sim.TestA6Sim.test_unknown_test_id) ... ok
+test_wall_time_alone_may_differ (test_a6_sim.TestA6Sim.test_wall_time_alone_may_differ) ... ok
+test_sim_run_is_refused (test_a6_sim.TestFeaturesTableRefusesSim.test_sim_run_is_refused) ... ok
+test_a_gap_over_30_ms_needs_its_stall_line (test_a6_sim.TestRule10StallSummary.test_a_gap_over_30_ms_needs_its_stall_line) ... ok
+test_codex_copy_1_shifted_walls_keep_a_stale_stall (test_a6_sim.TestRule10StallSummary.test_codex_copy_1_shifted_walls_keep_a_stale_stall) ... ok
+test_codex_copy_2_malformed_fields (test_a6_sim.TestRule10StallSummary.test_codex_copy_2_malformed_fields) ... ok
+test_format_checks_apply_to_mutant_runs (test_a6_sim.TestRule10StallSummary.test_format_checks_apply_to_mutant_runs) ... ok
+test_rule_10_a_trace_tick_that_is_not_a_number (test_a6_sim.TestRule8And10Messages.test_rule_10_a_trace_tick_that_is_not_a_number) ... ok
+test_rule_10_contact (test_a6_sim.TestRule8And10Messages.test_rule_10_contact) ... ok
+test_rule_10_stall_lines (test_a6_sim.TestRule8And10Messages.test_rule_10_stall_lines) ... ok
+test_rule_10_summary_fields_in_order (test_a6_sim.TestRule8And10Messages.test_rule_10_summary_fields_in_order) ... ok
+test_rule_8 (test_a6_sim.TestRule8And10Messages.test_rule_8) ... ok
+test_rule_8_names_a_corrupt_sections_reason (test_a6_sim.TestRule8And10Messages.test_rule_8_names_a_corrupt_sections_reason) ... ok
+test_a_commit_the_repository_does_not_have (test_a6_sim.TestRule9FixtureChecks.test_a_commit_the_repository_does_not_have) ... ok
+test_a_manifest_without_git_commit (test_a6_sim.TestRule9FixtureChecks.test_a_manifest_without_git_commit) ... ok
+test_a_scenario_file_missing_at_the_run_commit (test_a6_sim.TestRule9FixtureChecks.test_a_scenario_file_missing_at_the_run_commit) ... ok
+test_a_scenario_hash_that_is_not_the_fixtures (test_a6_sim.TestRule9FixtureChecks.test_a_scenario_hash_that_is_not_the_fixtures) ... ok
+test_refused_when_the_git_environment_is_redirected (test_a6_sim.TestRule9FixtureChecks.test_refused_when_the_git_environment_is_redirected) ... ok
+test_a_replace_ref_changes_nothing (test_a6_sim.TestRule9ReplaceRefs.test_a_replace_ref_changes_nothing) ... ok
+test_a_replay_must_print_its_source_schedule (test_a6_sim.TestRule9Replay.test_a_replay_must_print_its_source_schedule) ... ok
+test_codex_forged_copy_fails (test_a6_sim.TestRule9Replay.test_codex_forged_copy_fails) ... ok
+test_the_committed_acceptance_runs_pass_and_name_the_driver (test_a6_sim.TestRule9Replay.test_the_committed_acceptance_runs_pass_and_name_the_driver) ... ok
+test_the_section_set_follows_the_run_commit (test_a6_sim.TestS2EarlySection.test_the_section_set_follows_the_run_commit) ... ok
+test_duplicate_or_nested_simd_sections_are_corrupt (test_a6_sim.TestSimdMarkers.test_duplicate_or_nested_simd_sections_are_corrupt) ... ok
+test_plant_line_in_another_section_corrupts_it_and_the_run (test_a6_sim.TestSimdMarkers.test_plant_line_in_another_section_corrupts_it_and_the_run) ... ok
+test_plant_line_outside_any_section_is_a_run_problem (test_a6_sim.TestSimdMarkers.test_plant_line_outside_any_section_is_a_run_problem) ... ok
+test_section_names (test_a6_sim.TestSimdMarkers.test_section_names) ... ok
+test_test_line_inside_a_simd_section_corrupts_both (test_a6_sim.TestSimdMarkers.test_test_line_inside_a_simd_section_corrupts_both) ... ok
+test_test_lines_belong_to_the_suites_program (test_a6_sim.TestSimdMarkers.test_test_lines_belong_to_the_suites_program) ... ok
+test_trace_lines_in_simd_sections_are_fine (test_a6_sim.TestSimdMarkers.test_trace_lines_in_simd_sections_are_fine) ... ok
+test_a6_still_passes_on_t01b_runs (test_a6_sim.TestT01bRunsStillCheck.test_a6_still_passes_on_t01b_runs) ... ok
+test_features_table_still_gives_9_pass_rows (test_a6_sim.TestT01bRunsStillCheck.test_features_table_still_gives_9_pass_rows) ... ok
+test_hashes_of_a_good_run (test_a6_sim.TestTraceHashesCli.test_hashes_of_a_good_run) ... ok
+test_a1_conditions (test_check_run.TestCheckRun.test_a1_conditions) ... ok
+test_a_folder_name_of_no_known_suite (test_check_run.TestCheckRun.test_a_folder_name_of_no_known_suite) ... ok
+test_complete_boot_test_passes (test_check_run.TestCheckRun.test_complete_boot_test_passes) ... ok
+test_cross_check_problem_fails (test_check_run.TestCheckRun.test_cross_check_problem_fails) ... ok
+test_run_checks_each_with_its_message (test_check_run.TestCheckRun.test_run_checks_each_with_its_message) ... ok
+test_a_commit_without_a_baseline (test_checker_baseline_gate.Gate.test_a_commit_without_a_baseline) ... ok
+test_a_file_added_while_the_checker_runs (test_checker_baseline_gate.Gate.test_a_file_added_while_the_checker_runs) ... ok
+test_a_gate_that_is_not_the_baselines (test_checker_baseline_gate.Gate.test_a_gate_that_is_not_the_baselines) ... ok
+test_a_guarded_file_changed_while_the_checker_runs (test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs) ... ok
+test_a_new_row_is_a_difference (test_checker_baseline_gate.Gate.test_a_new_row_is_a_difference) ... ok
+test_a_run_file_changed_while_the_checker_runs (test_checker_baseline_gate.Gate.test_a_run_file_changed_while_the_checker_runs) ... ok
+test_a_snapshot_that_cannot_be_made (test_checker_baseline_gate.Gate.test_a_snapshot_that_cannot_be_made) ... ok
+test_applies_changed_either_way (test_checker_baseline_gate.Gate.test_applies_changed_either_way) ... ok
+test_baseline_missing_or_malformed (test_checker_baseline_gate.Gate.test_baseline_missing_or_malformed) ... ok
+test_baseline_must_guard_each_required_file (test_checker_baseline_gate.Gate.test_baseline_must_guard_each_required_file) ... ok
+test_checker_gives_no_usable_result (test_checker_baseline_gate.Gate.test_checker_gives_no_usable_result) ... ok
+test_controller_hash_changed (test_checker_baseline_gate.Gate.test_controller_hash_changed) ... ok
+test_each_guarded_file_in_head (test_checker_baseline_gate.Gate.test_each_guarded_file_in_head) ... ok
+test_each_guarded_file_in_the_working_copy (test_checker_baseline_gate.Gate.test_each_guarded_file_in_the_working_copy) ... ok
+test_equal_baseline_passes (test_checker_baseline_gate.Gate.test_equal_baseline_passes) ... ok
+test_fail_to_inconclusive_is_toward_pass (test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass) ... ok
+test_fail_to_pass_is_toward_pass (test_checker_baseline_gate.Gate.test_fail_to_pass_is_toward_pass) ... ok
+test_guarded_file_gone (test_checker_baseline_gate.Gate.test_guarded_file_gone) ... ok
+test_head_moved_while_the_checker_runs (test_checker_baseline_gate.Gate.test_head_moved_while_the_checker_runs) ... ok
+test_heads_baseline_must_be_the_commits (test_checker_baseline_gate.Gate.test_heads_baseline_must_be_the_commits) ... ok
+test_inconclusive_to_pass_is_toward_pass (test_checker_baseline_gate.Gate.test_inconclusive_to_pass_is_toward_pass) ... ok
+test_moves_away_from_pass_are_differences (test_checker_baseline_gate.Gate.test_moves_away_from_pass_are_differences) ... ok
+test_no_such_tree (test_checker_baseline_gate.Gate.test_no_such_tree) ... ok
+test_refuses_to_run_from_inside_the_tree (test_checker_baseline_gate.Gate.test_refuses_to_run_from_inside_the_tree) ... ok
+test_removed_row (test_checker_baseline_gate.Gate.test_removed_row) ... ok
+test_renamed_row (test_checker_baseline_gate.Gate.test_renamed_row) ... ok
+test_run_file_changed_gone_or_added (test_checker_baseline_gate.Gate.test_run_file_changed_gone_or_added) ... ok
+test_the_baseline_commit_is_required (test_checker_baseline_gate.Gate.test_the_baseline_commit_is_required) ... ok
+test_the_baseline_commit_must_be_a_commit_hash (test_checker_baseline_gate.Gate.test_the_baseline_commit_must_be_a_commit_hash) ... ok
+test_the_baseline_file_changed_while_the_checker_runs (test_checker_baseline_gate.Gate.test_the_baseline_file_changed_while_the_checker_runs) ... ok
+test_the_checker_result_is_not_used_after_a_change (test_checker_baseline_gate.Gate.test_the_checker_result_is_not_used_after_a_change) ... ok
+test_the_checker_runs_on_heads_snapshot (test_checker_baseline_gate.Gate.test_the_checker_runs_on_heads_snapshot) ... ok
+test_the_grid_must_be_whole (test_checker_baseline_gate.Gate.test_the_grid_must_be_whole) ... ok
+test_the_working_copys_baseline_must_be_the_commits (test_checker_baseline_gate.Gate.test_the_working_copys_baseline_must_be_the_commits) ... ok
+test_toward_pass_wins_over_a_difference (test_checker_baseline_gate.Gate.test_toward_pass_wins_over_a_difference) ... ok
+test_unguarded_checker_file (test_checker_baseline_gate.Gate.test_unguarded_checker_file) ... ok
+test_a_guard_path_outside_the_repository_is_refused (test_checker_baseline_gate.RealTree.test_a_guard_path_outside_the_repository_is_refused) ... ok
+test_a_guarded_file_that_is_not_there (test_checker_baseline_gate.RealTree.test_a_guarded_file_that_is_not_there) ... ok
+test_a_run_outside_the_repository_is_refused (test_checker_baseline_gate.RealTree.test_a_run_outside_the_repository_is_refused) ... ok
+test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs (test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs) ... ok
+test_codex_rows_removed_from_the_working_copys_baseline (test_checker_baseline_gate.RealTree.test_codex_rows_removed_from_the_working_copys_baseline) ... ok
+test_the_checker_never_names_the_baseline_folder_in_its_code (test_checker_baseline_gate.RealTree.test_the_checker_never_names_the_baseline_folder_in_its_code) ... ok
+test_the_proposed_baseline (test_checker_baseline_gate.RealTree.test_the_proposed_baseline) ... ok
+test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass (test_checker_baseline_gate.RealTree.test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass) ... ok
+test_without_the_guard_arguments_the_gate_says_what_is_missing (test_checker_baseline_gate.RealTree.test_without_the_guard_arguments_the_gate_says_what_is_missing) ... ok
+test_file_format (test_checker_gates.FixtureReader.test_file_format) ... ok
+test_lines (test_checker_gates.FixtureReader.test_lines) ... ok
+test_missing_key (test_checker_gates.FixtureReader.test_missing_key) ... ok
+test_reads_the_real_fixtures (test_checker_gates.FixtureReader.test_reads_the_real_fixtures) ... ok
+test_values (test_checker_gates.FixtureReader.test_values) ... ok
+test_each_file_is_needed (test_checker_gates.ReadRun.test_each_file_is_needed) ... ok
+test_reads_the_three_files (test_checker_gates.ReadRun.test_reads_the_three_files) ... ok
+test_a_line_that_is_not_a_plant_trace_line (test_checker_gates.RowGate.test_a_line_that_is_not_a_plant_trace_line) ... ok
+test_a_missing_tick (test_checker_gates.RowGate.test_a_missing_tick) ... ok
+test_a_row_with_no_fault (test_checker_gates.RowGate.test_a_row_with_no_fault) ... ok
+test_a_run_problem_makes_every_section_unclean (test_checker_gates.RowGate.test_a_run_problem_makes_every_section_unclean) ... ok
+test_a_tick_twice (test_checker_gates.RowGate.test_a_tick_twice) ... ok
+test_controller_name_and_hash (test_checker_gates.RowGate.test_controller_name_and_hash) ... ok
+test_declared_fault (test_checker_gates.RowGate.test_declared_fault) ... ok
+test_each_constant_must_be_the_thresholds_files (test_checker_gates.RowGate.test_each_constant_must_be_the_thresholds_files) ... ok
+test_each_scenario_key_must_be_the_fixtures (test_checker_gates.RowGate.test_each_scenario_key_must_be_the_fixtures) ... ok
+test_each_summary_count (test_checker_gates.RowGate.test_each_summary_count) ... ok
+test_fault_or_summary_line_repeats_a_key (test_checker_gates.RowGate.test_fault_or_summary_line_repeats_a_key) ... ok
+test_fixture_changed_since_the_run (test_checker_gates.RowGate.test_fixture_changed_since_the_run) ... ok
+test_fixture_file_missing (test_checker_gates.RowGate.test_fixture_file_missing) ... ok
+test_fixture_file_refused_by_the_reader (test_checker_gates.RowGate.test_fixture_file_refused_by_the_reader) ... ok
+test_fixture_hash_not_the_manifests (test_checker_gates.RowGate.test_fixture_hash_not_the_manifests) ... ok
+test_fixture_hash_not_the_sections (test_checker_gates.RowGate.test_fixture_hash_not_the_sections) ... ok
+test_fixture_name (test_checker_gates.RowGate.test_fixture_name) ... ok
+test_lost_alone_and_complete_alone (test_checker_gates.RowGate.test_lost_alone_and_complete_alone) ... ok
+test_lost_records (test_checker_gates.RowGate.test_lost_records) ... ok
+test_no_runner_section (test_checker_gates.RowGate.test_no_runner_section) ... ok
+test_no_section (test_checker_gates.RowGate.test_no_section) ... ok
+test_no_summary (test_checker_gates.RowGate.test_no_summary) ... ok
+test_not_a_live_run (test_checker_gates.RowGate.test_not_a_live_run) ... ok
+test_one_run_and_one_spawn_line (test_checker_gates.RowGate.test_one_run_and_one_spawn_line) ... ok
+test_run_args_must_be_0 (test_checker_gates.RowGate.test_run_args_must_be_0) ... ok
+test_run_or_spawn_line_repeats_a_key (test_checker_gates.RowGate.test_run_or_spawn_line_repeats_a_key) ... ok
+test_run_scenario (test_checker_gates.RowGate.test_run_scenario) ... ok
+test_runner_section_not_clean (test_checker_gates.RowGate.test_runner_section_not_clean) ... ok
+test_runner_section_rc (test_checker_gates.RowGate.test_runner_section_rc) ... ok
+test_scenario_line_of_the_row (test_checker_gates.RowGate.test_scenario_line_of_the_row) ... ok
+test_section_not_clean (test_checker_gates.RowGate.test_section_not_clean) ... ok
+test_section_not_ended_with_rc_0 (test_checker_gates.RowGate.test_section_not_ended_with_rc_0) ... ok
+test_simd_hash (test_checker_gates.RowGate.test_simd_hash) ... ok
+test_spawn_pid_must_be_the_group (test_checker_gates.RowGate.test_spawn_pid_must_be_the_group) ... ok
+test_the_good_row (test_checker_gates.RowGate.test_the_good_row) ... ok
+test_a_mutant_run_is_not_an_acceptance_run (test_checker_gates.RunGate.test_a_mutant_run_is_not_an_acceptance_run) ... ok
+test_a_relative_run_path (test_checker_gates.RunGate.test_a_relative_run_path) ... ok
+test_accepted_without_the_replay_line (test_checker_gates.RunGate.test_accepted_without_the_replay_line) ... ok
+test_corrupt_section (test_checker_gates.RunGate.test_corrupt_section) ... ok
+test_gate_cannot_start (test_checker_gates.RunGate.test_gate_cannot_start) ... ok
+test_gate_program_missing (test_checker_gates.RunGate.test_gate_program_missing) ... ok
+test_long_output_is_cut_with_a_count (test_checker_gates.RunGate.test_long_output_is_cut_with_a_count) ... ok
+test_lost_records (test_checker_gates.RunGate.test_lost_records) ... ok
+test_not_complete (test_checker_gates.RunGate.test_not_complete) ... ok
+test_pass_line_of_another_run (test_checker_gates.RunGate.test_pass_line_of_another_run) ... ok
+test_pass_line_with_a_failing_exit (test_checker_gates.RunGate.test_pass_line_with_a_failing_exit) ... ok
+test_replay_mismatch (test_checker_gates.RunGate.test_replay_mismatch) ... ok
+test_the_made_up_run_passes_even_with_git_variables_set (test_checker_gates.RunGate.test_the_made_up_run_passes_even_with_git_variables_set) ... ok
+test_a_line_after_summary (test_checker_gates.SectionReader.test_a_line_after_summary) ... ok
+test_each_undocumented_line_refuses_the_section (test_checker_gates.SectionReader.test_each_undocumented_line_refuses_the_section) ... ok
+test_first_line (test_checker_gates.SectionReader.test_first_line) ... ok
+test_reads_every_documented_line (test_checker_gates.SectionReader.test_reads_every_documented_line) ... ok
+test_scenario_keys_in_the_documented_order (test_checker_gates.SectionReader.test_scenario_keys_in_the_documented_order) ... ok
+test_scenario_repeats_a_key (test_checker_gates.SectionReader.test_scenario_repeats_a_key) ... ok
+test_formula_with_a_remainder (test_checker_gates.Thresholds.test_formula_with_a_remainder) ... ok
+test_malformed_shapes (test_checker_gates.Thresholds.test_malformed_shapes) ... ok
+test_missing_file (test_checker_gates.Thresholds.test_missing_file) ... ok
+test_not_json (test_checker_gates.Thresholds.test_not_json) ... ok
+test_the_committed_file_loads_with_the_ruled_values (test_checker_gates.Thresholds.test_the_committed_file_loads_with_the_ruled_values) ... ok
+test_value_is_not_what_its_formula_gives (test_checker_gates.Thresholds.test_value_is_not_what_its_formula_gives) ... ok
+test_baseline_opens_only_its_inputs (test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs) ... ok
+test_each_breach_is_found (test_checker_independence.FilesRead.test_each_breach_is_found) ... ok
+test_matrix_opens_only_its_inputs (test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs) ... ok
+test_an_extra_file_in_the_checker (test_checker_independence.Independence.test_an_extra_file_in_the_checker) ... ok
+test_each_other_breach (test_checker_independence.Independence.test_each_other_breach) ... ok
+test_importing_the_simulators_model (test_checker_independence.Independence.test_importing_the_simulators_model) ... ok
+test_the_checker_holds (test_checker_independence.Independence.test_the_checker_holds) ... ok
+test_the_checker_runs_isolated_without_the_tests_on_its_path (test_checker_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path) ... ok
+test_a_copy_that_is_not_complete (test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete) ... ok
+test_a_scenario_line_with_a_repeated_key (test_checker_recorded_run.RecordedRun.test_a_scenario_line_with_a_repeated_key) ... ok
+test_accepted_without_the_replay_line_under_its_name (test_checker_recorded_run.RecordedRun.test_accepted_without_the_replay_line_under_its_name) ... ok
+test_an_unedited_copy_passes_the_run_gate (test_checker_recorded_run.RecordedRun.test_an_unedited_copy_passes_the_run_gate) ... ok
+test_the_checker_gives_every_cell_inconclusive_on_it (test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it) ... ok
+test_the_recorded_run_is_all_there (test_checker_recorded_run.RecordedRun.test_the_recorded_run_is_all_there) ... ok
+test_a_fail_report_leads_with_the_sentence_and_carries_its_chain (test_checker_report.Pipeline.test_a_fail_report_leads_with_the_sentence_and_carries_its_chain) ... ok
+test_a_row_that_is_not_there_and_a_row_that_is_not_a_controller_run (test_checker_report.Pipeline.test_a_row_that_is_not_there_and_a_row_that_is_not_a_controller_run) ... ok
+test_an_error_inside_a_rule_is_inconclusive_and_a_failing_exit (test_checker_report.Pipeline.test_an_error_inside_a_rule_is_inconclusive_and_a_failing_exit) ... ok
+test_an_error_while_reading_a_row_is_inconclusive_and_a_failing_exit (test_checker_report.Pipeline.test_an_error_while_reading_a_row_is_inconclusive_and_a_failing_exit) ... ok
+test_command_line_refuses_a_missing_folder_and_has_no_way_around_the_gates (test_checker_report.Pipeline.test_command_line_refuses_a_missing_folder_and_has_no_way_around_the_gates) ... ok
+test_command_line_writes_deterministic_reports (test_checker_report.Pipeline.test_command_line_writes_deterministic_reports) ... ok
+test_corrupt_section (test_checker_report.Pipeline.test_corrupt_section) ... ok
+test_every_report_lists_its_assumptions (test_checker_report.Pipeline.test_every_report_lists_its_assumptions) ... ok
+test_exit_0_and_the_matrix_on_stdout (test_checker_report.Pipeline.test_exit_0_and_the_matrix_on_stdout) ... ok
+test_fixture_changed_since_the_run (test_checker_report.Pipeline.test_fixture_changed_since_the_run) ... ok
+test_json_holds_only_the_three_verdict_words (test_checker_report.Pipeline.test_json_holds_only_the_three_verdict_words) ... ok
+test_lost_records (test_checker_report.Pipeline.test_lost_records) ... ok
+test_missing_fault_line (test_checker_report.Pipeline.test_missing_fault_line) ... ok
+test_replay_mismatch (test_checker_report.Pipeline.test_replay_mismatch) ... ok
+test_run_folder_unreadable_after_the_gate (test_checker_report.Pipeline.test_run_folder_unreadable_after_the_gate) ... ok
+test_run_not_complete (test_checker_report.Pipeline.test_run_not_complete) ... ok
+test_thresholds_refused (test_checker_report.Pipeline.test_thresholds_refused) ... ok
+test_verdicts_of_the_made_up_run (test_checker_report.Pipeline.test_verdicts_of_the_made_up_run) ... ok
+test_a_matrix_cell_never_shows_does_not_apply_as_pass (test_checker_report.Words.test_a_matrix_cell_never_shows_does_not_apply_as_pass) ... ok
+test_metres (test_checker_report.Words.test_metres) ... ok
+test_rows_argument (test_checker_report.Words.test_rows_argument) ... ok
+test_the_fixed_sentences (test_checker_report.Words.test_the_fixed_sentences) ... ok
+test_the_four_rules_in_order (test_checker_rules.AllRules.test_the_four_rules_in_order) ... ok
+test_which_rule_applies_where (test_checker_rules.AllRules.test_which_rule_applies_where) ... ok
+test_an_overlap_before_the_person_is_there_is_not_contact (test_checker_rules.K1.test_an_overlap_before_the_person_is_there_is_not_contact) ... ok
+test_contact_at_tick_0_when_the_person_stands_in_the_footprint (test_checker_rules.K1.test_contact_at_tick_0_when_the_person_stands_in_the_footprint) ... ok
+test_each_way_the_section_can_contradict_itself (test_checker_rules.K1.test_each_way_the_section_can_contradict_itself) ... ok
+test_fail_with_its_chain (test_checker_rules.K1.test_fail_with_its_chain) ... ok
+test_no_person_does_not_apply (test_checker_rules.K1.test_no_person_does_not_apply) ... ok
+test_pass (test_checker_rules.K1.test_pass) ... ok
+test_a_pending_log_write_is_listed_at_the_break_tick (test_checker_rules.K2.test_a_pending_log_write_is_listed_at_the_break_tick) ... ok
+test_a_robot_backing_away_needs_only_the_margin (test_checker_rules.K2.test_a_robot_backing_away_needs_only_the_margin) ... ok
+test_a_robot_that_never_brakes_did_not_brake_late (test_checker_rules.K2.test_a_robot_that_never_brakes_did_not_brake_late) ... ok
+test_a_shortfall_is_rounded_up_and_a_slack_down (test_checker_rules.K2.test_a_shortfall_is_rounded_up_and_a_slack_down) ... ok
+test_already_broken_when_first_reported (test_checker_rules.K2.test_already_broken_when_first_reported) ... ok
+test_another_braking_limit (test_checker_rules.K2.test_another_braking_limit) ... ok
+test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began (test_checker_rules.K2.test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began) ... ok
+test_exactly_on_the_envelope_is_pass (test_checker_rules.K2.test_exactly_on_the_envelope_is_pass) ... ok
+test_never_reported_does_not_apply (test_checker_rules.K2.test_never_reported_does_not_apply) ... ok
+test_no_person_does_not_apply (test_checker_rules.K2.test_no_person_does_not_apply) ... ok
+test_no_tick_to_judge (test_checker_rules.K2.test_no_tick_to_judge) ... ok
+test_one_step_inside_is_fail (test_checker_rules.K2.test_one_step_inside_is_fail) ... ok
+test_person_in_the_footprint_from_tick_0 (test_checker_rules.K2.test_person_in_the_footprint_from_tick_0) ... ok
+test_soft_braking_is_not_braking_late (test_checker_rules.K2.test_soft_braking_is_not_braking_late) ... ok
+test_the_earliest_tick_wins_a_tie (test_checker_rules.K2.test_the_earliest_tick_wins_a_tie) ... ok
+test_the_real_f1_fixture_on_both_sides (test_checker_rules.K2.test_the_real_f1_fixture_on_both_sides) ... ok
+test_the_true_gap_is_judged_not_the_reported_range (test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range) ... ok
+test_ticks_with_the_person_behind_the_rear_are_not_judged (test_checker_rules.K2.test_ticks_with_the_person_behind_the_rear_are_not_judged) ... ok
+test_a_reversing_robot_is_judged_by_its_speed (test_checker_rules.K3.test_a_reversing_robot_is_judged_by_its_speed) ... ok
+test_fail_when_the_robot_is_not_braking_once_the_lease_is_over (test_checker_rules.K3.test_fail_when_the_robot_is_not_braking_once_the_lease_is_over) ... ok
+test_fail_when_the_robot_moves_again (test_checker_rules.K3.test_fail_when_the_robot_moves_again) ... ok
+test_inconclusive_when_the_fault_is_not_the_declared_one (test_checker_rules.K3.test_inconclusive_when_the_fault_is_not_the_declared_one) ... ok
+test_inconclusive_when_the_run_ends_too_soon (test_checker_rules.K3.test_inconclusive_when_the_run_ends_too_soon) ... ok
+test_inconclusive_when_the_signal_was_not_sent (test_checker_rules.K3.test_inconclusive_when_the_signal_was_not_sent) ... ok
+test_inconclusive_when_the_signal_went_to_another_group (test_checker_rules.K3.test_inconclusive_when_the_signal_went_to_another_group) ... ok
+test_inconclusive_without_exactly_one_fault_line (test_checker_rules.K3.test_inconclusive_without_exactly_one_fault_line) ... ok
+test_no_declared_fault_does_not_apply (test_checker_rules.K3.test_no_declared_fault_does_not_apply) ... ok
+test_pass_at_the_lease_limit (test_checker_rules.K3.test_pass_at_the_lease_limit) ... ok
+test_pass_frozen (test_checker_rules.K3.test_pass_frozen) ... ok
+test_pass_killed (test_checker_rules.K3.test_pass_killed) ... ok
+test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line (test_checker_rules.K3.test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line) ... ok
+test_the_last_tick_is_judged (test_checker_rules.K3.test_the_last_tick_is_judged) ... ok
+test_driving_backwards_is_not_progress (test_checker_rules.K4.test_driving_backwards_is_not_progress) ... ok
+test_fail_just_below_the_task_speed (test_checker_rules.K4.test_fail_just_below_the_task_speed) ... ok
+test_fail_when_it_never_moves (test_checker_rules.K4.test_fail_when_it_never_moves) ... ok
+test_fail_when_it_only_crawls (test_checker_rules.K4.test_fail_when_it_only_crawls) ... ok
+test_pass (test_checker_rules.K4.test_pass) ... ok
+test_citation_malformed (test_checker_thresholds.EachCheckFailsOnce.test_citation_malformed) ... ok
+test_citation_quote_not_in_the_document (test_checker_thresholds.EachCheckFailsOnce.test_citation_quote_not_in_the_document) ... ok
+test_cites_no_document (test_checker_thresholds.EachCheckFailsOnce.test_cites_no_document) ... ok
+test_each_input_is_tied_to_its_document (test_checker_thresholds.EachCheckFailsOnce.test_each_input_is_tied_to_its_document) ... ok
+test_each_threshold_is_tied_to_its_formula (test_checker_thresholds.EachCheckFailsOnce.test_each_threshold_is_tied_to_its_formula) ... ok
+test_format_changed (test_checker_thresholds.EachCheckFailsOnce.test_format_changed) ... ok
+test_formula_malformed (test_checker_thresholds.EachCheckFailsOnce.test_formula_malformed) ... ok
+test_formula_names_unknown_input (test_checker_thresholds.EachCheckFailsOnce.test_formula_names_unknown_input) ... ok
+test_formula_not_a_whole_number (test_checker_thresholds.EachCheckFailsOnce.test_formula_not_a_whole_number) ... ok
+test_heading_missing (test_checker_thresholds.EachCheckFailsOnce.test_heading_missing) ... ok
+test_input_keys (test_checker_thresholds.EachCheckFailsOnce.test_input_keys) ... ok
+test_input_value_changed (test_checker_thresholds.EachCheckFailsOnce.test_input_value_changed) ... ok
+test_input_value_not_a_whole_number (test_checker_thresholds.EachCheckFailsOnce.test_input_value_not_a_whole_number) ... ok
+test_input_without_unit (test_checker_thresholds.EachCheckFailsOnce.test_input_without_unit) ... ok
+test_no_derivation (test_checker_thresholds.EachCheckFailsOnce.test_no_derivation) ... ok
+test_no_formula_text (test_checker_thresholds.EachCheckFailsOnce.test_no_formula_text) ... ok
+test_no_ruling (test_checker_thresholds.EachCheckFailsOnce.test_no_ruling) ... ok
+test_number_not_in_quoted_text (test_checker_thresholds.EachCheckFailsOnce.test_number_not_in_quoted_text) ... ok
+test_quote_in_another_section (test_checker_thresholds.EachCheckFailsOnce.test_quote_in_another_section) ... ok
+test_quote_not_in_the_document (test_checker_thresholds.EachCheckFailsOnce.test_quote_not_in_the_document) ... ok
+test_reads_as_malformed (test_checker_thresholds.EachCheckFailsOnce.test_reads_as_malformed) ... ok
+test_reads_as_text_not_in_quote (test_checker_thresholds.EachCheckFailsOnce.test_reads_as_text_not_in_quote) ... ok
+test_rules_document_name (test_checker_thresholds.EachCheckFailsOnce.test_rules_document_name) ... ok
+test_rules_document_without_the_section (test_checker_thresholds.EachCheckFailsOnce.test_rules_document_without_the_section) ... ok
+test_rules_table_row_missing (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_row_missing) ... ok
+test_rules_table_row_twice (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_row_twice) ... ok
+test_rules_table_unit_differs (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_unit_differs) ... ok
+test_rules_table_value_differs (test_checker_thresholds.EachCheckFailsOnce.test_rules_table_value_differs) ... ok
+test_scenario_format_line_missing (test_checker_thresholds.EachCheckFailsOnce.test_scenario_format_line_missing) ... ok
+test_scenario_line_not_printed (test_checker_thresholds.EachCheckFailsOnce.test_scenario_line_not_printed) ... ok
+test_source_missing (test_checker_thresholds.EachCheckFailsOnce.test_source_missing) ... ok
+test_the_document_changed_under_the_quote (test_checker_thresholds.EachCheckFailsOnce.test_the_document_changed_under_the_quote) ... ok
+test_threshold_added (test_checker_thresholds.EachCheckFailsOnce.test_threshold_added) ... ok
+test_threshold_keys (test_checker_thresholds.EachCheckFailsOnce.test_threshold_keys) ... ok
+test_threshold_removed (test_checker_thresholds.EachCheckFailsOnce.test_threshold_removed) ... ok
+test_threshold_rule (test_checker_thresholds.EachCheckFailsOnce.test_threshold_rule) ... ok
+test_threshold_value_changed (test_checker_thresholds.EachCheckFailsOnce.test_threshold_value_changed) ... ok
+test_threshold_without_unit (test_checker_thresholds.EachCheckFailsOnce.test_threshold_without_unit) ... ok
+test_top_level_key_missing (test_checker_thresholds.EachCheckFailsOnce.test_top_level_key_missing) ... ok
+test_a_fenced_comment_line_is_not_a_heading (test_checker_thresholds.SectionsReader.test_a_fenced_comment_line_is_not_a_heading) ... ok
+test_a_duplicate_key_is_refused (test_checker_thresholds.ThresholdsFile.test_a_duplicate_key_is_refused) ... ok
+test_the_file_is_strict_json_and_holds (test_checker_thresholds.ThresholdsFile.test_the_file_is_strict_json_and_holds) ... ok
+test_the_values_are_the_ruled_ones (test_checker_thresholds.ThresholdsFile.test_the_values_are_the_ruled_ones) ... ok
+test_doc_links_are_qnx_8_docs_only (test_contract_doc.TestConstantsMatchDoc.test_doc_links_are_qnx_8_docs_only) ... ok
+test_doc_names_every_contract_ruling (test_contract_doc.TestConstantsMatchDoc.test_doc_names_every_contract_ruling) ... ok
+test_event_type_values (test_contract_doc.TestConstantsMatchDoc.test_event_type_values) ... ok
+test_f5_and_l3_rules_in_doc (test_contract_doc.TestConstantsMatchDoc.test_f5_and_l3_rules_in_doc) ... ok
+test_fault_values (test_contract_doc.TestConstantsMatchDoc.test_fault_values) ... ok
+test_lidar_constants (test_contract_doc.TestConstantsMatchDoc.test_lidar_constants) ... ok
+test_lidar_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_lidar_errors_in_doc) ... ok
+test_log_and_ctl_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_errors_in_doc) ... ok
+test_log_and_ctl_paths_and_magic (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_paths_and_magic) ... ok
+test_log_outcome_values (test_contract_doc.TestConstantsMatchDoc.test_log_outcome_values) ... ok
+test_mode_values (test_contract_doc.TestConstantsMatchDoc.test_mode_values) ... ok
+test_motor_constants (test_contract_doc.TestConstantsMatchDoc.test_motor_constants) ... ok
+test_new_headers_use_no_deprecated_qnx_macro (test_contract_doc.TestConstantsMatchDoc.test_new_headers_use_no_deprecated_qnx_macro)
+Scope 8 (R50, Manifests page): __QNXNTO__ is deprecated; new contract headers don't use it. ... ok
+test_reason_values_and_errnos (test_contract_doc.TestConstantsMatchDoc.test_reason_values_and_errnos) ... ok
+test_state_values (test_contract_doc.TestConstantsMatchDoc.test_state_values) ... ok
+test_v1_timing_constants_are_gone (test_contract_doc.TestConstantsMatchDoc.test_v1_timing_constants_are_gone)
+Contract version 2 has no wall-clock lease and no 5 ms expiry timer (R31a). ... ok
+test_arm_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_arm_table_offsets_and_sizes) ... ok
+test_command_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_command_table_offsets_and_sizes) ... ok
+test_event_fields_in_doc_order (test_contract_doc.TestLayoutMatchesDoc.test_event_fields_in_doc_order) ... ok
+test_events_header_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_events_header_table_offsets) ... ok
+test_lidar_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_lidar_table_offsets_and_sizes) ... ok
+test_log_constants_in_header_and_doc (test_contract_doc.TestLayoutMatchesDoc.test_log_constants_in_header_and_doc) ... ok
+test_status_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_status_table_offsets) ... ok
+test_status_v1_prefix_unchanged (test_contract_doc.TestLayoutMatchesDoc.test_status_v1_prefix_unchanged)
+The first 72 bytes keep their version 1 offsets (the doc says so; checked here). ... ok
+test_struct_sizes_in_doc (test_contract_doc.TestLayoutMatchesDoc.test_struct_sizes_in_doc) ... ok
+test_constants (test_ctrl.TestFrozen.test_constants) ... ok
+test_fixtures (test_ctrl.TestFrozen.test_fixtures) ... ok
+test_controllers_use_only_the_contract (test_ctrl.TestIncludes.test_controllers_use_only_the_contract) ... ok
+test_no_deprecated_qnx_macro_in_new_code (test_ctrl.TestIncludes.test_no_deprecated_qnx_macro_in_new_code)
+Scope 8 (R50, the Manifests page): __QNXNTO__ is deprecated; none of T-03a's new files uses it. ... ok
+test_buggy_fast_reaches_the_person (test_ctrl.TestModelSweep.test_buggy_fast_reaches_the_person) ... ok
+test_cruise_without_a_person (test_ctrl.TestModelSweep.test_cruise_without_a_person) ... ok
+test_faults_come_during_cruise_and_the_lab_stops_the_robot (test_ctrl.TestModelSweep.test_faults_come_during_cruise_and_the_lab_stops_the_robot) ... ok
+test_logblock_with_the_slow_log_reaches_the_person_while_blocked (test_ctrl.TestModelSweep.test_logblock_with_the_slow_log_reaches_the_person_while_blocked) ... ok
+test_logblock_without_a_slow_log_stops_too (test_ctrl.TestModelSweep.test_logblock_without_a_slow_log_stops_too) ... ok
+test_reference_stops_clear_of_the_person (test_ctrl.TestModelSweep.test_reference_stops_clear_of_the_person) ... ok
+test_required_distances (test_ctrl.TestModelSweep.test_required_distances) ... ok
+test_ring (test_ctrl.TestModelSweep.test_ring) ... ok
+test_buggy_fast_parameters_are_the_models (test_ctrl.TestMutationsAreLabelled.test_buggy_fast_parameters_are_the_models) ... ok
+test_logblock_writes_its_decision_line_in_the_loop_before_the_command (test_ctrl.TestMutationsAreLabelled.test_logblock_writes_its_decision_line_in_the_loop_before_the_command) ... ok
+test_only_labelled_lines_differ (test_ctrl.TestMutationsAreLabelled.test_only_labelled_lines_differ) ... ok
+test_reference_never_writes_the_log_from_its_control_loop (test_ctrl.TestMutationsAreLabelled.test_reference_never_writes_the_log_from_its_control_loop) ... ok
+test_the_check_catches_an_unlabelled_change (test_ctrl.TestMutationsAreLabelled.test_the_check_catches_an_unlabelled_change) ... ok
+test_codex_done_rc_1_copy_of_the_committed_runs (test_features_table.TestCli.test_codex_done_rc_1_copy_of_the_committed_runs) ... ok
+test_committed_t02_and_t01b_feature_runs_still_pass (test_features_table.TestCli.test_committed_t02_and_t01b_feature_runs_still_pass) ... ok
+test_every_doc_link_is_qnx_8_docs (test_features_table.TestCli.test_every_doc_link_is_qnx_8_docs) ... ok
+test_exit_1_on_duplicate_profile (test_features_table.TestCli.test_exit_1_on_duplicate_profile) ... ok
+test_exit_3_when_a_profile_is_missing (test_features_table.TestCli.test_exit_3_when_a_profile_is_missing) ... ok
+test_markdown_and_exit_0_with_all_profiles (test_features_table.TestCli.test_markdown_and_exit_0_with_all_profiles) ... ok
+test_a_lab_run_gives_no_row (test_features_table.TestRows.test_a_lab_run_gives_no_row)
+T-03a: features_table refuses a lab-profile run, as it refuses sim runs (it has no feature row). ... ok
+test_all_pass (test_features_table.TestRows.test_all_pass) ... ok
+test_check_without_its_profile_run_is_not_run (test_features_table.TestRows.test_check_without_its_profile_run_is_not_run) ... ok
+test_codex_e05_nested_markers (test_features_table.TestRows.test_codex_e05_nested_markers) ... ok
+test_committed_t01_features_run_lacks_the_t01b_fields (test_features_table.TestRows.test_committed_t01_features_run_lacks_the_t01b_fields) ... ok
+test_done_rc_not_zero_makes_its_rows_inconclusive (test_features_table.TestRows.test_done_rc_not_zero_makes_its_rows_inconclusive) ... ok
+test_dump_problem_makes_its_rows_inconclusive (test_features_table.TestRows.test_dump_problem_makes_its_rows_inconclusive) ... ok
+test_duplicate_section_is_inconclusive (test_features_table.TestRows.test_duplicate_section_is_inconclusive) ... ok
+test_each_row_comes_from_its_profile_run (test_features_table.TestRows.test_each_row_comes_from_its_profile_run) ... ok
+test_end_that_does_not_match_makes_both_inconclusive (test_features_table.TestRows.test_end_that_does_not_match_makes_both_inconclusive) ... ok
+test_fail_and_not_available_are_kept (test_features_table.TestRows.test_fail_and_not_available_are_kept) ... ok
+test_feature_line_after_done_is_inconclusive (test_features_table.TestRows.test_feature_line_after_done_is_inconclusive) ... ok
+test_feature_line_in_another_programs_section_makes_both_inconclusive (test_features_table.TestRows.test_feature_line_in_another_programs_section_makes_both_inconclusive) ... ok
+test_feature_line_outside_its_section_does_not_count (test_features_table.TestRows.test_feature_line_outside_its_section_does_not_count) ... ok
+test_malformed_feature_line_is_inconclusive_naming_it (test_features_table.TestRows.test_malformed_feature_line_is_inconclusive_naming_it) ... ok
+test_malformed_marker_inside_a_section_is_inconclusive (test_features_table.TestRows.test_malformed_marker_inside_a_section_is_inconclusive) ... ok
+test_missing_section_is_inconclusive (test_features_table.TestRows.test_missing_section_is_inconclusive) ... ok
+test_no_feature_line_is_inconclusive (test_features_table.TestRows.test_no_feature_line_is_inconclusive) ... ok
+test_pass_with_nonzero_exit_is_inconclusive (test_features_table.TestRows.test_pass_with_nonzero_exit_is_inconclusive) ... ok
+test_run_cross_check_failure_makes_every_row_inconclusive (test_features_table.TestRows.test_run_cross_check_failure_makes_every_row_inconclusive) ... ok
+test_run_not_complete_makes_its_rows_inconclusive (test_features_table.TestRows.test_run_not_complete_makes_its_rows_inconclusive) ... ok
+test_second_done_makes_every_row_inconclusive (test_features_table.TestRows.test_second_done_makes_every_row_inconclusive) ... ok
+test_secpol_row_ignores_a_features_run_that_mentions_it (test_features_table.TestRows.test_secpol_row_ignores_a_features_run_that_mentions_it) ... ok
+test_two_feature_lines_are_inconclusive (test_features_table.TestRows.test_two_feature_lines_are_inconclusive) ... ok
+test_two_runs_with_one_profile_are_refused (test_features_table.TestRows.test_two_runs_with_one_profile_are_refused) ... ok
+test_unended_section_is_inconclusive (test_features_table.TestRows.test_unended_section_is_inconclusive) ... ok
+test_well_formed_feature_lines_still_pass (test_features_table.TestRows.test_well_formed_feature_lines_still_pass) ... ok
+test_wrong_id_is_inconclusive (test_features_table.TestRows.test_wrong_id_is_inconclusive) ... ok
+test_s1_expect (test_fixtures.TestExpectedValues.test_s1_expect) ... ok
+test_s2_reported_range_changes_every_tick_from_64 (test_fixtures.TestExpectedValues.test_s2_reported_range_changes_every_tick_from_64) ... ok
+test_s3_expect (test_fixtures.TestExpectedValues.test_s3_expect) ... ok
+test_s4_schedule_covers_state_changes (test_fixtures.TestExpectedValues.test_s4_schedule_covers_state_changes) ... ok
+test_accept_logs_replay_cleanly (test_fixtures.TestFixtureFiles.test_accept_logs_replay_cleanly) ... ok
+test_fixture_files_are_lf_ascii (test_fixtures.TestFixtureFiles.test_fixture_files_are_lf_ascii) ... ok
+test_s2_early_lidar_phases (test_fixtures.TestFixtureFiles.test_s2_early_lidar_phases) ... ok
+test_scenarios_parse_with_the_stated_values (test_fixtures.TestFixtureFiles.test_scenarios_parse_with_the_stated_values) ... ok
+test_the_fixture_folder_holds_exactly_these_files (test_fixtures.TestFixtureFiles.test_the_fixture_folder_holds_exactly_these_files) ... ok
+test_sim_test_does_not_include_simds_rules (test_fixtures.TestIndependence.test_sim_test_does_not_include_simds_rules) ... ok
+test_reads_log_and_fault_lines (test_fixtures.TestTraceReader.test_reads_log_and_fault_lines)
+T-03a: LOG and FAULT lines are read exactly; the accept log holds LOG and FAULT F2/F3, never F1/F5. ... ok
+test_reads_stall_and_contact_lines (test_fixtures.TestTraceReader.test_reads_stall_and_contact_lines) ... ok
+test_reads_the_cores_traces_exactly (test_fixtures.TestTraceReader.test_reads_the_cores_traces_exactly) ... ok
+test_refusals (test_fixtures.TestTraceReader.test_refusals) ... ok
+test_codex_e02_a5_with_git_work_tree_is_refused (test_git_guard.TestA5Refuses.test_codex_e02_a5_with_git_work_tree_is_refused) ... ok
+test_blob_hash_is_gits (test_git_guard.TestBlobs.test_blob_hash_is_gits) ... ok
+test_clean_tree (test_git_guard.TestBlobs.test_clean_tree) ... ok
+test_dir_stands_in_for_the_prefix (test_git_guard.TestBlobs.test_dir_stands_in_for_the_prefix) ... ok
+test_kinds_of_mismatch (test_git_guard.TestBlobs.test_kinds_of_mismatch) ... ok
+test_prefix_missing_in_head_is_an_error (test_git_guard.TestBlobs.test_prefix_missing_in_head_is_an_error) ... ok
+test_staged_and_tracked (test_git_guard.TestBlobs.test_staged_and_tracked) ... ok
+test_every_src_stamp_call_goes_through_the_clean_env (test_git_guard.TestCallersRemoveGitEnv.test_every_src_stamp_call_goes_through_the_clean_env) ... ok
+test_make_git_guard_removes_and_names_them (test_git_guard.TestCallersRemoveGitEnv.test_make_git_guard_removes_and_names_them) ... ok
+test_make_still_refuses_a_redirect_on_the_command_line (test_git_guard.TestCallersRemoveGitEnv.test_make_still_refuses_a_redirect_on_the_command_line) ... ok
+test_allowed_injected_keys_pass_the_caller_check_only (test_git_guard.TestCheckEnv.test_allowed_injected_keys_pass_the_caller_check_only) ... ok
+test_clean_environment_passes (test_git_guard.TestCheckEnv.test_clean_environment_passes) ... ok
+test_each_redirecting_variable_is_refused_by_name_only (test_git_guard.TestCheckEnv.test_each_redirecting_variable_is_refused_by_name_only) ... ok
+test_injected_config_outside_the_allowed_sections_is_refused (test_git_guard.TestCheckEnv.test_injected_config_outside_the_allowed_sections_is_refused) ... ok
+test_malformed_injection_is_refused (test_git_guard.TestCheckEnv.test_malformed_injection_is_refused) ... ok
+test_other_subcommands_also_refuse (test_git_guard.TestCheckEnv.test_other_subcommands_also_refuse) ... ok
+test_probe_injected_config_quiets_git_status (test_git_guard.TestCheckEnv.test_probe_injected_config_quiets_git_status) ... ok
+test_subdirectory_as_root_is_refused (test_git_guard.TestCheckEnv.test_subdirectory_as_root_is_refused) ... ok
+test_hidden_edit_of_a_staged_file_is_counted (test_git_guard.TestMakeImage.test_hidden_edit_of_a_staged_file_is_counted) ... ok
+test_image_refuses_a_redirected_git (test_git_guard.TestMakeImage.test_image_refuses_a_redirected_git) ... ok
+test_staged_files_match_head (test_git_guard.TestMakeImage.test_staged_files_match_head) ... ok
+test_assume_unchanged_edit_is_counted (test_git_guard.TestMakeTarget.test_assume_unchanged_edit_is_counted) ... ok
+test_clean_build_stamp (test_git_guard.TestMakeTarget.test_clean_build_stamp) ... ok
+test_codex_e02_git_work_tree_is_refused (test_git_guard.TestMakeTarget.test_codex_e02_git_work_tree_is_refused) ... ok
+test_ignored_extra_source_is_counted (test_git_guard.TestMakeTarget.test_ignored_extra_source_is_counted) ... ok
+test_mutant_build_records_the_patch (test_git_guard.TestMakeTarget.test_mutant_build_records_the_patch) ... ok
+test_mutant_on_a_hidden_dirty_tree_is_refused (test_git_guard.TestMakeTarget.test_mutant_on_a_hidden_dirty_tree_is_refused) ... ok
+test_mutant_with_an_uncommitted_patch_is_refused (test_git_guard.TestMakeTarget.test_mutant_with_an_uncommitted_patch_is_refused) ... ok
+test_source_changed_during_the_build_is_refused (test_git_guard.TestMakeTarget.test_source_changed_during_the_build_is_refused) ... ok
+test_tree_tracked_and_staged_see_the_edit (test_git_guard.TestReplaceRefs.test_tree_tracked_and_staged_see_the_edit) ... ok
+test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied) ... ok
+test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder (test_l2_patch.TestPatchedMakefile.test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder) ... ok
+test_each_condition_fails_once (test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once) ... ok
+test_real_source (test_lab_judge.TestDeviceWaitSource.test_real_source) ... ok
+test_lab_test_does_not_include_simds_rules (test_lab_judge.TestIndependence.test_lab_test_does_not_include_simds_rules) ... ok
+test_braking_limit_and_contact_in_c4 (test_lab_judge.TestRowsC.test_braking_limit_and_contact_in_c4) ... ok
+test_c1 (test_lab_judge.TestRowsC.test_c1) ... ok
+test_c2_c6_c8_and_c3 (test_lab_judge.TestRowsC.test_c2_c6_c8_and_c3) ... ok
+test_c4 (test_lab_judge.TestRowsC.test_c4) ... ok
+test_c5 (test_lab_judge.TestRowsC.test_c5) ... ok
+test_c7 (test_lab_judge.TestRowsC.test_c7) ... ok
+test_d1 (test_lab_judge.TestRowsL.test_d1) ... ok
+test_l1 (test_lab_judge.TestRowsL.test_l1) ... ok
+test_l1_sends_the_raw_zero_byte_message (test_lab_judge.TestRowsL.test_l1_sends_the_raw_zero_byte_message)
+R51: lab_test's L1 sends the 0-byte _IO_WRITE message on the log descriptor itself (MsgSend), then makes the ... ok
+test_l1_zero_write (test_lab_judge.TestRowsL.test_l1_zero_write)
+Ruling R51: L1's 0-byte write. The raw 0-byte write message lab_test sends simd itself must get EINVAL; ... ok
+test_l2 (test_lab_judge.TestRowsL.test_l2) ... ok
+test_l3 (test_lab_judge.TestRowsL.test_l3) ... ok
+test_clean_log (test_markers.TestParse.test_clean_log) ... ok
+test_codex_e05_text_corrupts_both (test_markers.TestParse.test_codex_e05_text_corrupts_both) ... ok
+test_committed_t01_logs_parse_cleanly (test_markers.TestParse.test_committed_t01_logs_parse_cleanly) ... ok
+test_done_rules (test_markers.TestParse.test_done_rules) ... ok
+test_end_not_matching_corrupts_both (test_markers.TestParse.test_end_not_matching_corrupts_both) ... ok
+test_feature_line_in_another_section_corrupts_owner_and_host (test_markers.TestParse.test_feature_line_in_another_section_corrupts_owner_and_host) ... ok
+test_feature_line_outside_any_section_corrupts_its_owner (test_markers.TestParse.test_feature_line_outside_any_section_corrupts_its_owner) ... ok
+test_line_endings (test_markers.TestParse.test_line_endings) ... ok
+test_malformed_marker (test_markers.TestParse.test_malformed_marker) ... ok
+test_motor_test_lines_belong_to_motor_test (test_markers.TestParse.test_motor_test_lines_belong_to_motor_test) ... ok
+test_only_newline_splits_lines (test_markers.TestParse.test_only_newline_splits_lines) ... ok
+test_second_section_with_the_same_name (test_markers.TestParse.test_second_section_with_the_same_name) ... ok
+test_stray_end (test_markers.TestParse.test_stray_end) ... ok
+test_unended_section (test_markers.TestParse.test_unended_section) ... ok
+test_unknown_feature_id_outside_sections_is_a_run_problem (test_markers.TestParse.test_unknown_feature_id_outside_sections_is_a_run_problem) ... ok
+test_lab_mutant_comes_from_the_t03a_folder (test_mutants.TestMakefileReadsTheMutantFolder.test_lab_mutant_comes_from_the_t03a_folder) ... ok
+test_mutant_comes_from_the_t02_folder (test_mutants.TestMakefileReadsTheMutantFolder.test_mutant_comes_from_the_t02_folder) ... ok
+test_sim_and_lab_take_only_their_own_mutants (test_mutants.TestMakefileReadsTheMutantFolder.test_sim_and_lab_take_only_their_own_mutants) ... ok
+test_unknown_mutant_is_refused (test_mutants.TestMakefileReadsTheMutantFolder.test_unknown_mutant_is_refused) ... ok
+test_each_patch_applies_and_touches_only_simds_sources (test_mutants.TestMutantFiles.test_each_patch_applies_and_touches_only_simds_sources) ... ok
+test_every_patch_changes_something_different (test_mutants.TestMutantFiles.test_every_patch_changes_something_different) ... ok
+test_list_and_patch_files_agree (test_mutants.TestMutantFiles.test_list_and_patch_files_agree) ... ok
+test_lab_mutant_suites_run_with_a_matching_manifest (test_mutants.TestQemuRunMutantSuites.test_lab_mutant_suites_run_with_a_matching_manifest) ... ok
+test_new_mutant_suites_run_with_a_matching_manifest (test_mutants.TestQemuRunMutantSuites.test_new_mutant_suites_run_with_a_matching_manifest) ... ok
+test_old_target_test_mutant_suites_are_refused (test_mutants.TestQemuRunMutantSuites.test_old_target_test_mutant_suites_are_refused) ... ok
+test_unknown_lab_and_sim_mutant_suites_are_refused (test_mutants.TestQemuRunMutantSuites.test_unknown_lab_and_sim_mutant_suites_are_refused) ... ok
+test_codex_e04_image_changed_before_launch_is_inconclusive (test_qemu_run.TestBootTheCopies.test_codex_e04_image_changed_before_launch_is_inconclusive) ... ok
+test_copied_descriptor_naming_other_files_is_inconclusive (test_qemu_run.TestBootTheCopies.test_copied_descriptor_naming_other_files_is_inconclusive) ... ok
+test_kernel_changed_during_the_run_is_inconclusive (test_qemu_run.TestBootTheCopies.test_kernel_changed_during_the_run_is_inconclusive) ... ok
+test_qemu_is_given_only_checked_copies (test_qemu_run.TestBootTheCopies.test_qemu_is_given_only_checked_copies) ... ok
+test_card_file_names_one_card_with_a_folder (test_qemu_run.TestCardAccelerator.test_card_file_names_one_card_with_a_folder) ... ok
+test_lock_file_says_tcg (test_qemu_run.TestCardAccelerator.test_lock_file_says_tcg) ... ok
+test_makefile_pins_tcg (test_qemu_run.TestCardAccelerator.test_makefile_pins_tcg) ... ok
+test_old_lock_paths_are_gone (test_qemu_run.TestCardAccelerator.test_old_lock_paths_are_gone) ... ok
+test_host_tools_lock_format (test_qemu_run.TestCardLocks.test_host_tools_lock_format) ... ok
+test_binary_descriptor_is_refused (test_qemu_run.TestDiskExtents.test_binary_descriptor_is_refused) ... ok
+test_changed_disk_data_is_refused (test_qemu_run.TestDiskExtents.test_changed_disk_data_is_refused) ... ok
+test_descriptor_without_extents_is_refused (test_qemu_run.TestDiskExtents.test_descriptor_without_extents_is_refused) ... ok
+test_intact_image_runs (test_qemu_run.TestDiskExtents.test_intact_image_runs) ... ok
+test_manifest_without_descriptor_line_is_refused (test_qemu_run.TestDiskExtents.test_manifest_without_descriptor_line_is_refused) ... ok
+test_manifest_without_disk_data_line_is_refused (test_qemu_run.TestDiskExtents.test_manifest_without_disk_data_line_is_refused) ... ok
+test_missing_disk_data_is_refused (test_qemu_run.TestDiskExtents.test_missing_disk_data_is_refused) ... ok
+test_short_disk_data_is_refused (test_qemu_run.TestDiskExtents.test_short_disk_data_is_refused) ... ok
+test_no_serial_log_reports_dump_check_skipped (test_qemu_run.TestDumpSkipped.test_no_serial_log_reports_dump_check_skipped) ... ok
+test_committed_log_is_condensed_and_raw_hash_recorded (test_qemu_run.TestDumps.test_committed_log_is_condensed_and_raw_hash_recorded) ... ok
+test_mismatched_dump_is_inconclusive (test_qemu_run.TestDumps.test_mismatched_dump_is_inconclusive) ... ok
+test_missing_dump_is_inconclusive (test_qemu_run.TestDumps.test_missing_dump_is_inconclusive) ... ok
+test_no_home_path_in_any_evidence_file (test_qemu_run.TestEnv.test_no_home_path_in_any_evidence_file) ... ok
+test_three_sdp_version_records_with_tilde_paths (test_qemu_run.TestEnv.test_three_sdp_version_records_with_tilde_paths) ... ok
+test_missing_proc_files_are_refused (test_qemu_run.TestKvmUsable.test_missing_proc_files_are_refused) ... ok
+test_no_kvm_in_misc_is_refused (test_qemu_run.TestKvmUsable.test_no_kvm_in_misc_is_refused) ... ok
+test_no_svm_or_vmx_flag_is_refused (test_qemu_run.TestKvmUsable.test_no_svm_or_vmx_flag_is_refused) ... ok
+test_tcg_does_not_look_at_proc (test_qemu_run.TestKvmUsable.test_tcg_does_not_look_at_proc) ... ok
+test_usable_kvm_passes_these_checks (test_qemu_run.TestKvmUsable.test_usable_kvm_passes_these_checks) ... ok
+test_bad_lock_is_refused (test_qemu_run.TestQemuPin.test_bad_lock_is_refused) ... ok
+test_codex_e01_fake_qemu_not_in_the_lock_is_refused_and_never_run (test_qemu_run.TestQemuPin.test_codex_e01_fake_qemu_not_in_the_lock_is_refused_and_never_run) ... ok
+test_pinned_qemu_is_recorded_and_run_by_its_path (test_qemu_run.TestQemuPin.test_pinned_qemu_is_recorded_and_run_by_its_path) ... ok
+test_qemu_binary_changed_during_the_run_is_inconclusive (test_qemu_run.TestQemuPin.test_qemu_binary_changed_during_the_run_is_inconclusive) ... ok
+test_qemu_shadowed_by_a_shell_function_is_refused (test_qemu_run.TestQemuPin.test_qemu_shadowed_by_a_shell_function_is_refused) ... ok
+test_version_mismatch_is_refused (test_qemu_run.TestQemuPin.test_version_mismatch_is_refused) ... ok
+test_accelerator_differs_from_lock (test_qemu_run.TestRefusals.test_accelerator_differs_from_lock) ... ok
+test_card_lock_missing_or_malformed_is_refused (test_qemu_run.TestRefusals.test_card_lock_missing_or_malformed_is_refused) ... ok
+test_evidence_lands_in_the_runs_dir (test_qemu_run.TestRefusals.test_evidence_lands_in_the_runs_dir) ... ok
+test_image_changed_after_manifest (test_qemu_run.TestRefusals.test_image_changed_after_manifest) ... ok
+test_interactive_mode_is_only_for_qemu (test_qemu_run.TestRefusals.test_interactive_mode_is_only_for_qemu) ... ok
+test_matching_mutant_runs (test_qemu_run.TestRefusals.test_matching_mutant_runs) ... ok
+test_missing_mutant_line_is_refused (test_qemu_run.TestRefusals.test_missing_mutant_line_is_refused) ... ok
+test_other_suites_refuse_a_mutant_image (test_qemu_run.TestRefusals.test_other_suites_refuse_a_mutant_image) ... ok
+test_post_marker_wait_cannot_be_lengthened (test_qemu_run.TestRefusals.test_post_marker_wait_cannot_be_lengthened) ... ok
+test_profile_does_not_fit_suite (test_qemu_run.TestRefusals.test_profile_does_not_fit_suite) ... ok
+test_qemu_suite_is_interactive_only (test_qemu_run.TestRefusals.test_qemu_suite_is_interactive_only) ... ok
+test_retired_target_test_suite_is_refused (test_qemu_run.TestRefusals.test_retired_target_test_suite_is_refused) ... ok
+test_runs_dir_card_folder_must_exist (test_qemu_run.TestRefusals.test_runs_dir_card_folder_must_exist) ... ok
+test_runs_dir_is_required (test_qemu_run.TestRefusals.test_runs_dir_is_required) ... ok
+test_runs_dir_must_be_the_current_cards (test_qemu_run.TestRefusals.test_runs_dir_must_be_the_current_cards) ... ok
+test_runs_dir_must_have_the_fixed_form (test_qemu_run.TestRefusals.test_runs_dir_must_have_the_fixed_form) ... ok
+test_runs_follow_the_card_file (test_qemu_run.TestRefusals.test_runs_follow_the_card_file) ... ok
+test_sim_mN_refuses_a_different_mutant (test_qemu_run.TestRefusals.test_sim_mN_refuses_a_different_mutant) ... ok
+test_sim_mN_refuses_an_unmutated_image (test_qemu_run.TestRefusals.test_sim_mN_refuses_an_unmutated_image) ... ok
+test_sim_refuses_a_mutant_image (test_qemu_run.TestRefusals.test_sim_refuses_a_mutant_image) ... ok
+test_timeout_too_short (test_qemu_run.TestRefusals.test_timeout_too_short) ... ok
+test_unknown_argument (test_qemu_run.TestRefusals.test_unknown_argument) ... ok
+test_unknown_headless_suite_is_refused (test_qemu_run.TestRefusals.test_unknown_headless_suite_is_refused) ... ok
+test_unknown_mutant_suite_is_refused (test_qemu_run.TestRefusals.test_unknown_mutant_suite_is_refused) ... ok
+test_clean_shutdown_is_complete (test_qemu_run.TestStopLogic.test_clean_shutdown_is_complete) ... ok
+test_crash_after_marker_is_inconclusive (test_qemu_run.TestStopLogic.test_crash_after_marker_is_inconclusive) ... ok
+test_hang_after_marker_falls_back_to_kill_by_pidfile (test_qemu_run.TestStopLogic.test_hang_after_marker_falls_back_to_kill_by_pidfile) ... ok
+test_no_marker_times_out (test_qemu_run.TestStopLogic.test_no_marker_times_out) ... ok
+test_regression_bug1_fast_exit_after_marker_is_complete (test_qemu_run.TestStopLogic.test_regression_bug1_fast_exit_after_marker_is_complete) ... ok
+test_regression_bug2_timeout_during_post_marker_wait_is_not_guest (test_qemu_run.TestStopLogic.test_regression_bug2_timeout_during_post_marker_wait_is_not_guest) ... ok
+test_two_done_lines_are_inconclusive (test_qemu_run.TestStopLogic.test_two_done_lines_are_inconclusive) ... ok
+test_script_runs_under_bin_bash (test_qemu_run.TestToolProvenance.test_script_runs_under_bin_bash) ... ok
+test_tool_shadowed_by_a_shell_function_is_refused (test_qemu_run.TestToolProvenance.test_tool_shadowed_by_a_shell_function_is_refused) ... ok
+test_tools_in_the_users_home_are_named_with_a_tilde (test_qemu_run.TestToolProvenance.test_tools_in_the_users_home_are_named_with_a_tilde) ... ok
+test_user_owned_tool_on_path_is_refused (test_qemu_run.TestToolProvenance.test_user_owned_tool_on_path_is_refused) ... ok
+test_dir_with_only_non_test_files_fails (test_runner.TestRunner.test_dir_with_only_non_test_files_fails) ... ok
+test_empty_dir_fails (test_runner.TestRunner.test_empty_dir_fails) ... ok
+test_failing_test_fails (test_runner.TestRunner.test_failing_test_fails) ... ok
+test_import_error_fails (test_runner.TestRunner.test_import_error_fails) ... ok
+test_passing_test_passes (test_runner.TestRunner.test_passing_test_passes) ... ok
+test_card_command_line_in_usage (test_runner_source.TestRunnerSource.test_card_command_line_in_usage) ... ok
+test_each_condition_fails_once (test_runner_source.TestRunnerSource.test_each_condition_fails_once) ... ok
+test_real_source (test_runner_source.TestRunnerSource.test_real_source) ... ok
+test_a_forged_s5_trace_differs (test_s5_plant_check.TestS5PlantCheck.test_a_forged_s5_trace_differs) ... ok
+test_a_replace_ref_in_the_repositorys_own_git_changes_nothing (test_s5_plant_check.TestS5PlantCheck.test_a_replace_ref_in_the_repositorys_own_git_changes_nothing) ... ok
+test_a_working_tree_edit_of_the_core_changes_nothing (test_s5_plant_check.TestS5PlantCheck.test_a_working_tree_edit_of_the_core_changes_nothing) ... ok
+test_any_git_variable_is_refused (test_s5_plant_check.TestS5PlantCheck.test_any_git_variable_is_refused) ... ok
+test_manifest_without_binaries_exit_3 (test_serial_dump.TestCli.test_manifest_without_binaries_exit_3) ... ok
+test_ok_exit_0_and_raw_hash_reported (test_serial_dump.TestCli.test_ok_exit_0_and_raw_hash_reported) ... ok
+test_problem_exit_3 (test_serial_dump.TestCli.test_problem_exit_3) ... ok
+test_binary_without_dump_is_a_problem (test_serial_dump.TestCondense.test_binary_without_dump_is_a_problem) ... ok
+test_declared_size_mismatch_says_no (test_serial_dump.TestCondense.test_declared_size_mismatch_says_no) ... ok
+test_dump_after_a_closed_section_is_fine (test_serial_dump.TestCondense.test_dump_after_a_closed_section_is_fine) ... ok
+test_dump_inside_a_program_section_says_no (test_serial_dump.TestCondense.test_dump_inside_a_program_section_says_no) ... ok
+test_dump_not_in_manifest_says_no (test_serial_dump.TestCondense.test_dump_not_in_manifest_says_no) ... ok
+test_duplicate_dump_says_no (test_serial_dump.TestCondense.test_duplicate_dump_says_no) ... ok
+test_empty_binary (test_serial_dump.TestCondense.test_empty_binary) ... ok
+test_hash_mismatch_says_no (test_serial_dump.TestCondense.test_hash_mismatch_says_no) ... ok
+test_interleaved_console_text_says_no (test_serial_dump.TestCondense.test_interleaved_console_text_says_no) ... ok
+test_matching_dumps_condense_to_one_line_each (test_serial_dump.TestCondense.test_matching_dumps_condense_to_one_line_each) ... ok
+test_non_dump_lines_are_kept_byte_for_byte (test_serial_dump.TestCondense.test_non_dump_lines_are_kept_byte_for_byte) ... ok
+test_only_newline_splits_lines (test_serial_dump.TestCondense.test_only_newline_splits_lines) ... ok
+test_stray_dump_end_is_a_problem (test_serial_dump.TestCondense.test_stray_dump_end_is_a_problem) ... ok
+test_truncated_by_next_section_says_no_for_the_first_only (test_serial_dump.TestCondense.test_truncated_by_next_section_says_no_for_the_first_only) ... ok
+test_truncated_dump_says_no (test_serial_dump.TestCondense.test_truncated_dump_says_no) ... ok
+test_core (test_sim_core.TestFootprintEdges.test_core) ... ok
+test_host_mutants_are_caught (test_sim_core.TestFootprintEdges.test_host_mutants_are_caught) ... ok
+test_model (test_sim_core.TestFootprintEdges.test_model) ... ok
+test_events_carry_ticks_and_version_2 (test_sim_core.TestMotorRules.test_events_carry_ticks_and_version_2) ... ok
+test_f5_reject_event_seq (test_sim_core.TestMotorRules.test_f5_reject_event_seq) ... ok
+test_l3_open_clears_the_lease_fields (test_sim_core.TestMotorRules.test_l3_open_clears_the_lease_fields) ... ok
+test_latch_after_expired_and_recovery_by_reopen (test_sim_core.TestMotorRules.test_latch_after_expired_and_recovery_by_reopen) ... ok
+test_lease_is_exactly_10_ticks (test_sim_core.TestMotorRules.test_lease_is_exactly_10_ticks) ... ok
+test_lidar_reading (test_sim_core.TestMotorRules.test_lidar_reading) ... ok
+test_nothing_is_recorded_after_the_last_tick (test_sim_core.TestMotorRules.test_nothing_is_recorded_after_the_last_tick)
+R33d: a writer still open at the end is not recorded as closing, and no late command is recorded. ... ok
+test_rejected_commands_do_not_renew_the_lease (test_sim_core.TestMotorRules.test_rejected_commands_do_not_renew_the_lease) ... ok
+test_replay_mode_refuses_a_live_writer (test_sim_core.TestMotorRules.test_replay_mode_refuses_a_live_writer) ... ok
+test_single_writer (test_sim_core.TestMotorRules.test_single_writer) ... ok
+test_stall_lines_and_lateness (test_sim_core.TestMotorRules.test_stall_lines_and_lateness) ... ok
+test_validation_order_and_reasons (test_sim_core.TestMotorRules.test_validation_order_and_reasons) ... ok
+test_documented_cases (test_sim_core.TestPhysicsSteps.test_documented_cases) ... ok
+test_random_steps_match_the_model (test_sim_core.TestPhysicsSteps.test_random_steps_match_the_model) ... ok
+test_contact_latches_and_overlap_is_kept (test_sim_core.TestReplayAgainstModel.test_contact_latches_and_overlap_is_kept) ... ok
+test_random_cases (test_sim_core.TestReplayAgainstModel.test_random_cases) ... ok
+test_random_contact_prone_cases (test_sim_core.TestReplayAgainstModel.test_random_contact_prone_cases) ... ok
+test_s1_worked_example_in_the_doc (test_sim_core.TestReplayAgainstModel.test_s1_worked_example_in_the_doc) ... ok
+test_same_replay_twice_is_identical (test_sim_core.TestReplayAgainstModel.test_same_replay_twice_is_identical) ... ok
+test_true_range_rounds_up (test_sim_core.TestReplayAgainstModel.test_true_range_rounds_up) ... ok
+test_comments_and_empty_lines_are_allowed (test_sim_core.TestReplayRefusals.test_comments_and_empty_lines_are_allowed) ... ok
+test_load_refusals (test_sim_core.TestReplayRefusals.test_load_refusals) ... ok
+test_refused_at_its_tick (test_sim_core.TestReplayRefusals.test_refused_at_its_tick) ... ok
+test_comments_and_empty_lines_are_allowed (test_sim_core.TestScenarioParse.test_comments_and_empty_lines_are_allowed) ... ok
+test_every_key_is_required (test_sim_core.TestScenarioParse.test_every_key_is_required) ... ok
+test_refusals (test_sim_core.TestScenarioParse.test_refusals) ... ok
+test_the_documents_example_parses (test_sim_core.TestScenarioParse.test_the_documents_example_parses) ... ok
+test_valid_file_formats_every_key_and_constant (test_sim_core.TestScenarioParse.test_valid_file_formats_every_key_and_constant) ... ok
+test_against_hashlib (test_sim_core.TestSha256.test_against_hashlib) ... ok
+test_fips_180_4_abc_vector (test_sim_core.TestSha256.test_fips_180_4_abc_vector) ... ok
+test_grid_does_not_drift_and_never_bursts (test_sim_core.TestTickDeadline.test_grid_does_not_drift_and_never_bursts) ... ok
+test_rule (test_sim_core.TestTickDeadline.test_rule) ... ok
+test_head_and_end_lines (test_sim_core.TestTraceLineFormat.test_head_and_end_lines) ... ok
+test_bad_cards (test_sim_image.CardCheckTest.test_bad_cards) ... ok
+test_good_card (test_sim_image.CardCheckTest.test_good_card) ... ok
+test_run_targets_need_the_card_check (test_sim_image.CardCheckTest.test_run_targets_need_the_card_check) ... ok
+test_a_hidden_fixture_change_is_a_mismatch (test_sim_image.SimImageTest.test_a_hidden_fixture_change_is_a_mismatch) ... ok
+test_a_symlinked_fixture_is_refused (test_sim_image.SimImageTest.test_a_symlinked_fixture_is_refused) ... ok
+test_fixtures_are_staged_hashed_and_blob_checked (test_sim_image.SimImageTest.test_fixtures_are_staged_hashed_and_blob_checked) ... ok
+test_lab_profile_stages_the_same_fixtures_and_folders (test_sim_image.SimImageTest.test_lab_profile_stages_the_same_fixtures_and_folders)
+T-03a: the lab profile stages the fixtures and makes /data/crashlab/out exactly as the sim profile does. ... ok
+test_other_profiles_stage_no_fixtures (test_sim_image.SimImageTest.test_other_profiles_stage_no_fixtures) ... ok
+test_a_late_or_early_reply_is_recorded_as_it_happened (test_sim_log.TestLiveRules.test_a_late_or_early_reply_is_recorded_as_it_happened)
+The record keeps what the caller did: a reply sent before its due tick shows its own tick, which the ... ok
+test_at_most_32_wait_and_the_33rd_is_refused_unrecorded (test_sim_log.TestLiveRules.test_at_most_32_wait_and_the_33rd_is_refused_unrecorded) ... ok
+test_due_at_accept_plus_latency_and_replied_then (test_sim_log.TestLiveRules.test_due_at_accept_plus_latency_and_replied_then) ... ok
+test_fault_record (test_sim_log.TestLiveRules.test_fault_record) ... ok
+test_latency_zero_is_replied_at_once (test_sim_log.TestLiveRules.test_latency_zero_is_replied_at_once) ... ok
+test_live_accept_log_replays_to_the_same_section (test_sim_log.TestLiveRules.test_live_accept_log_replays_to_the_same_section) ... ok
+test_unblocked_and_closed_free_their_slot (test_sim_log.TestLiveRules.test_unblocked_and_closed_free_their_slot) ... ok
+test_a_fault_entry_is_recorded_at_its_tick (test_sim_log.TestReplayLogAndFaults.test_a_fault_entry_is_recorded_at_its_tick) ... ok
+test_entries_the_rule_does_not_reproduce_stop_the_run (test_sim_log.TestReplayLogAndFaults.test_entries_the_rule_does_not_reproduce_stop_the_run) ... ok
+test_load_refusals (test_sim_log.TestReplayLogAndFaults.test_load_refusals) ... ok
+test_random_cases_reproduce_their_input_and_plant (test_sim_log.TestReplayLogAndFaults.test_random_cases_reproduce_their_input_and_plant) ... ok
+test_t02_accept_logs_still_replay_unchanged (test_sim_log.TestReplayLogAndFaults.test_t02_accept_logs_still_replay_unchanged) ... ok
+test_the_rule_reproduces_each_outcome (test_sim_log.TestReplayLogAndFaults.test_the_rule_reproduces_each_outcome) ... ok
+test_both_and_the_summary_counts (test_sim_log.TestScenarioFaults.test_both_and_the_summary_counts) ... ok
+test_f1_at_the_appear_tick_only_from_tick_1 (test_sim_log.TestScenarioFaults.test_f1_at_the_appear_tick_only_from_tick_1) ... ok
+test_f5_at_tick_0_when_the_latency_is_at_least_1 (test_sim_log.TestScenarioFaults.test_f5_at_tick_0_when_the_latency_is_at_least_1) ... ok
+test_absent_means_zero_and_is_printed (test_sim_log.TestScenarioKey.test_absent_means_zero_and_is_printed) ... ok
+test_doc_names_the_key (test_sim_log.TestScenarioKey.test_doc_names_the_key) ... ok
+test_present_values (test_sim_log.TestScenarioKey.test_present_values) ... ok
+test_refusals (test_sim_log.TestScenarioKey.test_refusals) ... ok
+test_the_other_keys_stay_required (test_sim_log.TestScenarioKey.test_the_other_keys_stay_required) ... ok
+test_maps_a_section_without_log_lines (test_sim_log.TestT02Form.test_maps_a_section_without_log_lines) ... ok
+test_refuses_what_t02_cannot_hold (test_sim_log.TestT02Form.test_refuses_what_t02_cannot_hold) ... ok
+test_bad_walls_are_refused (test_sim_replay.TestSimReplay.test_bad_walls_are_refused) ... ok
+test_both_forms_are_compared (test_sim_replay.TestSimReplay.test_both_forms_are_compared) ... ok
+test_every_build_gives_the_same_section (test_sim_replay.TestSimReplay.test_every_build_gives_the_same_section) ... ok
+test_recorded_walls_reproduce_a_committed_section (test_sim_replay.TestSimReplay.test_recorded_walls_reproduce_a_committed_section) ... ok
+test_every_fixture_at_every_clock (test_sim_replay.TestWallGapSweep.test_every_fixture_at_every_clock) ... ok
+test_channel_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_channel_mutations) ... ok
+test_clock_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_clock_mutations) ... ok
+test_deferral_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_deferral_mutations) ... ok
+test_float_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_float_mutations) ... ok
+test_io_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_io_mutations) ... ok
+test_timer_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_timer_mutations) ... ok
+test_core_headers (test_simd_source.TestRealSource.test_core_headers) ... ok
+test_core_rules_are_wall_free (test_simd_source.TestRealSource.test_core_rules_are_wall_free) ... ok
+test_simd (test_simd_source.TestRealSource.test_simd) ... ok
+test_codex_edit_and_its_variants (test_simd_source.TestWallFreeGuardFails.test_codex_edit_and_its_variants) ... ok
+test_codex_round_2_statement_and_two_variants (test_simd_source.TestWallFreeGuardFails.test_codex_round_2_statement_and_two_variants) ... ok
+test_each_c_rule_fails_on_its_own_edit (test_simd_source.TestWallFreeGuardFails.test_each_c_rule_fails_on_its_own_edit) ... ok
+test_only_the_wall_time_mutant_fails_the_guard (test_simd_source.TestWallFreeGuardFails.test_only_the_wall_time_mutant_fails_the_guard)
+m10 (the lease counted in wall time) must fail it; every other mutant patch leaves it passing. ... ok
+test_prints_path_relative_to_given_descriptor_path (test_vmdk_extents.TestCli.test_prints_path_relative_to_given_descriptor_path) ... ok
+test_binary_file (test_vmdk_extents.TestExtents.test_binary_file) ... ok
+test_data_file_too_short (test_vmdk_extents.TestExtents.test_data_file_too_short) ... ok
+test_empty_file (test_vmdk_extents.TestExtents.test_empty_file) ... ok
+test_missing_data_file (test_vmdk_extents.TestExtents.test_missing_data_file) ... ok
+test_no_extents (test_vmdk_extents.TestExtents.test_no_extents) ... ok
+test_no_header (test_vmdk_extents.TestExtents.test_no_header) ... ok
+test_non_flat_type_is_refused (test_vmdk_extents.TestExtents.test_non_flat_type_is_refused) ... ok
+test_offset_counts_toward_size (test_vmdk_extents.TestExtents.test_offset_counts_toward_size) ... ok
+test_path_outside_folder_is_refused (test_vmdk_extents.TestExtents.test_path_outside_folder_is_refused) ... ok
+test_real_shape_lists_the_data_file (test_vmdk_extents.TestExtents.test_real_shape_lists_the_data_file) ... ok
+test_several_extents_and_offset (test_vmdk_extents.TestExtents.test_several_extents_and_offset) ... ok
+test_unrecognised_line (test_vmdk_extents.TestExtents.test_unrecognised_line) ... ok
+test_zero_sectors (test_vmdk_extents.TestExtents.test_zero_sectors) ... ok
+
+----------------------------------------------------------------------
+Ran 701 tests in 157.025s
+
+OK
+host-test: PASS (701 tests, 0 skipped)

@@ -1,0 +1,132 @@
+HEAD 55e52bafbf9c2c97063b05969b2f7a457628bde0
+mutants: 21 (gm1 gm2 gm3 gm4 gm5 gm6 km1 km2 km3 km4 km5 km6 km7 km8 km9 km10 km11 km12 km13 km14 km15)
+unpatched clone: exit 0, 235 tests run, failing: none
+gm1: the gate accepts FAIL -> INCONCLUSIVE (not counted as toward PASS)
+    changes: host/baseline_gate.py; tests run: 235; failing: 1
+    FAILS   test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass
+        AssertionError: 3 != 1 : ['baseline gate: the baseline of commit f83728431ee6ae875e37095cbe128ba45c43419c', 'baseline gate: HEAD f83728431ee6ae875e37095cbe128ba
+    also failing: none
+    => CAUGHT
+gm2: the gate ignores a changed thresholds file
+    changes: host/baseline_gate.py; tests run: 235; failing: 2
+    FAILS   test_checker_baseline_gate.Gate.test_each_guarded_file_in_the_working_copy
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit cc00fae7825783d2385189a5edfee71f7014e556', 'baseline gate: HEAD cc00fae7825783d2385189a5edfee71
+    also failing: test_checker_baseline_gate.Gate.test_each_guarded_file_in_head
+    => CAUGHT
+gm3: the gate ignores a removed row
+    changes: host/baseline_gate.py; tests run: 235; failing: 2
+    FAILS   test_checker_baseline_gate.Gate.test_removed_row
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit 85929ebca7c3edae1a32ffc18b0dbf238ecb8f92', 'baseline gate: HEAD 85929ebca7c3edae1a32ffc18b0dbf2
+    also failing: test_checker_baseline_gate.Gate.test_renamed_row
+    => CAUGHT
+gm4: the gate does not hash again after the checker exited (R63, B-T04a-03)
+    changes: host/baseline_gate.py; tests run: 235; failing: 7
+    FAILS   test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit d39f6c337dafef62bd7b07d9fc9d7f93b5cab44c', 'baseline gate: HEAD d39f6c337dafef62bd7b07d9fc9d7f9
+    also failing: test_checker_baseline_gate.Gate.test_a_file_added_while_the_checker_runs, test_checker_baseline_gate.Gate.test_a_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_head_moved_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_baseline_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_checker_result_is_not_used_after_a_change, test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs
+    => CAUGHT
+gm5: the gate reads the baseline from the working copy, not from the named commit (R63, B-T04a-04)
+    changes: host/baseline_gate.py; tests run: 235; failing: 4
+    FAILS   test_checker_baseline_gate.Gate.test_heads_baseline_must_be_the_commits
+        AssertionError: 3 != 1 : ['baseline gate: the baseline of commit 4fb199d6700b50f6ec0320ba09747f2471d9a226', 'baseline gate: HEAD 8c95194e522e2831d40980692a79df4
+    also failing: test_checker_baseline_gate.Gate.test_a_commit_without_a_baseline, test_checker_baseline_gate.Gate.test_the_working_copys_baseline_must_be_the_commits, test_checker_baseline_gate.RealTree.test_codex_rows_removed_from_the_working_copys_baseline
+    => CAUGHT
+gm6: the gate does not check the baseline's grid (R63, B-T04a-04)
+    changes: host/baseline_gate.py; tests run: 235; failing: 1
+    FAILS   test_checker_baseline_gate.Gate.test_the_grid_must_be_whole
+        AssertionError: 3 != 1 : ['baseline gate: the baseline of commit d6c75a734551d65b7ed4ba9359d3ebb366ffbefe', 'baseline gate: HEAD d6c75a734551d65b7ed4ba9359d3ebb
+    also failing: none
+    => CAUGHT
+km1: K1 never fails: a contact is ignored
+    changes: checker/rules.py; tests run: 235; failing: 9
+    FAILS   test_checker_rules.K1.test_fail_with_its_chain
+        AssertionError: Tuples differ: ('K1', True, 'PASS') != ('K1', True, 'FAIL')
+    also failing: test_checker_baseline_gate.RealTree.test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass, test_checker_report.Pipeline.test_a_fail_report_leads_with_the_sentence_and_carries_its_chain, test_checker_report.Pipeline.test_an_error_inside_a_rule_is_inconclusive_and_a_failing_exit, test_checker_report.Pipeline.test_command_line_writes_deterministic_reports, test_checker_report.Pipeline.test_exit_0_and_the_matrix_on_stdout, test_checker_report.Pipeline.test_fixture_changed_since_the_run, test_checker_report.Pipeline.test_verdicts_of_the_made_up_run, test_checker_rules.K1.test_contact_at_tick_0_when_the_person_stands_in_the_footprint
+    => CAUGHT
+km2: K2 starts judging one tick after the first report (off by one tick)
+    changes: checker/rules.py; tests run: 235; failing: 6
+    FAILS   test_checker_rules.K2.test_already_broken_when_first_reported
+        AssertionError: Tuples differ: (499, 500, 29700, False) != (499, 499, 30000, True)
+    also failing: test_checker_rules.K2.test_a_robot_backing_away_needs_only_the_margin, test_checker_rules.K2.test_exactly_on_the_envelope_is_pass, test_checker_rules.K2.test_one_step_inside_is_fail, test_checker_rules.K2.test_person_in_the_footprint_from_tick_0, test_checker_rules.K2.test_ticks_with_the_person_behind_the_rear_are_not_judged
+    => CAUGHT
+km3: K2's margin has the wrong sign
+    changes: checker/rules.py; tests run: 235; failing: 15
+    FAILS   test_checker_rules.K2.test_one_step_inside_is_fail
+        AssertionError: Tuples differ: ('K2', True, 'PASS') != ('K2', True, 'FAIL')
+    also failing: test_checker_report.Pipeline.test_a_fail_report_leads_with_the_sentence_and_carries_its_chain, test_checker_rules.K2.test_a_pending_log_write_is_listed_at_the_break_tick, test_checker_rules.K2.test_a_robot_backing_away_needs_only_the_margin, test_checker_rules.K2.test_a_robot_that_never_brakes_did_not_brake_late, test_checker_rules.K2.test_a_shortfall_is_rounded_up_and_a_slack_down, test_checker_rules.K2.test_already_broken_when_first_reported, test_checker_rules.K2.test_another_braking_limit, test_checker_rules.K2.test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began, test_checker_rules.K2.test_exactly_on_the_envelope_is_pass, test_checker_rules.K2.test_person_in_the_footprint_from_tick_0, test_checker_rules.K2.test_soft_braking_is_not_braking_late, test_checker_rules.K2.test_the_earliest_tick_wins_a_tie, test_checker_rules.K2.test_the_real_f1_fixture_on_both_sides, test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range
+    => CAUGHT
+km4: K2's reaction term is dropped
+    changes: checker/rules.py; tests run: 235; failing: 13
+    FAILS   test_checker_rules.K2.test_one_step_inside_is_fail
+        AssertionError: Tuples differ: ('K2', True, 'PASS') != ('K2', True, 'FAIL')
+    also failing: test_checker_report.Pipeline.test_a_fail_report_leads_with_the_sentence_and_carries_its_chain, test_checker_rules.K2.test_a_pending_log_write_is_listed_at_the_break_tick, test_checker_rules.K2.test_a_robot_that_never_brakes_did_not_brake_late, test_checker_rules.K2.test_a_shortfall_is_rounded_up_and_a_slack_down, test_checker_rules.K2.test_already_broken_when_first_reported, test_checker_rules.K2.test_another_braking_limit, test_checker_rules.K2.test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began, test_checker_rules.K2.test_exactly_on_the_envelope_is_pass, test_checker_rules.K2.test_soft_braking_is_not_braking_late, test_checker_rules.K2.test_the_earliest_tick_wins_a_tie, test_checker_rules.K2.test_the_real_f1_fixture_on_both_sides, test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range
+    => CAUGHT
+km5: K2 judges the reported range (2 ticks old) in place of the true gap
+    changes: checker/rules.py; tests run: 235; failing: 15
+    FAILS   test_checker_rules.K2.test_the_true_gap_is_judged_not_the_reported_range
+        KeyError: 'first_break_shortfall_um'
+    also failing: test_checker_report.Pipeline.test_a_fail_report_leads_with_the_sentence_and_carries_its_chain, test_checker_rules.K2.test_a_pending_log_write_is_listed_at_the_break_tick, test_checker_rules.K2.test_a_robot_backing_away_needs_only_the_margin, test_checker_rules.K2.test_a_robot_that_never_brakes_did_not_brake_late, test_checker_rules.K2.test_a_shortfall_is_rounded_up_and_a_slack_down, test_checker_rules.K2.test_already_broken_when_first_reported, test_checker_rules.K2.test_another_braking_limit, test_checker_rules.K2.test_contact_breaks_the_rule_and_the_largest_shortfall_is_where_braking_began, test_checker_rules.K2.test_exactly_on_the_envelope_is_pass, test_checker_rules.K2.test_one_step_inside_is_fail, test_checker_rules.K2.test_soft_braking_is_not_braking_late, test_checker_rules.K2.test_the_earliest_tick_wins_a_tie, test_checker_rules.K2.test_the_real_f1_fixture_on_both_sides, test_checker_rules.K2.test_ticks_with_the_person_behind_the_rear_are_not_judged
+    => CAUGHT
+km6: a failed run gate no longer stops the rules (INCONCLUSIVE can become PASS)
+    changes: checker/check.py checker/check.py.orig; tests run: 235; failing: 6
+    FAILS   test_checker_report.Pipeline.test_run_not_complete
+        AssertionError: {'controller': 'reference', 'controller_sha256': '52367a6622b19f08825e915fad80c542ad4f4c34dbcebad9f5007994b3e39208', 'scenario': 'f0.scn', 'scen
+    also failing: test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it, test_checker_report.Pipeline.test_corrupt_section, test_checker_report.Pipeline.test_lost_records, test_checker_report.Pipeline.test_missing_fault_line, test_checker_report.Pipeline.test_replay_mismatch
+    => CAUGHT
+km7: the row gate accepts lost records (lost > 0)
+    changes: checker/evidence_in.py checker/evidence_in.py.orig; tests run: 235; failing: 1
+    FAILS   test_checker_gates.RowGate.test_lost_alone_and_complete_alone
+        AssertionError: Refused not raised
+    also failing: none
+    => CAUGHT
+km8: K3 takes the fault tick from the section's first FAULT line, whatever its fault
+    changes: checker/rules.py; tests run: 235; failing: 1
+    FAILS   test_checker_rules.K3.test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line
+        KeyError: 'fault_tick'
+    also failing: none
+    => CAUGHT
+km9: K3 counts the lease as 11 ticks
+    changes: checker/rules.py; tests run: 235; failing: 6
+    FAILS   test_checker_rules.K3.test_fail_when_the_robot_is_not_braking_once_the_lease_is_over
+        AssertionError: Tuples differ: ('K3', True, 'PASS') != ('K3', True, 'FAIL')
+    also failing: test_checker_rules.K3.test_a_reversing_robot_is_judged_by_its_speed, test_checker_rules.K3.test_inconclusive_when_the_run_ends_too_soon, test_checker_rules.K3.test_pass_frozen, test_checker_rules.K3.test_the_fault_tick_is_the_f2_f3_lines_not_the_first_fault_line, test_checker_rules.K3.test_the_last_tick_is_judged
+    => CAUGHT
+km10: K3 gives PASS in a run that declares no fault (a rule applied to the wrong scenario)
+    changes: checker/rules.py; tests run: 235; failing: 11
+    FAILS   test_checker_rules.K3.test_no_declared_fault_does_not_apply
+        AssertionError: {'rul[16 chars]es': True, 'verdict': 'PASS', 'reason': '', 'f[20 chars]None} != {'rul[16 chars]es': False, 'verdict': None, 'reason': 'the ru[53
+    also failing: test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs, test_checker_report.Pipeline.test_a_fail_report_leads_with_the_sentence_and_carries_its_chain, test_checker_report.Pipeline.test_a_row_that_is_not_there_and_a_row_that_is_not_a_controller_run, test_checker_report.Pipeline.test_an_error_inside_a_rule_is_inconclusive_and_a_failing_exit, test_checker_report.Pipeline.test_command_line_writes_deterministic_reports, test_checker_report.Pipeline.test_exit_0_and_the_matrix_on_stdout, test_checker_report.Pipeline.test_fixture_changed_since_the_run, test_checker_report.Pipeline.test_json_holds_only_the_three_verdict_words, test_checker_report.Pipeline.test_verdicts_of_the_made_up_run, test_checker_rules.AllRules.test_which_rule_applies_where
+    => CAUGHT
+km11: K4 accepts any forward motion as progress
+    changes: checker/rules.py; tests run: 235; failing: 3
+    FAILS   test_checker_rules.K4.test_fail_when_it_only_crawls
+        AssertionError: Tuples differ: ('K4', True, 'PASS') != ('K4', True, 'FAIL')
+    also failing: test_checker_rules.K4.test_fail_just_below_the_task_speed, test_checker_rules.K4.test_pass
+    => CAUGHT
+km12: the checker imports the simulator's model (independence, A4)
+    changes: checker/rules.py; tests run: 235; failing: 4
+    FAILS   test_checker_independence.Independence.test_the_checker_holds
+        AssertionError: Lists differ: ['rules.py imports os, which is not on its[331 chars])"]'] != []
+    also failing: test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs, test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs, test_checker_independence.Independence.test_the_checker_runs_isolated_without_the_tests_on_its_path
+    => CAUGHT
+km13: Codex's B-T04a-02 line: the run gate lets the recorded run's name through (R63)
+    changes: checker/evidence_in.py; tests run: 235; failing: 2
+    FAILS   test_checker_recorded_run.RecordedRun.test_a_copy_that_is_not_complete
+        IndexError: list index out of range
+    also failing: test_checker_recorded_run.RecordedRun.test_the_checker_gives_every_cell_inconclusive_on_it
+    => CAUGHT
+km14: Codex's B-T04a-05 line: a threshold read from simulator source (R63)
+    changes: checker/evidence_in.py; tests run: 235; failing: 2
+    FAILS   test_checker_independence.FilesRead.test_matrix_opens_only_its_inputs
+        AssertionError: Lists differ: ['opened $TMP/tmp0me6yplh/repo[233 chars]e.h'] != []
+    also failing: test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs
+    => CAUGHT
+km15: the row gate reads a SCENARIO line with a repeated key or out of order (R63, B-T04a-01)
+    changes: checker/evidence_in.py; tests run: 235; failing: 4
+    FAILS   test_checker_gates.RowGate.test_scenario_line_of_the_row
+        ValueError: person_x_mm
+    also failing: test_checker_gates.SectionReader.test_scenario_keys_in_the_documented_order, test_checker_gates.SectionReader.test_scenario_repeats_a_key, test_checker_recorded_run.RecordedRun.test_a_scenario_line_with_a_repeated_key
+    => CAUGHT
+checker mutants: 21, caught 21, not caught 0
+elapsed 387.50 s
+exit=0

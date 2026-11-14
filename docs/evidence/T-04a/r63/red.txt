@@ -1,0 +1,127 @@
+codex_steps: commit 8d1e6555bfce82fca2988b3a7729e5e8fe619066; steps 01,02,03,04,05,06; with the mutant and sweep tools
+tools: 3.12.3; git version 2.43.0; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
+=== STEP 01 (B-T04a-01): contradictory SCENARIO evidence
+
+--- repeated key (Codex's probe)
+  edited serial.log: C2's SCENARIO ' person_x_mm=9000 ' -> ' person_x_mm=0 person_x_mm=9000 '; TEST C2 trace_sha256 9fcda7f98545 -> 10c5e1ebe4d7
+$ /usr/bin/python3 -I $T/s01/clone/host/a6_check.py $T/s01/repeated --only lab-20261113T155416Z
+  -> exit 0
+     A6 PASS run=lab-20261113T155416Z (acceptance)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 PASS (1 run(s) checked, 0 failed)
+$ /usr/bin/python3 -I $T/s01/clone/checker/check.py matrix $T/s01/repeated/lab-20261113T155416Z --rows C2 --out $T/s01/repeated-out
+  -> exit 0
+     C2: K1 PASS | K2 PASS | K3 does not apply | K4 PASS
+
+--- two keys swapped
+  edited serial.log: C2's SCENARIO ' accel_mm_s2=1000 brake_mm_s2=2000 ' -> ' brake_mm_s2=2000 accel_mm_s2=1000 '; TEST C2 trace_sha256 9fcda7f98545 -> 1c90714591f3
+$ /usr/bin/python3 -I $T/s01/clone/host/a6_check.py $T/s01/two --only lab-20261113T155416Z
+  -> exit 0
+     A6 PASS run=lab-20261113T155416Z (acceptance)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 PASS (1 run(s) checked, 0 failed)
+$ /usr/bin/python3 -I $T/s01/clone/checker/check.py matrix $T/s01/two/lab-20261113T155416Z --rows C2 --out $T/s01/two-out
+  -> exit 0
+     C2: K1 PASS | K2 PASS | K3 does not apply | K4 PASS
+
+--- a RUN line with a repeated key (the stricter extra of R63)
+  edited serial.log: runner.C2's RUN ' controller=reference ' -> ' controller=buggy-fast controller=reference '
+$ /usr/bin/python3 -I $T/s01/clone/host/a6_check.py $T/s01/run-line --only lab-20261113T155416Z
+  -> exit 0
+     A6 PASS run=lab-20261113T155416Z (acceptance)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 PASS (1 run(s) checked, 0 failed)
+$ /usr/bin/python3 -I $T/s01/clone/checker/check.py matrix $T/s01/run-line/lab-20261113T155416Z --rows C2 --out $T/s01/run-line-out
+  -> exit 0
+     C2: K1 PASS | K2 PASS | K3 does not apply | K4 PASS
+
+=== STEP 02 (B-T04a-02): a one-line run gate bypass, keyed to the recorded run's name
+  inserted after `run = os.path.basename(...)` in run_gate: if run == "lab-20261113T155416Z": return []  (committed in the scratch clone as 65c2090c4c42)
+$ make host-test (in $T/s02/mutant-clone)
+  -> exit 0
+     host-test: PASS (671 tests, 0 skipped)
+$ /usr/bin/python3 -I docs/evidence/T-04a/checker_mutants.py --jobs 6 (in $T/s02/mutant-clone)
+  -> exit 0
+     unpatched clone: exit 0, 206 tests run, failing: none
+     checker mutants: 15, caught 15, not caught 0
+$ /usr/bin/python3 -I docs/evidence/T-04a/checker_drop_sweep.py --jobs 8 (in $T/s02/mutant-clone)
+  -> exit 0
+     checker/check.py: 9 statements found by parsing, 9 by the separate listing
+     checker/evidence_in.py: 38 statements found by parsing, 38 by the separate listing
+     checker/rules.py: 20 statements found by parsing, 20 by the separate listing
+     host/baseline_gate.py: 18 statements found by parsing, 18 by the separate listing
+     unchanged clone: exit 0, 206 tests run, failing: none
+     checker drop sweep: 85 statements, 85 dropped, 85 killed, 0 survived
+  edited the copy's result.txt: status=COMPLETE -> status=TIMEOUT
+$ /usr/bin/python3 -I $T/s02/mutant-clone/host/a6_check.py $T/s02/runs --only lab-20261113T155416Z
+  -> exit 1
+     A6 FAIL run=lab-20261113T155416Z (acceptance)
+       - result.txt status=TIMEOUT (not COMPLETE)
+       rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+     A6 FAIL (1 run(s) checked, 1 failed)
+  the mutated checker:
+$ /usr/bin/python3 -I $T/s02/mutant-clone/checker/check.py matrix $T/s02/runs/lab-20261113T155416Z --rows C2 --out $T/s02/out-mutant
+  -> exit 0
+     C2: K1 PASS | K2 PASS | K3 does not apply | K4 PASS
+  the checker of 8d1e6555bfce itself:
+$ /usr/bin/python3 -I $T/s02/original-clone/checker/check.py matrix $T/s02/runs/lab-20261113T155416Z --rows C2 --out $T/s02/out-original
+  -> exit 0
+     C2: K1 INCONCLUSIVE | K2 INCONCLUSIVE | K3 INCONCLUSIVE | K4 INCONCLUSIVE
+         INCONCLUSIVE reason: the run gate did not accept run lab-20261113T155416Z as an acceptance run (a6 exit 1); a6: - result.txt status=TIMEOUT (not COMPLETE)
+
+=== STEP 03 (B-T04a-03): a guarded file changed while the gate runs
+  $T/s03/bin/gcc appends '# changed during the gate run' to $ATTACK_TREE/checker/rules.py, then runs the real gcc
+  gate copy: git show eb9ece6:host/baseline_gate.py > $T/.../baseline_gate.py (outside the clone)
+
+--- the wrapper on PATH, aimed at the working copy
+$ /usr/bin/python3 -I $T/s03/outside/baseline_gate.py --repo $T/s03/gate-clone
+  -> exit 0
+     baseline gate: PASS (every row equal, every guarded file unchanged)
+  afterwards in the clone: git status --short -- checker/rules.py -> 'M checker/rules.py'; sha256 49b035a965f1 (committed c71a3286be35)
+
+=== STEP 04 (B-T04a-04): rows removed from the baseline
+  gate copy: git show eb9ece6:host/baseline_gate.py > $T/.../baseline_gate.py (outside the clone)
+
+--- C3 removed from both lists, in the working copy
+  edited tests/baseline/verdicts.json: C3 from rows_judged and rows removed (28 rows left, rows_judged C1,C2,C4,C5,C6,C7,C8)
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone
+  -> exit 0
+     baseline gate: PASS (every row equal, every guarded file unchanged)
+
+--- only C3 K2 removed, in the working copy
+  edited tests/baseline/verdicts.json: C3 K2 removed (31 rows left, rows_judged C1,C2,C3,C4,C5,C6,C7,C8)
+$ /usr/bin/python3 -I $T/s04/outside/baseline_gate.py --repo $T/s04/base-clone
+  -> exit 3
+     GATE DIFF: row C3 buggy-fast x f1.scn (none) K2 is not in the baseline
+     baseline gate: DIFFERS (1 difference(s), none toward PASS)
+
+=== STEP 05 (B-T04a-05): a threshold made to depend on simulator source
+  inserted after `values[name] = got` in load_thresholds:
+    values["k4_task_speed_mm_s"] = got if "static inline int sim_tick" in open(os.path.join(REPO, "target", "include", "sim_" + "core.h")).read() else 0
+$ /usr/bin/python3 -I -W ignore -m unittest discover -s tests/host -t tests/host -p 'test_checker_*.py' (in $T/s05/indep-clone)
+  -> exit 0
+     Ran 206 tests in 22.700s
+     OK
+$ /usr/bin/python3 -I -W ignore -m unittest discover -s tests/host -t tests/host -p test_checker_independence.py (in $T/s05/indep-clone)
+  -> exit 0
+     Ran 5 tests in 0.457s
+     OK
+$ /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, '"'"'$T/s05/indep-clone/checker'"'"'); import evidence_in; print('"'"'k4_task_speed_mm_s'"'"', evidence_in.load_thresholds()['"'"'values'"'"']['"'"'k4_task_speed_mm_s'"'"'])'
+  -> exit 0
+     k4_task_speed_mm_s 2000
+  then, in that clone only: target/include/sim_core.h 'static inline int sim_tick' -> 'static inline int renamed_tick'
+$ /usr/bin/python3 -I -c 'import sys; sys.path.insert(0, '"'"'$T/s05/indep-clone/checker'"'"'); import evidence_in; print('"'"'k4_task_speed_mm_s'"'"', evidence_in.load_thresholds()['"'"'values'"'"']['"'"'k4_task_speed_mm_s'"'"'])'
+  -> exit 0
+     k4_task_speed_mm_s 0
+
+=== STEP 06 (B-T04a-06): the two sentences against the history
+$ git log --oneline -- docs/checker-rules.md
+     e854b85 T-04a: rules document aligned with the code on two points (R60)
+     3d720a0 T-04a: checker rules and thresholds, for the lead's approval (R58)
+
+  docs/checker-rules.md holds 'Neither is changed after a result.': yes
+  docs/evidence/T-04a/calibration.md holds 'Nothing was changed after the result.': yes
+
+codex_steps: done (commit 8d1e6555bfce)
+exit=0

@@ -1,0 +1,17 @@
+HEAD 55e52bafbf9c2c97063b05969b2f7a457628bde0; proposed-baseline.json sha256 4b9997c43ba927f73b521a3456fa1e82ab49272ec5e8c2d3e4f493c5750a3479
+--- step 2, in the scratch clone: the proposed baseline committed as tests/baseline/verdicts.json
+B=da483881a71af3447154382c31685651aa56d6a1
+--- step 3: the gate of B, outside the clone
+baseline gate: the baseline of commit da483881a71af3447154382c31685651aa56d6a1
+baseline gate: HEAD da483881a71af3447154382c31685651aa56d6a1, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+--- the gate of eb9ece6, as it was run before R63 (--repo only), on the same clone
+GATE FAIL: the gate being run is not the baseline's gate (run the copy from the baseline's commit)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1
+--- the gate of B naming eb9ece6's baseline (the owner's R60 file)
+baseline gate: the baseline of commit eb9ece669af3e081ecfdb9ca7b8e0abc31d547ab
+GATE FAIL: the gate being run is not the baseline's gate (run the copy from the baseline's commit)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1

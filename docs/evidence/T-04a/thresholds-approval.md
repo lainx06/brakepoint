@@ -58,6 +58,37 @@ fda71af244a7c18d3ec8e439440775471d590fa51efe18fd43643edd338e5a3a  docs/checker-r
 - `acceptance-checks.sh` (commit 9) checks the two hashes of this section, and that the document differs from
   `3d720a0` only in the lines `r60.md` lists.
 
+## R63: a second text correction of the rules document, after the Codex round
+Added after the fix commit `55e52ba`. As with R60, the sections above are left as written; for
+`docs/checker-rules.md` this section and the R60 one replace "neither is changed after a result". The whole ruling
+is in `plan.md`; the part about this file, verbatim:
+
+B-T04a-06: reword the two claims in docs/checker-rules.md and calibration.md as Codex suggests. This is a text-only
+change to the rules document; record its new hash in thresholds-approval.md as R63.
+
+```
+d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json   (unchanged, as approved at 3d720a0)
+e2f7450dce5f3be03d2741a75058bc33d8cdf1ae9a820aade8862bc3b0b60aea  docs/checker-rules.md     (R63, at 55e52ba; fda71af2... after R60; 63fd0c04... at 3d720a0)
+```
+
+- Two text changes, both in `55e52ba`. The sentence "Neither is changed after a result." is replaced by what
+  happened: the thresholds file is unchanged, and the document was corrected in text on R60 and R63, each hash
+  recorded here. And the row gate's list gets one bullet for the checks that B-T04a-01 added to the checker in the
+  same commit (the SCENARIO line's keys in the documented order, each once; no repeated key on the other lines the
+  row gate reads), so that the document says what the code does. For the lead: the second change goes beyond
+  "reword the two claims".
+- No threshold changed. The checker's row gate is stricter; the calibration run again gives every verdict of the
+  committed calibration (`r63/recheck.txt`, `r63/r63.md`).
+- `git diff --word-diff=plain e854b85 55e52ba -- docs/checker-rules.md`, its changed lines:
+  ```
+  run (`docs/evidence/T-04a/thresholds-approval.md` holds both hashes). [-Neither is-]{+The thresholds file has not+} changed {+since. This+}
+  {+document has:+} after [-a result.-]{+the calibration it was corrected in text only, on the lead's rulings R60 and R63, each recorded+}
+  {+in that file with the document's new hash. No threshold changed with them.+}
+  {+- the SCENARIO line has the keys `docs/trace-format.md` documents (T-03a form), in that order, each once; and no+}
+  {+  FAULT or SUMMARY line of the section and no RUN or SPAWN line of `runner.<label>` repeats a key (a repeated key+}
+  {+  would otherwise be read as its last copy);+}
+  ```
+
 ## The values
 | Threshold | Value | Ruling |
 |---|---|---|

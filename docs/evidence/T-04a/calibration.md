@@ -2,7 +2,10 @@
 
 **Result: the card's scope 4 table holds.** `reference` (C1, C2, C4, C5, C8) PASS on every rule that applies;
 `buggy-fast` (C3) FAIL on K1 and K2; `logblock` without the slow log (C6) PASS; `logblock` with the slow log (C7)
-FAIL on K1 and K2. Nothing was changed after the result. Every verdict is about the simulated robot's motion in one
+FAIL on K1 and K2. Nothing was tuned after the result: the thresholds file is unchanged since its approval. Later the
+rules document was corrected in text (rulings R60 and R63) and the checker's row gate was made stricter (R63, Codex
+finding B-T04a-01); after each, the calibration was run again and gave every verdict below (`r60.md`, `r63/r63.md`;
+the reports then differ only in the changed file's hash). Every verdict is about the simulated robot's motion in one
 recorded row, in emulation, under the assumptions listed below; a PASS says only that no rule broke in that row.
 
 This was the checker's first read of a recorded lab run. It was made once, in the sandbox, on commit `bd5d7dd`, after

@@ -1,10 +1,135 @@
 ## T-04a report
 
-Builder: Fable 5.2, effort high, one session. The checker and the gate are as committed at `e3e76e1` and unchanged
-since; the rules document is as of `e854b85` (R60); the owner's baseline is `eb9ece6`. The evidence is in the commit
-that adds this report; nothing is pushed. This card ran nothing on the target: it is host-only work on one run
-recorded in T-03a. Every verdict below is about the simulated robot's motion in that recorded run, in emulation
-(QEMU 8.2.2, TCG), under the assumptions listed near the end. A PASS says only that no rule broke in that row.
+Builder, one session: Fable 5.2 / high from the plan through commit 9 (`2b2041d`); **Opus 5.5 / xhigh for the R63
+fix round** after the Codex round (`docs/WORKFLOW.md`: fixes after Codex findings; ruling R63). This card ran
+nothing on the target: it is host-only work on one run recorded in T-03a. Every verdict is about the simulated
+robot's motion in that recorded run, in emulation (QEMU 8.2.2, TCG), under the assumptions listed in the commit 9
+part below. A PASS says only that no rule broke in that row. Nothing is pushed.
+
+## R63: the fixes after the Codex round (Opus 5.5 / xhigh)
+Codex's six findings (`breaker/BREAKER-T04a.md`, owner commit `8d1e655`) were confirmed and accepted by the lead
+(R63, verbatim in `plan.md` with my notes). The fixes are `55e52ba` and `74fc57d` (tests for three survivors of the
+extended drop sweep); the evidence is the commit that adds this section. The details, every command and the red and
+green tables are in `r63/r63.md`.
+
+| Step | Exit code | Result |
+|---|---|---|
+| R63 recorded in `plan.md`; red: `r63/codex_steps.py 8d1e655 --tools` | 0 | all six findings reproduced as Codex reported them (`r63/red.txt`) |
+| `55e52ba`: the gate, the row gate, the tests, the sweep and mutant tools, the rules document's text | 0 (`make host-test`, 700 tests) | the fixes |
+| green: `r63/codex_steps.py 55e52ba --tools` | 0 | each of Codex's steps now refused or caught (`r63/green.txt`) |
+| `r63/recheck.py 55e52ba` (and `--self-test`) | 0, 0 | 43 CHECK PASS, 0 FAIL: every verdict of the calibration again; 22 self-test cases |
+| `checker_mutants.py` on `55e52ba` | 0 | 21 of 21 caught (`r63/mutation-run-55e52ba.txt`) |
+| `checker_drop_sweep.py` on `55e52ba` | 1 | 97 of 97 statements killed; R63 forms: 253 of 256 killed, **3 survived** (`r63/drop-sweep-55e52ba.txt`) |
+| `74fc57d`: tests for the 3 survivors | 0 (`make host-test`, 701 tests) | |
+| `checker_drop_sweep.py` on `74fc57d` | 0 | 97 of 97 killed; `256 mutants, 256 run, 256 killed, 0 survived` (`r63/drop-sweep.txt`) |
+| `checker_mutants.py` on `74fc57d` | 0 | 21 of 21 caught (`r63/mutation-run.txt`) |
+| the proposed baseline regenerated; `r63/owner-steps-check.sh` | 0, 0 | 3 lines changed (the three guarded hashes); the owner's steps pass in a scratch clone |
+
+What each finding is now, red then green (`r63/r63.md` has the lines):
+- **B-T04a-01:** with `person_x_mm=0 person_x_mm=9000` on C2's SCENARIO line and C2's TEST hash updated, a6 still
+  accepts the run (a6 unchanged, as ruled) and the checker gave C2 PASS; now 4 x INCONCLUSIVE, "simd.C2: SCENARIO
+  repeats the key person_x_mm". Two keys swapped: INCONCLUSIVE ("... not ... in the documented order"). Stricter,
+  beyond the ruling's words: a RUN, SPAWN, FAULT or SUMMARY line with a repeated key is refused too.
+- **B-T04a-02:** Codex's one-line bypass passed `make host-test` (671), 15 of 15 mutants and 85 of 85 drops; now
+  `make host-test` fails on it (`test_checker_recorded_run`), it is mutant km13 (caught), and it is one of the sweep's
+  new forms, at every position of `run_gate` (all killed at `74fc57d`).
+- **B-T04a-03:** the `gcc` wrapper's change during the gate's run passed (exit 0); now exit 1, in the working copy and
+  in the snapshot. The checker runs on a snapshot of HEAD (`git archive`, with git objects of its own).
+- **B-T04a-04:** C3 removed from both lists of the working copy's baseline passed (exit 0); now exit 1. The baseline
+  is read from the commit the owner names (`--baseline-commit`), and its grid must be whole.
+- **B-T04a-05:** a threshold read from `target/include/sim_core.h` passed all 206 checker tests; now
+  `FilesRead.test_matrix_opens_only_its_inputs` fails and names the file (mutant km14).
+- **B-T04a-06:** the two sentences are reworded (`docs/checker-rules.md` in `55e52ba`; `calibration.md` in the
+  evidence commit); the rules document's new SHA-256 is in `thresholds-approval.md` as R63.
+
+Calibration (A1): the checker run again on the recorded run gives all 32 cells as committed, and each of the 18
+reports is the committed file with `evidence_in.py`'s hash replaced, byte for byte (`r63/recheck.txt`). Independence
+(A4): 8 tests OK, the 5 of A4 and the 3 of the audit hook (`r63/independence.txt`). Tests: `make host-test` ->
+`host-test: PASS (701 tests, 0 skipped)` at `74fc57d` and again before the evidence commit (`r63/host-test.txt`):
+671 before R63, 30 added (checker tests: 236).
+
+Hashes now (SHA-256):
+
+| File | SHA-256 |
+|---|---|
+| `checker/check.py` | `267b4066f7831769f534f80b7672785af263a473f68394127b3f59d2ed80af23` (unchanged) |
+| `checker/evidence_in.py` | `b75c02426a2d9d36e51ef9a3ddb3bed5af5b92c0178a7d7396ea42f24ebc0019` |
+| `checker/rules.py` | `c71a3286be355eeaeb65b4b2d3ec181271e677d6dd917d170adb73e3eebd3bf3` (unchanged) |
+| `checker/report.py` | `15e060acd0399aedd58c8d0c2915511dc1e3b05878de23166e5506713a28608b` (unchanged) |
+| `checker/thresholds.json` | `d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6` (unchanged since `3d720a0`) |
+| `docs/checker-rules.md` | `e2f7450dce5f3be03d2741a75058bc33d8cdf1ae9a820aade8862bc3b0b60aea` (R63) |
+| `host/baseline_gate.py` | `128469c21188b78cfb38f46df7c47e281b7f8f4bc91ccb6eea29fcaf61311ca0` |
+| `docs/evidence/T-04a/proposed-baseline.json` | `4b9997c43ba927f73b521a3456fa1e82ab49272ec5e8c2d3e4f493c5750a3479` |
+
+For the lead (R63):
+1. **The snapshot is `git archive` plus an object store.** With the archive alone the lab's evidence check cannot
+   replay (rule 9 reads the run commit's core from git objects), so every verdict would be INCONCLUSIVE; shown in
+   `r63/green.txt`, step 03. The snapshot's `.git` is a bare clone of the tree with HEAD set to the archived commit.
+   The checker never runs from the working copy.
+2. **The rules document got one row-gate bullet** beyond "reword the two claims", for the checks of B-T04a-01, so
+   that the document says what the code does (R60's lesson). Text only; in the R63 hash.
+3. **Stricter than asked, with tests:** repeated keys refused on RUN, SPAWN, FAULT and SUMMARY lines; the working copy
+   is hashed as well as the snapshot (the old gate checked the working copy, so nothing is less strict); HEAD of
+   both must not move while the checker runs; `--baseline-commit` takes a commit hash only (a branch name would
+   move with the tree); the audit test also requires exactly one process start, the run gate's.
+4. **The owner's command changed.** `--baseline FILE` is gone; `owner-baseline.md` has the new steps. The owner's
+   `eb9ece6` baseline no longer passes (it guards the old `evidence_in.py`, rules document and gate): exit 1 until
+   the owner commits `proposed-baseline.json`.
+5. **`acceptance-checks.sh` and `acceptance-checks.txt` are the record of commit 9.** Their A5 and A6 parts use the
+   old gate's command line and `eb9ece6`; run today they fail by design. I left them; they need rewriting after the
+   owner's new baseline. A ruling is needed for that commit.
+6. **The drop sweep's R63 forms found 3 survivors on `55e52ba`.** Two were real gaps of B-T04a-02's kind: Codex's
+   keyed line inserted after a6's PASS check, before the rule 9 line check, passed every test (no test gave the
+   recorded run's name to a run gate that says PASS without that line). One was an order nobody asserted: a
+   baseline that fails its own checks must stop the gate before HEAD is copied (the gate still refused). `74fc57d`
+   adds the tests; the sweep on it kills all 256 (`r63/drop-sweep.txt`).
+7. `docs/WORKFLOW.md`'s "Baseline gate" section does not mention `--baseline-commit`. It is the lead's document;
+   not edited.
+
+Open for T-03b (lab side, not changed here):
+- **a6 `tokens_kv` accepts duplicate keys** (`host/a6_check.py:137`; Codex finding B-T04a-01): a SCENARIO, RUN or
+  other key=value line with a repeated key is read by a6 as its last copy, so a6 accepted Codex's edited run. The
+  checker now refuses such lines itself (R63); a6 does not.
+
+UNVERIFIED (R63):
+- The owner's steps on the real `tests/baseline/` (owner only). They passed in a scratch clone
+  (`r63/owner-steps-check.txt`).
+- `r63/codex_steps.py`, `r63/owner-steps-check.sh` and the gate in a plain shell: run in the sandbox only.
+- The gate with `TMPDIR` inside the tree (Codex ran with `TMPDIR=build/tmp`): the snapshot then lies inside the tree;
+  by reading, its own `.git` stops git's search there, and the working copy's checks do not look under `build/`.
+  Not run.
+- The audit hook sees the checker's own process only; what a6 opens is not traced (a6 is the run gate, guarded by
+  its hash in the baseline).
+- A change made after the gate's last hashing (after the checker exited) is outside the gate's result by
+  construction: the result is about the files as hashed then.
+
+Mistakes this round (R63):
+- `codex_steps.py`'s first version ran step 05's second command with `python3 -I -m unittest test_checker_independence`
+  from `tests/host`, which cannot import there (no current folder on the path): its first red output showed an
+  import error, not a result. Fixed (discovery from the root), and the whole red run made again (`r63/red.txt`).
+- One wrong expectation in the gate's tests (argparse reports a missing required option before an unknown one), and
+  the first audit test flagged the pipes `subprocess` wraps as files. Both caught by the first run; the expectation
+  and the check corrected, with the reason in the test.
+- The first recorded-run test edited C2's SCENARIO line by its bytes, which C3 and C6 share (same fixture). Caught by
+  the test's own count check; the edit is now anchored on C2's marker.
+- The recheck's self-test first expected 0 reports where 17 are right, and claimed a condition it had no failing case
+  for. Corrected before any recorded run.
+- My first extension of the sweep was not complete: 3 survivors (point 6 above).
+
+Lessons for CLAUDE.md (owner applies):
+- A test of a gate needs the real input's real name as well as made-up ones: a bypass can be keyed to it.
+- A drop sweep only removes; add the forms that insert (an early return) and force (a branch) before trusting it.
+- A gate that checks files and then runs a program must check them again after the program exits.
+
+The owner's next step: `owner-baseline.md`, steps 1-3 (commit `proposed-baseline.json` as the baseline, then the
+gate from the new commit with `--baseline-commit`).
+
+## Commit 9, as reported at `2b2041d` (Fable 5.2 / high)
+Kept as written. Superseded by the R63 section above where they differ: the gate's command line (A5, now
+`--baseline-commit`), the hashes, the test counts, and the owner's first step.
+
+The checker and the gate are as committed at `e3e76e1` and unchanged since; the rules document is as of `e854b85`
+(R60); the owner's baseline is `eb9ece6`. The evidence is in the commit that adds this report.
 
 The mechanical checks are `acceptance-checks.sh`; its output is `acceptance-checks.txt`:
 `T-04a acceptance checks: ALL PASS`, exit 0, run in the sandbox. `grep -c '^CHECK PASS'` -> 102 (68 are the

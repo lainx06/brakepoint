@@ -111,9 +111,10 @@ owner.
 Builder notes on R63 (Opus 5.5 / xhigh from here on):
 - Base: the owner's commit `8d1e655` (`docs/evidence/T-04a/breaker/BREAKER-T04a.md` only) on `2b2041d`. The red runs
   are Codex's steps in fresh clones of `8d1e655`, the green runs the same steps in fresh clones of the fix commit.
-- Two commits: first the fixes (code, tests, the sweep and mutant tools, the rules document's text, this record),
-  then the evidence (red and green, the calibration again, mutants, sweep, the proposed baseline, owner-baseline.md,
-  thresholds-approval.md, calibration.md, report.md), so that every green run names a committed tree.
+- Commits: first the fixes (code, tests, the sweep and mutant tools, the rules document's text, this record:
+  `55e52ba`), then the evidence (red and green, the calibration again, mutants, sweep, the proposed baseline,
+  owner-baseline.md, thresholds-approval.md, calibration.md, report.md), so that every green run names a committed
+  tree. Added on the way: `74fc57d`, tests for the three survivors the extended sweep found on `55e52ba`.
 - B-T04a-03, the snapshot: HEAD's files are `git archive`d into a temporary folder. The lab's evidence check, which
   the checker starts, reads the run commit's core and HEAD's replay driver from git objects, not from files (a6 rule
   9), so with the archive alone every verdict would be INCONCLUSIVE; the snapshot therefore also gets an object store
