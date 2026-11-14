@@ -164,6 +164,29 @@ no text box crossed by a line within 8 px where computable, 0 ms data transition
 front + reported range, the Results view rules, the stacked layout). Then build, tests red then green, make
 host-test and make hero-test, A5 alone and read it, commit, and stop for the lead's screenshot check. No push.
 
+R80 and the answers to T1-5 and Q81-1 .. Q81-8 (lead), on the plan (`9991831`), relayed by the owner on 2026-11-14:
+OK, plan 9991831 approved with these rulings; record each in plan.md.
+R80: issued by the lead but never delivered; replaced by R81.
+T1-5: show the checker's sentence verbatim in the evidence panel only, as you planned. Record open bug B-T05-01 for
+T-04b: the checker appends "No rule broken in this run" to every PASS rule sentence even when another rule FAILed;
+fix it in a new checker version before the AI scene is judged, with the owner re-approving the baseline. No checker
+change in T-05.
+Q81-1 accepted (three 592 px Results columns; the 56 px values must still fit their fields). Q81-2 accepted.
+Q81-3 accepted with the state line "Lidar: nothing in range (reads its 10.00 m maximum)". Q81-4, Q81-5, Q81-6, Q81-8
+accepted. Q81-7 accepted (canvas-colour face lines, no new colour). Both new phrases approved ("The run begins.",
+"Log requested and answered").
+Estimated text widths accepted; the lead's screenshot check is the measurement.
+One addition: the scene and trace may be one SVG display list, but all controls stay real HTML elements (<button>,
+visible 4 px cyan focus outline, text labels), as the spec requires.
+Go: build, tests red then green, make host-test and make hero-test, A5 alone and read it, commit, then stop for the
+lead's screenshot check. No push.
+
+**Open bug B-T05-01 (for T-04b; recorded by the lead's ruling above).** The checker appends "No rule broken in this
+run: this scenario, these faults, these assumptions." to every PASS rule sentence, also on a row where another rule
+FAILed (`checker/report.py` lines 11 and 74; seen on C7's K4 line). To be fixed in a new checker version before the
+AI scene is judged, with the owner re-approving the baseline. Not changed in T-05; the page shows the sentence
+verbatim in the evidence panel only.
+
 Builder's note on R79 and R81 (mine): no ruling numbered R80 and no list of "Tier 1 screenshot fixes" has reached
 this session; of that list I know only the two items R81 keeps. The plan for R81 is section 15.
 

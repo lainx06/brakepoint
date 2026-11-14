@@ -1,26 +1,29 @@
-"""T-05, ruling R78 (acceptance: items 2, 4, 5, 7 and every-tick equality of drawn values with the data), run by
-`make hero-test` (Q78-4: not part of `make host-test`, which stays Python-only; this needs nodejs and FAILS without
-it, it never skips).
+"""T-05, rulings R78 (the time rule, the marker, the comparison wording, the demo) and R81 (the page of
+docs/design/hero-design.md with the lead's amendments and four additions), run by `make hero-test` (Q78-4: not part
+of `make host-test`, which stays Python-only; this needs nodejs and FAILS without it, it never skips).
 
 The page host/hero_page.py writes from the committed evidence of capture trial 2 is driven without a browser by
-tests/hero/hero_frames.js: every tick of the modes C7, C6 and both, forward and backward, the keys, the scrubber,
-the speeds and the demo sequence. What the page's script computed and wrote is compared here with values worked out
-again from the evidence files themselves (the run's serial.log, the checker's JSON reports, host/ktrace.py's
-alignment files), not from the page's own data block.
+tests/hero/hero_frames.js. The page's script turns (view, mode, cycle) into one display list: every text, line and
+shape with its region. That list, at every cycle of every view, is compared here with values worked out again from
+the evidence files themselves (the run's serial.log, the checker's JSON reports, host/ktrace.py's alignment files),
+not from the page's own data block.
 
-- Item 2: no finding and no verdict word before its tick; the whole-run strips only at the last tick.
-- Item 4: the four event flags and the wait bracket from their ticks on; the red wait bar ends where the displayed
-  tick ends.
-- Item 5: the demo schedule as a function of elapsed milliseconds; a hold never advances the tick; nothing but an
-  elapsed animation-frame time moves the clock.
-- Item 7: the "brake by here" marker is shown as passed exactly at the ticks at which the frozen checker's own K2
-  function, run on the recorded row cut after that tick, says FAIL; and exactly at the ticks whose K2 margin, worked
-  out here from docs/checker-rules.md, is negative.
-- Every tick: the drawn front, speed, gap, person, contact, lane cut and clock equal the recorded values; a
-  backward pass and a list of jumps leave the document exactly as the forward pass did.
-How the page looks is not tested here: UNVERIFIED until it is seen in a browser.
+- Pixel regions: the spec's rectangles, and every drawn item inside its region.
+- Text rules: sizes 20/24/28/32/56/72 only, key measurements at 56, the verdict at 72, only the token table's
+  text-on-background pairs, no "tick" in a text a viewer reads, no verdict word outside Results.
+- No visible line or shape within 8 px of a text box (its own plate excepted), on the sampled frames.
+- The time rule: at cycle k only what was recorded up to the end of cycle k (events, flags, caption, checker
+  callout, lane); a backward pass and a list of jumps leave the document as the forward pass did.
+- The scene: the robot, the person, the gap, the other run's outline, and the lidar beam ending exactly at the
+  front plus the reported range, at every cycle, on one projection.
+- The marker (R78 item 7): crossed exactly when the frozen checker's own K2 function, run on the recorded row cut
+  after that cycle, says FAIL, and exactly when the K2 margin written here from docs/checker-rules.md is negative.
+- The kernel lane: recorded widths, five encodings, the window rule. The stacked view and the Results view.
+- Playback: the schedule as a function of elapsed milliseconds, the title card, holds, keys, buttons.
+Text widths are estimated (0.3 to 0.9 em per character): how the page really looks is UNVERIFIED until it is seen.
 """
 
+import copy
 import json
 import math
 import os
@@ -49,10 +52,27 @@ VER = os.path.join(EV, "verdicts", RUN)
 HARNESS = os.path.join(HERE, "hero_frames.js")
 ROWS = ("C7", "C6")
 MODES = {"C7": ("C7",), "C6": ("C6",), "both": ("C7", "C6")}
-LABEL = {"C7": "SLOW LOG · C7", "C6": "NORMAL LOG · C6"}
+NAME = {"C7": "Slow log", "C6": "Normal log"}
 ROBOT_UM = 600000
+PERSON_UM = 9000000
 TICK_NS = 10000000
+# docs/design/hero-design.md section 3, copied by hand (x, y, width, height); Q81-1's three Results columns
+SPEC = {
+    "header": [48, 24, 1824, 56], "caption": [48, 104, 1208, 128], "checker": [1280, 104, 592, 128],
+    "scene": [48, 248, 1208, 408], "scene_annot": [72, 256, 1160, 104], "scene_phys": [72, 368, 1160, 160],
+    "scene_dist": [72, 544, 1160, 96], "readouts": [1280, 248, 592, 160], "events": [1280, 424, 592, 232],
+    "trace": [48, 680, 1824, 272], "controls": [48, 968, 1824, 64], "footer": [48, 1040, 1824, 28],
+    "b_caption": [48, 104, 1824, 96], "b_scene_0": [48, 216, 1000, 208], "b_read_0": [1072, 216, 280, 208],
+    "b_scene_1": [48, 440, 1000, 208], "b_read_1": [1072, 440, 280, 208], "b_events": [1376, 216, 496, 432],
+    "r_caption": [48, 104, 1824, 128], "r_card_0": [48, 248, 592, 408], "r_card_1": [664, 248, 592, 408],
+    "r_chart": [1280, 248, 592, 408], "rw_card_0": [48, 248, 896, 408], "rw_card_1": [976, 248, 896, 408],
+    "upper": [48, 104, 1824, 552]}
+TEXT_TOKENS = ("primary", "secondary", "cyan", "coral", "green", "amber")
+PAIRS = {(fg, bg) for fg in TEXT_TOKENS for bg in ("canvas", "surface")}
+KEY_56 = ("speed", "gap", "clock_sec", "metric", "plate_speed_v", "gap_value")
 OUT = {}        # what the harness printed
+NODE = []       # the nodejs found by setUpModule
+DATA = {}       # the page's data, for the made-up rows
 REC = {}        # per row: what the evidence files say
 
 
@@ -61,19 +81,28 @@ def metres(um):
     return "%d.%02d" % divmod((um + 5000) // 10000, 100)
 
 
+def shown(um):
+    return "<0.01" if 0 < um < 5000 else metres(um)
+
+
 def setUpModule():
     node = os.environ.get("HERO_NODE") or shutil.which("nodejs") or shutil.which("node")
     if not node:
         raise RuntimeError("nodejs not found: the page's script was not run (hero-test never skips)")
+    NODE.append(node)
+    DATA.update(hero_page.load(RUN_DIR, list(ROWS), VER, TL, "checker-v1"))
     tmp = tempfile.mkdtemp()
     try:
         page = os.path.join(tmp, "hero.html")
         with open(page, "w", encoding="utf-8", newline="") as f:
-            f.write(hero_page.build_html(hero_page.load(RUN_DIR, list(ROWS), VER, TL, "checker-v1")))
-        p = subprocess.run([node, HARNESS, page], capture_output=True, text=True, timeout=600)
-        if p.returncode != 0 or not p.stdout:
+            f.write(hero_page.build_html(DATA))
+        dump = os.path.join(tmp, "frames.json")
+        with open(dump, "w", encoding="utf-8") as f:
+            p = subprocess.run([node, HARNESS, page], stdout=f, stderr=subprocess.PIPE, text=True, timeout=600)
+        if p.returncode != 0 or os.path.getsize(dump) == 0:
             raise RuntimeError("the harness failed (exit %d): %s" % (p.returncode, p.stderr[-2000:]))
-        OUT.update(json.loads(p.stdout))
+        with open(dump, encoding="utf-8") as f:
+            OUT.update(json.load(f))
     finally:
         shutil.rmtree(tmp)
     with open(os.path.join(RUN_DIR, "serial.log"), "rb") as f:
@@ -99,247 +128,945 @@ def setUpModule():
             c = 0 if state == "running" else 2 if state == "sleep" else \
                 1 if state in ("reply", "send") and any(s <= a and b <= e for s, e in spans) else 3
             lane.append((a, b, c))
+        v = [int(t[3]) for t in tr]
+        moved = next(k for k in range(701) if v[k] != 0)
         REC[row] = {
-            "x": [int(t[2]) for t in tr], "v": [int(t[3]) for t in tr],
-            "rep": [(int(t[7]), int(t[9])) for t in tr],
+            "x": [int(t[2]) for t in tr], "v": v, "rr": [int(t[7]) * 1000 for t in tr], "rv": [int(t[9]) for t in tr],
             "appear": person[0] if person else None, "contact": contact[0] if contact else None,
-            "person_um": 9000000, "verdict": verdict, "lane": lane, "cover": lane[0][0],
-            "logs": [l for l in lines if l.startswith("LOG ")],
-            "faults": [l for l in lines if l.startswith("FAULT ")],
+            "verdict": verdict, "lane": lane, "cover": lane[0][0], "moved": moved,
+            "stopped": next((k for k in range(moved + 1, 701) if v[k] == 0), None),
             "sends": [(w["recv_tick"], w["reply_tick"]) for w in own],
             "blocks": [(s, e, w["recv_tick"], w["reply_tick"]) for w, (s, e) in zip(own, spans)
                        if w["reply_tick"] > w["recv_tick"]],
             "checker_row": evidence_in.read_row(clog, man, row, thresholds), "values": thresholds["values"],
         }
         assert "person_x_mm=9000 " in lines[0] and "tick_ns=%d " % TICK_NS in lines[0], row
+        assert "lidar_max_mm=10000 " in lines[0] and "robot_length_mm=600 " in lines[0], row
 
 
-def seen(mode, k):
-    return OUT["modes"][mode]["seen"][k]
+def small(mode, k):
+    return OUT["views"][mode]["small"][k]
 
 
-def frame(mode, k):
-    return OUT["modes"][mode]["frames"][k]
+def full(mode, k):
+    return OUT["views"][mode]["full"][str(k)]
 
 
-def px(um):
-    g = OUT["data_geom"]
-    return (um - g["left_um"]) * OUT["geom"]["AW"] / (g["right_um"] - g["left_um"])
+def by(items, key, row=None):
+    return [it for it in items if it["k"] == key and (row is None or it.get("row") == row)]
+
+
+def one(items, key, row=None):
+    got = by(items, key, row)
+    return got[0] if len(got) == 1 else None
+
+
+def px(um, mode):
+    """The spec's one projection: x = 96..1208 in the single view, 96..1000 stacked."""
+    g = OUT["geom"]
+    return 96 + (um - g["left_um"]) * ((1000 if mode == "both" else 1208) - 96) / (g["right_um"] - g["left_um"])
 
 
 def window(k):
-    g = OUT["geom"]
-    t0 = g["WIN"] * (k // g["WIN"])
-    return t0 * 1000, (t0 + g["WIN"]) * 1000, (g["TW"] - g["LW"]) / (g["WIN"] * 1000)
+    t0 = max(0, min(k // 10 * 10 - 10, 701 - 30))
+    return t0 * 1000, (t0 + 30) * 1000, 1560 / 30000
 
 
-def xw(p, k):
-    p0, _, zs = window(k)
-    return OUT["geom"]["LW"] + (p - p0) * zs
+def first_report(row):
+    r = REC[row]
+    return next(k for k in range(701) if r["rv"][k] == 1 and r["rr"][k] < 10000000)
 
 
 def slower_tick(row):
-    """The first tick after the lidar's first report at which the recorded speed is lower than the tick before."""
+    """The first cycle after the lidar's first report at which the recorded speed is lower than the cycle before."""
     r, v = REC[row], REC[row]["v"]
-    first_report = next(k for k, (rng, valid) in enumerate(r["rep"]) if valid == 1 and rng < 10000)
-    return next(k for k in range(first_report + 1, 701) if v[k] < v[k - 1] and (r["contact"] is None or k - 1 < r["contact"]))
+    return next(k for k in range(first_report(row) + 1, 701) if v[k] < v[k - 1] and (r["contact"] is None or k - 1 < r["contact"]))
+
+
+def braking_from(row):
+    k2 = REC[row]["verdict"]["K2"]
+    return k2["chain"]["braking_start_tick"] if k2["verdict"] == "FAIL" else slower_tick(row)
 
 
 def events(row):
-    """(tick, finding text, flag or None) from the evidence files, in time order."""
+    """(cycle, list phrase, flag label or None, checker's) from the evidence files, in time order."""
     r, out = REC[row], []
     if r["appear"] is not None:
-        out.append((r["appear"], 0, "A person steps into the aisle", None))
+        out.append((r["appear"], 0, "Person enters aisle", "Person enters", False))
+    out.append((first_report(row), 1, "Sensor reports person", None, False))
     for accept, reply in r["sends"]:
         if reply == accept:
-            out.append((accept, 1, "The controller sends a log line; the reply comes in the same tick", "log request and reply"))
+            out.append((accept, 2, "Log requested and answered", "Log request and reply", False))
         else:
-            n = reply - accept
-            out.append((accept, 1, "The controller sends a log line and waits for the reply", "log request"))
-            out.append((reply, 2, "The log reply arrives: waited %d ticks · %d ms of simulated time" % (
-                n, n * TICK_NS // 1000000), "log reply"))
+            out.append((accept, 2, "Log requested; controller waits", "Log request", False))
+            out.append((reply, 3, "Log reply received", "Log reply", False))
     k2, k1 = r["verdict"]["K2"], r["verdict"]["K1"]
     if k2["verdict"] == "FAIL":
-        out.append((k2["facts"]["first_break_tick"], 3, "Checker rule K2 broken at tick %d: %s m short of the stopping "
-                    "distance for %s m/s" % (k2["facts"]["first_break_tick"], metres(k2["facts"]["first_break_shortfall_um"]),
-                                             metres(r["v"][k2["facts"]["first_break_tick"]])), "checker: K2 break"))
-        out.append((k2["chain"]["braking_start_tick"], 4, "Braking starts", "braking starts"))
-    else:
-        out.append((slower_tick(row), 4, "Braking starts (from the recorded speed)", "braking starts (from the recorded speed)"))
+        out.append((k2["facts"]["first_break_tick"], 4, "Checker: rule broken", "Rule broken", True))
+    out.append((braking_from(row), 5, "Braking begins", "Braking begins", False))
+    if r["contact"] is not None:
+        out.append((r["contact"], 6, "Contact recorded", "Contact", False))
     if k1["verdict"] == "FAIL":
-        out.append((k1["facts"]["contact_tick"], 5, "Checker rule K1 broken: the robot reaches the person at %s m/s" %
-                    metres(k1["facts"]["v_um_s"]), None))
-    return [(t, text, flag) for t, _, text, flag in sorted(out)]
+        out.append((k1["facts"]["contact_tick"], 7, "Checker: rule broken", None, True))
+    if r["stopped"] is not None:
+        out.append((r["stopped"], 8, "Robot stopped", "Stopped", False))
+    return [(t, text, None if flag is None else "%s · %d" % (flag, t), chk) for t, _, text, flag, chk in sorted(out)]
 
 
-INTRO = {"C7": "Slow log: every log write is answered 8 ticks later.",
-         "C6": "Normal log: every log write is answered in the same tick."}
+def caption(row, k):
+    """The headline of cycle k by the spec's priority, from the evidence files."""
+    r, v = REC[row], REC[row]["v"][k]
+    k2 = r["verdict"]["K2"]
+    if r["contact"] is not None and k == r["contact"]:
+        return "The robot makes contact."
+    if k > r["moved"] and v == 0:
+        return "The robot stops before the person." if r["contact"] is None or k < r["contact"] else "The robot stops."
+    if k >= braking_from(row):
+        late = k2["verdict"] == "FAIL" and k2["facts"]["first_break_tick"] <= braking_from(row)
+        return "Braking starts too late." if late else "The robot begins braking."
+    if any(a <= k < b for _, _, a, b in r["blocks"]):
+        return "A log reply stalls the controller."
+    if any(k == b for _, _, _, b in r["blocks"]):
+        return "The log reply arrives."
+    if r["appear"] is not None and k >= r["appear"]:
+        return "A person enters the aisle."
+    return "The robot approaches." if v != 0 else "The run begins."
+
+
+def box(it):
+    """(x0, y0, x1, y1) of an item; a text's box is its estimated width by its glyph height."""
+    if it["t"] == "text":
+        x0 = it["x"] - (it["w"] if it["anchor"] == "end" else it["w"] / 2 if it["anchor"] == "middle" else 0)
+        return (x0, it["y"] - 0.8 * it["size"], x0 + it["w"], it["y"] + 0.22 * it["size"])
+    if it["t"] == "rect":
+        return (it["x"], it["y"], it["x"] + it["w"], it["y"] + it["h"])
+    if it["t"] == "line":
+        return (min(it["x1"], it["x2"]), min(it["y1"], it["y2"]), max(it["x1"], it["x2"]), max(it["y1"], it["y2"]))
+    if it["t"] == "circ":
+        return (it["cx"] - it["r"], it["cy"] - it["r"], it["cx"] + it["r"], it["cy"] + it["r"])
+    xs, ys = [p[0] for p in it["pts"]], [p[1] for p in it["pts"]]
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def segments(it):
+    """The visible strokes and outlines of a shape, as line segments."""
+    if it["t"] == "line":
+        return [(it["x1"], it["y1"], it["x2"], it["y2"])]
+    if it["t"] == "rect":
+        x0, y0, x1, y1 = box(it)
+        return [(x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)]
+    if it["t"] == "circ":
+        x0, y0, x1, y1 = box(it)
+        return [(x0, it["cy"], x1, it["cy"]), (it["cx"], y0, it["cx"], y1)]
+    pts = it["pts"] + ([] if it.get("open") else it["pts"][:1])
+    return [(a[0], a[1], b[0], b[1]) for a, b in zip(pts, pts[1:])]
+
+
+def crosses(seg, b):
+    """Does the segment enter the box b = (x0, y0, x1, y1)? (Liang-Barsky clipping.)"""
+    x0, y0, x1, y1 = seg
+    dx, dy, t0, t1 = x1 - x0, y1 - y0, 0.0, 1.0
+    for p, q in ((-dx, x0 - b[0]), (dx, b[2] - x0), (-dy, y0 - b[1]), (dy, b[3] - y0)):
+        if p == 0:
+            if q <= 0:
+                return False
+        else:
+            t = q / p
+            if p < 0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+    return t0 < t1
+
+
+def clearance_problems(items):
+    """Every (text, shape) pair in which a visible stroke or outline comes within 8 px of the text's box. A text's
+    own plate is excepted, and a shape whose colour is the text's own background is not visible to it."""
+    out = []
+    shapes = [it for it in items if it["t"] != "text"]
+    for t in [it for it in items if it["t"] == "text"]:
+        x0, y0, x1, y1 = box(t)
+        b = (x0 - 8, y0 - 8, x1 + 8, y1 + 8)
+        for s in shapes:
+            if s.get("id") and s["id"] == t["own"]:
+                continue
+            colours = {s.get("col"), s.get("fill"), s.get("stroke")} - {None, ""}
+            if not colours or colours == {t["bg"]}:
+                continue
+            sb = box(s)
+            if sb[2] <= b[0] or sb[0] >= b[2] or sb[3] <= b[1] or sb[1] >= b[3]:
+                continue
+            if any(crosses(seg, b) for seg in segments(s)):
+                out.append((t["k"], t["s"][:30], s["t"], s["k"], [round(v, 1) for v in b], [round(v, 1) for v in sb]))
+    return out
+
+
+def sampled_frames():
+    for mode in MODES:
+        for k in sorted(int(q) for q in OUT["views"][mode]["full"]):
+            yield mode, k, full(mode, k)
+    yield "results", 700, OUT["results"]["list"]
+    yield "card", 0, OUT["card"]["list"]
 
 
 class TestThePageRuns(unittest.TestCase):
-    def test_the_script_loads_and_draws_every_tick_of_every_mode(self):
+    def test_the_script_loads_and_lists_every_cycle_of_every_view(self):
         self.assertEqual(OUT["scripts"], 2)
         self.assertEqual(OUT["error"], "")
-        self.assertEqual(OUT["api"], {"frame": True, "tickAt": True, "setTick": True}, "the page has no frame() or tickAt()")
-        self.assertEqual(OUT["start"], {"mode": "C7", "tick": 0})
-        self.assertEqual(sorted(OUT["modes"]), ["C6", "C7", "both"])
-        for mode, rec in OUT["modes"].items():
+        self.assertEqual(OUT["api"], {"items": True, "tickAt": True, "setTick": True}, "the page has no display list")
+        self.assertEqual(sorted(OUT["views"]), ["C6", "C7", "both"])
+        for mode, rec in OUT["views"].items():
             self.assertEqual(rec["threw"], "", mode)
-            self.assertEqual((len(rec["frames"]), len(rec["seen"])), (701, 701), mode)
-            self.assertTrue(all(f is not None for f in rec["frames"]), mode)
+            self.assertEqual((len(rec["small"]), len(rec["frames"])), (701, 701), mode)
+            self.assertGreaterEqual(len(rec["full"]), 100, mode)
+        self.assertEqual((OUT["results"]["threw"], OUT["card"]["threw"]), ("", ""))
 
-    def test_the_geometry_is_the_stated_one(self):
-        self.assertEqual(OUT["data_geom"], {"left_um": -(ROBOT_UM + 100000), "right_um": 9000000 + 600000})
-        self.assertEqual(OUT["geom"]["WIN"], 40)
-        self.assertEqual(OUT["fragment"], {"mode": "C6", "tick": 120})       # a start from #row=C6&tick=120
-        self.assertEqual(OUT["clamped"], {"mode": "C7", "tick": 700})        # an unknown row, a tick past the end
-
-
-class TestItem2FindingsInTimeOrder(unittest.TestCase):
-    def first(self, mode, pattern):
-        return next((k for k in range(701) if re.search(pattern, seen(mode, k)["text"])), None)
-
-    def test_no_verdict_word_and_no_checker_finding_before_its_tick(self):
+    def test_the_opening_frame_is_the_checkers_cycle_paused(self):
+        s = OUT["start"]["state"]
         k2 = REC["C7"]["verdict"]["K2"]["facts"]["first_break_tick"]
-        k1 = REC["C7"]["verdict"]["K1"]["facts"]["contact_tick"]
-        self.assertEqual((k2, k1), (510, 594))
-        for mode in ("C7", "both"):
-            with self.subTest(mode=mode):
-                self.assertEqual(self.first(mode, r"\bFAIL\b"), 700)
-                self.assertEqual(self.first(mode, r"\bK2\b"), k2)
-                self.assertEqual(self.first(mode, r"\bK1\b"), k1)
-                self.assertEqual(self.first(mode, r"\bcontact\b"), k1)
-                self.assertEqual(self.first(mode, r"passed|broken|too late"), k2)
-        self.assertEqual(self.first("both", r"\bPASS\b"), 700)
-        self.assertIsNone(self.first("C7", r"\b(PASS|INCONCLUSIVE)\b"))
-        self.assertEqual(self.first("C6", r"\bPASS\b"), 700)
-        self.assertIsNone(self.first("C6", r"\b(FAIL|INCONCLUSIVE)\b|\bK[1-4]\b|broken|passed|too late|\bcontact\b"))
+        self.assertEqual((s["mode"], s["tick"], s["play"], s["view"], s["fresh"]), ("C7", k2, False, "replay", True))
+        self.assertEqual(k2, 510)
+        d = OUT["start"]["dom"]
+        self.assertEqual((d["stage"], d["play"], d["scrub"], d["hash"]), ("v-single", "Replay from start", "510", "#row=C7&cycle=510"))
+        self.assertEqual(d["tabs"], {"tab-0": "on", "tab-1": "", "tab-both": ""})
+        self.assertEqual((OUT["fragment"]["mode"], OUT["fragment"]["tick"], OUT["fragment"]["playtext"]), ("C6", 120, "Play"))
+        self.assertEqual((OUT["clamped"]["mode"], OUT["clamped"]["tick"]), ("C7", 700))
+        self.assertEqual((OUT["results_fragment"]["view"], OUT["results_fragment"]["stage"]), ("results", "v-results"))
 
-    def test_the_whole_run_strips_only_at_the_last_tick_with_the_checkers_numbers(self):
-        c7 = "FAIL · reached the person at %s m/s" % metres(REC["C7"]["verdict"]["K1"]["facts"]["v_um_s"])
-        c6 = "PASS · stopped %s m before the person" % metres(REC["C6"]["verdict"]["K2"]["facts"]["final_gap_um"])
-        self.assertEqual((c7, c6), ("FAIL · reached the person at 0.40 m/s", "PASS · stopped 0.12 m before the person"))
-        self.assertEqual(REC["C6"]["v"][700], 0)                 # "stopped": the recorded speed at the last tick
-        self.assertEqual([r["verdict"] for r in REC["C7"]["verdict"].values()].count("FAIL"), 2)
-        want = {"C7": [c7], "C6": [c6], "both": [c7, c6]}
+    def test_what_is_drawn_is_the_display_list(self):
         for mode in MODES:
-            for k in range(700):
-                s = seen(mode, k)
-                self.assertEqual((s["strips"], s["final_on"], s["closing"], s["whole_run_label"]), ([], "fade", "", False), (mode, k))
-                self.assertTrue(all(f["result"] is None for f in frame(mode, k)["rows"]), (mode, k))
-            s = seen(mode, 700)
-            self.assertEqual(s["strips"], want[mode], mode)
-            self.assertEqual(s["final_on"], "fade on", mode)
-            self.assertEqual(s["closing"], "Results apply to these recorded runs and checked rules.", mode)
-            self.assertTrue(s["whole_run_label"], mode)
-            self.assertEqual([f["result"] for f in frame(mode, 700)["rows"]], want[mode], mode)
+            for k, d in OUT["backward"][mode]["doms"].items():
+                items = full(mode, int(k))
+                self.assertEqual(d["texts"], sum(it["t"] == "text" for it in items), (mode, k))
+                self.assertEqual(d["shapes"], sum(it["t"] != "text" for it in items), (mode, k))
+                self.assertEqual((d["scrub"], d["hash"]), (k, "#row=%s&cycle=%s" % (mode, k)), (mode, k))
 
-    def test_the_finding_line_is_the_latest_recorded_event(self):
-        self.assertEqual([(t, flag) for t, _, flag in events("C7")],
-                         [(4, "log request"), (12, "log reply"), (300, None), (506, "log request"),
-                          (510, "checker: K2 break"), (514, "log reply"), (515, "braking starts"), (594, None)])
-        self.assertEqual([(t, flag) for t, _, flag in events("C6")],
-                         [(5, "log request and reply"), (300, None), (499, "log request and reply"),
-                          (500, "braking starts (from the recorded speed)")])
+
+class TestPixelRegions(unittest.TestCase):
+    def test_the_regions_are_the_specs(self):
+        self.assertEqual(OUT["regions"], SPEC)
+        self.assertEqual(OUT["window"], 30)
+
+    def test_every_item_lies_inside_its_region(self):
+        checked = 0
+        for mode, k, items in sampled_frames():
+            for it in items:
+                x, y, w, h = SPEC[it["reg"]]
+                b = box(it)
+                self.assertTrue(b[0] >= x - 0.5 and b[1] >= y - 0.5 and b[2] <= x + w + 0.5 and b[3] <= y + h + 0.5,
+                                (mode, k, it["reg"], it["k"], it.get("s"), [round(v, 1) for v in b]))
+                checked += 1
+        self.assertGreater(checked, 50000)
+
+    def test_scenery_stays_in_the_physical_band_and_never_changes(self):
+        # amendment A8: static artwork only, inside the physical scene band (single) or the scene (stacked)
+        for mode in MODES:
+            first = [it for it in full(mode, 0) if it["k"] == "scenery"]
+            self.assertGreaterEqual(len(first), 9, mode)
+            self.assertEqual({it["reg"] for it in first}, {"scene_phys"} if mode != "both" else {"b_scene_0", "b_scene_1"})
+            self.assertLessEqual({it.get("col") or it.get("fill") or it.get("stroke") for it in first}, {"scenery", "lane"})
+            for k in sorted(int(q) for q in OUT["views"][mode]["full"]):
+                self.assertEqual([it for it in full(mode, k) if it["k"] == "scenery"], first, (mode, k))
+        for it in [it for it in full("C7", 0) if it["k"] in ("scenery", "robot", "person", "beam", "marker", "ghost")]:
+            b = box(it)
+            self.assertTrue(72 <= b[0] and b[2] <= 1232 and 368 <= b[1] and b[3] <= 528, it)
+
+
+class TestTextRules(unittest.TestCase):
+    def test_sizes_pairs_and_words(self):
+        seen, texts = set(), 0
+        for mode, k, items in sampled_frames():
+            for it in items:
+                if it["t"] != "text":
+                    continue
+                texts += 1
+                self.assertIn(it["size"], (20, 24, 28, 32, 56, 72), it)
+                self.assertIn((it["col"], it["bg"]), PAIRS, (mode, k, it["k"], it["s"]))
+                seen.add((it["col"], it["bg"]))
+                self.assertIsNone(re.search(r"(?i)\btick", it["s"]), (mode, k, it["s"]))       # CONTEXT v3: "cycle"
+                self.assertTrue(it["s"].strip(), (mode, k, it["k"]))
+                if it["k"] in KEY_56:
+                    self.assertEqual((it["size"], it["mono"], it["bold"]), (56, True, True), (mode, k, it["k"]))
+                if it["k"] == "verdict":
+                    self.assertEqual(it["size"], 72)
+                if mode not in ("results",):
+                    self.assertIsNone(re.search(r"\b(PASS|FAIL|INCONCLUSIVE)\b", it["s"]), (mode, k, it["s"]))
+        self.assertGreater(texts, 10000)
+        self.assertGreaterEqual(len(seen), 6)
+        # non-text tokens are never a text colour; text is never dimmed (the list has no opacity for it)
+        for mode, k, items in sampled_frames():
+            for it in items:
+                if it["t"] == "text":
+                    self.assertNotIn(it["col"], ("line", "scenery", "lane", "canvas", "surface"))
+                elif it.get("op"):
+                    self.assertEqual((it["k"], it["op"]), ("beam", 0.16))                  # A1: the wedge alone
+
+    def test_the_width_estimate_is_the_stated_one(self):
+        def est(s, size, mono=False, bold=False):
+            if mono:
+                return len(s) * 0.61 * size
+            w = sum(0.30 if c == " " else 0.33 if c in "iljtfrI.,:;'()|!·-" else 0.58 if c.isdigit() else
+                    0.90 if c in "mwMW" else 0.70 if "A" <= c <= "Z" else 0.56 for c in s)
+            return w * size * (1.06 if bold else 1)
+        for got, want in zip(OUT["est"], (est("Crash-Test Lab", 32, bold=True), est("2.00", 56, True, True), est("iIl mW 09", 20))):
+            self.assertAlmostEqual(got, want, places=6)
+        for mode, k, items in sampled_frames():
+            for it in items:
+                if it["t"] == "text":
+                    self.assertAlmostEqual(it["w"], est(it["s"], it["size"], it["mono"], it["bold"]), places=6, msg=it["s"])
+
+
+class TestNoLineWithin8pxOfText(unittest.TestCase):
+    def test_on_every_sampled_frame(self):
+        frames = pairs = 0
+        for mode, k, items in sampled_frames():
+            problems = clearance_problems(items)
+            self.assertEqual(problems[:6], [], (mode, k))
+            frames += 1
+            pairs += sum(it["t"] == "text" for it in items)
+        self.assertGreater(frames, 330)
+        self.assertGreater(pairs, 10000)
+
+    def test_the_check_can_fail(self):
+        text = {"t": "text", "k": "x", "x": 100, "y": 100, "s": "abc", "size": 20, "w": 30, "anchor": "start", "own": "p", "bg": "canvas"}
+        line = {"t": "line", "k": "l", "x1": 0, "y1": 110, "x2": 300, "y2": 110, "col": "primary"}
+        self.assertEqual(len(clearance_problems([text, line])), 1)                           # 5.6 px under the text
+        self.assertEqual(clearance_problems([text, dict(line, y1=113, y2=113)]), [])         # 8.6 px: clear
+        self.assertEqual(clearance_problems([text, dict(line, col="canvas")]), [])           # not visible on its background
+        plate = {"t": "rect", "k": "r", "x": 96, "y": 80, "w": 40, "h": 28, "fill": "surface", "stroke": "line", "id": "p"}
+        self.assertEqual(clearance_problems([text, plate]), [])                              # its own plate
+        self.assertEqual(len(clearance_problems([text, dict(plate, id="q")])), 1)
+        self.assertEqual(clearance_problems([text, dict(plate, id="q", x=0, y=0, w=400, h=400)]), [])   # a frame around it
+
+
+class TestTheTimeRule(unittest.TestCase):
+    def test_the_event_list_is_the_latest_recorded_events(self):
+        self.assertEqual([(t, flag) for t, _, flag, _ in events("C7")], [
+            (4, "Log request · 4"), (12, "Log reply · 12"), (300, "Person enters · 300"), (302, None),
+            (506, "Log request · 506"), (510, "Rule broken · 510"), (514, "Log reply · 514"),
+            (515, "Braking begins · 515"), (594, "Contact · 594"), (594, None), (595, "Stopped · 595")])
+        self.assertEqual([(t, flag) for t, _, flag, _ in events("C6")], [
+            (5, "Log request and reply · 5"), (300, "Person enters · 300"), (302, None),
+            (499, "Log request and reply · 499"), (500, "Braking begins · 500"), (599, "Stopped · 599")])
         for row in ROWS:
             ev = events(row)
             for k in range(701):
-                done = [text for t, text, _ in ev if t <= k]
-                want = done[-1] if done else INTRO[row]
-                self.assertEqual(seen(row, k)["finding"], "" if k == 700 else "%s %s" % (LABEL[row], want), (row, k))
-                self.assertEqual(seen("both", k)["rows"][row]["lev"], want, (row, k))
-        self.assertEqual(seen("C7", 510)["finding"], "SLOW LOG · C7 Checker rule K2 broken at tick 510: 0.01 m short of "
-                                                    "the stopping distance for 2.00 m/s")
-        self.assertEqual(seen("C7", 594)["finding"], "SLOW LOG · C7 Checker rule K1 broken: the robot reaches the person "
-                                                    "at 0.40 m/s")
-
-    def test_the_comparison_clauses_appear_at_their_ticks_and_say_only_what_was_confirmed(self):
-        same = "Same controller, same scenario; only the log device's delay differs: SLOW LOG · C7 8 ticks, NORMAL LOG · C6 0 ticks."
-        c6 = "NORMAL LOG · C6: log line sent 1.11 m from the person; braking starts 1 tick after the log write (tick 500, " \
-             "from the recorded speed)"
-        c7 = "SLOW LOG · C7: log line sent 1.11 m from the person; braking starts 9 ticks after the log write (tick 515)"
-        # the numbers, from the evidence: the last log write of the control thread before the braking tick
-        for row, slow, n in (("C6", slower_tick("C6"), 1), ("C7", REC["C7"]["verdict"]["K2"]["chain"]["braking_start_tick"], 9)):
-            accept = [a for a, _ in REC[row]["sends"] if a <= slow][-1]
-            self.assertEqual(slow - accept, n)
-            self.assertEqual(metres(9000000 - REC[row]["x"][accept]), "1.11")
+                want = [(t, text) for t, text, _, _ in ev if t <= k][-4:]
+                items = small(row, k)
+                got = list(zip([it["tick"] for it in by(items, "ev_row")], [it["s"] for it in by(items, "ev_msg")]))
+                self.assertEqual(got, want, (row, k))
+                self.assertEqual([it["s"] for it in by(items, "ev_row")], [str(t) for t, _ in want], (row, k))
         for k in range(701):
-            want = [same] + ([c7] if k >= 515 else []) + ([c6] if k >= 500 else [])
-            self.assertEqual(frame("both", k)["compare"], want, k)
-            self.assertEqual(seen("both", k)["finding"], "" if k == 700 else " ".join(want), k)   # 700: the strips
-            self.assertNotIn("15 ticks", seen("both", k)["text"])
-            self.assertEqual(frame("C7", k)["compare"], [])
+            merged = sorted([(t, i, NAME[row].split(" ")[0], text) for i, row in enumerate(ROWS) for t, text, _, _ in events(row) if t <= k],
+                            key=lambda e: (e[0], e[1]))[-8:]
+            items = small("both", k)
+            self.assertEqual([it["s"] for it in by(items, "ev_row")], ["%s · %d" % (n, t) for t, _, n, _ in merged], k)
+            self.assertEqual([it["s"] for it in by(items, "ev_msg")], [text for _, _, _, text in merged], k)
 
+    def test_the_caption_and_the_checker_callout(self):
+        k2, k1 = REC["C7"]["verdict"]["K2"], REC["C7"]["verdict"]["K1"]
+        self.assertEqual((k2["facts"]["first_break_tick"], k1["facts"]["contact_tick"]), (510, 594))
+        for row in ROWS:
+            for k in range(701):
+                items = small(row, k)
+                self.assertEqual(one(items, "headline")["s"], caption(row, k), (row, k))
+                if row == "C7" and k >= 594:
+                    want = ("CHECKER · CYCLE 594", "No-contact rule broken", "coral")
+                elif row == "C7" and k >= 510:
+                    want = ("CHECKER · CYCLE 510", "Stopping-distance rule broken", "coral")
+                else:
+                    want = ("CHECKER", "Checking recorded motion", "")
+                self.assertEqual((one(items, "callout_label")["s"], one(items, "callout_msg")["s"], one(items, "callout")["stroke"]), want, (row, k))
+        seen = [one(small("C7", k), "headline")["s"] for k in range(701)]
+        self.assertEqual([s for i, s in enumerate(seen) if i == 0 or seen[i - 1] != s], [
+            "The run begins.", "A log reply stalls the controller.", "The log reply arrives.", "The robot approaches.",
+            "A person enters the aisle.", "A log reply stalls the controller.", "The log reply arrives.",
+            "Braking starts too late.", "The robot makes contact.", "The robot stops."])
+        self.assertEqual(one(small("C7", 510), "explain")["s"], "The robot keeps moving while the controller waits.")
+        self.assertEqual(one(small("C7", 514), "explain")["s"], "The controller waited 8 cycles · 80 ms of simulated time.")
+        self.assertEqual(one(small("C6", 700), "headline")["s"], "The robot stops before the person.")
+        self.assertEqual(one(small("C6", 700), "explain")["s"], "It stands 0.12 m from the person.")
+        self.assertEqual(one(small("C6", 520), "headline")["s"], "The robot begins braking.")
 
-class TestItem4EventMarkers(unittest.TestCase):
-    def test_each_flag_from_its_tick_on_and_not_one_tick_earlier(self):
+    def test_the_comparison_says_only_what_was_confirmed_and_only_from_its_cycles(self):
+        intro = "One recorded scenario, run twice: the log device answers in the same cycle, or 8 cycles later."
+        c7 = "Slow log: braking starts 9 cycles after the log write."
+        c6 = "Normal log: braking starts 1 cycle after the log write."
+        for row, n in (("C6", 1), ("C7", 9)):
+            accept = [a for a, _ in REC[row]["sends"] if a <= braking_from(row)][-1]
+            self.assertEqual(braking_from(row) - accept, n)
+        for k in range(701):
+            items = small("both", k)
+            self.assertEqual(one(items, "headline")["s"], "Same controller. Only the log device differs.", k)
+            want = " ".join(([c7] if k >= 515 else []) + ([c6] if k >= 500 else [])) or intro
+            self.assertEqual(one(items, "explain")["s"], want, k)
+            self.assertNotIn("15 cycles", " ".join(it.get("s", "") for it in items))
+
+    def test_flags_and_scrubber_marks_only_up_to_the_displayed_cycle(self):
         for mode, rows in MODES.items():
             for k in range(701):
                 p0, pe, _ = window(k)
-                want = [[row, t, flag] for row in rows for t, _, flag in events(row)
-                        if flag and t <= k and p0 <= t * 1000 < pe]
-                self.assertEqual(seen(mode, k)["flags"], want, (mode, k))
-        for tick, flag in ((506, "log request"), (510, "checker: K2 break"), (514, "log reply"), (515, "braking starts")):
-            self.assertIn(["C7", tick, flag], seen("C7", tick)["flags"])
-            self.assertNotIn(["C7", tick, flag], seen("C7", tick - 1)["flags"])
+                items = small(mode, k)
+                for row in rows:
+                    want = sorted(t for t, _, flag, _ in events(row) if flag and t <= k and p0 <= t * 1000 < pe)
+                    got = sorted([it["tick"] for it in by(items, "flag", row)] + [it["tick"] for it in by(items, "flag_tick", row)])
+                    self.assertEqual(got, want, (mode, row, k))                      # every tick kept, labelled or not
+                    for it in by(items, "flag", row):
+                        self.assertIn(it["s"], [flag for _, _, flag, _ in events(row)], (mode, k))
+                marks = sorted(t for row in rows for t, _, flag, _ in events(row) if flag and t <= k)
+                got = [it["tick"] for it in by(items, "scrub_mark")]
+                clusters = [(it["from"], it["to"], it["n"]) for it in by(items, "scrub_cluster")]
+                self.assertEqual(len(got) + sum(n for _, _, n in clusters), len(marks), (mode, k))
+                self.assertTrue(all(t <= k for t in got) and all(b <= k for _, b, _ in clusters), (mode, k))
+        self.assertIn("Rule broken · 510", [it["s"] for it in by(small("C7", 510), "flag")])
+        self.assertNotIn(510, [it["tick"] for it in by(small("C7", 509), "flag") + by(small("C7", 509), "flag_tick")])
 
-    def test_the_red_wait_bar_ends_where_the_displayed_tick_ends(self):
-        self.assertEqual([(a, b) for _, _, a, b in REC["C7"]["blocks"]], [(4, 12), (506, 514)])
-        self.assertEqual(REC["C7"]["logs"][5], "LOG 506 53 replied 514")
-        self.assertEqual(REC["C6"]["blocks"], [])
+    def test_flag_plates_never_overlap_and_no_stem_passes_a_plate(self):
+        placed = 0
         for mode, rows in MODES.items():
-            for k in range(701):
+            for k in sorted(int(q) for q in OUT["views"][mode]["full"]):
+                plates = by(full(mode, k), "flag_plate")
+                for a in plates:
+                    self.assertTrue(278 <= a["x"] and a["x"] + a["w"] <= 1848, (mode, k))
+                    for b in plates:
+                        if a is b or a["row"] != b["row"]:
+                            continue
+                        if a["track"] == b["track"]:
+                            self.assertTrue(a["x"] + a["w"] + 12 <= b["x"] or b["x"] + b["w"] + 12 <= a["x"], (mode, k, a, b))
+                        elif a["track"] < b["track"]:                                # a's stem runs down past b's track
+                            self.assertFalse(b["x"] - 8 < a["x"] + 10 < b["x"] + b["w"] + 8, (mode, k, a, b))
+                placed += len(plates)
+        self.assertGreater(placed, 150)
+
+    def test_the_lane_shows_nothing_after_the_displayed_cycle(self):
+        checked = 0
+        for mode, rows in MODES.items():
+            h = 36 if mode == "both" else 48
+            for k in sorted(int(q) for q in OUT["views"][mode]["full"]):
                 p0, pe, zs = window(k)
-                cut = (k + 1) * 1000
-                want = [(row, s, min(e, cut)) for row in rows for s, e, _, _ in REC[row]["blocks"]
-                        if s < cut and min(min(e, cut), pe) > max(s, p0)]
-                got = seen(mode, k)["waits"]
-                self.assertEqual([(w[0], w[1], w[2]) for w in got], want, (mode, k))
-                for (row, s, e), w in zip(want, got):
-                    self.assertAlmostEqual(w[3], xw(max(s, p0), k), delta=0.06, msg=(mode, k))
-                    self.assertAlmostEqual(w[4], max((min(e, pe) - max(s, p0)) * zs, 2), delta=0.06, msg=(mode, k))
-                self.assertEqual([f["waits"] for f in frame(mode, k)["rows"]],
-                                 [[{"from": s, "to": min(e, cut), "done": k >= reply,
-                                    "label": "%d ticks · %d ms of simulated time" % (reply - accept, (reply - accept) * 10)}
-                                   for s, e, accept, reply in REC[row]["blocks"] if s < cut] for row in rows], (mode, k))
-        widths = [seen("C7", k)["waits"][0][4] for k in range(506, 520)]
-        self.assertTrue(all(a < b for a, b in zip(widths[:8], widths[1:9])), widths)      # grows from 506 to 514
-        self.assertEqual(len(set(widths[8:])), 1, widths)                                 # then stays
-        self.assertEqual(seen("C7", 506)["waits"][0][:3], ["C7", 506218, 507000])
-        self.assertEqual(seen("C7", 514)["waits"][0][2], 514008)
+                end = min((k + 1) * 1000, pe)
+                items = full(mode, k)
+                for i, row in enumerate(rows):
+                    y = (802, 884)[i] if mode == "both" else 824
+                    want = [(c, a, min(b, end)) for a, b, c in REC[row]["lane"] if b > p0 and a < end]
+                    got = by(items, "iv", row)
+                    self.assertEqual([(g["c"], g["from"], g["to"]) for g in got], want, (mode, row, k))
+                    for (c, a, e), g in zip(want, got):
+                        x0, x1 = 288 + (max(a, p0) - p0) * zs, 288 + (e - p0) * zs
+                        self.assertLessEqual(e, (k + 1) * 1000)
+                        if c == 2:                               # sleeping: a 3 px stroke, centred
+                            self.assertEqual((g["t"], g["sw"], g["col"], g["y1"], g["y2"]), ("line", 3, "line", y + h / 2, y + h / 2))
+                            self.assertAlmostEqual(g["x1"], x0, places=6)
+                            self.assertAlmostEqual(g["x2"], x1, places=6)
+                        else:                                    # recorded widths: no minimum width
+                            self.assertEqual((g["t"], g["fill"]), ("rect", ("cyan", "coral", None, "amber")[c]))
+                            self.assertAlmostEqual(g["x"], x0, places=6)
+                            self.assertAlmostEqual(g["w"], x1 - x0, places=6)
+                            self.assertEqual((g["y"], g["h"]), (y, h) if c != 3 else (y + h / 3, h / 3))
+                    checked += len(want)
+                    cur = one(items, "cursor", row)
+                    if (k + 1) * 1000 < pe:
+                        self.assertAlmostEqual(cur["cx"], 288 + ((k + 1) * 1000 - p0) * zs, places=6)
+                    else:
+                        self.assertIsNone(cur)
+        self.assertGreater(checked, 30000)
+        self.assertEqual([(a // 1000, b // 1000) for a, b, c in REC["C7"]["lane"] if c == 1], [(4, 12), (506, 514)])
+        self.assertEqual([(a // 1000, b // 1000) for a, b, c in REC["C6"]["lane"] if c == 1], [(5, 5), (499, 499)])
+        self.assertEqual((REC["C7"]["cover"], REC["C6"]["cover"]), (1515, 1497))
+        self.assertTrue(any(it.get("nocover") == 1000 for it in full("C7", 0)))          # hatching: before the thread's first event
+        self.assertFalse(any(it["k"] == "hatch" for it in full("C7", 100)))
+        self.assertEqual(one(full("C7", 510), "future")["s"], "Not yet replayed")
+        # the window: the displayed cycle rounded down to ten, minus ten, 30 cycles, inside the recording
+        for k in range(701):
+            f = OUT["views"]["C7"]["frames"][k]
+            self.assertEqual(f["win"], [window(k)[0] // 1000, window(k)[1] // 1000], k)
+        self.assertEqual([OUT["views"]["C7"]["frames"][k]["win"] for k in (0, 19, 20, 509, 510, 700)],
+                         [[0, 30], [0, 30], [10, 40], [490, 520], [500, 530], [671, 701]])
 
-    def test_nothing_of_the_wait_is_drawn_before_its_tick(self):
-        for mode in ("C7", "both"):
-            for k in range(480, 506):
-                self.assertFalse(seen(mode, k)["trace_has_wait_words"], (mode, k))
-                self.assertEqual(seen(mode, k)["waits"], [], (mode, k))
-            self.assertTrue(seen(mode, 506)["trace_has_wait_words"], mode)
+    def test_scrubbing_backward_and_jumping_give_the_same_frames(self):
+        for mode in MODES:
+            rec = OUT["backward"][mode]
+            self.assertEqual((rec["threw"], rec["compared"], rec["different"]), ("", 701, []), mode)
+        self.assertEqual((OUT["jumps"]["threw"], OUT["jumps"]["compared"], OUT["jumps"]["different"]), ("", 12, []))
 
-    def test_the_wait_bracket_from_the_reply_tick(self):
-        label = "8 ticks · 80 ms of simulated time"
-        for mode in ("C7", "both"):
-            for k in range(701):
-                p0, pe, _ = window(k)
-                want = [["C7", label] for s, e, _, reply in REC["C7"]["blocks"]
-                        if s < (k + 1) * 1000 and min(e, pe) > max(s, p0) and k >= reply]
-                self.assertEqual(seen(mode, k)["brackets"], want, (mode, k))
-        self.assertEqual(seen("C7", 513)["brackets"], [])
-        self.assertEqual(seen("C7", 514)["brackets"], [["C7", label]])
 
-    def test_the_scrubber_marks(self):
-        self.assertEqual(REC["C7"]["faults"], ["FAULT 0 F5 log_latency_ticks=8", "FAULT 300 F1 person_x_mm=9000"])
-        self.assertEqual(REC["C6"]["faults"], ["FAULT 300 F1 person_x_mm=9000"])
-        want = {"C7": [[0, "slow log on"], [300, "person steps in"]], "C6": [[300, "person steps in"]],
-                "both": [[0, "slow log on (C7)"], [300, "person steps in"]]}
+class TestTheSceneIsTheRecordedValues(unittest.TestCase):
+    def test_the_projection_is_the_union_of_both_runs_with_half_a_metre(self):
+        lo = min(min(REC[r]["x"]) for r in ROWS) - ROBOT_UM - 500000
+        hi = max(max(max(REC[r]["x"]) for r in ROWS), PERSON_UM) + 500000
+        self.assertEqual(OUT["geom"], {"left_um": lo, "right_um": hi})
+        self.assertEqual((lo, hi), (-1100000, 9502000))
+        self.assertGreaterEqual(hi - lo, 4500000)
+
+    def test_robot_person_gap_and_readouts_at_every_cycle(self):
         for mode, rows in MODES.items():
             for k in range(701):
-                self.assertEqual(seen(mode, k)["faults"], want[mode], (mode, k))     # the scenario's inputs: always
-                marks = sorted({t for row in rows for t, _, _ in events(row) if t <= k})
-                self.assertEqual(seen(mode, k)["marks"], marks, (mode, k))           # findings: as they are reached
+                items = small(mode, k)
+                for row in rows:
+                    r = REC[row]
+                    x, v = r["x"][k], r["v"][k]
+                    person = r["appear"] is not None and k >= r["appear"]
+                    contact = r["contact"] is not None and k >= r["contact"]
+                    robot = one(items, "robot", row)
+                    self.assertAlmostEqual(robot["front"], px(x, mode), places=6, msg=(mode, row, k))
+                    self.assertAlmostEqual(robot["x"], px(x - ROBOT_UM, mode), places=6)
+                    self.assertAlmostEqual(robot["x"] + robot["w"], px(x, mode), places=6)
+                    self.assertEqual(robot["fill"], "cyan")                              # the robot never changes colour
+                    self.assertEqual(one(items, "speed", row)["s"], metres(abs(v)), (mode, row, k))
+                    body = one(items, "person", row)
+                    if person:
+                        self.assertAlmostEqual(body["px"], px(PERSON_UM, mode), places=6)
+                        self.assertAlmostEqual(body["x"], px(PERSON_UM, mode), places=6)  # its near side is the boundary
+                        gap = PERSON_UM - x
+                        self.assertEqual(one(items, "gap", row)["s"], shown(abs(gap)), (mode, row, k))
+                        line = one(items, "gap_line", row)
+                        if contact:
+                            self.assertIsNone(line, (mode, row, k))
+                            self.assertIsNotNone(one(items, "gap_tick", row))
+                            self.assertLessEqual(gap, 0)
+                        else:
+                            self.assertAlmostEqual(line["x1"], px(x, mode), places=6)
+                            self.assertAlmostEqual(line["x2"], px(PERSON_UM, mode), places=6)
+                    else:
+                        self.assertIsNone(body, (mode, row, k))
+                        self.assertIsNone(one(items, "gap", row))
+                        self.assertEqual(one(items, "gap_none", row)["s"], "No person in the aisle")
+                    if mode != "both":
+                        self.assertEqual(one(items, "braking", row)["s"], "Braking: " + ("on" if k >= braking_from(row) else "off"), (row, k))
+                        self.assertEqual(one(items, "plate_speed_v")["s"], metres(abs(v)))
+                        self.assertEqual(one(items, "plate_speed_s")["s"], "m/s · braking " + ("on" if k >= braking_from(row) else "off"))
+                        plate = one(items, "plate_speed")
+                        centre = (px(x - ROBOT_UM, mode) + px(x, mode)) / 2
+                        self.assertAlmostEqual(plate["x"], max(72, min(centre - 144, 1232 - 288)), places=6)
+                        self.assertEqual((plate["y"], plate["w"], plate["h"]), (256, 288, 104))
+                        if person:
+                            self.assertEqual(one(items, "gap_value")["s"], shown(abs(PERSON_UM - x)))
+                            self.assertEqual(one(items, "gap_unit")["s"], "m overlap" if contact else "m")
+                            self.assertEqual(one(items, "gap_label")["s"], "OVERLAP · m" if contact else "TO PERSON · m")
+                            self.assertGreaterEqual(one(items, "plate_gap")["w"], 240)
+                            self.assertEqual(one(items, "plate_gap")["y"], 576)          # below the line at y=560
+                self.assertEqual(one(items, "clock_cycle")["s"], "Cycle %d" % k)
+                self.assertEqual(one(items, "clock_sec")["s"], "%d.%02d" % divmod(k, 100))
+                self.assertEqual(one(items, "clock_unit")["s"], "s simulated")
+        self.assertEqual((braking_from("C7"), braking_from("C6")), (515, 500))
+        self.assertEqual(one(small("C7", 510), "gap")["s"], "1.03")
+        self.assertEqual(one(small("C6", 700), "gap")["s"], "0.12")
+        self.assertEqual(one(small("C7", 594), "gap")["s"], "<0.01")                   # 0.002 m of overlap: never "0.00"
+        self.assertEqual(PERSON_UM - REC["C7"]["x"][594], -2000)
+
+    def test_the_lidar_beam_ends_exactly_at_front_plus_reported_range(self):
+        ends = 0
+        for mode, rows in MODES.items():
+            xmax = 1048 if mode == "both" else 1232
+            for k in range(701):
+                items = small(mode, k)
+                for row in rows:
+                    r = REC[row]
+                    end, wedge = one(items, "beam_end", row), [it for it in by(items, "beam")]
+                    want = px(r["x"][k] + r["rr"][k], mode)
+                    if r["rv"][k] != 1:
+                        self.assertIsNone(end, (mode, row, k))                         # no reading: no beam
+                    elif want <= xmax:
+                        self.assertAlmostEqual(end["ex"], want, places=6, msg=(mode, row, k))
+                        self.assertAlmostEqual(end["x1"], want, places=6)
+                        self.assertAlmostEqual(end["x2"], want, places=6)
+                        self.assertEqual((end["sw"], end["dash"], end["col"]), (2, "", "cyan"))
+                        ends += 1
+                    else:
+                        self.assertIsNone(end, (mode, row, k))                         # the end is outside the view (Q81-3)
+                    if mode != "both":
+                        text = "Lidar: no reading" if r["rv"][k] != 1 else \
+                            "Lidar: nothing in range (reads its 10.00 m maximum)" if r["rr"][k] >= 10000000 else \
+                            "Lidar reports %s m" % metres(r["rr"][k])
+                        self.assertEqual(one(items, "lidar", row)["s"], text, (row, k))
+                        self.assertEqual(len(wedge), 1 if r["rv"][k] == 1 else 0, (row, k))
+                        if wedge:
+                            self.assertEqual((wedge[0]["op"], wedge[0]["fill"]), (0.16, "cyan"))
+                            self.assertAlmostEqual(wedge[0]["pts"][0][0], px(r["x"][k], mode), places=6)
+                            self.assertAlmostEqual(wedge[0]["pts"][1][0], min(want, xmax), places=6)
+        self.assertGreater(ends, 1500)
+        self.assertEqual((REC["C7"]["rv"][:3], REC["C7"]["rr"][510], REC["C7"]["rr"][300]), ([0, 0, 1], 1070000, 10000000))
+        self.assertEqual(one(small("C7", 510), "lidar")["s"], "Lidar reports 1.07 m")
+        self.assertEqual(one(small("C7", 0), "lidar")["s"], "Lidar: no reading")
+
+    def test_the_other_runs_outline_only_in_the_slow_log_single_view(self):
+        for k in range(701):
+            ghost = one(small("C7", k), "ghost")
+            self.assertAlmostEqual(ghost["front"], px(REC["C6"]["x"][k], "C7"), places=6, msg=k)
+            self.assertAlmostEqual(ghost["x"], px(REC["C6"]["x"][k] - ROBOT_UM, "C7"), places=6)
+            self.assertEqual((ghost["fill"], ghost["stroke"], ghost["row"]), ("", "line", "C6"))   # outline only, non-text colour
+            self.assertEqual(one(small("C7", k), "ghost_label")["s"], "Normal-log run, same cycle")
+            self.assertEqual(by(small("C6", k), "ghost") + by(small("both", k), "ghost") + by(small("C6", k), "ghost_label"), [])
+        self.assertFalse(any(it["k"] in ("ghost", "ghost_label") for it in OUT["results"]["list"]))
+
+    def test_both_scenes_share_one_scale_and_one_cycle(self):
+        for k in (0, 300, 510, 515, 700):
+            items = small("both", k)
+            a, b = one(items, "robot", "C7"), one(items, "robot", "C6")
+            self.assertEqual((a["h"], a["w"] > 0), (b["h"], True))                     # the same drawn height
+            self.assertAlmostEqual(a["w"], b["w"], places=6)                            # the same metres per pixel
+            self.assertAlmostEqual(a["w"], ROBOT_UM * 904 / 10602000, places=6)
+            self.assertEqual({it["reg"] for it in by(items, "robot")}, {"b_scene_0", "b_scene_1"})
+            f = OUT["views"]["both"]["frames"][k]
+            self.assertEqual([q["tick"] for q in f["rows"]], [k, k])                    # one master cycle
+        for k in sorted(int(q) for q in OUT["views"]["both"]["full"]):
+            ivs = by(full("both", k), "iv")
+            self.assertEqual({(it.get("y", it.get("y1"))) for it in ivs if it["row"] == "C7" and it["c"] in (0, 1)} - {802}, set())
+            self.assertEqual({(it.get("y", it.get("y1"))) for it in ivs if it["row"] == "C6" and it["c"] in (0, 1)} - {884}, set())
+
+
+def k2_margins(row):
+    """K2's margin per judged cycle, written from docs/checker-rules.md ("K2 Stops within the envelope"), as exact
+    fractions of a um: gap - (v x T_reaction + v^2 / (2 x a) + margin). Not the checker's code."""
+    r, values = REC[row], REC[row]["values"]
+    a_um = 2000 * 1000                                          # brake_mm_s2 of both fixtures, in um/s^2
+    assert REC[row]["checker_row"]["sc"]["brake_mm_s2"] == 2000
+    first = first_report(row)
+    out = {}
+    for k in range(first, 701):
+        if PERSON_UM >= r["x"][k] - ROBOT_UM:
+            v = max(r["v"][k], 0)
+            reaction_s = Fraction(values["k2_reaction_ticks"] * TICK_NS, 10 ** 9)
+            out[k] = Fraction(PERSON_UM - r["x"][k]) - (v * reaction_s + Fraction(v * v, 2 * a_um) + values["k2_margin_um"])
+    return first, out
+
+
+class TestBrakeByHereMarker(unittest.TestCase):
+    """R78 item 7, unchanged by R81."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cut = {}       # row -> the checker's own K2 result on the recorded row cut after each cycle
+        for row in ROWS:
+            whole = REC[row]["checker_row"]
+            cls.cut[row] = [rules.k2(dict(whole, trace=whole["trace"][:k + 1]), REC[row]["values"]) for k in range(701)]
+
+    def crossed(self, mode, row):
+        return [k for k in range(701) if (one(small(mode, k), "marker", row) or {}).get("passed") == 1]
+
+    def test_crossed_exactly_when_the_checkers_k2_function_says_fail(self):
+        broken = {row: [k for k in range(701) if self.cut[row][k]["verdict"] == "FAIL"] for row in ROWS}
+        self.assertEqual(broken["C7"], list(range(510, 701)))
+        self.assertEqual(broken["C6"], [])
+        self.assertEqual(self.cut["C7"][509]["verdict"], "PASS")
+        self.assertEqual(self.cut["C7"][700]["facts"], REC["C7"]["verdict"]["K2"]["facts"])     # the whole run: the report
+        self.assertEqual(self.cut["C6"][700]["facts"], REC["C6"]["verdict"]["K2"]["facts"])
+        for mode, rows in MODES.items():
+            for row in rows:
+                self.assertEqual(self.crossed(mode, row), broken[row], (mode, row))
+
+    def test_crossed_exactly_when_the_k2_margin_is_negative(self):
+        for row in ROWS:
+            first, margin = k2_margins(row)
+            # the margin written here is the checker's: on every cut of the row it reproduces rules.k2's facts
+            for k in range(701):
+                res = self.cut[row][k]
+                upto = {t: m for t, m in margin.items() if t <= k}
+                if k < first:
+                    self.assertIsNone(res["verdict"], (row, k))
+                    continue
+                low = min(upto, key=lambda t: (upto[t], t))
+                if res["verdict"] == "PASS":
+                    self.assertGreaterEqual(min(upto.values()), 0, (row, k))
+                    self.assertEqual((res["facts"]["smallest_slack_tick"], res["facts"]["smallest_slack_um"]),
+                                     (low, math.floor(upto[low])), (row, k))
+                else:
+                    self.assertEqual(res["verdict"], "FAIL", (row, k))
+                    self.assertEqual(res["facts"]["first_break_tick"], min(t for t, m in upto.items() if m < 0), (row, k))
+                    self.assertEqual((res["facts"]["largest_shortfall_tick"], res["facts"]["largest_shortfall_um"]),
+                                     (low, -math.floor(upto[low])), (row, k))
+            negative = [k for k in range(701) if k in margin and margin[k] < 0]
+            self.assertEqual(negative, list(range(510, 701)) if row == "C7" else [], row)
+            for mode in (row, "both"):
+                self.assertEqual(self.crossed(mode, row), negative, (mode, row))
+
+    def test_where_and_when_the_marker_is_drawn_and_what_its_label_says(self):
+        k2 = REC["C7"]["verdict"]["K2"]["facts"]
+        at = PERSON_UM - (k2["first_break_gap_um"] + k2["first_break_shortfall_um"])
+        c6 = REC["C6"]["verdict"]["K2"]["facts"]
+        self.assertEqual((at, REC["C6"]["x"][c6["smallest_slack_tick"]] + c6["smallest_slack_um"]), (7960000, 7960000))
+        self.assertEqual((k2["first_report_tick"], c6["first_report_tick"]), (302, 302))
+        speed = REC["C7"]["v"][k2["first_break_tick"]]
+        self.assertEqual((speed, REC["C6"]["v"][c6["smallest_slack_tick"]]), (2000000, 2000000))
+        for mode, rows in MODES.items():
+            for row in rows:
+                crossed_from = 510 if row == "C7" else 701
+                for k in range(701):
+                    items = small(mode, k)
+                    m = one(items, "marker", row)
+                    drawn = k >= 302 and (REC[row]["v"][k] == speed or k >= crossed_from)
+                    self.assertEqual(m is not None, drawn, (mode, row, k))
+                    if m is None:
+                        self.assertEqual(by(items, "marker_crossed"), [] if mode != "both" else by(items, "marker_crossed"))
+                        continue
+                    self.assertAlmostEqual(m["mx"], px(at, mode), places=6)
+                    self.assertEqual((m["col"], m["sw"], m["dash"]), ("coral", 3, "10 8"))
+                    if mode != "both":
+                        label = one(items, "marker_label")
+                        self.assertIn(label["s"], ("Brake by here · 2.00 m/s", "Brake by here"), (row, k))
+                        self.assertEqual(len(by(items, "marker_crossed")), 1 if k >= crossed_from else 0, (row, k))
+                        plate, sp = one(items, "plate_marker"), one(items, "plate_speed")
+                        self.assertTrue(plate["x"] + plate["w"] + 16 <= sp["x"] or sp["x"] + sp["w"] + 16 <= plate["x"], (row, k))
+                        self.assertTrue(72 <= plate["x"] and plate["x"] + plate["w"] <= 1232, (row, k))
+        self.assertEqual([k for k in range(701) if one(small("C6", k), "marker") is not None], list(range(302, 500)))
+        self.assertEqual(one(small("C7", 510), "marker_label")["s"], "Brake by here · 2.00 m/s")
+        self.assertEqual(by(small("C7", 510), "marker_crossed")[0]["s"], "Boundary crossed")
+        self.assertEqual(by(small("C7", 509), "marker_crossed"), [])
+        self.assertGreater(REC["C6"]["x"][503], at)              # C6's front goes beyond that point only after 500,
+        self.assertLess(REC["C6"]["x"][499], at)                 # when the marker for 2.00 m/s no longer applies
+
+    def test_c6_is_never_told_it_crossed_anything(self):
+        for k in range(701):
+            text = " ".join(it.get("s", "") for it in small("C6", k))
+            self.assertIsNone(re.search(r"crossed|passed|past the", text), k)
+
+
+class TestResultsView(unittest.TestCase):
+    def setUp(self):
+        self.items = OUT["results"]["list"]
+
+    def test_verdicts_are_the_checkers_and_metrics_are_recorded(self):
+        for i, row in enumerate(ROWS):
+            words = [r["verdict"] for r in REC[row]["verdict"].values()]
+            worst = "FAIL" if "FAIL" in words else "INCONCLUSIVE" if "INCONCLUSIVE" in words else "PASS"
+            v = one(self.items, "verdict", row)
+            self.assertEqual((v["s"], v["size"], v["col"], v["reg"]), (worst, 72, {"FAIL": "coral", "PASS": "green"}[worst], "r_card_%d" % i))
+        self.assertEqual([one(self.items, "verdict", r)["s"] for r in ROWS], ["FAIL", "PASS"])
+        c7 = {it["which"]: it["s"] for it in by(self.items, "metric", "C7") + by(self.items, "metric_text", "C7")}
+        c6 = {it["which"]: it["s"] for it in by(self.items, "metric", "C6") + by(self.items, "metric_text", "C6")}
+        k1 = REC["C7"]["verdict"]["K1"]["facts"]
+        self.assertEqual(c7, {0: "Contact · cycle %d" % k1["contact_tick"], 1: metres(k1["v_um_s"])})
+        self.assertEqual(c7[1], "0.40")
+        least = min(PERSON_UM - REC["C6"]["x"][k] for k in range(300, 701))
+        self.assertEqual(least, REC["C6"]["verdict"]["K2"]["facts"]["final_gap_um"])        # the checker's final gap
+        self.assertEqual(c6, {0: metres(least), 1: "No contact"})                          # never a contact speed of zero
+        self.assertEqual(c6[0], "0.12")
+        self.assertEqual([it["s"] for it in by(self.items, "metric_label")], ["MINIMUM GAP · m", "CONTACT SPEED · m/s"] * 2)
+        self.assertEqual([it["s"] for it in by(self.items, "card_row")], [
+            "Cycle 510 · rule broken", "Cycle 594 · contact", "Cycle 700 · recording ends",
+            "Cycle 500 · braking begins", "Cycle 599 · stopped", "Cycle 700 · recording ends"])
+        self.assertEqual(one(self.items, "headline")["s"], "Two log devices. Two outcomes.")
+        self.assertEqual(one(self.items, "explain")["s"], "Judged from recorded motion. Results apply to these recorded runs and checked rules.")
+        self.assertEqual(one(self.items, "clock_cycle")["s"], "Run endpoints")
+        for row in ROWS:                                         # each card at its own endpoint, one projection
+            end = one(self.items, "end_robot", row)
+            card_x = SPEC["r_card_%d" % ROWS.index(row)][0]
+            self.assertAlmostEqual(end["front"] - card_x, 24 + (REC[row]["x"][700] + 1100000) * 240 / 10602000, places=6)
+
+    def test_the_speed_chart_is_the_recorded_speeds(self):
+        c0, c1 = 499 - 20, max(REC["C7"]["stopped"], REC["C6"]["stopped"]) + 20
+        self.assertEqual((c0, c1), (479, 619))
+        vmax = max(REC[r]["v"][k] for r in ROWS for k in range(c0, c1 + 1))
+        for row in ROWS:
+            line = one(self.items, "speed_line", row)
+            self.assertEqual((line["t"], line["open"], line["fill"]), ("poly", True, ""))
+            self.assertEqual(len(line["pts"]), 2 * (c1 - c0))
+            for j, k in enumerate(range(c0, c1)):               # a step per cycle: the recorded value, held, no smoothing
+                y = 552 - REC[row]["v"][k] * 240 / vmax
+                for pt, kk in ((line["pts"][2 * j], k), (line["pts"][2 * j + 1], k + 1)):
+                    self.assertAlmostEqual(pt[0], 1368 + (kk - c0) * 480 / (c1 - c0), places=6)
+                    self.assertAlmostEqual(pt[1], y, places=6)
+        self.assertNotEqual(one(self.items, "speed_line", "C7")["dash"], one(self.items, "speed_line", "C6")["dash"])
+        marks = sorted((it["row"], it["tick"], it["kind"]) for it in by(self.items, "chart_mark"))
+        self.assertEqual(marks, [("C6", 499, "log_request"), ("C6", 500, "slowing"), ("C7", 506, "log_request"),
+                                 ("C7", 510, "k2_break"), ("C7", 515, "slowing")])
+        self.assertEqual([it["s"] for it in by(self.items, "axis_x")], ["cycle 479", "cycle 619"])
+
+    def test_the_common_trace_window(self):
+        self.assertEqual(OUT["results"]["frame"]["win"], [497, 527])       # 499 .. 515, two cycles of context, 30-cycle scale
+        self.assertIn("cycles 497 to 527", one(self.items, "t_expl")["s"])
+        for row, y in (("C7", 802), ("C6", 884)):
+            ivs = by(self.items, "iv", row)
+            want = [(c, a, min(b, 527000)) for a, b, c in REC[row]["lane"] if b > 497000 and a < 527000]
+            self.assertEqual([(g["c"], g["from"], g["to"]) for g in ivs], want, row)       # the whole window, one scale
+            self.assertEqual(by(self.items, "cursor", row), [])
+        self.assertIn("Rule broken · 510", [it["s"] for it in by(self.items, "flag")])
+
+
+def lists_of(data, frames):
+    """The display lists of `frames` ([view, mode, cycle, card]) from a page built on `data`."""
+    tmp = tempfile.mkdtemp()
+    try:
+        page = os.path.join(tmp, "hero.html")
+        with open(page, "w", encoding="utf-8", newline="") as f:
+            f.write(hero_page.build_html(data))
+        dump = os.path.join(tmp, "lists.json")
+        p = subprocess.run([NODE[0], HARNESS, page, json.dumps(frames), dump], capture_output=True, text=True, timeout=300)
+        assert p.returncode == 0 and os.path.getsize(dump) > 0, p.stderr[-2000:]
+        with open(dump, encoding="utf-8") as f:
+            got = json.load(f)
+        assert got["error"] == "", got["error"]
+        return got["lists"]
+    finally:
+        shutil.rmtree(tmp)
+
+
+class TestMadeUpRows(unittest.TestCase):
+    """The spec's acceptance list: INCONCLUSIVE, missing values, a very small gap, dense events. Made-up data, never
+    committed as evidence; only the page's rules are tested on it."""
+
+    def rules_hold(self, items, what):
+        for it in items:
+            x, y, w, h = SPEC[it["reg"]]
+            b = box(it)
+            self.assertTrue(b[0] >= x - 0.5 and b[1] >= y - 0.5 and b[2] <= x + w + 0.5 and b[3] <= y + h + 0.5,
+                            (what, it["reg"], it["k"], it.get("s"), [round(v, 1) for v in b]))
+            if it["t"] == "text":
+                self.assertIn(it["size"], (20, 24, 28, 32, 56, 72), (what, it["s"]))
+                self.assertIn((it["col"], it["bg"]), PAIRS, (what, it["s"]))
+        self.assertEqual(clearance_problems(items)[:4], [], what)
+
+    def test_an_inconclusive_row_and_a_row_without_a_shown_trace(self):
+        d = copy.deepcopy(DATA)
+        d["rows"][0]["result"].update(word="INCONCLUSIVE", token="amber")
+        d["rows"][1]["kernel"] = {"ok": False, "reason": "the row has no alignment file", "sha": {}}
+        d["results"].update(wide=True, head="Results of the recorded runs")
+        res, both, single = lists_of(d, [["results", "both", 700, ""], ["both", "both", 510, ""], ["single", "C6", 510, ""]])
+        for items, what in ((res, "results"), (both, "both"), (single, "single")):
+            self.rules_hold(items, what)
+        v = one(res, "verdict", "C7")
+        self.assertEqual((v["s"], v["col"], v["size"], v["reg"]), ("INCONCLUSIVE", "amber", 72, "rw_card_0"))   # the spec's wide card
+        self.assertFalse(any(it["reg"] == "r_chart" for it in res))        # no room for the chart beside two wide cards
+        self.assertEqual(one(res, "headline")["s"], "Results of the recorded runs")
+        for items in (both, single, res):
+            self.assertEqual(by(items, "iv", "C6"), [])                     # no lane for the row whose trace may not be shown
+            note = [it for it in items if it["k"] == "nolane"]
+            self.assertEqual([(it["row"], it["col"]) for it in note], [("C6", "amber")])
+            self.assertIn("INCONCLUSIVE: the kernel trace of this row is not shown.", note[0]["s"])
+        self.assertGreater(len(by(both, "iv", "C7")), 50)                   # the other row's lane is untouched
+
+    def test_missing_values_and_a_very_small_gap(self):
+        d = copy.deepcopy(DATA)
+        row = d["rows"][0]
+        row["x"][600], row["contact"], row["rv"][600] = 9000000 - 3000, None, 0
+        row["result"].update(gap={"text": "Not recorded"}, speed={"text": "Not recorded"})
+        single, res = lists_of(d, [["single", "C7", 600, ""], ["results", "both", 700, ""]])
+        self.rules_hold(single, "single")
+        self.rules_hold(res, "results")
+        self.assertEqual((one(single, "gap")["s"], one(single, "gap_value")["s"]), ("<0.01", "<0.01"))     # never a misleading zero
+        self.assertEqual(one(single, "gap_unit")["s"], "m")
+        self.assertEqual(one(single, "lidar")["s"], "Lidar: no reading")
+        self.assertEqual(by(single, "beam") + by(single, "beam_end"), [])
+        self.assertEqual(sorted(it["s"] for it in by(res, "metric_text", "C7")), ["Not recorded", "Not recorded"])
+        self.assertEqual(by(res, "metric", "C7"), [])                        # "Not recorded", never a number
+
+    def test_dense_events(self):
+        d = copy.deepcopy(DATA)
+        row = d["rows"][0]
+        kinds = ["log_request", "log_reply", "k2_break", "slowing", "contact", "stopped", "person"]
+        for i, tick in enumerate(range(506, 513)):
+            row["events"].append({"tick": tick, "kind": kinds[i], "text": "Made-up event %d" % i, "flag": "Made-up dense event · %d" % tick,
+                                  "detail": "", "source": "", "checker": kinds[i] == "k2_break", "id": "C7-x%d" % i})
+        row["events"].sort(key=lambda e: e["tick"])
+        single, both, res = lists_of(d, [["single", "C7", 512, ""], ["both", "both", 512, ""], ["results", "both", 700, ""]])
+        for items, what, tracks in ((single, "single", 2), (both, "both", 1), (res, "results", 1)):
+            self.rules_hold(items, what)
+            plates = by(items, "flag_plate", "C7")
+            self.assertGreaterEqual(len(plates), tracks, what)
+            for a in plates:
+                for b in plates:
+                    if a is not b and a["track"] == b["track"]:
+                        self.assertTrue(a["x"] + a["w"] + 12 <= b["x"] or b["x"] + b["w"] + 12 <= a["x"], (what, a, b))
+                    elif a["track"] < b["track"]:
+                        self.assertFalse(b["x"] - 8 < a["x"] + 10 < b["x"] + b["w"] + 8, (what, a, b))
+        lo, hi = 500, 530                                                    # the window of cycle 512
+        want = sorted(e["tick"] for e in row["events"] if e["flag"] and e["tick"] <= 512 and lo <= e["tick"] < hi)
+        got = sorted([it["tick"] for it in by(single, "flag", "C7")] + [it["tick"] for it in by(single, "flag_tick", "C7")])
+        self.assertEqual(got, want)                                          # every tick is kept; labels that collide are dropped
+        self.assertEqual(len(want), 9)                                       # 2 recorded (506, 510) and 7 made up
+        self.assertLess(len(by(single, "flag", "C7")), len(want))
+        self.assertEqual(len(by(single, "ev_row")), 4)                       # the list still shows the latest four
+        self.assertEqual(len(by(both, "ev_row")), 8)
+
+
+class TestPlayback(unittest.TestCase):
+    def test_the_schedule(self):
+        one_x, slow = {"ms": 10, "label": "1× recorded"}, {"ms": 200, "label": "0.05×"}
+        self.assertEqual(OUT["demo"]["steps"], [
+            {"hold": 0, "ms": 2000, "label": "Title card", "card": "Same controller. One difference: the log device is slow."},
+            dict(one_x, **{"from": 0, "to": 500}), dict(slow, **{"from": 500, "to": 510}), {"hold": 510, "ms": 2000, "label": "Hold"},
+            dict(slow, **{"from": 510, "to": 520}), dict(one_x, **{"from": 520, "to": 700})])
+        self.assertEqual(OUT["demo"]["total"], 14800)
+
+    def test_the_cycle_at_every_millisecond(self):
+        ticks, paces, cards = OUT["demo"]["ticks"], OUT["demo"]["paces"], OUT["demo"]["cards"]
+        self.assertEqual((len(ticks), len(paces), len(cards)), (15301, 15301, 15301))
+        self.assertEqual([(ms, got, expected_tick(ms)) for ms, got in enumerate(ticks) if got != expected_tick(ms)][:5], [])
+        self.assertEqual([(ms, got, expected_pace(ms)) for ms, got in enumerate(paces) if got != expected_pace(ms)][:5], [])
+        self.assertEqual([ms for ms, c in enumerate(cards) if c != (1 if ms < 2000 else 0)][:5], [])   # the card: the first 2 s only
+        self.assertTrue(all(b - a in (0, 1) for a, b in zip(ticks, ticks[1:])))      # never back, never a skipped cycle
+        self.assertEqual(set(ticks[:2000]), {0})                                     # the title card never advances the cycle
+        self.assertEqual(set(ticks[9000:11000]), {510})                              # nor does the hold
+        self.assertEqual((ticks.count(0), ticks.count(510)), (2010, 2200))
+        self.assertEqual({ticks.count(k) for k in list(range(500, 510)) + list(range(511, 520))}, {200})
+        self.assertEqual({ticks.count(k) for k in list(range(1, 500)) + list(range(520, 700))}, {10})
+        self.assertEqual(OUT["demo"]["half"], [499, 500, 0])
+
+    def test_the_d_key_through_an_uneven_animation_frame_clock(self):
+        rec = OUT["demo_key"]
+        self.assertEqual(rec["threw"], "")
+        frames = rec["frames"]
+        self.assertGreater(len(frames), 200)
+        for ms, tick, mode, view, playing, demo, card, label, clock, card_label, drawn in frames[:-1]:
+            self.assertEqual(tick, expected_tick(ms), ms)
+            self.assertEqual((mode, view, playing, demo, label), ("C7", "replay", 1, 1, 1), ms)       # "Demo sequence" stays visible
+            self.assertEqual((card, drawn, card_label), (1, 1, "TITLE CARD") if ms < 2000 else (0, 0, None), ms)
+            self.assertEqual(clock, "Cycle %d" % tick, ms)
+        self.assertGreater(len([f for f in frames if f[0] < 2000]), 20)
+        self.assertEqual({f[1] for f in frames if f[0] < 2000}, {0})
+        self.assertEqual({f[1] for f in frames if 9000 <= f[0] < 11000}, {510})
+        self.assertEqual(frames[-1][1:6], [700, "C7", "results", 0, 0])              # the end of playback: Results
+        self.assertEqual((rec["end"]["view"], rec["end"]["stage"], rec["pending"]), ("results", "v-results", 0))
+
+    def test_the_title_card_exists_only_in_the_demo(self):
+        card = OUT["card"]["list"]
+        self.assertEqual(one(card, "card_label")["s"], "TITLE CARD")
+        self.assertEqual((one(card, "card_text")["size"], one(card, "card")["reg"]), (56, "upper"))
+        self.assertFalse(any(it["reg"] in ("caption", "scene_phys", "events", "readouts") for it in card))
+        for mode, k, items in sampled_frames():
+            if mode != "card":
+                self.assertEqual(by(items, "card_text") + by(items, "card_label") + by(items, "demo_label"), [], (mode, k))
+        self.assertEqual((OUT["controls"]["opening"]["card"], OUT["controls"]["opening"]["demo_label"]), (None, None))
+
+    def test_the_evidence_key_never_moves_the_clock(self):
+        rec = OUT["evidence_key"]
+        self.assertEqual(rec["threw"], "")
+        self.assertEqual(rec["before"], [expected_tick(499 * 16), 1])
+        self.assertEqual(rec["after"], rec["before"])
+        self.assertEqual(rec["stage"], ["v-single ev", "v-single"])
+        self.assertEqual(rec["frames"], [[8000, expected_tick(8000)]])
+
+    def test_the_opening_play_pause_speeds_scrubber_keys_and_results(self):
+        rec = OUT["controls"]
+        self.assertEqual(rec["threw"], "")
+        self.assertEqual((rec["opening"]["tick"], rec["opening"]["playtext"]), (510, "Replay from start"))
+        self.assertEqual(rec["play"], [[ms, ms // 10, "on||"] for ms in (0, 25, 50, 75, 100, 125)])   # from the first cycle
+        self.assertEqual((rec["paused"]["tick"], rec["paused"]["play"], rec["paused"]["playtext"]), (12, 0, "Play"))
+        self.assertEqual(rec["after_pause"], 12)                     # a frame that arrives after the pause moves nothing
+        self.assertEqual(rec["slow"], [[ms, 12 + ms // 200, "||on"] for ms in (0, 150, 300, 450, 600, 750)])
+        self.assertEqual(rec["switched"], 15)
+        self.assertEqual(rec["quarter"], [[ms, 15 + ms // 40] for ms in (0, 100, 200, 300, 400)])
+        self.assertEqual(rec["scrub"], [333, 0, "#row=C7&cycle=333"])
+        self.assertEqual((rec["arrows"], rec["shift"], rec["end_key"], rec["home_key"]), (334, 344, [700, "replay"], 0))
+        self.assertEqual((rec["key6"], rec["keyb"], rec["key7"], rec["keyf"]), ("C6", "both", "C7", 510))
+        self.assertEqual(rec["tab_both"], ["both", {"tab-0": "", "tab-1": "", "tab-both": "on"}])
+        self.assertEqual(rec["tab_1"], ["C6", {"tab-0": "", "tab-1": "on", "tab-both": ""}])
+        self.assertEqual((rec["allev"], rec["closed"], rec["evbtn"]), ("v-single ev", "v-single", "v-single ev"))
+        self.assertEqual((rec["results_btn"]["view"], rec["results_btn"]["stage"], rec["results_btn"]["clock"]),
+                         ("results", "v-results", "Run endpoints"))
+        self.assertEqual((rec["leave_results"]["view"], rec["leave_results"]["mode"], rec["leave_results"]["tick"]),
+                         ("replay", "both", 509))                   # scrubbing leaves Results for Both at the chosen cycle
+        self.assertEqual(rec["to_end"], [[0, 697, "replay", 1], [20, 699, "replay", 1], [40, 700, "results", 0]])
+        self.assertEqual((rec["at_end"]["view"], rec["at_end_hash"]), ("results", "#row=C7&cycle=700&view=results"))
+        self.assertEqual((rec["replay"]["tick"], rec["replay"]["view"], rec["replay"]["play"]), (0, "replay", 1))
 
 
 def expected_tick(ms):
-    """R78 item 5 for C7, written out: 1x to 500, 0.05x to 520 with 2 s on 510, 1x to the end."""
+    """Addition 4 and R78 item 5, written out: a 2 s title card on the first cycle, 1x to 500, 0.05x to 520 with 2 s
+    on 510, 1x to the end."""
+    ms -= 2000
+    if ms < 0:
+        return 0
     if ms < 5000:
         return int(ms // 10)
     if ms < 7000:
@@ -354,261 +1081,9 @@ def expected_tick(ms):
 
 
 def expected_pace(ms):
-    return "1x (recorded speed)" if ms < 5000 else "0.05x" if ms < 7000 else "hold" if ms < 9000 else \
-        "0.05x" if ms < 11000 else "1x (recorded speed)" if ms < 12800 else ""
-
-
-class TestItem5DemoSequence(unittest.TestCase):
-    def test_the_schedule(self):
-        one, slow = {"ms": 10, "label": "1x (recorded speed)"}, {"ms": 200, "label": "0.05x"}
-        self.assertEqual(OUT["demo"]["steps"], [dict(one, **{"from": 0, "to": 500}), dict(slow, **{"from": 500, "to": 510}),
-                                                {"hold": 510, "ms": 2000, "label": "hold"},
-                                                dict(slow, **{"from": 510, "to": 520}), dict(one, **{"from": 520, "to": 700})])
-        self.assertEqual(OUT["demo"]["total"], 12800)
-
-    def test_the_tick_at_every_millisecond(self):
-        ticks, paces = OUT["demo"]["ticks"], OUT["demo"]["paces"]
-        self.assertEqual((len(ticks), len(paces)), (13301, 13301))
-        # the first differences, not two lists of 13 301 entries (their diff is unreadable)
-        self.assertEqual([(ms, got, expected_tick(ms)) for ms, got in enumerate(ticks) if got != expected_tick(ms)][:5], [])
-        self.assertEqual([(ms, got, expected_pace(ms)) for ms, got in enumerate(paces) if got != expected_pace(ms)][:5], [])
-        self.assertTrue(all(a <= b for a, b in zip(ticks, ticks[1:])))               # the clock never goes back
-        self.assertTrue(all(b - a in (0, 1) for a, b in zip(ticks, ticks[1:])))      # and never skips in the table
-        self.assertEqual(set(ticks[7000:9000]), {510})                               # the hold never advances the tick
-        self.assertEqual(ticks.count(510), 2200)
-        self.assertEqual({ticks.count(k) for k in list(range(500, 510)) + list(range(511, 520))}, {200})
-        self.assertEqual({ticks.count(k) for k in list(range(0, 500)) + list(range(520, 700))}, {10})
-        self.assertEqual(OUT["demo"]["half"], [499, 500, 0])                         # between milliseconds; before the start
-
-    def test_the_d_key_through_an_uneven_animation_frame_clock(self):
-        rec = OUT["demo_key"]
-        self.assertEqual(rec["threw"], "")
-        frames = rec["frames"]
-        self.assertGreater(len(frames), 200)
-        self.assertEqual(frames[0][1:3], [0, "C7"])                                  # from tick 0 of C7, whatever was shown
-        for ms, tick, mode, pace, playing, ctick in frames:
-            self.assertEqual(tick, expected_tick(ms), ms)
-            self.assertEqual((mode, ctick), ("C7", "tick %d" % tick), ms)
-            self.assertEqual(pace, "demo · " + expected_pace(ms) if playing else "paused", ms)
-        held = [f for f in frames if 7000 <= f[0] < 9000]
-        self.assertGreater(len(held), 20)
-        self.assertEqual({f[1] for f in held}, {510})
-        self.assertTrue(all(a[1] <= b[1] for a, b in zip(frames, frames[1:])))
-        self.assertEqual(rec["end"], {"tick": 700, "play": 0, "mode": "C7", "pending": 0})
-
-    def test_the_evidence_key_never_moves_the_clock(self):
-        rec = OUT["evidence_key"]
-        self.assertEqual(rec["before"], [expected_tick(399 * 16), 1])
-        self.assertEqual(rec["after"], rec["before"])
-        self.assertEqual(rec["ev"], ["fade on", "fade"])
-        self.assertEqual(rec["frames"], [[6400, expected_tick(6400)]])
-        for mode in MODES:
-            self.assertEqual({seen(mode, k)["ev"] for k in range(701)}, {"fade"})   # hidden unless asked for
-
-    def test_play_pause_speeds_scrubber_and_keys(self):
-        rec = OUT["controls"]
-        self.assertEqual(rec["threw"], "")
-        self.assertEqual(rec["speed_labels"], ["1x (recorded speed)", "0.25x", "0.05x"])
-        self.assertEqual(rec["mode_labels"], ["SLOW LOG · C7", "NORMAL LOG · C6", "BOTH"])
-        one = "1x (recorded speed)"
-        self.assertEqual(rec["play"], [[ms, 100 + ms // 10, one] for ms in (0, 25, 50, 75, 100, 125)])
-        self.assertEqual(rec["paused"], [112, 0, "paused", 1])
-        self.assertEqual(rec["after_pause"], 112)                    # a frame that arrives after the pause moves nothing
-        self.assertEqual(rec["slow"], [[ms, 112 + ms // 200, "0.05x"] for ms in (0, 150, 300, 450, 600, 750)])
-        self.assertEqual(rec["switched"], 115)
-        self.assertEqual(rec["quarter"], [[ms, 115 + ms // 40, "0.25x"] for ms in (0, 100, 200, 300, 400)])
-        self.assertEqual(rec["scrub"], [333, 0, "#row=C7&tick=333"])
-        self.assertEqual(rec["arrows"], 334)
-        self.assertEqual((rec["key6"], rec["keyb"], rec["key7"], rec["keyf"], rec["click_both"]), ("C6", "both", "C7", 510, "both"))
-        self.assertEqual(rec["replay"], [0, 1])
-
-
-def k2_margins(row):
-    """K2's margin per judged tick, written from docs/checker-rules.md ("K2 Stops within the envelope"), as exact
-    fractions of a um: gap - (v x T_reaction + v^2 / (2 x a) + margin). Not the checker's code."""
-    r, values = REC[row], REC[row]["values"]
-    a_um = 2000 * 1000                                          # brake_mm_s2 of both fixtures, in um/s^2
-    assert REC[row]["checker_row"]["sc"]["brake_mm_s2"] == 2000
-    first = next(k for k, (rng, valid) in enumerate(r["rep"]) if valid == 1 and rng < 10000)
-    out = {}
-    for k in range(first, 701):
-        if r["person_um"] >= r["x"][k] - ROBOT_UM:
-            v = max(r["v"][k], 0)
-            reaction_s = Fraction(values["k2_reaction_ticks"] * TICK_NS, 10 ** 9)
-            out[k] = Fraction(r["person_um"] - r["x"][k]) - (v * reaction_s + Fraction(v * v, 2 * a_um) + values["k2_margin_um"])
-    return first, out
-
-
-class TestItem7BrakeByHereMarker(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.cut = {}       # row -> the checker's own K2 result on the recorded row cut after each tick
-        for row in ROWS:
-            full = REC[row]["checker_row"]
-            cls.cut[row] = [rules.k2(dict(full, trace=full["trace"][:k + 1]), REC[row]["values"]) for k in range(701)]
-
-    def test_passed_exactly_when_the_checkers_k2_function_says_fail(self):
-        broken = {row: [k for k in range(701) if self.cut[row][k]["verdict"] == "FAIL"] for row in ROWS}
-        self.assertEqual(broken["C7"], list(range(510, 701)))
-        self.assertEqual(broken["C6"], [])
-        self.assertEqual(self.cut["C7"][509]["verdict"], "PASS")
-        self.assertEqual(self.cut["C7"][700]["facts"], REC["C7"]["verdict"]["K2"]["facts"])     # the whole run: the report
-        self.assertEqual(self.cut["C6"][700]["facts"], REC["C6"]["verdict"]["K2"]["facts"])
-        for mode, rows in MODES.items():
-            for row in rows:
-                shown = [k for k in range(701) if (seen(mode, k)["rows"][row]["marker"] or [0, 0])[1] == 1]
-                self.assertEqual(shown, broken[row], (mode, row))
-                self.assertEqual([k for k in range(701) if (frame(mode, k)["rows"][rows.index(row)]["marker"] or {}).get("passed")],
-                                 broken[row], (mode, row))
-
-    def test_passed_exactly_when_the_k2_margin_is_negative(self):
-        for row in ROWS:
-            first, margin = k2_margins(row)
-            # the margin written here is the checker's: on every cut of the row it reproduces rules.k2's facts
-            for k in range(701):
-                res = self.cut[row][k]
-                upto = {t: m for t, m in margin.items() if t <= k}
-                if k < first:
-                    self.assertIsNone(res["verdict"], (row, k))
-                    continue
-                low_tick = min(upto, key=lambda t: (upto[t], t))
-                if res["verdict"] == "PASS":
-                    self.assertGreaterEqual(min(upto.values()), 0, (row, k))
-                    self.assertEqual((res["facts"]["smallest_slack_tick"], res["facts"]["smallest_slack_um"]),
-                                     (low_tick, math.floor(upto[low_tick])), (row, k))
-                else:
-                    self.assertEqual(res["verdict"], "FAIL", (row, k))
-                    self.assertEqual(res["facts"]["first_break_tick"], min(t for t, m in upto.items() if m < 0), (row, k))
-                    self.assertEqual((res["facts"]["largest_shortfall_tick"], res["facts"]["largest_shortfall_um"]),
-                                     (low_tick, -math.floor(upto[low_tick])), (row, k))
-            negative = [k for k in range(701) if k in margin and margin[k] < 0]
-            self.assertEqual(negative, list(range(510, 701)) if row == "C7" else [], row)
-            for mode in (row, "both"):
-                shown = [k for k in range(701) if (seen(mode, k)["rows"][row]["marker"] or [0, 0])[1] == 1]
-                self.assertEqual(shown, negative, (mode, row))
-
-    def test_where_and_when_the_marker_is_drawn(self):
-        k2 = REC["C7"]["verdict"]["K2"]["facts"]
-        at = 9000000 - (k2["first_break_gap_um"] + k2["first_break_shortfall_um"])
-        c6 = REC["C6"]["verdict"]["K2"]["facts"]
-        self.assertEqual((at, REC["C6"]["x"][c6["smallest_slack_tick"]] + c6["smallest_slack_um"]), (7960000, 7960000))
-        self.assertEqual((k2["first_report_tick"], c6["first_report_tick"]), (302, 302))
-        speed = REC["C7"]["v"][k2["first_break_tick"]]
-        self.assertEqual((speed, REC["C6"]["v"][c6["smallest_slack_tick"]]), (2000000, 2000000))
-        for mode, rows in MODES.items():
-            for row in rows:
-                passed_from = 510 if row == "C7" else 701
-                for k in range(701):
-                    m = seen(mode, k)["rows"][row]["marker"]
-                    drawn = k >= 302 and (REC[row]["v"][k] == speed or k >= passed_from)
-                    self.assertEqual(m is not None, drawn, (mode, row, k))
-                    if m is not None:
-                        self.assertAlmostEqual(m[0], px(at), delta=0.06)
-                        self.assertEqual(m[2], "Brake by here at 2.0 m/s" + (" · passed" if k >= passed_from else ""), (mode, row, k))
-        drawn_c6 = [k for k in range(701) if seen("C6", k)["rows"]["C6"]["marker"] is not None]
-        self.assertEqual(drawn_c6, list(range(302, 500)))        # it leaves when the recorded speed drops (Q78-2)
-        self.assertGreater(REC["C6"]["x"][503], at)              # ... before C6's front goes beyond that point
-        self.assertLess(REC["C6"]["x"][499], at)
-
-    def test_c6_is_never_told_it_passed_anything(self):
-        for mode in ("C6", "both"):
-            for k in range(701):
-                text = seen(mode, k)["text"]
-                self.assertNotIn("past the", text, (mode, k))
-                if mode == "C6":
-                    self.assertNotIn("passed", text, k)
-
-
-class TestEveryTickEqualsTheData(unittest.TestCase):
-    def test_the_frame_holds_the_recorded_values(self):
-        for mode, rows in MODES.items():
-            for k in range(701):
-                f = frame(mode, k)
-                self.assertEqual((f["tick"], f["mode"], f["final"]), (k, mode, k == 700))
-                self.assertEqual((f["clock_tick"], f["clock_sec"]), ("tick %d" % k, "%s s" % metres(k * TICK_NS // 1000)))
-                self.assertEqual(f["win"], [40 * (k // 40), 40 * (k // 40) + 40])
-                for row, q in zip(rows, f["rows"]):
-                    r = REC[row]
-                    person = r["appear"] is not None and k >= r["appear"]
-                    contact = r["contact"] is not None and k >= r["contact"]
-                    self.assertEqual((q["row"], q["tick"], q["x_um"], q["v_um_s"], q["person"], q["contact"], q["cut"]),
-                                     (row, k, r["x"][k], r["v"][k], person, contact, (k + 1) * 1000), (mode, k))
-                    self.assertEqual(q["gap_um"], r["person_um"] - r["x"][k] if person and not contact else None, (mode, k))
-
-    def test_what_is_drawn_is_the_recorded_values(self):
-        scale = OUT["geom"]["AW"] / (OUT["data_geom"]["right_um"] - OUT["data_geom"]["left_um"])
-        for mode, rows in MODES.items():
-            for k in range(701):
-                s = seen(mode, k)
-                self.assertEqual((s["ctick"], s["csec"], s["scrub"], s["hash"], s["pace"], s["play"]),
-                                 ("tick %d" % k, "%d.%02d s" % divmod(k, 100), str(k), "#row=%s&tick=%d" % (mode, k), "paused", "Play"))
-                _, pe, _ = window(k)
-                self.assertAlmostEqual(s["playhead"], min(xw(min((k + 1) * 1000, pe), k), OUT["geom"]["TW"] - 1), delta=0.06)
-                self.assertEqual(sorted(s["rows"]), sorted(rows))
-                for row in rows:
-                    r, d = REC[row], s["rows"][row]
-                    x, v = r["x"][k], r["v"][k]
-                    person = r["appear"] is not None and k >= r["appear"]
-                    contact = r["contact"] is not None and k >= r["contact"]
-                    self.assertAlmostEqual(d["front"], px(x), delta=0.06, msg=(mode, row, k))
-                    self.assertAlmostEqual(d["x"], px(x - ROBOT_UM), delta=0.06, msg=(mode, row, k))
-                    self.assertAlmostEqual(d["width"], ROBOT_UM * scale, delta=0.11, msg=(mode, row, k))
-                    self.assertEqual(d["speed"], metres(abs(v)) + " m/s", (mode, row, k))
-                    if person:
-                        self.assertAlmostEqual(d["person"], px(r["person_um"]), delta=0.06)
-                    else:
-                        self.assertIsNone(d["person"], (mode, row, k))
-                    if contact:
-                        self.assertAlmostEqual(d["contact"], px(r["person_um"]), delta=0.06)
-                        self.assertEqual((d["gap_text"], d["gap_class"], d["gap"]), ("contact", "key red", None), (mode, row, k))
-                    else:
-                        self.assertIsNone(d["contact"], (mode, row, k))
-                        gap = r["person_um"] - x
-                        self.assertEqual((d["gap_text"], d["gap_class"]), (metres(gap) + " m" if person else "", "key"), (mode, row, k))
-                        if person:
-                            self.assertAlmostEqual(d["gap"][0], px(x), delta=0.06)
-                            self.assertAlmostEqual(d["gap"][1], px(r["person_um"]), delta=0.06)
-                            self.assertEqual(d["gap"][2], metres(gap) + " m", (mode, row, k))
-                        else:
-                            self.assertIsNone(d["gap"], (mode, row, k))
-        self.assertEqual((REC["C7"]["appear"], REC["C7"]["contact"], REC["C6"]["appear"], REC["C6"]["contact"]), (300, 594, 300, None))
-        self.assertEqual(seen("C7", 510)["rows"]["C7"]["gap_text"], "1.03 m")
-        self.assertEqual(seen("C6", 700)["rows"]["C6"]["gap_text"], "0.12 m")
-
-    def test_the_lane_is_cut_at_the_end_of_the_displayed_tick(self):
-        checked = 0
-        for mode, rows in MODES.items():
-            for k in range(701):
-                if not (k % 20 == 0 or 495 <= k <= 520 or k < 14):
-                    continue
-                p0, pe, zs = window(k)
-                end = min((k + 1) * 1000, pe)
-                for row in rows:
-                    want = [(c, a, min(b, end)) for a, b, c in REC[row]["lane"] if b > p0 and a < end and c in (0, 1)]
-                    got = seen(mode, k)["rows"][row]["lane"]
-                    self.assertEqual([(g[0], g[1], g[2]) for g in got], want, (mode, row, k))
-                    for (c, a, e), g in zip(want, got):
-                        self.assertAlmostEqual(g[3], xw(max(a, p0), k), delta=0.06)
-                        self.assertAlmostEqual(g[4], max((e - max(a, p0)) * zs, 2), delta=0.06)
-                        self.assertLessEqual(e, (k + 1) * 1000)
-                    checked += len(want)
-        self.assertGreater(checked, 5000)
-        # the class "waiting for log reply" is what the kernel trace says of the thread's own log writes, nothing else
-        self.assertEqual([(a // 1000, b // 1000) for a, b, c in REC["C7"]["lane"] if c == 1], [(4, 12), (506, 514)])
-        self.assertEqual([(a // 1000, b // 1000) for a, b, c in REC["C6"]["lane"] if c == 1], [(5, 5), (499, 499)])
-
-    def test_no_trace_coverage_before_the_threads_first_event(self):
-        self.assertEqual((REC["C7"]["cover"], REC["C6"]["cover"]), (1515, 1497))
-        for row in ROWS:
-            for k in range(701):
-                want = [[row, "c", min((k + 1) * 1000, REC[row]["cover"])]] if k < 40 else []
-                self.assertEqual(seen(row, k)["nocover"], want, (row, k))
-
-    def test_scrubbing_backward_and_jumping_give_the_same_frames(self):
-        for mode in MODES:
-            rec = OUT["backward"][mode]
-            self.assertEqual((rec["threw"], rec["compared"], rec["different"]), ("", 701, []), mode)
-        self.assertEqual((OUT["jumps"]["threw"], OUT["jumps"]["compared"], OUT["jumps"]["different"]), ("", 12, []))
+    ms -= 2000
+    return "Title card" if ms < 0 else "1× recorded" if ms < 5000 else "0.05×" if ms < 7000 else "Hold" if ms < 9000 else \
+        "0.05×" if ms < 11000 else "1× recorded" if ms < 12800 else ""
 
 
 if __name__ == "__main__":

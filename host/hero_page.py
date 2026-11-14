@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-"""The hero page (T-05 scope 3; rulings R67, R68, R70 Q9/Q10, and R78 with the answers Q78-1 .. Q78-6): one
-self-contained HTML file that replays, for the rows of one recorded lab run and on one clock,
+"""The hero page (T-05 scope 3; rulings R67, R68, R70, R78's time rule, marker logic and comparison wording, and
+R81: the look of docs/design/hero-design.md with the lead's amendments): one self-contained HTML file that replays,
+for one or two rows of one recorded lab run and on one clock,
 
-  - the aisle, drawn from the plant trace simd recorded: the robot, the person, the gap between them, and a "brake
-    by here" marker placed and switched only from the frozen checker's K2 report;
-  - the findings in time order: recorded events and the checker's findings, each from its own tick on;
-  - the QNX kernel trace: what the controller's control thread and simd's dispatch thread were doing, from the
-    kernel trace as host/ktrace.py aligned it to simd's ticks;
-  - one bottom bar (play, three speeds, a scrubber, the recorded tick and its simulated seconds), a demo sequence
-    and an evidence panel with the whole-run record.
+  - the scene, drawn from the plant trace simd recorded: the robot, the person, the gap between them, the lidar's
+    reported range, and a "brake by here" marker placed and switched only from the frozen checker's K2 report;
+  - the story in time order: a caption, the checker's latest finding and an event list, each from its own cycle on;
+  - the QNX kernel trace: what the controller's control thread was doing, from the kernel trace as host/ktrace.py
+    aligned it to simd's ticks;
+  - controls (play, three speeds, a scrubber, the recorded cycle and its simulated seconds), a demo sequence, a
+    Results view of the whole runs and an evidence panel.
+
+A viewer reads "cycle" (CONTEXT version 3, section 4): one cycle is one 10 ms simd tick. The checker's own
+sentences keep its word and are shown only in the evidence panel.
 
   hero_page.py --run RUN_DIR --rows C7,C6 --verdicts DIR --timeline DIR --out FILE [--checker-label TEXT]
 
 Inputs, all committed evidence: RUN_DIR (serial.log, ktrace.txt, env.txt), DIR/<row>.json (checker/check.py's
 reports), DIR/<row>.align.json and <row>.crosscheck.txt (host/ktrace.py's outputs), DIR/decode.txt.
 
-The time rule (R78): at displayed tick k the main view draws what was recorded up to the end of tick k and nothing
-recorded later. Everything that decides when a thing appears is worked out here, from the records, and written into
+The time rule (R78): at displayed cycle k the replay draws what was recorded up to the end of cycle k and nothing
+recorded later; Results and the evidence panel are the whole-run views. Everything that decides when a thing appears is worked out here, from the records, and written into
 the page's data block as a tick; the page's script only looks it up. The page computes no verdict and holds no
 checker rule. The kernel lane of a row is drawn only if that row's trace is complete and its cross-check says AGREE
 (R67, R72); otherwise its place holds an INCONCLUSIVE notice with the reason.
@@ -37,30 +41,53 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import evidence  # noqa: E402
 
-# What a lane interval is drawn as (R78 item 3, Q78-5). "No trace coverage" is the part of the run outside a lane's
-# first and last interval.
+# What a lane interval is drawn as (spec section 4, amendment A5). "No trace coverage" is the part of the run outside
+# the lane's first and last interval.
 CLASSES = ["run", "logwait", "sleep", "brief"]
 RULE_TITLES = {"K1": "No contact", "K2": "Stops within the envelope", "K3": "Fault stop", "K4": "Progress"}
+RULE_BROKEN = {"K1": "No-contact rule broken", "K2": "Stopping-distance rule broken", "K3": "Fault-stop rule broken",
+               "K4": "Progress rule broken"}
 MUTATIONS = {"logblock": "a controller broken on purpose", "buggy-fast": "a controller broken on purpose"}
-FAULT_WORDS = {"F1": "person steps in", "F2": "controller killed", "F3": "controller frozen", "F5": "slow log on"}
-# The page's colours: R78's palette. Its FAIL red, #ff665e, has 5.87:1 against the surface; Q78-3 keeps the 7:1
-# guard and asks for the closest red that reaches it: #ff836e (7.00:1 on the surface; the smallest CIE76 Lab
-# distance from #ff665e, 13.8, among the sRGB colours that reach 7:1). tests/host/test_hero_page.py recomputes both.
-R78_FAIL_RED = "#ff665e"
-PALETTE = {"bg": "#090e13", "surface": "#141e28", "line": "#334453", "ink": "#f3f6f8", "dim": "#acbac7",
-           "run": "#62c8ff", "person": "#ffd078", "fail": "#ff836e", "pass": "#79dfa8"}
-# every text-on-background pair the page uses; each must reach 7:1
-TEXT_PAIRS = [("ink", "bg"), ("ink", "surface"), ("dim", "bg"), ("dim", "surface"), ("fail", "bg"),
-              ("fail", "surface"), ("pass", "bg"), ("pass", "surface"), ("person", "bg"), ("person", "surface"),
-              ("bg", "fail"), ("bg", "ink")]
+# The page's colours: the token table of docs/design/hero-design.md section 2, and amendment A8's lane-line colour.
+# Nothing else. tests/host/test_hero_page.py recomputes every ratio the table states.
+PALETTE = {"canvas": "#090e13", "surface": "#111b24", "primary": "#f4f7fa", "secondary": "#b9c9d6", "cyan": "#67d5ff",
+           "coral": "#ff9b8a", "green": "#9ce6b3", "amber": "#ffd680", "line": "#8ea5b7", "scenery": "#24333f",
+           "lane": "#6b5e2e"}
+TEXT_TOKENS = ("primary", "secondary", "cyan", "coral", "green", "amber")
+# every text-on-background pair the page may use; each must reach 7:1
+TEXT_PAIRS = [(fg, bg) for fg in TEXT_TOKENS for bg in ("canvas", "surface")] + \
+    [("canvas", fill) for fill in ("primary", "cyan", "coral", "green", "amber")]
+VERDICT_TOKEN = {"FAIL": "coral", "PASS": "green", "INCONCLUSIVE": "amber"}
+FONT_SIZES = (20, 24, 28, 32, 56, 72)
 MIN_FONT_PX = 20
 KEY_FONT_PX = 56
-MAX_TRANSITION_MS = 300
 STAGE = (1920, 1080)
-WINDOW_TICKS = 40
+WINDOW_CYCLES = 30
+# The spec's rectangles (section 3), x, y, width, height. The Results row has three columns of 592 px (Q81-1);
+# rw_card_* are the spec's two wide cards, used when a verdict word would not fit a narrow card.
+REGIONS = {
+    "header": [48, 24, 1824, 56], "caption": [48, 104, 1208, 128], "checker": [1280, 104, 592, 128],
+    "scene": [48, 248, 1208, 408], "scene_annot": [72, 256, 1160, 104], "scene_phys": [72, 368, 1160, 160],
+    "scene_dist": [72, 544, 1160, 96], "readouts": [1280, 248, 592, 160], "events": [1280, 424, 592, 232],
+    "trace": [48, 680, 1824, 272], "controls": [48, 968, 1824, 64], "footer": [48, 1040, 1824, 28],
+    "b_caption": [48, 104, 1824, 96], "b_scene_0": [48, 216, 1000, 208], "b_read_0": [1072, 216, 280, 208],
+    "b_scene_1": [48, 440, 1000, 208], "b_read_1": [1072, 440, 280, 208], "b_events": [1376, 216, 496, 432],
+    "r_caption": [48, 104, 1824, 128], "r_card_0": [48, 248, 592, 408], "r_card_1": [664, 248, 592, 408],
+    "r_chart": [1280, 248, 592, 408], "rw_card_0": [48, 248, 896, 408], "rw_card_1": [976, 248, 896, 408],
+    "upper": [48, 104, 1824, 552]}
 CLOSING = "Results apply to these recorded runs and checked rules."
-SPEEDS = (("1x (recorded speed)", 1), ("0.25x", 4), ("0.05x", 20))
-EVENT_ORDER = ["person", "log_request", "log_reply", "k2_break", "slowing", "contact"]
+SPEEDS = (("1× recorded", 1), ("0.25×", 4), ("0.05×", 20))
+TITLE_CARD = "Same controller. One difference: the log device is slow."
+REPLY_BLOCKED = ("Waiting for a reply is what QNX calls REPLY-blocked: the controller sent a message and can't continue "
+                 "until the log device answers.")
+EVENT_ORDER = ["person", "sensor", "log_request", "log_reply", "k2_break", "slowing", "contact", "k1_break", "stopped"]
+# per kind: the event list's fixed phrase (spec section 4), and the trace flag's compact label (None: no flag)
+EVENT_WORDS = {"person": ("Person enters aisle", "Person enters"), "sensor": ("Sensor reports person", None),
+               "log_request": ("Log requested; controller waits", "Log request"),
+               "log_both": ("Log requested and answered", "Log request and reply"),
+               "log_reply": ("Log reply received", "Log reply"), "k2_break": ("Checker: rule broken", "Rule broken"),
+               "slowing": ("Braking begins", "Braking begins"), "contact": ("Contact recorded", "Contact"),
+               "k1_break": ("Checker: rule broken", None), "stopped": ("Robot stopped", "Stopped")}
 
 
 class Refused(Exception):
@@ -90,23 +117,18 @@ def m2(um):
     return "%d.%02d" % (c // 100, c % 100)
 
 
-def m1(um):
-    c = (um + 50000) // 100000
-    return "%d.%d" % (c // 10, c % 10)
-
-
-def ticks_word(n):
-    return "1 tick" if n == 1 else "%d ticks" % n
+def cycles_word(n):
+    return "1 cycle" if n == 1 else "%d cycles" % n
 
 
 def wait_words(n, tick_ns):
-    """'8 ticks · 80 ms of simulated time'; the milliseconds only when they are a whole number."""
+    """'8 cycles · 80 ms of simulated time'; the milliseconds only when they are a whole number."""
     ns = n * tick_ns
-    return ticks_word(n) + (" · %d ms of simulated time" % (ns // 1000000) if ns % 1000000 == 0 else "")
+    return cycles_word(n) + (" · %d ms of simulated time" % (ns // 1000000) if ns % 1000000 == 0 else "")
 
 
 def worst(rules):
-    """The worst of a row's rule verdicts, for the whole-run strip: FAIL, else INCONCLUSIVE, else PASS."""
+    """The worst of a row's rule verdicts, for the Results card: FAIL, else INCONCLUSIVE, else PASS."""
     words = [r["verdict"] for r in rules if r["verdict"] is not None]
     for w in ("FAIL", "INCONCLUSIVE", "PASS"):
         if w in words:
@@ -118,28 +140,28 @@ def chain_lines(rule):
     """The checker's evidence chain of a FAIL, as short lines; every number is the report's own."""
     c = rule["chain"]
     a, s = c["last_accept"], c["state"]
-    out = ["Rule %s (%s) broke at tick %d." % (rule["rule"], RULE_TITLES[rule["rule"]], c["tick"]),
+    out = ["Rule %s (%s) broke at cycle %d." % (rule["rule"], RULE_TITLES[rule["rule"]], c["tick"]),
            "Last command accepted before that: %s." % (
-               "none" if a is None else "tick %d, %d mm/s" % (a["tick"], a["velocity_mm_s"])),
+               "none" if a is None else "cycle %d, %d mm/s" % (a["tick"], a["velocity_mm_s"])),
            "The robot then: front at %d mm, %d mm/s, lidar reporting %d mm." % (
                s["x_um"] // 1000, s["v_um_s"] // 1000, s["range_reported_mm"]),
-           "Braking started: %s." % ("never" if c["braking_start_tick"] is None else "tick %d" % c["braking_start_tick"])]
+           "Braking started: %s." % ("never" if c["braking_start_tick"] is None else "cycle %d" % c["braking_start_tick"])]
     if c["pending_log_writes"]:
-        out.append("Log write waiting for its reply at that tick: %s (listed by the checker as a fact, not as the "
+        out.append("Log write waiting for its reply at that cycle: %s (listed by the checker as a fact, not as the "
                    "cause)." % "; ".join(
-                       "%d bytes, accepted at tick %d, %s" % (g["bytes"], g["tick"],
-                                                              "never replied" if g["done_tick"] is None else
-                                                              "%s at tick %d" % (g["outcome"], g["done_tick"]))
+                       "%d bytes, accepted at cycle %d, %s" % (g["bytes"], g["tick"],
+                                                               "never replied" if g["done_tick"] is None else
+                                                               "%s at cycle %d" % (g["outcome"], g["done_tick"]))
                        for g in c["pending_log_writes"]))
     else:
-        out.append("No log write was waiting for its reply at that tick.")
+        out.append("No log write was waiting for its reply at that cycle.")
     return out
 
 
 def slowing_tick(v, contact, after):
-    """The first tick after `after` at which the recorded speed is lower than the tick before; the stop the plant
-    itself makes in the tick after a contact is not counted. From the plant trace only (R78: a PASS report holds no
-    braking tick). None: never."""
+    """The first cycle after `after` at which the recorded speed is lower than the cycle before; the stop the plant
+    itself makes in the cycle after a contact is not counted. From the plant trace only (R78: a PASS report holds
+    no braking tick). None: never."""
     return next((k for k in range(after + 1, len(v))
                  if abs(v[k]) < abs(v[k - 1]) and (contact is None or k - 1 < contact)), None)
 
@@ -158,8 +180,11 @@ def load_row(run_dir, row, verdict_dir, timeline_dir, log, serial_sha, ktrace_tx
         out = {"row": row, "ticks": total, "tick_ns": int(scen["tick_ns"]), "person_um": int(scen["person_x_mm"]) * 1000,
                "appear": None if scen["person_appear_tick"] == "none" else int(scen["person_appear_tick"]),
                "robot_um": int(scen["robot_length_mm"]) * 1000, "log_latency": int(scen["log_latency_ticks"]),
+               "lidar_latency": int(scen["lidar_latency_ticks"]), "lidar_max_um": int(scen["lidar_max_mm"]) * 1000,
                "scenario": scen["file"], "x": [int(f[2]) for f in trace], "v": [int(f[3]) for f in trace],
-               "logs": [], "contact": None, "faults": [], "first_accept": None}
+               # A1: the lidar's reported range and whether a reading exists, per cycle, as simd recorded them
+               "rr": [int(f[7]) * 1000 for f in trace], "rv": [int(f[9]) for f in trace],
+               "logs": [], "contact": None, "first_accept": None}
         seen = [int(f[1]) for f in trace if f[10] == "1"]
         for l in simd["lines"]:
             f = l.split(" ")
@@ -167,8 +192,6 @@ def load_row(run_dir, row, verdict_dir, timeline_dir, log, serial_sha, ktrace_tx
                 out["logs"].append([int(f[1]), int(f[2]), f[3], None if f[4] == "none" else int(f[4])])
             elif f[0] == "CONTACT":
                 out["contact"] = int(f[1])
-            elif f[0] == "FAULT":
-                out["faults"].append({"tick": int(f[1]), "text": FAULT_WORDS.get(f[2], f[2])})
             elif f[0] == "ACCEPT" and out["first_accept"] is None:
                 out["first_accept"] = int(f[1])
         run_line = kv_fields([l for l in runner["lines"] if l.startswith("RUN ")][0])
@@ -184,9 +207,10 @@ def load_row(run_dir, row, verdict_dir, timeline_dir, log, serial_sha, ktrace_tx
             verdict.get("identity", {}).get("controller") != out["controller"]:
         raise Refused("the verdict file of row %s is not about this run's serial.log" % row)
     out["mutation"] = MUTATIONS.get(out["controller"])
-    out["label"] = "%s · %s" % ("SLOW LOG" if out["log_latency"] > 0 else "NORMAL LOG", row)
-    out["intro"] = ("Slow log: every log write is answered %s later." % ticks_word(out["log_latency"])
-                    if out["log_latency"] > 0 else "Normal log: every log write is answered in the same tick.")
+    out["name"] = "Slow log" if out["log_latency"] > 0 else "Normal log"
+    out["label"] = "%s · %s" % (out["name"], row)
+    out["intro"] = ("Every log write is answered %s later." % cycles_word(out["log_latency"])
+                    if out["log_latency"] > 0 else "Every log write is answered in the same cycle.")
     out["rules"] = [{"rule": r["rule"], "title": RULE_TITLES[r["rule"]], "verdict": r["verdict"],
                      "sentence": r["sentence"]} for r in verdict["rules"]]
     out["worst"] = worst(out["rules"])
@@ -194,13 +218,14 @@ def load_row(run_dir, row, verdict_dir, timeline_dir, log, serial_sha, ktrace_tx
     out["assumptions"] = [[a["name"], a["value"]] for a in verdict["assumptions"]]
     by_rule = {r["rule"]: r for r in verdict["rules"]}
     k1, k2 = by_rule.get("K1"), by_rule.get("K2")
-    failed = [r for r in verdict["rules"] if r["verdict"] == "FAIL" and r["chain"] is not None]
-    head = min(failed, key=lambda r: r["chain"]["tick"]) if failed else None
+    failed = sorted((r for r in verdict["rules"] if r["verdict"] == "FAIL" and r["chain"] is not None),
+                    key=lambda r: r["chain"]["tick"])
+    head = failed[0] if failed else None
     out["headline"] = (head or k2 or verdict["rules"][0])["rule"]
     out["chain"] = chain_lines(head) if head else []
     out["jump"], out["jump_what"], out["line_um"], out["line_tick"] = None, None, None, None
     if head is not None:
-        out["jump"], out["jump_what"] = head["chain"]["tick"], "the tick rule %s broke" % head["rule"]
+        out["jump"], out["jump_what"] = head["chain"]["tick"], "the cycle rule %s broke" % head["rule"]
     # R70 Q9, R78 item 7: the brake-by point, fixed, from the checker's K2 numbers (never recomputed from the rule)
     if k2 is not None and k2["verdict"] == "FAIL":
         f = k2["facts"]
@@ -211,15 +236,15 @@ def load_row(run_dir, row, verdict_dir, timeline_dir, log, serial_sha, ktrace_tx
         out["line_tick"] = f["smallest_slack_tick"]
         out["line_um"] = out["x"][out["line_tick"]] + f["smallest_slack_um"]
         if out["jump"] is None:
-            out["jump"], out["jump_what"] = out["line_tick"], "the tick the robot had the least distance in hand"
+            out["jump"], out["jump_what"] = out["line_tick"], "the cycle the robot had the least distance in hand"
     out["line_v"] = None if out["line_tick"] is None else out["v"][out["line_tick"]]
     out["marker"] = None
     if out["line_um"] is not None:
-        # Q78-2: drawn from the tick K2 starts judging, while the recorded speed is the marker's speed, and from
-        # the tick it is passed (the checker's first break); the page's script applies exactly this.
+        # Q78-2: drawn from the cycle K2 starts judging, while the recorded speed is the marker's speed, and from
+        # the cycle it is passed (the checker's first break); the page's script applies exactly this.
         out["marker"] = {"x_um": out["line_um"], "v_um_s": out["line_v"], "from": k2["facts"]["first_report_tick"],
                          "passed": k2["facts"].get("first_break_tick"),
-                         "label": "Brake by here at %s m/s" % m1(out["line_v"])}
+                         "label": "Brake by here · %s m/s" % m2(out["line_v"])}
     out["slow"] = None
     if k2 is not None and k2["verdict"] in ("PASS", "FAIL"):
         own = slowing_tick(out["v"], out["contact"], k2["facts"]["first_report_tick"])
@@ -229,68 +254,153 @@ def load_row(run_dir, row, verdict_dir, timeline_dir, log, serial_sha, ktrace_tx
                           "(%s)" % (row, said, own))
         if own is not None:
             out["slow"] = {"tick": own, "source": "checker" if said is not None else "recorded speed"}
+    moved = next((k for k in range(total + 1) if out["v"][k] != 0), None)
+    out["moved"] = moved
+    out["stopped"] = None if moved is None else next((k for k in range(moved + 1, total + 1) if out["v"][k] == 0), None)
     out["kernel"] = load_kernel(row, out, timeline_dir, serial_sha, ktrace_txt)
-    out["events"] = build_events(out, k1, k2)
-    out["result"] = result_strip(out, k1, k2, by_rule[out["headline"]])
+    out["events"] = build_events(out, verdict["rules"], k2)
+    out["captions"] = build_captions(out, k2)
+    out["callouts"] = build_callouts(failed)
+    out["result"] = result_card(out, k1, k2)
     return out, scen, run_line
 
 
-def build_events(out, k1, k2):
-    """The row's findings in time order (R78 items 2 and 4): tick, kind, the finding line's text, and for the four
-    kinds R78 names the flag on the trace's tick axis. Log events only when the kernel lane may be shown (R67)."""
+def build_events(out, rules, k2):
+    """The row's events in time order (spec section 4, "Event list" and "Trace event flags"): a stable id, the cycle,
+    the kind, the list's fixed phrase, the flag's compact label (None: listed only), the full wording for the
+    evidence panel and its source. Log events only when the kernel lane may be shown (R67)."""
     ev = []
 
-    def add(tick, kind, text, flag=None, checker=False):
-        ev.append({"tick": tick, "kind": kind, "text": text, "flag": flag, "level": None, "checker": checker})
+    def add(tick, kind, detail, source, words=None, checker=False):
+        text, flag = EVENT_WORDS[words or kind]
+        ev.append({"tick": tick, "kind": kind, "text": text, "flag": None if flag is None else "%s · %d" % (flag, tick),
+                   "detail": detail, "source": source, "checker": checker})
 
     if out["appear"] is not None:
-        add(out["appear"], "person", "A person steps into the aisle")
+        add(out["appear"], "person", "A person is in the aisle from this cycle, %s m from the robot's front." % m2(
+            out["person_um"] - out["x"][out["appear"]]), "plant trace recorded by simd (person flag)")
+    if k2 is not None and k2["verdict"] in ("PASS", "FAIL"):
+        r = k2["facts"]["first_report_tick"]
+        add(r, "sensor", "The lidar's reading first tells of the person: %s m." % m2(out["rr"][r]),
+            "plant trace recorded by simd (reported range); the checker's first-report cycle")
     if out["kernel"]["ok"]:
-        for accept, reply, _ in out["kernel"]["sends"]:
+        for accept, reply, size in out["kernel"]["sends"]:
+            src = "kernel trace and simd's LOG line (they agree)"
             if reply == accept:
-                add(accept, "log_request", "The controller sends a log line; the reply comes in the same tick",
-                    "log request and reply")
+                add(accept, "log_request", "The control thread writes %d bytes to the log device; the reply comes in "
+                    "the same cycle." % size, src, "log_both")
             else:
-                add(accept, "log_request", "The controller sends a log line and waits for the reply", "log request")
-                add(reply, "log_reply", "The log reply arrives: waited %s" % wait_words(reply - accept, out["tick_ns"]),
-                    "log reply")
-    if k2 is not None and k2["verdict"] == "FAIL":
-        f = k2["facts"]
-        add(f["first_break_tick"], "k2_break",
-            "Checker rule K2 broken at tick %d: %s m short of the stopping distance for %s m/s" % (
-                f["first_break_tick"], m2(f["first_break_shortfall_um"]), m2(k2["chain"]["state"]["v_um_s"])),
-            "checker: K2 break", True)
+                add(accept, "log_request", "The control thread writes %d bytes to the log device and waits for the "
+                    "reply." % size, src)
+                add(reply, "log_reply", "The log device replies: the control thread waited %s." % wait_words(
+                    reply - accept, out["tick_ns"]), src)
+    for r in rules:
+        if r["verdict"] != "FAIL" or r["chain"] is None or r["rule"] not in ("K1", "K2"):
+            continue
+        if r["rule"] == "K2":
+            f = r["facts"]
+            add(f["first_break_tick"], "k2_break", "K2: %s m short at %s m/s" % (
+                m2(f["first_break_shortfall_um"]), m2(r["chain"]["state"]["v_um_s"])), "the checker's report", None, True)
+        elif r["facts"]["contact_tick"] == out["contact"]:
+            add(out["contact"], "k1_break", "K1: reached the person at %s m/s" % m2(r["facts"]["v_um_s"]),
+                "the checker's report", None, True)
     if out["slow"] is not None:
-        note = "" if out["slow"]["source"] == "checker" else " (from the recorded speed)"
-        add(out["slow"]["tick"], "slowing", "Braking starts" + note, "braking starts" + note)
+        add(out["slow"]["tick"], "slowing", "The recorded speed is lower than the cycle before, for the first time "
+            "after the lidar's first report.", "the checker's braking cycle" if out["slow"]["source"] == "checker" else
+            "from the recorded speed (a report without a broken rule holds no braking cycle)")
     if out["contact"] is not None:
-        if k1 is not None and k1["verdict"] == "FAIL" and k1["facts"]["contact_tick"] == out["contact"]:
-            add(out["contact"], "contact", "Checker rule K1 broken: the robot reaches the person at %s m/s" % m2(
-                k1["facts"]["v_um_s"]), None, True)
-        else:
-            add(out["contact"], "contact", "Contact recorded")
+        add(out["contact"], "contact", "simd records contact: the robot's front at %s m, the person at %s m." % (
+            m2(out["x"][out["contact"]]), m2(out["person_um"])), "plant trace recorded by simd (CONTACT line)")
+    if out["stopped"] is not None:
+        add(out["stopped"], "stopped", "The recorded speed is 0 for the first time after the robot moved.",
+            "plant trace recorded by simd (speed)")
     ev.sort(key=lambda e: (e["tick"], EVENT_ORDER.index(e["kind"])))
-    for i, e in enumerate([e for e in ev if e["flag"]]):
-        e["level"] = i % 3
+    for i, e in enumerate(ev):
+        e["id"] = "%s-e%d" % (out["row"], i + 1)
     return ev
 
 
-def result_strip(out, k1, k2, head):
-    """The whole-run strip of the last tick (R78 item 2): the row's worst verdict and one short sentence whose
-    numbers are the checker's. A result that fits neither sentence gets the checker's own headline sentence."""
-    word = out["worst"]
-    if word == "FAIL" and k1 is not None and k1["verdict"] == "FAIL":
-        parts = [["t", "reached the person at "], ["n", m2(k1["facts"]["v_um_s"]) + " m/s"]]
-    elif word == "PASS" and k1 is not None and k1["verdict"] == "PASS" and k2 is not None and k2["verdict"] == "PASS":
-        parts = [["t", "stopped " if out["v"][-1] == 0 else "ended "], ["n", m2(k2["facts"]["final_gap_um"]) + " m"],
-                 ["t", " before the person"]]
+def caption_at(out, k2, k):
+    """The caption of cycle k (spec section 4 and 5): the spec's priority, each statement only on its records."""
+    v, contact, slow = out["v"][k], out["contact"], out["slow"]
+    held = [b for b in out["kernel"].get("blocks", []) if b["accept"] <= k < b["reply"]]
+    replied = [b for b in out["kernel"].get("blocks", []) if b["reply"] == k]
+    if contact is not None and k == contact:
+        return ["The robot makes contact.", "It reaches the person at %s m/s." % m2(abs(v))]
+    if out["moved"] is not None and k > out["moved"] and v == 0:
+        if contact is None or k < contact:
+            gap = out["person_um"] - out["x"][k]
+            if out["appear"] is not None and k >= out["appear"] and gap > 0:
+                return ["The robot stops before the person.", "It stands %s m from the person." % m2(gap)]
+            return ["The robot stops.", "Its recorded speed is 0."]
+        return ["The robot stops.", "It stands at the person, after the contact at cycle %d." % contact]
+    if slow is not None and k >= slow["tick"]:
+        late = k2 is not None and k2["verdict"] == "FAIL" and k2["facts"]["first_break_tick"] <= slow["tick"]
+        if late:
+            return ["Braking starts too late.", "The stopping-distance rule was already broken at cycle %d." %
+                    k2["facts"]["first_break_tick"]]
+        return ["The robot begins braking.", "Its recorded speed drops from cycle %d." % slow["tick"]]
+    if held:
+        return ["A log reply stalls the controller.", "The robot keeps moving while the controller waits." if v != 0
+                else "The controller waits for the log device before its first command."]
+    if replied:
+        return ["The log reply arrives.", "The controller waited %s." % replied[0]["label"]]
+    if out["appear"] is not None and k >= out["appear"]:
+        return ["A person enters the aisle.", "The person stands in the robot's path."]
+    if v != 0:
+        return ["The robot approaches.", "It drives down the aisle."]
+    return ["The run begins.", out["intro"]]
+
+
+def build_captions(out, k2):
+    """[from cycle, headline, explanation] at every cycle the caption changes."""
+    seg = []
+    for k in range(out["ticks"] + 1):
+        c = caption_at(out, k2, k)
+        if not seg or seg[-1][1:] != c:
+            seg.append([k] + c)
+    return seg
+
+
+def build_callouts(failed):
+    """The checker callout: [from cycle, label, message, alert]. Neutral until the checker's first finding; it never
+    states a whole-run verdict."""
+    seg = [[0, "CHECKER", "Checking recorded motion", False]]
+    for r in failed:
+        seg.append([r["chain"]["tick"], "CHECKER · CYCLE %d" % r["chain"]["tick"], RULE_BROKEN[r["rule"]], True])
+    return seg
+
+
+def result_card(out, k1, k2):
+    """The Results card of a row (spec section 3, Q81-8): the checker's worst verdict, two metrics with the same
+    definitions for every row, and up to three rows that end with the row's own endpoint."""
+    after = [k for k in range(out["ticks"] + 1) if out["appear"] is not None and k >= out["appear"]]
+    if out["contact"] is not None:
+        gap = {"text": "Contact · cycle %d" % out["contact"]}
+    elif after:
+        gap = {"value": m2(min(out["person_um"] - out["x"][k] for k in after))}
     else:
-        parts = [["t", re.sub(r"^(PASS|FAIL|INCONCLUSIVE): ", "", head["sentence"])]]
-    return {"word": word, "parts": parts, "text": "%s · %s" % (word, "".join(p[1] for p in parts))}
+        gap = {"text": "Not recorded"}
+    if k1 is not None and k1["verdict"] == "FAIL":
+        speed = {"value": m2(k1["facts"]["v_um_s"])}
+    elif k1 is not None and k1["verdict"] == "PASS" and out["contact"] is None:
+        speed = {"text": "No contact"}
+    else:
+        speed = {"text": "Not recorded"}
+    rows = []
+    first = next((e for e in out["events"] if e["kind"] in ("k2_break", "slowing")), None)
+    last = next((e for e in out["events"] if e["kind"] == "contact"), None) or \
+        next((e for e in out["events"] if e["kind"] == "stopped"), None)
+    for e in (first, last):
+        if e is not None:
+            rows.append("Cycle %d · %s" % (e["tick"], {"k2_break": "rule broken", "slowing": "braking begins",
+                                                         "contact": "contact", "stopped": "stopped"}[e["kind"]]))
+    rows.append("Cycle %d · recording ends" % out["ticks"])
+    return {"word": out["worst"], "token": VERDICT_TOKEN[out["worst"]], "gap": gap, "speed": speed, "rows": rows}
 
 
 def load_kernel(row, out, timeline_dir, serial_sha, ktrace_txt):
-    """The row's kernel lanes, or {"ok": False, "reason": ...}: drawn only for a complete trace whose cross-check
+    """The row's kernel lane, or {"ok": False, "reason": ...}: drawn only for a complete trace whose cross-check
     says AGREE and whose every condition passed (R67, R72)."""
     report = read(os.path.join(timeline_dir, row + ".crosscheck.txt")).decode("utf-8")
     lines = report.split("\n")
@@ -325,16 +435,11 @@ def load_kernel(row, out, timeline_dir, serial_sha, ktrace_txt):
                 return 2
             if state in ("reply", "send") and any(s <= a and b <= e for s, e in spans):
                 return 1                                  # inside one of its own log writes: waiting for log reply
-            return 3                                      # Q78-5: brief waits, never drawn as running
+            return 3                                      # A5: brief waits, never drawn as running
 
-        def simd_class(a, b, state):
-            return 0 if state == "running" else (2 if state == "receive" else 3)
-
-        lanes, cover = {}, {}
-        for name, classify in (("control", control_class), ("simd", simd_class)):
-            iv = [[i[0] * 1000 + i[1], i[2] * 1000 + i[3], i[4]] for i in al["lanes"][name]]
-            lanes[name] = [[a, b, classify(a, b, state)] for a, b, state in iv]
-            cover[name] = [iv[0][0], iv[-1][1]]
+        iv = [[i[0] * 1000 + i[1], i[2] * 1000 + i[3], i[4]] for i in al["lanes"]["control"]]
+        lanes = {"control": [[a, b, control_class(a, b, state)] for a, b, state in iv]}
+        cover = {"control": [iv[0][0], iv[-1][1]]}
         blocks = [{"from": s, "to": e, "bytes": w["bytes"], "accept": w["recv_tick"], "reply": w["reply_tick"],
                    "label": wait_words(w["reply_tick"] - w["recv_tick"], out["tick_ns"])}
                   for w, (s, e) in zip(own, spans) if w["reply_tick"] - w["recv_tick"] >= 1]
@@ -344,6 +449,7 @@ def load_kernel(row, out, timeline_dir, serial_sha, ktrace_txt):
                 "sends": [[w["recv_tick"], w["reply_tick"], w["bytes"]] for w in own],
                 "writes": [[w["tid"], w["bytes"], w["recv_tick"], w["reply_tick"]] for w in got],
                 "tolerated": al["tolerated_sends"],
+                "brief_states": sorted({state for a, b, state in iv if control_class(a, b, state) == 3}),
                 "notes": [l for l in lines if l.startswith(("A2 ", "A4 ", "tolerated sends", "send not delivered"))],
                 "sha": {"kev": kline["dump_sha256"], "decoded_text": text_sha, "tracelogger": kline["tracelogger_sha256"]}}
     except (KeyError, ValueError, IndexError, StopIteration, TypeError):
@@ -353,7 +459,7 @@ def load_kernel(row, out, timeline_dir, serial_sha, ktrace_txt):
 def comparison(rows, scens, runs):
     """R78 item 8: the comparison wording, only where the records confirm it (plan section 14.1). None unless there
     are two rows whose scenarios differ in the log device's delay alone, run with the same controller and
-    simulator files, each with a control-thread log write before a recorded braking tick."""
+    simulator files, each with a control-thread log write before a recorded braking cycle."""
     if len(rows) != 2 or not all(r["kernel"]["ok"] and r["slow"] is not None for r in rows):
         return None
     skip = ("sha256", "file", "name", "mode")
@@ -370,26 +476,51 @@ def comparison(rows, scens, runs):
             return None
         n = r["slow"]["tick"] - before[-1][0]
         clauses.append({"row": r["row"], "tick": r["slow"]["tick"],
+                        "short": "%s: braking starts %s after the log write." % (r["name"], cycles_word(n)),
                         "text": "%s: log line sent %s m from the person; braking starts %s after the log write "
-                                "(tick %d%s)" % (r["label"], m2(r["person_um"] - r["x"][before[-1][0]]), ticks_word(n),
-                                                 r["slow"]["tick"], "" if r["slow"]["source"] == "checker" else
-                                                 ", from the recorded speed")})
-    return {"same": "Same controller, same scenario; only the log device's delay differs: %s." % ", ".join(
-        "%s %s" % (r["label"], ticks_word(r["log_latency"])) for r in rows), "clauses": clauses}
+                                "(cycle %d%s)" % (r["label"], m2(r["person_um"] - r["x"][before[-1][0]]), cycles_word(n),
+                                                  r["slow"]["tick"], "" if r["slow"]["source"] == "checker" else
+                                                  ", from the recorded speed")})
+    return {"head": "Same controller. Only the log device differs.",
+            "intro": "One recorded scenario, run twice: the log device answers in the same cycle, or %s later." %
+                     cycles_word(max(r["log_latency"] for r in rows)),
+            "same": "Same controller, same scenario; only the log device's delay differs: %s." % ", ".join(
+                "%s %s" % (r["label"], cycles_word(r["log_latency"])) for r in rows), "clauses": clauses}
 
 
-def demo_steps(row, speeds):
-    """R78 item 5: recorded speed up to 10 ticks before the tick the checker names, 0.05x through the 20 ticks
-    around it with a 2 s hold on it, then recorded speed to the end (C7: 0-500, 500-520, hold on 510)."""
+def demo_steps(row, speeds, compare):
+    """R78 item 5 and R81 addition 4: a 2 s title card that holds the first cycle (only when the comparison holds),
+    then recorded speed up to 10 cycles before the cycle the checker names, 0.05x through the 20 cycles around it
+    with a 2 s hold on it, then recorded speed to the end (C7: 0-500, 500-520, hold on 510)."""
     fast, slow, k, end = speeds[0], speeds[-1], row["jump"], row["ticks"]
+    card = [{"hold": 0, "ms": 2000, "label": "Title card", "card": TITLE_CARD}] if compare is not None else []
     if k is None:
-        return [{"from": 0, "to": end, "ms": fast["ms"], "label": fast["label"]}]
+        return card + [{"from": 0, "to": end, "ms": fast["ms"], "label": fast["label"]}]
     a, b = max(k - 10, 0), min(k + 10, end)
-    return [{"from": 0, "to": a, "ms": fast["ms"], "label": fast["label"]},
-            {"from": a, "to": k, "ms": slow["ms"], "label": slow["label"]},
-            {"hold": k, "ms": 2000, "label": "hold"},
-            {"from": k, "to": b, "ms": slow["ms"], "label": slow["label"]},
-            {"from": b, "to": end, "ms": fast["ms"], "label": fast["label"]}]
+    return card + [{"from": 0, "to": a, "ms": fast["ms"], "label": fast["label"]},
+                   {"from": a, "to": k, "ms": slow["ms"], "label": slow["label"]},
+                   {"hold": k, "ms": 2000, "label": "Hold"},
+                   {"from": k, "to": b, "ms": slow["ms"], "label": slow["label"]},
+                   {"from": b, "to": end, "ms": fast["ms"], "label": fast["label"]}]
+
+
+def results_view(rows, compare):
+    """What the Results view needs beyond the cards: its headline (the comparison statement only when the checker's
+    results establish it), the common trace window (the decisive log, rule and braking events of every row, two
+    cycles of context, one scale of at least WINDOW_CYCLES), and the speed chart's cycle range."""
+    decisive = [e["tick"] for r in rows for e in r["events"] if e["kind"] in ("k2_break", "slowing") or
+                (e["kind"] in ("log_request", "log_reply") and r["slow"] is not None and
+                 r["slow"]["tick"] - 20 <= e["tick"] <= r["slow"]["tick"])]
+    end = rows[0]["ticks"]
+    a = max(min(decisive) - 2, 0) if decisive else 0
+    span = max(WINDOW_CYCLES, (max(decisive) + 2 - a) if decisive else WINDOW_CYCLES)
+    stops = [r["stopped"] if r["stopped"] is not None else end for r in rows]
+    words = sorted(r["worst"] for r in rows)
+    two = compare is not None and words == ["FAIL", "PASS"]
+    return {"head": "Two log devices. Two outcomes." if two else "Results of the recorded runs",
+            "expl": "Judged from recorded motion. " + CLOSING, "window": [a, a + span],
+            "chart": [max((min(decisive) if decisive else 0) - 20, 0), min(max(stops) + 20, end)],
+            "wide": any(r["worst"] == "INCONCLUSIVE" for r in rows)}
 
 
 def load(run_dir, rows, verdict_dir, timeline_dir, checker_label):
@@ -400,6 +531,8 @@ def load(run_dir, rows, verdict_dir, timeline_dir, checker_label):
     ktrace_txt = read(os.path.join(run_dir, "ktrace.txt")).decode("latin-1")
     decode = read(os.path.join(timeline_dir, "decode.txt")).decode("latin-1")
     tp = re.search(r"(?m)^traceprinter_sha256=([0-9a-f]{64})$", decode)
+    if not 1 <= len(rows) <= 2:
+        raise Refused("the page shows one row, or two rows stacked (%d asked for)" % len(rows))
     loaded = [load_row(run_dir, r, verdict_dir, timeline_dir, log, serial_sha, ktrace_txt) for r in rows]
     out = [l[0] for l in loaded]
     if len({(r["ticks"], r["tick_ns"]) for r in out}) != 1:
@@ -409,15 +542,25 @@ def load(run_dir, rows, verdict_dir, timeline_dir, checker_label):
         raise Refused("the tick length (%d ns) is not a whole number of milliseconds: the page's speeds cannot be "
                       "stated" % tick_ns)
     speeds = [{"label": label, "ms": tick_ns // 1000000 * mult} for label, mult in SPEEDS]
-    data = {"format": 2, "run": os.path.basename(os.path.normpath(run_dir)), "classes": CLASSES,
-            "checker": checker_label, "rows": out, "window": WINDOW_TICKS, "closing": CLOSING, "speeds": speeds,
-            "demo": {"row": out[0]["row"], "steps": demo_steps(out[0], speeds)},
-            "compare": comparison(out, [l[1] for l in loaded], [l[2] for l in loaded]),
-            "geom": {"left_um": -(max(r["robot_um"] for r in out) + 100000),
-                     "right_um": max(max(r["person_um"] + 600000, r["x"][-1] + 300000) for r in out)},
+    compare = comparison(out, [l[1] for l in loaded], [l[2] for l in loaded])
+    # spec section 3: one projection for every row, from the union of the recorded positions, 0.5 m at each end,
+    # at least 4.5 m
+    lo = min(min(r["x"]) - r["robot_um"] for r in out) - 500000
+    hi = max(max(max(r["x"]), r["person_um"] if r["appear"] is not None else max(r["x"])) for r in out) + 500000
+    hi = max(hi, lo + 4500000)
+    sdp = re.match(r"(\d+\.\d+)", env.get("sdp_version_owner", ""))
+    data = {"format": 3, "run": os.path.basename(os.path.normpath(run_dir)), "classes": CLASSES,
+            "checker": checker_label, "rows": out, "window": WINDOW_CYCLES, "closing": CLOSING, "speeds": speeds,
+            "demo": {"row": out[0]["row"], "steps": demo_steps(out[0], speeds, compare)},
+            "compare": compare, "results": results_view(out, compare), "regions": REGIONS,
+            "reply_blocked": REPLY_BLOCKED, "geom": {"left_um": lo, "right_um": hi},
+            "footer": "Recorded in emulation (QEMU, %s) · %s · %s" % (
+                env["accelerator"].upper() if env.get("accelerator") else "Version not recorded",
+                "QNX %s" % sdp.group(1) if sdp else "Version not recorded", checker_label or "Version not recorded"),
             "sources": {"serial_log": serial_sha, "manifest": sha256(read(os.path.join(run_dir, "deploy-manifest.txt"))),
                         "traceprinter": tp.group(1) if tp else "not recorded",
-                        "qemu": env.get("qemu_version", "not recorded"), "accelerator": env.get("accelerator", "?")}}
+                        "qemu": env.get("qemu_version", "not recorded"), "accelerator": env.get("accelerator", "?"),
+                        "sdp": env.get("sdp_version_owner", "not recorded")}}
     return data
 
 
@@ -426,90 +569,80 @@ def load(run_dir, rows, verdict_dir, timeline_dir, checker_label):
 CSS = """
 :root{VARS}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;
-  font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
-#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--bg);
-  font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
-#head{position:absolute;left:32px;top:14px;width:1856px;height:84px}
-#title{font-size:40px;font-weight:800;line-height:1.1}
-#premise{font-size:22px;color:var(--dim);margin-top:4px}
-#modes{position:absolute;right:0;top:2px}
-button{font:inherit;font-size:20px;color:var(--ink);background:var(--surface);border:2px solid var(--line);
-  border-radius:8px;padding:7px 14px;margin-left:10px;cursor:pointer;font-variant-numeric:tabular-nums}
-button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-#replay{position:absolute;left:32px;top:100px;width:1856px;height:314px;display:flex;flex-direction:column;gap:8px}
-.lane{flex:1 1 0;min-height:0;background:var(--surface);border-radius:10px;position:relative;overflow:hidden}
-.lhead{position:absolute;left:12px;top:4px;width:1360px;height:28px;white-space:nowrap;overflow:hidden}
-.chip{display:inline-block;font-size:20px;font-weight:700;color:var(--bg);background:var(--ink);border-radius:6px;
-  padding:1px 10px;margin-right:12px}
-.ltext{font-size:20px;color:var(--ink)}
-.scene{position:absolute;left:12px;top:30px}
-.reads{position:absolute;right:12px;top:8px;width:464px;display:flex;gap:16px;justify-content:flex-end}
-.read{text-align:right}
-.key{font-size:56px;font-weight:700;line-height:1;white-space:nowrap}
-.cap{font-size:20px;color:var(--dim)}
-.red{color:var(--fail)}
-.FAIL{color:var(--fail)}.PASS{color:var(--pass)}.INCONCLUSIVE{color:var(--person)}
-#band{position:absolute;left:32px;top:422px;width:1856px;height:106px}
-#finding{position:absolute;left:0;top:0;width:1856px;height:106px;background:var(--surface);border-radius:10px;
-  padding:10px 16px;overflow:hidden}
-.ftext{font-size:30px;font-weight:700}
-.cmp{font-size:22px;color:var(--dim);white-space:nowrap}
-.cmp2{font-size:22px;color:var(--ink);white-space:nowrap}
-.fade{opacity:0;pointer-events:none;transition:opacity 200ms linear}
-.fade.on{opacity:1;pointer-events:auto}
-#final{position:absolute;left:0;top:0;width:1856px;height:106px}
-.frow{height:26px;display:flex;gap:24px;align-items:baseline}
-.closing{font-size:22px;color:var(--ink)}
-.strips{display:flex;gap:16px;height:76px;margin-top:4px}
-.strip{flex:1 1 0;min-width:0;background:var(--surface);border-radius:10px;border-left:12px solid;padding:0 14px;
-  display:flex;align-items:center;gap:12px;white-space:nowrap;overflow:hidden}
-.sword{font-size:40px;font-weight:800}
-.stext{font-size:26px;color:var(--ink)}
-.snum{font-size:56px;font-weight:700;color:var(--ink);line-height:1}
-#trace{position:absolute;left:32px;top:536px;width:1856px;height:396px;background:var(--surface);border-radius:10px;
-  overflow:hidden}
-#ttitle{position:absolute;left:14px;top:6px;font-size:24px;font-weight:700}
-#legend{position:absolute;left:14px;top:36px;width:1830px;font-size:20px;color:var(--dim);white-space:nowrap}
-#legend span.sw{display:inline-block;width:34px;height:18px;margin:0 8px 0 18px;vertical-align:-3px}
-#tsvg{position:absolute;left:0;top:62px}
+html,body{margin:0;height:100%;background:var(--canvas);color:var(--primary);overflow:hidden;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--canvas);
+  font-size:20px;line-height:28px;font-variant-numeric:tabular-nums}
+#draw{position:absolute;left:0;top:0;width:1920px;height:1080px}
 svg{display:block}
-svg text{font-size:20px;fill:var(--ink)}
-svg text.dim{fill:var(--dim)}
-svg text.mid{font-size:22px;font-weight:700}
-svg text.red{fill:var(--fail);font-weight:700}
-svg text.amber{fill:var(--person);font-weight:700}
-svg text.onred{fill:var(--bg);font-weight:700}
-#bar{position:absolute;left:32px;top:938px;width:1856px;height:96px;display:flex;align-items:center;gap:12px}
-#bar button{margin-left:0}
-#play{width:104px}
-#speeds{display:flex;gap:8px}
-#pace{width:150px;font-size:20px;color:var(--dim)}
-#scrubwrap{position:relative;width:640px;height:84px}
-#scrub{position:absolute;left:0;top:34px;width:640px;height:48px;margin:0;opacity:0;cursor:pointer}
-#clock{flex:1 1 0;min-width:0;text-align:right}
-#foot{position:absolute;left:32px;top:1042px;width:1856px;font-size:20px;color:var(--dim)}
-#ev{position:absolute;left:40px;top:40px;width:1840px;height:1000px;background:var(--surface);
-  border:3px solid var(--dim);border-radius:12px;padding:16px 28px;overflow:auto;font-size:20px}
-#ev h2{font-size:26px;margin:14px 0 6px}
-#ev p,#ev ul,#ev ol{margin:6px 0}
-#ev code{font-size:20px;color:var(--dim);word-break:break-all}
+svg text{font-variant-numeric:tabular-nums}
+.s20{font-size:20px}.s24{font-size:24px}.s28{font-size:28px}.s32{font-size:32px}.s56{font-size:56px}.s72{font-size:72px}
+.b{font-weight:700}
+.m{font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+button{position:absolute;margin:0;padding:0 8px;font-family:inherit;font-size:24px;font-weight:650;line-height:32px;
+  color:var(--primary);background:var(--canvas);border:2px solid var(--line);border-radius:8px;cursor:pointer}
+button.on{background:var(--primary);color:var(--canvas);border-color:var(--primary)}
+button:focus-visible,#scrubwrap:focus-within{outline:4px solid var(--cyan);outline-offset:4px}
+#tab-0{left:1336px;top:24px;width:184px;height:56px}
+#tab-1{left:1520px;top:24px;width:216px;height:56px}
+#tab-both{left:1736px;top:24px;width:136px;height:56px}
+#play{left:48px;top:972px;width:112px;height:56px;padding:0 4px;background:var(--cyan);color:var(--canvas);
+  border-color:var(--cyan)}
+#play.two{font-size:20px;line-height:24px}
+#sp-0{left:176px;top:972px;width:208px;height:56px}
+#sp-1{left:384px;top:972px;width:96px;height:56px}
+#sp-2{left:480px;top:972px;width:96px;height:56px}
+#scrubwrap{position:absolute;left:600px;top:972px;width:664px;height:56px;border-radius:8px}
+#scrub{position:absolute;left:0;top:0;width:664px;height:56px;margin:0;opacity:0;cursor:pointer}
+#allev{height:40px;font-size:20px;line-height:28px}
+.v-single #allev{left:1280px;top:616px;width:592px}
+.v-both #allev{left:1376px;top:608px;width:496px}
+.v-results #allev,.card #allev{display:none}
+#evbtn{left:1712px;top:1040px;width:160px;height:28px;padding:0 4px;font-size:20px;line-height:24px}
+#ev{display:none;position:absolute;left:48px;top:104px;width:1824px;height:552px;background:var(--surface);
+  border:2px solid var(--line);border-radius:16px;padding:16px 24px;overflow:auto;font-size:24px;line-height:32px;
+  color:var(--primary)}
+#stage.ev #ev{display:block}
+#close,#results{position:sticky;top:0;float:right;width:176px;height:56px;margin-left:16px}
+#ev h2{font-size:28px;line-height:32px;margin:16px 0 8px}
+#ev p,#ev ul,#ev ol{margin:8px 0}
+#ev code{font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:20px;
+  color:var(--secondary);word-break:break-all}
+#ev td,#ev th{font-size:20px;line-height:28px;text-align:left;vertical-align:top;padding:2px 16px 2px 0;
+  color:var(--secondary)}
+#ev th{color:var(--primary)}
+.FAIL{color:var(--coral)}.PASS{color:var(--green)}.INCONCLUSIVE{color:var(--amber)}
 """
 
 JS = r"""
 (function(){
 "use strict";
-var D=DATA,S={mode:D.rows[0].row,tick:0,play:false,demo:false,speed:0,steps:null,t0:null,pace:"",ev:false,gen:0};
-var AW=1360,TW=1856,LW=230,SW=640,WIN=D.window;
+var D=DATA,R=D.regions,G=D.geom,WIN=D.window,END=D.rows[0].ticks;
+var S={view:"replay",mode:D.rows[0].row,tick:D.rows[0].jump===null?0:D.rows[0].jump,play:false,demo:false,fresh:true,
+  speed:0,steps:null,t0:null,pace:"",card:"",ev:false,gen:0};
+var KCOL={person:"amber",sensor:"amber",log_request:"cyan",log_reply:"cyan",k2_break:"coral",slowing:"primary",
+  contact:"coral",k1_break:"coral",stopped:"green"};
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 /* metres with two decimals from um, rounded half up in whole numbers: the generator's rule, digit for digit */
 function m2(um){var c=Math.floor((um+5000)/10000),d=c%100;return Math.floor(c/100)+"."+(d<10?"0":"")+d;}
-function p1(v){return v.toFixed(1);}
+/* a value above 0 that would print as 0.00 is shown as below 0.01, never as zero */
+function fmt(um){return um>0&&um<5000?"<0.01":m2(um);}
 function rowOf(name){for(var i=0;i<D.rows.length;i++){if(D.rows[i].row===name){return D.rows[i];}}return D.rows[0];}
 function rowsOf(mode){return mode==="both"?D.rows:[rowOf(mode)];}
-function sx(um){return (um-D.geom.left_um)*AW/(D.geom.right_um-D.geom.left_um);}
+function sxa(um,a,b){return a+(um-G.left_um)*(b-a)/(G.right_um-G.left_um);}
+/* The width of a text is estimated: this page cannot measure a font. Per character, in em. */
+function est(s,size,mono,bold){var w=0,i,c;s=String(s);
+  if(mono){return s.length*0.61*size;}
+  for(i=0;i<s.length;i++){c=s.charAt(i);
+    if(c===" "){w+=0.30;}
+    else if("iljtfrI.,:;'()|!·-".indexOf(c)>=0){w+=0.33;}
+    else if(c>="0"&&c<="9"){w+=0.58;}
+    else if("mwMW".indexOf(c)>=0){w+=0.90;}
+    else if(c>="A"&&c<="Z"){w+=0.70;}
+    else{w+=0.56;}}
+  return w*size*(bold?1.06:1);}
 
-/* playback: the displayed tick is a function of the schedule and the elapsed milliseconds, nothing else */
+/* playback: the displayed cycle is a function of the schedule and the elapsed milliseconds, nothing else */
 function span(st){return st.hold!==undefined?st.ms:(st.to-st.from)*st.ms;}
 function total(steps){var t=0;for(var i=0;i<steps.length;i++){t+=span(steps[i]);}return t;}
 function stepAt(steps,ms){var t=Math.max(0,ms);for(var i=0;i<steps.length;i++){var d=span(steps[i]);if(t<d){return {i:i,t:t};}t-=d;}return null;}
@@ -517,203 +650,375 @@ function tickAt(steps,ms){var a=stepAt(steps,ms),st;
   if(a===null){st=steps[steps.length-1];return st.hold!==undefined?st.hold:st.to;}
   st=steps[a.i];return st.hold!==undefined?st.hold:st.from+Math.floor(a.t/st.ms);}
 function paceAt(steps,ms){var a=stepAt(steps,ms);return a===null?"":steps[a.i].label;}
+function cardAt(steps,ms){var a=stepAt(steps,ms);return a===null?"":(steps[a.i].card||"");}
 
-/* what is drawn at tick k: only what was recorded up to the end of tick k */
+/* what is known at cycle k: only what was recorded up to the end of cycle k */
+function seg(list,k){var s=list[0],i;for(i=0;i<list.length;i++){if(list[i][0]<=k){s=list[i];}}return s;}
 function rowFrame(r,k){
-  var f={row:r.row,tick:k,x_um:r.x[k],v_um_s:r.v[k],speed:m2(Math.abs(r.v[k]))+" m/s"},i,e,b,mk=r.marker;
+  var f={row:r.row,tick:k,x_um:r.x[k],v_um_s:r.v[k],speed:m2(Math.abs(r.v[k]))},i,mk=r.marker,c;
   f.person=r.appear!==null&&k>=r.appear;
   f.contact=r.contact!==null&&k>=r.contact;
-  f.gap_um=(f.person&&!f.contact)?r.person_um-r.x[k]:null;
-  f.gap=f.contact?"contact":(f.gap_um===null?"":m2(Math.max(f.gap_um,0))+" m");
+  f.gap_um=f.person?r.person_um-r.x[k]:null;
+  f.overlap=f.person&&f.gap_um<=0&&f.contact;
+  f.gap=f.person?fmt(Math.abs(f.gap_um)):"";
   f.marker=null;
   if(mk&&k>=mk.from){var passed=mk.passed!==null&&k>=mk.passed;
-    if(passed||r.v[k]===mk.v_um_s){f.marker={x_um:mk.x_um,passed:passed,label:mk.label+(passed?" · passed":"")};}}
-  f.event=r.intro;f.event_checker=false;f.flags=[];f.marks=[];
-  for(i=0;i<r.events.length;i++){e=r.events[i];if(e.tick>k){continue;}
-    f.event=e.text;f.event_checker=e.checker;f.marks.push(e.tick);
-    if(e.flag){f.flags.push({tick:e.tick,label:e.flag,level:e.level,checker:e.checker});}}
-  f.cut=(k+1)*1000;f.waits=[];
-  if(r.kernel.ok){for(i=0;i<r.kernel.blocks.length;i++){b=r.kernel.blocks[i];
-    if(b.from<f.cut){f.waits.push({from:b.from,to:Math.min(b.to,f.cut),done:k>=b.reply,label:b.label});}}}
-  f.result=k>=r.ticks?r.result.text:null;
+    if(passed||r.v[k]===mk.v_um_s){f.marker={x_um:mk.x_um,passed:passed,label:mk.label};}}
+  f.braking=r.slow!==null&&k>=r.slow.tick;
+  f.lidar={valid:r.rv[k]===1,um:r.rr[k],text:"Lidar: no reading"};
+  if(f.lidar.valid){f.lidar.text=r.rr[k]>=r.lidar_max_um?"Lidar: nothing in range (reads its "+m2(r.lidar_max_um)+" m maximum)":"Lidar reports "+m2(r.rr[k])+" m";}
+  f.events=[];
+  for(i=0;i<r.events.length;i++){if(r.events[i].tick<=k){f.events.push(i);}}
+  c=seg(r.captions,k);f.caption=[c[1],c[2]];
+  c=seg(r.callouts,k);f.callout=[c[1],c[2],c[3]];
+  f.cut=(k+1)*1000;
   return f;
 }
-function frame(mode,k){
-  var rs=rowsOf(mode),kk=Math.max(0,Math.min(k,rs[0].ticks)),f={mode:mode,tick:kk,rows:[],faults:[],marks:[],compare:[]},i,j,q,seen={},m={};
+function frame(view,mode,k){
+  var rs=rowsOf(view==="results"?"both":mode),kk=view==="results"?END:Math.max(0,Math.min(k,END)),f={view:view,mode:mode,tick:kk,rows:[]},i,t0;
   for(i=0;i<rs.length;i++){f.rows.push(rowFrame(rs[i],kk));}
-  f.clock_tick="tick "+kk;f.clock_sec=m2(kk*rs[0].tick_ns/1000)+" s";
-  f.win=[WIN*Math.floor(kk/WIN),WIN*Math.floor(kk/WIN)+WIN];
-  f.final=kk>=rs[0].ticks;f.closing=f.final?D.closing:"";
-  if(mode==="both"&&D.compare){f.compare.push(D.compare.same);
-    for(i=0;i<D.compare.clauses.length;i++){if(D.compare.clauses[i].tick<=kk){f.compare.push(D.compare.clauses[i].text);}}}
-  for(i=0;i<rs.length;i++){for(j=0;j<rs[i].faults.length;j++){q=rs[i].faults[j];var key=q.tick+"|"+q.text;
-    if(seen[key]===undefined){seen[key]=f.faults.length;f.faults.push({tick:q.tick,text:q.text,rows:[rs[i].row]});}
-    else{f.faults[seen[key]].rows.push(rs[i].row);}}
-    for(j=0;j<f.rows[i].marks.length;j++){m[f.rows[i].marks[j]]=1;}}
-  for(i=0;i<f.faults.length;i++){q=f.faults[i];q.label=q.text+(q.rows.length<rs.length?" ("+q.rows.join(", ")+")":"");delete q.rows;}
-  for(q in m){f.marks.push(parseInt(q,10));}
-  f.marks.sort(function(a,b){return a-b;});
+  f.clock_cycle="Cycle "+kk;f.clock_sec=m2(kk*rs[0].tick_ns/1000);
+  t0=Math.max(0,Math.min(Math.floor(kk/10)*10-10,END+1-WIN));
+  f.win=view==="results"?[D.results.window[0],D.results.window[1]]:[t0,t0+WIN];
+  f.compare=["",""];
+  if(D.compare){f.compare=[D.compare.head,D.compare.intro];var q=[];
+    for(i=0;i<D.compare.clauses.length;i++){if(D.compare.clauses[i].tick<=kk){q.push(D.compare.clauses[i].short);}}
+    if(q.length){f.compare[1]=q.join(" ");}}
   return f;
 }
 
-/* the replay lane: the aisle on one metre scale */
-function scene(r,f,h){
-  var fl=h-26,rh=h>150?72:36,o='<svg width="'+AW+'" height="'+h+'" viewBox="0 0 '+AW+' '+h+'">',x,m;
-  o+='<line x1="0" y1="'+fl+'" x2="'+AW+'" y2="'+fl+'" stroke="var(--line)" stroke-width="3"/>';
-  for(m=0;m*1000000<=D.geom.right_um;m++){x=sx(m*1000000);
-    o+='<line x1="'+p1(x)+'" y1="'+fl+'" x2="'+p1(x)+'" y2="'+(fl+7)+'" stroke="var(--line)" stroke-width="3"/>';
-    o+='<text class="dim" x="'+p1(x+6)+'" y="'+(fl+23)+'">'+m+' m</text>';}
-  if(f.marker){x=sx(f.marker.x_um);
-    o+='<line data-k="marker" data-x="'+p1(x)+'" data-passed="'+(f.marker.passed?1:0)+'" x1="'+p1(x)+'" y1="22" x2="'+p1(x)+'" y2="'+fl+'" stroke="'+(f.marker.passed?"var(--fail)":"var(--dim)")+'" stroke-width="3"'+(f.marker.passed?'':' stroke-dasharray="8 6"')+'/>';
-    o+='<text class="'+(f.marker.passed?"red":"dim")+'" text-anchor="end" x="'+p1(x-8)+'" y="17">'+esc(f.marker.label)+'</text>';}
-  var rx=sx(f.x_um-r.robot_um),fx=sx(f.x_um);
-  o+='<rect data-k="robot" data-front="'+p1(fx)+'" x="'+p1(rx)+'" y="'+(fl-rh)+'" width="'+p1(fx-rx)+'" height="'+rh+'" rx="8" fill="var(--run)"/>';
-  o+='<rect x="'+p1(fx-6)+'" y="'+(fl-rh)+'" width="6" height="'+rh+'" fill="var(--ink)"/>';
-  if(f.person){x=sx(r.person_um);var ph=Math.round(rh*1.25),hr=Math.round(rh*0.2);
-    o+='<line data-k="person" data-x="'+p1(x)+'" x1="'+p1(x)+'" y1="'+(fl-ph)+'" x2="'+p1(x)+'" y2="'+fl+'" stroke="var(--person)" stroke-width="3"/>';
-    o+='<circle cx="'+p1(x+hr+2)+'" cy="'+(fl-ph+hr)+'" r="'+hr+'" fill="var(--person)"/>';
-    o+='<rect x="'+p1(x+2)+'" y="'+(fl-ph+2*hr+2)+'" width="'+(2*hr)+'" height="'+(ph-2*hr-2)+'" rx="5" fill="var(--person)"/>';}
-  if(f.gap_um!==null&&f.gap_um>0){var gy=fl-rh-10,x2=sx(r.person_um);
-    o+='<rect x="'+p1((fx+x2)/2-48)+'" y="'+(gy-31)+'" width="96" height="24" fill="var(--surface)"/>';
-    o+='<path data-k="gap" data-x1="'+p1(fx)+'" data-x2="'+p1(x2)+'" d="M'+p1(fx)+' '+(gy-6)+'V'+(gy+6)+'M'+p1(fx)+' '+gy+'H'+p1(x2)+'M'+p1(x2)+' '+(gy-6)+'V'+(gy+6)+'" stroke="var(--ink)" stroke-width="3" fill="none"/>';
-    o+='<text class="mid" text-anchor="middle" x="'+p1((fx+x2)/2)+'" y="'+(gy-10)+'">'+f.gap+'</text>';}
-  if(f.contact){x=sx(r.person_um);
-    o+='<circle data-k="contact" data-x="'+p1(x)+'" cx="'+p1(x)+'" cy="'+(fl-rh/2)+'" r="'+(rh/2+6)+'" fill="none" stroke="var(--fail)" stroke-width="5"/>';
-    o+='<text class="red" text-anchor="end" x="'+p1(x-rh/2-14)+'" y="'+(fl-rh-14)+'">contact</text>';}
-  return o+'</svg>';
+/* the display list: every text, line and shape of a frame, with its region */
+function list(){var L=[];
+  function more(it,d){for(var q in d||{}){it[q]=d[q];}L.push(it);return it;}
+  L.text=function(reg,k,x,y,s,size,col,bg,o){o=o||{};var it={t:"text",reg:reg,k:k,x:x,y:y,s:String(s),size:size,col:col,bg:bg,
+    anchor:o.anchor||"start",bold:!!o.bold,mono:!!o.mono,own:o.own||""};it.w=est(it.s,size,it.mono,it.bold);return more(it,o.d);};
+  L.rect=function(reg,k,x,y,w,h,fill,stroke,sw,o){o=o||{};return more({t:"rect",reg:reg,k:k,x:x,y:y,w:w,h:h,fill:fill||"",stroke:stroke||"",
+    sw:sw||0,rx:o.rx||0,id:o.id||""},o.d);};
+  L.line=function(reg,k,x1,y1,x2,y2,col,sw,dash,d){return more({t:"line",reg:reg,k:k,x1:x1,y1:y1,x2:x2,y2:y2,col:col,sw:sw,dash:dash||""},d);};
+  L.poly=function(reg,k,pts,fill,stroke,sw,o){o=o||{};return more({t:"poly",reg:reg,k:k,pts:pts,fill:fill||"",stroke:stroke||"",sw:sw||0,
+    op:o.op||0,open:!!o.open,dash:o.dash||""},o.d);};
+  L.circ=function(reg,k,cx,cy,r,fill,stroke,sw){return more({t:"circ",reg:reg,k:k,cx:cx,cy:cy,r:r,fill:fill||"",stroke:stroke||"",sw:sw||0});};
+  return L;}
+function sym(L,reg,kind,cx,cy){
+  if(kind==="log_request"){L.rect(reg,"sym",cx-6,cy-6,12,12,"cyan","",0);}
+  else if(kind==="log_reply"){L.rect(reg,"sym",cx-5,cy-5,10,10,"","cyan",2);}
+  else if(kind==="k2_break"){L.poly(reg,"sym",[[cx-6,cy+6],[cx+6,cy+6],[cx,cy-6]],"coral","",0);}
+  else if(kind==="slowing"){L.circ(reg,"sym",cx,cy,6,"primary","",0);}
+  else if(kind==="contact"){L.poly(reg,"sym",[[cx-6,cy],[cx,cy-6],[cx+6,cy],[cx,cy+6]],"coral","",0);}
+  else if(kind==="stopped"){L.rect(reg,"sym",cx-6,cy-6,12,12,"green","",0);}
+  else{L.circ(reg,"sym",cx,cy,6,"amber","",0);}
 }
 
-/* the kernel trace: a whole-run strip and one window of WIN ticks, both filled only up to the end of tick k */
+/* static artwork (amendment A8): a floor band with two dashed lane lines and sparse shelving, inside its band */
+function scenery(L,reg,x,w,fl,big){
+  var i,sx0,sh=big?96:56,sw=big?120:80,up=big?24:14;
+  L.rect(reg,"scenery",x,fl-(big?16:8),w,big?24:12,"scenery","",0);
+  L.line(reg,"scenery",x,fl-(big?10:5),x+w,fl-(big?10:5),"lane",2,"16 12");
+  L.line(reg,"scenery",x,fl+(big?4:1),x+w,fl+(big?4:1),"lane",2,"16 12");
+  for(i=0;i<3;i++){sx0=x+w*(0.14+0.31*i);
+    L.rect(reg,"scenery",sx0,fl-up-sh,sw,sh,"","scenery",2);
+    L.line(reg,"scenery",sx0,fl-up-sh/2,sx0+sw,fl-up-sh/2,"scenery",2,"");}
+}
+function beam(L,reg,fr,fx,scale,yb,half,xmax,row){
+  if(!fr.lidar.valid||fx>=xmax){return;}
+  var ex=fx+fr.lidar.um*scale,hh;
+  if(ex<=xmax){
+    L.poly(reg,"beam",[[fx,yb],[ex,yb-half],[ex,yb+half]],"cyan","",0,{op:0.16});
+    L.line(reg,"beam_mid",fx,yb,ex,yb,"cyan",2,"6 6");
+    L.line(reg,"beam_end",ex,yb-half,ex,yb+half,"cyan",2,"",{row:row,ex:ex});}
+  else{hh=half*(xmax-fx)/(ex-fx);
+    L.poly(reg,"beam",[[fx,yb],[xmax,yb-hh],[xmax,yb+hh]],"cyan","",0,{op:0.16});
+    L.line(reg,"beam_mid",fx,yb,xmax,yb,"cyan",2,"6 6");}
+}
+function actors(L,reg,r,fr,a,b,fl,rh,ph,xmax,ghost){
+  var scale=(b-a)/(G.right_um-G.left_um),fx=sxa(fr.x_um,a,b),rx=sxa(fr.x_um-r.robot_um,a,b),px,bw=ph>110?28:22,hr=ph>110?11:9,bh=Math.round(ph*0.8);
+  if(fr.marker){px=sxa(fr.marker.x_um,a,b);
+    L.line(reg,"marker",px,fl-(ph>110?152:112),px,fl+(ph>110?8:0),"coral",3,"10 8",{row:r.row,passed:fr.marker.passed?1:0,mx:px});}
+  beam(L,reg,fr,fx,scale,fl-Math.round(rh*0.55),ph>110?20:14,xmax,r.row);
+  if(ghost){var gx=sxa(ghost.x[fr.tick],a,b),gr=sxa(ghost.x[fr.tick]-ghost.robot_um,a,b);
+    L.rect(reg,"ghost",gr,fl-rh,gx-gr,rh,"","line",2,{d:{row:ghost.row,front:gx}});}
+  L.rect(reg,"robot",rx,fl-rh,fx-rx,rh,"cyan","",0,{d:{row:r.row,front:fx}});
+  L.line(reg,"face",rx+4,fl-Math.round(rh*0.62),fx-4,fl-Math.round(rh*0.62),"canvas",2,"");
+  L.line(reg,"face",fx-12,fl-rh+4,fx-12,fl-4,"canvas",2,"");
+  if(fr.person){px=sxa(r.person_um,a,b);
+    L.rect(reg,"person",px,fl-bh,bw,bh,"amber","",0,{d:{row:r.row,px:px}});
+    L.circ(reg,"person_head",px+bw/2,fl-bh-hr-2,hr,"amber","",0);}
+  return {fx:fx,rx:rx,px:sxa(r.person_um,a,b)};
+}
+
+function header(L){
+  L.text("header","name",48,62,"Crash-Test Lab",32,"primary","canvas",{bold:true});
+  L.text("header","desc",376,62,"Recorded robot-software test on QNX",24,"secondary","canvas");
+}
+function eventRows(L,reg,rs,frames,x,y0,rowH,n,both){
+  var all=[],i,j,e,y,col,shown;
+  for(i=0;i<rs.length;i++){for(j=0;j<frames[i].events.length;j++){e=rs[i].events[frames[i].events[j]];all.push({e:e,r:rs[i],o:i,j:j});}}
+  all.sort(function(p,q){return p.e.tick-q.e.tick||p.o-q.o||p.j-q.j;});
+  shown=all.slice(Math.max(0,all.length-n));
+  for(i=0;i<shown.length;i++){e=shown[i].e;y=y0+rowH*i;var last=i===shown.length-1;col=last?(e.checker?"coral":"cyan"):"secondary";
+    if(last){L.rect(reg,"ev_bar",x,y+6,4,rowH-12,col,"",0);}
+    if(both){L.text(reg,"ev_row",x+12,y+rowH/2+7,shown[i].r.name.split(" ")[0]+" · "+e.tick,20,col,"canvas",{bold:last,d:{id:e.id,tick:e.tick,row:shown[i].r.row}});
+      L.text(reg,"ev_msg",x+172,y+rowH/2+7,e.text,20,col,"canvas",{bold:last});}
+    else{L.text(reg,"ev_row",x+12,y+rowH/2+7,e.tick,20,col,"canvas",{bold:last,mono:true,d:{id:e.id,tick:e.tick,row:shown[i].r.row}});
+      L.text(reg,"ev_msg",x+100,y+rowH/2+7,e.text,20,col,"canvas",{bold:last});}}
+}
+function single(L,f){
+  var r=rowOf(f.mode),fr=f.rows[0],other=null,i,g,P,body,px0,lx,lw,short,mid,w,vw,x0,al=fr.callout[2];
+  /* addition 1: the other run's robot at the same cycle, only in the slow-log view and only when the two runs compare */
+  if(D.compare&&r.log_latency>0){for(i=0;i<D.rows.length;i++){if(D.rows[i].row!==r.row){other=D.rows[i];}}}
+  L.text("caption","headline",48,154,fr.caption[0],56,"primary","canvas",{bold:true});
+  L.text("caption","explain",48,192,fr.caption[1],24,"secondary","canvas");
+  L.rect("checker","callout",1280,104,592,128,"canvas",al?"coral":"",al?2:0,{id:"callout"});
+  L.text("checker","callout_label",1296,140,fr.callout[0],20,"secondary","canvas",{own:"callout"});
+  L.text("checker","callout_msg",1296,176,fr.callout[1],28,al?"coral":"primary","canvas",{bold:true,own:"callout"});
+  scenery(L,"scene_phys",72,1160,520,true);
+  P=actors(L,"scene_phys",r,fr,96,1208,520,80,120,1232,other);
+  body=(P.rx+P.fx)/2;px0=Math.max(72,Math.min(body-144,1232-288));
+  L.rect("scene_annot","plate_speed",px0,256,288,104,"surface","cyan",2,{rx:8,id:"plate-speed"});
+  L.text("scene_annot","plate_speed_v",px0+14,312,fr.speed,56,"primary","surface",{bold:true,mono:true,own:"plate-speed"});
+  L.text("scene_annot","plate_speed_s",px0+14,346,"m/s · braking "+(fr.braking?"on":"off"),20,"secondary","surface",{own:"plate-speed"});
+  if(fr.marker){lw=320;short=false;lx=px0-16-lw;
+    if(lx<72){lx=px0+288+16;if(lx+lw>1232){lw=176;short=true;lx=px0-16-lw;if(lx<72){lx=px0+288+16;if(lx+lw>1232){lx=null;}}}}
+    if(lx!==null){L.rect("scene_annot","plate_marker",lx,276,lw,64,"canvas","",0,{id:"plate-marker"});
+      L.text("scene_annot","marker_label",lx+8,300,short?"Brake by here":fr.marker.label,20,"coral","canvas",{own:"plate-marker",d:{passed:fr.marker.passed?1:0}});
+      if(fr.marker.passed){L.text("scene_annot","marker_crossed",lx+8,328,"Boundary crossed",20,"coral","canvas",{bold:true,own:"plate-marker"});}}}
+  if(fr.person){g=fr.gap_um;
+    if(fr.overlap){L.line("scene_dist","gap_tick",P.px,552,P.px,568,"primary",3,"",{row:r.row});}
+    else{L.line("scene_dist","gap_line",P.fx,560,P.px,560,"primary",3,"",{row:r.row,x1:P.fx,x2:P.px});
+      L.line("scene_dist","gap_cap",P.fx,552,P.fx,568,"primary",3,"");L.line("scene_dist","gap_cap",P.px,552,P.px,568,"primary",3,"");}
+    vw=est(fr.gap,56,true,true);w=Math.max(240,vw+24+est(fr.overlap?"m overlap":"m",24,false,false)+12);
+    mid=fr.overlap?P.px:(P.fx+P.px)/2;x0=Math.max(476,Math.min(mid-w/2,1232-w));
+    L.rect("scene_dist","plate_gap",x0,576,w,64,"canvas","",0,{id:"plate-gap"});
+    L.text("scene_dist","gap_value",x0+12,626,fr.gap,56,"primary","canvas",{bold:true,mono:true,own:"plate-gap"});
+    L.text("scene_dist","gap_unit",x0+12+vw+12,626,fr.overlap?"m overlap":"m",24,"secondary","canvas",{own:"plate-gap"});}
+  L.text("scene_dist","scene_label",84,608,"Recorded positions · schematic",20,"secondary","canvas");
+  if(other){L.rect("scene_dist","ghost_key",84,622,24,14,"","line",2);
+    L.text("scene_dist","ghost_label",120,634,"Normal-log run, same cycle",20,"secondary","canvas");}
+  L.text("readouts","speed_label",1280,272,"SPEED · m/s",20,"secondary","canvas");
+  L.text("readouts","speed",1280,334,fr.speed,56,"primary","canvas",{bold:true,mono:true,d:{row:r.row}});
+  L.text("readouts","braking",1280,372,"Braking: "+(fr.braking?"on":"off"),20,"secondary","canvas",{d:{row:r.row}});
+  L.text("readouts","gap_label",1588,272,fr.overlap?"OVERLAP · m":"TO PERSON · m",20,"secondary","canvas");
+  if(fr.person){L.text("readouts","gap",1588,334,fr.gap,56,"primary","canvas",{bold:true,mono:true,d:{row:r.row}});}
+  else{L.text("readouts","gap_none",1588,326,"No person in the aisle",24,"secondary","canvas",{d:{row:r.row}});}
+  L.text("readouts","lidar",1280,400,fr.lidar.text,20,"secondary","canvas",{d:{row:r.row}});
+  L.text("events","ev_title",1280,448,"Events",24,"primary","canvas",{bold:true});
+  eventRows(L,"events",[r],[fr],1280,456,40,4,false);
+}
+function both(L,f){
+  var rs=rowsOf("both"),i,r,fr,reg,top,fl,P,mx,w;
+  L.text("b_caption","headline",48,134,f.compare[0]||"Two recorded runs",32,"primary","canvas",{bold:true});
+  L.text("b_caption","explain",48,170,f.compare[1],24,"secondary","canvas");
+  for(i=0;i<rs.length;i++){r=rs[i];fr=f.rows[i];reg="b_scene_"+i;top=R[reg][1];fl=top+152;
+    L.text(reg,"run_label",60,top+22,r.name,20,"primary","canvas",{bold:true});
+    scenery(L,reg,48,1000,fl,false);
+    P=actors(L,reg,r,fr,96,1000,fl,72,104,1048,null);
+    if(fr.marker){mx=sxa(fr.marker.x_um,96,1000);w=est("Brake by here",20,false,false);
+      L.text(reg,"marker_label",Math.min(mx+8,1040-w),top+22,"Brake by here",20,"coral","canvas",{d:{passed:fr.marker.passed?1:0}});}
+    if(fr.person&&!fr.overlap){
+      L.line(reg,"gap_line",P.fx,top+168,P.px,top+168,"primary",3,"",{row:r.row,x1:P.fx,x2:P.px});
+      L.line(reg,"gap_cap",P.fx,top+162,P.fx,top+174,"primary",3,"");L.line(reg,"gap_cap",P.px,top+162,P.px,top+174,"primary",3,"");
+      w=est("Gap to person",20,false,false);
+      L.text(reg,"gap_caption",Math.max(60,Math.min((P.fx+P.px)/2-w/2,1040-w)),top+198,"Gap to person",20,"secondary","canvas");}
+    else if(fr.overlap){L.line(reg,"gap_tick",P.px,top+162,P.px,top+174,"primary",3,"",{row:r.row});
+      w=est("Contact",20,false,false);L.text(reg,"gap_caption",1040-w,top+198,"Contact",20,"secondary","canvas");}
+    reg="b_read_"+i;
+    L.text(reg,"speed_label",1072,top+28,"SPEED · m/s",20,"secondary","canvas");
+    L.text(reg,"speed",1072,top+86,fr.speed,56,"primary","canvas",{bold:true,mono:true,d:{row:r.row}});
+    L.text(reg,"gap_label",1072,top+128,fr.overlap?"OVERLAP · m":"TO PERSON · m",20,"secondary","canvas");
+    if(fr.person){L.text(reg,"gap",1072,top+186,fr.gap,56,"primary","canvas",{bold:true,mono:true,d:{row:r.row}});}
+    else{L.text(reg,"gap_none",1072,top+178,"No person in the aisle",24,"secondary","canvas",{d:{row:r.row}});}}
+  L.text("b_events","ev_title",1376,244,"Events",24,"primary","canvas",{bold:true});
+  eventRows(L,"b_events",rs,f.rows,1376,256,44,8,true);
+}
+function results(L,f){
+  var rs=rowsOf("both"),V=D.results,wide=V.wide||rs.length<2,i,j,r,reg,x,y,cw,c,a,b,e,x0,x1,pts,vmax=0,c0=V.chart[0],c1=V.chart[1],X,Y;
+  L.text("r_caption","headline",48,154,V.head,56,"primary","canvas",{bold:true});
+  L.text("r_caption","explain",48,192,V.expl,24,"secondary","canvas");
+  for(i=0;i<rs.length;i++){r=rs[i];c=r.result;reg=(wide?"rw_card_":"r_card_")+i;x=R[reg][0];y=R[reg][1];cw=R[reg][2];
+    L.rect(reg,"card",x,y,cw,408,"surface","line",2,{rx:16,id:"card-"+i});
+    L.rect(reg,"card_rule",x+16,y,cw-32,6,c.token,"",0);
+    L.text(reg,"card_name",x+24,y+38,r.label,20,"secondary","surface");
+    L.text(reg,"verdict",x+24,y+114,c.word,72,c.token,"surface",{bold:true,d:{row:r.row}});
+    for(j=0;j<2;j++){var m=j===0?c.gap:c.speed,fx=x+24+j*284;
+      L.text(reg,"metric_label",fx,y+164,j===0?"MINIMUM GAP · m":"CONTACT SPEED · m/s",20,"secondary","surface");
+      if(m.value!==undefined){L.text(reg,"metric",fx,y+226,m.value,56,"primary","surface",{bold:true,mono:true,d:{row:r.row,which:j}});}
+      else{L.text(reg,"metric_text",fx,y+214,m.text,24,"primary","surface",{d:{row:r.row,which:j}});}}
+    /* the endpoint scene: both cards share one projection; no label in it */
+    a=x+24;b=x+264;
+    L.line(reg,"end_floor",a,y+376,b,y+376,"line",2,"");
+    x1=sxa(r.x[r.ticks],a,b);x0=sxa(r.x[r.ticks]-r.robot_um,a,b);
+    L.rect(reg,"end_robot",x0,y+336,x1-x0,40,"cyan","",0,{d:{row:r.row,front:x1}});
+    if(r.appear!==null){L.rect(reg,"end_person",sxa(r.person_um,a,b),y+316,8,60,"amber","",0,{d:{row:r.row}});}
+    for(j=0;j<c.rows.length;j++){L.text(reg,"card_row",x+288,y+292+36*j,c.rows[j],20,"secondary","surface");}}
+  if(!wide){reg="r_chart";x=R[reg][0];y=R[reg][1];
+    for(i=0;i<rs.length;i++){for(j=c0;j<=c1;j++){vmax=Math.max(vmax,Math.abs(rs[i].v[j]));}}
+    X=function(k){return 1368+(k-c0)*480/(c1-c0);};Y=function(v){return 552-(vmax?Math.abs(v)*240/vmax:0);};
+    L.rect(reg,"chart",x,y,592,408,"surface","line",2,{rx:16,id:"chart"});
+    L.text(reg,"chart_title",x+24,y+36,"Recorded speed · m/s",20,"primary","surface",{bold:true});
+    L.line(reg,"axis",1368,312,1368,552,"line",2,"");L.line(reg,"axis",1368,552,1848,552,"line",2,"");
+    L.text(reg,"axis_y",1356,319,m2(vmax),20,"secondary","surface",{anchor:"end",mono:true});
+    L.text(reg,"axis_y",1356,559,m2(0),20,"secondary","surface",{anchor:"end",mono:true});
+    L.text(reg,"axis_x",1368,584,"cycle "+c0,20,"secondary","surface");
+    L.text(reg,"axis_x",1848,584,"cycle "+c1,20,"secondary","surface",{anchor:"end"});
+    for(i=0;i<rs.length;i++){r=rs[i];pts=[];
+      for(j=c0;j<c1;j++){pts.push([X(j),Y(r.v[j])]);pts.push([X(j+1),Y(r.v[j])]);}
+      L.poly(reg,"speed_line",pts,"","primary",3,{open:true,dash:i===0?"":"10 6",d:{row:r.row}});
+      for(j=0;j<r.events.length;j++){e=r.events[j];
+        if((e.kind==="log_request"||e.kind==="k2_break"||e.kind==="slowing")&&e.tick>=c0&&e.tick<=c1){
+          sym(L,reg,e.kind,X(e.tick),Y(r.v[e.tick]));L[L.length-1].k="chart_mark";L[L.length-1].row=r.row;L[L.length-1].tick=e.tick;L[L.length-1].kind=e.kind;}}
+      L.line(reg,"key",x+24+i*200,y+358,x+72+i*200,y+358,"primary",3,i===0?"":"10 6");
+      L.text(reg,"key_text",x+84+i*200,y+365,r.name,20,"secondary","surface");}
+    sym(L,reg,"log_request",x+30,y+386);L.text(reg,"key_text",x+48,y+393,"Log request",20,"secondary","surface");
+    sym(L,reg,"k2_break",x+206,y+386);L.text(reg,"key_text",x+224,y+393,"Rule broken",20,"secondary","surface");
+    sym(L,reg,"slowing",x+386,y+386);L.text(reg,"key_text",x+404,y+393,"Braking begins",20,"secondary","surface");}
+}
+
+/* the kernel lane (spec section 4): true widths, five encodings, nothing right of the cut */
 function firstFrom(iv,p){var a=0,b=iv.length;while(a<b){var m=(a+b)>>1;if(iv[m][1]<=p){a=m+1;}else{b=m;}}return a;}
-function hatch(xa,xb,y,h){var o="",x,d;for(x=xa;x<xb;x+=10){d=Math.min(h,xb-x);
-  o+='<line x1="'+p1(x)+'" y1="'+(y+h)+'" x2="'+p1(x+d)+'" y2="'+p1(y+h-d)+'" stroke="var(--dim)" stroke-width="2"/>';}return o;}
-function lane(iv,cov,y,h,end,p0,zs,sim,row){
-  var o='<rect x="'+LW+'" y="'+y+'" width="'+(TW-LW)+'" height="'+h+'" fill="var(--bg)"/>',j,a,e,c,w,x;
-  var tag=' data-l="'+(sim?"s":"c")+'" data-row="'+row+'"';
-  function xw(p){return LW+(p-p0)*zs;}
-  if(Math.min(end,cov[0])>p0){o+='<g data-k="nocover"'+tag+' data-to="'+Math.min(end,cov[0])+'">'+hatch(xw(p0),xw(Math.min(end,cov[0])),y,h)+'</g>';}
-  if(end-Math.max(p0,cov[1])>=1/zs){o+='<g data-k="nocover"'+tag+' data-to="'+end+'">'+hatch(xw(Math.max(p0,cov[1])),xw(end),y,h)+'</g>';}
-  for(j=firstFrom(iv,p0);j<iv.length&&iv[j][0]<end;j++){a=Math.max(iv[j][0],p0);e=Math.min(iv[j][1],end);c=iv[j][2];w=(e-a)*zs;x=xw(a);
-    if(c===2){if(!sim){o+='<rect data-c="2" x="'+p1(x)+'" y="'+(y+h/2-3)+'" width="'+p1(w)+'" height="6" fill="none" stroke="var(--line)" stroke-width="2"/>';}}
-    else if(c===3){if(!sim){o+='<rect data-c="3" x="'+p1(x)+'" y="'+(y+h/4)+'" width="'+p1(Math.max(w,1))+'" height="'+(h/2)+'" fill="var(--dim)"/>';}}
-    else{o+='<rect data-k="iv"'+tag+' data-c="'+c+'" data-from="'+iv[j][0]+'" data-to="'+e+'" x="'+p1(x)+'" y="'+y+'" width="'+p1(Math.max(w,2))+'" height="'+h+'" fill="'+(sim?"var(--dim)":(c===1?"var(--fail)":"var(--run)"))+'"/>';}}
-  return o;
+function hatch(L,xa,xb,y,h){var x,s,e;for(x=xa-h;x<xb;x+=12){s=Math.max(x,xa);e=Math.min(x+h,xb);
+  if(e>s){L.line("trace","hatch",s,y+h-(s-x),e,y+h-(e-x),"line",2,"");}}}
+function lane(L,r,y,h,p0,pe,zs,cut,whole,inlane){
+  var K=r.kernel,end=whole?pe:Math.min(cut,pe),iv,cov,j,a,e,c,b,cx,w,X=function(p){return 288+(p-p0)*zs;};
+  L.rect("trace","bed",288,y,1560,h,"canvas","",0,{id:"bed-"+r.row});
+  if(!K.ok){L.text("trace","nolane",300,y+h/2+7,"INCONCLUSIVE: the kernel trace of this row is not shown. See the evidence panel.",20,"amber","canvas",{d:{row:r.row}});return;}
+  iv=K.lanes.control;cov=K.cover.control;
+  if(Math.min(end,cov[0])>p0){hatch(L,X(p0),X(Math.min(end,cov[0])),y,h);L[L.length-1].nocover=Math.min(end,cov[0]);L[L.length-1].row=r.row;}
+  if((end-Math.max(p0,cov[1]))*zs>=1){hatch(L,X(Math.max(p0,cov[1])),X(end),y,h);}
+  for(j=firstFrom(iv,p0);j<iv.length&&iv[j][0]<end;j++){a=Math.max(iv[j][0],p0);e=Math.min(iv[j][1],end);c=iv[j][2];
+    if(c===2){L.line("trace","iv",X(a),y+h/2,X(e),y+h/2,"line",3,"",{c:2,row:r.row,from:iv[j][0],to:e});}
+    else if(c===3){L.rect("trace","iv",X(a),y+h/3,(e-a)*zs,h/3,"amber","",0,{d:{c:3,row:r.row,from:iv[j][0],to:e}});}
+    else{L.rect("trace","iv",X(a),y,(e-a)*zs,h,c===1?"coral":"cyan","",0,{d:{c:c,row:r.row,from:iv[j][0],to:e}});
+      if(c===1){for(b=Math.ceil(a/1000)*1000;b<e;b+=1000){if(b>a){L.line("trace","wait_tick",X(b),y,X(b),y+h,"canvas",2,"");}}}}}
+  if(!whole){cx=X(end);
+    if(cut<pe){L.line("trace","cursor",cx,y,cx,y+h,"primary",2,"",{row:r.row,cx:cx});
+      L.poly("trace","cursor_top",inlane?[[cx-5,y],[cx+5,y],[cx,y+6]]:[[cx-5,y-4],[cx+5,y-4],[cx,y+2]],"primary","",0);
+      w=est("Not yet replayed",20,false,false);
+      if(1848-cx>w+40){L.text("trace","future",cx+20,y+h/2+7,"Not yet replayed",20,"secondary","canvas",{d:{row:r.row}});}}}
 }
-function trace(f){
-  var rs=rowsOf(f.mode),n=rs.length,L=n>1?{ov:10,lv:21,lane:28,sim:8,br:28}:{ov:16,lv:30,lane:100,sim:18,br:34};
-  var t0=f.win[0],t1=f.win[1],p0=t0*1000,pe=t1*1000,zs=(TW-LW)/(pe-p0),H=n*24+n*(3*L.lv+L.lane+2+L.sim+L.br)+26;
-  var o='<svg width="'+TW+'" height="'+H+'" viewBox="0 0 '+TW+' '+H+'">',y=0,i,j,r,fr,os,end,x,xa,xb,w,q,ly,g;
-  function xw(p){return LW+(p-p0)*zs;}
-  for(i=0;i<n;i++){r=rs[i];fr=f.rows[i];os=(TW-LW)/((r.ticks+1)*1000);
-    o+='<text class="dim" x="14" y="'+(y+19)+'">'+(n>1?esc(r.row)+" whole run":"Whole run")+'</text>';
-    o+='<rect x="'+LW+'" y="'+(y+12-L.ov/2)+'" width="'+(TW-LW)+'" height="'+L.ov+'" fill="var(--bg)"/>';
-    o+='<rect data-k="ovfill" x="'+LW+'" y="'+(y+12-L.ov/2)+'" width="'+p1(fr.cut*os)+'" height="'+L.ov+'" fill="var(--line)"/>';
-    for(j=0;j<fr.waits.length;j++){q=fr.waits[j];
-      o+='<rect data-k="ovwait" x="'+p1(LW+q.from*os)+'" y="'+(y+12-L.ov/2)+'" width="'+p1(Math.max((q.to-q.from)*os,2))+'" height="'+L.ov+'" fill="var(--fail)"/>';}
-    o+='<rect x="'+p1(LW+p0*os)+'" y="'+(y+12-L.ov/2-2)+'" width="'+p1(Math.min(pe,(r.ticks+1)*1000)*os-p0*os)+'" height="'+(L.ov+4)+'" fill="none" stroke="var(--ink)" stroke-width="2"/>';
-    y+=24;}
-  for(i=0;i<n;i++){r=rs[i];fr=f.rows[i];ly=y+3*L.lv;end=Math.min(fr.cut,pe);
-    o+='<text x="14" y="'+(ly+L.lane/2+7)+'">'+(n>1?esc(r.label):"Controller")+'</text>';
-    if(!r.kernel.ok){o+='<text class="amber" x="'+(LW+8)+'" y="'+(ly+L.lane/2+7)+'">INCONCLUSIVE: the kernel trace of this row is not shown. '+esc(r.kernel.reason)+'</text>';}
-    else{
-      if(n===1){o+='<text class="dim" x="14" y="'+(ly+L.lane+2+L.sim/2+7)+'">simd (simulator)</text>';}
-      o+=lane(r.kernel.lanes.control,r.kernel.cover.control,ly,L.lane,end,p0,zs,false,r.row);
-      o+=lane(r.kernel.lanes.simd,r.kernel.cover.simd,ly+L.lane+2,L.sim,end,p0,zs,true,r.row);
-      for(j=0;j<fr.waits.length;j++){q=fr.waits[j];xa=Math.max(q.from,p0);xb=Math.min(q.to,pe);if(xb<=xa){continue;}
-        w=Math.max((xb-xa)*zs,2);
-        o+='<rect data-k="wait" data-row="'+r.row+'" data-from="'+q.from+'" data-to="'+q.to+'" x="'+p1(xw(xa))+'" y="'+ly+'" width="'+p1(w)+'" height="'+L.lane+'" fill="var(--fail)"/>';
-        if(w>250){o+='<text class="onred" x="'+p1(xw(xa)+8)+'" y="'+(ly+L.lane/2+7)+'">waiting for log reply</text>';}
-        if(q.done){g=ly+L.lane+2+L.sim+3;
-          o+='<path d="M'+p1(xw(xa))+' '+g+'v5H'+p1(xw(xb))+'v-5" stroke="var(--ink)" stroke-width="2" fill="none"/>';
-          o+='<text data-k="bracket" data-row="'+r.row+'" text-anchor="middle" x="'+p1(Math.max(LW+170,Math.min(TW-170,(xw(xa)+xw(xb))/2)))+'" y="'+(g+25)+'">'+esc(q.label)+'</text>';}}}
-    for(j=0;j<fr.flags.length;j++){q=fr.flags[j];if(q.tick<t0||q.tick>=t1){continue;}x=xw(q.tick*1000);g=y+q.level*L.lv+L.lv-4;
-      o+='<line x1="'+p1(x)+'" y1="'+(g-14)+'" x2="'+p1(x)+'" y2="'+ly+'" stroke="'+(q.checker?"var(--fail)":"var(--ink)")+'" stroke-width="2"/>';
-      o+='<text data-k="flag" data-row="'+r.row+'" data-tick="'+q.tick+'"'+(q.checker?' class="red"':'')+(x+q.label.length*11+12>TW?' text-anchor="end" x="'+p1(x-6)+'"':' x="'+p1(x+6)+'"')+' y="'+g+'">'+esc(q.label)+'</text>';}
-    y=ly+L.lane+2+L.sim+L.br;}
-  x=Math.min(xw(Math.min(f.rows[0].cut,pe)),TW-1);
-  o+='<line data-k="playhead" data-x="'+p1(x)+'" x1="'+p1(x)+'" y1="'+(n*24)+'" x2="'+p1(x)+'" y2="'+y+'" stroke="var(--ink)" stroke-width="2"/>';
-  o+='<text class="dim" x="14" y="'+(y+21)+'">tick</text>';
-  for(g=t0;g<=t1;g+=5){x=xw(g*1000);
-    o+='<line x1="'+p1(x)+'" y1="'+y+'" x2="'+p1(x)+'" y2="'+(y+7)+'" stroke="var(--dim)" stroke-width="2"/>';
-    if(g<t1&&g<=rs[0].ticks){o+='<text class="dim" x="'+p1(x+5)+'" y="'+(y+21)+'">'+g+'</text>';}}
+function flags(L,r,fr,tracks,laneTop,p0,pe,zs,whole){
+  var fl=[],placed=[],order=[],i,j,e,x,w,t,ok,p,cur=null,has={},X=function(p){return 288+(p-p0)*zs;};
+  for(i=0;i<r.events.length;i++){e=r.events[i];
+    if(e.flag&&(whole||e.tick<=fr.tick)&&e.tick*1000>=p0&&e.tick*1000<pe){fl.push(e);if(!whole){cur=e.id;}}}
+  /* which labels win when they collide: the current event, then the checker's, then braking and contact, then time order */
+  function rank(e){return e.id===cur?0:(e.checker?1:(e.kind==="slowing"||e.kind==="contact"?2:3));}
+  for(j=0;j<4;j++){for(i=0;i<fl.length;i++){if(rank(fl[i])===j){order.push(fl[i]);}}}
+  /* a plate starts 10 px left of its event; plates on a track keep 12 px apart; no stem may pass a plate */
+  for(i=0;i<order.length;i++){e=order[i];x=X(e.tick*1000)-10;w=36+est(e.flag,20,false,false);
+    if(x+w>1848){continue;}
+    for(t=0;t<tracks.length;t++){ok=true;
+      for(j=0;j<placed.length;j++){p=placed[j];
+        if(p.t===t&&x<p.x+p.w+12&&p.x<x+w+12){ok=false;}
+        if(p.t>t&&x+10>p.x-8&&x+10<p.x+p.w+8){ok=false;}
+        if(p.t<t&&p.x+10>x-8&&p.x+10<x+w+8){ok=false;}}
+      if(ok){placed.push({e:e,t:t,x:x,w:w});has[e.id]=1;break;}}}
+  for(i=0;i<fl.length;i++){e=fl[i];x=X(e.tick*1000);
+    if(!has[e.id]){L.line("trace","flag_tick",x,laneTop-4,x,laneTop,KCOL[e.kind],2,"",{row:r.row,tick:e.tick,id:e.id});}}
+  for(i=0;i<placed.length;i++){p=placed[i];e=p.e;t=tracks[p.t];
+    L.rect("trace","flag_plate",p.x,t,p.w,24,"surface","",0,{id:"fp-"+e.id,d:{row:r.row,tick:e.tick,track:p.t}});
+    sym(L,"trace",e.kind,p.x+10,t+12);
+    L.text("trace","flag",p.x+28,t+19,e.flag,20,e.checker||e.kind==="contact"?"coral":"primary","surface",{own:"fp-"+e.id,d:{row:r.row,tick:e.tick,id:e.id}});
+    L.line("trace","flag_stem",p.x+10,t+24,p.x+10,laneTop,KCOL[e.kind],2,"",{row:r.row,tick:e.tick});}
+}
+function tracePanel(L,f){
+  var whole=f.view==="results",rs=rowsOf(whole||f.mode==="both"?"both":f.mode),two=rs.length>1,p0=f.win[0]*1000,pe=f.win[1]*1000,zs=1560/(pe-p0),i,g,x,ly,
+    slots=[72,320,744,1040,1312],names=["Running","Waiting for log reply","Sleeping","Brief waits","No trace coverage"],y=two?736:732;
+  L.rect("trace","panel",48,680,1824,272,"surface","line",2,{rx:16,id:"panel-trace"});
+  L.text("trace","t_title",72,722,"QNX kernel trace",28,"primary","surface",{bold:true});
+  L.text("trace","t_expl",432,720,"What the controller was doing · "+(rs[0].tick_ns/1000000)+" ms per cycle"+(whole?" · cycles "+f.win[0]+" to "+f.win[1]:""),24,"secondary","surface");
+  for(i=0;i<5;i++){x=slots[i];
+    if(i===0){L.rect("trace","key",x,y+6,24,16,"cyan","",0);}
+    else if(i===1){L.rect("trace","key",x,y+6,24,16,"coral","",0);L.line("trace","key",x+12,y+6,x+12,y+22,"canvas",2,"");}
+    else if(i===2){L.line("trace","key",x,y+14,x+24,y+14,"line",3,"");}
+    else if(i===3){L.rect("trace","key",x,y+11,24,7,"amber","",0);}
+    else{L.rect("trace","key",x,y+6,24,16,"canvas","line",2);L.line("trace","key",x+4,y+20,x+18,y+8,"line",2,"");}
+    L.text("trace","legend",x+36,y+21,names[i],20,"secondary","surface");}
+  if(!two){
+    L.text("trace","lane_label",72,855,"Controller",20,"primary","surface");
+    lane(L,rs[0],824,48,p0,pe,zs,f.rows[0].cut,whole,false);
+    flags(L,rs[0],f.rows[0],[760,788],824,p0,pe,zs,whole);
+    for(g=f.win[0];g<=f.win[1];g+=5){x=288+(g-f.win[0])*1000*zs;
+      L.line("trace","axis_tick",x,872,x,876,"line",2,"");
+      L.text("trace","axis",x,900,g,20,"secondary","surface",{anchor:g===f.win[0]?"start":(g===f.win[1]?"end":"middle")});}
+    L.text("trace","axis_name",72,900,"Cycle",20,"secondary","surface");
+    L.text("trace","reply_blocked",72,928,D.reply_blocked,20,"secondary","surface");}
+  else{
+    /* two lanes of 36 px at y=802 and y=884 (the spec: 40 px at 808 and 888), so that the flag labels above each
+       lane and the axis labels below keep 8 px from the lanes; the cursor's triangle sits inside the lane */
+    for(i=0;i<2;i++){ly=i===0?802:884;
+      L.text("trace","lane_label",72,ly+25,rs[i].name,20,"primary","surface");
+      lane(L,rs[i],ly,36,p0,pe,zs,f.rows[i].cut,whole,true);
+      flags(L,rs[i],f.rows[i],[i===0?766:848],ly,p0,pe,zs,whole);}
+    /* the spec puts this axis in the bottom 24 px of the panel: its labels sit beside the panel's own border */
+    for(g=f.win[0];g<=f.win[1];g+=5){x=288+(g-f.win[0])*1000*zs;
+      L.text("trace","axis",x,946,g,20,"secondary","surface",{anchor:g===f.win[0]?"start":(g===f.win[1]?"end":"middle"),own:"panel-trace"});}
+    L.text("trace","axis_name",72,946,"Cycle",20,"secondary","surface",{own:"panel-trace"});}
+}
+function controls(L,f){
+  var rs=rowsOf(f.view==="results"?"both":f.mode),xs=function(t){return 612+640*t/END;},m=[],i,j,e,x,a,vw;
+  L.line("controls","scrub_line",612,1000,1252,1000,"line",6,"");
+  if(f.view!=="results"){
+    L.line("controls","scrub_played",612,1000,xs(f.tick),1000,"cyan",6,"");
+    for(i=0;i<rs.length;i++){for(j=0;j<f.rows[i].events.length;j++){e=rs[i].events[f.rows[i].events[j]];if(e.flag){m.push({x:xs(e.tick),e:e});}}}
+    m.sort(function(p,q){return p.x-q.x;});
+    for(i=0;i<m.length;i=j){j=i+1;while(j<m.length&&m[j].x-m[j-1].x<4){j++;}
+      if(j-i>1){L.rect("controls","scrub_cluster",m[i].x-3,988,m[j-1].x-m[i].x+6,24,"","line",2,{d:{n:j-i,from:m[i].e.tick,to:m[j-1].e.tick}});}
+      else{L.line("controls","scrub_mark",m[i].x,990,m[i].x,1010,KCOL[m[i].e.kind],3,"",{tick:m[i].e.tick});}}
+    L.circ("controls","scrub_thumb",xs(f.tick),1000,12,"primary","",0);
+    L.text("controls","clock_cycle",1288,990,f.clock_cycle,20,"secondary","canvas");
+    if(S.demo){L.text("controls","demo_label",1288,1018,"Demo sequence",20,"cyan","canvas");}
+    vw=est(f.clock_sec,56,true,true);
+    L.text("controls","clock_sec",1496,1018,f.clock_sec,56,"primary","canvas",{bold:true,mono:true});
+    L.text("controls","clock_unit",1496+vw+12,1018,"s simulated",20,"secondary","canvas");}
+  else{L.text("controls","clock_cycle",1288,1006,"Run endpoints",20,"secondary","canvas");}
+}
+function titleCard(L,text){
+  L.rect("upper","card",48,104,1824,552,"surface","line",2,{rx:16,id:"title-card"});
+  L.text("upper","card_label",96,300,"TITLE CARD",20,"secondary","surface");
+  L.text("upper","card_text",96,390,text,56,"primary","surface",{bold:true});
+}
+function items(view,mode,k,card){
+  var L=list(),f=frame(view,mode,k);
+  header(L);
+  if(card){titleCard(L,card);}
+  else if(view==="results"){results(L,f);}
+  else if(mode==="both"&&D.rows.length>1){both(L,f);}
+  else{single(L,f);}
+  tracePanel(L,f);
+  controls(L,f);
+  L.text("footer","footer",48,1060,D.footer,20,"secondary","canvas");
+  return L;
+}
+function C(c){return c?"var(--"+c+")":"none";}
+function n(v){return Math.round(v*100)/100;}
+function svg(L){
+  var o='<svg width="1920" height="1080" viewBox="0 0 1920 1080">',i,j,it,p;
+  for(i=0;i<L.length;i++){it=L[i];
+    if(it.t==="rect"){o+='<rect x="'+n(it.x)+'" y="'+n(it.y)+'" width="'+n(Math.max(it.w,0))+'" height="'+n(it.h)+'" fill="'+C(it.fill)+'"'+(it.stroke?' stroke="'+C(it.stroke)+'" stroke-width="'+it.sw+'"':'')+(it.rx?' rx="'+it.rx+'"':'')+'/>';}
+    else if(it.t==="line"){o+='<line x1="'+n(it.x1)+'" y1="'+n(it.y1)+'" x2="'+n(it.x2)+'" y2="'+n(it.y2)+'" stroke="'+C(it.col)+'" stroke-width="'+it.sw+'"'+(it.dash?' stroke-dasharray="'+it.dash+'"':'')+'/>';}
+    else if(it.t==="poly"){p="";for(j=0;j<it.pts.length;j++){p+=(j?" ":"")+n(it.pts[j][0])+","+n(it.pts[j][1]);}
+      o+='<'+(it.open?"polyline":"polygon")+' points="'+p+'" fill="'+C(it.fill)+'"'+(it.op?' fill-opacity="'+it.op+'"':'')+(it.stroke?' stroke="'+C(it.stroke)+'" stroke-width="'+it.sw+'"':'')+(it.dash?' stroke-dasharray="'+it.dash+'"':'')+'/>';}
+    else if(it.t==="circ"){o+='<circle cx="'+n(it.cx)+'" cy="'+n(it.cy)+'" r="'+it.r+'" fill="'+C(it.fill)+'"/>';}
+    else{o+='<text x="'+n(it.x)+'" y="'+n(it.y)+'" class="s'+it.size+(it.bold?" b":"")+(it.mono?" m":"")+'" fill="'+C(it.col)+'"'+(it.anchor!=="start"?' text-anchor="'+it.anchor+'"':'')+'>'+esc(it.s)+'</text>';}}
   return o+'</svg>';
-}
-function scrub(f){
-  var r=rowsOf(f.mode)[0],o='<svg width="'+SW+'" height="84" viewBox="0 0 '+SW+' 84">',i,x,q;
-  function xs(t){return 12+(SW-24)*t/r.ticks;}
-  o+='<line x1="12" y1="58" x2="'+(SW-12)+'" y2="58" stroke="var(--line)" stroke-width="6"/>';
-  o+='<line x1="12" y1="58" x2="'+p1(xs(f.tick))+'" y2="58" stroke="var(--dim)" stroke-width="6"/>';
-  for(i=0;i<f.marks.length;i++){x=xs(f.marks[i]);
-    o+='<line data-k="mark" data-tick="'+f.marks[i]+'" x1="'+p1(x)+'" y1="46" x2="'+p1(x)+'" y2="70" stroke="var(--ink)" stroke-width="2"/>';}
-  for(i=0;i<f.faults.length;i++){q=f.faults[i];x=xs(q.tick);
-    o+='<line x1="'+p1(x)+'" y1="28" x2="'+p1(x)+'" y2="70" stroke="var(--person)" stroke-width="3"/>';
-    o+='<text data-k="fault" data-tick="'+q.tick+'" class="dim"'+(x>SW/2?' text-anchor="end" x="'+p1(x-6)+'"':' x="'+p1(x+6)+'"')+' y="22">'+esc(q.label)+'</text>';}
-  o+='<circle cx="'+p1(xs(f.tick))+'" cy="58" r="11" fill="var(--ink)"/>';
-  return o+'</svg>';
-}
-function band(f){
-  var h="",i;
-  if(f.final){return "";}
-  if(f.mode==="both"){
-    if(f.compare.length){h+='<div class="cmp">'+esc(f.compare[0])+'</div>';}
-    for(i=1;i<f.compare.length;i++){h+='<div class="cmp2">'+esc(f.compare[i])+'</div>';}
-    return h;}
-  return '<span class="chip">'+esc(rowOf(f.rows[0].row).label)+'</span><span class="ftext'+(f.rows[0].event_checker?" red":"")+'">'+esc(f.rows[0].event)+'</span>';
-}
-function strips(f){
-  var h="",i,j,r,p;
-  if(!f.final){return "";}
-  h+='<div class="frow"><span class="cap">Whole-run result</span><span class="closing">'+esc(f.closing)+'</span></div><div class="strips">';
-  for(i=0;i<f.rows.length;i++){r=rowOf(f.rows[i].row);
-    h+='<div class="strip '+r.result.word+'" data-text="'+esc(r.result.text)+'"><span class="chip">'+esc(r.label)+'</span><span class="sword">'+r.result.word+'</span><span class="stext">·</span>';
-    for(j=0;j<r.result.parts.length;j++){p=r.result.parts[j];h+='<span class="'+(p[0]==="n"?"snum":"stext")+'">'+esc(p[1])+'</span>';}
-    h+='</div>';}
-  return h+'</div>';
 }
 function el(id){return document.getElementById(id);}
-function build(){
-  var rs=rowsOf(S.mode),h="",i,r;
-  for(i=0;i<rs.length;i++){r=rs[i];
-    h+='<div class="lane" data-row="'+r.row+'"><div class="lhead"><span class="chip">'+esc(r.label)+'</span><span class="ltext" id="lev-'+r.row+'"></span></div>';
-    h+='<div class="scene" id="scene-'+r.row+'"></div><div class="reads"><div class="read"><div class="key" id="spd-'+r.row+'"></div><div class="cap">speed</div></div>';
-    h+='<div class="read"><div class="key" id="gap-'+r.row+'"></div><div class="cap">to the person</div></div></div></div>';}
-  el("replay").innerHTML=h;
-  el("scrub").max=rs[0].ticks;
-  draw();
-}
-function render(f){
-  var rs=rowsOf(f.mode),both=rs.length>1,i,r,fr,h="";
-  for(i=0;i<rs.length;i++){r=rs[i];fr=f.rows[i];
-    el("scene-"+r.row).innerHTML=scene(r,fr,both?123:284);
-    el("lev-"+r.row).textContent=both?fr.event:"";
-    el("lev-"+r.row).className="ltext"+(both&&fr.event_checker?" red":"");
-    el("spd-"+r.row).textContent=fr.speed;
-    el("gap-"+r.row).textContent=fr.gap;
-    el("gap-"+r.row).className="key"+(fr.contact?" red":"");}
-  el("finding").innerHTML=band(f);
-  el("final").innerHTML=strips(f);
-  el("final").className="fade"+(f.final?" on":"");
-  el("tsvg").innerHTML=trace(f);
-  el("scrubsvg").innerHTML=scrub(f);
-  el("scrub").value=f.tick;
-  el("ctick").textContent=f.clock_tick;
-  el("csec").textContent=f.clock_sec;
-  for(i=0;i<D.rows.length;i++){h+='<button data-mode="'+D.rows[i].row+'"'+(S.mode===D.rows[i].row?' class="on"':'')+'>'+esc(D.rows[i].label)+'</button>';}
-  if(D.rows.length>1){h+='<button data-mode="both"'+(S.mode==="both"?' class="on"':'')+'>BOTH</button>';}
-  el("modes").innerHTML=h;h="";
-  for(i=0;i<D.speeds.length;i++){h+='<button data-speed="'+i+'"'+((S.play?S.pace===D.speeds[i].label:S.speed===i)?' class="on"':'')+'>'+esc(D.speeds[i].label)+'</button>';}
-  el("speeds").innerHTML=h;
-  el("pace").textContent=S.play?(S.demo?"demo · ":"")+S.pace:"paused";
-  el("play").textContent=S.play?"Pause":"Play";
-  el("ev").className="fade"+(S.ev?" on":"");
-}
+function viewName(){return S.view==="results"?"results":(S.mode==="both"&&D.rows.length>1?"both":"single");}
 function draw(){
-  render(frame(S.mode,S.tick));
-  try{history.replaceState(null,"","#row="+S.mode+"&tick="+S.tick);}catch(e){}
+  var v=viewName(),i;
+  el("draw").innerHTML=svg(items(v,S.mode,S.tick,S.card));
+  el("stage").className="v-"+v+(S.ev?" ev":"")+(S.card?" card":"");
+  for(i=0;i<D.rows.length;i++){el("tab-"+i).className=v!=="results"&&S.mode===D.rows[i].row?"on":"";}
+  if(D.rows.length>1){el("tab-both").className=v==="both"?"on":"";}
+  for(i=0;i<D.speeds.length;i++){el("sp-"+i).className=(S.play?S.pace===D.speeds[i].label:S.speed===i)?"on":"";}
+  el("play").innerHTML=S.play?"Pause":(S.fresh?"Replay<br>from start":"Play");
+  el("play").className=!S.play&&S.fresh?"two":"";
+  el("scrub").value=S.tick;
+  try{history.replaceState(null,"","#row="+S.mode+"&cycle="+S.tick+(v==="results"?"&view=results":""));}catch(e){}
 }
-function halt(){S.play=false;S.demo=false;S.steps=null;S.t0=null;S.pace="";}
-function setTick(k){halt();S.tick=Math.max(0,Math.min(k,rowsOf(S.mode)[0].ticks));draw();}
-function setMode(m){halt();S.mode=m;S.tick=Math.max(0,Math.min(S.tick,rowsOf(m)[0].ticks));build();}
+function halt(){S.play=false;S.demo=false;S.steps=null;S.t0=null;S.pace="";S.card="";}
+function setTick(k){halt();S.fresh=false;if(S.view==="results"){S.view="replay";if(D.rows.length>1){S.mode="both";}}
+  S.tick=Math.max(0,Math.min(k,END));draw();}
+function setMode(m){halt();S.fresh=false;S.view="replay";S.mode=m;draw();}
 function jump(){var r=rowsOf(S.mode)[0];if(r.jump!==null){setTick(r.jump);}}
 function run(steps,demo){
   var id=++S.gen;
@@ -722,36 +1027,47 @@ function run(steps,demo){
     if(!S.play||S.gen!==id){return;}
     if(S.t0===null){S.t0=ts;}
     var ms=ts-S.t0,done=ms>=total(S.steps);
-    S.tick=tickAt(S.steps,ms);S.pace=paceAt(S.steps,ms);
-    if(done){halt();}
+    S.tick=tickAt(S.steps,ms);S.pace=paceAt(S.steps,ms);S.card=cardAt(S.steps,ms);
+    if(done){halt();S.view="results";}
     draw();
     if(!done){window.requestAnimationFrame(loop);}
   }
-  S.steps=steps;S.t0=null;S.play=true;S.demo=demo;S.pace=steps[0].label;draw();window.requestAnimationFrame(loop);
+  S.steps=steps;S.t0=null;S.play=true;S.demo=demo;S.pace=steps[0].label;S.card=steps[0].card||"";S.view="replay";draw();window.requestAnimationFrame(loop);
 }
 function play(){
-  var end=rowsOf(S.mode)[0].ticks,sp=D.speeds[S.speed];
-  if(S.tick>=end){S.tick=0;}
-  run([{from:S.tick,to:end,ms:sp.ms,label:sp.label}],false);
+  var sp=D.speeds[S.speed];
+  if(S.fresh||S.view==="results"||S.tick>=END){S.tick=0;}
+  S.fresh=false;
+  run([{from:S.tick,to:END,ms:sp.ms,label:sp.label}],false);
 }
 function toggle(){if(S.play){halt();draw();}else{play();}}
-function setSpeed(i){S.speed=i;if(S.play){halt();play();}else{draw();}}
-function demo(){halt();S.mode=D.demo.row;S.tick=0;build();run(D.demo.steps,true);}
-function evidence(on){S.ev=on;el("ev").className="fade"+(S.ev?" on":"");}
+function setSpeed(i){S.speed=i;if(S.play&&!S.demo){halt();play();}else{draw();}}
+function demo(){halt();S.fresh=false;S.mode=D.demo.row;S.tick=0;run(D.demo.steps,true);}
+function evidence(on){S.ev=on;draw();}
+function showResults(){halt();S.fresh=false;S.ev=false;S.view="results";draw();}
 function fit(){var s=Math.min(window.innerWidth/1920,window.innerHeight/1080),st=el("stage");
   st.style.transform="scale("+s+")";
   st.style.left=Math.max(0,(window.innerWidth-1920*s)/2)+"px";st.style.top=Math.max(0,(window.innerHeight-1080*s)/2)+"px";}
 function start(){
   var i,kv,hsh;
-  el("modes").addEventListener("click",function(e){var m=e.target.getAttribute&&e.target.getAttribute("data-mode");if(m){setMode(m);}});
-  el("speeds").addEventListener("click",function(e){var m=e.target.getAttribute&&e.target.getAttribute("data-speed");if(m!==null&&m!==undefined){setSpeed(parseInt(m,10));}});
+  function tab(i){el("tab-"+i).addEventListener("click",function(){setMode(D.rows[i].row);});}
+  function sp(i){el("sp-"+i).addEventListener("click",function(){setSpeed(i);});}
+  for(i=0;i<D.rows.length;i++){tab(i);}
+  if(D.rows.length>1){el("tab-both").addEventListener("click",function(){setMode("both");});}
+  for(i=0;i<D.speeds.length;i++){sp(i);}
   el("scrub").addEventListener("input",function(e){setTick(parseInt(e.target.value,10));});
   el("play").addEventListener("click",toggle);
+  el("allev").addEventListener("click",function(){evidence(true);});
+  el("evbtn").addEventListener("click",function(){evidence(!S.ev);});
   el("close").addEventListener("click",function(){evidence(false);});
+  el("results").addEventListener("click",showResults);
   document.addEventListener("keydown",function(e){
+    var step=e.shiftKey?10:1;
     if(e.key===" "){e.preventDefault();toggle();}
-    else if(e.key==="ArrowRight"){setTick(S.tick+1);}
-    else if(e.key==="ArrowLeft"){setTick(S.tick-1);}
+    else if(e.key==="ArrowRight"){setTick(S.tick+step);}
+    else if(e.key==="ArrowLeft"){setTick(S.tick-step);}
+    else if(e.key==="Home"){setTick(0);}
+    else if(e.key==="End"){setTick(END);}
     else if(e.key==="f"||e.key==="F"){jump();}
     else if(e.key==="d"||e.key==="D"){demo();}
     else if(e.key==="e"||e.key==="E"){evidence(!S.ev);}
@@ -759,13 +1075,13 @@ function start(){
     else{for(i=0;i<D.rows.length;i++){if(e.key===D.rows[i].row.slice(-1)){setMode(D.rows[i].row);}}}});
   hsh=(window.location.hash||"").replace(/^#/,"").split("&");
   for(i=0;i<hsh.length;i++){kv=hsh[i].split("=");
-    if(kv[0]==="row"&&(kv[1]==="both"?D.rows.length>1:rowOf(kv[1]).row===kv[1])){S.mode=kv[1];}
-    if(kv[0]==="tick"&&/^[0-9]+$/.test(kv[1])){S.tick=parseInt(kv[1],10);}}
-  S.tick=Math.max(0,Math.min(S.tick,rowsOf(S.mode)[0].ticks));
-  window.addEventListener("resize",fit);fit();build();
+    if(kv[0]==="row"&&(kv[1]==="both"?D.rows.length>1:rowOf(kv[1]).row===kv[1])){S.mode=kv[1];S.fresh=false;}
+    if(kv[0]==="cycle"&&/^[0-9]+$/.test(kv[1])){S.tick=Math.min(parseInt(kv[1],10),END);S.fresh=false;}
+    if(kv[0]==="view"&&kv[1]==="results"){S.view="results";S.fresh=false;}}
+  window.addEventListener("resize",fit);fit();draw();
 }
-window.HERO={state:S,frame:frame,render:render,tickAt:tickAt,paceAt:paceAt,total:total,setTick:setTick,setMode:setMode,
-  setSpeed:setSpeed,jump:jump,demo:demo,toggle:toggle,evidence:evidence,rowOf:rowOf,geom:{AW:AW,TW:TW,LW:LW,SW:SW,WIN:WIN}};
+window.HERO={state:S,items:items,frame:frame,est:est,tickAt:tickAt,paceAt:paceAt,cardAt:cardAt,total:total,setTick:setTick,
+  setMode:setMode,setSpeed:setSpeed,jump:jump,demo:demo,toggle:toggle,evidence:evidence,showResults:showResults,rowOf:rowOf};
 start();
 })();
 """
@@ -776,119 +1092,123 @@ def esc(text):
 
 
 def evidence_html(data):
-    """The evidence panel (R68, R70 Q10, R78 item 6), hidden until E: the whole-run record. The checker's verdicts
-    and chain, the sources with their hashes, the assumption list, and the rules by which the page draws."""
+    """The evidence panel (R68, R70 Q10, R78 item 6, spec section 4): the whole-run record. The checker's verdicts
+    and chain in its own words, every event with its id, cycle and source, the sources with their hashes, the
+    assumption list, and the rules by which the page draws."""
     s = data["sources"]
-    out = ['<button id="close">Close (E)</button><h2>Evidence: the whole-run record</h2>',
-           "<p>This panel holds the whole run at any tick. The main view draws only what was recorded up to the end "
-           "of the displayed tick; a finding appears from its own tick on.</p>",
+    ms = data["speeds"][0]["ms"]
+    out = ['<button id="close">Close · E</button><button id="results">Results</button>'
+           "<h2>Evidence: the whole-run record</h2>",
+           "<p>This panel holds the whole runs at any cycle. The replay draws only what was recorded up to the end "
+           "of the displayed cycle; a finding appears from its own cycle on.</p>",
+           "<p>Words: one cycle = one %d ms simd tick. Cycle 0 is the run's first tick; the large number in the "
+           "controls is the cycle number times %d ms, in simulated seconds. The checker's own sentences below say "
+           "tick for a cycle.</p>" % (ms, ms),
            "<h2>Sources</h2>",
            "<p>Plant trace recorded by simd: run <b>%s</b>, serial.log sha256 <code>%s</code>, deploy manifest sha256 "
            "<code>%s</code>.</p>" % (esc(data["run"]), s["serial_log"], s["manifest"]),
            "<p>Verdict by the checker%s, from its JSON reports of this run. The page computes no verdict; the word "
-           "on a row's whole-run strip is the worst of the checker's rule verdicts for it.</p>" % (
+           "on a Results card is the worst of the checker's rule verdicts for that run.</p>" % (
                ", " + esc(data["checker"]) if data["checker"] else ""),
            "<p>Kernel events recorded by QNX tracelogger, decoded by QNX traceprinter (sha256 <code>%s</code>), aligned "
            "to simd's ticks by host/ktrace.py. A wait on the log is shown only where the kernel trace and simd's "
-           "own LOG lines agree.</p>" % s["traceprinter"]]
+           "own LOG lines agree.</p>" % s["traceprinter"],
+           "<p>%s QEMU: <code>%s</code>; QNX SDP as the owner read it: <code>%s</code>.</p>" % (
+               esc(data["footer"]) + ".", esc(s["qemu"]), esc(s["sdp"]))]
     for r in data["rows"]:
         k = r["kernel"]
         out.append("<h2>%s: %s%s, %s</h2>" % (esc(r["label"]), esc(r["controller"]),
                                               ", %s" % esc(r["mutation"]) if r["mutation"] else "",
                                               esc(r["scenario"])))
-        out.append("<ul>%s</ul>" % "".join(
+        out.append("<p>The checker's sentences, word for word:</p><ul>%s</ul>" % "".join(
             "<li>%s %s: <b class=\"%s\">%s</b>. %s</li>" % (
                 q["rule"], esc(q["title"]), q["verdict"] or "", q["verdict"] or "does not apply", esc(q["sentence"]))
             for q in r["rules"]))
         if r["chain"]:
             out.append("<p>The checker's evidence chain:</p><ol>%s</ol>" % "".join("<li>%s</li>" % esc(c)
                                                                                  for c in r["chain"]))
+        out.append("<p>Events:</p><table><tr><th>Id</th><th>Cycle</th><th>Event</th><th>Detail</th><th>Source</th></tr>"
+                   "%s</table>" % "".join(
+                       "<tr><td>%s</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+                           esc(e["id"]), e["tick"], esc(e["text"]), esc(e["detail"]), esc(e["source"]))
+                       for e in r["events"]))
         if r["marker"] is not None:
             m = r["marker"]
             out.append("<p>\"%s\": the point past which a robot at that speed can no longer stop in the distance "
-                       "the checker's rule K2 asks for, placed from the checker's K2 numbers at tick %d. It is for "
-                       "that one speed: it is drawn from tick %d (the lidar's first report of the person) while the "
+                       "the checker's rule K2 asks for, placed from the checker's K2 numbers at cycle %d. It is for "
+                       "that one speed: it is drawn from cycle %d (the lidar's first report of the person) while the "
                        "recorded speed is that speed, and %s.</p>" % (
                            esc(m["label"]), r["line_tick"], m["from"],
-                           "shown as passed from tick %d, the checker's first break of K2" % m["passed"]
-                           if m["passed"] is not None else "is never shown as passed: K2 held at every tick"))
-        if r["slow"] is not None:
-            out.append("<p>Braking starts at tick %d: %s.</p>" % (
-                r["slow"]["tick"],
-                "the checker's braking tick, equal to the first slower tick of the plant trace"
-                if r["slow"]["source"] == "checker" else
-                "from the recorded speed (the first tick after the lidar's first report that is slower than the "
-                "tick before); a report without a broken rule holds no braking tick"))
+                           "shown as crossed from cycle %d, the checker's first break of K2" % m["passed"]
+                           if m["passed"] is not None else "is never shown as crossed: K2 held at every cycle"))
+        else:
+            out.append("<p>Threshold not recorded: the checker's report holds no K2 numbers for this run.</p>")
+        out.append("<p>Braking: %s.</p>" % (
+            "no cycle slower than the one before was recorded after the lidar's first report" if r["slow"] is None else
+            "on from cycle %d, %s" % (r["slow"]["tick"],
+                                      "the checker's braking cycle, equal to the first slower cycle of the plant trace"
+                                      if r["slow"]["source"] == "checker" else
+                                      "from the recorded speed (the first cycle after the lidar's first report that is "
+                                      "slower than the cycle before); a report without a broken rule holds no braking "
+                                      "cycle")))
+        out.append("<p>Lidar: the beam ends at the robot's front plus the range the lidar reported in that cycle. "
+                   "The reading lags the actual gap by the scenario's sensor latency, %s; with nothing in range it "
+                   "reads its maximum, %s m.</p>" % (cycles_word(r["lidar_latency"]), m2(r["lidar_max_um"])))
         if r["first_accept"] is not None:
-            out.append("<p>First command accepted by the motor: tick %d.%s</p>" % (
-                r["first_accept"], " First log write of the control thread: accepted at tick %d, replied at tick %d."
-                % (k["sends"][0][0], k["sends"][0][1]) if k["ok"] and k["sends"] else ""))
+            out.append("<p>First command accepted by the motor: cycle %d.%s</p>" % (
+                r["first_accept"], " First log write of the control thread: accepted at cycle %d, replied at cycle "
+                "%d." % (k["sends"][0][0], k["sends"][0][1]) if k["ok"] and k["sends"] else ""))
         if k["ok"]:
             out.append("<p>Kernel trace file sha256 <code>%s</code>; decoded text (filtered) sha256 <code>%s</code>; "
                        "tracelogger sha256 <code>%s</code>.</p>" % (k["sha"]["kev"], k["sha"]["decoded_text"],
                                                                     k["sha"]["tracelogger"]))
+            out.append("<p>Brief waits (ready, sending, short device replies) are every traced state of the control "
+                       "thread that is not running, not sleeping and not inside one of its own log writes; in this "
+                       "trace: <code>%s</code>.</p>" % esc(", ".join(k["brief_states"])))
             out.append("<p>%s</p>" % "<br>".join(esc(n) for n in k["notes"]))
         else:
             out.append("<p>INCONCLUSIVE: the kernel trace of this row is not shown. %s</p>" % esc(k["reason"]))
-        out.append("<p>Every tick and duration on this page is %s:</p><ul>%s</ul>" % (
+        out.append("<p>Every cycle and duration on this page is %s:</p><ul>%s</ul>" % (
             esc(r["timing"]), "".join("<li>%s: <code>%s</code></li>" % (esc(n), esc(v)) for n, v in r["assumptions"])))
     if data["compare"] is not None:
         out.append("<h2>The two runs side by side</h2><p>%s</p><ul>%s</ul><p>The two robots are not in the same "
-                   "place at the same tick: their first commands were accepted at different ticks (above), so one "
-                   "run is some ticks behind the other from the start. Compare each run with its own log write, "
-                   "not tick with tick.</p>" % (
+                   "place at the same cycle: their first commands were accepted at different cycles (above), so one "
+                   "run is some cycles behind the other from the start. Compare each run with its own log write, "
+                   "not cycle with cycle.</p>" % (
                        esc(data["compare"]["same"]),
                        "".join("<li>%s</li>" % esc(c["text"]) for c in data["compare"]["clauses"])))
-    out.append("<h2>How the page draws</h2><p>The robot, the gap and every lane are placed from the recorded value "
-               "of the displayed tick; nothing is drawn between ticks. %s plays one recorded tick per %d ms, the "
-               "scenario's tick length in simulated seconds; a screen that refreshes more slowly skips ticks and "
-               "adds none. In the kernel lane a running or waiting interval narrower than 2 px is drawn 2 px wide. "
-               "No trace coverage: the part of the run for which the trace holds no state of that thread.</p>" % (
-                   esc(data["speeds"][0]["label"]), data["speeds"][0]["ms"]))
+    out.append("<h2>How the page draws</h2><p>The robot, the gap, the beam and the lane are placed from the recorded "
+               "values of the displayed cycle; nothing is drawn between cycles and nothing moves by itself. %s plays "
+               "one recorded cycle per %d ms; a screen that refreshes more slowly skips cycles and adds none. Lane "
+               "intervals keep their recorded widths. No trace coverage: the part of the run for which the trace "
+               "holds no state of that thread. Text widths on this page were estimated, not measured.</p>" % (
+                   esc(data["speeds"][0]["label"]), ms))
+    out.append("<p>%s</p>" % esc(data["reply_blocked"]))
     out.append("<h2>What this is</h2><p>A test of software against a simplified one-dimensional software-in-the-loop "
                "test plant, in emulation. A verdict says what happened in this one recorded run. It says nothing about "
                "a real robot, and a PASS never reaches beyond the run it was given.</p>")
     return "".join(out)
 
 
-def legend_html():
-    def sw(style):
-        return '<span class="sw" style="%s"></span>' % style
-    return ("".join([
-        sw("background:var(--run)"), "Running",
-        sw("background:var(--fail)"), "Waiting for log reply",
-        sw("border:2px solid var(--line);height:8px;vertical-align:2px"), "Sleeping between cycles",
-        sw("background:var(--dim);height:9px;vertical-align:2px"), "Brief waits (ready, sending, short device replies)",
-        sw("background:repeating-linear-gradient(135deg,var(--dim) 0 2px,var(--bg) 2px 8px)"), "No trace coverage"]))
-
-
 def build_html(data):
-    first = data["rows"][0]
     blob = json.dumps(data, sort_keys=True, separators=(",", ":")).replace("</", "<\\/")
     css = CSS.replace("VARS", "".join("--%s:%s;" % kv for kv in sorted(PALETTE.items())))
-    who = "%s%s" % (first["controller"], ", %s" % first["mutation"] if first["mutation"] else "")
-    premise = ("A recorded QNX test run, in emulation: a person steps out in front of a warehouse robot driven by "
-               "%s." % who if first["appear"] is not None else
-               "A recorded QNX test run, in emulation: a warehouse robot driven by %s." % who)
-    foot = "Recorded in emulation (QEMU, %s) · %s · press E for evidence" % (
-        esc(data["sources"]["accelerator"].upper()), esc(data["checker"]) if data["checker"] else "the checker")
+    tabs = "".join('<button id="tab-%d">%s</button>' % (i, esc(r["name"])) for i, r in enumerate(data["rows"]))
+    if len(data["rows"]) > 1:
+        tabs += '<button id="tab-both">Both</button>'
+    speeds = "".join('<button id="sp-%d">%s</button>' % (i, esc(s["label"])) for i, s in enumerate(data["speeds"]))
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
             "<title>Crash-Test Lab</title><style>%s</style></head>\n<body><div id=\"stage\">"
-            "<div id=\"head\"><div id=\"title\">Crash-Test Lab</div><div id=\"premise\">%s</div>"
-            "<div id=\"modes\"></div></div>"
-            "<div id=\"replay\"></div>"
-            "<div id=\"band\"><div id=\"finding\"></div><div id=\"final\" class=\"fade\"></div></div>"
-            "<div id=\"trace\"><div id=\"ttitle\">QNX kernel trace: what the controller was doing</div>"
-            "<div id=\"legend\">%s</div><div id=\"tsvg\"></div></div>"
-            "<div id=\"bar\"><button id=\"play\">Play</button><div id=\"speeds\"></div><div id=\"pace\"></div>"
-            "<div id=\"scrubwrap\"><div id=\"scrubsvg\"></div><input id=\"scrub\" type=\"range\" min=\"0\" "
-            "max=\"%d\" value=\"0\" step=\"1\"></div>"
-            "<div id=\"clock\"><div class=\"key\"><span id=\"ctick\"></span> · <span id=\"csec\"></span></div>"
-            "<div class=\"cap\">recorded tick · simulated seconds</div></div></div>"
-            "<div id=\"foot\">%s</div><div id=\"ev\" class=\"fade\">%s</div></div>\n"
+            "<div id=\"draw\"></div>%s"
+            "<button id=\"allev\">All events</button>"
+            "<button id=\"play\">Play</button>%s"
+            "<div id=\"scrubwrap\"><input id=\"scrub\" type=\"range\" min=\"0\" max=\"%d\" value=\"0\" step=\"1\" "
+            "aria-label=\"Cycle\"></div>"
+            "<button id=\"evbtn\">Evidence · E</button>"
+            "<div id=\"ev\">%s</div></div>\n"
             "<script>var DATA=%s;</script>\n<script>%s</script></body></html>\n"
-            % (css, esc(premise), legend_html(), first["ticks"], foot, evidence_html(data), blob, JS))
+            % (css, tabs, speeds, data["rows"][0]["ticks"], evidence_html(data), blob, JS))
 
 
 def main(argv):
