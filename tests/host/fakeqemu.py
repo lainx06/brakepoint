@@ -17,6 +17,8 @@ FAKE_EXEC_LOG, if set, gets one line per execution (its arguments), so tests can
 FAKE_SEEN_LOG, if set, gets "kernel <path> <sha256>" and "drive <path> <sha256>" for the files it was given.
   noserial  writes nothing to the serial file, exit 1 at once (like QEMU failing to start KVM; fix c)
 FAKE_DUMP_NAME / FAKE_DUMP_FILE name the binary to dump (od -An -tx1 -v format).
+FAKE_SERIAL_EXTRA, if set, names a file whose bytes are written to the serial file after the binary dump and before
+the end marker (T-05: a lab_test section with KTRACE lines, KDUMP sections).
 It never creates the monitor socket, so qemu-run.sh's monitor `quit` fails and the kill fallback is exercised.
 """
 
@@ -65,6 +67,9 @@ with open(opt("-serial").split("file:", 1)[1], "w", newline="") as f:
         for i in range(0, len(data), 16):
             f.write(" " + " ".join("%02x" % b for b in data[i:i + 16]) + "\r\n")
         f.write("=== CRASHLAB DUMP END %s\r\n" % name)
+    if os.environ.get("FAKE_SERIAL_EXTRA"):
+        with open(os.environ["FAKE_SERIAL_EXTRA"], "r", newline="", encoding="latin-1") as extra:
+            f.write(extra.read())
     if mode != "nomarker":
         f.write("=== CRASHLAB DONE rc=0\r\n")
     if mode == "twodone":

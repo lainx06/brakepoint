@@ -3,6 +3,7 @@ check never changes a tracked file; and A5's content item (R28) catches a change
 Runs in a scratch git repository (scratch_repo.py)."""
 
 import os
+import pwd
 import tempfile
 import unittest
 
@@ -47,6 +48,73 @@ class TestReportsStayUnderBuild(unittest.TestCase):
         self.assertIn("FAIL  every tracked file's content equals HEAD's blob", out)
         self.assertIn("tracked_blob README DIFF", out)
         self.assertIn("A5 FAIL", out)
+
+
+class TestTraceFiles(unittest.TestCase):
+    """T-05 (ruling R70 Q4): a kernel trace (.kev) may be tracked only at
+    docs/evidence/T-<card>/runs/<run>/ktrace/<row>.kev, and is read as bytes for the home folder and the login name
+    (A5's text search skips binary files)."""
+
+    OK_PATH = "docs/evidence/T-02/runs/lab-20261114T000000Z/ktrace/C7.kev"
+    ITEM3 = "build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder"
+    ITEM4B = "no home folder or login name in tracked trace files (read as bytes)"
+
+    def setUp(self):
+        self._t = tempfile.TemporaryDirectory()
+        self.r = ScratchRepo(self._t.name)
+
+    def tearDown(self):
+        self._t.cleanup()
+
+    def track(self, rel, data):
+        os.makedirs(os.path.dirname(self.r.path(rel)), exist_ok=True)
+        with open(self.r.path(rel), "wb") as f:
+            f.write(data)
+        self.r.git("add", "-f", rel)
+        self.r.commit("add " + rel)
+
+    def test_a_trace_in_a_runs_ktrace_folder_passes(self):
+        self.track(self.OK_PATH, b"\x00\x01kernel trace\xff" * 40)
+        rc, out = self.r.make("a5-check")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("PASS  " + self.ITEM3, out)
+        self.assertIn("PASS  " + self.ITEM4B, out)
+        self.assertIn("A5 PASS", out)
+
+    def test_a_trace_anywhere_else_fails(self):
+        for rel in ("trace.kev", "docs/evidence/T-02/C7.kev", "docs/evidence/T-02/runs/lab-20261114T000000Z/C7.kev",
+                    "docs/evidence/T-02/runs/lab-20261114T000000Z/ktrace/sub/C7.kev",
+                    "docs/evidence/T-02/runs/notarun/ktrace/C7.kev", "docs/evidence/T-2/runs/lab-20261114T000000Z/"
+                    "ktrace/C7.kev", "docs/evidence/T-02/runs/lab-20261114T000000Z/ktrace/C 7.kev"):
+            with self.subTest(path=rel):
+                r = ScratchRepo(tempfile.mkdtemp(dir=self._t.name))
+                self.r, keep = r, self.r
+                self.track(rel, b"\x00kernel trace\xff")
+                rc, out = r.make("a5-check")
+                self.r = keep
+                self.assertNotEqual(rc, 0, out)
+                self.assertIn("FAIL  " + self.ITEM3, out)
+                self.assertIn(rel, out)
+                self.assertIn("A5 FAIL", out)
+
+    def test_the_home_folder_in_a_trace_fails_although_the_file_is_binary(self):
+        home = os.path.join(self._t.name, "fakehome")
+        os.makedirs(home)
+        self.track(self.OK_PATH, b"\x00\xff\x00 binary " + home.encode() + b"/x \x00\xff")
+        rc, out = self.r.make("a5-check", extra_env={"HOME": home})
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("PASS  " + self.ITEM3, out)
+        self.assertIn("PASS  no absolute paths, login name or git e-mail in tracked files", out)   # the text search
+        self.assertIn("FAIL  " + self.ITEM4B, out)
+        self.assertIn("%s: home folder on 1 line(s), login name on" % self.OK_PATH, out)
+
+    def test_the_login_name_in_a_trace_fails(self):
+        login = pwd.getpwuid(os.getuid()).pw_name
+        self.track(self.OK_PATH, b"\x00\xff\x00 user " + login.encode() + b" \x00\xff")
+        rc, out = self.r.make("a5-check")
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("FAIL  " + self.ITEM4B, out)
+        self.assertIn("login name on 1 line(s)", out)
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ FILES = {
     "target/secpol/policy.txt": "type x_t;\n",
     "README": "scratch repository for host tests\n",
     "locks/card": "T-02\n",
+    "locks/ktrace": "none\n",   # T-05: the lab profile needs the file; the kernel-trace tests name rows in it
     "docs/evidence/T-02/plan.md": "scratch card folder\n",
 }
 COPIED = ("Makefile", "LICENSE", "host/src_stamp.py", "host/vmdk_extents.py", "host/a5-check.sh")

@@ -12,7 +12,28 @@ our own software in an emulator. No Fable step was declined so far.
 ## Rulings received
 The card copy carries R65-R68. Rulings on this plan are recorded here verbatim as the owner relays them.
 
-(none yet)
+R70 (lead), on plan.md (`0493080`):
+Lead ruling R70 on plan.md (0493080): approved. Record R70 verbatim in plan.md. The owner has now committed
+docs/tasks/T-05.md (sha256 6db53950...3e9829e, the copy you planned against), docs/CONTEXT.md and locks/card = T-05.
+Q2: approved (lab_test.c changes; the traced run is a normal make lab run). Q3: locks/ktrace. Q4: .kev allowed only at
+docs/evidence/T-*/runs/*/ktrace/*.kev, tests both ways; always commit the filtered decoded text with the full text's
+hash (the full text is regenerable by make ktrace-decode). Q5: approved with the capture-trial stop rules; if
+tracelogger does not exit by itself, stop and report; you may propose the SIGINT variant, the lead rules before it is
+built. Q6: approved. Q7: the one-offset check stays a reported measurement. Q8: keep "at most 1 tick" as the PASS
+criterion; print every difference. Q9: the fixed line, labelled, with the close-up. Q10: approved; the full
+assumption list in a section closed by default. Q11: make lab and make sim only. Q12: approved, plus the IDE version
+and the .kev hash recorded. Q13: confirmed. Q14: approved. Q15: no lab mutant.
+Yes: do commit 2 (the capture change, its tests, the trace-format section, review.md and the full R1/R26 diff,
+compile check), then stop for the lead.
+
+Builder's notes on R70 (mine, not the lead's words):
+- The committed card (`7143b3a`) is byte-identical to the copy this plan was written against
+  (`sha256sum docs/tasks/T-05.md` -> `6db5395093cbe82fc8b0441efea0b41f7473948101a6131906caa5a7b3e9829e`), so no
+  amendment is needed. `locks/card` now says `T-05`.
+- Q4 changes section 3: the decoded text is never committed whole. The filtered text (the two processes' lines,
+  the header and the CONTROL lines) is committed with the full text's hash.
+- No ruling numbered R69 has reached me; none is recorded in a committed file (`grep -rn "R69" docs CLAUDE.md` is
+  empty at `7143b3a`).
 
 ## 0. Facts found while planning
 | # | Fact | Command or source | Consequence |

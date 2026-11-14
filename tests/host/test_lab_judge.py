@@ -356,8 +356,10 @@ class TestDeviceWaitSource(unittest.TestCase):
 class TestIndependence(unittest.TestCase):
     def test_lab_test_does_not_include_simds_rules(self):
         inc = os.path.join(REPO, "target", "include")
+        # T-05 adds lab_ktrace.h (the kernel-trace capture's portable part: standard headers only, no simulator
+        # code; test_lab_ktrace.py checks that). The two refusals below are unchanged.
         allowed = {"fc_common.h", "sim_ctl.h", "sim_lidar.h", "sim_log.h", "sim_motor.h", "sim_sha256.h",
-                   "sim_trace_read.h", "lab_judge.h"}
+                   "sim_trace_read.h", "lab_judge.h", "lab_ktrace.h"}
         seen, todo = set(), re.findall(r'(?m)^#include "([^"]+)"',
                                        open(os.path.join(REPO, "target", "tests", "lab_test.c")).read())
         while todo:

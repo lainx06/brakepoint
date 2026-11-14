@@ -2,7 +2,7 @@
 #
 # Ruling R1 (extended by R32 Q14): the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox,
 # one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
-#                             lab [MUTANT=mN] (T-03a)
+#                             lab [MUTANT=mN] (T-03a)   ktrace-decode RUN=lab-<UTC> (T-05)
 #                             qemu   (and `make -C build/clone2 target` for the second-clone check)
 # These run inside the sandbox:   help  check-prereqs  host-test  a5-check  a6-check  clean
 # T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
@@ -92,11 +92,12 @@ STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
 STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
 
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
-        secpol qemu host-test a5-check a6-check clean
+        secpol qemu host-test a5-check a6-check clean ktrace-decode
 
 help:
 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
+	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
 	echo "Inside the sandbox:        check-prereqs host-test a5-check a6-check clean"
 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
 
@@ -223,6 +224,23 @@ image: require-qnx git-guard
 	    cp -p "$$f" $(STAGE)/fixtures/
 	  done
 	fi
+	ktrace_rows=none
+	if [ "$(PROFILE)" = lab ]; then
+	  # T-05 (R70 Q3): the rows whose kernel trace lab_test records, from $(LOCKS)/ktrace: one line, "none" or rows
+	  # C1 .. C8 separated by single spaces. Staged like autorun.sh: blob-checked against HEAD, hashed in the manifest.
+	  # Not settable from the command line, so "make lab" stays the whole command.
+	  [ -f $(LOCKS)/ktrace ] && [ ! -L $(LOCKS)/ktrace ] || { echo "missing $(LOCKS)/ktrace (the rows lab_test traces)"; exit 1; }
+	  ktrace_rows=$$(cat $(LOCKS)/ktrace)
+	  ktrace_re='^(none|C[1-8]( C[1-8])*)$$'
+	  [ "$$(wc -l < $(LOCKS)/ktrace)" = 1 ] && [[ "$$ktrace_rows" =~ $$ktrace_re ]] \
+	    || { echo "$(LOCKS)/ktrace must hold one line: none, or rows C1..C8 separated by single spaces"; exit 1; }
+	  [ "$$(printf '%s\n' $$ktrace_rows | sort | uniq -d | wc -l)" = 0 ] || { echo "$(LOCKS)/ktrace names a row twice"; exit 1; }
+	  if [ "$$ktrace_rows" != none ]; then
+	    # the SDP's tracelogger, hashed below so the guest's own hash of /system/bin/tracelogger can be compared with it
+	    [ -s "$(QNX_TARGET)/x86_64/usr/sbin/tracelogger" ] || { echo "missing tracelogger in the SDP target tree"; exit 1; }
+	  fi
+	  cp -p $(LOCKS)/ktrace $(STAGE)/ktrace-rows
+	fi
 	cp -p target/image/post_start.custom $(IMAGE_DIR)/local/snippets/post_start.custom
 	# data_files.custom: guest paths are relative to /data; host paths are relative to build/image/.
 	{
@@ -242,6 +260,9 @@ image: require-qnx git-guard
 	      echo "[uid=0 gid=0 perms=444] crashlab/fixtures/$$n = stage/fixtures/$$n"
 	    done
 	  fi
+	  if [ "$(PROFILE)" = lab ]; then
+	    echo '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+	  fi
 	} > $(IMAGE_DIR)/local/snippets/data_files.custom
 	( cd $(IMAGE_DIR) && mkqnximage $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
@@ -255,6 +276,7 @@ image: require-qnx git-guard
 	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
 	fi
+	if [ "$(PROFILE)" = lab ]; then staged="$$staged stage/ktrace-rows=$(LOCKS)/ktrace"; fi
 	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
 	{
 	  echo "profile=$(PROFILE)"
@@ -263,8 +285,16 @@ image: require-qnx git-guard
 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
 	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
 	  cat $(BUILD)/stage-blobs.txt
+	  if [ "$(PROFILE)" = lab ]; then
+	    # T-05: the rows lab_test traces, and the SDP tracelogger whose hash the guest's must equal
+	    echo "ktrace_rows=$$ktrace_rows"
+	    if [ "$$ktrace_rows" != none ]; then
+	      echo "sdp_tracelogger_sha256=$$(sha256sum "$(QNX_TARGET)/x86_64/usr/sbin/tracelogger" | cut -d' ' -f1)"
+	    fi
+	  fi
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
+	      $$(ls stage/ktrace-rows 2>/dev/null) \
 	      $$(ls stage/fixtures/* 2>/dev/null) local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
 	} > $(MANIFEST)
 	echo "wrote $(MANIFEST)"
@@ -316,6 +346,61 @@ secpol:
 # Leave the console with Ctrl-a x.
 qemu:
 	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
+
+# T-05 (rulings R66, R70): decode the kernel traces of one traced lab run of the current card with the SDP's host
+# traceprinter. It needs the QNX license, so this runs outside the sandbox. For every row of the run's ktrace.txt
+# whose dump is the file lab_test hashed (match=yes), <runs>/<RUN>/ktrace/<row>.kev must exist, be non-empty and have
+# the size and SHA-256 ktrace.txt records. Each is decoded twice into build/ktrace/<RUN>/; both passes must be
+# non-empty and identical. decode.txt records the tool's SHA-256, the first lines it prints (its versions), each
+# command, and the size and SHA-256 of every input and output, with the home folder as ~. Nothing under docs/ is
+# written: the builder copies what the card commits.
+RUN ?=
+ktrace-decode: require-qnx git-guard card-check
+	@run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
+	[[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a lab run id of the current card, like RUN=lab-20261114T120000Z"; exit 1; }
+	run=$(RUNS_DIR)/$(RUN)
+	out=$(BUILD)/ktrace/$(RUN)
+	[ -s "$$run/ktrace.txt" ] || { echo "no $$run/ktrace.txt (not a traced lab run)"; exit 1; }
+	grep -qx 'overall=OK' "$$run/ktrace.txt" || { echo "$$run/ktrace.txt does not say overall=OK"; exit 1; }
+	grep -qx 'status=COMPLETE' "$$run/result.txt" || { echo "$$run is not a COMPLETE run"; exit 1; }
+	tp="$(QNX_HOST)/usr/bin/traceprinter"
+	[ -f "$$tp" ] && [ -x "$$tp" ] || { echo "no traceprinter in the SDP host tree"; exit 1; }
+	rows=$$(sed -n 's/^row=\([A-Za-z0-9-]*\) .* match=yes .*$$/\1/p' "$$run/ktrace.txt")
+	[ -n "$$rows" ] || { echo "$$run/ktrace.txt has no row with match=yes"; exit 1; }
+	rm -rf -- "$${out:?}"
+	mkdir -p "$$out"
+	{
+	  echo "run=$(RUN)"
+	  echo "traceprinter=$$tp"
+	  echo "traceprinter_sha256=$$(sha256sum "$$tp" | cut -d' ' -f1)"
+	} > "$$out/decode.txt"
+	for r in $$rows; do
+	  kev="$$run/ktrace/$$r.kev"
+	  [ -s "$$kev" ] || { echo "missing or empty $$kev"; exit 1; }
+	  want=$$(sed -n "s/^row=$$r .* dump_bytes=\([0-9]*\) dump_sha256=\([0-9a-f]*\) .*/\1 \2/p" "$$run/ktrace.txt")
+	  got="$$(wc -c < "$$kev" | tr -d ' ') $$(sha256sum "$$kev" | cut -d' ' -f1)"
+	  [ "$$got" = "$$want" ] || { echo "$$kev ($$got) is not the file ktrace.txt records ($$want)"; exit 1; }
+	  for pass in 1 2; do
+	    timeout 300 "$$tp" -f "$$kev" -o "$$out/$$r.pass$$pass.txt" < /dev/null > "$$out/$$r.pass$$pass.console" 2>&1 \
+	      || { echo "traceprinter failed on $$kev (pass $$pass; see $$out/$$r.pass$$pass.console)"; exit 1; }
+	    [ -s "$$out/$$r.pass$$pass.txt" ] || { echo "traceprinter wrote no text for $$kev (pass $$pass)"; exit 1; }
+	  done
+	  cmp -s "$$out/$$r.pass1.txt" "$$out/$$r.pass2.txt" || { echo "two decodes of $$kev differ"; exit 1; }
+	  mv "$$out/$$r.pass1.txt" "$$out/$$r.txt"
+	  rm -f -- "$${out:?}/$$r.pass2.txt"
+	  {
+	    echo "row=$$r usable=$$(sed -n "s/^row=$$r .* usable=\(yes\|no\)$$/\1/p" "$$run/ktrace.txt")"
+	    echo "kev=$$kev kev_bytes=$${got% *} kev_sha256=$${got#* }"
+	    text_sha=$$(sha256sum "$$out/$$r.txt" | cut -d' ' -f1)
+	    echo "text=$$out/$$r.txt text_bytes=$$(wc -c < "$$out/$$r.txt" | tr -d ' ') text_sha256=$$text_sha second_pass=identical"
+	    echo "command=timeout 300 $$tp -f $$kev -o $$out/$$r.txt"
+	    echo "text_head=$$(head -2 "$$out/$$r.txt" | tr '\n' '|')"
+	    echo "console_bytes=$$(cat "$$out/$$r.pass1.console" "$$out/$$r.pass2.console" | wc -c | tr -d ' ')"
+	  } >> "$$out/decode.txt"
+	done
+	sed -i -e "s#$${HOME}#~#g" "$$out/decode.txt"
+	cat "$$out/decode.txt"
+	echo "decoded rows: $$(echo $$rows); record: $$out/decode.txt"
 
 # Host-only tests (inside the sandbox). Never runs QNX code.
 host-test:

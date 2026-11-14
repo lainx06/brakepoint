@@ -9,7 +9,10 @@
 #    plant traces sim_test's S tests left in /data/crashlab/out follow, one file per simd run, in name order; each
 #    file is a complete "=== CRASHLAB BEGIN simd.<label>" ... END section written by simd itself. The lab profile
 #    (T-03a) does the same for lab_test: runner.<id>.trace (each runner's own section) and simd.<id>.trace files.
-#    The controllers' own output (controller.<id>.txt) is never printed (R50 Q16).
+#    The controllers' own output (controller.<id>.txt) is never printed (R50 Q16). T-05: lab_test also gets the staged
+#    copy of locks/ktrace; each kernel trace it left (/dev/shmem/crashlab.<row>.kev, only a complete one) is then
+#    printed as an od dump between "=== CRASHLAB KDUMP BEGIN <row> <bytes>" and "=== CRASHLAB KDUMP END <row>". The
+#    host turns each into one summary line and a file, and checks it against lab_test's own hash (R22 style).
 # 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
 # Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
 
@@ -96,11 +99,22 @@ case "$PROFILE" in
     lab)
         # T-03a: lab_test runs the calibration matrix C1-C8, the log rows L1-L3 and D1 (runner, simd, controllers).
         echo "=== CRASHLAB BEGIN lab_test"
-        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out"
+        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows"
         rc=$?
         echo "=== CRASHLAB END lab_test rc=$rc"
         for f in "$D"/out/*.trace; do
             [ -f "$f" ] && cat "$f"
+        done
+        # T-05: the kernel traces of the rows named in ktrace-rows, dumped like the binaries above
+        for f in /dev/shmem/crashlab.*.kev; do
+            [ -f "$f" ] || continue
+            n=${f##*/crashlab.}
+            n=${n%.kev}
+            sz=$(wc -c < "$f")
+            sz=$((sz))
+            echo "=== CRASHLAB KDUMP BEGIN $n $sz"
+            od -An -tx1 -v "$f"
+            echo "=== CRASHLAB KDUMP END $n"
         done
         ;;
     *)

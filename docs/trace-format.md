@@ -199,3 +199,88 @@ The lab suite's `lab_test` prints, inside its own section, one `LAB runner_sha25
 binaries it runs) and one `TEST <id> PASS|FAIL|INCONCLUSIVE <name> ... trace_sha256=<hex>` line per row, where
 `trace_sha256` is the SHA-256 of the simd trace file the row judged (ruling R50 Q12): the section printed later must
 have that hash. The controller's own output goes to a file in the guest and is never printed (R50 Q16).
+
+## Kernel trace (T-05)
+Beside the plant trace, a lab run can carry a QNX kernel trace of some rows: what the kernel recorded about every
+thread while the row ran. It is extra evidence. It never decides a row's `TEST` line or a verdict, and the plant
+trace above is unchanged by it. Rulings R66 and R70; `docs/evidence/T-05/plan.md`.
+
+**Which rows.** `locks/ktrace` holds one line: `none`, or row labels `C1` .. `C8` separated by single spaces
+(today `C6 C7`). `make image PROFILE=lab` stages it as `/data/crashlab/ktrace-rows`, blob-checked against HEAD and
+hashed in the manifest like `autorun.sh`, and writes into the manifest `ktrace_rows=<rows|none>` and, when rows are
+named, `sdp_tracelogger_sha256=<hex>` (the SDP's `x86_64/usr/sbin/tracelogger`). It cannot be set from the command
+line.
+
+**Capture** (`target/tests/lab_test.c`, `target/include/lab_ktrace.h`). For a named row, around the row's runner:
+1. start `/system/bin/tracelogger -d1 -E -w -c -k 64 -b 256 -F 2 -A crashlab_row=<row> -f
+   /dev/shmem/crashlab.<row>.kev` (daemon mode; wide events; continuous; 64 kernel buffers per CPU; the Interrupt
+   class off) and wait until its output file exists;
+2. `TraceEvent(_NTO_TRACE_START)`; run the row exactly as without a trace; `TraceEvent(_NTO_TRACE_STOP)`;
+3. wait up to 10 s for tracelogger to end by itself, then read the file and take its SHA-256.
+
+`lab_test` prints, inside its own section:
+```
+KTRACE-ROWS <rows|none>
+KTRACE-LOG <row> <a line tracelogger printed>
+KTRACE row=<row> state=<state> tracelogger_exit=<n> kev_bytes=<n> kev_sha256=<hex|none> tracelogger_sha256=<hex> logger_lines=<n> start_ms=<n> stop_ms=<n> start_errno=<n> stop_errno=<n>
+```
+| Field | Meaning |
+|---|---|
+| `state` | `ok`, or the first step that did not happen: `start_failed` (tracelogger could not be started, or ended before the trace was started), `not_ready` (its file did not appear within 5 s), `trace_start_failed`, `trace_stop_failed` (the `TraceEvent` call failed; its errno is in `start_errno` / `stop_errno`), `stop_timeout` (tracelogger did not end by itself), `exit_nonzero`, `no_file`, `over_capacity` |
+| `tracelogger_exit` | its exit status; 128 + the signal if a signal ended it; -1 if it never ended |
+| `kev_bytes`, `kev_sha256` | the trace file's size and SHA-256, taken in the guest after tracelogger ended. A file over the limit is not hashed and is reported as limit + 1 bytes |
+| `tracelogger_sha256` | the SHA-256 of `/system/bin/tracelogger` as the guest read it |
+| `logger_lines` | how many lines tracelogger printed (at most 20 are shown as `KTRACE-LOG` lines) |
+| `start_ms`, `stop_ms` | from starting tracelogger to the trace being started; from the stop to tracelogger's end |
+
+Only a capture whose state is `ok` is evidence. Any other state means that row has no kernel trace: `lab_test`
+removes the file, so it is never dumped. **`over_capacity` is a capacity limit** (16 MiB per row), reported as such,
+never as a malformed trace. tracelogger is always ended before the next row (by its pid, if it did not end by
+itself).
+
+The line words are chosen so that the evidence parser ignores them: none starts with a word it owns (`TRACE`, `LOG`
+and the others in "Parser rules"). The lab's evidence check (`host/a6_check.py`) and the checker read none of them.
+
+**Out of the guest.** After the plant traces, `autorun.sh` prints each trace file left in `/dev/shmem` as the
+binaries are printed (T-01b R22):
+```
+=== CRASHLAB KDUMP BEGIN <row> <bytes>
+<od -An -tx1 -v>
+=== CRASHLAB KDUMP END <row>
+```
+These lines exist only in the raw console log, which stays under `build/` with its SHA-256 recorded. In the
+committed `serial.log`, `host/serial_dump.py` replaces each section by one line,
+`ktrace <row>: <bytes> B, sha256 <hex>, dump: ok|bad`, writes the bytes to `ktrace/<row>.kev` in the run folder, and
+writes the report `ktrace.txt`:
+```
+ktrace_rows=<rows|none>
+row=<row> state=.. tracelogger_exit=.. kev_bytes=.. kev_sha256=.. dump_bytes=.. dump_sha256=.. match=yes|no tracelogger_sha256=.. sdp_tracelogger_sha256=.. tracelogger_match=yes|no logger_lines=.. usable=yes|no
+problem: <reason>
+overall=OK|PROBLEM
+```
+- `match=yes`: the dump is well formed and is the file `lab_test` hashed in the guest (same size, same SHA-256).
+- `usable=yes`: `state=ok`, `match=yes`, the guest's tracelogger is the SDP's (`tracelogger_match=yes`), and
+  tracelogger printed nothing (`logger_lines=0`). Only a usable trace may be shown as evidence.
+- A **problem** makes the whole run INCONCLUSIVE (`dump_check_rc=3`), like a binary whose dump does not match: a
+  truncated, malformed, repeated or oversized dump; a dump inside a program's section, or of a row the manifest does
+  not name; a row with `state=ok` and no dump, or whose dump is not the file the guest hashed; a dump of a capture
+  that is not `ok`; a named row without exactly one `KTRACE` line; a `KTRACE` line outside `lab_test`'s section, for
+  an unnamed row, or with a repeated key; a `KTRACE-ROWS` line that is missing, repeated or not the manifest's rows.
+- A row whose state is not `ok` and that has no dump is **not** a problem of the run: the run stays COMPLETE and
+  that row has no kernel trace (`usable=no`).
+- A `KDUMP` marker that is ever left in a committed log is a malformed marker to the evidence parser, so that run
+  fails the evidence check by itself.
+- A run whose manifest names no row has neither `ktrace.txt` nor a `ktrace/` folder.
+
+`host/a5-check.sh` allows a tracked `.kev` only at `docs/evidence/T-<card>/runs/<run>/ktrace/<row>.kev`, and reads
+each as bytes for the home folder and the login name.
+
+**Decoding** needs the SDP's host `traceprinter`, which needs the QNX license:
+`make ktrace-decode RUN=<lab run id>` (outside the sandbox) decodes every row with `match=yes` twice into
+`build/ktrace/<run>/<row>.txt`, requires both passes to be non-empty and identical, and writes `decode.txt` (the
+tool's SHA-256, the first lines it prints, each command, the size and SHA-256 of every input and output). The
+kernel trace's own format is QNX's; this project reads it only through `traceprinter`'s text.
+
+**What a kernel trace does not show.** Events the kernel dropped because its buffers were full are not in it (the
+host's later checks look for the signs). It is a recording made in emulation, with tracing switched on, which adds
+load to the rows it covers.

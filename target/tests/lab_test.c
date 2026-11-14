@@ -2,8 +2,8 @@
  * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and D1 (card scope 5; plan section 6;
  * rulings R49, R50), run on the QNX target in the lab profile.
  *
- *   lab_test [BIN_DIR [FIXTURE_DIR [OUT_DIR]]]   (defaults /data/crashlab/bin, /data/crashlab/fixtures,
- *                                                 /data/crashlab/out)
+ *   lab_test [BIN_DIR [FIXTURE_DIR [OUT_DIR [KTRACE_ROWS]]]]   (defaults /data/crashlab/bin, /data/crashlab/fixtures,
+ *                                                 /data/crashlab/out, /data/crashlab/ktrace-rows)
  *
  * Prints "LAB runner_sha256=.. simd_sha256=.." (the binaries it runs), one line per row, then a summary, and exits 0
  * only if every row PASSes:
@@ -23,6 +23,13 @@
  *
  * This file reads simd only through the device contract and the trace format: it includes neither sim_core.h nor
  * sim_scenario.h (checked on the host), and reads each fixture with its own small reader.
+ *
+ * T-05 (rulings R66, R70): for the rows named in KTRACE_ROWS (staged from locks/ktrace; C1-C8 only), lab_test also
+ * records a QNX kernel trace around the row's runner, with tracelogger in daemon mode and
+ * TraceEvent(_NTO_TRACE_START) / TraceEvent(_NTO_TRACE_STOP) (docs/trace-format.md, "Kernel trace";
+ * target/include/lab_ktrace.h). It prints "KTRACE-ROWS <rows|none>" once and, per traced row, tracelogger's own output
+ * as "KTRACE-LOG <row> <text>" lines and one "KTRACE row=<row> state=<ok|...> ..." line. The trace never changes a
+ * row's TEST line: a capture that is not "ok" only means that row has no kernel trace.
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -34,6 +41,7 @@
 #include <string.h>
 #include <sys/iomsg.h>
 #include <sys/neutrino.h>
+#include <sys/trace.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -45,6 +53,7 @@
 #include "sim_sha256.h"
 #include "sim_trace_read.h"
 #include "lab_judge.h"
+#include "lab_ktrace.h"
 
 #define F_AT 250u                       /* C4, C5: the runner arms F2/F3 at this tick */
 #define L3_AT 30u                       /* L3: F2 at this tick, while the writer waits */
@@ -399,6 +408,261 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
     return 0;
 }
 
+/* ---- the kernel trace of the rows named in ktrace-rows (T-05; target/include/lab_ktrace.h) --------------------- */
+
+#define KT_LOG_LINES 20                 /* tracelogger's own output: at most this many lines are printed */
+#define KT_LOG_CHARS 160
+
+static char kt_rows[KT_ROWS_MAX][KT_LABEL_MAX + 1];
+static int kt_nrows;                    /* 0: no row is traced */
+static char kt_logger_sha[65] = "none";
+
+struct kt {
+    int on;                             /* this row is traced */
+    pid_t pid;                          /* tracelogger, or -1 once it has been reaped */
+    struct kt_facts f;
+    char row[KT_LABEL_MAX + 1], kev[80], log[80];
+    uint64_t t0, t_started, t_stop, t_end;
+    int start_errno, stop_errno;
+};
+
+/* Has tracelogger ended? Waits at most wait_ms; on its end, records the exit status and forgets the pid. */
+static int kt_reap(struct kt *k, unsigned wait_ms)
+{
+    int st = 0;
+
+    for (unsigned i = 0;; i += 5) {
+        if (waitpid(k->pid, &st, WNOHANG) == k->pid) {
+            k->f.exit_code = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + (WIFSIGNALED(st) ? WTERMSIG(st) : 0);
+            k->pid = -1;
+            return 1;
+        }
+        if (i >= wait_ms) {
+            return 0;
+        }
+        fc_sleep_ms(5);
+    }
+}
+
+/* tracelogger must not outlive its row: end it by its pid (SIGTERM, then SIGKILL). Never counts as "exited". */
+static void kt_kill(struct kt *k)
+{
+    if (k->pid > 0) {
+        kill(k->pid, SIGTERM);
+        if (!kt_reap(k, 2000)) {
+            kill(k->pid, SIGKILL);
+            waitpid(k->pid, NULL, 0);
+            k->pid = -1;
+        }
+    }
+}
+
+/* Before the row's runner: start tracelogger, wait until its output file is there, then start the trace. */
+static void kt_begin(const char *row, struct kt *k)
+{
+    char attr[48];
+    int fd, nul;
+
+    memset(k, 0, sizeof *k);
+    k->pid = -1;
+    k->f.exit_code = -1;
+    k->f.bytes = -1;
+    if (!kt_row_listed(kt_rows, kt_nrows, row)) {
+        return;
+    }
+    k->on = 1;
+    snprintf(k->row, sizeof k->row, "%s", row);
+    snprintf(k->kev, sizeof k->kev, "/dev/shmem/crashlab.%s.kev", row);
+    snprintf(k->log, sizeof k->log, "/dev/shmem/crashlab.%s.tracelogger.txt", row);
+    snprintf(attr, sizeof attr, "crashlab_row=%s", row);
+    unlink(k->kev);
+    unlink(k->log);
+    k->t0 = k->t_started = k->t_stop = k->t_end = fc_now_ns();
+    fd = open(k->log, O_WRONLY | O_CREAT | O_TRUNC, 0600);
+    nul = open("/dev/null", O_RDONLY);
+    if (fd >= 0 && nul >= 0) {
+        k->pid = fork();
+        if (k->pid == 0) {
+            dup2(nul, STDIN_FILENO);
+            dup2(fd, STDOUT_FILENO);
+            dup2(fd, STDERR_FILENO);
+            execl(KT_LOGGER, "tracelogger", KT_ARGS, "-A", attr, "-f", k->kev, (char *)NULL);
+            _exit(127);
+        }
+    }
+    if (fd >= 0) {
+        close(fd);
+    }
+    if (nul >= 0) {
+        close(nul);
+    }
+    if (k->pid <= 0) {
+        k->pid = -1;
+        return;
+    }
+    k->f.spawned = 1;
+    for (unsigned i = 0; i < KT_READY_MS && !k->f.ready; i += 5) {
+        int probe;
+
+        if (kt_reap(k, 0)) {
+            k->f.died_early = 1;
+            return;
+        }
+        probe = open(k->kev, O_RDONLY);
+        if (probe >= 0) {
+            close(probe);
+            k->f.ready = 1;
+        } else {
+            fc_sleep_ms(5);
+        }
+    }
+    if (!k->f.ready) {
+        kt_kill(k);
+        return;
+    }
+    fc_sleep_ms(KT_SETTLE_MS);
+    for (unsigned i = 0; i < KT_START_MS && !k->f.started; i += 10) {
+        if (kt_reap(k, 0)) {
+            k->f.died_early = 1;
+            return;
+        }
+        if (TraceEvent((int)_NTO_TRACE_START) == 0) {
+            k->f.started = 1;
+        } else {
+            k->start_errno = errno;
+            fc_sleep_ms(10);
+        }
+    }
+    k->t_started = fc_now_ns();
+    if (!k->f.started) {
+        kt_kill(k);
+    }
+}
+
+/* The trace file's size and, if it is within the capacity limit, its SHA-256. -1: no file. */
+static long long kt_file(const char *path, char hex[65], int *hashed)
+{
+    FILE *f = fopen(path, "rb");
+    char *b;
+    size_t n;
+
+    *hashed = 0;
+    if (f == NULL) {
+        return -1;
+    }
+    b = malloc((size_t)KT_MAX_BYTES + 1);
+    if (b == NULL) {
+        fclose(f);
+        return -1;
+    }
+    n = fread(b, 1, (size_t)KT_MAX_BYTES + 1, f);
+    fclose(f);
+    if (n > 0 && n <= (size_t)KT_MAX_BYTES) {
+        sim_sha256_hex(b, n, hex);
+        *hashed = 1;
+    }
+    free(b);
+    return (long long)n;
+}
+
+/* tracelogger's own output, each line as "KTRACE-LOG <row> <text>" (never a line that starts with a result word or a
+ * marker). Returns the number of non-empty lines it printed. */
+static int kt_print_log(const struct kt *k)
+{
+    size_t n = 0;
+    char *b = slurp(k->log, &n);
+    char *save = NULL;
+    int lines = 0;
+
+    if (b == NULL) {
+        return 0;
+    }
+    for (char *l = strtok_r(b, "\r\n", &save); l != NULL; l = strtok_r(NULL, "\r\n", &save)) {
+        if (++lines <= KT_LOG_LINES) {
+            char out[KT_LOG_CHARS + 1];
+            size_t i = 0;
+
+            for (; l[i] != '\0' && i < KT_LOG_CHARS; i++) {
+                out[i] = (l[i] >= ' ' && l[i] <= '~') ? l[i] : '?';
+            }
+            out[i] = '\0';
+            printf("KTRACE-LOG %s %s\n", k->row, out);
+        }
+    }
+    if (lines > KT_LOG_LINES) {
+        printf("KTRACE-LOG %s (%d more lines)\n", k->row, lines - KT_LOG_LINES);
+    }
+    free(b);
+    return lines;
+}
+
+/* After the row's runner has returned: stop the trace, wait for tracelogger to end by itself, hash the file, and
+ * print the capture's one KTRACE line. A trace that is not "ok" is removed, so only a complete one is dumped. */
+static void kt_end(struct kt *k)
+{
+    char hex[65] = "none";
+    const char *state;
+    int lines;
+
+    if (!k->on) {
+        return;
+    }
+    if (k->f.started) {
+        k->t_stop = fc_now_ns();
+        if (TraceEvent((int)_NTO_TRACE_STOP) == 0) {
+            k->f.stopped = 1;
+        } else {
+            k->stop_errno = errno;
+        }
+        if (k->pid > 0 && kt_reap(k, KT_EXIT_MS)) {
+            k->f.exited = 1;
+        }
+        k->t_end = fc_now_ns();
+    }
+    kt_kill(k);
+    k->f.bytes = kt_file(k->kev, hex, &k->f.hashed);
+    state = kt_state(&k->f);
+    if (strcmp(state, "ok") != 0) {
+        unlink(k->kev);
+    }
+    lines = kt_print_log(k);
+    unlink(k->log);
+    printf("KTRACE row=%s state=%s tracelogger_exit=%d kev_bytes=%lld kev_sha256=%s tracelogger_sha256=%s "
+           "logger_lines=%d start_ms=%ld stop_ms=%ld start_errno=%d stop_errno=%d\n",
+           k->row, state, k->f.exit_code, k->f.bytes, k->f.hashed ? hex : "none", kt_logger_sha, lines,
+           (long)((k->t_started - k->t0) / 1000000ULL), (long)((k->t_end - k->t_stop) / 1000000ULL), k->start_errno,
+           k->stop_errno);
+    fflush(stdout);
+}
+
+/* The rows to trace, from the staged copy of locks/ktrace. No file: none. Prints the one KTRACE-ROWS line. */
+static void kt_setup(const char *rows_file)
+{
+    size_t n = 0;
+    char *b = slurp(rows_file, &n);
+
+    kt_nrows = 0;
+    if (b == NULL) {
+        printf("KTRACE-ROWS none\n");
+    } else if ((kt_nrows = kt_rows_parse(b, n, kt_rows)) < 0) {
+        kt_nrows = 0;
+        printf("KTRACE-ROWS malformed\n");
+    } else if (kt_nrows == 0) {
+        printf("KTRACE-ROWS none\n");
+    } else {
+        printf("KTRACE-ROWS");
+        for (int i = 0; i < kt_nrows; i++) {
+            printf(" %s", kt_rows[i]);
+        }
+        printf("\n");
+        if (hash_path(KT_LOGGER, kt_logger_sha) != 0) {
+            snprintf(kt_logger_sha, sizeof kt_logger_sha, "none");
+        }
+    }
+    free(b);
+    fflush(stdout);
+}
+
 /* ---- the rows ------------------------------------------------------------------------------------------------- */
 
 struct row {
@@ -411,11 +675,16 @@ static void row_plain(const struct row *rw)
     struct fix f;
     struct run r;
     struct trace t;
+    struct kt k;
     char hex[65] = "none";
+    int ran;
 
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
-    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    kt_begin(rw->id, &k);   /* T-05: only for a row named in ktrace-rows; the row runs and is judged as before */
+    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg);
+    kt_end(&k);
+    NEED(ran == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
         trace_free(&t);
         return;
@@ -822,6 +1091,7 @@ int main(int argc, char **argv)
     }
     printf("LAB runner_sha256=%s simd_sha256=%s\n", runner_sha, simd_sha);
     fflush(stdout);
+    kt_setup(argc > 4 ? argv[4] : "/data/crashlab/ktrace-rows");
     for (unsigned i = 0; i < n; i++) {
         const struct row *rw = &ROWS[i];
 

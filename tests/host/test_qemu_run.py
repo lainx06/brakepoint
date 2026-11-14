@@ -114,11 +114,13 @@ class Scratch:
         with open(self.exec_log, encoding="utf-8") as f:
             return f.read().splitlines()
 
-    def write_manifest(self, profile="hello", mutant="none", mutant_lines=None, binaries=None, skip_image_files=()):
+    def write_manifest(self, profile="hello", mutant="none", mutant_lines=None, binaries=None, skip_image_files=(),
+                       extra_lines=()):
         img = os.path.join(self.repo, "build", "image", "output")
         lines = ["profile=%s" % profile]
         lines += mutant_lines if mutant_lines is not None else ["mutant=%s" % mutant]
-        lines += ["git_commit=" + "0" * 40, "git_modified_tracked_files=0", "# sha256, paths relative to build/image/"]
+        lines += ["git_commit=" + "0" * 40, "git_modified_tracked_files=0"] + list(extra_lines)
+        lines += ["# sha256, paths relative to build/image/"]
         for name, data in (binaries if binaries is not None else {"hello": PAYLOAD}).items():
             lines.append("%s  stage/bin/%s" % (sha256(data), name))
         for f in ("ifs.bin", "disk-qemu.vmdk", "disk-qemu"):
@@ -726,6 +728,104 @@ class TestBootTheCopies(QemuRunTestCase):
         self.assertEqual((r["status"], r["image_check_before"]), ("INCONCLUSIVE", "MISMATCH"))
         self.assertIn("the copied disk descriptor names other files", r["reason"])
         self.assertEqual(self.s.executions(), ["--version"])
+
+
+class TestKernelTraces(QemuRunTestCase):
+    """T-05 (rulings R66, R70): a lab run's kernel traces are extracted from the console, checked against lab_test's
+    own hash, and copied into the evidence folder with their report; any trace problem makes the run INCONCLUSIVE."""
+
+    KEV = bytes(range(256)) * 7 + b"fake kernel trace"
+    SDP = "7" * 64
+
+    def traced_run(self, kev_sha=None, state="ok", dump=True, end=True, rows="C7"):
+        self.s.write_manifest(profile="lab", extra_lines=["ktrace_rows=%s" % rows,
+                                                          "sdp_tracelogger_sha256=" + self.SDP])
+        sha = kev_sha or sha256(self.KEV)
+        text = ("=== CRASHLAB BEGIN lab_test\r\nKTRACE-ROWS %s\r\n"
+                "KTRACE row=C7 state=%s tracelogger_exit=0 kev_bytes=%d kev_sha256=%s tracelogger_sha256=%s "
+                "logger_lines=0 start_ms=300 stop_ms=40 start_errno=0 stop_errno=0\r\n"
+                "=== CRASHLAB END lab_test rc=0\r\n" % (rows, state, len(self.KEV), sha, self.SDP))
+        if dump:
+            text += "=== CRASHLAB KDUMP BEGIN C7 %d\r\n" % len(self.KEV)
+            text += "".join(" " + " ".join("%02x" % b for b in self.KEV[i:i + 16]) + "\r\n"
+                            for i in range(0, len(self.KEV), 16))
+            text += "=== CRASHLAB KDUMP END C7\r\n" if end else ""
+        extra = os.path.join(self.s.root, "extra.txt")
+        with open(extra, "w", newline="", encoding="latin-1") as f:
+            f.write(text)
+        return self.s.run("clean", suite="lab", extra_env={"FAKE_SERIAL_EXTRA": extra})
+
+    def read(self, ev, name):
+        with open(os.path.join(ev, name), encoding="latin-1") as f:
+            return f.read()
+
+    def test_a_good_trace_is_extracted_reported_and_condensed(self):
+        rc, out, ev = self.traced_run()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.result(ev)["status"], "COMPLETE")
+        with open(os.path.join(ev, "ktrace", "C7.kev"), "rb") as f:
+            self.assertEqual(f.read(), self.KEV)
+        self.assertEqual(os.listdir(os.path.join(ev, "ktrace")), ["C7.kev"])
+        rep = self.read(ev, "ktrace.txt")
+        self.assertIn("ktrace_rows=C7\nrow=C7 state=ok ", rep)
+        self.assertIn(" dump_bytes=%d dump_sha256=%s match=yes " % (len(self.KEV), sha256(self.KEV)), rep)
+        self.assertIn(" tracelogger_match=yes logger_lines=0 usable=yes\n", rep)
+        self.assertTrue(rep.endswith("overall=OK\n"))
+        log = self.read(ev, "serial.log")
+        self.assertIn("ktrace C7: %d B, sha256 %s, dump: ok" % (len(self.KEV), sha256(self.KEV)), log)
+        self.assertNotIn("KDUMP", log)
+        self.assertFalse(any(HEX_LINE.match(l) for l in log.splitlines()))
+        self.assertIn("ktrace C7: ok\n", self.read(ev, "dumps.txt"))
+        raw = open(os.path.join(self.s.repo, "build", "run", os.path.basename(ev), "serial.log"), "rb").read()
+        self.assertIn(b"CRASHLAB KDUMP BEGIN C7", raw)            # the raw log keeps the dump; its hash is recorded
+        self.assertEqual(self.read(ev, "serial-raw.sha256").split()[0], sha256(raw))
+        self.assert_no_leftovers()
+
+    def test_the_dump_must_be_the_file_the_guest_hashed(self):
+        rc, out, ev = self.traced_run(kev_sha="0" * 64)
+        self.assertEqual(rc, 2, out)
+        r = self.result(ev)
+        self.assertEqual((r["status"], r["dump_check_rc"]), ("INCONCLUSIVE", "3"))
+        self.assertIn("dump check failed", r["reason"])
+        rep = self.read(ev, "ktrace.txt")
+        self.assertIn(" match=no ", rep)
+        self.assertIn("is not the file lab_test hashed", rep)
+        self.assertTrue(rep.endswith("overall=PROBLEM\n"))
+        self.assertFalse(os.path.exists(os.path.join(ev, "ktrace")))
+
+    def test_a_truncated_trace_dump_is_inconclusive(self):
+        rc, out, ev = self.traced_run(end=False)
+        self.assertEqual(rc, 2, out)
+        self.assertEqual(self.result(ev)["status"], "INCONCLUSIVE")
+        self.assertIn("problem: ktrace C7: no END line (truncated)", self.read(ev, "dumps.txt"))
+        self.assertIn("dump: bad", self.read(ev, "serial.log"))
+        self.assertFalse(os.path.exists(os.path.join(ev, "ktrace")))
+
+    def test_a_capture_that_is_not_ok_leaves_the_run_complete_without_a_trace(self):
+        rc, out, ev = self.traced_run(state="stop_timeout", dump=False)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.result(ev)["status"], "COMPLETE")
+        rep = self.read(ev, "ktrace.txt")
+        self.assertIn("row=C7 state=stop_timeout ", rep)
+        self.assertIn(" match=no ", rep)
+        self.assertTrue(rep.endswith(" usable=no\noverall=OK\n"), rep)
+        self.assertFalse(os.path.exists(os.path.join(ev, "ktrace")))
+
+    def test_a_row_the_guest_did_not_report_is_inconclusive(self):
+        rc, out, ev = self.traced_run(rows="C6 C7")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("problem: ktrace C6: 0 KTRACE lines in the lab_test section", self.read(ev, "ktrace.txt"))
+
+    def test_a_run_whose_manifest_names_no_row_gets_no_trace_files(self):
+        rc, out, ev = self.s.run("clean")
+        self.assertEqual(rc, 0, out)
+        self.assertFalse(os.path.exists(os.path.join(ev, "ktrace.txt")))
+        self.assertFalse(os.path.exists(os.path.join(ev, "ktrace")))
+
+    def test_no_home_path_in_the_trace_report(self):
+        rc, out, ev = self.traced_run()
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn(self.s.home, self.read(ev, "ktrace.txt"))
 
 
 class TestCardLocks(unittest.TestCase):

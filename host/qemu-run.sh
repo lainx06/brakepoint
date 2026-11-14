@@ -43,6 +43,12 @@
 #     manifest; only then does QEMU start, with -kernel and -drive on the copies. After QEMU exits the copies are
 #     hashed again. A mismatch before launch (QEMU not started) or after the run makes the run INCONCLUSIVE.
 #     image-check.txt records both sets of hashes; the copies are deleted when the script exits.
+#   - T-05 (rulings R66, R70): the kernel traces of a lab run. For the rows the manifest's ktrace_rows= line names,
+#     host/serial_dump.py also condenses each "=== CRASHLAB KDUMP" section to one summary line, checks it against
+#     lab_test's own KTRACE line (size and SHA-256 taken in the guest), writes the bytes to ktrace/<row>.kev and
+#     the report ktrace.txt; both go into the evidence folder (the .kev files copied as they are). Any kernel-trace
+#     problem is a dump problem: dump_check_rc=3, the run INCONCLUSIVE. A run whose manifest names no row gets
+#     neither file.
 #   - Nothing reads ~/.qnx. $HOME is replaced by ~ in every recorded file.
 #
 # Test hooks (R19):
@@ -445,7 +451,8 @@ dump_rc=skipped   # fix c: no serial log means the check did not run
 if [ -s "$serial_log" ]; then
   dump_rc=0
   python3 -I host/serial_dump.py --raw "$serial_log" --manifest "$run_dir/deploy-manifest.txt" \
-    --out "$run_dir/serial.condensed.log" --report "$run_dir/dumps.txt" || dump_rc=$?
+    --out "$run_dir/serial.condensed.log" --report "$run_dir/dumps.txt" \
+    --kev-dir "$run_dir/ktrace" --ktrace-report "$run_dir/ktrace.txt" || dump_rc=$?
 fi
 
 # --- result and evidence ------------------------------------------------------------------------------------
@@ -484,6 +491,14 @@ mkdir -p "$ev_dir"
 for f in env.txt commands.txt result.txt deploy-manifest.txt qemu.stdout dumps.txt image-check.txt; do
   [ -e "$run_dir/$f" ] && scrub < "$run_dir/$f" > "$ev_dir/$f"
 done
+# T-05: the kernel-trace report, and the traces serial_dump.py extracted (binary files, copied as they are)
+if [ -e "$run_dir/ktrace.txt" ]; then scrub < "$run_dir/ktrace.txt" > "$ev_dir/ktrace.txt"; fi
+if [ -d "$run_dir/ktrace" ]; then
+  mkdir -p "$ev_dir/ktrace"
+  for f in "$run_dir"/ktrace/*.kev; do
+    if [ -f "$f" ]; then cp "$f" "$ev_dir/ktrace/${f##*/}"; fi
+  done
+fi
 # R22: commit the condensed log only; the raw log stays in build/ and its hash is recorded.
 if [ -e "$run_dir/serial.condensed.log" ]; then
   scrub < "$run_dir/serial.condensed.log" > "$ev_dir/serial.log"

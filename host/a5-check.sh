@@ -4,6 +4,9 @@
 # Items: git status clean; every tracked file's content equals HEAD's blob (T-01b, R28: checked without git status);
 # MIT LICENSE with a holder line; build/ ignored and no image files tracked; no absolute paths, login name or git
 # e-mail in tracked files; no tracked file identical to an SDP file; no license or key file names tracked.
+# T-05 (ruling R70 Q4): a kernel trace (.kev) may be tracked only as a run's evidence, at
+# docs/evidence/T-<card>/runs/<run>/ktrace/<row>.kev; anywhere else it fails item 3. A5's text search skips binary
+# files, so every tracked .kev is also read as bytes for the home folder and the login name (item 4b).
 # The login name, home folder and e-mail are read at run time and never written anywhere.
 # Run it OUTSIDE the sandbox: inside it, the sandbox's placeholder files make `git status` look dirty.
 # Usage: host/a5-check.sh   (from make a5-check, which writes the report to build/a5/a5.txt, T-01b scope 7).
@@ -48,9 +51,12 @@ report "LICENSE is MIT with a 2026 copyright holder line" "$([ "$l1" = "MIT Lice
 # 3. build output not tracked
 git check-ignore -q build/anything; ign=$?
 tracked_build=$(git ls-files build/ | head -5)
-images=$(git ls-files | grep -E '(^|/)ifs\.bin$|\.ifs$|\.vmdk$|\.img$|\.kev$|(^|/)disk-qemu$' | head -5)
-report "build/ is ignored and no image or trace file is tracked" \
-    "$([ "$ign" = 0 ] && [ -z "$tracked_build" ] && [ -z "$images" ] && echo 0 || echo 1)" "$tracked_build$images"
+images=$(git ls-files | grep -E '(^|/)ifs\.bin$|\.ifs$|\.vmdk$|\.img$|(^|/)disk-qemu$' | head -5)
+kev_ok='^docs/evidence/T-[0-9]{2}[a-z]?/runs/[a-z0-9-]+-[0-9]{8}T[0-9]{6}Z/ktrace/[A-Za-z0-9-]{1,24}\.kev$'
+kevs=$(git ls-files | grep -E '\.kev$' | grep -vE "$kev_ok" | head -5)
+report "build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder" \
+    "$([ "$ign" = 0 ] && [ -z "$tracked_build" ] && [ -z "$images" ] && [ -z "$kevs" ] && echo 0 || echo 1)" \
+    "$tracked_build$images$kevs"
 
 # 4. no absolute paths, login name or e-mail (this script's own pattern list is excluded)
 login=$(id -un)
@@ -63,6 +69,15 @@ hits_mail=''
 report "no absolute paths, login name or git e-mail in tracked files" \
     "$([ -z "$hits$hits_home$hits_login$hits_mail" ] && echo 0 || echo 1)" \
     "$(printf '%s\n%s\n%s\n%s' "$hits" "$hits_home" "$hits_login" "$hits_mail" | grep . | scrub | sed "s/$login/<login>/g")"
+
+# 4b. T-05: the same for tracked kernel traces, read as bytes (item 4's grep -I skips binary files)
+kev_hits=$(git ls-files -z -- '*.kev' | while IFS= read -r -d '' f; do
+    n_home=$(grep -a -c -F -- "$HOME" "$f" 2>/dev/null || true)
+    n_login=$(grep -a -c -w -- "$login" "$f" 2>/dev/null || true)
+    [ "${n_home:-0}" = 0 ] && [ "${n_login:-0}" = 0 ] || echo "$f: home folder on $n_home line(s), login name on $n_login line(s)"
+done | head -5)
+report "no home folder or login name in tracked trace files (read as bytes)" "$([ -z "$kev_hits" ] && echo 0 || echo 1)" \
+    "$kev_hits"
 
 # 5. no SDP file committed (byte-identical by SHA-256, files of 64 bytes or more)
 if [ -n "${QNX_HOST:-}" ] && [ -d "$QNX_HOST" ]; then
