@@ -1,0 +1,180 @@
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: 3ece5fc5a4efdc0ce174af990ab1ac36b45424a4 (tracked files changed since: 0)
+sha256 747b07f41b373552afa0304c1f588e87786ca8d0c8d7780f43b09cb6e16d7aae  18971 B  docs/evidence/T-05/acceptance-checks.sh
+sha256 a8bf72b52c3d6b76fee4a7a88970de070cefaccd3f012a2e2a654849b9487bd1  87128 B  host/hero_page.py
+sha256 75375408024487cc0f89783747c5a086c3ed67703453305e59c3eee28aa3ac0d  39966 B  host/ktrace.py
+sha256 64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d  26526 B  host/evidence.py
+sha256 e5a8f32ed8172d17eac0490aa6cd15176e365e51a7bb5d6ca99c3b2f46173c49  48507 B  host/a6_check.py
+sha256 128469c21188b78cfb38f46df7c47e281b7f8f4bc91ccb6eea29fcaf61311ca0  16901 B  host/baseline_gate.py
+sha256 eac7a4c3891c11e73f578f4dfed2f946b88fa13b7dd43b360f8d3c312f5c22a0  14722 B  tests/hero/hero_frames.js
+sha256 634df68454ad1ae7e84e3dd8cebc1652de31a7c951846c39630905b1ce790324  77420 B  tests/hero/test_hero_frames.py
+sha256 d766a0c10e277e47b66574e154df3e3dbb1ddb3c2a9e03010885abd5dc3aa31e  49483 B  tests/host/test_hero_page.py
+sha256 5e7018dd1d6d6e30fba65558f300a7ea211a665a30912a458f172bd6abcf8c2c  36609 B  tests/host/test_ktrace.py
+sha256 0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267  586162 B  docs/evidence/T-05/runs/lab-20261114T043339Z/serial.log
+sha256 d203e41c94c06dc8e09640d1f8e7f505b3f7b546829581411fabb11edfe8e904  939 B  docs/evidence/T-05/runs/lab-20261114T043339Z/ktrace.txt
+sha256 c4bd1c7e9a2d470bf2c965de674b82ef6bcafa845b810635a22139cd85d61927  1879 B  docs/evidence/T-05/runs/lab-20261114T043339Z/env.txt
+sha256 882a133728e75982e8634287b2287c6baa3c7582ee829a6542fc4dcbaadb2415  12818 B  docs/evidence/T-05/runs/lab-20261114T043339Z/deploy-manifest.txt
+sha256 a877d1b4a0087000f8797f14cbdf98ee2238ff2814c395a0de7b8abb19751fa2  5149 B  docs/evidence/T-05/verdicts/lab-20261114T043339Z/C7.json
+sha256 317fcc633a793f838f93a7ece4fedd5babc59e39a4355f120e5599e1b8c0fe65  4081 B  docs/evidence/T-05/verdicts/lab-20261114T043339Z/C6.json
+sha256 97f6f6abf917f5ce610a49eaffd09371db0d0908edde911de08e854e61316dd6  354676 B  docs/evidence/T-05/timeline/lab-20261114T043339Z/C7.align.json
+sha256 cec113a6da48abb326f62406531055cf9bd77bb45f7c7d4fa329dfd20c984bea  334378 B  docs/evidence/T-05/timeline/lab-20261114T043339Z/C6.align.json
+sha256 03656f110c3d469424f451bfbeb7bdd9ac2beb8ec72488294a0a5897072904f7  8964078 B  docs/evidence/T-05/timeline/lab-20261114T043339Z/C7.filtered.txt
+sha256 9b0c8632146f3ebd88fff8249cb2b60997b7e6cf44cf7ee8be4c4f3836776b13  9079565 B  docs/evidence/T-05/timeline/lab-20261114T043339Z/C6.filtered.txt
+sha256 c474f0e588fa4176b48851bd8343e3d58feec5e1dd3cb0f9ad21c6ecb588f12a  1371 B  docs/evidence/T-05/timeline/lab-20261114T043339Z/decode.txt
+sha256 2bd880b334cc9b0ced0c6556741f86c1f6226f6753c999235da00a4ee7e3f9d6  346547 B  docs/evidence/T-05/hero/hero.html
+Python 3.12.3
+nodejs: v18.19.1
+accelerator=tcg
+qemu_version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+sdp_version_owner=8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)
+lab-20261114T041215Z
+lab-20261114T043339Z
+sim-20261114T054220Z
+
+## A1: the traced lab run (capture trial 2)
+CHECK PASS  the run folder holds 12 files; the only empty one is qemu.stdout
+status=COMPLETE
+reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+CHECK PASS  the lab run is COMPLETE
+CHECK PASS  it ran under TCG (env.txt)
+CHECK PASS  no mutant
+$ python3 -I host/evidence.py check-run docs/evidence/T-05/runs/lab-20261114T043339Z   ->   PASS run=lab-20261114T043339Z (0 problem(s))
+CHECK PASS  the evidence check on the lab run: exit 0, PASS, 0 problems
+$ python3 -I host/a6_check.py docs/evidence/T-05/runs
+A6 PASS run=lab-20261114T041215Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 8cd5b7a:target/include
+A6 PASS run=lab-20261114T043339Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core fa2b6bb:target/include
+A6 PASS run=sim-20261114T054220Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 67df149:target/include
+A6 PASS (3 run(s) checked, 0 failed)
+CHECK PASS  a6_check on the card's runs: exit 0
+CHECK PASS  a6 PASS on the lab run as an acceptance run (its simd sections replayed)
+TEST C6 PASS logblock_F1_no_contact max_accept_gap_ticks=2 controller=signaled:9 trace_sha256=19265d14eafb0d1938387771b4e683f611c1bd2117e1fa481ce0301c
+TEST C7 PASS logblock_F5_contact_while_log_blocked contact_tick=594 tb=511 log_pending_at_tb=1 max_accept_gap_ticks=9 controller=signaled:9 trace_sha2
+TESTS total=12 pass=12 fail=0 inconclusive=0
+CHECK PASS  TESTS 12/12 PASS
+CHECK PASS  rows C6 and C7: the runner's expected plant facts held (C7's is the contact while the log is blocked)
+ktrace_rows=C6 C7
+row=C6 state=ok tracelogger_exit=0 kev_bytes=5378327 kev_sha256=ea7be4ae3533aec1caaddf8dc968b63054c286be9cf1c67eef7ff05d95069b21 dump_bytes=5378327 dump_sha256=ea7be4ae3533aec1caaddf8dc968b63054c286be9cf1c67eef7ff05d95069b21 match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes
+row=C7 state=ok tracelogger_exit=0 kev_bytes=5358087 kev_sha256=5717531e717dd78b410ac07059b79bd320a44c00b875d24ffaa7a2a7fa91afcb dump_bytes=5358087 dump_sha256=5717531e717dd78b410ac07059b79bd320a44c00b875d24ffaa7a2a7fa91afcb match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes
+overall=OK
+CHECK PASS  ktrace.txt: rows C6 and C7, overall OK
+CHECK PASS  C6: tracelogger ended with 0, the dump matches the guest's file, the guest's tracelogger is the SDP's, no logger message, usable
+CHECK PASS  C6: the committed .kev has the recorded size and SHA-256
+CHECK PASS  C7: tracelogger ended with 0, the dump matches the guest's file, the guest's tracelogger is the SDP's, no logger message, usable
+CHECK PASS  C7: the committed .kev has the recorded size and SHA-256
+
+## A2 and A4: alignment and the cross-check, run again on the committed filtered text
+CHECK PASS  C7: the committed filtered text has the size and SHA-256 its filter record names
+$ python3 -I host/ktrace.py check docs/evidence/T-05/runs/lab-20261114T043339Z --row C7 --text docs/evidence/T-05/timeline/lab-20261114T043339Z/C7.filtered.txt --verdict docs/evidence/T-05/verdicts/lab-20261114T043339Z/C7.json --out $D/tl   (exit 0)
+trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..161, cpu1 1..171; every kernel-call entry of the three threads has its exit; every tick found)
+alignment: every one of the 700 ticks is named by simd's TimerSettime deadline, equal to the nanosecond to the one the plant trace gives; 1 other pulse(s) to simd
+send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it
+tolerated sends that never reached simd: 1
+crosscheck: AGREE
+A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+A4 PASS block_covers_break: the checker's K2 first break is tick 510: the control thread's write of 53 bytes waits from tick 506 to tick 514 in the kernel trace (simd: 506 to 514), which covers it
+CHECK PASS  C7: ktrace.py check exit 0
+CHECK PASS  C7.crosscheck.txt written now is the committed one, byte for byte (the page reads both)
+CHECK PASS  C7.align.json written now is the committed one, byte for byte (the page reads both)
+CHECK PASS  C7: the trace is complete (no lost buffer on any CPU; every kernel-call entry has its exit; every tick found)
+CHECK PASS  C7: every one of the 700 ticks is found in the kernel trace
+CHECK PASS  C7: AGREE, A2 PASS
+CHECK PASS  C7: 8 log writes, each agrees, every tick difference 0
+CHECK PASS  C6: the committed filtered text has the size and SHA-256 its filter record names
+$ python3 -I host/ktrace.py check docs/evidence/T-05/runs/lab-20261114T043339Z --row C6 --text docs/evidence/T-05/timeline/lab-20261114T043339Z/C6.filtered.txt --verdict docs/evidence/T-05/verdicts/lab-20261114T043339Z/C6.json --out $D/tl   (exit 0)
+trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..167, cpu1 1..167; every kernel-call entry of the three threads has its exit; every tick found)
+alignment: every one of the 700 ticks is named by simd's TimerSettime deadline, equal to the nanosecond to the one the plant trace gives; 1 other pulse(s) to simd
+send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it
+tolerated sends that never reached simd: 1
+crosscheck: AGREE
+A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+A4 PASS no_block: no log latency in this row: 2 write(s) of the control thread, the longest wait spans 0 tick(s) (at most 1 allowed)
+CHECK PASS  C6: ktrace.py check exit 0
+CHECK PASS  C6.crosscheck.txt written now is the committed one, byte for byte (the page reads both)
+CHECK PASS  C6.align.json written now is the committed one, byte for byte (the page reads both)
+CHECK PASS  C6: the trace is complete (no lost buffer on any CPU; every kernel-call entry has its exit; every tick found)
+CHECK PASS  C6: every one of the 700 ticks is found in the kernel trace
+CHECK PASS  C6: AGREE, A2 PASS
+CHECK PASS  C6: 8 log writes, each agrees, every tick difference 0
+CHECK PASS  A4, C7: the control thread's 53-byte log write waits from tick 506 to tick 514 and covers the checker's K2 break, tick 510
+CHECK PASS  A4, C6: no wait of the control thread on the log over one tick
+CHECK PASS  R74: in each row one send at the run's last tick never reached simd; it is listed, and tolerated only there
+Ran 32 tests in 19.707s
+OK
+CHECK PASS  A2 on edited copies (a missing tick, a shifted block, lost events, ...): test_ktrace.py exit 0, 32 tests, 32 ok
+
+## A3: the hero page
+CHECK PASS  the committed page is there, non-empty and tracked (346547 B)
+wrote hero.html (346547 bytes, sha256 2bd880b334cc9b0ced0c6556741f86c1f6226f6753c999235da00a4ee7e3f9d6)
+wrote hero.html (346547 bytes, sha256 2bd880b334cc9b0ced0c6556741f86c1f6226f6753c999235da00a4ee7e3f9d6)
+CHECK PASS  a clone of HEAD in another folder, clean
+wrote hero-clone.html (346547 bytes, sha256 2bd880b334cc9b0ced0c6556741f86c1f6226f6753c999235da00a4ee7e3f9d6)
+CHECK PASS  identical to the committed page, same size: $D/a/hero.html
+CHECK PASS  identical to the committed page, same size: $D/b/hero.html
+CHECK PASS  identical to the committed page, same size: $D/clone/hero-clone.html
+Ran 35 tests in 0.587s
+OK
+CHECK PASS  test_hero_page.py: exit 0, 35 tests, 35 ok
+CHECK PASS  generator test test_the_verdicts_are_the_checkers: ok
+CHECK PASS  generator test test_only_the_three_verdict_words: ok
+CHECK PASS  generator test test_no_claim_word: ok
+CHECK PASS  generator test test_the_jump_and_the_stopping_line_come_from_the_checkers_numbers: ok
+CHECK PASS  generator test test_the_committed_page_is_what_the_program_writes: ok
+CHECK PASS  generator test test_no_clock_no_path_no_network_no_library: ok
+CHECK PASS  generator test test_a_disagreement: ok
+CHECK PASS  generator test test_an_incomplete_trace: ok
+C7 page=FAIL checker=FAIL rules=K1:FAIL,K2:FAIL,K3:does-not-apply,K4:PASS
+C6 page=PASS checker=PASS rules=K1:PASS,K2:PASS,K3:does-not-apply,K4:PASS
+opens row=C7 cycle=510 k2_first_break=510
+CHECK PASS  the page's whole-run words are the checker's: C7 FAIL, C6 PASS (read here from the page's data block and the checker's JSON)
+CHECK PASS  the page opens on row C7 at the checker's K2 first break, cycle 510
+CHECK PASS  no claim word in the committed page (whole words, any case)
+CHECK PASS  the page loads nothing: no address, no src, no href, no import
+the committed red/green record of R82 ran on 6d4be9a
+CHECK PASS  the generator, its two test files, the harness and the page are unchanged since that record
+CHECK PASS  r82-redgreen.txt: 61 CHECK PASS, 0 CHECK FAIL, ALL PASS
+CHECK PASS  of them: 7 red, 7 green, 43 mutants caught (16 of R82, R81's 27 again), the page identical 3 times (and 1: the working tree's page is the commit's)
+
+## A5: no regression
+CHECK PASS  a copy of host/baseline_gate.py from the baseline's commit 52c59b589a0f, outside the tree
+$ python3 -I $D/gate/baseline_gate.py --repo . --baseline-commit 52c59b589a0f793f8f2ba525e8605e473d955ce2   (exit 0)
+baseline gate: the baseline of commit 52c59b589a0f793f8f2ba525e8605e473d955ce2
+baseline gate: HEAD 3ece5fc5a4efdc0ce174af990ab1ac36b45424a4, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS  the baseline gate on the owner's baseline: exit 0, PASS
+CHECK PASS  the last commit that touched the baseline is the owner's 52c59b589a0f
+CHECK PASS  the checker's files, its rules document, a6_check.py and evidence.py at HEAD equal the tag checker-v1 (R66; the page's label)
+status=COMPLETE
+reason=end marker seen; guest shut QEMU down; all dumps match the manifest
+CHECK PASS  the sim run is COMPLETE
+CHECK PASS  make sim 21/21 PASS
+CHECK PASS  the evidence check on the sim run: exit 0, PASS, 0 problems
+CHECK PASS  a6 PASS on the sim run as an acceptance run
+CHECK PASS  a6 refuses none of the card's runs
+
+## A6: the owner's System Profiler step
+CHECK PASS  system-profiler.md is there
+Momentics IDE version (Help > About): 8.0.3.202602121122
+SHA-256 of the file opened (sha256sum): 5717531e717dd78b410ac07059b79bd320a44c00b875d24ffaa7a2a7fa91afcb
+Opened in System Profiler: yes (Summary: C7.kev (OK), 7.192 s, 141,195 events, 0 of 332 buffers dropped, 2 CPUs, OS 8.0.0)
+Screenshot committed: yes (system-profiler-C7.png)
+Date: 2026-11-14
+CHECK PASS  the owner's result: opened in System Profiler
+CHECK PASS  the file the owner opened has the SHA-256 of the committed C7.kev
+CHECK PASS  the owner found the same interval as the page
+CHECK PASS  the owner's screenshot is committed (134559 B)
+
+## A7: the report
+CHECK PASS  report.md is there
+CHECK PASS  it is the T-05 report
+
+## The host tests and the page's script
+host-test: PASS (841 tests, 0 skipped)
+CHECK PASS  make host-test: exit 0, 841 tests, 0 skipped
+hero-test: nodejs v18.19.1
+hero-test: PASS (44 tests, 0 skipped)
+CHECK PASS  make hero-test: exit 0, 44 tests, 0 skipped (the page's script under nodejs)
+
+T-05 acceptance checks: ALL PASS

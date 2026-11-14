@@ -27,7 +27,7 @@ broken on purpose, and the page says so.
 | R81: the page rebuilt to `docs/design/hero-design.md` (`9991831` plan, `ead3696`, `be5d70b`, `e1c81d1`) | 0 | `r81-redgreen.txt`: 53 CHECK PASS, 27 of 27 mutants caught; stopped (`stop-r81.md`) |
 | The lead's screenshot check of R81 (Chrome, 1920x1080, 12 frames, E, D) | - | accepted; six polish items, R82 |
 | R82 (`6bb456b` plan, `6d4be9a`): the six items, tests first | 0 | `r82-redgreen.txt` (below) |
-| `acceptance-checks.sh` | see "Acceptance" | `acceptance-checks.txt` |
+| `acceptance-checks.sh` on `3ece5fc` | 0 | 73 CHECK PASS, 0 CHECK FAIL (`acceptance-checks.txt`) |
 
 ### R82, the six polish items
 Tests were written first this time and run on the unchanged page: `hero-test: FAIL (6 failures, 0 errors)`, one
@@ -97,7 +97,8 @@ Hashes (SHA-256; the full list with sizes is at the head of `acceptance-checks.t
 - `hero/hero.html` `2bd880b334cc9b0ced0c6556741f86c1f6226f6753c999235da00a4ee7e3f9d6`, written by
   `host/hero_page.py` `a8bf72b5...8aa3ac0d`.
 
-Commit: the commit that carries this report (not pushed); the page and its tests are `6d4be9a`.
+Commit: `3ece5fc` (the record, the script, this report) and the commit after it (the acceptance output); the page
+and its tests are `6d4be9a`. Not pushed.
 
 Model / effort used, and any escalation: Fable 5.2 / high throughout. No step was declined and nothing was
 escalated in the sessions whose records I have.
@@ -210,5 +211,10 @@ Whether an AI agent produces this hazard (T-04b). Anything about a real robot. T
 and timestamp is from QEMU under TCG, under the assumptions above.
 
 ### Acceptance run
-The script's output, `acceptance-checks.txt`, is added by the commit after the one that first carries this report;
-its counts are filled in here by that commit.
+`docs/evidence/T-05/acceptance-checks.sh > acceptance-checks.txt`, run once on the clean tree of `3ece5fc` (the
+commit that first carries this report; "tracked files changed since: 0"), in the sandbox: exit 0, 73 CHECK PASS,
+0 CHECK FAIL (`grep -c '^CHECK PASS'`, `grep -c '^CHECK FAIL'`), last line `T-05 acceptance checks: ALL PASS`. In
+it: `host-test: PASS (841 tests, 0 skipped)`, `hero-test: PASS (44 tests, 0 skipped)`, the baseline gate
+`PASS (every row equal, every guarded file unchanged before and after the checker ran)` on that commit, and the
+three generated pages identical to the committed one. The commit that adds `acceptance-checks.txt` changes only
+that file and this section. Not run in a plain shell by me: that is the owner's first step.
