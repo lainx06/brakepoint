@@ -1,0 +1,26 @@
+T-05 A3: the hero page generated twice, and from a second clone, against the committed page (HEAD 67df149)
+inputs (asserted non-empty):
+  586162 B  0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267  docs/evidence/T-05/runs/lab-20261114T043339Z/serial.log
+  939 B  d203e41c94c06dc8e09640d1f8e7f505b3f7b546829581411fabb11edfe8e904  docs/evidence/T-05/runs/lab-20261114T043339Z/ktrace.txt
+  1879 B  c4bd1c7e9a2d470bf2c965de674b82ef6bcafa845b810635a22139cd85d61927  docs/evidence/T-05/runs/lab-20261114T043339Z/env.txt
+  5149 B  a877d1b4a0087000f8797f14cbdf98ee2238ff2814c395a0de7b8abb19751fa2  docs/evidence/T-05/verdicts/lab-20261114T043339Z/C7.json
+  4081 B  317fcc633a793f838f93a7ece4fedd5babc59e39a4355f120e5599e1b8c0fe65  docs/evidence/T-05/verdicts/lab-20261114T043339Z/C6.json
+  354676 B  97f6f6abf917f5ce610a49eaffd09371db0d0908edde911de08e854e61316dd6  docs/evidence/T-05/timeline/lab-20261114T043339Z/C7.align.json
+  334378 B  cec113a6da48abb326f62406531055cf9bd77bb45f7c7d4fa329dfd20c984bea  docs/evidence/T-05/timeline/lab-20261114T043339Z/C6.align.json
+  2784 B  258cacb6f74e599e61e4d48cecfc37017c5e11f2812ca1945600c8b6c45bb026  docs/evidence/T-05/timeline/lab-20261114T043339Z/C7.crosscheck.txt
+  2718 B  517f52df79a4e40fa50f46e9401494ac2d0bec0c3ad7178a668efde4df01f755  docs/evidence/T-05/timeline/lab-20261114T043339Z/C6.crosscheck.txt
+  1371 B  c474f0e588fa4176b48851bd8343e3d58feec5e1dd3cb0f9ad21c6ecb588f12a  docs/evidence/T-05/timeline/lab-20261114T043339Z/decode.txt
+  449280 B  849898b6725f2cf2d27db3204ec125933f100b39d39b289272dc12a682db15fd  docs/evidence/T-05/hero/hero.html
+$ python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --out build/hero-det/a/hero.html --checker-label checker-v1
+wrote hero.html (449280 bytes, sha256 849898b6725f2cf2d27db3204ec125933f100b39d39b289272dc12a682db15fd)
+$ python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --out build/hero-det/b/hero.html --checker-label checker-v1
+wrote hero.html (449280 bytes, sha256 849898b6725f2cf2d27db3204ec125933f100b39d39b289272dc12a682db15fd)
+$ git clone -q . build/clone2-t05   (a second clone of this repository, in another folder)
+clone HEAD 67df149
+$ (cd build/clone2-t05 && python3 -I host/hero_page.py ... --out hero-clone.html)
+wrote hero-clone.html (449280 bytes, sha256 849898b6725f2cf2d27db3204ec125933f100b39d39b289272dc12a682db15fd)
+CHECK PASS identical to the committed page: build/hero-det/a/hero.html (449280 B)
+CHECK PASS identical to the committed page: build/hero-det/b/hero.html (449280 B)
+CHECK PASS identical to the committed page: build/clone2-t05/hero-clone.html (449280 B)
+$ git diff --quiet checker-v1 HEAD -- checker/ docs/checker-rules.md host/a6_check.py host/evidence.py
+CHECK PASS the checker's files, its rules document, a6_check.py and evidence.py at HEAD equal the tag checker-v1 (the page's label)
