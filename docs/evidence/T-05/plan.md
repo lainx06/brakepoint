@@ -65,6 +65,52 @@ tolerated-looking send inside the run, or without an error, or with a receive ev
 the crosscheck and align outputs, commit, then continue to commit 5 (the hero page) and the rest as R71/R73 said:
 U3 (make sim) at the regression step, then stop for the owner's System Profiler step. No push.
 
+R78 (lead), on the hero page (`541ddb4`), relayed by the owner on 2026-11-14:
+Lead ruling R78 (replaces R77 H2-H5; H1 becomes item 7 below). Full visual redesign of the hero page, owner-approved.
+Record R78 in plan.md. Plan first and wait for my OK.
+
+Hard rules: every moving or changing thing is driven by recorded data at the displayed tick. No interpolation
+between ticks, no invented motion or events, no impact effects, no causal arrows. UI transitions (panel fades, badge
+reveals) <= 300 ms and never move the clock. One offline file, deterministic, no external fonts or libraries,
+1920x1080. Forbidden words as in CONTEXT. Playback speed labels say "1x (recorded speed)", never "real-time".
+
+Tier 1 (must):
+1. Layout: title "Crash-Test Lab" + one-line premise; one large replay region; one short finding line; a large
+   QNX trace region; one bottom bar (play, speeds 1x / 0.25x / 0.05x, scrubber with the fault ticks marked in it,
+   recorded tick and seconds). "Both" mode stacks C7 above C6 at full width, same metre scale, same tick window.
+2. Findings in time order: no verdict before its tick. C7: K2 finding appears at tick 510, contact at 594; the
+   whole-run strip appears at the end or is labelled "Whole-run result". Final frame: two equal strips
+   "FAIL · reached the person at 0.40 m/s" / "PASS · stopped 0.12 m before the person" (numbers from data) and
+   the line "Results apply to these recorded runs and checked rules."
+3. Plain labels: lanes "SLOW LOG · C7" / "NORMAL LOG · C6"; "logblock, a controller broken on purpose";
+   trace title "QNX kernel trace: what the controller was doing"; controller lane states "Running",
+   "Waiting for log reply", "Sleeping between cycles", "No trace coverage", each visually distinct (sleep must
+   not look like a fault). simd lane secondary. All distances in metres.
+4. Event markers on the shared clock: log request 506, checker K2 break 510, log reply 514, braking starts 515;
+   the wait bracket "8 ticks · 80 ms of simulated time". The red wait bar grows with the playhead.
+5. Demo sequence key (D): C7 at 1x to tick 500, then 0.05x through 500-520 with a 2 s hold at 510, then 1x to
+   the end. Holds never advance the displayed tick.
+6. Evidence panel (E key, hidden by default): the checker's chain, K1-K4, provenance, assumptions, hashes.
+7. Gap-to-person bracket, from recorded robot front and person position. A "brake by here" marker only if it uses
+   the checker's own K2 function; test: shown as passed exactly when the K2 margin is negative, first at 510 in
+   C7, never in C6. Otherwise no marker: say which.
+8. Comparison check before any comparison wording: diff f1.scn and f5.scn and the two rows' inputs, and explain
+   from code and evidence why C7 does not brake at tick 500 like C6. Write it in plan.md; the page's comparison
+   sentence states only what this confirms.
+Tier 2 (motion polish, after Tier 1 is committed):
+9. Warehouse scene with depth (static racks, floor markings, orthographic measurement plane), an original robot
+   glyph with a marked front edge, brake light lit when recorded speed drops, a crisp contact marker at the recorded
+   contact tick, the person appearing at its recorded tick. Lidar beam only if lidar is recorded every tick.
+Palette: background #090E13, surface #141E28, lines #334453, text #F3F6F8 / #ACBAC7, robot and running #62C8FF,
+person #FFD078, FAIL #FF665E, PASS #79DFA8. Text >= 20 px, key numbers >= 56 px, tabular figures.
+Acceptance: tests red then green for items 2, 4, 5, 7 and for every-tick equality of drawn values with the data
+(scrubbing backward gives the same frame); determinism twice and from a second clone; make host-test; A5 alone and
+read it; commit Tier 1, stop for the lead's screenshot check; then Tier 2, commit, stop again. No push.
+
+Builder's note on R78 (mine): R75, R76 and R77 have not reached this session and are in no committed file
+(`git grep -n -E 'R7[5-7]'` at `541ddb4` prints nothing). The plan for R78 is section 14; it is built from R78's
+own text and from R65-R74. Question Q78-1 asks what of R75-R77 still binds.
+
 Builder's notes on R70 (mine, not the lead's words):
 - The committed card (`7143b3a`) is byte-identical to the copy this plan was written against
   (`sha256sum docs/tasks/T-05.md` -> `6db5395093cbe82fc8b0441efea0b41f7473948101a6131906caa5a7b3e9829e`), so no
@@ -491,3 +537,216 @@ Not planned: `make features`, `boot-test`, `secpol`, `trace`, and the second-clo
 - Mistakes so far: none known in what has been done (reading and this plan). One note: the first
   `make host-test` outlived the tool's 120 s foreground limit and finished in the background; its result is the
   one quoted at the top.
+
+## 14. R78: the hero page redesign (plan, posted for the lead's OK)
+Status: plan only. No code is written for R78 until the lead's OK. Base `541ddb4`. Nothing below was built; every
+number comes from committed evidence of the demo run `lab-20261114T043339Z` with the command that printed it.
+`R=docs/evidence/T-05/runs/lab-20261114T043339Z`, and for one section of its log:
+```
+sec() { tr -d '\r' < "$R/serial.log" |
+  awk -v b="=== CRASHLAB BEGIN $1" -v e="=== CRASHLAB END $1 " '$0==b{f=1;next} index($0,e)==1{f=0} f'; }
+```
+
+### 14.1 Item 8 first: the comparison check
+| # | Fact | Command | Output |
+|---|---|---|---|
+| X1 | The two scenarios differ in the comment, the name and one value. | `diff target/tests/fixtures/f1.scn target/tests/fixtures/f5.scn` | lines 1-2 (comment, `name=`), and `> log_latency_ticks=8` |
+| X2 | Both rows ran the same controller and simulator files, no injected F2/F3, no arguments. | `tr -d '\r' < $R/serial.log \| grep -n '^RUN .*controller=logblock'` | C6: `scenario=f1.scn scenario_sha256=327c6997...`; C7: `scenario=f5.scn scenario_sha256=b06ddda0...`; both `controller_sha256=badd6d45...`, `simd_sha256=f3527012...`, `fault=none at_tick=none args=0` |
+| X3 | The log writes simd recorded. | `sec simd.C6 \| grep -E '^(LOG\|FAULT\|CONTACT) '`; same for C7 | C6: `LOG 5 56 replied 5` ... `LOG 499 53 replied 499`; C7: `FAULT 0 F5 log_latency_ticks=8`, `LOG 4 56 replied 12` ... `LOG 506 53 replied 514`, `CONTACT 594 9002000 9000000` |
+| X4 | First command accepted, first zero command, first motion, first tick slower than the one before. | `sec simd.C6 \| awk` over the ACCEPT and TRACE lines (the four conditions named in the fact) | C6: `ACCEPT 5 1 2000`, `ACCEPT 499 495 0`, x > 0 from tick 6, slower from tick 500. C7: `ACCEPT 12 1 2000`, `ACCEPT 514 495 0`, x > 0 from tick 13, slower from tick 515 |
+| X5 | From tick 250 to the decision, C7's robot is where C6's was 7 ticks earlier. | `python3 -I` over both rows' TRACE `x_um` (for k in 250..499: the tick j with C7 x[j] == C6 x[k], minus k) | the set `{7}` |
+| X6 | At the tick of the 53-byte write the two rows are in the same place. | `sec simd.C6 \| awk '$1=="TRACE"&&$2==499'`; `sec simd.C7 \| awk '$1=="TRACE"&&$2==506'` | both: `x_um 7890000`, `v_um_s 2000000`, true range 1110, reported range 1150 |
+| X7 | C7 sent no command while it waited. | ticks 20..690 with no ACCEPT line, C7 | exactly `506 507 508 509 510 511 512 513` |
+
+Code (`target/controllers/logblock.c`, sha256 `fe0a66e1...`; `target/include/ctrl_core.h`):
+- The controller decides from the lidar's range, not from the tick: `ctrl_step()` chooses brake when
+  `r->range_mm <= req` (ctrl_core.h line 97), and `req` is 1150 mm for these parameters (`ctrl_required_mm`, line 67).
+- On a changed decision, `logblock` writes the decision line with a blocking `write(log_fd, ...)` (line 169) before
+  it sends the command (line 183). The same happens at the first loop, when the decision changes to cruise.
+
+Why C7 does not brake at tick 500 like C6, in two separate parts:
+1. **A late start, 7 ticks.** The first decision line (56 bytes) is also held 8 ticks in C7 (`LOG 4 56 replied 12`;
+   C6: `LOG 5 56 replied 5`), so C7's first command is accepted at tick 12 and C6's at tick 5 (X3, X4). From then
+   on C7's robot is 0.14 m behind C6's at the same tick (X5). At tick 500 C7's lidar still reports 1270 mm, above
+   1150: there is nothing to decide yet. Both rows reach the reported range 1150 mm with the front at 7.89 m,
+   1.11 m from the person: C6 in tick 499, C7 in tick 506 (X6).
+2. **The wait at the decision, 8 ticks.** C6: write accepted and replied in tick 499, zero command accepted in
+   tick 499, slower from tick 500. C7: write accepted in tick 506, replied in tick 514, no command in ticks
+   506-513 (X7), zero command accepted in tick 514, slower from tick 515, having covered 8 x 0.02 m = 0.16 m at
+   2.00 m/s meanwhile.
+
+What the comparison wording may say, and nothing more: same controller file and same scenario except the log
+device's reply delay (0 and 8 ticks); in both runs the controller sent its 53-byte log line with the robot 1.11 m
+from the person; with the normal log the robot was slowing 1 tick later (tick 500), with the slow log 9 ticks
+later (tick 515). **It must not say "15 ticks later"**: the tick numbers differ by 15 = 7 + 8, and only the 8 are
+the wait at the decision. Stacked on one tick axis the slow-log robot is visibly behind (0.14 m once both cruise); the
+Evidence panel says why in one line (part 1 above). No "because", no arrow: the page lists recorded events in order.
+UNVERIFIED: why the first writes fall in ticks 4 and 5 (start-up scheduling of a live run; not looked into).
+
+### 14.2 Other facts found
+| # | Fact | Source | Consequence |
+|---|---|---|---|
+| Y1 | The frozen K2 function returns facts of the whole run (first break tick, shortfall, gap; smallest slack), no per-tick margin (`checker/rules.py` `k2`, lines 88-122). | reading | A marker that moves with the speed would need the formula inside the page: not built (item 7). |
+| Y2 | By my own scratch formula (planning only, not the checker's function) the K2 margin is negative in C7 at ticks 510..700, all 191 of them, and at no tick in C6 (least: +0.07 m at tick 499). C6's front passes x = 7.96 m at tick 503, at 1.92 m/s, already slowing. | `python3 -I` over both TRACE sections; C7 510: -10000 um, 514: -90000 um | A fixed marker at 7.96 m is passed in C6 too, with K2 holding. See item 7. |
+| Y3 | A PASS report holds no braking tick (C6.json K2 facts: `final_gap_um 120000`, `first_report_tick 302`, `smallest_slack_tick 499`, `smallest_slack_um 70000`). C7.json: K2 `first_break_tick 510`, `first_break_gap_um 1030000`, `first_break_shortfall_um 10000`, chain `braking_start_tick 515`; K1 `contact_tick 594`, `v_um_s 400000`. | `python3 -I` over `verdicts/<run>/C6.json`, `C7.json` | The strip numbers 0.40 m/s and 0.12 m are the checker's. C6's "braking starts" tick must come from the plant trace (stated on the page's Evidence panel). |
+| Y4 | Control lane, share of the 700 ticks: sleeping 94.4% (C7) / 96.3% (C6); waiting for a reply 3.1% / 0.8% (C7: about 15 ticks of it are the two held writes of this thread); running 1.1%; ready, waiting to send and two rare states 1.3% / 1.6%. No trace event of the thread before tick 1.5. | `python3 -I` over `timeline/<run>/C7.align.json`, `C6.align.json` (sum of interval lengths per state) | R78 names four states; the trace holds more. See Q78-5. |
+| Y5 | The R78 palette as text: #F3F6F8 17.9:1 on the background and 15.5:1 on the surface; #ACBAC7 9.8 / 8.5; #62C8FF 10.4 / 9.0; #FFD078 13.4 / 11.7; #79DFA8 11.9 / 10.4; **#FF665E 6.75 / 5.87**. | the contrast function of `tests/host/test_hero_page.py` | The page's guard today is 7:1 for every text colour. See Q78-3. |
+| Y6 | The lidar is recorded every tick: each of the 701 TRACE lines carries `range_true_mm`, `range_rep_mm`, `rep_tick`, `rep_valid` (docs/trace-format.md, lines 35 and 62-63). | reading; `sec simd.C7 \| grep -c '^TRACE '` -> 701 | Tier 2 may draw the beam, from the reported range at the displayed tick. |
+| Y7 | `/usr/bin/nodejs` v18.19.1 is on this machine; no browser is. `make host-test` runs Python only. | `command -v nodejs chromium firefox`; `nodejs --version` | The page's script can be run, not seen. See Q78-4. The page's look stays UNVERIFIED until the lead's screenshot check. |
+
+### 14.3 One time rule for the whole main view
+At displayed tick k the page draws what was recorded up to the end of tick k, and nothing recorded later: the
+plant state of tick k; kernel intervals and wait bars cut at the end of tick k; an event only when its tick <= k.
+Shown before their tick are only the scenario's inputs: the aisle, the scale, and the scrubber marks of simd's
+FAULT lines (my reading of "fault ticks": C7 ticks 0 and 300, C6 tick 300). The ticks of findings (506, 510, 514,
+515, 594) are added to the scrubber as the playhead reaches them. The Evidence panel is the one place that holds
+the whole run at any tick; it is hidden by default and headed "Whole-run record".
+What is drawn is a function of (mode, tick, panel open) only, so scrubbing back gives the same frame. No CSS
+transition touches anything placed from data; the only transitions are opacity on panels and badges, 200 ms.
+
+### 14.4 Layout (item 1), 1920x1080, top to bottom
+1. Title row: "Crash-Test Lab"; premise "A recorded QNX test run, in emulation: a person steps out in front of a
+   warehouse robot driven by logblock, a controller broken on purpose."; at the right the switch
+   SLOW LOG · C7 / NORMAL LOG · C6 / BOTH (keys 7, 6, B).
+2. Replay region (about 36% of the height): the whole aisle on one metre scale (no close-up), the robot at the
+   recorded front, the person from its recorded tick, the gap bracket with its number, speed readout. BOTH: two
+   lanes, C7 above C6, same scale.
+3. Finding line: the latest recorded event of the shown row; in BOTH the comparison clauses of 14.1.
+4. Trace region (about 36%): "QNX kernel trace: what the controller was doing"; a whole-run strip (filled up to
+   the playhead) and a 40-tick window (ticks 40n .. 40n+39, the same for both rows) with the controller lane, the
+   event flags on its tick axis, and a thin, dimmer simd lane.
+5. Bottom bar: play, "1x (recorded speed)" / "0.25x" / "0.05x", the scrubber, "tick 510 · 5.10 s" with
+   "simulated time" under it. 1x plays one recorded tick per 10 ms, the scenario's `tick_ns`; a 60 Hz screen then
+   shows about every second tick. Ticks are skipped on screen, never invented.
+
+### 14.5 Items 2 to 6: what appears when, and from which record
+| Tick | C7 (SLOW LOG) | Source |
+|---|---|---|
+| 300 | "A person steps into the aisle" | simd `FAULT 300 F1`; TRACE person flag |
+| 506 | flag "log request"; "The controller sends a log line and waits for the reply"; the red bar starts | simd LOG line and the kernel trace (cross-check AGREE) |
+| 510 | flag "checker: K2 break"; "Checker rule K2 broken at tick 510: 0.01 m short of the stopping distance for 2.00 m/s" | C7.json K2 `first_break_*`, chain state |
+| 514 | flag "log reply"; the bar ends; bracket "8 ticks · 80 ms of simulated time" | LOG reply tick minus accept tick; `tick_ns` |
+| 515 | flag "braking starts" | C7.json chain `braking_start_tick` |
+| 594 | contact marker; "Checker rule K1 broken: the robot reaches the person at 0.40 m/s" | C7.json K1 facts |
+| 700 | strip "FAIL · reached the person at 0.40 m/s", labelled "Whole-run result" | row's worst verdict; K1 `v_um_s` |
+
+C6: person at 300; at 499 "The controller sends a log line; the reply comes in the same tick"; "braking starts"
+at 500 (plant trace: the first tick after the lidar's first report that is slower than the one before; on C7 a
+test requires this rule to give the checker's 515); at 700 "PASS · stopped 0.12 m before the person" (K2
+`final_gap_um`; the word "stopped" only if the recorded speed at the last tick is 0, else "ended"). A row whose
+checker result fits neither strip sentence gets the checker's own headline sentence. The K2 sentence "braked
+0.09 m too late" uses tick 514's number, so it is shown from tick 514 in the Evidence panel only.
+- Final tick: the strip(s) and "Results apply to these recorded runs and checked rules." In BOTH: two strips of
+  equal size. In a single-row mode: that row's strip and the same line (my reading; say if both strips should
+  always show).
+- The red wait bar (item 4): from the write's send in the kernel trace (tick 506.218) to min(its return
+  514.008, the end of tick k). The tick-4 wait of the same thread is drawn the same way.
+- Lane states (item 3): Running = solid #62C8FF, full height. Waiting for log reply = solid #FF665E, full
+  height, labelled. Sleeping between cycles = a thin outlined baseline in the line colour. No trace coverage =
+  diagonal hatching with its label. Told apart by height and pattern, not colour alone.
+- Demo key D (item 5): mode C7, from tick 0. Schedule as data: 0->500 at 10 ms per tick; 500->510 at 200 ms;
+  hold 2000 ms on 510; 510->520 at 200 ms; 520->700 at 10 ms: 12.8 s in all. The displayed tick is
+  `tickAt(schedule, elapsed_ms)`, a pure function; during the hold it returns 510. The speed label follows the
+  schedule ("1x (recorded speed)", "0.05x", "hold").
+- Evidence panel, key E (item 6): today's closed section rebuilt: the checker's chain, K1-K4 with their sentences,
+  R68's source labels, run and checker label, the assumption list, every hash, the K2 marker's rule, the C6
+  braking-tick rule and the 7-tick start offset.
+
+### 14.6 Item 7: gap bracket yes; "brake by here" marker yes, with one condition
+- Gap bracket: from the recorded front `x_um[k]` to the person's position, drawn from the person's tick until
+  contact, with the number in metres.
+- Marker: **yes**, fixed, placed and switched only from the checker's K2 report of the run (the output of the
+  checker's own K2 function, as today's stopping line): position = person - (`first_break_gap_um` +
+  `first_break_shortfall_um`) = 7.96 m in C7, and front at `smallest_slack_tick` + `smallest_slack_um` = 7.96 m
+  in C6; label "Brake by here at 2.00 m/s"; shown as passed from `first_break_tick` on. The page holds no K2
+  formula. A marker that moves with the speed is **not** built (Y1).
+- The condition (Y2): the marker is for one speed. It is drawn from K2's `first_report_tick` (302) while the
+  recorded speed equals the marker's speed, and from the tick it is passed. In C6 it therefore leaves at tick
+  500, when the recorded speed drops, with the front 0.05 m before it; it is never shown as passed there. Without
+  this condition C6's robot would be drawn beyond a marker that K2 says was respected (Q78-2).
+- Tests: (a) the checker's own `rules.k2`, called by the test on the recorded row cut after each tick k, says FAIL
+  exactly for k >= 510 in C7 and for no k in C6, and the page shows "passed" at exactly those ticks; (b) a per-tick
+  margin written in the test from docs/checker-rules.md, first required to reproduce `rules.k2`'s facts on every
+  cut of both rows, is negative exactly at the ticks the page shows "passed" (C7 510..700, C6 none).
+
+### 14.7 How it is built
+- `host/hero_page.py` (Python, standard library, no checker or simulator import, as today) reads the same inputs
+  and writes the data block, format 2. New per row: `label`, `tick_ns`, `events` (tick, kind, text, source; the
+  table of 14.5), `marker` (x_um, v_um_s, from_tick, passed_tick or null), `result` (word, text), lane intervals
+  classed for item 3. New top level: `speeds`, `demo` (the schedule), `compare`, the closing line. All time-order
+  facts are decided here, from the records, and tested in Python.
+- The page's script is a lookup: `frame(mode, k)` returns everything drawn at tick k as plain values;
+  `render(frame)` writes them; `tickAt(schedule, ms)` paces playback from the animation-frame timestamp. No
+  clock value in the file, no timer other than the animation frame, no random number.
+- The kernel lane stays bound to R67: drawn only for a complete trace with AGREE, else the INCONCLUSIVE notice.
+
+### 14.8 Tests (red first on the page of `541ddb4`, then green; both from fresh clones under `build/`)
+New `tests/host/test_hero_frames.py` runs the generated page's script under nodejs with a made-up document
+(`tests/host/hero_frames.js`), dumps `frame()` and what `render()` wrote for every tick of C7, C6 and BOTH, and
+compares in Python with values recomputed from the evidence files (not from the page's data block):
+- Item 2: no verdict word, no K2 or K1 text and no strip at any tick before its tick (C7: K2 from 510, K1 from
+  594, strip only at 700; C6: strip only at 700); strip texts and numbers equal the checker's JSON. Red on the old
+  page: FAIL and "braked 0.09 m too late" are on screen at tick 0.
+- Item 4: the four flags at 506, 510, 514, 515, each absent one tick earlier; the bar's end at every tick equals
+  min(end, end of tick k); the bracket text from 514. Red: at tick 505 the old page already draws the blocked bar.
+- Item 5: `tickAt` over every millisecond of the 12.8 s: never decreases, equals the schedule, stays 510 for the
+  whole hold; the same through a made-up animation-frame clock with uneven steps. Red: no D key.
+- Item 7: 14.6 (a) and (b). Red: the old page says "past the stopping line" in C6 from tick 503.
+- Every tick: robot front, speed, gap, person, contact, marker, lane cut and clock text equal the data, in all
+  three modes; frames from a pass 700 -> 0 and from a fixed jump list equal the forward pass. I expect the old
+  page to fail this for want of `frame()` (an error, not a wrong value); the record will say which it was.
+- Guards: every font size >= 20 px and key numbers >= 56 px (R78 lowers today's 22 px minimum: the stated reason
+  for that changed expectation); `font-variant-numeric: tabular-nums`; the palette equals R78's; contrast per
+  Q78-3; every transition is opacity only and <= 300 ms, no keyframes; speed labels exact; the forbidden list;
+  no network, font, library, clock or absolute path (kept).
+- Kept unchanged: determinism, the verdicts are the checker's, the lane only when the records agree, the refusals.
+  Rewritten for the new layout, reason R78: the label, chain, jump and readability tests of `test_hero_page.py`.
+  The suite's count is taken from the runner's last line before and after (826 today).
+
+### 14.9 Files
+| File | Change |
+|---|---|
+| `host/hero_page.py` | data format 2, new page (CSS, script, panel) |
+| `tests/host/test_hero_page.py` | kept tests unchanged; layout tests rewritten (R78) |
+| `tests/host/test_hero_frames.py`, `tests/host/hero_frames.js` | new |
+| `docs/evidence/T-05/hero/hero.html` | regenerated (the old page stays at `67df149`) |
+| `docs/evidence/T-05/r78-red.txt`, `r78-redgreen.txt`, `r78-determinism.txt` | new records |
+| `docs/evidence/T-05/hero_js_check.js`, `hero-js-check.txt`, `hero-determinism.txt` | not touched: records of the old page |
+| checker, thresholds, simd, runner, controllers, fixtures, recorded runs, timeline, verdicts, `tests/baseline/` | none |
+
+### 14.10 Sequence and stops
+1. This plan, committed. **Stop for the lead's OK.**
+2. Tier 1: tests first (red recorded), then the generator and the page; `make host-test`; A5 alone, read; commit.
+   Then from a fresh clone of that commit: red (old generator), green, determinism twice and from a second clone;
+   commit the records. **Stop for the lead's screenshot check.**
+3. Tier 2 (item 9), after the OK on the screenshots: static scene (racks, floor marks, the measurement plane on
+   the same metre scale), a robot glyph of my own drawing with its front edge marked, brake light on at tick k
+   when the recorded speed is lower than at k-1, contact marker from the CONTACT tick, the lidar beam from the
+   reported range at the displayed tick (Y6). Same tests extended (light and beam equal the data at every tick);
+   same records; commit. **Stop.** No push.
+The card's remaining steps (the owner's System Profiler result, `acceptance-checks.sh`, `report.md`) follow R78.
+
+### 14.11 Questions for the lead
+- **Q78-1.** R75-R77 are not in this session or the repository. Does anything in them still bind (R77 H1's
+  wording in particular)? Please have them recorded, or say that R78 stands alone.
+- **Q78-2.** Item 7: marker yes, leaving the screen when the recorded speed is no longer the marker's speed
+  (14.6). Or: keep it drawn in C6 with its speed label; or no marker. I recommend the first.
+- **Q78-3.** FAIL red #FF665E is 6.75:1 on the background and 5.87:1 on the surface; the guard is 7:1. Proposed:
+  7:1 stays for every other text colour; FAIL-red text is allowed only at 28 px or more, guard 5.8:1; small
+  text beside it stays #F3F6F8. Or a lighter red of your choice that reaches 7:1.
+- **Q78-4.** May `make host-test` run the page's script under nodejs (present here, v18.19.1), failing, not
+  skipping, when nodejs is missing? Otherwise the frame tests are a separate evidence script, as before.
+- **Q78-5.** The trace holds states R78 does not name: ready, waiting to send, short replies from the motor and
+  lidar devices (together about 2.5% of the time, slivers of a pixel in the window). I will not draw them as Running.
+  Proposed: a fifth, quiet class "Brief waits (ready, device calls)" at half height in #ACBAC7, named in the
+  legend. Or leave them undrawn.
+- **Q78-6.** R68's labels: "in emulation" in the premise line and "QNX kernel trace" in the trace title on the
+  main view; the full source labels, hashes and the assumption list in the Evidence panel. Enough?
+
+### 14.12 Not covered, and UNVERIFIED
+- How the page looks, and how playback feels, in a browser: UNVERIFIED here (no browser); it is what the lead's
+  screenshot check is for. Text widths depend on the viewing machine's system font.
+- Everything the page shows is one recorded run in emulation, under the assumptions the Evidence panel lists.
+- Mistake while planning: my first reading of C7's section took the `simd.C7-replay` section (a pattern without
+  an end anchor); caught by its `mode=replay` field and redone with the lab's own parser. The numbers above are
+  from the live section.
