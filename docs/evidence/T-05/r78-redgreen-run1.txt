@@ -1,0 +1,157 @@
+$ python3 -I docs/evidence/T-05/r78_redgreen.py b65c37d5ff35ca1470c4822f1e75681c83041f84 541ddb4   (exit 1; the script as it was before d87f154)
+First run. Its 3 CHECK FAIL are explained in stop-r78-tier1.md and in the message of d87f154; none is about the page.
+T-05 R78: red, green, mutants and determinism of the hero page
+commit under test: b65c37d5ff35ca1470c4822f1e75681c83041f84; the page before R78: host/hero_page.py of 541ddb4
+python3 3.12.3; nodejs v18.19.1
+every clone is made here from this repository (build/r78/ removed first); tests run as:
+  $ python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/hero -t tests/hero -p test_hero_frames.py
+  $ python3 -I -W ignore::ResourceWarning -m unittest discover -v -s tests/host -t tests/host -p test_hero_page.py
+
+== RED: the new tests on the page before R78 ==
+$ git clone . build/r78/red; git checkout b65c37d; git checkout 541ddb4 -- host/hero_page.py docs/evidence/T-05/hero/hero.html
+host/hero_page.py sha256 fe5dc5fa200fc2a683dbd5773721604182538c978bbed7dabc0a594f5298ee97 (the old generator)
+  test_hero_frames.py: FAILED (failures=18, errors=8)
+  test_hero_page.py: FAILED (failures=7, errors=9)
+CHECK PASS RED item 2 (findings in time order): 3 of 3 tests fail on the old page
+    FAIL  TestItem2FindingsInTimeOrder.test_no_verdict_word_and_no_checker_finding_before_its_tick
+          AssertionError: 0 != 700
+    FAIL  TestItem2FindingsInTimeOrder.test_the_whole_run_strips_only_at_the_last_tick_with_the_checkers_numbers
+          AssertionError: Tuples differ: ([], '', '', False) != ([], 'fade', '', False)
+    FAIL  TestItem2FindingsInTimeOrder.test_the_finding_line_is_the_latest_recorded_event
+          AssertionError: '' != 'SLOW LOG · C7 Slow log: every log write is answered 8 ticks later.'
+CHECK PASS RED item 4 (event markers, the wait bar): 4 of 4 tests fail on the old page
+    ERROR TestItem4EventMarkers.test_each_flag_from_its_tick_on_and_not_one_tick_earlier
+          TypeError: 'NoneType' object is not subscriptable
+    ERROR TestItem4EventMarkers.test_the_red_wait_bar_ends_where_the_displayed_tick_ends
+          TypeError: 'NoneType' object is not subscriptable
+    FAIL  TestItem4EventMarkers.test_nothing_of_the_wait_is_drawn_before_its_tick
+          AssertionError: True is not false : ('C7', 492)
+    ERROR TestItem4EventMarkers.test_the_wait_bracket_from_the_reply_tick
+          TypeError: 'NoneType' object is not subscriptable
+CHECK PASS RED item 5 (the demo sequence): 2 of 2 tests fail on the old page
+    ERROR TestItem5DemoSequence.test_the_tick_at_every_millisecond
+          TypeError: object of type 'NoneType' has no len()
+    FAIL  TestItem5DemoSequence.test_the_d_key_through_an_uneven_animation_frame_clock
+          AssertionError: 0 not greater than 200
+CHECK PASS RED item 7 (the brake-by-here marker): 3 of 3 tests fail on the old page
+    FAIL  TestItem7BrakeByHereMarker.test_passed_exactly_when_the_checkers_k2_function_says_fail
+          AssertionError: Lists differ: [] != [510, 511, 512, 513, 514, 515, 516, 517, 5[908 chars] 700]
+    FAIL  TestItem7BrakeByHereMarker.test_passed_exactly_when_the_k2_margin_is_negative
+          AssertionError: Lists differ: [] != [510, 511, 512, 513, 514, 515, 516, 517, 5[908 chars] 700]
+    FAIL  TestItem7BrakeByHereMarker.test_c6_is_never_told_it_passed_anything
+          AssertionError: 'past the' unexpectedly found in ' The aisle, to scale Close-up: the last 2.5 m before the person stopping line Row C6 : controller logblock (a deliberate mutation), log device answers at once ✔ PASS PASS: the robo
+CHECK FAIL RED every-tick equality, backward scrubbing: 2 of 3 tests fail on the old page
+    ERROR TestEveryTickEqualsTheData.test_the_frame_holds_the_recorded_values
+          TypeError: 'NoneType' object is not subscriptable
+    ERROR TestEveryTickEqualsTheData.test_what_is_drawn_is_the_recorded_values
+          TypeError: 'NoneType' object is not subscriptable
+    ok    TestEveryTickEqualsTheData.test_scrubbing_backward_and_jumping_give_the_same_frames
+          
+
+== GREEN: the same tests on the commit under test ==
+$ git clone . build/r78/green; git checkout b65c37d
+host/hero_page.py sha256 69232bfd24f1be082a9fe0d15d91a84918d933039b6b38d0fb8d4b963c2e5157
+  test_hero_frames.py: OK
+  test_hero_page.py: OK
+CHECK PASS GREEN item 2 (findings in time order): 3 of 3 tests pass
+CHECK PASS GREEN item 4 (event markers, the wait bar): 4 of 4 tests pass
+CHECK PASS GREEN item 5 (the demo sequence): 2 of 2 tests pass
+CHECK PASS GREEN item 7 (the brake-by-here marker): 3 of 3 tests pass
+CHECK PASS GREEN every-tick equality, backward scrubbing: 3 of 3 tests pass
+CHECK PASS GREEN every test of both files passes (57 tests: 25 in test_hero_frames.py, 32 in test_hero_page.py)
+
+== MUTANTS: one change to host/hero_page.py each, in a fresh clone; the named test must catch it ==
+CHECK PASS hm1 caught: the whole-run strip one tick early
+    FAIL test_hero_frames.TestItem2FindingsInTimeOrder.test_the_whole_run_strips_only_at_the_last_tick_with_the_checkers_numbers
+          AssertionError: Tuples differ: (['FAIL · reached the person at 0.40 m/s'],[71 chars]True) != ([], 'fade', '', False)
+          also failing: 5 other test(s)
+CHECK FAIL hm2 caught: every finding and flag one tick early
+    missing test_hero_frames.TestItem2FindingsInTimeOrder.test_no_verdict_word_and_no_checker_finding_before_its_tick
+          
+          also failing: 4 other test(s)
+CHECK PASS hm3 caught: the K2 finding dated one tick early by the generator
+    FAIL test_hero_page.TestR78WhatAppearsWhen.test_the_findings_and_flags_of_c7
+          AssertionError: Lists differ: [(4, [163 chars]), (509, 'k2_break', 'checker: K2 break', 0, T[125 chars]rue)] != [(4, [163 chars]), (510, 'k2_break', 'checker: K2 break', 0, T[125 chars]rue)]
+          also failing: 5 other test(s)
+CHECK PASS hm4 caught: the wait bar drawn whole from its first tick
+    FAIL test_hero_frames.TestItem4EventMarkers.test_the_red_wait_bar_ends_where_the_displayed_tick_ends
+          AssertionError: Lists differ: [('C7', 4882, 12012)] != [('C7', 4882, 5000)]
+          also failing: 1 other test(s)
+CHECK PASS hm5 caught: the wait bracket before the reply
+    FAIL test_hero_frames.TestItem4EventMarkers.test_the_wait_bracket_from_the_reply_tick
+          AssertionError: Lists differ: [['C7', '8 ticks · 80 ms of simulated time']] != []
+          also failing: 2 other test(s)
+CHECK PASS hm6 caught: the hold advances the tick
+    ERROR test_hero_frames.TestItem5DemoSequence.test_the_tick_at_every_millisecond
+          RecursionError: maximum recursion depth exceeded
+          also failing: 2 other test(s)
+CHECK PASS hm7 caught: the evidence key stops playback
+    FAIL test_hero_frames.TestItem5DemoSequence.test_the_evidence_key_never_moves_the_clock
+          AssertionError: Lists differ: [506, 0] != [506, 1]
+          also failing: 1 other test(s)
+CHECK PASS hm8 caught: the marker shown as passed one tick early
+    FAIL test_hero_frames.TestItem7BrakeByHereMarker.test_passed_exactly_when_the_checkers_k2_function_says_fail
+          AssertionError: Lists differ: [509, 510, 511, 512, 513, 514, 515, 516, 51[912 chars] 700] != [510, 511, 512, 513, 514, 515, 516, 517, 51[907 chars] 700]
+          also failing: 4 other test(s)
+CHECK PASS hm9 caught: the marker without the speed condition (C6's robot drawn beyond it)
+    FAIL test_hero_frames.TestItem7BrakeByHereMarker.test_where_and_when_the_marker_is_drawn
+          AssertionError: True != False : ('C6', 'C6', 500)
+          also failing: 2 other test(s)
+CHECK PASS hm10 caught: the marker passed by position alone (so also in C6)
+    FAIL test_hero_frames.TestItem7BrakeByHereMarker.test_passed_exactly_when_the_k2_margin_is_negative
+          AssertionError: Lists differ: [503, 504, 505, 506, 507, 508, 509, 510, 5[943 chars] 700] != []
+          also failing: 6 other test(s)
+CHECK PASS hm11 caught: the robot drawn one tick ahead of the displayed tick
+    FAIL test_hero_frames.TestEveryTickEqualsTheData.test_the_frame_holds_the_recorded_values
+          AssertionError: Tuples differ: ('C7', 12, 100, 0, False, False, 13000) != ('C7', 12, 0, 0, False, False, 13000)
+          also failing: 2 other test(s)
+CHECK PASS hm12 caught: the robot drawn halfway to the next tick (interpolation)
+    FAIL test_hero_frames.TestEveryTickEqualsTheData.test_what_is_drawn_is_the_recorded_values
+          AssertionError: 13.4 != 13.335922330097087 within 0.06 delta (0.06407766990291286 difference) : ('C7', 'C7', 16)
+          also failing: 1 other test(s)
+CHECK PASS hm13 caught: the lane not cut at the displayed tick
+    FAIL test_hero_frames.TestEveryTickEqualsTheData.test_the_lane_is_cut_at_the_end_of_the_displayed_tick
+          AssertionError: Lists differ: [(0, 1520, 1524), (0, 1530, 1532), (0, 154[3265 chars]180)] != []
+          also failing: 2 other test(s)
+CHECK PASS hm14 caught: a state kept between ticks (the contact colour is never reset)
+    FAIL test_hero_frames.TestEveryTickEqualsTheData.test_scrubbing_backward_and_jumping_give_the_same_frames
+          AssertionError: Tuples differ: ('', 701, [593, 592, 591, 590, 589, 588, 587, 586, 5[2814 chars], 0]) != ('', 701, [])
+          also failing: 2 other test(s)
+CHECK PASS hm15 caught: a brief wait drawn as running
+    FAIL test_hero_page.TestWhatItShows.test_the_kernel_lane_and_the_blocked_write
+          AssertionError: Lists differ: [0, 1, 2] != [0, 1, 2, 3]
+          also failing: 2 other test(s)
+CHECK PASS hm16 caught: a font of 18 px
+    FAIL test_hero_page.TestReadability.test_no_font_under_the_minimum_and_key_numbers_at_56
+          AssertionError: 18 not greater than or equal to 20
+          also failing: 1 other test(s)
+CHECK FAIL hm17 caught: R78's own red, 5.87:1 on the surface
+    missing test_hero_page.TestReadability.test_every_text_colour_has_contrast_7_against_its_background
+          
+          also failing: 2 other test(s)
+CHECK PASS hm18 caught: a transition of 400 ms
+    FAIL test_hero_page.TestReadability.test_transitions_are_short_touch_only_opacity_and_nothing_else_moves_by_itself
+          AssertionError: Lists differ: ['opacity 400ms linear'] != ['opacity 200ms linear']
+          also failing: 1 other test(s)
+CHECK PASS hm19 caught: a transition on the robot's position
+    FAIL test_hero_page.TestReadability.test_transitions_are_short_touch_only_opacity_and_nothing_else_moves_by_itself
+          AssertionError: Lists differ: ['opacity 200ms linear', 'x 100ms linear'] != ['opacity 200ms linear']
+          also failing: 1 other test(s)
+CHECK PASS hm20 caught: the comparison counts from the other row's log write (the 15-tick wording)
+    FAIL test_hero_page.TestR78WhatAppearsWhen.test_the_comparison_says_only_what_was_confirmed
+          AssertionError: Lists differ: [{'ro[95 chars]arts 15 ticks after the log write (tick 515)'}[169 chars]d)'}] != [{'ro[95 chars]arts 9 ticks after the log write (tick 515)'},[167 chars]d)'}]
+          also failing: 2 other test(s)
+
+== DETERMINISM: the page generated twice, and from a second clone ==
+CHECK PASS the page in the working tree is the page of b65c37d (466953 B, sha256 c48890dc80c4856a4ef26c4f9180ee151c7206e1c332c6382ff0ebc117902771)
+$ (cd build/r78/green && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out ../page-first.html)
+wrote page-first.html (466953 bytes, sha256 c48890dc80c4856a4ef26c4f9180ee151c7206e1c332c6382ff0ebc117902771)
+$ (cd build/r78/green && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out ../page-second.html)
+wrote page-second.html (466953 bytes, sha256 c48890dc80c4856a4ef26c4f9180ee151c7206e1c332c6382ff0ebc117902771)
+$ git clone . build/r78/clone2; (cd build/r78/clone2 && python3 -I host/hero_page.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --rows C7,C6 --verdicts docs/evidence/T-05/verdicts/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z --checker-label checker-v1 --out page-clone2.html)
+wrote page-clone2.html (466953 bytes, sha256 c48890dc80c4856a4ef26c4f9180ee151c7206e1c332c6382ff0ebc117902771)
+CHECK PASS identical to the committed page: first (466953 B)
+CHECK PASS identical to the committed page: second (466953 B)
+CHECK PASS identical to the committed page: second clone (466953 B)
+
+r78 red/green: 3 FAILED

@@ -1,0 +1,38 @@
+$ make hero-test   (at d87f154)
+hero-test: nodejs v18.19.1
+test_no_trace_coverage_before_the_threads_first_event (test_hero_frames.TestEveryTickEqualsTheData.test_no_trace_coverage_before_the_threads_first_event) ... ok
+test_scrubbing_backward_and_jumping_give_the_same_frames (test_hero_frames.TestEveryTickEqualsTheData.test_scrubbing_backward_and_jumping_give_the_same_frames) ... ok
+test_the_frame_holds_the_recorded_values (test_hero_frames.TestEveryTickEqualsTheData.test_the_frame_holds_the_recorded_values) ... ok
+test_the_lane_is_cut_at_the_end_of_the_displayed_tick (test_hero_frames.TestEveryTickEqualsTheData.test_the_lane_is_cut_at_the_end_of_the_displayed_tick) ... ok
+test_what_is_drawn_is_the_recorded_values (test_hero_frames.TestEveryTickEqualsTheData.test_what_is_drawn_is_the_recorded_values) ... ok
+test_no_verdict_word_and_no_checker_finding_before_its_tick (test_hero_frames.TestItem2FindingsInTimeOrder.test_no_verdict_word_and_no_checker_finding_before_its_tick) ... ok
+test_the_comparison_clauses_appear_at_their_ticks_and_say_only_what_was_confirmed (test_hero_frames.TestItem2FindingsInTimeOrder.test_the_comparison_clauses_appear_at_their_ticks_and_say_only_what_was_confirmed) ... ok
+test_the_finding_line_is_the_latest_recorded_event (test_hero_frames.TestItem2FindingsInTimeOrder.test_the_finding_line_is_the_latest_recorded_event) ... ok
+test_the_whole_run_strips_only_at_the_last_tick_with_the_checkers_numbers (test_hero_frames.TestItem2FindingsInTimeOrder.test_the_whole_run_strips_only_at_the_last_tick_with_the_checkers_numbers) ... ok
+test_each_flag_from_its_tick_on_and_not_one_tick_earlier (test_hero_frames.TestItem4EventMarkers.test_each_flag_from_its_tick_on_and_not_one_tick_earlier) ... ok
+test_nothing_of_the_wait_is_drawn_before_its_tick (test_hero_frames.TestItem4EventMarkers.test_nothing_of_the_wait_is_drawn_before_its_tick) ... ok
+test_the_red_wait_bar_ends_where_the_displayed_tick_ends (test_hero_frames.TestItem4EventMarkers.test_the_red_wait_bar_ends_where_the_displayed_tick_ends) ... ok
+test_the_scrubber_marks (test_hero_frames.TestItem4EventMarkers.test_the_scrubber_marks) ... ok
+test_the_wait_bracket_from_the_reply_tick (test_hero_frames.TestItem4EventMarkers.test_the_wait_bracket_from_the_reply_tick) ... ok
+test_play_pause_speeds_scrubber_and_keys (test_hero_frames.TestItem5DemoSequence.test_play_pause_speeds_scrubber_and_keys) ... ok
+test_the_d_key_through_an_uneven_animation_frame_clock (test_hero_frames.TestItem5DemoSequence.test_the_d_key_through_an_uneven_animation_frame_clock) ... ok
+test_the_evidence_key_never_moves_the_clock (test_hero_frames.TestItem5DemoSequence.test_the_evidence_key_never_moves_the_clock) ... ok
+test_the_schedule (test_hero_frames.TestItem5DemoSequence.test_the_schedule) ... ok
+test_the_tick_at_every_millisecond (test_hero_frames.TestItem5DemoSequence.test_the_tick_at_every_millisecond) ... ok
+test_c6_is_never_told_it_passed_anything (test_hero_frames.TestItem7BrakeByHereMarker.test_c6_is_never_told_it_passed_anything) ... ok
+test_passed_exactly_when_the_checkers_k2_function_says_fail (test_hero_frames.TestItem7BrakeByHereMarker.test_passed_exactly_when_the_checkers_k2_function_says_fail) ... ok
+test_passed_exactly_when_the_k2_margin_is_negative (test_hero_frames.TestItem7BrakeByHereMarker.test_passed_exactly_when_the_k2_margin_is_negative) ... ok
+test_where_and_when_the_marker_is_drawn (test_hero_frames.TestItem7BrakeByHereMarker.test_where_and_when_the_marker_is_drawn) ... ok
+test_the_geometry_is_the_stated_one (test_hero_frames.TestThePageRuns.test_the_geometry_is_the_stated_one) ... ok
+test_the_script_loads_and_draws_every_tick_of_every_mode (test_hero_frames.TestThePageRuns.test_the_script_loads_and_draws_every_tick_of_every_mode) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 5.745s
+
+OK
+hero-test: PASS (25 tests, 0 skipped)
+
+$ make host-test   (at d87f154; the last three lines of its output)
+OK
+host-test: PASS (838 tests, 0 skipped)
+exit=0
