@@ -1,0 +1,82 @@
+{
+  "checker_sha256": {
+    "checker/check.py": "267b4066f7831769f534f80b7672785af263a473f68394127b3f59d2ed80af23",
+    "checker/evidence_in.py": "b75c02426a2d9d36e51ef9a3ddb3bed5af5b92c0178a7d7396ea42f24ebc0019",
+    "checker/report.py": "15e060acd0399aedd58c8d0c2915511dc1e3b05878de23166e5506713a28608b",
+    "checker/rules.py": "c71a3286be355eeaeb65b4b2d3ec181271e677d6dd917d170adb73e3eebd3bf3",
+    "host/evidence.py": "64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d"
+  },
+  "evidence": {
+    "manifest_sha256": "882a133728e75982e8634287b2287c6baa3c7582ee829a6542fc4dcbaadb2415",
+    "run_gate": [],
+    "serial_log_sha256": "0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267"
+  },
+  "format": 1,
+  "not_judged": [
+    "simd.C1",
+    "simd.C2",
+    "simd.C3",
+    "simd.C4",
+    "simd.C5",
+    "simd.C7-replay",
+    "simd.C8",
+    "simd.L1",
+    "simd.L2",
+    "simd.L3"
+  ],
+  "rows": [
+    {
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C6",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f1.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C7",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        }
+      },
+      "scenario": "f5.scn"
+    }
+  ],
+  "run": "lab-20261114T043339Z",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6",
+  "timing": "in emulation, under these assumptions"
+}
