@@ -368,9 +368,10 @@ class TestItem5DemoSequence(unittest.TestCase):
 
     def test_the_tick_at_every_millisecond(self):
         ticks, paces = OUT["demo"]["ticks"], OUT["demo"]["paces"]
-        self.assertEqual(len(ticks), 13301)
-        self.assertEqual(ticks, [expected_tick(ms) for ms in range(13301)])
-        self.assertEqual(paces, [expected_pace(ms) for ms in range(13301)])
+        self.assertEqual((len(ticks), len(paces)), (13301, 13301))
+        # the first differences, not two lists of 13 301 entries (their diff is unreadable)
+        self.assertEqual([(ms, got, expected_tick(ms)) for ms, got in enumerate(ticks) if got != expected_tick(ms)][:5], [])
+        self.assertEqual([(ms, got, expected_pace(ms)) for ms, got in enumerate(paces) if got != expected_pace(ms)][:5], [])
         self.assertTrue(all(a <= b for a, b in zip(ticks, ticks[1:])))               # the clock never goes back
         self.assertTrue(all(b - a in (0, 1) for a, b in zip(ticks, ticks[1:])))      # and never skips in the table
         self.assertEqual(set(ticks[7000:9000]), {510})                               # the hold never advances the tick
