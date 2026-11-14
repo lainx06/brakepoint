@@ -4,7 +4,7 @@
 # one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
 #                             lab [MUTANT=mN] (T-03a)   ktrace-decode RUN=lab-<UTC> (T-05)
 #                             qemu   (and `make -C build/clone2 target` for the second-clone check)
-# These run inside the sandbox:   help  check-prereqs  host-test  a5-check  a6-check  clean
+# These run inside the sandbox:   help  check-prereqs  host-test  hero-test  a5-check  a6-check  clean
 # T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
 # replace it.
 #
@@ -92,13 +92,13 @@ STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
 STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
 
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
-        secpol qemu host-test a5-check a6-check clean ktrace-decode
+        secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode
 
 help:
 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
 	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
-	echo "Inside the sandbox:        check-prereqs host-test a5-check a6-check clean"
+	echo "Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean"
 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
 
 # Print-only prerequisite checks. Installs nothing, changes nothing.
@@ -410,6 +410,14 @@ host-test:
 	  $(BUILD)/host/contract_layout
 	fi
 	python3 -I tests/host/run.py tests/host
+
+# T-05 (ruling R78, Q78-4): the hero page's own script, run under nodejs by tests/hero. Not part of host-test, which
+# stays Python-only. A missing nodejs is a FAIL here, never a skip: the page's script was not run.
+hero-test:
+	@node=$$(command -v nodejs || command -v node || true)
+	if [ -z "$$node" ]; then echo "hero-test: FAIL, nodejs not found (the page's script was not run)"; exit 1; fi
+	echo "hero-test: nodejs $$("$$node" --version)"
+	HERO_NODE="$$node" python3 -I tests/host/run.py tests/hero hero-test
 
 # T-01b scope 7 (lead note L4): A5 and A6 write their reports under build/ (ignored), never into a tracked file, so
 # running a check can't change what A5 checks. The owner copies an outside-sandbox result into the card's evidence

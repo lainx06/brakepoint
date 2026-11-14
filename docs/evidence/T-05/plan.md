@@ -107,6 +107,25 @@ Acceptance: tests red then green for items 2, 4, 5, 7 and for every-tick equalit
 (scrubbing backward gives the same frame); determinism twice and from a second clone; make host-test; A5 alone and
 read it; commit Tier 1, stop for the lead's screenshot check; then Tier 2, commit, stop again. No push.
 
+R75, R76, R77 and the answers to Q78-1 .. Q78-6 (lead), on the plan (`fb9f9f7`), relayed by the owner on 2026-11-14:
+OK, plan fb9f9f7 approved with these rulings. Record each in plan.md.
+R75: U3 ran with the SDP env script sourced first; environment setup only; accepted; report.md lists it as a
+deviation citing pre-run-3.txt.
+R76: T-05 continues in a fresh session; the previous one was too large to resume; scope unchanged.
+R77: issued by the lead but never delivered; replaced entirely by R78 (its H1 is R78 item 7).
+Q78-1: R78 stands alone with R75 and R76. Q78-2: marker with the speed condition; its label states the speed
+("brake by here at 2.0 m/s"). Q78-3: no exception to the 7:1 guard; use the red closest to #FF665E that reaches 7:1
+on #141E28 and report its hex. Q78-4: a separate make hero-test runs the page's script under nodejs and fails if node
+is missing; make host-test stays Python-only; acceptance-checks.sh runs both. Q78-5: "Brief waits" class, quiet,
+legend "Brief waits (ready, sending, short device replies)", never drawn as Running. Q78-6: yes, plus the footer line
+"Recorded in emulation (QEMU, TCG) · checker-v1 · press E for evidence". Your three readings are accepted; scrubber
+labels in plain words ("slow log on" at tick 0 in C7, "person steps in" at 300); C6's braking tick is labelled as from
+the recorded speed. The comparison wording is limited to what 14.1 confirmed ("same controller, only the log device's
+delay differs"; "9 ticks after the log write"; never "15 ticks later").
+docs/evidence/T-05/system-profiler.md has an uncommitted owner edit (the System Profiler result). Leave it alone and
+never stage it; I will commit it myself.
+Go: Tier 1, then stop for the lead's screenshot check. No push.
+
 Builder's note on R78 (mine): R75, R76 and R77 have not reached this session and are in no committed file
 (`git grep -n -E 'R7[5-7]'` at `541ddb4` prints nothing). The plan for R78 is section 14; it is built from R78's
 own text and from R65-R74. Question Q78-1 asks what of R75-R77 still binds.
