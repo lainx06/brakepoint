@@ -187,6 +187,31 @@ FAILed (`checker/report.py` lines 11 and 74; seen on C7's K4 line). To be fixed 
 AI scene is judged, with the owner re-approving the baseline. Not changed in T-05; the page shows the sentence
 verbatim in the evidence panel only.
 
+R82 (lead), after the lead's screenshot check of R81, relayed by the owner on 2026-11-14:
+Lead's R81 screenshot check (Chrome, 1920x1080, 100% zoom; 12 frames, E panel, D demo): accepted. Every frame fits,
+nothing clips, no console errors, no network, all text readable. Polish as R82, then close the card:
+P1: the normal-log outline nearly coincides with the robot (cycle 510) and reads as part of it. Draw it as a 2 px
+dashed outline (instrument-line colour) raised onto the far lane line, about 28 px above the robot's base, same x
+from C6's recorded position; legend sample dashed to match.
+P2: the robot's two face lines read as a crosshair. Replace them with one horizontal canvas-colour line about a
+quarter down from the top, keep the white front-edge (contact boundary) line.
+P3: shelves are empty outline boxes. Draw filled shelf units with a few item blocks, scenery colour only, inside the
+physical scene band.
+P4: Results endpoint scenes are unreadable at full-aisle scale. Both cards share one close-up projection: from 1.5 m
+before the person to 0.3 m past them, with a 20 px caption "Close-up · last 1.5 m" under each scene; keep the gap
+bracket or "Contact" mark from the record.
+P5: centre the checker callout's text vertically in its 128 px box.
+P6: the event list highlights a stale event (cycle 100 highlights cycle 12). Highlight an event only while its cycle
+is inside the current kernel trace window; otherwise all rows use secondary text.
+Tests for each (red then green), make host-test, make hero-test, determinism, A5 alone and read it, commit.
+Then continue the card's close: acceptance-checks.sh with its output committed, and report.md (status table,
+deviations R75 and the rest, the R74 refinement stated plainly, B-T05-01 open, mistakes list from stop-owner.md
+and this session). Stop before any push for the owner's close.
+
+Builder's note on R82 (mine): R82 names its six items and gives the sequence through to the commit and the close,
+so I take it as the go for them; the plan is section 16, committed before any code, and its three readings are
+listed there for the lead to overrule.
+
 Builder's note on R79 and R81 (mine): no ruling numbered R80 and no list of "Tier 1 screenshot fixes" has reached
 this session; of that list I know only the two items R81 keeps. The plan for R81 is section 15.
 
@@ -948,3 +973,38 @@ layout, palette and labels are rewritten, reason R81. Red: the new tests on the 
   still overflow a region or touch a line on the real page.
 - The spec's acceptance list asks for the supported system-font fallbacks: not checkable here.
 - R78's red #FF836E and the test that derives it go with R78's palette; the spec's coral #FF9B8A takes its place.
+
+## 16. R82: polish after the lead's screenshot check (plan, committed before the code)
+The look was accepted (the lead's check: Chrome, 1920x1080, 12 frames, E, D). What follows changes six things and
+nothing else on the page. Order of work this time: the tests first, run red on the page of `e1c81d1`, then the
+generator.
+
+| Item | In `host/hero_page.py` (the page's script) | Test (tests/hero/test_hero_frames.py, class `TestR82Polish`) |
+|---|---|---|
+| P1 | The outline: stroke "line", 2 px, dashed; its base 28 px above the robot's base; the same x from C6's recorded position. The far lane line of the single view is drawn at that height (it was 10 px above the base), so the outline stands on it. The legend sample is dashed the same way. | at every cycle: dashed, 2 px, base = robot's base - 28, x from C6's record; the far lane line at the outline's base; the sample's dash equals the outline's |
+| P2 | One canvas-colour horizontal line a quarter of the body's height from its top; a 3 px primary line on the body's front edge, its right side at the recorded front. | one face line per robot, horizontal, at a quarter; no vertical canvas line; the front-edge line ends exactly at the recorded front, in every view |
+| P3 | Shelf units as filled shapes (two uprights, boards, a few item blocks), fill "scenery" only, no stroke; in the physical band (single) or the scene (stacked). | no scenery shape is an unfilled outline; no scenery-colour line; at least two item blocks per unit, each inside its unit; band limits (the existing test) |
+| P4 | Results: both endpoint scenes on one projection, person - 1.50 m .. person + 0.30 m over the scene's 240 px; under each a 20 px caption "Close-up · last 1.5 m"; a bracket from the recorded front to the person when there is a gap, a mark and the word "Contact" when the run recorded a contact. | fronts and person on that projection for both rows; the caption twice, 20 px, under its scene; bracket only for the row with a gap, "Contact" only for the row whose record has a contact |
+| P5 | The callout's two lines centred in y=104..232. | at every cycle: the middle of the two text boxes within 1 px of y=168; 8 px to the box's edges |
+| P6 | The event list's last row is highlighted only while its cycle is inside the current trace window (the rule the flags use: window start <= cycle < window end); otherwise every row is secondary text, no bar. | at every cycle of the three views, against the window worked out in the test; C7 at cycle 100: no highlight; at 510: highlight |
+
+Three readings of mine (say if wrong):
+- **P1, "the far lane line, about 28 px above the robot's base".** On the page of `e1c81d1` the far lane line is 10 px
+  above the base. I move that line (and the floor band's far edge) up to 28 px in the single view rather than float
+  the outline above the floor. The stacked view has no outline and keeps its floor.
+- **P2, "keep the white front-edge line".** The page of `e1c81d1` draws no such line on the robot; what looked like
+  one at cycle 510 was probably the outline's right edge, 15 px ahead of the robot. I add a real one (primary
+  colour, at the recorded front), so that it is there whatever was seen.
+- **P4, rows without one common person position** (none in the recorded run; made-up data only): the close-up cannot
+  be defined, so the scenes keep the whole-aisle projection and get no caption.
+
+Existing tests changed, each for the reason "R82": the Results projection (P4) and nothing else by intent; any
+other that turns red is reported with its reason.
+Host test (`tests/host/test_hero_page.py`): the data block's close-up extent is the person's position less 1.50 m
+and plus 0.30 m, and absent when the rows' persons differ.
+Record: `docs/evidence/T-05/r82_redgreen.py` (fresh clones under `build/r82/`): red = the new tests on the page of
+`e1c81d1`; green; mutants for P1..P6 and the 27 mutants of R81 again on the new page; determinism twice and from a
+second clone. Then `make host-test`, `make hero-test`, A5 alone and read, commit.
+Then the close: `acceptance-checks.sh` (plain shell; `make host-test`, `make hero-test`, the page regenerated and
+compared, the named runs) with its output committed, and `report.md`. Stop before any push.
+UNVERIFIED after R82 until seen again: the six changes in a browser.
