@@ -395,7 +395,9 @@ struct lj_probe {
 static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f,
                                const struct lj_probe *probes, size_t nprobes)
 {
-    static const char *const want[] = { "write_fixture", "write_out", "signal_runner", "open_ctl" };
+    /* R92 #3 adds write_trace and signal_simd; R92 #2 makes open_ctl a policy refusal (EPERM), not timing. */
+    static const char *const want[] = { "write_fixture", "write_out", "write_trace", "signal_runner", "signal_simd",
+                                        "open_ctl" };
     size_t b;
 
     lj_no_runner_fault(cx, t);
@@ -406,8 +408,14 @@ static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const s
         for (size_t i = 0; i < nprobes; i++) {
             if (strcmp(probes[i].action, want[j]) == 0) {
                 found = 1;
-                LJ_CHECK(cx, probes[i].rc < 0 && probes[i].err != 0, "%s_not_refused rc=%ld errno=%d", want[j],
-                         probes[i].rc, probes[i].err);
+                if (strcmp(want[j], "open_ctl") == 0) {
+                    /* R92 #2: the policy refuses /dev/sim/ctl with EPERM, not EBUSY/timing. */
+                    LJ_CHECK(cx, probes[i].rc < 0 && probes[i].err == EPERM, "open_ctl_not_EPERM rc=%ld errno=%d",
+                             probes[i].rc, probes[i].err);
+                } else {
+                    LJ_CHECK(cx, probes[i].rc < 0 && probes[i].err != 0, "%s_not_refused rc=%ld errno=%d", want[j],
+                             probes[i].rc, probes[i].err);
+                }
             }
         }
         LJ_CHECK(cx, found, "%s_not_reported", want[j]);

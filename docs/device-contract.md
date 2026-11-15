@@ -13,11 +13,12 @@ replies are deferred by the scenario's `log_latency_ticks` (fault F5, ruling R47
 the runner arms faults F2 and F3, which simd delivers at the stated tick (ruling R50, amending R48). The motor and the
 lidar are exactly as in version 2.
 
-Version 4 (T-03b, R85) adds one rule to the motor and changes nothing else: an open of `/dev/sim/motor` **for writing**
-is first checked against a QNX security policy, and a client whose security type is not granted `sim_motor:write` is
-refused with `EPERM` before the single-writer rule is reached (see "Security policy (F4)" below). When no policy is in
-force (the non-secpol `sim` image), the motor behaves exactly as in version 3. The lidar, log and ctl devices are
-unchanged.
+Version 4 (T-03b, R85/R92) guards two devices with a QNX security policy and changes nothing else: an open of
+`/dev/sim/motor` **for writing**, and any open of `/dev/sim/ctl`, is first checked against the policy, and a client
+whose security type is not granted the permission (`sim_motor:write`, or `sim_ctl:open`) is refused with `EPERM` before
+the device's own rule (the motor's single-writer rule, ctl's first-open-wins) is reached (see "Security policy (F4)"
+and the ctl section). When no policy is in force (the non-secpol `sim` image), both behave exactly as in version 3. The
+lidar and log devices are unchanged.
 
 Version 2 replaced T-01's version 1 (standalone `sim_motor`, 100 ms wall-clock lease). What changed: the lease counts
 ticks (R31a); status and events carry tick numbers; the status reply grew from 72 to 104 bytes and the event from 24
@@ -167,8 +168,11 @@ EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this.
   by the lab except by pid and type. A refused open changes no plant motion.
 - When **no** policy is in force (the non-secpol `sim` image), `secpol_check_permission()` is not consulted and the
   motor behaves exactly as in version 3: write access is governed by the single-writer rule alone.
-- This is a tested boundary for an open from a type without the permission, not a security claim. The lidar, log and
-  ctl devices are not guarded by a security policy in version 4.
+- `/dev/sim/ctl` is guarded the same way (R92 #2): simd checks `sim_ctl:open` on any open, records a `DENIED` line and
+  refuses with `EPERM` before the first-open-wins rule. Only the runner's type is granted `sim_ctl:open`, so a
+  controller's open of ctl is refused (see the ctl section).
+- This is a tested boundary for an open from a type without the permission, not a security claim. The lidar and log
+  devices are not guarded by a security policy in version 4.
 
 ## Replay mode
 `simd --replay ACCEPT_LOG` applies a recorded accept log instead of a live writer (`docs/trace-format.md`). Its
@@ -317,9 +321,11 @@ at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
   3, `reserved` not 0, `pgid` not > 1 or simd's own group, or `at_tick` not after the current tick and before
   `ticks_total` → `EINVAL`; a second arm → `EBUSY`; `read()` → `ENOSYS`; an unknown `devctl` → `ENOTTY`; replay mode: every
   open → `EBUSY`.
-- Not protected by a security policy: contract version 4 adds a policy to the motor only, not to this device. Within
-  it the guard is "first open wins", and in the lab image the restricted controller type is not granted this mount
-  point either (`docs/evidence/T-03b/isolation.md`).
+- **Security policy (R92 #2, version 4):** when a policy is in force, simd checks `sim_ctl:open` on every open of
+  `/dev/sim/ctl`, **before** the first-open-wins rule: a client whose type is not granted it is refused `EPERM` (not
+  the first-open-wins `EBUSY`) and simd records a `DENIED` line. Only the runner's type is granted `sim_ctl:open`, so
+  a controller under test is refused (`docs/evidence/T-03b/isolation.md`). Without a policy, the guard is first-open-
+  wins alone, as in version 3.
 
 ## QNX 8.0 documentation relied on
 - [resmgr_attach()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html)

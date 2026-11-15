@@ -1218,9 +1218,22 @@ int main(int argc, char **argv)
     printf("LAB runner_sha256=%s simd_sha256=%s\n", runner_sha, simd_sha);
     fflush(stdout);
     kt_setup(argc > 4 ? argv[4] : "/data/crashlab/ktrace-rows");
+    /* R92 #1: the policy-generation pass (open mode; autorun sets LAB_POLICY_GEN) must not run the boundary_probe,
+     * because secpolgenerate would record for ctl_t whatever a forbidden action achieved. Skip row I1 then; the
+     * enforcing acceptance run (LAB_POLICY_GEN unset) runs every row. total= counts the rows actually run. */
+    int skip_i1 = getenv("LAB_POLICY_GEN") != NULL;
+    unsigned ran = 0;
+
+    if (skip_i1) {
+        printf("LAB skip=I1 reason=policy_generation\n");
+        fflush(stdout);
+    }
     for (unsigned i = 0; i < n; i++) {
         const struct row *rw = &ROWS[i];
 
+        if (skip_i1 && strcmp(rw->id, "I1") == 0) {
+            continue;
+        }
         lj_reset(&cx);
         if (strcmp(rw->id, "L1") == 0) {
             l1(rw);
@@ -1242,8 +1255,9 @@ int main(int argc, char **argv)
         printf("TEST %s %s %s%s\n", rw->id, VNAME[cx.v], rw->name, cx.detail);
         fflush(stdout);
         counts[cx.v]++;
+        ran++;
     }
-    printf("TESTS total=%u pass=%d fail=%d inconclusive=%d\n", n, counts[V_PASS], counts[V_FAIL], counts[V_INC]);
+    printf("TESTS total=%u pass=%d fail=%d inconclusive=%d\n", ran, counts[V_PASS], counts[V_FAIL], counts[V_INC]);
     fflush(stdout);
     return counts[V_PASS] == (int)n ? 0 : 1;
 }

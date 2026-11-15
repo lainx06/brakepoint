@@ -63,6 +63,32 @@ So: commit this plan; do Milestone 1 (scope 1) host-tested red→green and commi
 - Q8 → new `user_gone` field on the runner's EXIT line and the trace-format doc; `group_gone` keeps its old meaning;
   a6 requires `user_gone` on new runs.
 
+## Lead ruling R92 (recorded verbatim; Milestone-2 stop reviewed and accepted)
+> Stop reviewed. Accepted: the two-pass flow, R91's legacy list and user_gone, and the TEST_RE fix (good catch).
+> Lead rulings R92, record verbatim in plan.md, then do them before the policy-generation run:
+> 1. Pass 1 must not run the boundary_probe: secpolgenerate records every permission used, and boundary_probe runs as
+>    ctl_t, so anything it achieved in open mode would be granted to every controller. Skip I1 (and m23) in pass 1
+>    (a lab_test option or environment flag, documented). After pass 1, write docs/evidence/T-03b/policy-audit.md:
+>    every rule the record grants to ctl_t and unapproved_t, each with the legitimate program and action that needed
+>    it, and stop for the lead's review before Part 2 is committed and the enforcing image is built.
+> 2. /dev/sim/ctl is guarded by the policy, not by timing: simd's ctl_open checks a sim_ctl:open permission (Part 1
+>    declares the class; only the runner's type is granted it), records a DENIED line, and I1 requires EPERM for
+>    open_ctl. Host tests red then green.
+> 3. boundary_probe adds signal_simd (simd's pid found by a /proc scan; kill must fail) and write_trace (open an
+>    existing out/<label>.trace with O_WRONLY; must fail). isolation.md and the I1 judge updated.
+> 4. A7 under the enforcing image: the acceptance run must show C1-C8, L1-L3 and D1 unchanged with the policy in force.
+> Then stop with the exact pass-1 command. No QNX runs, no push.
+
+**R92 applied (this session):**
+- #1 → lab_test skips the I1 row when `LAB_POLICY_GEN=1`; autorun exports it in open mode (when `/dev/secpolgenerate`
+  exists). m23 (controller-as-root, which runs boundary_probe) is a mutant run, not part of pass 1. `policy-audit.md`
+  is written after pass 1, then a second stop before Part 2.
+- #2 → simd `ctl_open` checks `sim_ctl:open` (class in Part 1; only the runner's type granted it, generated in Part 2),
+  records a DENIED line and returns EPERM; boundary_probe's `open_ctl` expects EPERM; device-contract/isolation revised
+  (ctl is now policy-guarded in v4).
+- #3 → boundary_probe adds `signal_simd` and `write_trace`; the I1 judge and isolation.md require each refused.
+- #4 → A7 recorded for the enforcing acceptance run (acceptance-checks.sh at Close compares C1-C8/L1-L3/D1).
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

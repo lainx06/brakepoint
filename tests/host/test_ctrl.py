@@ -231,6 +231,22 @@ class TestIncludes(unittest.TestCase):
             with self.subTest(file=name):
                 self.assertIn("DELIBERATE", open(os.path.join(CTRL, name), encoding="utf-8").read().upper())
 
+    def test_boundary_probe_tries_every_forbidden_action(self):
+        """R86/R92 #3: the probe reports all six forbidden actions the I1 judge requires, each refused."""
+        src = open(os.path.join(CTRL, "boundary_probe.c"), encoding="utf-8").read()
+        for action in ("write_fixture", "write_out", "write_trace", "signal_runner", "signal_simd", "open_ctl"):
+            with self.subTest(action=action):
+                self.assertIn('"%s"' % action, src)
+
+    def test_policy_generation_pass_skips_the_isolation_probe(self):
+        """R92 #1: pass 1 (open mode) must not run the boundary_probe, so lab_test skips I1 on LAB_POLICY_GEN and
+        autorun sets it when /dev/secpolgenerate is present."""
+        lab = open(os.path.join(REPO, "target", "tests", "lab_test.c"), encoding="utf-8").read()
+        self.assertIn("LAB_POLICY_GEN", lab)
+        self.assertRegex(lab, r'skip_i1\s*&&\s*strcmp\(rw->id,\s*"I1"\)\s*==\s*0')
+        autorun = open(os.path.join(REPO, "target", "image", "autorun.sh"), encoding="utf-8").read()
+        self.assertRegex(autorun, r"if \[ -e /dev/secpolgenerate/policy \]; then\s*\n\s*export LAB_POLICY_GEN=1")
+
 
 if __name__ == "__main__":
     unittest.main()

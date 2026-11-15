@@ -121,6 +121,7 @@ static __typeof__(&secpol_open) p_secpol_open;
 static __typeof__(&secpol_get_policy_id) p_get_policy_id;
 static secpol_file_t *secpol_handle;
 static const secpol_permission_t *motor_perm;   /* non-NULL only when a policy is loaded */
+static const secpol_permission_t *ctl_perm;      /* R92 #2: /dev/sim/ctl's open permission, when a policy is loaded */
 
 static void load_motor_secpol(void)
 {
@@ -144,6 +145,7 @@ static void load_motor_secpol(void)
     }
     secpol_handle = p_secpol_open(NULL, SECPOL_USE_AS_DEFAULT);
     motor_perm = p_get_permission(NULL, "sim_motor", "write", 0);
+    ctl_perm = p_get_permission(NULL, "sim_ctl", "open", 0);   /* R92 #2: /dev/sim/ctl is policy-guarded, like the motor */
 }
 
 /* ---- /dev/sim/motor ----------------------------------------------------------------------------------------- */
@@ -422,6 +424,15 @@ static int ctl_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *hand
         return EBUSY;
     }
     if ((msg->connect.ioflag & _IO_FLAG_WR) == 0) {
+        return EPERM;
+    }
+    if (ctl_perm != NULL && p_check_permission(&ctp->info, p_type_id(), ctl_perm) != 0) {
+        /* R92 #2: the policy refuses this client /dev/sim/ctl. Record a DENIED line and refuse with EPERM, BEFORE the
+         * first-open-wins rule, so a client without sim_ctl:open gets EPERM (the policy), never EBUSY. writer_held has
+         * no meaning for ctl, so it is 0; the section (simd.<row>) and the pid identify the attempt. */
+        const char *tn = p_get_type_name(secpol_handle, ctp->info.type_id);
+
+        sim_rule_denied(&S, (int32_t)ctp->info.pid, tn, EPERM, 0u);
         return EPERM;
     }
     if (ctl_claimed) {

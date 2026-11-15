@@ -97,7 +97,12 @@ case "$PROFILE" in
         done
         ;;
     lab)
-        # T-03a: lab_test runs the calibration matrix C1-C8, the log rows L1-L3 and D1 (runner, simd, controllers).
+        # T-03a/T-03b: lab_test runs C1-C9, L1-L3, D1 and the isolation rows I1/I2 (runner, simd, controllers).
+        # R92 #1: in open mode (policy generation, /dev/secpolgenerate present) skip I1 so the boundary_probe's
+        # forbidden actions are never recorded as grants for ctl_t.
+        if [ -e /dev/secpolgenerate/policy ]; then
+            export LAB_POLICY_GEN=1
+        fi
         echo "=== CRASHLAB BEGIN lab_test"
         "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows"
         rc=$?

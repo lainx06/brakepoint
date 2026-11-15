@@ -15,6 +15,14 @@
 #     controller under test (type ctl_t) and simd itself keep working. Nothing else is hand-edited. The removed rule is
 #     marked where it was, as T-01 marked fc_rogue_t's removed fc_guard write.
 #
+# Pass 1 skips the boundary_probe (R92 #1): secpolgenerate records every permission a process actually uses, and the
+# boundary_probe runs as ctl_t and deliberately tries forbidden actions; if it achieved any in open mode, that action
+# would be granted to ctl_t (every controller). So the generation run skips row I1 (`LAB_POLICY_GEN=1`), and the only
+# ctl_t grants in the record are the reference controller's legitimate ones (drive the motor). ctl_t therefore never
+# gets sim_ctl:open, so /dev/sim/ctl refuses it (EPERM, R92 #2); only the runner's type opens ctl (to arm faults).
+# After pass 1, docs/evidence/T-03b/policy-audit.md lists every ctl_t/unapproved_t grant with the program that needed
+# it, for the lead to review before Part 2 is committed.
+#
 # Type derivation (QNX secpol.h): the runner spawns its children with secpol_posix_spawnattr_settypeid() passing a
 # derive TAG, not a final type name -- "ctl" for the controller under test, "unapproved" for the unapproved_client.
 # The child's type is derived from the runner's own type via a `derive_type <runner_type> ctl ctl_t;` (and
@@ -23,9 +31,10 @@
 # secpol_type_id().
 
 # ---- Part 1: project declarations ----
-class sim_motor { write };   # F4: the ability to drive the motor (open /dev/sim/motor for writing)
+class sim_motor { write };   # F4 (R85): the ability to drive the motor (open /dev/sim/motor for writing)
+class sim_ctl { open };      # R92 #2: the ability to open /dev/sim/ctl (arm faults); only the runner's type is granted it
 type default;                # referenced by part 2 (allow_link default); the language page says it must be declared
-type simd_t;                 # simd: attaches /dev/sim/motor and is the type secpol_check_permission() guards it with
+type simd_t;                 # simd: attaches /dev/sim/motor and /dev/sim/ctl; the type secpol_check_permission() guards them with
 type ctl_t;                  # the controller under test; derived from the runner via settypeid tag "ctl" (R86)
 type unapproved_t;           # the unapproved_client; derived from the runner via settypeid tag "unapproved" (R85, F4)
 

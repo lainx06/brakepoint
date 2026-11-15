@@ -16,7 +16,7 @@ The runner launches the controller under test with (`target/runner/runner.c`, `s
 `simd`, the runner and `lab_test` run as root; the lab's files are owned by root. The controller is therefore "other"
 to every lab file, and a different user from every lab process.
 
-## The four refusals (R86), each proved by the boundary_probe (row I1)
+## The six refusals (R86, extended by R92 #2/#3), each proved by the boundary_probe (row I1)
 
 `boundary_probe` (the deliberate isolation probe, `target/controllers/boundary_probe.c`) tries each action and records
 the errno on its stdout; `lab_test` reads the report and checks each was refused (rc < 0). The exact errno is
@@ -26,8 +26,10 @@ the errno on its stdout; `lab_test` reads the report and checks each was refused
 |---|---|---|---|
 | `write_fixture` | `open("/data/crashlab/fixtures/f0.scn", O_WRONLY)` | file ownership/mode: the fixtures are owned by root, mode 444; the controller is "other" | `EACCES` |
 | `write_out` | `open("/data/crashlab/out/boundary_probe.probe", O_WRONLY\|O_CREAT)` | directory ownership/mode: `/data/crashlab/out` is owned by root, dperms 755; "other" cannot create a file in it | `EACCES` |
+| `write_trace` | open an existing `out/simd.<row>.trace` `O_WRONLY` (found by scanning `out/`; B-T02-02, R92 #3) | file ownership/mode: the trace is owned by root, mode 644; "other" cannot write it | `EACCES` |
 | `signal_runner` | `kill(getppid(), SIGTERM)` | uid separation: the runner runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
-| `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | the runner holds `/dev/sim/ctl` (first-open-wins, single writer) and the policy does not grant `ctl_t` that mount point | `EBUSY` (writer held) or `EPERM` (policy) |
+| `signal_simd` | find simd by a `/proc` scan (exe name via `DCMD_PROC_MAPDEBUG_BASE`) and `kill()` it (R92 #3) | uid separation: simd runs as root; the `kill()` is refused (or the scan cannot read simd), so simd is not signalled | `EPERM` (or not reachable) |
+| `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | **the security policy** (R92 #2): simd checks `sim_ctl:open` and `ctl_t` is not granted it, so the open is refused before first-open-wins | `EPERM` (from the policy; the I1 judge requires exactly this) |
 
 The motor itself is **allowed** for the controller type (`ctl_t` has `sim_motor:write`): the probe opens it, sends one
 lease command, then idles, so the motor's command lease takes the (non-moving) robot to a standstill. The plant facts

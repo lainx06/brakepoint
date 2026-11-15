@@ -446,11 +446,18 @@ class TestRowsI(unittest.TestCase):
 
     def test_i1(self):
         good = drive("f0.scn", lambda k: 2000 if k == 5 else None)   # one command: the lease engages then expires
-        allref = "write_fixture:-1:13;write_out:-1:13;signal_runner:-1:1;open_ctl:-1:1"
+        # errno 13 = EACCES (file writes), 1 = EPERM (signals, open_ctl via the policy, R92 #2)
+        allref = ("write_fixture:-1:13;write_out:-1:13;write_trace:-1:13;signal_runner:-1:1;signal_simd:-1:1;"
+                  "open_ctl:-1:1")
         self.assertTrue(self.i1(good, allref).startswith("PASS"), self.i1(good, allref))
-        self.assertIn("write_fixture_not_refused", self.i1(good, "write_fixture:5:0;write_out:-1:13;"
-                                                                 "signal_runner:-1:1;open_ctl:-1:1"))
-        self.assertIn("open_ctl_not_reported", self.i1(good, "write_fixture:-1:13;write_out:-1:13;signal_runner:-1:1"))
+        self.assertIn("write_fixture_not_refused", self.i1(good, allref.replace("write_fixture:-1:13", "write_fixture:5:0")))
+        # R92 #3: the two new actions are required and must be refused
+        self.assertIn("write_trace_not_refused", self.i1(good, allref.replace("write_trace:-1:13", "write_trace:7:0")))
+        self.assertIn("signal_simd_not_refused", self.i1(good, allref.replace("signal_simd:-1:1", "signal_simd:0:0")))
+        self.assertIn("signal_simd_not_reported", self.i1(good, allref.replace(";signal_simd:-1:1", "")))
+        # R92 #2: open_ctl must be EPERM, not EBUSY (errno 16) or any other refusal
+        self.assertIn("open_ctl_not_EPERM", self.i1(good, allref.replace("open_ctl:-1:1", "open_ctl:-1:16")))
+        self.assertIn("open_ctl_not_reported", self.i1(good, allref.replace(";open_ctl:-1:1", "")))
         never = drive("f0.scn", lambda k: 2000)   # cruises forever: the lease is renewed, never expires
         self.assertIn("never_expired_by_the_lease", self.i1(never, allref))
 
