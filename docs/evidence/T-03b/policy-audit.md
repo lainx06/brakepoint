@@ -267,3 +267,32 @@ kill succeeded and I2 passed.)
   for the `default` type added first.
 - Two items for your call: (1) whether the witness check should exempt a row's declared rogue so C9 is not INCONCLUSIVE
   under open mode; (2) the `default` nonroot `signal` ability before any enforcing run. sshd stays queued. No push.
+
+## R98 #2/#3 -- the final enforcing policy and its hand edits
+
+The enforcing `target/secpol/lab-policy.txt` is Part 1 (project declarations) + Part 2 (the pass-1 `secpolgenerate`
+record). It compiles cleanly: `secpolcompile -o lab-policy.bin target/secpol/lab-policy.txt` -> rc 0 (6880 B). Part 2
+carries exactly **two** hand edits, both marked in the file and justified here:
+
+1. **The F4 removal (hand edit 1 of 2, R92 F2 / R93).** The generated rule `allow default__unapproved default:sim_motor
+   { write };` is removed (commented out in the `default__unapproved` section). With it gone, the unapproved_client's
+   write-open of `/dev/sim/motor` is refused EPERM by simd's `secpol_check_permission()` in enforcing mode -- this is
+   F4. Its removal is what makes C9 PASS in enforcing mode (the rogue is denied) and is the reason the rule reappears
+   in every open-mode generation delta.
+
+2. **The signal rule (hand edit 2 of 2, R98 #2) -- NEW this cycle.** Added to the base `default` type:
+   `allow default self:ability { nonroot signal:9 };`. The runner's cleanup helper forks from the runner (type
+   `default`), drops to the dedicated user (uid 1000 -- now that R97's `setxflags` makes the drop take) and
+   `kill(-1, SIGKILL)`s every process of that user to end a controller's escaped child (R87/R96 #2). `signal` is
+   root-only by default (`<sys/procmgr.h>` `PROCMGR_AID_SIGNAL`, `ABLE_ALLOW_ROOT`); the `nonroot` option grants it
+   for non-root use. Citation: QNX 8.0 SDP, **"Security policy language"** (`com.qnx.doc.security.system`), the
+   `self:ability` rule and the `nonroot` option (*"to allow non-root ... as well, include the nonroot option"*).
+   Scoped to `:9` (SIGKILL) -- the only signal the non-root helper sends. **`default__ctl` does NOT get it**: only the
+   runner's own type needs to signal; the controller under test must not be able to.
+
+**On "this cycle's delta (the user-switching rule)" (R98 #3).** The R97 open-mode run `lab-20261115T202902Z` -- the
+first with `setcred` actually taking -- generated **no** user-switching rule for `default`: its delta was only the F4
+rule (already handled), the base-system `qconn_t` ability, and mount points. Root's `posix_spawn` SETCRED needs no
+secpol ability, so dropping the controller to uid 1000 added no rule, and the pass-1 record remains valid for the
+uid-1000 controllers (the R97 delta recorded no new `default`/`default__ctl` ability). So the only new hand edit this
+cycle is the signal rule above; there was no user-switching rule to fold in.

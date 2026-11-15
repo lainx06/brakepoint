@@ -89,6 +89,16 @@ allow_link default {
 allow default default:sim_ctl {
     open
 };
+# R98 #2 (HAND EDIT 2 of 2; justified in docs/evidence/T-03b/policy-audit.md next to the F4 removal): the base
+# `default` type may send signal 9 (SIGKILL) as a non-root process. The runner's cleanup helper forks from the runner
+# (type `default`), drops to the dedicated user (uid 1000, R97) and kill(-1, SIGKILL)s every process of that user to
+# end a controller's escaped child (R87/R96 #2). `signal` is root-only by default (sys/procmgr.h PROCMGR_AID_SIGNAL),
+# so the `nonroot` option grants it for non-root use (QNX 8.0 SDP, "Security policy language": the self:ability rule
+# and the nonroot option). Scoped to :9 -- the only non-root signal the helper sends. default__ctl does NOT get it.
+allow default self:ability {
+    nonroot
+    signal:9
+};
 derive_type default ctl default__ctl;
 derive_type default unapproved default__unapproved;
 

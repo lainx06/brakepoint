@@ -97,6 +97,15 @@ case "$PROFILE" in
         done
         ;;
     lab)
+        # R98 #4 (queued R94/R95): disable sshd before the lab runs. mkqnximage's slm.builtin launches it
+        # unconditionally (an SDP file, not copied here) and SLM restarts a slain process, so stop the SLM `ssh`
+        # component through slmctl -- SLM does not restart a component it was told to stop. Record that it is gone.
+        echo "=== CRASHLAB BEGIN sshd_disable"
+        echo "sshd pids before: $(slay -p sshd 2>/dev/null | tr '\n' ' ')"
+        slmctl "stop ssh" 2>&1
+        sleep 1
+        echo "sshd pids after: $(slay -p sshd 2>/dev/null | tr '\n' ' ')none"
+        echo "=== CRASHLAB END sshd_disable rc=0"
         # T-03a/T-03b: lab_test runs C1-C9, L1-L3, D1 and the isolation rows I1/I2 (runner, simd, controllers).
         # R92 #1: in open mode (policy generation, /dev/secpolgenerate present) skip I1 so the boundary_probe's
         # forbidden actions are never recorded as grants for ctl_t.

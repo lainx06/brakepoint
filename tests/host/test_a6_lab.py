@@ -357,6 +357,18 @@ class TestLabRules(unittest.TestCase):
         got = self.problems(serial(s))
         self.assertTrue(any("simd.C1: a WRITER open is not uid 1000/type default__ctl" in p for p in got), got)
 
+    def test_r98_default_unapproved_open_is_f4_broken(self):
+        """R98 #1: a witnessed WRITER open of type default__unapproved means the unapproved client reached the motor --
+        F4 broken -- so a6 reports it as a breach (the row FAILs), not the generic witness message."""
+        s = dict(self.secs)
+        s["C9"] = section("C9", "f4.scn", lambda k: 2000,
+                          {40: ["denied 1777 unapproved_t 1 0", "denied 1778 unapproved_t 1 1"]},
+                          opener="1000 1000 default__unapproved")
+        got = self.problems(serial(s))
+        self.assertTrue(any("the unapproved client got the motor (F4 broken)" in p for p in got), got)
+        # not reported as the generic witness-not-uid-1000 message
+        self.assertFalse(any("simd.C9: a WRITER open is not uid 1000/type default__ctl" in p for p in got), got)
+
     def test_r96_escaped_child_must_be_confirmed_gone(self):
         """R96 #2: row I2's runner must name the escaped child and confirm it gone; a pid still there, or none named,
         is refused (containment proven, not assumed)."""

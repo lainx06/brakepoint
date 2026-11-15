@@ -844,11 +844,18 @@ def lab_problems(log, man_text, run_name=""):
         got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F4", "F5")]
         if got != want:
             p.append("simd.%s: FAULT F1/F4/F5 lines %s, the scenario makes %s" % (label, got, want))
-        if need_user:   # R96 #1: simd's kernel witness -- a live WRITER open must be the dedicated user and type
-            bad = next((tokens_kv(l) for l in lines if l.startswith("WRITER ") and " open uid=" in l and
-                        (tokens_kv(l).get("uid") != "1000" or tokens_kv(l).get("type") != "default__ctl")), None)
-            if bad is not None:
-                p.append("simd.%s: a WRITER open is not uid 1000/type default__ctl (simd's witness): %s" % (label, bad))
+        if need_user:   # R96 #1 / R98 #1: simd's kernel witness -- a live WRITER open must be the dedicated user/type
+            opens = [tokens_kv(l) for l in lines if l.startswith("WRITER ") and " open uid=" in l]
+            breach = next((o for o in opens if o.get("type") == "default__unapproved"), None)
+            if breach is not None:
+                # R98 #1: a witnessed default__unapproved open means the unapproved client got the motor -- F4 broken
+                p.append("simd.%s: a WRITER open is type default__unapproved -- the unapproved client got the motor "
+                         "(F4 broken): %s" % (label, breach))
+            else:
+                bad = next((o for o in opens if o.get("uid") != "1000" or o.get("type") != "default__ctl"), None)
+                if bad is not None:
+                    p.append("simd.%s: a WRITER open is not uid 1000/type default__ctl (simd's witness): %s" % (
+                        label, bad))
         runner = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
         src = "C7" if label == "C7-replay" else label
         if label == "C7-replay":

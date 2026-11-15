@@ -196,6 +196,27 @@ used the broken /proc euid path); C9's F4 PASS stands.
 
 **R97 applied (this session):** see below as each item lands.
 
+## Lead ruling R98 (recorded verbatim; R97 accepted; the enforcing sequence)
+> Excellent root-cause work; R97 is accepted. Lead rulings R98, record verbatim in plan.md:
+> 1. C9: no witness exemption. In enforcing mode a witnessed WRITER open of type default__unapproved means the
+>    unapproved client got the motor: C9 is FAIL (F4 broken), not INCONCLUSIVE. Host test red then green; m22 must
+>    still make C9 FAIL. The open-mode run's C9 INCONCLUSIVE is expected (a generation run).
+> 2. Add the rule that lets type default use the signal ability as non-root (syntax from the QNX 8.0 security-policy
+>    language docs; cite the page), for the cleanup helper's kill(-1). default__ctl does not get it. It is a second,
+>    marked hand edit of Part 2, justified in policy-audit.md next to the F4 removal.
+> 3. Assemble the final policy: the generated record including this cycle's delta (the user-switching rule), the
+>    signal rule, and exactly the one F4 removal. List every hand edit in policy-audit.md.
+> 4. Disable sshd in the lab image (queued R94/R95).
+> Then Sequencing step 4, each run once, outside the sandbox, SDP environment sourced, pre-run record before each, PC
+> idle: the enforcing acceptance run (make lab), mutant runs m22, m23, m24, and the regression run (make sim).
+> Commit each run. Stop with a results table: C1-C9, I1, I2, L1-L3, D1 (A7: the T-03a rows unchanged); simd's witnessed
+> uid/type per controller; every I1 action and its errno; each mutant's FAIL row; sim 21/21. No push; Milestone 3 not
+> started.
+
+**R98 applied (this session):** see below as each item lands. Note: the R97 open-mode run's generated delta did **not**
+contain a user-switching rule for `default` (root's `setcred` needs no secpol ability); only the F4 rule (to be
+removed) and base-system/mount entries. The signal rule (R98 #2) is the one new hand edit this cycle.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

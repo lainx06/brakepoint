@@ -431,8 +431,18 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
      * type (the controller cannot forge it). The first such open must be the dedicated user (1000) and the restricted
      * type default__ctl; otherwise the row is INCONCLUSIVE, never trusted as isolated. Rows whose controller never
      * opens the motor (the log rows) have no motor witness; cred_uid above is their check. */
+    /* R98 #1: a WRITER open of type default__unapproved means the unapproved client reached the motor -- F4 is broken
+     * (an enforcing-mode breach), so the row FAILs, never INCONCLUSIVE. This takes precedence over the uid/type check
+     * below. */
     for (size_t i = 0; i < t->nevs; i++) {
-        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0) {   /* a live WRITER open simd witnessed */
+        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0 && strcmp(t->evs[i].wtype, "default__unapproved") == 0) {
+            note("f4_unapproved_client_got_the_motor uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
+            worsen(V_FAIL);
+            return -1;
+        }
+    }
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0) {   /* a live WRITER open simd witnessed (the controller's) */
             if (t->evs[i].uid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
                 note("simd_witness_not_uid_1000 uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
                 worsen(V_INC);
