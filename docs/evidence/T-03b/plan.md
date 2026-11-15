@@ -35,6 +35,34 @@ So: commit this plan; do Milestone 1 (scope 1) host-tested red→green and commi
 2–4) with host tests; **stop at Sequencing step 3** (before any unsandboxed run) with the diffs ready. Milestone 3
 (checker-v2, scope 5) has its own stop in the card (Sequencing step 5) and is **not** started this session.
 
+## Lead ruling R91 (recorded verbatim; mid-card stop accepted)
+> Mid-card stop accepted; good stopping judgement. Lead rulings R91, record verbatim in plan.md:
+> Q1, Q3, Q4, Q5, Q7, Q11 accepted as proposed.
+> Q2 accepted with a fix: a TEST line without runner_section_sha256 must be refused, except for the runs named in an
+> explicit legacy list (the committed T-03a and T-05 runs, by run id). Red: the committed T-03a run with its runner
+> hash field deleted from a new-format copy must FAIL; the legacy list itself must still PASS.
+> Q6: deterministic, not timing-based. The runner launches unapproved_client and waits for it to exit before it
+> spawns the controller (writer_held=0 guaranteed), then launches it again at tick N while the controller holds the
+> writer (writer_held=1). C9 requires both.
+> Q8: add a new field user_gone (no process of the controller's dedicated user left); keep group_gone with its old
+> meaning; a6 requires user_gone on new runs; docs/trace-format.md documents both.
+> Q9: the owner set locks/card to T-03b (commit after 432b1fc).
+> Next, in this session: finish Milestone 2's sandbox work: the runner's F4 launch (Q6) and containment (Q7, Q8),
+> the I1/I2 rows and judges with the boundary_probe report format, a6 rows and rule 11, the project-declaration part
+> of the policy, the image/Makefile/qemu-run changes for the dedicated user and types, the mutants, isolation.md and
+> device-contract v4. Host tests red then green, commit as you go. Then stop with: (a) the exact command for the
+> open-mode policy-generation run on QNX (one run, as in T-01) and (b) the full diffs listed in the card's Sequencing
+> step 3. No QNX runs, no push.
+
+**R91 applied (this session):**
+- Q2 fix → a6 `runner_sha_problems`: a new-form TEST line (one carrying a legacy marker, or any run not in the
+  legacy list) must have `runner_section_sha256`; the legacy list is the committed T-03a/T-05 run ids. Red: the
+  committed T-03a run with the field deleted FAILs; the legacy list still PASSes.
+- Q6 → the runner launches `unapproved_client` once **before** spawning the controller and waits for it to exit
+  (writer_held=0), then again at tick N while the controller holds the writer (writer_held=1). C9 asserts both.
+- Q8 → new `user_gone` field on the runner's EXIT line and the trace-format doc; `group_gone` keeps its old meaning;
+  a6 requires `user_gone` on new runs.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log
