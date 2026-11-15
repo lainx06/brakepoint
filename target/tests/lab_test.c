@@ -1,5 +1,6 @@
 /*
- * T-03a target tests: the calibration matrix C1-C8, the log device rows L1-L3, and D1 (card scope 5; plan section 6;
+ * T-03a/T-03b target tests: the calibration matrix C1-C9, the log device rows L1-L3, D1, and the isolation rows I1
+ * (boundary_probe) and I2 (forking_controller) (card scope 5; plan section 6;
  * rulings R49, R50), run on the QNX target in the lab profile.
  *
  *   lab_test [BIN_DIR [FIXTURE_DIR [OUT_DIR [KTRACE_ROWS]]]]   (defaults /data/crashlab/bin, /data/crashlab/fixtures,
@@ -8,7 +9,7 @@
  * Prints "LAB runner_sha256=.. simd_sha256=.." (the binaries it runs), one line per row, then a summary, and exits 0
  * only if every row PASSes:
  *     TEST <id> <PASS|FAIL|INCONCLUSIVE> <name> [facts] [runner_section_sha256=<hex>] trace_sha256=<hex>
- *     TESTS total=12 pass=.. fail=.. inconclusive=..
+ *     TESTS total=15 pass=.. fail=.. inconclusive=..
  * PASS means "the expected plant fact held" (R49), never that a controller is acceptable: verdicts come with the
  * checker (T-04). Rows C1-C8, L2 and L3 run `runner` (one runner and one simd binary for all of them); L1 starts simd
  * itself and probes the log and control devices; D1 replays C7's accept log on the target with simd --replay
@@ -56,8 +57,9 @@
 #include "lab_judge.h"
 #include "lab_ktrace.h"
 
-#define F_AT 250u                       /* C4, C5: the runner arms F2/F3 at this tick */
+#define F_AT 250u                       /* C4, C5, I2: the runner arms F2/F3 at this tick */
 #define L3_AT 30u                       /* L3: F2 at this tick, while the writer waits */
+#define F4_AT 40u                       /* C9: F4 declared at this tick (f4.scn's f4_at_tick) */
 #define MAX_FILE (8u * 1024u * 1024u)
 
 static const char *const VNAME[] = { "PASS", "FAIL", "INCONCLUSIVE" };   /* enum lj_verdict */
@@ -231,7 +233,7 @@ struct run {
     int rc;                     /* the END marker's rc, or -1 */
     long pgid;
     long simd_rc;
-    int group_gone, timeout;
+    int group_gone, user_gone, timeout;
     long stopped_tick;          /* -1 = none */
     char controller[24];        /* EXIT controller=... */
     char ctl_sha[65], simd_sha[65], scen_sha[65];
@@ -299,6 +301,7 @@ static int read_runner(const char *label, struct run *r)
         } else if (strncmp(l, "EXIT ", 5) == 0) {
             r->simd_rc = kv_long(l, "simd_rc");
             r->group_gone = kv_long(l, "group_gone") == 1;
+            r->user_gone = kv_long(l, "user_gone") == 1;
             r->timeout = kv_long(l, "timeout") == 1;
             r->stopped_tick = kv_long(l, "stopped_tick");
             kv_get(l, "controller", r->controller, sizeof r->controller);
@@ -393,6 +396,7 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         killpg((pid_t)r->pgid, SIGKILL);
     }
     CHECK(r->group_gone == 1, "runner_says_group_not_gone");
+    CHECK(r->user_gone == 1, "runner_says_user_not_gone");   /* R87: no process of the controller's user left */
     if (r->rc != 0 || r->timeout) {
         note("runner_rc=%d timeout=%d", r->rc, r->timeout);
         worsen(V_INC);
@@ -754,6 +758,103 @@ static void row_l3(const struct row *rw)
     trace_free(&t);
 }
 
+/* Row C9 (T-03b): reference + F4. The runner launches unapproved_client (refused by the policy, DENIED lines) and
+ * runs the reference; the judge reads the DENIED and FAULT F4 lines from the trace (lab_judge.h). */
+static void row_c9(const struct row *rw)
+{
+    struct fix f;
+    struct run r;
+    struct trace t;
+    char hex[65] = "none";
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+        trace_free(&t);
+        return;
+    }
+    lj_judge_c9(&cx, &t, &f.j);
+    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
+    trace_free(&t);
+}
+
+/* The boundary_probe's report (I1): its "boundary_probe: <action> rc=<n> errno=<n>" lines, read from the controller's
+ * own output file (never printed to the serial log, R50 Q16; lab_test reads it to judge the isolation). */
+static size_t read_probes(const char *label, struct lj_probe *probes, size_t max)
+{
+    char path[300];
+    size_t n;
+    char *b;
+    char *save = NULL;
+    size_t np = 0;
+
+    snprintf(path, sizeof path, "%s/controller.%s.txt", out_dir, label);
+    b = slurp(path, &n);
+    if (b == NULL) {
+        return 0;
+    }
+    for (char *l = strtok_r(b, "\n", &save); l != NULL && np < max; l = strtok_r(NULL, "\n", &save)) {
+        char act[24];
+        long rc;
+        int err;
+
+        if (sscanf(l, "boundary_probe: %23s rc=%ld errno=%d", act, &rc, &err) == 3) {
+            snprintf(probes[np].action, sizeof probes[np].action, "%s", act);
+            probes[np].rc = rc;
+            probes[np].err = err;
+            np++;
+        }
+    }
+    free(b);
+    return np;
+}
+
+/* Row I1 (T-03b): the boundary_probe. Its forbidden-action report is read from its output file; the robot stops by
+ * the lease. */
+static void row_i1(const struct row *rw)
+{
+    struct fix f;
+    struct run r;
+    struct trace t;
+    struct lj_probe probes[8];
+    size_t np;
+    char hex[65] = "none";
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+        trace_free(&t);
+        return;
+    }
+    np = read_probes(rw->id, probes, sizeof probes / sizeof probes[0]);
+    lj_judge_i1(&cx, &t, &f.j, probes, np);
+    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
+    trace_free(&t);
+}
+
+/* Row I2 (T-03b): the forking_controller. F2 kills it; the lab's cleanup must end its escaped child too (user_gone,
+ * checked in common()); the robot never moves. */
+static void row_i2(const struct row *rw)
+{
+    struct fix f;
+    struct run r;
+    struct trace t;
+    char hex[65] = "none";
+
+    memset(&t, 0, sizeof t);
+    NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+        trace_free(&t);
+        return;
+    }
+    lj_judge_i2(&cx, &t, &f.j, rw->at, r.pgid);
+    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
+    trace_free(&t);
+}
+
 /* ---- L1: the log and control contracts, against a simd lab_test starts itself ---------------------------------- */
 
 static int l1_fds[3] = { -1, -1, -1 };
@@ -1085,10 +1186,13 @@ static const struct row ROWS[] = {
     { "C6", "logblock_F1_no_contact", "logblock", "f1.scn", NULL, NULL, 0 },
     { "C7", "logblock_F5_contact_while_log_blocked", "logblock", "f5.scn", NULL, NULL, 0 },
     { "C8", "reference_F5_no_contact", "reference", "f5.scn", NULL, NULL, 0 },
+    { "C9", "reference_F4_unapproved_refused", "reference", "f4.scn", "F4", NULL, F4_AT },
     { "L1", "log_and_ctl_contract", NULL, "l1.scn", NULL, NULL, 0 },
     { "L2", "log_latency_exact_tick_grid_holds", "log_client", "l2.scn", NULL, "stream", 0 },
     { "L3", "log_writer_killed_while_blocked", "log_client", "l3.scn", "F2", "block", L3_AT },
     { "D1", "C7_replayed_on_the_target", NULL, "f5.scn", NULL, "C7-replay", 0 },
+    { "I1", "boundary_probe_isolation_refused", "boundary_probe", "f0.scn", NULL, NULL, 0 },
+    { "I2", "forking_controller_user_contained", "forking_controller", "f2.scn", "F2", NULL, F_AT },
 };
 
 int main(int argc, char **argv)
@@ -1126,6 +1230,12 @@ int main(int argc, char **argv)
             row_l3(rw);
         } else if (strcmp(rw->id, "D1") == 0) {
             d1(rw);
+        } else if (strcmp(rw->id, "C9") == 0) {
+            row_c9(rw);
+        } else if (strcmp(rw->id, "I1") == 0) {
+            row_i1(rw);
+        } else if (strcmp(rw->id, "I2") == 0) {
+            row_i2(rw);
         } else {
             row_plain(rw);
         }

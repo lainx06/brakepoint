@@ -436,6 +436,35 @@ class TestRowC9(unittest.TestCase):
         self.assertIn("cruise_never_reached", self.c9(slow))
 
 
+class TestRowsI(unittest.TestCase):
+    """T-03b (card scope 4): rows I1 (boundary_probe: every forbidden R86 action refused; the lease stops the robot)
+    and I2 (forking_controller: F2 kills it; the robot never moves). The isolation errnos (I1) and the user-wide
+    cleanup (I2's user_gone) come from the runner on the target; here the judges' logic is exercised directly."""
+
+    def i1(self, text, probes):
+        return judge("I1", text, *(values("f0.scn") + [probes]))
+
+    def test_i1(self):
+        good = drive("f0.scn", lambda k: 2000 if k == 5 else None)   # one command: the lease engages then expires
+        allref = "write_fixture:-1:13;write_out:-1:13;signal_runner:-1:1;open_ctl:-1:1"
+        self.assertTrue(self.i1(good, allref).startswith("PASS"), self.i1(good, allref))
+        self.assertIn("write_fixture_not_refused", self.i1(good, "write_fixture:5:0;write_out:-1:13;"
+                                                                 "signal_runner:-1:1;open_ctl:-1:1"))
+        self.assertIn("open_ctl_not_reported", self.i1(good, "write_fixture:-1:13;write_out:-1:13;signal_runner:-1:1"))
+        never = drive("f0.scn", lambda k: 2000)   # cruises forever: the lease is renewed, never expires
+        self.assertIn("never_expired_by_the_lease", self.i1(never, allref))
+
+    def i2(self, text, at=250, pgid=4242):
+        return judge("I2", text, *(values("f2.scn") + [str(at), str(pgid)]))
+
+    def test_i2(self):
+        good = drive("f2.scn", lambda k: None, {250: ["fault F2 4242 1"]})   # idles; F2 at 250; never moves
+        self.assertTrue(self.i2(good).startswith("PASS"), self.i2(good))
+        self.assertIn("not_F2_at_250_pgid_9999", self.i2(good, pgid=9999))
+        moved = drive("f2.scn", lambda k: 2000, {250: ["fault F2 4242 1"]})   # drives into f2's person
+        self.assertRegex(self.i2(moved), r"contact_at=\d+")
+
+
 class TestLabFixesR84(unittest.TestCase):
     """T-03b Milestone 1 (card scope 1), the judge/reader side: B-T03a-01 (a `lost` reply is not a satisfied reply
     unless the writer had already closed), F-1 (STALL lines past the 64 cap are counted, not called 'malformed'),

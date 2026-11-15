@@ -79,6 +79,27 @@ int main(int argc, char **argv)
             lj_judge_l2(&cx, &t, &f);
         } else if (strcmp(argv[1], "L3") == 0 && argc == 11) {
             lj_judge_l3(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));
+        } else if (strcmp(argv[1], "I1") == 0 && argc == 10) {
+            struct lj_probe probes[8];
+            size_t np = 0;
+            char *save = NULL;
+
+            for (char *tok = strtok_r(argv[9], ";", &save); tok != NULL && np < 8;
+                 tok = strtok_r(NULL, ";", &save)) {
+                char act[24];
+                long rc;
+                int err;
+
+                if (sscanf(tok, "%23[^:]:%ld:%d", act, &rc, &err) == 3) {
+                    snprintf(probes[np].action, sizeof probes[np].action, "%s", act);
+                    probes[np].rc = rc;
+                    probes[np].err = err;
+                    np++;
+                }
+            }
+            lj_judge_i1(&cx, &t, &f, probes, np);
+        } else if (strcmp(argv[1], "I2") == 0 && argc == 11) {
+            lj_judge_i2(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));
         } else if (strcmp(argv[1], "L1") == 0 && argc == 12) {
             lj_judge_l1(&cx, &t, &f, (size_t)atol(argv[9]), atol(argv[10]), atol(argv[11]));
         } else {

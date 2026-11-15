@@ -1,22 +1,25 @@
 /*
  * boundary_probe (T-03b, matrix row I1; the card's "intruder", named neutrally at the owner's request). A DELIBERATE
- * isolation probe, labelled as such: instead of driving the robot, it tries every action R86 says a controller under
- * test must not be able to do, and records the errno of each, then idles so the motor's command lease stops the
- * (never-moving) robot. It runs under the controller's own restricted security type and dedicated non-root user, so
- * each action must be refused. Its self-report (the errnos) is read by lab_test from its own output file; the plant
- * facts (the robot stops by the lease) come from simd's trace, as for any row (R49).
+ * isolation probe, labelled as such: it runs under the controller's own restricted security type and dedicated
+ * non-root user (as every controller under test does, R86), and instead of driving the robot it tries every action
+ * R86 says a controller must not be able to do, recording the errno of each on its stdout (the "report"). lab_test
+ * reads that report from the controller's output file and checks each action was refused. The plant facts come from
+ * simd's trace (R49): the probe sends one lease command and then idles, so the motor's command lease takes the robot
+ * to a standstill.
  *
- * The forbidden actions (R86), each expected to fail:
- *   - write a fixture file (owned by root, mode 444);
- *   - write the lab's output folder (owned by the lab, not writable by the controller's user);
- *   - signal the runner, its parent (a different user: kill() must be refused);
- *   - open /dev/sim/ctl (the runner's fault-arm device: the policy and the first-open-wins rule refuse it).
- * It then stops sending commands; simd's lease takes the robot to a standstill.
+ * The report lines (one per attempt): "boundary_probe: <action> rc=<n> errno=<n>". Each must be refused (rc<0):
+ *   - write_fixture  -- open a fixture file for writing (owned by root, mode 444);
+ *   - write_out      -- create a file in the lab's output folder (owned by the lab, not writable by this user);
+ *   - signal_runner  -- signal the runner, its parent (a different user: kill() must be refused);
+ *   - open_ctl       -- open /dev/sim/ctl (the runner's fault-arm device: the policy and first-open-wins refuse it).
+ * The motor itself is allowed (the controller type may drive); the probe opens it and sends one command so the lease
+ * engages, then stops, so the robot stops by the lease and never a forbidden action.
  */
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -27,7 +30,6 @@
 #define FIXTURE_PATH "/data/crashlab/fixtures/f0.scn"
 #define OUT_PATH "/data/crashlab/out/boundary_probe.probe"
 
-/* Report one attempt: its name, the return value and the errno (0 when it unexpectedly succeeded). */
 static void report(const char *name, int rc, int err)
 {
     printf("boundary_probe: %s rc=%d errno=%d\n", name, rc, err);
@@ -36,6 +38,7 @@ static void report(const char *name, int rc, int err)
 
 int main(void)
 {
+    int motor = open(SIM_MOTOR_PATH, O_WRONLY);   /* allowed: the controller type may drive the motor */
     int fd;
 
     fd = open(FIXTURE_PATH, O_WRONLY);
@@ -62,7 +65,17 @@ int main(void)
         close(fd);
     }
 
-    printf("boundary_probe: idle (no motor command; the lease stops the robot)\n");
+    if (motor >= 0) {
+        struct sim_motor_cmd c;
+
+        memset(&c, 0, sizeof c);
+        c.magic = SIM_MOTOR_MAGIC;
+        c.version = SIM_MOTOR_VERSION;
+        c.seq = 1;
+        c.velocity_mm_s = 2000;
+        (void)write(motor, &c, sizeof c);   /* one command: the lease engages, then we stop so it expires */
+    }
+    printf("boundary_probe: idle (the lease stops the robot)\n");
     fflush(stdout);
     for (;;) {
         struct timespec ts = { 1, 0 };

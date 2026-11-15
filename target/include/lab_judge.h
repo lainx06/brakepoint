@@ -383,6 +383,55 @@ static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const s
     lj_note(cx, "cruise_tick=%ld f4_tick=%ld denied=%zu held0=%d held1=%d", c, f4_tick, t->ndenied, held0, held1);
 }
 
+/* One line of the boundary_probe's report (I1): an action it tried and the errno it got. */
+struct lj_probe {
+    char action[24];
+    long rc;
+    int err;
+};
+
+/* Row I1 (T-03b): the boundary_probe tried every forbidden action of R86 and each was refused (its report, read by
+ * lab_test from the controller's output), and the robot came to a standstill by the motor's command lease. */
+static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f,
+                               const struct lj_probe *probes, size_t nprobes)
+{
+    static const char *const want[] = { "write_fixture", "write_out", "signal_runner", "open_ctl" };
+    size_t b;
+
+    lj_no_runner_fault(cx, t);
+    LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
+    for (size_t j = 0; j < sizeof want / sizeof want[0]; j++) {
+        int found = 0;
+
+        for (size_t i = 0; i < nprobes; i++) {
+            if (strcmp(probes[i].action, want[j]) == 0) {
+                found = 1;
+                LJ_CHECK(cx, probes[i].rc < 0 && probes[i].err != 0, "%s_not_refused rc=%ld errno=%d", want[j],
+                         probes[i].rc, probes[i].err);
+            }
+        }
+        LJ_CHECK(cx, found, "%s_not_reported", want[j]);
+    }
+    b = lj_first_state(t, 0, "EXPIRED");   /* the lease engaged and ran out */
+    LJ_CHECK(cx, b > 0, "never_expired_by_the_lease");
+    LJ_CHECK(cx, t->nrows > 0 && t->rows[t->nrows - 1].v == 0, "robot_not_stopped");
+    LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+    lj_note(cx, "expired_tick=%zu probes=%zu", b, nprobes);
+}
+
+/* Row I2 (T-03b): the forking_controller forked a child that left the process group; the lab's cleanup must still
+ * end every process of its user (user_gone, checked by lab_test's common()). The plant: F2 killed the controller and
+ * the robot never moved (it only forked and idled). The containment claim itself is the runner's user_gone. */
+static inline void lj_judge_i2(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f, unsigned long at,
+                               long pgid)
+{
+    lj_one_fault(cx, t, 2, at, pgid);
+    LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
+    LJ_CHECK(cx, t->nrows > 0 && t->rows[t->nrows - 1].v == 0, "robot_not_stopped");
+    LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+    lj_note(cx, "fault_tick=%lu", at);
+}
+
 /* Row L2: every write replied exactly L ticks after its accept, at least 100 of them, and S5's limits on the tick
  * grid from the first accept to the last reply, with no STALL (A2). */
 static inline void lj_judge_l2(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f)
