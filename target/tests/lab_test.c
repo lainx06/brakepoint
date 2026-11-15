@@ -1225,7 +1225,9 @@ int main(int argc, char **argv)
     unsigned ran = 0;
 
     if (skip_i1) {
-        printf("LAB skip=I1 reason=policy_generation\n");
+        /* A human-readable note only (not a LAB/TEST line, so a6's line parsing ignores it); a6 refuses this run as an
+         * acceptance run anyway, because it carries no TEST I1 line. */
+        printf("NOTE lab_test skipped row I1 (policy generation; LAB_POLICY_GEN)\n");
         fflush(stdout);
     }
     for (unsigned i = 0; i < n; i++) {

@@ -890,6 +890,11 @@ def check_run(run_dir, locks_dir, acceptance, suite):
             problems.append("serial.log has %d TEST lines for %s in the %s section" % (n, t, program))
     for t in sorted(set(verdicts) - set(tests)):
         problems.append("serial.log has a TEST line for unknown test %s" % t)
+    # R92 (lead close): a new (non-legacy) lab run must run the isolation probe. Only the open-mode policy-generation
+    # pass skips row I1, and that pass is not an acceptance run, so a6 refuses any new lab run that lacks a TEST I1
+    # line -- a secure run can never skip I1 silently. (Legacy T-03a/T-05 runs predate I1 and are exempt.)
+    if suite == "lab" and run_id not in LEGACY_RUNNER_SHA_RUNS and "I1" not in verdicts:
+        problems.append("new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run")
     summaries = [TESTS_RE.match(line) for line in body if line.startswith("TESTS ")]
     if len(summaries) != 1 or summaries[0] is None:
         problems.append("serial.log has %d TESTS summary lines in the %s section (exactly 1 needed)"

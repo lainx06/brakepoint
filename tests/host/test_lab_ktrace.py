@@ -364,6 +364,17 @@ class TestEvidenceCheckOnATracedRun(unittest.TestCase):
         self.assertNotIn("Run gate:", p.stdout)
         self.assertRegex(p.stdout, r"(?m)^\| C6 \| logblock \| f1\.scn \| none \| (PASS|FAIL) ")
 
+    def test_a_new_lab_run_without_a_test_i1_line_is_refused(self):
+        """R92 (lead close): a new (non-legacy) lab run must run the isolation probe; a6 refuses one whose lab_test
+        section has no TEST I1 line, so a secure run can never skip I1 silently."""
+        # red: turn the I1 TEST line into a NOTE line, so no TEST I1 remains
+        rc, out, _ = a6(traced_run_files(("TEST I1 ", "NOTE I1 ")))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("new lab run has no TEST I1 line", out)
+        # green: the unchanged run carries TEST I1 and passes
+        rc, out, _ = a6(traced_run_files())
+        self.assertEqual(rc, 0, out)
+
     def test_a_dump_marker_left_in_the_committed_log_fails_the_run(self):
         """serial_dump.py replaces every KDUMP section. If one is ever left, the unchanged parser calls it a malformed
         marker and the run is not evidence."""
