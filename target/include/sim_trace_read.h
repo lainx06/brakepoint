@@ -37,6 +37,8 @@ struct tev {
     int kind;                   /* 1 open, 2 close, 3 accept */
     unsigned seq;
     int v;
+    int uid;                    /* R96 #1: WRITER open -- the client's effective uid simd witnessed (-1 if not recorded) */
+    char wtype[24];             /* R96 #1: WRITER open -- the client's security type ("" if not recorded) */
 };
 
 /* A LOG line (T-03a): a /dev/sim/log write accepted at tick, of bytes bytes. */
@@ -146,7 +148,9 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
         unsigned u1 = 0, u2 = 0, u3 = 0, u4 = 0, u5 = 0;
         int i1 = 0;
         int n = -1;
+        int wuid = -1, wgid = -1;   /* R96 #1: WRITER open client uid/gid */
         char s16[16];
+        char wtype[24] = "";
 
         nl++;
         if (stage == 0) {
@@ -231,7 +235,16 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
             struct tev *p;
 
             memset(&e, 0, sizeof e);
-            if (l[0] == 'W' && sscanf(l, "WRITER %llu %15s%n", &tk, s16, &n) == 2 && n > 0 && l[n] == '\0' &&
+            e.uid = -1;
+            if (l[0] == 'W' && sscanf(l, "WRITER %llu open uid=%d gid=%d type=%23[^ \t\n]%n", &tk, &wuid, &wgid,
+                                      wtype, &n) == 4 && n > 0 && l[n] == '\0') {
+                /* R96 #1: a live writer open witnessed by simd with the client's uid/gid/type */
+                e.kind = 1;
+                e.uid = wuid;
+                (void)wgid;
+                snprintf(e.wtype, sizeof e.wtype, "%s", wtype);
+                nwriter++;
+            } else if (l[0] == 'W' && sscanf(l, "WRITER %llu %15s%n", &tk, s16, &n) == 2 && n > 0 && l[n] == '\0' &&
                 (strcmp(s16, "open") == 0 || strcmp(s16, "close") == 0)) {
                 e.kind = s16[0] == 'o' ? 1 : 2;
                 nwriter++;

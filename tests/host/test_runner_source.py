@@ -158,12 +158,17 @@ class TestRunnerSource(unittest.TestCase):
         self.assertIn("start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL)", code)
         self.assertIn("POSIX_SPAWN_SETCRED", code)
         self.assertIn("secpol_posix_spawnattr_settypeid", code)
-        # R87 Q7/Q8: reap every process of the controller's user; group_gone keeps its old meaning; user_gone is new
-        self.assertIn("DCMD_PROC_INFO", code)
-        self.assertRegex(code, r"info\.euid\s*==\s*uid")
+        # R87 Q7/Q8 / R96 #2: the user-wide cleanup kills every process of the controller's user with a helper that
+        # drops to the user and kill(-1)s it -- no /proc enumeration (the euid scan read -1 in this image).
+        self.assertRegex(code, r"setuid\s*\(\s*uid\s*\)")
+        self.assertRegex(code, r"kill\s*\(\s*-1\s*,\s*SIGKILL\s*\)")
         self.assertRegex(code, r"user_gone\s*=\s*reap_user\s*\(\s*ctl_uid\s*\)")
         self.assertRegex(code, r"group_gone\s*=\s*kill\s*\(\s*-ctl_pid\s*,\s*0\s*\)")   # old meaning kept (Q8)
         self.assertIn("group_gone=%d user_gone=%d", code)
+        # R96 #2: the escaped child (row I2) is read back from the controller's output and confirmed gone
+        self.assertIn("read_escaped_pid", code)
+        self.assertRegex(code, r"kill\s*\(\s*escaped_pid\s*,\s*0\s*\)\s*==\s*-1\s*&&\s*errno\s*==\s*ESRCH")
+        self.assertIn("escaped_pid=%d escaped_gone=%d", code)
 
 
 if __name__ == "__main__":

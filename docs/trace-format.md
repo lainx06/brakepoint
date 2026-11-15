@@ -35,6 +35,7 @@ STALL <tick> <gap_ms>
 TRACE <tick> <x_um> <v_um_s> <cmd_mm_s> <state> <range_true_mm> <range_rep_mm> <rep_tick> <rep_valid> <person> <contact> <wall_ns>
 CONTACT <tick> <x_um> <person_um>
 WRITER <tick> open|close
+WRITER <tick> open uid=<uid> gid=<gid> type=<type>
 ACCEPT <tick> <seq> <velocity_mm_s>
 LOG <tick> <bytes> <outcome> <done_tick|none>
 DENIED <tick> pid=<n> type=<name> result=<errno name> writer_held=<0|1>
@@ -67,7 +68,7 @@ that mixes forms is malformed.
 | TRACE | `person`, `contact` | 1 if the person is present at tick k; 1 from the contact tick on |
 | TRACE | `wall_ns` | `CLOCK_MONOTONIC` when tick k started (for tick 0: when the timer was armed). Recorded only; never used by a plant rule. Always the last field |
 | CONTACT | | the contact tick, the front's position then, and the person's position (um); at most one per run |
-| WRITER | | a writer opened or closed during tick k (k < `ticks_total`: nothing is recorded at or after the end, R33d) |
+| WRITER | | a writer opened or closed during tick k (k < `ticks_total`: nothing is recorded at or after the end, R33d). A live motor open also carries the client's `uid`, `gid` and `type`, read from the kernel's client info -- the witness of who held the motor (T-03b, R96 #1). It is evidence, not a replay input: the accept log reduces the line to the plain `WRITER <tick> open`, and a replay re-emits it plain |
 | ACCEPT | | a command accepted during tick k: its `seq` and velocity (k < `ticks_total`, R33d) |
 | LOG | `tick`, `bytes` | a `/dev/sim/log` write of 1 .. 256 bytes accepted during tick k (`docs/device-contract.md`, "Log"); printed in tick k's block |
 | LOG | `outcome`, `done_tick` | `replied` or `lost`: done_tick = tick + L_log exactly (L_log = SCENARIO's `log_latency_ticks`); `unblocked` or `closed`: tick <= done_tick < tick + L_log; `end` (still waiting when the run ended): `none`, and tick + L_log > `ticks_total` |
@@ -113,9 +114,10 @@ Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records 
 
 - LOG holds the trace's input lines in the trace's format and order. An accept log is exactly a trace's WRITER,
   ACCEPT, LOG and FAULT F2/F3 lines, each ending with `\n`, extracted in their order (for example
-  `grep -E '^(WRITER |ACCEPT |LOG |FAULT [0-9]+ F[23] )'`). WRITER lines are part of it because without them a replay
-  could not reproduce IDLE and DISCONNECTED (ruling R32 Q6); LOG and FAULT F2/F3 lines (T-03a) because they are what
-  happened. FAULT F1/F4/F5 and DENIED lines are not input: the core makes the FAULT lines from the scenario, DENIED
+  `grep -E '^(WRITER |ACCEPT |LOG |FAULT [0-9]+ F[23] )'`, then the WRITER witness reduced to the plain form). WRITER
+  lines are part of it because without them a replay could not reproduce IDLE and DISCONNECTED (ruling R32 Q6); a live
+  motor open's `uid`/`gid`/`type` witness (T-03b, R96 #1) is dropped here, since the core cannot recompute it, so the
+  accept log and its hash do not depend on it; LOG and FAULT F2/F3 lines (T-03a) because they are what happened. FAULT F1/F4/F5 and DENIED lines are not input: the core makes the FAULT lines from the scenario, DENIED
   records a live refusal, and the parser refuses both. A T-02
   accept log (WRITER and ACCEPT only) is still a valid accept log, with the same hash. Committed schedules may also
   hold empty lines and `#` comment lines.
@@ -164,7 +166,7 @@ its own section. It writes no plant fact: its lines are about processes and file
 RUN scenario=<file> scenario_sha256=<hex> controller=<name> controller_sha256=<hex> simd_sha256=<hex> fault=<none|F2|F3> at_tick=<n|none> args=<n>
 SPAWN simd_pid=<n> controller_pid=<n> controller_pgid=<n> controller_tick=<n>
 ARM fault=<F2|F3> at_tick=<n> pgid=<n> result=<OK|errno name>
-EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> user_gone=<0|1> timeout=<0|1>
+EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> user_gone=<0|1> escaped_pid=<n|none> escaped_gone=<0|1|none> timeout=<0|1>
 === CRASHLAB END runner.<label> rc=<n>
 ```
 | Line | Field | Meaning |
@@ -176,7 +178,8 @@ EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> 
 | EXIT | `simd_rc` | simd's exit code |
 | EXIT | `controller` | how the controller ended: `exited:N`, `signaled:N` (the signal number), or `running` if it could not be reaped |
 | EXIT | `stopped_tick`, `exit_tick` | the tick at which the runner saw the controller stop (F3) or end, or `none` |
-| EXIT | `killed_by_runner`, `group_gone`, `user_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; `group_gone` 1 if no process of that original process group is left (`kill(-pgid, 0)` fails with `ESRCH`; its old meaning, R91 Q8); `user_gone` 1 if no process of the controller's dedicated user is left after the runner reaps that user (T-03b, R87: it catches a child that left the group); 1 if the run hit the runner's hard timeout |
+| EXIT | `killed_by_runner`, `group_gone`, `user_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; `group_gone` 1 if no process of that original process group is left (`kill(-pgid, 0)` fails with `ESRCH`; its old meaning, R91 Q8); `user_gone` 1 if the user-wide cleanup ran and (when a child escaped) `escaped_gone` is 1 (T-03b, R87/R96 #2: the cleanup is a helper that drops to the controller's user and `kill(-1)`s it, so no process of that user is left); 1 if the run hit the runner's hard timeout |
+| EXIT | `escaped_pid`, `escaped_gone` | T-03b, R96 #2: for a controller that forks a child out of its group (row I2), the child's pid it reported, and whether the runner (root) confirmed that pid gone after cleanup (`kill(pid, 0) == -1` with `ESRCH`); `none` when the controller reported no escaped child. Containment is proven, not assumed |
 
 The runner's exit code (the END marker's rc): 0 the run finished (whatever the plant did); 1 a system call failed;
 2 bad arguments; 3 the hard timeout (`ticks_total` x 10 ms x 4 + 30 s of wall time, used only to end a hung run,

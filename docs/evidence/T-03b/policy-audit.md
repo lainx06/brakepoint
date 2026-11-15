@@ -106,3 +106,65 @@ race. `DCMD_PROC_INFO` is not returning another process's `euid` in this image. 
 boundary_probe already does) and have the runner read it back from the controller's output, instead of (or alongside)
 `DCMD_PROC_INFO`; and give `reap_user` a reliable enumeration. Then re-confirm the controllers run as 1000 and that
 containment actually ends the user's processes.
+
+## Audit delta -- R96 (the witness and the containment fix); code + host tests, run pending
+
+R96 answered the blocker above. No QNX run yet in this section; the open-mode verification run (R96 #4) is recorded
+below once made. All claims here about the guest are UNVERIFIED until that run.
+
+**R96 #1 -- simd is the witness, not the controller's `geteuid()`.** The controller is the code under test and could
+lie, and the runner's `read_euid` (`DCMD_PROC_INFO`) reads `-1` in this image, so neither is trusted. On every
+`/dev/sim/motor` open, simd now reads the client's uid/gid/type from the kernel's client info
+(`ConnectClientInfo(ctp->info.scoid, ...)` -> `.cred.euid/.egid`, and `secpol_get_type_name(ctp->info.type_id)`) --
+the same kernel source the policy check uses -- and records them on the WRITER line:
+`WRITER <tick> open uid=<uid> gid=<gid> type=<type>`. `lab_test` (common()) and a6 require uid 1000 and type
+`default__ctl` from that line for a new run's controller; a controller that claims 1000 but whom simd witnessed as 0
+is refused (host red: `test_r96_simd_witness_is_authoritative`). The witness is evidence, not a replay input: a6's
+accept log reduces the line to the plain `WRITER <tick> open` (`evidence.writer_plain`) so replay (rule 9) stays
+deterministic and does not depend on it, exactly as `plant()` drops a TRACE's `wall_ns`.
+
+**R96 #2 -- containment without the unreliable enumeration.** The old `reap_user` scanned `/proc` and matched each
+pid's euid with `DCMD_PROC_INFO` -- the same read that returns `-1` here, so its `user_gone=1` was a possible false
+positive. It is replaced by a helper child that drops to the dedicated user (`setgid`/`setuid`) and `kill(-1, SIGKILL)`s
+it: QNX 8.0 `kill()` (and POSIX.1) send to every process the caller may signal (procnto excepted), and a process may
+always signal another of the same uid, so a non-root helper running as the user reaches exactly that user's processes
+and no others -- no enumeration, no euid read. For row I2 the `forking_controller` prints the pid of the child it let
+escape its group, and the runner (root) confirms that pid gone after cleanup with `kill(pid, 0) == -1 && errno ==
+ESRCH`; the EXIT line records `escaped_pid` and `escaped_gone`, and `user_gone` is 1 only once the escaped child is
+confirmed gone. `lab_test` (row_i2) and a6 check it (host red: `test_r96_escaped_child_must_be_confirmed_gone`). The
+`read_euid` `DCMD_PROC_INFO` diagnostic stays on the SPAWN line (`euid`, `euid_open_errno`, `euid_devctl_errno`) only
+to record *why* it reads `-1`; nothing gates on it. Citation: QNX 8.0 SDP `kill()` and `procfs` (`/proc/<pid>/as`,
+`DCMD_PROC_INFO`) library reference.
+
+**R96 #3 -- what ended row I1.** `lab_test` (row_i1) now prints the runner's view (`i1_runner_view`: how the idling
+probe was ended -- `controller=signaled:...` after `simd_rc=0` -- and `user_gone`, `stopped_tick`) and simd's view
+(`i1_simd_view`: the uid/type simd witnessed on the motor open, and the probe count), so the earlier run's
+INCONCLUSIVE has a recorded cause instead of an inferred one.
+
+**Calibration mutant m24 retargeted.** `m24` previously mutated the old euid-scan `kill`; with that code gone it now
+makes the helper's `kill(-1, SIGKILL)` a no-op, so I2's escaped child survives, `escaped_gone`/`user_gone` are 0, and
+I2 FAILs, while rows with no escaped child are unchanged (same calibration intent). Host: the patch applies to a clean
+`target/` and touches only `target/runner/runner.c` (`test_mutants`). The mutant RUN under the new code is NOT in this
+session (run budget); it remains for the enforcing sequencing.
+
+Built from clean host runs: `python3 -I tests/host/run.py tests/host` passes; `qcc ... -c` compiles
+`target/runner/runner.c`, `target/tests/lab_test.c` and `target/sim/simd.c` with `-Wall -Wextra -Werror`.
+
+### R96 #3 -- what ended row I1 in the earlier (enforcing) acceptance run `lab-20261115T170509Z`
+
+That run is the only committed run that ran I1 (enforcing mode; the two open-mode runs skip I1 by design). Its logs
+record, verbatim:
+
+- **The runner's view**: there is **no `runner.I1` section** in the serial log (`grep -c "runner.I1" serial.log` -> 0).
+  lab_test's verdict detail is `runner_section_missing_or_unended`: the runner for row I1 did not emit a complete
+  section, so lab_test had nothing to judge and the row is INCONCLUSIVE (not PASS -- missing evidence).
+- **simd's view**: the `simd.I1` section has only its head --
+  `SCENARIO ... file=f0.scn ... mode=live` -- then **zero TRACE lines** and **no END** (the next line is
+  `=== CRASHLAB BEGIN simd.I2`). simd started for I1 but recorded no plant before the row ended.
+
+So in that run I1 ended with the runner's I1 output absent and simd's I1 trace empty -- consistent with the row's
+runner invocation not completing, not with the probe's isolation being judged. This was recorded at the time only as
+the terse `runner_section_missing_or_unended`. R96 #3 adds, for the next enforcing run, the `i1_runner_view`
+(controller end, simd_rc, user_gone, stopped_tick) and `i1_simd_view` (the uid/type simd witnessed, probe count) notes
+in `row_i1`, so the cause is printed rather than inferred. The **root cause of the empty I1 is UNVERIFIED**: it needs
+an enforcing run (not authorized in this session) to exercise the new diagnostic.

@@ -438,10 +438,18 @@ def is_input_line(line):
     return line.startswith(("WRITER ", "ACCEPT ", "LOG ")) or INPUT_FAULT_RE.match(line) is not None
 
 
+def writer_plain(line):
+    """A live WRITER open carries the client's uid/gid/type (R96 #1), read from the kernel's client info. That witness
+    is observed evidence, not a replay input -- the core cannot recompute it -- so the accept log reduces the line to
+    the plain 'WRITER <tick> open'. The witness itself is checked by the WRITER-witness rule, never by replay."""
+    return " ".join(line.split()[:3]) if line.startswith("WRITER ") and " open uid=" in line else line
+
+
 def accept_log(lines):
     """The accept log a replay takes, each line with "\n": WRITER, ACCEPT, LOG and FAULT F2/F3 lines (T-03a); a T-02
-    section has only WRITER and ACCEPT lines, so its accept log is unchanged."""
-    return "".join(l + "\n" for l in lines if is_input_line(l))
+    section has only WRITER and ACCEPT lines, so its accept log is unchanged. A T-03b WRITER open's witness (uid/gid/
+    type) is dropped here (writer_plain): it is kernel evidence, not a replay input."""
+    return "".join(writer_plain(l) + "\n" for l in lines if is_input_line(l))
 
 
 def section_text(name, sec):

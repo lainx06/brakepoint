@@ -38,6 +38,10 @@ int main(void)
         setpgid(0, 0);   /* leave the controller's process group: killpg(-pgid) would miss this child */
         idle_forever("escaped child");
     }
+    /* R96 #2: the parent reports the escaped child's pid (from fork, reliable) so the runner can confirm it is gone
+     * after cleanup (kill(pid, 0) == -1 && ESRCH); containment is proven, not assumed. */
+    printf("forking_controller: escaped_child_pid=%d\n", (int)child);
+    fflush(stdout);
     idle_forever("parent");
     return 0;
 }

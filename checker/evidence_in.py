@@ -174,8 +174,13 @@ def parse_section(name, lines):
             elif f[0] == "DENIED" and len(f) == 6:   # T-03b: a refused F4 open (recorded evidence)
                 number(f[1])
                 out["denied"].append((number(f[1]), fields(" ".join(f[1:]))))
-            elif f[0] == "WRITER" and len(f) == 3 and f[2] in ("open", "close"):
+            elif f[0] == "WRITER" and f[2] in ("open", "close") and (len(f) == 3 or
+                                                                      (len(f) == 6 and f[2] == "open")):
+                # T-03b R96 #1: a live writer open carries uid/gid/type (the kernel's witness of the client); the
+                # checker records it so K-rules can require the controller ran as the dedicated user.
                 number(f[1])
+                if len(f) == 6:
+                    out.setdefault("writer_opens", []).append((number(f[1]), fields(" ".join(f[2:]))))
                 out["writers"] += 1
             elif f[0] == "STALL" and len(f) == 3:
                 number(f[1])

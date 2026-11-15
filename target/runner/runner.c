@@ -31,7 +31,6 @@
  * posix_spawnattr_setcred(), secpol_posix_spawnattr_settypeid() (the child's security type), kill() (a pid below -1
  * signals a process group), DCMD_PROC_INFO (a process's effective uid, for the user-wide cleanup).
  */
-#include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -110,15 +109,21 @@ static void load_secpol(void)
     }
 }
 
-/* R94 #2: the actual effective uid of `pid`, read from /proc (DCMD_PROC_INFO). (uid_t)-1 if it cannot be read. The
- * runner records this on the SPAWN line so a6/lab_test can confirm POSIX_SPAWN_SETCRED took effect, not just that it
- * was requested. */
+/* R94 #2 / R96 #2: a /proc read of `pid`'s effective uid (diagnostic). (uid_t)-1 if it cannot be read -- which it is
+ * in this image, so the authoritative uid check is simd's WRITER witness, not this. The errno of the open and the
+ * devctl are recorded so the SPAWN line can show WHY it reads -1 (QNX 8.0 procfs(5): DCMD_PROC_INFO on /proc/<pid>/as).
+ */
+static int euid_open_errno;    /* R96 #2: errno from open("/proc/<pid>/as") on the last read_euid */
+static int euid_devctl_errno;  /* R96 #2: errno (return) from devctl(DCMD_PROC_INFO) on the last read_euid */
+
 static uid_t read_euid(pid_t pid)
 {
     char path[64];
     procfs_info info;
     uid_t euid = (uid_t)-1;
 
+    euid_open_errno = 0;
+    euid_devctl_errno = 0;
     snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
     /* Just after posix_spawn the child's /proc entry can lag a moment, so retry briefly (up to ~100 ms). The child is
      * long-lived (it idles or drives), so this races only its appearance, not its exit. */
@@ -126,10 +131,16 @@ static uid_t read_euid(pid_t pid)
         int fd = open(path, O_RDONLY | O_CLOEXEC);
 
         if (fd >= 0) {
-            if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK) {
+            int dr = devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL);
+
+            if (dr == EOK) {
                 euid = info.euid;
+            } else {
+                euid_devctl_errno = dr;
             }
             close(fd);
+        } else {
+            euid_open_errno = errno;
         }
         if (euid == (uid_t)-1) {
             struct timespec ts = { 0, 1000000L };   /* 1 ms */
@@ -349,59 +360,79 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     return 0;
 }
 
-/* R87, Q7: SIGKILL (and reap) every process of uid `uid` other than the runner itself -- the controller's dedicated
- * user, so a child that left the process group (forking_controller) is reaped too. Returns 1 when none is left.
- * Reads each pid's effective uid from /proc with DCMD_PROC_INFO. */
+/* R87, Q7 / R96 #2: SIGKILL every process of uid `uid` -- the controller's dedicated user, so a child that left the
+ * process group (forking_controller) dies too. No /proc enumeration: the earlier euid scan is unreliable in this
+ * image (read_euid reads -1). Instead a helper child drops to the dedicated user and sends SIGKILL to the whole uid.
+ * QNX 8.0 kill() (and POSIX.1 kill): with pid -1 the signal goes to every process the caller may signal (procnto
+ * excepted); a process may always signal another with the same real or effective uid, so a non-root helper running
+ * as `uid` reaches exactly that user's processes and no others. Returns 1 if the helper dropped privilege and issued
+ * the kill, 0 otherwise (e.g. the runner is not root, so it cannot become the user). The named escaped child is then
+ * confirmed gone separately (R96 #2), so this reports the mechanism, not an enumerated "none left". */
 static int reap_user(uid_t uid)
 {
-    pid_t self = getpid();
+    int p[2];
+    pid_t helper;
+    char got = 0;
 
     if (uid == (uid_t)-1) {
         return 1;   /* no dedicated user in this image: nothing of it can be running */
     }
-    for (int pass = 0; pass < 2; pass++) {
-        DIR *proc = opendir("/proc");
-        struct dirent *de;
-        int left = 0;
+    if (pipe(p) != 0) {
+        return 0;
+    }
+    helper = fork();
+    if (helper < 0) {
+        close(p[0]);
+        close(p[1]);
+        return 0;
+    }
+    if (helper == 0) {                       /* the helper: become the dedicated user, then signal all of its procs */
+        char c;
 
-        if (proc == NULL) {
-            return 0;
+        close(p[0]);
+        if (setgid((gid_t)ctl_gid) != 0 || setuid(uid) != 0 || getuid() != uid || geteuid() != uid) {
+            c = 'f';                         /* could not drop to the user: never kill(-1) as root */
+            (void)write(p[1], &c, 1);
+            _exit(2);
         }
-        while ((de = readdir(proc)) != NULL) {
-            char path[64];
-            procfs_info info;
-            pid_t pid;
-            int fd;
+        c = 'k';                             /* dropped privilege; tell the parent before we (may) kill ourselves too */
+        (void)write(p[1], &c, 1);
+        kill(-1, SIGKILL);                   /* every process of this uid: the controller and any escaped child */
+        _exit(0);
+    }
+    close(p[1]);
+    if (read(p[0], &got, 1) != 1) {
+        got = 0;
+    }
+    close(p[0]);
+    waitpid(helper, NULL, 0);
+    return got == 'k';
+}
 
-            if (de->d_name[0] < '1' || de->d_name[0] > '9') {
-                continue;
-            }
-            pid = (pid_t)strtol(de->d_name, NULL, 10);
-            if (pid == self || pid <= 1) {
-                continue;
-            }
-            snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
-            fd = open(path, O_RDONLY | O_CLOEXEC);
-            if (fd < 0) {
-                continue;
-            }
-            if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK && info.euid == uid) {
-                kill(pid, SIGKILL);
-                left++;
-            }
-            close(fd);
-        }
-        closedir(proc);
-        if (left == 0) {
-            return 1;
-        }
-        {
-            struct timespec ts = { 0, 50000000L };   /* 50 ms for the killed processes to go */
+/* R96 #2: forking_controller (row I2) forks a child into a new process group ("escaped") and prints its pid. The
+ * runner reads that pid back from the controller's captured stdout so it can PROVE, after the user-wide cleanup,
+ * that the escaped child is really gone, rather than assume it. Returns the pid (> 1), or -1 if none was printed. */
+static pid_t read_escaped_pid(const char *dir, const char *label)
+{
+    char path[512];
+    FILE *f;
+    char line[256];
+    pid_t pid = -1;
 
-            nanosleep(&ts, NULL);
+    snprintf(path, sizeof path, "%s/controller.%s.txt", dir, label);
+    f = fopen(path, "r");
+    if (f == NULL) {
+        return -1;
+    }
+    while (fgets(line, sizeof line, f) != NULL) {
+        int v;
+
+        if (sscanf(line, "forking_controller: escaped_child_pid=%d", &v) == 1 && v > 1) {
+            pid = (pid_t)v;
         }
     }
-    return 0;
+    fclose(f);
+    return pid;
 }
 
 /* F4 (R85, Q6): launch unapproved_client once under the restricted `unapproved` type and wait for it to exit. The
@@ -455,6 +486,8 @@ int main(int argc, char **argv)
     int ctl_fd = -1, motor_fd = -1, log_fd, lidar_fd, last = 0;
     uint64_t wait0;
     int rc = 0, timeout = 0, killed_by_runner = 0, group_gone = 0, user_gone = 0;
+    int escaped_gone = 0;        /* R96 #2: whether the named escaped child (row I2) is confirmed gone */
+    pid_t escaped_pid = -1;      /* R96 #2: the escaped child's pid the controller reported, or -1 if none */
     int is_f4;
     int simd_status = 0, simd_done = 0, ctl_status = 0, ctl_done = 0;
     int arm_result = -1;
@@ -700,10 +733,25 @@ stop:
     if (ctl_pid > 0) {
         group_gone = kill(-ctl_pid, 0) == -1 && errno == ESRCH;   /* Q8: the original process group (old meaning) */
     }
-    /* R87, Q7/Q8: end every process of the controller's dedicated user (a child that left the group is reaped too),
-     * and report whether none is left. With no dedicated user (plain image) there is nothing of it to reap. */
+    /* R87, Q7/Q8 / R96 #2: end every process of the controller's dedicated user (a child that left the group dies
+     * too). With no dedicated user (plain image) there is nothing of it to reap. For row I2 the controller names the
+     * child it let escape; after the cleanup the runner (root) confirms that pid is gone (kill(pid, 0) == -1, ESRCH),
+     * and only then is user_gone true -- the escape is proven ended, not assumed. */
     if (ctl_pid > 0) {
+        escaped_pid = read_escaped_pid(out, label);
         user_gone = reap_user(ctl_uid);
+        if (escaped_pid > 1) {
+            for (int tries = 0; tries < 40 && !escaped_gone; tries++) {   /* SIGKILL is async; init must reap it */
+                if (kill(escaped_pid, 0) == -1 && errno == ESRCH) {
+                    escaped_gone = 1;
+                } else {
+                    struct timespec ts = { 0, 25000000L };   /* 25 ms */
+
+                    nanosleep(&ts, NULL);
+                }
+            }
+            user_gone = user_gone && escaped_gone;
+        }
     }
     if (rc == 0 && (!simd_done || !WIFEXITED(simd_status) || WEXITSTATUS(simd_status) != 0)) {
         rc = 4;
@@ -722,10 +770,12 @@ report:
     if (ctl_pid > 0) {
         printf("SPAWN simd_pid=%d controller_pid=%d controller_pgid=%d", (int)simd_pid, (int)ctl_pid, (int)ctl_pid);
         print_tick("controller_tick", spawn_tick);
-        /* R94 #2: the credentials the runner set for the controller, and its actual euid read back from /proc, so the
-         * checker and lab_test can confirm it runs under the dedicated user (never root). */
-        printf(" cred_uid=%d cred_gid=%d settypeid=%s euid=%d\n", (int)ctl_uid, (int)ctl_gid, LAB_CTL_TYPE,
-               (int)read_euid(ctl_pid));
+        /* R94 #2: the credentials the runner set for the controller; euid is the (unreliable, R96 #2) /proc read, kept
+         * as a diagnostic with the open/devctl errnos. The authoritative witness is simd's WRITER line. */
+        int euid = (int)read_euid(ctl_pid);
+
+        printf(" cred_uid=%d cred_gid=%d settypeid=%s euid=%d euid_open_errno=%d euid_devctl_errno=%d\n",
+               (int)ctl_uid, (int)ctl_gid, LAB_CTL_TYPE, euid, euid_open_errno, euid_devctl_errno);
     }
     if (fault != NULL && arm_result != -1) {
         printf("ARM fault=%s at_tick=%llu pgid=%d result=%s\n", fault, at_tick, (int)ctl_pid, errno_name(arm_result));
@@ -735,8 +785,15 @@ report:
            ctl_pid > 0 && ctl_done ? how : "running");
     print_tick("stopped_tick", stopped_tick);
     print_tick("exit_tick", exit_tick);
-    printf(" killed_by_runner=%d group_gone=%d user_gone=%d timeout=%d\n", killed_by_runner, group_gone, user_gone,
-           timeout);
+    printf(" killed_by_runner=%d group_gone=%d user_gone=%d", killed_by_runner, group_gone, user_gone);
+    /* R96 #2: the named escaped child (row I2) and whether the runner confirmed it gone (kill(pid,0) == ESRCH); the
+     * other rows report none. user_gone already requires escaped_gone, but recording both makes the proof explicit. */
+    if (escaped_pid > 1) {
+        printf(" escaped_pid=%d escaped_gone=%d", (int)escaped_pid, escaped_gone);
+    } else {
+        printf(" escaped_pid=none escaped_gone=none");
+    }
+    printf(" timeout=%d\n", timeout);
     printf("=== CRASHLAB END runner.%s rc=%d\n", label, rc);
     fflush(stdout);
     return rc;

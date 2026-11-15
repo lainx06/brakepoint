@@ -157,6 +157,28 @@ red then green; commit b891b9a). #1/#3/#4 continue under R95.
 crash in them, and R95 #3 is explicitly "before the enforcing run"; the mechanism (a startup override, since the SDP's
 startup.sh launches sshd unconditionally) is prepared then.
 
+## Lead ruling R96 (recorded verbatim; euid-measurement finding accepted)
+> Good diagnostics; the correction is recorded. Lead rulings R96, record verbatim in plan.md:
+> 1. Do not trust the controller's own geteuid(): the controller is the code under test and could lie. simd is the
+>    witness: on every /dev/sim/motor open it records the client's uid, gid and type from the kernel's client info
+>    (the same info its policy check uses) in the WRITER line. lab_test and a6 require uid 1000 and default__ctl from
+>    simd's line for the controller on new runs. A controller's self-report may be printed, never trusted. Host tests
+>    red then green, including a red where a controller claims 1000 but simd records 0.
+> 2. Containment must be proven: print the errno of the /proc open and of DCMD_PROC_INFO to find why euid reads -1
+>    (check whether QNX 8.0 expects a different /proc path; cite the docs page). Then make cleanup reliable, or use a
+>    mechanism that needs no enumeration (for example a cleanup helper spawned as ctl_user that signals all of that
+>    user's processes). For I2, forking_controller (a deliberate test program) reports its escaped child's pid, and the
+>    runner (root) confirms that pid is gone with kill(pid, 0) == -1 and errno ESRCH; user_gone=1 only after that.
+> 3. I1: print the runner's and simd's view of what ended the I1 row in the earlier acceptance run's setup.
+> 4. You may make one open-mode verification run after these changes (SDP environment sourced, pre-run record, PC
+>    idle). It must show simd's recorded uid 1000 for the controllers, I2's escaped pid gone, I1's cause, and any
+>    policy delta in policy-audit.md. Commit it and stop. sshd stays queued for before the enforcing run.
+> The earlier acceptance run's I2 PASS is recorded as unverified (it used the broken /proc path); C9's PASS stands.
+> No enforcing run, no push.
+
+**R96 applied (this session):** see below as each item lands. The earlier acceptance run's I2 PASS is UNVERIFIED (it
+used the broken /proc euid path); C9's F4 PASS stands.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

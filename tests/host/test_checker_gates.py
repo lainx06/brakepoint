@@ -285,8 +285,9 @@ class RowGate(unittest.TestCase):
         self.refused("section simd.C5 did not end with rc=0 (rc=3)", "END simd.C5 rc=0", "END simd.C5 rc=3")
 
     def test_a_line_that_is_not_a_plant_trace_line(self):
+        w = "\nWRITER 0 open uid=1000 gid=1000 type=default__ctl\n"   # R96 #1: the witness is on the WRITER line
         self.refused("simd.C5: line 3 is not a plant-trace line as documented: 'hello from a controller'",
-                     "\nWRITER 0 open\n", "\nhello from a controller\nWRITER 0 open\n")
+                     w, "\nhello from a controller" + w)
 
     def test_not_a_live_run(self):
         self.refused("simd.C5 is not a live run (mode=replay)", " mode=live\n", " mode=replay\n")

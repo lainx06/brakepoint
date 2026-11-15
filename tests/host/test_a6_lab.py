@@ -62,10 +62,11 @@ def sha_file(name):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def section(label, fx, cmd_at, extra=None):
-    """A live simd.<label> section of fixture fx, as simd prints it (script mode, with simd's head)."""
+def section(label, fx, cmd_at, extra=None, opener="1000 1000 default__ctl"):
+    """A live simd.<label> section of fixture fx, as simd prints it (script mode, with simd's head). `opener` is the
+    "<uid> <gid> <type>" simd witnesses on the motor open (R96 #1); the default is the dedicated user."""
     sc = sim_model.parse_scenario(open(os.path.join(FIX, fx), encoding="ascii").read())
-    ops, seq = ["open"], 0
+    ops, seq = ["open_as " + opener], 0   # R96 #1: the controller holds the motor as the dedicated user
     for k in range(sc["ticks_total"]):
         ops += (extra or {}).get(k, [])
         v = cmd_at(k)
@@ -125,8 +126,10 @@ def runner_section(label):
              "settypeid=ctl euid=1000" % (pg, pg)]   # R94 #2: the controller runs under the dedicated user
     if fault in ("F2", "F3"):   # F4 is not armed via /dev/sim/ctl -> no ARM line
         lines.append("ARM fault=%s at_tick=%d pgid=%d result=OK" % (fault, at, pg))
+    # R96 #2: row I2's forking controller names its escaped child, confirmed gone; the other rows report none
+    esc = "escaped_pid=7001 escaped_gone=1" if label == "I2" else "escaped_pid=none escaped_gone=none"
     lines.append("EXIT simd_rc=0 controller=signaled:9 stopped_tick=%s exit_tick=none killed_by_runner=1 group_gone=1 "
-                 "user_gone=1 timeout=0" % ("251" if label == "C5" else "none"))
+                 "user_gone=1 %s timeout=0" % ("251" if label == "C5" else "none", esc))
     return "=== CRASHLAB BEGIN runner.%s\n%s\n=== CRASHLAB END runner.%s rc=0\n" % (label, "\n".join(lines), label)
 
 
@@ -197,8 +200,9 @@ class TestLabRules(unittest.TestCase):
         arm = serial(self.secs).replace("ARM fault=F2 at_tick=250 pgid=1004 result=OK", "ARM fault=F2 at_tick=250 pgid=1004 "
                                         "result=EINVAL", 1)
         self.assertTrue(any(p.startswith("runner.C4: ARM line") for p in self.problems(arm)))
-        gone = serial(self.secs).replace("group_gone=1 user_gone=1 timeout=0\n=== CRASHLAB END runner.C1",
-                                         "group_gone=0 user_gone=1 timeout=0\n=== CRASHLAB END runner.C1", 1)
+        gone = serial(self.secs).replace(
+            "group_gone=1 user_gone=1 escaped_pid=none escaped_gone=none timeout=0\n=== CRASHLAB END runner.C1",
+            "group_gone=0 user_gone=1 escaped_pid=none escaped_gone=none timeout=0\n=== CRASHLAB END runner.C1", 1)
         self.assertIn("runner.C1: EXIT simd_rc=0 group_gone=0 timeout=0", self.problems(gone))
         lab = serial(self.secs).replace("LAB runner_sha256=%s" % BIN["runner"], "LAB runner_sha256=%s" % ("0" * 64), 1)
         self.assertTrue(any(p.startswith("A5: lab_test's LAB line") for p in self.problems(lab)))
@@ -329,16 +333,41 @@ class TestLabRules(unittest.TestCase):
         self.assertTrue(any("EXIT user_gone=0 (not 1)" in p for p in self.problems(no_user)), self.problems(no_user))
 
     def test_r94_controller_must_run_as_uid_1000(self):
-        """R94 #2: a6 refuses any new run whose controller is not uid 1000 with the restricted type -- never root."""
-        # silent root: the controller's actual euid is 0
-        root = serial(self.secs).replace(" settypeid=ctl euid=1000", " settypeid=ctl euid=0", 1)
-        self.assertTrue(any("SPAWN controller not uid 1000" in p for p in self.problems(root)), self.problems(root))
+        """R94 #2: a6 refuses any new run whose controller the runner did not launch as uid 1000 with the restricted
+        type -- never root. The runner's SPAWN records the credentials it set (it is root and fails closed)."""
+        want = "not launched as uid 1000/type ctl"
         # the credentials the runner set are root
         cred = serial(self.secs).replace("cred_uid=1000 cred_gid=1000", "cred_uid=0 cred_gid=0", 1)
-        self.assertTrue(any("SPAWN controller not uid 1000" in p for p in self.problems(cred)), self.problems(cred))
+        self.assertTrue(any(want in p for p in self.problems(cred)), self.problems(cred))
         # the restricted type was not set
         notype = serial(self.secs).replace(" settypeid=ctl euid=1000", " settypeid=none euid=1000", 1)
-        self.assertTrue(any("SPAWN controller not uid 1000" in p for p in self.problems(notype)), self.problems(notype))
+        self.assertTrue(any(want in p for p in self.problems(notype)), self.problems(notype))
+
+    def test_r96_simd_witness_is_authoritative(self):
+        """R96 #1: simd's WRITER line, not the controller's own euid, decides who held the motor. A controller may
+        claim uid 1000 in SPAWN, but if simd witnessed uid 0 (or the wrong type) the run is refused."""
+        # the controller claims 1000 (SPAWN euid=1000 unchanged), but simd witnessed uid 0 on the motor open
+        s = dict(self.secs)
+        s["C1"] = section("C1", "f0.scn", lambda k: 2000, opener="0 0 default__ctl")
+        got = self.problems(serial(s))
+        self.assertTrue(any("simd.C1: a WRITER open is not uid 1000/type default__ctl" in p for p in got), got)
+        self.assertFalse(any(p.startswith("Q12") or "trace_sha256" in p for p in got), got)   # a clean witness red
+        # the type simd witnessed is not the restricted one
+        s["C1"] = section("C1", "f0.scn", lambda k: 2000, opener="1000 1000 default")
+        got = self.problems(serial(s))
+        self.assertTrue(any("simd.C1: a WRITER open is not uid 1000/type default__ctl" in p for p in got), got)
+
+    def test_r96_escaped_child_must_be_confirmed_gone(self):
+        """R96 #2: row I2's runner must name the escaped child and confirm it gone; a pid still there, or none named,
+        is refused (containment proven, not assumed)."""
+        # the escaped child was reported but not confirmed gone
+        s = serial(self.secs).replace("escaped_pid=7001 escaped_gone=1", "escaped_pid=7001 escaped_gone=0", 1)
+        got = self.problems(s)
+        self.assertTrue(any("EXIT escaped_pid=7001 was not confirmed gone" in p for p in got), got)
+        # the forking controller named no escaped child at all (containment unproven)
+        s = serial(self.secs).replace("escaped_pid=7001 escaped_gone=1", "escaped_pid=none escaped_gone=none", 1)
+        got = self.problems(s)
+        self.assertTrue(any("I2: the runner reported no escaped_pid" in p for p in got), got)
 
     def test_d1_replay_must_be_c7s(self):
         s = dict(self.secs)

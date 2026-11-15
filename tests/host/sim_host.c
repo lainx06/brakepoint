@@ -207,6 +207,14 @@ static int cmd_script(int argc, char **argv)
                 sim_writer_opened(&r.s, now);
             }
             printf("open %s\n", sim_errname(rc));
+        } else if (sscanf(l, "open_as %d %d %23s", &b, &c, w2) == 3) {
+            /* R96 #1: a writer open that also records the client's uid/gid/type (as simd does from the kernel) */
+            rc = sim_writer_can_open(&r.s, 0);
+            if (rc == 0) {
+                sim_writer_opened(&r.s, now);
+                sim_writer_client(&r.s, b, c, w2);
+            }
+            printf("open %s\n", sim_errname(rc));
         } else if (strcmp(l, "close") == 0) {
             sim_writer_closed(&r.s, now);
             printf("close\n");

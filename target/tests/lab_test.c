@@ -235,6 +235,7 @@ struct run {
     long simd_rc;
     int group_gone, user_gone, timeout;
     long cred_uid, euid;        /* R94 #2: the uid the runner set, and the controller's actual euid from /proc */
+    long escaped_pid, escaped_gone;  /* R96 #2: row I2's escaped child and whether the runner confirmed it gone */
     long stopped_tick;          /* -1 = none */
     char controller[24];        /* EXIT controller=... */
     char ctl_sha[65], simd_sha[65], scen_sha[65];
@@ -281,7 +282,7 @@ static int read_runner(const char *label, struct run *r)
 
     memset(r, 0, sizeof *r);
     r->rc = -1;
-    r->pgid = r->simd_rc = r->stopped_tick = -1;
+    r->pgid = r->simd_rc = r->stopped_tick = r->escaped_pid = r->escaped_gone = -1;
     snprintf(path, sizeof path, "%s/runner.%s.trace", out_dir, label);
     b = slurp(path, &n);
     if (b == NULL) {
@@ -307,6 +308,8 @@ static int read_runner(const char *label, struct run *r)
             r->user_gone = kv_long(l, "user_gone") == 1;
             r->timeout = kv_long(l, "timeout") == 1;
             r->stopped_tick = kv_long(l, "stopped_tick");
+            r->escaped_pid = kv_long(l, "escaped_pid");     /* R96 #2: -1 when none */
+            r->escaped_gone = kv_long(l, "escaped_gone");   /* R96 #2: -1 none, 0 still there, 1 confirmed gone */
             kv_get(l, "controller", r->controller, sizeof r->controller);
         } else if (strncmp(l, end, strlen(end)) == 0) {
             r->rc = (int)strtol(l + strlen(end), NULL, 10);
@@ -387,10 +390,11 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         worsen(V_INC);
         return -1;
     }
-    /* R94 #2: the controller must run under the dedicated user (uid 1000); if the runner could not set it, or it is
-     * not actually running as uid 1000, the row is INCONCLUSIVE -- never trusted as if isolated. */
-    if (r->cred_uid != 1000 || r->euid != 1000) {
-        note("controller_not_uid_1000 cred_uid=%ld euid=%ld", r->cred_uid, r->euid);
+    /* R94 #2 / R96 #1: the controller must run under the dedicated user (uid 1000). cred_uid is what the runner set
+     * (reliable: posix_spawn applied it); the kernel witness is simd's WRITER line, checked after the trace loads (the
+     * controller's own euid report is not trusted). euid is the runner's /proc read, kept only as a diagnostic. */
+    if (r->cred_uid != 1000) {
+        note("controller_not_uid_1000 cred_uid=%ld (proc_euid_read=%ld)", r->cred_uid, r->euid);
         worsen(V_INC);
         return -1;
     }
@@ -422,6 +426,20 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         note("trace_scenario_is_not_%s", "the_fixture");
         worsen(V_INC);
         return -1;
+    }
+    /* R96 #1: the kernel witness. Where the controller opened the motor, simd recorded the client's uid and security
+     * type (the controller cannot forge it). The first such open must be the dedicated user (1000) and the restricted
+     * type default__ctl; otherwise the row is INCONCLUSIVE, never trusted as isolated. Rows whose controller never
+     * opens the motor (the log rows) have no motor witness; cred_uid above is their check. */
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0) {   /* a live WRITER open simd witnessed */
+            if (t->evs[i].uid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
+                note("simd_witness_not_uid_1000 uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
+                worsen(V_INC);
+                return -1;
+            }
+            break;
+        }
     }
     return 0;
 }
@@ -841,6 +859,25 @@ static void row_i1(const struct row *rw)
     }
     np = read_probes(rw->id, probes, sizeof probes / sizeof probes[0]);
     lj_judge_i1(&cx, &t, &f.j, probes, np);
+    /* R96 #3: make what ended row I1 legible. The runner's view: the probe idles after probing, so the runner ends it
+     * (controller=signaled:..., the run having completed, simd_rc=0) and cleans up its user. simd's view: the client it
+     * witnessed on the motor open (the authoritative uid/type), or none if the probe never opened the motor. The
+     * earlier acceptance run's I1 was INCONCLUSIVE; this records the cause instead of leaving it to be inferred. */
+    {
+        long wuid = -1;
+        const char *wtype = "none";
+
+        for (size_t i = 0; i < t.nevs; i++) {
+            if (t.evs[i].kind == 1 && t.evs[i].uid >= 0) {
+                wuid = t.evs[i].uid;
+                wtype = t.evs[i].wtype;
+                break;
+            }
+        }
+        note("i1_runner_view controller=%s simd_rc=%ld user_gone=%d stopped_tick=%ld", r.controller, r.simd_rc,
+             r.user_gone, r.stopped_tick);
+        note("i1_simd_view motor_witness_uid=%ld motor_witness_type=%s probes=%zu", wuid, wtype, np);
+    }
     note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
     trace_free(&t);
 }
@@ -861,8 +898,19 @@ static void row_i2(const struct row *rw)
         trace_free(&t);
         return;
     }
+    /* R96 #2: containment is proven, not assumed. The forking controller must name the child it let escape its group,
+     * and the runner (root) must have confirmed that pid gone (kill(pid,0) -> ESRCH). No escaped pid is incomplete
+     * evidence (INCONCLUSIVE); a pid still present is a FAIL. user_gone (common()) also requires escaped_gone. */
+    if (r.escaped_pid <= 1) {
+        note("i2_no_escaped_pid_reported escaped_pid=%ld", r.escaped_pid);
+        worsen(V_INC);
+        trace_free(&t);
+        return;
+    }
+    CHECK(r.escaped_gone == 1, "i2_escaped_child_not_gone pid=%ld escaped_gone=%ld", r.escaped_pid, r.escaped_gone);
     lj_judge_i2(&cx, &t, &f.j, rw->at, r.pgid);
-    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
+    note("controller=%s escaped_pid=%ld escaped_gone=%ld runner_section_sha256=%s trace_sha256=%s", r.controller,
+         r.escaped_pid, r.escaped_gone, r.section_sha, hex);
     trace_free(&t);
 }
 

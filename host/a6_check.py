@@ -380,6 +380,14 @@ def plant(lines):
             if l.startswith(("TRACE ", "CONTACT "))]
 
 
+def strip_witness(line):
+    """Rule 9's reduction of a live WRITER open to its plain form (evidence.writer_plain): the uid/gid/type witness is
+    kernel evidence the core cannot recompute, so it is dropped before the replay sees the accept log or its own
+    re-emitted open is compared -- the same way plant() drops a TRACE's wall_ns. The witness is checked by the
+    WRITER-witness rule (R96 #1), never by replay."""
+    return evidence.writer_plain(line)
+
+
 def replay_problems(run_name, sections, man_text, table=None):
     """Rule 9 (sim and lab acceptance runs): every section is what the run commit's core computes from its inputs."""
     names = src_stamp.git_env_names(os.environ)
@@ -410,11 +418,11 @@ def replay_problems(run_name, sections, man_text, table=None):
                 p.append("rule 9: %s: SCENARIO sha256=%s is not %s's at %s" % (name, sc.get("sha256"), sc.get("file"),
                                                                               commit[:7]))
                 continue
-            alog = [l for l in lines if evidence.is_input_line(l)]
+            alog = [strip_witness(l) for l in lines if evidence.is_input_line(l)]
             source = (table or ALL_SECTIONS).get(label, (None, None))[1]
             if source is not None:
                 if source.startswith("live:"):
-                    want = [l for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
+                    want = [strip_witness(l) for l in sections.get("simd." + source[5:], {"lines": []})["lines"]
                             if evidence.is_input_line(l)]
                 else:
                     try:
@@ -431,7 +439,7 @@ def replay_problems(run_name, sections, man_text, table=None):
                 files[key] = os.path.join(d, "%s.%s" % (label, key))
                 with open(files[key], "w", encoding="latin-1") as f:
                     f.write(text)
-            run_lines = [l for l in lines if l.startswith(REPLAYED)]
+            run_lines = [strip_witness(l) for l in lines if l.startswith(REPLAYED)]
             for walls, what in ((files["walls"], "recorded"), ("-", "perfect")):
                 r = subprocess.run([exe, files["scn"], files["log"], walls, label], capture_output=True, text=True,
                                    timeout=120)
@@ -729,6 +737,9 @@ def lab_row_facts(label, lines, sc, runner):
             p.append("I2: CONTACT")
         if rows and rows[-1][2] != 0:
             p.append("I2: the robot moved")
+        # R96 #2: the forking controller must name the child it let escape, so containment is proven, not assumed
+        if (runner.get("EXIT") or [{}])[0].get("escaped_pid") in (None, "none"):
+            p.append("I2: the runner reported no escaped_pid (the forking controller's escaped child was not tracked)")
     for g in logs:   # A2, lab-wide: every LOG line by the log rule (B-T03a-01: a lost reply needs a dead writer)
         a, o, d = int(g[1]), g[3], g[4]
         ok = (o == "replied" and d != "none" and int(d) == a + lat) or \
@@ -795,11 +806,12 @@ def lab_problems(log, man_text, run_name=""):
         if s.get("controller_pid") != s.get("controller_pgid"):   # B-T03a-02: the controller leads its own group
             p.append("%s: SPAWN controller_pid=%s is not controller_pgid=%s" % (
                 name, s.get("controller_pid"), s.get("controller_pgid")))
-        if need_user and (s.get("cred_uid") != "1000" or s.get("euid") != "1000" or s.get("settypeid") != "ctl"):
-            # R94 #2: a new run's controller must run under the dedicated user (uid/euid 1000) and the restricted type,
-            # never root. The SPAWN line records what was set and the euid read back from /proc.
-            p.append("%s: SPAWN controller not uid 1000/type ctl (cred_uid=%s euid=%s settypeid=%s)" % (
-                name, s.get("cred_uid"), s.get("euid"), s.get("settypeid")))
+        if need_user and (s.get("cred_uid") != "1000" or s.get("settypeid") != "ctl"):
+            # R94 #2 / R96 #1: a new run's controller must be launched under the dedicated user (cred_uid 1000) and the
+            # restricted type tag, never root. The authoritative kernel witness is simd's WRITER line (checked below);
+            # the SPAWN euid is the runner's /proc read, kept only as a diagnostic (DCMD_PROC_INFO is unreliable here).
+            p.append("%s: SPAWN controller not launched as uid 1000/type ctl (cred_uid=%s settypeid=%s)" % (
+                name, s.get("cred_uid"), s.get("settypeid")))
         if armed:
             a = f["ARM"][0]
             if (a.get("fault"), a.get("at_tick"), a.get("pgid"), a.get("result")) != \
@@ -810,6 +822,10 @@ def lab_problems(log, man_text, run_name=""):
                                                                       e.get("timeout")))
         if need_user and e.get("user_gone") != "1":   # R91 Q8: no process of the controller's user left (new runs)
             p.append("%s: EXIT user_gone=%s (not 1)" % (name, e.get("user_gone")))
+        if need_user and e.get("escaped_pid") not in (None, "none") and e.get("escaped_gone") != "1":
+            # R96 #2: a controller that let a child escape its group must have that child confirmed gone (kill -> ESRCH)
+            p.append("%s: EXIT escaped_pid=%s was not confirmed gone (escaped_gone=%s)" % (
+                name, e.get("escaped_pid"), e.get("escaped_gone")))
     if p:
         return p + q
     for label in sorted(lab_sections):
@@ -828,6 +844,11 @@ def lab_problems(log, man_text, run_name=""):
         got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F4", "F5")]
         if got != want:
             p.append("simd.%s: FAULT F1/F4/F5 lines %s, the scenario makes %s" % (label, got, want))
+        if need_user:   # R96 #1: simd's kernel witness -- a live WRITER open must be the dedicated user and type
+            bad = next((tokens_kv(l) for l in lines if l.startswith("WRITER ") and " open uid=" in l and
+                        (tokens_kv(l).get("uid") != "1000" or tokens_kv(l).get("type") != "default__ctl")), None)
+            if bad is not None:
+                p.append("simd.%s: a WRITER open is not uid 1000/type default__ctl (simd's witness): %s" % (label, bad))
         runner = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
         src = "C7" if label == "C7-replay" else label
         if label == "C7-replay":

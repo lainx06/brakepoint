@@ -1,21 +1,23 @@
-m24: group-only cleanup -- the user-wide reap no longer kills, only the original group was ended (T-03b lab mutant,
-calibration for I2)
+m24: group-only cleanup -- the user-wide SIGKILL is a no-op, so only the controller's original process group was
+ended (T-03b lab mutant, calibration for I2).
 Applied by `make lab MUTANT=m24` to a copy of a clean target/ in build/mutants/m24 (R16).
 
-The runner still SIGKILLs the controller's original process group (killpg), but the user-wide reap now only counts the
-controller's user's processes without killing them. The forking_controller's child (row I2), which called setpgid() to
-leave the group, is not in that group, so it survives -- and reap_user finds it still running and returns 0, so
-user_gone is 0. I2 requires user_gone=1 (no process of the controller's user left), so I2 FAILs. Rows whose controller
-leaves no escaped process have nothing of their user left after the group kill, so reap_user still returns 1 and they
-are unchanged.
+The runner still SIGKILLs the controller's original process group (killpg), and the cleanup helper still drops to the
+dedicated user, but its user-wide SIGKILL is replaced by a no-op. The forking_controller's child (row I2), which called
+setpgid() to leave the group, is not in that group, so it survives. The runner then confirms the escaped child is NOT
+gone (kill(pid, 0) != ESRCH), so escaped_gone is 0 and user_gone is 0. I2 requires the escaped child confirmed gone
+(user_gone=1), so I2 FAILs. Rows whose controller leaves no escaped process have nothing of their user outside the
+group that was already killed, and report no escaped pid, so they are unchanged.
 
 --- a/target/runner/runner.c
 +++ b/target/runner/runner.c
-@@ -327,5 +327,6 @@ static int reap_user(uid_t uid)
-             if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK && info.euid == uid) {
--                kill(pid, SIGKILL);
-+                /* m24: group-only cleanup -- do not kill user processes outside the original group; a child that */
-+                /* left the group (forking_controller) survives, reap_user counts it, and user_gone becomes 0.    */
-                 left++;
-             }
-             close(fd);
+@@ -397,7 +397,8 @@
+         }
+         c = 'k';                             /* dropped privilege; tell the parent before we (may) kill ourselves too */
+         (void)write(p[1], &c, 1);
+-        kill(-1, SIGKILL);                   /* every process of this uid: the controller and any escaped child */
++        /* m24: the user-wide cleanup signals nothing, so a child that left the controller's group (row I2) survives */
++        (void)0;
+         _exit(0);
+     }
+     close(p[1]);

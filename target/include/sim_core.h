@@ -586,6 +586,20 @@ static inline void sim_writer_opened(struct sim *s, uint64_t now)
     sim_stamp(s, now, ev0);
 }
 
+/* R96 #1: witness the motor's writer. Record the client's effective uid, gid and security type -- taken from the
+ * kernel's client info (ctp->info), the same source the policy check uses -- on the WRITER OPEN record simd just made.
+ * The controller is the code under test and cannot forge this; a self-report is not trusted. Stored in otherwise-unused
+ * OPEN fields (pgid=uid, value=gid, dtype=type), with sent=1 flagging a live open (a replay open has no client). */
+static inline void sim_writer_client(struct sim *s, int32_t uid, int32_t gid, const char *type)
+{
+    if (s->ntrev > 0 && s->trev[s->ntrev - 1].kind == SIM_TR_OPEN) {
+        s->trev[s->ntrev - 1].pgid = uid;
+        s->trev[s->ntrev - 1].value = (uint32_t)gid;
+        s->trev[s->ntrev - 1].sent = 1u;
+        snprintf(s->trev[s->ntrev - 1].dtype, sizeof s->trev[s->ntrev - 1].dtype, "%s", type != NULL ? type : "");
+    }
+}
+
 static inline void sim_writer_closed(struct sim *s, uint64_t now)
 {
     uint64_t ev0 = s->evlog.total;
@@ -956,6 +970,9 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
         e.line = line;
         if (nf == 3 && fl[0] == 6 && memcmp(f[0], "WRITER", 6) == 0 && sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick)
             && ((fl[2] == 4 && memcmp(f[2], "open", 4) == 0) || (fl[2] == 5 && memcmp(f[2], "close", 5) == 0))) {
+            /* R96 #1: a live WRITER open carries the client's uid/gid/type (the witness), but that is kernel evidence,
+             * not a plant input; a6's accept-log reduces it to the plain form before replay, so the core never parses
+             * it and replay stays deterministic. */
             e.kind = fl[2] == 4 ? SIM_TR_OPEN : SIM_TR_CLOSE;
         } else if (nf == 4 && fl[0] == 6 && memcmp(f[0], "ACCEPT", 6) == 0 &&
                    sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick) && sim_parse_uint(f[2], fl[2], UINT32_MAX, &seq) &&
@@ -1130,6 +1147,11 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
             } else if (e->kind == SIM_TR_DENIED) {
                 fprintf(f, "DENIED %llu pid=%d type=%s result=%s writer_held=%u\n", (unsigned long long)k,
                         (int)e->pgid, e->dtype, sim_errname((int)e->value), e->sent ? 1u : 0u);
+            } else if (e->kind == SIM_TR_OPEN && e->sent) {
+                /* R96 #1: a live writer open witnessed with the client's uid/gid/type from the kernel */
+                fprintf(f, "WRITER %llu open uid=%d gid=%u type=%s\n", (unsigned long long)k, (int)e->pgid, e->value,
+                        e->dtype);
+                nwriter++;
             } else {
                 fprintf(f, "WRITER %llu %s\n", (unsigned long long)k, e->kind == SIM_TR_OPEN ? "open" : "close");
                 nwriter++;
