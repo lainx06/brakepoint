@@ -512,17 +512,34 @@ def trace_sha_problems(log, body):
     return p
 
 
-def runner_sha_problems(log, body):
-    """B-T03a-02: when a TEST line carries runner_section_sha256, it must be the SHA-256 of the printed
-    runner.<label> section (mirrors trace_sha256, R50 Q12), so the runner section a row judged cannot be replaced
-    before it is printed. A row that does not run the runner (L1, D1) carries none and is skipped."""
+# Lab runs committed before T-03b carry no runner_section_sha256 (R91 Q2 legacy list): the committed T-03a and T-05
+# lab runs, by run id. On any other run a TEST line of a runner row must carry the field.
+LEGACY_RUNNER_SHA_RUNS = frozenset((
+    "lab-20261113T155416Z", "lab-m1-20261113T155135Z", "lab-m16-20261113T150254Z", "lab-m16-20261113T152925Z",
+    "lab-m16-20261113T153311Z", "lab-m17-20261113T153600Z", "lab-m18-20261113T153842Z", "lab-m19-20261113T154202Z",
+    "lab-m20-20261113T154454Z", "lab-m21-20261113T154734Z", "lab-20261114T041215Z", "lab-20261114T043339Z",
+))
+
+
+def runner_sha_problems(log, body, run_id=""):
+    """B-T03a-02 (R91 Q2): a TEST line of a row that runs the runner (it has a runner.<label> section) must carry
+    runner_section_sha256, the SHA-256 of the printed runner.<label> section (mirrors trace_sha256, R50 Q12), so the
+    runner section a row judged cannot be replaced before it is printed. A row that starts simd itself (L1, D1) has
+    no runner section and is skipped, as is an INCONCLUSIVE line. Runs in the legacy list (committed before T-03b)
+    carry no such field and are skipped."""
+    if run_id in LEGACY_RUNNER_SHA_RUNS:
+        return []
     p = []
     for line in body:
         m = TEST_RE.match(line)
-        rs = RUNNER_SECTION_SHA_RE.search(line) if m else None
-        if rs is None:
-            continue
+        if not m or ("runner." + m.group(1)) not in log.sections:
+            continue   # not a TEST line, or a row that runs no runner (L1, D1)
         label = m.group(1)
+        rs = RUNNER_SECTION_SHA_RE.search(line)
+        if rs is None:
+            if m.group(2) != "INCONCLUSIVE":
+                p.append("B-T03a-02: TEST %s %s has no runner_section_sha256" % (label, m.group(2)))
+            continue
         sec = log.sections.get("runner." + label)
         got = evidence.sha_text(evidence.section_text("runner." + label, sec)) if sec else None
         if got != rs.group(1):
@@ -846,7 +863,7 @@ def check_run(run_dir, locks_dir, acceptance, suite):
         problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
     if suite == "lab":
         problems += trace_sha_problems(log, body)
-        problems += runner_sha_problems(log, body)
+        problems += runner_sha_problems(log, body, os.path.basename(os.path.normpath(run_dir)))
     if suite == "lab" and acceptance:
         problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
     return problems

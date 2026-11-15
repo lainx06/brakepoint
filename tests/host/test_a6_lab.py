@@ -151,13 +151,13 @@ class TestLabRules(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def problems(self, text, man=None):
+    def problems(self, text, man=None, run_id="lab-20261201T000000Z"):
         log = evidence.parse(text, test_owner=evidence.LAB_TEST)
         body = log.sections[evidence.LAB_TEST]["lines"]
         # getattr keeps this importable across the red/green boundary for runner_sha_problems (B-T03a-02).
         runner_sha = getattr(a6_check, "runner_sha_problems", lambda *a: [])
         return a6_check.lab_problems(log, man or self.man, "lab-test") + a6_check.trace_sha_problems(log, body) + \
-            runner_sha(log, body) + \
+            runner_sha(log, body, run_id) + \
             [p for n, s in log.sections.items() if evidence.is_simd_section(n) for p in a6_check.format_problems(n, s["lines"])]
 
     def edited(self, label, old, new):
@@ -219,6 +219,18 @@ class TestLabRules(unittest.TestCase):
         # a repeated key on a SUMMARY line is refused too
         sdup = base.replace(" lost=0 complete=1", " lost=0 lost=0 complete=1", 1)
         self.assertTrue(any("repeats the key lost" in p for p in self.problems(sdup)), self.problems(sdup))
+
+    def test_b_t03a_02_runner_sha_required_on_new_runs_except_legacy(self):
+        # R91 Q2: a runner row's TEST line without runner_section_sha256 is refused on a new run, but the committed
+        # T-03a/T-05 runs (the legacy list) carry no such field and still pass.
+        base = serial(self.secs)
+        self.assertEqual(self.problems(base), [])   # a good new run passes
+        missing = re.sub(r"(TEST C1 [^\n]*?) runner_section_sha256=[0-9a-f]{64}", r"\1", base, count=1)
+        self.assertTrue(any("TEST C1 PASS has no runner_section_sha256" in p for p in self.problems(missing)),
+                        self.problems(missing))
+        # the same section, read as the committed T-03a run (legacy), passes
+        self.assertEqual(self.problems(missing, run_id="lab-20261113T155416Z"), [])
+        self.assertIn("lab-20261113T155416Z", a6_check.LEGACY_RUNNER_SHA_RUNS)
 
     def test_b_t03a_02_runner_section_is_bound_by_a_hash(self):
         base = serial(self.secs)
