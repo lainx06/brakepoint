@@ -47,7 +47,9 @@
 #define SIM_TICK_NONE UINT64_MAX               /* a LOG record's done tick while its write still waits */
 #define SIM_REC_NONE UINT32_MAX                /* no record (the buffer was full) */
 #define SIM_FAULT_F1 1u                        /* FAULT kinds; F2 and F3 are enum sim_fault (sim_ctl.h) */
+#define SIM_FAULT_F4 4u                        /* T-03b: F4 declared by the scenario at f4_at_tick */
 #define SIM_FAULT_F5 5u
+#define SIM_DENIED_TYPE_MAX 24u                /* a security type name on a DENIED line */
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {
@@ -64,7 +66,8 @@ struct sim_tick_rec {
     uint8_t rep_valid;
 };
 
-enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3, SIM_TR_LOG = 4, SIM_TR_FAULT = 5 };
+enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3, SIM_TR_LOG = 4, SIM_TR_FAULT = 5,
+                     SIM_TR_DENIED = 6 };   /* T-03b: a refused F4 open (recorded evidence, not a replay input) */
 
 /* What sim_stamp() writes into last_accept_ns after a rule (B-T02-03): nothing, the time now, or 0. */
 enum sim_accept_stamp { SIM_STAMP_KEEP = 0, SIM_STAMP_NOW = 1, SIM_STAMP_CLEAR = 2 };
@@ -80,10 +83,11 @@ struct sim_trev {
     uint64_t done_tick;     /* LOG: the tick its write was resolved, SIM_TICK_NONE while it waits */
     uint32_t bytes;         /* LOG: 1 .. SIM_LOG_MAX_BYTES */
     uint32_t outcome;       /* LOG: enum sim_log_outcome */
-    uint32_t fault;         /* FAULT: SIM_FAULT_F1, SIM_FAULT_F2, SIM_FAULT_F3 or SIM_FAULT_F5 */
-    int32_t pgid;           /* FAULT F2/F3: the process group signalled */
-    uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded */
-    uint32_t value;         /* FAULT F1: person_x_mm; F5: log_latency_ticks */
+    uint32_t fault;         /* FAULT: SIM_FAULT_F1, F2, F3, F4 or F5 */
+    int32_t pgid;           /* FAULT F2/F3: the process group signalled. DENIED: the refused client's pid */
+    uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded. DENIED: writer_held (0 or 1) */
+    uint32_t value;         /* FAULT F1: person_x_mm; F4: at_tick; F5: log_latency_ticks. DENIED: the result errno */
+    char dtype[SIM_DENIED_TYPE_MAX];   /* DENIED: the refused client's security type name */
 };
 
 /* A log write waiting for its reply (one of SIM_LOG_PENDING_MAX slots). */
@@ -155,6 +159,8 @@ static inline const char *sim_errname(int e)
     switch (e) {
     case 0:
         return "OK";
+    case EPERM:
+        return "EPERM";   /* the F4 security-policy refusal (T-03b) */
     case EBUSY:
         return "EBUSY";
     case EBADF:
@@ -467,6 +473,24 @@ static inline void sim_rule_scenario_faults(struct sim *s)
     if (s->sc.person_appear_tick != SIM_APPEAR_NONE && s->sc.person_appear_tick >= 1 &&
         s->tick == s->sc.person_appear_tick) {
         sim_rule_fault(s, SIM_FAULT_F1, 0, 0, s->sc.person_x_mm);
+    }
+    if (s->sc.f4_at_tick != SIM_F4_NONE && s->sc.f4_at_tick >= 1 && s->tick == s->sc.f4_at_tick) {
+        sim_rule_fault(s, SIM_FAULT_F4, 0, 0, s->sc.f4_at_tick);   /* T-03b: F4 declared, computed like F1/F5 */
+    }
+}
+
+/* T-03b: record a refused F4 open (the single-writer rule's EBUSY is not this; the policy's EPERM is). Recorded
+ * evidence only: a refused open changes no plant motion, so DENIED is not a replay input and no plant rule reads it. */
+static inline void sim_rule_denied(struct sim *s, int32_t pid, const char *type, int result_errno,
+                                   uint32_t writer_held)
+{
+    uint32_t rec = sim_rec_new(s, SIM_TR_DENIED);
+
+    if (rec != SIM_REC_NONE) {
+        s->trev[rec].pgid = pid;
+        s->trev[rec].value = (uint32_t)result_errno;
+        s->trev[rec].sent = writer_held ? 1u : 0u;
+        snprintf(s->trev[rec].dtype, sizeof s->trev[rec].dtype, "%s", type != NULL ? type : "?");
     }
 }
 
@@ -1095,12 +1119,17 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                     fprintf(f, "FAULT %llu F1 person_x_mm=%u\n", (unsigned long long)k, e->value);
                 } else if (e->fault == SIM_FAULT_F5) {
                     fprintf(f, "FAULT %llu F5 log_latency_ticks=%u\n", (unsigned long long)k, e->value);
+                } else if (e->fault == SIM_FAULT_F4) {
+                    fprintf(f, "FAULT %llu F4 at_tick=%u\n", (unsigned long long)k, e->value);
                 } else {
                     fprintf(f, "FAULT %llu %s signal=%s pgid=%d sent=%u\n", (unsigned long long)k,
                             e->fault == SIM_FAULT_F2 ? "F2" : "F3", e->fault == SIM_FAULT_F2 ? "SIGKILL" : "SIGSTOP",
                             (int)e->pgid, e->sent ? 1u : 0u);
                 }
                 nfault++;
+            } else if (e->kind == SIM_TR_DENIED) {
+                fprintf(f, "DENIED %llu pid=%d type=%s result=%s writer_held=%u\n", (unsigned long long)k,
+                        (int)e->pgid, e->dtype, sim_errname((int)e->value), e->sent ? 1u : 0u);
             } else {
                 fprintf(f, "WRITER %llu %s\n", (unsigned long long)k, e->kind == SIM_TR_OPEN ? "open" : "close");
                 nwriter++;

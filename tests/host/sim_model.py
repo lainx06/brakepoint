@@ -52,6 +52,9 @@ def scenario_faults(sc):
     a = sc["person_appear_tick"]
     if a is not None and a >= 1:
         out.append((a, "FAULT %d F1 person_x_mm=%d" % (a, sc["person_x_mm"])))
+    f4 = sc.get("f4_at_tick")   # T-03b: declared by f4_at_tick, computed like F1/F5
+    if f4 is not None and f4 >= 1:
+        out.append((f4, "FAULT %d F4 at_tick=%d" % (f4, f4)))
     return out
 
 

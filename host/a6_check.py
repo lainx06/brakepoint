@@ -743,12 +743,18 @@ def lab_problems(log, man_text, run_name=""):
         lines = sims["simd." + label]["lines"]
         sc = tokens_kv(lines[0])
         f1 = sc.get("person_appear_tick", "none")
-        want = ([] if sc.get("log_latency_ticks", "0") == "0" else ["FAULT 0 F5 log_latency_ticks=%s" %
-                                                                    sc["log_latency_ticks"]])
-        want += [] if f1 in ("none", "0") else ["FAULT %s F1 person_x_mm=%s" % (f1, sc.get("person_x_mm"))]
-        got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F5")]
+        f4 = sc.get("f4_at_tick", "none")   # T-03b: declared by f4_at_tick, computed like F1/F5
+        want = []
+        if sc.get("log_latency_ticks", "0") != "0":
+            want.append((0, "FAULT 0 F5 log_latency_ticks=%s" % sc["log_latency_ticks"]))
+        if f1 not in ("none", "0"):
+            want.append((int(f1), "FAULT %s F1 person_x_mm=%s" % (f1, sc.get("person_x_mm"))))
+        if f4 != "none":
+            want.append((int(f4), "FAULT %s F4 at_tick=%s" % (f4, f4)))
+        want = [l for _, l in sorted(want)]   # the scenario's FAULT lines in tick order
+        got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F4", "F5")]
         if got != want:
-            p.append("simd.%s: FAULT F1/F5 lines %s, the scenario makes %s" % (label, got, want))
+            p.append("simd.%s: FAULT F1/F4/F5 lines %s, the scenario makes %s" % (label, got, want))
         runner = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
         src = "C7" if label == "C7-replay" else label
         if label == "C7-replay":

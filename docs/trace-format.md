@@ -22,8 +22,8 @@ SUMMARY ...
   the last tick, so simd does no I/O while the ticks run (its handlers never block, R31b). A simd that is killed
   before its end prints no END marker: the section never ends, which makes it (and a following section) corrupt.
 - Per tick k, in this order: the STALL line (if any), the TRACE line, the CONTACT line (at the contact tick only),
-  then what happened during tick k, in order (FAULT, WRITER, ACCEPT and LOG lines). The FAULT lines the scenario
-  makes and an armed F2/F3 come first, since they happen at the start of the tick.
+  then what happened during tick k, in order (FAULT, DENIED, WRITER, ACCEPT and LOG lines). The FAULT lines the
+  scenario makes and an armed F2/F3 come first, since they happen at the start of the tick.
 
 ## Lines
 Fields are separated by one space; numbers are decimal integers.
@@ -37,9 +37,11 @@ CONTACT <tick> <x_um> <person_um>
 WRITER <tick> open|close
 ACCEPT <tick> <seq> <velocity_mm_s>
 LOG <tick> <bytes> <outcome> <done_tick|none>
+DENIED <tick> pid=<n> type=<name> result=<errno name> writer_held=<0|1>
 FAULT <tick> F1 person_x_mm=<n>
 FAULT <tick> F2 signal=SIGKILL pgid=<n> sent=<0|1>
 FAULT <tick> F3 signal=SIGSTOP pgid=<n> sent=<0|1>
+FAULT <tick> F4 at_tick=<n>
 FAULT 0 F5 log_latency_ticks=<n>
 SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> log=<n> fault=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>
 ```
@@ -69,8 +71,9 @@ that mixes forms is malformed.
 | ACCEPT | | a command accepted during tick k: its `seq` and velocity (k < `ticks_total`, R33d) |
 | LOG | `tick`, `bytes` | a `/dev/sim/log` write of 1 .. 256 bytes accepted during tick k (`docs/device-contract.md`, "Log"); printed in tick k's block |
 | LOG | `outcome`, `done_tick` | `replied` or `lost`: done_tick = tick + L_log exactly (L_log = SCENARIO's `log_latency_ticks`); `unblocked` or `closed`: tick <= done_tick < tick + L_log; `end` (still waiting when the run ended): `none`, and tick + L_log > `ticks_total` |
-| FAULT | F1, F5 | made from the scenario (`docs/scenario-format.md`): F1 at `person_appear_tick` when it is >= 1; F5 at tick 0 when L_log >= 1 |
+| FAULT | F1, F4, F5 | made from the scenario (`docs/scenario-format.md`): F1 at `person_appear_tick` when it is >= 1; F4 at `f4_at_tick` when it is >= 1 (a second process trying to drive the motor, refused by a QNX security policy); F5 at tick 0 when L_log >= 1 |
 | FAULT | F2, F3 | the runner's armed fault, delivered by simd at the start of that tick: the signal, the process group, and `sent=1` if `kill()` succeeded (`docs/device-contract.md`, "Control") |
+| DENIED | | a refused F4 open (`docs/device-contract.md`, "Security policy"): the tick, the refused client's pid, its security type name, the errno (`EPERM` from the policy), and whether a motor writer was held at that moment. Recorded evidence, never a plant fact: a refused open changes no motion, so no rule reads a DENIED line and it is not an accept-log input |
 | SUMMARY | `ticks` | the last tick run (equals `ticks_total` when the run ended normally) |
 | SUMMARY | `trace`, `accept`, `writer`, `stall`, `log`, `fault` | how many of each line the section holds (`log` and `fault` in the T-03a form only) |
 | SUMMARY | `contact` | the contact tick, or `none` |
@@ -112,7 +115,8 @@ Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records 
   ACCEPT, LOG and FAULT F2/F3 lines, each ending with `\n`, extracted in their order (for example
   `grep -E '^(WRITER |ACCEPT |LOG |FAULT [0-9]+ F[23] )'`). WRITER lines are part of it because without them a replay
   could not reproduce IDLE and DISCONNECTED (ruling R32 Q6); LOG and FAULT F2/F3 lines (T-03a) because they are what
-  happened. FAULT F1/F5 lines are not input: the core makes them from the scenario, and the parser refuses them. A T-02
+  happened. FAULT F1/F4/F5 and DENIED lines are not input: the core makes the FAULT lines from the scenario, DENIED
+  records a live refusal, and the parser refuses both. A T-02
   accept log (WRITER and ACCEPT only) is still a valid accept log, with the same hash. Committed schedules may also
   hold empty lines and `#` comment lines.
 - Refused when loading (rc 2): a malformed line, a `\r`, a tick lower than the line before, a tick >= `ticks_total`
@@ -133,9 +137,10 @@ Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records 
   `/dev/sim/ctl`.
 
 **Determinism claim** (A2), exactly: for the same scenario file and accept log, every TRACE field except `wall_ns` is
-identical, every CONTACT and FAULT line is identical, and the replay's WRITER, ACCEPT, LOG and FAULT F2/F3 lines
-equal the log. STALL lines, `wall_ns`, SUMMARY's
-`max_lateness_ns` and SCENARIO's `mode` may differ. "Replayable scenarios do not mean repeatable scheduling": the
+identical, every CONTACT and FAULT line is identical (FAULT F4, like F1/F5, is recomputed from the scenario), and the
+replay's WRITER, ACCEPT, LOG and FAULT F2/F3 lines equal the log. STALL lines, `wall_ns`, SUMMARY's `max_lateness_ns`,
+SCENARIO's `mode`, and **DENIED lines** may differ: DENIED records live refusals that a replay (which has no clients)
+does not reproduce, so it is not part of this claim. "Replayable scenarios do not mean repeatable scheduling": the
 same commands at the same ticks give the same motion; a live run's timing decides which tick a command lands in.
 
 ## Parser rules (`host/evidence.py`)

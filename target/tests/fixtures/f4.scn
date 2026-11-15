@@ -1,0 +1,11 @@
+# C9 (T-03b): the reference with no person; at tick 40 a second process tries to drive the motor (F4), refused by a
+# QNX security policy. The robot's own motion is as C1 (cruise, no contact); the refusal is recorded in DENIED lines.
+name=f4-motor
+ticks_total=400
+robot_start_mm=0
+person_x_mm=0
+person_appear_tick=none
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+f4_at_tick=40

@@ -223,7 +223,7 @@ class TestWallGapSweep(unittest.TestCase):
         inputs = self.inputs()
         used = {os.path.basename(scn) for _, scn, _, _ in inputs}
         self.assertEqual(used, {f for f in os.listdir(FIXTURES) if f.endswith(".scn")})
-        self.assertEqual(len(inputs), 19)   # 10 sections, t-motor, and the 8 lab fixtures (T-03a)
+        self.assertEqual(len(inputs), 20)   # 10 sections, t-motor, the 8 lab fixtures (T-03a) and f4.scn (T-03b)
         for name, scn, alog, n in inputs:
             with self.subTest(input=name):
                 log = self.path("in.log", alog)

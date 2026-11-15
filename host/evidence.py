@@ -70,7 +70,8 @@ END_RE = re.compile(r"^=== CRASHLAB END (\S+) rc=(-?\d+)\s*$")
 DONE_RE = re.compile(r"^=== CRASHLAB DONE rc=(-?\d+)\s*$")
 # The whole line, field by field: "reason=<word>" then only " key=value" fields (Codex round 2, R2-03, ruling R42).
 FEATURE_RE = re.compile(r"^FEATURE (\S+) (PASS|FAIL|NOT_AVAILABLE) reason=(\S+)((?: \S+=\S*)*)$")
-SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
+SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "DENIED",
+              "SUMMARY")   # DENIED: T-03b, a refused F4 open (docs/trace-format.md)
 RUNNER_KINDS = ("RUN", "SPAWN", "ARM", "EXIT")   # T-03a: a runner section's lines (docs/trace-format.md)
 RESULT_RE = re.compile(r"^(FEATURE|TEST|TESTS|TRIAL|EXPIRY_TRIALS|LAB|%s|%s)(?: |$)" % ("|".join(SIMD_KINDS),
                                                                                        "|".join(RUNNER_KINDS)))

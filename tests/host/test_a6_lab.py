@@ -234,7 +234,7 @@ class TestLabRules(unittest.TestCase):
         s = self.edited("C2", "FAULT 300 F1 person_x_mm=9000\n", "")
         s["C2"] = s["C2"].replace(" fault=1 ", " fault=0 ", 1)
         got = self.problems(serial(s))
-        self.assertTrue(any(p.startswith("simd.C2: FAULT F1/F5 lines []") for p in got), got)
+        self.assertTrue(any(p.startswith("simd.C2: FAULT F1/F4/F5 lines []") for p in got), got)
 
     def test_rule_9_replays_every_section(self):
         s = self.edited("C6", "ACCEPT 400 ", "ACCEPT 400 ")

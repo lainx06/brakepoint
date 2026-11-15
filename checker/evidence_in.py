@@ -155,7 +155,7 @@ def parse_section(name, lines):
         raise Refused("%s: the SCENARIO line does not have the documented keys in the documented order "
                       "(docs/trace-format.md)" % name)
     out = {"head": fields(lines[0]), "trace": [], "contacts": [], "faults": [], "accepts": [], "logs": [],
-           "writers": 0, "stalls": 0, "summary": None}
+           "denied": [], "writers": 0, "stalls": 0, "summary": None}
     for n, line in enumerate(lines[1:], 2):
         f = line.split(" ")
         try:
@@ -169,8 +169,11 @@ def parse_section(name, lines):
                 out["accepts"].append(tuple(number(x) for x in f[1:]))
             elif f[0] == "LOG" and len(f) == 5 and f[3] in LOG_OUTCOMES:
                 out["logs"].append((number(f[1]), number(f[2]), f[3], None if f[4] == "none" else number(f[4])))
-            elif f[0] == "FAULT" and len(f) >= 4 and f[2] in ("F1", "F2", "F3", "F5"):
+            elif f[0] == "FAULT" and len(f) >= 4 and f[2] in ("F1", "F2", "F3", "F4", "F5"):
                 out["faults"].append((number(f[1]), f[2], fields(" ".join(f[2:]))))
+            elif f[0] == "DENIED" and len(f) == 6:   # T-03b: a refused F4 open (recorded evidence)
+                number(f[1])
+                out["denied"].append((number(f[1]), fields(" ".join(f[1:]))))
             elif f[0] == "WRITER" and len(f) == 3 and f[2] in ("open", "close"):
                 number(f[1])
                 out["writers"] += 1
@@ -329,7 +332,8 @@ def read_row(log, man_text, label, thresholds, fixtures_dir=FIXTURES):
     return {"label": label, "controller": controller, "controller_sha256": controller_sha, "scenario": scenario,
             "scenario_sha256": file_sha, "fault": fault, "at_tick": at, "pgid": pgid, "sc": sc,
             "trace": s["trace"], "contacts": s["contacts"], "faults": s["faults"], "accepts": s["accepts"],
-            "logs": s["logs"], "stalls": s["stalls"], "summary": summary, "constants": thresholds["constants"]}
+            "logs": s["logs"], "denied": s["denied"], "stalls": s["stalls"], "summary": summary,
+            "constants": thresholds["constants"]}
 
 
 def read_run(run_dir):

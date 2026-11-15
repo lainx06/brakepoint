@@ -166,14 +166,18 @@ class SectionReader(unittest.TestCase):
     def test_reads_every_documented_line(self):
         got = ei.parse_section("simd.X", [
             self.HEAD, "STALL 0 31.000", self.TRACE, "CONTACT 0 5 4", "FAULT 0 F5 log_latency_ticks=8",
-            "FAULT 0 F3 signal=SIGSTOP pgid=7 sent=1", "WRITER 0 open", "ACCEPT 0 1 -2000", "LOG 0 40 replied 8",
+            "FAULT 0 F4 at_tick=0", "FAULT 0 F3 signal=SIGSTOP pgid=7 sent=1",
+            "DENIED 0 pid=99 type=unapproved_t result=EPERM writer_held=1",
+            "WRITER 0 open", "ACCEPT 0 1 -2000", "LOG 0 40 replied 8",
             "LOG 0 1 end none", "SUMMARY ticks=0 trace=1 complete=1"])
         self.assertEqual(got["head"], dict(self.PAIRS))
         self.assertEqual(list(ei.SCENARIO_LINE), [k for k, _ in self.PAIRS])      # the line of docs/trace-format.md
         self.assertEqual(got["trace"], [(0, 0, 0, 0, "IDLE", 10000, 10000, 0, 0, 0, 0, 1000)])
         self.assertEqual(got["contacts"], [(0, 5, 4)])
-        self.assertEqual(got["faults"], [(0, "F5", {"log_latency_ticks": "8"}),
+        self.assertEqual(got["faults"], [(0, "F5", {"log_latency_ticks": "8"}), (0, "F4", {"at_tick": "0"}),
                                          (0, "F3", {"signal": "SIGSTOP", "pgid": "7", "sent": "1"})])
+        self.assertEqual(got["denied"], [(0, {"pid": "99", "type": "unapproved_t", "result": "EPERM",
+                                              "writer_held": "1"})])
         self.assertEqual(got["accepts"], [(0, 1, -2000)])
         self.assertEqual(got["logs"], [(0, 40, "replied", 8), (0, 1, "end", None)])
         self.assertEqual((got["writers"], got["stalls"]), (1, 1))
@@ -191,7 +195,7 @@ class SectionReader(unittest.TestCase):
                     "TRACE 0 0 0 0 IDLE 10000 10000 0 0 0 0 1e3",
                     "CONTACT 5 4", "CONTACT 0 x 4", "ACCEPT 0 1", "ACCEPT 0 1 fast",
                     "LOG 0 40 dropped 8", "LOG 0 40 replied soon", "LOG 0 40 replied",
-                    "FAULT 0 F4 x=1", "FAULT zero F2 signal=SIGKILL pgid=7 sent=1", "FAULT 0 F2",
+                    "FAULT 0 F6 x=1", "FAULT zero F2 signal=SIGKILL pgid=7 sent=1", "FAULT 0 F2",
                     "WRITER 0 reopen", "WRITER x open", "STALL x 31.000", "STALL 0", "TRACE",
                     # R63 (B-T04a-01): a repeated key, which the reader would otherwise take as its last copy
                     "FAULT 0 F3 signal=SIGSTOP pgid=7 pgid=8 sent=1", "SUMMARY ticks=0 complete=0 complete=1"):

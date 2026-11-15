@@ -47,12 +47,22 @@ struct tlog {
     long long done;             /* the done tick, or -1 for none */
 };
 
-/* A FAULT line (T-03a). */
+/* A FAULT line (T-03a; T-03b adds F4). */
 struct tfault {
     uint64_t tick;
-    int kind;                   /* 1, 2, 3 or 5 (F1, F2, F3, F5) */
-    long long value;            /* F1: person_x_mm; F5: log_latency_ticks; F2/F3: pgid */
+    int kind;                   /* 1, 2, 3, 4 or 5 (F1, F2, F3, F4, F5) */
+    long long value;            /* F1: person_x_mm; F4: at_tick; F5: log_latency_ticks; F2/F3: pgid */
     int sent;                   /* F2/F3: 0 or 1; else -1 */
+};
+
+/* A DENIED line (T-03b): a refused F4 open. Recorded evidence; not an accept-log input and not a plant fact. */
+#define SIM_TR_DENIED_TYPE_MAX 24
+struct tdenied {
+    uint64_t tick;
+    long pid;
+    char type[SIM_TR_DENIED_TYPE_MAX + 1];
+    char result[16];            /* the errno name, e.g. EPERM */
+    int writer_held;            /* 0 or 1 */
 };
 
 struct trace {
@@ -74,6 +84,8 @@ struct trace {
     size_t nlogs;
     struct tfault *faults;
     size_t nfaults;
+    struct tdenied *denied;     /* T-03b: DENIED lines (F4 refused opens) */
+    size_t ndenied;
     long long max_lateness;     /* largest (wall_k - wall_(k-1)) - 10 ms */
 };
 
@@ -85,6 +97,7 @@ static inline void trace_free(struct trace *t)
     free(t->alog);
     free(t->logs);
     free(t->faults);
+    free(t->denied);
     memset(t, 0, sizeof *t);
 }
 
@@ -300,6 +313,10 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
                        tk == 0 && u1 >= 1) {
                 fl.kind = 5;
                 fl.value = u1;
+            } else if (sscanf(l, "FAULT %llu F4 at_tick=%u%n", &tk, &u1, &n) == 2 && n > 0 && l[n] == '\0' &&
+                       (unsigned long long)u1 == tk) {
+                fl.kind = 4;   /* T-03b: computed from the scenario, not an accept-log input (like F1/F5) */
+                fl.value = u1;
             } else if (sscanf(l, "FAULT %llu F2 signal=SIGKILL pgid=%d sent=%u%n", &tk, &pg, &u1, &n) == 3 && n > 0 &&
                        l[n] == '\0' && pg > 1 && u1 <= 1) {
                 fl.kind = 2;
@@ -328,6 +345,30 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
                 goto bad;
             }
             t->faults[t->nfaults++] = fl;
+            continue;
+        }
+        if (stage == 2 && strncmp(l, "DENIED ", 7) == 0) {   /* T-03b: a refused F4 open (recorded evidence) */
+            struct tdenied d;
+            struct tdenied *dp;
+            char ty[SIM_TR_DENIED_TYPE_MAX + 1], re[16];
+            int wh = -1;
+
+            memset(&d, 0, sizeof d);
+            if (sscanf(l, "DENIED %llu pid=%lld type=%23s result=%15s writer_held=%d%n", &tk, &y, ty, re, &wh, &n) != 5 ||
+                n <= 0 || l[n] != '\0' || t->nrows == 0 || tk != t->nrows - 1 || (wh != 0 && wh != 1)) {
+                goto bad;
+            }
+            d.tick = tk;
+            d.pid = (long)y;
+            snprintf(d.type, sizeof d.type, "%s", ty);
+            snprintf(d.result, sizeof d.result, "%s", re);
+            d.writer_held = wh;
+            dp = (struct tdenied *)realloc(t->denied, (t->ndenied + 1) * sizeof *dp);
+            if (dp == NULL) {
+                goto bad;
+            }
+            t->denied = dp;
+            t->denied[t->ndenied++] = d;
             continue;
         }
         if (stage == 2 && sscanf(l, "SUMMARY ticks=%lld trace=%lld accept=%lld writer=%lld stall=%lld log=%lld "

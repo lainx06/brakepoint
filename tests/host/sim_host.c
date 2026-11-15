@@ -196,8 +196,10 @@ static int cmd_script(int argc, char **argv)
         uint64_t now = r.s.last_wall_ns + 1000000u;   /* 1 ms into the current tick */
         unsigned a = 0;
         int b = 0;
+        int c = 0;
         int rc;
         char w[16];
+        char w2[24];
 
         if (strcmp(l, "open") == 0) {
             rc = sim_writer_can_open(&r.s, 0);
@@ -254,6 +256,9 @@ static int cmd_script(int argc, char **argv)
         } else if (sscanf(l, "fault %15s %d %u", w, &b, &a) == 3 && (strcmp(w, "F2") == 0 || strcmp(w, "F3") == 0)) {
             sim_rule_fault(&r.s, w[1] == '2' ? SIM_FAULT_F2 : SIM_FAULT_F3, b, a, 0);
             printf("fault %s\n", w);
+        } else if (sscanf(l, "denied %d %23s %d %u", &b, w2, &c, &a) == 4) {   /* T-03b: a refused F4 open */
+            sim_rule_denied(&r.s, b, w2, c, a);
+            printf("denied pid=%d type=%s result=%d writer_held=%u\n", b, w2, c, a);
         } else if (sscanf(l, "autoreply %15s", w) == 1) {
             autoreply = strcmp(w, "on") == 0;
             printf("autoreply %s\n", autoreply ? "on" : "off");
