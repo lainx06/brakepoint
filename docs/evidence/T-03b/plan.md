@@ -179,6 +179,23 @@ startup.sh launches sshd unconditionally) is prepared then.
 **R96 applied (this session):** see below as each item lands. The earlier acceptance run's I2 PASS is UNVERIFIED (it
 used the broken /proc euid path); C9's F4 PASS stands.
 
+## Lead ruling R97 (recorded verbatim; the witness + fail-closed check accepted)
+> Good work: the witness and the fail-closed check did exactly their job. Lead rulings R97, record verbatim in plan.md:
+> 1. Fix the uid drop from the QNX 8.0 docs (posix_spawnattr_setcred and any QNX-specific flag call it needs; cite the
+>    page). If the spawn API cannot do it, a small launcher may setgid, then setuid, verify getuid/geteuid, and exec
+>    the controller. simd's WRITER witness is the only proof. Host tests where possible.
+> 2. Fix the D1 regression in sim_trace_read.h, with a host test that compiles and runs the target's own trace reader
+>    on an extended WRITER line (red on the current code, then green), so the host suite covers the target path.
+> 3. You may make one open-mode run after both fixes (SDP environment sourced, pre-run record, PC idle). It must show
+>    simd's witness uid=1000 type=default__ctl for the controllers, I2 escaped_gone=1, and D1 replaying. Write the
+>    policy delta (expect a user-switching rule for default) in policy-audit.md, commit, and stop.
+> 4. Timebox: if that run still shows uid 0, stop and report. The lead will then narrow R86 to a stated limit
+>    (controller not run as a separate user; file-write isolation not in place) and keep F4, the ctl refusal and
+>    containment as the card's results.
+> No enforcing run, no push.
+
+**R97 applied (this session):** see below as each item lands.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

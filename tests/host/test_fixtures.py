@@ -267,6 +267,27 @@ class TestTraceReader(unittest.TestCase):
         t02 = re.sub(r" log=\d+ fault=\d+", "", sec)   # the T-02 SUMMARY form is not read by the T-03a reader
         self.refused(t02, "script", "malformed_line")
 
+    def test_writer_witness_reduced_to_plain_in_accept_log(self):
+        """R97 #2: a live WRITER open carries simd's uid/gid/type witness (R96 #1). The target's own trace reader
+        (sim_trace_read.h, run here via trace_read_host) must reduce it to the plain 'WRITER <t> open' in the accept
+        log -- the witness is kernel evidence, not a replay input (the core cannot recompute it) -- so simd --replay
+        (plain-only parser) accepts it and D1's C7-replay is not empty. Red before the fix (the extended line was
+        kept), green after."""
+        sp = write(sim_model.scenario_text(dict(scenario("s3"), ticks_total=4, person_x_mm=0)))
+        ops = write("open_as 1000 1000 default__ctl\ncmd 1 100\ntick 4\ntrace\n")
+        lines = subprocess.run([EXE["sim_host"], "script", sp, ops], capture_output=True, text=True).stdout.splitlines()
+        first = next(i for i, l in enumerate(lines) if l.startswith(("TRACE ", "STALL ")))
+        sec = "=== CRASHLAB BEGIN simd.script\nSCENARIO sha256=%s file=x name=s3\n" % ("0" * 64) + \
+            "".join(l + "\n" for l in lines[first:])
+        self.assertIn("WRITER 0 open uid=1000 gid=1000 type=default__ctl", sec)   # the section has the witness form
+        r = run("trace_read_host", "trace", write(sec), "script")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        _, alog, _ = r.stdout.split("\n", 1)[1].split("--\n", 2)
+        self.assertIn("WRITER 0 open\n", alog)   # reduced to the plain form in the accept log
+        self.assertNotIn("uid=", alog)           # the witness is dropped (it is evidence, not a replay input)
+        replay = run("sim_host", "replay", sp, write(alog), "R")   # and the plain accept log replays through the core
+        self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
+
     def refused(self, text, label, needle):
         r = run("trace_read_host", "trace", write(text), label)
         self.assertEqual(r.returncode, 2, r.stdout[:200])

@@ -266,7 +266,19 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
                 goto bad;
             }
             t->evs = p;
-            if (trace_append(&t->alog, &t->alog_len, l, strlen(l)) != 0) {
+            if (e.kind == 1 && e.uid >= 0) {
+                /* R97 #2: a live WRITER open carries simd's uid/gid/type witness (R96 #1). That is kernel evidence,
+                 * not a replay input -- the core cannot recompute it -- so the accept log keeps only the plain
+                 * `WRITER <tick> open`, matching the host's evidence.writer_plain(). Without this, simd --replay (whose
+                 * parser takes only the plain form) rejects the line and D1's C7-replay comes back empty. */
+                char plain[40];
+                int pn = snprintf(plain, sizeof plain, "WRITER %llu open", (unsigned long long)tk);
+
+                if (pn < 0 || (size_t)pn >= sizeof plain ||
+                    trace_append(&t->alog, &t->alog_len, plain, (size_t)pn) != 0) {
+                    goto bad;
+                }
+            } else if (trace_append(&t->alog, &t->alog_len, l, strlen(l)) != 0) {
                 goto bad;
             }
             t->evs[t->nevs++] = e;

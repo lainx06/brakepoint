@@ -158,6 +158,11 @@ class TestRunnerSource(unittest.TestCase):
         self.assertIn("start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL)", code)
         self.assertIn("POSIX_SPAWN_SETCRED", code)
         self.assertIn("secpol_posix_spawnattr_settypeid", code)
+        # R97 #1: the flags are applied with the 32-bit posix_spawnattr_setxflags, never the 16-bit setflags, so
+        # POSIX_SPAWN_SETCRED (0x80000, past bit 15) is not truncated and the controller's uid is actually dropped.
+        self.assertRegex(code, r"posix_spawnattr_setxflags\s*\(\s*&at\s*,\s*flags\s*\)")
+        self.assertNotRegex(code, r"posix_spawnattr_setflags\s*\(")
+        self.assertRegex(code, r"uint32_t\s+flags\b")
         # R87 Q7/Q8 / R96 #2: the user-wide cleanup kills every process of the controller's user with a helper that
         # drops to the user and kill(-1)s it -- no /proc enumeration (the euid scan read -1 in this image).
         self.assertRegex(code, r"setuid\s*\(\s*uid\s*\)")

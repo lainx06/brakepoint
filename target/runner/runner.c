@@ -315,7 +315,12 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     posix_spawn_file_actions_t fa;
     posix_spawnattr_t at;
     struct sched_param sp;
-    short flags = POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM;
+    /* R97 #1: a 32-bit flag word set with posix_spawnattr_setxflags(), NOT the 16-bit posix_spawnattr_setflags()
+     * (spawn.h: it takes a `short`). POSIX_SPAWN_SETCRED is 0x00080000 and POSIX_SPAWN_SETTYPEID is 0x20000000 -- both
+     * past bit 15 -- so setflags() would silently truncate them. This was the uid-drop bug: SETTYPEID survived because
+     * secpol_posix_spawnattr_settypeid() uses setxflags() (so the type took), but SETCRED was dropped and the
+     * controller kept the runner's root uid. QNX 8.0 SDP spawn.h: posix_spawnattr_setxflags()/getxflags(). */
+    uint32_t flags = POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM;
     int r;
 
     memset(&sp, 0, sizeof sp);
@@ -344,10 +349,11 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     }
     posix_spawnattr_setschedpolicy(&at, SCHED_RR);
     posix_spawnattr_setschedparam(&at, &sp);
-    posix_spawnattr_setflags(&at, flags);
+    posix_spawnattr_setxflags(&at, flags);   /* R97 #1: 32-bit, so SETCRED (0x80000) is not truncated away */
     if (restricted && type != NULL && p_settypeid != NULL) {
-        /* R86: a restricted security type. Called after setflags so its POSIX_SPAWN_SETTYPEID is not lost; it does
-         * nothing when no policy is in force (secpol.h). p_settypeid is NULL in an image with no libsecpol. */
+        /* R86: a restricted security type. Called after setxflags so it ORs POSIX_SPAWN_SETTYPEID onto our flags
+         * (secpol.h: it reads the current flags and adds its own, so SETCRED set above is kept). It does nothing when
+         * no policy is in force; p_settypeid is NULL in an image with no libsecpol. */
         p_settypeid(NULL, &at, type, 0);
     }
     r = posix_spawn(pid, path, &fa, &at, argv, environ);
