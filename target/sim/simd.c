@@ -35,9 +35,11 @@
  *     start of the armed tick the tick handler sends SIGKILL (F2) or SIGSTOP (F3) to the controller's process group
  *     with kill(), which does not block, and records the FAULT line.
  */
+#include <dlfcn.h>
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
+#include <secpol/secpol.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -107,6 +109,43 @@ static uint32_t running_prio(void)
     return (uint32_t)p.sched_curpriority;
 }
 
+/* ---- F4: the motor's security-policy check (T-03b) ---------------------------------------------------------- */
+/* libsecpol is loaded with dlopen() so the Makefile needs no link flag (as target/features/fc_secpol.c, our own
+ * T-01 code; the mechanism is secpol_check_permission, proven in docs/evidence/T-01/features.md). When no policy is
+ * in force the permission is NULL and the check is skipped, so the plain `sim` profile behaves exactly as before. */
+static __typeof__(&secpol_get_permission) p_get_permission;
+static __typeof__(&secpol_check_permission) p_check_permission;
+static __typeof__(&secpol_type_id) p_type_id;
+static __typeof__(&secpol_get_type_name) p_get_type_name;
+static __typeof__(&secpol_open) p_secpol_open;
+static __typeof__(&secpol_get_policy_id) p_get_policy_id;
+static secpol_file_t *secpol_handle;
+static const secpol_permission_t *motor_perm;   /* non-NULL only when a policy is loaded */
+
+static void load_motor_secpol(void)
+{
+    void *lib = dlopen("libsecpol.so.1", RTLD_NOW);
+    uint32_t policy_id = 0;
+
+    if (lib == NULL) {
+        return;
+    }
+    p_get_permission = (__typeof__(p_get_permission))dlsym(lib, "secpol_get_permission");
+    p_check_permission = (__typeof__(p_check_permission))dlsym(lib, "secpol_check_permission");
+    p_type_id = (__typeof__(p_type_id))dlsym(lib, "secpol_type_id");
+    p_get_type_name = (__typeof__(p_get_type_name))dlsym(lib, "secpol_get_type_name");
+    p_secpol_open = (__typeof__(p_secpol_open))dlsym(lib, "secpol_open");
+    p_get_policy_id = (__typeof__(p_get_policy_id))dlsym(lib, "secpol_get_policy_id");
+    if (!(p_get_permission && p_check_permission && p_type_id && p_get_type_name && p_secpol_open && p_get_policy_id)) {
+        return;
+    }
+    if (p_get_policy_id(&policy_id) != 0 || policy_id == 0) {
+        return;   /* no policy in force (the plain sim profile): the motor check is skipped */
+    }
+    secpol_handle = p_secpol_open(NULL, SECPOL_USE_AS_DEFAULT);
+    motor_perm = p_get_permission(NULL, "sim_motor", "write", 0);
+}
+
 /* ---- /dev/sim/motor ----------------------------------------------------------------------------------------- */
 
 static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
@@ -114,6 +153,14 @@ static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *ha
     int wants_write = (msg->connect.ioflag & _IO_FLAG_WR) != 0;
     int status;
 
+    if (wants_write && motor_perm != NULL && p_check_permission(&ctp->info, p_type_id(), motor_perm) != 0) {
+        /* F4 (R85): the policy refuses this client the motor. Record a DENIED line and refuse with EPERM, BEFORE the
+         * single-writer rule, so an unapproved client gets EPERM (the policy), never the EBUSY of a held writer. */
+        const char *tn = p_get_type_name(secpol_handle, ctp->info.type_id);
+
+        sim_rule_denied(&S, (int32_t)ctp->info.pid, tn, EPERM, writer_ocb != NULL ? 1u : 0u);
+        return EPERM;
+    }
     if (wants_write && (status = sim_writer_can_open(&S, 0)) != 0) {
         return status;   /* EBUSY: a writer exists, or simd is replaying */
     }
@@ -659,10 +706,11 @@ int main(int argc, char **argv)
     motor_io_funcs.devctl = motor_devctl;
     motor_io_funcs.close_ocb = motor_close_ocb;
     iofunc_attr_init(&motor_attr, S_IFCHR | 0666, NULL, NULL);
-    motor_id = resmgr_attach(dpp, &rattr, SIM_MOTOR_PATH, _FTYPE_ANY, 0, &motor_connect_funcs, &motor_io_funcs,
-                             &motor_attr);
+    load_motor_secpol();   /* F4 (T-03b): before the attach; motor_perm stays NULL unless a policy is in force */
+    motor_id = secpol_resmgr_attach(NULL, dpp, &rattr, SIM_MOTOR_PATH, _FTYPE_ANY, 0, &motor_connect_funcs,
+                                    &motor_io_funcs, &motor_attr, NULL);
     if (motor_id == -1) {
-        return fail("resmgr_attach " SIM_MOTOR_PATH);
+        return fail("secpol_resmgr_attach " SIM_MOTOR_PATH);
     }
     iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &lidar_connect_funcs, _RESMGR_IO_NFUNCS, &lidar_io_funcs);
     lidar_connect_funcs.open = lidar_open;
