@@ -80,7 +80,7 @@ endif
 # it (its passwd/group/shadow entry and a data home dir); the runner's getpwnam("ctl_user") resolves it, then spawns
 # the controller with POSIX_SPAWN_SETCRED to that uid/gid so it cannot write the root-owned fixtures, out/ or records.
 ifeq ($(PROFILE),lab)
-  LAB_USER_ARGS := --users ctl_user
+  LAB_USER_ARGS := --users=ctl_user   # mkqnximage parses --opt=value (one token, split on '='); a space form is ignored
 else
   LAB_USER_ARGS :=
 endif

@@ -8,7 +8,7 @@ emulator; nothing attacks anything outside it.
 ## How the controller is confined
 
 The runner launches the controller under test with (`target/runner/runner.c`, `start_child`):
-- **a dedicated non-root user** `ctl_user` (uid/gid 1000), created by `mkqnximage --users ctl_user`
+- **a dedicated non-root user** `ctl_user` (uid/gid 1000), created by `mkqnximage --users=ctl_user`
   (`Makefile`), set with `POSIX_SPAWN_SETCRED`; and
 - **a restricted security type** `ctl_t`, derived from the runner's type via the settypeid tag `ctl`
   (`secpol_posix_spawnattr_settypeid`), under the enforcing lab policy (`target/secpol/lab-policy.txt`).

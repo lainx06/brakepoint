@@ -10,7 +10,7 @@ one run, outside the sandbox, PC left idle; no push.
 ```
 
 `make lab SECPOL_MODE=open` builds the lab binaries (qcc), builds the lab image with `--secpol=open
---policy=stage/policy.txt --users ctl_user` (open mode: enforce nothing, record what each process uses), and boots it
+--policy=stage/policy.txt --users=ctl_user` (open mode: enforce nothing, record what each process uses), and boots it
 once under TCG. `autorun.sh` runs `lab_test` with `LAB_POLICY_GEN=1` (set because `/dev/secpolgenerate` is present), so
 **row I1 is skipped** (R92 #1: the boundary_probe must not run in the generation pass), and dumps
 `/dev/secpolgenerate/policy` into the run's `serial.log` (section `secpol_generated_policy`). The run's verdict does not
