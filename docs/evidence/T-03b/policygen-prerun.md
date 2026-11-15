@@ -18,8 +18,10 @@ matter; only the dumped record does.
 
 ## State at the run
 
-- Commit built from: `20a62ff` (HEAD before this pre-run file; the binaries are built from it, the pre-run file is a
-  docs-only commit that does not change them).
+- Commit built from: **`26a4ec4`** (the re-run, below). The first attempt (built from `19745f1`) failed at the qcc
+  link -- `secpol_resmgr_attach` and `secpol_posix_spawnattr_settypeid` were called directly instead of through
+  dlopen, which `-fsyntax-only` could not catch; `26a4ec4` fixes that (verified with a real `make target` build). The
+  re-run builds from `26a4ec4` (plus this docs-only note).
 - locks: `card=T-03b`, `accel=tcg` (R24: KVM not used even where present). The run writes to
   `docs/evidence/T-03b/runs/lab-<UTC>/`.
 
