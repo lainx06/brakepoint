@@ -145,7 +145,25 @@ class TestRunnerSource(unittest.TestCase):
 
     def test_card_command_line_in_usage(self):
         self.assertIn("runner --simd PATH --controller PATH --scenario FILE --label L --out DIR", self.raw)
-        self.assertIn("[--fault F2|F3 --at-tick N] [-- ARG...]", self.raw)
+        self.assertIn("[--fault F2|F3|F4 --at-tick N] [-- ARG...]", self.raw)
+
+    def test_t03b_f4_launch_isolation_and_user_containment(self):
+        """T-03b: the F4 two-launch (R85, Q6), the controller's restricted spawn (R86) and the user-wide cleanup
+        (R87, Q7/Q8)."""
+        code = strip_comments(self.raw)
+        # Q6: unapproved_client is run before the controller and again at tick N (two launches)
+        self.assertEqual(len(re.findall(r"run_unapproved\s*\(\s*simd\s*\)", code)), 2)
+        # R86: the controller is spawned restricted (SETCRED to the dedicated user, the ctl security type); simd is not
+        self.assertIn("start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1, 1, LAB_CTL_TYPE)", code)
+        self.assertIn("start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL)", code)
+        self.assertIn("POSIX_SPAWN_SETCRED", code)
+        self.assertIn("secpol_posix_spawnattr_settypeid", code)
+        # R87 Q7/Q8: reap every process of the controller's user; group_gone keeps its old meaning; user_gone is new
+        self.assertIn("DCMD_PROC_INFO", code)
+        self.assertRegex(code, r"info\.euid\s*==\s*uid")
+        self.assertRegex(code, r"user_gone\s*=\s*reap_user\s*\(\s*ctl_uid\s*\)")
+        self.assertRegex(code, r"group_gone\s*=\s*kill\s*\(\s*-ctl_pid\s*,\s*0\s*\)")   # old meaning kept (Q8)
+        self.assertIn("group_gone=%d user_gone=%d", code)
 
 
 if __name__ == "__main__":

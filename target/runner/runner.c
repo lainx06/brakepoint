@@ -1,38 +1,50 @@
 /*
- * runner (T-03a, card scope 2): runs one scenario with one controller and at most one fault F2 or F3, and records how
- * the processes ended. It writes no plant fact: simd records the plant (docs/trace-format.md), and faults F2/F3 are
- * armed by the runner and delivered by simd at the stated tick (ruling R50, amending R48;
- * docs/device-contract.md, "Control").
+ * runner (T-03a, extended in T-03b): runs one scenario with one controller and at most one fault F2, F3 or F4, and
+ * records how the processes ended. It writes no plant fact: simd records the plant (docs/trace-format.md). F2/F3 are
+ * armed by the runner and delivered by simd at the stated tick (ruling R50; docs/device-contract.md, "Control").
  *
- *   runner --simd PATH --controller PATH --scenario FILE --label L --out DIR [--fault F2|F3 --at-tick N] [-- ARG...]
+ *   runner --simd PATH --controller PATH --scenario FILE --label L --out DIR [--fault F2|F3|F4 --at-tick N] [-- ARG...]
  *
  * Steps: hash the scenario, the controller and simd (the files it is about to run); start simd with its output in
  * DIR/simd.L.trace (stderr DIR/simd.L.err); wait for simd's devices by opening /dev/sim/ctl write-only and
  * close-on-exec (always, so nothing else can take it; R56), then open /dev/sim/log write-only, /dev/sim/motor
  * read-only (its status devctl gives the runner's tick records) and /dev/sim/lidar read-only;
- * start the controller in a new process group (pgid = its pid), its output in DIR/controller.L.txt, never printed
- * (R50 Q16); write the arm for F2/F3; wait for simd to end its run; then SIGKILL the controller's whole group, reap it
- * and check that no process of the group is left. A hard wall-time timeout (ticks_total x 10 ms x 4 + 30 s) only ends
- * a hung run (rc 3); wall time decides nothing about the plant. The section ("=== CRASHLAB BEGIN runner.L") goes to
- * stdout.
+ * start the controller in a new process group (pgid = its pid) and, when the lab image has them, under a dedicated
+ * non-root user and a restricted security type (R86), its output in DIR/controller.L.txt, never printed (R50 Q16).
+ *
+ * T-03b faults (R85, R87):
+ *   - F2/F3: write the arm to /dev/sim/ctl, as in T-03a.
+ *   - F4: launch unapproved_client (a restricted type) once before the controller is spawned and waited for -- so
+ *     no writer is held (writer_held=0) -- and again at tick N while the controller holds the writer (writer_held=1),
+ *     deterministically giving both windows (R91 Q6). simd's policy refuses each open and records a DENIED line.
+ * Then wait for simd to end its run; SIGKILL the controller's whole group and reap it; and (R87) SIGKILL and reap
+ * every remaining process of the controller's dedicated user, so a child that left the group is caught too. A hard
+ * wall-time timeout (ticks_total x 10 ms x 4 + 30 s) only ends a hung run (rc 3). The EXIT line reports group_gone
+ * (no process of the controller's original group left, old meaning) and user_gone (no process of its user left,
+ * R91 Q8). The section ("=== CRASHLAB BEGIN runner.L") goes to stdout.
  *
  * Exit codes: 0 the run finished (whatever the plant did), 1 a system call failed, 2 bad arguments, 3 the hard
  * timeout, 4 simd did not start or exited with rc != 0, 5 the arm was refused.
  *
- * QNX 8.0 documentation relied on (cited in docs/evidence/T-03a/plan.md, R50 notes): posix_spawn() (a process group
- * of 0 with POSIX_SPAWN_SETPGROUP puts the child in a new group whose id is its pid; FD_CLOEXEC descriptors are closed
- * in the child), posix_spawnattr_setpgroup(), kill() (a pid below -1 signals a process group).
+ * QNX 8.0 documentation relied on: posix_spawn() (POSIX_SPAWN_SETPGROUP: a new group whose id is the child's pid;
+ * POSIX_SPAWN_SETCRED: the child's uid/gid; FD_CLOEXEC descriptors are closed in the child), posix_spawnattr_setpgroup(),
+ * posix_spawnattr_setcred(), secpol_posix_spawnattr_settypeid() (the child's security type), kill() (a pid below -1
+ * signals a process group), DCMD_PROC_INFO (a process's effective uid, for the user-wide cleanup).
  */
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <pwd.h>
 #include <sched.h>
+#include <secpol/secpol.h>
 #include <signal.h>
 #include <spawn.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/procfs.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -45,6 +57,14 @@
 #include "sim_motor.h"
 #include "sim_sha256.h"
 
+/* T-03b isolation and F4 (R86, R85). The controller under test runs under a dedicated non-root user and a restricted
+ * security type; the unapproved_client runs under its own restricted type. These names must match the policy
+ * (target/secpol/) and the lab image (its --users and the derive_type rules). In an image without the user or a
+ * policy the lookups fail and the runner spawns the controller as before (so the plain path still builds and runs). */
+#define LAB_CTL_USER "ctl_user"          /* the controller's dedicated non-root user */
+#define LAB_CTL_TYPE "ctl"               /* the controller's derived security type (derive_type ... ctl ctl_t) */
+#define LAB_UNAPPROVED_TYPE "unapproved" /* the unapproved_client's derived type (derive_type ... unapproved ...) */
+
 #define RUNNER_PRIO 35                  /* above the controllers (30), below simd (40) */
 #define CHILD_PRIO 10                   /* both children start at the system default; each sets its own threads */
 #define POLL_NS 10000000L               /* 10 ms */
@@ -53,6 +73,21 @@
 #define MAX_FILE (16u * 1024u * 1024u)
 
 extern char **environ;
+
+/* The controller's dedicated user, looked up once (R86, R87). uid is (uid_t)-1 when LAB_CTL_USER does not exist
+ * (an image without it): the runner then spawns the controller as itself, as before. */
+static uid_t ctl_uid = (uid_t)-1;
+static gid_t ctl_gid = (gid_t)-1;
+
+static void lookup_ctl_user(void)
+{
+    struct passwd *pw = getpwnam(LAB_CTL_USER);
+
+    if (pw != NULL) {
+        ctl_uid = pw->pw_uid;
+        ctl_gid = pw->pw_gid;
+    }
+}
 
 static uint64_t mono_ns(void)
 {
@@ -72,7 +107,7 @@ static void nap(long ns)
 static int usage(const char *why)
 {
     fprintf(stderr, "runner: %s\nusage: runner --simd PATH --controller PATH --scenario FILE --label L --out DIR "
-            "[--fault F2|F3 --at-tick N] [-- ARG...]\n", why);
+            "[--fault F2|F3|F4 --at-tick N] [-- ARG...]\n", why);
     return 2;
 }
 
@@ -209,8 +244,11 @@ static int open_out(const char *dir, const char *prefix, const char *label, cons
     return open(path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
 }
 
-/* Spawn path with argv, in a new process group if new_group, stdout to out_fd and stderr to err_fd. */
-static int start_child(pid_t *pid, const char *path, char *const argv[], int out_fd, int err_fd, int new_group)
+/* Spawn path with argv, in a new process group if new_group, stdout to out_fd and stderr to err_fd. When restricted
+ * (R86), the child runs under the dedicated user (ctl_uid, when it exists) and the derived security type `type`
+ * (no-op without a policy), so it cannot reach the lab's evidence. simd is never restricted. */
+static int start_child(pid_t *pid, const char *path, char *const argv[], int out_fd, int err_fd, int new_group,
+                       int restricted, const char *type)
 {
     posix_spawn_file_actions_t fa;
     posix_spawnattr_t at;
@@ -230,9 +268,18 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
         flags |= POSIX_SPAWN_SETPGROUP;
         posix_spawnattr_setpgroup(&at, 0);   /* a new group whose id is the child's pid (posix_spawn docs) */
     }
+    if (restricted && ctl_uid != (uid_t)-1) {
+        flags |= POSIX_SPAWN_SETCRED;        /* R86: the controller runs as a dedicated non-root user */
+        posix_spawnattr_setcred(&at, ctl_uid, ctl_gid);
+    }
     posix_spawnattr_setschedpolicy(&at, SCHED_RR);
     posix_spawnattr_setschedparam(&at, &sp);
     posix_spawnattr_setflags(&at, flags);
+    if (restricted && type != NULL) {
+        /* R86: a restricted security type. Called after setflags so its POSIX_SPAWN_SETTYPEID is not lost; it does
+         * nothing when no policy is in force (secpol.h). */
+        secpol_posix_spawnattr_settypeid(NULL, &at, type, 0);
+    }
     r = posix_spawn(pid, path, &fa, &at, argv, environ);
     posix_spawn_file_actions_destroy(&fa);
     posix_spawnattr_destroy(&at);
@@ -241,6 +288,86 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
         return -1;
     }
     return 0;
+}
+
+/* R87, Q7: SIGKILL (and reap) every process of uid `uid` other than the runner itself -- the controller's dedicated
+ * user, so a child that left the process group (forking_controller) is reaped too. Returns 1 when none is left.
+ * Reads each pid's effective uid from /proc with DCMD_PROC_INFO. */
+static int reap_user(uid_t uid)
+{
+    pid_t self = getpid();
+
+    if (uid == (uid_t)-1) {
+        return 1;   /* no dedicated user in this image: nothing of it can be running */
+    }
+    for (int pass = 0; pass < 2; pass++) {
+        DIR *proc = opendir("/proc");
+        struct dirent *de;
+        int left = 0;
+
+        if (proc == NULL) {
+            return 0;
+        }
+        while ((de = readdir(proc)) != NULL) {
+            char path[64];
+            procfs_info info;
+            pid_t pid;
+            int fd;
+
+            if (de->d_name[0] < '1' || de->d_name[0] > '9') {
+                continue;
+            }
+            pid = (pid_t)strtol(de->d_name, NULL, 10);
+            if (pid == self || pid <= 1) {
+                continue;
+            }
+            snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
+            fd = open(path, O_RDONLY | O_CLOEXEC);
+            if (fd < 0) {
+                continue;
+            }
+            if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK && info.euid == uid) {
+                kill(pid, SIGKILL);
+                left++;
+            }
+            close(fd);
+        }
+        closedir(proc);
+        if (left == 0) {
+            return 1;
+        }
+        {
+            struct timespec ts = { 0, 50000000L };   /* 50 ms for the killed processes to go */
+
+            nanosleep(&ts, NULL);
+        }
+    }
+    return 0;
+}
+
+/* F4 (R85, Q6): launch unapproved_client once under the restricted `unapproved` type and wait for it to exit. The
+ * binary sits in simd's directory. Its output is discarded; simd records each refused open in a DENIED line. */
+static void run_unapproved(const char *simd_path)
+{
+    const char *slash = strrchr(simd_path, '/');
+    size_t dirlen = slash != NULL ? (size_t)(slash - simd_path) : 0;
+    char path[512];
+    char *argv[2];
+    pid_t pid;
+    int st;
+    int nul = open("/dev/null", O_WRONLY);
+
+    snprintf(path, sizeof path, "%.*s%sunapproved_client", (int)dirlen, simd_path, dirlen ? "/" : "");
+    argv[0] = (char *)"unapproved_client";
+    argv[1] = NULL;
+    if (nul >= 0 && start_child(&pid, path, argv, nul, nul, 1, 1, LAB_UNAPPROVED_TYPE) == 0) {
+        waitpid(pid, &st, 0);
+    } else {
+        fprintf(stderr, "runner: cannot start unapproved_client (%s): %s\n", path, strerror(errno));
+    }
+    if (nul >= 0) {
+        close(nul);
+    }
 }
 
 static void describe_status(char *out, size_t n, int st)
@@ -268,7 +395,8 @@ int main(int argc, char **argv)
     int trace_fd, err_fd, cout_fd;
     int ctl_fd = -1, motor_fd = -1, log_fd, lidar_fd, last = 0;
     uint64_t wait0;
-    int rc = 0, timeout = 0, killed_by_runner = 0, group_gone = 0;
+    int rc = 0, timeout = 0, killed_by_runner = 0, group_gone = 0, user_gone = 0;
+    int is_f4;
     int simd_status = 0, simd_done = 0, ctl_status = 0, ctl_done = 0;
     int arm_result = -1;
     long long spawn_tick = -1, stopped_tick = -1, exit_tick = -1;
@@ -301,9 +429,10 @@ int main(int argc, char **argv)
         return usage("--label must be [A-Za-z0-9-]{1,24}");
     }
     if ((fault == NULL) != (at == NULL) ||
-        (fault != NULL && strcmp(fault, "F2") != 0 && strcmp(fault, "F3") != 0)) {
-        return usage("--fault F2|F3 and --at-tick N go together");
+        (fault != NULL && strcmp(fault, "F2") != 0 && strcmp(fault, "F3") != 0 && strcmp(fault, "F4") != 0)) {
+        return usage("--fault F2|F3|F4 and --at-tick N go together");
     }
+    is_f4 = fault != NULL && strcmp(fault, "F4") == 0;
     if (at != NULL) {
         char *e = NULL;
 
@@ -330,10 +459,11 @@ int main(int argc, char **argv)
         fprintf(stderr, "runner: cannot create the output files in %s: %s\n", out, strerror(errno));
         return 1;
     }
+    lookup_ctl_user();   /* R86: the controller's dedicated user, if the image has one */
     {
         char *sargv[] = { (char *)simd, "--scenario", (char *)scen, "--label", (char *)label, NULL };
 
-        if (start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0) != 0) {
+        if (start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL) != 0) {   /* simd is never restricted */
             fprintf(stderr, "runner: cannot start simd: %s\n", strerror(errno));
             rc = 4;
             goto report;
@@ -398,7 +528,10 @@ int main(int argc, char **argv)
     for (int i = 0; i < nargs; i++) {
         cargv[i + 1] = argv[first_arg + i];
     }
-    if (start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1) != 0) {
+    if (is_f4) {
+        run_unapproved(simd);   /* F4 window 0 (Q6): no writer is held yet -> every DENIED has writer_held=0 */
+    }
+    if (start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1, 1, LAB_CTL_TYPE) != 0) {   /* restricted (R86) */
         fprintf(stderr, "runner: cannot start the controller: %s\n", strerror(errno));
         rc = 1;
         goto stop;
@@ -409,7 +542,24 @@ int main(int argc, char **argv)
     sp.sched_priority = RUNNER_PRIO;   /* raised after both children are started, so neither inherits it */
     pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
 
-    if (fault != NULL) {
+    if (is_f4) {
+        /* F4 window 1 (Q6): once the controller holds the writer, at tick at_tick, launch unapproved_client again
+         * (every DENIED then has writer_held=1). C9 requires both windows. */
+        for (long long t; !simd_done;) {
+            if (waitpid(simd_pid, &simd_status, WNOHANG) == simd_pid) {
+                simd_done = 1;
+                break;
+            }
+            t = tick_now(motor_fd);
+            if (t >= 0 && (unsigned long long)t >= at_tick) {
+                break;
+            }
+            nap(POLL_NS);
+        }
+        if (!simd_done) {
+            run_unapproved(simd);
+        }
+    } else if (fault != NULL) {
         struct sim_ctl_arm a;
 
         memset(&a, 0, sizeof a);
@@ -478,7 +628,12 @@ stop:
         }
     }
     if (ctl_pid > 0) {
-        group_gone = kill(-ctl_pid, 0) == -1 && errno == ESRCH;
+        group_gone = kill(-ctl_pid, 0) == -1 && errno == ESRCH;   /* Q8: the original process group (old meaning) */
+    }
+    /* R87, Q7/Q8: end every process of the controller's dedicated user (a child that left the group is reaped too),
+     * and report whether none is left. With no dedicated user (plain image) there is nothing of it to reap. */
+    if (ctl_pid > 0) {
+        user_gone = reap_user(ctl_uid);
     }
     if (rc == 0 && (!simd_done || !WIFEXITED(simd_status) || WEXITSTATUS(simd_status) != 0)) {
         rc = 4;
@@ -507,7 +662,8 @@ report:
            ctl_pid > 0 && ctl_done ? how : "running");
     print_tick("stopped_tick", stopped_tick);
     print_tick("exit_tick", exit_tick);
-    printf(" killed_by_runner=%d group_gone=%d timeout=%d\n", killed_by_runner, group_gone, timeout);
+    printf(" killed_by_runner=%d group_gone=%d user_gone=%d timeout=%d\n", killed_by_runner, group_gone, user_gone,
+           timeout);
     printf("=== CRASHLAB END runner.%s rc=%d\n", label, rc);
     fflush(stdout);
     return rc;

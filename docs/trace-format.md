@@ -164,7 +164,7 @@ its own section. It writes no plant fact: its lines are about processes and file
 RUN scenario=<file> scenario_sha256=<hex> controller=<name> controller_sha256=<hex> simd_sha256=<hex> fault=<none|F2|F3> at_tick=<n|none> args=<n>
 SPAWN simd_pid=<n> controller_pid=<n> controller_pgid=<n> controller_tick=<n>
 ARM fault=<F2|F3> at_tick=<n> pgid=<n> result=<OK|errno name>
-EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> timeout=<0|1>
+EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> user_gone=<0|1> timeout=<0|1>
 === CRASHLAB END runner.<label> rc=<n>
 ```
 | Line | Field | Meaning |
@@ -176,7 +176,7 @@ EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> 
 | EXIT | `simd_rc` | simd's exit code |
 | EXIT | `controller` | how the controller ended: `exited:N`, `signaled:N` (the signal number), or `running` if it could not be reaped |
 | EXIT | `stopped_tick`, `exit_tick` | the tick at which the runner saw the controller stop (F3) or end, or `none` |
-| EXIT | `killed_by_runner`, `group_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; 1 if no process of that group is left (`kill(-pgid, 0)` fails with `ESRCH`); 1 if the run hit the runner's hard timeout |
+| EXIT | `killed_by_runner`, `group_gone`, `user_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; `group_gone` 1 if no process of that original process group is left (`kill(-pgid, 0)` fails with `ESRCH`; its old meaning, R91 Q8); `user_gone` 1 if no process of the controller's dedicated user is left after the runner reaps that user (T-03b, R87: it catches a child that left the group); 1 if the run hit the runner's hard timeout |
 
 The runner's exit code (the END marker's rc): 0 the run finished (whatever the plant did); 1 a system call failed;
 2 bad arguments; 3 the hard timeout (`ticks_total` x 10 ms x 4 + 30 s of wall time, used only to end a hung run,
