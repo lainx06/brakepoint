@@ -135,7 +135,27 @@ isolation (R86) was therefore not in force; F4 (policy/type) and containment (gr
 >    ability for default, each justified. Stop for the lead's review before Part 2 or any enforcing run.
 > No push.
 
-**R94 applied (this session):** see below as each item lands.
+**R94 applied (this session):** #2 done (runner fails closed; SPAWN records cred_uid/cred_gid/settypeid/euid; lab_test
+and a6 refuse a controller that is not uid/euid 1000 + type ctl; getpwnam errno diagnostic; m23 rewritten; host tests
+red then green; commit b891b9a). #1/#3/#4 continue under R95.
+
+## Lead ruling R95 (recorded verbatim; R94 #2 accepted)
+> R94 #2 accepted. Lead rulings R95, record verbatim in plan.md:
+> 1. Before the run, add a diagnostic block to autorun.sh's lab case, open mode only, printed into serial.log in its
+>    own section: ls -l /etc /etc/passwd /data/var/etc/passwd; grep ctl_user on both passwd files; id ctl_user if the
+>    image has it; mount output. The runner's getpwnam errno line stays. Host-test what can be tested.
+> 2. You may spend up to two pass-1 runs (same command, SDP environment sourced, a pre-run record before each, PC
+>    idle). Run 1 is also the diagnostic. If run 1 shows the controllers at euid 1000, it is the generation run: commit
+>    it and write the audit delta. If run 1 fails closed, fix the image from what its diagnostics show, host-test, and
+>    do run 2 without asking. Stop after run 2 whatever its result, with the diagnostics, the fix, and (if run 2
+>    generated) the audit delta in policy-audit.md.
+> 3. sshd: disable it in the lab image before the enforcing run, as you proposed.
+> No enforcing run, no Part 2, no push.
+
+**R95 applied (this session):** #1 autorun `passwd_diag` section (open mode only); #2 the one or two pass-1 runs below;
+#3 sshd is disabled **before the enforcing run** (a later phase) -- the pass-1 runs are open mode, so sshd does not
+crash in them, and R95 #3 is explicitly "before the enforcing run"; the mechanism (a startup override, since the SDP's
+startup.sh launches sshd unconditionally) is prepared then.
 
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never

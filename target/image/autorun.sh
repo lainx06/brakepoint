@@ -102,6 +102,15 @@ case "$PROFILE" in
         # forbidden actions are never recorded as grants for ctl_t.
         if [ -e /dev/secpolgenerate/policy ]; then
             export LAB_POLICY_GEN=1
+            # R95 #1: open-mode only -- diagnostics for why getpwnam(ctl_user) may fail in the guest (the dedicated
+            # user's passwd deployment and the /etc resolution). Its own section so the parser keeps it apart.
+            echo "=== CRASHLAB BEGIN passwd_diag"
+            ls -l /etc /etc/passwd /data/var/etc/passwd 2>&1
+            echo "--- grep ctl_user /etc/passwd ---";           grep ctl_user /etc/passwd 2>&1
+            echo "--- grep ctl_user /data/var/etc/passwd ---";  grep ctl_user /data/var/etc/passwd 2>&1
+            echo "--- id ctl_user ---";                          id ctl_user 2>&1
+            echo "--- mount ---";                                mount 2>&1
+            echo "=== CRASHLAB END passwd_diag rc=0"
         fi
         echo "=== CRASHLAB BEGIN lab_test"
         "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows"
