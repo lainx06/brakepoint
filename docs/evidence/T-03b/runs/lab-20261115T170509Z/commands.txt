@@ -1,0 +1,3 @@
+make: make lab
+qemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-03b/runs --suite lab --timeout 1200
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=build/run/lab-20261115T170509Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel build/run/lab-20261115T170509Z/image/output/ifs.bin -nic none -no-reboot -pidfile build/run/lab-20261115T170509Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:build/run/lab-20261115T170509Z/serial.log -monitor unix:build/run/lab-20261115T170509Z/mon.sock\,server\,nowait
