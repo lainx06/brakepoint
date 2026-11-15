@@ -121,9 +121,11 @@ def runner_section(label):
 def serial(sections, tests=None):
     """lab_test's section (LAB, TEST with trace_sha256, TESTS), then the runner and simd sections, then DONE."""
     sha = {l: evidence.sha_text(t) for l, t in sections.items()}
+    rsha = {l: evidence.sha_text(runner_section(l)) for l in a6_check.LAB_ROWS}   # B-T03a-02: the runner-section hash
     ids = a6_check.SPECS["lab"]["tests"]
-    tests = tests or ["TEST %s PASS row trace_sha256=%s" % (i, sha.get(a6_check.LAB_TRACE_OF.get(i, i), "none"))
-                      for i in ids]
+    tests = tests or ["TEST %s PASS row%s trace_sha256=%s" % (
+        i, (" runner_section_sha256=%s" % rsha[i]) if i in a6_check.LAB_ROWS else "",
+        sha.get(a6_check.LAB_TRACE_OF.get(i, i), "none")) for i in ids]
     out = "=== CRASHLAB BEGIN lab_test\nLAB runner_sha256=%s simd_sha256=%s\n%s\nTESTS total=12 pass=12 fail=0 " \
           "inconclusive=0\n=== CRASHLAB END lab_test rc=0\n" % (BIN["runner"], BIN["simd"], "\n".join(tests))
     out += "".join(runner_section(l) for l in sorted(a6_check.LAB_ROWS))
@@ -152,7 +154,10 @@ class TestLabRules(unittest.TestCase):
     def problems(self, text, man=None):
         log = evidence.parse(text, test_owner=evidence.LAB_TEST)
         body = log.sections[evidence.LAB_TEST]["lines"]
+        # getattr keeps this importable across the red/green boundary for runner_sha_problems (B-T03a-02).
+        runner_sha = getattr(a6_check, "runner_sha_problems", lambda *a: [])
         return a6_check.lab_problems(log, man or self.man, "lab-test") + a6_check.trace_sha_problems(log, body) + \
+            runner_sha(log, body) + \
             [p for n, s in log.sections.items() if evidence.is_simd_section(n) for p in a6_check.format_problems(n, s["lines"])]
 
     def edited(self, label, old, new):
@@ -187,6 +192,41 @@ class TestLabRules(unittest.TestCase):
         noise = serial(self.secs).replace("SPAWN simd_pid=9 controller_pid=1001", "NOISE x\nSPAWN simd_pid=9 "
                                           "controller_pid=1001", 1)
         self.assertIn("runner.C1: a line that is not a runner line, first 'NOISE x'", self.problems(noise))
+
+    # T-03b Milestone 1 (card scope 1), the a6 side.
+    def test_b_t03a_01_a6_lost_reply_needs_a_dead_writer(self):
+        # Codex B-T03a-01: C8 has a replied write and the reference never closes (no WRITER close is recorded).
+        self.assertIn("LOG 496 40 replied 504", self.secs["C8"])
+        self.assertNotIn(" close", self.secs["C8"])
+        tampered = self.edited("C8", "LOG 496 40 replied 504", "LOG 496 40 lost 504")
+        got = self.problems(serial(tampered))
+        self.assertTrue(any("breaks the log rule" in p for p in got), got)
+
+    def test_b_t03a_02_runner_pid_args_and_repeated_keys(self):
+        base = serial(self.secs)
+        self.assertEqual(self.problems(base), [])
+        # controller_pid must equal controller_pgid (Codex B-T03a-02)
+        pid = base.replace("controller_pid=1001 controller_pgid=1001", "controller_pid=99999 controller_pgid=1001", 1)
+        self.assertTrue(any("controller_pid=99999 is not controller_pgid=1001" in p for p in self.problems(pid)),
+                        self.problems(pid))
+        # RUN args bound to the row (C1 passes no argument -> args=0)
+        args = base.replace("fault=none at_tick=none args=0", "fault=none at_tick=none args=99", 1)
+        self.assertTrue(any("'args'" in p and "RUN line disagrees" in p for p in self.problems(args)),
+                        self.problems(args))
+        # a repeated key on a runner line is refused (Codex B-T04a-01)
+        dup = base.replace("EXIT simd_rc=0 ", "EXIT simd_rc=0 simd_rc=0 ", 1)
+        self.assertTrue(any("repeats the key simd_rc" in p for p in self.problems(dup)), self.problems(dup))
+        # a repeated key on a SUMMARY line is refused too
+        sdup = base.replace(" lost=0 complete=1", " lost=0 lost=0 complete=1", 1)
+        self.assertTrue(any("repeats the key lost" in p for p in self.problems(sdup)), self.problems(sdup))
+
+    def test_b_t03a_02_runner_section_is_bound_by_a_hash(self):
+        base = serial(self.secs)
+        # controller_tick is a SPAWN field a6's schema does not check; the hash binding still catches an edit to it
+        self.assertIn("controller_tick=3", base)
+        edit = base.replace("controller_tick=3", "controller_tick=7", 1)
+        got = self.problems(edit)
+        self.assertTrue(any(p.startswith("B-T03a-02: TEST") and "runner section" in p for p in got), got)
 
     def test_rule_8_counts_and_fault_lines(self):
         s = self.edited("C8", " log=1 fault=2 ", " log=2 fault=2 ")

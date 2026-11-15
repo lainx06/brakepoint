@@ -139,6 +139,18 @@ def tokens_kv(line):
     return dict(t.split("=", 1) for t in line.split()[1:] if "=" in t)
 
 
+# B-T03a-02 / Codex B-T04a-01: the runner section's expected args per row, and the lines that carry key=value tokens.
+RUN_ARGS = {"L2": "1", "L3": "1"}   # the lab passes one argument (stream / block) to log_client; controllers get none
+RUNNER_SECTION_SHA_RE = re.compile(r" runner_section_sha256=([0-9a-f]{64})(?: |$)")
+
+
+def repeated_key(line):
+    """The first key that appears more than once among `line`'s key=value tokens (after its first word), or None.
+    a6 refuses such a line, as the checker's evidence_in.fields does (Codex B-T04a-01, R63)."""
+    keys = [t.split("=", 1)[0] for t in line.split()[1:] if "=" in t]
+    return next((k for k in keys if keys.count(k) > 1), None)
+
+
 def t03a_form(lines):
     """Is this section in the T-03a form (docs/trace-format.md): its SCENARIO line has log_latency_ticks?"""
     return bool(lines) and lines[0].startswith("SCENARIO ") and " log_latency_ticks=" in lines[0]
@@ -212,6 +224,10 @@ def format_problems(name, lines):
     p = []
     keys = SUMMARY_KEYS_T03A if t03a_form(lines) else SUMMARY_KEYS
     for line in lines:
+        if line.startswith(("SCENARIO ", "SUMMARY ", "REPLAY ", "FAULT ")):
+            dup = repeated_key(line)
+            if dup:
+                p.append("%s: the %s line repeats the key %s" % (name, line.split(" ", 1)[0], dup))
         if line.startswith("STALL ") and not STALL_RE.match(line):
             p.append("%s: malformed STALL line %r" % (name, line))
         if (line.startswith(("LOG ", "FAULT ")) or line == "LOG" or line == "FAULT") and not t03a_form(lines):
@@ -496,6 +512,25 @@ def trace_sha_problems(log, body):
     return p
 
 
+def runner_sha_problems(log, body):
+    """B-T03a-02: when a TEST line carries runner_section_sha256, it must be the SHA-256 of the printed
+    runner.<label> section (mirrors trace_sha256, R50 Q12), so the runner section a row judged cannot be replaced
+    before it is printed. A row that does not run the runner (L1, D1) carries none and is skipped."""
+    p = []
+    for line in body:
+        m = TEST_RE.match(line)
+        rs = RUNNER_SECTION_SHA_RE.search(line) if m else None
+        if rs is None:
+            continue
+        label = m.group(1)
+        sec = log.sections.get("runner." + label)
+        got = evidence.sha_text(evidence.section_text("runner." + label, sec)) if sec else None
+        if got != rs.group(1):
+            p.append("B-T03a-02: TEST %s judged a runner section with sha256 %s, but the printed runner.%s has %s" % (
+                label, rs.group(1)[:16], label, (got or "no section")[:16]))
+    return p
+
+
 def runner_facts(sec):
     """{line kind: {key: value}} of a runner section (docs/trace-format.md, "Runner section")."""
     out = {}
@@ -632,9 +667,10 @@ def lab_row_facts(label, lines, sc, runner):
             p.append("L1: %d LOG lines, not 33" % len(logs))
         if len([f for f in faults if f[2] == "F3" and f[5] == "sent=1"]) != 1:
             p.append("L1: not exactly one sent FAULT F3")
-    for g in logs:   # A2, lab-wide: every LOG line by the log rule
+    for g in logs:   # A2, lab-wide: every LOG line by the log rule (B-T03a-01: a lost reply needs a dead writer)
         a, o, d = int(g[1]), g[3], g[4]
-        ok = (o in ("replied", "lost") and d != "none" and int(d) == a + lat) or \
+        ok = (o == "replied" and d != "none" and int(d) == a + lat) or \
+             (o == "lost" and d != "none" and int(d) == a + lat and any(c <= int(d) for c in closes)) or \
              (o in ("unblocked", "closed") and d != "none" and a <= int(d) < a + lat) or \
              (o == "end" and d == "none" and a + lat > total)
         if not ok:
@@ -673,6 +709,9 @@ def lab_problems(log, man_text, run_name=""):
         bad = [l for l in sec["lines"] if l.split(" ", 1)[0] not in evidence.RUNNER_KINDS]
         if bad:
             p.append("%s: a line that is not a runner line, first %r" % (name, bad[0][:60]))
+        dup = next(((l.split(" ", 1)[0], repeated_key(l)) for l in sec["lines"] if repeated_key(l)), None)
+        if dup:
+            p.append("%s: the %s line repeats the key %s" % (name, dup[0], dup[1]))
         f = runner_facts(sec)
         run = (f.get("RUN") or [{}])
         if len(f.get("RUN", [])) != 1 or len(f.get("SPAWN", [])) != 1 or len(f.get("EXIT", [])) != 1 or \
@@ -682,10 +721,14 @@ def lab_problems(log, man_text, run_name=""):
         r, s, e = run[0], f["SPAWN"][0], f["EXIT"][0]
         want = {"scenario": scen, "scenario_sha256": fixtures.get(scen), "controller": ctl,
                 "controller_sha256": manifest_sha(man_text, "stage/bin/" + ctl), "simd_sha256": simd_sha,
-                "fault": fault or "none", "at_tick": str(at) if at is not None else "none"}
+                "fault": fault or "none", "at_tick": str(at) if at is not None else "none",
+                "args": RUN_ARGS.get(label, "0")}   # B-T03a-02: args bound to the row's invocation
         diff = {k: (r.get(k), v) for k, v in want.items() if r.get(k) != v}
         if diff:
             p.append("%s: RUN line disagrees with the row and the manifest: %s" % (name, diff))
+        if s.get("controller_pid") != s.get("controller_pgid"):   # B-T03a-02: the controller leads its own group
+            p.append("%s: SPAWN controller_pid=%s is not controller_pgid=%s" % (
+                name, s.get("controller_pid"), s.get("controller_pgid")))
         if fault:
             a = f["ARM"][0]
             if (a.get("fault"), a.get("at_tick"), a.get("pgid"), a.get("result")) != \
@@ -797,6 +840,7 @@ def check_run(run_dir, locks_dir, acceptance, suite):
         problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
     if suite == "lab":
         problems += trace_sha_problems(log, body)
+        problems += runner_sha_problems(log, body)
     if suite == "lab" and acceptance:
         problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
     return problems

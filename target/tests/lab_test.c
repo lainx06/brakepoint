@@ -7,7 +7,7 @@
  *
  * Prints "LAB runner_sha256=.. simd_sha256=.." (the binaries it runs), one line per row, then a summary, and exits 0
  * only if every row PASSes:
- *     TEST <id> <PASS|FAIL|INCONCLUSIVE> <name> [facts] trace_sha256=<hex>
+ *     TEST <id> <PASS|FAIL|INCONCLUSIVE> <name> [facts] [runner_section_sha256=<hex>] trace_sha256=<hex>
  *     TESTS total=12 pass=.. fail=.. inconclusive=..
  * PASS means "the expected plant fact held" (R49), never that a controller is acceptable: verdicts come with the
  * checker (T-04). Rows C1-C8, L2 and L3 run `runner` (one runner and one simd binary for all of them); L1 starts simd
@@ -235,6 +235,7 @@ struct run {
     long stopped_tick;          /* -1 = none */
     char controller[24];        /* EXIT controller=... */
     char ctl_sha[65], simd_sha[65], scen_sha[65];
+    char section_sha[65];       /* B-T03a-02: SHA-256 of the whole runner.<label>.trace section a6 checks */
 };
 
 static int kv_get(const char *line, const char *key, char *out, size_t n)
@@ -283,6 +284,7 @@ static int read_runner(const char *label, struct run *r)
     if (b == NULL) {
         return -1;
     }
+    sim_sha256_hex(b, n, r->section_sha);   /* B-T03a-02: before strtok_r edits the buffer */
     snprintf(begin, sizeof begin, "=== CRASHLAB BEGIN runner.%s", label);
     snprintf(end, sizeof end, "=== CRASHLAB END runner.%s rc=", label);
     for (char *l = strtok_r(b, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
@@ -710,7 +712,7 @@ static void row_plain(const struct row *rw)
         return;
     }
     lj_judge_c(&cx, rw->id, &t, &f.j, rw->at, r.pgid, r.stopped_tick);
-    note("controller=%s trace_sha256=%s", r.controller, hex);
+    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
     trace_free(&t);
 }
 
@@ -729,7 +731,7 @@ static void row_l2(const struct row *rw)
         return;
     }
     lj_judge_l2(&cx, &t, &f.j);
-    note("trace_sha256=%s", hex);
+    note("runner_section_sha256=%s trace_sha256=%s", r.section_sha, hex);
     trace_free(&t);
 }
 
@@ -748,7 +750,7 @@ static void row_l3(const struct row *rw)
         return;
     }
     lj_judge_l3(&cx, &t, &f.j, rw->at, r.pgid);
-    note("controller=%s trace_sha256=%s", r.controller, hex);
+    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
     trace_free(&t);
 }
 

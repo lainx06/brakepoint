@@ -196,9 +196,13 @@ lab_test's stderr, which `autorun.sh` does not redirect, so these lines are mean
 `device_wait path=... result=... errno=... elapsed_ms=...` (or `device_wait_failed ...`) on its TEST line.
 
 The lab suite's `lab_test` prints, inside its own section, one `LAB runner_sha256=<hex> simd_sha256=<hex>` line (the
-binaries it runs) and one `TEST <id> PASS|FAIL|INCONCLUSIVE <name> ... trace_sha256=<hex>` line per row, where
-`trace_sha256` is the SHA-256 of the simd trace file the row judged (ruling R50 Q12): the section printed later must
-have that hash. The controller's own output goes to a file in the guest and is never printed (R50 Q16).
+binaries it runs) and one `TEST <id> PASS|FAIL|INCONCLUSIVE <name> ... [runner_section_sha256=<hex>]
+trace_sha256=<hex>` line per row, where `trace_sha256` is the SHA-256 of the simd trace file the row judged (ruling
+R50 Q12): the section printed later must have that hash. A row that runs the runner (C1-C9, L2, L3, I1, I2) also
+prints `runner_section_sha256`, the SHA-256 of the whole `runner.<id>` section it read (Codex finding B-T03a-02,
+T-03b): the runner section printed later must have that hash, so the section a row judged cannot be replaced before
+it is printed. Rows that start `simd` directly (L1, D1) run no runner and print no `runner_section_sha256`. The
+controller's own output goes to a file in the guest and is never printed (R50 Q16).
 
 ## Kernel trace (T-05)
 Beside the plant trace, a lab run can carry a QNX kernel trace of some rows: what the kernel recorded about every
