@@ -121,7 +121,8 @@ def runner_section(label):
     lines = ["RUN scenario=%s scenario_sha256=%s controller=%s controller_sha256=%s simd_sha256=%s fault=%s at_tick=%s "
              "args=%d" % (scen, sha_file(scen), ctl, BIN[ctl], BIN["simd"], fault or "none",
                           at if at is not None else "none", 1 if ctl == "log_client" else 0),
-             "SPAWN simd_pid=9 controller_pid=%d controller_pgid=%d controller_tick=3" % (pg, pg)]
+             "SPAWN simd_pid=9 controller_pid=%d controller_pgid=%d controller_tick=3 cred_uid=1000 cred_gid=1000 "
+             "settypeid=ctl euid=1000" % (pg, pg)]   # R94 #2: the controller runs under the dedicated user
     if fault in ("F2", "F3"):   # F4 is not armed via /dev/sim/ctl -> no ARM line
         lines.append("ARM fault=%s at_tick=%d pgid=%d result=OK" % (fault, at, pg))
     lines.append("EXIT simd_rc=0 controller=signaled:9 stopped_tick=%s exit_tick=none killed_by_runner=1 group_gone=1 "
@@ -326,6 +327,18 @@ class TestLabRules(unittest.TestCase):
         # EXIT must report user_gone=1 on a new run (R91 Q8)
         no_user = serial(self.secs).replace(" group_gone=1 user_gone=1 ", " group_gone=1 user_gone=0 ", 1)
         self.assertTrue(any("EXIT user_gone=0 (not 1)" in p for p in self.problems(no_user)), self.problems(no_user))
+
+    def test_r94_controller_must_run_as_uid_1000(self):
+        """R94 #2: a6 refuses any new run whose controller is not uid 1000 with the restricted type -- never root."""
+        # silent root: the controller's actual euid is 0
+        root = serial(self.secs).replace(" settypeid=ctl euid=1000", " settypeid=ctl euid=0", 1)
+        self.assertTrue(any("SPAWN controller not uid 1000" in p for p in self.problems(root)), self.problems(root))
+        # the credentials the runner set are root
+        cred = serial(self.secs).replace("cred_uid=1000 cred_gid=1000", "cred_uid=0 cred_gid=0", 1)
+        self.assertTrue(any("SPAWN controller not uid 1000" in p for p in self.problems(cred)), self.problems(cred))
+        # the restricted type was not set
+        notype = serial(self.secs).replace(" settypeid=ctl euid=1000", " settypeid=none euid=1000", 1)
+        self.assertTrue(any("SPAWN controller not uid 1000" in p for p in self.problems(notype)), self.problems(notype))
 
     def test_d1_replay_must_be_c7s(self):
         s = dict(self.secs)

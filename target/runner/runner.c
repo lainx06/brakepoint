@@ -80,13 +80,19 @@ extern char **environ;
 static uid_t ctl_uid = (uid_t)-1;
 static gid_t ctl_gid = (gid_t)-1;
 
+static int ctl_lookup_errno;   /* R94 #2: errno from getpwnam when the dedicated user is not resolvable (diagnostic) */
+
 static void lookup_ctl_user(void)
 {
-    struct passwd *pw = getpwnam(LAB_CTL_USER);
+    struct passwd *pw;
 
+    errno = 0;
+    pw = getpwnam(LAB_CTL_USER);
     if (pw != NULL) {
         ctl_uid = pw->pw_uid;
         ctl_gid = pw->pw_gid;
+    } else {
+        ctl_lookup_errno = errno;   /* 0 = the user simply was not found; otherwise the read failed */
     }
 }
 
@@ -102,6 +108,28 @@ static void load_secpol(void)
     if (lib != NULL) {
         p_settypeid = (__typeof__(p_settypeid))dlsym(lib, "secpol_posix_spawnattr_settypeid");
     }
+}
+
+/* R94 #2: the actual effective uid of `pid`, read from /proc (DCMD_PROC_INFO). (uid_t)-1 if it cannot be read. The
+ * runner records this on the SPAWN line so a6/lab_test can confirm POSIX_SPAWN_SETCRED took effect, not just that it
+ * was requested. */
+static uid_t read_euid(pid_t pid)
+{
+    char path[64];
+    procfs_info info;
+    int fd;
+    uid_t euid = (uid_t)-1;
+
+    snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
+    fd = open(path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) {
+        return euid;
+    }
+    if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK) {
+        euid = info.euid;
+    }
+    close(fd);
+    return euid;
 }
 
 static uint64_t mono_ns(void)
@@ -283,7 +311,15 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
         flags |= POSIX_SPAWN_SETPGROUP;
         posix_spawnattr_setpgroup(&at, 0);   /* a new group whose id is the child's pid (posix_spawn docs) */
     }
-    if (restricted && ctl_uid != (uid_t)-1) {
+    if (restricted) {
+        /* R94 #2: fail closed. A restricted child MUST run under the dedicated user; if it was not found
+         * (getpwnam failed), refuse to spawn rather than fall back to root. The caller reports INCONCLUSIVE. */
+        if (ctl_uid == (uid_t)-1) {
+            posix_spawn_file_actions_destroy(&fa);
+            posix_spawnattr_destroy(&at);
+            errno = ENOENT;
+            return -2;   /* the dedicated user is not resolvable: never run the controller as root */
+        }
         flags |= POSIX_SPAWN_SETCRED;        /* R86: the controller runs as a dedicated non-root user */
         posix_spawnattr_setcred(&at, ctl_uid, ctl_gid);
     }
@@ -547,10 +583,20 @@ int main(int argc, char **argv)
     if (is_f4) {
         run_unapproved(simd);   /* F4 window 0 (Q6): no writer is held yet -> every DENIED has writer_held=0 */
     }
-    if (start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1, 1, LAB_CTL_TYPE) != 0) {   /* restricted (R86) */
-        fprintf(stderr, "runner: cannot start the controller: %s\n", strerror(errno));
-        rc = 1;
-        goto stop;
+    {
+        int sc = start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1, 1, LAB_CTL_TYPE);   /* restricted (R86) */
+
+        if (sc == -2) {   /* R94 #2: the dedicated user is not resolvable -- fail closed, never spawn as root */
+            fprintf(stderr, "runner: controller credentials could not be set: getpwnam(%s) failed (errno=%d %s); not "
+                            "spawning\n", LAB_CTL_USER, ctl_lookup_errno, strerror(ctl_lookup_errno));
+            rc = 6;
+            goto stop;
+        }
+        if (sc != 0) {
+            fprintf(stderr, "runner: cannot start the controller: %s\n", strerror(errno));
+            rc = 1;
+            goto stop;
+        }
     }
     close(cout_fd);
     spawn_tick = tick_now(motor_fd);
@@ -668,7 +714,10 @@ report:
     if (ctl_pid > 0) {
         printf("SPAWN simd_pid=%d controller_pid=%d controller_pgid=%d", (int)simd_pid, (int)ctl_pid, (int)ctl_pid);
         print_tick("controller_tick", spawn_tick);
-        printf("\n");
+        /* R94 #2: the credentials the runner set for the controller, and its actual euid read back from /proc, so the
+         * checker and lab_test can confirm it runs under the dedicated user (never root). */
+        printf(" cred_uid=%d cred_gid=%d settypeid=%s euid=%d\n", (int)ctl_uid, (int)ctl_gid, LAB_CTL_TYPE,
+               (int)read_euid(ctl_pid));
     }
     if (fault != NULL && arm_result != -1) {
         printf("ARM fault=%s at_tick=%llu pgid=%d result=%s\n", fault, at_tick, (int)ctl_pid, errno_name(arm_result));

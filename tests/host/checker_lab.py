@@ -86,8 +86,8 @@ def runner(label, fixture_path, controller, fault=None, at=None, pgid=1234, pid=
     lines = ["RUN scenario=%s scenario_sha256=%s controller=%s controller_sha256=%s simd_sha256=%s fault=%s at_tick=%s "
              "args=%d" % (os.path.basename(fixture_path), scenario_sha, controller, bin_sha(controller),
                           bin_sha("simd"), fault or "none", at if at is not None else "none", args),
-             "SPAWN simd_pid=9 controller_pid=%d controller_pgid=%d controller_tick=3" % (pgid if pid is None else pid,
-                                                                                         pgid)]
+             "SPAWN simd_pid=9 controller_pid=%d controller_pgid=%d controller_tick=3 cred_uid=1000 cred_gid=1000 "
+             "settypeid=ctl euid=1000" % (pgid if pid is None else pid, pgid)]   # R94 #2
     if fault:
         lines.append("ARM fault=%s at_tick=%d pgid=%d result=OK" % (fault, at, pgid))
     lines.append("EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 "

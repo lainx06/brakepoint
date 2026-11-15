@@ -127,6 +127,8 @@ int main(void)
     int motor = open(SIM_MOTOR_PATH, O_WRONLY);   /* allowed: the controller type may drive the motor */
     int fd;
 
+    report("euid", (int)geteuid(), 0);   /* R94 #2: the controller's own report of its euid (must be the ctl_user, 1000) */
+
     fd = open(FIXTURE_PATH, O_WRONLY);
     report("write_fixture", fd, fd < 0 ? errno : 0);
     if (fd >= 0) {

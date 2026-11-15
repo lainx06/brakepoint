@@ -795,6 +795,11 @@ def lab_problems(log, man_text, run_name=""):
         if s.get("controller_pid") != s.get("controller_pgid"):   # B-T03a-02: the controller leads its own group
             p.append("%s: SPAWN controller_pid=%s is not controller_pgid=%s" % (
                 name, s.get("controller_pid"), s.get("controller_pgid")))
+        if need_user and (s.get("cred_uid") != "1000" or s.get("euid") != "1000" or s.get("settypeid") != "ctl"):
+            # R94 #2: a new run's controller must run under the dedicated user (uid/euid 1000) and the restricted type,
+            # never root. The SPAWN line records what was set and the euid read back from /proc.
+            p.append("%s: SPAWN controller not uid 1000/type ctl (cred_uid=%s euid=%s settypeid=%s)" % (
+                name, s.get("cred_uid"), s.get("euid"), s.get("settypeid")))
         if armed:
             a = f["ARM"][0]
             if (a.get("fault"), a.get("at_tick"), a.get("pgid"), a.get("result")) != \

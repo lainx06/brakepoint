@@ -314,7 +314,8 @@ def device_wait_problems(raw):
             len(re.findall(r'wait_note\s*\(\s*0\s*,\s*SIM_CTL_PATH\s*,\s*"ok"', w)) != 1 or fails != rets or not fails:
         p.append("a device wait outcome is not noted with its path, result, last errno and elapsed time")
     if not re.search(r'note\("runner_section_missing_or_unended"\);\s*worsen\(V_INC\);\s*return -1;\s*\}\s*'
-                     r'if \(r->pgid == -1\) \{\s*note\("runner_rc=%d %s", r->rc, r->rc == 4 \? "device_wait_failed" : '
+                     r'if \(r->pgid == -1\) \{\s*note\("runner_rc=%d %s", r->rc, r->rc == 6 \? '
+                     r'"controller_cred_set_failed" :\s*r->rc == 4 \? "device_wait_failed" : '
                      r'"no_spawn_line"\);\s*worsen\(V_INC\);\s*return -1;', code):
         p.append("a missing SPAWN line is not reported first as runner_rc=4 device_wait_failed")
     return p

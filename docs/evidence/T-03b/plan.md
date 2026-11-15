@@ -111,6 +111,32 @@ generated record with exactly `allow default__unapproved default:sim_motor { wri
 lab-policy.txt comments and isolation.md state the base-`default`/derived-type reality and that any controller may
 fork (R87 ends its children). Then the five Sequencing-4 runs, each with a pre-run record, committed.
 
+The acceptance run (`lab-20261115T170509Z`) was 14/15: C9 PASS (F4 EPERM in both windows), A7 rows unchanged, I2 PASS,
+but **I1 INCONCLUSIVE**. Finding: `getpwnam("ctl_user")` failed in the guest, so the runner never set the dedicated
+user's credentials and the controller ran as **root** in every row (the generated `default` type has no `setuid`
+ability, so `setcred` was never attempted in pass 1 either). Running as root, the boundary_probe's `signal_runner`
+killed the runner; the lab gave **INCONCLUSIVE, never PASS** -- the fail-closed design working. The uid-based
+isolation (R86) was therefore not in force; F4 (policy/type) and containment (group) were.
+
+## Lead ruling R94 (recorded verbatim; the root-as-controller finding accepted, Option (a))
+> Stop accepted; the INCONCLUSIVE on I1 is the fail-closed design working, and the finding is important. Option (a).
+> Lead rulings R94, record verbatim in plan.md (and the finding in the report: running as root, the probe killed the
+> runner; the lab gave INCONCLUSIVE, never PASS):
+> 1. Make getpwnam("ctl_user") resolve in the guest: find how the image deploys passwd/group (read the SDP's
+>    mkqnximage scripts and the built image), fix the image build, host-test what can be tested.
+> 2. Fail closed: if the runner cannot set the dedicated user's credentials (getpwnam or setcred fails), it refuses to
+>    spawn the controller and the row is INCONCLUSIVE with that reason; never a fallback to root. The SPAWN line records
+>    the uid, gid and type it set (and the controller's own report confirms its euid). lab_test and a6 refuse any new
+>    (non-legacy) run whose controller is not uid 1000 with type default__ctl. Host tests red then green, including a
+>    red for the silent-root case.
+> 3. sshd: if the lab does not need it, disable it in the lab image; otherwise pass 1 must record its rules. Say which.
+> 4. Then one new pass-1 run (same command as before, SDP environment sourced, pre-run record), commit it, and write
+>    an audit delta in policy-audit.md: every rule that changed from the first pass, especially the user-switching
+>    ability for default, each justified. Stop for the lead's review before Part 2 or any enforcing run.
+> No push.
+
+**R94 applied (this session):** see below as each item lands.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

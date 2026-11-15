@@ -234,6 +234,7 @@ struct run {
     long pgid;
     long simd_rc;
     int group_gone, user_gone, timeout;
+    long cred_uid, euid;        /* R94 #2: the uid the runner set, and the controller's actual euid from /proc */
     long stopped_tick;          /* -1 = none */
     char controller[24];        /* EXIT controller=... */
     char ctl_sha[65], simd_sha[65], scen_sha[65];
@@ -298,6 +299,8 @@ static int read_runner(const char *label, struct run *r)
             kv_get(l, "scenario_sha256", r->scen_sha, sizeof r->scen_sha);
         } else if (strncmp(l, "SPAWN ", 6) == 0) {
             r->pgid = kv_long(l, "controller_pgid");
+            r->cred_uid = kv_long(l, "cred_uid");   /* R94 #2 */
+            r->euid = kv_long(l, "euid");
         } else if (strncmp(l, "EXIT ", 5) == 0) {
             r->simd_rc = kv_long(l, "simd_rc");
             r->group_gone = kv_long(l, "group_gone") == 1;
@@ -379,7 +382,15 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         return -1;
     }
     if (r->pgid == -1) {   /* R56: no SPAWN line, so no controller ran (the runner's stderr line says why) */
-        note("runner_rc=%d %s", r->rc, r->rc == 4 ? "device_wait_failed" : "no_spawn_line");
+        note("runner_rc=%d %s", r->rc, r->rc == 6 ? "controller_cred_set_failed" :
+             r->rc == 4 ? "device_wait_failed" : "no_spawn_line");
+        worsen(V_INC);
+        return -1;
+    }
+    /* R94 #2: the controller must run under the dedicated user (uid 1000); if the runner could not set it, or it is
+     * not actually running as uid 1000, the row is INCONCLUSIVE -- never trusted as if isolated. */
+    if (r->cred_uid != 1000 || r->euid != 1000) {
+        note("controller_not_uid_1000 cred_uid=%ld euid=%ld", r->cred_uid, r->euid);
         worsen(V_INC);
         return -1;
     }

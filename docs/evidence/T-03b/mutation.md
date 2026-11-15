@@ -18,7 +18,7 @@ run is one owner-approved command, outside the sandbox, PC left idle (R50 Q15, R
 | Mutant | File | Change | Named FAIL (calibration) | Why it FAILs |
 |---|---|---|---|---|
 | m22 | `target/sim/simd.c` | the F4 policy check in `motor_open` is skipped (`if (0 && ...)`) | **C9** | the unapproved_client's write-open is no longer refused by the policy: no `DENIED result=EPERM` is recorded in either window (it reaches the single-writer rule instead), so C9's "EPERM in both windows" breaks |
-| m23 | `target/runner/runner.c` | the controller is not downgraded: no `POSIX_SPAWN_SETCRED`, so it keeps root | **I1** | the boundary_probe runs as root and root bypasses the file-ownership isolation, so its forbidden writes/signals succeed; I1's "every R86 action refused" breaks |
+| m23 | `target/runner/runner.c` | the controller is not downgraded: no `POSIX_SPAWN_SETCRED`, so it keeps root (the silent-root case) | **I1 INCONCLUSIVE** (R94 #2) | the controller's euid is 0, so lab_test and a6 refuse the row `controller_not_uid_1000` (fail-closed) before trusting it -- never PASS. Every restricted row is caught the same way; I1 is the named one |
 | m24 | `target/runner/runner.c` | group-only cleanup: the user-wide reap counts but no longer kills, only the original group (killpg) was ended | **I2** | the forking_controller's child left the process group, so it survives and `reap_user` still finds it; `user_gone` is 0 and I2's "no process of the controller's user left" breaks |
 
 Rule (card A4): each mutant must make its named row FAIL in its own run; C1-C8, L1-L3 and D1 stay as in the unmutated
