@@ -117,18 +117,26 @@ static uid_t read_euid(pid_t pid)
 {
     char path[64];
     procfs_info info;
-    int fd;
     uid_t euid = (uid_t)-1;
 
     snprintf(path, sizeof path, "/proc/%d/as", (int)pid);
-    fd = open(path, O_RDONLY | O_CLOEXEC);
-    if (fd < 0) {
-        return euid;
+    /* Just after posix_spawn the child's /proc entry can lag a moment, so retry briefly (up to ~100 ms). The child is
+     * long-lived (it idles or drives), so this races only its appearance, not its exit. */
+    for (int tries = 0; tries < 100 && euid == (uid_t)-1; tries++) {
+        int fd = open(path, O_RDONLY | O_CLOEXEC);
+
+        if (fd >= 0) {
+            if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK) {
+                euid = info.euid;
+            }
+            close(fd);
+        }
+        if (euid == (uid_t)-1) {
+            struct timespec ts = { 0, 1000000L };   /* 1 ms */
+
+            nanosleep(&ts, NULL);
+        }
     }
-    if (devctl(fd, DCMD_PROC_INFO, &info, sizeof info, NULL) == EOK) {
-        euid = info.euid;
-    }
-    close(fd);
     return euid;
 }
 

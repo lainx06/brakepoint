@@ -106,10 +106,11 @@ case "$PROFILE" in
             # user's passwd deployment and the /etc resolution). Its own section so the parser keeps it apart.
             echo "=== CRASHLAB BEGIN passwd_diag"
             ls -l /etc /etc/passwd /data/var/etc/passwd 2>&1
-            echo "--- grep ctl_user /etc/passwd ---";           grep ctl_user /etc/passwd 2>&1
-            echo "--- grep ctl_user /data/var/etc/passwd ---";  grep ctl_user /data/var/etc/passwd 2>&1
-            echo "--- id ctl_user ---";                          id ctl_user 2>&1
-            echo "--- mount ---";                                mount 2>&1
+            # print only name:uid:gid (not the home-dir field, which a5 would read as an absolute path)
+            echo "--- ctl_user in /etc/passwd ---";          awk -F: '/^ctl_user:/{print $1 ":" $3 ":" $4}' /etc/passwd 2>&1
+            echo "--- ctl_user in /data/var/etc/passwd ---"; awk -F: '/^ctl_user:/{print $1 ":" $3 ":" $4}' /data/var/etc/passwd 2>&1
+            echo "--- id ctl_user ---";                       id ctl_user 2>&1
+            echo "--- mount ---";                             mount 2>&1
             echo "=== CRASHLAB END passwd_diag rc=0"
         fi
         echo "=== CRASHLAB BEGIN lab_test"
