@@ -32,6 +32,7 @@
  * signals a process group), DCMD_PROC_INFO (a process's effective uid, for the user-wide cleanup).
  */
 #include <dirent.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -86,6 +87,20 @@ static void lookup_ctl_user(void)
     if (pw != NULL) {
         ctl_uid = pw->pw_uid;
         ctl_gid = pw->pw_gid;
+    }
+}
+
+/* R86: secpol_posix_spawnattr_settypeid() is reached through dlopen (like simd and fc_secpol), so the Makefile needs
+ * no link flag and a build without libsecpol still links. It is NULL in an image with no libsecpol; start_child then
+ * spawns the controller with no type restriction (the plain path), as it does without a dedicated user. */
+static __typeof__(&secpol_posix_spawnattr_settypeid) p_settypeid;
+
+static void load_secpol(void)
+{
+    void *lib = dlopen("libsecpol.so.1", RTLD_NOW);
+
+    if (lib != NULL) {
+        p_settypeid = (__typeof__(p_settypeid))dlsym(lib, "secpol_posix_spawnattr_settypeid");
     }
 }
 
@@ -275,10 +290,10 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     posix_spawnattr_setschedpolicy(&at, SCHED_RR);
     posix_spawnattr_setschedparam(&at, &sp);
     posix_spawnattr_setflags(&at, flags);
-    if (restricted && type != NULL) {
+    if (restricted && type != NULL && p_settypeid != NULL) {
         /* R86: a restricted security type. Called after setflags so its POSIX_SPAWN_SETTYPEID is not lost; it does
-         * nothing when no policy is in force (secpol.h). */
-        secpol_posix_spawnattr_settypeid(NULL, &at, type, 0);
+         * nothing when no policy is in force (secpol.h). p_settypeid is NULL in an image with no libsecpol. */
+        p_settypeid(NULL, &at, type, 0);
     }
     r = posix_spawn(pid, path, &fa, &at, argv, environ);
     posix_spawn_file_actions_destroy(&fa);
@@ -459,6 +474,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "runner: cannot create the output files in %s: %s\n", out, strerror(errno));
         return 1;
     }
+    load_secpol();       /* R86: dlopen libsecpol for settypeid; NULL in an image without it */
     lookup_ctl_user();   /* R86: the controller's dedicated user, if the image has one */
     {
         char *sargv[] = { (char *)simd, "--scenario", (char *)scen, "--label", (char *)label, NULL };
