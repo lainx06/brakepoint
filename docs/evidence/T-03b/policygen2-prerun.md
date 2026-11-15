@@ -29,3 +29,10 @@ skipped (R92 #1).
   `17037bb75278170b1be9e3911107c505327cbc1e67f29a18c289b377844d5e35` (unchanged from the R93 policy commit).
 - locks: `card=T-03b`, `accel=tcg`. qcc SDP 8.0 / gcc 12.2.0; qemu 8.2.2. Free disk ~932 GB, free memory ~17 GB (one
   QEMU, 1 GB).
+
+## Run 2 (after the run-1 fix)
+
+Run 1 was diagnostic-only (euid=-1 from read_euid racing the spawn, not a root controller; getpwnam works). Fixed in
+commit `a4f7098` (read_euid retries for the /proc entry; the diagnostic prints only name:uid:gid). Run 2 is the same
+command, built from the run-2 commit, and should show the controllers at `euid=1000` -> the generation run. Stop after
+run 2 whatever its result (R95 #2), with the diagnostics, the fix, and (if generated) the audit delta.
