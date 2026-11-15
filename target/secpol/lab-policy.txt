@@ -1,0 +1,35 @@
+# T-03b lab security policy (F4 and controller isolation), for the `lab` profile image (--secpol=secure).
+#
+# Built in two passes, exactly as T-01's policy was (docs/evidence/T-01/features.md, the secpol row; the T-01 file is
+# target/secpol/policy.txt):
+#
+#   Pass 1 (--secpol=open): mkqnximage builds the lab image in open mode and the guest's secpolgenerate RECORDS every
+#     permission the lab's processes actually used -- simd, the runner, lab_test, the reference controller, and (in the
+#     C9/I1/I2 rows) the three deliberate test programs -- into the `secpol_generated_policy` section of that run's
+#     serial.log. That generated record becomes Part 2 below. The command is given to the lead at the Milestone-2 stop
+#     (one run, idle PC, as in T-01); the pass-1 run is committed under docs/evidence/T-03b/runs/.
+#
+#   Pass 2 (--secpol=secure): Part 2 is pasted in UNCHANGED except for ONE removed rule -- the `unapproved_t` type's
+#     `sim_motor:write` permission on simd_t. In enforcing mode that makes the unapproved_client's open of
+#     /dev/sim/motor for writing refused with EPERM by simd's secpol_check_permission() call (F4, R85), while the
+#     controller under test (type ctl_t) and simd itself keep working. Nothing else is hand-edited. The removed rule is
+#     marked where it was, as T-01 marked fc_rogue_t's removed fc_guard write.
+#
+# Type derivation (QNX secpol.h): the runner spawns its children with secpol_posix_spawnattr_settypeid() passing a
+# derive TAG, not a final type name -- "ctl" for the controller under test, "unapproved" for the unapproved_client.
+# The child's type is derived from the runner's own type via a `derive_type <runner_type> ctl ctl_t;` (and
+# `... unapproved unapproved_t;`) rule, which pass 1 generates into Part 2 together with the runner's settypeid
+# abilities. simd keeps its own type (simd_t); secpol_check_permission() guards the motor with that type via
+# secpol_type_id().
+
+# ---- Part 1: project declarations ----
+class sim_motor { write };   # F4: the ability to drive the motor (open /dev/sim/motor for writing)
+type default;                # referenced by part 2 (allow_link default); the language page says it must be declared
+type simd_t;                 # simd: attaches /dev/sim/motor and is the type secpol_check_permission() guards it with
+type ctl_t;                  # the controller under test; derived from the runner via settypeid tag "ctl" (R86)
+type unapproved_t;           # the unapproved_client; derived from the runner via settypeid tag "unapproved" (R85, F4)
+
+# ---- Part 2: secpolgenerate record from pass 1 (one rule removed: unapproved_t's sim_motor:write on simd_t) ----
+# Filled from the open-mode (pass 1) run on QNX and committed with docs/evidence/T-03b/runs/secpol-<UTC>/ (or the lab
+# open-mode run named at the stop). Until then this file holds Part 1 only, so the enforcing-mode image is NOT built
+# from it yet -- the diff shown to the lead is Part 1 plus this plan for Part 2.

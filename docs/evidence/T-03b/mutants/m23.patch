@@ -1,0 +1,19 @@
+m23: the controller under test keeps root -- no POSIX_SPAWN_SETCRED (T-03b lab mutant, calibration for I1)
+Applied by `make lab MUTANT=m23` to a copy of a clean target/ in build/mutants/m23 (R16).
+
+With the uid downgrade removed, the controller runs as root. The boundary_probe (row I1) can then write the root-owned
+fixtures, out/ and record files and signal the other processes, because root bypasses the file-ownership isolation. I1
+asserts that every R86 action is refused, so I1 FAILs. The security type is still set (settypeid is separate), so C9's
+policy refusal is unaffected; the reference rows do not attempt the forbidden actions, so their motion is unchanged.
+
+--- a/target/runner/runner.c
++++ b/target/runner/runner.c
+@@ -268,7 +268,7 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
+         flags |= POSIX_SPAWN_SETPGROUP;
+         posix_spawnattr_setpgroup(&at, 0);   /* a new group whose id is the child's pid (posix_spawn docs) */
+     }
+-    if (restricted && ctl_uid != (uid_t)-1) {
++    if (0 && restricted && ctl_uid != (uid_t)-1) {   /* m23: the controller keeps root -- no POSIX_SPAWN_SETCRED */
+         flags |= POSIX_SPAWN_SETCRED;        /* R86: the controller runs as a dedicated non-root user */
+         posix_spawnattr_setcred(&at, ctl_uid, ctl_gid);
+     }

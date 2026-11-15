@@ -213,7 +213,7 @@ class TestBlobs(RepoCase):
 
     def test_clean_tree(self):
         k = kv(self.tree())
-        self.assertEqual((k["src_blob_files"], k["src_blob_mismatches"]), ("6", "0"))
+        self.assertEqual((k["src_blob_files"], k["src_blob_mismatches"]), ("7", "0"))   # T-03b: + target/secpol/lab-policy.txt
 
     def test_kinds_of_mismatch(self):
         self.r.append("target/hello/hello.c", "/* edit */\n")
@@ -265,7 +265,7 @@ class TestMakeTarget(RepoCase):
         self.assertEqual(rc, 0, out)
         k = kv(self.r.stamp())
         self.assertEqual((k["mutant"], k["git_modified_tracked_files"], k["src_blob_files"], k["src_blob_mismatches"],
-                          k["mutant_patch_blob"]), ("none", "0", "6", "0", "none"))
+                          k["mutant_patch_blob"]), ("none", "0", "7", "0", "none"))   # T-03b: + target/secpol/lab-policy.txt
         self.assertIn("src_blob ", self.r.stamp())
 
     def test_codex_e02_git_work_tree_is_refused(self):

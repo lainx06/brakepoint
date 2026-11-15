@@ -116,6 +116,16 @@ case "$PROFILE" in
             od -An -tx1 -v "$f"
             echo "=== CRASHLAB KDUMP END $n"
         done
+        # T-03b (R85): in open mode (SECPOL_MODE=open) the lab enforces no policy but records the rules its processes
+        # needed; dump them, as the secpol profile does, so the enforcing-mode lab policy can be built (pass 1).
+        if [ -e /dev/secpolgenerate/policy ]; then
+            echo "=== CRASHLAB BEGIN secpol_generated_policy"
+            cat /dev/secpolgenerate/policy
+            echo "=== CRASHLAB END secpol_generated_policy rc=$?"
+            echo "=== CRASHLAB BEGIN secpol_generated_errors"
+            cat /dev/secpolgenerate/errors
+            echo "=== CRASHLAB END secpol_generated_errors rc=$?"
+        fi
         ;;
     *)
         echo "autorun: profile '$PROFILE' has no programs yet"

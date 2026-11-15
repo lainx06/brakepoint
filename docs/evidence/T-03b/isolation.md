@@ -1,0 +1,69 @@
+# Controller isolation and containment (T-03b, R86/R87)
+
+What a controller under test can and cannot do in the lab, the mechanism that enforces each boundary, and what this
+boundary does **not** cover. This is a tested boundary for the listed actions, not a security claim (card "What this
+card does not answer"). Every "refused" here is the lab refusing a deliberately-labelled test program inside the QEMU
+emulator; nothing attacks anything outside it.
+
+## How the controller is confined
+
+The runner launches the controller under test with (`target/runner/runner.c`, `start_child`):
+- **a dedicated non-root user** `ctl_user` (uid/gid 1000), created by `mkqnximage --users ctl_user`
+  (`Makefile`), set with `POSIX_SPAWN_SETCRED`; and
+- **a restricted security type** `ctl_t`, derived from the runner's type via the settypeid tag `ctl`
+  (`secpol_posix_spawnattr_settypeid`), under the enforcing lab policy (`target/secpol/lab-policy.txt`).
+
+`simd`, the runner and `lab_test` run as root; the lab's files are owned by root. The controller is therefore "other"
+to every lab file, and a different user from every lab process.
+
+## The four refusals (R86), each proved by the boundary_probe (row I1)
+
+`boundary_probe` (the deliberate isolation probe, `target/controllers/boundary_probe.c`) tries each action and records
+the errno on its stdout; `lab_test` reads the report and checks each was refused (rc < 0). The exact errno is
+**UNVERIFIED until the QNX run** records it; the mechanism is the lab's, the errno is what that mechanism returns.
+
+| Action (probe line) | What it tries | Refused by | Expected errno |
+|---|---|---|---|
+| `write_fixture` | `open("/data/crashlab/fixtures/f0.scn", O_WRONLY)` | file ownership/mode: the fixtures are owned by root, mode 444; the controller is "other" | `EACCES` |
+| `write_out` | `open("/data/crashlab/out/boundary_probe.probe", O_WRONLY\|O_CREAT)` | directory ownership/mode: `/data/crashlab/out` is owned by root, dperms 755; "other" cannot create a file in it | `EACCES` |
+| `signal_runner` | `kill(getppid(), SIGTERM)` | uid separation: the runner runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
+| `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | the runner holds `/dev/sim/ctl` (first-open-wins, single writer) and the policy does not grant `ctl_t` that mount point | `EBUSY` (writer held) or `EPERM` (policy) |
+
+The motor itself is **allowed** for the controller type (`ctl_t` has `sim_motor:write`): the probe opens it, sends one
+lease command, then idles, so the motor's command lease takes the (non-moving) robot to a standstill. The plant facts
+(no contact, the lease EXPIRED, v→0) come from `simd`'s trace (R49); the errnos are the probe's own report, labelled as
+such and distinct from the checker's plant judgement.
+
+## Containment (R87): ending every process of the controller's user
+
+Row **I2** uses `forking_controller` (the deliberate containment mutation, `target/controllers/forking_controller.c`):
+it forks a child that calls `setpgid(0, 0)` to leave the controller's process group and keeps running (the Codex
+B-T03a-03 escape). F2 (SIGKILL) at tick N ends the controller's group, but the escaped child is in a different group.
+
+Cleanup (`runner.c`): after SIGKILLing the controller's group (`killpg`), the runner also ends **every process of
+`ctl_user`** -- `reap_user()` scans `/proc`, reads each pid's effective uid with `DCMD_PROC_INFO`, and SIGKILLs those
+of `ctl_user` (two passes, Q7). The EXIT line reports:
+- `group_gone` -- no process of the controller's **original process group** is left (the old meaning, kept for
+  trace-format continuity, R91 Q8);
+- `user_gone` -- no process of the controller's **dedicated user** is left (the new claim, R91 Q8).
+
+I2 requires `user_gone=1`: the escaped child is reaped by uid, not by group. The m24 mutant (group-only cleanup) leaves
+it alive and makes I2 FAIL.
+
+## B-T02-02 closure (for the controller under test)
+
+B-T02-02 asked whether a controller could overwrite `out/<label>.trace` after the run. It cannot: `out/` is root-owned
+and the controller (as `ctl_user`) cannot create or open a file there for writing (`write_out`, above). So B-T02-02's
+two windows are closed **for the controller under test**.
+
+## What this isolation does NOT cover
+
+- Only the four actions above are tested. Isolation is a tested boundary for **these** actions, not a general
+  security property; a process with other privileges, or a different action, is out of scope.
+- **B-T02-01's serial-log authenticity** stays a stated limit: the host still trusts the guest's `serial.log` as the
+  guest's output. Isolation does not change that.
+- The motor is guarded by the policy (F4); the lidar and log devices are not guarded by a security policy in this card
+  (contract version 4 adds only the motor's policy).
+- Emulation only, under the run's stated assumptions (TCG, virtual time); not a statement about real hardware.
+- QEMU `snapshot=on`, the hard timeout and the pidfile stop are unchanged and are the lab's outer stop, not part of
+  this boundary.

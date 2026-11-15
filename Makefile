@@ -39,11 +39,12 @@ PROFILE   ?= none
 # against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
 # commits. T-03a (card scope 7): the lab mutants m16-m21, each docs/evidence/T-03a/mutants/mN.patch against simd's
 # sources or the runner. `make sim` takes m1-m15; `make lab` takes m1 (R35: the lab notices a broken lease) and m16-m21.
-MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21
+MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24
 SIM_MUTANTS := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
-LAB_MUTANTS := m1 m16 m17 m18 m19 m20 m21
+LAB_MUTANTS := m1 m16 m17 m18 m19 m20 m21 m22 m23 m24
 T03A_MUTANTS := m16 m17 m18 m19 m20 m21
-mutant_patch  = docs/evidence/$(if $(filter $(T03A_MUTANTS),$(1)),T-03a,T-02)/mutants/$(1).patch
+T03B_MUTANTS := m22 m23 m24   # T-03b calibration: m22 policy-skip (C9), m23 controller-as-root (I1), m24 group-only cleanup (I2)
+mutant_patch  = docs/evidence/$(if $(filter $(T03B_MUTANTS),$(1)),T-03b,$(if $(filter $(T03A_MUTANTS),$(1)),T-03a,T-02))/mutants/$(1).patch
 MUTANT    ?=
 # R24 (replaces R2's KVM): KVM is not available on this machine, so every run uses TCG.
 # Not overridable from the command line; host/qemu-run.sh also checks the lock file locks/accel.
@@ -68,14 +69,26 @@ PATHMAP_RECORD := -ffile-prefix-map=<repo>=.
 SECPOL_MODE := secure
 ifeq ($(PROFILE),secpol)
   SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
+else ifeq ($(PROFILE),lab)
+  # T-03b (R85/R86): the lab image enforces the F4/isolation policy (target/secpol/lab-policy.txt). Pass 1 generates
+  # the record -- `make lab SECPOL_MODE=open` -- and the default secure mode builds the enforcing image from it.
+  SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
 else
   SECPOL_ARGS := --secpol=no --policy=none
+endif
+# T-03b (R86): the lab's controller under test runs as a dedicated non-root user (uid 1000). mkqnximage --users makes
+# it (its passwd/group/shadow entry and a data home dir); the runner's getpwnam("ctl_user") resolves it, then spawns
+# the controller with POSIX_SPAWN_SETCRED to that uid/gid so it cannot write the root-owned fixtures, out/ or records.
+ifeq ($(PROFILE),lab)
+  LAB_USER_ARGS := --users ctl_user
+else
+  LAB_USER_ARGS :=
 endif
 # T-03a: the lab's runner and controllers (target/runner/, target/controllers/)
 GROUPS    += runner controllers
 
 MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
-                   $(SECPOL_ARGS)
+                   $(SECPOL_ARGS) $(LAB_USER_ARGS)
 
 RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 
@@ -214,6 +227,10 @@ image: require-qnx git-guard
 	if [ "$(PROFILE)" = secpol ]; then
 	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
 	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
+	elif [ "$(PROFILE)" = lab ]; then
+	  # T-03b (R85): the lab's own F4/isolation policy, staged as stage/policy.txt (mkqnximage --policy expects that path)
+	  [ -s target/secpol/lab-policy.txt ] || { echo "missing target/secpol/lab-policy.txt"; exit 1; }
+	  cp -p target/secpol/lab-policy.txt $(STAGE)/policy.txt
 	fi
 	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
 	  # T-02, T-03a: the fixtures sim_test, lab_test and simd read, as plain files (no subfolders)
@@ -273,6 +290,7 @@ image: require-qnx git-guard
 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
 	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
 	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
+	if [ "$(PROFILE)" = lab ]; then staged="$$staged stage/policy.txt=target/secpol/lab-policy.txt"; fi
 	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
 	fi

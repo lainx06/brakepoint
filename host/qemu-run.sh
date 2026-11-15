@@ -194,7 +194,7 @@ case "$suite" in
   secpol)        want=secpol ;;
   qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
                  want=$profile ;;   # interactive `make qemu` boots whatever was deployed
-  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m21 trace secpol; qemu interactive)" ;;
+  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m24 trace secpol; qemu interactive)" ;;
 esac
 [ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
 [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"
@@ -205,8 +205,8 @@ mutant=$(sed -n 's/^mutant=//p' "$MANIFEST")
 case "$suite" in
   sim-m[1-9]|sim-m1[0-5]) want_mutant=${suite#sim-} ;;   # T-02 scope 8: m1-m10, m11-m13 (R32 Q10), m14 (R36), m15 (R39)
   sim-*)                  die "unknown mutant suite $suite (m1..m15)" ;;
-  lab-m1|lab-m1[6-9]|lab-m2[01]) want_mutant=${suite#lab-} ;;   # T-03a: m1 (R35) and the lab mutants m16-m21
-  lab-*)                  die "unknown mutant suite $suite (m1, m16..m21)" ;;
+  lab-m1|lab-m1[6-9]|lab-m2[0-4]) want_mutant=${suite#lab-} ;;   # T-03a: m1 (R35), m16-m21; T-03b: m22-m24 (R85-R87)
+  lab-*)                  die "unknown mutant suite $suite (m1, m16..m24)" ;;
   *)                      want_mutant=none ;;
 esac
 [ "$mutant" = "$want_mutant" ] || die "suite $suite needs manifest mutant=$want_mutant, found '$mutant' (R20)"

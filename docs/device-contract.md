@@ -1,4 +1,4 @@
-# `/dev/sim/motor`, `/dev/sim/lidar`, `/dev/sim/log` and `/dev/sim/ctl` device contract (version 3, T-03a)
+# `/dev/sim/motor`, `/dev/sim/lidar`, `/dev/sim/log` and `/dev/sim/ctl` device contract (version 4, T-03b)
 
 All four devices are QNX resource managers owned by one process, `simd` (`target/sim/simd.c`), which also runs the
 simulated world on deterministic ticks (`docs/scenario-format.md`) and records the plant trace
@@ -12,6 +12,12 @@ Version 3 (T-03a) adds two devices and changes nothing in version 2's: `/dev/sim
 replies are deferred by the scenario's `log_latency_ticks` (fault F5, ruling R47), and `/dev/sim/ctl`, through which
 the runner arms faults F2 and F3, which simd delivers at the stated tick (ruling R50, amending R48). The motor and the
 lidar are exactly as in version 2.
+
+Version 4 (T-03b, R85) adds one rule to the motor and changes nothing else: an open of `/dev/sim/motor` **for writing**
+is first checked against a QNX security policy, and a client whose security type is not granted `sim_motor:write` is
+refused with `EPERM` before the single-writer rule is reached (see "Security policy (F4)" below). When no policy is in
+force (the non-secpol `sim` image), the motor behaves exactly as in version 3. The lidar, log and ctl devices are
+unchanged.
 
 Version 2 replaced T-01's version 1 (standalone `sim_motor`, 100 ms wall-clock lease). What changed: the lease counts
 ticks (R31a); status and events carry tick numbers; the status reply grew from 72 to 104 bytes and the event from 24
@@ -31,7 +37,7 @@ R10 (the 5 ms expiry check) no longer applies: the tick does the lease check.
 - No struct has padding; sizes and offsets are checked at compile time with `_Static_assert`.
 - Each struct carries its own layout version (R32 Q16): the command `version` is still `1`; the status and events
   replies have `struct_version` `2`; the lidar reading has `version` `1`; the control device's arm command has
-  `version` `1`. This document is contract version 3.
+  `version` `1`. This document is contract version 4.
 
 ## Ticks
 Simulation time is a tick count (R31a). One tick is nominally 10 ms (`SIM_TICK_NS`), driven by a `CLOCK_MONOTONIC`
@@ -126,8 +132,9 @@ and EXPIRED (R33k); in IDLE they are 0, and in DISCONNECTED they are left over f
   is not `_NTO_CHF_PRIVATE`, since controllers in other processes connect to it. T11 (writer close) and T12 (the
   writer killed with SIGKILL) are the tests that show the disconnect handling works.
 - **A stopped simd** (for example by `SIGSTOP`) handles no tick: the plant doesn't move and the lease doesn't count,
-  so simulation time stretches. The trace shows a STALL line (`docs/trace-format.md`). Whether a controller can stop
-  simd is decided in T-03b (restricted security type).
+  so simulation time stretches. The trace shows a STALL line (`docs/trace-format.md`). A controller **under test in the
+  lab** cannot stop simd: it runs as a dedicated non-root user and cannot signal simd, which runs as root (R86,
+  `docs/evidence/T-03b/isolation.md`). The contract itself does not forbid it; the lab's isolation does.
 
 ## Behaviour after EXPIRED (R6, R15)
 - EXPIRED **latches** for that connection. Every command on it is rejected with `ETIMEDOUT` (reason EXPIRED,
@@ -148,6 +155,20 @@ A `dup()`'d or `fork()`-inherited writer fd shares the writer's open (OCB). The 
 when the *last* reference closes, so a forked copy holding the fd delays it, and two processes sharing the fd share
 one `seq` space. Command expiry still stops the motor: if no command is accepted for 10 ticks, the state becomes
 EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this.
+
+## Security policy (F4, version 4)
+- When a QNX security policy is in force (the lab image is built `--secpol=secure`), an open of `/dev/sim/motor` with
+  write access (`O_WRONLY` or `O_RDWR`) is checked against the policy **before** the single-writer rule: simd calls
+  `secpol_check_permission()` for the client's security type against the motor's `sim_motor:write` permission. A client
+  whose type is not granted it is refused with **`EPERM`** — not the single-writer `EBUSY` — whether or not a writer is
+  held at the time.
+- simd records each refusal as a `DENIED` line in its own trace (tick, client pid, client type name, result; see
+  `docs/trace-format.md`) and, when the scenario declares F4, one `FAULT … F4` line. The refused client is never named
+  by the lab except by pid and type. A refused open changes no plant motion.
+- When **no** policy is in force (the non-secpol `sim` image), `secpol_check_permission()` is not consulted and the
+  motor behaves exactly as in version 3: write access is governed by the single-writer rule alone.
+- This is a tested boundary for an open from a type without the permission, not a security claim. The lidar, log and
+  ctl devices are not guarded by a security policy in version 4.
 
 ## Replay mode
 `simd --replay ACCEPT_LOG` applies a recorded accept log instead of a live writer (`docs/trace-format.md`). Its
@@ -296,8 +317,9 @@ at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
   3, `reserved` not 0, `pgid` not > 1 or simd's own group, or `at_tick` not after the current tick and before
   `ticks_total` → `EINVAL`; a second arm → `EBUSY`; `read()` → `ENOSYS`; an unknown `devctl` → `ENOTTY`; replay mode: every
   open → `EBUSY`.
-- Not protected by a security policy in contract version 3 (T-03b adds that); within it the guard is "first open
-  wins".
+- Not protected by a security policy: contract version 4 adds a policy to the motor only, not to this device. Within
+  it the guard is "first open wins", and in the lab image the restricted controller type is not granted this mount
+  point either (`docs/evidence/T-03b/isolation.md`).
 
 ## QNX 8.0 documentation relied on
 - [resmgr_attach()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html)

@@ -22,12 +22,16 @@ from scratch_repo import REPO, ScratchRepo, kv
 
 FOLDER = "docs/evidence/T-02/mutants"
 FOLDER_T03A = "docs/evidence/T-03a/mutants"
+FOLDER_T03B = "docs/evidence/T-03b/mutants"
 T03A = ["m%d" % i for i in range(16, 22)]
+T03B = ["m%d" % i for i in range(22, 25)]   # T-03b: m22 (simd.c), m23/m24 (runner.c)
 SIMD_SOURCES = {"b/target/sim/simd.c", "b/target/include/sim_core.h"}
 RUNNER_SOURCE = {"b/target/runner/runner.c"}
 
 
 def folder(m):
+    if m in T03B:
+        return FOLDER_T03B
     return FOLDER_T03A if m in T03A else FOLDER
 
 
@@ -40,12 +44,14 @@ def makefile_mutants():
 class TestMutantFiles(unittest.TestCase):
     def test_list_and_patch_files_agree(self):
         lists = makefile_mutants()
-        self.assertEqual(lists, ["m%d" % i for i in range(1, 22)])
-        found = sorted((os.path.basename(p)[:-len(".patch")] for f in (FOLDER, FOLDER_T03A)
+        self.assertEqual(lists, ["m%d" % i for i in range(1, 25)])
+        found = sorted((os.path.basename(p)[:-len(".patch")] for f in (FOLDER, FOLDER_T03A, FOLDER_T03B)
                         for p in glob.glob(os.path.join(REPO, f, "*.patch"))), key=lambda m: int(m[1:]))
         self.assertEqual(found, lists)
         self.assertEqual(sorted(os.path.basename(p)[:-len(".patch")]
                                 for p in glob.glob(os.path.join(REPO, FOLDER_T03A, "*.patch"))), sorted(T03A))
+        self.assertEqual(sorted(os.path.basename(p)[:-len(".patch")]
+                                for p in glob.glob(os.path.join(REPO, FOLDER_T03B, "*.patch"))), sorted(T03B))
 
     def test_each_patch_applies_and_touches_only_simds_sources(self):
         for m in makefile_mutants():
@@ -56,7 +62,7 @@ class TestMutantFiles(unittest.TestCase):
                 self.assertTrue(text.startswith(m + ": "), "first line names the mutant")
                 touched = re.findall(r"(?m)^\+\+\+ (\S+)", text)
                 self.assertEqual(len(touched), 1, touched)
-                allowed = SIMD_SOURCES | RUNNER_SOURCE if m in T03A else SIMD_SOURCES
+                allowed = SIMD_SOURCES | RUNNER_SOURCE if m in T03A or m in T03B else SIMD_SOURCES
                 self.assertTrue(set(touched) <= allowed, touched)
                 with tempfile.TemporaryDirectory() as d:
                     subprocess.run(["cp", "-a", os.path.join(REPO, "target"), d], check=True)
@@ -91,7 +97,7 @@ class TestMakefileReadsTheMutantFolder(unittest.TestCase):
         self.assertIn("missing or empty docs/evidence/T-02/mutants/m2.patch", out)
 
     def test_unknown_mutant_is_refused(self):
-        for m in ("m22", "m0", "m01"):   # m16 became a lab mutant in T-03a: the unknown example moves to m22
+        for m in ("m25", "m0", "m01"):   # m22-m24 became lab mutants in T-03b: the unknown example moves to m25
             with self.subTest(mutant=m):
                 rc, out = self.r.make("target", "MUTANT=" + m)
                 self.assertNotEqual(rc, 0, out)
@@ -105,7 +111,7 @@ class TestMakefileReadsTheMutantFolder(unittest.TestCase):
 
     def test_sim_and_lab_take_only_their_own_mutants(self):
         for target, m, needle in (("sim", "m16", "sim takes MUTANT=<m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15>"),
-                                  ("lab", "m2", "lab takes MUTANT=<m1 m16 m17 m18 m19 m20 m21>")):
+                                  ("lab", "m2", "lab takes MUTANT=<m1 m16 m17 m18 m19 m20 m21 m22 m23 m24>")):
             with self.subTest(target=target, mutant=m):
                 rc, out = self.r.make(target, "MUTANT=" + m)
                 self.assertNotEqual(rc, 0, out)
@@ -130,8 +136,8 @@ class TestQemuRunMutantSuites(tq.QemuRunTestCase):
                 self.assertEqual(self.s.read_kv(os.path.join(ev, "env.txt"))["mutant"], m)
 
     def test_unknown_lab_and_sim_mutant_suites_are_refused(self):
-        for suite, m, needle in (("lab-m2", "m2", "unknown mutant suite lab-m2 (m1, m16..m21)"),
-                                 ("lab-m22", "m22", "unknown mutant suite lab-m22"),
+        for suite, m, needle in (("lab-m2", "m2", "unknown mutant suite lab-m2 (m1, m16..m24)"),
+                                 ("lab-m25", "m25", "unknown mutant suite lab-m25"),
                                  ("sim-m16", "m16", "unknown mutant suite sim-m16 (m1..m15)")):
             with self.subTest(suite=suite):
                 self.s.write_manifest(profile=suite.split("-")[0], mutant=m)

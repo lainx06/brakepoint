@@ -23,6 +23,7 @@ FILES = {
     "target/image/autorun.sh": "#!/bin/sh\necho autorun\n",
     "target/image/post_start.custom": "/data/crashlab/autorun.sh\n",
     "target/secpol/policy.txt": "type x_t;\n",
+    "target/secpol/lab-policy.txt": "class sim_motor { write };\ntype ctl_t;\ntype unapproved_t;\n",   # T-03b: the lab profile's policy
     "README": "scratch repository for host tests\n",
     "locks/card": "T-02\n",
     "locks/ktrace": "none\n",   # T-05: the lab profile needs the file; the kernel-trace tests name rows in it

@@ -1,7 +1,8 @@
 """A4 support: docs/device-contract.md agrees with target/include/sim_motor.h, sim_lidar.h, sim_log.h and sim_ctl.h
 (layout, constants, enum values). Contract version 2 (T-02): the version 1 values this file checked at T-01 changed
 with the card (the lease counts ticks, the status reply is 104 bytes, events are 32 bytes, the lidar is new).
-Contract version 3 (T-03a) adds /dev/sim/log and /dev/sim/ctl and changes nothing in version 2's devices."""
+Contract version 3 (T-03a) adds /dev/sim/log and /dev/sim/ctl and changes nothing in version 2's devices.
+Contract version 4 (T-03b) adds the motor's F4 security-policy rule and changes nothing else."""
 
 import os
 import re
@@ -192,7 +193,7 @@ class TestConstantsMatchDoc(unittest.TestCase):
         self.assertEqual(define("SIM_CTL_VERSION", CTL_HEADER), "1")
         self.assertIn("`1` (`SIM_CTL_VERSION`)", d)
         self.assertIn("## Log: `/dev/sim/log`", d)
-        self.assertIn("This document is contract version 3.", d)
+        self.assertIn("This document is contract version 4.", d)
 
     def test_log_outcome_values(self):
         outcomes = enum_values("SIM_LOG_", LOG_HEADER)
