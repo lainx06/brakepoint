@@ -73,3 +73,36 @@ not a mount point; the `allow default default:sim_ctl { open }` rule above is wh
 On the lead's OK: reconcile Part 1 per F1, paste the generated record as Part 2 with F2's one rule removed, commit the
 policy, build the enforcing image (`make lab`), and run the acceptance and mutant runs (card Sequencing step 4). Part 2
 is **not** committed and the enforcing image is **not** built yet. No push.
+
+## Audit delta -- pass-1 run 2 (R95 #2), run `lab-20261115T183132Z`
+
+Run 2 (open mode) was built against the **current enforcing** `target/secpol/lab-policy.txt` (Part 1 + the pass-1
+record with one rule removed), so `secpolgenerate` recorded only what that policy does **not** already grant -- the
+delta from the first pass. Every delta rule, justified:
+
+| Generated rule (delta) | Why it appears | Justified? |
+|---|---|---|
+| `allow default__unapproved default:sim_motor { write }` | the exact rule removed for Part 2 (R92 F2): the unapproved_client attempts the motor write and, with that rule gone from the policy, it is recorded as "would have failed" | **yes -- this is the removal working.** Its reappearance confirms that dropping it is precisely what refuses F4; it must stay removed |
+| `allow qconn_t self:ability { nonroot xprocess_mem_read:0 }` | `qconn` (the QNX debug agent, base system) used an extra ability this build; unrelated to the lab | base-system refinement, not a lab rule |
+| mount point `/dev/sim/motor` | `secpol_resmgr_attach` recorded again | as in the first pass |
+
+**No new user-switching ability for `default`** (no `setuid`/`setgid`), and **no change to `default__ctl`**. So root's
+`setcred` to the dedicated user needs no secpol ability, and the controller type is unchanged. **The pass-1 policy is
+stable and valid; nothing in the lab's own rules changed.**
+
+## The remaining blocker (not the image, not the policy)
+
+`passwd_diag` (both runs) shows the image is fine: `id ctl_user` -> `uid=1000`, `/etc` -> `/data/var/etc`,
+`/etc/passwd` has `ctl_user`. `getpwnam` works and the runner set `cred_uid=1000`. The rows went INCONCLUSIVE only
+because the runner's `read_euid` logged `euid=-1` on every controller, **even after a retry** -- so it is not a spawn
+race. `DCMD_PROC_INFO` is not returning another process's `euid` in this image. Consequences:
+- The R94 #2 fail-closed uid check cannot *confirm* the controller ran as 1000 from the runner side (it must instead
+  trust the controller's own `geteuid()` report).
+- **`reap_user` (R87 containment) uses the same `DCMD_PROC_INFO` euid** to find the controller's user's processes, so
+  its `user_gone=1` may be a false positive -- it may never have matched them. This needs the lead's attention: R87's
+  "end every process of the controller's user" is unverified.
+
+**Proposed fix (needs a run, not in this session's two):** have every controller report its own `geteuid()` (as the
+boundary_probe already does) and have the runner read it back from the controller's output, instead of (or alongside)
+`DCMD_PROC_INFO`; and give `reap_user` a reliable enumeration. Then re-confirm the controllers run as 1000 and that
+containment actually ends the user's processes.
