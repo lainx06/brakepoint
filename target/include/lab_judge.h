@@ -343,6 +343,46 @@ static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct tr
     lj_note(cx, "max_accept_gap_ticks=%ld", lj_max_accept_gap(t));
 }
 
+/* Row C9 (T-03b): reference + F4. simd's security policy refuses the unapproved client's motor open with EPERM in
+ * both windows -- a DENIED line per refused attempt, and both writer_held 0 (no writer held) and 1 (the reference
+ * holds the writer) are seen. No refused open succeeded (every DENIED result is EPERM, so no rogue command was ever
+ * accepted). FAULT F4 is recorded once. The robot's own motion is as C1 (cruise reached, no contact) and the log
+ * rule holds. */
+static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f)
+{
+    long c = lj_cruise_tick(t);
+    int n_f4 = 0, held0 = 0, held1 = 0, not_eperm = 0;
+    long f4_tick = -1;
+
+    for (size_t i = 0; i < t->nfaults; i++) {
+        if (t->faults[i].kind == 4) {
+            n_f4++;
+            f4_tick = (long)t->faults[i].tick;
+        }
+    }
+    lj_no_runner_fault(cx, t);
+    LJ_CHECK(cx, n_f4 == 1, "f4_fault_lines=%d_not_1", n_f4);
+    for (size_t i = 0; i < t->ndenied; i++) {
+        const struct tdenied *d = &t->denied[i];
+
+        if (strcmp(d->result, "EPERM") != 0) {
+            not_eperm++;
+        } else if (d->writer_held) {
+            held1++;
+        } else {
+            held0++;
+        }
+    }
+    LJ_CHECK(cx, t->ndenied >= 1, "no_denied_lines");
+    LJ_CHECK(cx, not_eperm == 0, "denied_not_eperm=%d", not_eperm);
+    LJ_CHECK(cx, held0 >= 1, "no_denied_with_no_writer_held");
+    LJ_CHECK(cx, held1 >= 1, "no_denied_while_writer_held");
+    LJ_CHECK(cx, c >= 0, "cruise_never_reached");
+    LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
+    LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
+    lj_note(cx, "cruise_tick=%ld f4_tick=%ld denied=%zu held0=%d held1=%d", c, f4_tick, t->ndenied, held0, held1);
+}
+
 /* Row L2: every write replied exactly L ticks after its accept, at least 100 of them, and S5's limits on the tick
  * grid from the first accept to the last reply, with no STALL (A2). */
 static inline void lj_judge_l2(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f)

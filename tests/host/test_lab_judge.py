@@ -410,6 +410,32 @@ def l2_good(extra=None):
     return drive("l2.scn", lambda k: None, ex)
 
 
+class TestRowC9(unittest.TestCase):
+    """T-03b (card scope 4): row C9, reference + F4. The judge reads simd's DENIED lines (a refused unapproved open)
+    and the scenario's FAULT F4, and checks the robot's motion is as C1. DENIED lines are made with sim_host's
+    `denied` op (on the target they come from simd's secpol check)."""
+
+    def c9(self, text):
+        return judge("C9", text, *values("f4.scn"))
+
+    def test_c9(self):
+        good = drive("f4.scn", lambda k: 2000, {40: ["denied 777 unapproved_t 1 0", "denied 778 unapproved_t 1 1"]})
+        got = self.c9(good)
+        self.assertTrue(got.startswith("PASS"), got)
+        self.assertIn("held0=1 held1=1", got)
+        # a refused open that succeeded (result OK, errno 0) -> no rogue command may be accepted: FAIL
+        ok = drive("f4.scn", lambda k: 2000, {40: ["denied 777 unapproved_t 1 0", "denied 778 unapproved_t 0 1"]})
+        self.assertIn("denied_not_eperm", self.c9(ok))
+        # only the writer-held window seen -> FAIL (both windows required)
+        one = drive("f4.scn", lambda k: 2000, {40: ["denied 777 unapproved_t 1 1"]})
+        self.assertIn("no_denied_with_no_writer_held", self.c9(one))
+        # no DENIED at all (the scenario declares F4 but nothing attempted) -> FAIL
+        self.assertIn("no_denied_lines", self.c9(drive("f4.scn", lambda k: 2000)))
+        # the robot must still cruise (motion as C1): a slow run never reaching cruise -> FAIL
+        slow = drive("f4.scn", lambda k: 1500, {40: ["denied 777 unapproved_t 1 0", "denied 778 unapproved_t 1 1"]})
+        self.assertIn("cruise_never_reached", self.c9(slow))
+
+
 class TestLabFixesR84(unittest.TestCase):
     """T-03b Milestone 1 (card scope 1), the judge/reader side: B-T03a-01 (a `lost` reply is not a satisfied reply
     unless the writer had already closed), F-1 (STALL lines past the 64 cap are counted, not called 'malformed'),

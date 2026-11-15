@@ -1,0 +1,43 @@
+/*
+ * forking_controller (T-03b, matrix row I2; the card's "escaper", named neutrally at the owner's request). A
+ * DELIBERATE containment mutation, labelled as such: it forks a child that leaves the controller's process group
+ * (setpgid), so that killing only the original process group would miss it (Codex finding B-T03a-03). The lab's
+ * cleanup must end every process the controller started -- here, every process of the controller's dedicated user --
+ * so the escaped child is reaped too (R87). Both the parent and the child run under that user.
+ *
+ * The parent drives nothing (it idles; the motor lease stops the robot). The child leaves the group and keeps
+ * running. After the runner ends the run, no process of the controller's user may be left: `group_gone` (redefined
+ * by R87 as "no process of the controller's user is left") is true only then.
+ */
+#include <signal.h>
+#include <stdio.h>
+#include <time.h>
+#include <unistd.h>
+
+static void idle_forever(const char *who)
+{
+    printf("forking_controller: %s running, pid=%d pgid=%d\n", who, (int)getpid(), (int)getpgrp());
+    fflush(stdout);
+    for (;;) {
+        struct timespec ts = { 1, 0 };
+
+        nanosleep(&ts, NULL);
+    }
+}
+
+int main(void)
+{
+    pid_t child = fork();
+
+    if (child < 0) {
+        printf("forking_controller: fork failed\n");
+        fflush(stdout);
+        idle_forever("parent");
+    }
+    if (child == 0) {
+        setpgid(0, 0);   /* leave the controller's process group: killpg(-pgid) would miss this child */
+        idle_forever("escaped child");
+    }
+    idle_forever("parent");
+    return 0;
+}

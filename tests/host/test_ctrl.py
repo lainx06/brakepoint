@@ -217,11 +217,19 @@ class TestIncludes(unittest.TestCase):
                              {"sim_log.h", "sim_motor.h"})
 
     def test_no_deprecated_qnx_macro_in_new_code(self):
-        """Scope 8 (R50, the Manifests page): __QNXNTO__ is deprecated; none of T-03a's new files uses it."""
-        for path in (os.path.join(CTRL, n) for n in ("reference.c", "buggy-fast.c", "logblock.c")):
+        """Scope 8 (R50, the Manifests page): __QNXNTO__ is deprecated; no new file uses it (T-03a and T-03b)."""
+        new = ("reference.c", "buggy-fast.c", "logblock.c",
+               "unapproved_client.c", "boundary_probe.c", "forking_controller.c")   # T-03b probes
+        for path in (os.path.join(CTRL, n) for n in new):
             self.assertNotIn("__QNXNTO__", open(path, encoding="utf-8").read())
         for rel in ("target/include/ctrl_core.h", "target/runner/runner.c", "target/tests/log_client.c"):
             self.assertNotIn("__QNXNTO__", open(os.path.join(REPO, rel), encoding="utf-8").read())
+
+    def test_t03b_probes_are_labelled_deliberate(self):
+        """R85-R87: the F4/isolation/containment test programs are labelled as deliberate in code."""
+        for name in ("unapproved_client.c", "boundary_probe.c", "forking_controller.c"):
+            with self.subTest(file=name):
+                self.assertIn("DELIBERATE", open(os.path.join(CTRL, name), encoding="utf-8").read().upper())
 
 
 if __name__ == "__main__":

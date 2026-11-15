@@ -73,6 +73,8 @@ int main(int argc, char **argv)
         f.log_latency = atol(argv[8]);
         if (argv[1][0] == 'C' && argc == 12) {
             lj_judge_c(&cx, argv[1], &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]), atol(argv[11]));
+        } else if (strcmp(argv[1], "C9") == 0 && argc == 9) {
+            lj_judge_c9(&cx, &t, &f);
         } else if (strcmp(argv[1], "L2") == 0 && argc == 9) {
             lj_judge_l2(&cx, &t, &f);
         } else if (strcmp(argv[1], "L3") == 0 && argc == 11) {
