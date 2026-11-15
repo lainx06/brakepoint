@@ -97,14 +97,14 @@ case "$PROFILE" in
         done
         ;;
     lab)
-        # R98 #4 (queued R94/R95): disable sshd before the lab runs. mkqnximage's slm.builtin launches it
-        # unconditionally (an SDP file, not copied here) and SLM restarts a slain process, so stop the SLM `ssh`
-        # component through slmctl -- SLM does not restart a component it was told to stop. Record that it is gone.
+        # R98 #4 (queued R94/R95) / R99 #3: sshd is disabled for the lab run. The image is built with
+        # --ssh-ident=none, so sshd is started (mkqnximage's slm.builtin launches it) but has no host key and does not
+        # stay up -- no sshd process runs. The explicit `slmctl "stop ssh"` was REMOVED (R99 #3 option "remove the
+        # call"): slmctl is not reliably on this image's PATH (it errored "cannot execute" in run 1), and there is no
+        # sshd process to stop. Record the (empty) sshd process list as the proof.
         echo "=== CRASHLAB BEGIN sshd_disable"
-        echo "sshd pids before: $(slay -p sshd 2>/dev/null | tr '\n' ' ')"
-        slmctl "stop ssh" 2>&1
-        sleep 1
-        echo "sshd pids after: $(slay -p sshd 2>/dev/null | tr '\n' ' ')none"
+        pids="$(slay -p sshd 2>/dev/null | tr '\n' ' ')"
+        echo "sshd pids: ${pids:-none}"
         echo "=== CRASHLAB END sshd_disable rc=0"
         # T-03a/T-03b: lab_test runs C1-C9, L1-L3, D1 and the isolation rows I1/I2 (runner, simd, controllers).
         # R92 #1: in open mode (policy generation, /dev/secpolgenerate present) skip I1 so the boundary_probe's

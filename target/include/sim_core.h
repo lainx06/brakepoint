@@ -592,11 +592,17 @@ static inline void sim_writer_opened(struct sim *s, uint64_t now)
  * OPEN fields (pgid=uid, value=gid, dtype=type), with sent=1 flagging a live open (a replay open has no client). */
 static inline void sim_writer_client(struct sim *s, int32_t uid, int32_t gid, const char *type)
 {
+    /* R99 #1: the witness is a security identity. With no policy type (NULL or empty -- the sim image, --secpol=no)
+     * there is nothing to witness, so record none and leave the plain WRITER <k> open (the T-02 format): an empty type
+     * would print "type=" that the trace reader cannot parse. */
+    if (type == NULL || type[0] == '\0') {
+        return;
+    }
     if (s->ntrev > 0 && s->trev[s->ntrev - 1].kind == SIM_TR_OPEN) {
         s->trev[s->ntrev - 1].pgid = uid;
         s->trev[s->ntrev - 1].value = (uint32_t)gid;
         s->trev[s->ntrev - 1].sent = 1u;
-        snprintf(s->trev[s->ntrev - 1].dtype, sizeof s->trev[s->ntrev - 1].dtype, "%s", type != NULL ? type : "");
+        snprintf(s->trev[s->ntrev - 1].dtype, sizeof s->trev[s->ntrev - 1].dtype, "%s", type);
     }
 }
 

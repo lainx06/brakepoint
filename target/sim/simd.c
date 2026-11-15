@@ -181,19 +181,24 @@ static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *ha
     }
     sim_writer_opened(&S, now_ns());
     /* R96 #1: witness who holds the motor, from the kernel (ConnectClientInfo on the client's scoid gives its effective
-     * uid/gid; ctp->info.type_id is the security type the policy check uses) -- the controller cannot forge this. The
-     * type name needs a loaded policy; without one it is empty (the sim image). */
+     * uid/gid; ctp->info.type_id is the security type the policy check uses) -- the controller cannot forge this.
+     * R99 #1: the type name needs a loaded policy. WITHOUT one (the sim image, --secpol=no) there is no security
+     * identity to witness, so leave the plain WRITER <k> open (the T-02 format, so the sim profile is unchanged) and
+     * record no witness. */
     {
         const char *tn = (secpol_handle != NULL && p_get_type_name != NULL) ?
-                         p_get_type_name(secpol_handle, ctp->info.type_id) : "";
-        struct _client_info ci;
-        int32_t uid = -1, gid = -1;
+                         p_get_type_name(secpol_handle, ctp->info.type_id) : NULL;
 
-        if (ConnectClientInfo(ctp->info.scoid, &ci, 0) == EOK) {
-            uid = (int32_t)ci.cred.euid;
-            gid = (int32_t)ci.cred.egid;
+        if (tn != NULL && tn[0] != '\0') {
+            struct _client_info ci;
+            int32_t uid = -1, gid = -1;
+
+            if (ConnectClientInfo(ctp->info.scoid, &ci, 0) == EOK) {
+                uid = (int32_t)ci.cred.euid;
+                gid = (int32_t)ci.cred.egid;
+            }
+            sim_writer_client(&S, uid, gid, tn);
         }
-        sim_writer_client(&S, uid, gid, tn);
     }
     return EOK;
 }

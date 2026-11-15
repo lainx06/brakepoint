@@ -217,6 +217,22 @@ used the broken /proc euid path); C9's F4 PASS stands.
 contain a user-switching rule for `default` (root's `setcred` needs no secpol ability); only the F4 rule (to be
 removed) and base-system/mount entries. The signal rule (R98 #2) is the one new hand edit this cycle.
 
+## Lead ruling R99 (recorded verbatim; the enforcing results accepted)
+> Results accepted: 15/15 under the enforcing policy, each mutant caught. Lead rulings R99, record verbatim in plan.md:
+> 1. make sim regression: your fix. With no policy type, simd emits the plain WRITER <k> open (the T-02 format, so the
+>    sim profile is unchanged); a host test for the empty-type case, red then green.
+> 2. A3 needs each I1 refusal with its errno in the evidence: lab_test prints the boundary_probe's report into the
+>    serial log (its own section), and the I1 judge reads the six errnos from it. Host tests red then green.
+> 3. sshd: fix the slmctl path (full path) or remove the call; record which.
+> 4. No QNX runs now. Both fixes are verified in the card's final close runs (one make lab, one make sim) after
+>    Milestone 3.
+> Then write docs/evidence/T-03b/handoff-m3.md for a fresh session: the state of the card, every ruling R84-R99 in one
+> line each, what Milestone 3 must do (card R88 and Sequencing step 5), and the open close items. Commit and stop.
+> No push.
+
+**R99 applied (this session):** see below as each item lands. No QNX runs (R99 #4); the fixes are verified in the close
+runs after Milestone 3.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

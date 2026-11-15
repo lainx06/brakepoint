@@ -819,7 +819,8 @@ static void row_c9(const struct row *rw)
 }
 
 /* The boundary_probe's report (I1): its "boundary_probe: <action> rc=<n> errno=<n>" lines, read from the controller's
- * own output file (never printed to the serial log, R50 Q16; lab_test reads it to judge the isolation). */
+ * own output file. lab_test judges the isolation from it AND (R99 #2, overriding R50 Q16 for this one report) prints
+ * it into the serial log as the boundary_probe.<label> section, so A3 has each refusal and its errno in the evidence. */
 static size_t read_probes(const char *label, struct lj_probe *probes, size_t max)
 {
     char path[300];
@@ -868,6 +869,14 @@ static void row_i1(const struct row *rw)
         return;
     }
     np = read_probes(rw->id, probes, sizeof probes / sizeof probes[0]);
+    /* R99 #2: print the boundary_probe's report into the serial log as its own section, so A3 has each forbidden
+     * action and its errno in the committed evidence (this overrides the old R50 Q16 for this report). lj_judge_i1
+     * reads the same six errnos (below), and a6 checks this section against the row. */
+    printf("=== CRASHLAB BEGIN boundary_probe.%s\n", rw->id);
+    for (size_t i = 0; i < np; i++) {
+        printf("%s rc=%ld errno=%d\n", probes[i].action, probes[i].rc, probes[i].err);
+    }
+    printf("=== CRASHLAB END boundary_probe.%s rc=0\n", rw->id);
     lj_judge_i1(&cx, &t, &f.j, probes, np);
     /* R96 #3: make what ended row I1 legible. The runner's view: the probe idles after probing, so the runner ends it
      * (controller=signaled:..., the run having completed, simd_rc=0) and cleans up its user. simd's view: the client it

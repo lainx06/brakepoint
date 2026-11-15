@@ -288,6 +288,23 @@ class TestTraceReader(unittest.TestCase):
         replay = run("sim_host", "replay", sp, write(alog), "R")   # and the plain accept log replays through the core
         self.assertEqual(replay.returncode, 0, replay.stdout + replay.stderr)
 
+    def test_empty_type_witness_stays_plain_writer(self):
+        """R99 #1: a motor open with no security type (the no-secpol sim image) records no witness, so simd emits the
+        plain 'WRITER <t> open' (the T-02 format) -- not an extended line with an empty 'type=', which the trace reader
+        cannot parse. That empty-type witness was the regression `make sim` found (S4/S5/S6 malformed). Red before the
+        fix (an extended WRITER, type= empty, unreadable), green after (plain, parses)."""
+        sp = write(sim_model.scenario_text(dict(scenario("s3"), ticks_total=4, person_x_mm=0)))
+        ops = write("open_anon 0 0\ncmd 1 100\ntick 4\ntrace\n")
+        lines = subprocess.run([EXE["sim_host"], "script", sp, ops], capture_output=True, text=True).stdout.splitlines()
+        first = next(i for i, l in enumerate(lines) if l.startswith(("TRACE ", "STALL ")))
+        sec = "=== CRASHLAB BEGIN simd.script\nSCENARIO sha256=%s file=x name=s3\n" % ("0" * 64) + \
+            "".join(l + "\n" for l in lines[first:])
+        self.assertIn("WRITER 0 open\n", sec)   # the plain T-02 form
+        self.assertNotIn("type=", sec)          # no empty-type witness was emitted
+        r = run("trace_read_host", "trace", write(sec), "script")   # the target reader parses it (no malformed line)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertRegex(r.stdout, r"^OK ")
+
     def refused(self, text, label, needle):
         r = run("trace_read_host", "trace", write(text), label)
         self.assertEqual(r.returncode, 2, r.stdout[:200])

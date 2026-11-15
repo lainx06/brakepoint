@@ -215,6 +215,15 @@ static int cmd_script(int argc, char **argv)
                 sim_writer_client(&r.s, b, c, w2);
             }
             printf("open %s\n", sim_errname(rc));
+        } else if (sscanf(l, "open_anon %d %d", &b, &c) == 2) {
+            /* R99 #1: a writer open witnessed with NO security type (the sim image, --secpol=no). sim_writer_client
+             * with an empty type records no witness, so the WRITER stays plain (the T-02 format). */
+            rc = sim_writer_can_open(&r.s, 0);
+            if (rc == 0) {
+                sim_writer_opened(&r.s, now);
+                sim_writer_client(&r.s, b, c, "");
+            }
+            printf("open %s\n", sim_errname(rc));
         } else if (strcmp(l, "close") == 0) {
             sim_writer_closed(&r.s, now);
             printf("close\n");
