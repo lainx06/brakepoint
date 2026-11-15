@@ -122,7 +122,7 @@ _Static_assert(sizeof(struct sim_motor_event) == 32, "event is 32 bytes");
 _Static_assert(offsetof(struct sim_motor_event, type) == 16, "type at 16");
 _Static_assert(sizeof(struct sim_motor_events) == 16 + 32 * SIM_MOTOR_EVENT_RING, "events reply is 2064 bytes");
 
-#if defined(__QNXNTO__)
+#if defined(__QNX__)   /* QNX 8.0 Manifests page marks __QNXNTO__ deprecated in favour of __QNX__ (T-03a scope 8) */
 #include <devctl.h>
 /* Both are read-only (data flows from simd to the caller) and work on any open fd, read-only or writer. */
 #define DCMD_SIM_MOTOR_STATUS __DIOF(_DCMD_MISC, 0x01, struct sim_motor_status)

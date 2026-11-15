@@ -372,5 +372,114 @@ class TestIndependence(unittest.TestCase):
         self.assertNotIn("sim_scenario.h", seen)
 
 
+# --- helpers for the T-03b Milestone 1 lab fixes (R84 / Codex) -------------------------------------------------------
+
+def judge_raw(row, text, *args):
+    """Like judge(), but returns (returncode, stdout) so a reader refusal (rc 2) can be asserted."""
+    r = subprocess.run([EXE["lab_judge_host"], row, write(text), "script"] + list(args), capture_output=True,
+                       text=True, timeout=60)
+    return r.returncode, r.stdout.strip()
+
+
+def bump_summary(section, key, delta):
+    """Add delta to the SUMMARY line's `key` (a mid-line count like stall= or log=)."""
+    line = next(l for l in section.splitlines() if l.startswith("SUMMARY "))
+    val = int(re.search(r" %s=(\d+)" % key, line).group(1))
+    return section.replace(" %s=%d " % (key, val), " %s=%d " % (key, val + delta), 1)
+
+
+def before_trace(section, k, line):
+    """Insert `line` right before the TRACE k line (where STALL k must appear: tk == rows so far)."""
+    return section.replace("TRACE %d " % k, line + "\nTRACE %d " % k, 1)
+
+
+def after_trace(section, k, line):
+    """Insert `line` right after the TRACE k line (where a LOG/FAULT of tick k appears: tk == rows - 1)."""
+    out = []
+    for l in section.splitlines():
+        out.append(l)
+        if l.startswith("TRACE %d " % k):
+            out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def l2_good(extra=None):
+    """A passing L2 section: four writers, each writing again 7 ticks later (as TestRowsL.l2_trace)."""
+    ex = {k: ["log 32"] * 4 for k in range(5, 390) if (k - 5) % 7 == 0}
+    ex.update(extra or {})
+    return drive("l2.scn", lambda k: None, ex)
+
+
+class TestLabFixesR84(unittest.TestCase):
+    """T-03b Milestone 1 (card scope 1), the judge/reader side: B-T03a-01 (a `lost` reply is not a satisfied reply
+    unless the writer had already closed), F-1 (STALL lines past the 64 cap are counted, not called 'malformed'),
+    F-2 (L2 notes one late write and a count, so its detail cannot overflow), F-3 (the log rule applies in C1, C4 and
+    C5). Each is red on the T-03a judge and green after the fix."""
+
+    def c(self, row, text, fx, at=0, pgid=-1, stopped=-1):
+        return judge(row, text, *(values(fx) + [str(at), str(pgid), str(stopped)]))
+
+    # B-T03a-01 (Codex, confirmed): a lost reply satisfied the exact-reply rule.
+    def test_a_lost_reply_without_a_dead_writer_is_not_a_satisfied_reply(self):
+        good = drive("f5.scn", cruise_then_brake(496), {496: ["log 40"]})
+        self.assertTrue(self.c("C8", good, "f5.scn").startswith("PASS"), self.c("C8", good, "f5.scn"))
+        self.assertNotIn(" close", good)   # the reference holds the writer; no WRITER close is recorded (R33d)
+        self.assertIn(" replied ", good)
+        lost = good.replace(" replied ", " lost ", 1)   # Codex's edit: replied -> lost, done tick unchanged
+        got = self.c("C8", lost, "f5.scn")
+        self.assertIn("log_rule_broken", got)
+        self.assertIn("log_lost=1", got)
+        self.assertFalse(got.startswith("PASS"), got)
+
+    def test_a_lost_reply_is_allowed_when_the_writer_had_closed(self):
+        # the stated exception: a WRITER close (the writer gone) at or before the lost reply's due tick
+        sec = drive("f5.scn", cruise_then_brake(496),
+                    {10: ["autoreply off", "log 30"], 12: ["close"], 18: ["resolve 0 lost", "autoreply on"]})
+        got = self.c("C8", sec, "f5.scn")
+        self.assertNotIn("log_rule_broken", got)
+        self.assertIn("log_lost=1", got)   # still recorded as a fact (Q1)
+
+    # F-1 (R84): the reader counts STALL lines past its 64 cap instead of calling the section malformed.
+    def test_stalls_past_the_64_cap_are_counted_not_malformed(self):
+        good = l2_good()
+        self.assertTrue(judge("L2", good, *values("l2.scn")).startswith("PASS"))
+        many = good
+        for k in range(10, 75):   # 65 STALL lines, one before each of TRACE 10 .. 74
+            many = before_trace(many, k, "STALL %d 40.000" % k)
+        many = bump_summary(many, "stall", 65)
+        rc, got = judge_raw("L2", many, *values("l2.scn"))
+        self.assertEqual(rc, 0, got)                  # not a reader refusal
+        self.assertNotIn("malformed", got)
+        self.assertIn("stall_lines=65", got)          # counted, and PASS refused with a stated reason
+
+    # F-2 (R84): L2 notes the first late write and a count, so the detail buffer cannot overflow.
+    def test_l2_notes_one_late_write_and_a_count_without_overflowing(self):
+        good = l2_good()
+        lines, n = [], 0
+        for l in good.splitlines():
+            if l.startswith("LOG ") and " replied " in l and n < 80:   # 80 late writes: enough to overflow today
+                f = l.split()
+                f[4] = str(int(f[4]) + 1)
+                l = " ".join(f)
+                n += 1
+            lines.append(l)
+        rc, got = judge_raw("L2", "\n".join(lines) + "\n", *values("l2.scn"))
+        self.assertEqual(rc, 0, got)
+        self.assertIn("late_writes=", got)            # one count, not one note per late write
+        self.assertLess(len(got), 400, "F-2: the L2 detail must not overflow (%d chars)" % len(got))
+
+    # F-3 (R84): the log rule applies in every lab row, C1, C4 and C5 included.
+    def test_log_rule_applies_in_c1_c4_c5(self):
+        c1 = drive("f0.scn", lambda k: 2000)
+        c1b = bump_summary(after_trace(c1, 5, "LOG 5 30 replied 7"), "log", 1)   # L=0: replied at 5, not 7
+        self.assertIn("log_rule_broken", self.c("C1", c1b, "f0.scn"))
+        c4 = drive("f2.scn", lambda k: 2000 if k < 250 else None, {250: ["fault F2 777 1", "close"]})
+        c4b = bump_summary(after_trace(c4, 5, "LOG 5 30 replied 7"), "log", 1)
+        self.assertIn("log_rule_broken", self.c("C4", c4b, "f2.scn", 250, 777))
+        c5 = drive("f3.scn", lambda k: 2000 if k <= 249 else None, {250: ["fault F3 777 1"]})
+        c5b = bump_summary(after_trace(c5, 5, "LOG 5 30 replied 7"), "log", 1)
+        self.assertIn("log_rule_broken", self.c("C5", c5b, "f3.scn", 250, 777, 251))
+
+
 if __name__ == "__main__":
     unittest.main()

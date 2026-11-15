@@ -192,11 +192,17 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
         }
         if (stage == 2 && sscanf(l, "STALL %llu %llu.%3u%n", &tk, &a, &u1, &n) == 3 && n >= 4 && l[n] == '\0' &&
             l[n - 4] == '.') {
-            if (tk != t->nrows || t->nstall >= SIM_TR_MAX_STALLS) {
+            if (tk != t->nrows) {
                 goto bad;
             }
-            t->stall_tick[t->nstall] = tk;
-            t->stall_ns[t->nstall++] = a * 1000000ULL + (unsigned long long)u1 * 1000ULL;
+            /* F-1 (R84): count every STALL line; the ring keeps the first SIM_TR_MAX_STALLS for the window checks.
+             * A section with more is not malformed: a judge sees the true count in nstall and refuses PASS with a
+             * stated reason (a reader's capacity limit is reported as such, never as a malformed trace). */
+            if (t->nstall < SIM_TR_MAX_STALLS) {
+                t->stall_tick[t->nstall] = tk;
+                t->stall_ns[t->nstall] = a * 1000000ULL + (unsigned long long)u1 * 1000ULL;
+            }
+            t->nstall++;
             continue;
         }
         if (stage == 2 && sscanf(l, "CONTACT %llu %lld %lld%n", &tk, &x, &y, &n) == 3 && n > 0 && l[n] == '\0') {

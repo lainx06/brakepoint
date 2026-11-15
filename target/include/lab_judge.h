@@ -198,18 +198,35 @@ static inline void lj_no_runner_fault(struct lj_ctx *cx, const struct trace *t)
     }
 }
 
-/* Every LOG line obeys the log rule (docs/trace-format.md) for latency lat and the run's last tick total. */
+/* True when the writer was already gone by tick `by`: a WRITER close event (kind 2) at or before it. B-T03a-01:
+ * a `lost` reply (MsgReply returned ESRCH) is contract-legal only then (docs/device-contract.md, "Log": outcome
+ * `lost` = "the writer was already gone"). A `lost` with the writer still alive is not a satisfied reply. */
+static inline int lj_writer_closed_by(const struct trace *t, long long by)
+{
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 2 && (long long)t->evs[i].tick <= by) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Every LOG line obeys the log rule (docs/trace-format.md) for latency lat and the run's last tick total. A `lost`
+ * at its due tick is accepted only under the stated exception above, and is always recorded as a fact (log_lost). */
 static inline int lj_logs_obey_rule(struct lj_ctx *cx, const struct trace *t, long lat, long total)
 {
-    int bad = 0;
+    int bad = 0, lost = 0;
 
     for (size_t i = 0; i < t->nlogs; i++) {
         const struct tlog *g = &t->logs[i];
         long a = (long)g->tick;
         int ok;
 
-        if (strcmp(g->outcome, "replied") == 0 || strcmp(g->outcome, "lost") == 0) {
+        if (strcmp(g->outcome, "replied") == 0) {
             ok = g->done == a + lat;
+        } else if (strcmp(g->outcome, "lost") == 0) {
+            lost += (g->done == a + lat);
+            ok = g->done == a + lat && lj_writer_closed_by(t, g->done);   /* B-T03a-01: a dead writer only */
         } else if (strcmp(g->outcome, "unblocked") == 0 || strcmp(g->outcome, "closed") == 0) {
             ok = g->done >= a && g->done < a + lat;
         } else {
@@ -218,6 +235,9 @@ static inline int lj_logs_obey_rule(struct lj_ctx *cx, const struct trace *t, lo
         if (!ok && bad++ == 0) {
             lj_note(cx, "log_rule_broken tick=%ld %s done=%lld L=%ld", a, g->outcome, g->done, lat);
         }
+    }
+    if (lost > 0) {
+        lj_note(cx, "log_lost=%d", lost);   /* a lost reply is contract-legal but not a satisfied reply (Q1) */
     }
     return bad == 0;
 }
@@ -249,6 +269,7 @@ static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct tr
         LJ_CHECK(cx, c >= 0, "cruise_never_reached");
         LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
         lj_no_runner_fault(cx, t);
+        LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");   /* F-3 */
         lj_note(cx, "cruise_tick=%ld", c);
     } else if (strcmp(id, "C3") == 0 || strcmp(id, "C7") == 0) {
         LJ_CHECK(cx, t->ncontact == 1, "no_contact");
@@ -300,6 +321,7 @@ static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct tr
         }
         z = b > 0 ? lj_brakes_at_limit(cx, t, b, f->brake * 10, f3 ? "C5" : "C4") : -1;
         LJ_CHECK(cx, z >= 0, "not_stopped_by_the_braking_limit");
+        LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");   /* F-3 */
         lj_note(cx, "stop_tick=%ld", z);
     } else {   /* C2, C6, C8: no contact; C2 also stopped before the person after reaching cruise (stricter, R50 Q9) */
         LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
@@ -329,6 +351,8 @@ static inline void lj_judge_l2(struct lj_ctx *cx, const struct trace *t, const s
     long long max_late = 0;
     uint64_t max_win = 0;
 
+    long late = 0;
+
     LJ_CHECK(cx, t->nlogs >= 100, "log_lines=%zu_below_100", t->nlogs);
     for (size_t i = 0; i < t->nlogs; i++) {
         const struct tlog *g = &t->logs[i];
@@ -336,15 +360,22 @@ static inline void lj_judge_l2(struct lj_ctx *cx, const struct trace *t, const s
         if (strcmp(g->outcome, "end") == 0) {
             continue;   /* still waiting at the end: the rule below says when that is allowed */
         }
-        LJ_CHECK(cx, strcmp(g->outcome, "replied") == 0 && g->done == (long long)g->tick + f->log_latency,
-                 "write_at_%llu_%s_%lld_not_replied_at_plus_%ld", (unsigned long long)g->tick, g->outcome, g->done,
-                 f->log_latency);
+        /* F-2 (R84): note only the first late write and a count, as lj_logs_obey_rule does, so this TEST line's
+         * detail cannot overflow and drop the trace_sha256 lab_test appends after it. */
+        if (!(strcmp(g->outcome, "replied") == 0 && g->done == (long long)g->tick + f->log_latency) && late++ == 0) {
+            lj_note(cx, "first_late_write_at_%llu_%s_%lld_not_replied_at_plus_%ld", (unsigned long long)g->tick,
+                    g->outcome, g->done, f->log_latency);
+        }
         if (first < 0) {
             first = (long)g->tick;
         }
         if (g->done > last) {
             last = (long)g->done;
         }
+    }
+    if (late > 0) {
+        lj_note(cx, "late_writes=%ld", late);
+        lj_worsen(cx, LJ_FAIL);
     }
     LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
     LJ_CHECK(cx, t->nstall == 0, "stall_lines=%zu", t->nstall);
