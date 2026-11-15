@@ -221,3 +221,49 @@ commit-the-run-and-stop, and the fix is UNVERIFIED on target without a run.
 - One **regression** (D1/C7-replay empty) from the parser revert needs a one-line strip in `sim_trace_read.h` plus a
   host test and a re-verify.
 - I1 skipped (open mode); its earlier-run cause is recorded above. sshd stays queued. No enforcing run, no push.
+
+## Audit delta -- R97 #3 verification run `lab-20261115T202902Z` (open mode): the uid drop is fixed
+
+The one lead-authorized R97 open-mode run (built from `e61bfbd`, accel tcg, QEMU shut down cleanly). Command/resources:
+`r97-verify-prerun.md`. Console: `build/console/t03b-r97-verify.txt` (under `build/`, not tracked). Verdicts:
+`TESTS total=14 pass=13 fail=0 inconclusive=1` -- up from the R96 run's `pass=2 fail=1 inconclusive=11`.
+
+**All three R97 #3 deliverables met:**
+- **simd's witness is uid=1000 type=default__ctl for the controllers.** Every controller's motor open is now
+  `WRITER <t> open uid=1000 gid=1000 type=default__ctl` (10 such lines); C1-C8 PASS. In the R96 run these were uid=0.
+  The `posix_spawnattr_setxflags` fix (R97 #1) made `POSIX_SPAWN_SETCRED` take; the uid drop works. This is the proof
+  the witness is the right instrument -- the SPAWN line still only claims cred_uid=1000, but now the kernel agrees.
+- **I2 escaped_gone=1.** `TEST I2 PASS`; EXIT `user_gone=1 escaped_pid=1216536 escaped_gone=1`. The controller now runs
+  as uid 1000, so the cleanup helper (dropped to uid 1000) reaches the uid-1000 escaped child and the runner confirms
+  it gone (kill(pid,0)==ESRCH). Containment holds under test.
+- **D1 replays.** `TEST D1 PASS` (rows=701); the `simd.C7-replay` section is 1398 lines (was empty). The R97 #2 strip
+  in `sim_trace_read.h` lets `simd --replay` parse C7's accept log again.
+
+**C9 is INCONCLUSIVE, and this is an open-mode artifact, not an R97 failure.** `C9 INCONCLUSIVE
+simd_witness_not_uid_1000 uid=1000 type=default__unapproved`: the uid is now 1000 there too, but in open (permissive)
+mode F4 is not enforced, so the unapproved_client's motor open is NOT refused -- it succeeds and is witnessed as
+`type=default__unapproved` (16 such lines), and the witness check flags any open that is not `default__ctl`. In
+enforcing mode that open is DENIED (a DENIED line, no WRITER witness), so C9 would see only the reference controller's
+`default__ctl` open. Flag for the lead: the witness check could exempt a row's declared rogue (default__unapproved) so
+C9 is not falsely INCONCLUSIVE under open mode; the controllers' own opens are all correct.
+
+**Policy delta (secpol_generated_policy).** The generated rules are the same shape as the prior passes, with **no new
+user-switching rule for `default`**: `allow default__unapproved default:sim_motor { write }` (the F4 rule removed for
+Part 2, reappearing -- its removal is what refuses F4), `allow qconn_t self:ability { nonroot xprocess_mem_read:0 }`
+(base-system qconn, unrelated), and the `/dev/sim/motor` mount point. Root's `posix_spawn` SETCRED needs no secpol
+ability, so dropping the controller to uid 1000 added no rule.
+
+**Enforcing-mode caveat (for the next run, not fixed here).** `secpol_generated_errors` records, for every row,
+`runner (type:default) failed to use ability signal:9 as non-root` -- the cleanup helper (uid 1000, still type
+`default`) calling `kill(-1, SIGKILL)`. secpolgenerate did not auto-add a rule (nonroot abilities are granted by hand),
+but in **enforcing** mode the `default` type would need a nonroot `signal` ability or the containment kill would be
+denied. This must be added to `lab-policy.txt` before the enforcing run. (In this open run nothing is enforced, so the
+kill succeeded and I2 passed.)
+
+### Summary for the lead
+- R97 #1 and #2 are **confirmed on target**: the controllers now run as uid 1000 (witness proves it), I2's containment
+  holds (escaped_gone=1), and D1 replays. R86's "controller runs as a non-root user" is **shown in effect** (uid 1000),
+  under generation mode; an enforcing run would confirm it with F4's DENIED path and needs the `signal` nonroot ability
+  for the `default` type added first.
+- Two items for your call: (1) whether the witness check should exempt a row's declared rogue so C9 is not INCONCLUSIVE
+  under open mode; (2) the `default` nonroot `signal` ability before any enforcing run. sshd stays queued. No push.
