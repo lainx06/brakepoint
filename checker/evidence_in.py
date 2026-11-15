@@ -32,10 +32,13 @@ FIXTURES = os.path.join(REPO, "target", "tests", "fixtures")
 THRESHOLD_NAMES = ("k2_reaction_ticks", "k2_margin_um", "k3_lease_ticks", "k4_task_speed_mm_s")
 CONSTANT_NAMES = ("tick_ns", "vmax_mm_s", "lease_ticks", "robot_length_mm", "lidar_max_mm")
 SCENARIO_KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
-                 "accel_mm_s2", "brake_mm_s2", "log_latency_ticks")
+                 "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick")   # f4_at_tick: T-03b, optional
 # the SCENARIO line's keys, in order (docs/trace-format.md, "Lines", T-03a form; ruling R63, Codex finding B-T04a-01)
-SCENARIO_LINE = ("sha256", "file") + SCENARIO_KEYS + ("robot_length_mm", "vmax_mm_s", "lidar_max_mm", "tick_ns",
-                                                     "lease_ticks", "mode")
+SCENARIO_CONSTANTS = ("robot_length_mm", "vmax_mm_s", "lidar_max_mm", "tick_ns", "lease_ticks", "mode")
+SCENARIO_LINE = ("sha256", "file") + SCENARIO_KEYS + SCENARIO_CONSTANTS   # T-03b form: carries f4_at_tick
+# T-03a form (a committed run made before T-03b): the SCENARIO line has no f4_at_tick (then implicitly none).
+SCENARIO_KEYS_T03A = tuple(k for k in SCENARIO_KEYS if k != "f4_at_tick")
+SCENARIO_LINE_T03A = ("sha256", "file") + SCENARIO_KEYS_T03A + SCENARIO_CONSTANTS
 STATES = ("IDLE", "OK", "EXPIRED", "DISCONNECTED")
 LOG_OUTCOMES = ("replied", "lost", "unblocked", "closed", "end")
 NUMBER_RE = re.compile(r"0|[1-9][0-9]{0,8}")
@@ -126,11 +129,12 @@ def read_fixture(data):
         if key == "name":
             ok = re.fullmatch(r"[a-z0-9_-]{1,32}", value)
         else:
-            ok = NUMBER_RE.fullmatch(value) or (key == "person_appear_tick" and value == "none")
+            ok = NUMBER_RE.fullmatch(value) or (key in ("person_appear_tick", "f4_at_tick") and value == "none")
         if not ok:
             raise Refused("fixture line %d: %s has a malformed value" % (n, key))
         out[key] = value
     out.setdefault("log_latency_ticks", "0")
+    out.setdefault("f4_at_tick", "none")   # T-03b: optional, none when absent
     missing = [k for k in SCENARIO_KEYS if k not in out]
     if missing:
         raise Refused("the fixture file has no %s" % " ".join(missing))
@@ -147,9 +151,9 @@ def parse_section(name, lines):
     twice = sorted({k for k in keys if keys.count(k) > 1})
     if twice:
         raise Refused("%s: SCENARIO repeats the key %s" % (name, " ".join(twice)))
-    if keys != list(SCENARIO_LINE):
+    if keys not in (list(SCENARIO_LINE), list(SCENARIO_LINE_T03A)):   # T-03b form, or a committed T-03a-form run
         raise Refused("%s: the SCENARIO line does not have the documented keys in the documented order "
-                      "(docs/trace-format.md, T-03a form)" % name)
+                      "(docs/trace-format.md)" % name)
     out = {"head": fields(lines[0]), "trace": [], "contacts": [], "faults": [], "accepts": [], "logs": [],
            "writers": 0, "stalls": 0, "summary": None}
     for n, line in enumerate(lines[1:], 2):
@@ -255,8 +259,10 @@ def read_row(log, man_text, label, thresholds, fixtures_dir=FIXTURES):
                          str(manifest_sha(man_text, "stage/fixtures/" + scenario))[:12]))
     own = read_fixture(data)
     for key in SCENARIO_KEYS:
-        if head.get(key) != own[key]:
-            raise Refused("%s: SCENARIO %s=%s, but the fixture file says %s" % (name, key, head.get(key), own[key]))
+        # A T-03a-form SCENARIO line has no f4_at_tick: it is then implicitly none (the fixture must not declare F4).
+        hv = "none" if key == "f4_at_tick" and head.get(key) is None else head.get(key)
+        if hv != own[key]:
+            raise Refused("%s: SCENARIO %s=%s, but the fixture file says %s" % (name, key, hv, own[key]))
     for key in CONSTANT_NAMES:
         if head.get(key) != str(thresholds["constants"][key]):
             raise Refused("%s: SCENARIO %s=%s, but the thresholds file was derived with %d" % (

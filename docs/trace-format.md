@@ -43,11 +43,12 @@ FAULT <tick> F3 signal=SIGSTOP pgid=<n> sent=<0|1>
 FAULT 0 F5 log_latency_ticks=<n>
 SUMMARY ticks=<n> trace=<n> accept=<n> writer=<n> stall=<n> log=<n> fault=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>
 ```
-The SCENARIO line carries `log_latency_ticks=<n>` after `brake_mm_s2` (T-03a). A section is in the **T-03a form**
-when its SCENARIO line has that field: its SUMMARY then has `log=` and `fault=`, as above. Runs made before T-03a
-are in the **T-02 form**: no `log_latency_ticks` in SCENARIO, no LOG or FAULT lines, and `SUMMARY ticks=<n> trace=<n>
-accept=<n> writer=<n> stall=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>`. A section that
-mixes the two is malformed.
+The SCENARIO line carries `log_latency_ticks=<n>` after `brake_mm_s2` (T-03a) and `f4_at_tick=<n|none>` after that
+(T-03b). A section is in the **T-03a form** when its SCENARIO line has `log_latency_ticks`: its SUMMARY then has
+`log=` and `fault=`, as above. A **T-03b form** section also has `f4_at_tick` on the SCENARIO line. Runs made before
+T-03a are in the **T-02 form**: no `log_latency_ticks` in SCENARIO, no LOG or FAULT lines, and `SUMMARY ticks=<n>
+trace=<n> accept=<n> writer=<n> stall=<n> contact=<tick|none> max_lateness_ns=<n> lost=<n> complete=<0|1>`. A section
+that mixes forms is malformed.
 
 | Line | Field | Meaning |
 |---|---|---|

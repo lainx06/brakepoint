@@ -96,7 +96,7 @@ class TestScenarioKey(unittest.TestCase):
     def test_absent_means_zero_and_is_printed(self):
         r = self.parse(sim_model.scenario_text(STD))
         self.assertEqual(r.returncode, 0, r.stdout)
-        self.assertIn(" brake_mm_s2=2000 log_latency_ticks=0 robot_length_mm=600 ", r.stdout)
+        self.assertIn(" brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none robot_length_mm=600 ", r.stdout)
 
     def test_present_values(self):
         for v in (0, 1, 8, 100):

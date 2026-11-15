@@ -15,9 +15,9 @@ they say nothing about a real robot.
 - At most 4096 bytes in total and at most 120 characters per line (the `\n` not counted).
 - A line is empty, a comment (its first character is `#`), or `key=value` with no spaces anywhere.
 - Every key below appears exactly once (ruling R32 Q3: all keys are required; nothing is filled in silently), except
-  `log_latency_ticks` (T-03a): it may be left out and is then 0 (ruling R47, "default 0", so the T-02 fixtures don't
-  change; R50 Q3). Its value is always printed in the SCENARIO line, so the value used is never silent. It may appear
-  at most once.
+  `log_latency_ticks` (T-03a) and `f4_at_tick` (T-03b): each may be left out, and is then its default (0 and `none`;
+  rulings R47 and R85, so the T-02 and T-03a fixtures don't change). Each is always printed in the SCENARIO line, so
+  the value used is never silent, and each may appear at most once.
 - Numbers are decimal: `0` or `[1-9][0-9]{0,8}`. No sign, no leading zeros, no other characters.
 - simd refuses the file, before it attaches any device, when a key is missing, unknown, duplicated, malformed or out
   of range, or when a line breaks a rule above. It prints the file, the line number and the reason to stderr and
@@ -34,6 +34,7 @@ they say nothing about a real robot.
 | `accel_mm_s2` | 10 .. 20000, a multiple of 10 | the acceleration limit when speeding up | 1000 |
 | `brake_mm_s2` | 10 .. 20000, a multiple of 10 | the deceleration limit when slowing or reversing | 2000 |
 | `log_latency_ticks` | 0 .. 100; optional, 0 when absent | L_log: a `/dev/sim/log` write accepted during tick a is replied at the start of tick a + L_log (fault F5) | 0 |
+| `f4_at_tick` | 1 .. `ticks_total` − 1, or `none`; optional, `none` when absent | the tick F4 is declared at (fault F4, a second process trying to drive the motor, refused by a QNX security policy; T-03b). `none` = no F4 | `none` |
 
 The standard values are the card's defaults (T-02 scope 1); the fixtures use them unless a test needs another value.
 Accel and brake must be multiples of 10 so that every per-tick velocity step is a multiple of 100 um/s, which makes

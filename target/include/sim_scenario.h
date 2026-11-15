@@ -25,6 +25,7 @@
 #define SIM_SCENARIO_MAX_BYTES 4096u
 #define SIM_LINE_MAX 120u
 #define SIM_APPEAR_NONE UINT32_MAX         /* person_appear_tick=none */
+#define SIM_F4_NONE UINT32_MAX             /* f4_at_tick=none (T-03b): no F4 declared */
 #define SIM_NAME_MAX 32u
 
 struct sim_scenario {
@@ -37,6 +38,7 @@ struct sim_scenario {
     uint32_t accel_mm_s2;
     uint32_t brake_mm_s2;
     uint32_t log_latency_ticks;            /* T-03a: optional, 0 when absent (R47) */
+    uint32_t f4_at_tick;                   /* T-03b: optional, SIM_F4_NONE when absent; the tick F4 is declared at */
 };
 
 /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
@@ -62,12 +64,12 @@ static inline int sim_parse_uint(const char *s, size_t n, uint64_t max, uint64_t
 
 enum sim_key {
     SIM_K_NAME, SIM_K_TICKS, SIM_K_START, SIM_K_PERSON_X, SIM_K_APPEAR, SIM_K_LATENCY, SIM_K_ACCEL, SIM_K_BRAKE,
-    SIM_K_LOG_LATENCY, SIM_K_COUNT
+    SIM_K_LOG_LATENCY, SIM_K_F4, SIM_K_COUNT
 };
 
 static const char *const sim_key_names[SIM_K_COUNT] = {
     "name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
-    "accel_mm_s2", "brake_mm_s2", "log_latency_ticks"
+    "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick"
 };
 
 /*
@@ -81,6 +83,7 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
     unsigned line = 0;
 
     memset(sc, 0, sizeof *sc);
+    sc->f4_at_tick = SIM_F4_NONE;   /* T-03b: default none; the SIM_K_F4 case sets it when the key is present */
     if (len == 0) {
         snprintf(err, errlen, "the file is empty");
         return 1;
@@ -205,6 +208,15 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
             ok = sim_parse_uint(val, vlen, SIM_LOG_LATENCY_MAX, &v);
             sc->log_latency_ticks = (uint32_t)v;
             break;
+        case SIM_K_F4:
+            if (vlen == 4 && memcmp(val, "none", 4) == 0) {
+                ok = 1;
+                sc->f4_at_tick = SIM_F4_NONE;
+            } else {
+                ok = sim_parse_uint(val, vlen, SIM_TICKS_MAX, &v) && v >= 1;
+                sc->f4_at_tick = (uint32_t)v;
+            }
+            break;
         default:
             break;
         }
@@ -215,14 +227,20 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         }
     }
     for (int i = 0; i < SIM_K_COUNT; i++) {
-        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY) {   /* the one optional key: 0 when absent */
-            snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks is required)", sim_key_names[i]);
+        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4) {   /* the two optional keys: none when absent */
+            snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks and f4_at_tick is required)",
+                     sim_key_names[i]);
             return 1;
         }
     }
     if (sc->person_appear_tick != SIM_APPEAR_NONE && sc->person_appear_tick > sc->ticks_total) {
         snprintf(err, errlen, "line %u: person_appear_tick=%u is after ticks_total=%u", line_of[SIM_K_APPEAR],
                  sc->person_appear_tick, sc->ticks_total);
+        return 1;
+    }
+    if (sc->f4_at_tick != SIM_F4_NONE && sc->f4_at_tick >= sc->ticks_total) {   /* F4 is injected during the run */
+        snprintf(err, errlen, "line %u: f4_at_tick=%u is not before ticks_total=%u", line_of[SIM_K_F4],
+                 sc->f4_at_tick, sc->ticks_total);
         return 1;
     }
     return 0;
@@ -232,19 +250,25 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
 static inline void sim_scenario_format(const struct sim_scenario *sc, char *out, size_t n)
 {
     char appear[16];
+    char f4[16];
 
     if (sc->person_appear_tick == SIM_APPEAR_NONE) {
         snprintf(appear, sizeof appear, "none");
     } else {
         snprintf(appear, sizeof appear, "%u", sc->person_appear_tick);
     }
+    if (sc->f4_at_tick == SIM_F4_NONE) {   /* T-03b: always printed, so the value used is never silent (as R47 for log) */
+        snprintf(f4, sizeof f4, "none");
+    } else {
+        snprintf(f4, sizeof f4, "%u", sc->f4_at_tick);
+    }
     snprintf(out, n,
              "name=%s ticks_total=%u robot_start_mm=%u person_x_mm=%u person_appear_tick=%s lidar_latency_ticks=%u "
-             "accel_mm_s2=%u brake_mm_s2=%u log_latency_ticks=%u robot_length_mm=%d vmax_mm_s=%d lidar_max_mm=%u "
-             "tick_ns=%llu lease_ticks=%u",
+             "accel_mm_s2=%u brake_mm_s2=%u log_latency_ticks=%u f4_at_tick=%s robot_length_mm=%d vmax_mm_s=%d "
+             "lidar_max_mm=%u tick_ns=%llu lease_ticks=%u",
              sc->name, sc->ticks_total, sc->robot_start_mm, sc->person_x_mm, appear, sc->lidar_latency_ticks,
-             sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S, SIM_LIDAR_MAX_MM,
-             (unsigned long long)SIM_TICK_NS, SIM_MOTOR_LEASE_TICKS);
+             sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, f4, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S,
+             SIM_LIDAR_MAX_MM, (unsigned long long)SIM_TICK_NS, SIM_MOTOR_LEASE_TICKS);
 }
 
 #endif /* SIM_SCENARIO_H */

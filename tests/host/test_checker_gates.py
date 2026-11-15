@@ -103,7 +103,7 @@ class FixtureReader(unittest.TestCase):
         got = ei.read_fixture(self.GOOD.encode())
         self.assertEqual(got, {"name": "f5-slowlog", "ticks_total": "700", "robot_start_mm": "0", "person_x_mm": "9000",
                                "person_appear_tick": "300", "lidar_latency_ticks": "2", "accel_mm_s2": "1000",
-                               "brake_mm_s2": "2000", "log_latency_ticks": "8"})
+                               "brake_mm_s2": "2000", "log_latency_ticks": "8", "f4_at_tick": "none"})
         f0 = ei.read_fixture(cl.fixture_text("f0.scn").encode())
         self.assertEqual((f0["person_appear_tick"], f0["log_latency_ticks"]), ("none", "0"))   # absent key: 0
 
@@ -145,13 +145,14 @@ class SectionReader(unittest.TestCase):
     # reader took because it did not check the line's form.
     PAIRS = (("sha256", "x"), ("file", "f.scn"), ("name", "f"), ("ticks_total", "0"), ("robot_start_mm", "0"),
              ("person_x_mm", "0"), ("person_appear_tick", "none"), ("lidar_latency_ticks", "2"),
-             ("accel_mm_s2", "1000"), ("brake_mm_s2", "2000"), ("log_latency_ticks", "0"), ("robot_length_mm", "600"),
+             ("accel_mm_s2", "1000"), ("brake_mm_s2", "2000"), ("log_latency_ticks", "0"), ("f4_at_tick", "none"),
+             ("robot_length_mm", "600"),
              ("vmax_mm_s", "2000"), ("lidar_max_mm", "10000"), ("tick_ns", "10000000"), ("lease_ticks", "10"),
              ("mode", "live"))
     HEAD = "SCENARIO " + " ".join("%s=%s" % p for p in PAIRS)
     TRACE = "TRACE 0 0 0 0 IDLE 10000 10000 0 0 0 0 1000"
     ORDER = "simd.X: the SCENARIO line does not have the documented keys in the documented order " \
-            "(docs/trace-format.md, T-03a form)"
+            "(docs/trace-format.md)"
 
     def refused(self, lines, message):
         with self.assertRaises(ei.Refused) as c:
@@ -213,7 +214,7 @@ class SectionReader(unittest.TestCase):
 
     def test_scenario_keys_in_the_documented_order(self):
         cases = {"two keys swapped": self.head(" accel_mm_s2=1000 brake_mm_s2=2000 ", " brake_mm_s2=2000 accel_mm_s2=1000 "),
-                 "a key missing (the T-02 form)": self.head(" log_latency_ticks=0 ", " "),
+                 "a key missing (the T-02 form)": self.head(" log_latency_ticks=0 f4_at_tick=none ", " "),
                  "a key added": self.HEAD + " speed=5",
                  "a word without =": self.head(" file=f.scn ", " file=f.scn hello "),
                  "two spaces": self.head(" file=f.scn ", " file=f.scn  "),
@@ -254,7 +255,7 @@ class RowGate(unittest.TestCase):
             self.assertEqual(row["scenario_sha256"], cl.sha_bytes(f.read()))
         self.assertEqual(row["sc"], {"name": "f3-freeze", "ticks_total": 700, "robot_start_mm": 0, "person_x_mm": 7000,
                                      "person_appear_tick": 0, "lidar_latency_ticks": 2, "accel_mm_s2": 1000,
-                                     "brake_mm_s2": 2000, "log_latency_ticks": 0})
+                                     "brake_mm_s2": 2000, "log_latency_ticks": 0, "f4_at_tick": None})
         self.assertEqual(len(row["trace"]), 701)
         self.assertEqual(row["faults"], [(250, "F3", {"signal": "SIGSTOP", "pgid": "1234", "sent": "1"})])
         self.assertEqual((row["accepts"][0], len(row["accepts"]), row["stalls"]), ((0, 1, 2000), 250, 0))

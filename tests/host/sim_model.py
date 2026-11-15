@@ -20,7 +20,7 @@ LIDAR_MAX_MM = 10000
 VMAX = 2000
 KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
         "accel_mm_s2", "brake_mm_s2")
-OPTIONAL = ("log_latency_ticks",)   # T-03a: 0 when absent (R47, R50 Q3)
+OPTIONAL = ("log_latency_ticks", "f4_at_tick")   # T-03a log (0 when absent); T-03b f4_at_tick (none when absent)
 LOG_MAX_BYTES = 256
 LOG_PENDING_MAX = 32
 
@@ -112,6 +112,8 @@ def to_t02_form(lines):
         if l.startswith("SCENARIO "):
             assert " log_latency_ticks=0 " in l, l
             l = l.replace(" log_latency_ticks=0 ", " ", 1)
+            if " f4_at_tick=none " in l:   # a T-03b section carries it; a T-03a section does not. The T-02 form has neither
+                l = l.replace(" f4_at_tick=none ", " ", 1)
         if l.startswith("SUMMARY "):
             toks = l.split()
             assert toks[6] == "log=0" and toks[7] == "fault=%d" % nfault, (toks, nfault)

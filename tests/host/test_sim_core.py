@@ -114,10 +114,10 @@ class TestScenarioParse(unittest.TestCase):
     def test_valid_file_formats_every_key_and_constant(self):
         r = self.parse(sim_model.scenario_text(STD))
         self.assertEqual(r.returncode, 0, r.stdout)
-        # T-03a (R50 Q3, Q5): log_latency_ticks is printed after brake_mm_s2, 0 when absent; nothing else changed.
+        # T-03a: log_latency_ticks after brake_mm_s2 (0 when absent); T-03b: f4_at_tick after it (none when absent).
         self.assertEqual(r.stdout.strip(),
                          "OK name=t ticks_total=100 robot_start_mm=0 person_x_mm=5000 person_appear_tick=none "
-                         "lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 "
+                         "lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none "
                          "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10")
 
     def test_comments_and_empty_lines_are_allowed(self):
