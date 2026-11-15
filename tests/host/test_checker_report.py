@@ -142,7 +142,10 @@ class Pipeline(unittest.TestCase):
     def test_verdicts_of_the_made_up_run(self):
         self.assertEqual(verdicts(self.judged), EXPECTED)
         self.assertEqual((self.judged["errors"], self.judged["run_gate"], self.judged["gate_ran"]), (0, [], True))
-        self.assertEqual(self.judged["not_judged"], ["simd.C7-replay", "simd.L1", "simd.L2", "simd.L3"])
+        # T-03b: the acceptance run now also carries the F4/isolation/containment rows; the checker is asked only for
+        # C1-C8, so C9/I1/I2 are listed as present-but-not-judged (checker-v2 judges F4 separately).
+        self.assertEqual(self.judged["not_judged"],
+                         ["simd.C7-replay", "simd.C9", "simd.I1", "simd.I2", "simd.L1", "simd.L2", "simd.L3"])
         c4 = self.judged["rows"][3]
         self.assertEqual(c4["identity"], {"controller": "reference", "controller_sha256": cl.bin_sha("reference"),
                                           "scenario": "f2.scn", "scenario_sha256": cl.lab().sha_file("f2.scn"),
@@ -302,14 +305,15 @@ class Pipeline(unittest.TestCase):
                          {r: EXPECTED[r] for r in ("C1", "C4", "C5", "C7", "C8")})
 
     def test_a_row_that_is_not_there_and_a_row_that_is_not_a_controller_run(self):
-        run = check.judge_run(self.folder, ["C2", "C9", "L2"])
+        # C20 is absent (T-03b made C9 a real F4 row, so the "not there" sentinel is a label the run never carries).
+        run = check.judge_run(self.folder, ["C2", "C20", "L2"])
         got = {e["row"]: e for e in run["rows"]}
         self.assertEqual(verdicts(run)["C2"], EXPECTED["C2"])
-        self.assertEqual([(r["verdict"], r["applies"], r["reason"]) for r in got["C9"]["results"]],
-                         [("INCONCLUSIVE", None, "the run has no section simd.C9")] * 4)
+        self.assertEqual([(r["verdict"], r["applies"], r["reason"]) for r in got["C20"]["results"]],
+                         [("INCONCLUSIVE", None, "the run has no section simd.C20")] * 4)
         self.assertEqual({r["reason"] for r in got["L2"]["results"]},
                          {"runner.L2: RUN args=1 (a controller under test gets no argument)"})
-        self.assertEqual((got["C9"]["identity"], got["L2"]["identity"], run["errors"]), (None, None, 0))
+        self.assertEqual((got["C20"]["identity"], got["L2"]["identity"], run["errors"]), (None, None, 0))
 
     def test_thresholds_refused(self):
         with mock.patch.object(ei, "load_thresholds", side_effect=ei.Refused("the thresholds file is malformed")), \
@@ -371,7 +375,8 @@ class Pipeline(unittest.TestCase):
         self.assertIn("| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS |", lines)
         self.assertIn("| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS |", lines)
         self.assertIn("Sections of this run that were not judged (not among the rows named for this check): simd.C1, "
-                      "simd.C2, simd.C5, simd.C6, simd.C7, simd.C7-replay, simd.C8, simd.L1, simd.L2, simd.L3.", lines)
+                      "simd.C2, simd.C5, simd.C6, simd.C7, simd.C7-replay, simd.C8, simd.C9, simd.I1, simd.I2, simd.L1, "
+                      "simd.L2, simd.L3.", lines)
 
 
 if __name__ == "__main__":

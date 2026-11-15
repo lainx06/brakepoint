@@ -85,7 +85,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 DRIVER = "tests/host/sim_replay.c"
 
 RUN_RE = re.compile(r"^(target-test|sim|lab)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
-TEST_RE = re.compile(r"^TEST ([TSCLD]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")
+TEST_RE = re.compile(r"^TEST ([TSCLDI]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")   # T-03b: I1, I2 join the C/L/D rows
 TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)\s*$")
 FIXTURE_RE = re.compile(r"(?m)^([0-9a-f]{64})  stage/fixtures/(\S+)$")
 SPECS = {
@@ -109,6 +109,24 @@ LAB_ROWS = {"C1": ("f0.scn", "reference", None, None), "C2": ("f1.scn", "referen
 LAB_SECTIONS = dict({k: (v[0], None) for k, v in LAB_ROWS.items()}, L1=("l1.scn", None),
                     **{"C7-replay": ("f5.scn", "live:C7")})
 LAB_TRACE_OF = {"D1": "C7-replay"}   # the simd section a TEST line's trace_sha256 names (else its own id)
+# T-03b rows (R85-R87), added to the T-03a set. A committed run made before T-03b (the legacy list) has none of them,
+# so a6 checks it against the smaller T-03a structure; a new run is checked against the full T-03b structure.
+LAB_ROWS_T03B = {"C9": ("f4.scn", "reference", "F4", 40), "I1": ("f0.scn", "boundary_probe", None, None),
+                 "I2": ("f2.scn", "forking_controller", "F2", 250)}
+LAB_SECTIONS_T03B = {"C9": ("f4.scn", None), "I1": ("f0.scn", None), "I2": ("f2.scn", None)}
+LAB_BINARIES_T03B = ("boundary_probe", "forking_controller", "unapproved_client")
+LAB_TESTS_T03B = ["C9", "I1", "I2"]
+LAB_FIXTURES_T03B = ("f4.scn",)
+
+
+def lab_version(run_id):
+    """The lab structure a run is checked against (R91): the full T-03b set for a new run, the smaller T-03a set for
+    a committed legacy run. Returns (rows, sections, tests, binaries, fixtures)."""
+    base = SPECS["lab"]
+    if run_id in LEGACY_RUNNER_SHA_RUNS:
+        return LAB_ROWS, LAB_SECTIONS, base["tests"], base["binaries"], base["fixtures"]
+    return (dict(LAB_ROWS, **LAB_ROWS_T03B), dict(LAB_SECTIONS, **LAB_SECTIONS_T03B),
+            base["tests"] + LAB_TESTS_T03B, base["binaries"] + LAB_BINARIES_T03B, base["fixtures"] + LAB_FIXTURES_T03B)
 # label -> (scenario fixture, replay source: a fixture, "live:<label>" for a replay of that live section, or None)
 SIM_SECTIONS = {
     "S1": ("s1.scn", "s1.accept"), "S2": ("s2.scn", "s2.accept"), "S3": ("s3.scn", "s3.accept"),
@@ -684,6 +702,33 @@ def lab_row_facts(label, lines, sc, runner):
             p.append("L1: %d LOG lines, not 33" % len(logs))
         if len([f for f in faults if f[2] == "F3" and f[5] == "sent=1"]) != 1:
             p.append("L1: not exactly one sent FAULT F3")
+    elif label == "C9":   # T-03b: F4 refused with EPERM in both windows; motion as C1
+        denied = [tokens_kv(l) for l in lines if l.startswith("DENIED ")]
+        if len([l for l in lines if l.startswith("FAULT ") and l.split()[2] == "F4"]) != 1:
+            p.append("C9: not exactly one FAULT F4 line")
+        if not denied:
+            p.append("C9: no DENIED lines")
+        if any(d.get("result") != "EPERM" for d in denied):
+            p.append("C9: a DENIED result is not EPERM (a rogue open succeeded)")
+        if not any(d.get("writer_held") == "0" for d in denied) or not any(d.get("writer_held") == "1" for d in denied):
+            p.append("C9: both DENIED windows (writer_held 0 and 1) are not present")
+        if cruise is None:
+            p.append("C9: cruise speed never reached")
+        if contacts:
+            p.append("C9: CONTACT")
+    elif label == "I1":   # T-03b: the probe's isolation errnos are its own report (not in the trace); here the plant
+        if contacts:      # facts only: the lease engaged and the robot came to a standstill
+            p.append("I1: CONTACT")
+        if not any(r[4] == "EXPIRED" for r in rows):
+            p.append("I1: the lease never expired")
+        if rows and rows[-1][2] != 0:
+            p.append("I1: the robot is not at a standstill at the end")
+    elif label == "I2":   # T-03b: F2 killed the forking_controller; the robot never moved (user_gone checked above)
+        fault_is("F2", 250)
+        if contacts:
+            p.append("I2: CONTACT")
+        if rows and rows[-1][2] != 0:
+            p.append("I2: the robot moved")
     for g in logs:   # A2, lab-wide: every LOG line by the log rule (B-T03a-01: a lost reply needs a dead writer)
         a, o, d = int(g[1]), g[3], g[4]
         ok = (o == "replied" and d != "none" and int(d) == a + lat) or \
@@ -697,25 +742,28 @@ def lab_row_facts(label, lines, sc, runner):
 
 
 def lab_problems(log, man_text, run_name=""):
-    """Rules 8 (lab), 9, 10 and 11 for a lab acceptance run (T-03a)."""
+    """Rules 8 (lab), 9, 10 and 11 for a lab acceptance run (T-03a; T-03b adds C9, I1, I2). The run id picks the
+    structure (lab_version): the T-03b rows for a new run, the smaller T-03a set for a committed legacy run."""
+    lab_rows, lab_sections, _t, _b, _f = lab_version(run_name)
+    need_user = run_name not in LEGACY_RUNNER_SHA_RUNS   # R91 Q8: new runs must report user_gone=1
     fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
     sims = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
     runners = {n: s for n, s in log.sections.items() if evidence.is_runner_section(n)}
     p, q = [], []
-    want_sims = {"simd." + l for l in LAB_SECTIONS}
-    want_runners = {"runner." + l for l in LAB_ROWS}
+    want_sims = {"simd." + l for l in lab_sections}
+    want_runners = {"runner." + l for l in lab_rows}
     for got, want, kind in ((set(sims), want_sims, "simd"), (set(runners), want_runners, "runner")):
         p += ["unexpected %s section %s" % (kind, n) for n in sorted(got - want)]
         p += ["missing %s section %s" % (kind, n) for n in sorted(want - got)]
     for n in sorted(want_sims & set(sims)):
-        p += sim_section_problems(n, sims[n], log, fixtures, sims, LAB_SECTIONS)
+        p += sim_section_problems(n, sims[n], log, fixtures, sims, lab_sections)
         q += stall_summary_problems(n, sims[n]["lines"])
     lab = [tokens_kv(l) for l in log.sections.get(evidence.LAB_TEST, {"lines": []})["lines"] if l.startswith("LAB ")]
     simd_sha, runner_sha = manifest_sha(man_text, "stage/bin/simd"), manifest_sha(man_text, "stage/bin/runner")
     if len(lab) != 1 or lab[0].get("simd_sha256") != simd_sha or lab[0].get("runner_sha256") != runner_sha:
         p.append("A5: lab_test's LAB line %s does not name the manifest's runner %s and simd %s" % (
             lab, (runner_sha or "")[:12], (simd_sha or "")[:12]))
-    for label, (scen, ctl, fault, at) in sorted(LAB_ROWS.items()):
+    for label, (scen, ctl, fault, at) in sorted(lab_rows.items()):
         name = "runner." + label
         sec = runners.get(name)
         if sec is None:
@@ -731,9 +779,10 @@ def lab_problems(log, man_text, run_name=""):
             p.append("%s: the %s line repeats the key %s" % (name, dup[0], dup[1]))
         f = runner_facts(sec)
         run = (f.get("RUN") or [{}])
+        armed = fault in ("F2", "F3")   # F4 is not armed via /dev/sim/ctl, so its row has no ARM line
         if len(f.get("RUN", [])) != 1 or len(f.get("SPAWN", [])) != 1 or len(f.get("EXIT", [])) != 1 or \
-                len(f.get("ARM", [])) != (1 if fault else 0):
-            p.append("%s: needs one RUN, SPAWN and EXIT line%s" % (name, " and one ARM line" if fault else " and no ARM"))
+                len(f.get("ARM", [])) != (1 if armed else 0):
+            p.append("%s: needs one RUN, SPAWN and EXIT line%s" % (name, " and one ARM line" if armed else " and no ARM"))
             continue
         r, s, e = run[0], f["SPAWN"][0], f["EXIT"][0]
         want = {"scenario": scen, "scenario_sha256": fixtures.get(scen), "controller": ctl,
@@ -746,7 +795,7 @@ def lab_problems(log, man_text, run_name=""):
         if s.get("controller_pid") != s.get("controller_pgid"):   # B-T03a-02: the controller leads its own group
             p.append("%s: SPAWN controller_pid=%s is not controller_pgid=%s" % (
                 name, s.get("controller_pid"), s.get("controller_pgid")))
-        if fault:
+        if armed:
             a = f["ARM"][0]
             if (a.get("fault"), a.get("at_tick"), a.get("pgid"), a.get("result")) != \
                     (fault, str(at), s.get("controller_pgid"), "OK"):
@@ -754,9 +803,11 @@ def lab_problems(log, man_text, run_name=""):
         if (e.get("simd_rc"), e.get("group_gone"), e.get("timeout")) != ("0", "1", "0"):
             p.append("%s: EXIT simd_rc=%s group_gone=%s timeout=%s" % (name, e.get("simd_rc"), e.get("group_gone"),
                                                                       e.get("timeout")))
+        if need_user and e.get("user_gone") != "1":   # R91 Q8: no process of the controller's user left (new runs)
+            p.append("%s: EXIT user_gone=%s (not 1)" % (name, e.get("user_gone")))
     if p:
         return p + q
-    for label in sorted(LAB_SECTIONS):
+    for label in sorted(lab_sections):
         lines = sims["simd." + label]["lines"]
         sc = tokens_kv(lines[0])
         f1 = sc.get("person_appear_tick", "none")
@@ -781,25 +832,29 @@ def lab_problems(log, man_text, run_name=""):
     if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
         p.append("D1: simd.C7-replay's plant is not simd.C7's")
     p += q
-    p += replay_problems(run_name, {n: s for n, s in sims.items() if n in want_sims}, man_text, LAB_SECTIONS)
+    p += replay_problems(run_name, {n: s for n, s in sims.items() if n in want_sims}, man_text, lab_sections)
     return p
 
 
 def check_run(run_dir, locks_dir, acceptance, suite):
     spec = SPECS[suite]
     program, tests = spec["program"], spec["tests"]
+    binaries, fixtures = spec["binaries"], spec["fixtures"]
+    run_id = os.path.basename(os.path.normpath(run_dir))
+    if suite == "lab":   # T-03b: a new lab run carries C9/I1/I2 and their binaries/fixtures; a legacy run does not
+        _r, _s, tests, binaries, fixtures = lab_version(run_id)
     problems = evidence.run_problems(run_dir, locks_dir)
     man_text = read(os.path.join(run_dir, "deploy-manifest.txt")) or ""
-    for b in spec["binaries"]:
+    for b in binaries:
         if not re.search(r"(?m)^[0-9a-f]{64}  stage/bin/%s$" % re.escape(b), man_text):
             problems.append("manifest has no sha256 for %s" % b)
     extra = tuple(s for s, _ in EARLY_SECTIONS.values()) if suite == "sim" and has_s2_early(man_text) else ()
-    for f in spec["fixtures"] + extra:
+    for f in fixtures + extra:
         if not re.search(r"(?m)^[0-9a-f]{64}  stage/fixtures/%s$" % re.escape(f), man_text):
             problems.append("manifest has no sha256 for fixture %s" % f)
 
     dumps = read(os.path.join(run_dir, "dumps.txt")) or ""
-    for b in spec["binaries"]:
+    for b in binaries:
         if not re.search(r"(?m)^dump %s: yes$" % re.escape(b), dumps):
             problems.append("dumps.txt does not confirm %s" % b)
 

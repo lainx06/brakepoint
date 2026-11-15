@@ -25,8 +25,13 @@ import evidence  # noqa: E402
 FIX = os.path.join(REPO, "target", "tests", "fixtures")
 TMP = None
 SIM_HOST = None
-BIN = {n: hashlib.sha256(n.encode()).hexdigest() for n in a6_check.SPECS["lab"]["binaries"]}
-PGID = {"C4": 1004, "C5": 1005, "L3": 1013}
+BIN = {n: hashlib.sha256(n.encode()).hexdigest()
+       for n in a6_check.SPECS["lab"]["binaries"] + a6_check.LAB_BINARIES_T03B}
+PGID = {"C4": 1004, "C5": 1005, "L3": 1013, "I2": 1016}
+# the made-up run is a new (non-legacy) run, so it carries the full T-03b set (C9, I1, I2)
+LAB_ROWS = dict(a6_check.LAB_ROWS, **a6_check.LAB_ROWS_T03B)
+LAB_TESTS = a6_check.SPECS["lab"]["tests"] + a6_check.LAB_TESTS_T03B
+LAB_FIXTURES = a6_check.SPECS["lab"]["fixtures"] + a6_check.LAB_FIXTURES_T03B
 
 
 def setUpModule():
@@ -96,6 +101,12 @@ def made_up_sections():
         "L2": section("L2", "l2.scn", lambda k: None, {k: ["log 32"] * 4 for k in range(5, 390, 7)}),
         "L3": section("L3", "l3.scn", lambda k: None, {5: ["log 39"], 30: ["fault F2 1013 1", "resolve 0 unblocked",
                                                                            "close"]}),
+        # T-03b: F4 (reference cruises; both DENIED windows), the isolation probe (one command then the lease) and the
+        # forking controller (idle; F2 at 250)
+        "C9": section("C9", "f4.scn", lambda k: 2000,
+                      {40: ["denied 1777 unapproved_t 1 0", "denied 1778 unapproved_t 1 1"]}),
+        "I1": section("I1", "f0.scn", lambda k: 2000 if k == 5 else None),
+        "I2": section("I2", "f2.scn", lambda k: None, {250: ["fault F2 %d 1" % PGID["I2"]]}),
     }
     alog = evidence.accept_log(s["C7"].splitlines())
     rep = subprocess.run([SIM_HOST, "replay", os.path.join(FIX, "f5.scn"), write(alog), "C7-replay"],
@@ -105,30 +116,31 @@ def made_up_sections():
 
 
 def runner_section(label):
-    scen, ctl, fault, at = a6_check.LAB_ROWS[label]
+    scen, ctl, fault, at = LAB_ROWS[label]
     pg = PGID.get(label, 1000 + int(re.sub(r"\D", "", label)))
     lines = ["RUN scenario=%s scenario_sha256=%s controller=%s controller_sha256=%s simd_sha256=%s fault=%s at_tick=%s "
              "args=%d" % (scen, sha_file(scen), ctl, BIN[ctl], BIN["simd"], fault or "none",
                           at if at is not None else "none", 1 if ctl == "log_client" else 0),
              "SPAWN simd_pid=9 controller_pid=%d controller_pgid=%d controller_tick=3" % (pg, pg)]
-    if fault:
+    if fault in ("F2", "F3"):   # F4 is not armed via /dev/sim/ctl -> no ARM line
         lines.append("ARM fault=%s at_tick=%d pgid=%d result=OK" % (fault, at, pg))
     lines.append("EXIT simd_rc=0 controller=signaled:9 stopped_tick=%s exit_tick=none killed_by_runner=1 group_gone=1 "
-                 "timeout=0" % ("251" if label == "C5" else "none"))
+                 "user_gone=1 timeout=0" % ("251" if label == "C5" else "none"))
     return "=== CRASHLAB BEGIN runner.%s\n%s\n=== CRASHLAB END runner.%s rc=0\n" % (label, "\n".join(lines), label)
 
 
 def serial(sections, tests=None):
     """lab_test's section (LAB, TEST with trace_sha256, TESTS), then the runner and simd sections, then DONE."""
     sha = {l: evidence.sha_text(t) for l, t in sections.items()}
-    rsha = {l: evidence.sha_text(runner_section(l)) for l in a6_check.LAB_ROWS}   # B-T03a-02: the runner-section hash
-    ids = a6_check.SPECS["lab"]["tests"]
+    rsha = {l: evidence.sha_text(runner_section(l)) for l in LAB_ROWS}   # B-T03a-02: the runner-section hash
+    ids = LAB_TESTS
     tests = tests or ["TEST %s PASS row%s trace_sha256=%s" % (
-        i, (" runner_section_sha256=%s" % rsha[i]) if i in a6_check.LAB_ROWS else "",
+        i, (" runner_section_sha256=%s" % rsha[i]) if i in LAB_ROWS else "",
         sha.get(a6_check.LAB_TRACE_OF.get(i, i), "none")) for i in ids]
-    out = "=== CRASHLAB BEGIN lab_test\nLAB runner_sha256=%s simd_sha256=%s\n%s\nTESTS total=12 pass=12 fail=0 " \
-          "inconclusive=0\n=== CRASHLAB END lab_test rc=0\n" % (BIN["runner"], BIN["simd"], "\n".join(tests))
-    out += "".join(runner_section(l) for l in sorted(a6_check.LAB_ROWS))
+    n = len(ids)
+    out = "=== CRASHLAB BEGIN lab_test\nLAB runner_sha256=%s simd_sha256=%s\n%s\nTESTS total=%d pass=%d fail=0 " \
+          "inconclusive=0\n=== CRASHLAB END lab_test rc=0\n" % (BIN["runner"], BIN["simd"], "\n".join(tests), n, n)
+    out += "".join(runner_section(l) for l in sorted(LAB_ROWS))
     out += "".join(sections[l] for l in sorted(sections))
     return out + "=== CRASHLAB DONE rc=0\n"
 
@@ -136,7 +148,7 @@ def serial(sections, tests=None):
 def manifest():
     head = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     lines = ["git_commit=%s" % head] + ["%s  stage/bin/%s" % (h, n) for n, h in BIN.items()]
-    lines += ["%s  stage/fixtures/%s" % (sha_file(f), f) for f in a6_check.SPECS["lab"]["fixtures"]]
+    lines += ["%s  stage/fixtures/%s" % (sha_file(f), f) for f in LAB_FIXTURES]
     return "\n".join(lines) + "\n"
 
 
@@ -173,10 +185,10 @@ class TestLabRules(unittest.TestCase):
         s = dict(self.secs)
         del s["L2"]
         self.assertIn("missing simd section simd.L2", self.problems(serial(s)))
-        text = serial(self.secs).replace("=== CRASHLAB BEGIN runner.C3\n", "=== CRASHLAB BEGIN runner.C9\n", 1)
-        text = text.replace("=== CRASHLAB END runner.C3 rc=0", "=== CRASHLAB END runner.C9 rc=0", 1)
+        text = serial(self.secs).replace("=== CRASHLAB BEGIN runner.C3\n", "=== CRASHLAB BEGIN runner.Z9\n", 1)
+        text = text.replace("=== CRASHLAB END runner.C3 rc=0", "=== CRASHLAB END runner.Z9 rc=0", 1)
         got = self.problems(text)
-        self.assertIn("unexpected runner section runner.C9", got)
+        self.assertIn("unexpected runner section runner.Z9", got)
         self.assertIn("missing runner section runner.C3", got)
         bad = serial(self.secs).replace("controller=buggy-fast controller_sha256=", "controller=reference controller_sha256=", 1)
         self.assertTrue(any(p.startswith("runner.C3: RUN line disagrees with the row and the manifest") for p in
@@ -184,8 +196,8 @@ class TestLabRules(unittest.TestCase):
         arm = serial(self.secs).replace("ARM fault=F2 at_tick=250 pgid=1004 result=OK", "ARM fault=F2 at_tick=250 pgid=1004 "
                                         "result=EINVAL", 1)
         self.assertTrue(any(p.startswith("runner.C4: ARM line") for p in self.problems(arm)))
-        gone = serial(self.secs).replace("group_gone=1 timeout=0\n=== CRASHLAB END runner.C1", "group_gone=0 timeout=0\n"
-                                         "=== CRASHLAB END runner.C1", 1)
+        gone = serial(self.secs).replace("group_gone=1 user_gone=1 timeout=0\n=== CRASHLAB END runner.C1",
+                                         "group_gone=0 user_gone=1 timeout=0\n=== CRASHLAB END runner.C1", 1)
         self.assertIn("runner.C1: EXIT simd_rc=0 group_gone=0 timeout=0", self.problems(gone))
         lab = serial(self.secs).replace("LAB runner_sha256=%s" % BIN["runner"], "LAB runner_sha256=%s" % ("0" * 64), 1)
         self.assertTrue(any(p.startswith("A5: lab_test's LAB line") for p in self.problems(lab)))
@@ -298,6 +310,22 @@ class TestLabRules(unittest.TestCase):
     def test_rule_11_c5_needs_the_runners_stop(self):
         text = serial(self.secs).replace("stopped_tick=251", "stopped_tick=none", 1)
         self.assertIn("rule 11: C5: the runner did not see the stop", self.problems(text))
+
+    def test_rule_11_t03b_rows(self):
+        # C9: a DENIED open that succeeded (result not EPERM) means a rogue command could have been accepted
+        s = self.edited("C9", "result=EPERM writer_held=0", "result=OK writer_held=0")
+        self.assertTrue(any("C9: a DENIED result is not EPERM" in p for p in self.problems(serial(s))),
+                        self.problems(serial(s)))
+        # C9: a missing DENIED window (drop the writer_held=1 line) -> both windows not present
+        s = self.edited("C9", "DENIED 40 pid=1778 type=unapproved_t result=EPERM writer_held=1\n", "")
+        self.assertTrue(any("C9: both DENIED windows" in p for p in self.problems(serial(s))), self.problems(serial(s)))
+        # I2: the FAULT F2 pgid must be the runner's spawned group
+        s = self.edited("I2", "pgid=%d sent=1" % PGID["I2"], "pgid=9999 sent=1")
+        self.assertTrue(any(p.startswith("rule 11: I2: FAULT lines") for p in self.problems(serial(s))),
+                        self.problems(serial(s)))
+        # EXIT must report user_gone=1 on a new run (R91 Q8)
+        no_user = serial(self.secs).replace(" group_gone=1 user_gone=1 ", " group_gone=1 user_gone=0 ", 1)
+        self.assertTrue(any("EXIT user_gone=0 (not 1)" in p for p in self.problems(no_user)), self.problems(no_user))
 
     def test_d1_replay_must_be_c7s(self):
         s = dict(self.secs)
