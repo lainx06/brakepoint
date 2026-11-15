@@ -7,7 +7,8 @@
 # - A6: make sim 21/21, the feature runs and the boot test, the second-clone build.
 # - The regressions: a6 on the T-02 and T-01b runs. R56's device wait, and R51's 0-byte write.
 # Runs are picked by the commit they were built at (each run's manifest git_commit) and by a clean tree, never by date.
-# Host only; runs inside the sandbox (a6's rule 9 builds host programs under build/ and $TMPDIR).
+# Host only. Runs in a plain shell with no TMPDIR set (R57a): it makes its own scratch dir with mktemp below, and
+# a6's rule 9 builds its host programs under build/ and its own temp (a6 falls back to /tmp when TMPDIR is unset).
 # Usage, from the repository root: docs/evidence/T-03a/acceptance-checks.sh
 # Prints each command and its output; exit 0 only if every check below gave its expected result.
 set -uo pipefail
@@ -16,6 +17,9 @@ cd "$(dirname "$0")/../../.." || exit 2
 removed=$(compgen -e | grep '^GIT_' | tr '\n' ' ')
 for v in $removed; do unset "$v"; done
 echo "GIT_* variables removed: ${removed:-none}"
+# R57a (T-03b R84): this script must run in a plain shell with no TMPDIR set. Make our own scratch dir and clean it up.
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/t03a-acc.XXXXXX") || exit 2
+trap 'rm -rf -- "${TMP:?}"' EXIT
 E=docs/evidence/T-03a
 R=$E/runs
 FINAL=5d95174dd03422e6b6b0220627bbf60e62cbdcf8    # R56: the card's code; U1-U15 after the device-wait fix
@@ -87,8 +91,8 @@ expect "$(lines "$lab" | grep -c '^=== CRASHLAB DONE rc=0$')" 1 "DONE rc=0"
 expect "$(printf '%s\n' "$out" | grep -c "^A6 PASS run=$(basename "$lab") (acceptance)$")" 1 "a6 PASS on the lab run as an acceptance run"
 
 echo; echo "## A2: the log rule on every LOG line of the lab run, and row L2 (the S5 limits while a writer is blocked)"
-lines "$lab" > "$TMPDIR/t03a-lab.log"
-a2=$(python3 -I - "$TMPDIR/t03a-lab.log" <<'PY'
+lines "$lab" > "$TMP/t03a-lab.log"
+a2=$(python3 -I - "$TMP/t03a-lab.log" <<'PY'
 import re, sys
 sec, L, total, n, bad = None, None, None, 0, []
 for l in open(sys.argv[1], encoding="utf-8"):
@@ -123,7 +127,7 @@ expect "$(printf '%s\n' "$a2" | head -1 | sed 's/log_lines=[0-9]* //')" "broken=
 expect "$(printf '%s\n' "$a2" | head -1 | sed -n 's/^log_lines=\([0-9]*\) .*/\1/p' | awk '$1 > 0 {print "some"}')" some "there are LOG lines to check"
 expect "$(verdict "$lab" L2)" PASS "L2 PASS (writes replied exactly L ticks after acceptance; the tick grid's S5 limits held)"
 lines "$lab" | grep -E '^TEST L2 ' | cut -c1-200
-expect "$(awk '/^=== CRASHLAB BEGIN simd.L2$/{f=1} f&&/^SUMMARY /{print; exit}' "$TMPDIR/t03a-lab.log" | grep -o ' stall=[0-9]*')" " stall=0" "no STALL line in L2's section"
+expect "$(awk '/^=== CRASHLAB BEGIN simd.L2$/{f=1} f&&/^SUMMARY /{print; exit}' "$TMP/t03a-lab.log" | grep -o ' stall=[0-9]*')" " stall=0" "no STALL line in L2's section"
 
 echo; echo "## A3: the lab mutant runs at ${FINAL:0:7} (mutation.md); each FAIL row is PASS in the lab run (its green)"
 for m in m16 m17 m18 m19 m20 m21 m1; do
@@ -165,7 +169,7 @@ echo "\$ make host-test   ->   $ht"
 expect "$(echo "$ht" | grep -cE '^host-test: PASS \([0-9]+ tests, 0 skipped\)$')" 1 "make host-test PASS (includes test_contract_doc: the headers against the contract)"
 
 echo; echo "## A5: one runner and one simd hash across C1-C8; three controller hashes; __QNXNTO__"
-a5=$(python3 -I - "$TMPDIR/t03a-lab.log" "$lab/deploy-manifest.txt" <<'PY'
+a5=$(python3 -I - "$TMP/t03a-lab.log" "$lab/deploy-manifest.txt" <<'PY'
 import re, sys
 log, man = open(sys.argv[1], encoding="utf-8").read(), open(sys.argv[2], encoding="utf-8").read()
 mh = dict((p, h) for h, p in re.findall(r"(?m)^([0-9a-f]{64})  stage/bin/(\S+)$", man))
