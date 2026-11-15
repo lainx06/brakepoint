@@ -168,3 +168,56 @@ the terse `runner_section_missing_or_unended`. R96 #3 adds, for the next enforci
 (controller end, simd_rc, user_gone, stopped_tick) and `i1_simd_view` (the uid/type simd witnessed, probe count) notes
 in `row_i1`, so the cause is printed rather than inferred. The **root cause of the empty I1 is UNVERIFIED**: it needs
 an enforcing run (not authorized in this session) to exercise the new diagnostic.
+
+## Audit delta -- R96 #4 verification run `lab-20261115T195145Z` (open mode)
+
+The one lead-authorized open-mode verification run (R96 #4), built from `3f316c6`, outside the sandbox, accel=tcg,
+QEMU shut down cleanly ("all dumps match the manifest"). Command and resources: `r96-verify-prerun.md`. Console:
+`build/console/t03b-r96-verify.txt` (not tracked; under `build/`). Verdicts: `TESTS total=14 pass=2 fail=1
+inconclusive=11`. This is a generation run, so a6 does not treat it as acceptance evidence (`A6 FAIL: no lab run
+found` -- the same as the prior generation run `lab-20261115T183132Z`); it is a diagnostic/verification run.
+
+**The witness mechanism works, and it caught a real discrepancy.** On every motor open, `simd.<row>` carries a
+`WRITER <tick> open uid=0 gid=0 type=default__ctl` line (type `default__unapproved` for C9's unapproved_client). So the
+kernel witnessed **uid 0** -- root -- for every controller, while the `runner.<row>` SPAWN line claims
+`cred_uid=1000 cred_gid=1000` (its *intended* value; its own `read_euid` still reads `euid=-1`,
+`euid_open_errno=2`). lab_test refused all nine C-rows (and L3, which also opens the motor) as
+`INCONCLUSIVE simd_witness_not_uid_1000 uid=0`, never PASS. The security **type** transition did take
+(`default__ctl` / `default__unapproved`), but the **uid drop did not**: the controllers ran as root. This is exactly
+what R96 #1 was for -- the SPAWN claim was not the truth, and the kernel witness is.
+
+**Containment corroborates it, and I2 FAILs (as it should).** I2's EXIT:
+`user_gone=0 escaped_pid=1216536 escaped_gone=0`, verdict
+`FAIL ... runner_says_user_not_gone i2_escaped_child_not_gone pid=1216536 escaped_gone=0`. The cleanup helper dropped
+to uid 1000 and `kill(-1)`d, but the escaped child -- forked from the uid-0 controller, so itself uid 0 -- survived a
+uid-1000 kill, and the runner (confirming by `kill(pid,0)`) reported it still present. `secpol_generated_errors`
+records the helper's signal as `runner (type:default) failed to use ability signal:9 as non-root`. So the new
+no-enumeration containment behaves correctly: it refuses to claim `user_gone` when the escaped child is not actually
+gone. (The guest shut down cleanly afterwards; nothing leaked to the host.)
+
+**Root cause of the uid-0 controllers is UNVERIFIED.** The image is fine (`passwd_diag`: `id ctl_user` -> uid 1000,
+`/etc` -> `/data/var/etc`, both passwd files carry `ctl_user:1000:1000`). What is not established is *why*
+`posix_spawnattr_setcred(1000,1000)` with `POSIX_SPAWN_SETCRED` leaves the controller at uid 0: it may be that secpol's
+**generation (open) mode runs spawned processes as root** so it can record every ability (plausible -- `secpolgenerate`
+is a recording pass), or that the `default` type lacks a secpol ability the `setcred` needs, or a spawn-attr ordering
+issue. This needs an **enforcing** run with the witness (not authorized this session) to decide. Until then, R86
+(controller runs as a non-root user) is **UNVERIFIED in enforcing mode and shown not in effect under generation mode**.
+
+**Regression found: D1 / C7-replay is empty (`TEST D1 INCONCLUSIVE C7-replay_trace_missing_or_empty`).** This is a
+side effect of R96 #1's parser revert. `lab_test`'s D1 row replays C7's accept log through `simd --replay`, and the
+target's accept log (built by `sim_trace_read.h` `load_trace`, line ~269) appends the **raw** WRITER line -- now the
+extended witness form -- while the replay parser was reverted to plain-only, so it rejects the line and the replay
+produces no trace. The host path does not hit this because `evidence.accept_log` strips the witness
+(`evidence.writer_plain`); the host tests use that path and so missed it. **Fix (for the next session, with a run):**
+make `sim_trace_read.h`'s accept-log append the plain `WRITER <tick> open` (mirror `evidence.writer_plain`), add a host
+test over the target reader with a witness line, red then green, and re-verify D1 on a run. Not fixed here: R96 #4 is
+commit-the-run-and-stop, and the fix is UNVERIFIED on target without a run.
+
+### Summary for the lead
+- R96 #1 witness and R96 #2 containment both **work** and both **caught that the controllers ran as uid 0**, not the
+  uid 1000 the SPAWN line claims. C-rows INCONCLUSIVE, I2 FAIL -- correctly, not falsely PASS.
+- The **uid-0 cause is open to two readings** (generation-mode-runs-as-root vs a real setcred gap); deciding needs an
+  enforcing run with the witness.
+- One **regression** (D1/C7-replay empty) from the parser revert needs a one-line strip in `sim_trace_read.h` plus a
+  host test and a re-verify.
+- I1 skipped (open mode); its earlier-run cause is recorded above. sshd stays queued. No enforcing run, no push.
