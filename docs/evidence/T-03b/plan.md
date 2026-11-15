@@ -89,6 +89,28 @@ So: commit this plan; do Milestone 1 (scope 1) host-tested red→green and commi
 - #3 → boundary_probe adds `signal_simd` and `write_trace`; the I1 judge and isolation.md require each refused.
 - #4 → A7 recorded for the enforcing acceptance run (acceptance-checks.sh at Close compares C1-C8/L1-L3/D1).
 
+## Lead ruling R93 (recorded verbatim; pass-1 audit accepted)
+> Audit accepted. Lead rulings R93, record verbatim in plan.md:
+> F1: reconcile Part 1 to class sim_motor { write };, class sim_ctl { open }; and type default; only; the generated
+> record supplies default__ctl and default__unapproved. lab-policy.txt's comments and isolation.md must state plainly
+> that simd, the runner and lab_test run as the base default type and only the two test subjects run under restricted
+> derived types; no claim of a dedicated simd type.
+> F2: paste the generated record as Part 2 with exactly one rule removed (allow default__unapproved
+> default:sim_motor { write }), marked where it was; nothing else hand-edited. F3, F4 accepted.
+> isolation.md also states that default__ctl may fork (needed by forking_controller), so any controller may fork, and
+> that R87's user-wide cleanup is what ends its children.
+> Then commit the policy and do the card's Sequencing step 4, each run once, outside the sandbox, with the SDP
+> environment sourced first and a pre-run record before each: the enforcing acceptance run (make lab), the calibration
+> mutant runs m22, m23, m24, and the regression run (make sim). Commit each run. Then stop with a results table:
+> C1-C9, I1, I2, L1-L3, D1 for the acceptance run (A7: the T-03a rows unchanged under the enforcing policy), each
+> mutant's FAIL row, sim 21/21, and the recorded errnos of every I1 action. Milestone 3 (checker-v2) is not started.
+> No push.
+
+**R93 applied (this session):** Part 1 reconciled to the two classes + `type default` (F1); Part 2 is the pass-1
+generated record with exactly `allow default__unapproved default:sim_motor { write }` removed and marked (F2);
+lab-policy.txt comments and isolation.md state the base-`default`/derived-type reality and that any controller may
+fork (R87 ends its children). Then the five Sequencing-4 runs, each with a pre-run record, committed.
+
 ## Rulings in force (card R84–R89, summarised; the card is the source of truth)
 - **R84** = R57, written here for the first time: F-1 (STALL cap counted, PASS refused with a stated reason, never
   "malformed"), F-2 (L2 notes the first late write and a count so its TEST line keeps `trace_sha256`), F-3 (the log

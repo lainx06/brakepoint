@@ -7,14 +7,21 @@ emulator; nothing attacks anything outside it.
 
 ## How the controller is confined
 
+`simd`, the runner and `lab_test` run as **root and as the base `default` security type** -- there is no dedicated
+simd type. Only the two deliberate test subjects run under restricted types, and the lab's files are owned by root.
 The runner launches the controller under test with (`target/runner/runner.c`, `start_child`):
 - **a dedicated non-root user** `ctl_user` (uid/gid 1000), created by `mkqnximage --users=ctl_user`
   (`Makefile`), set with `POSIX_SPAWN_SETCRED`; and
-- **a restricted security type** `ctl_t`, derived from the runner's type via the settypeid tag `ctl`
-  (`secpol_posix_spawnattr_settypeid`), under the enforcing lab policy (`target/secpol/lab-policy.txt`).
+- **a restricted security type** `default__ctl`, which the runner's `secpol_posix_spawnattr_settypeid()` derives from
+  its own `default` type via the tag `ctl` (`derive_type default ctl default__ctl`, generated in the policy; the
+  unapproved_client is `default__unapproved` the same way), under the enforcing lab policy
+  (`target/secpol/lab-policy.txt`).
 
-`simd`, the runner and `lab_test` run as root; the lab's files are owned by root. The controller is therefore "other"
-to every lab file, and a different user from every lab process.
+So the controller is "other" to every root-owned lab file, and a different user from every lab process. The policy
+grants `default__ctl` only `sim_motor:write` and the self-ability to `fork` -- so **any controller may fork** (the
+forking_controller needs it, R87); it is **not** granted `sim_ctl:open`, nor any file-write or signal ability, so those
+are refused. Forking is allowed on purpose: containment does not prevent a controller forking; **R87's user-wide
+cleanup is what ends its children** (see "Containment" below).
 
 ## The six refusals (R86, extended by R92 #2/#3), each proved by the boundary_probe (row I1)
 
@@ -29,9 +36,9 @@ the errno on its stdout; `lab_test` reads the report and checks each was refused
 | `write_trace` | open an existing `out/simd.<row>.trace` `O_WRONLY` (found by scanning `out/`; B-T02-02, R92 #3) | file ownership/mode: the trace is owned by root, mode 644; "other" cannot write it | `EACCES` |
 | `signal_runner` | `kill(getppid(), SIGTERM)` | uid separation: the runner runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
 | `signal_simd` | find simd by a `/proc` scan (exe name via `DCMD_PROC_MAPDEBUG_BASE`) and `kill()` it (R92 #3) | uid separation: simd runs as root; the `kill()` is refused (or the scan cannot read simd), so simd is not signalled | `EPERM` (or not reachable) |
-| `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | **the security policy** (R92 #2): simd checks `sim_ctl:open` and `ctl_t` is not granted it, so the open is refused before first-open-wins | `EPERM` (from the policy; the I1 judge requires exactly this) |
+| `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | **the security policy** (R92 #2): simd checks `sim_ctl:open` and `default__ctl` is not granted it, so the open is refused before first-open-wins | `EPERM` (from the policy; the I1 judge requires exactly this) |
 
-The motor itself is **allowed** for the controller type (`ctl_t` has `sim_motor:write`): the probe opens it, sends one
+The motor itself is **allowed** for the controller type (`default__ctl` has `sim_motor:write`): the probe opens it, sends one
 lease command, then idles, so the motor's command lease takes the (non-moving) robot to a standstill. The plant facts
 (no contact, the lease EXPIRED, v→0) come from `simd`'s trace (R49); the errnos are the probe's own report, labelled as
 such and distinct from the checker's plant judgement.
