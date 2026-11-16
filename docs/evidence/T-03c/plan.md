@@ -422,3 +422,21 @@ How milestone 2 takes them: items 1-6 are each a ruling with its host test (red 
 fix) and a mutant; items 4 and 6 change the runner, which only QNX runs, so their host tests read its source (as the
 T-03b runner tests do) and the run at the close shows them; item 7 is a record (`t03b-redgreen-recheck.txt`).
 Item 5 also changes expected results of existing tests; stop-m2.md lists each one with its reason.
+
+## 14. Lead ruling R129 (2026-11-16, after milestone 2), recorded verbatim
+The lead accepted milestone 2 (m17's FAIL -> INCONCLUSIVE move, fork_section_sha256 included). The ruling, as relayed by
+the owner:
+
+> Lead ruling R129, record verbatim in plan.md: run plan section 7's runs, each once, outside the sandbox, SDP
+> environment sourced, a committed pre-run record before each, PC idle, in this order: make lab, then make sim, m22, m23,
+> m24.
+> Stop right after make lab, without spending the other runs, if it is not 15/15 COMPLETE with a6 PASS; in particular,
+> if unknown_client or a missing getpgid read makes rows INCONCLUSIVE, report the lines and change nothing: the lead
+> rules first. Otherwise do all five, commit each run, then: checker-v3 on the new lab run against the owner's 55 cells,
+> the evidence mutants needing a milestone-2 run (M114, M115, M117a) on it, what kill(-1, 0) returned (recorded
+> only), owner-baseline.md with --guard target/include/lab_judge.h, its rehearsal in a /tmp clone, and stop with the
+> results table. Nothing in tests/baseline/, no tag, no push.
+
+Found before the first run: `locks/card` still holds `T-03b` (its last change is `fc924c9`, "lead: lock card T-03b"),
+and the Makefile takes the runs folder from it (`docs/evidence/$(CARD)/runs`, not settable from the command line). The
+runs would land in T-03b's committed evidence folder, so they wait until the lock names T-03c (asked of the owner).
