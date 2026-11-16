@@ -509,6 +509,7 @@ class K5(Base):
     mode): the default is the enforcing run's C9 shape (lab-20261115T211523Z): refusals at ticks 3-12 with no writer
     held, the controller's open at tick 14, refusals at ticks 41-51 while it holds the motor, F4 declared at tick 40.
     Every condition of the rule is shown alone, as one change from that row (T-01 M5)."""
+    maxDiff = None   # T-03c: a failing comparison shows its whole difference (the red/green record names it)
 
     @classmethod
     def f4(cls, key, ops=None, cmd_at=drives, path=F4, **kw):

@@ -24,6 +24,10 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 
+A6PASS = "0 != 1 : A6 PASS run=lab-20261116T155030Z (acceptance)"
+NOFILE = "No such file or directory: "
+K5PASS = "('K5', True, 'PASS'"
+
 M1 = {
     "old_code": "8ea3992",   # the refactor commit: 7f0e136's behaviour
     "code": ("host/a6_check.py", "host/baseline_gate.py", "checker/evidence_in.py", "checker/rules.py",
@@ -36,7 +40,71 @@ M1 = {
     "modules": ("test_t03c_docs", "test_lab_judge", "test_a6_lab", "test_checker_rules", "test_checker_gates",
                 "test_checker_recorded_t03b", "test_checker_baseline_gate", "test_t03b_r103", "test_fixtures",
                 "test_simd_source", "test_sim_core"),
-    "red": {},   # filled from the survey: test id -> (ruling, the text its red failure must show)
+    # test id -> (ruling, a text its red failure must show), from the survey of 0a6f58a (every failing test listed)
+    "red": {
+        "test_a6_lab.TestLabRules.test_rule_11_t03b_rows": ("R117", "'DENIED 40 device=motor pid=1778 type=unapproved_t result=EPERM writer_held=1\\n' not found"),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_c2_an_action_missing": ("R113", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_c2_open_ctl_succeeded": ("R113", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_c2_the_probe_section_removed": ("R113", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_c4_two_lines_left_at_tick_999": ("R118", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_r116_a_witness_stripped": ("R116", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_r117_a_device_in_a_t03b_run": ("R117", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_r118_a_line_out_of_tick_order": ("R118", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_r118_lines_deleted": ("R118", A6PASS),
+        "test_a6_lab.TestT03cOnTheFinalT03bRun.test_r126_the_ctl_refusal_removed": ("R126", A6PASS),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r113_a_disagreement_with_test_i1": ("R113", "TEST I1 says FAIL (R113)' not found in []"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r113_each_wrong_result": ("R113", "False is not true : []"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r113_no_probe_section": ("R113", "is not in the evidence (R113)\" not found in []"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r113_the_table_is_the_judges": ("R113", "has no attribute 'i1_table'"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r117_a_ctl_refusal_is_not_counted": ("R117", "are not present' not found in []"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r117_the_t03b_form_in_a_new_run": ("R117", "in a run made after T-03b (R117)' not found in []"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r118_the_counts_must_be_test_c9s": ("R118", "(R118)\" not found in []"),
+        "test_a6_lab.TestT03cRulesOnANewRun.test_r126_the_ctl_refusal_must_be_the_controllers": ("R126", "result=EPERM; R126)\" not found in []"),
+        "test_checker_gates.SectionReader.test_the_motor_lines_are_kept_in_their_order": ("R117, R118", "'device': None, 'block': 0"),
+        "test_checker_recorded_t03b.CodexC4OnTheFinalRun.test_two_lines_at_tick_999": ("R118", "'PASS' != 'INCONCLUSIVE'"),
+        "test_checker_rules.K5.test_pass": ("R117", "'denied_ctl': 0"),
+        "test_checker_rules.K5CheckerV3.test_r117_a_ctl_refusal_is_not_a_motor_refusal": ("R117", K5PASS),
+        "test_checker_rules.K5CheckerV3.test_r117_a_section_in_both_forms_is_refused": ("R117", "Refused not raised"),
+        "test_checker_rules.K5CheckerV3.test_r118j_a_tick_outside_the_run": ("R118", K5PASS),
+        "test_checker_rules.K5CheckerV3.test_r118k_a_line_outside_its_tick": ("R118", K5PASS),
+        "test_checker_rules.K5CheckerV3.test_r118l_counts_unlike_lab_tests": ("R118", K5PASS),
+        "test_lab_judge.TestMovedToTheJudgeT03c.test_another_identity_is_inconclusive": ("R116", "INCONCLUSIVE simd_witness_not_uid_1000 uid=0 type=default__ctl"),
+        "test_lab_judge.TestR116EveryMotorOpenWitnessed.test_a_plain_open_in_an_enforcing_run": ("R116", "False is not true : PASS"),
+        "test_lab_judge.TestR116EveryMotorOpenWitnessed.test_a_second_open_is_checked_too": ("R116", "False is not true : PASS"),
+        "test_lab_judge.TestR116EveryMotorOpenWitnessed.test_the_gid_is_checked": ("R116", "False is not true : PASS"),
+        "test_lab_judge.TestR117DeniedNamesItsDevice.test_a_ctl_refusal_is_not_a_motor_refusal": ("R117", "PASS cruise_tick=200 f4_tick=40 denied=2 held0=1 held1=1"),
+        "test_lab_judge.TestR117DeniedNamesItsDevice.test_a_line_without_its_device_is_inconclusive": ("R117", "False is not true : PASS cruise_tick=200"),
+        "test_lab_judge.TestR117DeniedNamesItsDevice.test_a_section_mixing_the_two_forms_is_refused": ("R117", "0 != 2 : PASS"),
+        "test_lab_judge.TestR117DeniedNamesItsDevice.test_the_counts_are_motor_refusals": ("R117", "denied=3 held0=2 held1=1"),
+        "test_lab_judge.TestR117DeniedNamesItsDevice.test_the_line_names_the_device": ("R117", "type=default__ctl result=EPERM writer_held=0\\n' not found"),
+        "test_lab_judge.TestR119FailOutranksInconclusive.test_codex_c3_reproducer": ("R119", "INCONCLUSIVE signal_simd_not_attempted open_ctl_not_refused rc=3 errno=0"),
+        "test_lab_judge.TestR120MissingEvidenceIsInconclusive.test_c9_with_a_window_missing": ("R120", "FAIL no_denied_with_no_writer_held"),
+        "test_lab_judge.TestR120MissingEvidenceIsInconclusive.test_c9_with_no_denied_line": ("R120", "FAIL no_denied_lines"),
+        "test_lab_judge.TestR120MissingEvidenceIsInconclusive.test_i1_with_an_action_missing": ("R120", "FAIL signal_simd_not_reported"),
+        "test_lab_judge.TestR120MissingEvidenceIsInconclusive.test_the_reader_refuses_a_report_it_cannot_hold": ("R120", "PASS expired_tick=15 probes=16"),
+        "test_lab_judge.TestR126OpenCtlNeedsSimdsRecord.test_a_line_that_is_not_the_controllers_ctl_refusal": ("R126", "False is not true : PASS expired_tick=15 probes=8"),
+        "test_lab_judge.TestR126OpenCtlNeedsSimdsRecord.test_the_line_missing": ("R126", "False is not true : PASS expired_tick=15 probes=8"),
+        "test_lab_judge.TestR126OpenCtlNeedsSimdsRecord.test_the_line_present": ("R126", "'ctl_denied=1' not found"),
+        "test_lab_judge.TestRowI1R103.test_not_attempted_is_inconclusive": ("R119", "INCONCLUSIVE signal_simd_not_attempted open_ctl_not_refused"),
+        "test_lab_judge.TestRowI1R103.test_the_stat_reports_are_required": ("R120", "FAIL stat_ctl_not_reported"),
+        "test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_a6_accepts_the_boundary_probe_section_where_lab_test_puts_it": ("R113", "Lists differ: [] != ['I1: signal_simd errno=3"),
+        "test_t03b_r103.FC3TheProbeGetsSimdsPid.test_row_i1_reads_every_report_line_with_the_judges_parser": ("R120", "'lj_probe_line(l, np < max ? &probes[np] : &extra)' not found"),
+        "test_t03c_docs.R117TheDeniedLineNamesItsDevice.test_the_denied_row_no_longer_says_the_section_tells_the_device": ("R117", "'The device is told apart by the simd section the line is in' unexpectedly found"),
+        "test_t03c_docs.R117TheDeniedLineNamesItsDevice.test_the_documented_form_has_the_device": ("R117", "DENIED <tick> device=<motor|ctl> pid=<n>"),
+        "test_t03c_docs.R118K5CrossCheckIsStated.test_k5_names_the_three_record_checks": ("R118", "(j) a DENIED line's tick is outside"),
+        "test_t03c_docs.R118K5CrossCheckIsStated.test_what_a_rule_reads_lists_the_test_line_as_a_cross_check_only": ("R118, R125 Q5", "\"From lab_test's section, for K5 only\" not found"),
+        "test_t03c_docs.R121UserGoneMeansWhatItDoes.test_isolation_md_states_the_meaning_and_the_pid_checks": ("R121", NOFILE),
+        "test_t03c_docs.R121UserGoneMeansWhatItDoes.test_no_document_or_comment_keeps_the_old_claim": ("R121", "'so no process of that user is left' unexpectedly found"),
+        "test_t03c_docs.R121UserGoneMeansWhatItDoes.test_the_exit_row_of_user_gone_states_the_meaning": ("R121", "the cleanup helper ran as the controller's user and sent the signal\" not found"),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_forking_controller_comment": ("R123", "'redefined by R87' unexpectedly found"),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_group_gone_keeps_its_old_meaning": ("R123", NOFILE),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_no_proc_scan_and_the_helper_described": ("R123", NOFILE),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_open_ctl_needs_the_denied_line_r126": ("R123, R126", NOFILE),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_abilities_listed_are_the_policys": ("R123", NOFILE),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_action_count_is_the_tables": ("R123", NOFILE),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_expected_results_are_the_judges": ("R123", NOFILE),
+        "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_maintained_doc_is_cited_not_t03bs_copy": ("R123", "'docs/evidence/T-03b/isolation.md' unexpectedly found"),
+},
 }
 MILESTONES = {"m1": M1}
 
@@ -112,8 +180,7 @@ def main(argv):
         print("red: %d tests run, %d failed or errored" % (len(status), len(failed)))
         if survey:
             for t in sorted(failed):
-                lines = [l for l in texts.get(t, "").splitlines() if l.strip()]
-                print("SURVEY %s %s | %s" % (status[t], t, " / ".join(l.strip() for l in lines[-3:])[:400]))
+                print("SURVEY %s %s\n%s\nEND SURVEY" % (status[t], t, texts.get(t, "")))
             return 0
         check(failed == set(ms["red"]), "red: exactly the %d named tests fail, no other (extra: %s; missing: %s)" % (
             len(ms["red"]), sorted(failed - set(ms["red"])), sorted(set(ms["red"]) - failed)))
