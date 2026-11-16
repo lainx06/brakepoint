@@ -40,7 +40,8 @@ M1 = {
     "modules": ("test_t03c_docs", "test_lab_judge", "test_a6_lab", "test_checker_rules", "test_checker_gates",
                 "test_checker_recorded_t03b", "test_checker_baseline_gate", "test_t03b_r103", "test_fixtures",
                 "test_simd_source", "test_sim_core"),
-    # test id -> (ruling, a text its red failure must show), from the survey of 0a6f58a (every failing test listed)
+    # test id -> (ruling, a text its red failure must show), from the survey of 0a6f58a and, with the parser fixed
+    # for tests with a docstring, of ceef7fc (every failing test listed)
     "red": {
         "test_a6_lab.TestLabRules.test_rule_11_t03b_rows": ("R117", "'DENIED 40 device=motor pid=1778 type=unapproved_t result=EPERM writer_held=1\\n' not found"),
         "test_a6_lab.TestT03cOnTheFinalT03bRun.test_c2_an_action_missing": ("R113", A6PASS),
@@ -60,6 +61,7 @@ M1 = {
         "test_a6_lab.TestT03cRulesOnANewRun.test_r117_the_t03b_form_in_a_new_run": ("R117", "in a run made after T-03b (R117)' not found in []"),
         "test_a6_lab.TestT03cRulesOnANewRun.test_r118_the_counts_must_be_test_c9s": ("R118", "(R118)\" not found in []"),
         "test_a6_lab.TestT03cRulesOnANewRun.test_r126_the_ctl_refusal_must_be_the_controllers": ("R126", "result=EPERM; R126)\" not found in []"),
+        "test_checker_baseline_gate.Previous.test_r122_the_whole_run_folder_is_the_records_commits": ("R122", "0 != 1 : ['baseline gate: the baseline of commit"),
         "test_checker_gates.SectionReader.test_the_motor_lines_are_kept_in_their_order": ("R117, R118", "'device': None, 'block': 0"),
         "test_checker_recorded_t03b.CodexC4OnTheFinalRun.test_two_lines_at_tick_999": ("R118", "'PASS' != 'INCONCLUSIVE'"),
         "test_checker_rules.K5.test_pass": ("R117", "'denied_ctl': 0"),
@@ -133,10 +135,21 @@ def unittests(clone, env, modules):
         outs.append(out)
         for m in re.finditer(r"(?m)^(\w+) \(([\w.]+)\)", out):   # the verbose line of every test that ran
             status.setdefault(m.group(2), "ok")
-        for m in re.finditer(r"(?ms)^(FAIL|ERROR): \w+ \(([\w.]+)\)[^\n]*\n-+\n(.*?)(?=^={20,}|^-{20,}\nRan )", out):
+        # A failure block: "FAIL: name (id)[ (subtest)]", the first line of the test's docstring if it has one (a
+        # line that is not dashes), then a line of dashes. The docstring line was missed before (T-03c M1's first
+        # record dropped a red test that has a docstring); every block is now counted against unittest's own totals.
+        blocks = list(re.finditer(r"(?ms)^(FAIL|ERROR): \w+ \(([\w.]+)\)[^\n]*\n(?:(?!-{20,}\n)[^\n]*\n)?-{20,}\n"
+                                  r"(.*?)(?=^={20,}|^-{20,}\nRan )", out))
+        for m in blocks:
             if status.get(m.group(2)) != "ERROR":
                 status[m.group(2)] = m.group(1)
             texts[m.group(2)] = texts.get(m.group(2), "") + m.group(3)
+        heads = len(re.findall(r"(?m)^(?:FAIL|ERROR): ", out))
+        tot = re.search(r"(?m)^FAILED \((?:failures=(\d+))?(?:, )?(?:errors=(\d+))?\)", out)
+        said = (int(tot.group(1) or 0) + int(tot.group(2) or 0)) if tot else 0
+        if not (len(blocks) == heads == said):
+            status["%s (failure blocks %d, FAIL/ERROR lines %d, unittest's total %d)" % (mod, len(blocks), heads,
+                                                                                         said)] = "ERROR"
         if "Ran " not in out:
             status["%s (did not run)" % mod] = "ERROR"
     return status, texts, "\n".join(outs)
