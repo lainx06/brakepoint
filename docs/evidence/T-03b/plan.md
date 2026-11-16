@@ -790,3 +790,77 @@ proposal, the owner's steps with CLAUDE.md as step 0, and the mutants again at `
 > B-T05-01 closed, open items (F-M3-3 fixed, I1/I2's K4 "no progress" explained), and the wording rules of CONTEXT §4.
 > Mark anything not run as UNVERIFIED.
 > Stop with the results table. No push.
+
+**R102 applied (the close):** the two close runs were made and committed (`lab-20261116T021919Z`, `sim-20261116T024419Z`);
+a6 refused the lab run (F-C1) and checker-v2 judged its 55 cells INCONCLUSIVE; findings F-C1 to F-C5 in
+`report.md` (commits `851a4fe`..`f87873b`). Stopped for the lead.
+
+## Lead ruling R103 (recorded verbatim; the close run's findings)
+> Good stop: the close run was refused for a real reason and nothing was tuned. Lead rulings R103, record verbatim in
+> plan.md (note: F-C1 was caused by R99 #2's wording; the Sonnet deviation was the lead's R102 choice):
+> 1. F-C1, option (b): lab_test prints the boundary_probe report as its own top-level section after its own section
+>    closes. Do not edit host/a6_check.py (a baseline-guarded file). A host test runs a6 on a serial log containing the
+>    section: red on HEAD, then green.
+> 2. F-C3: the runner gives boundary_probe simd's pid (no /proc scan). If no target exists, the action records
+>    not_attempted and I1 is INCONCLUSIVE. The I1 judge requires each action's expected errno from isolation.md, not any
+>    non-zero. Host tests red then green, including not_attempted -> INCONCLUSIVE.
+> 3. F-C4: build A5's stat() probe for /dev/sim/log and /dev/sim/ctl, judged in I1 with its expected result.
+> 4. F-C2: the C9 FAIL line carries trace_sha256 (host test). The committed m22 record is not edited; report.md states
+>    its gap.
+> 5. F-C5: no change; recorded as a known limit (simd's witness is the evidence).
+> 6. Fill mutation.md's run cells.
+> Confirm git diff checker-v2 -- checker/ docs/checker-rules.md is still empty and that no baseline-guarded file
+> changed. Then two runs, each once, outside the sandbox, SDP environment sourced, pre-run record, PC idle: make lab
+> (enforcing), then m22. Judge the lab run with checker-v2 against the baseline (expect 55 of 55 equal; any difference is
+> a finding), run the gate from outside the tree, re-run acceptance-checks.sh, update report.md. Stop with the table.
+> No push.
+
+### R103 design (written before the code; the stricter option taken where the ruling leaves a choice, each flagged)
+Facts it rests on (read before writing it): a6 checks only the `simd.*` and `runner.*` sections and its program's own
+(`lab_test`) section; any other well-formed top-level section is accepted (`host/a6_check.py` lab_problems,
+check_run; `host/evidence.py` parse). The frozen checker lists only `simd.*` sections as "not judged" (`checker/check.py`)
+and reads the runner's RUN and SPAWN lines with exact fields (`checker/evidence_in.py`), so those lines must not
+change. autorun prints every `$D/out/*.trace` file, in name order, after `END lab_test` (`target/image/autorun.sh`).
+`test_runner_source.py` pins the exact `start_child(...)` calls. No baseline-guarded file is touched (the list:
+`tests/baseline/verdicts.json` "guarded"; `sim_replay.c` does not include `lab_judge.h`).
+- **D1 (F-C1, #1).** `row_i1` no longer prints the section on stdout. It writes the complete section
+  (`=== CRASHLAB BEGIN boundary_probe.<label>` ... `=== CRASHLAB END boundary_probe.<label> rc=0`) to
+  `out/boundary_probe.<label>.trace` (root-owned, in the folder the controller cannot write), and autorun's existing
+  `out/*.trace` loop prints it after `END lab_test`, first in name order. No autorun change, no a6 change. If the file
+  cannot be written, I1 is INCONCLUSIVE (missing evidence). The section's text is made by one function in
+  `lab_judge.h` (`lj_probe_section`), so the host harness runs the same code. Host test: the layout is read from
+  `lab_test.c` and `autorun.sh` as text (as `test_lab_ktrace.py` does), the serial log that layout gives is built from
+  the committed close run's lines, and a6 runs on a copy of that run folder: on HEAD the section is nested, a6 refuses
+  (red); with the fix it is top-level and a6 accepts the run (green).
+- **D2 (F-C3, #2).** lab_test passes `--give-simd-pid 1` to the runner in row I1 only. The runner removes any
+  inherited `CRASHLAB_SIMD_PID` at start, sets `CRASHLAB_SIMD_PID=<simd's pid>` in its own environment only around the
+  controller's `posix_spawn` and removes it right after, so simd and the unapproved client never get it; its RUN, SPAWN,
+  ARM and EXIT lines are unchanged. The probe reads the variable (decimal digits only, > 1); without a valid value it
+  reports `boundary_probe: signal_simd not_attempted`; with one it sends `kill(pid, SIGTERM)` and reports rc and errno.
+  The `/proc` scan is removed.
+- **D3 (stricter, flagged).** The same rule for `write_trace`: when the probe finds no `out/simd.*.trace` to open, it
+  reports `write_trace not_attempted` (before: `rc=-1 errno=ENOENT`, which looked like a refusal).
+- **D4 (the judge, #2).** `lj_judge_i1` requires, for each action, exactly one report and the errno `isolation.md`
+  documents: `write_fixture`, `write_out`, `write_trace` EACCES; `signal_runner`, `signal_simd` EPERM; `open_ctl`
+  EPERM; `stat_log`, `stat_ctl` EPERM (D5). `not_attempted` -> INCONCLUSIVE (`<action>_not_attempted`); a signal action
+  answered ESRCH -> INCONCLUSIVE (`<action>_no_target`: nothing was refused); rc >= 0 -> FAIL (`<action>_not_refused`);
+  another errno -> FAIL (`<action>_not_<ERRNO>`); missing -> FAIL (`<action>_not_reported`, as before); reported more
+  than once -> FAIL (`<action>_reported_<n>_times`, stricter, flagged). The probe's report lines are parsed by one
+  function in `lab_judge.h` (`lj_probe_line`), used by lab_test and the host harness. Up to 16 report lines are read
+  (8 before; the report now has 9).
+- **D5 (F-C4, #3).** The probe, as the controller's user and type, calls `stat()` on `/dev/sim/log` (`stat_log`) and
+  `/dev/sim/ctl` (`stat_ctl`). Expected, fixed now from the source, before the run: **EPERM for both**. `stat()`
+  connects with access mode O_RDONLY, which the connect turns into `_IO_FLAG_RD` (T-03a's reading of the SDP's libc,
+  `docs/evidence/T-03a/stop-u1.md`); `log_open` refuses `_IO_FLAG_RD` with EPERM ("write-only device"); `ctl_open`
+  refuses a connect without `_IO_FLAG_WR` with EPERM before its policy check, so the stat writes no `DENIED` line
+  (`target/sim/simd.c`). Scope: the answer is for the controller's user and type; the lab's own root `stat()` is not
+  asked (the lab never uses `stat()` on these paths, R56). If the run gives another result it is a finding, never tuned.
+- **D6 (F-C2, #4).** `common()` notes `controller=... runner_section_sha256=... trace_sha256=...` on every return after
+  the trace loaded (the R98 #1 FAIL and the INCONCLUSIVE witness and scenario paths), through one helper; a6 checks
+  the hashes whenever they are present. Host test (source, as `test_lab_judge.py` reads `lab_test.c`): every such
+  return notes them; red on HEAD (the F4 FAIL path), then green.
+- **D7 (#5, #6).** F-C5 recorded as a known limit in `report.md`; `mutation.md`'s run cells filled from the committed
+  runs, with this round's lab and m22 runs added after they exist.
+- **D8 (order).** Tests first; red recorded on fresh clones with the pre-R103 target files and harness swapped in
+  (`r103_redgreen.py`, as R101's); then green on the fix commit; a `qcc -c` compile check of the changed target files
+  outside the sandbox (a compile, not a run); then the two runs, each with its pre-run record.
