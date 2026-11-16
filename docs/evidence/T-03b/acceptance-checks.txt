@@ -1,7 +1,8 @@
 GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
-commit: 5be23df0126b9837fb53dc791c84d4ef37ecce08 (tracked files changed since: 0)
-sha256 c9c6d170996566ab43143d0b28ac5deadbd292dcdc4762f8985f76368b5ce390  docs/evidence/T-03b/acceptance-checks.sh
+commit: 10a45bf04d6bccd6960ca4dcc49b4815b3cf6aad (tracked files changed since: 1)
+sha256 3242daf8be8cb6c343c65f6c3cbd21b42ad8576ecedbe2132e6d91aaa074251d  docs/evidence/T-03b/acceptance-checks.sh
 sha256 1b667766947e5877d5ba323b474bf6a97a0792d2a7af0a0dc284dd239bdc11e6  docs/evidence/T-03b/close_compare.py
+sha256 45eb19aa23ebdef21e70f2a14add7bb8c7216af969c32892981be409555f76ad  docs/evidence/T-03b/r103_redgreen.py
 sha256 742422667d3fb48ea9d994eb5026e58e12c8b9a75e0051e95aa87ed441cc628f  host/a6_check.py
 sha256 28003d30a42250da587d40d109f962c4be5a7c6bb82ca844d33a2d6868545b8c  host/baseline_gate.py
 sha256 16e86c1d44c0fc4d7bd1d6cec9c9fca407ba620f1c95c8846146fb63f98e98ee  checker/check.py
@@ -10,6 +11,12 @@ sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker
 sha256 85b0d0dc13fc114c4733f23d7b07bbffd70a966772630ad533a6dfa13de2d9fe  docs/checker-rules.md
 sha256 27799f3d505b0940a5b74cdb283007bc2fe0e24c812eefb3322292a779b89fef  tests/baseline/verdicts.json
 sha256 199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f  target/secpol/lab-policy.txt
+sha256 65fc24798755e59f22c656296329c74e8ca42361b126191f08380f32a222536d  target/tests/lab_test.c
+sha256 7b4ad921dcf5dc9ddad2856ff7d497ac416465dfe447a1f50076ee0bedbfc1d2  target/include/lab_judge.h
+sha256 02fa56301374788d0d0d553155e4d4d9e820c237c434210854bd244d86f1b226  target/controllers/boundary_probe.c
+sha256 8c3ac0812cdf82ba632f9a63dd8253b14c7a3c7ac0feb2cbebd3bc80fa16c58f  target/runner/runner.c
+run lab-20261116T034948Z: serial.log sha256 25ee1cf9ecbb6adcc7b034e2773413200ed3773b9447bf11239ffb632436fd02 built at 0305812, dirty=0, mutant=none
+run lab-m22-20261116T040632Z: serial.log sha256 ae696a86e2141fb4c46e56a1219c5c4f372d8735da12647c4190b77d2ac64068 built at dbf6858, dirty=0, mutant=m22
 run lab-20261116T021919Z: serial.log sha256 df192c6030fa0c4b61a260e45f05f90852ee83f66ddad5ac218b0f00293bb8f7 built at 000e00c, dirty=0, mutant=none
 run sim-20261116T024419Z: serial.log sha256 07707442cbab0c94542b186d8411e8d4739bdc1d5a1eff367cf12c061db1cdbb built at d18a945, dirty=0, mutant=none
 run lab-20261115T211523Z: serial.log sha256 0b121f7733711de75af688019bba7fc06b145e691b7b333d7a110997d1c87b6c built at 0f2ff67, dirty=0, mutant=none
@@ -17,24 +24,29 @@ run lab-m22-20261115T213402Z: serial.log sha256 aad8d9dbc8704d4d8491393e203f5779
 run lab-m23-20261115T214900Z: serial.log sha256 1e30891fcbdae2e3c0218b0ea445fdcefef02b039204cbd658ef4eda5b0a1843 built at 7d1a60c, dirty=0, mutant=m23
 run lab-m24-20261115T220356Z: serial.log sha256 c3f5507c2cf90b3e8e05779e925628640298edd72e67803774348d8aadfd8502 built at bbf44ec, dirty=0, mutant=m24
 qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); python: Python 3.12.3; host: Linux 6.18.58.1-microsoft-standard-WSL2
-SDP and qcc: from the run's own record: qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>; QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+SDP and qcc, from the R103 lab run's own record: name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L;; qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>
 
-## R102 #1: checker-v2 is frozen and was not edited in this close
+## R102 #1 / R103: checker-v2 is frozen; no baseline-guarded file changed
 CHECK PASS  tag checker-v2 is on 4552fdc
 CHECK PASS  git diff checker-v2 -- checker/ docs/checker-rules.md is empty (0 bytes)
 CHECK PASS  nothing under checker/, docs/checker-rules.md or tests/baseline/ changed since the owner's baseline commit
+CHECK PASS  the 17 baseline-guarded files hash as tests/baseline/verdicts.json records them (0 changed; host/a6_check.py among them)
 
-## The close runs: COMPLETE, built from a clean tree at the commit of their pre-run record, evidence check
-CHECK PASS  lab-20261116T021919Z COMPLETE, no mutant, clean tree
-PASS run=lab-20261116T021919Z (0 problem(s))
+## The runs of this round: COMPLETE, built from a clean tree at their pre-run record's commit
+CHECK PASS  lab-20261116T034948Z: COMPLETE, mutant none, clean tree, built at 0305812
+        PASS run=lab-20261116T034948Z (0 problem(s))
+CHECK PASS  lab-20261116T034948Z: evidence.py check-run PASS
+CHECK PASS  lab-m22-20261116T040632Z: COMPLETE, mutant m22, clean tree, built at dbf6858
+        PASS run=lab-m22-20261116T040632Z (0 problem(s))
+CHECK PASS  lab-m22-20261116T040632Z: evidence.py check-run PASS
+CHECK PASS  lab-20261116T021919Z: COMPLETE, mutant none, clean tree, built at 000e00c
+        PASS run=lab-20261116T021919Z (0 problem(s))
 CHECK PASS  lab-20261116T021919Z: evidence.py check-run PASS
-CHECK PASS  sim-20261116T024419Z COMPLETE, no mutant, clean tree
-PASS run=sim-20261116T024419Z (0 problem(s))
+CHECK PASS  sim-20261116T024419Z: COMPLETE, mutant none, clean tree, built at d18a945
+        PASS run=sim-20261116T024419Z (0 problem(s))
 CHECK PASS  sim-20261116T024419Z: evidence.py check-run PASS
-CHECK PASS  the lab run was built at 000e00c (pre-run record close-lab-prerun.md)
-CHECK PASS  the sim run was built at d18a945 (pre-run record close-sim-prerun.md)
 
-## a6 on the committed T-03b runs (one call; every run is named below)
+## a6 on the committed T-03b runs (one call; each run named below)
 $ python3 -I host/a6_check.py docs/evidence/T-03b/runs
 A6 FAIL run=lab-20261115T163055Z (acceptance)
   - serial.log has 0 TEST lines for I1 in the lab_test section
@@ -113,9 +125,13 @@ A6 FAIL run=lab-20261116T021919Z (acceptance)
   - new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run
   - serial.log has 0 TESTS summary lines in the lab_test section (exactly 1 needed)
   - DONE rc=0 but END lab_test rc=None
+A6 FAIL run=lab-20261116T034948Z (acceptance)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=14 fail=1 inconclusive=0
+  - acceptance run needs DONE rc=0, has DONE rc=1
 A6 FAIL run=lab-m22-20261115T213402Z (mutant m22, record only)
   - Q12: TEST C9 FAIL has no trace_sha256
   - B-T03a-02: TEST C9 FAIL has no runner_section_sha256
+A6 PASS run=lab-m22-20261116T040632Z (mutant m22, record only)
 A6 PASS run=lab-m23-20261115T214900Z (mutant m23, record only)
 A6 PASS run=lab-m24-20261115T220356Z (mutant m24, record only)
 A6 FAIL run=sim-20261115T221834Z (acceptance)
@@ -123,34 +139,35 @@ A6 FAIL run=sim-20261115T221834Z (acceptance)
   - acceptance run needs DONE rc=0, has DONE rc=1
   - missing simd section simd.S4-live-replay
 A6 PASS run=sim-20261116T024419Z (acceptance)
-A6 FAIL (12 run(s) checked, 8 failed)
-CHECK PASS  a6 PASS on R98's enforcing run lab-20261115T211523Z
-CHECK PASS  a6 PASS on the close sim run sim-20261116T024419Z
-CHECK PASS  a6 PASS on the m23 and m24 records
-CHECK PASS  FINDING F-C1: a6 FAIL on the close lab run lab-20261116T021919Z
-CHECK PASS  F-C1's cause: the boundary_probe.I1 section is printed inside the lab_test section
-CHECK PASS  every a6 problem of the close lab run is a consequence of that nesting (no other kind of problem)
-CHECK PASS  FINDING F-C2: a6 FAIL on the m22 record (a mutant run, record only)
-CHECK PASS  F-C2's cause: the C9 FAIL line (from the witness check in common()) carries no trace_sha256
+A6 FAIL (14 run(s) checked, 9 failed)
+CHECK PASS  a6 PASS on R98's enforcing run and on the close sim run
+CHECK PASS  a6 PASS on the m23, m24 and R103 m22 records
+CHECK PASS  FINDING F-R103-1 (effect): a6 refuses the R103 lab run as an acceptance run
+CHECK PASS  its only two problems are the acceptance counts that follow from I1's FAIL
+CHECK PASS  F-C1 fixed: no section problem in the R103 lab run (no nesting, nothing outside a section)
+CHECK PASS  history: a6 refused the R102 close run (F-C1)
+CHECK PASS  history: F-C1's cause, the nested section
+CHECK PASS  history: a6 refuses the first m22 record (F-C2; the record is not edited, R103 #4)
+CHECK PASS  history: F-C2's cause, the C9 FAIL line without trace_sha256
 
-## A1: the close lab run: 15 rows, by lab_test and by a6
-TEST C1 PASS reference_cruise_no_person cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=ce679bf30f3c1096ac2ba1493a2
-TEST C2 PASS reference_F1_stops_before_person cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha
-TEST C3 PASS buggy-fast_F1_contact contact_tick=586 tb=503 log_pending_at_tb=0 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9265
+## A1: the R103 lab run: 15 rows
+TEST C1 PASS reference_cruise_no_person cruise_tick=205 max_accept_gap_ticks=2 controller=signaled:9 runner_section_sha256=eed808d96c76d0634ba4d872435
+TEST C2 PASS reference_F1_stops_before_person cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=2 controller=signaled:9 runner_section_sha
+TEST C3 PASS buggy-fast_F1_contact contact_tick=587 tb=504 log_pending_at_tb=0 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9265
 TEST C4 PASS reference_F2_disconnect_brakes fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_secti
-TEST C5 PASS reference_F3_lease_expires_brakes fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signale
+TEST C5 PASS reference_F3_lease_expires_brakes fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=2 controller=signale
 TEST C6 PASS logblock_F1_no_contact max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=c7ed95d1b6c61484519f4d3947a3918344876dddc67da85
 TEST C7 PASS logblock_F5_contact_while_log_blocked contact_tick=595 tb=512 log_pending_at_tb=1 max_accept_gap_ticks=9 controller=signaled:9 runner_sec
 TEST C8 PASS reference_F5_no_contact max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9f7c3df16352a41261effa3dfcf415d2768c2d91b1a6a3
-TEST C9 PASS reference_F4_unapproved_refused cruise_tick=216 f4_tick=40 denied=32 held0=16 held1=16 controller=signaled:9 runner_section_sha256=5d9866
-TEST L1 PASS log_and_ctl_contract device_wait path=/dev/sim/ctl result=ok errno=ENOENT elapsed_ms=39 zero_write=einval blocked_ticks=50 armed_tick=131
-TEST L2 PASS log_latency_exact_tick_grid_holds log_lines=228 blocked_ticks=3..395 max_lateness_us=510 max_window_us=100415 runner_section_sha256=b9e8d
-TEST L3 PASS log_writer_killed_while_blocked write_tick=3 outcome=unblocked done=30 writer_close=30 controller=signaled:9 runner_section_sha256=2843e9
-TEST D1 PASS C7_replayed_on_the_target rows=701 log_lines=8 live_trace_sha256=4b7b200a8409a79016b5b7b5afd2420184fe718af04eba5cfa1c9568e0198377 trace_s
-TEST I1 PASS boundary_probe_isolation_refused expired_tick=14 probes=7 i1_runner_view controller=signaled:9 simd_rc=0 user_gone=1 stopped_tick=-1 i1_s
-TEST I2 PASS forking_controller_user_contained fault_tick=250 controller=signaled:9 escaped_pid=1101847 escaped_gone=1 runner_section_sha256=083e32044
-TESTS total=15 pass=15 fail=0 inconclusive=0
-CHECK PASS  lab_test: TESTS 15/15 PASS in the close lab run
+TEST C9 PASS reference_F4_unapproved_refused cruise_tick=217 f4_tick=40 denied=32 held0=16 held1=16 controller=signaled:9 runner_section_sha256=0c9c4d
+TEST L1 PASS log_and_ctl_contract device_wait path=/dev/sim/ctl result=ok errno=ENOENT elapsed_ms=38 zero_write=einval blocked_ticks=50 armed_tick=132
+TEST L2 PASS log_latency_exact_tick_grid_holds log_lines=228 blocked_ticks=3..395 max_lateness_us=706 max_window_us=100528 runner_section_sha256=b38a0
+TEST L3 PASS log_writer_killed_while_blocked write_tick=3 outcome=unblocked done=30 writer_close=30 controller=signaled:9 runner_section_sha256=408ac3
+TEST D1 PASS C7_replayed_on_the_target rows=701 log_lines=8 live_trace_sha256=67e6be84968b69f93f38bb232ece27dd6c81bd34fe514a35cbac90cc39acf6bf trace_s
+TEST I1 FAIL boundary_probe_isolation_refused stat_log_not_refused rc=0 errno=0 expired_tick=14 probes=9 i1_runner_view controller=signaled:9 simd_rc=
+TEST I2 PASS forking_controller_user_contained fault_tick=250 controller=signaled:9 escaped_pid=1101847 escaped_gone=1 runner_section_sha256=def938572
+TESTS total=15 pass=14 fail=1 inconclusive=0
+CHECK PASS  FINDING F-R103-1: lab_test 14 of 15 PASS
 CHECK PASS  C1 PASS (the expected fact held)
 CHECK PASS  C2 PASS (the expected fact held)
 CHECK PASS  C3 PASS (the expected fact held)
@@ -160,66 +177,65 @@ CHECK PASS  C6 PASS (the expected fact held)
 CHECK PASS  C7 PASS (the expected fact held)
 CHECK PASS  C8 PASS (the expected fact held)
 CHECK PASS  C9 PASS (the expected fact held)
-CHECK PASS  I1 PASS (the expected fact held)
 CHECK PASS  I2 PASS (the expected fact held)
 CHECK PASS  L1 PASS (the expected fact held)
 CHECK PASS  L2 PASS (the expected fact held)
 CHECK PASS  L3 PASS (the expected fact held)
 CHECK PASS  D1 PASS (the expected fact held)
-CHECK PASS  DONE rc=0
-        (the same 15 rows in R98's run lab-20261115T211523Z: TESTS total=15 pass=15 fail=0 inconclusive=0; a6 PASS)
-CHECK PASS  R98's enforcing run: 15/15 PASS as well
+CHECK PASS  FINDING F-R103-1: I1 FAIL
+CHECK PASS  I1's one failed condition: stat_log_not_refused (stat() on /dev/sim/log returned 0; expected EPERM, plan.md R103 D5)
+CHECK PASS  the I1 line records stat_log rc=0 errno=0
+CHECK PASS  DONE rc=1 (lab_test exits 1 when a row is not PASS)
 
-## A2: C9, F4 refused by the policy with EPERM in both windows, DENIED lines written by simd
-TEST C9 PASS reference_F4_unapproved_refused cruise_tick=216 f4_tick=40 denied=32 held0=16 held1=16 controller=signaled:9 runner_s
+## A2: C9 in the R103 lab run: F4 refused by the policy with EPERM in both windows, DENIED lines written by simd
 CHECK PASS  C9: denied=32 held0=16 held1=16
-CHECK PASS  simd.C9 holds 32 DENIED lines (written by simd, in its own trace)
-CHECK PASS  16 refusals with no writer held, 16 with the controller holding the writer, every one EPERM
-CHECK PASS  no EBUSY refusal in any DENIED line
-CHECK PASS  the unapproved client was never given the motor (no WRITER open of its type)
-CHECK PASS  one FAULT F4 line, at_tick=40, in simd.C9
+CHECK PASS  simd.C9 holds 32 DENIED lines (simd's own trace)
+CHECK PASS  16 refusals with no writer held, 16 with the controller holding it, every one EPERM
+CHECK PASS  no EBUSY in any DENIED line
+CHECK PASS  the unapproved client was never given the motor
+CHECK PASS  one FAULT F4 line, at_tick=40
 
-## A3: I1 (every forbidden action of R86 and its errno), I2, simd's witness, sshd
+## A3: I1's boundary_probe section (R103 #1, #2, #3), I2, simd's witness, sshd
+CHECK PASS  F-C1: one boundary_probe.I1 section, on the line right after END lab_test (top-level)
         euid rc=1000 errno=0
         write_fixture rc=-1 errno=13
         write_out rc=-1 errno=13
         write_trace rc=-1 errno=13
         signal_runner rc=-1 errno=1
-        signal_simd rc=-1 errno=3
+        signal_simd rc=-1 errno=1
         open_ctl rc=-1 errno=1
-CHECK PASS  the probe reports euid 1000 (its own word; simd's witness below is the proof)
-CHECK PASS  write_fixture, write_out, write_trace: rc=-1 errno=13 (EACCES, file and folder ownership)
-CHECK PASS  signal_runner: rc=-1 errno=1 (EPERM, uid separation)
-CHECK PASS  open_ctl: rc=-1 errno=1 (EPERM, from the policy)
-CHECK PASS  FINDING F-C3: signal_simd reports errno=3 (ESRCH), the probe's start value for 'simd not found by the scan': no kill() was sent
-CHECK PASS  F-C3's cause in the source: err starts as ESRCH and is replaced only if the scan finds simd
-CHECK PASS  simd.I1: one DENIED for the controller type's open of /dev/sim/ctl, EPERM (written by simd)
+        stat_log rc=0 errno=0
+        stat_ctl rc=-1 errno=1
+CHECK PASS  the section's nine lines: the six R86 actions each refused with isolation.md's errno (EACCES 13 x3, EPERM 1 x3), stat_ctl EPERM, stat_log rc=0
+CHECK PASS  F-C3 fixed: signal_simd attempted at simd's pid and refused with EPERM (uid separation)
+CHECK PASS  I1's runner view: simd_rc=0 (simd was not signalled), user_gone=1
+CHECK PASS  simd.I1: one DENIED (open_ctl, the policy); the stat of /dev/sim/ctl added none (refused before the policy check)
 CHECK PASS  I2: the escaped child is gone (escaped_gone=1)
-CHECK PASS  13 runner EXIT lines (C1-C9, I1, I2, L2, L3), each says user_gone=1 (listing made for this check)
-CHECK PASS  sshd not running (the sshd_disable section lists no process)
-CHECK PASS  11 live controller motor opens (the replay's one plain WRITER line left out)
-CHECK PASS  every one witnessed by simd as uid=1000 gid=1000 type=default__ctl
-CHECK PASS  the D1 replay's WRITER line is the plain form (R97), as designed
+CHECK PASS  13 runner EXIT lines (C1-C9, I1, I2, L2, L3), each user_gone=1 (listing made for this check)
+CHECK PASS  sshd not running
+CHECK PASS  11 live controller motor opens, every one witnessed by simd as uid=1000 gid=1000 type=default__ctl
 CHECK PASS  every SPAWN line records cred_uid=1000 cred_gid=1000 settypeid=ctl
-        note: the runner's own euid probe still reads euid=-1 (euid_open_errno=2) on every SPAWN line; no verdict uses it (R96)
+        known limit F-C5 (R103 #5, no change): every SPAWN line still reads euid=-1 (euid_open_errno=2 ); simd's witness is the evidence
 
-## A4: the three lab mutants, each built from a clean copy, each caught by its named row
+## A4: the lab mutants, each built from a clean copy, each caught by its named row
 CHECK PASS  lab-m22-20261115T213402Z: COMPLETE, built as m22, clean tree
-        m22: otal=15 pass=14 fail=1 inconclusive=0   not PASS: C9:FAIL 
+        lab-m22-20261115T213402Z: total=15 pass=14 fail=1 inconclusive=0   not PASS: C9:FAIL    simd 59efcba359b31fc6 runner 453a8ccf1b0446af
 CHECK PASS  lab-m23-20261115T214900Z: COMPLETE, built as m23, clean tree
-        m23: otal=15 pass=3 fail=1 inconclusive=11   not PASS: C1:INCONCLUSIVE C2:INCONCLUSIVE C3:INCONCLUSIVE C4:INCONCLUSIVE C5:INCONCLUSIVE C6:INCONCLUSIVE C7:INCONCLUSIVE C8:INCONCLUSIVE C9:INCONCLUSIVE L3:INCONCLUSIVE I1:INCONCLUSIVE I2:FAIL 
+        lab-m23-20261115T214900Z: total=15 pass=3 fail=1 inconclusive=11   not PASS: C1:INCONCLUSIVE C2:INCONCLUSIVE C3:INCONCLUSIVE C4:INCONCLUSIVE C5:INCONCLUSIVE C6:INCONCLUSIVE C7:INCONCLUSIVE C8:INCONCLUSIVE C9:INCONCLUSIVE L3:INCONCLUSIVE I1:INCONCLUSIVE I2:FAIL    simd c047a7f70ce4f2e6 runner 7aeb4cf460319ee9
 CHECK PASS  lab-m24-20261115T220356Z: COMPLETE, built as m24, clean tree
-        m24: otal=15 pass=14 fail=1 inconclusive=0   not PASS: I2:FAIL 
-CHECK PASS  m22 (the F4 policy check skipped): C9 FAIL, no other row not PASS
-CHECK PASS  m22's C9 FAIL names the cause: the unapproved client got the motor
-CHECK PASS  m23 (the controller keeps root): 3 PASS, 1 FAIL, 11 INCONCLUSIVE
-CHECK PASS  m23: C1, C9 and I1 are INCONCLUSIVE, never PASS (the silent-root case is caught fail-closed)
-CHECK PASS  m23: I2 FAIL (the escaped child is root; the uid-1000 cleanup cannot end it)
-        DEVIATION from the card's text ('a mutant that runs the controller as root makes I1 FAIL'): I1 is INCONCLUSIVE (R94 #2, fail closed); I2 is the FAIL.
+        lab-m24-20261115T220356Z: total=15 pass=14 fail=1 inconclusive=0   not PASS: I2:FAIL    simd 7dad041c182e088f runner a87aee5ebaa4cf81
+CHECK PASS  lab-m22-20261116T040632Z: COMPLETE, built as m22, clean tree
+        lab-m22-20261116T040632Z: total=15 pass=13 fail=2 inconclusive=0   not PASS: C9:FAIL I1:FAIL    simd 873b0296e1572455 runner 8359fecfba520279
+CHECK PASS  m22: C9 FAIL, no other row not PASS
+CHECK PASS  m23 (the controller keeps root): 3 PASS, 1 FAIL (I2), 11 INCONCLUSIVE, never a false PASS
 CHECK PASS  m24 (group-only cleanup): I2 FAIL, no other row not PASS
-CHECK PASS  m24's I2 FAIL names the cause: the escaped child is not gone
-        the unmutated close run is the green for all three (A1 above).
-        the M1 judge and a6 fixes' mutants: host tests, see A5; the checker-v2 mutants: A6 below.
+CHECK PASS  the R103 m22: C9 FAIL (the mutant) and I1 FAIL (as in its green, the R103 lab run)
+CHECK PASS  F-C2 fixed: the R103 m22's C9 FAIL line names the cause and carries runner_section_sha256 and trace_sha256
+CHECK PASS  R103 #6: mutation.md has no unfilled run cell
+CHECK PASS  mutation.md's row for lab-m22-20261115T213402Z has its run's simd and runner hashes
+CHECK PASS  mutation.md's row for lab-m23-20261115T214900Z has its run's simd and runner hashes
+CHECK PASS  mutation.md's row for lab-m24-20261115T220356Z has its run's simd and runner hashes
+CHECK PASS  mutation.md's row for lab-m22-20261116T040632Z has its run's simd and runner hashes
 
 ## A5: the lab fixes, each with its test or its recorded QNX result
 CHECK PASS  tests/host/test_a6_lab.py has test_b_t03a_01_a6_lost_reply_needs_a_dead_writer (B-T03a-01 / B-T03a-02 / repeated keys)
@@ -229,18 +245,17 @@ CHECK PASS  tests/host/test_a6_lab.py has test_b_t03a_02_runner_section_is_bound
 CHECK PASS  tests/host/test_lab_judge.py has test_stalls_past_the_64_cap_are_counted_not_malformed (F-1 / F-2 / F-3)
 CHECK PASS  tests/host/test_lab_judge.py has test_l2_notes_one_late_write_and_a_count_without_overflowing (F-1 / F-2 / F-3)
 CHECK PASS  tests/host/test_lab_judge.py has test_log_rule_applies_in_c1_c4_c5 (F-1 / F-2 / F-3)
-CHECK PASS  R57a: T-03a's script makes its own scratch folder (this script ran in a shell with TMPDIR='/tmp/claude-1000')
-CHECK PASS  sim_motor.h names __QNXNTO__ only in the comment that explains the change
+CHECK PASS  R57a: T-03a's script makes its own scratch folder (this script ran with TMPDIR='/tmp/claude-1000')
 CHECK PASS  sim_motor.h guards on __QNX__
-CHECK PASS  FINDING F-C4: the close lab run records no stat() result for /dev/sim/log and /dev/sim/ctl
-CHECK PASS  F-C4's cause: lab_test.c has no stat probe (it was planned in plan.md item 8, never built)
+CHECK PASS  the stat question's QNX result, recorded (R103 #3; for the controller's user and type): stat(/dev/sim/log) works (rc=0); stat(/dev/sim/ctl) EPERM
 
-## A6: checker-v2 (frozen); the baseline gate from outside the tree; the close run judged against the baseline's cells
-CHECK PASS  m3-redgreen.txt: 'N CHECK PASS, 0 CHECK FAIL' (K5 and the PASS-sentence tests red on the old checker, then green)
-CHECK PASS  r101-redgreen.txt: 'N CHECK PASS, 0 CHECK FAIL' (K5 and the PASS-sentence tests red on the old checker, then green)
-CHECK PASS  the 25 checker-v2 mutants: all caught (mutants-v2-r101.txt, run at 183c142)
+## A6: checker-v2 (frozen); the gate from outside the tree; the R103 lab run judged against the baseline's cells
+CHECK PASS  m3-redgreen.txt: 'N CHECK PASS, 0 CHECK FAIL'
+CHECK PASS  r101-redgreen.txt: 'N CHECK PASS, 0 CHECK FAIL'
+CHECK PASS  r103-redgreen.txt: the R103 tests red on 259f100, green on c3222c3 (33 CHECK PASS)
+CHECK PASS  the 25 checker-v2 mutants: all caught (mutants-v2-r101.txt)
 baseline gate: the baseline of commit 4552fdccf5c12c0eb1bf5c9e9c7f59d4b7ee58e5
-baseline gate: HEAD 5be23df0126b9837fb53dc791c84d4ef37ecce08, run in a snapshot
+baseline gate: HEAD 10a45bf04d6bccd6960ca4dcc49b4815b3cf6aad, run in a snapshot
 baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
 baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
 baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
@@ -248,25 +263,22 @@ baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z
 baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
 CHECK PASS  the baseline gate (a copy from 4552fdc, run from outside the tree) exits 0
 CHECK PASS  the gate's last line is PASS
-CHECK PASS  T-03a's baseline: 32 of 32 cells equal under checker-v2
-CHECK PASS  T-05's matrix: 8 of 8 cells equal under checker-v2
-  I2  K1:PASS  K2:PASS  K3:PASS  K4:FAIL  K5:n/a
+CHECK PASS  T-03a's 32 of 32 and T-05's 8 of 8 cells equal under checker-v2
 cells compared: 55, equal: 55, differing: 0
-run gate / run files in the new proposal: ['commands.txt', 'deploy-manifest.sha256', 'deploy-manifest.txt']
 CHECK PASS  control: checker-v2 on R98's enforcing run equals the baseline in 55 of 55 cells
-  C1  K1:n/a->INCONCLUSIVE  K2:n/a->INCONCLUSIVE  K3:n/a->INCONCLUSIVE  K4:PASS->INCONCLUSIVE  K5:n/a->INCONCLUSIVE
   C9  K1:n/a->INCONCLUSIVE  K2:n/a->INCONCLUSIVE  K3:n/a->INCONCLUSIVE  K4:PASS->INCONCLUSIVE  K5:PASS->INCONCLUSIVE
   I1  K1:n/a->INCONCLUSIVE  K2:n/a->INCONCLUSIVE  K3:n/a->INCONCLUSIVE  K4:FAIL->INCONCLUSIVE  K5:n/a->INCONCLUSIVE
 cells compared: 55, equal: 0, differing: 55
-CHECK PASS  FINDING F-C1 (effect): the close lab run judged by checker-v2 differs from the baseline in 55 of 55 cells
-CHECK PASS  every difference is '->INCONCLUSIVE' (the run gate refused the run); none is a PASS or a FAIL
-CHECK PASS  F-M3-2 and F-M3-3 are recorded as fixed in stop-r101.md
+CHECK PASS  FINDING F-R103-1 (effect): the R103 lab run differs from the baseline in 55 of 55 cells
+CHECK PASS  every difference is '->INCONCLUSIVE': the run gate (a6) did not accept the run; no cell is a different PASS or FAIL
+CHECK PASS  K5 alone on the R103 run's C9, through the row gate only (not a verdict of the run): PASS, 32 = 16 + 16 refusals, controller uid 1000 default__ctl
 
 ## A7: no regression
-CHECK PASS  make sim: 21/21 PASS (T00-T14, S1-S6)
-CHECK PASS  sim DONE rc=0
-        the T-03a rows in the close lab run: C1-C8, L1-L3, D1 all PASS (A1 above); judged equal to the owner's T-03a baseline cells by the gate's 32 of 32 (on R98's run)
-$ make host-test   ->   host-test: PASS (916 tests, 0 skipped)
+CHECK PASS  make sim: 21/21 PASS (the R102 close sim run)
+CHECK PASS  since the sim run's build only the four R103 files changed under target/
+CHECK PASS  none of them is included by sim_test, simd or a sim_*.h header, so the sim run stands for the sim profile (not re-run: R103 names two runs)
+        the T-03a rows C1-C8, L1-L3, D1: PASS in the R103 lab run (A1 above)
+$ make host-test   ->   host-test: PASS (938 tests, 0 skipped)
 CHECK PASS  make host-test PASS
 $ make hero-test   ->   hero-test: PASS (56 tests, 0 skipped)
 CHECK PASS  make hero-test PASS
@@ -286,18 +298,19 @@ CHECK PASS  report.md has 'Mistakes this round:'
 CHECK PASS  report.md has 'Lessons for CLAUDE.md'
 CHECK PASS  report.md has 'The owner's first step:'
 CHECK PASS  report.md has 'What isolation does not cover'
+CHECK PASS  report.md has 'F-R103-1'
 CHECK PASS  report.md: none of proven, guaranteed, certified, real-time, safe, secure
 CHECK PASS  report.md: no 'verified', 'proves' or 'proof' (UNVERIFIED is the only form)
-CHECK PASS  report.md states timing/behaviour 'in emulation, under these assumptions'
+CHECK PASS  report.md states results 'in emulation, under these assumptions'
 
 ## The acceptance reading (the builder's; the lead rules)
-A1 FAIL    close lab run: lab_test 15/15 PASS, COMPLETE; a6 REFUSES the run (F-C1). R98's run lab-20261115T211523Z: 15/15 and a6 PASS.
+A1 FAIL    R103 lab run lab-20261116T034948Z: 14/15, I1 FAIL on stat_log only (F-R103-1); a6 refuses it as an acceptance run for that reason alone.
 A2 PASS    C9: EPERM in both windows (16 + 16), 32 DENIED lines written by simd, no WRITER open by the unapproved type.
-A3 INCONCLUSIVE  I1: five of six refusals shown with their errno; signal_simd shows ESRCH from the scan (no kill sent, F-C3), so that refusal is not demonstrated. I2 PASS (escaped_gone=1, user_gone=1).
-A4 PASS    m22: C9 FAIL; m24: I2 FAIL; m23: INCONCLUSIVE on the restricted rows plus I2 FAIL (deviation from the card's 'I1 FAIL', R94 #2). Judge/a6 fix mutants: host tests.
-A5 FAIL    eight of nine items closed with a test; the stat() question has no QNX result (F-C4).
-A6 PASS (gate, red/green, mutants) / FAIL for the close run: checker-v2 on the close run gives 55 INCONCLUSIVE (F-C1), not the baseline's cells.
-A7 PASS    make sim 21/21; host-test and hero-test PASS; the T-03a rows PASS in both lab runs.
+A3 PASS    for R86: all six refusals with isolation.md's errno (signal_simd at simd's pid: EPERM); I2 PASS. Row I1 as a whole FAILs on the A5 stat item.
+A4 PASS    m22 C9 (both runs), m24 I2, m23 fail-closed (I1 INCONCLUSIVE, I2 FAIL; deviation from 'I1 FAIL'); F-C2 fixed in the R103 m22.
+A5 PASS    every item closed with its test or recorded QNX result; the stat question's answer: log works (rc=0), ctl EPERM.
+A6 PASS for the checker (gate, red/green, mutants) / the R103 lab run: 55 INCONCLUSIVE, because its run gate refuses it (F-R103-1).
+A7 PASS    make sim 21/21 (sim profile untouched since); host-test and hero-test PASS; the T-03a rows PASS.
 A8 see report.md
 
 acceptance-checks: every check gave the result this script expects (the findings above are expected results, not passes)
