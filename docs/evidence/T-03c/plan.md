@@ -377,3 +377,24 @@ printed 19 GB total, 17 GB available; QEMU stays under the 20 GB memory limit as
 - QNX errno values (EPERM 1, EACCES 13, ESRCH 3) are read from the SDP header before a6 uses them, and cited.
 - Timing statements, if any, are "in emulation (QEMU, TCG), under the listed assumptions"; nothing here is about real
   hardware.
+
+## 12. Lead rulings R125-R126 (2026-11-16), recorded verbatim
+The lead OK'd this plan. The rulings, as relayed by the owner:
+
+> R125: Q1 default (docs/isolation.md maintained; T-03b's copy unchanged). Q2 default. Q3 (a) and (b) both accepted:
+>   an unexpected client in a restricted row is INCONCLUSIVE unknown_client; the escaped child opens the lidar after
+>   setpgid and I2 requires its CLIENT witness (pid = escaped_pid, uid 1000, default__ctl). Q4, Q6, Q7, Q8, Q9
+>   defaults. Q5 accepted as a cross-check that can only make K5 INCONCLUSIVE, stated so in checker-rules.md under
+>   "What a rule reads"; no CONTEXT or CLAUDE.md change.
+> R126 (F7): I1 requires simd's DENIED device=ctl line for open_ctl, in lab_judge and a6; red then green, plus a
+>   mutant (that DENIED line removed) that must be caught.
+> Not ruled yet: list the F2/F4 extra suggestions and the F4-windows-before-timeout observation in stop-m1.md, one line
+> each with what it would change. T-03b's stale m24 sentence is corrected in T-03c's report (committed evidence is not
+> edited).
+> Go: Milestone 1 (host side) as in plan section 9, step 2, and stop with stop-m1.md. No QNX runs, nothing in
+> tests/baseline/, no tag, no push.
+
+How they change the plan: R125's Q3 (a) and (b) join R115 in milestone 2 (the CLIENT line is printed there). R126 joins
+milestone 1: it needs R117's `device=` (the core printer and simd's call sites change in milestone 1, Q7), and its
+mutant (M126: the `device=ctl` DENIED line removed from simd.I1) is caught by lab_judge (INCONCLUSIVE, missing
+evidence, R120) and by a6. F7 moves from "not ruled" (section 0) to R126.
