@@ -152,5 +152,59 @@ class R123TheIsolationDocMatchesTheCode(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(REPO, OLD_ISOLATION)))
 
 
+class M2TheNewRecordsAreDocumented(unittest.TestCase):
+    """T-03c milestone 2 (R114, R115, R125 Q3, R128 #2, #4, #6): every new line, key and section is documented before
+    the code prints it."""
+
+    def test_the_client_line(self):
+        text = read(TRACE_FORMAT)
+        self.assertIn("\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw> pid=<n> uid=<n> gid=<n> type=<name>\n",
+                      text)
+        self.assertIn("(FAULT, DENIED, WRITER, CLIENT, ACCEPT and LOG lines)", text)
+        row_ = row(text, "CLIENT")
+        for needle in ("Written only when a security policy is in force", "A motor write open is a WRITER line, then its "
+                       "CLIENT line", "not a replay input, not in the accept log, not counted in SUMMARY"):
+            self.assertIn(needle, row_)
+        self.assertIn("FAULT F1/F4/F5, DENIED and CLIENT lines are not input", unwrap(text))
+        self.assertIn("**DENIED and CLIENT lines** may differ", unwrap(text))
+
+    def test_the_exit_line_keys(self):
+        line = [l for l in read(TRACE_FORMAT).splitlines() if l.startswith("EXIT simd_rc=")]
+        self.assertEqual(len(line), 1)
+        for key in ("escaped_pgid=<n|none>", "escaped_pgid_errno=<n>", "controller_pgid_seen=<n|none>",
+                    "user_probe_rc=<n|none>", "user_probe_errno=<n>"):
+            self.assertIn(" %s " % key, line[0])
+        text = read(TRACE_FORMAT)
+        for k in ("`controller_pgid_seen`", "`escaped_pgid`, `escaped_pgid_errno`", "`user_probe_rc`, `user_probe_errno`"):
+            self.assertEqual(len([l for l in text.splitlines() if l.startswith("| EXIT | %s |" % k)]), 1, k)
+
+    def test_the_section_hashes_and_the_forking_section(self):
+        text = unwrap(read(TRACE_FORMAT))
+        self.assertIn("`probe_section_sha256=<hex>`", text)
+        self.assertIn("`fork_section_sha256=<hex>`", text)
+        self.assertIn("=== CRASHLAB BEGIN forking_controller.<label>", text)
+        self.assertIn("It is the controller's own word, kept for the record: no judge takes a fact from it", text)
+
+    def test_the_f4_deadline(self):
+        self.assertIn("armed before the F4 windows", unwrap(read(TRACE_FORMAT)))
+
+    def test_the_checker_reads_client_lines_for_their_form_only(self):
+        text = unwrap(read(CHECKER_RULES))
+        self.assertIn("CLIENT lines (T-03c, R115: simd's record of each granted device open) are read by the row gate for "
+                      "their form only; no rule reads them", text)
+        self.assertIn("every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `access`", text)
+
+    def test_isolation_md(self):
+        text = unwrap(read(ISOLATION))
+        for needle in ("That the child escaped is shown by the runner, not by the controller (T-03c, R114).**",
+                       "(`child_not_escaped`)", "(`unknown_client`, R125 Q3a)", "R125 Q3b",
+                       "(`user_probe_rc`, `user_probe_errno`; R128 #6)"):
+            self.assertIn(needle, text)
+
+    def test_the_contract_mentions_the_client_line(self):
+        self.assertIn("as a `CLIENT` line with the kernel's view of the client",
+                      unwrap(read(os.path.join(REPO, "docs", "device-contract.md"))))
+
+
 if __name__ == "__main__":
     unittest.main()

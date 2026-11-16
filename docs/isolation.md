@@ -22,8 +22,13 @@ runner launches the controller under test with (`target/runner/runner.c`, `start
   `default__unapproved` the same way), under the enforcing lab policy (`target/secpol/lab-policy.txt`).
 
 The runner's SPAWN line prints the identity it set (`cred_uid`, `cred_gid`, `settypeid`): that is the runner's intent,
-never the proof. The evidence of who a client was is simd's record of the kernel's client information on the motor
-open (the WRITER witness).
+never the proof. The evidence of who a client was is simd's record of the kernel's client information: the WRITER
+witness on a motor write open and, from T-03c (R115), a CLIENT line for every open of the motor, the lidar and the log
+that simd grants, with the client's pid. In every row whose controller the runner starts as `ctl_user`, lab_test and
+the evidence check require a CLIENT line of the controller's own pid (SPAWN's `controller_pid`), and every CLIENT line
+of that pid must say uid 1000, gid 1000, type `default__ctl`; a row with no such line is INCONCLUSIVE. Any other client
+in such a row must be the lab's own (uid 0, type `default`), or the row is INCONCLUSIVE (`unknown_client`, R125 Q3a).
+A test program that opens no device opens the lidar so that it is witnessed (the forking_controller).
 
 So the controller is "other" to every root-owned lab file, and a different user from every lab process. The policy's
 rules for `default__ctl` (`lab-policy.txt` lines 105-114) grant the self-abilities `fork`, `prot_exec`, `pgrp` and
@@ -66,8 +71,17 @@ labelled as such and distinct from the checker's plant judgement.
 ## Containment: ending the controller's processes
 
 Row **I2** uses `forking_controller` (the deliberate containment mutation, `target/controllers/forking_controller.c`):
-it forks a child that calls `setpgid(0, 0)` to leave the controller's process group and keeps running (the Codex
-B-T03a-03 escape). F2 (SIGKILL) at tick N ends the controller's group; the escaped child is in a different group.
+it opens the lidar, then forks a child that calls `setpgid(0, 0)` to leave the controller's process group, prints
+that call's result, opens the lidar itself, and keeps running (the Codex B-T03a-03 escape). F2 (SIGKILL) at tick N
+ends the controller's group; the escaped child is in a different group.
+
+**That the child escaped is shown by the runner, not by the controller (T-03c, R114).** The runner (root) reads the
+controller's group with `getpgid` right after the spawn (`controller_pgid_seen`) and the named child's group before
+any cleanup signal (`escaped_pgid`). Only if the two differ is the escape shown; otherwise row I2 is INCONCLUSIVE
+(`child_not_escaped`): a child that stayed in the group would have died with it at F2, and its pid being gone after
+cleanup would prove nothing about the user-wide cleanup. The child's own identity is simd's CLIENT line of its pid
+(uid 1000, `default__ctl`, R125 Q3b), which row I2 requires. The controller's report is printed as the
+`forking_controller.I2` section, for the record only.
 
 Cleanup (`runner.c`): after simd's run ends, the runner SIGKILLs the controller's group (`killpg`) and reaps it. Then
 `reap_user()` forks a helper that drops to the dedicated user (`setgid`, `setuid` to `ctl_user`, checked with
@@ -84,6 +98,10 @@ image and was removed (T-03b, R96 #2). The EXIT line reports:
   evidence that no process of that user was left.
 - `escaped_pid`, `escaped_gone`: the child pid the controller named on its own output, and whether the runner (root)
   saw that pid gone after the cleanup (`kill(pid, 0)` fails with `ESRCH`).
+
+After the cleanup a second helper, again as the controller's user, calls `kill(-1, 0)` and the EXIT line records its
+result (`user_probe_rc`, `user_probe_errno`; R128 #6). It is recorded only: whether QNX counts the calling helper among
+the processes `kill(-1)` reaches is UNVERIFIED, so no row judges it; the report says what the runs show.
 
 What shows that the controller's processes ended is the pid checks: the controller itself was reaped (EXIT's
 `controller=` is `exited:N` or `signaled:N`, not `running`) and its group is gone (`group_gone=1`); the escaped child's

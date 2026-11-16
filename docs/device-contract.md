@@ -165,7 +165,9 @@ EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this.
   held at the time.
 - simd records each refusal as a `DENIED` line in its own trace (tick, the device, client pid, client type name,
   result; see
-  `docs/trace-format.md`) and, when the scenario declares F4, one `FAULT … F4` line. The refused client is never named
+  `docs/trace-format.md`) and, when the scenario declares F4, one `FAULT … F4` line. When a policy is in force, simd
+  also records every open of the motor, the lidar and the log that it grants, as a `CLIENT` line with the kernel's
+  view of the client (pid, uid, gid, type; T-03c, R115). Neither line changes what a client sees. The refused client is never named
   by the lab except by pid and type. A refused open changes no plant motion.
 - When **no** policy is in force (the non-secpol `sim` image), `secpol_check_permission()` is not consulted and the
   motor behaves exactly as in version 3: write access is governed by the single-writer rule alone.

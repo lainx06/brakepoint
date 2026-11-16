@@ -45,7 +45,8 @@ and every number are unchanged, and the code of K1-K4 is byte-identical to the t
 - The scenario fixture file (`target/tests/fixtures/<file>`), read by the checker itself from the format in
   `docs/scenario-format.md`.
 - The row's `simd.<label>` section (`docs/trace-format.md`): TRACE, CONTACT, FAULT, ACCEPT and LOG lines, and (K5)
-  WRITER lines with their `uid`/`gid`/`type` witness and DENIED lines with their device.
+  WRITER lines with their `uid`/`gid`/`type` witness and DENIED lines with their device. CLIENT lines (T-03c, R115:
+  simd's record of each granted device open) are read by the row gate for their form only; no rule reads them.
 - From the row's `runner.<label>` section, the RUN and SPAWN lines only, and only for identity: which controller
   binary ran (name and hash), which scenario, which fault was declared at which tick, the controller's process
   group, and (K5) the identity the runner gave the controller (SPAWN's `cred_uid`, `cred_gid`, `settypeid`). No rule
@@ -308,8 +309,9 @@ being runnable.
   tick, and RUN's F4 needs a fixture that declares it (T-03b);
 - every DENIED line has exactly `device` (`motor` or `ctl`), `pid`, `type`, `result` and `writer_held` (0 or 1) (the
   T-03c form), or exactly `pid`, `type`, `result` and `writer_held` (the T-03b form), and all DENIED lines of a section
-  are in one form (checker-v3); every WRITER witness has exactly `uid`, `gid` and `type`; all in that order, with
-  numbers where numbers are documented (T-03b); any other form refuses the section.
+  are in one form (checker-v3); every WRITER witness has exactly `uid`, `gid` and `type`; every CLIENT line has exactly
+  `device` (`motor`, `lidar` or `log`), `access` (`r`, `w` or `rw`), `pid`, `uid`, `gid` and `type` (checker-v3,
+  R115); all in that order, with numbers where numbers are documented (T-03b); any other form refuses the section.
 
 Any failure makes every rule of that row INCONCLUSIVE.
 

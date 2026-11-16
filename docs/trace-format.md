@@ -22,7 +22,7 @@ SUMMARY ...
   the last tick, so simd does no I/O while the ticks run (its handlers never block, R31b). A simd that is killed
   before its end prints no END marker: the section never ends, which makes it (and a following section) corrupt.
 - Per tick k, in this order: the STALL line (if any), the TRACE line, the CONTACT line (at the contact tick only),
-  then what happened during tick k, in order (FAULT, DENIED, WRITER, ACCEPT and LOG lines). The FAULT lines the
+  then what happened during tick k, in order (FAULT, DENIED, WRITER, CLIENT, ACCEPT and LOG lines). The FAULT lines the
   scenario makes and an armed F2/F3 come first, since they happen at the start of the tick.
 
 ## Lines
@@ -36,6 +36,7 @@ TRACE <tick> <x_um> <v_um_s> <cmd_mm_s> <state> <range_true_mm> <range_rep_mm> <
 CONTACT <tick> <x_um> <person_um>
 WRITER <tick> open|close
 WRITER <tick> open uid=<uid> gid=<gid> type=<type>
+CLIENT <tick> device=<motor|lidar|log> access=<r|w|rw> pid=<n> uid=<n> gid=<n> type=<name>
 ACCEPT <tick> <seq> <velocity_mm_s>
 LOG <tick> <bytes> <outcome> <done_tick|none>
 DENIED <tick> device=<motor|ctl> pid=<n> type=<name> result=<errno name> writer_held=<0|1>
@@ -69,6 +70,7 @@ that mixes forms is malformed.
 | TRACE | `wall_ns` | `CLOCK_MONOTONIC` when tick k started (for tick 0: when the timer was armed). Recorded only; never used by a plant rule. Always the last field |
 | CONTACT | | the contact tick, the front's position then, and the person's position (um); at most one per run |
 | WRITER | | a writer opened or closed during tick k (k < `ticks_total`: nothing is recorded at or after the end, R33d). A live motor open also carries the client's `uid`, `gid` and `type`, read from the kernel's client info -- the witness of who held the motor (T-03b, R96 #1). It is evidence, not a replay input: the accept log reduces the line to the plain `WRITER <tick> open`, and a replay re-emits it plain |
+| CLIENT | | T-03c (R115): an open of `/dev/sim/motor`, `/dev/sim/lidar` or `/dev/sim/log` that simd granted, with the kernel's view of the client: the device, the access asked for (`r`, `w` or `rw`), the client's pid (`ctp->info.pid`), its effective uid and gid (`ConnectClientInfo`; -1 if that call fails) and its security type name (`secpol_get_type_name`). Written only when a security policy is in force (the lab profile; the same condition as the WRITER witness, R99 #1), so the sim profile's traces have none. A motor write open is a WRITER line, then its CLIENT line. A refused open is not a CLIENT line (a policy refusal is a DENIED line). Recorded evidence, not motion: not a replay input, not in the accept log, not counted in SUMMARY (a replay has no clients and compares SUMMARY). It is the kernel's witness of who opened a device: the lab's evidence check requires one of the controller's own pid in every row whose controller the runner started as `ctl_user` (`docs/isolation.md`); the runner's SPAWN line says what the runner set, never what the kernel saw |
 | ACCEPT | | a command accepted during tick k: its `seq` and velocity (k < `ticks_total`, R33d) |
 | LOG | `tick`, `bytes` | a `/dev/sim/log` write of 1 .. 256 bytes accepted during tick k (`docs/device-contract.md`, "Log"); printed in tick k's block |
 | LOG | `outcome`, `done_tick` | `replied` or `lost`: done_tick = tick + L_log exactly (L_log = SCENARIO's `log_latency_ticks`); `unblocked` or `closed`: tick <= done_tick < tick + L_log; `end` (still waiting when the run ended): `none`, and tick + L_log > `ticks_total` |
@@ -117,8 +119,8 @@ Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records 
   `grep -E '^(WRITER |ACCEPT |LOG |FAULT [0-9]+ F[23] )'`, then the WRITER witness reduced to the plain form). WRITER
   lines are part of it because without them a replay could not reproduce IDLE and DISCONNECTED (ruling R32 Q6); a live
   motor open's `uid`/`gid`/`type` witness (T-03b, R96 #1) is dropped here, since the core cannot recompute it, so the
-  accept log and its hash do not depend on it; LOG and FAULT F2/F3 lines (T-03a) because they are what happened. FAULT F1/F4/F5 and DENIED lines are not input: the core makes the FAULT lines from the scenario, DENIED
-  records a live refusal, and the parser refuses both. A T-02
+  accept log and its hash do not depend on it; LOG and FAULT F2/F3 lines (T-03a) because they are what happened. FAULT F1/F4/F5, DENIED and CLIENT lines are not input: the core makes the FAULT lines from the scenario, DENIED
+  records a live refusal and CLIENT a live open (T-03c), and the parser refuses all three. A T-02
   accept log (WRITER and ACCEPT only) is still a valid accept log, with the same hash. Committed schedules may also
   hold empty lines and `#` comment lines.
 - Refused when loading (rc 2): a malformed line, a `\r`, a tick lower than the line before, a tick >= `ticks_total`
@@ -141,12 +143,13 @@ Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records 
 **Determinism claim** (A2), exactly: for the same scenario file and accept log, every TRACE field except `wall_ns` is
 identical, every CONTACT and FAULT line is identical (FAULT F4, like F1/F5, is recomputed from the scenario), and the
 replay's WRITER, ACCEPT, LOG and FAULT F2/F3 lines equal the log. STALL lines, `wall_ns`, SUMMARY's `max_lateness_ns`,
-SCENARIO's `mode`, and **DENIED lines** may differ: DENIED records live refusals that a replay (which has no clients)
-does not reproduce, so it is not part of this claim. "Replayable scenarios do not mean repeatable scheduling": the
+SCENARIO's `mode`, and **DENIED and CLIENT lines** may differ: they record live refusals and opens that a replay
+(which has no clients) does not reproduce, so they are not part of this claim. "Replayable scenarios do not mean repeatable scheduling": the
 same commands at the same ticks give the same motion; a live run's timing decides which tick a command lands in.
 
 ## Parser rules (`host/evidence.py`)
-- SCENARIO, REPLAY, STALL, TRACE, CONTACT, WRITER, ACCEPT, LOG, FAULT and SUMMARY lines are result lines owned by a
+- SCENARIO, REPLAY, STALL, TRACE, CONTACT, WRITER, CLIENT, ACCEPT, LOG, FAULT, DENIED and SUMMARY lines are result
+  lines owned by a
   simd section (one named `simd` or `simd.<label>`). RUN, SPAWN, ARM and EXIT lines are owned by a runner section
   (`runner.<label>`, below); LAB, TEST and TESTS lines by the suite's test program (`lab_test` in the lab suite). One outside every simd section is a problem for the whole run; one inside
   another section also makes that section corrupt.
@@ -166,7 +169,7 @@ its own section. It writes no plant fact: its lines are about processes and file
 RUN scenario=<file> scenario_sha256=<hex> controller=<name> controller_sha256=<hex> simd_sha256=<hex> fault=<none|F2|F3> at_tick=<n|none> args=<n>
 SPAWN simd_pid=<n> controller_pid=<n> controller_pgid=<n> controller_tick=<n>
 ARM fault=<F2|F3> at_tick=<n> pgid=<n> result=<OK|errno name>
-EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> user_gone=<0|1> escaped_pid=<n|none> escaped_gone=<0|1|none> timeout=<0|1>
+EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> user_gone=<0|1> escaped_pid=<n|none> escaped_pgid=<n|none> escaped_pgid_errno=<n> controller_pgid_seen=<n|none> escaped_gone=<0|1|none> user_probe_rc=<n|none> user_probe_errno=<n> timeout=<0|1>
 === CRASHLAB END runner.<label> rc=<n>
 ```
 | Line | Field | Meaning |
@@ -180,10 +183,14 @@ EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> 
 | EXIT | `stopped_tick`, `exit_tick` | the tick at which the runner saw the controller stop (F3) or end, or `none` |
 | EXIT | `killed_by_runner`, `group_gone`, `user_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; `group_gone` 1 if no process of that original process group is left (`kill(-pgid, 0)` fails with `ESRCH`; its old meaning, R91 Q8); `user_gone` 1 if the cleanup helper ran as the controller's user and sent the signal (`kill(-1, SIGKILL)`), and, when the controller named an escaped child, `escaped_gone` is 1 too (T-03b, R87/R96 #2; meaning stated by T-03c, R121). `user_gone=1` is not evidence that no process of that user is left: what shows the controller's processes ended is the pid checks (the controller reaped, `group_gone`, `escaped_gone`; `docs/isolation.md`); 1 if the run hit the runner's hard timeout |
 | EXIT | `escaped_pid`, `escaped_gone` | T-03b, R96 #2: for a controller that forks a child out of its group (row I2), the child's pid it reported, and whether the runner (root) confirmed that pid gone after cleanup (`kill(pid, 0) == -1` with `ESRCH`); `none` when the controller reported no escaped child. Containment is proven, not assumed |
+| EXIT | `controller_pgid_seen` | T-03c (R114): the controller's process group as the kernel gives it to the runner (`getpgid(controller_pid)`, read right after the spawn, while the controller lives); `none` if the read failed. It must equal SPAWN's `controller_pgid` |
+| EXIT | `escaped_pgid`, `escaped_pgid_errno` | T-03c (R114): the escaped child's process group as the kernel gives it to the runner (`getpgid(escaped_pid)`), read before any cleanup signal; `none` when no child was named or the read failed, with that read's errno (0 otherwise). Only if it differs from `controller_pgid_seen` did the child leave the controller's group: row I2 is INCONCLUSIVE (`child_not_escaped`) otherwise. The child's pid itself comes from the controller's own output |
+| EXIT | `user_probe_rc`, `user_probe_errno` | T-03c (R128 #6): after the cleanup, a helper that drops to the controller's user calls `kill(-1, 0)`; its return value and errno. Recorded only, judged by no row; `none` and 0 when there is no dedicated user or the helper could not drop to it. Whether QNX counts the calling helper among the processes `kill(-1)` reaches is UNVERIFIED, so a 0 does not by itself mean another process was left |
 
 The runner's exit code (the END marker's rc): 0 the run finished (whatever the plant did); 1 a system call failed;
 2 bad arguments; 3 the hard timeout (`ticks_total` x 10 ms x 4 + 30 s of wall time, used only to end a hung run,
-never for a plant decision); 4 simd did not start (it could not be started, or its devices did not all open: the
+never for a plant decision; from T-03c, R128 #4, armed before the F4 windows, so a launch of the second process or
+the wait for the F4 tick that hangs also ends the run with rc 3); 4 simd did not start (it could not be started, or its devices did not all open: the
 device wait below) or exited with rc != 0; 5 the arm was refused. A section with no SPAWN line means that no
 controller was started.
 
@@ -211,8 +218,10 @@ R50 Q12): the section printed later must have that hash. A row that runs the run
 prints `runner_section_sha256`, the SHA-256 of the whole `runner.<id>` section it read (Codex finding B-T03a-02,
 T-03b): the runner section printed later must have that hash, so the section a row judged cannot be replaced before
 it is printed. Rows that start `simd` directly (L1, D1) run no runner and print no `runner_section_sha256`. The
-controller's own output goes to a file in the guest and is never printed (R50 Q16), with one exception, the
-boundary_probe's report (below).
+controller's own output goes to a file in the guest and is never printed (R50 Q16), with two exceptions, the
+boundary_probe's report and the forking_controller's report (below). From T-03c, TEST I1 also prints
+`probe_section_sha256=<hex>`, the SHA-256 of the boundary_probe section lab_test wrote (R128 #2), and TEST I2
+`fork_section_sha256=<hex>`, that of the forking_controller section: each printed section must have that hash.
 
 **The boundary_probe section** (row I1; R99 #2, placed by R103 #1). `lab_test` reads the deliberate isolation probe's
 report from its output file and writes it as a complete section to its output folder
@@ -235,6 +244,26 @@ action, holds an unexpected result or disagrees with `TEST I1` (R113); row I1 al
 then puts simd's pid in the controller's environment as `CRASHLAB_SIMD_PID`, set just before the controller's
 spawn and removed right after, so no other process gets it. The runner's own lines (RUN, SPAWN, ARM, EXIT) do not
 change.
+
+**The forking_controller section** (row I2; T-03c, R114). `lab_test` reads the deliberate containment mutation's
+report from its output file (`controller.I2.txt`) and writes it, as it does the boundary_probe's, as a complete section
+file `forking_controller.<label>.trace` that autorun prints after lab_test's section. Only lines in the forms below are
+written, re-made from their parsed values (so no text of the controller's reaches the serial log as it printed it),
+one per report line in its order, then a count of the lines it could not read:
+```
+=== CRASHLAB BEGIN forking_controller.<label>
+escaped_child_pid=<n>
+setpgid rc=<n> errno=<n> pid=<n> pgid=<n>
+lidar_open who=<parent|child> rc=<n> errno=<n>
+running who=<parent|child> pid=<n> pgid=<n>
+fork_failed
+unparsed_lines=<n>
+=== CRASHLAB END forking_controller.<label> rc=0
+```
+It is the controller's own word, kept for the record: no judge takes a fact from it. The escape is shown by the
+runner's `getpgid` reads on the EXIT line and the child's identity by simd's CLIENT line of its pid; the evidence check
+requires the section's `escaped_child_pid` to equal EXIT's `escaped_pid`. A report with more lines than lab_test holds
+(16) is INCONCLUSIVE, never cut.
 
 ## Kernel trace (T-05)
 Beside the plant trace, a lab run can carry a QNX kernel trace of some rows: what the kernel recorded about every
