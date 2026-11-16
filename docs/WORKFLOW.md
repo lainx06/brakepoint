@@ -35,14 +35,14 @@ CONTEXT.md wins on scope; this file wins on process.
 - Scenarios, thresholds and reference fixtures are never edited to make a check pass.
 - The lead names the model and effort for each card and each builder step (see Model routing).
 
-## Model routing (lead ruling, 2026-11-09; Fable notes 2026-11-12)
+## Model routing (lead ruling, 2026-11-09; Fable notes 2026-11-12; Fable use R127, 2026-11-16)
 | Model / effort | Use for | Examples |
 |---|---|---|
 | Sonnet 5.5 / medium | Mechanical runs, no design decisions | Re-running suites, classifying results, determinism and second-clone runs, Gate B clean-clone check, evidence formatting |
 | Sonnet 5.5 / high | Low-risk building | Dashboard replay UI, host CLI wrappers, tutorial formatting |
 | Opus 5.5 / high (default) | All product code | T-01, `simd` physics, lidar/log devices, runner, reference and buggy-fast controllers, README first draft |
 | Opus 5.5 / xhigh | Trust boundaries and stubborn bugs | Checker card, device-contract changes, F4 security policy, fixes after Codex findings, a bug that survived two tries |
-| Fable 5.2 / high | Scarce (one reset): only where hard engineering decides the score | 1st: the checker card (T-04). 2nd: the hero-demo card (V1 + V2: kernel trace ↔ replay tick link, the System Profiler evidence path). 3rd: a non-security blocker Opus xhigh failed twice |
+| Fable 5.2 / high | Scarce: where the work most decides the score (owner ruling R127, 2026-11-16: use it on whatever matters most for winning, never on security work) | Used: the checker card (T-04a), the hero-demo card (T-05). Next, in order: the visible-results card (report card V4, AI before/after overlay V3, trace-replay link V2); any non-security blocker Opus xhigh failed twice; then the README and codelab polish if usage remains. Never: F4, the security policy, isolation, fault injection, Codex-attack work |
 
 Rules:
 - Switch models at card boundaries. Exception: escalate in the **same terminal** after two failed attempts on the
