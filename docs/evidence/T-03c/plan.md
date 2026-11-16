@@ -440,3 +440,11 @@ the owner:
 Found before the first run: `locks/card` still holds `T-03b` (its last change is `fc924c9`, "lead: lock card T-03b"),
 and the Makefile takes the runs folder from it (`docs/evidence/$(CARD)/runs`, not settable from the command line). The
 runs would land in T-03b's committed evidence folder, so they wait until the lock names T-03c (asked of the owner).
+
+## 15. Lead ruling R130 (2026-11-16), recorded verbatim
+Asked whether the builder or the owner/lead changes `locks/card`, the owner answered:
+
+> Option 1, authorized by the lead as R130 (record verbatim in plan.md): the lock change belonged in the card commit
+> 7dd5be0 and was missed by the lead. Commit locks/card = T-03c alone, with the suite before it and the message
+> "T-03c: locks/card = T-03c (R130: missed in the card commit 7dd5be0)". Confirm with git show --stat that it changed
+> only locks/card, then the make lab pre-run record and the runs as R129 says.
