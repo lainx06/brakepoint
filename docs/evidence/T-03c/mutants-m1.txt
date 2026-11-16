@@ -1,0 +1,24 @@
+run docs/evidence/T-03b/runs/lab-20261116T155030Z, serial.log 696504 bytes, sha256 0fd26b0994a7ffb8d7e569621adda9d3940ca37c68badb70c73e7d9f9e75846a
+CHECK PASS control: a6 accepts the unedited copy (exit 0)
+CHECK PASS control: K5 on the unedited C9 is PASS
+CHECK PASS M113a (the boundary_probe.I1 section removed): the edit changes the log (-312 bytes)
+CHECK PASS M113a caught by a6: exit 1, I1: no boundary_probe.I1 section: the probe's report is not in the evidence (R113)
+CHECK PASS M113b (open_ctl rc=-1 errno=1 -> rc=3 errno=0 in the probe section): the edit changes the log (-1 bytes)
+CHECK PASS M113b caught by a6: exit 1, I1: open_ctl rc=3 errno=0 was not refused (expected errno 1)
+CHECK PASS M113c (the signal_simd line removed from the probe section): the edit changes the log (-27 bytes)
+CHECK PASS M113c caught by a6: exit 1, I1: action signal_simd missing in the probe section
+CHECK PASS M116a (simd.C9's WRITER witness cut to a plain WRITER open): the edit changes the log (-36 bytes)
+CHECK PASS M116a caught by a6: exit 1, simd.C9: 1 WRITER open line(s) without simd's witness, first 'WRITER 15 open' (R116)
+CHECK PASS M116a caught by K5 (row gate only): INCONCLUSIVE, the WRITER open at tick 15 carries no uid/gid/type witness: who was given the motor is not recorded
+CHECK PASS M118a (simd.C9 cut to two DENIED lines, one per window, both at tick 999 (Codex C4)): the edit changes the log (-2207 bytes)
+CHECK PASS M118a caught by a6: exit 1, simd.C9: DENIED at tick 999, outside 0 .. ticks_total=400 (R118)
+CHECK PASS M118a caught by K5 (row gate only): INCONCLUSIVE, a DENIED line is at tick 999, outside the run's ticks 0 .. 400: the refusal record contradicts itself
+CHECK PASS M118b (simd.C9's first DENIED line moved one tick block later): the edit changes the log (+0 bytes)
+CHECK PASS M118b caught by a6: exit 1, simd.C9: DENIED at tick 3 is not in its tick's block (after TRACE 4; R118)
+CHECK PASS M118b caught by K5 (row gate only): INCONCLUSIVE, the DENIED line at tick 3 is placed in tick 4's block, not its own: the refusal record contradicts itself
+CHECK PASS M118c (30 of simd.C9's 32 DENIED lines deleted, ticks kept): the edit changes the log (-2210 bytes)
+CHECK PASS M118c caught by a6: exit 1, simd.C9: the motor refusal counts {'denied': 2, 'held0': 1, 'held1': 1} are not TEST C9's {'denied': '32', 'held0': '16', 'held1': '16'} (R118)
+CHECK PASS M118c caught by K5 (row gate only): INCONCLUSIVE, the section's motor refusal lines (denied=2 held0=1 held1=1) are not the ones lab_test counted (denied=32 held0=16 held1=16): the refusal record contradicts itself
+CHECK PASS M126 (simd.I1's DENIED line of the probe's open_ctl removed): the edit changes the log (-67 bytes)
+CHECK PASS M126 caught by a6: exit 1, I1: simd.I1 has no DENIED line of the probe's open_ctl (device=ctl pid=1081366 type=default__ctl result=EPERM; R126)
+T-03c evidence mutants m1: every mutant caught

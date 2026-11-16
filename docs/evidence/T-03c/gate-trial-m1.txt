@@ -1,0 +1,55 @@
+$ docs/evidence/T-03c/gate-trial-m1.sh ceef7fc   (plain bash; exit 0)
+FIX ceef7fc545e0d5fbd476a13c91ced0cbbce6a909
+== part 1: R122, Codex C1's reproducer
+edited: docs/evidence/T-05/runs/lab-20261114T043339Z/result.txt -> status=FAILED
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now 8f4b2e945ecc)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now 8465cd760d61)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS red: the gate of 7f0e136 passes the changed result.txt (exit 0)
+== part 2: the three earlier records on FIX's checker
+CHECK PASS FIX's checker writes a scratch baseline on lab-20261115T211523Z (exit 0)
+scratch baseline sha256 17956f31a2a8cc5e67a1f89939b0e7f8676c4e62b68e8893fe96cffb4bbad62d, 18620 bytes
+baseline gate: the baseline of commit <scratch baseline>
+baseline gate: HEAD <scratch baseline>, run in a snapshot
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now e956d5f5c4e3)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (e2f7450dce5f, now b7c76ab2b997)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (e5a8f32ed817, now 891f86d83338)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (128469c21188, now 8f5910be325a)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now e956d5f5c4e3)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (8f4b2e945ecc, now e956d5f5c4e3)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (8465cd760d61, now dbdc4784b161)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (85b0d0dc13fc, now b7c76ab2b997)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (742422667d3f, now 891f86d83338)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (28003d30a422, now 8f5910be325a)
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS the gate on the scratch baseline, with the three earlier records (exit 0)
+CHECK PASS previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+CHECK PASS previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+CHECK PASS previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+== part 1, green: the same edit in the part-2 clone, FIX's gate on its own (scratch) baseline
+edited: docs/evidence/T-05/runs/lab-20261114T043339Z/result.txt -> status=FAILED
+GATE FAIL: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: run file docs/evidence/T-05/runs/lab-20261114T043339Z/result.txt changed since the record's commit 8d32963b08b2 in the working copy (then 758f826644ff, now 9ac2e8860163)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+CHECK PASS green: the gate of FIX finds the changed result.txt (exit 1)
+CHECK PASS green: it names result.txt
+gate trial m1: every CHECK passed
