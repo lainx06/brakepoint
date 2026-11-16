@@ -50,6 +50,8 @@
 #define SIM_FAULT_F4 4u                        /* T-03b: F4 declared by the scenario at f4_at_tick */
 #define SIM_FAULT_F5 5u
 #define SIM_DENIED_TYPE_MAX 24u                /* a security type name on a DENIED line */
+#define SIM_DEV_MOTOR 1u                       /* DENIED: the device refused (T-03c, R117): /dev/sim/motor */
+#define SIM_DEV_CTL 2u                         /* DENIED: /dev/sim/ctl */
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {
@@ -88,6 +90,7 @@ struct sim_trev {
     uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded. DENIED: writer_held (0 or 1) */
     uint32_t value;         /* FAULT F1: person_x_mm; F4: at_tick; F5: log_latency_ticks. DENIED: the result errno */
     char dtype[SIM_DENIED_TYPE_MAX];   /* DENIED: the refused client's security type name */
+    uint32_t device;        /* DENIED: SIM_DEV_MOTOR or SIM_DEV_CTL, the device refused (T-03c, R117) */
 };
 
 /* A log write waiting for its reply (one of SIM_LOG_PENDING_MAX slots). */
@@ -479,10 +482,11 @@ static inline void sim_rule_scenario_faults(struct sim *s)
     }
 }
 
-/* T-03b: record a refused F4 open (the single-writer rule's EBUSY is not this; the policy's EPERM is). Recorded
- * evidence only: a refused open changes no plant motion, so DENIED is not a replay input and no plant rule reads it. */
+/* T-03b: record a policy-refused open (the single-writer rule's EBUSY is not this; the policy's EPERM is). Recorded
+ * evidence only: a refused open changes no plant motion, so DENIED is not a replay input and no plant rule reads it.
+ * T-03c (R117): the line names the device refused, SIM_DEV_MOTOR or SIM_DEV_CTL. */
 static inline void sim_rule_denied(struct sim *s, int32_t pid, const char *type, int result_errno,
-                                   uint32_t writer_held)
+                                   uint32_t writer_held, uint32_t device)
 {
     uint32_t rec = sim_rec_new(s, SIM_TR_DENIED);
 
@@ -490,6 +494,7 @@ static inline void sim_rule_denied(struct sim *s, int32_t pid, const char *type,
         s->trev[rec].pgid = pid;
         s->trev[rec].value = (uint32_t)result_errno;
         s->trev[rec].sent = writer_held ? 1u : 0u;
+        s->trev[rec].device = device;
         snprintf(s->trev[rec].dtype, sizeof s->trev[rec].dtype, "%s", type != NULL ? type : "?");
     }
 }
@@ -1151,8 +1156,9 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                 }
                 nfault++;
             } else if (e->kind == SIM_TR_DENIED) {
-                fprintf(f, "DENIED %llu pid=%d type=%s result=%s writer_held=%u\n", (unsigned long long)k,
-                        (int)e->pgid, e->dtype, sim_errname((int)e->value), e->sent ? 1u : 0u);
+                fprintf(f, "DENIED %llu device=%s pid=%d type=%s result=%s writer_held=%u\n", (unsigned long long)k,
+                        e->device == SIM_DEV_MOTOR ? "motor" : e->device == SIM_DEV_CTL ? "ctl" : "?", (int)e->pgid,
+                        e->dtype, sim_errname((int)e->value), e->sent ? 1u : 0u);
             } else if (e->kind == SIM_TR_OPEN && e->sent) {
                 /* R96 #1: a live writer open witnessed with the client's uid/gid/type from the kernel */
                 fprintf(f, "WRITER %llu open uid=%d gid=%u type=%s\n", (unsigned long long)k, (int)e->pgid, e->value,

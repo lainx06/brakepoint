@@ -48,6 +48,8 @@ TYPE_RE = re.compile(r"[^\s=]{1,23}")
 ERRNO_RE = re.compile(r"[A-Za-z0-9?]{1,15}")
 TAG_RE = re.compile(r"[A-Za-z0-9_]{1,23}")
 DENIED_KEYS = ("pid", "type", "result", "writer_held")
+DENIED_DEVICES = ("motor", "ctl")   # T-03c (checker-v3, R117): the T-03c form names the device it refused
+LAB_COUNT_KEYS = ("denied", "held0", "held1")   # checker-v3 (R118): lab_test's counts on a row's TEST line
 WITNESS_KEYS = ("uid", "gid", "type")
 SHOWN_GATE_LINES = 8
 
@@ -160,9 +162,12 @@ def parse_section(name, lines):
     if keys not in (list(SCENARIO_LINE), list(SCENARIO_LINE_T03A)):   # T-03b form, or a committed T-03a-form run
         raise Refused("%s: the SCENARIO line does not have the documented keys in the documented order "
                       "(docs/trace-format.md)" % name)
-    # "motor": the WRITER, ACCEPT and DENIED lines in their order (T-03b, checker-v2: K5 replays who held the motor)
+    # "motor": the WRITER, ACCEPT and DENIED lines in their order (T-03b, checker-v2: K5 replays who held the motor).
+    # checker-v3 (R117, R118): a DENIED line's device (None in the T-03b form) and its tick block (the tick of the TRACE
+    # line before it), and the section's one DENIED form.
     out = {"head": fields(lines[0]), "trace": [], "contacts": [], "faults": [], "accepts": [], "logs": [],
-           "denied": [], "motor": [], "writers": 0, "stalls": 0, "summary": None}
+           "denied": [], "motor": [], "writers": 0, "stalls": 0, "summary": None, "denied_form": None}
+    block = None
     for n, line in enumerate(lines[1:], 2):
         f = line.split(" ")
         try:
@@ -170,6 +175,7 @@ def parse_section(name, lines):
                 raise ValueError("a line after SUMMARY")
             if f[0] == "TRACE" and len(f) == 13 and f[5] in STATES:
                 out["trace"].append(tuple(number(x) for x in f[1:5]) + (f[5],) + tuple(number(x) for x in f[6:]))
+                block = out["trace"][-1][0]
             elif f[0] == "CONTACT" and len(f) == 4:
                 out["contacts"].append(tuple(number(x) for x in f[1:]))
             elif f[0] == "ACCEPT" and len(f) == 4:
@@ -179,15 +185,27 @@ def parse_section(name, lines):
                 out["logs"].append((number(f[1]), number(f[2]), f[3], None if f[4] == "none" else number(f[4])))
             elif f[0] == "FAULT" and len(f) >= 4 and f[2] in ("F1", "F2", "F3", "F4", "F5"):
                 out["faults"].append((number(f[1]), f[2], fields(" ".join(f[2:]))))
-            elif f[0] == "DENIED" and len(f) == 6:   # T-03b: a policy-refused open (recorded evidence; K5 reads it)
-                d = keyed(f[2:], DENIED_KEYS)
+            elif f[0] == "DENIED" and len(f) in (6, 7):   # a policy-refused open (recorded evidence; K5 reads it)
+                if len(f) == 7:   # the T-03c form (checker-v3, R117): device first
+                    d = keyed(f[2:], ("device",) + DENIED_KEYS)
+                    if d["device"] not in DENIED_DEVICES:
+                        raise ValueError("a DENIED device")
+                    form = "T-03c"
+                else:             # the T-03b form: the device is not recorded
+                    d = dict(keyed(f[2:], DENIED_KEYS), device=None)
+                    form = "T-03b"
                 if not TYPE_RE.fullmatch(d["type"]) or not ERRNO_RE.fullmatch(d["result"]) or \
                         d["writer_held"] not in ("0", "1"):
                     raise ValueError("a DENIED line")
+                if out["denied_form"] not in (None, form):
+                    raise Refused("%s: line %d: DENIED lines in both forms (the T-03b form and the T-03c form, which "
+                                  "names its device)" % (name, n))
+                out["denied_form"] = form
                 out["denied"].append((number(f[1]), {k: d[k] for k in DENIED_KEYS}))
                 out["motor"].append(("denied", number(f[1]), {"pid": number(d["pid"]), "type": d["type"],
                                                               "result": d["result"],
-                                                              "writer_held": int(d["writer_held"])}))
+                                                              "writer_held": int(d["writer_held"]),
+                                                              "device": d["device"], "block": block}))
             elif f[0] == "WRITER" and len(f) in (3, 6) and f[2] in ("open", "close") and \
                     (len(f) == 3 or f[2] == "open"):
                 # T-03b R96 #1: a live writer open carries uid/gid/type, the kernel's witness of the client (K5)
@@ -375,12 +393,25 @@ def read_row(log, man_text, label, thresholds, fixtures_dir=FIXTURES):
         if tag is not None and TAG_RE.fullmatch(tag):
             identity = {"uid": uid, "gid": gid, "tag": tag}
 
+    # checker-v3 (R118, R125 Q5): lab_test's own counts of the section's motor refusals, from the row's TEST line, for
+    # K5's cross-check only (None unless the row has exactly one TEST line carrying all three as numbers)
+    lab_counts = None
+    tests = [l for l in (log.sections.get(evidence.LAB_TEST) or {"lines": []})["lines"]
+             if l.startswith("TEST %s " % label)]
+    if len(tests) == 1:
+        kv = dict(t.split("=", 1) for t in tests[0].split(" ")[2:] if "=" in t)
+        try:
+            lab_counts = {k: number(kv.get(k)) for k in LAB_COUNT_KEYS}
+        except ValueError:
+            lab_counts = None
+
     # "fault" and "at_tick" are K3's input, F2/F3 only (as in checker-v1); the identity shows the declared fault
     return {"label": label, "controller": controller, "controller_sha256": controller_sha, "scenario": scenario,
             "scenario_sha256": file_sha, "fault": fault if fault != "F4" else None,
             "at_tick": at if fault != "F4" else None, "declared_fault": fault, "declared_at_tick": at, "pgid": pgid,
             "sc": sc, "trace": s["trace"], "contacts": s["contacts"], "faults": s["faults"], "accepts": s["accepts"],
             "logs": s["logs"], "denied": s["denied"], "motor": s["motor"], "controller_identity": identity,
+            "lab_counts": lab_counts,
             "stalls": s["stalls"], "summary": summary, "constants": thresholds["constants"]}
 
 

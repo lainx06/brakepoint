@@ -130,8 +130,17 @@ class FC1TheProbeSectionIsTopLevel(unittest.TestCase):
         layout = section_layout()
         self.assertIn(layout, ("nested", "top-level"), "lab_test.c / autorun.sh: the section's place is not known")
         p = a6_on(serial_with_layout(layout))
-        self.assertIn("A6 PASS run=%s (acceptance)" % CLOSE, p.stdout.splitlines(),
-                      "layout=%s, a6 exit %d:\n%s" % (layout, p.returncode, p.stdout[-2500:]))
+        # T-03c, R113 (stated reason for the changed expectation): a6 now judges the probe section's content against
+        # lab_judge.h's table. This is the R102 close run's report, made before R103 added the two stat actions, and
+        # its signal_simd found no process (F-C3); so a6 refuses it for its content -- and only for that: no problem is
+        # about the section's place or its markers, which is what this test checks (F-C1).
+        problems = [l[4:] for l in p.stdout.splitlines() if l.startswith("  - ")]
+        self.assertEqual(problems, [
+            "I1: signal_simd errno=3: no process received it (nothing was refused)",
+            "I1: action stat_log missing in the probe section",
+            "I1: action stat_ctl missing in the probe section",
+            "I1: a6 reads INCONCLUSIVE from the boundary_probe.I1 section, TEST I1 says PASS (R113)"],
+            "layout=%s, a6 exit %d:\n%s" % (layout, p.returncode, p.stdout[-2500:]))
 
     def test_lab_test_prints_no_section_marker_itself(self):
         # every section a lab run shows is either autorun's or a complete file autorun prints after END lab_test
@@ -244,7 +253,8 @@ class FC3TheProbeGetsSimdsPid(unittest.TestCase):
         self.assertIn("lj_probe_read(&cx, b, probes, max)", rp)
         self.assertNotIn("sscanf", rp)
         pr = function_body(code_of(JUDGE), "static inline size_t lj_probe_read(")
-        self.assertIn("lj_probe_line(l, &probes[np])", pr)
+        # R120 (T-03c): the parser also reads lines past capacity (into a scratch slot) so they are counted
+        self.assertIn("lj_probe_line(l, np < max ? &probes[np] : &extra)", pr)
         self.assertNotIn("sscanf", pr)
 
 

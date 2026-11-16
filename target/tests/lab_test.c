@@ -892,6 +892,7 @@ static void row_i1(const struct row *rw)
         worsen(V_INC);
     }
     lj_judge_i1(&cx, &t, &f.j, probes, np);
+    lj_i1_ctl_refusal(&cx, &t, r.pgid);   /* R126: simd's DENIED device=ctl line of the controller (pid == pgid) */
     /* R96 #3: make what ended row I1 legible. The runner's view: the probe idles after probing, so the runner ends it
      * (controller=signaled:..., the run having completed, simd_rc=0) and cleans up its user. simd's view: the client it
      * witnessed on the motor open (the authoritative uid/type), or none if the probe never opened the motor. The

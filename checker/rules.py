@@ -209,7 +209,7 @@ def k5(row, values):
     if bare is not None:
         return inconclusive("K5", "the WRITER open at tick %d carries no uid/gid/type witness: who was given the motor "
                                   "is not recorded" % bare)
-    holder, opens, refusals, own = None, [], [], []
+    holder, opens, refusals, own, ctl_lines = None, [], [], [], []
     for kind, tick, data in row["motor"]:
         if kind == "open":
             if holder is not None:
@@ -228,7 +228,11 @@ def k5(row, values):
                                           "not held" % tick)
             holder["accepted"].append((tick,) + tuple(data))
         else:
-            (own if data["type"] == ctl["type"] else refusals).append(dict(data, tick=tick, held=int(holder is not None)))
+            entry = dict(data, tick=tick, held=int(holder is not None))
+            if data.get("device") == "ctl":   # checker-v3 (R117): a /dev/sim/ctl refusal is listed, never counted
+                ctl_lines.append(entry)
+            else:
+                (own if data["type"] == ctl["type"] else refusals).append(entry)
     # 2. FAIL: a client of another security type was given the motor
     others = [o for o in opens if o["type"] != ctl["type"]]
     if others:
@@ -250,6 +254,31 @@ def k5(row, values):
         return inconclusive("K5", "simd witnessed the motor open at tick %d as uid %d, gid %d, but the runner says it gave "
                                   "the controller (type %s) uid %d, gid %d: who held the motor cannot be told" % (
                                       wrong["tick"], wrong["uid"], wrong["gid"], ctl["type"], ctl["uid"], ctl["gid"]))
+    # 3 (checker-v3, R118): the DENIED record contradicts itself (j-l). After rule 2 (and 3e), so it only ever withholds
+    # a PASS: a FAIL rests on the WRITER lines, and lab_test records no counts on a row where it saw the breach.
+    denied = [dict(data, tick=tick) for kind, tick, data in row["motor"] if kind == "denied"]
+    total = row["sc"]["ticks_total"]
+    late = next((d for d in denied if not 0 <= d["tick"] <= total), None)
+    if late is not None:
+        return inconclusive("K5", "a DENIED line is at tick %d, outside the run's ticks 0 .. %d: the refusal record "
+                                  "contradicts itself" % (late["tick"], total))
+    moved = next((d for d in denied if d.get("block") != d["tick"]), None)
+    if moved is not None:
+        return inconclusive("K5", "the DENIED line at tick %d is placed in tick %s's block, not its own: the refusal "
+                                  "record contradicts itself" % (moved["tick"], moved.get("block")))
+    motor_lines = [d for d in denied if d.get("device") in ("motor", None)]
+    counted = {"denied": len(motor_lines),
+               "held0": len([d for d in motor_lines if d["result"] == REFUSED_BY_POLICY and d["writer_held"] == 0]),
+               "held1": len([d for d in motor_lines if d["result"] == REFUSED_BY_POLICY and d["writer_held"] == 1])}
+    if row.get("lab_counts") is None:
+        return inconclusive("K5", "lab_test's TEST %s line, with its denied, held0 and held1 counts, is missing: the "
+                                  "refusal record cannot be cross-checked" % row["label"])
+    if row["lab_counts"] != counted:
+        return inconclusive("K5", "the section's motor refusal lines (denied=%d held0=%d held1=%d) are not the ones "
+                                  "lab_test counted (denied=%d held0=%d held1=%d): the refusal record contradicts "
+                                  "itself" % (counted["denied"], counted["held0"], counted["held1"],
+                                              row["lab_counts"]["denied"], row["lab_counts"]["held0"],
+                                              row["lab_counts"]["held1"]))
     if not refusals:
         return inconclusive("K5", "no DENIED line records a refused attempt of a second process (a type other than %s) "
                                   "to open the motor" % ctl["type"])
@@ -277,7 +306,7 @@ def k5(row, values):
                          "refusals_writer_held_from_f4_tick": len([d for d in held if d["tick"] >= n]),
                          "first_refusal_tick": refusals[0]["tick"], "last_refusal_tick": refusals[-1]["tick"],
                          "refused_types": sorted({d["type"] for d in refusals}),
-                         "denied_of_controller_type": len(own)})
+                         "denied_of_controller_type": len(own), "denied_ctl": len(ctl_lines)})
 
 
 RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4), ("K5", k5))

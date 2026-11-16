@@ -347,8 +347,22 @@ def load_record(tree, spec):
     if tuple(rules) != RULES[:len(rules)]:
         return None, [(TOWARD_PASS, where + "its rules %s are not K1 to Kn" % " ".join(rules))]
     found = [(kind, where + "its grid is not whole: " + m) for kind, m in grid(rec, tuple(rules))]
-    rec.update(spec=spec, rules=tuple(rules))
+    rec.update(spec=spec, rules=tuple(rules), commit=commit)
     return (None if found else rec), found
+
+
+def committed_folder(tree, commit, rel):
+    """T-03c (R122): {path below rel: sha256} of every file of folder rel in commit's own tree (git objects, never the
+    working copy), subfolders included; None if the commit has no such folder."""
+    try:
+        names = [n for n in git(tree, "ls-tree", "-r", "-z", "--name-only", commit, "--", rel + "/").decode(
+            "utf-8", "surrogateescape").split("\0") if n]
+        if not names:
+            return None
+        return {n[len(rel) + 1:]: hashlib.sha256(git(tree, "cat-file", "blob", "%s:%s" % (commit, n))).hexdigest()
+                for n in names}
+    except GateError:
+        return None
 
 
 def record_state(tree, snap, records):
@@ -386,6 +400,27 @@ def record_state(tree, snap, records):
                 if got != want:
                     found.append((TOWARD_PASS, where + "%s/%s does not hash to the record's in %s (record %s, now %s)"
                                   % (rel, name, place, want[:12], str(got)[:12])))
+            # T-03c, R122 (Codex C1): the whole run folder, every file, is the folder in the record's own commit
+            if "run_folder" not in rec:
+                rec["run_folder"] = committed_folder(tree, rec["commit"], rel)
+            then = rec["run_folder"]
+            if then is None:
+                found.append((TOWARD_PASS, where + "the record's commit %s has no run folder %s" % (rec["commit"][:12],
+                                                                                                 rel)))
+                continue
+            now = run_listing(hits[0])
+            for name in sorted(set(then) - set(now)):
+                found.append((TOWARD_PASS, where + "run file %s/%s of the record's commit %s is gone in %s" % (
+                    rel, name, rec["commit"][:12], place)))
+            for name in sorted(set(now) - set(then)):
+                found.append((TOWARD_PASS, where + "run file %s/%s in %s is not in the record's commit %s" % (
+                    rel, name, place, rec["commit"][:12])))
+            for name in sorted(set(then) & set(now)):
+                got = sha_file(os.path.join(hits[0], name))
+                if got != then[name]:
+                    found.append((TOWARD_PASS, where + "run file %s/%s changed since the record's commit %s in %s "
+                                  "(then %s, now %s)" % (rel, name, rec["commit"][:12], place, then[name][:12],
+                                                         str(got)[:12])))
     return found
 
 

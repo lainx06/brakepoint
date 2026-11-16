@@ -210,10 +210,14 @@ class SectionReader(unittest.TestCase):
             "WRITER 0 open uid=1000 gid=1001 type=default__ctl", "ACCEPT 0 1 2000",
             "DENIED 0 pid=99 type=default__unapproved result=EPERM writer_held=1", "WRITER 0 close", "WRITER 0 open",
             "SUMMARY ticks=0 trace=1 complete=1"])
+        # checker-v3 (R117, R118; stated reason for the two new keys): a DENIED entry also carries its device (None in
+        # this, the T-03b form) and its tick block (the tick of the TRACE line before it)
         self.assertEqual(got["motor"], [
-            ("denied", 0, {"pid": 99, "type": "default__unapproved", "result": "EPERM", "writer_held": 0}),
+            ("denied", 0, {"pid": 99, "type": "default__unapproved", "result": "EPERM", "writer_held": 0,
+                           "device": None, "block": 0}),
             ("open", 0, {"uid": 1000, "gid": 1001, "type": "default__ctl"}), ("accept", 0, (1, 2000)),
-            ("denied", 0, {"pid": 99, "type": "default__unapproved", "result": "EPERM", "writer_held": 1}),
+            ("denied", 0, {"pid": 99, "type": "default__unapproved", "result": "EPERM", "writer_held": 1,
+                           "device": None, "block": 0}),
             ("close", 0, None), ("open", 0, None)])
         self.assertEqual((got["writers"], len(got["denied"]), got["accepts"]), (3, 2, [(0, 1, 2000)]))
 

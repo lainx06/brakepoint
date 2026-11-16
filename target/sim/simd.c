@@ -165,7 +165,7 @@ static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *ha
          * single-writer rule, so an unapproved client gets EPERM (the policy), never the EBUSY of a held writer. */
         const char *tn = p_get_type_name(secpol_handle, ctp->info.type_id);
 
-        sim_rule_denied(&S, (int32_t)ctp->info.pid, tn, EPERM, writer_ocb != NULL ? 1u : 0u);
+        sim_rule_denied(&S, (int32_t)ctp->info.pid, tn, EPERM, writer_ocb != NULL ? 1u : 0u, SIM_DEV_MOTOR);
         return EPERM;
     }
     if (wants_write && (status = sim_writer_can_open(&S, 0)) != 0) {
@@ -457,7 +457,7 @@ static int ctl_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *hand
          * no meaning for ctl, so it is 0; the section (simd.<row>) and the pid identify the attempt. */
         const char *tn = p_get_type_name(secpol_handle, ctp->info.type_id);
 
-        sim_rule_denied(&S, (int32_t)ctp->info.pid, tn, EPERM, 0u);
+        sim_rule_denied(&S, (int32_t)ctp->info.pid, tn, EPERM, 0u, SIM_DEV_CTL);   /* R117: names the device */
         return EPERM;
     }
     if (ctl_claimed) {

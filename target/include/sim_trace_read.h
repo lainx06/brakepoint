@@ -38,6 +38,7 @@ struct tev {
     unsigned seq;
     int v;
     int uid;                    /* R96 #1: WRITER open -- the client's effective uid simd witnessed (-1 if not recorded) */
+    int gid;                    /* T-03c: WRITER open -- the witnessed effective gid (-1 if not recorded) */
     char wtype[24];             /* R96 #1: WRITER open -- the client's security type ("" if not recorded) */
 };
 
@@ -57,7 +58,9 @@ struct tfault {
     int sent;                   /* F2/F3: 0 or 1; else -1 */
 };
 
-/* A DENIED line (T-03b): a refused F4 open. Recorded evidence; not an accept-log input and not a plant fact. */
+/* A DENIED line (T-03b): a policy-refused open. Recorded evidence; not an accept-log input and not a plant fact.
+ * T-03c (R117): the line names its device (`device=motor` or `device=ctl`); the T-03b form has none, read with
+ * device "" so the committed T-03b sections stay readable. A section holds one form only. */
 #define SIM_TR_DENIED_TYPE_MAX 24
 struct tdenied {
     uint64_t tick;
@@ -65,6 +68,7 @@ struct tdenied {
     char type[SIM_TR_DENIED_TYPE_MAX + 1];
     char result[16];            /* the errno name, e.g. EPERM */
     int writer_held;            /* 0 or 1 */
+    char device[8];             /* "motor", "ctl", or "" (the T-03b form) */
 };
 
 struct trace {
@@ -88,6 +92,7 @@ struct trace {
     size_t nfaults;
     struct tdenied *denied;     /* T-03b: DENIED lines (F4 refused opens) */
     size_t ndenied;
+    int denied_form;            /* T-03c: 0 no DENIED line yet, 1 the T-03b form, 2 the T-03c form (with device=) */
     long long max_lateness;     /* largest (wall_k - wall_(k-1)) - 10 ms */
 };
 
@@ -236,12 +241,13 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
 
             memset(&e, 0, sizeof e);
             e.uid = -1;
+            e.gid = -1;
             if (l[0] == 'W' && sscanf(l, "WRITER %llu open uid=%d gid=%d type=%23[^ \t\n]%n", &tk, &wuid, &wgid,
                                       wtype, &n) == 4 && n > 0 && l[n] == '\0') {
                 /* R96 #1: a live writer open witnessed by simd with the client's uid/gid/type */
                 e.kind = 1;
                 e.uid = wuid;
-                (void)wgid;
+                e.gid = wgid;
                 snprintf(e.wtype, sizeof e.wtype, "%s", wtype);
                 nwriter++;
             } else if (l[0] == 'W' && sscanf(l, "WRITER %llu %15s%n", &tk, s16, &n) == 2 && n > 0 && l[n] == '\0' &&
@@ -375,14 +381,28 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
         if (stage == 2 && strncmp(l, "DENIED ", 7) == 0) {   /* T-03b: a refused F4 open (recorded evidence) */
             struct tdenied d;
             struct tdenied *dp;
-            char ty[SIM_TR_DENIED_TYPE_MAX + 1], re[16];
-            int wh = -1;
+            char ty[SIM_TR_DENIED_TYPE_MAX + 1], re[16], dv[8] = "";
+            int wh = -1, form;
 
             memset(&d, 0, sizeof d);
-            if (sscanf(l, "DENIED %llu pid=%lld type=%23s result=%15s writer_held=%d%n", &tk, &y, ty, re, &wh, &n) != 5 ||
-                n <= 0 || l[n] != '\0' || t->nrows == 0 || tk != t->nrows - 1 || (wh != 0 && wh != 1)) {
+            n = 0;
+            if (sscanf(l, "DENIED %llu device=%7[a-z] pid=%lld type=%23s result=%15s writer_held=%d%n", &tk, dv, &y, ty,
+                       re, &wh, &n) == 6 && n > 0 && l[n] == '\0' && (strcmp(dv, "motor") == 0 || strcmp(dv, "ctl") == 0)) {
+                form = 2;   /* T-03c (R117) */
+            } else if (strncmp(l, "DENIED ", 7) == 0 && strstr(l, " device=") == NULL &&
+                       sscanf(l, "DENIED %llu pid=%lld type=%23s result=%15s writer_held=%d%n", &tk, &y, ty, re, &wh,
+                              &n) == 5 && n > 0 && l[n] == '\0') {
+                form = 1;   /* the T-03b form: no device recorded */
+                dv[0] = '\0';
+            } else {
                 goto bad;
             }
+            if (t->nrows == 0 || tk != t->nrows - 1 || (wh != 0 && wh != 1) ||
+                (t->denied_form != 0 && t->denied_form != form)) {
+                goto bad;   /* out of tick order, or a section that mixes the two forms */
+            }
+            t->denied_form = form;
+            snprintf(d.device, sizeof d.device, "%s", dv);
             d.tick = tk;
             d.pid = (long)y;
             snprintf(d.type, sizeof d.type, "%s", ty);

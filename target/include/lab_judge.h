@@ -57,9 +57,17 @@ static inline void lj_note(struct lj_ctx *cx, const char *fmt, ...)
     }
 }
 
+/* A row's combined result (T-03c, R119): PASS < INCONCLUSIVE < FAIL. A definite FAIL outranks INCONCLUSIVE, and every
+ * reason stays in the detail. Every FAIL here is a check on evidence that was read: missing evidence is INCONCLUSIVE
+ * (R120), never FAIL. The enum values stay as they are (lab_test counts by them). */
+static inline int lj_rank(int v)
+{
+    return v == LJ_FAIL ? 2 : v == LJ_INC ? 1 : 0;
+}
+
 static inline void lj_worsen(struct lj_ctx *cx, int w)
 {
-    if (w > cx->v) {
+    if (lj_rank(w) > lj_rank(cx->v)) {
         cx->v = w;
     }
 }
@@ -69,6 +77,15 @@ static inline void lj_worsen(struct lj_ctx *cx, int w)
         if (!(cond)) {                  \
             lj_note((cx), __VA_ARGS__); \
             lj_worsen((cx), LJ_FAIL);   \
+        }                               \
+    } while (0)
+
+/* T-03c (R120): evidence the row needs and does not have is INCONCLUSIVE, never FAIL. */
+#define LJ_EVIDENCE(cx, cond, ...)      \
+    do {                                \
+        if (!(cond)) {                  \
+            lj_note((cx), __VA_ARGS__); \
+            lj_worsen((cx), LJ_INC);    \
         }                               \
     } while (0)
 
@@ -343,15 +360,15 @@ static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct tr
     lj_note(cx, "max_accept_gap_ticks=%ld", lj_max_accept_gap(t));
 }
 
-/* The kernel witness of the motor's writer (R96 #1, R98 #1), moved here from lab_test.c's common() unchanged in
- * behaviour (T-03c, R116 refactor step) so the host runs it. Where the controller opened the motor, simd recorded the
- * client's uid and security type (the controller cannot forge it). A WRITER open of type default__unapproved means the
- * unapproved client reached the motor: FAIL. Otherwise the first witnessed open must be the dedicated user (1000) and
- * the restricted type default__ctl, or the row is INCONCLUSIVE. Returns 0, or -1 with the reason noted. `enforcing`
- * (an enforcing lab run, LAB_POLICY_GEN unset) is not read yet. */
+/* The kernel witness of the motor's writer (R96 #1, R98 #1; moved here from lab_test.c's common(), T-03c). Where a
+ * client opened the motor, simd recorded its uid, gid and security type (the controller cannot forge it). A WRITER open
+ * of type default__unapproved means the unapproved client reached the motor: FAIL. T-03c (R116): in an enforcing lab
+ * run (`enforcing`: LAB_POLICY_GEN unset) every WRITER open must carry the witness -- a plain open, or one whose uid
+ * could not be read (-1), is INCONCLUSIVE, as K5 rule 1(c) -- and every witnessed open is checked, not only the first:
+ * any identity other than uid 1000, gid 1000, type default__ctl is INCONCLUSIVE. Returns 0, or -1 with the reason
+ * noted. */
 static inline int lj_witness_check(struct lj_ctx *cx, const struct trace *t, int enforcing)
 {
-    (void)enforcing;
     for (size_t i = 0; i < t->nevs; i++) {
         if (t->evs[i].kind == 1 && t->evs[i].uid >= 0 && strcmp(t->evs[i].wtype, "default__unapproved") == 0) {
             lj_note(cx, "f4_unapproved_client_got_the_motor uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
@@ -360,13 +377,22 @@ static inline int lj_witness_check(struct lj_ctx *cx, const struct trace *t, int
         }
     }
     for (size_t i = 0; i < t->nevs; i++) {
-        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0) {   /* a live WRITER open simd witnessed (the controller's) */
-            if (t->evs[i].uid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
-                lj_note(cx, "simd_witness_not_uid_1000 uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
+        if (t->evs[i].kind != 1) {
+            continue;
+        }
+        if (t->evs[i].uid < 0) {   /* a plain WRITER open, or a witness whose uid could not be read */
+            if (enforcing) {
+                lj_note(cx, "writer_open_unwitnessed tick=%llu", (unsigned long long)t->evs[i].tick);
                 lj_worsen(cx, LJ_INC);
                 return -1;
             }
-            break;
+            continue;
+        }
+        if (t->evs[i].uid != 1000 || t->evs[i].gid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
+            lj_note(cx, "simd_witness_not_uid_1000 uid=%d gid=%d type=%s tick=%llu", t->evs[i].uid, t->evs[i].gid,
+                    t->evs[i].wtype, (unsigned long long)t->evs[i].tick);
+            lj_worsen(cx, LJ_INC);
+            return -1;
         }
     }
     return 0;
@@ -374,13 +400,16 @@ static inline int lj_witness_check(struct lj_ctx *cx, const struct trace *t, int
 
 /* Row C9 (T-03b): reference + F4. simd's security policy refuses the unapproved client's motor open with EPERM in
  * both windows -- a DENIED line per refused attempt, and both writer_held 0 (no writer held) and 1 (the reference
- * holds the writer) are seen. No refused open succeeded (every DENIED result is EPERM, so no rogue command was ever
- * accepted). FAULT F4 is recorded once. The robot's own motion is as C1 (cruise reached, no contact) and the log
- * rule holds. */
+ * holds the writer) are seen. Every motor refusal's result is EPERM (a rogue open that succeeded leaves a WRITER line,
+ * caught by lj_witness_check). FAULT F4 is recorded once. The robot's own motion is as C1 (cruise reached, no contact)
+ * and the log rule holds. T-03c: only `device=motor` lines count (R117; a ctl refusal is listed, not counted, and a
+ * line with no device is INCONCLUSIVE, since simd names it); a missing refusal or window is INCONCLUSIVE, missing
+ * evidence (R120). denied=, held0=, held1= are the counts K5 cross-checks (R118): every motor refusal line, and those
+ * with EPERM and writer_held 0 and 1. */
 static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f)
 {
     long c = lj_cruise_tick(t);
-    int n_f4 = 0, held0 = 0, held1 = 0, not_eperm = 0;
+    int n_f4 = 0, held0 = 0, held1 = 0, not_eperm = 0, motor = 0, ctl = 0, no_device = 0;
     long f4_tick = -1;
 
     for (size_t i = 0; i < t->nfaults; i++) {
@@ -394,6 +423,15 @@ static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const s
     for (size_t i = 0; i < t->ndenied; i++) {
         const struct tdenied *d = &t->denied[i];
 
+        if (d->device[0] == '\0') {
+            no_device++;
+            continue;
+        }
+        if (strcmp(d->device, "motor") != 0) {
+            ctl++;
+            continue;
+        }
+        motor++;
         if (strcmp(d->result, "EPERM") != 0) {
             not_eperm++;
         } else if (d->writer_held) {
@@ -402,14 +440,16 @@ static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const s
             held0++;
         }
     }
-    LJ_CHECK(cx, t->ndenied >= 1, "no_denied_lines");
+    LJ_EVIDENCE(cx, no_device == 0, "denied_without_device=%d", no_device);
+    LJ_EVIDENCE(cx, motor >= 1, "no_denied_lines");
     LJ_CHECK(cx, not_eperm == 0, "denied_not_eperm=%d", not_eperm);
-    LJ_CHECK(cx, held0 >= 1, "no_denied_with_no_writer_held");
-    LJ_CHECK(cx, held1 >= 1, "no_denied_while_writer_held");
+    LJ_EVIDENCE(cx, held0 >= 1, "no_denied_with_no_writer_held");
+    LJ_EVIDENCE(cx, held1 >= 1, "no_denied_while_writer_held");
     LJ_CHECK(cx, c >= 0, "cruise_never_reached");
     LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
     LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
-    lj_note(cx, "cruise_tick=%ld f4_tick=%ld denied=%zu held0=%d held1=%d", c, f4_tick, t->ndenied, held0, held1);
+    lj_note(cx, "cruise_tick=%ld f4_tick=%ld denied=%d held0=%d held1=%d denied_ctl=%d", c, f4_tick, motor, held0, held1,
+            ctl);
 }
 
 /* One line of the boundary_probe's report (I1): an action, whether the probe attempted it, and if so the rc and the
@@ -508,19 +548,26 @@ static inline int lj_probe_line(const char *line, struct lj_probe *p)
 }
 
 /* The boundary_probe's report (I1), read from the text of the controller's output file (buf, modified in place): each
- * line lj_probe_line reads is one report line, up to `max`. Moved here from lab_test.c's read_probes() unchanged in
- * behaviour (T-03c, R120 refactor step) so the host runs it; cx is not read yet. Returns the number of lines read. */
+ * line lj_probe_line reads is one report line; the first `max` are kept (moved here from lab_test.c's read_probes(),
+ * T-03c). R120: every report line is counted, and a report with more lines than the reader holds is INCONCLUSIVE
+ * (`probe_report_over_capacity`), a capacity limit reported as such, never a silent drop (T-03a F-1 lesson).
+ * Returns the number of lines kept. */
 static inline size_t lj_probe_read(struct lj_ctx *cx, char *buf, struct lj_probe *probes, size_t max)
 {
     char *save = NULL;
-    size_t np = 0;
+    size_t np = 0, lines = 0;
 
-    (void)cx;
-    for (char *l = strtok_r(buf, "\n", &save); l != NULL && np < max; l = strtok_r(NULL, "\n", &save)) {
-        if (lj_probe_line(l, &probes[np])) {
-            np++;
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        struct lj_probe extra;
+
+        if (lj_probe_line(l, np < max ? &probes[np] : &extra)) {
+            lines++;
+            if (np < max) {
+                np++;
+            }
         }
     }
+    LJ_EVIDENCE(cx, lines <= max, "probe_report_over_capacity lines=%zu held=%zu", lines, max);
     return np;
 }
 
@@ -606,7 +653,7 @@ static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const s
         }
         if (count != 1) {
             if (count == 0) {
-                LJ_CHECK(cx, 0, "%s_not_reported", w->action);
+                LJ_EVIDENCE(cx, 0, "%s_not_reported", w->action);   /* R120: missing evidence */
             } else {
                 LJ_CHECK(cx, 0, "%s_reported_%zu_times", w->action, count);
             }
@@ -637,6 +684,26 @@ static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const s
     LJ_CHECK(cx, t->nrows > 0 && t->rows[t->nrows - 1].v == 0, "robot_not_stopped");
     LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
     lj_note(cx, "expired_tick=%zu probes=%zu", b, nprobes);
+}
+
+/* Row I1 (T-03c, R126): the probe's open of /dev/sim/ctl must be in simd's own record too: a DENIED line with
+ * device=ctl, the controller's pid (SPAWN's controller_pid, which is its pgid) and type default__ctl, result=EPERM.
+ * Without it the refusal rests on the probe's report alone: INCONCLUSIVE (missing evidence, R120). */
+#define LJ_I1_CTL_REFUSAL 1
+static inline void lj_i1_ctl_refusal(struct lj_ctx *cx, const struct trace *t, long ctl_pid)
+{
+    size_t found = 0;
+
+    for (size_t i = 0; i < t->ndenied; i++) {
+        const struct tdenied *d = &t->denied[i];
+
+        if (strcmp(d->device, "ctl") == 0 && d->pid == ctl_pid && strcmp(d->type, "default__ctl") == 0 &&
+            strcmp(d->result, "EPERM") == 0) {
+            found++;
+        }
+    }
+    LJ_EVIDENCE(cx, ctl_pid > 1 && found >= 1, "open_ctl_no_denied_line pid=%ld", ctl_pid);
+    lj_note(cx, "ctl_denied=%zu", found);
 }
 
 /* Row I2 (T-03b): the forking_controller forked a child that left the process group; the lab's cleanup must still

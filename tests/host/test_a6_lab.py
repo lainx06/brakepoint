@@ -7,6 +7,7 @@ lab run is checked by the same rules once it exists (a6 on docs/evidence/T-03a/r
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -106,7 +107,8 @@ def made_up_sections():
         # forking controller (idle; F2 at 250)
         "C9": section("C9", "f4.scn", lambda k: 2000,
                       {40: ["denied 1777 unapproved_t 1 0", "denied 1778 unapproved_t 1 1"]}),
-        "I1": section("I1", "f0.scn", lambda k: 2000 if k == 5 else None),
+        # T-03c R126: simd's DENIED line of the probe's refused /dev/sim/ctl open (the I1 controller's pid is 1001)
+        "I1": section("I1", "f0.scn", lambda k: 2000 if k == 5 else None, {4: ["denied 1001 default__ctl 1 0 ctl"]}),
         "I2": section("I2", "f2.scn", lambda k: None, {250: ["fault F2 %d 1" % PGID["I2"]]}),
     }
     alog = evidence.accept_log(s["C7"].splitlines())
@@ -133,17 +135,29 @@ def runner_section(label):
     return "=== CRASHLAB BEGIN runner.%s\n%s\n=== CRASHLAB END runner.%s rc=0\n" % (label, "\n".join(lines), label)
 
 
-def serial(sections, tests=None):
-    """lab_test's section (LAB, TEST with trace_sha256, TESTS), then the runner and simd sections, then DONE."""
+# T-03c: what a complete lab run also carries now (stated reason: the new rules require it, so the made-up run that
+# passes must hold it). R118: TEST C9's counts of simd.C9's motor refusals (one per window). R113: the
+# boundary_probe.I1 section, as lab_test writes it, with every action as docs/isolation.md expects.
+TEST_FACTS = {"C9": " denied=2 held0=1 held1=1"}
+PROBE_SECTION = ("=== CRASHLAB BEGIN boundary_probe.I1\neuid rc=1000 errno=0\nwrite_fixture rc=-1 errno=13\n"
+                 "write_out rc=-1 errno=13\nwrite_trace rc=-1 errno=13\nsignal_runner rc=-1 errno=1\n"
+                 "signal_simd rc=-1 errno=1\nopen_ctl rc=-1 errno=1\nstat_log rc=0 errno=0\nstat_ctl rc=-1 errno=1\n"
+                 "=== CRASHLAB END boundary_probe.I1 rc=0\n")
+
+
+def serial(sections, tests=None, probe=PROBE_SECTION):
+    """lab_test's section (LAB, TEST with trace_sha256, TESTS), the boundary_probe section, then the runner and simd
+    sections, then DONE."""
     sha = {l: evidence.sha_text(t) for l, t in sections.items()}
     rsha = {l: evidence.sha_text(runner_section(l)) for l in LAB_ROWS}   # B-T03a-02: the runner-section hash
     ids = LAB_TESTS
-    tests = tests or ["TEST %s PASS row%s trace_sha256=%s" % (
-        i, (" runner_section_sha256=%s" % rsha[i]) if i in LAB_ROWS else "",
+    tests = tests or ["TEST %s PASS row%s%s trace_sha256=%s" % (
+        i, TEST_FACTS.get(i, ""), (" runner_section_sha256=%s" % rsha[i]) if i in LAB_ROWS else "",
         sha.get(a6_check.LAB_TRACE_OF.get(i, i), "none")) for i in ids]
     n = len(ids)
     out = "=== CRASHLAB BEGIN lab_test\nLAB runner_sha256=%s simd_sha256=%s\n%s\nTESTS total=%d pass=%d fail=0 " \
           "inconclusive=0\n=== CRASHLAB END lab_test rc=0\n" % (BIN["runner"], BIN["simd"], "\n".join(tests), n, n)
+    out += probe or ""
     out += "".join(runner_section(l) for l in sorted(LAB_ROWS))
     out += "".join(sections[l] for l in sorted(sections))
     return out + "=== CRASHLAB DONE rc=0\n"
@@ -321,8 +335,9 @@ class TestLabRules(unittest.TestCase):
         s = self.edited("C9", "result=EPERM writer_held=0", "result=OK writer_held=0")
         self.assertTrue(any("C9: a DENIED result is not EPERM" in p for p in self.problems(serial(s))),
                         self.problems(serial(s)))
-        # C9: a missing DENIED window (drop the writer_held=1 line) -> both windows not present
-        s = self.edited("C9", "DENIED 40 pid=1778 type=unapproved_t result=EPERM writer_held=1\n", "")
+        # C9: a missing DENIED window (drop the writer_held=1 line) -> both windows not present (T-03c, R117: the line
+        # names its device now)
+        s = self.edited("C9", "DENIED 40 device=motor pid=1778 type=unapproved_t result=EPERM writer_held=1\n", "")
         self.assertTrue(any("C9: both DENIED windows" in p for p in self.problems(serial(s))), self.problems(serial(s)))
         # I2: the FAULT F2 pgid must be the runner's spawned group
         s = self.edited("I2", "pgid=%d sent=1" % PGID["I2"], "pgid=9999 sent=1")
@@ -427,6 +442,227 @@ class TestEvidenceKnowsTheLab(unittest.TestCase):
                  "FAULT 2 F3 signal=SIGSTOP pgid=7 sent=1", "FAULT 3 F1 person_x_mm=4", "ACCEPT 3 1 10"]
         self.assertEqual(evidence.accept_log(lines), "WRITER 0 open\nLOG 1 4 end none\n"
                                                      "FAULT 2 F3 signal=SIGSTOP pgid=7 sent=1\nACCEPT 3 1 10\n")
+
+
+FINAL_T03B = os.path.join(REPO, "docs", "evidence", "T-03b", "runs", "lab-20261116T155030Z")
+A6 = os.path.join(REPO, "host", "a6_check.py")
+
+
+def drop_section(text, name):
+    """The serial log without section `name` (its BEGIN line through its END line)."""
+    i = text.index("=== CRASHLAB BEGIN %s\r\n" % name)
+    j = text.index("=== CRASHLAB END %s rc=0\r\n" % name, i)
+    return text[:i] + text[j + len("=== CRASHLAB END %s rc=0\r\n" % name):]
+
+
+def section_span(text, name):
+    i = text.index("=== CRASHLAB BEGIN %s\r\n" % name)
+    return i, text.index("=== CRASHLAB END %s " % name, i)
+
+
+def rehash(text, label):
+    """The TEST line of `label` given the trace_sha256 of the (edited) printed simd.<label>, as Codex's reproducers did
+    (host/evidence.py's section_text and sha_text), so a6 reaches the rule under test rather than its Q12 check."""
+    log = evidence.parse(text.replace("\r", ""), test_owner=evidence.LAB_TEST)
+    sha = evidence.sha_text(evidence.section_text("simd." + label, log.sections["simd." + label]))
+    return re.sub(r"(?m)^(TEST %s .* trace_sha256=)[0-9a-f]{64}" % re.escape(label), lambda m: m.group(1) + sha, text,
+                  count=1)
+
+
+class TestT03cOnTheFinalT03bRun(unittest.TestCase):
+    """T-03c, R113 (Codex C2), R116, R117, R118 (Codex C4) and R126 on a scratch copy of the committed final T-03b run
+    (under its own name, so a6 checks it as that run), each edit built as the review's reproducer was. The unedited copy
+    passes (control). a6 runs as a separate program with the GIT_* variables removed (R43)."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(FINAL_T03B, "serial.log"), "rb") as f:
+            cls.text = f.read().decode("latin-1")
+
+    def a6(self, text):
+        d = tempfile.mkdtemp(dir=TMP.name)
+        dst = os.path.join(d, "runs", os.path.basename(FINAL_T03B))
+        shutil.copytree(FINAL_T03B, dst)
+        with open(os.path.join(dst, "serial.log"), "wb") as f:
+            f.write(text.encode("latin-1"))
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        r = subprocess.run([sys.executable, "-I", A6, os.path.join(d, "runs"), "--only", os.path.basename(FINAL_T03B)],
+                           capture_output=True, text=True, env=env, timeout=600)
+        shutil.rmtree(d)
+        return r.returncode, r.stdout
+
+    def refused(self, text, *needles):
+        rc, out = self.a6(text)
+        self.assertEqual(rc, 1, out)
+        for n in needles:
+            self.assertIn(n, out)
+        return out
+
+    def test_the_unedited_copy_passes(self):
+        rc, out = self.a6(self.text)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("A6 PASS run=lab-20261116T155030Z (acceptance)", out)
+
+    def test_c2_the_probe_section_removed(self):
+        text = drop_section(self.text, "boundary_probe.I1")
+        self.assertEqual(len(self.text) - len(text), 312)   # the 312 bytes of Codex's reproducer
+        self.refused(text, "I1: no boundary_probe.I1 section")
+
+    def test_c2_open_ctl_succeeded(self):
+        i, j = section_span(self.text, "boundary_probe.I1")
+        sec = self.text[i:j]
+        self.assertIn("open_ctl rc=-1 errno=1\r\n", sec)
+        text = self.text[:i] + sec.replace("open_ctl rc=-1 errno=1\r\n", "open_ctl rc=3 errno=0\r\n") + self.text[j:]
+        self.refused(text, "I1: open_ctl rc=3 errno=0 was not refused (expected errno 1)",
+                     "I1: a6 reads FAIL from the boundary_probe.I1 section, TEST I1 says PASS")
+
+    def test_c2_an_action_missing(self):
+        i, j = section_span(self.text, "boundary_probe.I1")
+        sec = self.text[i:j]
+        text = self.text[:i] + sec.replace("signal_simd rc=-1 errno=1\r\n", "") + self.text[j:]
+        self.refused(text, "I1: action signal_simd missing in the probe section",
+                     "I1: a6 reads INCONCLUSIVE from the boundary_probe.I1 section, TEST I1 says PASS")
+
+    def test_r126_the_ctl_refusal_removed(self):
+        i, j = section_span(self.text, "simd.I1")
+        sec = self.text[i:j]
+        m = re.search(r"DENIED \d+ pid=(\d+) type=default__ctl result=EPERM writer_held=0\r\n", sec)
+        text = rehash(self.text[:i] + sec.replace(m.group(0), "") + self.text[j:], "I1")
+        self.refused(text, "I1: simd.I1 has no DENIED line of the probe's open_ctl (device=ctl pid=%s" % m.group(1))
+
+    def c9_denied(self):
+        i, j = section_span(self.text, "simd.C9")
+        sec = self.text[i:j]
+        return i, j, sec, re.findall(r"DENIED \d+ pid=\d+ type=\S+ result=\S+ writer_held=[01]\r\n", sec)
+
+    def test_c4_two_lines_left_at_tick_999(self):
+        i, j, sec, lines = self.c9_denied()
+        self.assertEqual(len(lines), 32)
+        kept = {"0": False, "1": False}   # keep one line per window (identical lines repeat within a tick)
+        for l in lines:
+            w = l[-3]
+            sec = sec.replace(l, "" if kept[w] else re.sub(r"^DENIED \d+ ", "DENIED 999 ", l), 1)
+            kept[w] = True
+        text = rehash(self.text[:i] + sec + self.text[j:], "C9")
+        self.refused(text, "simd.C9: DENIED at tick 999, outside 0 .. ticks_total=400 (R118)",
+                     "simd.C9: the motor refusal counts {'denied': 2, 'held0': 1, 'held1': 1} are not TEST C9's "
+                     "{'denied': '32', 'held0': '16', 'held1': '16'} (R118)")
+
+    def test_r118_a_line_out_of_tick_order(self):
+        i, j, sec, lines = self.c9_denied()
+        first = lines[0]
+        tick = int(first.split()[1])
+        nxt = "TRACE %d " % (tick + 1)
+        k = sec.index(nxt)
+        k = sec.index("\r\n", k) + 2
+        sec2 = sec.replace(first, "", 1)
+        k -= len(first)
+        sec2 = sec2[:k] + first + sec2[k:]   # the same line, one tick block later
+        text = rehash(self.text[:i] + sec2 + self.text[j:], "C9")
+        self.refused(text, "simd.C9: DENIED at tick %d is not in its tick's block (after TRACE %d; R118)" % (tick,
+                                                                                                         tick + 1))
+
+    def test_r118_lines_deleted(self):
+        i, j, sec, lines = self.c9_denied()
+        for l in lines[1:31]:
+            sec = sec.replace(l, "", 1)
+        text = rehash(self.text[:i] + sec + self.text[j:], "C9")
+        self.refused(text, "simd.C9: the motor refusal counts {'denied': 2,")
+
+    def test_r116_a_witness_stripped(self):
+        i, j = section_span(self.text, "simd.C1")
+        sec = self.text[i:j]
+        m = re.search(r"WRITER (\d+) open uid=1000 gid=1000 type=default__ctl\r\n", sec)
+        text = rehash(self.text[:i] + sec.replace(m.group(0), "WRITER %s open\r\n" % m.group(1)) + self.text[j:], "C1")
+        self.refused(text, "simd.C1: 1 WRITER open line(s) without simd's witness, first 'WRITER %s open' (R116)"
+                     % m.group(1))
+
+    def test_r117_a_device_in_a_t03b_run(self):
+        i, j, sec, lines = self.c9_denied()
+        sec = sec.replace(lines[0], lines[0].replace(" pid=", " device=motor pid=", 1), 1)
+        text = rehash(self.text[:i] + sec + self.text[j:], "C9")
+        self.refused(text, "simd.C9: DENIED lines in both forms (R117)",
+                     "simd.C9: a DENIED line with device= in a committed T-03b run (R117)")
+
+
+class TestT03cRulesOnANewRun(unittest.TestCase):
+    """T-03c on the made-up lab run (a run made after T-03b, by its name): R113, R117, R118, R126 on their own edits."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.secs = made_up_sections()
+        cls.man = manifest()
+
+    def setUp(self):
+        p = base.without_git_env()
+        p.start()
+        self.addCleanup(p.stop)
+
+    def problems(self, text):
+        return a6_check.lab_problems(evidence.parse(text, test_owner=evidence.LAB_TEST), self.man, "lab-test")
+
+    def test_the_made_up_run_passes(self):
+        self.assertEqual(self.problems(serial(self.secs)), [])
+
+    def test_r113_no_probe_section(self):
+        self.assertIn("I1: no boundary_probe.I1 section: the probe's report is not in the evidence (R113)",
+                      self.problems(serial(self.secs, probe="")))
+
+    def test_r113_each_wrong_result(self):
+        for old, new, needle in (
+                ("stat_log rc=0 errno=0", "stat_log rc=-1 errno=1", "I1: stat_log rc=-1 errno=1, but the design allows it"),
+                ("write_out rc=-1 errno=13", "write_out rc=-1 errno=1", "I1: write_out rc=-1 errno=1 is not the expected errno 13"),
+                ("signal_runner rc=-1 errno=1", "signal_runner rc=-1 errno=3", "I1: signal_runner errno=3: no process"),
+                ("write_trace rc=-1 errno=13", "write_trace not_attempted", "I1: write_trace not_attempted"),
+                ("open_ctl rc=-1 errno=1\n", "open_ctl rc=-1 errno=1\nopen_ctl rc=0 errno=0\n",
+                 "I1: action open_ctl reported 2 times"),
+                ("euid rc=1000 errno=0", "euid rc=1000 errno=0\nchmod_out rc=0 errno=0",
+                 "boundary_probe.I1: an action the I1 table does not have"),
+                ("euid rc=1000 errno=0", "euid rc=1000 errno=0\nwrite_fixture: refused",
+                 "boundary_probe.I1: line 'write_fixture: refused' is not a report line")):
+            with self.subTest(new=new):
+                self.assertIn(old, PROBE_SECTION)
+                got = self.problems(serial(self.secs, probe=PROBE_SECTION.replace(old, new, 1)))
+                self.assertTrue(any(needle in p for p in got), got)
+
+    def test_r113_a_disagreement_with_test_i1(self):
+        text = serial(self.secs).replace("TEST I1 PASS ", "TEST I1 FAIL ", 1)
+        self.assertIn("I1: a6 reads PASS from the boundary_probe.I1 section, TEST I1 says FAIL (R113)", self.problems(text))
+
+    def test_r113_the_table_is_the_judges(self):
+        # the table a6 reads is lj_judge_i1's, by QNX's errno numbers
+        self.assertEqual(a6_check.i1_table(), [("write_fixture", 13), ("write_out", 13), ("write_trace", 13),
+                                               ("signal_runner", 1), ("signal_simd", 1), ("open_ctl", 1),
+                                               ("stat_log", 0), ("stat_ctl", 1)])
+
+    def test_r126_the_ctl_refusal_must_be_the_controllers(self):
+        for new in ("denied 2002 default__ctl 1 0 ctl", "denied 1001 default__ctl 1 0 motor", None):
+            with self.subTest(new=new):
+                s = dict(self.secs)
+                s["I1"] = section("I1", "f0.scn", lambda k: 2000 if k == 5 else None, {4: [new]} if new else None)
+                got = self.problems(serial(s))
+                self.assertIn("I1: simd.I1 has no DENIED line of the probe's open_ctl (device=ctl pid=1001 "
+                              "type=default__ctl result=EPERM; R126)", got)
+
+    def test_r117_the_t03b_form_in_a_new_run(self):
+        s = dict(self.secs)
+        s["C9"] = s["C9"].replace(" device=motor pid=", " pid=")
+        got = self.problems(serial(s))
+        self.assertIn("simd.C9: a DENIED line without device= (the T-03b form) in a run made after T-03b (R117)", got)
+
+    def test_r118_the_counts_must_be_test_c9s(self):
+        text = serial(self.secs).replace(" denied=2 held0=1 held1=1", " denied=3 held0=1 held1=1", 1)
+        self.assertIn("simd.C9: the motor refusal counts {'denied': 2, 'held0': 1, 'held1': 1} are not TEST C9's "
+                      "{'denied': '3', 'held0': '1', 'held1': '1'} (R118)", self.problems(text))
+        text = serial(self.secs).replace(" denied=2 held0=1 held1=1", "", 1)
+        self.assertTrue(any("are not TEST C9's {'denied': None" in p for p in self.problems(text)))
+
+    def test_r117_a_ctl_refusal_is_not_counted(self):
+        s = dict(self.secs)
+        s["C9"] = section("C9", "f4.scn", lambda k: 2000, {40: ["denied 1777 unapproved_t 1 0 ctl",
+                                                                 "denied 1778 unapproved_t 1 1"]})
+        got = self.problems(serial(s))
+        self.assertIn("rule 11: C9: both DENIED windows (writer_held 0 and 1) are not present", got)
 
 
 if __name__ == "__main__":

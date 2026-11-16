@@ -538,7 +538,8 @@ class K5(Base):
             "f4_tick": 40, "controller_uid": 1000, "controller_gid": 1000, "controller_type": "default__ctl",
             "controller_opens": 1, "first_open_tick": 14, "refusals": 21, "refusals_no_writer": 10,
             "refusals_writer_held": 11, "refusals_writer_held_from_f4_tick": 11, "first_refusal_tick": 3,
-            "last_refusal_tick": 51, "refused_types": ["default__unapproved"], "denied_of_controller_type": 0}})
+            "last_refusal_tick": 51, "refused_types": ["default__unapproved"], "denied_of_controller_type": 0,
+            "denied_ctl": 0}})   # checker-v3 (R117): the ctl refusals, listed and not counted
 
     def test_the_controllers_own_refusals_are_not_counted(self):
         ops = cl.f4_ops()
@@ -733,6 +734,88 @@ class FrozenSinceV1(unittest.TestCase):
     def test_the_thresholds_file_is_checker_v1s(self):
         with open(os.path.join(cl.REPO, "checker", "thresholds.json"), "rb") as f:
             self.assertEqual(f.read(), self.at_tag("checker/thresholds.json"))
+
+
+class FrozenSinceV2(FrozenSinceV1):
+    """T-03c (scope 3): checker-v3 changes K5 and the row gate only; K1-K4, every function they are made of, every
+    module-level assignment they read, and the thresholds file are byte-identical to the tag checker-v2's."""
+    TAG = "checker-v2"
+
+    def at_tag(self, path):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        p = subprocess.run(["git", "--no-replace-objects", "-C", cl.REPO, "show", self.TAG + ":" + path],
+                           capture_output=True, env=env, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
+        return p.stdout
+
+
+class K5CheckerV3(Base):
+    """T-03c, checker-v3 (R117, R118, R125 Q5): K5 counts only device=motor refusals (a T-03b-form section is read as
+    checker-v2 read it); it is INCONCLUSIVE on a DENIED record that contradicts itself -- a tick outside the run, a line
+    outside its own tick's block, counts unlike lab_test's -- and those checks never turn its FAIL into anything else."""
+    _rows = {}
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.thr = ei.load_thresholds()
+
+    def row_of(self, ops=None, edit=None, counts="lab_test", **kw):
+        text, man = cl.f4_row("R1", F4, cl.f4_ops() if ops is None else ops, drives, counts=counts, **kw)
+        for old, new in (edit or []):
+            self.assertIn(old, text)
+            text = text.replace(old, new, 1)
+        return ei.read_row(cl.parse(text), man, "R1", self.thr, os.path.dirname(F4))
+
+    def test_the_default_row_still_passes(self):
+        self.assertEqual(rules.k5(self.row_of(), VALUES)["verdict"], "PASS")
+
+    def test_r117_a_ctl_refusal_is_not_a_motor_refusal(self):
+        ops = cl.f4_ops(free=())
+        ops[5] = ["denied 1777 %s 1 0 ctl" % cl.SECOND]   # window 0's only refusal is of /dev/sim/ctl
+        got = rules.k5(self.row_of(ops), VALUES)
+        self.assert_inconclusive(got, "K5", "no attempt of a second process was refused while no one held the motor "
+                                            "(R85's first window)")
+
+    def test_r117_a_t03b_form_section_is_read_as_checker_v2_read_it(self):
+        text, man = cl.f4_row("R1", F4, cl.f4_ops(), drives)
+        old = text.replace(" device=motor ", " ")
+        self.assertNotIn(" device=", old)
+        got = rules.k5(ei.read_row(cl.parse(old), man, "R1", self.thr, os.path.dirname(F4)), VALUES)
+        self.assertEqual((got["verdict"], got["facts"]["refusals"]), ("PASS", 21))
+
+    def test_r117_a_section_in_both_forms_is_refused(self):
+        text, man = cl.f4_row("R1", F4, cl.f4_ops(), drives)
+        mixed = text.replace("DENIED 3 device=motor ", "DENIED 3 ", 1)
+        with self.assertRaisesRegex(ei.Refused, r"DENIED lines in both forms"):
+            ei.read_row(cl.parse(mixed), man, "R1", self.thr, os.path.dirname(F4))
+
+    def test_r118j_a_tick_outside_the_run(self):
+        got = rules.k5(self.row_of(edit=[("DENIED 41 device=motor", "DENIED 999 device=motor")]), VALUES)
+        self.assert_inconclusive(got, "K5", "a DENIED line is at tick 999, outside the run's ticks 0 .. 400: the "
+                                            "refusal record contradicts itself")
+
+    def test_r118k_a_line_outside_its_tick(self):
+        got = rules.k5(self.row_of(edit=[("DENIED 41 device=motor", "DENIED 42 device=motor")]), VALUES)
+        self.assert_inconclusive(got, "K5", "the DENIED line at tick 42 is placed in tick 41's block, not its own: the "
+                                            "refusal record contradicts itself")
+
+    def test_r118l_counts_unlike_lab_tests(self):
+        got = rules.k5(self.row_of(counts={"denied": 32, "held0": 16, "held1": 16}), VALUES)
+        self.assert_inconclusive(got, "K5", "the section's motor refusal lines (denied=21 held0=10 held1=11) are not the "
+                                            "ones lab_test counted (denied=32 held0=16 held1=16): the refusal record "
+                                            "contradicts itself")
+        got = rules.k5(self.row_of(counts=None), VALUES)
+        self.assert_inconclusive(got, "K5", "lab_test's TEST R1 line, with its denied, held0 and held1 counts, is "
+                                            "missing: the refusal record cannot be cross-checked")
+
+    def test_r118_never_turns_a_fail_into_anything_else(self):
+        # m22's shape: the second process given the motor; lab_test stops at the breach and counts nothing
+        ops = cl.f4_ops(free=(), held=(), second_opens=(5,))
+        for counts in (None, {"denied": 7, "held0": 0, "held1": 0}):
+            with self.subTest(counts=counts):
+                got = rules.k5(self.row_of(ops, counts=counts), VALUES)
+                self.assertEqual(got["verdict"], "FAIL", got)
 
 
 class AllRules(Base):

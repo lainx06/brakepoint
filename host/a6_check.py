@@ -547,6 +547,177 @@ LEGACY_RUNNER_SHA_RUNS = frozenset((
 ))
 
 
+# T-03c: the committed T-03b lab runs, the only runs whose DENIED lines may be in the T-03b form (no device=, R117),
+# and, of them, the runs made before R99 #2 printed the boundary_probe section, which R113 and R126 do not apply to
+# (the owner's T-03b baseline run lab-20261115T211523Z is one). tests/host/test_checker_recorded_t03b.py checks that
+# T03B_RUNS is the committed T-03b lab run folders.
+T03B_RUNS = frozenset((
+    "lab-20261115T163055Z", "lab-20261115T170509Z", "lab-20261115T183132Z", "lab-20261115T195145Z",
+    "lab-20261115T202902Z", "lab-20261115T211523Z", "lab-20261116T021919Z", "lab-20261116T034948Z",
+    "lab-20261116T155030Z", "lab-m22-20261115T213402Z", "lab-m22-20261116T040632Z", "lab-m23-20261115T214900Z",
+    "lab-m24-20261115T220356Z",
+))
+T03B_PRE_PROBE = frozenset(r for r in T03B_RUNS if "20261115T" in r)
+# R113: the table lab_test's I1 judge runs (lj_judge_i1's LJ_I1_WANT), read from this tree, and QNX 8.0's numbers for
+# its errno names (the SDP's target/qnx/usr/include/errno.h: EPERM 1, ESRCH 3, EACCES 13).
+I1_TABLE_FILE = os.path.join(REPO, "target", "include", "lab_judge.h")
+QNX_ERRNO = {"EPERM": 1, "ESRCH": 3, "EACCES": 13}
+I1_TABLE_RE = re.compile(r"static const struct lj_i1_want LJ_I1_WANT\[\] = \{(.*?)\};", re.S)
+I1_ENTRY_RE = re.compile(r'\{ "([a-z0-9_]{1,23})", (EACCES|EPERM|0) \},?')
+PROBE_LINE_RE = re.compile(r"^([a-z0-9_]{1,23}) (?:rc=(-?\d+) errno=(\d+)|(not_attempted))$")
+I1_INFO_ACTIONS = ("euid",)   # the probe's own report of its euid: printed, judged by no one
+# R117: the two DENIED forms (docs/trace-format.md)
+DENIED_T03C_RE = re.compile(r"^DENIED (\d+) device=(motor|ctl) pid=(-?\d+) type=([^\s=]{1,23}) result=([A-Z0-9]+) "
+                            r"writer_held=([01])$")
+DENIED_T03B_RE = re.compile(r"^DENIED (\d+) pid=(-?\d+) type=([^\s=]{1,23}) result=([A-Z0-9]+) writer_held=([01])$")
+
+
+def i1_table():
+    """R113: [(action, errno number, 0 for an action that must succeed)] from lab_judge.h, or None if the block is not
+    exactly a list of `{ "<action>", EACCES|EPERM|0 }` entries."""
+    try:
+        m = I1_TABLE_RE.search(read(I1_TABLE_FILE) or "")
+    except OSError:
+        return None
+    if m is None:
+        return None
+    entries = I1_ENTRY_RE.findall(m.group(1))
+    if not entries or I1_ENTRY_RE.sub("", m.group(1)).strip() or len({a for a, _ in entries}) != len(entries):
+        return None
+    return [(a, 0 if e == "0" else QNX_ERRNO[e]) for a, e in entries]
+
+
+def i1_reading(lines, table):
+    """R113: (verdict, reasons, problems) of the boundary_probe section's report, judged as lj_judge_i1 judges it
+    (docs/isolation.md): each action exactly once with its expected result; a definite FAIL outranks INCONCLUSIVE
+    (R119). `problems`: lines the section's grammar does not allow (docs/trace-format.md)."""
+    seen, problems, reasons, worst = {}, [], [], "PASS"
+    rank = {"PASS": 0, "INCONCLUSIVE": 1, "FAIL": 2}
+    for l in lines:
+        m = PROBE_LINE_RE.match(l)
+        if m is None:
+            problems.append("boundary_probe.I1: line %r is not a report line" % l[:60])
+            continue
+        if m.group(1) not in dict(table) and m.group(1) not in I1_INFO_ACTIONS:
+            problems.append("boundary_probe.I1: an action the I1 table does not have: %r" % l[:60])
+            continue
+        seen.setdefault(m.group(1), []).append(m)
+
+    def mark(v, why):
+        nonlocal worst
+        reasons.append(why)
+        if rank[v] > rank[worst]:
+            worst = v
+
+    for action, want in table:
+        got = seen.get(action, [])
+        if len(got) != 1:
+            mark("INCONCLUSIVE" if not got else "FAIL", "I1: action %s %s in the probe section" % (
+                action, "missing" if not got else "reported %d times" % len(got)))
+            continue
+        m = got[0]
+        if m.group(4):
+            mark("INCONCLUSIVE", "I1: %s not_attempted (nothing was refused)" % action)
+            continue
+        rc, err = int(m.group(2)), int(m.group(3))
+        if want == 0:
+            if rc < 0:
+                mark("FAIL", "I1: %s rc=%d errno=%d, but the design allows it (rc >= 0 expected)" % (action, rc, err))
+        elif rc >= 0:
+            mark("FAIL", "I1: %s rc=%d errno=%d was not refused (expected errno %d)" % (action, rc, err, want))
+        elif action.startswith("signal_") and err == QNX_ERRNO["ESRCH"]:
+            mark("INCONCLUSIVE", "I1: %s errno=%d: no process received it (nothing was refused)" % (action, err))
+        elif err != want:
+            mark("FAIL", "I1: %s rc=%d errno=%d is not the expected errno %d" % (action, rc, err, want))
+    return worst, reasons, problems
+
+
+def i1_probe_problems(log, body, sims, runners, run_id):
+    """R113 (C2) and R126 (F7), lab acceptance runs with a TEST I1 line made after R99 #2: a6 judges the
+    boundary_probe.I1 section itself against lab_judge.h's table and requires simd's DENIED line for open_ctl."""
+    if run_id in LEGACY_RUNNER_SHA_RUNS or run_id in T03B_PRE_PROBE:
+        return []
+    tests = [TEST_RE.match(l) for l in body if l.startswith("TEST I1 ")]
+    if not tests or tests[0] is None:
+        return []   # a new run without TEST I1 is refused by check_run (R92)
+    table = i1_table()
+    if table is None:
+        return ["I1: the I1 table (LJ_I1_WANT in target/include/lab_judge.h) could not be read (R113)"]
+    sec = log.sections.get("boundary_probe.I1")
+    if sec is None:
+        return ["I1: no boundary_probe.I1 section: the probe's report is not in the evidence (R113)"]
+    p = ["boundary_probe.I1: %s" % x for x in log.section_problems("boundary_probe.I1")]
+    if not sec["ended"] or sec["rc"] != 0:
+        p.append("boundary_probe.I1: not ended with rc=0 (rc=%s)" % sec["rc"])
+    verdict, reasons, bad = i1_reading(sec["lines"], table)
+    p += bad
+    if verdict != "PASS":
+        p += reasons
+    if verdict != tests[0].group(2):
+        p.append("I1: a6 reads %s from the boundary_probe.I1 section, TEST I1 says %s (R113)" % (
+            verdict, tests[0].group(2)))
+    # R126: simd's own record of the probe's refused /dev/sim/ctl open
+    spawn = runner_facts(runners["runner.I1"]).get("SPAWN", [{}]) if "runner.I1" in runners else [{}]
+    pid = spawn[0].get("controller_pid")
+    lines = sims.get("simd.I1", {"lines": []})["lines"]
+    if run_id in T03B_RUNS:   # the T-03b form: the device is not recorded, the pid and type are
+        hits = [m for m in (DENIED_T03B_RE.match(l) for l in lines) if m and (m.group(2), m.group(3), m.group(4)) ==
+                (pid, "default__ctl", "EPERM")]
+    else:
+        hits = [m for m in (DENIED_T03C_RE.match(l) for l in lines) if m and (m.group(2), m.group(3), m.group(4),
+                                                                             m.group(5)) == ("ctl", pid, "default__ctl",
+                                                                                             "EPERM")]
+    if not hits:
+        p.append("I1: simd.I1 has no DENIED line of the probe's open_ctl (device=ctl pid=%s type=default__ctl "
+                 "result=EPERM; R126)" % pid)
+    return p
+
+
+def denied_problems(name, lines, run_id, total):
+    """R117 and R118 for one simd section of a lab acceptance run: every DENIED line in one documented form, the T-03b
+    form only in a committed T-03b run, the T-03c form in any other; its tick within 0 .. ticks_total and placed in its
+    own tick's block (after TRACE <tick>, before the next TRACE line)."""
+    p, forms, cur = [], set(), None
+    for l in lines:
+        if l.startswith("TRACE "):
+            cur = l.split()[1]
+            continue
+        if not l.startswith("DENIED "):
+            continue
+        m = DENIED_T03C_RE.match(l) or DENIED_T03B_RE.match(l)
+        if m is None:
+            p.append("%s: DENIED line %r is in neither documented form" % (name, l[:60]))
+            continue
+        forms.add("T-03c" if DENIED_T03C_RE.match(l) else "T-03b")
+        if int(m.group(1)) > total:
+            p.append("%s: DENIED at tick %s, outside 0 .. ticks_total=%d (R118)" % (name, m.group(1), total))
+        elif m.group(1) != cur:
+            p.append("%s: DENIED at tick %s is not in its tick's block (after TRACE %s; R118)" % (name, m.group(1),
+                                                                                               cur))
+    if len(forms) > 1:
+        p.append("%s: DENIED lines in both forms (R117)" % name)
+    if "T-03b" in forms and run_id not in T03B_RUNS:
+        p.append("%s: a DENIED line without device= (the T-03b form) in a run made after T-03b (R117)" % name)
+    if "T-03c" in forms and run_id in T03B_RUNS:
+        p.append("%s: a DENIED line with device= in a committed T-03b run (R117)" % name)
+    return p
+
+
+def motor_refusals(lines):
+    """R117: the motor refusal lines of a section, as lab_test and K5 count them: device=motor lines (the T-03c form),
+    or every DENIED line in the T-03b form (where the device is not recorded)."""
+    out = []
+    for l in lines:
+        m = DENIED_T03C_RE.match(l)
+        if m and m.group(2) == "motor":
+            out.append({"result": m.group(5), "writer_held": m.group(6)})
+            continue
+        m = DENIED_T03B_RE.match(l)
+        if m:
+            out.append({"result": m.group(4), "writer_held": m.group(5)})
+    return out
+
+
 def runner_sha_problems(log, body, run_id=""):
     """B-T03a-02 (R91 Q2): a TEST line of a row that runs the runner (it has a runner.<label> section) must carry
     runner_section_sha256, the SHA-256 of the printed runner.<label> section (mirrors trace_sha256, R50 Q12), so the
@@ -710,8 +881,8 @@ def lab_row_facts(label, lines, sc, runner):
             p.append("L1: %d LOG lines, not 33" % len(logs))
         if len([f for f in faults if f[2] == "F3" and f[5] == "sent=1"]) != 1:
             p.append("L1: not exactly one sent FAULT F3")
-    elif label == "C9":   # T-03b: F4 refused with EPERM in both windows; motion as C1
-        denied = [tokens_kv(l) for l in lines if l.startswith("DENIED ")]
+    elif label == "C9":   # T-03b: F4 refused with EPERM in both windows; motion as C1 (T-03c: motor refusals only)
+        denied = motor_refusals(lines)
         if len([l for l in lines if l.startswith("FAULT ") and l.split()[2] == "F4"]) != 1:
             p.append("C9: not exactly one FAULT F4 line")
         if not denied:
@@ -769,7 +940,8 @@ def lab_problems(log, man_text, run_name=""):
     for n in sorted(want_sims & set(sims)):
         p += sim_section_problems(n, sims[n], log, fixtures, sims, lab_sections)
         q += stall_summary_problems(n, sims[n]["lines"])
-    lab = [tokens_kv(l) for l in log.sections.get(evidence.LAB_TEST, {"lines": []})["lines"] if l.startswith("LAB ")]
+    body = log.sections.get(evidence.LAB_TEST, {"lines": []})["lines"]   # lab_test's LAB and TEST lines
+    lab = [tokens_kv(l) for l in body if l.startswith("LAB ")]
     simd_sha, runner_sha = manifest_sha(man_text, "stage/bin/simd"), manifest_sha(man_text, "stage/bin/runner")
     if len(lab) != 1 or lab[0].get("simd_sha256") != simd_sha or lab[0].get("runner_sha256") != runner_sha:
         p.append("A5: lab_test's LAB line %s does not name the manifest's runner %s and simd %s" % (
@@ -820,7 +992,7 @@ def lab_problems(log, man_text, run_name=""):
         if (e.get("simd_rc"), e.get("group_gone"), e.get("timeout")) != ("0", "1", "0"):
             p.append("%s: EXIT simd_rc=%s group_gone=%s timeout=%s" % (name, e.get("simd_rc"), e.get("group_gone"),
                                                                       e.get("timeout")))
-        if need_user and e.get("user_gone") != "1":   # R91 Q8: no process of the controller's user left (new runs)
+        if need_user and e.get("user_gone") != "1":   # R91 Q8 / R121: the cleanup helper ran and sent the signal
             p.append("%s: EXIT user_gone=%s (not 1)" % (name, e.get("user_gone")))
         if need_user and e.get("escaped_pid") not in (None, "none") and e.get("escaped_gone") != "1":
             # R96 #2: a controller that let a child escape its group must have that child confirmed gone (kill -> ESRCH)
@@ -844,6 +1016,20 @@ def lab_problems(log, man_text, run_name=""):
         got = [l for l in lines if l.startswith("FAULT ") and l.split()[2] in ("F1", "F4", "F5")]
         if got != want:
             p.append("simd.%s: FAULT F1/F4/F5 lines %s, the scenario makes %s" % (label, got, want))
+        p += denied_problems("simd." + label, lines, run_name, int(sc.get("ticks_total", "-1")))   # R117, R118
+        if label == "C9":   # R118 (C4): the section's motor refusals are the ones lab_test counted on its TEST line
+            t9 = [tokens_kv(l) for l in body if l.startswith("TEST C9 ")]
+            mr = motor_refusals(lines)
+            have = {"denied": len(mr), "held0": sum(1 for d in mr if d["result"] == "EPERM" and d["writer_held"] == "0"),
+                    "held1": sum(1 for d in mr if d["result"] == "EPERM" and d["writer_held"] == "1")}
+            said = {k: (t9[0] if t9 else {}).get(k) for k in have}
+            if said != {k: str(v) for k, v in have.items()}:
+                p.append("simd.C9: the motor refusal counts %s are not TEST C9's %s (R118)" % (have, said))
+        if need_user and sc.get("mode") == "live":   # R116 (B4): every live WRITER open carries simd's witness
+            plain = [l for l in lines if re.fullmatch(r"WRITER \d+ open", l)]
+            if plain:
+                p.append("simd.%s: %d WRITER open line(s) without simd's witness, first %r (R116)" % (
+                    label, len(plain), plain[0]))
         if need_user:   # R96 #1 / R98 #1: simd's kernel witness -- a live WRITER open must be the dedicated user/type
             opens = [tokens_kv(l) for l in lines if l.startswith("WRITER ") and " open uid=" in l]
             breach = next((o for o in opens if o.get("type") == "default__unapproved"), None)
@@ -852,7 +1038,8 @@ def lab_problems(log, man_text, run_name=""):
                 p.append("simd.%s: a WRITER open is type default__unapproved -- the unapproved client got the motor "
                          "(F4 broken): %s" % (label, breach))
             else:
-                bad = next((o for o in opens if o.get("uid") != "1000" or o.get("type") != "default__ctl"), None)
+                bad = next((o for o in opens if o.get("uid") != "1000" or o.get("gid") != "1000" or
+                            o.get("type") != "default__ctl"), None)   # T-03c (R116): the gid too
                 if bad is not None:
                     p.append("simd.%s: a WRITER open is not uid 1000/type default__ctl (simd's witness): %s" % (
                         label, bad))
@@ -861,6 +1048,7 @@ def lab_problems(log, man_text, run_name=""):
         if label == "C7-replay":
             continue   # D1: rule 8's REPLAY check and rule 9 cover it; its LOG/FAULT lines are C7's
         p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
+    p += i1_probe_problems(log, body, sims, runners, run_name)   # R113, R126
     pt = {n: evidence.plant_text(s["lines"]) for n, s in sims.items()}
     if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
         p.append("D1: simd.C7-replay's plant is not simd.C7's")

@@ -274,8 +274,22 @@ static int cmd_script(int argc, char **argv)
             sim_rule_fault(&r.s, w[1] == '2' ? SIM_FAULT_F2 : SIM_FAULT_F3, b, a, 0);
             printf("fault %s\n", w);
         } else if (sscanf(l, "denied %d %23s %d %u", &b, w2, &c, &a) == 4) {   /* T-03b: a refused F4 open */
+            /* T-03c (R117): `denied PID TYPE ERRNO HELD [motor|ctl]`, the device refused (motor if not given). The
+             * #ifdef lets this harness also build against a core from before T-03c (the red/green record), whose
+             * DENIED line has no device: there the device word is read and not passed. */
+            char dev[8] = "motor";
+
+            if (sscanf(l, "denied %*d %*23s %*d %*u %7s", dev) == 1 && strcmp(dev, "motor") != 0 &&
+                strcmp(dev, "ctl") != 0) {
+                printf("ERR denied device %s\n", dev);
+                return 2;
+            }
+#ifdef SIM_DEV_MOTOR
+            sim_rule_denied(&r.s, b, w2, c, a, strcmp(dev, "ctl") == 0 ? SIM_DEV_CTL : SIM_DEV_MOTOR);
+#else
             sim_rule_denied(&r.s, b, w2, c, a);
-            printf("denied pid=%d type=%s result=%d writer_held=%u\n", b, w2, c, a);
+#endif
+            printf("denied pid=%d type=%s result=%d writer_held=%u device=%s\n", b, w2, c, a, dev);
         } else if (sscanf(l, "autoreply %15s", w) == 1) {
             autoreply = strcmp(w, "on") == 0;
             printf("autoreply %s\n", autoreply ? "on" : "off");

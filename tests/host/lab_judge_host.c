@@ -10,6 +10,8 @@
  *   lab_judge_host L1Z RAW_RC RAW_ERRNO WRITE_RC WRITE_ERRNO     (L1's 0-byte write, ruling R51; host errno values)
  *   lab_judge_host WITNESS TRACE LABEL ENFORCING     (T-03c: lab_test's witness check, lj_witness_check)
  * I1's PROBES is ";"-separated tokens, or @FILE: the controller's output file, read by lj_probe_read as lab_test reads it.
+ * I1 takes an optional last argument, the controller's pid: then the R126 check lab_test makes (lj_i1_ctl_refusal) runs
+ * too. Its #ifdef lets this harness build against a lab_judge.h from before R126 (the red/green record).
  * APPEAR -1 means none.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -138,7 +140,7 @@ int main(int argc, char **argv)
             lj_judge_l2(&cx, &t, &f);
         } else if (strcmp(argv[1], "L3") == 0 && argc == 11) {
             lj_judge_l3(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));
-        } else if (strcmp(argv[1], "I1") == 0 && argc == 10) {
+        } else if (strcmp(argv[1], "I1") == 0 && (argc == 10 || argc == 11)) {
             struct lj_probe probes[16];
             size_t np;
 
@@ -159,6 +161,11 @@ int main(int argc, char **argv)
             }
 
             lj_judge_i1(&cx, &t, &f, probes, np);
+#ifdef LJ_I1_CTL_REFUSAL
+            if (argc == 11) {
+                lj_i1_ctl_refusal(&cx, &t, atol(argv[10]));
+            }
+#endif
         } else if (strcmp(argv[1], "I2") == 0 && argc == 11) {
             lj_judge_i2(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));
         } else if (strcmp(argv[1], "L1") == 0 && argc == 12) {

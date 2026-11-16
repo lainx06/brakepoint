@@ -707,6 +707,47 @@ class Previous(GateCase):
         self.assert_gate(1, "GATE FAIL: previous %s:%s: no single run folder docs/evidence/*/runs/lab-1 in HEAD's "
                             "snapshot (2 found)" % (prev, MATRIX), args=("--previous", prev + ":" + MATRIX))
 
+    def test_r122_the_whole_run_folder_is_the_records_commits(self):
+        """T-03c, R122 (Codex C1): a matrix record's run folder must be byte-identical to that folder in the record's
+        own commit, every file and subfolder included; a changed, added or missing file is a finding (exit 1). Before,
+        only serial.log and deploy-manifest.txt were checked, and a changed result.txt passed."""
+        self.write(MATRIX_RUN + "result.txt", "status=COMPLETE\n")
+        self.write(MATRIX_RUN + "ktrace/C6.kev", "kev\n")
+        prev = self.previous(self.v1, matrix_of(self.v1))
+        spec, c12 = prev + ":" + MATRIX, prev[:12]
+        self.assert_gate(0, "baseline gate: previous %s: 8 of 8 cells equal" % spec, args=("--previous", spec))
+        run = MATRIX_RUN[:-1]
+        cases = [
+            ("result.txt", "status=FAILED\n", "run file %s/result.txt changed since the record's commit %s in the "
+                                               "working copy (then %s, now %s)" % (run, c12, sha("status=COMPLETE\n")[:12],
+                                                                                   sha("status=FAILED\n")[:12])),
+            ("ktrace/C6.kev", "kev\x00\n", "run file %s/ktrace/C6.kev changed since the record's commit %s in the "
+                                           "working copy (then %s, now %s)" % (run, c12, sha("kev\n")[:12],
+                                                                               sha("kev\x00\n")[:12])),
+            ("env.txt", "added\n", "run file %s/env.txt in the working copy is not in the record's commit %s" % (run,
+                                                                                                           c12)),
+        ]
+        for name, text, want in cases:
+            with self.subTest(file=name):
+                old = self.read(MATRIX_RUN + name) if os.path.exists(os.path.join(self.tree, MATRIX_RUN + name)) \
+                    else None
+                self.write(MATRIX_RUN + name, text)
+                self.assert_gate(1, "GATE FAIL: previous %s: %s" % (spec, want), args=("--previous", spec))
+                if old is None:
+                    os.remove(os.path.join(self.tree, MATRIX_RUN + name))
+                else:
+                    self.write(MATRIX_RUN + name, old)
+        os.remove(os.path.join(self.tree, MATRIX_RUN + "result.txt"))
+        self.assert_gate(1, "GATE FAIL: previous %s: run file %s/result.txt of the record's commit %s is gone in the "
+                            "working copy" % (spec, run, c12), args=("--previous", spec))
+        # changed in a later commit: HEAD's snapshot differs from the record's commit too
+        self.write(MATRIX_RUN + "result.txt", "status=FAILED\n")
+        self.commit = self.commit_baseline(self.base)
+        self.assert_gate(1, "GATE FAIL: previous %s: run file %s/result.txt changed since the record's commit %s in "
+                            "HEAD's snapshot (then %s, now %s)" % (spec, run, c12, sha("status=COMPLETE\n")[:12],
+                                                                  sha("status=FAILED\n")[:12]),
+                         args=("--previous", spec))
+
     def test_the_records_run_files(self):
         self.write("runs/lab-1/serial.log", "edited\n")                 # the baseline record's run, working copy only
         spec = self.spec_b

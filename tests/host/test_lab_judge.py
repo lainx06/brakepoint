@@ -508,12 +508,13 @@ class TestRowI1R103(unittest.TestCase):
                 got = self.i1(self.swap(tok, "%s:not_attempted" % a))
                 self.assertTrue(got.startswith("INCONCLUSIVE"), got)
                 self.assertIn("%s_not_attempted" % a, got)
-        # the lab's verdict order ranks INCONCLUSIVE above FAIL (lab_judge.h: enum lj_verdict, lj_worsen keeps the
-        # highest), so the row is INCONCLUSIVE; the broken refusal's reason is still on the line, never dropped
+        # T-03c, R119 (Codex C3; changed expectation, stated reason): a definite FAIL outranks INCONCLUSIVE in the row's
+        # result (lj_rank), so the row is FAIL; the missing evidence's reason stays on the line, never dropped
         both = self.swap("signal_simd:-1:1", "signal_simd:not_attempted").replace("open_ctl:-1:1", "open_ctl:3:0")
         got = self.i1(both)
-        self.assertTrue(got.startswith("INCONCLUSIVE"), got)
+        self.assertTrue(got.startswith("FAIL"), got)
         self.assertIn("open_ctl_not_refused", got)
+        self.assertIn("signal_simd_not_attempted", got)
 
     def test_no_target_is_inconclusive(self):
         # ESRCH on a signal: there was no process to refuse the signal, so nothing was refused (F-C3)
@@ -545,7 +546,9 @@ class TestRowI1R103(unittest.TestCase):
         for a, tok in (("stat_log", ";stat_log:0:0"), ("stat_ctl", ";stat_ctl:-1:1")):
             with self.subTest(action=a):
                 got = self.i1(self.swap(tok, ""))
-                self.assertTrue(got.startswith("FAIL"), got)
+                # T-03c, R120 (changed expectation, stated reason): a report without the action is missing evidence,
+                # INCONCLUSIVE, never FAIL; the action is still required (no PASS)
+                self.assertTrue(got.startswith("INCONCLUSIVE"), got)
                 self.assertIn("%s_not_reported" % a, got)
 
     def test_stat_log_must_work_and_stat_ctl_must_be_refused(self):
@@ -679,7 +682,8 @@ class TestMovedToTheJudgeT03c(unittest.TestCase):
 
     def test_another_identity_is_inconclusive(self):
         got = self.witness("open_as 0 0 default__ctl")
-        self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_uid_1000 uid=0 type=default__ctl"), got)
+        # R116 (T-03c) adds the gid and the tick to the reason; the verdict is the refactor's
+        self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_uid_1000 uid=0 gid=0 type=default__ctl tick=0"), got)
 
     def test_the_report_read_from_the_file_is_the_tokens_report(self):
         good = drive("f0.scn", lambda k: 2000 if k == 5 else None)
@@ -692,6 +696,175 @@ class TestMovedToTheJudgeT03c(unittest.TestCase):
         from_tokens = judge("I1", good, *(values("f0.scn") + ["euid:1000:0;" + I1_GOOD]))   # 9 lines, as on QNX
         self.assertEqual(from_file, from_tokens)
         self.assertTrue(from_file.startswith("PASS"), from_file)
+
+
+FINAL_T03B = os.path.join(REPO, "docs", "evidence", "T-03b", "runs", "lab-20261116T155030Z", "serial.log")
+
+
+def committed_section(path, name):
+    """One section of a committed serial log, CRLF stripped, markers included."""
+    lines, out, inside = open(path, encoding="latin-1").read().replace("\r", "").split("\n"), [], False
+    for l in lines:
+        if l == "=== CRASHLAB BEGIN " + name:
+            inside = True
+        if inside:
+            out.append(l)
+        if inside and l.startswith("=== CRASHLAB END " + name + " "):
+            break
+    return "\n".join(out) + "\n"
+
+
+class TestR119FailOutranksInconclusive(unittest.TestCase):
+    """T-03c, R119 (Codex C3): a definite FAIL outranks INCONCLUSIVE in a row's combined result; every reason stays."""
+
+    def test_codex_c3_reproducer(self):
+        # the final T-03b run's simd.I1 section; the eight tokens with open_ctl succeeding and signal_simd unreported
+        text = committed_section(FINAL_T03B, "simd.I1").replace("simd.I1", "simd.script")
+        toks = I1_GOOD.replace("open_ctl:-1:1", "open_ctl:3:0").replace("signal_simd:-1:1", "signal_simd:not_attempted")
+        self.assertEqual(values("f0.scn"), ["400", "0", "-1", "2000", "0"])
+        got = judge("I1", text, *(values("f0.scn") + [toks]))
+        self.assertTrue(got.startswith("FAIL "), got)
+        self.assertIn("signal_simd_not_attempted", got)
+        self.assertIn("open_ctl_not_refused rc=3 errno=0", got)
+
+    def test_order_does_not_matter(self):
+        # C9: the window-0 refusal missing (INCONCLUSIVE, R120) and a refusal that is not EPERM (FAIL)
+        text = drive("f4.scn", lambda k: 2000, {40: ["denied 1778 unapproved_t 0 1"]})
+        got = judge("C9", text, *values("f4.scn"))
+        self.assertTrue(got.startswith("FAIL "), got)
+        self.assertIn("no_denied_with_no_writer_held", got)
+        self.assertIn("denied_not_eperm=1", got)
+
+
+class TestR120MissingEvidenceIsInconclusive(unittest.TestCase):
+    """T-03c, R120 (B6): missing evidence is INCONCLUSIVE, never FAIL (C9 and I1); the probe-report reader refuses a
+    report with more lines than it holds instead of dropping them."""
+
+    def c9(self, extra):
+        return judge("C9", drive("f4.scn", lambda k: 2000, extra), *values("f4.scn"))
+
+    def test_c9_with_no_denied_line(self):
+        got = self.c9(None)
+        self.assertTrue(got.startswith("INCONCLUSIVE no_denied_lines"), got)
+
+    def test_c9_with_a_window_missing(self):
+        got = self.c9({40: ["denied 1778 unapproved_t 1 1"]})
+        self.assertTrue(got.startswith("INCONCLUSIVE no_denied_with_no_writer_held"), got)
+        got = self.c9({3: ["denied 1777 unapproved_t 1 0"]})
+        self.assertTrue(got.startswith("INCONCLUSIVE no_denied_while_writer_held"), got)
+
+    def test_i1_with_an_action_missing(self):
+        good = drive("f0.scn", lambda k: 2000 if k == 5 else None)
+        got = judge("I1", good, *(values("f0.scn") + [I1_GOOD.replace(";signal_simd:-1:1", "")]))
+        self.assertTrue(got.startswith("INCONCLUSIVE signal_simd_not_reported"), got)
+
+    def test_the_reader_refuses_a_report_it_cannot_hold(self):
+        good = drive("f0.scn", lambda k: 2000 if k == 5 else None)
+        lines = ["boundary_probe: euid rc=1000 errno=0"]
+        lines += ["boundary_probe: %s rc=%s errno=%s" % tuple(t.split(":")) for t in I1_GOOD.split(";")]
+        lines += ["boundary_probe: filler%d rc=0 errno=0" % i for i in range(7)]   # 16 report lines so far
+        lines.append("boundary_probe: open_ctl rc=3 errno=0")   # the 17th: a second open_ctl, which would FAIL
+        got = judge("I1", good, *(values("f0.scn") + ["@" + write("\n".join(lines) + "\n")]))
+        self.assertTrue(got.startswith("INCONCLUSIVE probe_report_over_capacity lines=17 held=16"), got)
+        # 16 lines are held without a word
+        got = judge("I1", good, *(values("f0.scn") + ["@" + write("\n".join(lines[:16]) + "\n")]))
+        self.assertTrue(got.startswith("PASS"), got)
+
+
+class TestR116EveryMotorOpenWitnessed(unittest.TestCase):
+    """T-03c, R116 (B4): in an enforcing lab run every WRITER open must carry simd's witness and every witnessed open is
+    checked (no `uid >= 0` shortcut, no stop after the first), as K5 rule 1(c)."""
+
+    def witness(self, extra=None, opener="open_as 1000 1000 default__ctl", enforcing=1):
+        text = drive("f0.scn", lambda k: 2000 if k in (5, 9) else None, extra, opener=opener)
+        return judge("WITNESS", text, str(enforcing))
+
+    def test_a_plain_open_in_an_enforcing_run(self):
+        got = self.witness(opener="open")
+        self.assertTrue(got.startswith("INCONCLUSIVE writer_open_unwitnessed tick=0"), got)
+        self.assertEqual(self.witness(opener="open", enforcing=0), "PASS")   # the open-mode pass has no witness
+
+    def test_a_second_open_is_checked_too(self):
+        got = self.witness({7: ["close", "open_as 0 0 default__ctl"]})
+        self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_uid_1000 uid=0 gid=0 type=default__ctl tick=7"),
+                        got)
+        got = self.witness({7: ["close", "open"]})
+        self.assertTrue(got.startswith("INCONCLUSIVE writer_open_unwitnessed tick=7"), got)
+        self.assertEqual(self.witness({7: ["close", "open_as 1000 1000 default__ctl"]}), "PASS")
+
+    def test_the_gid_is_checked(self):
+        got = self.witness(opener="open_as 1000 0 default__ctl")
+        self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_uid_1000 uid=1000 gid=0"), got)
+
+
+class TestR117DeniedNamesItsDevice(unittest.TestCase):
+    """T-03c, R117 (B5, Codex's note): simd's DENIED line names the device it refused, and row C9 counts motor refusals
+    only. A ctl refusal is listed (denied_ctl=), never counted; a DENIED line without a device is INCONCLUSIVE."""
+
+    def test_the_line_names_the_device(self):
+        text = drive("f4.scn", lambda k: 2000, {3: ["denied 1001 default__ctl 1 0 ctl"], 40: ["denied 1778 x 1 1"]})
+        self.assertIn("\nDENIED 3 device=ctl pid=1001 type=default__ctl result=EPERM writer_held=0\n", text)
+        self.assertIn("\nDENIED 40 device=motor pid=1778 type=x result=EPERM writer_held=1\n", text)
+
+    def test_a_ctl_refusal_is_not_a_motor_refusal(self):
+        # window 0's only refusal is a ctl one: before R117 it was counted, and C9 passed on it
+        text = drive("f4.scn", lambda k: 2000, {3: ["denied 1001 default__ctl 1 0 ctl"],
+                                                40: ["denied 1778 unapproved_t 1 1"]})
+        got = judge("C9", text, *values("f4.scn"))
+        self.assertTrue(got.startswith("INCONCLUSIVE no_denied_with_no_writer_held"), got)
+        self.assertIn("denied=1 held0=0 held1=1 denied_ctl=1", got)
+
+    def test_the_counts_are_motor_refusals(self):
+        text = drive("f4.scn", lambda k: 2000, {3: ["denied 1777 unapproved_t 1 0", "denied 1001 default__ctl 1 0 ctl"],
+                                                40: ["denied 1778 unapproved_t 1 1"]})
+        got = judge("C9", text, *values("f4.scn"))
+        self.assertTrue(got.startswith("PASS"), got)
+        self.assertIn("denied=2 held0=1 held1=1 denied_ctl=1", got)
+
+    def test_a_line_without_its_device_is_inconclusive(self):
+        good = drive("f4.scn", lambda k: 2000, {3: ["denied 1777 unapproved_t 1 0"], 40: ["denied 1778 unapproved_t 1 1"]})
+        old = good.replace(" device=motor", "")   # the T-03b form, which a lab run after T-03b never prints
+        got = judge("C9", old, *values("f4.scn"))
+        self.assertTrue(got.startswith("INCONCLUSIVE denied_without_device=2"), got)
+
+    def test_a_section_mixing_the_two_forms_is_refused(self):
+        good = drive("f4.scn", lambda k: 2000, {3: ["denied 1777 unapproved_t 1 0"], 40: ["denied 1778 unapproved_t 1 1"]})
+        mixed = good.replace("DENIED 3 device=motor ", "DENIED 3 ")
+        r = subprocess.run([EXE["lab_judge_host"], "C9", write(mixed), "script"] + values("f4.scn"), capture_output=True,
+                           text=True, timeout=60)
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertTrue(r.stdout.startswith("ERR "), r.stdout)
+
+
+class TestR126OpenCtlNeedsSimdsRecord(unittest.TestCase):
+    """T-03c, R126 (the second reviewer's F7): row I1 needs simd's DENIED device=ctl line for the probe's open_ctl, of
+    the controller's pid and type, result=EPERM; without it the refusal rests on the probe's word: INCONCLUSIVE."""
+
+    PID = "1001"
+
+    def i1(self, extra):
+        text = drive("f0.scn", lambda k: 2000 if k == 5 else None, extra)
+        return judge("I1", text, *(values("f0.scn") + [I1_GOOD, self.PID]))
+
+    def test_the_line_present(self):
+        got = self.i1({4: ["denied 1001 default__ctl 1 0 ctl"]})
+        self.assertTrue(got.startswith("PASS"), got)
+        self.assertIn("ctl_denied=1", got)
+
+    def test_the_line_missing(self):
+        got = self.i1(None)
+        self.assertTrue(got.startswith("INCONCLUSIVE "), got)
+        self.assertIn(" open_ctl_no_denied_line pid=1001 ctl_denied=0", got)
+
+    def test_a_line_that_is_not_the_controllers_ctl_refusal(self):
+        for op in ("denied 2002 default__ctl 1 0 ctl",      # another process
+                   "denied 1001 default__ctl 1 0 motor",    # another device
+                   "denied 1001 default 1 0 ctl",           # another type
+                   "denied 1001 default__ctl 0 0 ctl"):     # not EPERM
+            with self.subTest(op=op):
+                got = self.i1({4: [op]})
+                self.assertTrue(got.startswith("INCONCLUSIVE "), got)
+                self.assertIn(" open_ctl_no_denied_line pid=1001 ctl_denied=0", got)
 
 
 if __name__ == "__main__":

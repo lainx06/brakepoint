@@ -168,13 +168,30 @@ def f4_ops(free=range(3, 13), held=range(41, 52), opened=14, second_opens=(), op
     return ops
 
 
-def f4_row(label, fixture_path, ops, cmd_at, fault="F4", at=40, pgid=1234, runner_edits=()):
-    """(serial log text, manifest text) of one F4 row: its runner section (RUN fault=F4, no ARM) and its section."""
+def lab_counts(section_text):
+    """lab_test's denied/held0/held1 facts for a section, as lj_judge_c9 counts them (T-03c, R117): the motor refusal
+    lines (device=motor, or every line in the T-03b form), and of them the EPERM ones with writer_held 0 and 1."""
+    motor = [l for l in section_text.split("\n") if l.startswith("DENIED ") and " device=ctl " not in l]
+    return {"denied": len(motor), "held0": len([l for l in motor if " result=EPERM " in l and l.endswith("=0")]),
+            "held1": len([l for l in motor if " result=EPERM " in l and l.endswith("=1")])}
+
+
+def f4_row(label, fixture_path, ops, cmd_at, fault="F4", at=40, pgid=1234, runner_edits=(), counts="lab_test"):
+    """(serial log text, manifest text) of one F4 row: lab_test's TEST line of the row, its runner section (RUN
+    fault=F4, no ARM) and its section. T-03c (R118; stated reason: checker-v3's K5 cross-checks lab_test's counts):
+    `counts` "lab_test" gives the TEST line the counts lab_test makes from the section, a dict gives those, None no
+    TEST line at all."""
     head = runner(label, fixture_path, "reference", fault, at, pgid)
     for old, new in runner_edits:
         assert head.count(old) == 1, old
         head = head.replace(old, new)
-    text = head + script_section(label, fixture_path, ops, cmd_at) + "=== CRASHLAB DONE rc=0\n"
+    sec = script_section(label, fixture_path, ops, cmd_at)
+    test = ""
+    if counts is not None:
+        c = lab_counts(sec) if counts == "lab_test" else counts
+        test = "=== CRASHLAB BEGIN lab_test\nTEST %s PASS row denied=%d held0=%d held1=%d\n=== CRASHLAB END lab_test " \
+               "rc=0\n" % (label, c["denied"], c["held0"], c["held1"])
+    text = test + head + sec + "=== CRASHLAB DONE rc=0\n"
     return text, manifest([fixture_path])
 
 

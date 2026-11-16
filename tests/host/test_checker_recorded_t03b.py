@@ -156,5 +156,30 @@ class WholeChecker(unittest.TestCase):
                 self.assertIsNone(c9["run_scope"])
 
 
+class CodexC4OnTheFinalRun(unittest.TestCase):
+    """T-03c, R118 (Codex C4): the final T-03b run with simd.C9 cut to two DENIED lines, one per window, both moved to
+    tick 999, TEST C9's trace_sha256 recomputed and its counts (32/16/16) left: through the row gate, K5 is
+    INCONCLUSIVE, never PASS (checker-v2 gave PASS). The run folder is read, not written: the edit is made in memory."""
+
+    def test_two_lines_at_tick_999(self):
+        log, man, _, _ = ei.read_run(os.path.join(RUNS, FINAL))
+        sec = log.sections["simd.C9"]
+        kept, lines = {"0": False, "1": False}, []
+        for l in sec["lines"]:
+            if l.startswith("DENIED "):
+                w = l[-1]
+                if kept[w]:
+                    continue
+                kept[w] = True
+                l = re.sub(r"^DENIED \d+ ", "DENIED 999 ", l)
+            lines.append(l)
+        self.assertEqual(sum(1 for l in lines if l.startswith("DENIED 999 ")), 2)
+        sec["lines"] = lines
+        got = rules.k5(ei.read_row(log, man, "C9", ei.load_thresholds()), ei.load_thresholds()["values"])
+        self.assertEqual(got["verdict"], "INCONCLUSIVE", got)
+        self.assertEqual(got["reason"], "a DENIED line is at tick 999, outside the run's ticks 0 .. 400: the refusal "
+                                        "record contradicts itself")
+
+
 if __name__ == "__main__":
     unittest.main()
