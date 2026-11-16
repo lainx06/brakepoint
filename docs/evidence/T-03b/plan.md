@@ -911,3 +911,10 @@ The exact lines of `target/secpol/lab-policy.txt` behind R104 #1's design reason
   rule names `sim_ctl`). Red on `90e6250`, green after (`r104_redgreen.py`).
 - R104 #3 recorded for the Codex round: lab_test ranks INCONCLUSIVE above FAIL in a row's result (`lab_judge.h`:
   `enum lj_verdict` LJ_PASS 0, LJ_FAIL 1, LJ_INC 2; `lj_worsen` keeps the highest); existing code, unchanged.
+
+**R104 applied (this session):** #1 at `7495fb3` (the judge's `{ "stat_log", 0 }` and `{ "stat_ctl", EPERM }`, the
+policy lines cited beside the table and in `isolation.md`, `test_t03b_r104.py`; red on `2d3b54a`, green:
+`r104-redgreen.txt`, 15 CHECK PASS). #2: `lab-20261116T155030Z` (15 of 15, a6 PASS, checker-v2 55 of 55 cells equal
+the baseline, `r104-compare.txt`) and `sim-20261116T160550Z` (21 of 21, a6 PASS); m22 not re-run. #3 recorded in
+`report.md`. #4 accepted; the same slip once more (`fd5551e`), recorded in `report.md`. `acceptance-checks.txt`: 125
+checks, 0 unexpected. Stopped with the table. No push.
