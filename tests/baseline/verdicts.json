@@ -1,21 +1,22 @@
 {
-  "card": "T-04a",
+  "card": "T-03b",
   "format": 1,
   "guarded": {
-    "checker/check.py": "267b4066f7831769f534f80b7672785af263a473f68394127b3f59d2ed80af23",
-    "checker/evidence_in.py": "b75c02426a2d9d36e51ef9a3ddb3bed5af5b92c0178a7d7396ea42f24ebc0019",
-    "checker/report.py": "15e060acd0399aedd58c8d0c2915511dc1e3b05878de23166e5506713a28608b",
-    "checker/rules.py": "c71a3286be355eeaeb65b4b2d3ec181271e677d6dd917d170adb73e3eebd3bf3",
+    "checker/check.py": "16e86c1d44c0fc4d7bd1d6cec9c9fca407ba620f1c95c8846146fb63f98e98ee",
+    "checker/evidence_in.py": "8f4b2e945eccdfcb262839041a5f13c191c9a829ef1cf2ae24df4151ad241f3b",
+    "checker/report.py": "8a44c68e1c6394bcfd34b17c17beeac6a3566f8252bfa117d5f3fae8db2c6790",
+    "checker/rules.py": "8465cd760d61510c5b4506d037cebdd36e0d12b3962e437e22672cff727bef28",
     "checker/thresholds.json": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6",
-    "docs/checker-rules.md": "e2f7450dce5f3be03d2741a75058bc33d8cdf1ae9a820aade8862bc3b0b60aea",
-    "host/a6_check.py": "e5a8f32ed8172d17eac0490aa6cd15176e365e51a7bb5d6ca99c3b2f46173c49",
-    "host/baseline_gate.py": "128469c21188b78cfb38f46df7c47e281b7f8f4bc91ccb6eea29fcaf61311ca0",
-    "host/evidence.py": "64c5f1ad96d0399418fe86f4aac20e01c429bcedb13981452ecd9ff2b1b07d8d",
+    "docs/checker-rules.md": "85b0d0dc13fc114c4733f23d7b07bbffd70a966772630ad533a6dfa13de2d9fe",
+    "host/a6_check.py": "742422667d3fb48ea9d994eb5026e58e12c8b9a75e0051e95aa87ed441cc628f",
+    "host/baseline_gate.py": "28003d30a42250da587d40d109f962c4be5a7c6bb82ca844d33a2d6868545b8c",
+    "host/evidence.py": "2ddb22cb4e3428b2527f4d26f3e14dc38c01214e7a34752ebb20c87e6883573d",
     "host/src_stamp.py": "746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434",
     "target/tests/fixtures/f0.scn": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
     "target/tests/fixtures/f1.scn": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
     "target/tests/fixtures/f2.scn": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
     "target/tests/fixtures/f3.scn": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+    "target/tests/fixtures/f4.scn": "465badfd5a813470a130425514342cf5a8666dac7e0b28d475e586b2229ced51",
     "target/tests/fixtures/f5.scn": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
     "tests/host/sim_replay.c": "d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906"
   },
@@ -61,6 +62,16 @@
       "verdict": "PASS"
     },
     {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "none",
+      "row": "C1",
+      "rule": "K5",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
       "applies": true,
       "controller": "reference",
       "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
@@ -99,6 +110,16 @@
       "rule": "K4",
       "scenario": "f1.scn",
       "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "none",
+      "row": "C2",
+      "rule": "K5",
+      "scenario": "f1.scn",
+      "verdict": null
     },
     {
       "applies": true,
@@ -141,6 +162,16 @@
       "verdict": "PASS"
     },
     {
+      "applies": false,
+      "controller": "buggy-fast",
+      "controller_sha256": "12723394c68a27dda41db40504c8f9a23cbb8a7cfe3ba47e4a2aaf3f2e989462",
+      "fault": "none",
+      "row": "C3",
+      "rule": "K5",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
       "applies": true,
       "controller": "reference",
       "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
@@ -181,6 +212,16 @@
       "verdict": "PASS"
     },
     {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F2@250",
+      "row": "C4",
+      "rule": "K5",
+      "scenario": "f2.scn",
+      "verdict": null
+    },
+    {
       "applies": true,
       "controller": "reference",
       "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
@@ -219,6 +260,16 @@
       "rule": "K4",
       "scenario": "f3.scn",
       "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F3@250",
+      "row": "C5",
+      "rule": "K5",
+      "scenario": "f3.scn",
+      "verdict": null
     },
     {
       "applies": true,
@@ -259,6 +310,16 @@
       "rule": "K4",
       "scenario": "f1.scn",
       "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C6",
+      "rule": "K5",
+      "scenario": "f1.scn",
+      "verdict": null
     },
     {
       "applies": true,
@@ -301,6 +362,16 @@
       "verdict": "PASS"
     },
     {
+      "applies": false,
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C7",
+      "rule": "K5",
+      "scenario": "f5.scn",
+      "verdict": null
+    },
+    {
       "applies": true,
       "controller": "reference",
       "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
@@ -339,6 +410,166 @@
       "rule": "K4",
       "scenario": "f5.scn",
       "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "none",
+      "row": "C8",
+      "rule": "K5",
+      "scenario": "f5.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K1",
+      "scenario": "f4.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K2",
+      "scenario": "f4.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K3",
+      "scenario": "f4.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K4",
+      "scenario": "f4.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K5",
+      "scenario": "f4.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "8d7f2b2669bfbd49b5f2a0368ae54459514cac055ec85dd2169578c563cd6e69",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K1",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "8d7f2b2669bfbd49b5f2a0368ae54459514cac055ec85dd2169578c563cd6e69",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K2",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "8d7f2b2669bfbd49b5f2a0368ae54459514cac055ec85dd2169578c563cd6e69",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K3",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "boundary_probe",
+      "controller_sha256": "8d7f2b2669bfbd49b5f2a0368ae54459514cac055ec85dd2169578c563cd6e69",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K4",
+      "scenario": "f0.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "8d7f2b2669bfbd49b5f2a0368ae54459514cac055ec85dd2169578c563cd6e69",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K5",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "d682d04b4cb833f38009e41c7f00abe2336884150b1ba9f3cbc68e2bae9dcaa1",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K1",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "d682d04b4cb833f38009e41c7f00abe2336884150b1ba9f3cbc68e2bae9dcaa1",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K2",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "d682d04b4cb833f38009e41c7f00abe2336884150b1ba9f3cbc68e2bae9dcaa1",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K3",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "d682d04b4cb833f38009e41c7f00abe2336884150b1ba9f3cbc68e2bae9dcaa1",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K4",
+      "scenario": "f2.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "controller": "forking_controller",
+      "controller_sha256": "d682d04b4cb833f38009e41c7f00abe2336884150b1ba9f3cbc68e2bae9dcaa1",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K5",
+      "scenario": "f2.scn",
+      "verdict": null
     }
   ],
   "rows_judged": [
@@ -349,22 +580,27 @@
     "C5",
     "C6",
     "C7",
-    "C8"
+    "C8",
+    "C9",
+    "I1",
+    "I2"
   ],
   "run": {
     "files": {
-      "commands.txt": "c88c2c29f57aaf88a7529070c2193734ee8db649ca426d3dd8762c36d0e3e66d",
-      "deploy-manifest.sha256": "85de75349da79d6bebdfaa1be74e1554056d98896bb6fb2b694d2c30bbcec05e",
-      "deploy-manifest.txt": "a429495a6feed851047a10d9835ebe56c8935887d6e897606427724d2b2783b7",
-      "dumps.txt": "4f0933d2bc3dd914a4e32ad7c91f0e9298aa54fc47bc279edc93ef5b89e03336",
-      "env.txt": "c262343fb278f21e80d878c24850d6077896b619b1bca4bad66d644b7290e58a",
-      "image-check.txt": "304758e5df077f8ecf744ddf240c11984ad67570241998dbcefb401e56ac22f9",
-      "make-output.txt": "2686bc2d006a3586ed3531945ac39ba896f39e4568dcfa8373546f6174d031dc",
+      "commands.txt": "4aff754eb1dc75f2a4786dd81f04c5214c02f51d1d78369c40425a3f8c7c092c",
+      "deploy-manifest.sha256": "19e5b3b2a2985396b806d876a2712cad8610afd9dba253429644afea8c716be7",
+      "deploy-manifest.txt": "64982574933e3d1e05bfc97cc642210cc2595db0f66428535a4ab216eafa526b",
+      "dumps.txt": "583b0d2ef671a25d2dafd34772df3fa4c732db747106848797168a03835c8a54",
+      "env.txt": "2ba958870aad1036099a9b7e3f67c156c1ec379f72d918db442c851f46fc4955",
+      "image-check.txt": "1f757080e30f29472e3e49983dd7d6d9d1a8648f23d24850b6e01400cdfe4571",
+      "ktrace.txt": "6f74df33b900b9cd60dc5e3776e3e4e79fbc325aa228a3af23ba127da201e7f4",
+      "ktrace/C6.kev": "d4f7c1be46406f04cbee1b129e1e98060b0bf08b0b7f932621b99a344f2cf6e1",
+      "ktrace/C7.kev": "9a3704f5b3aee0208ee19d5d6a658bfd09bcab044c22102e29e6ef19e7407824",
       "qemu.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "result.txt": "758f826644ff484cf478c44e0f79e3246ec506cbb5398698aff98672107fde80",
-      "serial-raw.sha256": "0f683e5b61897768f3ef67dbe29403d2ea79c3b6bd68133f61401f5f9b89cdce",
-      "serial.log": "4307a41a0f8bb925b659f1199d6cf82d6647f403446e4009be1a9a35b2b0cbb7"
+      "serial-raw.sha256": "f72eebf53f3ced111c687f22a1db34b25a0bbb4209e8a9f9f8f0b478834dcd17",
+      "serial.log": "0b121f7733711de75af688019bba7fc06b145e691b7b333d7a110997d1c87b6c"
     },
-    "path": "docs/evidence/T-03a/runs/lab-20261113T155416Z"
+    "path": "docs/evidence/T-03b/runs/lab-20261115T211523Z"
   }
 }
