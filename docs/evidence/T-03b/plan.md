@@ -771,3 +771,22 @@ F-M3-3) and the CLAUDE.md line for the owner: `stop-m3.md`. No QNX run, nothing 
 gate; the disk-data test writes the first byte XOR 0xff); their red/green and "no verdict changed" record, the R101
 proposal, the owner's steps with CLAUDE.md as step 0, and the mutants again at `075316f`; #3's rehearsal and the stop:
 `stop-r101.md`. No QNX run, nothing in `tests/baseline/`, CLAUDE.md not edited, no tag, no push.
+
+## Lead ruling R102 (recorded verbatim; the card's close)
+> Card: docs/tasks/T-03b.md, close. Read docs/evidence/T-03b/handoff-m3.md, stop-m3.md, stop-r101.md and the card's
+> acceptance list first. State now: the owner committed CLAUDE.md (cbe0969) and the baseline (4552fdc) and tagged
+> checker-v2 on 4552fdc; the gate passed with --previous (32 of 32, 8 of 8). Lead ruling R102, record verbatim in
+> plan.md, then do it:
+> 1. Confirm git diff checker-v2 -- checker/ docs/checker-rules.md is empty before any run; checker-v2 is frozen and is
+> never edited in this close.
+> 2. The close runs (R99 #4), each once, outside the sandbox, SDP environment sourced, a pre-run record before each, PC
+> idle: make lab (enforcing) and make sim. Expected: lab 15/15 with the boundary_probe.I1 section showing each of the
+> six refusals and its errno, sshd not running, simd's witness uid=1000 type=default__ctl on every controller open;
+> sim 21/21. Commit each run.
+> 3. Judge the new lab run with checker-v2 and compare it with the baseline's cells row by row. Report any difference
+> as a finding; never tune it away.
+> 4. Write acceptance-checks.sh and .txt (A1-A8) and report.md: what was built, every finding in plain words (the
+> silent-root case caught as INCONCLUSIVE, the 16-bit spawn-flag bug simd's witness exposed, the cleanup fix),
+> B-T05-01 closed, open items (F-M3-3 fixed, I1/I2's K4 "no progress" explained), and the wording rules of CONTEXT §4.
+> Mark anything not run as UNVERIFIED.
+> Stop with the results table. No push.
