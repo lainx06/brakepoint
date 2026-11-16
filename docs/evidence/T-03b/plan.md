@@ -864,3 +864,10 @@ change. autorun prints every `$D/out/*.trace` file, in name order, after `END la
 - **D8 (order).** Tests first; red recorded on fresh clones with the pre-R103 target files and harness swapped in
   (`r103_redgreen.py`, as R101's); then green on the fix commit; a `qcc -c` compile check of the changed target files
   outside the sandbox (a compile, not a run); then the two runs, each with its pre-run record.
+
+**R103 applied (this session):** D1-D8 built test-first (`c3222c3`; red on `259f100`, green: `r103-redgreen.txt`);
+the two runs made once each: `lab-20261116T034948Z` (14 of 15: I1 FAIL, `stat("/dev/sim/log")` returned 0 against the
+EPERM fixed in D5, finding F-R103-1; a6 refuses the run for that alone; checker-v2: 55 INCONCLUSIVE) and
+`lab-m22-20261116T040632Z` (C9 FAIL with both hashes, a6 PASS as a record). F-C1, F-C2, F-C3 fixed on QNX; F-C4
+answered (log works, ctl EPERM); `mutation.md` filled; `report.md`, `acceptance-checks.txt` (114 checks). D5's
+expectation is not changed: stopped for the lead's ruling on `stat_log`. No push.
