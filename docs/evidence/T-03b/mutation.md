@@ -23,16 +23,30 @@ run is one owner-approved command, outside the sandbox, PC left idle (R50 Q15, R
 
 Rule (card A4): each mutant must make its named row FAIL in its own run; C1-C8, L1-L3 and D1 stay as in the unmutated
 run. The table's run id, `simd_sha256`, `runner_sha256`, and the FAIL/INCONCLUSIVE columns are filled from each
-mutant run's `serial.log` (`tr -d '\r' < serial.log | grep -E '^TEST '`), by `acceptance-checks.sh`, after the stop.
+mutant run's manifest and `serial.log` (R103 #6, below the table) and checked by `acceptance-checks.sh`.
 
 | Mutant | Run | simd | runner | FAIL rows | INCONCLUSIVE | pass / fail / inc |
 |---|---|---|---|---|---|---|
-| m22 | _(after the stop)_ | - | - | - | - | - |
-| m23 | _(after the stop)_ | - | - | - | - | - |
-| m24 | _(after the stop)_ | - | - | - | - | - |
+| m22 | `lab-m22-20261115T213402Z` (built at `643e814`) | `59efcba359b31fc6`... | `453a8ccf1b0446af`... | C9 | none | 14 / 1 / 0 |
+| m23 | `lab-m23-20261115T214900Z` (built at `7d1a60c`) | `c047a7f70ce4f2e6`... | `7aeb4cf460319ee9`... | I2 | C1-C9, L3, I1 | 3 / 1 / 11 |
+| m24 | `lab-m24-20261115T220356Z` (built at `bbf44ec`) | `7dad041c182e088f`... | `a87aee5ebaa4cf81`... | I2 | none | 14 / 1 / 0 |
+| m22, again (R103 #4) | `lab-m22-20261116T040632Z` (built at `dbf6858`, code `c3222c3`) | `873b0296e1572455`... | `8359fecfba520279`... | C9, I1 | none | 13 / 2 / 0 |
 
-The unmutated acceptance run (A1) is the green: C1-C9, I1, I2, L1-L3, D1 all PASS, a6 PASS. Its id and binary hashes
-are filled in here and in `report.md` when it exists.
+Filled from each run's `deploy-manifest.txt` (`stage/bin/simd`, `stage/bin/runner`, first 16 hex digits) and its
+`serial.log` (`tr -d '\r' < serial.log | grep -E '^TEST '`), R103 #6; `acceptance-checks.sh` checks the same values. A
+mutant's binaries are built from its own copy of `target/` (R16), so even an unpatched binary's hash differs from the
+unmutated run's (debug info records the build path, the T-01 M4 lesson).
+
+The greens. For m22, m23 and m24: R98's enforcing run `lab-20261115T211523Z` (built at `0f2ff67`, the same code as the
+three; simd `d19d3042d3bcbc18`..., runner `3b6acaf8d36d1eb3`...): C1-C9, I1, I2, L1-L3, D1 all PASS, a6 PASS. For the
+second m22: the R103 lab run `lab-20261116T034948Z` (built at `0305812`, code `c3222c3`; simd `4d33a841b25ed89e`...,
+runner `509fb7ae0f906f74`...): 14 of 15 PASS, I1 FAIL on `stat_log` (`report.md`, finding F-R103-1), so the second
+m22's I1 FAIL is the green's, not the mutant's; its C9 FAIL is the mutant's. m23's named row in the card is I1 FAIL; the
+run gives I1 INCONCLUSIVE (fail closed, R94 #2) and I2 FAIL: a deviation stated in `report.md`.
+
+R103 #4 (F-C2): the first m22's C9 FAIL line carries neither `trace_sha256` nor `runner_section_sha256` (its witness
+check returned before lab_test noted them), so a6's Q12 refuses that record; it stays as committed. The second m22's
+C9 FAIL line carries both, and a6 accepts the record.
 
 ## Milestone-1 judge and a6 fixes (host tests, red→green in this card's commits)
 
