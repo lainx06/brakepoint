@@ -56,6 +56,9 @@ EXPECTED = {
     "gm11": ["test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs"],
     "gm12": ["test_checker_baseline_gate.Previous.test_both_kinds_of_record_equal"],
     "gm13": ["test_checker_baseline_gate.Previous.test_records_that_are_not_whole"],
+    # T-04a's gm1 and gm4 no longer apply to v2's gate (mutants-t04a-on-v2.txt): the same changes, made again on v2
+    "gm14": ["test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass"],
+    "gm15": ["test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs"],
 }
 FAILED_RE = re.compile(r"^(?:FAIL|ERROR): (\w+) \((\w+)\.(\w+)\.\w+\)", re.M)
 

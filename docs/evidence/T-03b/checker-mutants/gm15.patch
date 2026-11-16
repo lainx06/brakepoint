@@ -1,0 +1,14 @@
+gm15: T-04a's gm4 made again on v2 (its line changed): the gate does not hash again after the checker
+A one-place change to host/baseline_gate.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -462,7 +462,7 @@
+             return found      # the checker is only run once both copies hold the baseline's files
+         now = run_checker(snap, base["run"]["path"], base["rows_judged"])
+         earlier = [run_checker(snap, rec["run_path"], rec["rows_judged"]) for rec in records]
+-        after = state(tree, snap, base, data, head) + record_state(tree, snap, records)
++        after = []
+         if after:
+             return [(kind, "while the checker ran: " + message) for kind, message in after]
+         if now is None:

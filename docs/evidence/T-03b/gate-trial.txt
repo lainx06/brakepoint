@@ -1,0 +1,44 @@
+# T-03b M3: the owner's baseline steps tried once in a throwaway clone (R100 Q-M3-6)
+#
+# Script: the steps of owner-baseline.md (1-3), run as docs/evidence/T-03b/gate-trial.sh <repo> (then build/m3/) in the sandbox with the GIT_*
+# variables removed, on commit ac79705; the clone was a mktemp -d folder under /tmp, deleted at the end (last line).
+# Nothing was copied back, nothing pushed, no tag made; the repository's tests/baseline/ was not written.
+# Absolute paths are shown as <clone>/<repo>/<tmp-path>. Exit status of the script: 0.
+
+## the throwaway clone: <clone> (a mktemp -d folder under /tmp), of ac797053d1b477a7015f48b4e2f86867fb6ab360
+$ git status --short   (empty: a clean tree)
+
+## step 1
+$ python3 -I checker/check.py baseline docs/evidence/T-03b/runs/lab-20261115T211523Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py | diff - docs/evidence/T-03b/proposed-baseline.json && echo SAME
+SAME
+
+## step 2 (in the clone, with a placeholder committer identity given on the command line)
+B=ee6937321abb69c04ca854a17ab273f0170945c2 (the trial's commit; the owner's will differ)
+
+## step 3
+$ python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B" --previous 52c59b5:tests/baseline/verdicts.json --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json; echo "exit=$?"
+baseline gate: the baseline of commit ee6937321abb69c04ca854a17ab273f0170945c2
+baseline gate: HEAD ee6937321abb69c04ca854a17ab273f0170945c2, run in a snapshot
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (267b4066f783, now 3d2070541ea0)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now 8f4b2e945ecc)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (c71a3286be35, now 8465cd760d61)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (e2f7450dce5f, now 85b0d0dc13fc)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (e5a8f32ed817, now 742422667d3f)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (128469c21188, now 6c17eb7f89f0)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 3d2070541ea0)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now 8f4b2e945ecc)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now 8465cd760d61)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+
+## step 4 (the tag) not run: the owner's (R100: no tag)
+## the clone is deleted: yes
