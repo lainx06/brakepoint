@@ -802,5 +802,40 @@ ROW_ARGS = {"C1": ("f0.scn", lambda k: 2000), "C3": ("f1.scn", brake_at(504)),
             "I2": ("f2.scn", lambda k: None, {250: ["fault F2 %d 1" % PGID["I2"]]})}
 
 
+class TestR131NoAccessOpen(unittest.TestCase):
+    """T-03c R131 #1 on the made-up lab run: I1's controller also stats /dev/sim/log, a connect simd grants with
+    neither read nor write (CLIENT access=none): a6 accepts it; the first T-03c lab run's `access=?`, and any other
+    undocumented value, is refused."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.secs = made_up_sections()
+        cls.man = manifest()
+        s = dict(cls.secs)
+        s["I1"] = section("I1", "f0.scn", lambda k: 2000 if k == 5 else None, {4: ["denied 1001 default__ctl 1 0 ctl",
+                          "client log none 1001 1000 1000 default__ctl"]})
+        cls.stat = s
+
+    def setUp(self):
+        p = base.without_git_env()
+        p.start()
+        self.addCleanup(p.stop)
+
+    def problems(self, text):
+        return a6_check.lab_problems(evidence.parse(text, test_owner=evidence.LAB_TEST), self.man, "lab-test")
+
+    def test_access_none_is_accepted(self):
+        self.assertIn("CLIENT 4 device=log access=none pid=1001", self.stat["I1"])
+        self.assertEqual(self.problems(serial(self.stat)), [])
+
+    def test_an_undocumented_access_value_is_refused(self):
+        for bad in ("access=?", "access=rwx", "access=x"):
+            with self.subTest(bad=bad):
+                s = dict(self.stat)
+                s["I1"] = s["I1"].replace("access=none", bad, 1)
+                got = self.problems(serial(s))
+                self.assertTrue(any(p.startswith("simd.I1: CLIENT line 'CLIENT 4 device=log %s" % bad) and
+                                    "is not in the documented form" in p for p in got), got)
+
 if __name__ == "__main__":
     unittest.main()

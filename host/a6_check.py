@@ -673,7 +673,7 @@ def i1_probe_problems(log, body, sims, runners, run_id):
     return p
 
 
-CLIENT_RE = re.compile(r"^CLIENT (\d+) device=(motor|lidar|log) access=(r|w|rw) pid=(-?\d+) uid=(-?\d+) gid=(-?\d+) "
+CLIENT_RE = re.compile(r"^CLIENT (\d+) device=(motor|lidar|log) access=(r|w|rw|none) pid=(-?\d+) uid=(-?\d+) gid=(-?\d+) "
                        r"type=([^\s=]{1,23})$")
 EXIT_T03C_KEYS = {"escaped_pgid": r"\d+|none", "escaped_pgid_errno": r"\d+", "controller_pgid_seen": r"\d+|none",
                   "user_probe_rc": r"-?\d+|none", "user_probe_errno": r"\d+"}   # T-03c R114, R128 #6

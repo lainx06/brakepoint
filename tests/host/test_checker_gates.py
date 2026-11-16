@@ -249,6 +249,16 @@ class SectionReader(unittest.TestCase):
             with self.subTest(bad=bad):
                 self.refused([self.HEAD, bad], "simd.X: line 2 is not a plant-trace line as documented: %r" % bad[:60])
 
+    def test_r131_access_none_and_no_other_value(self):
+        # checker-v3, R131 #1: a connect with neither read nor write is access=none; any other value refuses the section
+        got = ei.parse_section("simd.X", [self.HEAD, self.TRACE, "CLIENT 0 device=log access=none pid=1001 uid=1000 "
+                                          "gid=1000 type=default__ctl", "SUMMARY ticks=0 trace=1 complete=1"])
+        self.assertEqual(len(got["trace"]), 1)
+        for bad in ("access=?", "access=rwx", "access=nonex", "access=NONE"):
+            line = "CLIENT 0 device=log %s pid=1001 uid=1000 gid=1000 type=default__ctl" % bad
+            with self.subTest(bad=bad):
+                self.refused([self.HEAD, line], "simd.X: line 2 is not a plant-trace line as documented: %r" % line[:60])
+
     def test_a_line_after_summary(self):
         self.refused([self.HEAD, self.TRACE, "SUMMARY ticks=0", self.TRACE],
                      "simd.X: line 4 is not a plant-trace line as documented: %r" % self.TRACE)

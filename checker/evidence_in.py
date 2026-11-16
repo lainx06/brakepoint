@@ -52,7 +52,7 @@ DENIED_DEVICES = ("motor", "ctl")   # T-03c (checker-v3, R117): the T-03c form n
 LAB_COUNT_KEYS = ("denied", "held0", "held1")   # checker-v3 (R118): lab_test's counts on a row's TEST line
 CLIENT_KEYS = ("device", "access", "pid", "uid", "gid", "type")   # checker-v3 (R115): a granted open; form only
 CLIENT_DEVICES = ("motor", "lidar", "log")
-CLIENT_ACCESS = ("r", "w", "rw")
+CLIENT_ACCESS = ("r", "w", "rw", "none")   # R131 #1: none, a connect with neither read nor write (a stat)
 WITNESS_KEYS = ("uid", "gid", "type")
 SHOWN_GATE_LINES = 8
 

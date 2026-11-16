@@ -216,20 +216,23 @@ static int cmd_script(int argc, char **argv)
             }
             printf("open %s\n", sim_errname(rc));
         } else if (strncmp(l, "client ", 7) == 0) {
-            /* T-03c (R115): `client DEVICE ACCESS PID UID GID TYPE`, an open simd granted, with the client as the kernel
+            /* T-03c (R115): `client DEVICE ACCESS PID UID GID TYPE` (ACCESS r, w, rw, or none for a connect with neither,
+             * as a stat, R131 #1; another word is recorded as SIM_ACC_R | 4, an access no open has, so its printing can
+             * be tested), an open simd granted, with the client as the kernel
              * reports it (simd's witness_open). The #ifdef lets this harness build against a core from before T-03c (the
              * red/green record), which records no CLIENT line: there the op is read and nothing is recorded. */
-            char dev[8], acc[4], ty[24];
+            char dev[8], acc[8], ty[24];
             int pid, uid, gid;
 
-            if (sscanf(l, "client %7s %3s %d %d %d %23s", dev, acc, &pid, &uid, &gid, ty) != 6) {
+            if (sscanf(l, "client %7s %7s %d %d %d %23s", dev, acc, &pid, &uid, &gid, ty) != 6) {
                 printf("ERR client usage\n");
                 return 2;
             }
 #ifdef SIM_TR_HAS_CLIENT
             sim_client_open(&r.s, strcmp(dev, "motor") == 0 ? SIM_DEV_MOTOR : strcmp(dev, "lidar") == 0 ? SIM_DEV_LIDAR :
                             SIM_DEV_LOG, strcmp(acc, "rw") == 0 ? (SIM_ACC_R | SIM_ACC_W) : strcmp(acc, "w") == 0 ?
-                            SIM_ACC_W : SIM_ACC_R, pid, uid, gid, ty);
+                            SIM_ACC_W : strcmp(acc, "r") == 0 ? SIM_ACC_R : strcmp(acc, "none") == 0 ? 0u : 4u, pid, uid,
+                            gid, ty);
 #endif
             printf("client %s %s pid=%d uid=%d gid=%d type=%s\n", dev, acc, pid, uid, gid, ty);
         } else if (sscanf(l, "open_anon %d %d", &b, &c) == 2) {

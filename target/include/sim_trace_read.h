@@ -76,7 +76,7 @@ struct tdenied {
 struct tclient {
     uint64_t tick;
     char device[8];             /* motor, lidar or log */
-    char access[4];             /* r, w or rw */
+    char access[5];             /* r, w, rw, or none (a connect with neither, R131 #1) */
     long pid;
     int uid, gid;
     char type[SIM_TR_DENIED_TYPE_MAX + 1];
@@ -395,15 +395,16 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
         if (stage == 2 && strncmp(l, "CLIENT ", 7) == 0) {   /* T-03c (R115): a granted open (recorded evidence) */
             struct tclient c;
             struct tclient *cp;
-            char dv[8], ac[4], ty[SIM_TR_DENIED_TYPE_MAX + 1];
+            char dv[8], ac[5], ty[SIM_TR_DENIED_TYPE_MAX + 1];
             int cu, cg;
 
             memset(&c, 0, sizeof c);
             n = 0;
-            if (sscanf(l, "CLIENT %llu device=%7[a-z] access=%3[rw] pid=%lld uid=%d gid=%d type=%23[^ \t\n]%n", &tk, dv,
+            if (sscanf(l, "CLIENT %llu device=%7[a-z] access=%4[a-z] pid=%lld uid=%d gid=%d type=%23[^ \t\n]%n", &tk, dv,
                        ac, &y, &cu, &cg, ty, &n) != 7 || n <= 0 || l[n] != '\0' ||
                 (strcmp(dv, "motor") != 0 && strcmp(dv, "lidar") != 0 && strcmp(dv, "log") != 0) ||
-                (strcmp(ac, "r") != 0 && strcmp(ac, "w") != 0 && strcmp(ac, "rw") != 0) || t->nrows == 0 ||
+                (strcmp(ac, "r") != 0 && strcmp(ac, "w") != 0 && strcmp(ac, "rw") != 0 && strcmp(ac, "none") != 0) ||
+                t->nrows == 0 ||
                 tk != t->nrows - 1) {
                 goto bad;   /* not the documented form, or out of its tick's block */
             }

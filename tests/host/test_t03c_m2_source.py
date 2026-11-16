@@ -49,6 +49,13 @@ class R115SimdWitnessesEveryGrantedOpen(unittest.TestCase):
         self.assertIn("sim_client_open(&S, device, access, (int32_t)ctp->info.pid, uid, gid, tn);", w)
         self.assertRegex(w, r"if \(tn == NULL \|\| tn\[0\] == '\\0'\) \{\s*return;")   # no policy: no record (R99 #1)
 
+    def test_r131_a_no_access_open_is_recorded_not_skipped(self):
+        # a stat asks for neither bit: access is 0, recorded as such (the printer writes none), never dropped
+        w = body(self.code, "static void witness_open(")
+        self.assertIn("uint32_t access = ((ioflag & _IO_FLAG_RD) != 0 ? SIM_ACC_R : 0u) | ((ioflag & _IO_FLAG_WR) != 0 ? "
+                      "SIM_ACC_W : 0u);", w)
+        self.assertNotRegex(w, r"access\s*==\s*0")
+
     def test_each_handler_witnesses_its_granted_opens(self):
         motor = body(self.code, "static int motor_open(")
         self.assertRegex(motor, r"if \(status == EOK && !wants_write\) \{\s*witness_open\(ctp, SIM_DEV_MOTOR, "

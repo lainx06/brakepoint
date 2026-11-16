@@ -1040,5 +1040,25 @@ class TestR128LineCountsAreEvidence(unittest.TestCase):
                         "F3_lines=0_not_1")
 
 
+class TestR131NoAccessOpen(unittest.TestCase):
+    """T-03c R131 #1: lab_test's reader takes a CLIENT line with access=none (the boundary_probe's stat of the log), so
+    row I1 is judged, not refused as malformed (the first T-03c lab run's I1_trace_malformed_line_14)."""
+
+    def test_i1_with_its_stat_witnessed(self):
+        text = drive("f0.scn", lambda k: 2000 if k == 5 else None,
+                     {4: ["denied 1001 default__ctl 1 0 ctl", "client log none 1001 1000 1000 default__ctl"]},
+                     opener="open_as 1000 1000 default__ctl")
+        got = judge("I1", text, *(values("f0.scn") + [I1_GOOD, "1001"]))
+        self.assertTrue(got.startswith("PASS"), got)
+        self.assertEqual(judge("CLIENTS", text, "1001", "-1", "1"), "PASS")
+
+    def test_access_question_mark_is_still_refused(self):
+        text = drive("f0.scn", lambda k: 2000 if k == 5 else None, {4: ["client log zzz 1001 1000 1000 default__ctl"]})
+        self.assertIn(" access=? ", text)
+        r = subprocess.run([EXE["lab_judge_host"], "CLIENTS", write(text), "script", "1001", "-1", "1"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertTrue(r.stdout.startswith("ERR "), r.stdout)
+
 if __name__ == "__main__":
     unittest.main()

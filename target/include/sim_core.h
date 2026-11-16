@@ -55,7 +55,7 @@
 #define SIM_DEV_LIDAR 3u                       /* CLIENT (T-03c, R115): /dev/sim/lidar */
 #define SIM_DEV_LOG 4u                         /* CLIENT: /dev/sim/log (a CLIENT line's device is motor, lidar or log) */
 #define SIM_ACC_R 1u                           /* CLIENT: the access the open asked for, read */
-#define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw) */
+#define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw; neither, as a stat: none, R131) */
 #define SIM_TR_HAS_CLIENT 1                    /* this core records CLIENT lines (lets a harness build against older cores) */
 
 /* One tick's TRACE record. */
@@ -1196,7 +1196,8 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                         e->device == SIM_DEV_MOTOR ? "motor" : e->device == SIM_DEV_LIDAR ? "lidar" :
                         e->device == SIM_DEV_LOG ? "log" : "?",
                         e->access == (SIM_ACC_R | SIM_ACC_W) ? "rw" : e->access == SIM_ACC_W ? "w" :
-                        e->access == SIM_ACC_R ? "r" : "?", (int)e->pgid, (int)e->cuid, (int)e->cgid, e->dtype);
+                        e->access == SIM_ACC_R ? "r" : e->access == 0u ? "none" : "?", (int)e->pgid, (int)e->cuid,
+                        (int)e->cgid, e->dtype);   /* R131 #1: a granted connect with neither read nor write: none */
             } else if (e->kind == SIM_TR_OPEN && e->sent) {
                 /* R96 #1: a live writer open witnessed with the client's uid/gid/type from the kernel */
                 fprintf(f, "WRITER %llu open uid=%d gid=%u type=%s\n", (unsigned long long)k, (int)e->pgid, e->value,

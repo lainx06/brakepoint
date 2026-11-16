@@ -389,5 +389,36 @@ class TestTraceReaderClientLines(unittest.TestCase):
                 r = run("trace_read_host", "trace", write(sec.replace(old, new, 1)), "script")
                 self.assertEqual(r.returncode, 2, r.stdout)
 
+class TestR131NoAccessOpen(unittest.TestCase):
+    """T-03c R131 #1: a connect simd grants with neither read nor write -- the boundary_probe's stat() of /dev/sim/log,
+    which stopped the first T-03c lab run -- is recorded with access=none (the core's printer, as simd's witness_open
+    passes it access 0), read by the target reader, kept out of the accept log; an undocumented access value is
+    refused."""
+
+    def section(self, access):
+        sp = write(sim_model.scenario_text(dict(scenario("s3"), ticks_total=8, person_x_mm=0)))
+        ops = write("open\ncmd 1 100\ntick\nclient log %s 1001 1000 1000 default__ctl\ntick 7\ntrace\n" % access)
+        lines = subprocess.run([EXE["sim_host"], "script", sp, ops], capture_output=True, text=True).stdout.splitlines()
+        first = next(i for i, l in enumerate(lines) if l.startswith(("TRACE ", "STALL ")))
+        return "=== CRASHLAB BEGIN simd.script\nSCENARIO sha256=%s file=x name=s3\n" % ("0" * 64) + \
+            "".join(l + "\n" for l in lines[first:])
+
+    def test_a_stat_is_recorded_as_access_none_and_read(self):
+        sec = self.section("none")
+        self.assertIn("\nCLIENT 1 device=log access=none pid=1001 uid=1000 gid=1000 type=default__ctl\n", sec)
+        r = run("trace_read_host", "trace", write(sec), "script")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertNotIn("CLIENT", r.stdout.split("--\n")[1])
+
+    def test_an_undocumented_access_value_is_refused(self):
+        sec = self.section("zzz")   # sim_host records an access no open has; the printer's fallback is "?"
+        self.assertIn(" access=? ", sec)
+        self.assertEqual(run("trace_read_host", "trace", write(sec), "script").returncode, 2)
+        good = self.section("none")
+        for bad in ("access=rwx", "access=nonex", "access=", "access=NONE"):
+            with self.subTest(bad=bad):
+                r = run("trace_read_host", "trace", write(good.replace("access=none", bad, 1)), "script")
+                self.assertEqual(r.returncode, 2, r.stdout)
+
 if __name__ == "__main__":
     unittest.main()
