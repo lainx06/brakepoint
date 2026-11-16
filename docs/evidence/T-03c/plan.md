@@ -448,3 +448,16 @@ Asked whether the builder or the owner/lead changes `locks/card`, the owner answ
 > 7dd5be0 and was missed by the lead. Commit locks/card = T-03c alone, with the suite before it and the message
 > "T-03c: locks/card = T-03c (R130: missed in the card commit 7dd5be0)". Confirm with git show --stat that it changed
 > only locks/card, then the make lab pre-run record and the runs as R129 says.
+
+## 16. Lead rulings R131 (2026-11-16, after the stop of run 1), recorded verbatim
+The lead accepted the stop ("the fail-closed path did its job"). The rulings, as relayed by the owner:
+
+> 1. Option 1: access=none for a connect simd grants with neither read nor write. Order: docs/trace-format.md first,
+>    then the printer, both readers, a6 and checker-v3's row gate. Red then green, including a host test of a
+>    no-access open (a stat), and a mutant with an undocumented access value that must be refused.
+> 2. kill(-1, 0) gave rc=0 on all 13 rows: recorded only, judged by no row; the report states it is uninformative on
+>    QNX 8.0 (it cannot tell the helper itself from a leftover process).
+> 3. After the fix and the full suite: the five runs from the start, in order make lab, make sim, m22, m23, m24, each
+>    with a committed pre-run record, same stop rule as R129. Then the rest of R129 (checker-v3 against the 55 cells,
+>    M114/M115/M117a on the new lab run, owner-baseline.md with --guard target/include/lab_judge.h, its rehearsal),
+>    and stop with the results table. Nothing in tests/baseline/, no tag, no push.
