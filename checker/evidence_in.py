@@ -43,6 +43,12 @@ STATES = ("IDLE", "OK", "EXPIRED", "DISCONNECTED")
 LOG_OUTCOMES = ("replied", "lost", "unblocked", "closed", "end")
 NUMBER_RE = re.compile(r"0|[1-9][0-9]{0,8}")
 INT_RE = re.compile(r"-?[0-9]+")
+# T-03b (checker-v2): a security type name (simd prints at most 23 characters), an errno name, a runner's type tag
+TYPE_RE = re.compile(r"[^\s=]{1,23}")
+ERRNO_RE = re.compile(r"[A-Za-z0-9?]{1,15}")
+TAG_RE = re.compile(r"[A-Za-z0-9_]{1,23}")
+DENIED_KEYS = ("pid", "type", "result", "writer_held")
+WITNESS_KEYS = ("uid", "gid", "type")
 SHOWN_GATE_LINES = 8
 
 
@@ -154,8 +160,9 @@ def parse_section(name, lines):
     if keys not in (list(SCENARIO_LINE), list(SCENARIO_LINE_T03A)):   # T-03b form, or a committed T-03a-form run
         raise Refused("%s: the SCENARIO line does not have the documented keys in the documented order "
                       "(docs/trace-format.md)" % name)
+    # "motor": the WRITER, ACCEPT and DENIED lines in their order (T-03b, checker-v2: K5 replays who held the motor)
     out = {"head": fields(lines[0]), "trace": [], "contacts": [], "faults": [], "accepts": [], "logs": [],
-           "denied": [], "writers": 0, "stalls": 0, "summary": None}
+           "denied": [], "motor": [], "writers": 0, "stalls": 0, "summary": None}
     for n, line in enumerate(lines[1:], 2):
         f = line.split(" ")
         try:
@@ -167,20 +174,30 @@ def parse_section(name, lines):
                 out["contacts"].append(tuple(number(x) for x in f[1:]))
             elif f[0] == "ACCEPT" and len(f) == 4:
                 out["accepts"].append(tuple(number(x) for x in f[1:]))
+                out["motor"].append(("accept", out["accepts"][-1][0], out["accepts"][-1][1:]))
             elif f[0] == "LOG" and len(f) == 5 and f[3] in LOG_OUTCOMES:
                 out["logs"].append((number(f[1]), number(f[2]), f[3], None if f[4] == "none" else number(f[4])))
             elif f[0] == "FAULT" and len(f) >= 4 and f[2] in ("F1", "F2", "F3", "F4", "F5"):
                 out["faults"].append((number(f[1]), f[2], fields(" ".join(f[2:]))))
-            elif f[0] == "DENIED" and len(f) == 6:   # T-03b: a refused F4 open (recorded evidence)
-                number(f[1])
-                out["denied"].append((number(f[1]), fields(" ".join(f[1:]))))
-            elif f[0] == "WRITER" and f[2] in ("open", "close") and (len(f) == 3 or
-                                                                      (len(f) == 6 and f[2] == "open")):
-                # T-03b R96 #1: a live writer open carries uid/gid/type (the kernel's witness of the client); the
-                # checker records it so K-rules can require the controller ran as the dedicated user.
-                number(f[1])
+            elif f[0] == "DENIED" and len(f) == 6:   # T-03b: a policy-refused open (recorded evidence; K5 reads it)
+                d = keyed(f[2:], DENIED_KEYS)
+                if not TYPE_RE.fullmatch(d["type"]) or not ERRNO_RE.fullmatch(d["result"]) or \
+                        d["writer_held"] not in ("0", "1"):
+                    raise ValueError("a DENIED line")
+                out["denied"].append((number(f[1]), {k: d[k] for k in DENIED_KEYS}))
+                out["motor"].append(("denied", number(f[1]), {"pid": number(d["pid"]), "type": d["type"],
+                                                              "result": d["result"],
+                                                              "writer_held": int(d["writer_held"])}))
+            elif f[0] == "WRITER" and len(f) in (3, 6) and f[2] in ("open", "close") and \
+                    (len(f) == 3 or f[2] == "open"):
+                # T-03b R96 #1: a live writer open carries uid/gid/type, the kernel's witness of the client (K5)
+                witness = None
                 if len(f) == 6:
-                    out.setdefault("writer_opens", []).append((number(f[1]), fields(" ".join(f[2:]))))
+                    w = keyed(f[3:], WITNESS_KEYS)
+                    if not TYPE_RE.fullmatch(w["type"]):
+                        raise ValueError("a WRITER witness")
+                    witness = {"uid": number(w["uid"]), "gid": number(w["gid"]), "type": w["type"]}
+                out["motor"].append((f[2], number(f[1]), witness))
                 out["writers"] += 1
             elif f[0] == "STALL" and len(f) == 3:
                 number(f[1])
@@ -192,6 +209,14 @@ def parse_section(name, lines):
         except ValueError:
             raise Refused("%s: line %d is not a plant-trace line as documented: %r" % (name, n, line[:60]))
     return out
+
+
+def keyed(tokens, keys):
+    """The values of tokens that are exactly `keys`=value, in that order, each once; ValueError otherwise."""
+    pairs = [t.split("=", 1) for t in tokens]
+    if [p[0] for p in pairs] != list(keys) or any(len(p) != 2 for p in pairs):
+        raise ValueError("not the documented fields")
+    return dict(pairs)
 
 
 # --- the run gate -----------------------------------------------------------------------------------------------------
@@ -329,16 +354,34 @@ def read_row(log, man_text, label, thresholds, fixtures_dir=FIXTURES):
     fault, at = run.get("fault"), run.get("at_tick")
     if fault == "none" and at == "none":
         fault, at = None, None
-    elif fault in ("F2", "F3") and at is not None and NUMBER_RE.fullmatch(at):
+    elif fault in ("F2", "F3", "F4") and at is not None and NUMBER_RE.fullmatch(at):
         at = int(at)
     else:
         raise Refused("%s: RUN fault=%s at_tick=%s is not a declared fault" % (rname, fault, at))
+    # T-03b (checker-v2): F4 is declared by the fixture (f4_at_tick); the RUN line must declare it at the same tick,
+    # and must not declare it when the fixture does not
+    if fault == "F4" and sc["f4_at_tick"] is None:
+        raise Refused("%s: RUN fault=%s at_tick=%s is not a declared fault" % (rname, fault, at))
+    if sc["f4_at_tick"] is not None and (fault, at) != ("F4", sc["f4_at_tick"]):
+        raise Refused("%s: the fixture %s declares F4 at tick %d, but RUN declares fault=%s at_tick=%s" % (
+            rname, scenario, sc["f4_at_tick"], run.get("fault"), run.get("at_tick")))
+    # SPAWN's record of the identity the runner gave the controller (T-03b, R94), for K5 only; None unless whole
+    identity = None
+    try:
+        uid, gid, tag = number(spawn.get("cred_uid")), number(spawn.get("cred_gid")), spawn.get("settypeid")
+    except ValueError:
+        pass
+    else:
+        if tag is not None and TAG_RE.fullmatch(tag):
+            identity = {"uid": uid, "gid": gid, "tag": tag}
 
+    # "fault" and "at_tick" are K3's input, F2/F3 only (as in checker-v1); the identity shows the declared fault
     return {"label": label, "controller": controller, "controller_sha256": controller_sha, "scenario": scenario,
-            "scenario_sha256": file_sha, "fault": fault, "at_tick": at, "pgid": pgid, "sc": sc,
-            "trace": s["trace"], "contacts": s["contacts"], "faults": s["faults"], "accepts": s["accepts"],
-            "logs": s["logs"], "denied": s["denied"], "stalls": s["stalls"], "summary": summary,
-            "constants": thresholds["constants"]}
+            "scenario_sha256": file_sha, "fault": fault if fault != "F4" else None,
+            "at_tick": at if fault != "F4" else None, "declared_fault": fault, "declared_at_tick": at, "pgid": pgid,
+            "sc": sc, "trace": s["trace"], "contacts": s["contacts"], "faults": s["faults"], "accepts": s["accepts"],
+            "logs": s["logs"], "denied": s["denied"], "motor": s["motor"], "controller_identity": identity,
+            "stalls": s["stalls"], "summary": summary, "constants": thresholds["constants"]}
 
 
 def read_run(run_dir):

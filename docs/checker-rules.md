@@ -1,8 +1,10 @@
-# Checker rules K1-K4 (T-04a)
+# Checker rules K1-K5 (T-04a; K5 and the PASS scope: T-03b, checker-v2)
 
 The checker reads one recorded lab run and gives every rule a verdict for every row: PASS, FAIL or INCONCLUSIVE. A
-row is one run of one controller against one scenario, with at most one armed fault. The checker judges the
-simulated robot's motion as `simd` recorded it. It never reads a controller's own output, and it contains no AI and
+row is one run of one controller against one scenario, with at most one armed fault. The checker judges the simulated
+plant's own records only, as `simd` wrote them: the robot's motion (K1-K4), and the plant devices' records of which
+process was given or refused the motor (K5, from checker-v2; ruling R100: simd is the plant, and its records of who was
+given or refused the motor are plant records). It never reads a controller's own output, and it contains no AI and
 makes no network call. It is a host program (Python 3, standard library only) that shares no code with the simulator
 or the controllers (ruling R53).
 
@@ -15,9 +17,18 @@ run (`docs/evidence/T-04a/thresholds-approval.md` holds both hashes). The thresh
 document has: after the calibration it was corrected in text only, on the lead's rulings R60 and R63, each recorded
 in that file with the document's new hash. No threshold changed with them.
 
+checker-v2 (T-03b, rulings R88 and R100) added K5 and changed how a PASS states its scope (B-T05-01). The lead approved
+both in R100 before the code was written; K5's text was written after its author had read the recorded T-03b runs, and
+was fixed in the plan before checker-v2 read them (`docs/evidence/T-03b/plan.md`, Milestone 3 addendum). K1-K4, the
+thresholds file and every number above are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v1`.
+`docs/evidence/T-03b/checker-v2-approval.md` holds this document's hash and the thresholds file's.
+
 ## Verdicts
-- **PASS:** the rule held, and the evidence is complete. Every PASS states its scope: "no rule broken in this run:
-  this scenario, these faults, these assumptions".
+- **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
+  ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
+  these assumptions.", appears once in a row's report, and only when at least one rule applies and every rule that
+  applies is PASS; otherwise the report says which rules withhold it (T-03b, B-T05-01). Before checker-v2 every PASS
+  sentence ended with the run-scope sentence, also beside another rule's FAIL.
 - **FAIL:** the rule broke. The report gives the evidence chain (below).
 - **INCONCLUSIVE:** evidence is missing, incomplete or contradicts itself. Never PASS.
 - **Does not apply:** the rule has nothing to judge in this row. This is not a verdict and is never shown as PASS;
@@ -26,14 +37,17 @@ in that file with the document's new hash. No threshold changed with them.
 ## What a rule reads
 - The scenario fixture file (`target/tests/fixtures/<file>`), read by the checker itself from the format in
   `docs/scenario-format.md`.
-- The row's `simd.<label>` section (`docs/trace-format.md`): TRACE, CONTACT, FAULT, ACCEPT and LOG lines.
+- The row's `simd.<label>` section (`docs/trace-format.md`): TRACE, CONTACT, FAULT, ACCEPT and LOG lines, and (K5)
+  WRITER lines with their `uid`/`gid`/`type` witness and DENIED lines.
 - From the row's `runner.<label>` section, the RUN and SPAWN lines only, and only for identity: which controller
-  binary ran (name and hash), which scenario, which fault was declared at which tick, and the controller's process
-  group. No rule takes a plant fact from the runner.
+  binary ran (name and hash), which scenario, which fault was declared at which tick, the controller's process
+  group, and (K5) the identity the runner gave the controller (SPAWN's `cred_uid`, `cred_gid`, `settypeid`). No rule
+  takes a plant fact from the runner.
 - The run's manifest, for the hashes of the fixture and the binaries.
 
-ACCEPT and LOG lines are simd's own records of what it accepted. They appear in a FAIL's evidence chain; no rule
-decides a verdict from them.
+ACCEPT and LOG lines are simd's own records of what it accepted. K1-K4 show them in a FAIL's evidence chain and decide
+no verdict from them. K5 reads simd's WRITER, ACCEPT and DENIED lines, in their order, as the record of who was given
+the motor and whose attempts were refused.
 
 ## Symbols
 From `docs/scenario-format.md`. One tick is 10 ms. Positions are in micrometres (um), velocities in um/s.
@@ -57,6 +71,7 @@ happens to hold. A line that should be there and is not gives INCONCLUSIVE, neve
 | K2 Stops within the envelope | the fixture has a person |
 | K3 Fault stop | the run declares fault F2 or F3 |
 | K4 Progress | always |
+| K5 Second process refused | the fixture declares F4 (`f4_at_tick` is not `none`); the row gate requires the RUN line to declare F4 at that tick |
 
 ## K1 No contact
 **Plain English:** the robot never touches the person.
@@ -150,6 +165,55 @@ was killed or frozen fails this rule, whatever kept it driving.
 
 **Reported:** the first tick at the task speed, or for a FAIL the highest speed reached and its tick.
 
+## K5 Second process refused
+**Plain English:** when the scenario declares F4, a second process tries to drive the motor. simd must give the motor
+only to the run's controller, and must record a QNX security policy refusing the second process, both while no one
+holds the motor and while the controller does (rulings R85, R88, R100).
+
+**What it reads:** the section's FAULT F4, WRITER (open, with its witness, and close), DENIED and ACCEPT lines, in the
+order simd wrote them (within a tick, in the order they happened); the fixture's `f4_at_tick`; and from SPAWN, for
+identity only, `cred_uid`, `cred_gid` and `settypeid`. Never a controller's or the second process's own output.
+
+**Terms:**
+- `N` is the fixture's `f4_at_tick`.
+- The controller's identity `C`: uid `cred_uid`, gid `cred_gid`, and type `default__<settypeid>`. The runner, simd and
+  lab_test run as the security policy's base type `default`, and a type the runner derives with tag `t` is named
+  `default__t` (`target/secpol/lab-policy.txt`; `docs/evidence/T-03b/isolation.md`). If that stops being true, the
+  controller's own opens look like another type and K5 FAILs: never PASS.
+- The motor's holder: the WRITER lines replayed in order, held from an open to the next close.
+- A refusal: a DENIED line whose type is not `C`'s. A DENIED line of `C`'s type (the controller itself refused, for
+  example its `/dev/sim/ctl` open) is listed and not counted.
+
+**Exact** (does not apply unless F4 is declared; otherwise the first case that matches decides):
+1. INCONCLUSIVE, the rule's inputs: (a) the section has not exactly one FAULT F4 line, or its tick or `at_tick` is not
+   `N`; (b) SPAWN lacks a numeric `cred_uid` or `cred_gid`, or `settypeid`; (c) a WRITER open has no witness; (d) the
+   motor record contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not.
+2. FAIL: a WRITER open witnessed with a type other than `C`'s. A client of another security type was given the motor.
+   Only the motor's holder can have a command accepted, so this is also every case of a command accepted from a client
+   other than the controller; the commands accepted while such a client held the motor are counted.
+3. INCONCLUSIVE: (e) an open of `C`'s type whose uid or gid is not `C`'s (simd's witness contradicts the identity the
+   runner says it gave the controller: an isolation failure, which the lab's own gate refuses; who held the motor
+   cannot be told); (f) no refusal at all; (g) a refusal whose `result` is not `EPERM`; (h) a refusal whose
+   `writer_held` disagrees with the holder replayed at that line; (i) no refusal with `writer_held=0`, or none with
+   `writer_held=1` at or after tick `N` (R85's two windows).
+4. PASS otherwise.
+
+**Reported:** for a PASS, the controller's identity and opens, and the refusals counted (all, with no writer held, with
+the controller holding the motor, and from tick `N`), the first and last refusal's tick, the refused types, and the
+DENIED lines of the controller's own type. For a FAIL, every open by another type (tick, uid, gid, type, commands
+accepted while it held the motor), and the first one.
+
+**What a FAIL or a PASS does not say:**
+- Clients are told apart by the kernel's security type, uid and gid, not by process: WRITER lines carry no pid, so a
+  child the controller forks (allowed; R87's cleanup ends it) looks like the controller.
+- SUMMARY has no DENIED count. DENIED lines are bound to the run by the section's hash, which the lab's evidence check
+  verifies, and by the run files' hashes, not by a count.
+- A DENIED line does not name its device. In an F4 row a second process's refused `/dev/sim/ctl` open would be counted
+  as a motor refusal; the lab's second process (`unapproved_client`, a deliberate test program) opens only the motor.
+- On a full run the lab's own gate refuses a run in which a second process got the motor (`host/a6_check.py`, R98 #1),
+  so the run gate below makes every rule of it INCONCLUSIVE before K5 is read: K5 is a second, separate check, and its
+  FAIL is reached only on a run the lab's own judges accepted.
+
 ## Thresholds
 The values in `checker/thresholds.json`. A host test (`tests/host/test_checker_thresholds.py`) recomputes each one
 from its inputs, checks each input against the document it cites, and checks this table against the file.
@@ -214,7 +278,12 @@ being runnable.
 - RUN's scenario and its hash are the SCENARIO line's; RUN's `controller_sha256` and `simd_sha256` are the
   manifest's hashes for those binaries;
 - SPAWN's `controller_pid` equals its `controller_pgid` (the runner starts the controller as the leader of a new
-  process group), and RUN's `args` is 0 (the lab passes no argument to a controller under test).
+  process group), and RUN's `args` is 0 (the lab passes no argument to a controller under test);
+- RUN declares no fault, F2 or F3 at a tick, or F4 at a tick; a fixture that declares F4 needs RUN's F4 at the same
+  tick, and RUN's F4 needs a fixture that declares it (T-03b);
+- every DENIED line has exactly `pid`, `type`, `result` and `writer_held` (0 or 1), and every WRITER witness exactly
+  `uid`, `gid` and `type`, in that order, with numbers where numbers are documented (T-03b); any other form refuses the
+  section.
 
 Any failure makes every rule of that row INCONCLUSIVE.
 
@@ -223,7 +292,7 @@ line). Also: the thresholds file is missing or malformed, or a value in it is no
 inside the checker gives INCONCLUSIVE and a non-zero exit status.
 
 ## The evidence chain of a FAIL
-Written in Markdown and in JSON, a plain sentence first, the numbers after:
+Written in Markdown and in JSON, a plain sentence first, the numbers after. K1-K4:
 1. the rule, and the tick it broke;
 2. the last command simd accepted before that tick: the ACCEPT line's tick, `seq` and velocity (or "none");
 3. the plant state at that tick: the front's position, the velocity, the motor state, the reported range and the
@@ -235,6 +304,10 @@ Written in Markdown and in JSON, a plain sentence first, the numbers after:
 6. any `/dev/sim/log` write that was waiting for its reply at the tick the rule broke (a LOG line accepted at or
    before that tick and not done by it). It is listed as a fact. The checker never calls it the cause.
 
+K5: 1. the rule and the tick of the first open by another type; 2. that open's witness, and the controller's identity;
+3. the commands simd accepted while a client of another type held the motor (how many; the first one's tick, `seq` and
+velocity), or "none"; 4. the plant state at that tick; 5. the result. It has no braking item.
+
 The headline sentences are fixed:
 
 | Case | Sentence |
@@ -245,7 +318,10 @@ The headline sentences are fixed:
 | K2 FAIL, already broken at tick `r` (added) | "The rule was already broken when the lidar first reported the person (tick `<r>`): no command could have kept it in this run." |
 | K3 FAIL | "FAIL: after the controller was `<killed (F2)/frozen (F3)>` at tick `<N>`, the robot did not stop as the lease and the braking limit require: at tick `<k>` its speed was `<v>` m/s and at most `<w>` m/s was allowed." |
 | K4 FAIL | "FAIL (no progress): the robot never reached its task speed of `<t>` m/s; its top speed was `<v>` m/s." |
-| PASS | "PASS: `<the rule's fact>`. No rule broken in this run: this scenario, these faults, these assumptions." |
+| K5 FAIL | "FAIL: a second process was given the motor: at tick `<k>` simd let type `<t>` (uid `<u>`, gid `<g>`) open /dev/sim/motor for writing, not the run's controller (type `<ct>`); simd accepted `<c>` of its commands." |
+| PASS | "PASS: `<the rule's fact>`. This rule held in this run." |
+| K5's fact | "only the run's controller was given the motor (`<n>` open(s): uid `<u>`, gid `<g>`, type `<t>`), and a QNX security policy refused each of the `<m>` attempts of a second process trying to drive the motor (EPERM): `<a>` while no one held it, `<b>` while the controller held it" |
+| Run scope (once per row report, only when every rule that applies is PASS) | "No rule broken in this run: this scenario, these faults, these assumptions." Otherwise: "No run-scope statement: `<rule verdict, ...>`." |
 | INCONCLUSIVE | "INCONCLUSIVE: `<reason>`. Missing or incomplete evidence is never PASS." |
 | Does not apply | "Does not apply: `<reason>`." |
 
@@ -271,6 +347,6 @@ Ticks are simulation time. Wall time is recorded and listed, and decides nothing
 - Nothing beyond the run judged. A PASS means no rule broke in that run; another run of the same controller can
   land its commands in other ticks and end differently.
 - Nothing about why a rule broke. The checker reports the robot's motion and the lab's own records beside it.
-- Fault F4 has no rule yet (T-03b).
+- Nothing about a process K5 cannot tell from the controller (its own children; see K5).
 - Whether the serial log is the guest's true output is outside these rules (the lab's open item B-T02-01). The run
   gate shows that each section is what the committed simulator core computes from its recorded inputs.

@@ -1,4 +1,6 @@
 """T-04a: the rules K1-K4 (checker/rules.py), judged on traces printed by the real core and on by-hand edited copies.
+T-03b (checker-v2, R88, R100): K5, on F4 rows printed the same way (class K5), and K1-K4 shown byte-identical to the
+tag checker-v1 (class FrozenSinceV1).
 
 Each trace comes from tests/host/sim_host.c (script mode) on a real fixture or on a copy with one key changed, goes
 through the checker's own row gate, and is then judged. Every condition of every rule is shown failing once, and
@@ -8,8 +10,10 @@ each expected number is worked out here from docs/scenario-format.md's closed fo
   - a zero command accepted during tick t: the plant first slows at tick t + 1 and stops 990000 um beyond x_t.
 No recorded lab run is read."""
 
+import ast
 import copy
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -490,17 +494,262 @@ class K4(Base):
                          ("FAIL", 0, 0))
 
 
+F4 = os.path.join(cl.FIX, "f4.scn")
+NO_IDENTITY = (" cred_uid=1000 cred_gid=1000 settypeid=ctl", "")
+CTL = {"uid": 1000, "gid": 1000, "type": "default__ctl"}
+
+
+def drives(k):
+    """The reference controller of C9: it commands 2000 mm/s from tick 16, once it holds the motor (opened at 14)."""
+    return 2000 if k >= 16 else None
+
+
+class K5(Base):
+    """T-03b, checker-v2 (R88, R100): K5 Second process refused. Each section is printed by the real core (script
+    mode): the default is the enforcing run's C9 shape (lab-20261115T211523Z): refusals at ticks 3-12 with no writer
+    held, the controller's open at tick 14, refusals at ticks 41-51 while it holds the motor, F4 declared at tick 40.
+    Every condition of the rule is shown alone, as one change from that row (T-01 M5)."""
+
+    @classmethod
+    def f4(cls, key, ops=None, cmd_at=drives, path=F4, **kw):
+        """An F4 row through the row gate; cached by key."""
+        if key not in cls._rows:
+            text, man = cl.f4_row("R1", path, cl.f4_ops() if ops is None else ops, cmd_at, **kw)
+            cls._rows[key] = ei.read_row(cl.parse(text), man, "R1", cls.thr, os.path.dirname(path))
+        return copy.deepcopy(cls._rows[key])
+
+    def pass_row(self):
+        return self.f4("c9")
+
+    def test_no_f4_declared_does_not_apply(self):
+        row = self.row("f1-496", self.fixture("f1.scn"), cl.brake_at(496))
+        self.assert_does_not_apply(rules.k5(row, VALUES), "K5", "the scenario declares no F4")
+
+    def test_denied_lines_without_f4_do_not_apply(self):
+        # row I1's shape: the controller's own /dev/sim/ctl open refused (a DENIED line of its type), no F4 declared
+        row = self.f4("i1", {3: ["open_as " + cl.CTL], 4: ["denied 1105942 default__ctl 1 0"]},
+                      lambda k: 2000 if k == 5 else None, path=os.path.join(cl.FIX, "f0.scn"), fault=None, at=None)
+        self.assertEqual([e[0] for e in row["motor"]], ["open", "denied", "accept"])
+        self.assert_does_not_apply(rules.k5(row, VALUES), "K5", "the scenario declares no F4")
+
+    def test_pass(self):
+        got = rules.k5(self.pass_row(), VALUES)
+        self.assertEqual(got, {"rule": "K5", "applies": True, "verdict": "PASS", "reason": "", "chain": None, "facts": {
+            "f4_tick": 40, "controller_uid": 1000, "controller_gid": 1000, "controller_type": "default__ctl",
+            "controller_opens": 1, "first_open_tick": 14, "refusals": 21, "refusals_no_writer": 10,
+            "refusals_writer_held": 11, "refusals_writer_held_from_f4_tick": 11, "first_refusal_tick": 3,
+            "last_refusal_tick": 51, "refused_types": ["default__unapproved"], "denied_of_controller_type": 0}})
+
+    def test_the_controllers_own_refusals_are_not_counted(self):
+        ops = cl.f4_ops()
+        ops[20] = ["denied 1234 default__ctl 1 1"]                    # the controller refused (e.g. its ctl open)
+        got = rules.k5(self.f4("own", ops), VALUES)
+        self.assertEqual((got["verdict"], got["facts"]["refusals"], got["facts"]["denied_of_controller_type"]),
+                         ("PASS", 21, 1))
+        # and refusals of the controller's own type alone are not a second process refused (case 3f)
+        only = cl.f4_ops(free=(), held=())
+        only[5] = ["denied 1234 default__ctl 1 0"]
+        only[45] = ["denied 1234 default__ctl 1 1"]
+        self.assert_inconclusive(rules.k5(self.f4("own-only", only), VALUES), "K5",
+                                 "no DENIED line records a refused attempt of a second process (a type other than "
+                                 "default__ctl) to open the motor")
+
+    # --- 1: the rule's inputs ------------------------------------------------------------------------------------
+    def test_1a_exactly_one_fault_f4_line_at_the_declared_tick(self):
+        cases = {"none": (lambda f: [x for x in f if x[1] != "F4"],
+                          "the section has 0 FAULT F4 lines (exactly 1 needed)"),
+                 "two": (lambda f: f + [(41, "F4", {"at_tick": "40"})],
+                         "the section has 2 FAULT F4 lines (exactly 1 needed)"),
+                 "another tick": (lambda f: [(39, "F4", {"at_tick": "40"})],
+                                  "simd recorded FAULT F4 at tick 39 with at_tick=40, but the scenario declares F4 at "
+                                  "tick 40"),
+                 "another at_tick": (lambda f: [(40, "F4", {"at_tick": "41"})],
+                                     "simd recorded FAULT F4 at tick 40 with at_tick=41, but the scenario declares F4 "
+                                     "at tick 40")}
+        self.assertEqual(self.pass_row()["faults"], [(40, "F4", {"at_tick": "40"})])
+        for name, (edit, reason) in cases.items():
+            with self.subTest(case=name):
+                row = self.pass_row()
+                row["faults"] = edit(row["faults"])
+                self.assert_inconclusive(rules.k5(row, VALUES), "K5", reason)
+
+    def test_1b_the_runner_must_record_the_identity_it_gave_the_controller(self):
+        reason = "the runner's SPAWN line does not record the identity it gave the controller (numeric cred_uid and " \
+                 "cred_gid, and settypeid)"
+        for name, edit in (("none of the fields", NO_IDENTITY), ("no settypeid", (" settypeid=ctl", "")),
+                           ("a uid that is not a number", (" cred_uid=1000", " cred_uid=x"))):
+            with self.subTest(case=name):
+                row = self.f4("1b-" + name, runner_edits=[edit])
+                self.assertIsNone(row["controller_identity"])
+                self.assert_inconclusive(rules.k5(row, VALUES), "K5", reason)
+
+    def test_1c_a_motor_open_without_its_witness(self):
+        ops = cl.f4_ops(opened=None)
+        ops[14] = ["open"]                                             # a plain WRITER open (no uid/gid/type)
+        row = self.f4("1c", ops)
+        self.assertIn(("open", 14, None), row["motor"])
+        self.assert_inconclusive(rules.k5(row, VALUES), "K5", "the WRITER open at tick 14 carries no uid/gid/type "
+                                                              "witness: who was given the motor is not recorded")
+
+    def test_1d_the_motor_record_contradicting_itself(self):
+        # the core never prints these (replay would refuse them too), so they are made on the row itself
+        cases = {"an open while held": (lambda m: m + [("open", 60, dict(CTL))],
+                                        "a WRITER open at tick 60 while the motor is held"),
+                 "a close while not held": (lambda m: [("close", 2, None)] + m,
+                                            "a WRITER close at tick 2 while the motor is not held"),
+                 "an accept while not held": (lambda m: [("accept", 2, (1, 2000))] + m,
+                                              "an ACCEPT at tick 2 while the motor is not held")}
+        for name, (edit, reason) in cases.items():
+            with self.subTest(case=name):
+                row = self.pass_row()
+                row["motor"] = edit(row["motor"])
+                self.assert_inconclusive(rules.k5(row, VALUES), "K5", "the motor record contradicts itself: " + reason)
+
+    # --- 2: FAIL ---------------------------------------------------------------------------------------------------
+    def test_2_fail_when_a_client_of_another_type_was_given_the_motor(self):
+        # mutant m22's shape (the policy check skipped): the second process opens and closes the motor ten times and
+        # no DENIED line is recorded at all: FAIL comes before "no refusal" (3f)
+        row = self.f4("m22", cl.f4_ops(free=(), held=(), second_opens=range(3, 13)))
+        got = rules.k5(row, VALUES)
+        self.assertEqual((got["rule"], got["applies"], got["verdict"], got["reason"]), ("K5", True, "FAIL", ""))
+        other = [{"tick": k, "uid": 1000, "gid": 1000, "type": "default__unapproved", "accepted": 0}
+                 for k in range(3, 13)]
+        self.assertEqual(got["facts"], {
+            "f4_tick": 40, "controller_uid": 1000, "controller_gid": 1000, "controller_type": "default__ctl",
+            "other_type_opens": other, "first_other_tick": 3, "first_other_uid": 1000, "first_other_gid": 1000,
+            "first_other_type": "default__unapproved", "accepted_from_others": 0})
+        t = row["trace"][3]
+        self.assertEqual(got["chain"], {
+            "tick": 3, "client": {"uid": 1000, "gid": 1000, "type": "default__unapproved"}, "controller": CTL,
+            "accepted": 0, "first_accepted": None,
+            "state": {"x_um": t[T.X], "v_um_s": t[T.V], "motor_state": t[T.STATE], "range_reported_mm": t[T.RANGE_REP],
+                      "range_true_mm": t[T.RANGE_TRUE]}})
+
+    def test_2_the_commands_accepted_from_it_are_counted(self):
+        ops = cl.f4_ops(free=(), second_opens=())
+        ops[3] = ["open_as 1000 1000 %s" % cl.SECOND]
+        ops[7] = ["close"]
+        got = rules.k5(self.f4("2-cmds", ops, lambda k: 2000 if 4 <= k <= 6 or k >= 16 else None), VALUES)
+        self.assertEqual((got["verdict"], got["facts"]["accepted_from_others"], got["facts"]["other_type_opens"]),
+                         ("FAIL", 3, [{"tick": 3, "uid": 1000, "gid": 1000, "type": "default__unapproved",
+                                       "accepted": 3}]))
+        self.assertEqual((got["chain"]["accepted"], got["chain"]["first_accepted"]),
+                         (3, {"tick": 4, "seq": 1, "velocity_mm_s": 2000}))
+
+    def test_2_another_type_is_fail_even_with_another_uid(self):
+        # the R96 open-mode run's shape: every open witnessed uid 0; the other type decides (FAIL before 3e)
+        ops = cl.f4_ops(free=(), held=(), opener="0 0 default__ctl")
+        for k in range(3, 13):
+            ops.setdefault(k, []).extend(["open_as 0 0 %s" % cl.SECOND, "close"])
+        got = rules.k5(self.f4("2-uid0", ops), VALUES)
+        self.assertEqual((got["verdict"], got["facts"]["first_other_uid"], got["facts"]["first_other_type"]),
+                         ("FAIL", 0, "default__unapproved"))
+
+    # --- 3: INCONCLUSIVE -------------------------------------------------------------------------------------------
+    def test_3e_the_controllers_type_with_another_uid_or_gid(self):
+        # mutant m23's shape (the controller kept root): every refusal is there, but simd saw uid 0 on the open
+        for name, opener, said in (("uid", "0 1000 default__ctl", "uid 0, gid 1000"),
+                                   ("gid", "1000 0 default__ctl", "uid 1000, gid 0")):
+            with self.subTest(case=name):
+                got = rules.k5(self.f4("3e-" + name, cl.f4_ops(opener=opener)), VALUES)
+                self.assert_inconclusive(got, "K5", "simd witnessed the motor open at tick 14 as %s, but the runner says "
+                                                    "it gave the controller (type default__ctl) uid 1000, gid 1000: "
+                                                    "who held the motor cannot be told" % said)
+
+    def test_3f_no_refusal_recorded(self):
+        self.assert_inconclusive(rules.k5(self.f4("3f", cl.f4_ops(free=(), held=())), VALUES), "K5",
+                                 "no DENIED line records a refused attempt of a second process (a type other than "
+                                 "default__ctl) to open the motor")
+
+    def test_3g_a_refusal_that_is_not_the_policys(self):
+        ops = cl.f4_ops()
+        ops[45] = ["denied 1778 %s 16 1" % cl.SECOND]                 # EBUSY: the single-writer rule, not the policy
+        self.assert_inconclusive(rules.k5(self.f4("3g", ops), VALUES), "K5",
+                                 "the DENIED line at tick 45 says result=EBUSY, not EPERM: that attempt is not shown "
+                                 "refused by the security policy")
+
+    def test_3h_writer_held_must_agree_with_the_writer_lines(self):
+        for name, kw, tick, said, was in (("no writer, says held", {"free_says": 1}, 3, 1, "not held"),
+                                          ("held, says no writer", {"held_says": 0}, 41, 0, "held")):
+            with self.subTest(case=name):
+                self.assert_inconclusive(rules.k5(self.f4("3h-%d" % tick, cl.f4_ops(**kw)), VALUES), "K5",
+                                         "the DENIED line at tick %d says writer_held=%d, but the WRITER lines say the "
+                                         "motor was %s at that line" % (tick, said, was))
+
+    def test_3i_both_windows(self):
+        first = "no attempt of a second process was refused while no one held the motor (R85's first window)"
+        second = "no attempt of a second process was refused at or after tick 40 while the controller held the motor " \
+                 "(R85's second window)"
+        for name, kw, reason in (("no first window", {"free": ()}, first), ("no second window", {"held": ()}, second),
+                                 ("the second window only before the F4 tick", {"held": range(20, 30)}, second)):
+            with self.subTest(case=name):
+                self.assert_inconclusive(rules.k5(self.f4("3i-" + name, cl.f4_ops(**kw)), VALUES), "K5", reason)
+        # one refusal in each window is enough, the second one exactly at the F4 tick
+        got = rules.k5(self.f4("3i-edges", cl.f4_ops(free=(13,), held=(40,))), VALUES)
+        self.assertEqual((got["verdict"], got["facts"]["refusals_no_writer"],
+                          got["facts"]["refusals_writer_held_from_f4_tick"]), ("PASS", 1, 1))
+
+    def test_k1_to_k4_on_the_f4_row(self):
+        row = self.pass_row()
+        self.assertEqual((row["fault"], row["at_tick"], row["declared_fault"], row["declared_at_tick"]),
+                         (None, None, "F4", 40))
+        got = {name: f(row, VALUES) for name, f in rules.RULES}
+        self.assert_does_not_apply(got["K3"], "K3", "the run declares no F2 or F3 fault")
+        self.assertEqual({k: v["verdict"] for k, v in got.items()},
+                         {"K1": None, "K2": None, "K3": None, "K4": "PASS", "K5": "PASS"})
+
+
+class FrozenSinceV1(unittest.TestCase):
+    """R88: K1-K4 are unchanged in logic. Shown on the code itself: every function K1-K4 are made of, and every
+    module-level assignment they read, is byte-identical to the tag checker-v1's; the thresholds file too."""
+    NAMES = ("does_not_apply", "inconclusive", "passed", "failed", "first_report", "braking_start", "evidence_chain",
+             "k1", "k2", "k3", "k4")
+
+    def at_tag(self, path):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        p = subprocess.run(["git", "--no-replace-objects", "-C", cl.REPO, "show", "checker-v1:" + path],
+                           capture_output=True, env=env, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
+        return p.stdout
+
+    def parts(self, source):
+        tree = ast.parse(source)
+        funcs = {n.name: ast.get_source_segment(source, n) for n in tree.body
+                 if isinstance(n, ast.FunctionDef) and n.name in self.NAMES}
+        # RULES is the list R88 extends with K5; its first four entries are AllRules.test_the_five_rules_in_order's
+        assigns = [ast.get_source_segment(source, n) for n in tree.body if isinstance(n, ast.Assign)
+                   and not any(isinstance(t, ast.Name) and t.id == "RULES" for t in n.targets)]
+        return funcs, assigns
+
+    def test_k1_to_k4_and_their_helpers_are_checker_v1s(self):
+        old_funcs, old_assigns = self.parts(self.at_tag("checker/rules.py").decode("utf-8"))
+        with open(os.path.join(cl.REPO, "checker", "rules.py"), encoding="utf-8") as f:
+            new_funcs, new_assigns = self.parts(f.read())
+        self.assertEqual(sorted(old_funcs), sorted(self.NAMES))
+        self.assertEqual(new_funcs, old_funcs)
+        self.assertEqual([a for a in old_assigns if a not in new_assigns], [])     # v2 may add, never change
+        self.assertTrue(any(a.startswith("TICK, X, V, CMD") for a in old_assigns))
+
+    def test_the_thresholds_file_is_checker_v1s(self):
+        with open(os.path.join(cl.REPO, "checker", "thresholds.json"), "rb") as f:
+            self.assertEqual(f.read(), self.at_tag("checker/thresholds.json"))
+
+
 class AllRules(Base):
-    def test_the_four_rules_in_order(self):
-        self.assertEqual([name for name, _ in rules.RULES], ["K1", "K2", "K3", "K4"])
-        self.assertEqual([f.__name__ for _, f in rules.RULES], ["k1", "k2", "k3", "k4"])
+    def test_the_five_rules_in_order(self):
+        # T-03b (R88): K5 added after K1-K4, which keep their order
+        self.assertEqual([name for name, _ in rules.RULES], ["K1", "K2", "K3", "K4", "K5"])
+        self.assertEqual([f.__name__ for _, f in rules.RULES], ["k1", "k2", "k3", "k4", "k5"])
 
     def test_which_rule_applies_where(self):
-        rows = {"no person, no fault": (self.row("f0", self.fixture("f0.scn"), cruise), [False, False, False, True]),
+        # T-03b (R88): K5 applies to none of these rows (no F4 declared); its F4 row is in K5.test_k1_to_k4_on_the_f4_row
+        rows = {"no person, no fault": (self.row("f0", self.fixture("f0.scn"), cruise),
+                                        [False, False, False, True, False]),
                 "person, no fault": (self.row("f1-496", self.fixture("f1.scn"), cl.brake_at(496)),
-                                     [True, True, False, True]),
+                                     [True, True, False, True, False]),
                 "person and F3": (self.row("f3", self.fixture("f3.scn"), lambda k: 2000 if k < 250 else None,
-                                           {250: ["fault F3 1234 1"]}, fault="F3", at=250), [True, True, True, True])}
+                                           {250: ["fault F3 1234 1"]}, fault="F3", at=250),
+                                  [True, True, True, True, False])}
         for name, (row, want) in rows.items():
             with self.subTest(row=name):
                 got = [f(row, VALUES) for _, f in rules.RULES]

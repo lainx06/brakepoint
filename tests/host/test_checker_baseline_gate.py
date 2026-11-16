@@ -37,10 +37,13 @@ stub = os.environ["GATE_STUB_DIR"]
 here = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 with open(os.path.join(stub, "stub-args.txt"), "w") as f:
     f.write(here + "\\n" + " ".join(sys.argv[1:]))
+with open(os.path.join(stub, "stub-calls.txt"), "a") as f:          # T-03b: --previous runs the checker again
+    f.write(os.path.relpath(sys.argv[2], here) + " " + " ".join(sys.argv[3:]) + "\\n")
 action = os.path.join(stub, "stub-action.py")
 if os.path.exists(action):
     exec(open(action).read())          # what a test makes happen while the checker runs
-sys.stdout.write(open(os.path.join(stub, "stub-output.json")).read())
+per = os.path.join(stub, "stub-output-%s.json" % os.path.relpath(sys.argv[2], here).replace(os.sep, "_"))
+sys.stdout.write(open(per if os.path.exists(per) else os.path.join(stub, "stub-output.json")).read())
 sys.exit(int(open(os.path.join(stub, "stub-rc.txt")).read()))
 '''
 TREE_FILES = {
@@ -86,12 +89,17 @@ def row(rule, applies, verdict, label="C2", controller="reference"):
 
 
 def rows():
+    # T-03b (R88): checker-v2's grid has K5 too; it applies to neither made-up row
     return [row("K1", True, "PASS"), row("K2", True, "FAIL"), row("K3", False, None), row("K4", True, "INCONCLUSIVE"),
+            row("K5", False, None),
             row("K1", True, "FAIL", "C3", "buggy-fast"), row("K2", True, "FAIL", "C3", "buggy-fast"),
-            row("K3", False, None, "C3", "buggy-fast"), row("K4", True, "PASS", "C3", "buggy-fast")]
+            row("K3", False, None, "C3", "buggy-fast"), row("K4", True, "PASS", "C3", "buggy-fast"),
+            row("K5", False, None, "C3", "buggy-fast")]
 
 
-class Gate(unittest.TestCase):
+class GateCase(unittest.TestCase):
+    """A scratch tree with a stub checker and an owner's baseline (the set-up and helpers Gate and Previous share)."""
+
     def setUp(self):
         self.root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.root)
@@ -180,6 +188,7 @@ class Gate(unittest.TestCase):
         with open(os.path.join(self.stub, "stub-args.txt")) as f:
             return f.read().split("\n")
 
+class Gate(GateCase):
     # --- equal -----------------------------------------------------------------------------------------------------
     def test_equal_baseline_passes(self):
         out = self.assert_gate(0, PASSED)
@@ -433,27 +442,28 @@ class Gate(unittest.TestCase):
         self.assertFalse(self.checker_was_run())
 
     def test_the_grid_must_be_whole(self):
-        # R63 (B-T04a-04): every judged row x K1-K4, once each, and nothing else, before the checker is run
+        # R63 (B-T04a-04): every judged row x K1-K5 (T-03b, R88: K5 added), once each, and nothing else, before the
+        # checker is run
         def without(label, rule):
             return lambda b: b.update(rows=[r for r in b["rows"] if (r["row"], r["rule"]) != (label, rule)])
         cases = [
             ("a cell missing", without("C3", "K2"),
-             ["the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K4, once each)"]),
+             ["the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K5, once each)"]),
             ("a cell twice", lambda b: b["rows"].append(row("K1", True, "PASS", controller="reference2")),
-             ["the baseline has 2 rows for C2 K1 (its grid is every judged row x K1-K4, once each)"]),
+             ["the baseline has 2 rows for C2 K1 (its grid is every judged row x K1-K5, once each)"]),
             ("a row not judged", lambda b: b["rows"].append(row("K1", True, "PASS", label="C9")),
-             ["the baseline's row C9 K1 is outside its grid (rows_judged x K1-K4)"]),
-            ("a fifth rule", lambda b: b["rows"].append(row("K5", True, "PASS")),
-             ["the baseline's row C2 K5 is outside its grid (rows_judged x K1-K4)"]),
+             ["the baseline's row C9 K1 is outside its grid (rows_judged x K1-K5)"]),
+            ("a sixth rule", lambda b: b["rows"].append(row("K6", True, "PASS")),      # T-03b: K5 is in the grid now
+             ["the baseline's row C2 K6 is outside its grid (rows_judged x K1-K5)"]),
             ("a judged row without its rows", lambda b: b["rows_judged"].append("C4"),
-             ["the baseline has 0 rows for C4 %s (its grid is every judged row x K1-K4, once each)" % k
-              for k in ("K1", "K2", "K3", "K4")]),
+             ["the baseline has 0 rows for C4 %s (its grid is every judged row x K1-K5, once each)" % k
+              for k in ("K1", "K2", "K3", "K4", "K5")]),
             ("rows_judged names a row twice", lambda b: b["rows_judged"].append("C2"),
              ["the baseline's rows_judged is empty or names a row twice"]),
             ("rows_judged empty", lambda b: b.update(rows_judged=[]),
              ["the baseline's rows_judged is empty or names a row twice"] +
-             ["the baseline's row %s %s is outside its grid (rows_judged x K1-K4)" % (l, k)
-              for l in ("C2", "C3") for k in ("K1", "K2", "K3", "K4")]),
+             ["the baseline's row %s %s is outside its grid (rows_judged x K1-K5)" % (l, k)
+              for l in ("C2", "C3") for k in ("K1", "K2", "K3", "K4", "K5")]),
         ]
         for name, edit, want in cases:
             with self.subTest(case=name):
@@ -564,6 +574,205 @@ class Gate(unittest.TestCase):
                          "baseline gate: FAIL (2 finding(s); the owner regenerates the baseline after review)")
 
 
+BASELINE = "tests/baseline/verdicts.json"
+MATRIX = "docs/evidence/T-x/verdicts/lab-1/matrix.json"
+MATRIX_RUN = "docs/evidence/T-x/runs/lab-1/"
+
+
+def matrix_of(base, run="lab-1"):
+    """A checker matrix.json (report.matrix's shape) holding the cells of `base`'s rows."""
+    by = {}
+    for r in base["rows"]:
+        e = by.setdefault(r["row"], {k: r[k] for k in ("row", "controller", "controller_sha256", "scenario", "fault")})
+        e.setdefault("rules", {})[r["rule"]] = {"applies": r["applies"], "verdict": r["verdict"]}
+    return {"format": 1, "run": run, "rows": [by[l] for l in base["rows_judged"]], "not_judged": [],
+            "timing": "in emulation, under these assumptions", "thresholds_sha256": C,
+            "checker_sha256": {"checker/rules.py": sha("# the v1 rules\n")},
+            "evidence": {"serial_log_sha256": sha(TREE_FILES["runs/lab-1/serial.log"]),
+                         "manifest_sha256": sha(TREE_FILES["runs/lab-1/deploy-manifest.txt"]), "run_gate": []}}
+
+
+class Previous(GateCase):
+    """T-03b (R88, R100 Q-M3-5): --previous COMMIT:PATH, a verdict record of an earlier checker version (a baseline, or
+    a checker matrix.json), read from its commit and compared cell by cell, by the gate's own comparison, with what
+    HEAD's checker gives now on that record's run. A rule the record does not have is listed, not compared."""
+
+    def setUp(self):
+        super().setUp()
+        self.v1 = copy.deepcopy(self.base)                    # what checker-v1 gave: K1-K4, its own rules file
+        self.v1["rows"] = [r for r in self.v1["rows"] if r["rule"] != "K5"]
+        self.v1["guarded"]["checker/rules.py"] = sha("# the v1 rules\n")
+        for n in RUN_FILES:                                   # the matrix's run, where the lab keeps runs
+            self.write(MATRIX_RUN + n, TREE_FILES["runs/lab-1/" + n])
+        self.prev = self.previous(self.v1, matrix_of(self.v1))
+        self.spec_b, self.spec_m = self.prev + ":" + BASELINE, self.prev + ":" + MATRIX
+
+    def previous(self, v1, matrix):
+        """Commit the earlier records, then the v2 baseline again on top (it stays HEAD's and the named commit's)."""
+        self.write(MATRIX, matrix if isinstance(matrix, str) else json.dumps(matrix))
+        prev = self.commit_baseline(v1)
+        self.commit = self.commit_baseline(self.base)
+        return prev
+
+    def calls(self):
+        with open(os.path.join(self.stub, "stub-calls.txt")) as f:
+            return f.read().split("\n")[:-1]
+
+    def test_both_kinds_of_record_equal(self):
+        changed = "guarded file checker/rules.py changed since that record (%s, now %s)" % (
+            sha("# the v1 rules\n")[:12], sha("# stub\n")[:12])
+        out = self.assert_gate(0, args=("--previous", self.spec_b, "--previous", self.spec_m))
+        self.assertEqual(out[2:], [
+            "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_b,
+            "baseline gate: previous %s: rule K5 is new (2 cells, not compared)" % self.spec_b,
+            "baseline gate: previous %s: %s" % (self.spec_b, changed),
+            "baseline gate: previous %s: its run is %s" % (self.spec_m, MATRIX_RUN[:-1]),
+            "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_m,
+            "baseline gate: previous %s: rule K5 is new (2 cells, not compared)" % self.spec_m,
+            "baseline gate: previous %s: %s" % (self.spec_m, changed), PASSED])
+        # the checker ran three times, on the snapshot: the baseline's run, then each record's run
+        self.assertEqual(self.calls(), ["runs/lab-1 --rows C2,C3", "runs/lab-1 --rows C2,C3",
+                                        MATRIX_RUN[:-1] + " --rows C2,C3"])
+
+    def test_cells_that_moved(self):
+        for kind, spec in (("baseline", BASELINE), ("matrix", MATRIX)):
+            with self.subTest(record=kind):
+                v1 = copy.deepcopy(self.v1)
+                v1["rows"][1].update(verdict="PASS")            # C2 K2: the record said PASS, the checker says FAIL
+                v1["rows"][7].update(verdict="FAIL")            # C3 K4: the record said FAIL, the checker says PASS
+                prev = self.previous(v1 if kind == "baseline" else self.v1, matrix_of(v1))
+                self.assert_gate(1, "GATE DIFF: previous %s:%s: row C2 reference x f1.scn (none) K2: PASS -> FAIL "
+                                    "(away from PASS)" % (prev, spec),
+                                 "GATE FAIL: previous %s:%s: row C3 buggy-fast x f1.scn (none) K4: FAIL -> PASS "
+                                 "(toward PASS)" % (prev, spec), args=("--previous", "%s:%s" % (prev, spec)))
+                v1["rows"][7].update(verdict="PASS")
+                prev = self.previous(v1 if kind == "baseline" else self.v1, matrix_of(v1))
+                self.assert_gate(3, "baseline gate: DIFFERS (1 difference(s), none toward PASS)",
+                                 args=("--previous", "%s:%s" % (prev, spec)))
+
+    def test_a_cell_gone_or_its_applies_changed(self):
+        v1 = copy.deepcopy(self.v1)
+        for r in v1["rows"][:4]:
+            r.update(scenario="f9.scn")                          # C2's cells, recorded on another fixture
+        v1["rows"][6].update(applies=True, verdict="PASS")      # C3 K3 applied then
+        prev = self.previous(v1, matrix_of(self.v1))
+        spec = prev + ":" + BASELINE
+        self.assert_gate(1, "GATE FAIL: previous %s: row C2 reference x f9.scn (none) K1 is gone or renamed" % spec,
+                         "GATE FAIL: previous %s: row C3 buggy-fast x f1.scn (none) K3: applies was True, now False"
+                         % spec, args=("--previous", spec))
+
+    def test_the_record_is_read_from_its_commit(self):
+        v1 = copy.deepcopy(self.v1)
+        v1["rows"][0].update(verdict="FAIL")
+        self.write(MATRIX, json.dumps(matrix_of(v1)))                 # edited in the working copy only
+        self.assert_gate(0, "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_m,
+                         args=("--previous", self.spec_m))
+
+    def test_a_matrix_is_bound_to_its_run_folder(self):
+        cases = [
+            ("serial.log of another run", dict(matrix_of(self.v1), evidence=dict(
+                matrix_of(self.v1)["evidence"], serial_log_sha256=C)),
+             "%sserial.log does not hash to the record's in HEAD's snapshot (record %s, now %s)" % (
+                 MATRIX_RUN, C[:12], sha(TREE_FILES["runs/lab-1/serial.log"])[:12])),
+            ("no such run", matrix_of(self.v1, run="lab-2"),
+             "no single run folder docs/evidence/*/runs/lab-2 in HEAD's snapshot (0 found)"),
+            ("not a run name", matrix_of(self.v1, run="../lab-1"),
+             "is not a verdict record (a baseline, or a checker matrix.json)"),
+        ]
+        for name, matrix, want in cases:
+            with self.subTest(case=name):
+                prev = self.previous(self.v1, matrix)
+                self.assert_gate(1, "GATE FAIL: previous %s:%s: %s" % (prev, MATRIX, want),
+                                 args=("--previous", prev + ":" + MATRIX))
+                self.assertFalse(self.checker_was_run())
+        for n in RUN_FILES:
+            self.write("docs/evidence/T-y/runs/lab-1/" + n, TREE_FILES["runs/lab-1/" + n])
+        prev = self.previous(self.v1, matrix_of(self.v1))
+        self.assert_gate(1, "GATE FAIL: previous %s:%s: no single run folder docs/evidence/*/runs/lab-1 in HEAD's "
+                            "snapshot (2 found)" % (prev, MATRIX), args=("--previous", prev + ":" + MATRIX))
+
+    def test_the_records_run_files(self):
+        self.write("runs/lab-1/serial.log", "edited\n")                 # the baseline record's run, working copy only
+        spec = self.spec_b
+        rc, out = self.gate("--previous", spec)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GATE FAIL: previous %s: run file serial.log changed or is gone in the working copy (record %s, "
+                      "now %s)" % (spec, sha(TREE_FILES["runs/lab-1/serial.log"])[:12], sha("edited\n")[:12]), out)
+        self.write("runs/lab-1/serial.log", TREE_FILES["runs/lab-1/serial.log"])
+        self.write(MATRIX_RUN + "serial.log", "edited\n")
+        self.assert_gate(1, "GATE FAIL: previous %s: %sserial.log does not hash to the record's in the working copy "
+                            "(record %s, now %s)" % (self.spec_m, MATRIX_RUN, sha(TREE_FILES["runs/lab-1/serial.log"])
+                                                     [:12], sha("edited\n")[:12]), args=("--previous", self.spec_m))
+        self.assertFalse(self.checker_was_run())
+
+    def test_a_records_run_file_changed_while_the_checker_runs(self):
+        self.during_the_run("open(os.path.join(os.environ['ATTACK_TREE'], %r), 'a').write('x\\n')\n"
+                            % (MATRIX_RUN + "serial.log"))
+        rc, out = self.gate("--previous", self.spec_m)
+        self.assertEqual(rc, 1, out)
+        self.assertTrue(any(l.startswith("GATE FAIL: while the checker ran: previous %s: %sserial.log does not hash"
+                                         % (self.spec_m, MATRIX_RUN)) for l in out), out)
+
+    def test_the_checker_gives_no_usable_result_on_the_records_run(self):
+        with open(os.path.join(self.stub, "stub-output-%s.json" % MATRIX_RUN[:-1].replace("/", "_")), "w") as f:
+            f.write("not json")
+        self.assert_gate(1, "GATE FAIL: previous %s: the snapshot's checker gave no usable result for its run"
+                         % self.spec_m, args=("--previous", self.spec_m))
+
+    def test_specs_and_records_that_are_refused(self):
+        first = git(self.tree, "rev-list", "--max-parents=0", "HEAD")
+        cases = [
+            ("no colon", self.prev, "GATE FAIL: --previous takes COMMIT:PATH (a commit hash, and the repository path of a "
+                                    "committed verdict record: %s or a .../matrix.json), not %r" % (BASELINE, self.prev)),
+            ("not a hash", "HEAD:" + BASELINE, None), ("a path outside", self.prev + ":../x/matrix.json", None),
+            ("not a record's path", self.prev + ":docs/notes.txt", None),
+            ("no such file at the commit", self.prev + ":docs/evidence/T-x/verdicts/lab-9/matrix.json",
+             "GATE FAIL: previous %s:docs/evidence/T-x/verdicts/lab-9/matrix.json: commit %s has no such file" % (
+                 self.prev, self.prev[:12])),
+            ("a commit without a baseline", first + ":" + BASELINE,
+             "GATE FAIL: previous %s:%s: commit %s has no such file" % (first, BASELINE, first[:12])),
+        ]
+        for name, spec, want in cases:
+            with self.subTest(case=name):
+                rc, out = self.gate("--previous", spec)
+                self.assertEqual(rc, 1, out)
+                self.assertIn(want or "GATE FAIL: --previous takes COMMIT:PATH (a commit hash, and the repository path "
+                                      "of a committed verdict record: %s or a .../matrix.json), not %r" % (BASELINE, spec),
+                              out)
+                self.assertFalse(self.checker_was_run())
+
+    def test_records_that_are_not_whole(self):
+        def without(rows, label, rule):
+            return [r for r in rows if (r["row"], r["rule"]) != (label, rule)]
+        cases = [
+            ("not JSON", self.v1, "not json", MATRIX, "is not strict JSON"),
+            ("a cell missing", dict(self.v1, rows=without(self.v1["rows"], "C3", "K2")), None, BASELINE,
+             "its grid is not whole: the baseline has 0 rows for C3 K2 (its grid is every judged row x K1-K4, once "
+             "each)"),
+            ("rules that are not K1-Kn", dict(self.v1, rows=[r for r in self.v1["rows"] if r["rule"] != "K2"]), None,
+             BASELINE, "its rules K1 K3 K4 are not K1 to Kn"),
+            ("a verdict word that is not one", dict(self.v1, rows=[dict(r, verdict="MAYBE") if i == 0 else r
+                                                                 for i, r in enumerate(self.v1["rows"])]), None,
+             BASELINE, "is not a verdict record (a baseline, or a checker matrix.json)"),
+        ]
+        for name, v1, matrix, path, want in cases:
+            with self.subTest(case=name):
+                prev = self.previous(v1, matrix if matrix is not None else matrix_of(self.v1))
+                self.assert_gate(1, "GATE FAIL: previous %s:%s: %s" % (prev, path, want),
+                                 args=("--previous", "%s:%s" % (prev, path)))
+                self.assertFalse(self.checker_was_run())
+
+    def test_k5_cells_are_listed_and_never_compared(self):
+        for r in self.base["rows"]:
+            if r["rule"] == "K5":
+                r.update(applies=True, verdict="PASS")
+        self.commit = self.commit_baseline(self.base)
+        self.set_checker(self.base)
+        self.assert_gate(0, "baseline gate: previous %s: 8 of 8 cells equal" % self.spec_b,
+                         "baseline gate: previous %s: rule K5 is new (2 cells, not compared)" % self.spec_b, PASSED,
+                         args=("--previous", self.spec_b))
+
+
 class RealTree(unittest.TestCase):
     """The real checker's `baseline` command and the real gate, on a scratch clone (see the module's docstring)."""
     ROWS = "C1,C2,C3,C4,C5,C6,C7,C8"
@@ -617,10 +826,10 @@ class RealTree(unittest.TestCase):
         git(self.tree, "checkout", "-q", "--", ".")
         self.commit_baseline(self.text)
 
-    def gate(self, commit=None, env=None):
+    def gate(self, commit=None, *extra, env=None):
         p = subprocess.run([sys.executable, "-I", os.path.join(self.outside, "baseline_gate.py"), "--repo", self.tree,
-                            "--baseline-commit", commit or self.commit], capture_output=True, text=True, timeout=900,
-                           env=env)
+                            "--baseline-commit", commit or self.commit, *extra], capture_output=True, text=True,
+                           timeout=900, env=env)
         return p.returncode, [l for l in (p.stdout + p.stderr).split("\n") if l]
 
     def test_the_proposed_baseline(self):
@@ -628,7 +837,7 @@ class RealTree(unittest.TestCase):
         base = json.loads(self.text)
         rel = os.path.relpath(self.folder, self.tree).replace(os.sep, "/")
         self.assertEqual((base["format"], base["card"], base["run"]["path"], base["rows_judged"]),
-                         (1, "T-04a", "runs/" + cl.RUN, self.ROWS.split(",")))
+                         (1, "T-03b", "runs/" + cl.RUN, self.ROWS.split(",")))      # T-03b: checker-v2 made it
         self.assertEqual(rel, "runs/" + cl.RUN)
         self.assertEqual(base["run"]["files"], {n: cl.sha_bytes(t.encode("latin-1")) for n, t in self.files.items()})
         want = ["checker/check.py", "checker/evidence_in.py", "checker/report.py", "checker/rules.py",
@@ -639,7 +848,8 @@ class RealTree(unittest.TestCase):
         for path, digest in base["guarded"].items():
             with open(os.path.join(cl.REPO, path), "rb") as f:            # this working copy's own files
                 self.assertEqual(digest, cl.sha_bytes(f.read()), path)
-        self.assertEqual(len(base["rows"]), 32)
+        self.assertEqual(len(base["rows"]), 40)                  # T-03b (R88): 8 rows x K1-K5
+        self.assertEqual({(r["applies"], r["verdict"]) for r in base["rows"] if r["rule"] == "K5"}, {(False, None)})
         got = {(r["row"], r["rule"]): (r["applies"], r["verdict"]) for r in base["rows"]}
         self.assertEqual(got[("C1", "K1")], (False, None))
         self.assertEqual(got[("C3", "K2")], (True, "FAIL"))
@@ -670,6 +880,41 @@ class RealTree(unittest.TestCase):
         rc, out = self.gate(edited("C3", "K1", "PASS"))
         self.assertEqual(rc, 3, out)
         self.assertIn("GATE DIFF: row C3 buggy-fast x f1.scn (none) K1: PASS -> FAIL (away from PASS)", out)
+
+    def test_previous_records_of_an_earlier_checker(self):
+        # T-03b (R100 Q-M3-5): the owner's step, end to end on a scratch clone: a K1-K4 baseline and a K1-K4 matrix of
+        # the same run, as checker-v1 wrote them, both compared by the real gate with the real checker
+        base = json.loads(self.text)
+        v1 = dict(base, rows=[r for r in base["rows"] if r["rule"] != "K5"])
+        out = os.path.join(self.root, "matrix-out")
+        p = subprocess.run([sys.executable, "-I", os.path.join(self.tree, "checker", "check.py"), "matrix", self.folder,
+                            "--rows", self.ROWS, "--out", out], capture_output=True, text=True, timeout=600)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        with open(os.path.join(out, "matrix.json"), encoding="utf-8") as f:
+            matrix = json.load(f)
+        for r in matrix["rows"]:
+            del r["rules"]["K5"]
+        record = "docs/evidence/T-x/verdicts/%s/matrix.json" % cl.RUN
+        os.makedirs(os.path.dirname(os.path.join(self.tree, record)))
+        with open(os.path.join(self.tree, record), "w", encoding="utf-8") as f:
+            json.dump(matrix, f)
+        shutil.copytree(self.folder, os.path.join(self.tree, "docs", "evidence", "T-x", "runs", cl.RUN))
+        prev = self.commit_baseline(v1)
+        main = self.commit_baseline(self.text)
+        rc, got = self.gate(main, "--previous", prev + ":tests/baseline/verdicts.json", "--previous", prev + ":" + record)
+        self.assertEqual(rc, 0, got)
+        for spec in (prev + ":tests/baseline/verdicts.json", prev + ":" + record):
+            self.assertIn("baseline gate: previous %s: 32 of 32 cells equal" % spec, got)
+            self.assertIn("baseline gate: previous %s: rule K5 is new (8 cells, not compared)" % spec, got)
+        self.assertEqual(got[-1], PASSED)
+        # one cell of the earlier record moved toward PASS: the gate fails
+        v1["rows"] = [dict(r, verdict="FAIL") if (r["row"], r["rule"]) == ("C2", "K1") else r for r in v1["rows"]]
+        prev = self.commit_baseline(v1)
+        main = self.commit_baseline(self.text)
+        rc, got = self.gate(main, "--previous", prev + ":tests/baseline/verdicts.json")
+        self.assertEqual(rc, 1, got)
+        self.assertIn("GATE FAIL: previous %s:tests/baseline/verdicts.json: row C2 reference x f1.scn (none) K1: FAIL -> "
+                      "PASS (toward PASS)" % prev, got)
 
     def test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs(self):
         # Codex finding B-T04a-03: the lab's evidence check runs gcc after the gate's first hashes

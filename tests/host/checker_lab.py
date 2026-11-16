@@ -88,7 +88,7 @@ def runner(label, fixture_path, controller, fault=None, at=None, pgid=1234, pid=
                           bin_sha("simd"), fault or "none", at if at is not None else "none", args),
              "SPAWN simd_pid=9 controller_pid=%d controller_pgid=%d controller_tick=3 cred_uid=1000 cred_gid=1000 "
              "settypeid=ctl euid=1000" % (pgid if pid is None else pid, pgid)]   # R94 #2
-    if fault:
+    if fault in ("F2", "F3"):   # F4 is not armed through /dev/sim/ctl, so its row has no ARM line (as the runner)
         lines.append("ARM fault=%s at_tick=%d pgid=%d result=OK" % (fault, at, pgid))
     lines.append("EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=none killed_by_runner=1 "
                  "group_gone=1 timeout=0")
@@ -112,6 +112,70 @@ def one_row(label, fixture_path, cmd_at, extra=None, controller="reference", fau
 
 def parse(text):
     return evidence.parse(text, test_owner=evidence.LAB_TEST)
+
+
+# --- F4 rows (T-03b, checker-v2's K5): the motor opened at a chosen tick, as simd records it ------------------------
+
+CTL = "1000 1000 default__ctl"          # simd's witness of the controller (R96 #1): uid, gid, type
+SECOND = "default__unapproved"         # the second process's type (R85)
+EPERM = 1                              # the errno sim_rule_denied records for a policy refusal (Linux and QNX: 1)
+
+
+def script_section(label, fixture_path, ops, cmd_at):
+    """A live simd.<label> section printed by the real core in script mode, with no motor open before tick 0 (unlike
+    test_a6_lab.section): ops maps a tick to sim_host operations ("open_as <uid> <gid> <type>", "close",
+    "denied <pid> <type> <errno> <writer_held>"), run at the start of that tick; cmd_at(k) is the velocity commanded
+    during tick k (None: no command)."""
+    mod = lab()
+    with open(fixture_path, encoding="ascii") as f:
+        sc = mod.sim_model.parse_scenario(f.read())
+    script, seq = [], 0
+    for k in range(sc["ticks_total"]):
+        script += ops.get(k, [])
+        v = cmd_at(k)
+        if v is not None:
+            seq += 1
+            script.append("cmd %d %d" % (seq, v))
+        script.append("tick")
+    script.append("trace")
+    out = mod.subprocess.run([mod.SIM_HOST, "script", fixture_path, mod.write("".join(o + "\n" for o in script))],
+                             capture_output=True, text=True, timeout=120).stdout.splitlines()
+    keys = mod.subprocess.run([mod.SIM_HOST, "scenario", fixture_path], capture_output=True,
+                              text=True).stdout[3:].strip()
+    first = next(i for i, l in enumerate(out) if l.startswith(("TRACE ", "STALL ")))
+    body = "\n".join(out[first:]).replace("simd.script", "simd." + label)
+    with open(fixture_path, "rb") as f:
+        sha = sha_bytes(f.read())
+    return "=== CRASHLAB BEGIN simd.%s\nSCENARIO sha256=%s file=%s %s mode=live\n%s\n" % (
+        label, sha, os.path.basename(fixture_path), keys, body)
+
+
+def f4_ops(free=range(3, 13), held=range(41, 52), opened=14, second_opens=(), opener=CTL, pid_free=1777,
+           pid_held=1778, free_says=0, held_says=1, result=EPERM):
+    """The F4 row of the enforcing run (lab-20261115T211523Z, C9) by default: one refused open of the second process at
+    each tick of `free` (no writer held) and of `held` (the controller holding the motor from tick `opened`);
+    `second_opens` are ticks at which the second process is given the motor and closes it again (mutant m22's shape).
+    free_says / held_says are the writer_held values the DENIED lines print (the core prints what it is given)."""
+    ops = {}
+    for k in free:
+        ops.setdefault(k, []).append("denied %d %s %d %d" % (pid_free, SECOND, result, free_says))
+    for k in second_opens:
+        ops.setdefault(k, []).extend(["open_as 1000 1000 %s" % SECOND, "close"])
+    if opened is not None:
+        ops.setdefault(opened, []).append("open_as " + opener)
+    for k in held:
+        ops.setdefault(k, []).append("denied %d %s %d %d" % (pid_held, SECOND, result, held_says))
+    return ops
+
+
+def f4_row(label, fixture_path, ops, cmd_at, fault="F4", at=40, pgid=1234, runner_edits=()):
+    """(serial log text, manifest text) of one F4 row: its runner section (RUN fault=F4, no ARM) and its section."""
+    head = runner(label, fixture_path, "reference", fault, at, pgid)
+    for old, new in runner_edits:
+        assert head.count(old) == 1, old
+        head = head.replace(old, new)
+    text = head + script_section(label, fixture_path, ops, cmd_at) + "=== CRASHLAB DONE rc=0\n"
+    return text, manifest([fixture_path])
 
 
 # --- a whole run folder that the lab's own evidence check accepts (for the run gate) ---------------------------------

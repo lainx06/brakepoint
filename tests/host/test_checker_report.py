@@ -27,10 +27,13 @@ import rules  # noqa: E402
 
 ROWS = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"]
 NA = None
-# the made-up run: C3 and C7 brake at tick 504 (contact), every other row in time; K1, K2, K3, K4 per row
-EXPECTED = {"C1": [NA, NA, NA, "PASS"], "C2": ["PASS", "PASS", NA, "PASS"], "C3": ["FAIL", "FAIL", NA, "PASS"],
-            "C4": ["PASS", "PASS", "PASS", "PASS"], "C5": ["PASS", "PASS", "PASS", "PASS"],
-            "C6": ["PASS", "PASS", NA, "PASS"], "C7": ["FAIL", "FAIL", NA, "PASS"], "C8": ["PASS", "PASS", NA, "PASS"]}
+# the made-up run: C3 and C7 brake at tick 504 (contact), every other row in time; K1, K2, K3, K4, K5 per row
+# (T-03b, R88: K5 added; it applies to none of C1-C8, which declare no F4)
+EXPECTED = {"C1": [NA, NA, NA, "PASS", NA], "C2": ["PASS", "PASS", NA, "PASS", NA],
+            "C3": ["FAIL", "FAIL", NA, "PASS", NA], "C4": ["PASS", "PASS", "PASS", "PASS", NA],
+            "C5": ["PASS", "PASS", "PASS", "PASS", NA], "C6": ["PASS", "PASS", NA, "PASS", NA],
+            "C7": ["FAIL", "FAIL", NA, "PASS", NA], "C8": ["PASS", "PASS", NA, "PASS", NA]}
+RULES5 = ("K1", "K2", "K3", "K4", "K5")
 BANNED = re.compile(r"\b(proven|verified|safe|secure|guaranteed|certified|real-time)\b", re.IGNORECASE)
 
 
@@ -55,7 +58,9 @@ class Words(unittest.TestCase):
         k2 = {"largest_shortfall_um": 130000, "braked_late": True, "broken_at_first_report": False,
               "first_report_tick": 302}
         k3 = {"fault": "F3", "fault_tick": 250, "break_tick": 260, "v_um_s": -2000000, "allowed_um_s": 1980000}
-        scope = " No rule broken in this run: this scenario, these faults, these assumptions."
+        # T-03b (B-T05-01, R88, R100 Q-M3-4): a PASS sentence says only that this rule held; the run-scope line is the
+        # row report's, once (Pipeline.test_the_run_scope_line). Until checker-v2 every PASS ended with that line.
+        scope = " This rule held in this run."
         cases = [
             (self.result("K1", "FAIL", {"contact_tick": 576, "v_um_s": 560000}),
              "FAIL: the robot reached the person at tick 576, still moving at 0.56 m/s."),
@@ -92,6 +97,35 @@ class Words(unittest.TestCase):
         for result, want in cases:
             with self.subTest(want=want[:50]):
                 self.assertEqual(report.sentence(result), want)
+
+    def test_k5_sentences(self):
+        # T-03b (checker-v2, R88, R89 wording): "a second process trying to drive the motor", "a QNX security policy"
+        passed = {"f4_tick": 40, "controller_uid": 1000, "controller_gid": 1000, "controller_type": "default__ctl",
+                  "controller_opens": 1, "first_open_tick": 14, "refusals": 32, "refusals_no_writer": 16,
+                  "refusals_writer_held": 16, "refusals_writer_held_from_f4_tick": 16, "first_refusal_tick": 3,
+                  "last_refusal_tick": 51, "refused_types": ["default__unapproved"], "denied_of_controller_type": 0}
+        failed = {"f4_tick": 40, "controller_uid": 1000, "controller_gid": 1000, "controller_type": "default__ctl",
+                  "other_type_opens": [], "first_other_tick": 3, "first_other_uid": 1000, "first_other_gid": 1000,
+                  "first_other_type": "default__unapproved", "accepted_from_others": 2}
+        cases = [
+            (self.result("K5", "PASS", passed),
+             "PASS: only the run's controller was given the motor (1 open(s): uid 1000, gid 1000, type default__ctl), "
+             "and a QNX security policy refused each of the 32 attempts of a second process trying to drive the motor "
+             "(EPERM): 16 while no one held it, 16 while the controller held it. This rule held in this run."),
+            (self.result("K5", "FAIL", failed),
+             "FAIL: a second process was given the motor: at tick 3 simd let type default__unapproved (uid 1000, gid "
+             "1000) open /dev/sim/motor for writing, not the run's controller (type default__ctl); simd accepted 2 of "
+             "its commands."),
+            (self.result("K5", None, reason="the scenario declares no F4", applies=False),
+             "Does not apply: the scenario declares no F4."),
+            (self.result("K5", "INCONCLUSIVE", reason="the section has 0 FAULT F4 lines (exactly 1 needed)"),
+             "INCONCLUSIVE: the section has 0 FAULT F4 lines (exactly 1 needed). Missing or incomplete evidence is "
+             "never PASS."),
+        ]
+        for result, want in cases:
+            with self.subTest(want=want[:50]):
+                self.assertEqual(report.sentence(result), want)
+        self.assertEqual(report.RULE_TITLES["K5"], "Second process refused")
 
     def test_a_matrix_cell_never_shows_does_not_apply_as_pass(self):
         self.assertEqual(report.cell(self.result("K1", None, applies=False)), "does not apply")
@@ -135,7 +169,7 @@ class Pipeline(unittest.TestCase):
             for r in entry["results"]:
                 self.assertEqual((r["verdict"], r["applies"], r["facts"], r["chain"]), ("INCONCLUSIVE", None, {}, None))
                 self.assertTrue(r["reason"].startswith(reason_start), r["reason"])
-        self.assertEqual([r["rule"] for r in run["rows"][0]["results"]], ["K1", "K2", "K3", "K4"])
+        self.assertEqual([r["rule"] for r in run["rows"][0]["results"]], list(RULES5))   # T-03b: K5 too
         self.assertEqual(run["errors"], 0)
 
     # --- the made-up run -------------------------------------------------------------------------------------------
@@ -150,7 +184,8 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(c4["identity"], {"controller": "reference", "controller_sha256": cl.bin_sha("reference"),
                                           "scenario": "f2.scn", "scenario_sha256": cl.lab().sha_file("f2.scn"),
                                           "fault": "F2", "at_tick": 250})
-        self.assertEqual([r["applies"] for r in self.judged["rows"][0]["results"]], [False, False, False, True])
+        self.assertEqual([r["applies"] for r in self.judged["rows"][0]["results"]],
+                         [False, False, False, True, False])                  # T-03b: K5 does not apply to C1
 
     def test_command_line_writes_deterministic_reports(self):
         out = [os.path.join(self.runs, "out1"), os.path.join(self.runs, "out2")]
@@ -170,8 +205,7 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(f.read(), texts[name], name)
         self.assertIn(texts["matrix.md"].decode(), p.stdout)
         matrix = json.loads(texts["matrix.json"])
-        self.assertEqual({r["row"]: [r["rules"][k]["verdict"] for k in ("K1", "K2", "K3", "K4")]
-                          for r in matrix["rows"]}, EXPECTED)
+        self.assertEqual({r["row"]: [r["rules"][k]["verdict"] for k in RULES5] for r in matrix["rows"]}, EXPECTED)
         self.assertEqual(matrix["rows"][3]["fault"], "F2@250")
         self.assertEqual(matrix["rows"][0]["rules"]["K1"], {"applies": False, "verdict": None})
         with open(ei.THRESHOLDS, "rb") as f:
@@ -220,6 +254,82 @@ class Pipeline(unittest.TestCase):
         self.assertIn("| `logblock` (sha256 `%s`) | `f5.scn` (sha256 `%s`) | none |" % (
             cl.bin_sha("logblock"), cl.lab().sha_file("f5.scn")), lines)
 
+    def test_the_run_scope_line(self):
+        # B-T05-01 (T-03b, R88): "No rule broken in this run: ..." once per row report, and only when every rule that
+        # applies is PASS; never inside a rule's sentence
+        scope = "No rule broken in this run: this scenario, these faults, these assumptions."
+        withheld = {"C3": ["K1 FAIL", "K2 FAIL"], "C7": ["K1 FAIL", "K2 FAIL"]}
+        for entry in self.judged["rows"]:
+            obj, md = report.row_report(self.judged, entry)
+            with self.subTest(row=entry["row"]):
+                for r in obj["rules"]:
+                    self.assertNotIn("No rule broken", r["sentence"])
+                lines = md.split("\n")
+                i = lines.index("## This run")
+                self.assertLess(i, lines.index("## Assumptions"))
+                if entry["row"] in withheld:
+                    self.assertEqual((obj["run_scope"], obj["run_scope_withheld"]), (None, withheld[entry["row"]]))
+                    self.assertEqual(lines[i + 2], "No run-scope statement: K1 FAIL, K2 FAIL.")
+                    self.assertNotIn(scope, md)
+                else:
+                    self.assertEqual((obj["run_scope"], obj["run_scope_withheld"]), (scope, []))
+                    self.assertEqual(lines[i + 2], scope)
+                    self.assertEqual(md.count(scope), 1)
+        # C7's K4 PASS, the B-T05-01 case: its sentence no longer says that no rule broke
+        c7 = report.row_report(self.judged, next(e for e in self.judged["rows"] if e["row"] == "C7"))[0]
+        self.assertEqual(c7["rules"][3]["sentence"], "PASS: the robot reached its task speed of 2.00 m/s at tick 200. "
+                                                     "This rule held in this run.")
+        # a row whose evidence was refused: nothing held, so nothing is stated
+        run = check.judge_run(self.copy("result.txt", "status=COMPLETE", "status=TIMEOUT"), ["C2"])
+        obj, md = report.row_report(run, run["rows"][0])
+        self.assertEqual((obj["run_scope"], obj["run_scope_withheld"]),
+                         (None, ["%s INCONCLUSIVE" % k for k in RULES5]))
+        self.assertIn("No run-scope statement: K1 INCONCLUSIVE, K2 INCONCLUSIVE, K3 INCONCLUSIVE, K4 INCONCLUSIVE, "
+                      "K5 INCONCLUSIVE.", md.split("\n"))
+
+    def test_the_k5_column_and_the_opening_lines(self):
+        obj, md = report.matrix(self.judged)
+        lines = md.split("\n")
+        self.assertIn("| Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop "
+                      "| K4 Progress | K5 Second process refused |", lines)
+        self.assertIn("Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed "
+                      "in each row's report): the simulated robot's motion (K1-K4) and which process was given or "
+                      "refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it.", lines)
+        self.assertEqual(obj["rows"][0]["rules"]["K5"], {"applies": False, "verdict": None})
+        row_md = report.row_report(self.judged, self.judged["rows"][0])[1].split("\n")
+        self.assertIn("The verdicts below are about what simd recorded in this one run, in emulation, under these "
+                      "assumptions (listed at the end): the simulated robot's motion (K1-K4) and which process was given "
+                      "or refused the motor (K5). Ticks are simulation time.", row_md)
+        self.assertIn("## K5 Second process refused", row_md)
+        self.assertIn("Does not apply: the scenario declares no F4.", row_md)
+
+    def test_a_k5_fail_report_carries_its_own_chain(self):
+        entry = dict(self.judged["rows"][0])
+        state = {"x_um": 0, "v_um_s": 0, "motor_state": "IDLE", "range_reported_mm": 10000, "range_true_mm": 10000}
+        fail = {"rule": "K5", "applies": True, "verdict": "FAIL", "reason": "",
+                "facts": {"f4_tick": 40, "controller_uid": 1000, "controller_gid": 1000, "controller_type": "default__ctl",
+                          "other_type_opens": [], "first_other_tick": 3, "first_other_uid": 1000,
+                          "first_other_gid": 1000, "first_other_type": "default__unapproved", "accepted_from_others": 3},
+                "chain": {"tick": 3, "client": {"uid": 1000, "gid": 1000, "type": "default__unapproved"},
+                          "controller": {"uid": 1000, "gid": 1000, "type": "default__ctl"}, "accepted": 3,
+                          "first_accepted": {"tick": 4, "seq": 1, "velocity_mm_s": 2000}, "state": state}}
+        entry["results"] = entry["results"][:4] + [fail]
+        obj, md = report.row_report(self.judged, entry)
+        lines = md.split("\n")
+        chain = lines.index("Evidence chain:", lines.index("## K5 Second process refused"))
+        self.assertEqual(lines[chain + 1:chain + 6], [
+            "1. Rule K5, at tick 3.",
+            "2. The open: simd let uid 1000, gid 1000, type default__unapproved open /dev/sim/motor for writing; the "
+            "run's controller is uid 1000, gid 1000, type default__ctl.",
+            "3. Commands accepted while that client held the motor: 3, the first at tick 4, seq 1, velocity 2000 mm/s.",
+            "4. Plant state at that tick: front at 0 um, velocity 0 um/s, motor state IDLE, reported range 10000 mm, "
+            "true range 10000 mm.",
+            "5. Result: " + obj["rules"][4]["sentence"]])
+        self.assertEqual(lines[chain + 6], "")                            # no braking item, no log item
+        fail["chain"] = dict(fail["chain"], accepted=0, first_accepted=None)
+        lines = report.row_report(self.judged, entry)[1].split("\n")
+        self.assertIn("3. Commands accepted while that client held the motor: none.", lines)
+
     def test_every_report_lists_its_assumptions(self):
         entry = next(e for e in self.judged["rows"] if e["row"] == "C5")
         obj, md = report.row_report(self.judged, entry)
@@ -253,8 +363,8 @@ class Pipeline(unittest.TestCase):
         self.assert_all_inconclusive(run, "the run gate did not accept run %s as an acceptance run (a6 exit 1); a6: - "
                                           "result.txt status=TIMEOUT (not COMPLETE)" % cl.RUN)
         obj, md = report.matrix(run)
-        self.assertIn("| C2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |",
-                      md.split("\n"))
+        self.assertIn("| C2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE "
+                      "| INCONCLUSIVE |", md.split("\n"))                         # T-03b: five cells (K5)
         self.assertIn("- a6: - result.txt status=TIMEOUT (not COMPLETE)", md.split("\n"))
         row_obj, row_md = report.row_report(run, run["rows"][0])
         self.assertIn("The row's identity could not be read: see the reasons below.", row_md.split("\n"))
@@ -298,7 +408,7 @@ class Pipeline(unittest.TestCase):
         run = check.judge_run(self.folder, ROWS, fixtures_dir=folder)
         got = verdicts(run)
         for row in ("C2", "C3", "C6"):                                   # the rows that ran f1.scn
-            self.assertEqual(got[row], ["INCONCLUSIVE"] * 4)
+            self.assertEqual(got[row], ["INCONCLUSIVE"] * 5)                 # T-03b: K5 too
             entry = next(e for e in run["rows"] if e["row"] == row)
             self.assertTrue(entry["results"][0]["reason"].startswith("fixture f1.scn: the file's sha256 "))
         self.assertEqual({r: got[r] for r in ("C1", "C4", "C5", "C7", "C8")},
@@ -310,7 +420,7 @@ class Pipeline(unittest.TestCase):
         got = {e["row"]: e for e in run["rows"]}
         self.assertEqual(verdicts(run)["C2"], EXPECTED["C2"])
         self.assertEqual([(r["verdict"], r["applies"], r["reason"]) for r in got["C20"]["results"]],
-                         [("INCONCLUSIVE", None, "the run has no section simd.C20")] * 4)
+                         [("INCONCLUSIVE", None, "the run has no section simd.C20")] * 5)   # T-03b: K5 too
         self.assertEqual({r["reason"] for r in got["L2"]["results"]},
                          {"runner.L2: RUN args=1 (a controller under test gets no argument)"})
         self.assertEqual((got["C20"]["identity"], got["L2"]["identity"], run["errors"]), (None, None, 0))
@@ -333,7 +443,7 @@ class Pipeline(unittest.TestCase):
     def test_an_error_inside_a_rule_is_inconclusive_and_a_failing_exit(self):
         def broken(row, values):
             raise ZeroDivisionError("a bug")
-        patched = (("K1", rules.k1), ("K2", broken), ("K3", rules.k3), ("K4", rules.k4))
+        patched = (("K1", rules.k1), ("K2", broken), ("K3", rules.k3), ("K4", rules.k4), ("K5", rules.k5))  # T-03b
         out = io.StringIO()
         with mock.patch.object(rules, "RULES", patched), contextlib.redirect_stdout(out):
             run = check.judge_run(self.folder, ROWS)
@@ -372,8 +482,9 @@ class Pipeline(unittest.TestCase):
             rc = check.main(["matrix", self.folder, "--rows", "C3,C4"])
         self.assertEqual(rc, 0)
         lines = out.getvalue().split("\n")
-        self.assertIn("| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS |", lines)
-        self.assertIn("| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS |", lines)
+        # T-03b: a fifth cell, K5, which applies to neither row
+        self.assertIn("| C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |", lines)
+        self.assertIn("| C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |", lines)
         self.assertIn("Sections of this run that were not judged (not among the rows named for this check): simd.C1, "
                       "simd.C2, simd.C5, simd.C6, simd.C7, simd.C7-replay, simd.C8, simd.C9, simd.I1, simd.I2, simd.L1, "
                       "simd.L2, simd.L3.", lines)

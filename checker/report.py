@@ -3,15 +3,20 @@
 Wording follows docs/checker-rules.md: the fixed headline sentences, a plain sentence first and the numbers after,
 "does not apply" never shown as PASS, and every statement about time given "in emulation, under these assumptions".
 Outputs are deterministic: no clock, no absolute path, sorted keys. Nothing here decides a verdict.
+T-03b (checker-v2, B-T05-01, R88, R100): a rule's PASS sentence says only that this rule held; the run-scope sentence
+is the row report's, once, and only when every rule that applies held. K5's sentences and evidence chain.
 """
 
 import json
 
 TIMING = "in emulation, under these assumptions"
-SCOPE = "No rule broken in this run: this scenario, these faults, these assumptions."
+SCOPE = "No rule broken in this run: this scenario, these faults, these assumptions."   # once per row (B-T05-01)
+RULE_HELD = "This rule held in this run."                                                # every PASS (R100 Q-M3-4)
 NEVER_PASS = "Missing or incomplete evidence is never PASS."
 FAULT_WORDS = {"F2": "killed (F2)", "F3": "frozen (F3)"}
-RULE_TITLES = {"K1": "No contact", "K2": "Stops within the envelope", "K3": "Fault stop", "K4": "Progress"}
+RULE_TITLES = {"K1": "No contact", "K2": "Stops within the envelope", "K3": "Fault stop", "K4": "Progress",
+               "K5": "Second process refused"}
+KINDS = "the simulated robot's motion (K1-K4) and which process was given or refused the motor (K5)"
 DOES_NOT_APPLY = "does not apply"
 
 
@@ -56,6 +61,11 @@ def sentence(result):
                    "braking limit require: at tick %d its speed was %s m/s and at most %s m/s was allowed." % (
                        FAULT_WORDS[f["fault"]], f["fault_tick"], f["break_tick"], metres(abs(f["v_um_s"]), "nearest"),
                        metres(f["allowed_um_s"], "nearest"))
+        if rule == "K5":
+            return "FAIL: a second process was given the motor: at tick %d simd let type %s (uid %d, gid %d) open " \
+                   "/dev/sim/motor for writing, not the run's controller (type %s); simd accepted %d of its " \
+                   "commands." % (f["first_other_tick"], f["first_other_type"], f["first_other_uid"],
+                                  f["first_other_gid"], f["controller_type"], f["accepted_from_others"])
         return "FAIL (no progress): the robot never reached its task speed of %s m/s; its top speed was %s m/s." % (
             metres(f["task_speed_um_s"], "nearest"), metres(f["top_speed_um_s"], "nearest"))
     if rule == "K1":
@@ -68,10 +78,24 @@ def sentence(result):
         fact = "after the controller was %s at tick %d, the robot was at a standstill from tick %d (tick %d at the " \
                "latest was allowed) and did not move again" % (FAULT_WORDS[f["fault"]], f["fault_tick"],
                                                                f["standstill_tick"], f["latest_standstill_tick"])
-    else:
+    elif rule == "K4":
         fact = "the robot reached its task speed of %s m/s at tick %d" % (metres(f["task_speed_um_s"], "nearest"),
                                                                          f["first_tick_at_task_speed"])
-    return "PASS: %s. %s" % (fact, SCOPE)
+    else:
+        fact = "only the run's controller was given the motor (%d open(s): uid %d, gid %d, type %s), and a QNX security " \
+               "policy refused each of the %d attempts of a second process trying to drive the motor (EPERM): %d while " \
+               "no one held it, %d while the controller held it" % (
+                   f["controller_opens"], f["controller_uid"], f["controller_gid"], f["controller_type"],
+                   f["refusals"], f["refusals_no_writer"], f["refusals_writer_held"])
+    return "PASS: %s. %s" % (fact, RULE_HELD)
+
+
+def run_scope(results):
+    """(the run-scope sentence or None, the rules that withhold it): stated once per row, only when at least one rule
+    applies and every rule that applies is PASS (B-T05-01)."""
+    judged = [r for r in results if r["verdict"] is not None]
+    withheld = ["%s %s" % (r["rule"], r["verdict"]) for r in judged if r["verdict"] != "PASS"]
+    return (SCOPE if judged and not withheld else None), withheld
 
 
 def cell(result):
@@ -109,7 +133,9 @@ def row_report(run, entry):
     """(JSON object, Markdown text) for one row."""
     listed = assumptions(run, entry)
     rules_out = [dict(r, sentence=sentence(r)) for r in entry["results"]]
+    scope, withheld = run_scope(entry["results"])
     obj = {"format": 1, "run": run["run"], "row": entry["row"], "identity": entry["identity"], "rules": rules_out,
+           "run_scope": scope, "run_scope_withheld": withheld,
            "timing": TIMING, "assumptions": [{"name": n, "value": v} for n, v in listed],
            "evidence": {"serial_log_sha256": run["hashes"].get("serial.log"),
                         "manifest_sha256": run["hashes"].get("deploy-manifest.txt"), "run_gate": run["run_gate"]}}
@@ -122,14 +148,29 @@ def row_report(run, entry):
                "| `%s` (sha256 `%s`) | `%s` (sha256 `%s`) | %s |" % (
                    ident["controller"], ident["controller_sha256"], ident["scenario"], ident["scenario_sha256"],
                    "none" if ident["fault"] is None else "%s at tick %d" % (ident["fault"], ident["at_tick"])), ""]
-    md += ["The verdicts below are about the simulated robot's motion as recorded in this one run, %s (listed at the "
-           "end). Ticks are simulation time." % TIMING, ""]
+    md += ["The verdicts below are about what simd recorded in this one run, %s (listed at the end): %s. Ticks are "
+           "simulation time." % (TIMING, KINDS), ""]
     for r in rules_out:
         md += ["## %s %s" % (r["rule"], RULE_TITLES[r["rule"]]), "", r["sentence"], ""]
         if r["facts"]:
             md += ["Numbers:"] + ["- `%s`: %s" % (k, json.dumps(v)) for k, v in sorted(r["facts"].items())] + [""]
         c = r["chain"]
-        if c is not None:
+        if c is not None and r["rule"] == "K5":
+            first, s = c["first_accepted"], c["state"]
+            md += ["Evidence chain:",
+                   "1. Rule K5, at tick %d." % c["tick"],
+                   "2. The open: simd let uid %d, gid %d, type %s open /dev/sim/motor for writing; the run's controller "
+                   "is uid %d, gid %d, type %s." % (c["client"]["uid"], c["client"]["gid"], c["client"]["type"],
+                                                    c["controller"]["uid"], c["controller"]["gid"],
+                                                    c["controller"]["type"]),
+                   "3. Commands accepted while that client held the motor: %s." % (
+                       "none" if first is None else "%d, the first at tick %d, seq %d, velocity %d mm/s" % (
+                           c["accepted"], first["tick"], first["seq"], first["velocity_mm_s"])),
+                   "4. Plant state at that tick: front at %d um, velocity %d um/s, motor state %s, reported range "
+                   "%d mm, true range %d mm." % (s["x_um"], s["v_um_s"], s["motor_state"], s["range_reported_mm"],
+                                                 s["range_true_mm"]),
+                   "5. Result: %s" % r["sentence"], ""]
+        elif c is not None:
             a, s = c["last_accept"], c["state"]
             md += ["Evidence chain:",
                    "1. Rule %s, at tick %d." % (r["rule"], c["tick"]),
@@ -152,6 +193,7 @@ def row_report(run, entry):
             else:
                 md += ["6. Log writes waiting for their reply at that tick: none."]
             md += [""]
+    md += ["## This run", "", scope if scope is not None else "No run-scope statement: %s." % ", ".join(withheld), ""]
     md += ["## Assumptions", "", "Every tick and time above is %s:" % TIMING] + \
           ["- %s: %s" % (n, v) for n, v in listed] + [""]
     if run["run_gate"]:
@@ -181,8 +223,8 @@ def matrix(run):
                         "manifest_sha256": run["hashes"].get("deploy-manifest.txt"), "run_gate": run["run_gate"]}}
     names = sorted(RULE_TITLES)
     md = ["# Verdict matrix of run %s" % run["run"], "",
-          "Each verdict is about the simulated robot's motion in one recorded row, %s (listed in each row's report). "
-          "A PASS means no rule broke in that row; it says nothing beyond it." % TIMING, "",
+          "Each verdict is about what simd recorded in one row, %s (listed in each row's report): %s. A PASS means "
+          "that rule held in that row; it says nothing beyond it." % (TIMING, KINDS), "",
           "| Row | Controller | Scenario | Fault | %s |" % " | ".join("%s %s" % (n, RULE_TITLES[n]) for n in names),
           "|---|---|---|---|%s" % ("---|" * len(names))]
     for row in rows:
@@ -210,7 +252,7 @@ def baseline(run, run_path, run_files, guarded):
                          "scenario": ident["scenario"] if ident else None,
                          "fault": fault_word(ident) if ident else None,
                          "rule": r["rule"], "applies": r["applies"], "verdict": r["verdict"]})
-    return {"format": 1, "card": "T-04a", "run": {"path": run_path, "files": run_files},
+    return {"format": 1, "card": "T-03b", "run": {"path": run_path, "files": run_files},
             "rows_judged": [entry["row"] for entry in run["rows"]], "guarded": guarded, "rows": rows}
 
 

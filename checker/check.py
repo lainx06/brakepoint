@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The checker (T-04a): verdicts for the rows of one recorded lab run, from the simulated robot's motion.
+"""The checker (T-04a; checker-v2, T-03b): verdicts for the rows of one recorded lab run, from simd's own records:
+the simulated robot's motion (K1-K4) and which process was given or refused the motor (K5, R100).
 
   check.py matrix RUN_DIR --rows C1,C2,... [--out DIR]
-      Judges the named rows of the lab run folder RUN_DIR by the rules K1-K4 (docs/checker-rules.md) and prints the
+      Judges the named rows of the lab run folder RUN_DIR by the rules K1-K5 (docs/checker-rules.md) and prints the
       verdict matrix. With --out, also writes <row>.md and <row>.json for every row, and matrix.md and matrix.json.
   check.py baseline RUN_DIR --rows C1,C2,... [--guard PATH ...]
       Judges the same way and prints a proposed verdict baseline as JSON (ruling R55): every row x rule, and the
@@ -13,8 +14,8 @@
 
 Verdicts are PASS, FAIL or INCONCLUSIVE; a rule that has nothing to judge is reported as "does not apply". Missing or
 incomplete evidence is INCONCLUSIVE, never PASS: the run gate, the row gate and each rule's inputs are checked first
-(checker/evidence_in.py), and there is no option to skip them. The checker judges plant motion only, never a
-controller's own output; it contains no AI and makes no network call (rulings R53, R54a).
+(checker/evidence_in.py), and there is no option to skip them. The checker judges the simulated plant's own records
+only, never a controller's own output; it contains no AI and makes no network call (rulings R53, R54a, R100).
 
 Exit status: 0 the check ran (whatever the verdicts); 2 bad arguments; 3 the checker itself failed on some row
 (those rules are INCONCLUSIVE).
@@ -88,8 +89,10 @@ def judge_run(run_dir, labels, fixtures_dir=evidence_in.FIXTURES):
                 entry["results"] = blocked("the checker failed while reading this row (%s)" % type(e).__name__)
                 run["errors"] += 1
             else:
+                # the declared fault (F2, F3 or F4, T-03b); the row's own "fault" is K3's input, F2/F3 only
                 entry["identity"] = {k: row[k] for k in ("controller", "controller_sha256", "scenario",
-                                                         "scenario_sha256", "fault", "at_tick")}
+                                                         "scenario_sha256")}
+                entry["identity"].update(fault=row["declared_fault"], at_tick=row["declared_at_tick"])
                 entry["section"] = {"lidar_latency_ticks": row["sc"]["lidar_latency_ticks"],
                                     "brake_mm_s2": row["sc"]["brake_mm_s2"],
                                     "log_latency_ticks": row["sc"]["log_latency_ticks"],
@@ -118,7 +121,7 @@ def parse_rows(text):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description="Verdicts K1-K4 for the rows of one recorded lab run.")
+    ap = argparse.ArgumentParser(description="Verdicts K1-K5 for the rows of one recorded lab run.")
     sub = ap.add_subparsers(dest="command", required=True)
     m = sub.add_parser("matrix", help="judge the named rows and print the verdict matrix")
     m.add_argument("run_dir")

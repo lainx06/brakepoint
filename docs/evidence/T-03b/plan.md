@@ -722,3 +722,29 @@ the approved `docs/checker-rules.md` and of the unchanged `checker/thresholds.js
   by the gate.
 - **Q-M3-6** May I try the owner's steps in a throwaway clone outside the repository (that clone's own
   `tests/baseline/` written and deleted)? If not, the owner's step is their first run.
+
+## Lead ruling R100 (recorded verbatim; the Milestone 3 addendum accepted)
+> Plan addendum accepted. Lead rulings R100, record verbatim in plan.md:
+> Q-M3-1: accepted. simd is the plant; its records of who was given or refused the motor are plant records. Apply this
+>   exact replacement to docs/CONTEXT.md §4, replacing "- The checker judges plant motion only. Missing evidence →
+>   INCONCLUSIVE.":
+>   "- The checker judges the simulated plant's own records only: the robot's motion, and (from checker-v2, R100) the
+>   plant devices' records of which process was given or refused the motor. Never a controller's own claims. Missing
+>   evidence → INCONCLUSIVE."
+>   and change the version line to "Version 3, 2026-11-14 (R79; §4 checker-scope line amended 2026-11-16, R100)".
+>   Do not edit CLAUDE.md (owner-only); list the matching line for the owner in the stop report.
+> Q-M3-2: both windows required; amend the card's K5 wording to match.
+> Q-M3-3: a same-type, wrong-uid/gid writer is INCONCLUSIVE (isolation failure, caught by the lab gate); FAIL only on
+>   evidence that a client of a different type was given the motor.
+> Q-M3-4: keep "This rule held in this run."
+> Q-M3-5: enforcing-run baseline (55 cells) plus --previous showing the T-03a 32 and T-05 8 unchanged. The gate's
+>   guarded-file failure is resolved only by the owner's re-approval; never edit tests/baseline/.
+> Q-M3-6: yes, once, in a throwaway clone under /tmp; nothing copied back, no push, delete the clone, record the output.
+> The expected-verdict table stays UNVERIFIED. The report states that on a full run the lab gate catches a second motor
+> writer first, so K5 is a second, separate check whose FAIL path is tested on the recorded m22 and R97 runs.
+> Now build Milestone 3: tests first (red on the checker-v1 tag, then green), K5, the PASS-sentence split, --previous,
+> the K1-K4 byte-identity test, mutants. Stop when ready for the owner's baseline step, with the exact owner commands
+> and the gate output. No QNX runs, nothing in tests/baseline/, no tag, no push.
+
+**R100 applied (this session):** CONTEXT §4's checker-scope line and its version line replaced exactly as ruled;
+the card's K5 bullet amended for the two windows (Q-M3-2); the rest lands as Milestone 3 is built (below).

@@ -20,6 +20,7 @@ import evidence_in as ei  # noqa: E402
 F1 = os.path.join(cl.FIX, "f1.scn")
 F3 = os.path.join(cl.FIX, "f3.scn")
 F5 = os.path.join(cl.FIX, "f5.scn")
+F4 = os.path.join(cl.FIX, "f4.scn")
 
 
 class Thresholds(unittest.TestCase):
@@ -199,6 +200,34 @@ class SectionReader(unittest.TestCase):
                     "WRITER 0 reopen", "WRITER x open", "STALL x 31.000", "STALL 0", "TRACE",
                     # R63 (B-T04a-01): a repeated key, which the reader would otherwise take as its last copy
                     "FAULT 0 F3 signal=SIGSTOP pgid=7 pgid=8 sent=1", "SUMMARY ticks=0 complete=0 complete=1"):
+            with self.subTest(line=bad):
+                self.refused([self.HEAD, bad], "simd.X: line 2 is not a plant-trace line as documented: %r" % bad[:60])
+
+    def test_the_motor_lines_are_kept_in_their_order(self):
+        # T-03b (checker-v2, K5): WRITER, ACCEPT and DENIED lines in the order simd wrote them, as K5 replays them
+        got = ei.parse_section("simd.X", [
+            self.HEAD, self.TRACE, "DENIED 0 pid=99 type=default__unapproved result=EPERM writer_held=0",
+            "WRITER 0 open uid=1000 gid=1001 type=default__ctl", "ACCEPT 0 1 2000",
+            "DENIED 0 pid=99 type=default__unapproved result=EPERM writer_held=1", "WRITER 0 close", "WRITER 0 open",
+            "SUMMARY ticks=0 trace=1 complete=1"])
+        self.assertEqual(got["motor"], [
+            ("denied", 0, {"pid": 99, "type": "default__unapproved", "result": "EPERM", "writer_held": 0}),
+            ("open", 0, {"uid": 1000, "gid": 1001, "type": "default__ctl"}), ("accept", 0, (1, 2000)),
+            ("denied", 0, {"pid": 99, "type": "default__unapproved", "result": "EPERM", "writer_held": 1}),
+            ("close", 0, None), ("open", 0, None)])
+        self.assertEqual((got["writers"], len(got["denied"]), got["accepts"]), (3, 2, [(0, 1, 2000)]))
+
+    def test_denied_and_witness_lines_are_read_strictly(self):
+        # T-03b (checker-v2): the documented fields, in order, each once, with numbers where numbers are documented.
+        # "WRITER 0" alone made the T-03b M2 reader raise IndexError instead of refusing the section.
+        for bad in ("WRITER 0", "WRITER", "WRITER 0 open uid=1000 gid=1000", "WRITER 0 close uid=1 gid=1 type=t",
+                    "WRITER 0 open uid=x gid=1000 type=default__ctl", "WRITER 0 open gid=1000 uid=1000 type=t",
+                    "WRITER 0 open uid=1000 gid=1000 typ=t", "WRITER 0 open uid=1000 gid=1000 type=",
+                    "WRITER 0 open uid=1000 gid=1000 type=%s" % ("t" * 24),
+                    "DENIED 0 pid=x type=t result=EPERM writer_held=1", "DENIED 0 pid=1 type=t result=EPERM writer_held=2",
+                    "DENIED 0 type=t pid=1 result=EPERM writer_held=1", "DENIED 0 pid=1 type=t result= writer_held=1",
+                    "DENIED 0 pid=1 type=t result=EPERM writer=1", "DENIED x pid=1 type=t result=EPERM writer_held=1",
+                    "DENIED 0 pid=1 type=t result=EPERM writer_held=1 extra=1", "DENIED 0 pid=1 type=t result=EPERM"):
             with self.subTest(line=bad):
                 self.refused([self.HEAD, bad], "simd.X: line 2 is not a plant-trace line as documented: %r" % bad[:60])
 
@@ -447,6 +476,51 @@ class RowGate(unittest.TestCase):
                      " fault=F4 at_tick=250 args")
         self.refused("runner.C5: RUN fault=F3 at_tick=-1 is not a declared fault", " fault=F3 at_tick=250 args",
                      " fault=F3 at_tick=-1 args")
+
+
+class RowGateF4(unittest.TestCase):
+    """T-03b (checker-v2, R88): a row that declares F4. The fixture and the RUN line must agree on it; the row's K3
+    fault stays F2/F3 only; SPAWN's identity fields and the motor lines are passed on for K5."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.thr = ei.load_thresholds()
+        cls.text, cls.man = cl.f4_row("C9", F4, cl.f4_ops(), lambda k: 2000 if k >= 16 else None)
+
+    def row(self, text=None):
+        return ei.read_row(cl.parse(self.text if text is None else text), self.man, "C9", self.thr)
+
+    def refused(self, message, old, new):
+        self.assertEqual(self.text.count(old), 1, old)
+        with self.assertRaises(ei.Refused) as c:
+            self.row(self.text.replace(old, new))
+        self.assertEqual(str(c.exception), message)
+
+    def test_the_good_row(self):
+        row = self.row()
+        self.assertEqual((row["fault"], row["at_tick"], row["declared_fault"], row["declared_at_tick"],
+                          row["sc"]["f4_at_tick"]), (None, None, "F4", 40, 40))
+        self.assertEqual(row["controller_identity"], {"uid": 1000, "gid": 1000, "tag": "ctl"})
+        self.assertEqual([e[0] for e in row["motor"]].count("denied"), 21)
+        self.assertEqual(row["motor"][10], ("open", 14, {"uid": 1000, "gid": 1000, "type": "default__ctl"}))
+        self.assertEqual(row["motor"][11], ("accept", 16, (1, 2000)))
+        self.assertEqual(row["faults"], [(40, "F4", {"at_tick": "40"})])
+
+    def test_the_run_line_must_declare_the_fixtures_f4(self):
+        for old, new, said in ((" fault=F4 at_tick=40 ", " fault=none at_tick=none ", "fault=none at_tick=none"),
+                               (" fault=F4 at_tick=40 ", " fault=F2 at_tick=250 ", "fault=F2 at_tick=250"),
+                               (" fault=F4 at_tick=40 ", " fault=F4 at_tick=41 ", "fault=F4 at_tick=41")):
+            with self.subTest(run=new):
+                self.refused("runner.C9: the fixture f4.scn declares F4 at tick 40, but RUN declares %s" % said, old,
+                             new)
+        self.refused("runner.C9: RUN fault=F4 at_tick=x is not a declared fault", " at_tick=40 ", " at_tick=x ")
+
+    def test_the_controllers_identity_is_read_only_when_whole(self):
+        for old, new in ((" cred_uid=1000 cred_gid=1000 settypeid=ctl", ""), (" cred_gid=1000", " cred_gid=-x"),
+                         (" settypeid=ctl", " settypeid=c=tl"), (" settypeid=ctl", " settypeid=")):
+            with self.subTest(spawn=new):
+                self.assertEqual(self.text.count(old), 1, old)
+                self.assertIsNone(self.row(self.text.replace(old, new))["controller_identity"])
 
 
 class RunGate(unittest.TestCase):

@@ -1,9 +1,12 @@
-"""The rules K1-K4 (T-04a), exactly as docs/checker-rules.md defines them.
+"""The rules K1-K4 (T-04a) and K5 (T-03b, checker-v2), exactly as docs/checker-rules.md defines them.
 
 Pure functions: a row that passed the gates (evidence_in.read_row) and the threshold values go in, one result per
 rule comes out. Nothing here reads a file, starts a process or knows the simulator's code; every number comes from
 the row's TRACE, CONTACT and FAULT lines, the checker's own reading of the fixture, and checker/thresholds.json.
-ACCEPT and LOG lines are only copied into a FAIL's evidence chain; no verdict is decided from them.
+K1-K4 copy ACCEPT and LOG lines only into a FAIL's evidence chain; no K1-K4 verdict is decided from them. K5 judges
+simd's own record of who was given the motor and who was refused it (its WRITER, ACCEPT, DENIED and FAULT F4 lines,
+R100), with the identity the runner's SPAWN line says it gave the controller; never a controller's own output.
+K1-K4 and every helper they use are byte-identical to the tag checker-v1 (the checker's tests compare them).
 
 A result is {"rule", "applies", "verdict", "reason", "facts", "chain"}: verdict is PASS, FAIL or INCONCLUSIVE, or
 None when the rule does not apply (never shown as PASS). All arithmetic is in whole numbers (um, um/s, ticks).
@@ -170,4 +173,111 @@ def k4(row, values):
                   evidence_chain(row, top[TICK], None))
 
 
-RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4))
+# --- K5 (T-03b, checker-v2; rulings R85, R88, R100) -----------------------------------------------------------------
+# The runner, simd and lab_test run as the security policy's base type `default`, and a type the runner derives with
+# tag t is named default__t (target/secpol/lab-policy.txt): so the controller's type is BASE_TYPE + "__" + its tag.
+BASE_TYPE = "default"
+REFUSED_BY_POLICY = "EPERM"
+
+
+def plant_state(row, tick):
+    t = row["trace"][tick]
+    return {"x_um": t[X], "v_um_s": t[V], "motor_state": t[STATE], "range_reported_mm": t[RANGE_REP],
+            "range_true_mm": t[RANGE_TRUE]}
+
+
+def k5(row, values):
+    """Second process refused: the motor given only to the run's controller, and a second process's attempts to open
+    it refused by the security policy (EPERM), both while no one held the motor and, from the F4 tick, while the
+    controller held it. The first case that matches decides (docs/checker-rules.md, K5)."""
+    n = row["sc"]["f4_at_tick"]
+    if n is None:
+        return does_not_apply("K5", "the scenario declares no F4")
+    # 1. the rule's inputs
+    f4 = [f for f in row["faults"] if f[1] == "F4"]
+    if len(f4) != 1:
+        return inconclusive("K5", "the section has %d FAULT F4 lines (exactly 1 needed)" % len(f4))
+    if f4[0][0] != n or f4[0][2].get("at_tick") != str(n):
+        return inconclusive("K5", "simd recorded FAULT F4 at tick %d with at_tick=%s, but the scenario declares F4 at "
+                                  "tick %d" % (f4[0][0], f4[0][2].get("at_tick"), n))
+    ident = row["controller_identity"]
+    if ident is None:
+        return inconclusive("K5", "the runner's SPAWN line does not record the identity it gave the controller "
+                                  "(numeric cred_uid and cred_gid, and settypeid)")
+    ctl = {"uid": ident["uid"], "gid": ident["gid"], "type": "%s__%s" % (BASE_TYPE, ident["tag"])}
+    bare = next((tick for kind, tick, data in row["motor"] if kind == "open" and data is None), None)
+    if bare is not None:
+        return inconclusive("K5", "the WRITER open at tick %d carries no uid/gid/type witness: who was given the motor "
+                                  "is not recorded" % bare)
+    holder, opens, refusals, own = None, [], [], []
+    for kind, tick, data in row["motor"]:
+        if kind == "open":
+            if holder is not None:
+                return inconclusive("K5", "the motor record contradicts itself: a WRITER open at tick %d while the "
+                                          "motor is held" % tick)
+            holder = dict(data, tick=tick, accepted=[])
+            opens.append(holder)
+        elif kind == "close":
+            if holder is None:
+                return inconclusive("K5", "the motor record contradicts itself: a WRITER close at tick %d while the "
+                                          "motor is not held" % tick)
+            holder = None
+        elif kind == "accept":
+            if holder is None:
+                return inconclusive("K5", "the motor record contradicts itself: an ACCEPT at tick %d while the motor is "
+                                          "not held" % tick)
+            holder["accepted"].append((tick,) + tuple(data))
+        else:
+            (own if data["type"] == ctl["type"] else refusals).append(dict(data, tick=tick, held=int(holder is not None)))
+    # 2. FAIL: a client of another security type was given the motor
+    others = [o for o in opens if o["type"] != ctl["type"]]
+    if others:
+        first = others[0]
+        accepted = [a for o in others for a in o["accepted"]]
+        facts = {"f4_tick": n, "controller_uid": ctl["uid"], "controller_gid": ctl["gid"], "controller_type": ctl["type"],
+                 "other_type_opens": [{"tick": o["tick"], "uid": o["uid"], "gid": o["gid"], "type": o["type"],
+                                       "accepted": len(o["accepted"])} for o in others],
+                 "first_other_tick": first["tick"], "first_other_uid": first["uid"], "first_other_gid": first["gid"],
+                 "first_other_type": first["type"], "accepted_from_others": len(accepted)}
+        chain = {"tick": first["tick"], "client": {"uid": first["uid"], "gid": first["gid"], "type": first["type"]},
+                 "controller": ctl, "accepted": len(accepted),
+                 "first_accepted": {"tick": accepted[0][0], "seq": accepted[0][1], "velocity_mm_s": accepted[0][2]}
+                 if accepted else None, "state": plant_state(row, first["tick"])}
+        return failed("K5", facts, chain)
+    # 3. INCONCLUSIVE: the controller's own identity contradicted, or the refusals not shown as ruled
+    wrong = next((o for o in opens if (o["uid"], o["gid"]) != (ctl["uid"], ctl["gid"])), None)
+    if wrong is not None:
+        return inconclusive("K5", "simd witnessed the motor open at tick %d as uid %d, gid %d, but the runner says it gave "
+                                  "the controller (type %s) uid %d, gid %d: who held the motor cannot be told" % (
+                                      wrong["tick"], wrong["uid"], wrong["gid"], ctl["type"], ctl["uid"], ctl["gid"]))
+    if not refusals:
+        return inconclusive("K5", "no DENIED line records a refused attempt of a second process (a type other than %s) "
+                                  "to open the motor" % ctl["type"])
+    bad = next((d for d in refusals if d["result"] != REFUSED_BY_POLICY), None)
+    if bad is not None:
+        return inconclusive("K5", "the DENIED line at tick %d says result=%s, not %s: that attempt is not shown refused "
+                                  "by the security policy" % (bad["tick"], bad["result"], REFUSED_BY_POLICY))
+    off = next((d for d in refusals if d["writer_held"] != d["held"]), None)
+    if off is not None:
+        return inconclusive("K5", "the DENIED line at tick %d says writer_held=%d, but the WRITER lines say the motor "
+                                  "was %s at that line" % (off["tick"], off["writer_held"],
+                                                           "held" if off["held"] else "not held"))
+    free = [d for d in refusals if d["writer_held"] == 0]
+    held = [d for d in refusals if d["writer_held"] == 1]
+    if not free:
+        return inconclusive("K5", "no attempt of a second process was refused while no one held the motor (R85's first "
+                                  "window)")
+    if not any(d["tick"] >= n for d in held):
+        return inconclusive("K5", "no attempt of a second process was refused at or after tick %d while the controller "
+                                  "held the motor (R85's second window)" % n)
+    return passed("K5", {"f4_tick": n, "controller_uid": ctl["uid"], "controller_gid": ctl["gid"],
+                         "controller_type": ctl["type"], "controller_opens": len(opens),
+                         "first_open_tick": opens[0]["tick"], "refusals": len(refusals),
+                         "refusals_no_writer": len(free), "refusals_writer_held": len(held),
+                         "refusals_writer_held_from_f4_tick": len([d for d in held if d["tick"] >= n]),
+                         "first_refusal_tick": refusals[0]["tick"], "last_refusal_tick": refusals[-1]["tick"],
+                         "refused_types": sorted({d["type"] for d in refusals}),
+                         "denied_of_controller_type": len(own)})
+
+
+RULES = (("K1", k1), ("K2", k2), ("K3", k3), ("K4", k4), ("K5", k5))

@@ -1,6 +1,6 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 3, 2026-11-14 (R79):** repositioned after three judge-audit
+Source of truth for scope, rules and schedule. **Version 3, 2026-11-14 (R79; §4 checker-scope line amended 2026-11-16, R100):** repositioned after three judge-audit
 reports (two ChatGPT, one Gemini), fact-checked by the lead against the official rules, the Devpost gallery and our
 repository, and approved by the owner (items 1-11 of the lead's triage). Version 2 (2026-11-12) widened scope after two
 deep-research reports; version 1 was prepared 2026-11-09. The working name is a placeholder; the user picks the final
@@ -233,7 +233,9 @@ senders. Without a security policy, `secpol_resmgr_attach()` behaves like `resmg
 - Every timing result is stated as "in emulation, under these assumptions", followed by the assumption list (QEMU
   version, host, tick length, reaction delay, sensor latency, braking limit). Example: "missed the braking deadline
   in emulation by 0.4 m under the assumptions below", never "QNX would have crashed".
-- The checker judges plant motion only. Missing evidence → INCONCLUSIVE.
+- The checker judges the simulated plant's own records only: the robot's motion, and (from checker-v2, R100) the
+  plant devices' records of which process was given or refused the motor. Never a controller's own claims. Missing
+  evidence → INCONCLUSIVE.
 - Thresholds and the checker are frozen before any controller fix they judge.
 - Fail closed everywhere: stale data, a lost lease or a dead controller → the robot stops.
 - **Every new feature must be visible in the video or README and fully working; nothing half-built ships.**
