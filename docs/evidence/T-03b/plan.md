@@ -871,3 +871,43 @@ EPERM fixed in D5, finding F-R103-1; a6 refuses the run for that alone; checker-
 `lab-m22-20261116T040632Z` (C9 FAIL with both hashes, a6 PASS as a record). F-C1, F-C2, F-C3 fixed on QNX; F-C4
 answered (log works, ctl EPERM); `mutation.md` filled; `report.md`, `acceptance-checks.txt` (114 checks). D5's
 expectation is not changed: stopped for the lead's ruling on `stat_log`. No push.
+
+## Lead ruling R104 (recorded verbatim; the R103 stop)
+> Stop accepted; nothing tuned. Lead rulings R104, record verbatim in plan.md:
+> 1. stat_log: expected rc=0 for /dev/sim/log, EPERM for /dev/sim/ctl. The reason is design, not observation: the
+>    controller (default__ctl) is granted the log device (it writes its log there; the F5 rows C6/C7 depend on it), and
+>    /dev/sim/ctl is not granted. Cite the exact lab-policy.txt line(s) beside the expectation and in isolation.md.
+>    Host test red then green.
+> 2. Final close runs, each once, outside the sandbox, SDP environment sourced, pre-run record, PC idle: make lab
+>    (enforcing) and make sim (the runner changed in R103). m22 is not re-run; report.md explains its I1 FAIL (the old
+>    stat expectation) and that its C9 FAIL is the result it exists for.
+> 3. Record for the Codex round: lab_test ranks INCONCLUSIVE above FAIL in a row's result; existing code, unchanged.
+> 4. dbf6858's process slip: accepted as recorded.
+> Confirm checker-v2 diff empty and the 17 guarded files unchanged first. After the runs: judge the lab run with
+> checker-v2 against the baseline (expect 55 of 55 equal), the gate from outside the tree, acceptance-checks.sh,
+> report.md updated. Stop with the table. No push.
+
+### R104 applied: the citation, as the policy reads (written before the code)
+Confirmed first (at `90e6250`): `git diff checker-v2 -- checker/ docs/checker-rules.md | wc -c` -> `0`; the 17
+baseline-guarded files hash as `tests/baseline/verdicts.json` records them (0 changed).
+
+The exact lines of `target/secpol/lab-policy.txt` behind R104 #1's design reason:
+- `/dev/sim/ctl` is not granted to the controller: lines 89-91, `allow default default:sim_ctl { open };`, grant
+  `sim_ctl:open` to `default` only (simd, the runner, lab_test); the rules for `default__ctl` (lines 105-114) grant
+  `fork`, `prot_exec`, `pgrp`, `map_fixed` and `sim_motor:write`, no `sim_ctl`.
+- `/dev/sim/log`: **no line grants `default__ctl` the log device, because the policy does not guard it at all.** The
+  policy declares two device classes only, `sim_motor` (line 18) and `sim_ctl` (line 19), so simd checks no permission
+  on a log open; line 83 (`/dev/sim/log` in `allow_attach default { ... }`, lines 80-85) lets simd attach the path. The
+  controller's use of the log is therefore not restricted by the policy, which is the design R104 states (the
+  controller writes its log there; C6 and C7 depend on it and PASS under the enforcing policy). Stated for the lead:
+  R104 says "granted"; the policy's form of that is "not guarded", and the citation says so.
+- Mechanism of the two answers in R103's run: `stat_ctl`'s EPERM came from simd's ctl handler refusing a connect
+  without write access, before its policy check (no `DENIED` line); `stat_log`'s `rc=0` is simd's log handler accepting
+  the stat's connect. The policy lines above are the design reason; the handler is what answered.
+- Code: `lj_judge_i1`'s table gets `{ "stat_log", 0 }` (0: the action must succeed, rc >= 0; a refusal FAILs as
+  `stat_log_refused`; not attempted stays INCONCLUSIVE); `stat_ctl` stays EPERM. The citation sits beside the table and
+  in `isolation.md`. A host test checks the cited policy lines still say what the citation claims (line 83 is
+  `/dev/sim/log`; lines 18-19 are the only class declarations; line 89 grants `sim_ctl` to `default`; no `default__ctl`
+  rule names `sim_ctl`). Red on `90e6250`, green after (`r104_redgreen.py`).
+- R104 #3 recorded for the Codex round: lab_test ranks INCONCLUSIVE above FAIL in a row's result (`lab_judge.h`:
+  `enum lj_verdict` LJ_PASS 0, LJ_FAIL 1, LJ_INC 2; `lj_worsen` keeps the highest); existing code, unchanged.
