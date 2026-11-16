@@ -158,8 +158,9 @@ class M2TheNewRecordsAreDocumented(unittest.TestCase):
 
     def test_the_client_line(self):
         text = read(TRACE_FORMAT)
-        self.assertIn("\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw> pid=<n> uid=<n> gid=<n> type=<name>\n",
-                      text)
+        # (R131 #1, stated reason for the changed text: a connect with neither read nor write is access=none)
+        self.assertIn("\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw|none> pid=<n> uid=<n> gid=<n> "
+                      "type=<name>\n", text)
         self.assertIn("(FAULT, DENIED, WRITER, CLIENT, ACCEPT and LOG lines)", text)
         row_ = row(text, "CLIENT")
         for needle in ("Written only when a security policy is in force", "A motor write open is a WRITER line, then its "
@@ -192,7 +193,8 @@ class M2TheNewRecordsAreDocumented(unittest.TestCase):
         text = unwrap(read(CHECKER_RULES))
         self.assertIn("CLIENT lines (T-03c, R115: simd's record of each granted device open) are read by the row gate for "
                       "their form only; no rule reads them", text)
-        self.assertIn("every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `access`", text)
+        self.assertIn("every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `access` (`r`, `w`, `rw` or "
+                      "`none`, R131)", text)
 
     def test_isolation_md(self):
         text = unwrap(read(ISOLATION))
@@ -204,6 +206,23 @@ class M2TheNewRecordsAreDocumented(unittest.TestCase):
     def test_the_contract_mentions_the_client_line(self):
         self.assertIn("as a `CLIENT` line with the kernel's view of the client",
                       unwrap(read(os.path.join(REPO, "docs", "device-contract.md"))))
+
+
+class R131NoAccessAndTheUserProbe(unittest.TestCase):
+    """T-03c R131: a connect simd grants with neither read nor write is a CLIENT line with access=none (#1); the user
+    probe's rc=0 on every row is stated as uninformative on QNX 8.0 (#2)."""
+
+    def test_access_none_is_documented(self):
+        text = unwrap(read(TRACE_FORMAT))
+        self.assertIn("or `none` for a connect that asks for neither, such as a `stat()`, which simd's log handler grants: "
+                      "T-03c, R131 #1", text)
+
+    def test_the_user_probe_is_stated_uninformative(self):
+        for path in (TRACE_FORMAT, ISOLATION):
+            with self.subTest(doc=os.path.relpath(path, REPO)):
+                text = unwrap(read(path))
+                self.assertIn("uninformative", text)
+                self.assertIn("cannot tell the helper itself from a leftover process (R131 #2)", text)
 
 
 if __name__ == "__main__":

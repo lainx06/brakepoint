@@ -101,7 +101,9 @@ image and was removed (T-03b, R96 #2). The EXIT line reports:
 
 After the cleanup a second helper, again as the controller's user, calls `kill(-1, 0)` and the EXIT line records its
 result (`user_probe_rc`, `user_probe_errno`; R128 #6). It is recorded only: whether QNX counts the calling helper among
-the processes `kill(-1)` reaches is UNVERIFIED, so no row judges it; the report says what the runs show.
+the processes `kill(-1)` reaches is UNVERIFIED, so no row judges it; the report says what the runs show. On QNX 8.0
+it gave `rc=0` on all 13 rows of the first T-03c lab run (`lab-20261116T212748Z`): uninformative, because it cannot
+tell the helper itself from a leftover process (R131 #2).
 
 What shows that the controller's processes ended is the pid checks: the controller itself was reaped (EXIT's
 `controller=` is `exited:N` or `signaled:N`, not `running`) and its group is gone (`group_gone=1`); the escaped child's

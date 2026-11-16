@@ -310,7 +310,7 @@ being runnable.
 - every DENIED line has exactly `device` (`motor` or `ctl`), `pid`, `type`, `result` and `writer_held` (0 or 1) (the
   T-03c form), or exactly `pid`, `type`, `result` and `writer_held` (the T-03b form), and all DENIED lines of a section
   are in one form (checker-v3); every WRITER witness has exactly `uid`, `gid` and `type`; every CLIENT line has exactly
-  `device` (`motor`, `lidar` or `log`), `access` (`r`, `w` or `rw`), `pid`, `uid`, `gid` and `type` (checker-v3,
+  `device` (`motor`, `lidar` or `log`), `access` (`r`, `w`, `rw` or `none`, R131), `pid`, `uid`, `gid` and `type` (checker-v3,
   R115); all in that order, with numbers where numbers are documented (T-03b); any other form refuses the section.
 
 Any failure makes every rule of that row INCONCLUSIVE.
