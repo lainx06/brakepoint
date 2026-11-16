@@ -28,3 +28,16 @@ code of K1-K4 and every helper they call (`tests/host/test_checker_rules.py`, cl
 source with the tag's, byte for byte).
 
 The tag `checker-v2` is the owner's to make, after the owner's baseline step (`owner-baseline.md`).
+
+## R101 (after the lead accepted Milestone 3)
+R101 #1 (F-M3-2) changed two of these files, and only how a run's files are listed for the baseline and the gate (every
+file below the run folder, subfolders included); no file that decides a verdict changed (`git diff --stat 4e4336c
+183c142 -- checker/rules.py checker/report.py checker/evidence_in.py checker/thresholds.json` prints nothing;
+`r101-redgreen.txt`). Their hashes at `183c142` (`git show 183c142:<path> | sha256sum`):
+
+| File | SHA-256 |
+|---|---|
+| `checker/check.py` | `16e86c1d44c0fc4d7bd1d6cec9c9fca407ba620f1c95c8846146fb63f98e98ee` |
+| `host/baseline_gate.py` | `28003d30a42250da587d40d109f962c4be5a7c6bb82ca844d33a2d6868545b8c` |
+
+The other hashes above are unchanged at `183c142`.

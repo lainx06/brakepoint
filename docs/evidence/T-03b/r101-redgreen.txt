@@ -1,0 +1,24 @@
+# T-03b R101 red/green record: python3 -I docs/evidence/T-03b/r101_redgreen.py 183c142, run once in the sandbox with
+# the GIT_* variables removed, before the script was committed; the script committed beside this file is byte-identical
+# to the one run (SHA-256 9c1e5d1b545d935d6fc1d04842b1ec5a35b8b0f37231fde5bb4e3ba1d0096df4). Its whole output follows.
+
+fix commit 183c14295f866ebca164b5d233b9e7f70eb0d7f2; before R101: 4e4336c (4e4336c1b6035f0a1866bc8eaa372bbafe0afc90)
+CHECK PASS F-M3-2 green: all 286 checker tests pass on 183c14295f86
+CHECK PASS no verdict changed: all 55 cells and the 11 rows judged are the Milestone 3 proposal's
+CHECK PASS the run's file list: ['ktrace'] (was null) became ['ktrace/C6.kev', 'ktrace/C7.kev']; every other file's hash is the same
+CHECK PASS ktrace/C6.kev is hashed: d4f7c1be4640
+CHECK PASS ktrace/C7.kev is hashed: 9a3704f5b3ae
+CHECK PASS guarded files whose hash differs: checker/check.py, host/baseline_gate.py (the two R101 changed)
+CHECK PASS no diff in the code that decides a verdict (checker/rules.py, checker/report.py, checker/evidence_in.py, checker/thresholds.json)
+CHECK PASS F-M3-3 red: 4e4336c's test with the first random byte 0xff fails (failures=1 errors=0 | AssertionError: 0 != 1 : qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evi)
+CHECK PASS F-M3-3 green: the fixed test, first byte ff: ['failures=0 errors=0']
+CHECK PASS F-M3-3 green: the fixed test, first byte 00: ['failures=0 errors=0']
+CHECK PASS F-M3-3 green: the fixed test, first byte as-is: ['failures=0 errors=0']
+F-M3-2 red run (checker/check.py and host/baseline_gate.py from 4e4336c): exit 1, 286 tests run, 3 failing
+CHECK PASS F-M3-2 red: exactly the three R101 tests fail (test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder, test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder, test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+CHECK PASS F-M3-2 red: test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder: AssertionError: 1 != 0 : ['baseline gate: the baseline of commit 066d086ec070da156ed4009a82cc0dd1459ee008', 'baseline gate: HEAD 066d086ec070da156ed4009a82cc0dd
+CHECK PASS F-M3-2 red: test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder: AssertionError: 'GATE FAIL: previous ce8b612ab847d9140bd25c95e826ac8aacf96553:tests/baseline/verdicts.json: run file ktrace/C6.kev in the working copy is not in
+CHECK PASS F-M3-2 red: test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded: AssertionError: 0 != 1 : ['baseline gate: the baseline of commit 8984376ae4a4fb957de898c460632cf9bd2754a0', 'baseline gate: HEAD 8984376ae4a4fb957de898c460632cf
+CHECK PASS F-M3-2 red, the bug itself: before R101 the gate passes (exit 0) with the committed run's ktrace/C6.kev changed
+r101 red/green: 16 CHECK PASS, 0 CHECK FAIL
+exit=0

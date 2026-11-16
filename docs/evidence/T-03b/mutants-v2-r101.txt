@@ -1,0 +1,158 @@
+# T-03b R101: the 25 checker-v2 mutants again, on the R101 fix: python3 -I docs/evidence/T-03b/checker_mutants_v2.py
+# --jobs 4, on HEAD 183c142, in the sandbox with the GIT_* variables removed; its whole output.
+
+HEAD 183c14295f866ebca164b5d233b9e7f70eb0d7f2
+mutants: 25 (gm7 gm8 gm9 gm10 gm11 gm12 gm13 gm14 gm15 km16 km17 km18 km19 km20 km21 km22 km23 km24 km25 km26 km27 km28 km29 km30 km31)
+unpatched clone: exit 0, 286 tests run, failing: none
+gm7: the gate's grid stays K1-K4
+    changes: host/baseline_gate.py; tests run: 286; failing: 45
+    FAILS   test_checker_baseline_gate.Gate.test_the_grid_must_be_whole
+        AssertionError: Lists differ: ['GAT[73 chars] K1-K4, once each)', "GATE FAIL: the baseline'[131 chars]K4)"] != ['GAT[73 chars] K1-K5, once each)']
+    also failing: test_checker_baseline_gate.Gate.test_a_file_added_while_the_checker_runs, test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder, test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_a_new_row_is_a_difference, test_checker_baseline_gate.Gate.test_a_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_a_snapshot_that_cannot_be_made, test_checker_baseline_gate.Gate.test_applies_changed_either_way, test_checker_baseline_gate.Gate.test_checker_gives_no_usable_result, test_checker_baseline_gate.Gate.test_controller_hash_changed, test_checker_baseline_gate.Gate.test_each_guarded_file_in_head, test_checker_baseline_gate.Gate.test_each_guarded_file_in_the_working_copy, test_checker_baseline_gate.Gate.test_equal_baseline_passes, test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass, test_checker_baseline_gate.Gate.test_fail_to_pass_is_toward_pass, test_checker_baseline_gate.Gate.test_guarded_file_gone, test_checker_baseline_gate.Gate.test_head_moved_while_the_checker_runs, test_checker_baseline_gate.Gate.test_heads_baseline_must_be_the_commits, test_checker_baseline_gate.Gate.test_inconclusive_to_pass_is_toward_pass, test_checker_baseline_gate.Gate.test_moves_away_from_pass_are_differences, test_checker_baseline_gate.Gate.test_removed_row, test_checker_baseline_gate.Gate.test_renamed_row, test_checker_baseline_gate.Gate.test_run_file_changed_gone_or_added, test_checker_baseline_gate.Gate.test_the_baseline_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_checker_result_is_not_used_after_a_change, test_checker_baseline_gate.Gate.test_the_checker_runs_on_heads_snapshot, test_checker_baseline_gate.Gate.test_the_working_copys_baseline_must_be_the_commits, test_checker_baseline_gate.Gate.test_toward_pass_wins_over_a_difference, test_checker_baseline_gate.Gate.test_unguarded_checker_file, test_checker_baseline_gate.Previous.test_a_cell_gone_or_its_applies_changed, test_checker_baseline_gate.Previous.test_a_matrix_is_bound_to_its_run_folder, test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder, test_checker_baseline_gate.Previous.test_both_kinds_of_record_equal, test_checker_baseline_gate.Previous.test_cells_that_moved, test_checker_baseline_gate.Previous.test_k5_cells_are_listed_and_never_compared, test_checker_baseline_gate.Previous.test_the_checker_gives_no_usable_result_on_the_records_run, test_checker_baseline_gate.Previous.test_the_record_is_read_from_its_commit, test_checker_baseline_gate.Previous.test_the_records_run_files, test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded, test_checker_baseline_gate.RealTree.test_a_guarded_file_that_is_not_there, test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs, test_checker_baseline_gate.RealTree.test_codex_rows_removed_from_the_working_copys_baseline, test_checker_baseline_gate.RealTree.test_previous_records_of_an_earlier_checker, test_checker_baseline_gate.RealTree.test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass
+    => CAUGHT
+gm8: --previous compares nothing
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 3
+    FAILS   test_checker_baseline_gate.Previous.test_cells_that_moved
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit b9b7dcede38db4705080417317c8f65c3ce93f37', 'baseline gate: HEAD b9b7dcede38db4705080417317c8f65
+    also failing: test_checker_baseline_gate.Previous.test_a_cell_gone_or_its_applies_changed, test_checker_baseline_gate.RealTree.test_previous_records_of_an_earlier_checker
+    => CAUGHT
+gm9: --previous reads the record from the working copy
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 8
+    FAILS   test_checker_baseline_gate.Previous.test_the_record_is_read_from_its_commit
+        AssertionError: 1 != 0 : ['baseline gate: the baseline of commit 1d653caaf623a05701ed9803ec3a0784ffb1e985', 'baseline gate: HEAD 1d653caaf623a05701ed9803ec3a078
+    also failing: test_checker_baseline_gate.Previous.test_a_cell_gone_or_its_applies_changed, test_checker_baseline_gate.Previous.test_both_kinds_of_record_equal, test_checker_baseline_gate.Previous.test_cells_that_moved, test_checker_baseline_gate.Previous.test_k5_cells_are_listed_and_never_compared, test_checker_baseline_gate.Previous.test_records_that_are_not_whole, test_checker_baseline_gate.Previous.test_specs_and_records_that_are_refused, test_checker_baseline_gate.RealTree.test_previous_records_of_an_earlier_checker
+    => CAUGHT
+gm10: --previous does not bind a matrix to its run files
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 3
+    FAILS   test_checker_baseline_gate.Previous.test_a_matrix_is_bound_to_its_run_folder
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit c626853956d98f23143f19400d3ba98bf6de5f77', 'baseline gate: HEAD c626853956d98f23143f19400d3ba98
+    also failing: test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.Previous.test_the_records_run_files
+    => CAUGHT
+gm11: --previous's run files are not hashed again after the checker
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 1
+    FAILS   test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit 0a93e3260589167a1341704ca968190dba2eaae0', 'baseline gate: HEAD 0a93e3260589167a1341704ca968190
+    also failing: none
+    => CAUGHT
+gm12: --previous compares the rules the record does not have
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 5
+    FAILS   test_checker_baseline_gate.Previous.test_both_kinds_of_record_equal
+        AssertionError: 3 != 0 : ['baseline gate: the baseline of commit 751e26392e560eccd4b3b6e73389b7a1c7f9c90f', 'baseline gate: HEAD 751e26392e560eccd4b3b6e73389b7a
+    also failing: test_checker_baseline_gate.Previous.test_cells_that_moved, test_checker_baseline_gate.Previous.test_k5_cells_are_listed_and_never_compared, test_checker_baseline_gate.Previous.test_the_record_is_read_from_its_commit, test_checker_baseline_gate.RealTree.test_previous_records_of_an_earlier_checker
+    => CAUGHT
+gm13: --previous takes a record whose grid is not whole
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 1
+    FAILS   test_checker_baseline_gate.Previous.test_records_that_are_not_whole
+        AssertionError: 3 != 1 : ['baseline gate: the baseline of commit 782d9bd3bac5703e64d2b7e45e44a040ae4d4753', 'baseline gate: HEAD 782d9bd3bac5703e64d2b7e45e44a04
+    also failing: none
+    => CAUGHT
+gm14: T-04a's gm1 made again on v2 (its context changed): the gate accepts FAIL -> INCONCLUSIVE
+    changes: host/baseline_gate.py; tests run: 286; failing: 1
+    FAILS   test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass
+        AssertionError: 3 != 1 : ['baseline gate: the baseline of commit db1549c23323e35b8d41c3f262385841d92389a9', 'baseline gate: HEAD db1549c23323e35b8d41c3f26238584
+    also failing: none
+    => CAUGHT
+gm15: T-04a's gm4 made again on v2 (its line changed): the gate does not hash again after the checker
+    changes: host/baseline_gate.py host/baseline_gate.py.orig; tests run: 286; failing: 8
+    FAILS   test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit d8574801a8b4d44eb0ba1d73e7da4690a1924f6b', 'baseline gate: HEAD d8574801a8b4d44eb0ba1d73e7da469
+    also failing: test_checker_baseline_gate.Gate.test_a_file_added_while_the_checker_runs, test_checker_baseline_gate.Gate.test_a_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_head_moved_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_baseline_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_checker_result_is_not_used_after_a_change, test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs
+    => CAUGHT
+km16: K5 never fails: an open by another type is ignored
+    changes: checker/rules.py; tests run: 286; failing: 4
+    FAILS   test_checker_rules.K5.test_2_fail_when_a_client_of_another_type_was_given_the_motor
+        AssertionError: Tuples differ: ('K5', True, 'INCONCLUSIVE', 'no DENIED line records a [83 chars]tor') != ('K5', True, 'FAIL', '')
+    also failing: test_checker_recorded_t03b.EachRun.test_a_second_process_given_the_motor_fails, test_checker_rules.K5.test_2_another_type_is_fail_even_with_another_uid, test_checker_rules.K5.test_2_the_commands_accepted_from_it_are_counted
+    => CAUGHT
+km17: K5 counts the controller's own DENIED lines as refusals
+    changes: checker/rules.py; tests run: 286; failing: 1
+    FAILS   test_checker_rules.K5.test_the_controllers_own_refusals_are_not_counted
+        AssertionError: Tuples differ: ('PASS', 22, 0) != ('PASS', 21, 1)
+    also failing: none
+    => CAUGHT
+km18: K5 drops the writer_held cross-check (case 3h)
+    changes: checker/rules.py; tests run: 286; failing: 1
+    FAILS   test_checker_rules.K5.test_3h_writer_held_must_agree_with_the_writer_lines
+        AssertionError: "no attempt of a second process was refus[47 chars]dow)" != 'the DENIED line at tick 3 says writer_he[62 chars]line'
+    also failing: none
+    => CAUGHT
+km19: K5 drops R85's first window (no writer held)
+    changes: checker/rules.py; tests run: 286; failing: 1
+    FAILS   test_checker_rules.K5.test_3i_both_windows
+        AssertionError: Tuples differ: ('K5', True, 'PASS', None, {'f4_tick': 40, 'controller_[347 chars]: 0}) != ('K5', True, 'INCONCLUSIVE', None, {})
+    also failing: none
+    => CAUGHT
+km20: K5's second window counts refusals before the F4 tick
+    changes: checker/rules.py; tests run: 286; failing: 1
+    FAILS   test_checker_rules.K5.test_3i_both_windows
+        AssertionError: Tuples differ: ('K5', True, 'PASS', None, {'f4_tick': 40, 'controller_[346 chars]: 0}) != ('K5', True, 'INCONCLUSIVE', None, {})
+    also failing: none
+    => CAUGHT
+km21: K5 accepts a refusal that is not EPERM
+    changes: checker/rules.py; tests run: 286; failing: 1
+    FAILS   test_checker_rules.K5.test_3g_a_refusal_that_is_not_the_policys
+        AssertionError: Tuples differ: ('K5', True, 'PASS', None, {'f4_tick': 40, 'controller_[347 chars]: 0}) != ('K5', True, 'INCONCLUSIVE', None, {})
+    also failing: none
+    => CAUGHT
+km22: K5 drops the controller's uid/gid check (case 3e)
+    changes: checker/rules.py; tests run: 286; failing: 2
+    FAILS   test_checker_rules.K5.test_3e_the_controllers_type_with_another_uid_or_gid
+        AssertionError: Tuples differ: ('K5', True, 'PASS', None, {'f4_tick': 40, 'controller_[347 chars]: 0}) != ('K5', True, 'INCONCLUSIVE', None, {})
+    also failing: test_checker_recorded_t03b.EachRun.test_m23_the_root_controller_is_inconclusive
+    => CAUGHT
+km23: K5 takes a WRITER open without a witness as the controller's
+    changes: checker/rules.py; tests run: 286; failing: 2
+    FAILS   test_checker_rules.K5.test_1c_a_motor_open_without_its_witness
+        TypeError: 'NoneType' object is not iterable
+    also failing: test_checker_recorded_t03b.EachRun.test_the_runs_before_the_witness_are_inconclusive
+    => CAUGHT
+km24: K5 drops the FAULT F4 tick check (case 1a)
+    changes: checker/rules.py; tests run: 286; failing: 1
+    FAILS   test_checker_rules.K5.test_1a_exactly_one_fault_f4_line_at_the_declared_tick
+        AssertionError: Tuples differ: ('K5', True, 'PASS', None, {'f4_tick': 40, 'controller_[347 chars]: 0}) != ('K5', True, 'INCONCLUSIVE', None, {})
+    also failing: none
+    => CAUGHT
+km25: K5 never applies
+    changes: checker/rules.py; tests run: 286; failing: 20
+    FAILS   test_checker_rules.K5.test_pass
+        AssertionError: {'rul[16 chars]es': False, 'verdict': None, 'reason': 'the sc[46 chars]None} != {'rul[16 chars]es': True, 'verdict': 'PASS', 'reason': '', 'c[39
+    also failing: test_checker_recorded_t03b.EachRun.test_a_second_process_given_the_motor_fails, test_checker_recorded_t03b.EachRun.test_m23_the_root_controller_is_inconclusive, test_checker_recorded_t03b.EachRun.test_the_enforcing_acceptance_run_and_m24_pass, test_checker_recorded_t03b.EachRun.test_the_runs_before_the_witness_are_inconclusive, test_checker_recorded_t03b.WholeChecker.test_the_enforcing_run, test_checker_rules.K5.test_1a_exactly_one_fault_f4_line_at_the_declared_tick, test_checker_rules.K5.test_1b_the_runner_must_record_the_identity_it_gave_the_controller, test_checker_rules.K5.test_1c_a_motor_open_without_its_witness, test_checker_rules.K5.test_1d_the_motor_record_contradicting_itself, test_checker_rules.K5.test_2_another_type_is_fail_even_with_another_uid, test_checker_rules.K5.test_2_fail_when_a_client_of_another_type_was_given_the_motor, test_checker_rules.K5.test_2_the_commands_accepted_from_it_are_counted, test_checker_rules.K5.test_3e_the_controllers_type_with_another_uid_or_gid, test_checker_rules.K5.test_3f_no_refusal_recorded, test_checker_rules.K5.test_3g_a_refusal_that_is_not_the_policys, test_checker_rules.K5.test_3h_writer_held_must_agree_with_the_writer_lines, test_checker_rules.K5.test_3i_both_windows, test_checker_rules.K5.test_k1_to_k4_on_the_f4_row, test_checker_rules.K5.test_the_controllers_own_refusals_are_not_counted
+    => CAUGHT
+km26: the PASS sentence keeps the run-scope tail (B-T05-01 undone)
+    changes: checker/report.py; tests run: 286; failing: 4
+    FAILS   test_checker_report.Words.test_the_fixed_sentences
+        AssertionError: 'PASS[33 chars]son. No rule broken in this run: this scenario[30 chars]ons.' != 'PASS[33 chars]son. This rule held in this run.'
+    also failing: test_checker_recorded_t03b.WholeChecker.test_the_enforcing_run, test_checker_report.Pipeline.test_the_run_scope_line, test_checker_report.Words.test_k5_sentences
+    => CAUGHT
+km27: the run-scope line is stated beside a FAIL
+    changes: checker/report.py; tests run: 286; failing: 2
+    FAILS   test_checker_report.Pipeline.test_the_run_scope_line
+        AssertionError: Tuples differ: ('No rule broken in this run: this scenari[56 chars]IL']) != (None, ['K1 FAIL', 'K2 FAIL'])
+    also failing: test_checker_recorded_t03b.WholeChecker.test_the_lab_gate_catches_a_second_motor_writer_first
+    => CAUGHT
+km28: the row gate takes RUN's F4 at another tick
+    changes: checker/evidence_in.py; tests run: 286; failing: 1
+    FAILS   test_checker_gates.RowGateF4.test_the_run_line_must_declare_the_fixtures_f4
+        AssertionError: Refused not raised
+    also failing: none
+    => CAUGHT
+km29: the row gate hands K3 the F4 fault
+    changes: checker/evidence_in.py; tests run: 286; failing: 3
+    FAILS   test_checker_rules.K5.test_k1_to_k4_on_the_f4_row
+        AssertionError: Tuples differ: ('F4', None, 'F4', 40) != (None, None, 'F4', 40)
+    also failing: test_checker_gates.RowGateF4.test_the_good_row, test_checker_recorded_t03b.WholeChecker.test_the_enforcing_run
+    => CAUGHT
+km30: the reader takes any writer_held value
+    changes: checker/evidence_in.py; tests run: 286; failing: 1
+    FAILS   test_checker_gates.SectionReader.test_denied_and_witness_lines_are_read_strictly
+        AssertionError: Refused not raised
+    also failing: none
+    => CAUGHT
+km31: K4's code changed (any K1-K4 change is caught by the checker-v1 byte-identity test)
+    changes: checker/rules.py; tests run: 286; failing: 3
+    FAILS   test_checker_rules.FrozenSinceV1.test_k1_to_k4_and_their_helpers_are_checker_v1s
+        AssertionError: {'doe[8458 chars]"] * 999\n    reached = next((t[TICK] for t in[433 chars]e))'} != {'doe[8458 chars]"] * 1000\n    reached = next((t[TICK] for t
+    also failing: test_checker_rules.K4.test_fail_when_it_only_crawls, test_checker_rules.K4.test_pass
+    => CAUGHT
+checker-v2 mutants: 25, caught 25, not caught 0
+exit=0
