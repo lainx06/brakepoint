@@ -449,7 +449,12 @@ class TestDiskExtents(QemuRunTestCase):
 
     def test_changed_disk_data_is_refused(self):
         with open(os.path.join(self.s.repo, "build", "image", "output", "disk-qemu"), "r+b") as f:
-            f.write(b"\xff")          # same size, different contents; the descriptor is untouched
+            first = f.read(1)
+            f.seek(0)
+            # same size, different contents; the descriptor is untouched. T-03b R101 (F-M3-3): the first byte XOR 0xff,
+            # which always differs from the original; a fixed b"\xff" left the file unchanged when the random first
+            # byte was already 0xff (1 run in 256), and the wrapper then rightly accepted it
+            f.write(bytes([first[0] ^ 0xFF]))
         rc, out, _ = self.s.run()
         self.assertEqual(rc, 1, out)
         self.assertIn("image files differ", out)

@@ -7,7 +7,8 @@ the simulated robot's motion (K1-K4) and which process was given or refused the 
       verdict matrix. With --out, also writes <row>.md and <row>.json for every row, and matrix.md and matrix.json.
   check.py baseline RUN_DIR --rows C1,C2,... [--guard PATH ...]
       Judges the same way and prints a proposed verdict baseline as JSON (ruling R55): every row x rule, and the
-      SHA-256 of every file of the run, of the checker's own files, of the run gate's program, of the rules document
+      SHA-256 of every file of the run (subfolders included, T-03b R101), of the checker's own files, of the run gate's
+      program, of the rules document
       and of the fixtures the rows ran. Each --guard PATH (inside the repository) adds one more file to guard; the
       baseline gate says which ones it requires. It writes nothing: the owner reviews the output and commits
       tests/baseline/verdicts.json. RUN_DIR must be inside the repository.
@@ -113,6 +114,16 @@ def judge_run(run_dir, labels, fixtures_dir=evidence_in.FIXTURES):
     return run
 
 
+def run_listing(run_dir):
+    """Every file below the run folder, subfolders included (T-03b, R101: a run's ktrace/*.kev are files of the run
+    too), as paths relative to it with "/", sorted."""
+    out = []
+    for root, dirs, names in os.walk(run_dir):
+        dirs.sort()
+        out += [os.path.relpath(os.path.join(root, n), run_dir).replace(os.sep, "/") for n in names]
+    return sorted(out)
+
+
 def parse_rows(text):
     labels = text.split(",")
     if not all(LABEL_RE.fullmatch(l) for l in labels) or len(set(labels)) != len(labels):
@@ -148,7 +159,7 @@ def main(argv):
             if entry["identity"] is not None:
                 path = "target/tests/fixtures/" + entry["identity"]["scenario"]
                 guarded[path] = file_sha(path)
-        run_files = {n: file_sha(os.path.join(inside, n)) for n in sorted(os.listdir(a.run_dir))}
+        run_files = {n: file_sha(os.path.join(inside, n)) for n in run_listing(a.run_dir)}
         sys.stdout.write(report.dump(report.baseline(run, inside.replace(os.sep, "/"), run_files, guarded)))
         return 3 if run["errors"] else 0
     run = judge_run(a.run_dir, a.rows)

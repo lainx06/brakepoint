@@ -754,3 +754,17 @@ Q-M3-2/3; the PASS sentence "... This rule held in this run." and the run-scope 
 K1-K5 and `--previous`; K1-K4 byte-identical to `checker-v1`); red/green, mutants, approval record, proposed baseline
 and owner steps at `ac79705`; their run records and the owner-step trial at `db0f290`. Results, findings (F-M3-1 to
 F-M3-3) and the CLAUDE.md line for the owner: `stop-m3.md`. No QNX run, nothing in `tests/baseline/`, no tag, no push.
+
+## Lead ruling R101 (recorded verbatim; Milestone 3 accepted)
+> Milestone 3 accepted. Lead rulings R101, record verbatim in plan.md:
+> 1. F-M3-2: fix before the owner's baseline step. The baseline hashes every file in a run folder, recursively
+>    (ktrace/C6.kev and C7.kev included), with a red test where a changed .kev file is caught, then green. Show that no
+>    verdict changes.
+> 2. F-M3-3: make the disk-data test deterministic (write the original byte XOR 0xff, so it always differs). Not a
+>    weakening; say so in the commit.
+> 3. Update owner-baseline.md for the new hashing, add the owner's CLAUDE.md line-13 replacement as its first step, and
+>    rehearse once more in a throwaway clone under /tmp (delete it after; record the output). Full suite before each
+>    commit.
+> Then stop. No QNX runs, nothing in tests/baseline/, no tag, no push.
+
+**R101 applied (this session):** see below as each item lands.

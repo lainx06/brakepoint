@@ -318,6 +318,22 @@ class Gate(GateCase):
             SNAPSHOT, sha("the serial log\n")[:12], sha("another log\n")[:12]))
         self.assertFalse(self.checker_was_run())
 
+    def test_a_file_in_a_run_subfolder(self):
+        # T-03b R101 (F-M3-2): every file below the run folder is a file of the run (a ktrace/*.kev too): listed, it is
+        # hashed before and after the checker; changed, or added without being listed, the gate fails
+        self.write("runs/lab-1/ktrace/C6.kev", "trace bytes\n")
+        base = copy.deepcopy(self.base)
+        base["run"]["files"]["ktrace/C6.kev"] = sha("trace bytes\n")
+        self.commit = self.commit_baseline(base)
+        self.set_checker(base)
+        self.assert_gate(0, PASSED)
+        self.write("runs/lab-1/ktrace/C6.kev", "trace bytes, changed\n")
+        self.assert_gate(1, "GATE FAIL: run file ktrace/C6.kev changed or is gone in the working copy (baseline %s, now "
+                            "%s)" % (sha("trace bytes\n")[:12], sha("trace bytes, changed\n")[:12]))
+        self.write("runs/lab-1/ktrace/C6.kev", "trace bytes\n")
+        self.write("runs/lab-1/ktrace/C7.kev", "another trace\n")
+        self.assert_gate(1, "GATE FAIL: run file ktrace/C7.kev in the working copy is not in the baseline")
+
     def test_baseline_must_guard_each_required_file(self):
         for path in REQUIRED:
             with self.subTest(path=path):
@@ -762,6 +778,15 @@ class Previous(GateCase):
                                  args=("--previous", "%s:%s" % (prev, path)))
                 self.assertFalse(self.checker_was_run())
 
+    def test_a_records_run_files_below_a_subfolder(self):
+        # T-03b R101 (F-M3-2): a baseline record's run is every file below its folder, as the baseline's own run is
+        self.write("runs/lab-1/ktrace/C6.kev", "trace bytes\n")                 # in the working copy only
+        rc, out = self.gate("--previous", self.spec_b)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GATE FAIL: previous %s: run file ktrace/C6.kev in the working copy is not in the record"
+                      % self.spec_b, out)
+        self.assertIn("GATE FAIL: run file ktrace/C6.kev in the working copy is not in the baseline", out)
+
     def test_k5_cells_are_listed_and_never_compared(self):
         for r in self.base["rows"]:
             if r["rule"] == "K5":
@@ -806,9 +831,9 @@ class RealTree(unittest.TestCase):
         shutil.rmtree(cls.root)
 
     @classmethod
-    def baseline(cls, *extra, folder=None):
+    def baseline(cls, *extra, folder=None, rows=None):
         p = subprocess.run([sys.executable, "-I", os.path.join(cls.tree, "checker", "check.py"), "baseline",
-                            folder or cls.folder, "--rows", cls.ROWS, *extra], capture_output=True, text=True,
+                            folder or cls.folder, "--rows", rows or cls.ROWS, *extra], capture_output=True, text=True,
                            timeout=600)
         return p.returncode, p.stdout, p.stderr
 
@@ -915,6 +940,33 @@ class RealTree(unittest.TestCase):
         self.assertEqual(rc, 1, got)
         self.assertIn("GATE FAIL: previous %s:tests/baseline/verdicts.json: row C2 reference x f1.scn (none) K1: FAIL -> "
                       "PASS (toward PASS)" % prev, got)
+
+    def test_a_file_in_a_run_subfolder_is_hashed_and_guarded(self):
+        # T-03b R101 (F-M3-2), on the committed enforcing run: its ktrace/C6.kev and C7.kev are files of the run; the
+        # real checker's baseline lists them with their hashes, and the real gate catches a changed .kev file (before
+        # R101 the baseline recorded the folder "ktrace" as null, and the gate compared null with null)
+        run = os.path.join(self.tree, "docs", "evidence", "T-03b", "runs", "lab-20261115T211523Z")
+        rc, text, err = self.baseline(*self.GUARD, folder=run, rows="C9")
+        self.assertEqual((rc, err), (0, ""))
+        commit = self.commit_baseline(text)
+        rc, out = self.gate(commit)
+        self.assertEqual(rc, 0, out)
+        kev = os.path.join(run, "ktrace", "C6.kev")
+        with open(kev, "rb") as f:
+            old = f.read()
+        with open(kev, "ab") as f:
+            f.write(b"\0")                                                  # one byte more, in the working copy
+        rc, out = self.gate(commit)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("GATE FAIL: run file ktrace/C6.kev changed or is gone in the working copy (baseline %s, now %s)" % (
+            cl.sha_bytes(old)[:12], cl.sha_bytes(old + b"\0")[:12]), out)
+        files = json.loads(text)["run"]["files"]
+        self.assertNotIn("ktrace", files)
+        self.assertNotIn(None, files.values())
+        for name in ("ktrace/C6.kev", "ktrace/C7.kev"):
+            with open(os.path.join(run, *name.split("/")), "rb") as f:
+                data = f.read()
+            self.assertEqual(files[name], cl.sha_bytes(old if name == "ktrace/C6.kev" else data), name)
 
     def test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs(self):
         # Codex finding B-T04a-03: the lab's evidence check runs gcc after the gate's first hashes

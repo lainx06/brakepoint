@@ -18,9 +18,9 @@ What it does (R63, Codex findings B-T04a-03 and B-T04a-04):
   2. copies HEAD into a snapshot in a temporary folder: HEAD's files by `git archive`, and an object store of the
      snapshot's own (a bare clone of the tree, its HEAD set to the archived commit), because the lab's evidence check
      that the checker starts reads the run commit's core from git objects;
-  3. in the snapshot and in the working copy: hashes every guarded file, every file of the recorded run and the
-     checker folder's Python files, compares tests/baseline/verdicts.json with the named commit's, and checks that
-     HEAD is the archived commit;
+  3. in the snapshot and in the working copy: hashes every guarded file, every file of the recorded run (every file
+     below its folder, subfolders included: T-03b, R101) and the checker folder's Python files, compares
+     tests/baseline/verdicts.json with the named commit's, and checks that HEAD is the archived commit;
   4. runs the snapshot's checker on the snapshot's copy of the run (nothing of the working copy is run);
   5. does all of 3 again once the checker has exited.
 Anything found in 1 or 3 stops the gate before the checker starts.
@@ -183,6 +183,15 @@ def trusted(base, gate_file):
     return found
 
 
+def run_listing(run_dir):
+    """Every file below run_dir, subfolders included (T-03b, R101), relative to it with "/", sorted; [] if there is
+    none or it cannot be read."""
+    out = []
+    for top, dirs, names in os.walk(run_dir):
+        out += [os.path.relpath(os.path.join(top, n), run_dir).replace(os.sep, "/") for n in names]
+    return sorted(out)
+
+
 def files(root, base, where):
     """Findings unless every guarded file and every run file under root are the baseline's, and checker/ holds no
     Python file the baseline does not guard."""
@@ -206,10 +215,7 @@ def files(root, base, where):
         if got != want:
             found.append((TOWARD_PASS, "run file %s changed or is gone in %s (baseline %s, now %s)" % (
                 name, where, str(want)[:12], str(got)[:12])))
-    try:
-        extra = sorted(set(os.listdir(run_dir)) - set(base["run"]["files"]))
-    except OSError:
-        extra = []
+    extra = sorted(set(run_listing(run_dir)) - set(base["run"]["files"]))      # a file below a subfolder too (R101)
     for name in extra:
         found.append((TOWARD_PASS, "run file %s in %s is not in the baseline" % (name, where)))
     return found
@@ -359,10 +365,7 @@ def record_state(tree, snap, records):
                     if got != want:
                         found.append((TOWARD_PASS, where + "run file %s changed or is gone in %s (record %s, now %s)" % (
                             name, place, str(want)[:12], str(got)[:12])))
-                try:
-                    extra = sorted(set(os.listdir(run_dir)) - set(rec["run_files"]))
-                except OSError:
-                    extra = []
+                extra = sorted(set(run_listing(run_dir)) - set(rec["run_files"]))
                 found += [(TOWARD_PASS, where + "run file %s in %s is not in the record" % (n, place)) for n in extra]
                 continue
             hits = sorted(h for h in glob.glob(os.path.join(glob.escape(root), "docs", "evidence", "*", "runs",
