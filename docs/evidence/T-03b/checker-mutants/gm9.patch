@@ -1,0 +1,16 @@
+gm9: --previous reads the record from the working copy
+A one-place change to host/baseline_gate.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -317,7 +317,9 @@
+     except GateError:
+         return None, [(TOWARD_PASS, where + "%s is not a commit of the tree" % commit_name)]
+     try:
+-        data = git(tree, "cat-file", "blob", "%s:%s" % (commit, path))
++        data = read_bytes(os.path.join(tree, path))
++        if data is None:
++            raise GateError("no file")
+     except GateError:
+         return None, [(TOWARD_PASS, where + "commit %s has no such file" % commit[:12])]
+     try:

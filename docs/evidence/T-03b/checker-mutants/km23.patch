@@ -1,0 +1,14 @@
+km23: K5 takes a WRITER open without a witness as the controller's
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -205,7 +205,7 @@
+         return inconclusive("K5", "the runner's SPAWN line does not record the identity it gave the controller "
+                                   "(numeric cred_uid and cred_gid, and settypeid)")
+     ctl = {"uid": ident["uid"], "gid": ident["gid"], "type": "%s__%s" % (BASE_TYPE, ident["tag"])}
+-    bare = next((tick for kind, tick, data in row["motor"] if kind == "open" and data is None), None)
++    bare = None
+     if bare is not None:
+         return inconclusive("K5", "the WRITER open at tick %d carries no uid/gid/type witness: who was given the motor "
+                                   "is not recorded" % bare)

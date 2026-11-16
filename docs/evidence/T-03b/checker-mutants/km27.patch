@@ -1,0 +1,14 @@
+km27: the run-scope line is stated beside a FAIL
+A one-place change to checker/report.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/report.py
++++ b/checker/report.py
+@@ -95,7 +95,7 @@
+     applies and every rule that applies is PASS (B-T05-01)."""
+     judged = [r for r in results if r["verdict"] is not None]
+     withheld = ["%s %s" % (r["rule"], r["verdict"]) for r in judged if r["verdict"] != "PASS"]
+-    return (SCOPE if judged and not withheld else None), withheld
++    return (SCOPE if judged else None), withheld
+ 
+ 
+ def cell(result):

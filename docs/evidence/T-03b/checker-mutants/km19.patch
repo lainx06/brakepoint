@@ -1,0 +1,14 @@
+km19: K5 drops R85's first window (no writer held)
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -264,7 +264,7 @@
+                                                            "held" if off["held"] else "not held"))
+     free = [d for d in refusals if d["writer_held"] == 0]
+     held = [d for d in refusals if d["writer_held"] == 1]
+-    if not free:
++    if False:
+         return inconclusive("K5", "no attempt of a second process was refused while no one held the motor (R85's first "
+                                   "window)")
+     if not any(d["tick"] >= n for d in held):

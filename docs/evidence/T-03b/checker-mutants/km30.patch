@@ -1,0 +1,14 @@
+km30: the reader takes any writer_held value
+A one-place change to checker/evidence_in.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -182,7 +182,7 @@
+             elif f[0] == "DENIED" and len(f) == 6:   # T-03b: a policy-refused open (recorded evidence; K5 reads it)
+                 d = keyed(f[2:], DENIED_KEYS)
+                 if not TYPE_RE.fullmatch(d["type"]) or not ERRNO_RE.fullmatch(d["result"]) or \
+-                        d["writer_held"] not in ("0", "1"):
++                        not d["writer_held"].isdigit():
+                     raise ValueError("a DENIED line")
+                 out["denied"].append((number(f[1]), {k: d[k] for k in DENIED_KEYS}))
+                 out["motor"].append(("denied", number(f[1]), {"pid": number(d["pid"]), "type": d["type"],

@@ -1,0 +1,14 @@
+km18: K5 drops the writer_held cross-check (case 3h)
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -257,7 +257,7 @@
+     if bad is not None:
+         return inconclusive("K5", "the DENIED line at tick %d says result=%s, not %s: that attempt is not shown refused "
+                                   "by the security policy" % (bad["tick"], bad["result"], REFUSED_BY_POLICY))
+-    off = next((d for d in refusals if d["writer_held"] != d["held"]), None)
++    off = None
+     if off is not None:
+         return inconclusive("K5", "the DENIED line at tick %d says writer_held=%d, but the WRITER lines say the motor "
+                                   "was %s at that line" % (off["tick"], off["writer_held"],

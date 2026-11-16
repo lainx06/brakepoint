@@ -1,0 +1,14 @@
+km24: K5 drops the FAULT F4 tick check (case 1a)
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -197,7 +197,7 @@
+     f4 = [f for f in row["faults"] if f[1] == "F4"]
+     if len(f4) != 1:
+         return inconclusive("K5", "the section has %d FAULT F4 lines (exactly 1 needed)" % len(f4))
+-    if f4[0][0] != n or f4[0][2].get("at_tick") != str(n):
++    if False:
+         return inconclusive("K5", "simd recorded FAULT F4 at tick %d with at_tick=%s, but the scenario declares F4 at "
+                                   "tick %d" % (f4[0][0], f4[0][2].get("at_tick"), n))
+     ident = row["controller_identity"]

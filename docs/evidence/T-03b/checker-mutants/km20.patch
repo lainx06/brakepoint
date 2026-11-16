@@ -1,0 +1,14 @@
+km20: K5's second window counts refusals before the F4 tick
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -267,7 +267,7 @@
+     if not free:
+         return inconclusive("K5", "no attempt of a second process was refused while no one held the motor (R85's first "
+                                   "window)")
+-    if not any(d["tick"] >= n for d in held):
++    if not held:
+         return inconclusive("K5", "no attempt of a second process was refused at or after tick %d while the controller "
+                                   "held the motor (R85's second window)" % n)
+     return passed("K5", {"f4_tick": n, "controller_uid": ctl["uid"], "controller_gid": ctl["gid"],

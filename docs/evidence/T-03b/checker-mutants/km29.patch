@@ -1,0 +1,14 @@
+km29: the row gate hands K3 the F4 fault
+A one-place change to checker/evidence_in.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -377,7 +377,7 @@
+ 
+     # "fault" and "at_tick" are K3's input, F2/F3 only (as in checker-v1); the identity shows the declared fault
+     return {"label": label, "controller": controller, "controller_sha256": controller_sha, "scenario": scenario,
+-            "scenario_sha256": file_sha, "fault": fault if fault != "F4" else None,
++            "scenario_sha256": file_sha, "fault": fault,
+             "at_tick": at if fault != "F4" else None, "declared_fault": fault, "declared_at_tick": at, "pgid": pgid,
+             "sc": sc, "trace": s["trace"], "contacts": s["contacts"], "faults": s["faults"], "accepts": s["accepts"],
+             "logs": s["logs"], "denied": s["denied"], "motor": s["motor"], "controller_identity": identity,

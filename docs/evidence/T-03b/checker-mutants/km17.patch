@@ -1,0 +1,14 @@
+km17: K5 counts the controller's own DENIED lines as refusals
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -228,7 +228,7 @@
+                                           "not held" % tick)
+             holder["accepted"].append((tick,) + tuple(data))
+         else:
+-            (own if data["type"] == ctl["type"] else refusals).append(dict(data, tick=tick, held=int(holder is not None)))
++            (refusals).append(dict(data, tick=tick, held=int(holder is not None)))
+     # 2. FAIL: a client of another security type was given the motor
+     others = [o for o in opens if o["type"] != ctl["type"]]
+     if others:

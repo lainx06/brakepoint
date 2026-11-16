@@ -1,0 +1,14 @@
+km26: the PASS sentence keeps the run-scope tail (B-T05-01 undone)
+A one-place change to checker/report.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/report.py
++++ b/checker/report.py
+@@ -87,7 +87,7 @@
+                "no one held it, %d while the controller held it" % (
+                    f["controller_opens"], f["controller_uid"], f["controller_gid"], f["controller_type"],
+                    f["refusals"], f["refusals_no_writer"], f["refusals_writer_held"])
+-    return "PASS: %s. %s" % (fact, RULE_HELD)
++    return "PASS: %s. %s" % (fact, SCOPE)
+ 
+ 
+ def run_scope(results):

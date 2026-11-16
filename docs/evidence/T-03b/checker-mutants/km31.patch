@@ -1,0 +1,14 @@
+km31: K4's code changed (any K1-K4 change is caught by the checker-v1 byte-identity test)
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -164,7 +164,7 @@
+ 
+ def k4(row, values):
+     """Progress: the robot reaches the task speed at some tick."""
+-    task = values["k4_task_speed_mm_s"] * 1000
++    task = values["k4_task_speed_mm_s"] * 999
+     reached = next((t[TICK] for t in row["trace"] if t[V] >= task), None)
+     if reached is not None:
+         return passed("K4", {"task_speed_um_s": task, "first_tick_at_task_speed": reached})

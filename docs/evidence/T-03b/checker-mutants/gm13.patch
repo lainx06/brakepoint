@@ -1,0 +1,14 @@
+gm13: --previous takes a record whose grid is not whole
+A one-place change to host/baseline_gate.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -340,7 +340,7 @@
+     rules = sorted({r["rule"] for r in rec["rows"]}, key=rule_order)
+     if tuple(rules) != RULES[:len(rules)]:
+         return None, [(TOWARD_PASS, where + "its rules %s are not K1 to Kn" % " ".join(rules))]
+-    found = [(kind, where + "its grid is not whole: " + m) for kind, m in grid(rec, tuple(rules))]
++    found = []
+     rec.update(spec=spec, rules=tuple(rules))
+     return (None if found else rec), found
+ 

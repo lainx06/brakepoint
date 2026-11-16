@@ -1,0 +1,14 @@
+km28: the row gate takes RUN's F4 at another tick
+A one-place change to checker/evidence_in.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/evidence_in.py
++++ b/checker/evidence_in.py
+@@ -362,7 +362,7 @@
+     # and must not declare it when the fixture does not
+     if fault == "F4" and sc["f4_at_tick"] is None:
+         raise Refused("%s: RUN fault=%s at_tick=%s is not a declared fault" % (rname, fault, at))
+-    if sc["f4_at_tick"] is not None and (fault, at) != ("F4", sc["f4_at_tick"]):
++    if sc["f4_at_tick"] is not None and fault != "F4":
+         raise Refused("%s: the fixture %s declares F4 at tick %d, but RUN declares fault=%s at_tick=%s" % (
+             rname, scenario, sc["f4_at_tick"], run.get("fault"), run.get("at_tick")))
+     # SPAWN's record of the identity the runner gave the controller (T-03b, R94), for K5 only; None unless whole

@@ -1,0 +1,14 @@
+km22: K5 drops the controller's uid/gid check (case 3e)
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -245,7 +245,7 @@
+                  if accepted else None, "state": plant_state(row, first["tick"])}
+         return failed("K5", facts, chain)
+     # 3. INCONCLUSIVE: the controller's own identity contradicted, or the refusals not shown as ruled
+-    wrong = next((o for o in opens if (o["uid"], o["gid"]) != (ctl["uid"], ctl["gid"])), None)
++    wrong = None
+     if wrong is not None:
+         return inconclusive("K5", "simd witnessed the motor open at tick %d as uid %d, gid %d, but the runner says it gave "
+                                   "the controller (type %s) uid %d, gid %d: who held the motor cannot be told" % (

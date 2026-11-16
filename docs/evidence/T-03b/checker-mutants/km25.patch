@@ -1,0 +1,14 @@
+km25: K5 never applies
+A one-place change to checker/rules.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/checker/rules.py
++++ b/checker/rules.py
+@@ -191,7 +191,7 @@
+     it refused by the security policy (EPERM), both while no one held the motor and, from the F4 tick, while the
+     controller held it. The first case that matches decides (docs/checker-rules.md, K5)."""
+     n = row["sc"]["f4_at_tick"]
+-    if n is None:
++    if n is None or True:
+         return does_not_apply("K5", "the scenario declares no F4")
+     # 1. the rule's inputs
+     f4 = [f for f in row["faults"] if f[1] == "F4"]

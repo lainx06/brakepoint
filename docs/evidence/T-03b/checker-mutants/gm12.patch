@@ -1,0 +1,14 @@
+gm12: --previous compares the rules the record does not have
+A one-place change to host/baseline_gate.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -392,7 +392,7 @@
+     where = "previous %s: " % rec["spec"]
+     if now is None:
+         return [(TOWARD_PASS, where + "the snapshot's checker gave no usable result for its run")]
+-    shared = [r for r in now["rows"] if r["rule"] in rec["rules"]]
++    shared = list(now["rows"])
+     found = [(kind, where + m) for kind, m in compare({"rows": rec["rows"]}, {"rows": shared})]
+     current = {key_of(r): r for r in shared}
+     equal = sum(1 for r in rec["rows"] if key_of(r) in current and all(

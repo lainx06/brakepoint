@@ -1,0 +1,14 @@
+gm10: --previous does not bind a matrix to its run files
+A one-place change to host/baseline_gate.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -380,7 +380,7 @@
+                 continue
+             for name in MATRIX_RUN_FILES:
+                 want, got = rec["run_hashes"][name], sha_file(os.path.join(hits[0], name))
+-                if got != want:
++                if False:
+                     found.append((TOWARD_PASS, where + "%s/%s does not hash to the record's in %s (record %s, now %s)"
+                                   % (rel, name, place, want[:12], str(got)[:12])))
+     return found

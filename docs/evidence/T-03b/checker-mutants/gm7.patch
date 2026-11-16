@@ -1,0 +1,14 @@
+gm7: the gate's grid stays K1-K4
+A one-place change to host/baseline_gate.py, applied by checker_mutants_v2.py to a fresh clone (T-03b, checker-v2).
+
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -70,7 +70,7 @@
+ import tempfile
+ 
+ RANK = {"FAIL": 0, "INCONCLUSIVE": 1, "PASS": 2}
+-RULES = ("K1", "K2", "K3", "K4", "K5")      # T-03b (R88): K5 added
++RULES = ("K1", "K2", "K3", "K4")
+ GATE_PATH = "host/baseline_gate.py"
+ BASELINE = "tests/baseline/verdicts.json"
+ REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
