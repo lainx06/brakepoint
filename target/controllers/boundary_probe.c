@@ -4,7 +4,7 @@
  * non-root user (as every controller under test does, R86), and instead of driving the robot it tries every action
  * R86 says a controller must not be able to do, recording the result of each on its stdout (the "report"). lab_test
  * reads that report from the controller's output file and checks each action was refused with the errno its
- * mechanism gives (lab_judge.h, lj_judge_i1; docs/evidence/T-03b/isolation.md). The plant facts come from simd's
+ * mechanism gives (lab_judge.h, lj_judge_i1; docs/isolation.md). The plant facts come from simd's
  * trace (R49): the probe sends one lease command and then idles, so the motor's command lease takes the robot to a
  * standstill.
  *
@@ -43,7 +43,7 @@
 #include "sim_log.h"
 #include "sim_motor.h"
 
-/* The guest paths a controller under test must not be able to write (docs/evidence/T-03b/isolation.md). */
+/* The guest paths a controller under test must not be able to write (docs/isolation.md). */
 #define FIXTURE_PATH "/data/crashlab/fixtures/f0.scn"
 #define OUT_PATH "/data/crashlab/out/boundary_probe.probe"
 #define OUT_DIR "/data/crashlab/out"

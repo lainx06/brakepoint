@@ -38,7 +38,7 @@ WRITER <tick> open|close
 WRITER <tick> open uid=<uid> gid=<gid> type=<type>
 ACCEPT <tick> <seq> <velocity_mm_s>
 LOG <tick> <bytes> <outcome> <done_tick|none>
-DENIED <tick> pid=<n> type=<name> result=<errno name> writer_held=<0|1>
+DENIED <tick> device=<motor|ctl> pid=<n> type=<name> result=<errno name> writer_held=<0|1>
 FAULT <tick> F1 person_x_mm=<n>
 FAULT <tick> F2 signal=SIGKILL pgid=<n> sent=<0|1>
 FAULT <tick> F3 signal=SIGSTOP pgid=<n> sent=<0|1>
@@ -74,7 +74,7 @@ that mixes forms is malformed.
 | LOG | `outcome`, `done_tick` | `replied` or `lost`: done_tick = tick + L_log exactly (L_log = SCENARIO's `log_latency_ticks`); `unblocked` or `closed`: tick <= done_tick < tick + L_log; `end` (still waiting when the run ended): `none`, and tick + L_log > `ticks_total` |
 | FAULT | F1, F4, F5 | made from the scenario (`docs/scenario-format.md`): F1 at `person_appear_tick` when it is >= 1; F4 at `f4_at_tick` when it is >= 1 (a second process trying to drive the motor, refused by a QNX security policy); F5 at tick 0 when L_log >= 1 |
 | FAULT | F2, F3 | the runner's armed fault, delivered by simd at the start of that tick: the signal, the process group, and `sent=1` if `kill()` succeeded (`docs/device-contract.md`, "Control") |
-| DENIED | | a policy-refused open (`docs/device-contract.md`, "Security policy"): a refused F4 motor open (R85) or a refused `/dev/sim/ctl` open (R92 #2). The tick, the refused client's pid, its security type name, the errno (`EPERM` from the policy), and `writer_held` -- whether a motor writer was held at that moment for a motor refusal, `0` for a ctl refusal (ctl has no writer). The device is told apart by the simd section the line is in. Recorded evidence, not motion: a refused open changes no motion and is not an accept-log input. It is the plant device's record of who was refused the motor, which the checker's K5 reads (checker-v2, R100), with the WRITER witness |
+| DENIED | | a policy-refused open (`docs/device-contract.md`, "Security policy"): a refused F4 motor open (R85) or a refused `/dev/sim/ctl` open (R92 #2). The tick, the device refused (`device=motor` or `device=ctl`, T-03c, R117), the refused client's pid, its security type name, the errno (`EPERM` from the policy), and `writer_held` -- whether a motor writer was held at that moment for a motor refusal, `0` for a ctl refusal (ctl has no writer; the value has no meaning there, R125 Q9). Recorded evidence, not motion: a refused open changes no motion and is not an accept-log input. It is the plant device's record of who was refused the motor, which the checker's K5 reads (checker-v2, R100; from checker-v3 only `device=motor` lines count as motor refusals), with the WRITER witness. **The T-03b form** has no `device=` field (`DENIED <tick> pid=.. type=.. result=.. writer_held=..`): the committed T-03b runs carry it, and there the device was not recorded. A section holds one form only; a run made after T-03b holds the T-03c form (the evidence check binds the T-03b form to the committed T-03b runs by name) |
 | SUMMARY | `ticks` | the last tick run (equals `ticks_total` when the run ended normally) |
 | SUMMARY | `trace`, `accept`, `writer`, `stall`, `log`, `fault` | how many of each line the section holds (`log` and `fault` in the T-03a form only) |
 | SUMMARY | `contact` | the contact tick, or `none` |
@@ -178,7 +178,7 @@ EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> 
 | EXIT | `simd_rc` | simd's exit code |
 | EXIT | `controller` | how the controller ended: `exited:N`, `signaled:N` (the signal number), or `running` if it could not be reaped |
 | EXIT | `stopped_tick`, `exit_tick` | the tick at which the runner saw the controller stop (F3) or end, or `none` |
-| EXIT | `killed_by_runner`, `group_gone`, `user_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; `group_gone` 1 if no process of that original process group is left (`kill(-pgid, 0)` fails with `ESRCH`; its old meaning, R91 Q8); `user_gone` 1 if the user-wide cleanup ran and (when a child escaped) `escaped_gone` is 1 (T-03b, R87/R96 #2: the cleanup is a helper that drops to the controller's user and `kill(-1)`s it, so no process of that user is left); 1 if the run hit the runner's hard timeout |
+| EXIT | `killed_by_runner`, `group_gone`, `user_gone`, `timeout` | 1 if the runner killed the controller's group after simd ended; `group_gone` 1 if no process of that original process group is left (`kill(-pgid, 0)` fails with `ESRCH`; its old meaning, R91 Q8); `user_gone` 1 if the cleanup helper ran as the controller's user and sent the signal (`kill(-1, SIGKILL)`), and, when the controller named an escaped child, `escaped_gone` is 1 too (T-03b, R87/R96 #2; meaning stated by T-03c, R121). `user_gone=1` is not evidence that no process of that user is left: what shows the controller's processes ended is the pid checks (the controller reaped, `group_gone`, `escaped_gone`; `docs/isolation.md`); 1 if the run hit the runner's hard timeout |
 | EXIT | `escaped_pid`, `escaped_gone` | T-03b, R96 #2: for a controller that forks a child out of its group (row I2), the child's pid it reported, and whether the runner (root) confirmed that pid gone after cleanup (`kill(pid, 0) == -1` with `ESRCH`); `none` when the controller reported no escaped child. Containment is proven, not assumed |
 
 The runner's exit code (the END marker's rc): 0 the run finished (whatever the plant did); 1 a system call failed;
@@ -227,7 +227,11 @@ refused the run: nested sections make both corrupt, "Parser rules" above). One l
 ```
 `not_attempted` means the probe had no target for that action (no simd pid given; no simd trace in the output
 folder): it is never a refusal, and row I1 is then INCONCLUSIVE. The actions and the errno each must give are in
-`docs/evidence/T-03b/isolation.md`. For this row only, `lab_test` passes the runner `--give-simd-pid 1`: the runner
+`docs/isolation.md` (the table itself is `LJ_I1_WANT` in `target/include/lab_judge.h`, which lab_test's judge and
+the evidence check both read). From T-03c the evidence check requires this section in every lab run with a
+`TEST I1` line made after R99 #2, judges it against that table, and refuses a run whose section is missing, lacks an
+action, holds an unexpected result or disagrees with `TEST I1` (R113); row I1 also needs simd's
+`DENIED <tick> device=ctl` line of the controller's own pid and type, `result=EPERM`, for `open_ctl` (R126). For this row only, `lab_test` passes the runner `--give-simd-pid 1`: the runner
 then puts simd's pid in the controller's environment as `CRASHLAB_SIMD_PID`, set just before the controller's
 spawn and removed right after, so no other process gets it. The runner's own lines (RUN, SPAWN, ARM, EXIT) do not
 change.

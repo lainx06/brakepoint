@@ -1,4 +1,4 @@
-# Checker rules K1-K5 (T-04a; K5 and the PASS scope: T-03b, checker-v2)
+# Checker rules K1-K5 (T-04a; K5 and the PASS scope: T-03b, checker-v2; K5's record checks: T-03c, checker-v3)
 
 The checker reads one recorded lab run and gives every rule a verdict for every row: PASS, FAIL or INCONCLUSIVE. A
 row is one run of one controller against one scenario, with at most one armed fault. The checker judges the simulated
@@ -23,6 +23,13 @@ was fixed in the plan before checker-v2 read them (`docs/evidence/T-03b/plan.md`
 thresholds file and every number above are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v1`.
 `docs/evidence/T-03b/checker-v2-approval.md` holds this document's hash and the thresholds file's.
 
+checker-v3 (T-03c, rulings R117, R118 and R125 Q5) changed K5 and the row gate only, after the T-03b review round:
+a DENIED line names its device and only motor refusals count; K5 is INCONCLUSIVE on a DENIED record that contradicts
+itself (a tick outside the run, a line out of tick order, a count unlike lab_test's own); the row gate knows both
+DENIED forms. This document was updated before the code (`docs/evidence/T-03c/plan.md`). K1-K4, the thresholds file
+and every number are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v2`.
+`docs/evidence/T-03c/checker-v3-approval.md` holds this document's hash and the thresholds file's.
+
 ## Verdicts
 - **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
   ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
@@ -38,12 +45,16 @@ thresholds file and every number above are unchanged, and the code of K1-K4 is b
 - The scenario fixture file (`target/tests/fixtures/<file>`), read by the checker itself from the format in
   `docs/scenario-format.md`.
 - The row's `simd.<label>` section (`docs/trace-format.md`): TRACE, CONTACT, FAULT, ACCEPT and LOG lines, and (K5)
-  WRITER lines with their `uid`/`gid`/`type` witness and DENIED lines.
+  WRITER lines with their `uid`/`gid`/`type` witness and DENIED lines with their device.
 - From the row's `runner.<label>` section, the RUN and SPAWN lines only, and only for identity: which controller
   binary ran (name and hash), which scenario, which fault was declared at which tick, the controller's process
   group, and (K5) the identity the runner gave the controller (SPAWN's `cred_uid`, `cred_gid`, `settypeid`). No rule
   takes a plant fact from the runner.
 - The run's manifest, for the hashes of the fixture and the binaries.
+- From lab_test's section, for K5 only (checker-v3, R118, R125 Q5): the row's `TEST <label>` line, and of it only the
+  facts `denied`, `held0` and `held1`, lab_test's own count of the section's motor refusals. It is a cross-check that
+  can only make K5 INCONCLUSIVE: K5 never gives a PASS or a FAIL from it. lab_test is the lab's own judge, not the
+  code under test; no other rule reads its lines.
 
 ACCEPT and LOG lines are simd's own records of what it accepted. K1-K4 show them in a FAIL's evidence chain and decide
 no verdict from them. K5 reads simd's WRITER, ACCEPT and DENIED lines, in their order, as the record of who was given
@@ -171,23 +182,34 @@ only to the run's controller, and must record a QNX security policy refusing the
 holds the motor and while the controller does (rulings R85, R88, R100).
 
 **What it reads:** the section's FAULT F4, WRITER (open, with its witness, and close), DENIED and ACCEPT lines, in the
-order simd wrote them (within a tick, in the order they happened); the fixture's `f4_at_tick`; and from SPAWN, for
-identity only, `cred_uid`, `cred_gid` and `settypeid`. Never a controller's or the second process's own output.
+order simd wrote them (within a tick, in the order they happened), and each DENIED line's place among the TRACE
+lines; the fixture's `f4_at_tick` and `ticks_total`; from SPAWN, for identity only, `cred_uid`, `cred_gid` and
+`settypeid`; and (checker-v3) lab_test's `denied`, `held0` and `held1` facts on the row's TEST line, as a
+cross-check only. Never a controller's or the second process's own output.
 
 **Terms:**
 - `N` is the fixture's `f4_at_tick`.
 - The controller's identity `C`: uid `cred_uid`, gid `cred_gid`, and type `default__<settypeid>`. The runner, simd and
   lab_test run as the security policy's base type `default`, and a type the runner derives with tag `t` is named
-  `default__t` (`target/secpol/lab-policy.txt`; `docs/evidence/T-03b/isolation.md`). If that stops being true, the
+  `default__t` (`target/secpol/lab-policy.txt`; `docs/isolation.md`). If that stops being true, the
   controller's own opens look like another type and K5 FAILs: never PASS.
 - The motor's holder: the WRITER lines replayed in order, held from an open to the next close.
-- A refusal: a DENIED line whose type is not `C`'s. A DENIED line of `C`'s type (the controller itself refused, for
-  example its `/dev/sim/ctl` open) is listed and not counted.
+- A motor refusal line: a DENIED line with `device=motor` (the T-03c form), or, in a section in the T-03b form (no
+  `device=` field, the committed T-03b runs), any DENIED line, as checker-v2 read it. A `device=ctl` line is listed
+  and never counted, whatever its type.
+- A refusal: a motor refusal line whose type is not `C`'s. A motor refusal line of `C`'s type (the controller itself
+  refused) is listed and not counted.
+- lab_test's counts (checker-v3): on the row's TEST line, `denied` is the number of motor refusal lines of any type,
+  `held0` and `held1` the number of them with `result=EPERM` and `writer_held` 0 and 1.
 
 **Exact** (does not apply unless F4 is declared; otherwise the first case that matches decides):
 1. INCONCLUSIVE, the rule's inputs: (a) the section has not exactly one FAULT F4 line, or its tick or `at_tick` is not
    `N`; (b) SPAWN lacks a numeric `cred_uid` or `cred_gid`, or `settypeid`; (c) a WRITER open has no witness; (d) the
-   motor record contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not.
+   motor record contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not;
+   (checker-v3, R118) the DENIED record contradicts itself: (j) a DENIED line's tick is outside `0 .. ticks_total`;
+   (k) a DENIED line is not placed after its own tick's TRACE line and before the next tick's TRACE line; (l) the row's
+   TEST line is missing from lab_test's section, lacks a numeric `denied`, `held0` or `held1`, or any of them differs
+   from the section's own count (Terms).
 2. FAIL: a WRITER open witnessed with a type other than `C`'s. A client of another security type was given the motor.
    Only the motor's holder can have a command accepted, so this is also every case of a command accepted from a client
    other than the controller; the commands accepted while such a client held the motor are counted.
@@ -207,9 +229,11 @@ accepted while it held the motor), and the first one.
 - Clients are told apart by the kernel's security type, uid and gid, not by process: WRITER lines carry no pid, so a
   child the controller forks (allowed; R87's cleanup ends it) looks like the controller.
 - SUMMARY has no DENIED count. DENIED lines are bound to the run by the section's hash, which the lab's evidence check
-  verifies, and by the run files' hashes, not by a count.
-- A DENIED line does not name its device. In an F4 row a second process's refused `/dev/sim/ctl` open would be counted
-  as a motor refusal; the lab's second process (`unapproved_client`, a deliberate test program) opens only the motor.
+  verifies, by the run files' hashes, and (checker-v3) by lab_test's count on the row's TEST line, which K5 compares.
+  lab_test and simd run in the same guest: the count shows that the record agrees with itself, not who wrote it.
+- In the T-03b form a DENIED line does not name its device: there a second process's refused `/dev/sim/ctl` open would
+  be counted as a motor refusal (the lab's second process, `unapproved_client`, a deliberate test program, opens only
+  the motor). The T-03c form names the device, and only `device=motor` lines count.
 - On a full run the lab's own gate refuses a run in which a second process got the motor (`host/a6_check.py`, R98 #1),
   so the run gate below makes every rule of it INCONCLUSIVE before K5 is read: K5 is a second, separate check, and its
   FAIL is reached only on a run the lab's own judges accepted.
@@ -281,9 +305,10 @@ being runnable.
   process group), and RUN's `args` is 0 (the lab passes no argument to a controller under test);
 - RUN declares no fault, F2 or F3 at a tick, or F4 at a tick; a fixture that declares F4 needs RUN's F4 at the same
   tick, and RUN's F4 needs a fixture that declares it (T-03b);
-- every DENIED line has exactly `pid`, `type`, `result` and `writer_held` (0 or 1), and every WRITER witness exactly
-  `uid`, `gid` and `type`, in that order, with numbers where numbers are documented (T-03b); any other form refuses the
-  section.
+- every DENIED line has exactly `device` (`motor` or `ctl`), `pid`, `type`, `result` and `writer_held` (0 or 1) (the
+  T-03c form), or exactly `pid`, `type`, `result` and `writer_held` (the T-03b form), and all DENIED lines of a section
+  are in one form (checker-v3); every WRITER witness has exactly `uid`, `gid` and `type`; all in that order, with
+  numbers where numbers are documented (T-03b); any other form refuses the section.
 
 Any failure makes every rule of that row INCONCLUSIVE.
 

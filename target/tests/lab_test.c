@@ -425,7 +425,7 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         killpg((pid_t)r->pgid, SIGKILL);
     }
     CHECK(r->group_gone == 1, "runner_says_group_not_gone");
-    CHECK(r->user_gone == 1, "runner_says_user_not_gone");   /* R87: no process of the controller's user left */
+    CHECK(r->user_gone == 1, "runner_says_user_not_gone");   /* R121: the cleanup helper ran and sent the signal */
     if (r->rc != 0 || r->timeout) {
         note("runner_rc=%d timeout=%d", r->rc, r->timeout);
         worsen(V_INC);

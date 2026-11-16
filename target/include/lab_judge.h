@@ -529,7 +529,7 @@ static inline const char *lj_errname(int e)
 static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f,
                                const struct lj_probe *probes, size_t nprobes)
 {
-    /* As docs/evidence/T-03b/isolation.md documents them: file and folder ownership and modes refuse the writes with
+    /* As docs/isolation.md documents them: file and folder ownership and modes refuse the writes with
      * EACCES; uid separation refuses the signals with EPERM; the policy refuses /dev/sim/ctl with EPERM (R92 #2).
      * A5's stat question (R103 #3), expected by design (R104 #1), target/secpol/lab-policy.txt lines 18-19: the policy
      * declares two device classes only, sim_motor and sim_ctl, so it guards no log device, and line 83 lets simd attach

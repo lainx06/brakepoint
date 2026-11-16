@@ -17,11 +17,12 @@
  *   - F4: launch unapproved_client (a restricted type) once before the controller is spawned and waited for -- so
  *     no writer is held (writer_held=0) -- and again at tick N while the controller holds the writer (writer_held=1),
  *     deterministically giving both windows (R91 Q6). simd's policy refuses each open and records a DENIED line.
- * Then wait for simd to end its run; SIGKILL the controller's whole group and reap it; and (R87) SIGKILL and reap
- * every remaining process of the controller's dedicated user, so a child that left the group is caught too. A hard
+ * Then wait for simd to end its run; SIGKILL the controller's whole group and reap it; and (R87) have a helper drop to
+ * the controller's dedicated user and kill(-1, SIGKILL), so a child that left the group is signalled too. A hard
  * wall-time timeout (ticks_total x 10 ms x 4 + 30 s) only ends a hung run (rc 3). The EXIT line reports group_gone
- * (no process of the controller's original group left, old meaning) and user_gone (no process of its user left,
- * R91 Q8). The section ("=== CRASHLAB BEGIN runner.L") goes to stdout.
+ * (no process of the controller's original group left, old meaning) and user_gone (R121: the helper ran as the user
+ * and sent the signal, ANDed with escaped_gone when the controller named an escaped child; not evidence that no
+ * process of the user is left). The section ("=== CRASHLAB BEGIN runner.L") goes to stdout.
  *
  * Exit codes: 0 the run finished (whatever the plant did), 1 a system call failed, 2 bad arguments, 3 the hard
  * timeout, 4 simd did not start or exited with rc != 0, 5 the arm was refused.
@@ -29,7 +30,8 @@
  * QNX 8.0 documentation relied on: posix_spawn() (POSIX_SPAWN_SETPGROUP: a new group whose id is the child's pid;
  * POSIX_SPAWN_SETCRED: the child's uid/gid; FD_CLOEXEC descriptors are closed in the child), posix_spawnattr_setpgroup(),
  * posix_spawnattr_setcred(), secpol_posix_spawnattr_settypeid() (the child's security type), kill() (a pid below -1
- * signals a process group), DCMD_PROC_INFO (a process's effective uid, for the user-wide cleanup).
+ * signals a process group; pid -1 signals every process the caller may signal, used by the cleanup helper),
+ * DCMD_PROC_INFO (the SPAWN line's diagnostic euid read only).
  */
 #include <dlfcn.h>
 #include <errno.h>

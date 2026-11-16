@@ -135,7 +135,7 @@ and EXPIRED (R33k); in IDLE they are 0, and in DISCONNECTED they are left over f
 - **A stopped simd** (for example by `SIGSTOP`) handles no tick: the plant doesn't move and the lease doesn't count,
   so simulation time stretches. The trace shows a STALL line (`docs/trace-format.md`). A controller **under test in the
   lab** cannot stop simd: it runs as a dedicated non-root user and cannot signal simd, which runs as root (R86,
-  `docs/evidence/T-03b/isolation.md`). The contract itself does not forbid it; the lab's isolation does.
+  `docs/isolation.md`). The contract itself does not forbid it; the lab's isolation does.
 
 ## Behaviour after EXPIRED (R6, R15)
 - EXPIRED **latches** for that connection. Every command on it is rejected with `ETIMEDOUT` (reason EXPIRED,
@@ -163,7 +163,8 @@ EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this.
   `secpol_check_permission()` for the client's security type against the motor's `sim_motor:write` permission. A client
   whose type is not granted it is refused with **`EPERM`** — not the single-writer `EBUSY` — whether or not a writer is
   held at the time.
-- simd records each refusal as a `DENIED` line in its own trace (tick, client pid, client type name, result; see
+- simd records each refusal as a `DENIED` line in its own trace (tick, the device, client pid, client type name,
+  result; see
   `docs/trace-format.md`) and, when the scenario declares F4, one `FAULT … F4` line. The refused client is never named
   by the lab except by pid and type. A refused open changes no plant motion.
 - When **no** policy is in force (the non-secpol `sim` image), `secpol_check_permission()` is not consulted and the
@@ -324,7 +325,7 @@ at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
 - **Security policy (R92 #2, version 4):** when a policy is in force, simd checks `sim_ctl:open` on every open of
   `/dev/sim/ctl`, **before** the first-open-wins rule: a client whose type is not granted it is refused `EPERM` (not
   the first-open-wins `EBUSY`) and simd records a `DENIED` line. Only the runner's type is granted `sim_ctl:open`, so
-  a controller under test is refused (`docs/evidence/T-03b/isolation.md`). Without a policy, the guard is first-open-
+  a controller under test is refused (`docs/isolation.md`). Without a policy, the guard is first-open-
   wins alone, as in version 3.
 
 ## QNX 8.0 documentation relied on

@@ -6,8 +6,9 @@
  * so the escaped child is reaped too (R87). Both the parent and the child run under that user.
  *
  * The parent drives nothing (it idles; the motor lease stops the robot). The child leaves the group and keeps
- * running. After the runner ends the run, no process of the controller's user may be left: `group_gone` (redefined
- * by R87 as "no process of the controller's user is left") is true only then.
+ * running. `group_gone` keeps its meaning (no process of the original group is left). What shows the child ended is
+ * the runner's pid check, `escaped_gone` (kill(pid, 0) fails with ESRCH); `user_gone` says only that the cleanup
+ * helper ran as the user and sent the signal, ANDed with `escaped_gone` here (R121; docs/isolation.md).
  */
 #include <signal.h>
 #include <stdio.h>
