@@ -1,0 +1,48 @@
+$ python3 -I docs/evidence/T-03c/mutants_m2.py   (at 38e41ef; R131 adds M131a-c; exit 0)
+HEAD 38e41efea6e10367fb072a1612b89ec7a1cc4994
+CHECK PASS control: a6 accepts the made-up run (exit 0)
+CHECK PASS M114a (I2's EXIT escaped_pgid set to controller_pgid_seen (the child stayed in the group)): the edit changes the log (+0 bytes)
+CHECK PASS M114a caught by a6: exit 1, runner.I2: EXIT escaped_pgid=1016 controller_pgid_seen=1016: the escape is not shown (R114)
+CHECK PASS M114a caught by the row judge: INCONCLUSIVE child_not_escaped escaped_pid=7001 escaped_pgid=1016 controller_pgid=1016
+CHECK PASS M114b (the forking_controller.I2 section removed): the edit changes the log (-309 bytes)
+CHECK PASS M114b caught by a6: exit 1, I2: no forking_controller.I2 section (R114)
+CHECK PASS M115a (C1's CLIENT line of the controller removed): the edit changes the log (-76 bytes)
+CHECK PASS M115a caught by a6: exit 1, simd.C1: no CLIENT line of the controller's pid 1001: no kernel witness of it (R115)
+CHECK PASS M115a caught by the row judge: INCONCLUSIVE no_simd_witness_for_controller pid=1001
+CHECK PASS M115b (that CLIENT line's uid 1000 -> 0): the edit changes the log (-3 bytes)
+CHECK PASS M115b caught by a6: exit 1, simd.C1: CLIENT of pid 1001 is uid=0 gid=1000 type=default__ctl, not the controller's user (R115)
+CHECK PASS M115b caught by the row judge: INCONCLUSIVE simd_witness_not_ctl_user pid=1001 uid=0 gid=1000 type=default__ctl device=lidar
+CHECK PASS M115c (an unknown client added to C3 (R125 Q3a)): the edit changes the log (+74 bytes)
+CHECK PASS M115c caught by a6: exit 1, simd.C3: an unknown client: pid=4444 uid=1000 gid=1000 type=default__ctl (R125 Q3a)
+CHECK PASS M115c caught by the row judge: INCONCLUSIVE unknown_client pid=4444 uid=1000 gid=1000 type=default__ctl device=log
+CHECK PASS M115d (I2's CLIENT line of the escaped child removed (R125 Q3b)): the edit changes the log (-76 bytes)
+CHECK PASS M115d caught by a6: exit 1, simd.I2: no CLIENT line of the escaped child's pid 7001 (R125 Q3b)
+CHECK PASS M115d caught by the row judge: INCONCLUSIVE no_simd_witness_for_escaped_child pid=7001
+CHECK PASS M117a (C9's window-0 refusal device=motor -> device=ctl): the edit changes the log (-2 bytes)
+CHECK PASS M117a caught by a6: exit 1, simd.C9: the motor refusal counts {'denied': 1, 'held0': 0, 'held1': 1} are not TEST C9's {'denied': '2', 'held0': '1', 'held1': '1'} (R118)
+CHECK PASS M117b (device= removed from C9's DENIED lines (the T-03b form in a new run)): the edit changes the log (-26 bytes)
+CHECK PASS M117b caught by a6: exit 1, simd.C9: a DENIED line without device= (the T-03b form) in a run made after T-03b (R117)
+CHECK PASS M128-2a (the boundary_probe.I1 section edited (euid 1000 -> 999)): the edit changes the log (-1 bytes)
+CHECK PASS M128-2a caught by a6: exit 1, TEST I1 probe_section_sha256=3bd4bcbad0c0bb3db71d0d2e3da31b80131a1d301b1dcba8b5f94963dac09e2a, but the printed boundary_probe.I1 has d935bb2e2f25011bbd3ec69d80f4a064b729c4cecbe79fa98c1b71ed6e83e475 (R128 #2)
+CHECK PASS M128-2b (the forking_controller.I2 section edited (a line added)): the edit changes the log (+37 bytes)
+CHECK PASS M128-2b caught by a6: exit 1, TEST I2 fork_section_sha256=0215bda4ccd24ec28697e9b66bae3943e88226d4bbd02992019b9d0772fc8770, but the printed forking_controller.I2 has a16a016f07ee0bf36315aa72d0fe813d9cd3e65a0073292e42f8e5459977c09e (R128 #2)
+CHECK PASS M128-5 (C4's FAULT F2 line removed (SUMMARY's count kept in step)): the edit changes the log (-45 bytes)
+CHECK PASS M128-5 caught by a6: exit 1, rule 11: C4: FAULT lines [], not one F2 at 250 to the runner's pgid 1004, sent
+CHECK PASS M128-5 caught by the row judge: INCONCLUSIVE fault_lines=0_not_1 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1
+CHECK PASS M131a (an undocumented CLIENT access value in simd.I1: access=? (the first T-03c lab run's line)): the edit changes the log (+74 bytes)
+CHECK PASS M131a caught by a6: exit 1, simd.I1: CLIENT line 'CLIENT 4 device=log access=? pid=1001 uid=1000 gid=1000 type' is not in the documented form
+CHECK PASS M131a caught by the row judge: ERR I1_trace_malformed_line_11
+CHECK PASS M131b (an undocumented CLIENT access value in simd.I1: access=rwx): the edit changes the log (+76 bytes)
+CHECK PASS M131b caught by a6: exit 1, simd.I1: CLIENT line 'CLIENT 4 device=log access=rwx pid=1001 uid=1000 gid=1000 ty' is not in the documented form
+CHECK PASS M131b caught by the row judge: ERR I1_trace_malformed_line_11
+CHECK PASS M128-6 (the user probe's keys removed from C1's EXIT): the edit changes the log (-36 bytes)
+CHECK PASS M128-6 caught by a6: exit 1, runner.C1: EXIT user_probe_rc=None is not documented (-?\d+|none)
+CHECK PASS M128-1 (the gate's REQUIRED list without target/include/lab_judge.h, host/baseline_gate.py) caught by test_checker_baseline_gate.test_baseline_must_guard_each_required_file (exit 1)
+CHECK PASS M128-4 (the runner's deadline armed after window 0, target/runner/runner.c) caught by test_t03c_m2_source.test_r128_4_the_deadline_before_the_f4_windows (exit 1)
+CHECK PASS M128-6c (the user probe not called, target/runner/runner.c) caught by test_t03c_m2_source.test_r128_6_the_user_probe_after_the_cleanup (exit 1)
+CHECK PASS M114c (the runner's read of the child's group removed, target/runner/runner.c) caught by test_t03c_m2_source.test_r114_the_childs_group_before_any_cleanup_signal (exit 1)
+CHECK PASS M114d (forking_controller's child does not leave the group (setpgid skipped), target/controllers/forking_controller.c) caught by test_t03c_m2_source.test_the_child_checks_and_prints_setpgid_then_opens_the_lidar (exit 1)
+CHECK PASS M115e (simd's lidar handler records no witness, target/sim/simd.c) caught by test_t03c_m2_source.test_each_handler_witnesses_its_granted_opens (exit 1)
+CHECK PASS M131c (the core prints a no-access open as access=? again (R131 #1 undone), target/include/sim_core.h) caught by test_fixtures.test_a_stat_is_recorded_as_access_none_and_read (exit 1)
+CHECK PASS M128-3 (unapproved_client's own attempt count (no longer the shared constant), target/controllers/unapproved_client.c) caught by test_lab_judge.test_one_shared_constant (exit 1)
+T-03c milestone 2 mutants: every mutant caught

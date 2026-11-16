@@ -1,0 +1,30 @@
+$ python3 -I docs/evidence/T-03c/redgreen.py r131 38e41ef   (GIT_* removed by the script; the script as committed with this file; exit 0)
+13ff590 = 13ff5906817bed51c5a355a9e38e2351f78909cf
+152c1f8 = 152c1f8d952f41aa7d0e4ce475231e61ea3a8df0
+38e41ef = 38e41efea6e10367fb072a1612b89ec7a1cc4994
+CHECK PASS fresh clone made
+CHECK PASS the clone is at 38e41ef
+CHECK PASS target/include/sim_core.h differs between 13ff590 and 38e41ef
+CHECK PASS target/include/sim_trace_read.h differs between 13ff590 and 38e41ef
+CHECK PASS host/a6_check.py differs between 13ff590 and 38e41ef
+CHECK PASS checker/evidence_in.py differs between 13ff590 and 38e41ef
+CHECK PASS docs/trace-format.md differs between 152c1f8 and 38e41ef
+CHECK PASS docs/checker-rules.md differs between 152c1f8 and 38e41ef
+CHECK PASS docs/isolation.md differs between 152c1f8 and 38e41ef
+green: 292 tests run, 292 ok
+CHECK PASS green: every test of test_t03c_docs, test_fixtures, test_checker_gates, test_a6_lab, test_lab_judge, test_t03c_m2_source, test_sim_core passes on 38e41ef
+CHECK PASS green: every red test named here exists and ran (9)
+CHECK PASS red: 4 file(s) taken from 13ff590
+CHECK PASS red: 3 file(s) taken from 152c1f8
+red: 292 tests run, 9 failed or errored
+CHECK PASS red: exactly the 9 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R131 #1, TestR131NoAccessOpen.test_access_none_is_accepted: FAIL for its reason ("'CLIENT 4 device=log access=none pid=1001' not found in '=== CRASHLAB ")
+CHECK PASS red, R131 #1, TestR131NoAccessOpen.test_an_undocumented_access_value_is_refused: FAIL for its reason ('False is not true : ["simd.I1: CLIENT line \'CLIENT 4 device=log access')
+CHECK PASS red, R131 #1, SectionReader.test_r131_access_none_and_no_other_value: ERROR for its reason ('a CLIENT line')
+CHECK PASS red, R131 #1, TestR131NoAccessOpen.test_a_stat_is_recorded_as_access_none_and_read: FAIL for its reason ("'\\nCLIENT 1 device=log access=none pid=1001 uid=1000 gid=1000 type=def")
+CHECK PASS red, R131 #1, TestR131NoAccessOpen.test_i1_with_its_stat_witnessed: FAIL for its reason ('ERR script_trace_malformed_line_10')
+CHECK PASS red, R131 #1, M2TheNewRecordsAreDocumented.test_the_checker_reads_client_lines_for_their_form_only: FAIL for its reason ("'every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `")
+CHECK PASS red, R131 #1, M2TheNewRecordsAreDocumented.test_the_client_line: FAIL for its reason ("'\\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw|none> pid=<n>")
+CHECK PASS red, R131 #1, R131NoAccessAndTheUserProbe.test_access_none_is_documented: FAIL for its reason ('"or `none` for a connect that asks for neither, such as a `stat()`, wh')
+CHECK PASS red, R131 #2, R131NoAccessAndTheUserProbe.test_the_user_probe_is_stated_uninformative: FAIL for its reason ("'uninformative' not found in '# Controller isolation and containment T")
+T-03c r131 red/green: every CHECK passed

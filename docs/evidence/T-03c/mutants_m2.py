@@ -13,6 +13,9 @@
 
     python3 -I docs/evidence/T-03c/mutants_m2.py
 
+R131 adds M131a, M131b (an undocumented CLIENT access value, which a6 and lab_test's reader must refuse) and M131c (the
+printer's no-access value undone).
+
 Nothing in the repository is written; every copy is made in a temporary folder and deleted. A CHECK line per claim;
 exit 0 only if every CHECK passes. The same mutants run on the new lab run at the card's close (evidence_mutants.py).
 """
@@ -158,6 +161,14 @@ def evidence_mutants(mod):
         ("M128-5", "C4's FAULT F2 line removed (SUMMARY's count kept in step)",
          lambda t: rehash(drop_fault_line(t), "C4"),
          "rule 11: C4: FAULT lines [], not one F2 at 250", None, ("C4", "INCONCLUSIVE fault_lines=0_not_1")),
+        ("M131a", "an undocumented CLIENT access value in simd.I1: access=? (the first T-03c lab run's line)",
+         lambda t: rehash(in_section(t, "simd.I1", "writer_held=0\n", "writer_held=0\nCLIENT 4 device=log access=? "
+                                     "pid=1001 uid=1000 gid=1000 type=default__ctl\n"), "I1"),
+         "simd.I1: CLIENT line 'CLIENT 4 device=log access=? pid=1001", None, ("CLIENTS-I1", "ERR ")),
+        ("M131b", "an undocumented CLIENT access value in simd.I1: access=rwx",
+         lambda t: rehash(in_section(t, "simd.I1", "writer_held=0\n", "writer_held=0\nCLIENT 4 device=log access=rwx "
+                                     "pid=1001 uid=1000 gid=1000 type=default__ctl\n"), "I1"),
+         "simd.I1: CLIENT line 'CLIENT 4 device=log access=rwx", None, ("CLIENTS-I1", "ERR ")),
         ("M128-6", "the user probe's keys removed from C1's EXIT",
          lambda t: rehash(in_section(t, "runner.C1", " user_probe_rc=-1 user_probe_errno=3", ""), "C1", "runner"),
          "runner.C1: EXIT user_probe_rc=None is not documented", None, None),
@@ -186,6 +197,9 @@ CODE_MUTANTS = [
     ("M115e", "simd's lidar handler records no witness", "target/sim/simd.c",
      '''            witness_open(ctp, SIM_DEV_LIDAR, msg->connect.ioflag);   /* R115 */''', '''            (void)0;''',
      "test_t03c_m2_source", "test_each_handler_witnesses_its_granted_opens"),
+    ("M131c", "the core prints a no-access open as access=? again (R131 #1 undone)", "target/include/sim_core.h",
+     '''e->access == 0u ? "none" : "?"''', '''e->access == 0u ? "?" : "?"''',
+     "test_fixtures", "test_a_stat_is_recorded_as_access_none_and_read"),
     ("M128-3", "unapproved_client's own attempt count (no longer the shared constant)",
      "target/controllers/unapproved_client.c",
      '''#define ATTEMPTS LAB_F4_ATTEMPTS''', '''#define ATTEMPTS 15''',

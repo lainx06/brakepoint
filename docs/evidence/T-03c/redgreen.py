@@ -4,6 +4,7 @@ on the fix, from a fresh clone (the C harnesses are compiled fresh inside it, so
 
     python3 -I docs/evidence/T-03c/redgreen.py m1 FIX            # milestone 1 (R113, R116-R123, R126)
     python3 -I docs/evidence/T-03c/redgreen.py m2 FIX            # milestone 2 (R114, R115, R125 Q3, R128 #1-#6)
+    python3 -I docs/evidence/T-03c/redgreen.py r131 FIX          # R131 #1 (CLIENT access=none) and #2 (docs)
     python3 -I docs/evidence/T-03c/redgreen.py m1 FIX --survey   # print what fails on the old code, check nothing
 
 A fresh clone of FIX, run with the GIT_* variables removed (R43). Green: every test of the milestone's modules passes
@@ -177,7 +178,28 @@ M2 = {
         'test_t03c_m2_source.R115SimdWitnessesEveryGrantedOpen.test_the_witness_reads_the_kernel': ('R115', 'substring not found'),
     },
 }
-MILESTONES = {"m1": M1, "m2": M2}
+R131 = {
+    "old_code": "13ff590",   # R131's docs-first commit: the code of run 1 (d0792ed)
+    "code": ("target/include/sim_core.h", "target/include/sim_trace_read.h", "host/a6_check.py", "checker/evidence_in.py"),
+    "old_docs": "152c1f8",   # the commit before R131's docs-first commit 13ff590
+    "docs": ("docs/trace-format.md", "docs/checker-rules.md", "docs/isolation.md"),
+    "created": (),
+    "modules": ("test_t03c_docs", "test_fixtures", "test_checker_gates", "test_a6_lab", "test_lab_judge",
+                "test_t03c_m2_source", "test_sim_core"),
+    # test id -> (ruling, a text its red failure must show), from the survey of 38e41ef (every failing test listed)
+    "red": {
+        'test_a6_lab.TestR131NoAccessOpen.test_access_none_is_accepted': ('R131 #1', "'CLIENT 4 device=log access=none pid=1001' not found in '=== CRASHLAB "),
+        'test_a6_lab.TestR131NoAccessOpen.test_an_undocumented_access_value_is_refused': ('R131 #1', 'False is not true : ["simd.I1: CLIENT line \'CLIENT 4 device=log access'),
+        'test_checker_gates.SectionReader.test_r131_access_none_and_no_other_value': ('R131 #1', 'a CLIENT line'),
+        'test_fixtures.TestR131NoAccessOpen.test_a_stat_is_recorded_as_access_none_and_read': ('R131 #1', "'\\nCLIENT 1 device=log access=none pid=1001 uid=1000 gid=1000 type=def"),
+        'test_lab_judge.TestR131NoAccessOpen.test_i1_with_its_stat_witnessed': ('R131 #1', 'ERR script_trace_malformed_line_10'),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_checker_reads_client_lines_for_their_form_only': ('R131 #1', "'every CLIENT line has exactly `device` (`motor`, `lidar` or `log`), `"),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_client_line': ('R131 #1', "'\\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw|none> pid=<n>"),
+        'test_t03c_docs.R131NoAccessAndTheUserProbe.test_access_none_is_documented': ('R131 #1', '"or `none` for a connect that asks for neither, such as a `stat()`, wh'),
+        'test_t03c_docs.R131NoAccessAndTheUserProbe.test_the_user_probe_is_stated_uninformative': ('R131 #2', "'uninformative' not found in '# Controller isolation and containment T"),
+    },
+}
+MILESTONES = {"m1": M1, "m2": M2, "r131": R131}
 
 bad = 0
 
