@@ -767,4 +767,7 @@ F-M3-3) and the CLAUDE.md line for the owner: `stop-m3.md`. No QNX run, nothing 
 >    commit.
 > Then stop. No QNX runs, nothing in tests/baseline/, no tag, no push.
 
-**R101 applied (this session):** see below as each item lands.
+**R101 applied (this session):** #1 and #2 at `183c142` (a run's files hashed recursively by the baseline and the
+gate; the disk-data test writes the first byte XOR 0xff); their red/green and "no verdict changed" record, the R101
+proposal, the owner's steps with CLAUDE.md as step 0, and the mutants again at `075316f`; #3's rehearsal and the stop:
+`stop-r101.md`. No QNX run, nothing in `tests/baseline/`, CLAUDE.md not edited, no tag, no push.

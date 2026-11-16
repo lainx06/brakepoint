@@ -1,0 +1,75 @@
+# T-03b R101 #3: the owner's baseline steps 0-3 rehearsed once in a throwaway clone under /tmp, deleted afterwards.
+# Script: docs/evidence/T-03b/gate-trial-r101.sh <repo>, on commit 075316f, in the sandbox with the GIT_* variables
+# removed. Step 0 edited only the clone's own CLAUDE.md; nothing was copied back, nothing pushed, no tag made; the
+# repository's CLAUDE.md and tests/baseline/ were not written. Absolute paths are shown as <clone>/<repo>/<tmp-path>.
+# Exit status of the script: 0.
+
+## the throwaway clone: <clone> (a mktemp -d folder under /tmp), of 075316f794eaf9164ba2af0b643e0d57ad0dd24c
+$ git status --short   (empty: a clean tree)
+
+## step 0 (on the clone's own CLAUDE.md)
+$ python3 -I docs/evidence/T-03b/owner-claude-md-line13.py CLAUDE.md
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -10,8 +10,9 @@
+   never write PROVEN or verified. Never write safe, secure, guaranteed, certified or real-time in code, output or
+   docs (on an RTOS, be strictest about "real-time").
+ - Timing results are "in emulation, under these assumptions", followed by the assumption list.
+-- The checker judges the simulated robot's motion only, never the controller's own messages. Missing or incomplete
+-  evidence is INCONCLUSIVE, never PASS. The checker contains no AI and no network calls.
++- The checker judges the simulated plant's own records only: the robot's motion, and (from checker-v2, R100) the
++  plant devices' records of which process was given or refused the motor; never the controller's own messages.
++  Missing or incomplete evidence is INCONCLUSIVE, never PASS. The checker contains no AI and no network calls.
+ - Every claim in a report comes with the command that produced it and its output. Mark anything not run or not
+   verified as UNVERIFIED. Say "none known in what has been tested", never "no bugs".
+ - Never change an expected output to match an observed one without a stated reason.
+written: CLAUDE.md (review with git diff, then commit)
+exit=0
+$ git diff --stat CLAUDE.md
+ CLAUDE.md | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+$ python3 -I docs/evidence/T-03b/owner-claude-md-line13.py CLAUDE.md   (a second time: it must refuse)
+refused: the old checker-scope item occurs 0 times in CLAUDE.md (exactly once needed); nothing written
+exit=1
+
+## step 1
+$ python3 -I checker/check.py baseline docs/evidence/T-03b/runs/lab-20261115T211523Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py | diff - docs/evidence/T-03b/proposed-baseline-r101.json && echo SAME
+SAME
+
+## step 2 (a placeholder committer identity given on the command line)
+B=21e2b8d6dce4f60ce58d693e767850737979cc5e (the rehearsal's commit; the owner's will differ)
+
+## step 3
+$ python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B" --previous 52c59b5:tests/baseline/verdicts.json --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json; echo "exit=$?"
+baseline gate: the baseline of commit 21e2b8d6dce4f60ce58d693e767850737979cc5e
+baseline gate: HEAD 21e2b8d6dce4f60ce58d693e767850737979cc5e, run in a snapshot
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now 8f4b2e945ecc)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (c71a3286be35, now 8465cd760d61)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (e2f7450dce5f, now 85b0d0dc13fc)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (e5a8f32ed817, now 742422667d3f)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (128469c21188, now 28003d30a422)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now 8f4b2e945ecc)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now 8465cd760d61)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+
+## step 3 again, with the run's ktrace/C6.kev changed in the clone's working copy (R101: it must be caught)
+baseline gate: the baseline of commit 21e2b8d6dce4f60ce58d693e767850737979cc5e
+baseline gate: HEAD 21e2b8d6dce4f60ce58d693e767850737979cc5e, run in a snapshot
+GATE FAIL: run file ktrace/C6.kev changed or is gone in the working copy (baseline d4f7c1be4640, now d70813d467dc)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1
+
+## step 4 (the tag) not run: the owner's (R101: no tag)
+## the clone is deleted: yes
