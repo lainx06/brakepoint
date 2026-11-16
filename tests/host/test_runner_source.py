@@ -152,7 +152,8 @@ class TestRunnerSource(unittest.TestCase):
         (R87, Q7/Q8)."""
         code = strip_comments(self.raw)
         # Q6: unapproved_client is run before the controller and again at tick N (two launches)
-        self.assertEqual(len(re.findall(r"run_unapproved\s*\(\s*simd\s*\)", code)), 2)
+        # (T-03c R128 #4: each launch waits against the run's deadline, so the call carries it)
+        self.assertEqual(len(re.findall(r"run_unapproved\s*\(\s*simd\s*,\s*deadline\s*\)", code)), 2)
         # R86: the controller is spawned restricted (SETCRED to the dedicated user, the ctl security type); simd is not
         self.assertIn("start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1, 1, LAB_CTL_TYPE)", code)
         self.assertIn("start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL)", code)
@@ -173,7 +174,9 @@ class TestRunnerSource(unittest.TestCase):
         # R96 #2: the escaped child (row I2) is read back from the controller's output and confirmed gone
         self.assertIn("read_escaped_pid", code)
         self.assertRegex(code, r"kill\s*\(\s*escaped_pid\s*,\s*0\s*\)\s*==\s*-1\s*&&\s*errno\s*==\s*ESRCH")
-        self.assertIn("escaped_pid=%d escaped_gone=%d", code)
+        # (T-03c R114, stated reason: the runner's group reads are printed between the two keys now)
+        self.assertIn('printf(" escaped_pid=%d", (int)escaped_pid);', code)
+        self.assertIn('printf(" escaped_gone=%d", escaped_gone);', code)
 
 
 if __name__ == "__main__":

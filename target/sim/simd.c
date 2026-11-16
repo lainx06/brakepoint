@@ -153,6 +153,27 @@ static void load_motor_secpol(void)
     ctl_perm = p_get_permission(NULL, "sim_ctl", "open", 0);   /* R92 #2: /dev/sim/ctl is policy-guarded, like the motor */
 }
 
+/* T-03c (R115): witness an open this resource manager just granted -- the client's pid, its effective uid and gid from
+ * the kernel (ConnectClientInfo on its scoid; -1 if that fails) and its security type (the one the policy check uses) --
+ * as a CLIENT line. With no policy in force there is no type name and nothing is recorded (the sim profile, R99 #1). */
+static void witness_open(resmgr_context_t *ctp, uint32_t device, uint32_t ioflag)
+{
+    const char *tn = (secpol_handle != NULL && p_get_type_name != NULL) ?
+                     p_get_type_name(secpol_handle, ctp->info.type_id) : NULL;
+    struct _client_info ci;
+    int32_t uid = -1, gid = -1;
+    uint32_t access = ((ioflag & _IO_FLAG_RD) != 0 ? SIM_ACC_R : 0u) | ((ioflag & _IO_FLAG_WR) != 0 ? SIM_ACC_W : 0u);
+
+    if (tn == NULL || tn[0] == '\0') {
+        return;
+    }
+    if (ConnectClientInfo(ctp->info.scoid, &ci, 0) == EOK) {
+        uid = (int32_t)ci.cred.euid;
+        gid = (int32_t)ci.cred.egid;
+    }
+    sim_client_open(&S, device, access, (int32_t)ctp->info.pid, uid, gid, tn);
+}
+
 /* ---- /dev/sim/motor ----------------------------------------------------------------------------------------- */
 
 static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *handle, void *extra)
@@ -172,6 +193,9 @@ static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *ha
         return status;   /* EBUSY: a writer exists, or simd is replaying */
     }
     status = iofunc_open_default(ctp, msg, handle, extra);
+    if (status == EOK && !wants_write) {
+        witness_open(ctp, SIM_DEV_MOTOR, msg->connect.ioflag);   /* R115: a granted read-only open (the runner's) */
+    }
     if (status != EOK || !wants_write) {
         return status;
     }
@@ -200,6 +224,7 @@ static int motor_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *ha
             sim_writer_client(&S, uid, gid, tn);
         }
     }
+    witness_open(ctp, SIM_DEV_MOTOR, msg->connect.ioflag);   /* R115: after the WRITER line and its witness */
     return EOK;
 }
 
@@ -297,7 +322,14 @@ static int lidar_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *ha
     if ((msg->connect.ioflag & _IO_FLAG_WR) != 0) {
         return EPERM;    /* read-only device (R32 Q5) */
     }
-    return iofunc_open_default(ctp, msg, handle, extra);
+    {
+        int status = iofunc_open_default(ctp, msg, handle, extra);
+
+        if (status == EOK) {
+            witness_open(ctp, SIM_DEV_LIDAR, msg->connect.ioflag);   /* R115 */
+        }
+        return status;
+    }
 }
 
 static int lidar_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
@@ -344,7 +376,14 @@ static int log_open(resmgr_context_t *ctp, io_open_t *msg, RESMGR_HANDLE_T *hand
     if ((msg->connect.ioflag & _IO_FLAG_RD) != 0) {
         return EPERM;    /* write-only device */
     }
-    return iofunc_open_default(ctp, msg, handle, extra);
+    {
+        int status = iofunc_open_default(ctp, msg, handle, extra);
+
+        if (status == EOK) {
+            witness_open(ctp, SIM_DEV_LOG, msg->connect.ioflag);   /* R115 */
+        }
+        return status;
+    }
 }
 
 static int log_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)

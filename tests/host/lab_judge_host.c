@@ -9,6 +9,12 @@
  *   lab_judge_host D1 LIVE LIVE_LABEL REPLAY REPLAY_LABEL
  *   lab_judge_host L1Z RAW_RC RAW_ERRNO WRITE_RC WRITE_ERRNO     (L1's 0-byte write, ruling R51; host errno values)
  *   lab_judge_host WITNESS TRACE LABEL ENFORCING     (T-03c: lab_test's witness check, lj_witness_check)
+ *   lab_judge_host CLIENTS TRACE LABEL CTL_PID ESCAPED_PID ENFORCING   (T-03c R115: lj_client_check)
+ *   lab_judge_host I2ESCAPE ESCAPED_PID ESCAPED_PGID CTL_PGID          (T-03c R114: lj_i2_escape)
+ *   lab_judge_host FORKSECTION LABEL FILE    (T-03c R114: the section lab_test writes from the report in FILE, then a
+ *                                            line "VERDICT <verdict><facts>")
+ * The T-03c commands are behind their feature macros, so this harness also builds against an older lab_judge.h (the
+ * red/green record): there each prints its verdict without the check (PASS) or "ERR usage".
  * I1's PROBES is ";"-separated tokens, or @FILE: the controller's output file, read by lj_probe_read as lab_test reads it.
  * I1 takes an optional last argument, the controller's pid: then the R126 check lab_test makes (lj_i1_ctl_refusal) runs
  * too. Its #ifdef lets this harness build against a lab_judge.h from before R126 (the red/green record).
@@ -111,6 +117,51 @@ int main(int argc, char **argv)
         fwrite(buf, 1, n, stdout);
         return 0;
     }
+#ifdef LJ_CLIENT_CHECK
+    if (argc == 7 && strcmp(argv[1], "CLIENTS") == 0) {   /* T-03c R115 */
+        if (load(argv[2], argv[3], &t) != 0) {
+            return 2;
+        }
+        (void)lj_client_check(&cx, &t, atol(argv[4]), atol(argv[5]), atoi(argv[6]));
+        printf("%s%s\n", VNAME[cx.v], cx.detail);
+        return 0;
+    }
+#else
+    if (argc == 7 && strcmp(argv[1], "CLIENTS") == 0) {
+        printf("PASS\n");
+        return 0;
+    }
+#endif
+#ifdef LJ_I2_ESCAPE
+    if (argc == 5 && strcmp(argv[1], "I2ESCAPE") == 0) {   /* T-03c R114 */
+        lj_i2_escape(&cx, atol(argv[2]), atol(argv[3]), atol(argv[4]));
+        printf("%s%s\n", VNAME[cx.v], cx.detail);
+        return 0;
+    }
+    if (argc == 4 && strcmp(argv[1], "FORKSECTION") == 0) {   /* T-03c R114 */
+        FILE *pf = fopen(argv[3], "rb");
+        static char rbuf[1 << 16], sec[4096];
+        struct lj_fork lines[16];
+        size_t rn = pf != NULL ? fread(rbuf, 1, sizeof rbuf - 1, pf) : 0, nl, unparsed = 0, n;
+
+        if (pf == NULL) {
+            printf("ERR cannot read %s\n", argv[3]);
+            return 2;
+        }
+        fclose(pf);
+        rbuf[rn] = '\0';
+        nl = lj_fork_read(&cx, rbuf, lines, sizeof lines / sizeof lines[0], &unparsed);
+        n = lj_fork_section(sec, sizeof sec, argv[2], lines, nl, unparsed);
+        fwrite(sec, 1, n, stdout);
+        printf("VERDICT %s%s\n", VNAME[cx.v], cx.detail);
+        return 0;
+    }
+#else
+    if (argc == 5 && strcmp(argv[1], "I2ESCAPE") == 0) {
+        printf("PASS\n");
+        return 0;
+    }
+#endif
     if (argc == 5 && strcmp(argv[1], "WITNESS") == 0) {   /* T-03c: lab_test's witness check (lab_judge.h) */
         if (load(argv[2], argv[3], &t) != 0) {
             return 2;

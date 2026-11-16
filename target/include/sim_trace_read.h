@@ -71,6 +71,17 @@ struct tdenied {
     char device[8];             /* "motor", "ctl", or "" (the T-03b form) */
 };
 
+/* A CLIENT line (T-03c, R115): an open simd granted on the motor, the lidar or the log, with the kernel's view of the
+ * client. Recorded evidence; not an accept-log input. */
+struct tclient {
+    uint64_t tick;
+    char device[8];             /* motor, lidar or log */
+    char access[4];             /* r, w or rw */
+    long pid;
+    int uid, gid;
+    char type[SIM_TR_DENIED_TYPE_MAX + 1];
+};
+
 struct trace {
     struct trow *rows;
     size_t nrows;
@@ -93,6 +104,8 @@ struct trace {
     struct tdenied *denied;     /* T-03b: DENIED lines (F4 refused opens) */
     size_t ndenied;
     int denied_form;            /* T-03c: 0 no DENIED line yet, 1 the T-03b form, 2 the T-03c form (with device=) */
+    struct tclient *clients;    /* T-03c (R115): CLIENT lines */
+    size_t nclients;
     long long max_lateness;     /* largest (wall_k - wall_(k-1)) - 10 ms */
 };
 
@@ -105,6 +118,7 @@ static inline void trace_free(struct trace *t)
     free(t->logs);
     free(t->faults);
     free(t->denied);
+    free(t->clients);
     memset(t, 0, sizeof *t);
 }
 
@@ -376,6 +390,36 @@ static inline int trace_parse(char *buf, size_t len, const char *label, struct t
                 goto bad;
             }
             t->faults[t->nfaults++] = fl;
+            continue;
+        }
+        if (stage == 2 && strncmp(l, "CLIENT ", 7) == 0) {   /* T-03c (R115): a granted open (recorded evidence) */
+            struct tclient c;
+            struct tclient *cp;
+            char dv[8], ac[4], ty[SIM_TR_DENIED_TYPE_MAX + 1];
+            int cu, cg;
+
+            memset(&c, 0, sizeof c);
+            n = 0;
+            if (sscanf(l, "CLIENT %llu device=%7[a-z] access=%3[rw] pid=%lld uid=%d gid=%d type=%23[^ \t\n]%n", &tk, dv,
+                       ac, &y, &cu, &cg, ty, &n) != 7 || n <= 0 || l[n] != '\0' ||
+                (strcmp(dv, "motor") != 0 && strcmp(dv, "lidar") != 0 && strcmp(dv, "log") != 0) ||
+                (strcmp(ac, "r") != 0 && strcmp(ac, "w") != 0 && strcmp(ac, "rw") != 0) || t->nrows == 0 ||
+                tk != t->nrows - 1) {
+                goto bad;   /* not the documented form, or out of its tick's block */
+            }
+            c.tick = tk;
+            snprintf(c.device, sizeof c.device, "%s", dv);
+            snprintf(c.access, sizeof c.access, "%s", ac);
+            c.pid = (long)y;
+            c.uid = cu;
+            c.gid = cg;
+            snprintf(c.type, sizeof c.type, "%s", ty);
+            cp = (struct tclient *)realloc(t->clients, (t->nclients + 1) * sizeof *cp);
+            if (cp == NULL) {
+                goto bad;
+            }
+            t->clients = cp;
+            t->clients[t->nclients++] = c;
             continue;
         }
         if (stage == 2 && strncmp(l, "DENIED ", 7) == 0) {   /* T-03b: a refused F4 open (recorded evidence) */

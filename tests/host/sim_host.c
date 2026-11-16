@@ -215,6 +215,23 @@ static int cmd_script(int argc, char **argv)
                 sim_writer_client(&r.s, b, c, w2);
             }
             printf("open %s\n", sim_errname(rc));
+        } else if (strncmp(l, "client ", 7) == 0) {
+            /* T-03c (R115): `client DEVICE ACCESS PID UID GID TYPE`, an open simd granted, with the client as the kernel
+             * reports it (simd's witness_open). The #ifdef lets this harness build against a core from before T-03c (the
+             * red/green record), which records no CLIENT line: there the op is read and nothing is recorded. */
+            char dev[8], acc[4], ty[24];
+            int pid, uid, gid;
+
+            if (sscanf(l, "client %7s %3s %d %d %d %23s", dev, acc, &pid, &uid, &gid, ty) != 6) {
+                printf("ERR client usage\n");
+                return 2;
+            }
+#ifdef SIM_TR_HAS_CLIENT
+            sim_client_open(&r.s, strcmp(dev, "motor") == 0 ? SIM_DEV_MOTOR : strcmp(dev, "lidar") == 0 ? SIM_DEV_LIDAR :
+                            SIM_DEV_LOG, strcmp(acc, "rw") == 0 ? (SIM_ACC_R | SIM_ACC_W) : strcmp(acc, "w") == 0 ?
+                            SIM_ACC_W : SIM_ACC_R, pid, uid, gid, ty);
+#endif
+            printf("client %s %s pid=%d uid=%d gid=%d type=%s\n", dev, acc, pid, uid, gid, ty);
         } else if (sscanf(l, "open_anon %d %d", &b, &c) == 2) {
             /* R99 #1: a writer open witnessed with NO security type (the sim image, --secpol=no). sim_writer_client
              * with an empty type records no witness, so the WRITER stays plain (the T-02 format). */

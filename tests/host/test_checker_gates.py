@@ -235,6 +235,20 @@ class SectionReader(unittest.TestCase):
             with self.subTest(line=bad):
                 self.refused([self.HEAD, bad], "simd.X: line 2 is not a plant-trace line as documented: %r" % bad[:60])
 
+    def test_client_lines_are_read_for_their_form_only(self):
+        # checker-v3 (T-03c, R115): the documented CLIENT form passes and changes nothing a rule reads
+        good = "CLIENT 0 device=lidar access=r pid=1001 uid=1000 gid=1000 type=default__ctl"
+        got = ei.parse_section("simd.X", [self.HEAD, self.TRACE, good, "CLIENT 0 device=motor access=rw pid=9 uid=-1 "
+                                          "gid=-1 type=default", "SUMMARY ticks=0 trace=1 complete=1"])
+        self.assertEqual((got["motor"], got["denied"], len(got["trace"])), ([], [], 1))
+        for bad in ("CLIENT 0 device=ctl access=r pid=1 uid=0 gid=0 type=t", "CLIENT 0 device=log access=x pid=1 uid=0 "
+                    "gid=0 type=t", "CLIENT 0 device=log access=w pid=x uid=0 gid=0 type=t",
+                    "CLIENT 0 device=log access=w pid=1 gid=0 uid=0 type=t", "CLIENT 0 device=log access=w pid=1 uid=0 "
+                    "gid=0", "CLIENT 0 device=log access=w pid=1 uid=0 gid=0 type=%s" % ("t" * 24),
+                    "CLIENT x device=log access=w pid=1 uid=0 gid=0 type=t"):
+            with self.subTest(bad=bad):
+                self.refused([self.HEAD, bad], "simd.X: line 2 is not a plant-trace line as documented: %r" % bad[:60])
+
     def test_a_line_after_summary(self):
         self.refused([self.HEAD, self.TRACE, "SUMMARY ticks=0", self.TRACE],
                      "simd.X: line 4 is not a plant-trace line as documented: %r" % self.TRACE)

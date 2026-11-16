@@ -15,9 +15,10 @@
 #include <time.h>
 #include <unistd.h>
 
+#include "lab_f4.h"
 #include "sim_motor.h"
 
-#define ATTEMPTS 16                 /* a bounded number of attempts (each a DENIED line in simd's trace) */
+#define ATTEMPTS LAB_F4_ATTEMPTS    /* R128 #3: the shared count (each attempt a DENIED line in simd's trace) */
 #define GAP_NS 5000000L             /* 5 ms between attempts */
 
 int main(int argc, char **argv)

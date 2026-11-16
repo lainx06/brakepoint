@@ -50,6 +50,9 @@ TAG_RE = re.compile(r"[A-Za-z0-9_]{1,23}")
 DENIED_KEYS = ("pid", "type", "result", "writer_held")
 DENIED_DEVICES = ("motor", "ctl")   # T-03c (checker-v3, R117): the T-03c form names the device it refused
 LAB_COUNT_KEYS = ("denied", "held0", "held1")   # checker-v3 (R118): lab_test's counts on a row's TEST line
+CLIENT_KEYS = ("device", "access", "pid", "uid", "gid", "type")   # checker-v3 (R115): a granted open; form only
+CLIENT_DEVICES = ("motor", "lidar", "log")
+CLIENT_ACCESS = ("r", "w", "rw")
 WITNESS_KEYS = ("uid", "gid", "type")
 SHOWN_GATE_LINES = 8
 
@@ -217,6 +220,14 @@ def parse_section(name, lines):
                     witness = {"uid": number(w["uid"]), "gid": number(w["gid"]), "type": w["type"]}
                 out["motor"].append((f[2], number(f[1]), witness))
                 out["writers"] += 1
+            elif f[0] == "CLIENT" and len(f) == 8:   # checker-v3 (R115): simd's record of a granted open, form only
+                c = keyed(f[2:], CLIENT_KEYS)
+                number(f[1])
+                if c["device"] not in CLIENT_DEVICES or c["access"] not in CLIENT_ACCESS or \
+                        not INT_RE.fullmatch(c["uid"]) or not INT_RE.fullmatch(c["gid"]) or \
+                        not TYPE_RE.fullmatch(c["type"]):
+                    raise ValueError("a CLIENT line")
+                number(c["pid"])
             elif f[0] == "STALL" and len(f) == 3:
                 number(f[1])
                 out["stalls"] += 1

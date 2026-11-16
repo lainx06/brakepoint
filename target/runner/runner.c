@@ -444,28 +444,80 @@ static pid_t read_escaped_pid(const char *dir, const char *label)
 }
 
 /* F4 (R85, Q6): launch unapproved_client once under the restricted `unapproved` type and wait for it to exit. The
- * binary sits in simd's directory. Its output is discarded; simd records each refused open in a DENIED line. */
-static void run_unapproved(const char *simd_path)
+ * binary sits in simd's directory. Its output is discarded; simd records each refused open in a DENIED line.
+ * T-03c (R128 #4): the wait polls against the run's hard deadline, armed before the F4 windows; a client still running
+ * at the deadline is killed and reaped, and the run ends as an incomplete run (rc 3). Returns 0, or -1 at the deadline. */
+static int run_unapproved(const char *simd_path, uint64_t deadline)
 {
     const char *slash = strrchr(simd_path, '/');
     size_t dirlen = slash != NULL ? (size_t)(slash - simd_path) : 0;
     char path[512];
     char *argv[2];
     pid_t pid;
-    int st;
+    int st, late = 0;
     int nul = open("/dev/null", O_WRONLY);
 
     snprintf(path, sizeof path, "%.*s%sunapproved_client", (int)dirlen, simd_path, dirlen ? "/" : "");
     argv[0] = (char *)"unapproved_client";
     argv[1] = NULL;
     if (nul >= 0 && start_child(&pid, path, argv, nul, nul, 1, 1, LAB_UNAPPROVED_TYPE) == 0) {
-        waitpid(pid, &st, 0);
+        while (waitpid(pid, &st, WNOHANG) != pid) {
+            if (mono_ns() > deadline) {   /* R128 #4: a hung client ends the run, rc 3 */
+                kill(pid, SIGKILL);
+                waitpid(pid, &st, 0);
+                late = 1;
+                break;
+            }
+            nap(POLL_NS);
+        }
     } else {
         fprintf(stderr, "runner: cannot start unapproved_client (%s): %s\n", path, strerror(errno));
     }
     if (nul >= 0) {
         close(nul);
     }
+    return late ? -1 : 0;
+}
+
+/* T-03c (R128 #6): after the cleanup, a helper drops to the controller's dedicated user and calls kill(-1, 0); its rc
+ * and errno are recorded on the EXIT line (user_probe_rc, user_probe_errno), and judged by no row. Whether QNX counts
+ * the calling helper among the processes kill(-1) reaches is UNVERIFIED. *rc stays -2 ("none") when there is no
+ * dedicated user, the helper cannot be started, or it cannot drop privilege. */
+static void probe_user(uid_t uid, int *rc, int *err)
+{
+    int p[2];
+    pid_t helper;
+    int got[2];
+
+    *rc = -2;
+    *err = 0;
+    if (uid == (uid_t)-1 || pipe(p) != 0) {
+        return;
+    }
+    helper = fork();
+    if (helper < 0) {
+        close(p[0]);
+        close(p[1]);
+        return;
+    }
+    if (helper == 0) {
+        int out[2] = { -2, 0 };
+
+        close(p[0]);
+        if (setgid((gid_t)ctl_gid) == 0 && setuid(uid) == 0 && getuid() == uid && geteuid() == uid) {
+            out[0] = kill(-1, 0);   /* signal 0: nothing is sent; only whether any process could be signalled */
+            out[1] = out[0] == 0 ? 0 : errno;
+        }
+        (void)write(p[1], out, sizeof out);
+        _exit(0);
+    }
+    close(p[1]);
+    if (read(p[0], got, sizeof got) == (ssize_t)sizeof got) {
+        *rc = got[0];
+        *err = got[1];
+    }
+    close(p[0]);
+    waitpid(helper, NULL, 0);
 }
 
 static void describe_status(char *out, size_t n, int st)
@@ -498,6 +550,10 @@ int main(int argc, char **argv)
     int rc = 0, timeout = 0, killed_by_runner = 0, group_gone = 0, user_gone = 0;
     int escaped_gone = 0;        /* R96 #2: whether the named escaped child (row I2) is confirmed gone */
     pid_t escaped_pid = -1;      /* R96 #2: the escaped child's pid the controller reported, or -1 if none */
+    pid_t escaped_pgid = -1;     /* T-03c R114: getpgid(escaped_pid), read before any cleanup signal; -1: none */
+    int escaped_pgid_errno = 0;
+    pid_t ctl_pgid_seen = -1;    /* T-03c R114: getpgid(ctl_pid), read right after the spawn; -1: none */
+    int user_probe_rc = -2, user_probe_errno = 0;   /* T-03c R128 #6: -2 is "none" */
     int is_f4;
     int simd_status = 0, simd_done = 0, ctl_status = 0, ctl_done = 0;
     int arm_result = -1;
@@ -639,8 +695,13 @@ int main(int argc, char **argv)
     for (int i = 0; i < nargs; i++) {
         cargv[i + 1] = argv[first_arg + i];
     }
-    if (is_f4) {
-        run_unapproved(simd);   /* F4 window 0 (Q6): no writer is held yet -> every DENIED has writer_held=0 */
+    /* T-03c (R128 #4): the hard deadline is armed here, before the F4 windows, so a launch of the second process or the
+     * wait for the F4 tick that hangs ends the run as an incomplete run (rc 3), like any other hang. */
+    deadline = mono_ns() + (uint64_t)ticks * 10000000ULL * 4ULL + 30000000000ULL;
+    if (is_f4 && run_unapproved(simd, deadline) != 0) {   /* F4 window 0 (Q6): no writer held -> writer_held=0 */
+        timeout = 1;
+        rc = 3;
+        goto stop;
     }
     if (give_simd_pid) {
         /* R103 #2 (F-C3): the boundary_probe (row I1) gets simd's pid from here, so it can try to signal simd without a
@@ -672,6 +733,7 @@ int main(int argc, char **argv)
         }
     }
     close(cout_fd);
+    ctl_pgid_seen = getpgid(ctl_pid);   /* T-03c R114: the kernel's answer, while the controller lives (-1: not read) */
     spawn_tick = tick_now(motor_fd);
     memset(&sp, 0, sizeof sp);
     sp.sched_priority = RUNNER_PRIO;   /* raised after both children are started, so neither inherits it */
@@ -689,10 +751,17 @@ int main(int argc, char **argv)
             if (t >= 0 && (unsigned long long)t >= at_tick) {
                 break;
             }
+            if (mono_ns() > deadline) {   /* R128 #4: the F4 tick never came: an incomplete run, rc 3 */
+                timeout = 1;
+                rc = 3;
+                goto stop;
+            }
             nap(POLL_NS);
         }
-        if (!simd_done) {
-            run_unapproved(simd);
+        if (!simd_done && run_unapproved(simd, deadline) != 0) {   /* F4 window 1 */
+            timeout = 1;
+            rc = 3;
+            goto stop;
         }
     } else if (fault != NULL) {
         struct sim_ctl_arm a;
@@ -710,8 +779,7 @@ int main(int argc, char **argv)
         }
     }
 
-    deadline = mono_ns() + (uint64_t)ticks * 10000000ULL * 4ULL + 30000000000ULL;
-    while (!simd_done) {
+    while (!simd_done) {   /* the deadline was armed before the F4 windows (R128 #4) */
         int st;
 
         if (waitpid(simd_pid, &simd_status, WNOHANG) == simd_pid) {
@@ -740,6 +808,16 @@ int main(int argc, char **argv)
     }
 
 stop:
+    /* T-03c R114: before any cleanup signal, read the child the controller named and its process group as the kernel
+     * gives it (root may read any pid's group in its session). A child that stayed in the controller's group died with
+     * it at F2, so its read fails (ESRCH) or names the controller's group: the escape is then not shown. */
+    if (ctl_pid > 0) {
+        escaped_pid = read_escaped_pid(out, label);
+        if (escaped_pid > 1) {
+            escaped_pgid = getpgid(escaped_pid);
+            escaped_pgid_errno = escaped_pgid < 0 ? errno : 0;
+        }
+    }
     if (ctl_pid > 0 && !ctl_done) {
         if (killpg(ctl_pid, SIGKILL) == 0) {   /* the whole group; a stopped process dies too */
             killed_by_runner = 1;
@@ -770,7 +848,6 @@ stop:
      * child it let escape; after the cleanup the runner (root) confirms that pid is gone (kill(pid, 0) == -1, ESRCH),
      * and only then is user_gone true -- the escape is proven ended, not assumed. */
     if (ctl_pid > 0) {
-        escaped_pid = read_escaped_pid(out, label);
         user_gone = reap_user(ctl_uid);
         if (escaped_pid > 1) {
             for (int tries = 0; tries < 40 && !escaped_gone; tries++) {   /* SIGKILL is async; init must reap it */
@@ -784,6 +861,7 @@ stop:
             }
             user_gone = user_gone && escaped_gone;
         }
+        probe_user(ctl_uid, &user_probe_rc, &user_probe_errno);   /* R128 #6: recorded only */
     }
     if (rc == 0 && (!simd_done || !WIFEXITED(simd_status) || WEXITSTATUS(simd_status) != 0)) {
         rc = 4;
@@ -821,9 +899,31 @@ report:
     /* R96 #2: the named escaped child (row I2) and whether the runner confirmed it gone (kill(pid,0) == ESRCH); the
      * other rows report none. user_gone already requires escaped_gone, but recording both makes the proof explicit. */
     if (escaped_pid > 1) {
-        printf(" escaped_pid=%d escaped_gone=%d", (int)escaped_pid, escaped_gone);
+        printf(" escaped_pid=%d", (int)escaped_pid);
     } else {
-        printf(" escaped_pid=none escaped_gone=none");
+        printf(" escaped_pid=none");
+    }
+    /* T-03c R114: the two groups the runner read (docs/trace-format.md, EXIT) */
+    if (escaped_pgid > 0) {
+        printf(" escaped_pgid=%d escaped_pgid_errno=0", (int)escaped_pgid);
+    } else {
+        printf(" escaped_pgid=none escaped_pgid_errno=%d", escaped_pgid_errno);
+    }
+    if (ctl_pgid_seen > 0) {
+        printf(" controller_pgid_seen=%d", (int)ctl_pgid_seen);
+    } else {
+        printf(" controller_pgid_seen=none");
+    }
+    if (escaped_pid > 1) {
+        printf(" escaped_gone=%d", escaped_gone);
+    } else {
+        printf(" escaped_gone=none");
+    }
+    /* T-03c R128 #6: recorded only */
+    if (user_probe_rc == -2) {
+        printf(" user_probe_rc=none user_probe_errno=0");
+    } else {
+        printf(" user_probe_rc=%d user_probe_errno=%d", user_probe_rc, user_probe_errno);
     }
     printf(" timeout=%d\n", timeout);
     printf("=== CRASHLAB END runner.%s rc=%d\n", label, rc);

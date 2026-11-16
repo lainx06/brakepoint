@@ -352,5 +352,42 @@ class TestIndependence(unittest.TestCase):
         self.assertNotIn("sim_scenario.h", seen)
 
 
+class TestTraceReaderClientLines(unittest.TestCase):
+    """T-03c, R115: the target reader (sim_trace_read.h, lab_test's) reads simd's CLIENT lines, keeps them out of its
+    accept log -- as the host's (host/evidence.py) does: the two accept-log builders are separate (the T-03b R96
+    lesson) -- and refuses one out of its tick's block or not in the documented form."""
+
+    def section(self):
+        sp = write(sim_model.scenario_text(dict(scenario("s3"), ticks_total=8, person_x_mm=0)))
+        ops = write("open\nclient lidar r 1001 1000 1000 default__ctl\ncmd 1 100\ntick\n"
+                    "client log w 900 0 0 default\ntick 7\ntrace\n")
+        lines = subprocess.run([EXE["sim_host"], "script", sp, ops], capture_output=True, text=True).stdout.splitlines()
+        first = next(i for i, l in enumerate(lines) if l.startswith(("TRACE ", "STALL ")))
+        return "=== CRASHLAB BEGIN simd.script\nSCENARIO sha256=%s file=x name=s3\n" % ("0" * 64) + \
+            "".join(l + "\n" for l in lines[first:])
+
+    def test_read_and_not_an_accept_log_input(self):
+        sys.path.insert(0, os.path.join(REPO, "host"))
+        import evidence  # noqa: E402 (host/evidence.py, the host's accept-log builder)
+
+        sec = self.section()
+        self.assertIn("\nCLIENT 0 device=lidar access=r pid=1001 uid=1000 gid=1000 type=default__ctl\n", sec)
+        self.assertIn("\nCLIENT 1 device=log access=w pid=900 uid=0 gid=0 type=default\n", sec)
+        r = run("trace_read_host", "trace", write(sec), "script")
+        self.assertEqual(r.returncode, 0, r.stdout)
+        alog = r.stdout.split("--\n")[1]
+        self.assertNotIn("CLIENT", alog)
+        host = evidence.accept_log(sec.splitlines())
+        self.assertEqual(alog, host)
+
+    def test_refused_out_of_its_block_or_form(self):
+        sec = self.section()
+        for old, new in (("CLIENT 1 device=log", "CLIENT 2 device=log"), ("access=w pid=900", "access=x pid=900"),
+                         ("pid=900 uid=0", "pid=900 uid=x"), ("type=default\n", "type=default extra\n")):
+            with self.subTest(new=new):
+                self.assertIn(old, sec)
+                r = run("trace_read_host", "trace", write(sec.replace(old, new, 1)), "script")
+                self.assertEqual(r.returncode, 2, r.stdout)
+
 if __name__ == "__main__":
     unittest.main()

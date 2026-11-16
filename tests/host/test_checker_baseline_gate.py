@@ -51,6 +51,7 @@ TREE_FILES = {
     "checker/report.py": "# stub\n", "checker/thresholds.json": "{}\n", "docs/checker-rules.md": "rules\n",
     "host/a6_check.py": "# the evidence check\n", "host/evidence.py": "# the parser\n", "host/src_stamp.py": "# stamp\n",
     "tests/host/sim_replay.c": "/* the replay driver */\n", "target/tests/fixtures/f1.scn": "name=f1\n",
+    "target/include/lab_judge.h": "/* the I1 table */\n",   # T-03c R128 #1: a required guard
     "runs/lab-1/serial.log": "the serial log\n", "runs/lab-1/deploy-manifest.txt": "the manifest\n",
     "docs/notes.txt": "committed\n",
 }
@@ -58,7 +59,8 @@ UNGUARDED = ("runs/", "docs/notes.txt")
 RUN_FILES = ("serial.log", "deploy-manifest.txt")
 REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
             "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
-            "host/src_stamp.py", "tests/host/sim_replay.c", "host/baseline_gate.py")
+            "host/src_stamp.py", "tests/host/sim_replay.c", "host/baseline_gate.py",
+            "target/include/lab_judge.h")   # T-03c R128 #1
 C = "c" * 64
 # what a stub action needs to run git in the tree under test
 ACTION_GIT = ("def git(*args):\n"
@@ -843,10 +845,13 @@ class RealTree(unittest.TestCase):
     """The real checker's `baseline` command and the real gate, on a scratch clone (see the module's docstring)."""
     ROWS = "C1,C2,C3,C4,C5,C6,C7,C8"
     # what the gate requires beyond what the checker guards by itself
-    GUARD = ["--guard", "host/src_stamp.py", "--guard", "tests/host/sim_replay.c", "--guard", "host/baseline_gate.py"]
+    # T-03c R128 #1: the gate requires the baseline to guard target/include/lab_judge.h (a6 reads I1's table from it);
+    # the checker may not name target/include itself (test_checker_independence), so the owner's command passes it
+    GUARD = ["--guard", "host/src_stamp.py", "--guard", "tests/host/sim_replay.c", "--guard", "host/baseline_gate.py",
+             "--guard", "target/include/lab_judge.h"]
     # this working copy's files the scratch clone takes, so that what is tested is what is about to be committed
     OVERLAY = ("checker", "host", "target/tests/fixtures")
-    OVERLAY_FILES = ("docs/checker-rules.md", "tests/host/sim_replay.c")
+    OVERLAY_FILES = ("docs/checker-rules.md", "tests/host/sim_replay.c", "target/include/lab_judge.h")   # T-03c R128 #1
 
     @classmethod
     def setUpClass(cls):
@@ -908,8 +913,9 @@ class RealTree(unittest.TestCase):
         self.assertEqual(base["run"]["files"], {n: cl.sha_bytes(t.encode("latin-1")) for n, t in self.files.items()})
         want = ["checker/check.py", "checker/evidence_in.py", "checker/report.py", "checker/rules.py",
                 "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/baseline_gate.py",
-                "host/evidence.py", "host/src_stamp.py", "tests/host/sim_replay.c"] + \
-               ["target/tests/fixtures/%s.scn" % f for f in ("f0", "f1", "f2", "f3", "f5")]
+                "host/evidence.py", "host/src_stamp.py", "tests/host/sim_replay.c",
+                "target/include/lab_judge.h"] + \
+               ["target/tests/fixtures/%s.scn" % f for f in ("f0", "f1", "f2", "f3", "f5")]   # (T-03c R128 #1 guard)
         self.assertEqual(sorted(base["guarded"]), sorted(want))
         for path, digest in base["guarded"].items():
             with open(os.path.join(cl.REPO, path), "rb") as f:            # this working copy's own files

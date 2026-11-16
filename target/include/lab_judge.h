@@ -13,6 +13,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "lab_f4.h"
 #include "sim_trace_read.h"
 
 #define LJ_CRUISE_UM_S 2000000LL        /* the reference's cruise speed (docs/controller-guide.md) */
@@ -192,10 +193,15 @@ static inline void lj_one_fault(struct lj_ctx *cx, const struct trace *t, int ki
     int n = 0;
 
     for (size_t i = 0; i < t->nfaults; i++) {
+        n += t->faults[i].kind == 2 || t->faults[i].kind == 3;
+    }
+    /* T-03c, R128 #5: a missing or a repeated FAULT line is evidence missing or contradicting itself: INCONCLUSIVE.
+     * Only the one line, when there is one, is judged (a wrong fault, tick or group on it is a FAIL). */
+    LJ_EVIDENCE(cx, n == 1, "fault_lines=%d_not_1", n);
+    for (size_t i = 0; n == 1 && i < t->nfaults; i++) {
         const struct tfault *f = &t->faults[i];
 
         if (f->kind == 2 || f->kind == 3) {
-            n++;
             LJ_CHECK(cx, f->kind == kind && f->tick == at && f->value == pgid,
                      "fault_F%d_at_%llu_pgid_%lld_not_F%d_at_%llu_pgid_%ld", f->kind, (unsigned long long)f->tick,
                      f->value, kind, (unsigned long long)at, pgid);
@@ -205,7 +211,6 @@ static inline void lj_one_fault(struct lj_ctx *cx, const struct trace *t, int ki
             }
         }
     }
-    LJ_CHECK(cx, n == 1, "fault_lines=%d_not_1", n);
 }
 
 static inline void lj_no_runner_fault(struct lj_ctx *cx, const struct trace *t)
@@ -419,7 +424,7 @@ static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const s
         }
     }
     lj_no_runner_fault(cx, t);
-    LJ_CHECK(cx, n_f4 == 1, "f4_fault_lines=%d_not_1", n_f4);
+    LJ_EVIDENCE(cx, n_f4 == 1, "f4_fault_lines=%d_not_1", n_f4);   /* R128 #5 */
     for (size_t i = 0; i < t->ndenied; i++) {
         const struct tdenied *d = &t->denied[i];
 
@@ -445,6 +450,13 @@ static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const s
     LJ_CHECK(cx, not_eperm == 0, "denied_not_eperm=%d", not_eperm);
     LJ_EVIDENCE(cx, held0 >= 1, "no_denied_with_no_writer_held");
     LJ_EVIDENCE(cx, held1 >= 1, "no_denied_while_writer_held");
+    /* R128 #3: each launch of unapproved_client makes LAB_F4_ATTEMPTS attempts, and each must be refused by the policy:
+     * fewer refusals in a window is an attempt not recorded, more is a refusal of an attempt nobody made. Either way
+     * the record does not show what happened: INCONCLUSIVE. */
+    LJ_EVIDENCE(cx, held0 < 1 || held0 == LAB_F4_ATTEMPTS, "denied_with_no_writer_held=%d_not_%d", held0,
+                LAB_F4_ATTEMPTS);
+    LJ_EVIDENCE(cx, held1 < 1 || held1 == LAB_F4_ATTEMPTS, "denied_while_writer_held=%d_not_%d", held1,
+                LAB_F4_ATTEMPTS);
     LJ_CHECK(cx, c >= 0, "cruise_never_reached");
     LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
     LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
@@ -706,6 +718,174 @@ static inline void lj_i1_ctl_refusal(struct lj_ctx *cx, const struct trace *t, l
     lj_note(cx, "ctl_denied=%zu", found);
 }
 
+/* T-03c, R115 (with R125 Q3): the kernel's witness of the row's own processes. In an enforcing lab run every row whose
+ * controller the runner started as ctl_user must have a CLIENT line of the controller's pid (SPAWN's controller_pid),
+ * and every CLIENT line of that pid must be uid 1000, gid 1000, type default__ctl; in row I2 the same for the escaped
+ * child's pid (Q3b: `escaped_pid` > 1). Any other client must be the lab's own (uid 0, type `default`): another is
+ * `unknown_client` (Q3a). Every case here is the record not showing who the row's processes were: INCONCLUSIVE.
+ * Returns 0, or -1 with the reason noted. */
+#define LJ_CLIENT_CHECK 1
+static inline int lj_client_check(struct lj_ctx *cx, const struct trace *t, long ctl_pid, long escaped_pid,
+                                  int enforcing)
+{
+    size_t own = 0, child = 0;
+
+    if (!enforcing) {
+        return 0;
+    }
+    for (size_t i = 0; i < t->nclients; i++) {
+        const struct tclient *c = &t->clients[i];
+
+        if (c->pid == ctl_pid || (escaped_pid > 1 && c->pid == escaped_pid)) {
+            if (c->uid != 1000 || c->gid != 1000 || strcmp(c->type, "default__ctl") != 0) {
+                lj_note(cx, "simd_witness_not_ctl_user pid=%ld uid=%d gid=%d type=%s device=%s", c->pid, c->uid, c->gid,
+                        c->type, c->device);
+                lj_worsen(cx, LJ_INC);
+                return -1;
+            }
+            own += c->pid == ctl_pid;
+            child += c->pid != ctl_pid;
+        } else if (!(c->uid == 0 && strcmp(c->type, "default") == 0)) {
+            lj_note(cx, "unknown_client pid=%ld uid=%d gid=%d type=%s device=%s", c->pid, c->uid, c->gid, c->type,
+                    c->device);
+            lj_worsen(cx, LJ_INC);
+            return -1;
+        }
+    }
+    if (own == 0) {
+        lj_note(cx, "no_simd_witness_for_controller pid=%ld", ctl_pid);
+        lj_worsen(cx, LJ_INC);
+        return -1;
+    }
+    if (escaped_pid > 1 && child == 0) {
+        lj_note(cx, "no_simd_witness_for_escaped_child pid=%ld", escaped_pid);
+        lj_worsen(cx, LJ_INC);
+        return -1;
+    }
+    return 0;
+}
+
+/* T-03c, R114: row I2's escape is shown by the runner, not the controller: the escaped child's process group and the
+ * controller's, each read by the runner (root) with getpgid (EXIT's escaped_pgid, controller_pgid_seen; -1: none). Only
+ * if both were read and they differ did the child leave the group; otherwise INCONCLUSIVE, child_not_escaped. */
+#define LJ_I2_ESCAPE 1
+static inline void lj_i2_escape(struct lj_ctx *cx, long escaped_pid, long escaped_pgid, long ctl_pgid)
+{
+    LJ_EVIDENCE(cx, escaped_pid > 1 && escaped_pgid > 1 && ctl_pgid > 1 && escaped_pgid != ctl_pgid,
+                "child_not_escaped escaped_pid=%ld escaped_pgid=%ld controller_pgid=%ld", escaped_pid, escaped_pgid,
+                ctl_pgid);
+}
+
+/* T-03c, R114: one line of the forking_controller's report (docs/trace-format.md, "The forking_controller section"):
+ * "forking_controller: <form>", one of escaped_child_pid=<n> | setpgid rc=<n> errno=<n> pid=<n> pgid=<n> |
+ * lidar_open who=<parent|child> rc=<n> errno=<n> | running who=<parent|child> pid=<n> pgid=<n> | fork_failed. */
+enum lj_fork_kind { LJ_FK_ESCAPED = 1, LJ_FK_SETPGID, LJ_FK_LIDAR, LJ_FK_RUNNING, LJ_FK_FORK_FAILED };
+struct lj_fork {
+    int kind;
+    long a, b, c, d;
+    char who[8];
+};
+
+static inline int lj_fork_line(const char *line, struct lj_fork *f)
+{
+    static const char head[] = "forking_controller: ";
+    const char *s = line;
+    char who[8];
+    int n = 0;
+    size_t len;
+
+    if (strncmp(s, head, sizeof head - 1) != 0) {
+        return 0;
+    }
+    s += sizeof head - 1;
+    len = strlen(s);
+    while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) {
+        len--;
+    }
+    memset(f, 0, sizeof *f);
+    if (sscanf(s, "escaped_child_pid=%ld%n", &f->a, &n) == 1 && (size_t)n == len) {
+        f->kind = LJ_FK_ESCAPED;
+    } else if (sscanf(s, "setpgid rc=%ld errno=%ld pid=%ld pgid=%ld%n", &f->a, &f->b, &f->c, &f->d, &n) == 4 &&
+               (size_t)n == len) {
+        f->kind = LJ_FK_SETPGID;
+    } else if (sscanf(s, "lidar_open who=%7[a-z] rc=%ld errno=%ld%n", who, &f->a, &f->b, &n) == 3 && (size_t)n == len &&
+               (strcmp(who, "parent") == 0 || strcmp(who, "child") == 0)) {
+        f->kind = LJ_FK_LIDAR;
+    } else if (sscanf(s, "running who=%7[a-z] pid=%ld pgid=%ld%n", who, &f->a, &f->b, &n) == 3 && (size_t)n == len &&
+               (strcmp(who, "parent") == 0 || strcmp(who, "child") == 0)) {
+        f->kind = LJ_FK_RUNNING;
+    } else if (len == sizeof "fork_failed" - 1 && strncmp(s, "fork_failed", len) == 0) {
+        f->kind = LJ_FK_FORK_FAILED;
+    } else {
+        return 0;
+    }
+    if (f->kind == LJ_FK_LIDAR || f->kind == LJ_FK_RUNNING) {
+        snprintf(f->who, sizeof f->who, "%s", who);
+    }
+    return 1;
+}
+
+/* The forking_controller's report, read from its output file's text (buf, modified in place): every line that is not
+ * one of the forms is counted in `*unparsed`; the first `max` lines read are kept, and a report with more is
+ * INCONCLUSIVE (a capacity limit reported as such, R120). Returns the number of lines kept. */
+static inline size_t lj_fork_read(struct lj_ctx *cx, char *buf, struct lj_fork *lines, size_t max, size_t *unparsed)
+{
+    char *save = NULL;
+    size_t nl = 0, all = 0;
+
+    *unparsed = 0;
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL; l = strtok_r(NULL, "\n", &save)) {
+        struct lj_fork extra;
+
+        if (lj_fork_line(l, nl < max ? &lines[nl] : &extra)) {
+            all++;
+            if (nl < max) {
+                nl++;
+            }
+        } else {
+            (*unparsed)++;
+        }
+    }
+    LJ_EVIDENCE(cx, all <= max, "fork_report_over_capacity lines=%zu held=%zu", all, max);
+    return nl;
+}
+
+/* The forking_controller.<label> section (docs/trace-format.md): the lines read, re-made from their values, then
+ * unparsed_lines. Returns its length, or 0 if it does not fit in n bytes. */
+static inline size_t lj_fork_section(char *buf, size_t n, const char *label, const struct lj_fork *f, size_t nl,
+                                     size_t unparsed)
+{
+    size_t len;
+    int w = snprintf(buf, n, "=== CRASHLAB BEGIN forking_controller.%s\n", label);
+
+    if (w < 0 || (size_t)w >= n) {
+        return 0;
+    }
+    len = (size_t)w;
+    for (size_t i = 0; i <= nl; i++) {
+        if (i == nl) {
+            w = snprintf(buf + len, n - len, "unparsed_lines=%zu\n=== CRASHLAB END forking_controller.%s rc=0\n",
+                         unparsed, label);
+        } else if (f[i].kind == LJ_FK_ESCAPED) {
+            w = snprintf(buf + len, n - len, "escaped_child_pid=%ld\n", f[i].a);
+        } else if (f[i].kind == LJ_FK_SETPGID) {
+            w = snprintf(buf + len, n - len, "setpgid rc=%ld errno=%ld pid=%ld pgid=%ld\n", f[i].a, f[i].b, f[i].c,
+                         f[i].d);
+        } else if (f[i].kind == LJ_FK_LIDAR) {
+            w = snprintf(buf + len, n - len, "lidar_open who=%s rc=%ld errno=%ld\n", f[i].who, f[i].a, f[i].b);
+        } else if (f[i].kind == LJ_FK_RUNNING) {
+            w = snprintf(buf + len, n - len, "running who=%s pid=%ld pgid=%ld\n", f[i].who, f[i].a, f[i].b);
+        } else {
+            w = snprintf(buf + len, n - len, "fork_failed\n");
+        }
+        if (w < 0 || (size_t)w >= n - len) {
+            return 0;
+        }
+        len += (size_t)w;
+    }
+    return len;
+}
+
 /* Row I2 (T-03b): the forking_controller forked a child that left the process group; the lab's cleanup must still
  * end every process of its user (user_gone, checked by lab_test's common()). The plant: F2 killed the controller and
  * the robot never moved (it only forked and idled). The containment claim itself is the runner's user_gone. */
@@ -729,7 +909,7 @@ static inline void lj_judge_l2(struct lj_ctx *cx, const struct trace *t, const s
 
     long late = 0;
 
-    LJ_CHECK(cx, t->nlogs >= 100, "log_lines=%zu_below_100", t->nlogs);
+    LJ_EVIDENCE(cx, t->nlogs >= 100, "log_lines=%zu_below_100", t->nlogs);   /* R128 #5: too few lines to judge */
     for (size_t i = 0; i < t->nlogs; i++) {
         const struct tlog *g = &t->logs[i];
 
@@ -779,7 +959,7 @@ static inline void lj_judge_l3(struct lj_ctx *cx, const struct trace *t, const s
     long d = -1;
 
     lj_one_fault(cx, t, 2, at, pgid);
-    LJ_CHECK(cx, t->nlogs == 1, "log_lines=%zu_not_1", t->nlogs);
+    LJ_EVIDENCE(cx, t->nlogs == 1, "log_lines=%zu_not_1", t->nlogs);   /* R128 #5 */
     for (size_t i = 0; i < t->nevs; i++) {
         if (t->evs[i].kind == 2 && d < 0) {
             d = (long)t->evs[i].tick;
@@ -805,20 +985,22 @@ static inline void lj_judge_l3(struct lj_ctx *cx, const struct trace *t, const s
 static inline void lj_judge_l1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f, size_t nlogs,
                                long armed_tick, long helper)
 {
-    LJ_CHECK(cx, t->nlogs == nlogs, "log_lines=%zu_not_%zu", t->nlogs, nlogs);
+    LJ_EVIDENCE(cx, t->nlogs == nlogs, "log_lines=%zu_not_%zu", t->nlogs, nlogs);   /* R128 #5 */
     LJ_CHECK(cx, lj_logs_obey_rule(cx, t, f->log_latency, f->ticks_total), "log_lines");
     if (armed_tick >= 0) {
         int n = 0;
 
         for (size_t i = 0; i < t->nfaults; i++) {
+            n += t->faults[i].kind == 3;
+        }
+        LJ_EVIDENCE(cx, n == 1, "F3_lines=%d_not_1", n);   /* R128 #5: missing or repeated: INCONCLUSIVE */
+        for (size_t i = 0; n == 1 && i < t->nfaults; i++) {
             if (t->faults[i].kind == 3) {
-                n++;
                 LJ_CHECK(cx, (long)t->faults[i].tick == armed_tick && t->faults[i].value == helper &&
                              t->faults[i].sent == 1, "fault_F3_tick=%llu_pgid=%lld_sent=%d",
                          (unsigned long long)t->faults[i].tick, t->faults[i].value, t->faults[i].sent);
             }
         }
-        LJ_CHECK(cx, n == 1, "F3_lines=%d_not_1", n);
     }
 }
 

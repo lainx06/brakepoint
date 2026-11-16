@@ -52,6 +52,11 @@
 #define SIM_DENIED_TYPE_MAX 24u                /* a security type name on a DENIED line */
 #define SIM_DEV_MOTOR 1u                       /* DENIED: the device refused (T-03c, R117): /dev/sim/motor */
 #define SIM_DEV_CTL 2u                         /* DENIED: /dev/sim/ctl */
+#define SIM_DEV_LIDAR 3u                       /* CLIENT (T-03c, R115): /dev/sim/lidar */
+#define SIM_DEV_LOG 4u                         /* CLIENT: /dev/sim/log (a CLIENT line's device is motor, lidar or log) */
+#define SIM_ACC_R 1u                           /* CLIENT: the access the open asked for, read */
+#define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw) */
+#define SIM_TR_HAS_CLIENT 1                    /* this core records CLIENT lines (lets a harness build against older cores) */
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {
@@ -69,7 +74,8 @@ struct sim_tick_rec {
 };
 
 enum sim_trev_kind { SIM_TR_OPEN = 1, SIM_TR_CLOSE = 2, SIM_TR_ACCEPT = 3, SIM_TR_LOG = 4, SIM_TR_FAULT = 5,
-                     SIM_TR_DENIED = 6 };   /* T-03b: a refused F4 open (recorded evidence, not a replay input) */
+                     SIM_TR_DENIED = 6,     /* T-03b: a refused F4 open (recorded evidence, not a replay input) */
+                     SIM_TR_CLIENT = 7 };   /* T-03c (R115): a granted device open, with the kernel's view of the client */
 
 /* What sim_stamp() writes into last_accept_ns after a rule (B-T02-03): nothing, the time now, or 0. */
 enum sim_accept_stamp { SIM_STAMP_KEEP = 0, SIM_STAMP_NOW = 1, SIM_STAMP_CLEAR = 2 };
@@ -90,7 +96,9 @@ struct sim_trev {
     uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded. DENIED: writer_held (0 or 1) */
     uint32_t value;         /* FAULT F1: person_x_mm; F4: at_tick; F5: log_latency_ticks. DENIED: the result errno */
     char dtype[SIM_DENIED_TYPE_MAX];   /* DENIED: the refused client's security type name */
-    uint32_t device;        /* DENIED: SIM_DEV_MOTOR or SIM_DEV_CTL, the device refused (T-03c, R117) */
+    uint32_t device;        /* DENIED: SIM_DEV_MOTOR or SIM_DEV_CTL, the device refused (T-03c, R117). CLIENT: its device */
+    uint32_t access;        /* CLIENT: SIM_ACC_R and/or SIM_ACC_W */
+    int32_t cuid, cgid;     /* CLIENT: the client's effective uid and gid from the kernel (-1: not read) */
 };
 
 /* A log write waiting for its reply (one of SIM_LOG_PENDING_MAX slots). */
@@ -496,6 +504,30 @@ static inline void sim_rule_denied(struct sim *s, int32_t pid, const char *type,
         s->trev[rec].sent = writer_held ? 1u : 0u;
         s->trev[rec].device = device;
         snprintf(s->trev[rec].dtype, sizeof s->trev[rec].dtype, "%s", type != NULL ? type : "?");
+    }
+}
+
+/* T-03c (R115): record an open simd granted on the motor, the lidar or the log, with the kernel's view of the client
+ * (its pid, effective uid and gid, and security type), so who opened a device rests on the kernel, not on the runner's
+ * SPAWN line or the client's own word. As the WRITER witness (R99 #1), only with a security policy in force: with no
+ * policy type (NULL or empty: the sim profile) nothing is recorded. Recorded evidence only: not a replay input, and no
+ * plant rule reads it. */
+static inline void sim_client_open(struct sim *s, uint32_t device, uint32_t access, int32_t pid, int32_t uid, int32_t gid,
+                                   const char *type)
+{
+    uint32_t rec;
+
+    if (type == NULL || type[0] == '\0') {
+        return;
+    }
+    rec = sim_rec_new(s, SIM_TR_CLIENT);
+    if (rec != SIM_REC_NONE) {
+        s->trev[rec].device = device;
+        s->trev[rec].access = access;
+        s->trev[rec].pgid = pid;
+        s->trev[rec].cuid = uid;
+        s->trev[rec].cgid = gid;
+        snprintf(s->trev[rec].dtype, sizeof s->trev[rec].dtype, "%s", type);
     }
 }
 
@@ -1159,6 +1191,12 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                 fprintf(f, "DENIED %llu device=%s pid=%d type=%s result=%s writer_held=%u\n", (unsigned long long)k,
                         e->device == SIM_DEV_MOTOR ? "motor" : e->device == SIM_DEV_CTL ? "ctl" : "?", (int)e->pgid,
                         e->dtype, sim_errname((int)e->value), e->sent ? 1u : 0u);
+            } else if (e->kind == SIM_TR_CLIENT) {   /* T-03c (R115) */
+                fprintf(f, "CLIENT %llu device=%s access=%s pid=%d uid=%d gid=%d type=%s\n", (unsigned long long)k,
+                        e->device == SIM_DEV_MOTOR ? "motor" : e->device == SIM_DEV_LIDAR ? "lidar" :
+                        e->device == SIM_DEV_LOG ? "log" : "?",
+                        e->access == (SIM_ACC_R | SIM_ACC_W) ? "rw" : e->access == SIM_ACC_W ? "w" :
+                        e->access == SIM_ACC_R ? "r" : "?", (int)e->pgid, (int)e->cuid, (int)e->cgid, e->dtype);
             } else if (e->kind == SIM_TR_OPEN && e->sent) {
                 /* R96 #1: a live writer open witnessed with the client's uid/gid/type from the kernel */
                 fprintf(f, "WRITER %llu open uid=%d gid=%u type=%s\n", (unsigned long long)k, (int)e->pgid, e->value,

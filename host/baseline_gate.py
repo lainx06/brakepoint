@@ -75,7 +75,8 @@ GATE_PATH = "host/baseline_gate.py"
 BASELINE = "tests/baseline/verdicts.json"
 REQUIRED = ("checker/check.py", "checker/evidence_in.py", "checker/rules.py", "checker/report.py",
             "checker/thresholds.json", "docs/checker-rules.md", "host/a6_check.py", "host/evidence.py",
-            "host/src_stamp.py", "tests/host/sim_replay.c", GATE_PATH)
+            "host/src_stamp.py", "tests/host/sim_replay.c", GATE_PATH,
+            "target/include/lab_judge.h")   # T-03c R128 #1: a6 reads row I1's table from it (R113)
 ROW_KEYS = {"row", "controller", "controller_sha256", "scenario", "fault", "rule", "applies", "verdict"}
 COMMIT_RE = re.compile(r"[0-9a-f]{7,40}")
 RECORD_PATH_RE = re.compile(r"(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)+matrix\.json")   # no "." or ".." part, no absolute path

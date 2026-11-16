@@ -673,6 +673,92 @@ def i1_probe_problems(log, body, sims, runners, run_id):
     return p
 
 
+CLIENT_RE = re.compile(r"^CLIENT (\d+) device=(motor|lidar|log) access=(r|w|rw) pid=(-?\d+) uid=(-?\d+) gid=(-?\d+) "
+                       r"type=([^\s=]{1,23})$")
+EXIT_T03C_KEYS = {"escaped_pgid": r"\d+|none", "escaped_pgid_errno": r"\d+", "controller_pgid_seen": r"\d+|none",
+                  "user_probe_rc": r"-?\d+|none", "user_probe_errno": r"\d+"}   # T-03c R114, R128 #6
+FORK_LINE_RE = re.compile(r"^(?:escaped_child_pid=-?\d+|setpgid rc=-?\d+ errno=-?\d+ pid=-?\d+ pgid=-?\d+|"
+                          r"lidar_open who=(?:parent|child) rc=-?\d+ errno=-?\d+|"
+                          r"running who=(?:parent|child) pid=-?\d+ pgid=-?\d+|fork_failed)$")
+SECTION_SHA_KEYS = {"I1": ("probe_section_sha256", "boundary_probe.I1"),
+                    "I2": ("fork_section_sha256", "forking_controller.I2")}   # T-03c R128 #2 (I2: the same binding)
+
+
+def new_t03c_run(run_id):
+    """A run made after T-03b: the milestone-2 records (CLIENT lines, the runner's group reads, the section hashes, the
+    forking_controller section) are required of it, and refused in a committed earlier run."""
+    return run_id not in LEGACY_RUNNER_SHA_RUNS and run_id not in T03B_RUNS
+
+
+def client_problems(label, lines, spawn, exit_, run_id):
+    """R115 with R125 Q3 (a run made after T-03b, a row the runner started as ctl_user): simd's CLIENT line of the
+    controller's pid (SPAWN's controller_pid) and, in row I2, of the escaped child's (EXIT's escaped_pid), each uid 1000,
+    gid 1000, type default__ctl; every other client the lab's own (uid 0, type default)."""
+    p, own, child = [], 0, 0
+    ctl, esc = spawn.get("controller_pid"), exit_.get("escaped_pid")
+    for m in (CLIENT_RE.match(l) for l in lines if l.startswith("CLIENT ")):
+        if m is None:
+            continue   # its form is refused by client_form_problems
+        pid, uid, gid, typ = m.group(4), m.group(5), m.group(6), m.group(7)
+        if pid == ctl or (label == "I2" and esc not in (None, "none") and pid == esc):
+            if (uid, gid, typ) != ("1000", "1000", "default__ctl"):
+                p.append("simd.%s: CLIENT of pid %s is uid=%s gid=%s type=%s, not the controller's user (R115)" % (
+                    label, pid, uid, gid, typ))
+            own += pid == ctl
+            child += pid != ctl
+        elif (uid, typ) != ("0", "default"):
+            p.append("simd.%s: an unknown client: pid=%s uid=%s gid=%s type=%s (R125 Q3a)" % (label, pid, uid, gid, typ))
+    if not own:
+        p.append("simd.%s: no CLIENT line of the controller's pid %s: no kernel witness of it (R115)" % (label, ctl))
+    if label == "I2" and not child:
+        p.append("simd.I2: no CLIENT line of the escaped child's pid %s (R125 Q3b)" % esc)
+    return p
+
+
+def i2_problems(log, body, runners):
+    """R114 (a run made after T-03b): the runner shows I2's escape (its two getpgid reads differ), and the
+    forking_controller.I2 section is there, in its documented form, naming EXIT's escaped_pid."""
+    f = runner_facts(runners.get("runner.I2", {"lines": []}))
+    e = (f.get("EXIT") or [{}])[0]
+    p = []
+    if not (e.get("escaped_pgid", "none").isdigit() and e.get("controller_pgid_seen", "none").isdigit() and
+            e["escaped_pgid"] != e["controller_pgid_seen"]):
+        p.append("runner.I2: EXIT escaped_pgid=%s controller_pgid_seen=%s: the escape is not shown (R114)" % (
+            e.get("escaped_pgid"), e.get("controller_pgid_seen")))
+    sec = log.sections.get("forking_controller.I2")
+    if sec is None:
+        return p + ["I2: no forking_controller.I2 section (R114)"]
+    p += ["forking_controller.I2: %s" % x for x in log.section_problems("forking_controller.I2")]
+    if not sec["ended"] or sec["rc"] != 0:
+        p.append("forking_controller.I2: not ended with rc=0 (rc=%s)" % sec["rc"])
+    lines = sec["lines"]
+    if not lines or not re.fullmatch(r"unparsed_lines=\d+", lines[-1]):
+        p.append("forking_controller.I2: the last line is not unparsed_lines=<n>")
+    bad = [l for l in lines[:-1] if not FORK_LINE_RE.match(l)]
+    if bad:
+        p.append("forking_controller.I2: line %r is not a documented report line" % bad[0][:60])
+    named = [l.split("=", 1)[1] for l in lines if l.startswith("escaped_child_pid=")]
+    if named != [e.get("escaped_pid")]:
+        p.append("forking_controller.I2: escaped_child_pid %s, but EXIT's escaped_pid=%s (R114)" % (named,
+                                                                                                 e.get("escaped_pid")))
+    return p
+
+
+def section_sha_problems(log, body):
+    """R128 #2 (a run made after T-03b): TEST I1's probe_section_sha256 (and TEST I2's fork_section_sha256) is the
+    SHA-256 of the section printed, so a section edited after lab_test judged it is refused."""
+    p = []
+    for row, (key, name) in sorted(SECTION_SHA_KEYS.items()):
+        t = [tokens_kv(l) for l in body if l.startswith("TEST %s " % row)]
+        if not t:
+            continue
+        sec = log.sections.get(name)
+        got = evidence.sha_text(evidence.section_text(name, sec)) if sec else None
+        if t[0].get(key) != got:
+            p.append("TEST %s %s=%s, but the printed %s has %s (R128 #2)" % (row, key, t[0].get(key), name, got))
+    return p
+
+
 def denied_problems(name, lines, run_id, total):
     """R117 and R118 for one simd section of a lab acceptance run: every DENIED line in one documented form, the T-03b
     form only in a committed T-03b run, the T-03c form in any other; its tick within 0 .. ticks_total and placed in its
@@ -681,6 +767,15 @@ def denied_problems(name, lines, run_id, total):
     for l in lines:
         if l.startswith("TRACE "):
             cur = l.split()[1]
+            continue
+        if l.startswith("CLIENT "):   # T-03c R115: the documented form, in a run made after T-03b, in its tick block
+            m = CLIENT_RE.match(l)
+            if m is None:
+                p.append("%s: CLIENT line %r is not in the documented form" % (name, l[:60]))
+            elif not new_t03c_run(run_id):
+                p.append("%s: a CLIENT line in a committed run made before T-03c (R115)" % name)
+            elif int(m.group(1)) > total or m.group(1) != cur:
+                p.append("%s: CLIENT at tick %s is outside the run or its tick's block (R118, R115)" % (name, m.group(1)))
             continue
         if not l.startswith("DENIED "):
             continue
@@ -994,6 +1089,13 @@ def lab_problems(log, man_text, run_name=""):
                                                                       e.get("timeout")))
         if need_user and e.get("user_gone") != "1":   # R91 Q8 / R121: the cleanup helper ran and sent the signal
             p.append("%s: EXIT user_gone=%s (not 1)" % (name, e.get("user_gone")))
+        if new_t03c_run(run_name):   # T-03c R114, R128 #6: the runner's own reads, recorded on every row
+            for k, pat in sorted(EXIT_T03C_KEYS.items()):
+                if not re.fullmatch(pat, e.get(k, "")):
+                    p.append("%s: EXIT %s=%s is not documented (%s)" % (name, k, e.get(k), pat))
+            if e.get("controller_pgid_seen") != s.get("controller_pgid"):
+                p.append("%s: EXIT controller_pgid_seen=%s is not SPAWN's controller_pgid=%s (R114)" % (
+                    name, e.get("controller_pgid_seen"), s.get("controller_pgid")))
         if need_user and e.get("escaped_pid") not in (None, "none") and e.get("escaped_gone") != "1":
             # R96 #2: a controller that let a child escape its group must have that child confirmed gone (kill -> ESRCH)
             p.append("%s: EXIT escaped_pid=%s was not confirmed gone (escaped_gone=%s)" % (
@@ -1017,6 +1119,9 @@ def lab_problems(log, man_text, run_name=""):
         if got != want:
             p.append("simd.%s: FAULT F1/F4/F5 lines %s, the scenario makes %s" % (label, got, want))
         p += denied_problems("simd." + label, lines, run_name, int(sc.get("ticks_total", "-1")))   # R117, R118
+        if new_t03c_run(run_name) and label in lab_rows:   # R115: a row the runner started as ctl_user
+            rf = runner_facts(runners.get("runner." + label, {"lines": []}))
+            p += client_problems(label, lines, (rf.get("SPAWN") or [{}])[0], (rf.get("EXIT") or [{}])[0], run_name)
         if label == "C9":   # R118 (C4): the section's motor refusals are the ones lab_test counted on its TEST line
             t9 = [tokens_kv(l) for l in body if l.startswith("TEST C9 ")]
             mr = motor_refusals(lines)
@@ -1049,6 +1154,10 @@ def lab_problems(log, man_text, run_name=""):
             continue   # D1: rule 8's REPLAY check and rule 9 cover it; its LOG/FAULT lines are C7's
         p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
     p += i1_probe_problems(log, body, sims, runners, run_name)   # R113, R126
+    if new_t03c_run(run_name):
+        p += section_sha_problems(log, body)   # R128 #2
+        if "runner.I2" in runners:
+            p += i2_problems(log, body, runners)   # R114
     pt = {n: evidence.plant_text(s["lines"]) for n, s in sims.items()}
     if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
         p.append("D1: simd.C7-replay's plant is not simd.C7's")

@@ -76,7 +76,11 @@ def section_layout():
     end = lab.find('echo "=== CRASHLAB END lab_test rc=$rc"')
     loop = lab.find('for f in "$D"/out/*.trace; do')
     cat = lab.find('[ -f "$f" ] && cat "$f"')
-    writes = '"%s/boundary_probe.%s.trace"' in lt and "write_probe_section(rw->id" in i1
+    # T-03c (R128 #2): the section file is written by write_section, which also hashes it: OUT_DIR/<name>.trace with
+    # name boundary_probe.<label> (stated reason for the changed text; the place it is written to is the same)
+    wp = function_body(lt, "static int write_probe_section(")
+    writes = ('"%s/%s.trace"' in function_body(lt, "static int write_section(") and
+              '"boundary_probe.%s"' in wp and "write_section(name, buf, n)" in wp and "write_probe_section(rw->id" in i1)
     if writes and 0 <= end < loop < cat:
         return "top-level"
     return "unknown"
@@ -150,8 +154,12 @@ class FC1TheProbeSectionIsTopLevel(unittest.TestCase):
     def test_the_section_file_cannot_be_missing_silently(self):
         body = function_body(code_of(LAB_TEST), "static int write_probe_section(")
         self.assertIn("lj_probe_section(", body)
-        self.assertRegex(body, r"fopen\s*\(\s*path\s*,\s*\"w\"\s*\)")
-        self.assertIn("fclose(", body)
+        # T-03c (R128 #2): the writing itself moved to write_section (stated reason); it must still check every step
+        ws = function_body(code_of(LAB_TEST), "static int write_section(")
+        self.assertRegex(ws, r"fopen\s*\(\s*path\s*,\s*\"w\"\s*\)")
+        self.assertIn("fclose(", ws)
+        self.assertRegex(ws, r"if\s*\(\s*n\s*==\s*0\s*\)\s*\{\s*return\s+-1;")
+        self.assertIn("ok = fwrite(buf, 1, n, f) == n;", ws)
         i1 = function_body(code_of(LAB_TEST), "static void row_i1(")
         self.assertRegex(i1, r"if\s*\(\s*write_probe_section\(rw->id, probes, np\)\s*!=\s*0\s*\)\s*\{\s*"
                              r"note\(\"probe_section_not_written\"\);\s*worsen\(V_INC\);")
@@ -220,8 +228,9 @@ class FC3TheProbeGetsSimdsPid(unittest.TestCase):
         sets = [m.start() for m in re.finditer(r'(?<!un)setenv\("CRASHLAB_SIMD_PID"', main)]
         self.assertEqual((len(unset), len(sets)), (2, 1), (unset, sets))
         simd, ctl = main.index("start_child(&simd_pid"), main.index("start_child(&ctl_pid")
-        window0 = main.index("run_unapproved(simd);")
-        window1 = main.index("run_unapproved(simd);", window0 + 1)
+        # (T-03c R128 #4: each launch carries the run's deadline, stated reason for the changed text)
+        window0 = main.index("run_unapproved(simd, deadline)")
+        window1 = main.index("run_unapproved(simd, deadline)", window0 + 1)
         # removed before simd starts; set after simd and the window-0 client, just before the controller; removed
         # right after it, before the window-1 client
         self.assertTrue(unset[0] < simd < window0 < sets[0] < ctl < unset[1] < window1,

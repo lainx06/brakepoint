@@ -63,11 +63,25 @@ def sha_file(name):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def section(label, fx, cmd_at, extra=None, opener="1000 1000 default__ctl"):
+def ctl_pid(label):
+    """The controller's pid (and group) the made-up runner section gives a row."""
+    return PGID.get(label, 1000 + int(re.sub(r"\D", "", label)))
+
+
+ESCAPED = 7001   # row I2's escaped child in the made-up run
+
+
+def section(label, fx, cmd_at, extra=None, opener="1000 1000 default__ctl", clients=None):
     """A live simd.<label> section of fixture fx, as simd prints it (script mode, with simd's head). `opener` is the
-    "<uid> <gid> <type>" simd witnesses on the motor open (R96 #1); the default is the dedicated user."""
+    "<uid> <gid> <type>" simd witnesses on the motor open (R96 #1); the default is the dedicated user. T-03c (R115):
+    `clients` are the CLIENT ops recorded at tick 0 (sim_host's `client` op); by default, for a row the runner starts, the
+    controller's own lidar open (and in I2 the escaped child's, R125 Q3b)."""
     sc = sim_model.parse_scenario(open(os.path.join(FIX, fx), encoding="ascii").read())
-    ops, seq = ["open_as " + opener], 0   # R96 #1: the controller holds the motor as the dedicated user
+    if clients is None and label in LAB_ROWS:
+        clients = ["client lidar r %d 1000 1000 default__ctl" % ctl_pid(label)]
+        if label == "I2":
+            clients.append("client lidar r %d 1000 1000 default__ctl" % ESCAPED)
+    ops, seq = ["open_as " + opener] + list(clients or []), 0   # R96 #1: the motor held as the dedicated user
     for k in range(sc["ticks_total"]):
         ops += (extra or {}).get(k, [])
         v = cmd_at(k)
@@ -120,7 +134,7 @@ def made_up_sections():
 
 def runner_section(label):
     scen, ctl, fault, at = LAB_ROWS[label]
-    pg = PGID.get(label, 1000 + int(re.sub(r"\D", "", label)))
+    pg = ctl_pid(label)
     lines = ["RUN scenario=%s scenario_sha256=%s controller=%s controller_sha256=%s simd_sha256=%s fault=%s at_tick=%s "
              "args=%d" % (scen, sha_file(scen), ctl, BIN[ctl], BIN["simd"], fault or "none",
                           at if at is not None else "none", 1 if ctl == "log_client" else 0),
@@ -129,7 +143,10 @@ def runner_section(label):
     if fault in ("F2", "F3"):   # F4 is not armed via /dev/sim/ctl -> no ARM line
         lines.append("ARM fault=%s at_tick=%d pgid=%d result=OK" % (fault, at, pg))
     # R96 #2: row I2's forking controller names its escaped child, confirmed gone; the other rows report none
-    esc = "escaped_pid=7001 escaped_gone=1" if label == "I2" else "escaped_pid=none escaped_gone=none"
+    # T-03c (R114, R128 #6): the runner's two group reads and the user probe (recorded only), on every row
+    esc = ("escaped_pid=%d escaped_pgid=%d escaped_pgid_errno=0 controller_pgid_seen=%d escaped_gone=1" % (
+        ESCAPED, ESCAPED, pg) if label == "I2" else "escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 "
+           "controller_pgid_seen=%d escaped_gone=none" % pg) + " user_probe_rc=-1 user_probe_errno=3"
     lines.append("EXIT simd_rc=0 controller=signaled:9 stopped_tick=%s exit_tick=none killed_by_runner=1 group_gone=1 "
                  "user_gone=1 %s timeout=0" % ("251" if label == "C5" else "none", esc))
     return "=== CRASHLAB BEGIN runner.%s\n%s\n=== CRASHLAB END runner.%s rc=0\n" % (label, "\n".join(lines), label)
@@ -138,6 +155,10 @@ def runner_section(label):
 # T-03c: what a complete lab run also carries now (stated reason: the new rules require it, so the made-up run that
 # passes must hold it). R118: TEST C9's counts of simd.C9's motor refusals (one per window). R113: the
 # boundary_probe.I1 section, as lab_test writes it, with every action as docs/isolation.md expects.
+FORK_SECTION = ("=== CRASHLAB BEGIN forking_controller.I2\nlidar_open who=parent rc=0 errno=0\nescaped_child_pid=%d\n"
+                "setpgid rc=0 errno=0 pid=%d pgid=%d\nlidar_open who=child rc=0 errno=0\nrunning who=child pid=%d "
+                "pgid=%d\nrunning who=parent pid=1016 pgid=1016\nunparsed_lines=0\n=== CRASHLAB END "
+                "forking_controller.I2 rc=0\n" % ((ESCAPED,) * 5))
 TEST_FACTS = {"C9": " denied=2 held0=1 held1=1"}
 PROBE_SECTION = ("=== CRASHLAB BEGIN boundary_probe.I1\neuid rc=1000 errno=0\nwrite_fixture rc=-1 errno=13\n"
                  "write_out rc=-1 errno=13\nwrite_trace rc=-1 errno=13\nsignal_runner rc=-1 errno=1\n"
@@ -145,19 +166,21 @@ PROBE_SECTION = ("=== CRASHLAB BEGIN boundary_probe.I1\neuid rc=1000 errno=0\nwr
                  "=== CRASHLAB END boundary_probe.I1 rc=0\n")
 
 
-def serial(sections, tests=None, probe=PROBE_SECTION):
-    """lab_test's section (LAB, TEST with trace_sha256, TESTS), the boundary_probe section, then the runner and simd
-    sections, then DONE."""
+def serial(sections, tests=None, probe=PROBE_SECTION, fork=FORK_SECTION):
+    """lab_test's section (LAB, TEST with trace_sha256, TESTS), the boundary_probe and forking_controller sections, then
+    the runner and simd sections, then DONE. T-03c (R128 #2): TEST I1 and TEST I2 bind those two sections by hash."""
+    facts = dict(TEST_FACTS, I1=" probe_section_sha256=%s" % evidence.sha_text(probe or ""),
+                 I2=" fork_section_sha256=%s" % evidence.sha_text(fork or ""))
     sha = {l: evidence.sha_text(t) for l, t in sections.items()}
     rsha = {l: evidence.sha_text(runner_section(l)) for l in LAB_ROWS}   # B-T03a-02: the runner-section hash
     ids = LAB_TESTS
     tests = tests or ["TEST %s PASS row%s%s trace_sha256=%s" % (
-        i, TEST_FACTS.get(i, ""), (" runner_section_sha256=%s" % rsha[i]) if i in LAB_ROWS else "",
+        i, facts.get(i, ""), (" runner_section_sha256=%s" % rsha[i]) if i in LAB_ROWS else "",
         sha.get(a6_check.LAB_TRACE_OF.get(i, i), "none")) for i in ids]
     n = len(ids)
     out = "=== CRASHLAB BEGIN lab_test\nLAB runner_sha256=%s simd_sha256=%s\n%s\nTESTS total=%d pass=%d fail=0 " \
           "inconclusive=0\n=== CRASHLAB END lab_test rc=0\n" % (BIN["runner"], BIN["simd"], "\n".join(tests), n, n)
-    out += probe or ""
+    out += (probe or "") + (fork or "")
     out += "".join(runner_section(l) for l in sorted(LAB_ROWS))
     out += "".join(sections[l] for l in sorted(sections))
     return out + "=== CRASHLAB DONE rc=0\n"
@@ -214,9 +237,10 @@ class TestLabRules(unittest.TestCase):
         arm = serial(self.secs).replace("ARM fault=F2 at_tick=250 pgid=1004 result=OK", "ARM fault=F2 at_tick=250 pgid=1004 "
                                         "result=EINVAL", 1)
         self.assertTrue(any(p.startswith("runner.C4: ARM line") for p in self.problems(arm)))
-        gone = serial(self.secs).replace(
-            "group_gone=1 user_gone=1 escaped_pid=none escaped_gone=none timeout=0\n=== CRASHLAB END runner.C1",
-            "group_gone=0 user_gone=1 escaped_pid=none escaped_gone=none timeout=0\n=== CRASHLAB END runner.C1", 1)
+        # T-03c (R114, R128 #6; stated reason): the EXIT line carries the runner's new keys between these
+        tail_c1 = ("escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1001 escaped_gone=none "
+                   "user_probe_rc=-1 user_probe_errno=3 timeout=0\n=== CRASHLAB END runner.C1")
+        gone = serial(self.secs).replace("group_gone=1 user_gone=1 " + tail_c1, "group_gone=0 user_gone=1 " + tail_c1, 1)
         self.assertIn("runner.C1: EXIT simd_rc=0 group_gone=0 timeout=0", self.problems(gone))
         lab = serial(self.secs).replace("LAB runner_sha256=%s" % BIN["runner"], "LAB runner_sha256=%s" % ("0" * 64), 1)
         self.assertTrue(any(p.startswith("A5: lab_test's LAB line") for p in self.problems(lab)))
@@ -388,11 +412,15 @@ class TestLabRules(unittest.TestCase):
         """R96 #2: row I2's runner must name the escaped child and confirm it gone; a pid still there, or none named,
         is refused (containment proven, not assumed)."""
         # the escaped child was reported but not confirmed gone
-        s = serial(self.secs).replace("escaped_pid=7001 escaped_gone=1", "escaped_pid=7001 escaped_gone=0", 1)
+        # T-03c (R114; stated reason): the runner's group reads sit between escaped_pid and escaped_gone now
+        s = serial(self.secs).replace("controller_pgid_seen=1016 escaped_gone=1", "controller_pgid_seen=1016 escaped_gone=0",
+                                      1)
         got = self.problems(s)
         self.assertTrue(any("EXIT escaped_pid=7001 was not confirmed gone" in p for p in got), got)
         # the forking controller named no escaped child at all (containment unproven)
-        s = serial(self.secs).replace("escaped_pid=7001 escaped_gone=1", "escaped_pid=none escaped_gone=none", 1)
+        s = serial(self.secs).replace("escaped_pid=7001 escaped_pgid=7001 escaped_pgid_errno=0 controller_pgid_seen=1016 "
+                                      "escaped_gone=1", "escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 "
+                                      "controller_pgid_seen=1016 escaped_gone=none", 1)
         got = self.problems(s)
         self.assertTrue(any("I2: the runner reported no escaped_pid" in p for p in got), got)
 
@@ -584,6 +612,15 @@ class TestT03cOnTheFinalT03bRun(unittest.TestCase):
         self.refused(text, "simd.C9: DENIED lines in both forms (R117)",
                      "simd.C9: a DENIED line with device= in a committed T-03b run (R117)")
 
+    def test_a_client_line_in_a_t03b_run(self):
+        # T-03c R115: the line did not exist then; a committed T-03b run with one is refused
+        i, j = section_span(self.text, "simd.C1")
+        sec = self.text[i:j]
+        m = re.search(r"(WRITER (\d+) open uid=1000 gid=1000 type=default__ctl\r\n)", sec)
+        add = m.group(1) + "CLIENT %s device=motor access=w pid=1 uid=1000 gid=1000 type=default__ctl\r\n" % m.group(2)
+        text = rehash(self.text[:i] + sec.replace(m.group(1), add, 1) + self.text[j:], "C1")
+        self.refused(text, "simd.C1: a CLIENT line in a committed run made before T-03c (R115)")
+
 
 class TestT03cRulesOnANewRun(unittest.TestCase):
     """T-03c on the made-up lab run (a run made after T-03b, by its name): R113, R117, R118, R126 on their own edits."""
@@ -663,6 +700,106 @@ class TestT03cRulesOnANewRun(unittest.TestCase):
                                                                  "denied 1778 unapproved_t 1 1"]})
         got = self.problems(serial(s))
         self.assertIn("rule 11: C9: both DENIED windows (writer_held 0 and 1) are not present", got)
+
+
+class TestT03cM2RulesOnANewRun(unittest.TestCase):
+    """T-03c milestone 2 on the made-up lab run (a run made after T-03b): R114 (the runner's group reads, the
+    forking_controller section), R115 with R125 Q3 (the CLIENT witness per row), R128 #2 (the section hashes) and
+    R128 #6 (the user probe, recorded: only its form is checked), each failing on its own edit."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.secs = made_up_sections()
+        cls.man = manifest()
+
+    def setUp(self):
+        p = base.without_git_env()
+        p.start()
+        self.addCleanup(p.stop)
+
+    def problems(self, text):
+        return a6_check.lab_problems(evidence.parse(text, test_owner=evidence.LAB_TEST), self.man, "lab-test")
+
+    def has(self, got, needle):
+        self.assertTrue(any(needle in p for p in got), got)
+
+    def with_clients(self, label, clients):
+        s = dict(self.secs)
+        s[label] = section(label, *ROW_ARGS[label], clients=clients)
+        return serial(s)
+
+    def test_the_made_up_run_passes(self):
+        self.assertEqual(self.problems(serial(self.secs)), [])
+
+    def test_r115_each_row_needs_its_controllers_witness(self):
+        self.has(self.problems(self.with_clients("C1", [])), "simd.C1: no CLIENT line of the controller's pid 1001")
+        self.has(self.problems(self.with_clients("C1", ["client lidar r 1001 0 0 default__ctl"])),
+                 "simd.C1: CLIENT of pid 1001 is uid=0 gid=0 type=default__ctl, not the controller's user (R115)")
+        self.has(self.problems(self.with_clients("L2", ["client log w 1002 1000 1000 default"])),
+                 "not the controller's user (R115)")
+
+    def test_q3a_an_unknown_client(self):
+        got = self.problems(self.with_clients("C3", ["client lidar r 1003 1000 1000 default__ctl",
+                                                     "client log w 4444 1000 1000 default__ctl"]))
+        self.has(got, "simd.C3: an unknown client: pid=4444 uid=1000 gid=1000 type=default__ctl (R125 Q3a)")
+
+    def test_q3b_the_escaped_childs_witness(self):
+        got = self.problems(self.with_clients("I2", ["client lidar r 1016 1000 1000 default__ctl"]))
+        self.has(got, "simd.I2: no CLIENT line of the escaped child's pid 7001 (R125 Q3b)")
+
+    def test_r115_client_lines_in_their_block(self):
+        s = dict(self.secs)
+        s["C1"] = s["C1"].replace("CLIENT 0 device=lidar access=r pid=1001", "CLIENT 7 device=lidar access=r pid=1001", 1)
+        self.assertNotEqual(s["C1"], self.secs["C1"])
+        self.has(self.problems(serial(s)), "simd.C1: CLIENT at tick 7 is outside the run or its tick's block")
+        s["C1"] = self.secs["C1"].replace("CLIENT 0 device=lidar access=r", "CLIENT 0 device=ctl access=r", 1)
+        self.has(self.problems(serial(s)), "simd.C1: CLIENT line 'CLIENT 0 device=ctl")
+
+    def test_r114_the_escape_is_the_runners(self):
+        text = serial(self.secs).replace("escaped_pgid=7001 escaped_pgid_errno=0 controller_pgid_seen=1016",
+                                         "escaped_pgid=1016 escaped_pgid_errno=0 controller_pgid_seen=1016", 1)
+        self.has(self.problems(text), "runner.I2: EXIT escaped_pgid=1016 controller_pgid_seen=1016: the escape is not shown")
+        text = serial(self.secs).replace("escaped_pgid=7001 escaped_pgid_errno=0", "escaped_pgid=none escaped_pgid_errno=3", 1)
+        self.has(self.problems(text), "runner.I2: EXIT escaped_pgid=none controller_pgid_seen=1016")
+
+    def test_r114_the_controllers_group_seen_by_the_kernel(self):
+        text = serial(self.secs).replace("controller_pgid_seen=1001 ", "controller_pgid_seen=1002 ", 1)
+        self.has(self.problems(text), "runner.C1: EXIT controller_pgid_seen=1002 is not SPAWN's controller_pgid=1001")
+        text = serial(self.secs).replace(" controller_pgid_seen=1001 ", " ", 1)
+        self.has(self.problems(text), "runner.C1: EXIT controller_pgid_seen=None is not documented")
+
+    def test_r128_6_the_user_probe_is_recorded(self):
+        text = serial(self.secs).replace(" user_probe_rc=-1 user_probe_errno=3", "", 1)
+        got = self.problems(text)
+        self.has(got, "EXIT user_probe_rc=None is not documented")
+        self.has(got, "EXIT user_probe_errno=None is not documented")
+        # any recorded value is accepted: no row judges it
+        self.assertEqual(self.problems(serial(self.secs).replace("user_probe_rc=-1 user_probe_errno=3",
+                                                                 "user_probe_rc=0 user_probe_errno=0")), [])
+
+    def test_r114_the_forking_section(self):
+        self.has(self.problems(serial(self.secs, fork="")), "I2: no forking_controller.I2 section (R114)")
+        other = FORK_SECTION.replace("escaped_child_pid=7001", "escaped_child_pid=7002")
+        self.has(self.problems(serial(self.secs, fork=other)), "escaped_child_pid ['7002'], but EXIT's escaped_pid=7001")
+        bad = FORK_SECTION.replace("unparsed_lines=0\n", "escaped child running, pid=7001\nunparsed_lines=0\n")
+        self.has(self.problems(serial(self.secs, fork=bad)), "forking_controller.I2: line 'escaped child running")
+
+    def test_r128_2_the_sections_are_bound_by_hash(self):
+        for name, key, sec in (("boundary_probe.I1", "probe_section_sha256", "probe"),
+                               ("forking_controller.I2", "fork_section_sha256", "fork")):
+            with self.subTest(section=name):
+                text = serial(self.secs)
+                old = PROBE_SECTION if sec == "probe" else FORK_SECTION
+                edited = old.replace("rc=0 errno=0\n", "rc=0  errno=0\n", 1) if sec == "fork" else \
+                    old.replace("euid rc=1000 errno=0", "euid rc=999 errno=0")
+                self.assertNotEqual(edited, old)
+                got = self.problems(text.replace(old, edited, 1))
+                self.has(got, "%s=%s, but the printed %s has" % (key, evidence.sha_text(old), name))
+
+
+ROW_ARGS = {"C1": ("f0.scn", lambda k: 2000), "C3": ("f1.scn", brake_at(504)),
+            "L2": ("l2.scn", lambda k: None, {k: ["log 32"] * 4 for k in range(5, 390, 7)}),
+            "I2": ("f2.scn", lambda k: None, {250: ["fault F2 %d 1" % PGID["I2"]]})}
 
 
 if __name__ == "__main__":

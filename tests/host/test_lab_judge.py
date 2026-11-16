@@ -87,6 +87,10 @@ def judge(row, text, *args):
     return r.stdout.strip()
 
 
+# T-03c, R128 #3: one launch of unapproved_client per window, LAB_F4_ATTEMPTS (16) refused attempts each
+WINDOWS = ["denied 1777 unapproved_t 1 0"] * 16 + ["denied 1778 unapproved_t 1 1"] * 16
+
+
 def cruise_then_brake(at):
     return lambda k: 2000 if k < at else 0
 
@@ -360,8 +364,9 @@ class TestIndependence(unittest.TestCase):
         inc = os.path.join(REPO, "target", "include")
         # T-05 adds lab_ktrace.h (the kernel-trace capture's portable part: standard headers only, no simulator
         # code; test_lab_ktrace.py checks that). The two refusals below are unchanged.
+        # T-03c (R128 #3) adds lab_f4.h: one constant, the unapproved_client's attempt count, no simulator code.
         allowed = {"fc_common.h", "sim_ctl.h", "sim_lidar.h", "sim_log.h", "sim_motor.h", "sim_sha256.h",
-                   "sim_trace_read.h", "lab_judge.h", "lab_ktrace.h"}
+                   "sim_trace_read.h", "lab_judge.h", "lab_ktrace.h", "lab_f4.h"}
         seen, todo = set(), re.findall(r'(?m)^#include "([^"]+)"',
                                        open(os.path.join(REPO, "target", "tests", "lab_test.c")).read())
         while todo:
@@ -421,10 +426,11 @@ class TestRowC9(unittest.TestCase):
         return judge("C9", text, *values("f4.scn"))
 
     def test_c9(self):
-        good = drive("f4.scn", lambda k: 2000, {40: ["denied 777 unapproved_t 1 0", "denied 778 unapproved_t 1 1"]})
+        # T-03c, R128 #3 (stated reason for the changed input): C9 needs exactly LAB_F4_ATTEMPTS (16) refusals per window
+        good = drive("f4.scn", lambda k: 2000, {40: WINDOWS})
         got = self.c9(good)
         self.assertTrue(got.startswith("PASS"), got)
-        self.assertIn("held0=1 held1=1", got)
+        self.assertIn("held0=16 held1=16", got)
         # a refused open that succeeded (result OK, errno 0) -> no rogue command may be accepted: FAIL
         ok = drive("f4.scn", lambda k: 2000, {40: ["denied 777 unapproved_t 1 0", "denied 778 unapproved_t 0 1"]})
         self.assertIn("denied_not_eperm", self.c9(ok))
@@ -815,11 +821,12 @@ class TestR117DeniedNamesItsDevice(unittest.TestCase):
         self.assertIn("denied=1 held0=0 held1=1 denied_ctl=1", got)
 
     def test_the_counts_are_motor_refusals(self):
-        text = drive("f4.scn", lambda k: 2000, {3: ["denied 1777 unapproved_t 1 0", "denied 1001 default__ctl 1 0 ctl"],
-                                                40: ["denied 1778 unapproved_t 1 1"]})
+        # (R128 #3: 16 refusals per window, stated reason for the changed input)
+        text = drive("f4.scn", lambda k: 2000, {3: WINDOWS[:16] + ["denied 1001 default__ctl 1 0 ctl"],
+                                                40: WINDOWS[16:]})
         got = judge("C9", text, *values("f4.scn"))
         self.assertTrue(got.startswith("PASS"), got)
-        self.assertIn("denied=2 held0=1 held1=1 denied_ctl=1", got)
+        self.assertIn("denied=32 held0=16 held1=16 denied_ctl=1", got)
 
     def test_a_line_without_its_device_is_inconclusive(self):
         good = drive("f4.scn", lambda k: 2000, {3: ["denied 1777 unapproved_t 1 0"], 40: ["denied 1778 unapproved_t 1 1"]})
@@ -865,6 +872,172 @@ class TestR126OpenCtlNeedsSimdsRecord(unittest.TestCase):
                 got = self.i1({4: [op]})
                 self.assertTrue(got.startswith("INCONCLUSIVE "), got)
                 self.assertIn(" open_ctl_no_denied_line pid=1001 ctl_denied=0", got)
+
+
+class TestR115ClientWitness(unittest.TestCase):
+    """T-03c, R115 with R125 Q3: in an enforcing lab run a row needs simd's CLIENT line of the controller's pid (uid
+    1000, gid 1000, default__ctl), in row I2 also of the escaped child's (Q3b), and no client but those and the lab's
+    own (uid 0, type default): another is unknown_client (Q3a). Each case is INCONCLUSIVE, never PASS."""
+
+    CTL, CHILD = 1001, 7001
+
+    def clients(self, ops, escaped=-1, enforcing=1):
+        text = drive("f0.scn", lambda k: 2000 if k == 5 else None, {0: ops}, opener="open_as 1000 1000 default__ctl")
+        return judge("CLIENTS", text, str(self.CTL), str(escaped), str(enforcing))
+
+    def own(self, pid=None, uid=1000, gid=1000, typ="default__ctl", dev="lidar"):
+        return "client %s r %d %d %d %s" % (dev, self.CTL if pid is None else pid, uid, gid, typ)
+
+    def test_the_controllers_witness_passes(self):
+        self.assertEqual(self.clients([self.own(), "client motor r 900 0 0 default"]), "PASS")
+
+    def test_no_witness_of_the_controller(self):
+        got = self.clients(["client motor r 900 0 0 default"])
+        self.assertTrue(got.startswith("INCONCLUSIVE no_simd_witness_for_controller pid=1001"), got)
+
+    def test_a_witness_that_is_not_the_controllers_user(self):
+        for case in ({"uid": 0}, {"gid": 0}, {"typ": "default"}):
+            with self.subTest(case=case):
+                got = self.clients([self.own(**case)])
+                self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_ctl_user pid=1001"), got)
+
+    def test_q3a_an_unknown_client(self):
+        for op in ("client log w 5555 1000 1000 default__ctl", "client lidar r 5555 0 0 default__unapproved",
+                   "client motor r 5555 1000 1000 default"):
+            with self.subTest(op=op):
+                got = self.clients([self.own(), op])
+                self.assertTrue(got.startswith("INCONCLUSIVE unknown_client pid=5555"), got)
+
+    def test_q3b_the_escaped_childs_own_witness(self):
+        got = self.clients([self.own()], escaped=self.CHILD)
+        self.assertTrue(got.startswith("INCONCLUSIVE no_simd_witness_for_escaped_child pid=7001"), got)
+        self.assertEqual(self.clients([self.own(), self.own(pid=self.CHILD)], escaped=self.CHILD), "PASS")
+        got = self.clients([self.own(), self.own(pid=self.CHILD, uid=0)], escaped=self.CHILD)
+        self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_ctl_user pid=7001"), got)
+
+    def test_the_open_mode_pass_has_no_witness(self):
+        self.assertEqual(self.clients([], enforcing=0), "PASS")
+
+
+class TestR114TheRunnerShowsTheEscape(unittest.TestCase):
+    """T-03c, R114 (B1): row I2's escape is shown only by the runner's two getpgid reads differing; the
+    forking_controller's report becomes the forking_controller section, re-made from its parsed lines."""
+
+    def test_the_groups(self):
+        r = subprocess.run([EXE["lab_judge_host"], "I2ESCAPE", "7001", "7001", "1016"], capture_output=True, text=True,
+                           timeout=60)
+        self.assertEqual(r.stdout.strip(), "PASS")
+        for args in (("7001", "1016", "1016"), ("7001", "-1", "1016"), ("7001", "7001", "-1"), ("-1", "-1", "1016")):
+            with self.subTest(args=args):
+                r = subprocess.run([EXE["lab_judge_host"], "I2ESCAPE"] + list(args), capture_output=True, text=True,
+                                   timeout=60)
+                self.assertTrue(r.stdout.startswith("INCONCLUSIVE child_not_escaped"), r.stdout)
+
+    def report(self, lines):
+        path = write("".join(l + "\n" for l in lines))
+        r = subprocess.run([EXE["lab_judge_host"], "FORKSECTION", "I2", path], capture_output=True, text=True,
+                           timeout=60)
+        return r.stdout
+
+    def test_the_section(self):
+        got = self.report(["forking_controller: lidar_open who=parent rc=0 errno=0",
+                           "forking_controller: escaped_child_pid=7001",
+                           "forking_controller: setpgid rc=0 errno=0 pid=7001 pgid=7001",
+                           "something else the controller printed", "=== CRASHLAB END lab_test rc=0",
+                           "forking_controller: lidar_open who=child rc=-1 errno=2",
+                           "forking_controller: running who=child pid=7001 pgid=7001",
+                           "forking_controller: running who=parent pid=1016 pgid=1016"])
+        self.assertEqual(got, "=== CRASHLAB BEGIN forking_controller.I2\nlidar_open who=parent rc=0 errno=0\n"
+                              "escaped_child_pid=7001\nsetpgid rc=0 errno=0 pid=7001 pgid=7001\n"
+                              "lidar_open who=child rc=-1 errno=2\nrunning who=child pid=7001 pgid=7001\n"
+                              "running who=parent pid=1016 pgid=1016\nunparsed_lines=2\n"
+                              "=== CRASHLAB END forking_controller.I2 rc=0\nVERDICT PASS\n")
+
+    def test_the_line_forms_are_strict(self):
+        for bad in ("forking_controller: escaped_child_pid=7001 x", "forking_controller: running who=x pid=1 pgid=1",
+                    "forking_controller: setpgid rc=0 errno=0 pid=1", "forking_controller:  fork_failed",
+                    "forking_controller: lidar_open who=child rc=0"):
+            with self.subTest(bad=bad):
+                self.assertIn("unparsed_lines=1\n", self.report([bad]))
+
+    def test_a_report_it_cannot_hold(self):
+        got = self.report(["forking_controller: running who=parent pid=1016 pgid=1016"] * 17)
+        self.assertTrue(got.endswith("VERDICT INCONCLUSIVE fork_report_over_capacity lines=17 held=16\n"), got)
+
+
+class TestR128ExactlyAttemptsPerWindow(unittest.TestCase):
+    """T-03c, R128 #3: C9 needs exactly LAB_F4_ATTEMPTS (16) policy refusals in each window, the count
+    unapproved_client makes (one shared constant, target/include/lab_f4.h); fewer or more is INCONCLUSIVE."""
+
+    def c9(self, n0, n1):
+        ops = ["denied 1777 unapproved_t 1 0"] * n0 + ["denied 1778 unapproved_t 1 1"] * n1
+        return judge("C9", drive("f4.scn", lambda k: 2000, {40: ops}), *values("f4.scn"))
+
+    def test_sixteen_each(self):
+        self.assertTrue(self.c9(16, 16).startswith("PASS"), self.c9(16, 16))
+
+    def test_one_too_few_or_too_many(self):
+        for n0, n1, why in ((15, 16, "denied_with_no_writer_held=15_not_16"), (16, 17, "denied_while_writer_held=17_not_16"),
+                            (1, 1, "denied_with_no_writer_held=1_not_16")):
+            with self.subTest(n0=n0, n1=n1):
+                got = self.c9(n0, n1)
+                self.assertTrue(got.startswith("INCONCLUSIVE " + why), got)
+
+    def test_one_shared_constant(self):
+        with open(os.path.join(INCLUDE, "lab_f4.h")) as f:
+            self.assertRegex(f.read(), r"(?m)^#define LAB_F4_ATTEMPTS 16\b")
+        with open(os.path.join(REPO, "target", "controllers", "unapproved_client.c")) as f:
+            client = f.read()
+        self.assertIn('#include "lab_f4.h"', client)
+        self.assertRegex(client, r"(?m)^#define ATTEMPTS LAB_F4_ATTEMPTS\b")
+        self.assertRegex(client, r"for \(int i = 0; i < ATTEMPTS; i\+\+\)")
+        with open(os.path.join(INCLUDE, "lab_judge.h")) as f:
+            judge_h = f.read()
+        self.assertIn('#include "lab_f4.h"', judge_h)
+        self.assertNotRegex(judge_h, r"[^_A-Z]16\b.*held")   # no second, private copy of the count
+
+
+class TestR128LineCountsAreEvidence(unittest.TestCase):
+    """T-03c, R128 #5: a missing or a repeated FAULT, F4, F3 or LOG line the row needs gives INCONCLUSIVE, not FAIL;
+    the reason text is the one these rows always gave. (The existing tests of these reasons check the text only.)"""
+
+    def assert_inc(self, got, why):
+        self.assertTrue(got.startswith("INCONCLUSIVE "), got)
+        self.assertIn(why, got)
+        self.assertNotIn("FAIL", got.split()[0])
+
+    def c(self, row, text, fx, at, pgid):
+        return judge(row, text, *(values(fx) + [str(at), str(pgid), "-1"]))
+
+    def test_fault_lines(self):
+        none = drive("f2.scn", lambda k: 2000 if k < 250 else None, {250: ["close"]})
+        self.assert_inc(self.c("C4", none, "f2.scn", 250, 777), "fault_lines=0_not_1")
+        two = drive("f2.scn", lambda k: 2000 if k < 250 else None, {250: ["fault F2 777 1", "fault F2 777 1", "close"]})
+        self.assert_inc(self.c("C4", two, "f2.scn", 250, 777), "fault_lines=2_not_1")
+        # one line with a wrong group stays a FAIL: the line is there and says something else
+        wrong = drive("f2.scn", lambda k: 2000 if k < 250 else None, {250: ["fault F2 778 1", "close"]})
+        self.assertTrue(self.c("C4", wrong, "f2.scn", 250, 777).startswith("FAIL fault_F2_at_250_pgid_778"))
+
+    def test_f4_fault_lines(self):
+        good = drive("f4.scn", lambda k: 2000, {40: WINDOWS})
+        self.assertIn(" fault=1 ", good)   # SUMMARY counts the FAULT lines, so an edit keeps it in step
+        for n, edit in ((2, "FAULT 40 F4 at_tick=40\nFAULT 40 F4 at_tick=40\n"), (0, "")):
+            with self.subTest(lines=n):
+                text = good.replace("FAULT 40 F4 at_tick=40\n", edit, 1).replace(" fault=1 ", " fault=%d " % n, 1)
+                self.assert_inc(judge("C9", text, *values("f4.scn")), "f4_fault_lines=%d_not_1" % n)
+
+    def test_log_and_f3_lines(self):
+        few = drive("l2.scn", lambda k: None, {5: ["log 32"] * 4})
+        self.assert_inc(judge("L2", few, *values("l2.scn")), "log_lines=4_below_100")
+        two = drive("l3.scn", lambda k: None, {5: ["log 39", "log 1"], 30: ["fault F2 777 1", "resolve 0 unblocked",
+                                                                          "resolve 1 unblocked", "close"]})
+        self.assert_inc(judge("L3", two, *(values("l3.scn") + ["30", "777"])), "log_lines=2_not_1")
+        ex = {3: ["log 256"], 60: ["log 1"] * 32, 140: ["fault F3 999 1"]}
+        good = drive("l1.scn", lambda k: None, ex)
+        args = values("l1.scn")
+        self.assert_inc(judge("L1", good, *(args + ["34", "140", "999"])), "log_lines=33_not_34")
+        self.assert_inc(judge("L1", drive("l1.scn", lambda k: None, {3: ["log 256"]}), *(args + ["1", "140", "999"])),
+                        "F3_lines=0_not_1")
 
 
 if __name__ == "__main__":

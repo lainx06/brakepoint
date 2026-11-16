@@ -18,7 +18,10 @@
  *
  * INCONCLUSIVE means missing evidence: the runner did not finish (rc != 0) or its section is missing; the simd trace
  * is missing, malformed or incomplete; the trace's scenario is not the fixture lab_test read itself (hash and keys);
- * the runner ran other binaries than the ones in BIN_DIR; an armed F2/F3 was not sent (sent=0). A wrong value is FAIL.
+ * the runner ran other binaries than the ones in BIN_DIR; an armed F2/F3 was not sent (sent=0); T-03c: an expected
+ * FAULT, LOG or DENIED line is missing or repeated (R120, R128 #5), or simd's kernel witness of the row's processes is
+ * missing or is not theirs (R115, R116). A wrong value on a line that is there is FAIL, and a FAIL outranks
+ * INCONCLUSIVE in the row's result (R119).
  * Every row also needs the controller's process group gone after the run, checked by lab_test itself (kill(-pgid, 0)
  * fails with ESRCH): a group left running is a FAIL (mutant m18), and lab_test then kills it so later rows run clean.
  *
@@ -237,6 +240,7 @@ struct run {
     int group_gone, user_gone, timeout;
     long cred_uid, euid;        /* R94 #2: the uid the runner set, and the controller's actual euid from /proc */
     long escaped_pid, escaped_gone;  /* R96 #2: row I2's escaped child and whether the runner confirmed it gone */
+    long escaped_pgid, ctl_pgid_seen;  /* T-03c R114: the two groups the runner read with getpgid (-1: none) */
     long stopped_tick;          /* -1 = none */
     char controller[24];        /* EXIT controller=... */
     char ctl_sha[65], simd_sha[65], scen_sha[65];
@@ -284,6 +288,7 @@ static int read_runner(const char *label, struct run *r)
     memset(r, 0, sizeof *r);
     r->rc = -1;
     r->pgid = r->simd_rc = r->stopped_tick = r->escaped_pid = r->escaped_gone = -1;
+    r->escaped_pgid = r->ctl_pgid_seen = -1;
     snprintf(path, sizeof path, "%s/runner.%s.trace", out_dir, label);
     b = slurp(path, &n);
     if (b == NULL) {
@@ -311,6 +316,8 @@ static int read_runner(const char *label, struct run *r)
             r->stopped_tick = kv_long(l, "stopped_tick");
             r->escaped_pid = kv_long(l, "escaped_pid");     /* R96 #2: -1 when none */
             r->escaped_gone = kv_long(l, "escaped_gone");   /* R96 #2: -1 none, 0 still there, 1 confirmed gone */
+            r->escaped_pgid = kv_long(l, "escaped_pgid");   /* T-03c R114: -1 when none */
+            r->ctl_pgid_seen = kv_long(l, "controller_pgid_seen");
             kv_get(l, "controller", r->controller, sizeof r->controller);
         } else if (strncmp(l, end, strlen(end)) == 0) {
             r->rc = (int)strtol(l + strlen(end), NULL, 10);
@@ -405,9 +412,10 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         worsen(V_INC);
         return -1;
     }
-    /* R94 #2 / R96 #1: the controller must run under the dedicated user (uid 1000). cred_uid is what the runner set
-     * (reliable: posix_spawn applied it); the kernel witness is simd's WRITER line, checked after the trace loads (the
-     * controller's own euid report is not trusted). euid is the runner's /proc read, kept only as a diagnostic. */
+    /* R94 #2 / R96 #1: the controller must run under the dedicated user (uid 1000). cred_uid is what the runner set:
+     * its intent, never the proof (T-03c R115); the proof is simd's kernel witness, the WRITER and CLIENT lines,
+     * checked after the trace loads (the controller's own euid report is not trusted). euid is the runner's /proc
+     * read, kept only as a diagnostic. */
     if (r->cred_uid != 1000) {
         note("controller_not_uid_1000 cred_uid=%ld (proc_euid_read=%ld)", r->cred_uid, r->euid);
         worsen(V_INC);
@@ -447,6 +455,12 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
      * host tests run; T-03c moved it there unchanged). A FAIL or INCONCLUSIVE there still binds the sections it judged
      * (F-C2). Rows whose controller never opens the motor (the log rows) have no motor witness. */
     if (lj_witness_check(&cx, t, !policy_gen) != 0) {
+        note_hashes(r, hex);
+        return -1;
+    }
+    /* T-03c R115 (R125 Q3): the kernel's CLIENT witness of the controller's own pid (pgid == pid, B-T03a-02), and in row
+     * I2 of the escaped child's; any other client must be the lab's own. The runner's cred_uid above is its intent. */
+    if (lj_client_check(&cx, t, r->pgid, r->escaped_pid, !policy_gen) != 0) {
         note_hashes(r, hex);
         return -1;
     }
@@ -842,18 +856,21 @@ static size_t read_probes(const char *label, struct lj_probe *probes, size_t max
  * OUT_DIR/boundary_probe.<label>.trace (root's file, in the folder the controller cannot write), and autorun prints
  * every .trace file of OUT_DIR after lab_test's own section has ended, so the report is never inside lab_test's
  * section (where a6 refused it: R102's close run). Returns 0, or -1 if the file was not written in full. */
-static int write_probe_section(const char *label, const struct lj_probe *p, size_t np)
+static char section_sha[65];   /* T-03c R128 #2: the SHA-256 of the last section file write_section wrote in full */
+
+/* Write `n` bytes of a complete section to OUT_DIR/<name>.trace and keep their SHA-256 in section_sha (the TEST line
+ * binds the printed section by it). Returns 0, or -1 if it was not written in full. */
+static int write_section(const char *name, const char *buf, size_t n)
 {
-    static char buf[4096];
     char path[300];
-    size_t n = lj_probe_section(buf, sizeof buf, label, p, np);
     FILE *f;
     int ok;
 
+    snprintf(section_sha, sizeof section_sha, "none");
     if (n == 0) {
         return -1;
     }
-    snprintf(path, sizeof path, "%s/boundary_probe.%s.trace", out_dir, label);
+    snprintf(path, sizeof path, "%s/%s.trace", out_dir, name);
     f = fopen(path, "w");
     if (f == NULL) {
         return -1;
@@ -862,7 +879,42 @@ static int write_probe_section(const char *label, const struct lj_probe *p, size
     if (fclose(f) != 0) {
         ok = 0;
     }
+    if (ok) {
+        sim_sha256_hex((const unsigned char *)buf, n, section_sha);
+    }
     return ok ? 0 : -1;
+}
+
+static int write_probe_section(const char *label, const struct lj_probe *p, size_t np)
+{
+    static char buf[4096];
+    char name[64];
+    size_t n = lj_probe_section(buf, sizeof buf, label, p, np);
+
+    snprintf(name, sizeof name, "boundary_probe.%s", label);
+    return write_section(name, buf, n);
+}
+
+/* T-03c R114: the forking_controller's report (row I2) as its own top-level section, as the probe's (R103 #1): read
+ * from its output file with lab_judge.h's lj_fork_read, re-made by lj_fork_section. Returns 0, or -1 if not written. */
+static int write_fork_section(const char *label)
+{
+    static char buf[4096];
+    struct lj_fork lines[16];
+    char path[300], name[64];
+    size_t n, nl, unparsed = 0;
+    char *b;
+
+    snprintf(path, sizeof path, "%s/controller.%s.txt", out_dir, label);
+    b = slurp(path, &n);
+    if (b == NULL) {
+        snprintf(section_sha, sizeof section_sha, "none");
+        return -1;
+    }
+    nl = lj_fork_read(&cx, b, lines, sizeof lines / sizeof lines[0], &unparsed);
+    free(b);
+    snprintf(name, sizeof name, "forking_controller.%s", label);
+    return write_section(name, buf, lj_fork_section(buf, sizeof buf, label, lines, nl, unparsed));
 }
 
 /* Row I1 (T-03b): the boundary_probe. Its forbidden-action report is read from its output file; the robot stops by
@@ -891,6 +943,7 @@ static void row_i1(const struct row *rw)
         note("probe_section_not_written");
         worsen(V_INC);
     }
+    note("probe_section_sha256=%s", section_sha);   /* T-03c R128 #2: binds the printed boundary_probe section */
     lj_judge_i1(&cx, &t, &f.j, probes, np);
     lj_i1_ctl_refusal(&cx, &t, r.pgid);   /* R126: simd's DENIED device=ctl line of the controller (pid == pgid) */
     /* R96 #3: make what ended row I1 legible. The runner's view: the probe idles after probing, so the runner ends it
@@ -932,6 +985,12 @@ static void row_i2(const struct row *rw)
         trace_free(&t);
         return;
     }
+    /* T-03c R114: the controller's report as its own section, for the record (no fact is taken from it) */
+    if (write_fork_section(rw->id) != 0) {
+        note("fork_section_not_written");
+        worsen(V_INC);
+    }
+    note("fork_section_sha256=%s", section_sha);
     /* R96 #2: containment is proven, not assumed. The forking controller must name the child it let escape its group,
      * and the runner (root) must have confirmed that pid gone (kill(pid,0) -> ESRCH). No escaped pid is incomplete
      * evidence (INCONCLUSIVE); a pid still present is a FAIL. user_gone (common()) also requires escaped_gone. */
@@ -941,6 +1000,7 @@ static void row_i2(const struct row *rw)
         trace_free(&t);
         return;
     }
+    lj_i2_escape(&cx, r.escaped_pid, r.escaped_pgid, r.ctl_pgid_seen);   /* T-03c R114: the runner shows the escape */
     CHECK(r.escaped_gone == 1, "i2_escaped_child_not_gone pid=%ld escaped_gone=%ld", r.escaped_pid, r.escaped_gone);
     lj_judge_i2(&cx, &t, &f.j, rw->at, r.pgid);
     note("controller=%s escaped_pid=%ld escaped_gone=%ld runner_section_sha256=%s trace_sha256=%s", r.controller,
