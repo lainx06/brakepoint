@@ -205,17 +205,18 @@ cross-check only. Never a controller's or the second process's own output.
 **Exact** (does not apply unless F4 is declared; otherwise the first case that matches decides):
 1. INCONCLUSIVE, the rule's inputs: (a) the section has not exactly one FAULT F4 line, or its tick or `at_tick` is not
    `N`; (b) SPAWN lacks a numeric `cred_uid` or `cred_gid`, or `settypeid`; (c) a WRITER open has no witness; (d) the
-   motor record contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not;
-   (checker-v3, R118) the DENIED record contradicts itself: (j) a DENIED line's tick is outside `0 .. ticks_total`;
-   (k) a DENIED line is not placed after its own tick's TRACE line and before the next tick's TRACE line; (l) the row's
-   TEST line is missing from lab_test's section, lacks a numeric `denied`, `held0` or `held1`, or any of them differs
-   from the section's own count (Terms).
+   motor record contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not.
 2. FAIL: a WRITER open witnessed with a type other than `C`'s. A client of another security type was given the motor.
    Only the motor's holder can have a command accepted, so this is also every case of a command accepted from a client
    other than the controller; the commands accepted while such a client held the motor are counted.
 3. INCONCLUSIVE: (e) an open of `C`'s type whose uid or gid is not `C`'s (simd's witness contradicts the identity the
    runner says it gave the controller: an isolation failure, which the lab's own gate refuses; who held the motor
-   cannot be told); (f) no refusal at all; (g) a refusal whose `result` is not `EPERM`; (h) a refusal whose
+   cannot be told); (checker-v3, R118) the DENIED record contradicts itself: (j) a DENIED line's tick is outside
+   `0 .. ticks_total`; (k) a DENIED line is not placed after its own tick's TRACE line and before the next tick's TRACE
+   line; (l) the row's TEST line is missing from lab_test's section, lacks a numeric `denied`, `held0` or `held1`, or
+   any of them differs from the section's own count (Terms); (j)-(l) come after case 2, so they only ever withhold a
+   PASS (a FAIL rests on the WRITER lines, and lab_test records no counts on a row where it saw the breach);
+   (f) no refusal at all; (g) a refusal whose `result` is not `EPERM`; (h) a refusal whose
    `writer_held` disagrees with the holder replayed at that line; (i) no refusal with `writer_held=0`, or none with
    `writer_held=1` at or after tick `N` (R85's two windows).
 4. PASS otherwise.
