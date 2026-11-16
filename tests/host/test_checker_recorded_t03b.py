@@ -25,6 +25,7 @@ import rules  # noqa: E402
 
 RUNS = os.path.join(REPO, "docs", "evidence", "T-03b", "runs")
 ENFORCING = "lab-20261115T211523Z"
+CLOSE = "lab-20261116T021919Z"   # the close run (R102): K5 on its C9 through the row gate only; its run gate refuses it
 ROWS = "C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2"
 NA = None
 # the enforcing run's cells, K1-K5 (plan.md M3.4): C1-C8 as the owner's T-03a baseline, K5 not applying
@@ -52,7 +53,7 @@ def k5_of(run):
 
 class EachRun(unittest.TestCase):
     def test_the_enforcing_acceptance_run_and_m24_pass(self):
-        for run in (ENFORCING, "lab-m24-20261115T220356Z"):
+        for run in (ENFORCING, "lab-m24-20261115T220356Z", CLOSE):
             with self.subTest(run=run):
                 got = k5_of(run)
                 self.assertEqual(got["verdict"], "PASS", got["reason"])
@@ -94,7 +95,7 @@ class EachRun(unittest.TestCase):
 
     def test_every_committed_t03b_lab_run_is_listed_here(self):
         # a run committed later must be added to this module, not silently left out (listing made for this test)
-        listed = {ENFORCING, "lab-m24-20261115T220356Z", "lab-m22-20261115T213402Z", "lab-20261115T202902Z",
+        listed = {ENFORCING, CLOSE, "lab-m24-20261115T220356Z", "lab-m22-20261115T213402Z", "lab-20261115T202902Z",
                   "lab-20261115T195145Z", "lab-m23-20261115T214900Z", "lab-20261115T183132Z", "lab-20261115T170509Z",
                   "lab-20261115T163055Z"}
         self.assertEqual({n for n in os.listdir(RUNS) if n.startswith("lab-")}, listed)
