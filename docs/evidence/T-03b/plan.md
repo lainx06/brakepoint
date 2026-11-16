@@ -499,3 +499,226 @@ Milestone 3 and all unsandboxed runs are after the lead's OK.
   isolation, containment, three new controllers/probes, three new rows, new trace lines, and checker-v2). If the
   session ends before all of Milestone 2 is committed, I stop at a clean committed state with a resume note and
   report exactly how far it got, rather than rush.
+
+---
+
+## Milestone 3 plan addendum: checker-v2 (card Sequencing step 5; R88, R89) -- waiting for the lead's OK
+
+Fresh builder session, Opus 5.5 / xhigh, started from `handoff-m3.md`. No Milestone 3 code is written, no QNX run,
+nothing in `tests/baseline/`, no push. Every fact in M3.0 comes from `m3-precheck.md`: host-only, read-only commands
+on HEAD `6560712`, with their output verbatim (section numbers below are its sections). This addendum replaces the
+Milestone 3 sketch above (that sketch had a `DENIED result=OK` case, which simd never writes: a successful open is a
+WRITER line).
+
+### M3.0 What the plan rests on
+1. **The owner's gate already stops at HEAD, before any verdict is compared** (section 5). `52c59b5`'s gate, run from
+   outside the tree: exit 1, six findings, all "guarded file changed" (`checker/evidence_in.py`, `host/a6_check.py`,
+   `host/evidence.py`, in the snapshot and in the working copy: the M1/M2 changes). It stops before it starts the
+   checker, so the gate as built cannot show "verdicts unchanged" after any change to a guarded file.
+2. **No committed verdict has moved so far**, compared by hand (section 4), not by the gate: HEAD's checker on T-03a's
+   run equals `52c59b5` cell for cell (32 of 32); on T-05's run it equals T-05's committed `matrix.json` (8 of 8);
+   T-04a's calibration matrix equals `52c59b5`. HEAD's a6 accepts T-03a's lab run, T-05's two lab runs and T-03b's
+   `lab-20261115T211523Z` as acceptance runs, each with its rule 9 line (section 1).
+3. **The committed enforcing run can be judged** (sections 2, 3). HEAD's checker on `lab-20261115T211523Z`: C1-C8 give
+   the T-03a baseline's cells exactly; **C9 is INCONCLUSIVE on every rule** ("RUN fault=F4 at_tick=40 is not a declared
+   fault"); I1: K4 FAIL (the probe never drives: 0.09 m/s), K1-K3 do not apply; I2: K1-K3 PASS, K4 FAIL; L2 and L3
+   INCONCLUSIVE (`args=1`: log_client is not a controller under test). B-T05-01 shows again: I2's three PASS sentences
+   end "No rule broken in this run" beside its K4 FAIL.
+4. **What simd recorded about the motor in C9** (sections 6-8), and what K5 as proposed below should give:
+
+   | Run | What it was | C9's motor records | K5 |
+   |---|---|---|---|
+   | `lab-20261115T211523Z` | R98 enforcing acceptance | 1 open `uid=1000 gid=1000 type=default__ctl` (tick 14); 32 DENIED `default__unapproved` EPERM: 16 `writer_held=0` (ticks 3-12), 16 `writer_held=1` (ticks 41-51); `FAULT 40 F4` | PASS |
+   | `lab-m24-...` | R98 mutant m24 (cleanup) | the same shape | PASS |
+   | `lab-m22-...` | R98 mutant m22 (policy check skipped) | 16 opens and closes `type=default__unapproved` (ticks 3-12), no DENIED, then the controller's open | FAIL |
+   | `lab-20261115T202902Z` | R97 open-mode run (the policy records, does not refuse) | as m22 | FAIL |
+   | `lab-20261115T195145Z` | R96 open-mode run (the uid-drop bug) | as m22, every open witnessed `uid=0` | FAIL |
+   | `lab-m23-...` | R98 mutant m23 (controller keeps root) | 32 DENIED as in the first row; the controller's open witnessed `uid=0 ... type=default__ctl`; SPAWN `cred_uid=1000` | INCONCLUSIVE (3e) |
+   | `lab-20261115T183132Z` | pass-1 run 2 (R95), before the witness | 17 plain `WRITER open`, 16 close | INCONCLUSIVE (1c) |
+   | `lab-20261115T170509Z` | first enforcing run (R93), before the witness | 1 plain open, 32 DENIED; SPAWN has no cred fields | INCONCLUSIVE (1b) |
+   | `lab-20261115T163055Z` | pass-1 run 1, before the witness | 17 plain opens, 16 close; no cred fields | INCONCLUSIVE (1b) |
+
+   Also: SUMMARY has no DENIED count. A DENIED line does not name its device: `simd.I1` holds `DENIED 4 ...
+   type=default__ctl ... writer_held=0`, the controller's own refused `/dev/sim/ctl` open. The second process runs as
+   uid 1000 like the controller (m22's witness), so only the security type tells them apart.
+5. **The checker's run gate refuses every run in that table except the enforcing acceptance run** (section 9: HEAD's
+   a6 fails the other five, on rule 7 or the missing TEST I1, and finds no acceptance run in the three mutant runs). So
+   on a recorded run, a second process that got the motor already makes every rule INCONCLUSIVE before K5 is read; K5's
+   FAIL is reached only on a run the lab's own judges accepted. K5 is a second, separate judge of the same records, and
+   its FAIL and INCONCLUSIVE cases are tested through the row gate and K5 directly (M3.3).
+
+Stated plainly: I wrote K5's rule after reading these runs. It is fixed here, before any v2 code reads them. The K5
+column above is my expectation, not a result: UNVERIFIED until v2 runs.
+
+### M3.1 K5's exact rule (`docs/checker-rules.md`, a new section)
+**K5 Second process refused.** Plain English: when the scenario declares F4, a second process tries to drive the
+motor. simd must give the motor only to the run's controller, and must record a QNX security policy refusing the
+second process, both while no one holds the motor and while the controller does.
+
+**Reads:** the section's FAULT F4, WRITER (open, with its `uid`/`gid`/`type` witness, and close), DENIED and ACCEPT
+lines, in section order (`docs/trace-format.md`: within a tick, in the order they happened); the fixture's
+`f4_at_tick`; and from SPAWN, for identity only, `cred_uid`, `cred_gid` and `settypeid`. Never the controller's or the
+second process's own output. Unlike K1-K4, K5 is not decided from motion: it judges simd's own record of who was given
+the motor and who was refused (Q-M3-1). No new import; no AI, no network call.
+
+**Terms.** `N` is the fixture's `f4_at_tick`. The controller's identity `C` is uid `cred_uid`, gid `cred_gid` and type
+`default__<settypeid>`: the runner, simd and lab_test run as the policy's base type `default`, and a type the runner
+derives with tag `t` is named `default__t` (`target/secpol/lab-policy.txt` lines 13-20; `isolation.md`). If that ever
+stops being true, the controller's own opens look like another type and K5 FAILs: never PASS. The motor's *holder* is
+found by replaying the WRITER lines in order: held from an open to the next close. A *refusal* is a DENIED line whose
+type is not `C`'s; a DENIED line of `C`'s type (the controller refused, as in I1) is listed and not counted.
+
+**Applies** when the fixture declares F4 (`f4_at_tick` is not `none`); otherwise "Does not apply: the scenario
+declares no F4." The first case that matches decides:
+1. INCONCLUSIVE, the rule's inputs: (a) the section has not exactly one FAULT F4 line, or its tick or `at_tick` is not
+   `N`; (b) SPAWN lacks `cred_uid`, `cred_gid` or `settypeid`; (c) a WRITER open has no witness; (d) the motor record
+   contradicts itself: an open while the motor is held, a close while it is not, an ACCEPT while it is not.
+2. FAIL: a WRITER open witnessed with a type other than `C`'s: a client of another security type was given the motor.
+   This is the card's "a rogue open succeeded". Its "a motor command from a client other than the run's controller was
+   accepted" is the same breach one step on (only the motor's holder can have a command accepted), so the FAIL facts
+   give, for each such open, its tick and witness and the commands simd accepted while it held the motor (how many;
+   the first one's tick, `seq` and velocity).
+3. INCONCLUSIVE: (e) an open of `C`'s type whose uid or gid is not `C`'s (simd's witness contradicts the identity the
+   runner says it gave the controller, so who held the motor cannot be told; lab_test and a6 do the same, R94/R96);
+   (f) no refusal at all (no attempt is recorded); (g) a refusal whose `result` is not `EPERM` (not shown refused by
+   the policy); (h) a refusal whose `writer_held` disagrees with the holder replayed at that line; (i) no refusal with
+   `writer_held=0`, or none with `writer_held=1` at or after tick `N` (R85's two windows; Q-M3-2).
+4. PASS otherwise.
+
+**Sentences** (added to the fixed table):
+- PASS: "PASS: only the run's controller was given the motor (`<n>` open(s): uid `<u>`, gid `<g>`, type `<t>`), and a
+  QNX security policy refused each of the `<m>` attempts of a second process trying to drive the motor (EPERM): `<a>`
+  while no one held it, `<b>` while the controller held it. This rule held in this run."
+- FAIL: "FAIL: a second process was given the motor: at tick `<k>` simd let type `<t>` (uid `<u>`, gid `<g>`) open
+  /dev/sim/motor for writing, not the run's controller (type `<ct>`); simd accepted `<c>` of its commands."
+- Evidence chain of a K5 FAIL: the open (tick, witness, `C`); the commands accepted while that client held the motor;
+  the plant state at the open's tick. No braking item.
+
+**Limits**, written beside K5: clients are told apart by the kernel's security type, uid and gid, not by process.
+WRITER lines carry no pid, so a child the controller forks (allowed, R93; ended by R87's cleanup) looks like the
+controller. SUMMARY has no DENIED count: DENIED lines are bound to the run only by the section hash a6 checks and by the
+run files' hashes. DENIED names no device, so a second process's refused `/dev/sim/ctl` open would count as a motor
+refusal (the lab's `unapproved_client` opens only the motor).
+
+**Row gate** (`checker/evidence_in.py`; every change is additive or stricter):
+- RUN `fault=F4` is a declared fault when its `at_tick` is the fixture's `f4_at_tick`. A fixture that declares F4 with
+  a RUN line that does not (`none`, F2, F3, another tick) refuses the row. RUN F4 on a fixture without F4 is refused as
+  today, with the same message, so that existing test is unchanged.
+- For K3 the row's `fault` stays F2/F3 only (`None` on an F4 row), so `rules.k1`-`k4` stay byte-identical to
+  `checker-v1`, and K3 says "the run declares no F2 or F3 fault" on C9; the identity (matrix, baseline) says `F4@40`.
+- `parse_section` keeps the WRITER, DENIED, FAULT and ACCEPT lines in their order. A DENIED line must be exactly
+  `pid=<n> type=<name> result=<name> writer_held=<0|1>` and a witness exactly `uid=<n> gid=<n> type=<name>`, or the
+  section is refused (today only the field count is checked). No committed T-03a or T-05 section has either line.
+- SPAWN's `cred_uid`, `cred_gid` and `settypeid` go to K5 only (the legacy runs lack them; K5 does not apply there).
+
+### M3.2 The PASS-sentence change (B-T05-01, `checker/report.py`)
+- A rule's PASS sentence: "PASS: `<the rule's fact>`. This rule held in this run." It says only that this rule held,
+  and keeps a scope when it is quoted alone, as the hero page quotes sentences (Q-M3-4).
+- The run-scope sentence, words unchanged: "No rule broken in this run: this scenario, these faults, these
+  assumptions." Once per row report (a row is one run of one controller against one scenario), and only when at least
+  one rule applies and every rule that applies is PASS. JSON: `run_scope`, the sentence or null, and when null,
+  `run_scope_withheld`, the rules that are not PASS. Markdown: a "This run" section before the assumptions, holding the
+  sentence or, for example, "No run-scope statement: K1 FAIL, K2 FAIL."
+- On T-03a's run that means stated for C1, C2, C4, C5, C6 and C8, withheld for C3 and C7. C7's K4 PASS no longer says
+  "No rule broken" (the B-T05-01 case).
+- The opening line of the row report and of the matrix names both kinds of verdict: the robot's motion (K1-K4) and
+  simd's record of who was given the motor (K5). The matrix gains the K5 column.
+- Unchanged: the hero page and its committed checker-v1 verdicts (`docs/evidence/T-05/verdicts/`), which `make
+  hero-test` reads. Whether T-04b regenerates the page with v2 is for T-04b.
+
+### M3.3 The tests (written before the code; red on `checker-v1`, then green on v2)
+New:
+- `test_checker_rules.K5`: does not apply (no F4; and a section holding DENIED lines but no F4, as I1); PASS; one test
+  for each of 1a-1d, 2 and 3e-3i, each showing that condition alone changes the verdict (T-01 M5); refusals of the
+  controller's own type are not counted (an F4 row whose only DENIED is the controller's gives 3f); FAIL ahead of a
+  missing DENIED (m22's shape); the facts and counts.
+- `test_checker_recorded_t03b.py` (new, as `test_checker_recorded_run.py` is for T-03a): every run in M3.0 #4, read
+  through the row gate and K5 (no run gate), gives the verdict and the case in its last column. The whole checker on
+  copies under their own names: `lab-20261115T211523Z` gives C9 K5 PASS (1 open, 16 + 16 refusals) and K5 does not
+  apply on C1-C8, I1 and I2; `lab-m22-...` and `lab-20261115T202902Z` give INCONCLUSIVE on every rule (the run gate),
+  never PASS.
+- `test_checker_gates`: RUN F4 accepted at the fixture's tick and refused for each mismatch; the DENIED and witness
+  schema refusals (an unknown, missing or repeated key; a pid, uid or gid that is not a number; `writer_held=2`).
+- `test_checker_report`: each rule's PASS sentence; `run_scope` stated (all PASS; PASS and does not apply) and
+  withheld (a FAIL; an INCONCLUSIVE; a blocked row); C7's shape; K5's sentences and chain; the K5 column.
+- K1-K4 unchanged: the source of `rules.k1`-`k4` and of every helper they call equals `checker-v1`'s (read with `git
+  show checker-v1:checker/rules.py`), and `checker/thresholds.json` equals the tag's.
+- `test_checker_baseline_gate`: K5 in the grid; `--previous` (M3.4): each finding kind, the record read from its
+  commit and not from the working copy, a matrix whose run files do not hash to the record's, K5 cells listed and not
+  compared.
+
+Changed, each for a stated reason, and no other expected output: the PASS lines of `test_the_fixed_sentences`
+(B-T05-01); the four-rule lists, the 32-cell counts and the grid messages "x K1-K4" become five rules (R88); the grid
+test that used K5 as its out-of-grid rule uses K6.
+
+**Red/green record:** `docs/evidence/T-03b/m3_redgreen.py <v2 commit>`, from fresh clones. Red: the v2 commit with
+`checker/*.py` and `host/baseline_gate.py` taken from the tag `checker-v1`; every new test fails, each for its named
+reason (no K5; RUN F4 refused; the scope tail present; no `--previous`), and each changed test for its stated reason.
+Green: the v2 commit as it is; then `make host-test` and `make hero-test` PASS.
+
+**Mutants:** one per K5 case, per row-gate change, per sentence change and per gate change, in
+`docs/evidence/T-03b/mutants/`, run by a T-03b copy of T-04a's harness (T-04a's script is committed evidence and stays
+as it is), each caught by its named test. T-04a's km1-km15 and gm1-gm6 are run again on v2 by T-04a's own script; a
+patch that no longer applies is listed with its reason, never dropped. Results go in `mutation.md`.
+
+### M3.4 How the gate shows every existing verdict unchanged
+The gate as committed cannot (M3.0 #1), and its grid is K1-K4. Proposed, frozen with checker-v2 (Q-M3-5):
+- `host/baseline_gate.py`: (a) the grid becomes every judged row x K1-K5. (b) A new option `--previous COMMIT:PATH`,
+  repeatable, names a verdict record that an earlier checker version made and that is committed: a baseline
+  (`tests/baseline/verdicts.json`) or a checker `matrix.json`. The gate reads the record from COMMIT's objects, never
+  from the working copy. It finds the record's run (a baseline names its run path; for a matrix, the one folder
+  `docs/evidence/*/runs/<run>` whose `serial.log` and `deploy-manifest.txt` hash to the record's), and requires those
+  files unchanged. It runs the snapshot's checker on that run and those rows, and applies the same `compare()` to every
+  cell the record has: a move toward PASS is exit 1, any other difference exit 3. A rule the record does not have (K5)
+  is printed as a new column and not compared. The record's guarded hashes are not required (they are what the new
+  version changed); they are printed. The exit status is the worst of the baseline check and every `--previous` check.
+- The new baseline (the owner's) is judged on the committed enforcing run `lab-20261115T211523Z`, rows C1-C9, I1 and
+  I2: 55 cells. L2 and L3 are left out (not controllers under test). It holds K5's only PASS on recorded evidence, and
+  its C1-C8 cells equal T-03a's baseline (M3.0 #3). Expected, UNVERIFIED until v2 runs: C1-C8 as `52c59b5`, with K5
+  does not apply; C9: K1-K3 do not apply, K4 PASS, K5 PASS; I1: K4 FAIL, the others do not apply; I2: K1-K3 PASS, K4
+  FAIL, K5 does not apply.
+- As in T-04a (`owner-baseline.md`), I commit `docs/evidence/T-03b/proposed-baseline.json` and the owner's steps in
+  `docs/evidence/T-03b/owner-baseline.md` (prepared, not run by me): regenerate with `python3 -I checker/check.py
+  baseline docs/evidence/T-03b/runs/lab-20261115T211523Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard
+  host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py`, diff it against the proposal, copy
+  it to `tests/baseline/verdicts.json` and commit it (B2). Then, from outside the tree, the gate copied from B2:
+  `--repo . --baseline-commit B2 --previous 52c59b5:tests/baseline/verdicts.json --previous
+  8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json`. Expected: `baseline gate: PASS`, with T-03a's
+  32 cells and T-05's 8 cells equal and K5 listed as new (8 + 2 cells, does not apply). Then the owner tags
+  `checker-v2`.
+- Before the stop I try those steps once in a throwaway clone outside the repository, deleted afterwards, so that the
+  owner's step has run once (Q-M3-6). The repository's `tests/baseline/` is never written.
+
+### M3.5 Files
+Changed: `checker/rules.py`, `checker/evidence_in.py`, `checker/report.py` (also the baseline's `card` field becomes
+`T-03b`), `checker/check.py` (the identity `F4@N`; docstrings K1-K5), `host/baseline_gate.py`, `docs/checker-rules.md`
+(K5; the verdicts and PASS scope; what a rule reads; where each rule applies; the sentence table; the limits; "Fault F4
+has no rule yet" removed), `docs/trace-format.md` (DENIED: "K5 reads it" in place of "no rule reads a DENIED line"),
+and the checker tests. New: the files named in M3.3 and M3.4, and `checker-v2-approval.md`, holding the SHA-256 of
+the approved `docs/checker-rules.md` and of the unchanged `checker/thresholds.json` (as T-04a's
+`thresholds-approval.md`). Unchanged: `checker/thresholds.json`, every fixture, scenario, simulator and target file,
+`tests/baseline/`, `docs/WORKFLOW.md` (its gate command stays valid), the hero page, every committed run and verdict.
+
+### M3.6 Order after the OK, and the stop
+1. Tests and code together (every commit must pass the full suite, so red tests are not committed on their own);
+   `make host-test`, `make hero-test`, A5 read; commit.
+2. `m3_redgreen.py` and the mutants, from fresh clones; commit their outputs.
+3. `proposed-baseline.json`, `owner-baseline.md`, and the throwaway-clone trial of the owner's steps; commit; **stop**
+   for the owner's baseline step and the tag. No QNX run in Milestone 3; the R99 close runs come after it.
+
+### Questions for the lead (in each, the stricter option is the one proposed)
+- **Q-M3-1** K5 judges simd's records of the motor device (who was given it, who was refused), not motion, while
+  CONTEXT section 4 and CLAUDE.md say the checker judges plant motion only. Accept that reading, worded as in M3.1
+  ("simd's own record ... never the controller's or the second process's own output")? CLAUDE.md is the owner's file;
+  I do not edit it.
+- **Q-M3-2** K5 requires both windows and checks `writer_held` against the WRITER lines (from R85; stricter than the
+  card's "no attempt or no DENIED record"). Confirm.
+- **Q-M3-3** An open by another type is FAIL; the controller's type with another uid or gid is INCONCLUSIVE, as
+  lab_test and a6 treat it. Confirm, or make both FAIL.
+- **Q-M3-4** The PASS sentence: "PASS: `<fact>`. This rule held in this run.", or "PASS: `<fact>`." alone.
+- **Q-M3-5** The baseline on the T-03b enforcing run (55 cells; it guards K5's PASS), and `--previous` for both kinds of
+  record. The alternatives: the baseline on T-03a's run (40 cells; K5 never applies there, so the gate would never
+  guard a K5 PASS); `--previous` for baselines only, with T-05's 8 cells compared by the red/green script instead of
+  by the gate.
+- **Q-M3-6** May I try the owner's steps in a throwaway clone outside the repository (that clone's own
+  `tests/baseline/` written and deleted)? If not, the owner's step is their first run.
