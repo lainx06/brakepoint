@@ -398,3 +398,27 @@ How they change the plan: R125's Q3 (a) and (b) join R115 in milestone 2 (the CL
 milestone 1: it needs R117's `device=` (the core printer and simd's call sites change in milestone 1, Q7), and its
 mutant (M126: the `device=ctl` DENIED line removed from simd.I1) is caught by lab_judge (INCONCLUSIVE, missing
 evidence, R120) and by a6. F7 moves from "not ruled" (section 0) to R126.
+
+## 13. Lead ruling R128 (2026-11-16, after milestone 1), recorded verbatim
+The lead accepted milestone 1, including the K5 order correction (`ed2eeb8`). The ruling, as relayed by the owner:
+
+> Milestone 1 accepted, including the K5 order correction. Lead rulings R128, record verbatim in plan.md, then do them
+> in milestone 2 with red/green and mutants:
+> 1. Add target/include/lab_judge.h to the baseline gate's REQUIRED list.
+> 2. TEST I1 carries probe_section_sha256 binding the boundary_probe.I1 section; a6 checks it.
+> 3. C9 requires exactly ATTEMPTS refusals per window, from one shared constant used by unapproved_client and the judge.
+> 4. Arm the runner's hard deadline before the F4 windows (a hang ends as an incomplete run, rc 3).
+> 5. The line-count checks (fault_lines, f4_fault_lines, F3_lines, log_lines): missing or duplicated lines give
+>    INCONCLUSIVE, not FAIL. List every mutant or test whose expected result moves FAIL -> INCONCLUSIVE, with the reason.
+> 6. F2 (a) rejected. F2 (b): after cleanup, a helper as the controller's user records kill(-1, 0)'s rc and errno in
+>    EXIT (user_probe_rc, user_probe_errno); recorded only, judged by no row (whether QNX counts the caller is
+>    UNVERIFIED; the report states what the runs show).
+> 7. Re-check T-03b's red/green records with the fixed parser in a throwaway clone; report any difference in stop-m2.md;
+>    edit nothing committed.
+> Then milestone 2 as planned (R114, R115 with R125 Q3, the CLIENT line), the qcc -Werror compile checks outside the
+> sandbox (one approved command), and stop with stop-m2.md. No QNX lab runs, nothing in tests/baseline/, no tag, no push.
+
+How milestone 2 takes them: items 1-6 are each a ruling with its host test (red on the milestone-1 code, green on the
+fix) and a mutant; items 4 and 6 change the runner, which only QNX runs, so their host tests read its source (as the
+T-03b runner tests do) and the run at the close shows them; item 7 is a record (`t03b-redgreen-recheck.txt`).
+Item 5 also changes expected results of existing tests; stop-m2.md lists each one with its reason.
