@@ -169,7 +169,7 @@ static void nap(long ns)
 static int usage(const char *why)
 {
     fprintf(stderr, "runner: %s\nusage: runner --simd PATH --controller PATH --scenario FILE --label L --out DIR "
-            "[--fault F2|F3|F4 --at-tick N] [-- ARG...]\n", why);
+            "[--fault F2|F3|F4 --at-tick N] [--give-simd-pid 1] [-- ARG...]\n", why);
     return 2;
 }
 
@@ -480,6 +480,8 @@ static void describe_status(char *out, size_t n, int st)
 int main(int argc, char **argv)
 {
     const char *simd = NULL, *ctl = NULL, *scen = NULL, *label = NULL, *out = NULL, *fault = NULL, *at = NULL;
+    const char *give = NULL;     /* R103 #2: --give-simd-pid 1 (lab_test, row I1 only) */
+    int give_simd_pid;
     char scen_sha[65], ctl_sha[65], simd_sha[65];
     char *scen_text = NULL;
     char **cargv;
@@ -513,7 +515,8 @@ int main(int argc, char **argv)
         const char **slot = strcmp(argv[i], "--simd") == 0 ? &simd : strcmp(argv[i], "--controller") == 0 ? &ctl :
                             strcmp(argv[i], "--scenario") == 0 ? &scen : strcmp(argv[i], "--label") == 0 ? &label :
                             strcmp(argv[i], "--out") == 0 ? &out : strcmp(argv[i], "--fault") == 0 ? &fault :
-                            strcmp(argv[i], "--at-tick") == 0 ? &at : NULL;
+                            strcmp(argv[i], "--at-tick") == 0 ? &at :
+                            strcmp(argv[i], "--give-simd-pid") == 0 ? &give : NULL;
 
         if (slot == NULL || *slot != NULL) {
             return usage("unknown or repeated argument");
@@ -531,6 +534,13 @@ int main(int argc, char **argv)
         return usage("--fault F2|F3|F4 and --at-tick N go together");
     }
     is_f4 = fault != NULL && strcmp(fault, "F4") == 0;
+    if (give != NULL && strcmp(give, "1") != 0) {
+        return usage("--give-simd-pid takes the value 1");
+    }
+    give_simd_pid = give != NULL;
+    /* R103 #2: CRASHLAB_SIMD_PID reaches the controller only when asked for, and only the controller: an inherited
+     * value is removed before any child starts; it is set just before the controller's spawn and removed right after. */
+    unsetenv("CRASHLAB_SIMD_PID");
     if (at != NULL) {
         char *e = NULL;
 
@@ -630,8 +640,22 @@ int main(int argc, char **argv)
     if (is_f4) {
         run_unapproved(simd);   /* F4 window 0 (Q6): no writer is held yet -> every DENIED has writer_held=0 */
     }
+    if (give_simd_pid) {
+        /* R103 #2 (F-C3): the boundary_probe (row I1) gets simd's pid from here, so it can try to signal simd without a
+         * /proc scan. The pid is not a capability: the signal must still be refused by uid separation. */
+        char pidb[24];
+
+        snprintf(pidb, sizeof pidb, "%ld", (long)simd_pid);
+        if (setenv("CRASHLAB_SIMD_PID", pidb, 1) != 0) {
+            fprintf(stderr, "runner: cannot set CRASHLAB_SIMD_PID: %s\n", strerror(errno));
+            rc = 1;
+            goto stop;
+        }
+    }
     {
         int sc = start_child(&ctl_pid, ctl, cargv, cout_fd, cout_fd, 1, 1, LAB_CTL_TYPE);   /* restricted (R86) */
+
+        unsetenv("CRASHLAB_SIMD_PID");   /* R103 #2: the controller's spawn only; no later child gets it */
 
         if (sc == -2) {   /* R94 #2: the dedicated user is not resolvable -- fail closed, never spawn as root */
             fprintf(stderr, "runner: controller credentials could not be set: getpwnam(%s) failed (errno=%d %s); not "

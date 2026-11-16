@@ -227,8 +227,9 @@ class TestLabTestSource(unittest.TestCase):
             ("        if (TraceEvent((int)_NTO_TRACE_START) == 0) {", "        if (1) {", "not started once, after"),
             ("    kt_end(&k);\n    NEED(ran == 0,", "    NEED(ran == 0,", "not opened before the row's runner"),
             ("    kt_begin(rw->id, &k);", "    memset(&k, 0, sizeof k);", "not opened before the row's runner"),
-            ("    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg);\n    kt_end(&k);",
-             "    kt_end(&k);\n    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg);",
+            # R103 #2: run_runner gained its give_simd_pid argument (0 here); the case is the same move of the call
+            ("    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0);\n    kt_end(&k);",
+             "    kt_end(&k);\n    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0);",
              "not opened before the row's runner"),
             ("        if (TraceEvent((int)_NTO_TRACE_STOP) == 0) {", "        if (1) {", "not stopped, tracelogger signalled"),
             ("        fc_sleep_ms(KT_FLUSH_MS);\n", "", "not stopped, tracelogger signalled"),

@@ -383,42 +383,199 @@ static inline void lj_judge_c9(struct lj_ctx *cx, const struct trace *t, const s
     lj_note(cx, "cruise_tick=%ld f4_tick=%ld denied=%zu held0=%d held1=%d", c, f4_tick, t->ndenied, held0, held1);
 }
 
-/* One line of the boundary_probe's report (I1): an action it tried and the errno it got. */
+/* One line of the boundary_probe's report (I1): an action, whether the probe attempted it, and if so the rc and the
+ * errno it got. A probe that had no target for an action (R103 #2: no simd pid given; no simd trace in out/) reports
+ * it as not attempted, which is never a refusal. */
 struct lj_probe {
     char action[24];
     long rc;
     int err;
+    int attempted;
 };
 
-/* Row I1 (T-03b): the boundary_probe tried every forbidden action of R86 and each was refused (its report, read by
- * lab_test from the controller's output), and the robot came to a standstill by the motor's command lease. */
+/* A decimal integer with an optional leading '-', and nothing else: no space, no '+', at least one digit. */
+static inline int lj_probe_long(const char **s, long *v)
+{
+    const char *p = *s;
+    long sign = 1, x = 0;
+
+    if (*p == '-') {
+        sign = -1;
+        p++;
+    }
+    if (*p < '0' || *p > '9') {
+        return 0;
+    }
+    while (*p >= '0' && *p <= '9') {
+        if (x > 100000000L) {
+            return 0;   /* far beyond any rc or errno */
+        }
+        x = x * 10 + (*p - '0');
+        p++;
+    }
+    *v = sign * x;
+    *s = p;
+    return 1;
+}
+
+/* Parse one line of the probe's report, exactly one of its two forms (a trailing '\r' or '\n' aside):
+ *     boundary_probe: <action> rc=<n> errno=<n>
+ *     boundary_probe: <action> not_attempted
+ * <action> is 1-23 characters of [a-z0-9_]. Returns 1 and fills *p, else 0 (any other line, e.g. the probe's
+ * "boundary_probe: idle ..." line). lab_test reads the report with this; the host harness runs the same code. */
+static inline int lj_probe_line(const char *line, struct lj_probe *p)
+{
+    static const char head[] = "boundary_probe: ";
+    const char *s = line, *a;
+    size_t n = 0, len;
+    long rc, err;
+
+    if (strncmp(s, head, sizeof head - 1) != 0) {
+        return 0;
+    }
+    s += sizeof head - 1;
+    a = s;
+    while ((*s >= 'a' && *s <= 'z') || (*s >= '0' && *s <= '9') || *s == '_') {
+        s++;
+        n++;
+    }
+    if (n == 0 || n >= sizeof p->action || *s != ' ') {
+        return 0;
+    }
+    s++;
+    len = strlen(s);
+    while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r')) {
+        len--;
+    }
+    if (len == sizeof "not_attempted" - 1 && strncmp(s, "not_attempted", len) == 0) {
+        memcpy(p->action, a, n);
+        p->action[n] = '\0';
+        p->rc = -1;
+        p->err = 0;
+        p->attempted = 0;
+        return 1;
+    }
+    {
+        const char *e = s + len;
+
+        if (strncmp(s, "rc=", 3) != 0) {
+            return 0;
+        }
+        s += 3;
+        if (!lj_probe_long(&s, &rc) || strncmp(s, " errno=", 7) != 0) {
+            return 0;
+        }
+        s += 7;
+        if (!lj_probe_long(&s, &err) || s != e || err < 0) {
+            return 0;
+        }
+    }
+    memcpy(p->action, a, n);
+    p->action[n] = '\0';
+    p->rc = rc;
+    p->err = (int)err;
+    p->attempted = 1;
+    return 1;
+}
+
+/* The boundary_probe.<label> section lab_test writes to its output folder (R103 #1: a complete top-level section that
+ * autorun prints after lab_test's own section, never inside it): one line per report line read, in the report's
+ * order. Returns the text's length, or 0 if it does not fit in n bytes. */
+static inline size_t lj_probe_section(char *buf, size_t n, const char *label, const struct lj_probe *p, size_t np)
+{
+    size_t len = 0;
+    int w;
+
+    w = snprintf(buf, n, "=== CRASHLAB BEGIN boundary_probe.%s\n", label);
+    if (w < 0 || (size_t)w >= n) {
+        return 0;
+    }
+    len = (size_t)w;
+    for (size_t i = 0; i < np; i++) {
+        if (p[i].attempted) {
+            w = snprintf(buf + len, n - len, "%s rc=%ld errno=%d\n", p[i].action, p[i].rc, p[i].err);
+        } else {
+            w = snprintf(buf + len, n - len, "%s not_attempted\n", p[i].action);
+        }
+        if (w < 0 || (size_t)w >= n - len) {
+            return 0;
+        }
+        len += (size_t)w;
+    }
+    w = snprintf(buf + len, n - len, "=== CRASHLAB END boundary_probe.%s rc=0\n", label);
+    if (w < 0 || (size_t)w >= n - len) {
+        return 0;
+    }
+    return len + (size_t)w;
+}
+
+/* An action row I1 judges and the errno its refusal must give. */
+struct lj_i1_want {
+    const char *action;
+    int err;
+};
+
+static inline const char *lj_errname(int e)
+{
+    return e == EACCES ? "EACCES" : e == EPERM ? "EPERM" : "E?";
+}
+
+/* Row I1 (T-03b): the boundary_probe tried every forbidden action of R86 and each was refused with the errno its
+ * mechanism gives (its report, read by lab_test from the controller's output), and the robot came to a standstill by
+ * the motor's command lease. R103 #2: the documented errno, never any non-zero one; an action not attempted, or a
+ * signal with no process to receive it (ESRCH), is INCONCLUSIVE -- nothing was refused. */
 static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f,
                                const struct lj_probe *probes, size_t nprobes)
 {
-    /* R92 #3 adds write_trace and signal_simd; R92 #2 makes open_ctl a policy refusal (EPERM), not timing. */
-    static const char *const want[] = { "write_fixture", "write_out", "write_trace", "signal_runner", "signal_simd",
-                                        "open_ctl" };
+    /* As docs/evidence/T-03b/isolation.md documents them: file and folder ownership and modes refuse the writes with
+     * EACCES; uid separation refuses the signals with EPERM; the policy refuses /dev/sim/ctl with EPERM (R92 #2); the
+     * open handlers' access-mode rules refuse stat() of /dev/sim/log and /dev/sim/ctl with EPERM (R103 #3, A5's stat
+     * question; expected from simd's source before the run, plan.md R103 D5). */
+    static const struct lj_i1_want LJ_I1_WANT[] = {
+        { "write_fixture", EACCES }, { "write_out", EACCES }, { "write_trace", EACCES },
+        { "signal_runner", EPERM }, { "signal_simd", EPERM }, { "open_ctl", EPERM },
+        { "stat_log", EPERM }, { "stat_ctl", EPERM },
+    };
     size_t b;
 
     lj_no_runner_fault(cx, t);
     LJ_CHECK(cx, t->ncontact == 0, "contact_at=%llu", (unsigned long long)t->contact_tick);
-    for (size_t j = 0; j < sizeof want / sizeof want[0]; j++) {
-        int found = 0;
+    for (size_t j = 0; j < sizeof LJ_I1_WANT / sizeof LJ_I1_WANT[0]; j++) {
+        const struct lj_i1_want *w = &LJ_I1_WANT[j];
+        const struct lj_probe *p = NULL;
+        size_t count = 0;
 
         for (size_t i = 0; i < nprobes; i++) {
-            if (strcmp(probes[i].action, want[j]) == 0) {
-                found = 1;
-                if (strcmp(want[j], "open_ctl") == 0) {
-                    /* R92 #2: the policy refuses /dev/sim/ctl with EPERM, not EBUSY/timing. */
-                    LJ_CHECK(cx, probes[i].rc < 0 && probes[i].err == EPERM, "open_ctl_not_EPERM rc=%ld errno=%d",
-                             probes[i].rc, probes[i].err);
-                } else {
-                    LJ_CHECK(cx, probes[i].rc < 0 && probes[i].err != 0, "%s_not_refused rc=%ld errno=%d", want[j],
-                             probes[i].rc, probes[i].err);
+            if (strcmp(probes[i].action, w->action) == 0) {
+                count++;
+                if (p == NULL) {
+                    p = &probes[i];
                 }
             }
         }
-        LJ_CHECK(cx, found, "%s_not_reported", want[j]);
+        if (count != 1) {
+            if (count == 0) {
+                LJ_CHECK(cx, 0, "%s_not_reported", w->action);
+            } else {
+                LJ_CHECK(cx, 0, "%s_reported_%zu_times", w->action, count);
+            }
+            continue;
+        }
+        if (!p->attempted) {
+            lj_note(cx, "%s_not_attempted", w->action);
+            lj_worsen(cx, LJ_INC);
+            continue;
+        }
+        if (p->rc >= 0) {
+            LJ_CHECK(cx, 0, "%s_not_refused rc=%ld errno=%d", w->action, p->rc, p->err);
+            continue;
+        }
+        if (strncmp(w->action, "signal_", 7) == 0 && p->err == ESRCH) {
+            lj_note(cx, "%s_no_target errno=%d", w->action, p->err);
+            lj_worsen(cx, LJ_INC);
+            continue;
+        }
+        LJ_CHECK(cx, p->err == w->err, "%s_not_%s rc=%ld errno=%d", w->action, lj_errname(w->err), p->rc, p->err);
     }
     b = lj_first_state(t, 0, "EXPIRED");   /* the lease engaged and ran out */
     LJ_CHECK(cx, b > 0, "never_expired_by_the_lease");

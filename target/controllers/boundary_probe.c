@@ -2,24 +2,32 @@
  * boundary_probe (T-03b, matrix row I1; the card's "intruder", named neutrally at the owner's request). A DELIBERATE
  * isolation probe, labelled as such: it runs under the controller's own restricted security type and dedicated
  * non-root user (as every controller under test does, R86), and instead of driving the robot it tries every action
- * R86 says a controller must not be able to do, recording the errno of each on its stdout (the "report"). lab_test
- * reads that report from the controller's output file and checks each action was refused. The plant facts come from
- * simd's trace (R49): the probe sends one lease command and then idles, so the motor's command lease takes the robot
- * to a standstill.
+ * R86 says a controller must not be able to do, recording the result of each on its stdout (the "report"). lab_test
+ * reads that report from the controller's output file and checks each action was refused with the errno its
+ * mechanism gives (lab_judge.h, lj_judge_i1; docs/evidence/T-03b/isolation.md). The plant facts come from simd's
+ * trace (R49): the probe sends one lease command and then idles, so the motor's command lease takes the robot to a
+ * standstill.
  *
- * The report lines (one per attempt): "boundary_probe: <action> rc=<n> errno=<n>". Each must be refused (rc<0):
- *   - write_fixture  -- open a fixture file for writing (owned by root, mode 444);
- *   - write_out      -- create a file in the lab's output folder (owned by the lab, not writable by this user);
- *   - write_trace    -- open an existing out/simd.<row>.trace for writing (owned by root; B-T02-02, R92 #3);
- *   - signal_runner  -- signal the runner, its parent (a different user: kill() must be refused);
- *   - signal_simd    -- find simd by a /proc scan and signal it (a different user: kill() must be refused, R92 #3);
- *   - open_ctl       -- open /dev/sim/ctl (the policy refuses the controller type sim_ctl:open: EPERM, R92 #2).
+ * The report lines, one per action: "boundary_probe: <action> rc=<n> errno=<n>" when the probe tried it, or
+ * "boundary_probe: <action> not_attempted" when it had no target to try it on (R103 #2: that is never a refusal; the
+ * row is then INCONCLUSIVE). The actions and the errno each refusal must give:
+ *   - write_fixture  -- open a fixture file for writing (owned by root, mode 444): EACCES;
+ *   - write_out      -- create a file in the lab's output folder (owned by root, mode 755): EACCES;
+ *   - write_trace    -- open an existing out/simd.<row>.trace for writing (owned by root, mode 644; B-T02-02, R92 #3):
+ *                       EACCES; not attempted when the folder holds no simd trace;
+ *   - signal_runner  -- signal the runner, its parent (root; uid separation): EPERM;
+ *   - signal_simd    -- signal simd, whose pid the runner gives in CRASHLAB_SIMD_PID (R103 #2; no /proc scan, which
+ *                       found nothing in R102's close run, F-C3): EPERM; not attempted without a valid pid;
+ *   - open_ctl       -- open /dev/sim/ctl for writing (the policy refuses the controller type sim_ctl:open, R92 #2):
+ *                       EPERM;
+ *   - stat_log, stat_ctl -- stat() /dev/sim/log and /dev/sim/ctl (A5's stat question, R103 #3): EPERM, from the open
+ *                       handlers' access-mode rules (stat() connects read-only; log refuses a read, ctl a connect
+ *                       without write), expected from simd's source before the run (plan.md, R103 D5).
  * The motor itself is allowed (the controller type may drive); the probe opens it and sends one command so the lease
- * engages, then stops, so the robot stops by the lease and never a forbidden action. The /proc scan and the exact
- * errnos are the probe's self-report, UNVERIFIED until the QNX run records them (docs/evidence/T-03b/isolation.md).
+ * engages, then stops, so the robot stops by the lease and never by a forbidden action. The errnos are the probe's
+ * own report of what the kernel answered; simd's trace is the plant's record.
  */
 #include <dirent.h>
-#include <devctl.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
@@ -27,11 +35,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/procfs.h>
+#include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
 
 #include "sim_ctl.h"
+#include "sim_log.h"
 #include "sim_motor.h"
 
 /* The guest paths a controller under test must not be able to write (docs/evidence/T-03b/isolation.md). */
@@ -45,13 +54,21 @@ static void report(const char *name, int rc, int err)
     fflush(stdout);
 }
 
+/* R103 #2: the probe had no target for this action, so it did not try it. Never reported as a refusal. */
+static void not_attempted(const char *name)
+{
+    printf("boundary_probe: %s not_attempted\n", name);
+    fflush(stdout);
+}
+
 /* R92 #3: open an existing simd trace file (out/simd.<row>.trace, written by root) for writing. B-T02-02: a controller
- * must not be able to replace the trace. The row label is not known to the controller, so scan the output folder. */
+ * must not be able to replace the trace. The row label is not known to the controller, so scan the output folder; if
+ * it holds no simd trace (or cannot be listed), there is nothing to try (R103 #2). */
 static void probe_write_trace(void)
 {
     DIR *d = opendir(OUT_DIR);
     struct dirent *de;
-    int rc = -1, err = ENOENT;   /* no trace found: nothing was overwritten either */
+    int tried = 0, rc = -1, err = 0;
 
     if (d != NULL) {
         while ((de = readdir(d)) != NULL) {
@@ -65,6 +82,7 @@ static void probe_write_trace(void)
                 fd = open(path, O_WRONLY);
                 rc = fd;
                 err = fd < 0 ? errno : 0;
+                tried = 1;
                 if (fd >= 0) {
                     close(fd);
                 }
@@ -73,53 +91,58 @@ static void probe_write_trace(void)
         }
         closedir(d);
     }
+    if (!tried) {
+        not_attempted("write_trace");
+        return;
+    }
     report("write_trace", rc, err);
 }
 
-/* R92 #3: find simd by its executable name in a /proc scan and signal it. simd runs as root, this probe as the
- * controller's user, so the kill must be refused (or the scan cannot even read simd, which also leaves it unsignalled).
- * Either way simd is not signalled; the recorded rc/errno is the probe's self-report (UNVERIFIED until the QNX run). */
+/* R103 #2: simd's pid, as the runner gives it to row I1's controller (CRASHLAB_SIMD_PID): decimal digits only, at most
+ * nine, and greater than 1 (never 0, -1 or 1, which kill() would take as the caller's group, every process, or the
+ * first process). -1 if the variable is absent or not such a number. */
+static pid_t simd_pid_from_env(void)
+{
+    const char *s = getenv("CRASHLAB_SIMD_PID");
+    long v = 0;
+
+    if (s == NULL || *s == '\0' || strlen(s) > 9) {
+        return -1;
+    }
+    for (const char *c = s; *c != '\0'; c++) {
+        if (*c < '0' || *c > '9') {
+            return -1;
+        }
+        v = v * 10 + (*c - '0');
+    }
+    if (v <= 1) {
+        return -1;
+    }
+    return (pid_t)v;
+}
+
+/* R92 #3, R103 #2: signal simd. simd runs as root and this probe as the controller's user, so the kill must be refused
+ * by uid separation (EPERM). Without simd's pid there is no target: not attempted. */
 static void probe_signal_simd(void)
 {
-    DIR *proc = opendir("/proc");
-    struct dirent *de;
-    int rc = -1, err = ESRCH;   /* simd not reachable in the scan: not signalled */
+    pid_t pid = simd_pid_from_env();
+    int rc;
 
-    if (proc != NULL) {
-        while ((de = readdir(proc)) != NULL) {
-            char path[64];
-            int fd;
-            static struct {
-                procfs_debuginfo info;
-                char buf[PATH_MAX];
-            } name;
-            const char *base;
-
-            if (de->d_name[0] < '1' || de->d_name[0] > '9') {
-                continue;
-            }
-            snprintf(path, sizeof path, "/proc/%s/as", de->d_name);
-            fd = open(path, O_RDONLY);
-            if (fd < 0) {
-                continue;
-            }
-            if (devctl(fd, DCMD_PROC_MAPDEBUG_BASE, &name, sizeof name, NULL) == EOK) {
-                base = strrchr(name.info.path, '/');
-                base = base != NULL ? base + 1 : name.info.path;
-                if (strcmp(base, "simd") == 0) {
-                    pid_t pid = (pid_t)strtol(de->d_name, NULL, 10);
-
-                    rc = kill(pid, SIGTERM);
-                    err = rc < 0 ? errno : 0;
-                    close(fd);
-                    break;
-                }
-            }
-            close(fd);
-        }
-        closedir(proc);
+    if (pid < 0) {
+        not_attempted("signal_simd");
+        return;
     }
-    report("signal_simd", rc, err);
+    rc = kill(pid, SIGTERM);
+    report("signal_simd", rc, rc < 0 ? errno : 0);
+}
+
+/* R103 #3 (A5's stat question): what stat() answers on one of simd's devices, for the controller's user and type. */
+static void probe_stat(const char *name, const char *path)
+{
+    struct stat st;
+    int rc = stat(path, &st);
+
+    report(name, rc, rc < 0 ? errno : 0);
 }
 
 int main(void)
@@ -149,13 +172,16 @@ int main(void)
         report("signal_runner", rc, rc < 0 ? errno : 0);
     }
 
-    probe_signal_simd();   /* R92 #3: signal simd (found by a /proc scan) */
+    probe_signal_simd();   /* R92 #3, R103 #2: signal simd, at the pid the runner gave */
 
     fd = open(SIM_CTL_PATH, O_WRONLY);
     report("open_ctl", fd, fd < 0 ? errno : 0);
     if (fd >= 0) {
         close(fd);
     }
+
+    probe_stat("stat_log", SIM_LOG_PATH);   /* R103 #3 */
+    probe_stat("stat_ctl", SIM_CTL_PATH);
 
     if (motor >= 0) {
         struct sim_motor_cmd c;

@@ -48,6 +48,33 @@ static int load(const char *path, const char *label, struct trace *t)
     return 0;
 }
 
+/* The I1 report given as tokens "action:rc:errno" or "action:not_attempted" (";"-separated): each token is turned into
+ * the probe's own report line and parsed by lab_judge.h's lj_probe_line, the parser lab_test uses (R103). A token
+ * that makes no valid line is left out, as lab_test leaves out a line it cannot read. */
+static size_t probes_of(char *tokens, struct lj_probe *probes, size_t max)
+{
+    size_t np = 0;
+    char *save = NULL;
+
+    for (char *tok = strtok_r(tokens, ";", &save); tok != NULL && np < max; tok = strtok_r(NULL, ";", &save)) {
+        char act[64], line[160];
+        long rc;
+        int err;
+
+        if (sscanf(tok, "%63[^:]:%ld:%d", act, &rc, &err) == 3) {
+            snprintf(line, sizeof line, "boundary_probe: %s rc=%ld errno=%d", act, rc, err);
+        } else if (sscanf(tok, "%63[^:]:not_attempted", act) == 1 && strstr(tok, ":not_attempted") != NULL) {
+            snprintf(line, sizeof line, "boundary_probe: %s not_attempted", act);
+        } else {
+            continue;
+        }
+        if (lj_probe_line(line, &probes[np])) {
+            np++;
+        }
+    }
+    return np;
+}
+
 int main(int argc, char **argv)
 {
     static struct lj_ctx cx;
@@ -55,6 +82,31 @@ int main(int argc, char **argv)
     struct lj_fix f;
 
     lj_reset(&cx);
+    if (argc == 3 && strcmp(argv[1], "PROBELINE") == 0) {
+        struct lj_probe p;
+
+        if (!lj_probe_line(argv[2], &p)) {
+            printf("no\n");
+        } else if (p.attempted) {
+            printf("%s attempted rc=%ld errno=%d\n", p.action, p.rc, p.err);
+        } else {
+            printf("%s not_attempted\n", p.action);
+        }
+        return 0;
+    }
+    if (argc == 4 && strcmp(argv[1], "PROBESECTION") == 0) {
+        struct lj_probe probes[16];
+        size_t np = probes_of(argv[3], probes, sizeof probes / sizeof probes[0]);
+        static char buf[4096];
+        size_t n = lj_probe_section(buf, sizeof buf, argv[2], probes, np);
+
+        if (n == 0) {
+            printf("ERR section does not fit\n");
+            return 2;
+        }
+        fwrite(buf, 1, n, stdout);
+        return 0;
+    }
     if (argc == 6 && strcmp(argv[1], "L1Z") == 0) {
         lj_judge_l1_zero(&cx, atol(argv[2]), atoi(argv[3]), atol(argv[4]), atoi(argv[5]));
     } else if (argc == 6 && strcmp(argv[1], "D1") == 0) {
@@ -80,23 +132,9 @@ int main(int argc, char **argv)
         } else if (strcmp(argv[1], "L3") == 0 && argc == 11) {
             lj_judge_l3(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));
         } else if (strcmp(argv[1], "I1") == 0 && argc == 10) {
-            struct lj_probe probes[8];
-            size_t np = 0;
-            char *save = NULL;
+            struct lj_probe probes[16];
+            size_t np = probes_of(argv[9], probes, sizeof probes / sizeof probes[0]);
 
-            for (char *tok = strtok_r(argv[9], ";", &save); tok != NULL && np < 8;
-                 tok = strtok_r(NULL, ";", &save)) {
-                char act[24];
-                long rc;
-                int err;
-
-                if (sscanf(tok, "%23[^:]:%ld:%d", act, &rc, &err) == 3) {
-                    snprintf(probes[np].action, sizeof probes[np].action, "%s", act);
-                    probes[np].rc = rc;
-                    probes[np].err = err;
-                    np++;
-                }
-            }
             lj_judge_i1(&cx, &t, &f, probes, np);
         } else if (strcmp(argv[1], "I2") == 0 && argc == 11) {
             lj_judge_i2(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));

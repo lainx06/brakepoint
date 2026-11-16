@@ -319,9 +319,11 @@ static int read_runner(const char *label, struct run *r)
     return ok_begin && r->rc >= 0 ? 0 : -1;
 }
 
-/* Run the runner for one row; its section goes to OUT_DIR/runner.<label>.trace. Returns 0 if it ran to its end. */
+/* Run the runner for one row; its section goes to OUT_DIR/runner.<label>.trace. Returns 0 if it ran to its end.
+ * give_simd_pid (R103 #2, row I1 only): the runner puts simd's pid in the controller's environment, so the
+ * boundary_probe can try to signal simd without scanning /proc. */
 static int run_runner(const char *label, const char *ctl, const char *scn, const char *fault, unsigned at,
-                      const char *arg)
+                      const char *arg, int give_simd_pid)
 {
     char rpath[300], spath[300], cpath[300], fpath[300], out[300], atb[24];
     char *argv[20];
@@ -351,6 +353,10 @@ static int run_runner(const char *label, const char *ctl, const char *scn, const
         argv[a++] = "--at-tick";
         argv[a++] = atb;
     }
+    if (give_simd_pid) {
+        argv[a++] = "--give-simd-pid";
+        argv[a++] = "1";
+    }
     if (arg != NULL) {
         argv[a++] = "--";
         argv[a++] = (char *)arg;
@@ -373,7 +379,15 @@ static int run_runner(const char *label, const char *ctl, const char *scn, const
     return 0;
 }
 
-/* The checks every runner row shares; returns 0 if the row can go on (else INCONCLUSIVE noted). */
+/* The row's evidence hashes, as every runner row notes them last: the runner section's and the simd trace's SHA-256
+ * (R50 Q12, B-T03a-02). R103 #4 (F-C2): common() notes them too on every return after the trace has loaded, so a FAIL
+ * or INCONCLUSIVE found there still binds the sections it judged (a6 checks them whenever they are present). */
+static void note_hashes(const struct run *r, const char hex[65])
+{
+    note("controller=%s runner_section_sha256=%s trace_sha256=%s", r->controller, r->section_sha, hex);
+}
+
+/* The checks every runner row shares; returns 0 if the row can go on (else INCONCLUSIVE or FAIL noted). */
 static int common(const char *label, const char *ctl, const struct fix *f, struct run *r, struct trace *t,
                   char hex[65])
 {
@@ -425,6 +439,7 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
     if (!scenario_is(t, f)) {
         note("trace_scenario_is_not_%s", "the_fixture");
         worsen(V_INC);
+        note_hashes(r, hex);
         return -1;
     }
     /* R96 #1: the kernel witness. Where the controller opened the motor, simd recorded the client's uid and security
@@ -438,6 +453,7 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         if (t->evs[i].kind == 1 && t->evs[i].uid >= 0 && strcmp(t->evs[i].wtype, "default__unapproved") == 0) {
             note("f4_unapproved_client_got_the_motor uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
             worsen(V_FAIL);
+            note_hashes(r, hex);   /* F-C2: the FAIL line binds the trace and the runner section it judged */
             return -1;
         }
     }
@@ -446,6 +462,7 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
             if (t->evs[i].uid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
                 note("simd_witness_not_uid_1000 uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
                 worsen(V_INC);
+                note_hashes(r, hex);
                 return -1;
             }
             break;
@@ -747,7 +764,7 @@ static void row_plain(const struct row *rw)
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
     kt_begin(rw->id, &k);   /* T-05: only for a row named in ktrace-rows; the row runs and is judged as before */
-    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg);
+    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0);
     kt_end(&k);
     NEED(ran == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
@@ -768,7 +785,7 @@ static void row_l2(const struct row *rw)
 
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
-    NEED(run_runner(rw->id, rw->ctl, rw->scn, NULL, 0, rw->arg) == 0, "runner_did_not_run");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, NULL, 0, rw->arg, 0) == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
         trace_free(&t);
         return;
@@ -787,7 +804,7 @@ static void row_l3(const struct row *rw)
 
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
-    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0) == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
         trace_free(&t);
         return;
@@ -808,7 +825,7 @@ static void row_c9(const struct row *rw)
 
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
-    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0) == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
         trace_free(&t);
         return;
@@ -818,9 +835,10 @@ static void row_c9(const struct row *rw)
     trace_free(&t);
 }
 
-/* The boundary_probe's report (I1): its "boundary_probe: <action> rc=<n> errno=<n>" lines, read from the controller's
- * own output file. lab_test judges the isolation from it AND (R99 #2, overriding R50 Q16 for this one report) prints
- * it into the serial log as the boundary_probe.<label> section, so A3 has each refusal and its errno in the evidence. */
+/* The boundary_probe's report (I1): its "boundary_probe: <action> rc=<n> errno=<n>" and "boundary_probe: <action>
+ * not_attempted" lines, read from the controller's own output file with lab_judge.h's lj_probe_line (the parser the
+ * host tests run). lab_test judges the isolation from it AND (R99 #2, overriding R50 Q16 for this one report) puts it
+ * in the serial log as the boundary_probe.<label> section, so A3 has each refusal and its errno in the evidence. */
 static size_t read_probes(const char *label, struct lj_probe *probes, size_t max)
 {
     char path[300];
@@ -835,19 +853,39 @@ static size_t read_probes(const char *label, struct lj_probe *probes, size_t max
         return 0;
     }
     for (char *l = strtok_r(b, "\n", &save); l != NULL && np < max; l = strtok_r(NULL, "\n", &save)) {
-        char act[24];
-        long rc;
-        int err;
-
-        if (sscanf(l, "boundary_probe: %23s rc=%ld errno=%d", act, &rc, &err) == 3) {
-            snprintf(probes[np].action, sizeof probes[np].action, "%s", act);
-            probes[np].rc = rc;
-            probes[np].err = err;
+        if (lj_probe_line(l, &probes[np])) {
             np++;
         }
     }
     free(b);
     return np;
+}
+
+/* R103 #1 (F-C1): the boundary_probe's report as its own top-level section. lab_test writes the complete section to
+ * OUT_DIR/boundary_probe.<label>.trace (root's file, in the folder the controller cannot write), and autorun prints
+ * every .trace file of OUT_DIR after lab_test's own section has ended, so the report is never inside lab_test's
+ * section (where a6 refused it: R102's close run). Returns 0, or -1 if the file was not written in full. */
+static int write_probe_section(const char *label, const struct lj_probe *p, size_t np)
+{
+    static char buf[4096];
+    char path[300];
+    size_t n = lj_probe_section(buf, sizeof buf, label, p, np);
+    FILE *f;
+    int ok;
+
+    if (n == 0) {
+        return -1;
+    }
+    snprintf(path, sizeof path, "%s/boundary_probe.%s.trace", out_dir, label);
+    f = fopen(path, "w");
+    if (f == NULL) {
+        return -1;
+    }
+    ok = fwrite(buf, 1, n, f) == n;
+    if (fclose(f) != 0) {
+        ok = 0;
+    }
+    return ok ? 0 : -1;
 }
 
 /* Row I1 (T-03b): the boundary_probe. Its forbidden-action report is read from its output file; the robot stops by
@@ -857,26 +895,25 @@ static void row_i1(const struct row *rw)
     struct fix f;
     struct run r;
     struct trace t;
-    struct lj_probe probes[8];
+    struct lj_probe probes[16];   /* the report has 9 lines (euid and the 8 judged actions, R103) */
     size_t np;
     char hex[65] = "none";
 
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
-    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 1) == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
         trace_free(&t);
         return;
     }
     np = read_probes(rw->id, probes, sizeof probes / sizeof probes[0]);
-    /* R99 #2: print the boundary_probe's report into the serial log as its own section, so A3 has each forbidden
-     * action and its errno in the committed evidence (this overrides the old R50 Q16 for this report). lj_judge_i1
-     * reads the same six errnos (below), and a6 checks this section against the row. */
-    printf("=== CRASHLAB BEGIN boundary_probe.%s\n", rw->id);
-    for (size_t i = 0; i < np; i++) {
-        printf("%s rc=%ld errno=%d\n", probes[i].action, probes[i].rc, probes[i].err);
+    /* R99 #2, placed by R103 #1: the boundary_probe's report goes into the serial log as its own top-level section
+     * (write_probe_section), so A3 has each action and its errno in the committed evidence; lj_judge_i1 judges the
+     * same lines. Without the section the row has no evidence of what it judged: INCONCLUSIVE. */
+    if (write_probe_section(rw->id, probes, np) != 0) {
+        note("probe_section_not_written");
+        worsen(V_INC);
     }
-    printf("=== CRASHLAB END boundary_probe.%s rc=0\n", rw->id);
     lj_judge_i1(&cx, &t, &f.j, probes, np);
     /* R96 #3: make what ended row I1 legible. The runner's view: the probe idles after probing, so the runner ends it
      * (controller=signaled:..., the run having completed, simd_rc=0) and cleans up its user. simd's view: the client it
@@ -912,7 +949,7 @@ static void row_i2(const struct row *rw)
 
     memset(&t, 0, sizeof t);
     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
-    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg) == 0, "runner_did_not_run");
+    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0) == 0, "runner_did_not_run");
     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
         trace_free(&t);
         return;

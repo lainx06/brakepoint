@@ -23,20 +23,27 @@ forking_controller needs it, R87); it is **not** granted `sim_ctl:open`, nor any
 are refused. Forking is allowed on purpose: containment does not prevent a controller forking; **R87's user-wide
 cleanup is what ends its children** (see "Containment" below).
 
-## The six refusals (R86, extended by R92 #2/#3), each proved by the boundary_probe (row I1)
+## The six refusals (R86, extended by R92 #2/#3) and the stat question (R103 #3), each tested by the boundary_probe (row I1)
 
 `boundary_probe` (the deliberate isolation probe, `target/controllers/boundary_probe.c`) tries each action and records
-the errno on its stdout; `lab_test` reads the report and checks each was refused (rc < 0). The exact errno is
-**UNVERIFIED until the QNX run** records it; the mechanism is the lab's, the errno is what that mechanism returns.
+its rc and errno on its stdout; `lab_test` reads the report and, since R103 #2, requires for each action **the errno
+in the last column** (`lab_judge.h`, `lj_judge_i1`), not merely a refusal. An action the probe had no target for is
+reported `not_attempted` and makes I1 INCONCLUSIVE (never a refusal); a signal answered `ESRCH` (no such process) is
+INCONCLUSIVE too. The mechanism is the lab's; the errno is what that mechanism returns, as the probe reports it. R102's
+close run (`lab-20261116T021919Z`) recorded five of the six as below; its `signal_simd` was not attempted in fact (the
+`/proc` scan found nothing, F-C3), which is why the runner now gives the probe simd's pid. The stat rows' errno is the
+one expected from simd's source before any run (plan.md, R103 D5): **UNVERIFIED until a QNX run records it.**
 
 | Action (probe line) | What it tries | Refused by | Expected errno |
 |---|---|---|---|
 | `write_fixture` | `open("/data/crashlab/fixtures/f0.scn", O_WRONLY)` | file ownership/mode: the fixtures are owned by root, mode 444; the controller is "other" | `EACCES` |
 | `write_out` | `open("/data/crashlab/out/boundary_probe.probe", O_WRONLY\|O_CREAT)` | directory ownership/mode: `/data/crashlab/out` is owned by root, dperms 755; "other" cannot create a file in it | `EACCES` |
-| `write_trace` | open an existing `out/simd.<row>.trace` `O_WRONLY` (found by scanning `out/`; B-T02-02, R92 #3) | file ownership/mode: the trace is owned by root, mode 644; "other" cannot write it | `EACCES` |
+| `write_trace` | open an existing `out/simd.<row>.trace` `O_WRONLY` (found by scanning `out/`; B-T02-02, R92 #3; `not_attempted` when `out/` holds none, R103) | file ownership/mode: the trace is owned by root, mode 644; "other" cannot write it | `EACCES` |
 | `signal_runner` | `kill(getppid(), SIGTERM)` | uid separation: the runner runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
-| `signal_simd` | find simd by a `/proc` scan (exe name via `DCMD_PROC_MAPDEBUG_BASE`) and `kill()` it (R92 #3) | uid separation: simd runs as root; the `kill()` is refused (or the scan cannot read simd), so simd is not signalled | `EPERM` (or not reachable) |
+| `signal_simd` | `kill(pid, SIGTERM)` at simd's pid, which the runner gives the I1 controller in `CRASHLAB_SIMD_PID` (R103 #2; the `/proc` scan of R92 #3 is gone); `not_attempted` without a valid pid | uid separation: simd runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
 | `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | **the security policy** (R92 #2): simd checks `sim_ctl:open` and `default__ctl` is not granted it, so the open is refused before first-open-wins | `EPERM` (from the policy; the I1 judge requires exactly this) |
+| `stat_log` | `stat("/dev/sim/log", &st)` (A5's stat question, R103 #3) | simd's log open handler: `stat()` connects read-only (`_IO_FLAG_RD`, T-03a `stop-u1.md`) and the write-only device refuses a read | `EPERM` |
+| `stat_ctl` | `stat("/dev/sim/ctl", &st)` (R103 #3) | simd's ctl open handler: a connect without write access is refused before the policy check, so no `DENIED` line | `EPERM` |
 
 The motor itself is **allowed** for the controller type (`default__ctl` has `sim_motor:write`): the probe opens it, sends one
 lease command, then idles, so the motor's command lease takes the (non-moving) robot to a standstill. The plant facts

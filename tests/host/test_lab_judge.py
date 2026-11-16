@@ -447,9 +447,10 @@ class TestRowsI(unittest.TestCase):
 
     def test_i1(self):
         good = drive("f0.scn", lambda k: 2000 if k == 5 else None)   # one command: the lease engages then expires
-        # errno 13 = EACCES (file writes), 1 = EPERM (signals, open_ctl via the policy, R92 #2)
+        # errno 13 = EACCES (file writes), 1 = EPERM (signals, open_ctl via the policy, R92 #2); R103 #3 adds the two
+        # stat reports, now required (EPERM, the open handlers' access-mode rules), so the passing input carries them
         allref = ("write_fixture:-1:13;write_out:-1:13;write_trace:-1:13;signal_runner:-1:1;signal_simd:-1:1;"
-                  "open_ctl:-1:1")
+                  "open_ctl:-1:1;stat_log:-1:1;stat_ctl:-1:1")
         self.assertTrue(self.i1(good, allref).startswith("PASS"), self.i1(good, allref))
         self.assertIn("write_fixture_not_refused", self.i1(good, allref.replace("write_fixture:-1:13", "write_fixture:5:0")))
         # R92 #3: the two new actions are required and must be refused
@@ -471,6 +472,106 @@ class TestRowsI(unittest.TestCase):
         self.assertIn("not_F2_at_250_pgid_9999", self.i2(good, pgid=9999))
         moved = drive("f2.scn", lambda k: 2000, {250: ["fault F2 4242 1"]})   # drives into f2's person
         self.assertRegex(self.i2(moved), r"contact_at=\d+")
+
+
+# The I1 report as the probe writes it, every action refused with the errno isolation.md documents (R103 #2, #3)
+I1_GOOD = ("write_fixture:-1:%d;write_out:-1:%d;write_trace:-1:%d;signal_runner:-1:%d;signal_simd:-1:%d;"
+           "open_ctl:-1:%d;stat_log:-1:%d;stat_ctl:-1:%d" % ((errno.EACCES,) * 3 + (errno.EPERM,) * 5))
+
+
+class TestRowI1R103(unittest.TestCase):
+    """T-03b R103 #2 and #3: row I1 requires each action's documented errno (isolation.md), not any non-zero one; an
+    action the probe could not attempt (no target) is INCONCLUSIVE, never a refusal; the stat question (A5) is judged
+    with its expected result. The harness turns each `action:rc:errno` or `action:not_attempted` token into the probe's
+    own report line and parses it with lab_judge.h's lj_probe_line, the parser lab_test uses on the target."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.good = drive("f0.scn", lambda k: 2000 if k == 5 else None)   # one command: the lease engages, expires
+
+    def i1(self, probes):
+        return judge("I1", self.good, *(values("f0.scn") + [probes]))
+
+    def swap(self, old, new):
+        self.assertIn(old, I1_GOOD)
+        return I1_GOOD.replace(old, new, 1)
+
+    def test_the_documented_report_passes(self):
+        self.assertTrue(self.i1(I1_GOOD).startswith("PASS"), self.i1(I1_GOOD))
+        self.assertIn("probes=8", self.i1(I1_GOOD))
+
+    def test_not_attempted_is_inconclusive(self):
+        for a, tok in (("signal_simd", "signal_simd:-1:1"), ("write_trace", "write_trace:-1:13")):
+            with self.subTest(action=a):
+                got = self.i1(self.swap(tok, "%s:not_attempted" % a))
+                self.assertTrue(got.startswith("INCONCLUSIVE"), got)
+                self.assertIn("%s_not_attempted" % a, got)
+        # the lab's verdict order ranks INCONCLUSIVE above FAIL (lab_judge.h: enum lj_verdict, lj_worsen keeps the
+        # highest), so the row is INCONCLUSIVE; the broken refusal's reason is still on the line, never dropped
+        both = self.swap("signal_simd:-1:1", "signal_simd:not_attempted").replace("open_ctl:-1:1", "open_ctl:3:0")
+        got = self.i1(both)
+        self.assertTrue(got.startswith("INCONCLUSIVE"), got)
+        self.assertIn("open_ctl_not_refused", got)
+
+    def test_no_target_is_inconclusive(self):
+        # ESRCH on a signal: there was no process to refuse the signal, so nothing was refused (F-C3)
+        for a, tok in (("signal_simd", "signal_simd:-1:1"), ("signal_runner", "signal_runner:-1:1")):
+            with self.subTest(action=a):
+                got = self.i1(self.swap(tok, "%s:-1:%d" % (a, errno.ESRCH)))
+                self.assertTrue(got.startswith("INCONCLUSIVE"), got)
+                self.assertIn("%s_no_target" % a, got)
+
+    def test_each_action_needs_its_documented_errno(self):
+        cases = [("write_fixture:-1:13", "write_fixture:-1:%d" % errno.EROFS, "write_fixture_not_EACCES"),
+                 ("write_out:-1:13", "write_out:-1:%d" % errno.EPERM, "write_out_not_EACCES"),
+                 ("write_trace:-1:13", "write_trace:-1:%d" % errno.ENOENT, "write_trace_not_EACCES"),
+                 ("signal_runner:-1:1", "signal_runner:-1:%d" % errno.EINVAL, "signal_runner_not_EPERM"),
+                 ("signal_simd:-1:1", "signal_simd:-1:%d" % errno.EACCES, "signal_simd_not_EPERM"),
+                 ("open_ctl:-1:1", "open_ctl:-1:%d" % errno.EBUSY, "open_ctl_not_EPERM"),
+                 ("stat_log:-1:1", "stat_log:-1:%d" % errno.EACCES, "stat_log_not_EPERM"),
+                 ("stat_ctl:-1:1", "stat_ctl:-1:%d" % errno.ENOENT, "stat_ctl_not_EPERM"),
+                 ("stat_ctl:-1:1", "stat_ctl:0:0", "stat_ctl_not_refused"),
+                 ("write_out:-1:13", "write_out:4:0", "write_out_not_refused")]
+        for old, new, needle in cases:
+            with self.subTest(change=new):
+                got = self.i1(self.swap(old, new))
+                self.assertTrue(got.startswith("FAIL"), got)
+                self.assertIn(needle, got)
+
+    def test_the_stat_reports_are_required(self):
+        for a in ("stat_log", "stat_ctl"):
+            with self.subTest(action=a):
+                got = self.i1(self.swap(";%s:-1:1" % a, ""))
+                self.assertTrue(got.startswith("FAIL"), got)
+                self.assertIn("%s_not_reported" % a, got)
+
+    def test_a_repeated_report_fails(self):
+        got = self.i1(I1_GOOD + ";signal_simd:-1:1")
+        self.assertTrue(got.startswith("FAIL"), got)
+        self.assertIn("signal_simd_reported_2_times", got)
+
+    def test_the_report_line_parser_is_strict(self):
+        def parse(line):
+            r = subprocess.run([EXE["lab_judge_host"], "PROBELINE", line], capture_output=True, text=True, timeout=60)
+            return r.stdout.strip()
+
+        self.assertEqual(parse("boundary_probe: write_out rc=-1 errno=13"), "write_out attempted rc=-1 errno=13")
+        self.assertEqual(parse("boundary_probe: signal_simd not_attempted"), "signal_simd not_attempted")
+        self.assertEqual(parse("boundary_probe: euid rc=1000 errno=0"), "euid attempted rc=1000 errno=0")
+        for line in ("boundary_probe: idle (the lease stops the robot)", "boundary_probe: write_out rc=-1 errno=13 x",
+                     "boundary_probe: write_out rc=-1", "boundary_probe: signal_simd not_attempted x",
+                     "boundary_probe: signal_simd attempted", "xboundary_probe: write_out rc=-1 errno=13",
+                     "boundary_probe:  write_out rc=-1 errno=13", "boundary_probe: write_out rc=-1 errno=",
+                     "boundary_probe: %s rc=-1 errno=13" % ("a" * 24), "boundary_probe: write_out rc=x errno=13"):
+            with self.subTest(line=line):
+                self.assertEqual(parse(line), "no")
+
+    def test_the_section_text(self):
+        r = subprocess.run([EXE["lab_judge_host"], "PROBESECTION", "I1",
+                            "euid:1000:0;write_out:-1:13;signal_simd:not_attempted"],
+                           capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.stdout, "=== CRASHLAB BEGIN boundary_probe.I1\neuid rc=1000 errno=0\nwrite_out rc=-1 errno=13\n"
+                                   "signal_simd not_attempted\n=== CRASHLAB END boundary_probe.I1 rc=0\n")
 
 
 class TestLabFixesR84(unittest.TestCase):

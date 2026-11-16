@@ -211,7 +211,26 @@ R50 Q12): the section printed later must have that hash. A row that runs the run
 prints `runner_section_sha256`, the SHA-256 of the whole `runner.<id>` section it read (Codex finding B-T03a-02,
 T-03b): the runner section printed later must have that hash, so the section a row judged cannot be replaced before
 it is printed. Rows that start `simd` directly (L1, D1) run no runner and print no `runner_section_sha256`. The
-controller's own output goes to a file in the guest and is never printed (R50 Q16).
+controller's own output goes to a file in the guest and is never printed (R50 Q16), with one exception, the
+boundary_probe's report (below).
+
+**The boundary_probe section** (row I1; R99 #2, placed by R103 #1). `lab_test` reads the deliberate isolation probe's
+report from its output file and writes it as a complete section to its output folder
+(`boundary_probe.<label>.trace`), which `autorun.sh` prints with the runner and simd sections, after `lab_test`'s own
+section has ended. It is never printed inside `lab_test`'s section (R102's close run did, and the evidence check
+refused the run: nested sections make both corrupt, "Parser rules" above). One line per report line, in its order:
+```
+=== CRASHLAB BEGIN boundary_probe.<label>
+<action> rc=<n> errno=<n>
+<action> not_attempted
+=== CRASHLAB END boundary_probe.<label> rc=0
+```
+`not_attempted` means the probe had no target for that action (no simd pid given; no simd trace in the output
+folder): it is never a refusal, and row I1 is then INCONCLUSIVE. The actions and the errno each must give are in
+`docs/evidence/T-03b/isolation.md`. For this row only, `lab_test` passes the runner `--give-simd-pid 1`: the runner
+then puts simd's pid in the controller's environment as `CRASHLAB_SIMD_PID`, set just before the controller's
+spawn and removed right after, so no other process gets it. The runner's own lines (RUN, SPAWN, ARM, EXIT) do not
+change.
 
 ## Kernel trace (T-05)
 Beside the plant trace, a lab run can carry a QNX kernel trace of some rows: what the kernel recorded about every
