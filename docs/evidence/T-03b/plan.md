@@ -748,3 +748,9 @@ the approved `docs/checker-rules.md` and of the unchanged `checker/thresholds.js
 
 **R100 applied (this session):** CONTEXT §4's checker-scope line and its version line replaced exactly as ruled;
 the card's K5 bullet amended for the two windows (Q-M3-2); the rest lands as Milestone 3 is built (below).
+
+**R100 applied (Milestone 3 built; stopped for the owner's baseline step):** checker-v2 at `89ac9b3` (K5 as M3.1 with
+Q-M3-2/3; the PASS sentence "... This rule held in this run." and the run-scope line once per row; the gate's grid
+K1-K5 and `--previous`; K1-K4 byte-identical to `checker-v1`); red/green, mutants, approval record, proposed baseline
+and owner steps at `ac79705`; their run records and the owner-step trial at `db0f290`. Results, findings (F-M3-1 to
+F-M3-3) and the CLAUDE.md line for the owner: `stop-m3.md`. No QNX run, nothing in `tests/baseline/`, no tag, no push.

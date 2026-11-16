@@ -1,0 +1,20 @@
+# T-03b M3: gm14 and gm15 (T-04a's gm1 and gm4 made again on v2): python3 -I docs/evidence/T-03b/checker_mutants_v2.py
+# --only gm14 --only gm15 --jobs 2, on HEAD db0f290, in the sandbox with the GIT_* variables removed; its whole output.
+
+HEAD db0f2905c5ca459dc6d5e4192db921e629dbad86
+mutants: 2 (gm14 gm15)
+unpatched clone: exit 0, 283 tests run, failing: none
+gm14: T-04a's gm1 made again on v2 (its context changed): the gate accepts FAIL -> INCONCLUSIVE
+    changes: host/baseline_gate.py; tests run: 283; failing: 1
+    FAILS   test_checker_baseline_gate.Gate.test_fail_to_inconclusive_is_toward_pass
+        AssertionError: 3 != 1 : ['baseline gate: the baseline of commit 268af33ce2b7d36398b64dec39ea620edf9925c0', 'baseline gate: HEAD 268af33ce2b7d36398b64dec39ea620
+    also failing: none
+    => CAUGHT
+gm15: T-04a's gm4 made again on v2 (its line changed): the gate does not hash again after the checker
+    changes: host/baseline_gate.py; tests run: 283; failing: 8
+    FAILS   test_checker_baseline_gate.Gate.test_a_guarded_file_changed_while_the_checker_runs
+        AssertionError: 0 != 1 : ['baseline gate: the baseline of commit 95c32e66901933fa2c70fe65233e50cee6578586', 'baseline gate: HEAD 95c32e66901933fa2c70fe65233e50c
+    also failing: test_checker_baseline_gate.Gate.test_a_file_added_while_the_checker_runs, test_checker_baseline_gate.Gate.test_a_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_head_moved_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_baseline_file_changed_while_the_checker_runs, test_checker_baseline_gate.Gate.test_the_checker_result_is_not_used_after_a_change, test_checker_baseline_gate.Previous.test_a_records_run_file_changed_while_the_checker_runs, test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs
+    => CAUGHT
+checker-v2 mutants: 2, caught 2, not caught 0
+exit=0

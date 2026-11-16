@@ -50,3 +50,43 @@ with the fix (the green). These are host tests (`make host-test`), not QNX runs.
 
 If the lead wants any of these as a QNX lab mutant too, it is a one-line revert of the fix; say so and it is added here
 with its run.
+
+## Milestone 3: the checker-v2 mutants (host only, R100)
+
+Each is a one-place change to the checker or to the baseline gate, in `docs/evidence/T-03b/checker-mutants/`, applied
+by `docs/evidence/T-03b/checker_mutants_v2.py` (a T-03b copy of T-04a's harness) to a fresh clone of HEAD; the
+checker's tests (283) run in the clone, and a mutant is CAUGHT only if the test named for it fails. The unpatched
+clone passes first. Output: `mutants-v2.txt` (gm7-gm13, km16-km31, on `ac79705`) and `mutants-v2-gm14-gm15.txt`.
+
+| Mutant | Change | Named test (fails) |
+|---|---|---|
+| km16 | K5 ignores an open by another type | `K5.test_2_fail_when_a_client_of_another_type_was_given_the_motor` |
+| km17 | K5 counts the controller's own DENIED lines | `K5.test_the_controllers_own_refusals_are_not_counted` |
+| km18 | K5 drops the writer_held cross-check (3h) | `K5.test_3h_writer_held_must_agree_with_the_writer_lines` |
+| km19 | K5 drops R85's first window | `K5.test_3i_both_windows` |
+| km20 | K5's second window counts refusals before the F4 tick | `K5.test_3i_both_windows` |
+| km21 | K5 accepts a refusal that is not EPERM (3g) | `K5.test_3g_a_refusal_that_is_not_the_policys` |
+| km22 | K5 drops the controller's uid/gid check (3e) | `K5.test_3e_the_controllers_type_with_another_uid_or_gid` |
+| km23 | K5 takes an unwitnessed open as the controller's (1c) | `K5.test_1c_a_motor_open_without_its_witness` |
+| km24 | K5 drops the FAULT F4 tick check (1a) | `K5.test_1a_exactly_one_fault_f4_line_at_the_declared_tick` |
+| km25 | K5 never applies | `K5.test_pass` |
+| km26 | the PASS sentence keeps the run-scope tail (B-T05-01 undone) | `test_checker_report.Words.test_the_fixed_sentences` |
+| km27 | the run-scope line stated beside a FAIL | `test_checker_report.Pipeline.test_the_run_scope_line` |
+| km28 | the row gate takes RUN's F4 at another tick | `test_checker_gates.RowGateF4.test_the_run_line_must_declare_the_fixtures_f4` |
+| km29 | the row gate hands K3 the F4 fault | `K5.test_k1_to_k4_on_the_f4_row` |
+| km30 | the reader takes any writer_held value | `test_checker_gates.SectionReader.test_denied_and_witness_lines_are_read_strictly` |
+| km31 | K4's code changed | `FrozenSinceV1.test_k1_to_k4_and_their_helpers_are_checker_v1s` (the byte-identity guard) |
+| gm7 | the gate's grid stays K1-K4 | `Gate.test_the_grid_must_be_whole` |
+| gm8 | `--previous` compares nothing | `Previous.test_cells_that_moved` |
+| gm9 | `--previous` reads the record from the working copy | `Previous.test_the_record_is_read_from_its_commit` |
+| gm10 | `--previous` does not bind a matrix to its run files | `Previous.test_a_matrix_is_bound_to_its_run_folder` |
+| gm11 | `--previous`'s run files not hashed again after the checker | `Previous.test_a_records_run_file_changed_while_the_checker_runs` |
+| gm12 | `--previous` compares rules the record does not have | `Previous.test_both_kinds_of_record_equal` |
+| gm13 | `--previous` takes a record whose grid is not whole | `Previous.test_records_that_are_not_whole` |
+| gm14 | T-04a's gm1 on v2: FAIL -> INCONCLUSIVE not counted as toward PASS | `Gate.test_fail_to_inconclusive_is_toward_pass` |
+| gm15 | T-04a's gm4 on v2: no hashing again after the checker | `Gate.test_a_guarded_file_changed_while_the_checker_runs` |
+
+T-04a's own 21 mutants were run again on v2 by T-04a's committed script (`mutants-t04a-on-v2.txt`): 19 caught, and gm1
+and gm4 no longer apply (their context lines changed in v2's gate: the RULES line next to gm1's RANK line, and the
+re-hash line gm4 changes, which now also hashes the earlier records' runs). They are not dropped: gm14 and gm15 are
+the same two changes made on v2's lines, named for the same two tests.
