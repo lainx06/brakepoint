@@ -1003,7 +1003,7 @@ def lab_row_facts(label, lines, sc, runner):
             p.append("I2: CONTACT")
         if rows and rows[-1][2] != 0:
             p.append("I2: the robot moved")
-        # R96 #2: the forking controller must name the child it let escape, so containment is proven, not assumed
+        # R96 #2: the forking controller must name the child it let escape, so containment is shown, not assumed
         if (runner.get("EXIT") or [{}])[0].get("escaped_pid") in (None, "none"):
             p.append("I2: the runner reported no escaped_pid (the forking controller's escaped child was not tracked)")
     for g in logs:   # A2, lab-wide: every LOG line by the log rule (B-T03a-01: a lost reply needs a dead writer)

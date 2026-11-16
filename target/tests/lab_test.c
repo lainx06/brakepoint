@@ -991,7 +991,7 @@ static void row_i2(const struct row *rw)
         worsen(V_INC);
     }
     note("fork_section_sha256=%s", section_sha);
-    /* R96 #2: containment is proven, not assumed. The forking controller must name the child it let escape its group,
+    /* R96 #2: containment is shown, not assumed. The forking controller must name the child it let escape its group,
      * and the runner (root) must have confirmed that pid gone (kill(pid,0) -> ESRCH). No escaped pid is incomplete
      * evidence (INCONCLUSIVE); a pid still present is a FAIL. user_gone (common()) also requires escaped_gone. */
     if (r.escaped_pid <= 1) {

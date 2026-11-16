@@ -111,7 +111,7 @@ static uint32_t running_prio(void)
 
 /* ---- F4: the motor's security-policy check (T-03b) ---------------------------------------------------------- */
 /* libsecpol is loaded with dlopen() so the Makefile needs no link flag (as target/features/fc_secpol.c, our own
- * T-01 code; the mechanism is secpol_check_permission, proven in docs/evidence/T-01/features.md). When no policy is
+ * T-01 code; the mechanism is secpol_check_permission, shown in docs/evidence/T-01/features.md). When no policy is
  * in force the permission is NULL and the check is skipped, so the plain `sim` profile behaves exactly as before. */
 static __typeof__(&secpol_get_permission) p_get_permission;
 static __typeof__(&secpol_check_permission) p_check_permission;

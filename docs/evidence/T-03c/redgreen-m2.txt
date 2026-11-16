@@ -1,0 +1,82 @@
+$ python3 -I docs/evidence/T-03c/redgreen.py m2 514e950   (GIT_* removed by the script; the script as committed with this file; exit 0)
+b680b76 = b680b7658ef94d3e5ab707afec768ba47a6b592f
+b680b76 = b680b7658ef94d3e5ab707afec768ba47a6b592f
+514e950 = 514e950cd816f8b0714d3d1d08416fad8a9176bc
+CHECK PASS fresh clone made
+CHECK PASS the clone is at 514e950
+CHECK PASS checker/evidence_in.py differs between b680b76 and 514e950
+CHECK PASS host/a6_check.py differs between b680b76 and 514e950
+CHECK PASS host/baseline_gate.py differs between b680b76 and 514e950
+CHECK PASS host/evidence.py differs between b680b76 and 514e950
+CHECK PASS target/controllers/forking_controller.c differs between b680b76 and 514e950
+CHECK PASS target/controllers/unapproved_client.c differs between b680b76 and 514e950
+CHECK PASS target/include/lab_judge.h differs between b680b76 and 514e950
+CHECK PASS target/include/sim_core.h differs between b680b76 and 514e950
+CHECK PASS target/include/sim_trace_read.h differs between b680b76 and 514e950
+CHECK PASS target/runner/runner.c differs between b680b76 and 514e950
+CHECK PASS target/sim/simd.c differs between b680b76 and 514e950
+CHECK PASS target/tests/lab_test.c differs between b680b76 and 514e950
+CHECK PASS docs/trace-format.md differs between b680b76 and 514e950
+CHECK PASS docs/checker-rules.md differs between b680b76 and 514e950
+CHECK PASS docs/device-contract.md differs between b680b76 and 514e950
+CHECK PASS docs/isolation.md differs between b680b76 and 514e950
+CHECK PASS target/include/lab_f4.h does not exist at b680b76 (the fix created it)
+green: 467 tests run, 467 ok
+CHECK PASS green: every test of test_t03c_docs, test_lab_judge, test_a6_lab, test_checker_gates, test_checker_baseline_gate, test_fixtures, test_t03c_m2_source, test_runner_source, test_t03b_r103, test_checker_rules, test_checker_recorded_t03b, test_simd_source, test_sim_core, test_mutants passes on 514e950
+CHECK PASS green: every red test named here exists and ran (51)
+CHECK PASS red: 12 file(s) taken from b680b76
+CHECK PASS red: 4 file(s) taken from b680b76
+red: 467 tests run, 51 failed or errored
+CHECK PASS red: exactly the 51 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R125 Q3a, TestT03cM2RulesOnANewRun.test_q3a_an_unknown_client: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R125 Q3b, TestT03cM2RulesOnANewRun.test_q3b_the_escaped_childs_witness: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R114, TestT03cM2RulesOnANewRun.test_r114_the_controllers_group_seen_by_the_kernel: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R114, TestT03cM2RulesOnANewRun.test_r114_the_escape_is_the_runners: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R114, TestT03cM2RulesOnANewRun.test_r114_the_forking_section: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R115, TestT03cM2RulesOnANewRun.test_r115_client_lines_in_their_block: FAIL for its reason ("'=== CRASHLAB BEGIN simd.C1\\nSCENARIO sha256=5ca5b3775400acb8a8b07571e")
+CHECK PASS red, R115, TestT03cM2RulesOnANewRun.test_r115_each_row_needs_its_controllers_witness: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R128 #2, TestT03cM2RulesOnANewRun.test_r128_2_the_sections_are_bound_by_hash: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R128 #6, TestT03cM2RulesOnANewRun.test_r128_6_the_user_probe_is_recorded: FAIL for its reason ('False is not true : []')
+CHECK PASS red, R115, TestT03cOnTheFinalT03bRun.test_a_client_line_in_a_t03b_run: FAIL for its reason ("'simd.C1: a CLIENT line in a committed run made before T-03c (R115)' n")
+CHECK PASS red, R128 #1, Gate.test_baseline_must_guard_each_required_file: FAIL for its reason ("0 != 1 : ['baseline gate: the baseline of commit ")
+CHECK PASS red, R115, SectionReader.test_client_lines_are_read_for_their_form_only: ERROR for its reason ('an unknown line')
+CHECK PASS red, R115, TestTraceReaderClientLines.test_read_and_not_an_accept_log_input: FAIL for its reason ("'\\nCLIENT 0 device=lidar access=r pid=1001 uid=1000 gid=1000 type=defa")
+CHECK PASS red, R115, TestTraceReaderClientLines.test_refused_out_of_its_block_or_form: FAIL for its reason ("'type=default\\n' not found in '=== CRASHLAB BEGIN simd.script\\nSCENARI")
+CHECK PASS red, R114, TestR114TheRunnerShowsTheEscape.test_a_report_it_cannot_hold: FAIL for its reason ('False is not true : ERR usage')
+CHECK PASS red, R114, TestR114TheRunnerShowsTheEscape.test_the_groups: FAIL for its reason ('False is not true : PASS')
+CHECK PASS red, R114, TestR114TheRunnerShowsTheEscape.test_the_line_forms_are_strict: FAIL for its reason ("'unparsed_lines=1\\n' not found in 'ERR usage\\n'")
+CHECK PASS red, R114, TestR114TheRunnerShowsTheEscape.test_the_section: FAIL for its reason ("'ERR usage\\n' != '=== CRASHLAB BEGIN forking_controller.I2\\[288 chars]")
+CHECK PASS red, R115, TestR115ClientWitness.test_a_witness_that_is_not_the_controllers_user: FAIL for its reason ('False is not true : PASS')
+CHECK PASS red, R115, TestR115ClientWitness.test_no_witness_of_the_controller: FAIL for its reason ('False is not true : PASS')
+CHECK PASS red, R125 Q3a, TestR115ClientWitness.test_q3a_an_unknown_client: FAIL for its reason ('False is not true : PASS')
+CHECK PASS red, R125 Q3b, TestR115ClientWitness.test_q3b_the_escaped_childs_own_witness: FAIL for its reason ('False is not true : PASS')
+CHECK PASS red, R128 #3, TestR128ExactlyAttemptsPerWindow.test_one_shared_constant: ERROR for its reason ('No such file or directory: ')
+CHECK PASS red, R128 #3, TestR128ExactlyAttemptsPerWindow.test_one_too_few_or_too_many: FAIL for its reason ('False is not true : PASS cruise_tick=200 f4_tick=40 denied=2 held0=1 h')
+CHECK PASS red, R128 #5, TestR128LineCountsAreEvidence.test_f4_fault_lines: FAIL for its reason ('False is not true : FAIL f4_fault_lines=0_not_1 cruise_tick=200 f4_tic')
+CHECK PASS red, R128 #5, TestR128LineCountsAreEvidence.test_fault_lines: FAIL for its reason ('False is not true : FAIL fault_lines=0_not_1 fault_tick=250 disconnect')
+CHECK PASS red, R128 #5, TestR128LineCountsAreEvidence.test_log_and_f3_lines: FAIL for its reason ('False is not true : FAIL log_lines=4_below_100 log_lines=4 blocked_tic')
+CHECK PASS red, R128 #4, TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment: FAIL for its reason ('0 != 2')
+CHECK PASS red, R128 #2, FC1TheProbeSectionIsTopLevel.test_a6_accepts_the_boundary_probe_section_where_lab_test_puts_it: ERROR for its reason ('substring not found')
+CHECK PASS red, R128 #2, FC1TheProbeSectionIsTopLevel.test_lab_test_prints_no_section_marker_itself: ERROR for its reason ('substring not found')
+CHECK PASS red, R128 #2, FC1TheProbeSectionIsTopLevel.test_the_section_file_cannot_be_missing_silently: ERROR for its reason ('substring not found')
+CHECK PASS red, R128 #4, FC3TheProbeGetsSimdsPid.test_the_runner_gives_the_pid_to_row_i1s_controller_only: ERROR for its reason ('substring not found')
+CHECK PASS red, R114, R115, R128 #6, M2TheNewRecordsAreDocumented.test_isolation_md: FAIL for its reason ("'That the child escaped is shown by the runner, not by the controller ")
+CHECK PASS red, R115, M2TheNewRecordsAreDocumented.test_the_checker_reads_client_lines_for_their_form_only: FAIL for its reason ('"CLIENT lines (T-03c, R115: simd\'s record of each granted device open)')
+CHECK PASS red, R115, M2TheNewRecordsAreDocumented.test_the_client_line: FAIL for its reason ("'\\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw> pid=<n> uid=")
+CHECK PASS red, R115, M2TheNewRecordsAreDocumented.test_the_contract_mentions_the_client_line: FAIL for its reason ('"as a `CLIENT` line with the kernel\'s view of the client" not found in')
+CHECK PASS red, R114, R128 #6, M2TheNewRecordsAreDocumented.test_the_exit_line_keys: FAIL for its reason ("' escaped_pgid=<n|none> ' not found in 'EXIT simd_rc=<n> controller=<e")
+CHECK PASS red, R128 #4, M2TheNewRecordsAreDocumented.test_the_f4_deadline: FAIL for its reason ("'armed before the F4 windows' not found in '# Plant trace and accept l")
+CHECK PASS red, R114, R128 #2, M2TheNewRecordsAreDocumented.test_the_section_hashes_and_the_forking_section: FAIL for its reason ("'`probe_section_sha256=<hex>`' not found in '# Plant trace and accept ")
+CHECK PASS red, R114, R114R115R128LabTest.test_r114_row_i2: FAIL for its reason ("'if (write_fork_section(rw->id) != 0) {' not found")
+CHECK PASS red, R115, R114R115R128LabTest.test_r115_the_witness_check_after_the_motor_witness: FAIL for its reason ("'if (lj_client_check(&cx, t, r->pgid, r->escaped_pid, !policy_gen) != ")
+CHECK PASS red, R128 #2, R114R115R128LabTest.test_r128_2_the_probe_section_is_bound: FAIL for its reason ('\'note("probe_section_sha256=%s", section_sha);\' not found')
+CHECK PASS red, R114, R115, R114R115TheForkingController.test_every_print_is_a_documented_form: FAIL for its reason ("Lists differ: ['forking_controller: %s running, pid=%d pgid=%d\\\\n', 'f")
+CHECK PASS red, R114, R115, R114R115TheForkingController.test_the_child_checks_and_prints_setpgid_then_opens_the_lidar: FAIL for its reason ("'int rc = setpgid(0, 0);' not found")
+CHECK PASS red, R114, R115, R114R115TheForkingController.test_the_parent_opens_the_lidar_before_it_forks: FAIL for its reason ('\'open_lidar("parent");\' not found')
+CHECK PASS red, R114, R114R128TheRunner.test_r114_the_childs_group_before_any_cleanup_signal: FAIL for its reason ("'escaped_pgid = getpgid(escaped_pid);' not found")
+CHECK PASS red, R114, R114R128TheRunner.test_r114_the_controllers_group_right_after_the_spawn: FAIL for its reason ("'ctl_pgid_seen = getpgid(ctl_pid);' not found")
+CHECK PASS red, R128 #4, R114R128TheRunner.test_r128_4_the_deadline_before_the_f4_windows: FAIL for its reason ("'run_unapproved(simd, deadline)' not found")
+CHECK PASS red, R128 #6, R114R128TheRunner.test_r128_6_the_user_probe_after_the_cleanup: FAIL for its reason ("'probe_user(ctl_uid, &user_probe_rc, &user_probe_errno);' not found")
+CHECK PASS red, R115, R115SimdWitnessesEveryGrantedOpen.test_each_handler_witnesses_its_granted_opens: FAIL for its reason ("Regex didn't match: 'if \\\\(status == EOK && !wants_write\\\\) \\\\{\\\\s*wit")
+CHECK PASS red, R115, R115SimdWitnessesEveryGrantedOpen.test_the_witness_reads_the_kernel: ERROR for its reason ('substring not found')
+T-03c m2 red/green: every CHECK passed

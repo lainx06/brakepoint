@@ -410,7 +410,7 @@ class TestLabRules(unittest.TestCase):
 
     def test_r96_escaped_child_must_be_confirmed_gone(self):
         """R96 #2: row I2's runner must name the escaped child and confirm it gone; a pid still there, or none named,
-        is refused (containment proven, not assumed)."""
+        is refused (containment shown, not assumed)."""
         # the escaped child was reported but not confirmed gone
         # T-03c (R114; stated reason): the runner's group reads sit between escaped_pid and escaped_gone now
         s = serial(self.secs).replace("controller_pgid_seen=1016 escaped_gone=1", "controller_pgid_seen=1016 escaped_gone=0",

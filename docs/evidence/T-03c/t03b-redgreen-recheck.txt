@@ -1,0 +1,32 @@
+# T-03c R128 #7: T-03b's red/green records re-checked with the fixed parser, in a throwaway clone (nothing committed edited).
+# 1. The full run (four scripts re-run; the script then kept their whole outputs in build/console/, copied into
+#    t03b-recheck/ with temporary folders masked; it now writes them there itself). Its comparison still read two of
+#    r101's CHECK lines as different: the record cuts those lines inside a scratch-repository commit hash, which the mask
+#    (whole 40-digit hashes only) missed. (An earlier full run's comparison also took a record's trailing exit=0 line as
+#    the script's last line; fixed before this run.)
+$ python3 -I docs/evidence/T-03c/t03b_redgreen_recheck.py   (exit 1)
+throwaway clone of 514e950cd816f8b0714d3d1d08416fad8a9176bc
+== r103_redgreen.py 259f100 c3222c3, with the fixed parser and its count check (changed in the clone only): exit 0; 33 CHECK lines now, 33 in r103-redgreen.txt: the same
+== r104_redgreen.py 2d3b54a 7495fb3, with the fixed parser and its count check (changed in the clone only): exit 0; 15 CHECK lines now, 15 in r104-redgreen.txt: the same
+== m3_redgreen.py 89ac9b3, as committed: exit 0; 165 CHECK lines now, 165 in m3-redgreen.txt: the same
+== r101_redgreen.py 183c142, as committed: exit 0; 16 CHECK lines now, 16 in r101-redgreen.txt: DIFFERENT
+   --- r101-redgreen.txt
+   +++ now
+   @@ -12,5 +12,5 @@
+    CHECK PASS F-M3-2 red: exactly the three R101 tests fail (test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder, test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder, test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+   -CHECK PASS F-M3-2 red: test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder: AssertionError: 1 != 0 : ['baseline gate: the baseline of commit <commit>', 'baseline gate: HEAD 066d086ec070da156ed4009a82cc0dd
+   +CHECK PASS F-M3-2 red: test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder: AssertionError: 1 != 0 : ['baseline gate: the baseline of commit <commit>', 'baseline gate: HEAD d5248331ee049fb5188db0ad567bbe6
+    CHECK PASS F-M3-2 red: test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder: AssertionError: 'GATE FAIL: previous <commit>:tests/baseline/verdicts.json: run file ktrace/C6.kev in the working copy is not in
+   -CHECK PASS F-M3-2 red: test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded: AssertionError: 0 != 1 : ['baseline gate: the baseline of commit <commit>', 'baseline gate: HEAD 8984376ae4a4fb957de898c460632cf
+   +CHECK PASS F-M3-2 red: test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded: AssertionError: 0 != 1 : ['baseline gate: the baseline of commit <commit>', 'baseline gate: HEAD 890cbeeab0970af1b5584dbd3432f94
+    CHECK PASS F-M3-2 red, the bug itself: before R101 the gate passes (exit 0) with the committed run's ktrace/C6.kev changed
+T-03b red/green re-check: a record differs (above)
+
+# 2. The comparison with the mask also covering a hash after "commit"/"HEAD"/"previous", on the outputs run 1 kept:
+$ python3 -I docs/evidence/T-03c/t03b_redgreen_recheck.py --from-saved   (exit 0)
+compared from the outputs a full run kept in docs/evidence/T-03c/t03b-recheck/ (no script re-run)
+== r103_redgreen.py 259f100 c3222c3 (kept output sha256 3b36c24175d587a4): 33 CHECK lines kept, 33 in r103-redgreen.txt: the same
+== r104_redgreen.py 2d3b54a 7495fb3 (kept output sha256 108fc2253d631895): 15 CHECK lines kept, 15 in r104-redgreen.txt: the same
+== m3_redgreen.py 89ac9b3 (kept output sha256 b279bcde54eddb7c): 165 CHECK lines kept, 165 in m3-redgreen.txt: the same
+== r101_redgreen.py 183c142 (kept output sha256 8b0faf0bea69b7d7): 16 CHECK lines kept, 16 in r101-redgreen.txt: the same
+T-03b red/green re-check: every record reproduced

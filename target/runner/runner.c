@@ -418,7 +418,7 @@ static int reap_user(uid_t uid)
 }
 
 /* R96 #2: forking_controller (row I2) forks a child into a new process group ("escaped") and prints its pid. The
- * runner reads that pid back from the controller's captured stdout so it can PROVE, after the user-wide cleanup,
+ * runner reads that pid back from the controller's captured stdout so it can SHOW, after the user-wide cleanup,
  * that the escaped child is really gone, rather than assume it. Returns the pid (> 1), or -1 if none was printed. */
 static pid_t read_escaped_pid(const char *dir, const char *label)
 {
@@ -846,7 +846,7 @@ stop:
     /* R87, Q7/Q8 / R96 #2: end every process of the controller's dedicated user (a child that left the group dies
      * too). With no dedicated user (plain image) there is nothing of it to reap. For row I2 the controller names the
      * child it let escape; after the cleanup the runner (root) confirms that pid is gone (kill(pid, 0) == -1, ESRCH),
-     * and only then is user_gone true -- the escape is proven ended, not assumed. */
+     * and only then is user_gone true -- the escaped child is shown ended, not assumed. */
     if (ctl_pid > 0) {
         user_gone = reap_user(ctl_uid);
         if (escaped_pid > 1) {

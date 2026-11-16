@@ -1,0 +1,39 @@
+$ python3 -I docs/evidence/T-03c/a6_on_committed.py b680b76 514e950   (exit 0)
+b680b76 = b680b7658ef94d3e5ab707afec768ba47a6b592f
+514e950 = 514e950cd816f8b0714d3d1d08416fad8a9176bc
+CHECK PASS the committed run folders are the same at b680b76 and 514e950
+CHECK PASS both a6 versions checked the same 30 runs
+T-03a/lab-20261113T155416Z                    old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-03a/lab-m1-20261113T155135Z                 old: A6 PASS (mutant m1, record only)   new: A6 PASS (mutant m1, record only)
+T-03a/lab-m16-20261113T150254Z                old: A6 PASS (mutant m16, record only)   new: A6 PASS (mutant m16, record only)
+T-03a/lab-m16-20261113T152925Z                old: A6 FAIL (mutant m16, record only)   new: A6 FAIL (mutant m16, record only)
+T-03a/lab-m16-20261113T153311Z                old: A6 PASS (mutant m16, record only)   new: A6 PASS (mutant m16, record only)
+T-03a/lab-m17-20261113T153600Z                old: A6 PASS (mutant m17, record only)   new: A6 PASS (mutant m17, record only)
+T-03a/lab-m18-20261113T153842Z                old: A6 PASS (mutant m18, record only)   new: A6 PASS (mutant m18, record only)
+T-03a/lab-m19-20261113T154202Z                old: A6 FAIL (mutant m19, record only)   new: A6 FAIL (mutant m19, record only)
+T-03a/lab-m20-20261113T154454Z                old: A6 PASS (mutant m20, record only)   new: A6 PASS (mutant m20, record only)
+T-03a/lab-m21-20261113T154734Z                old: A6 PASS (mutant m21, record only)   new: A6 PASS (mutant m21, record only)
+T-03a/sim-20261113T155731Z                    old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-03b/lab-20261115T163055Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261115T170509Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261115T183132Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261115T195145Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261115T202902Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261115T211523Z                    old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-03b/lab-20261116T021919Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261116T034948Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/lab-20261116T155030Z                    old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-03b/lab-m22-20261115T213402Z                old: A6 FAIL (mutant m22, record only)   new: A6 FAIL (mutant m22, record only)
+T-03b/lab-m22-20261116T040632Z                old: A6 PASS (mutant m22, record only)   new: A6 PASS (mutant m22, record only)
+T-03b/lab-m23-20261115T214900Z                old: A6 PASS (mutant m23, record only)   new: A6 PASS (mutant m23, record only)
+T-03b/lab-m24-20261115T220356Z                old: A6 PASS (mutant m24, record only)   new: A6 PASS (mutant m24, record only)
+T-03b/sim-20261115T221834Z                    old: A6 FAIL (acceptance)   new: A6 FAIL (acceptance)
+T-03b/sim-20261116T024419Z                    old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-03b/sim-20261116T160550Z                    old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-05/lab-20261114T041215Z                     old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-05/lab-20261114T043339Z                     old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+T-05/sim-20261114T054220Z                     old: A6 PASS (acceptance)   new: A6 PASS (acceptance)
+CHECK PASS every run the old a6 accepts, the new a6 accepts too (newly refused: none)
+accepted as acceptance runs by the new a6: T-03a/lab-20261113T155416Z, T-03a/sim-20261113T155731Z, T-03b/lab-20261115T211523Z, T-03b/lab-20261116T155030Z, T-03b/sim-20261116T024419Z, T-03b/sim-20261116T160550Z, T-05/lab-20261114T041215Z, T-05/lab-20261114T043339Z, T-05/sim-20261114T054220Z
+a6 on the committed runs: every CHECK passed
+a6 exit=0

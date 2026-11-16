@@ -1,0 +1,20 @@
+2d3b54a = 2d3b54a6fe0acd6ed2078df36911c29f643c8e0a
+7495fb3 = 7495fb3c593baac033549cf5456bf03e31e37b3e
+CHECK PASS fresh clone made
+CHECK PASS the clone is at 7495fb3
+CHECK PASS target/include/lab_judge.h differs between 2d3b54a and 7495fb3 (a file R104 changes)
+CHECK PASS docs/evidence/T-03b/isolation.md differs between 2d3b54a and 7495fb3 (a file R104 changes)
+green: 72 tests run, 72 ok
+CHECK PASS green: every test of test_t03b_r104, test_t03b_r103, test_lab_judge, test_ctrl passes on 7495fb3
+CHECK PASS green: every R104 red test named here exists and ran (7)
+CHECK PASS red: target/include/lab_judge.h and docs/evidence/T-03b/isolation.md taken from 2d3b54a
+red: 72 tests run, 7 failed or errored
+CHECK PASS red: exactly the 7 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, TestRowI1R103.test_each_action_needs_its_documented_errno: FAIL for its reason ('PASS')
+CHECK PASS red, TestRowI1R103.test_stat_log_must_work_and_stat_ctl_must_be_refused: FAIL for its reason ('stat_log_not_refused')
+CHECK PASS red, TestRowI1R103.test_the_documented_report_passes: FAIL for its reason ('stat_log_not_refused')
+CHECK PASS red, TestRowsI.test_i1: FAIL for its reason ('stat_log_not_refused')
+CHECK PASS red, FC4TheStatProbe.test_the_judges_expected_errnos_are_isolation_mds: FAIL for its reason ("('EPERM', 'EPERM', 'EPERM') != ('0', 'EPERM', 'EPERM')")
+CHECK PASS red, TheCitationIsBesideTheExpectation.test_isolation_md_cites_the_policy_in_both_stat_rows: FAIL for its reason ('lab-policy.txt lines 18-19')
+CHECK PASS red, TheCitationIsBesideTheExpectation.test_the_judge_cites_the_policy_beside_its_table: FAIL for its reason ('lab-policy.txt lines 18-19')
+r104 red/green: every CHECK passed

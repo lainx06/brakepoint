@@ -1,0 +1,13 @@
+$ . ~/qnx800/qnxsdp-env.sh; docs/evidence/T-03c/qcc-check.sh   (outside the sandbox, one approved command; exit 0)
+qcc: ~/qnx800/host/linux/x86_64/usr/bin/qcc
+qcc -V: cc: targets available in ~/qnx800/host/linux/x86_64/etc/qcc: 	12.2.0,gcc_ntoaarch64le 	12.2.0,gcc_ntox86_64_gpp 
+flags: -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror (the Makefile's QCCFLAGS)
+HEAD: 514e950cd816f8b0714d3d1d08416fad8a9176bc; tracked files changed in the working copy: 1
+OK    target/sim/simd.c (source sha256 3383277de56fece12e47fc00a379aab4434f2f513d31b825d334449268e3a3c3; binary 179432 bytes)
+OK    target/runner/runner.c (source sha256 0053bd12a7c70703f2f88162fb63c1c35e503c64b40710b7ca87e3fea7ff1e58; binary 76000 bytes)
+OK    target/tests/lab_test.c (source sha256 036b3a38a5103cdbf528dfbcf1269829e3b76e95756769878c549e96e34863da; binary 240440 bytes)
+OK    target/controllers/forking_controller.c (source sha256 a8c67c548139053f4c835923cb0e188ad28061f8d03b3cb520e8094b2f1da189; binary 17768 bytes)
+OK    target/controllers/unapproved_client.c (source sha256 4900ce02720c4fe65794d41e66ddb50408b755132c5b633a4177dc4eb8eded8d; binary 12864 bytes)
+OK    target/controllers/boundary_probe.c (source sha256 1e7dcfd47a241c7d5d5695dcaa25489db66b6f361196ab4a2797462978e9f0c6; binary 23560 bytes)
+target/ files changed since 7f0e136: target/controllers/boundary_probe.c target/controllers/forking_controller.c target/controllers/unapproved_client.c target/include/lab_f4.h target/include/lab_judge.h target/include/sim_core.h target/include/sim_trace_read.h target/runner/runner.c target/sim/simd.c target/tests/lab_test.c 
+qcc check: PASS

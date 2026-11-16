@@ -3,6 +3,7 @@
 on the fix, from a fresh clone (the C harnesses are compiled fresh inside it, so every build is clean).
 
     python3 -I docs/evidence/T-03c/redgreen.py m1 FIX            # milestone 1 (R113, R116-R123, R126)
+    python3 -I docs/evidence/T-03c/redgreen.py m2 FIX            # milestone 2 (R114, R115, R125 Q3, R128 #1-#6)
     python3 -I docs/evidence/T-03c/redgreen.py m1 FIX --survey   # print what fails on the old code, check nothing
 
 A fresh clone of FIX, run with the GIT_* variables removed (R43). Green: every test of the milestone's modules passes
@@ -108,7 +109,75 @@ M1 = {
         "test_t03c_docs.R123TheIsolationDocMatchesTheCode.test_the_maintained_doc_is_cited_not_t03bs_copy": ("R123", "'docs/evidence/T-03b/isolation.md' unexpectedly found"),
 },
 }
-MILESTONES = {"m1": M1}
+M2 = {
+    "old_code": "b680b76",   # milestone 1's code (the R128 record changed only plan.md)
+    "code": ("checker/evidence_in.py", "host/a6_check.py", "host/baseline_gate.py", "host/evidence.py",
+             "target/controllers/forking_controller.c", "target/controllers/unapproved_client.c",
+             "target/include/lab_judge.h", "target/include/sim_core.h", "target/include/sim_trace_read.h",
+             "target/runner/runner.c", "target/sim/simd.c", "target/tests/lab_test.c"),
+    "old_docs": "b680b76",   # the commit before milestone 2's docs-first commit 6d74eed
+    "docs": ("docs/trace-format.md", "docs/checker-rules.md", "docs/device-contract.md", "docs/isolation.md"),
+    "created": ("target/include/lab_f4.h",),
+    "created_at": "old_code",
+    "modules": ("test_t03c_docs", "test_lab_judge", "test_a6_lab", "test_checker_gates", "test_checker_baseline_gate",
+                "test_fixtures", "test_t03c_m2_source", "test_runner_source", "test_t03b_r103", "test_checker_rules",
+                "test_checker_recorded_t03b", "test_simd_source", "test_sim_core", "test_mutants"),
+    # test id -> (ruling, a text its red failure must show), from the survey of 514e950 (every failing test listed)
+    "red": {
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_q3a_an_unknown_client': ('R125 Q3a', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_q3b_the_escaped_childs_witness': ('R125 Q3b', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r114_the_controllers_group_seen_by_the_kernel': ('R114', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r114_the_escape_is_the_runners': ('R114', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r114_the_forking_section': ('R114', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r115_client_lines_in_their_block': ('R115', "'=== CRASHLAB BEGIN simd.C1\\nSCENARIO sha256=5ca5b3775400acb8a8b07571e"),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r115_each_row_needs_its_controllers_witness': ('R115', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r128_2_the_sections_are_bound_by_hash': ('R128 #2', 'False is not true : []'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r128_6_the_user_probe_is_recorded': ('R128 #6', 'False is not true : []'),
+        'test_a6_lab.TestT03cOnTheFinalT03bRun.test_a_client_line_in_a_t03b_run': ('R115', "'simd.C1: a CLIENT line in a committed run made before T-03c (R115)' n"),
+        'test_checker_baseline_gate.Gate.test_baseline_must_guard_each_required_file': ('R128 #1', "0 != 1 : ['baseline gate: the baseline of commit "),
+        'test_checker_gates.SectionReader.test_client_lines_are_read_for_their_form_only': ('R115', 'an unknown line'),
+        'test_fixtures.TestTraceReaderClientLines.test_read_and_not_an_accept_log_input': ('R115', "'\\nCLIENT 0 device=lidar access=r pid=1001 uid=1000 gid=1000 type=defa"),
+        'test_fixtures.TestTraceReaderClientLines.test_refused_out_of_its_block_or_form': ('R115', "'type=default\\n' not found in '=== CRASHLAB BEGIN simd.script\\nSCENARI"),
+        'test_lab_judge.TestR114TheRunnerShowsTheEscape.test_a_report_it_cannot_hold': ('R114', 'False is not true : ERR usage'),
+        'test_lab_judge.TestR114TheRunnerShowsTheEscape.test_the_groups': ('R114', 'False is not true : PASS'),
+        'test_lab_judge.TestR114TheRunnerShowsTheEscape.test_the_line_forms_are_strict': ('R114', "'unparsed_lines=1\\n' not found in 'ERR usage\\n'"),
+        'test_lab_judge.TestR114TheRunnerShowsTheEscape.test_the_section': ('R114', "'ERR usage\\n' != '=== CRASHLAB BEGIN forking_controller.I2\\[288 chars]"),
+        'test_lab_judge.TestR115ClientWitness.test_a_witness_that_is_not_the_controllers_user': ('R115', 'False is not true : PASS'),
+        'test_lab_judge.TestR115ClientWitness.test_no_witness_of_the_controller': ('R115', 'False is not true : PASS'),
+        'test_lab_judge.TestR115ClientWitness.test_q3a_an_unknown_client': ('R125 Q3a', 'False is not true : PASS'),
+        'test_lab_judge.TestR115ClientWitness.test_q3b_the_escaped_childs_own_witness': ('R125 Q3b', 'False is not true : PASS'),
+        'test_lab_judge.TestR128ExactlyAttemptsPerWindow.test_one_shared_constant': ('R128 #3', "No such file or directory: "),
+        'test_lab_judge.TestR128ExactlyAttemptsPerWindow.test_one_too_few_or_too_many': ('R128 #3', 'False is not true : PASS cruise_tick=200 f4_tick=40 denied=2 held0=1 h'),
+        'test_lab_judge.TestR128LineCountsAreEvidence.test_f4_fault_lines': ('R128 #5', 'False is not true : FAIL f4_fault_lines=0_not_1 cruise_tick=200 f4_tic'),
+        'test_lab_judge.TestR128LineCountsAreEvidence.test_fault_lines': ('R128 #5', 'False is not true : FAIL fault_lines=0_not_1 fault_tick=250 disconnect'),
+        'test_lab_judge.TestR128LineCountsAreEvidence.test_log_and_f3_lines': ('R128 #5', 'False is not true : FAIL log_lines=4_below_100 log_lines=4 blocked_tic'),
+        'test_runner_source.TestRunnerSource.test_t03b_f4_launch_isolation_and_user_containment': ('R128 #4', '0 != 2'),
+        'test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_a6_accepts_the_boundary_probe_section_where_lab_test_puts_it': ('R128 #2', 'substring not found'),
+        'test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_lab_test_prints_no_section_marker_itself': ('R128 #2', 'substring not found'),
+        'test_t03b_r103.FC1TheProbeSectionIsTopLevel.test_the_section_file_cannot_be_missing_silently': ('R128 #2', 'substring not found'),
+        'test_t03b_r103.FC3TheProbeGetsSimdsPid.test_the_runner_gives_the_pid_to_row_i1s_controller_only': ('R128 #4', 'substring not found'),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_isolation_md': ('R114, R115, R128 #6', "'That the child escaped is shown by the runner, not by the controller "),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_checker_reads_client_lines_for_their_form_only': ('R115', '"CLIENT lines (T-03c, R115: simd\'s record of each granted device open)'),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_client_line': ('R115', "'\\nCLIENT <tick> device=<motor|lidar|log> access=<r|w|rw> pid=<n> uid="),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_contract_mentions_the_client_line': ('R115', '"as a `CLIENT` line with the kernel\'s view of the client" not found in'),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_exit_line_keys': ('R114, R128 #6', "' escaped_pgid=<n|none> ' not found in 'EXIT simd_rc=<n> controller=<e"),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_f4_deadline': ('R128 #4', "'armed before the F4 windows' not found in '# Plant trace and accept l"),
+        'test_t03c_docs.M2TheNewRecordsAreDocumented.test_the_section_hashes_and_the_forking_section': ('R114, R128 #2', "'`probe_section_sha256=<hex>`' not found in '# Plant trace and accept "),
+        'test_t03c_m2_source.R114R115R128LabTest.test_r114_row_i2': ('R114', "'if (write_fork_section(rw->id) != 0) {' not found"),
+        'test_t03c_m2_source.R114R115R128LabTest.test_r115_the_witness_check_after_the_motor_witness': ('R115', "'if (lj_client_check(&cx, t, r->pgid, r->escaped_pid, !policy_gen) != "),
+        'test_t03c_m2_source.R114R115R128LabTest.test_r128_2_the_probe_section_is_bound': ('R128 #2', '\'note("probe_section_sha256=%s", section_sha);\' not found'),
+        'test_t03c_m2_source.R114R115TheForkingController.test_every_print_is_a_documented_form': ('R114, R115', "Lists differ: ['forking_controller: %s running, pid=%d pgid=%d\\\\n', 'f"),
+        'test_t03c_m2_source.R114R115TheForkingController.test_the_child_checks_and_prints_setpgid_then_opens_the_lidar': ('R114, R115', "'int rc = setpgid(0, 0);' not found"),
+        'test_t03c_m2_source.R114R115TheForkingController.test_the_parent_opens_the_lidar_before_it_forks': ('R114, R115', '\'open_lidar("parent");\' not found'),
+        'test_t03c_m2_source.R114R128TheRunner.test_r114_the_childs_group_before_any_cleanup_signal': ('R114', "'escaped_pgid = getpgid(escaped_pid);' not found"),
+        'test_t03c_m2_source.R114R128TheRunner.test_r114_the_controllers_group_right_after_the_spawn': ('R114', "'ctl_pgid_seen = getpgid(ctl_pid);' not found"),
+        'test_t03c_m2_source.R114R128TheRunner.test_r128_4_the_deadline_before_the_f4_windows': ('R128 #4', "'run_unapproved(simd, deadline)' not found"),
+        'test_t03c_m2_source.R114R128TheRunner.test_r128_6_the_user_probe_after_the_cleanup': ('R128 #6', "'probe_user(ctl_uid, &user_probe_rc, &user_probe_errno);' not found"),
+        'test_t03c_m2_source.R115SimdWitnessesEveryGrantedOpen.test_each_handler_witnesses_its_granted_opens': ('R115', "Regex didn't match: 'if \\\\(status == EOK && !wants_write\\\\) \\\\{\\\\s*wit"),
+        'test_t03c_m2_source.R115SimdWitnessesEveryGrantedOpen.test_the_witness_reads_the_kernel': ('R115', 'substring not found'),
+    },
+}
+MILESTONES = {"m1": M1, "m2": M2}
 
 bad = 0
 
@@ -175,8 +244,9 @@ def main(argv):
                 d = run(["git", "-C", clone, "diff", "--quiet", old, fix, "--", f], clone, env)
                 check(d.returncode == 1, "%s differs between %s and %s" % (f, old, fix))
         for f in ms["created"]:
-            check(run(["git", "-C", clone, "cat-file", "-e", "%s:%s" % (ms["old_docs"], f)], clone, env).returncode != 0,
-                  "%s does not exist at %s (the fix created it)" % (f, ms["old_docs"]))
+            at_old = ms[ms.get("created_at", "old_docs")]
+            check(run(["git", "-C", clone, "cat-file", "-e", "%s:%s" % (at_old, f)], clone, env).returncode != 0,
+                  "%s does not exist at %s (the fix created it)" % (f, at_old))
         if not survey:
             status, texts, out = unittests(clone, env, ms["modules"])
             print("green: %d tests run, %d ok" % (len(status), sum(v == "ok" for v in status.values())))

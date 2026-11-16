@@ -79,7 +79,7 @@ ends the controller's group; the escaped child is in a different group.
 controller's group with `getpgid` right after the spawn (`controller_pgid_seen`) and the named child's group before
 any cleanup signal (`escaped_pgid`). Only if the two differ is the escape shown; otherwise row I2 is INCONCLUSIVE
 (`child_not_escaped`): a child that stayed in the group would have died with it at F2, and its pid being gone after
-cleanup would prove nothing about the user-wide cleanup. The child's own identity is simd's CLIENT line of its pid
+cleanup would show nothing about the user-wide cleanup. The child's own identity is simd's CLIENT line of its pid
 (uid 1000, `default__ctl`, R125 Q3b), which row I2 requires. The controller's report is printed as the
 `forking_controller.I2` section, for the record only.
 

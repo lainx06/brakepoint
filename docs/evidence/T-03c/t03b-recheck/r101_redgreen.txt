@@ -1,0 +1,19 @@
+fix commit 183c14295f866ebca164b5d233b9e7f70eb0d7f2; before R101: 4e4336c (4e4336c1b6035f0a1866bc8eaa372bbafe0afc90)
+CHECK PASS F-M3-2 green: all 286 checker tests pass on 183c14295f86
+CHECK PASS no verdict changed: all 55 cells and the 11 rows judged are the Milestone 3 proposal's
+CHECK PASS the run's file list: ['ktrace'] (was null) became ['ktrace/C6.kev', 'ktrace/C7.kev']; every other file's hash is the same
+CHECK PASS ktrace/C6.kev is hashed: d4f7c1be4640
+CHECK PASS ktrace/C7.kev is hashed: 9a3704f5b3ae
+CHECK PASS guarded files whose hash differs: checker/check.py, host/baseline_gate.py (the two R101 changed)
+CHECK PASS no diff in the code that decides a verdict (checker/rules.py, checker/report.py, checker/evidence_in.py, checker/thresholds.json)
+CHECK PASS F-M3-3 red: 4e4336c's test with the first random byte 0xff fails (failures=1 errors=0 | AssertionError: 0 != 1 : qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest); evi)
+CHECK PASS F-M3-3 green: the fixed test, first byte ff: ['failures=0 errors=0']
+CHECK PASS F-M3-3 green: the fixed test, first byte 00: ['failures=0 errors=0']
+CHECK PASS F-M3-3 green: the fixed test, first byte as-is: ['failures=0 errors=0']
+F-M3-2 red run (checker/check.py and host/baseline_gate.py from 4e4336c): exit 1, 286 tests run, 3 failing
+CHECK PASS F-M3-2 red: exactly the three R101 tests fail (test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder, test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder, test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+CHECK PASS F-M3-2 red: test_checker_baseline_gate.Gate.test_a_file_in_a_run_subfolder: AssertionError: 1 != 0 : ['baseline gate: the baseline of commit d5248331ee049fb5188db0ad567bbe665bcac5f9', 'baseline gate: HEAD d5248331ee049fb5188db0ad567bbe6
+CHECK PASS F-M3-2 red: test_checker_baseline_gate.Previous.test_a_records_run_files_below_a_subfolder: AssertionError: 'GATE FAIL: previous 62091c2896827310740cf5bf73e9b0b32d9a861d:tests/baseline/verdicts.json: run file ktrace/C6.kev in the working copy is not in
+CHECK PASS F-M3-2 red: test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded: AssertionError: 0 != 1 : ['baseline gate: the baseline of commit 890cbeeab0970af1b5584dbd3432f94917726c43', 'baseline gate: HEAD 890cbeeab0970af1b5584dbd3432f94
+CHECK PASS F-M3-2 red, the bug itself: before R101 the gate passes (exit 0) with the committed run's ktrace/C6.kev changed
+r101 red/green: 16 CHECK PASS, 0 CHECK FAIL

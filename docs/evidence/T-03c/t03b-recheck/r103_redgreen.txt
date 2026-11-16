@@ -1,0 +1,38 @@
+259f100 = 259f1006cd2ac9b04fb0216a1bfdb0e57aeb0842
+c3222c3 = c3222c3e58de79375f1625d732807843ed6bc20e
+CHECK PASS fresh clone made
+CHECK PASS the clone is at c3222c3
+CHECK PASS target/tests/lab_test.c differs between 259f100 and c3222c3 (a file R103 changes)
+CHECK PASS target/include/lab_judge.h differs between 259f100 and c3222c3 (a file R103 changes)
+CHECK PASS target/controllers/boundary_probe.c differs between 259f100 and c3222c3 (a file R103 changes)
+CHECK PASS target/runner/runner.c differs between 259f100 and c3222c3 (a file R103 changes)
+CHECK PASS tests/host/lab_judge_host.c differs between 259f100 and c3222c3 (a file R103 changes)
+green: 96 tests run, 96 ok
+CHECK PASS green: every test of test_t03b_r103, test_lab_judge, test_ctrl, test_runner_source, test_mutants, test_lab_ktrace passes on c3222c3
+CHECK PASS green: every R103 test named here exists and ran (22)
+CHECK PASS red: the five code files taken from 259f100
+red: 96 tests run, 22 failed or errored
+CHECK PASS red: exactly the 22 R103 tests fail, no other (extra: []; missing: [])
+CHECK PASS red, TestRowI1R103.test_a_repeated_report_fails: FAIL for its reason ('PASS')
+CHECK PASS red, TestRowI1R103.test_each_action_needs_its_documented_errno: FAIL for its reason ('PASS')
+CHECK PASS red, TestRowI1R103.test_no_target_is_inconclusive: FAIL for its reason ('PASS')
+CHECK PASS red, TestRowI1R103.test_not_attempted_is_inconclusive: FAIL for its reason ('signal_simd_not_reported')
+CHECK PASS red, TestRowI1R103.test_the_report_line_parser_is_strict: FAIL for its reason ('ERR usage')
+CHECK PASS red, TestRowI1R103.test_the_section_text: FAIL for its reason ('ERR usage')
+CHECK PASS red, TestRowI1R103.test_the_stat_reports_are_required: FAIL for its reason ('PASS')
+CHECK PASS red, TestLabTestSource.test_each_condition_fails_once: FAIL for its reason ('rw->arg, 0);')
+CHECK PASS red, FC1TheProbeSectionIsTopLevel.test_a6_accepts_the_boundary_probe_section_where_lab_test_puts_it: FAIL for its reason ('BEGIN boundary_probe.I1 inside open section lab_test')
+CHECK PASS red, FC1TheProbeSectionIsTopLevel.test_lab_test_prints_no_section_marker_itself: FAIL for its reason ('=== CRASHLAB')
+CHECK PASS red, FC1TheProbeSectionIsTopLevel.test_the_section_file_cannot_be_missing_silently: ERROR for its reason ('write_probe_section')
+CHECK PASS red, FC2HashesOnEveryReturnAfterTheTrace.test_every_return_after_the_trace_loaded_notes_the_hashes: FAIL for its reason ('a return after the trace loaded without the hashes')
+CHECK PASS red, FC2HashesOnEveryReturnAfterTheTrace.test_the_hash_note_is_the_rows_form: ERROR for its reason ('note_hashes')
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_lab_test_asks_for_the_pid_in_row_i1_only: FAIL for its reason ('give_simd_pid')
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_no_proc_scan: FAIL for its reason ("'/proc' unexpectedly found")
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_row_i1_reads_every_report_line_with_the_judges_parser: FAIL for its reason ('probes[16]')
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_signal_simd_signals_the_pid_the_runner_gave_or_records_not_attempted: ERROR for its reason ('simd_pid_from_env')
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_the_report_has_the_two_line_forms_the_judge_reads: FAIL for its reason ('not_attempted')
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_the_runner_gives_the_pid_to_row_i1s_controller_only: FAIL for its reason ('--give-simd-pid')
+CHECK PASS red, FC3TheProbeGetsSimdsPid.test_write_trace_without_a_trace_is_not_attempted: FAIL for its reason ('not_attempted("write_trace");')
+CHECK PASS red, FC4TheStatProbe.test_the_judges_expected_errnos_are_isolation_mds: ERROR for its reason ('LJ_I1_WANT')
+CHECK PASS red, FC4TheStatProbe.test_the_probe_stats_both_devices: FAIL for its reason ('stat_log')
+r103 red/green: every CHECK passed
