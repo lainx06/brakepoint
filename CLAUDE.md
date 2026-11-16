@@ -10,8 +10,9 @@
   never write PROVEN or verified. Never write safe, secure, guaranteed, certified or real-time in code, output or
   docs (on an RTOS, be strictest about "real-time").
 - Timing results are "in emulation, under these assumptions", followed by the assumption list.
-- The checker judges the simulated robot's motion only, never the controller's own messages. Missing or incomplete
-  evidence is INCONCLUSIVE, never PASS. The checker contains no AI and no network calls.
+- The checker judges the simulated plant's own records only: the robot's motion, and (from checker-v2, R100) the
+  plant devices' records of which process was given or refused the motor; never the controller's own messages.
+  Missing or incomplete evidence is INCONCLUSIVE, never PASS. The checker contains no AI and no network calls.
 - Every claim in a report comes with the command that produced it and its output. Mark anything not run or not
   verified as UNVERIFIED. Say "none known in what has been tested", never "no bugs".
 - Never change an expected output to match an observed one without a stated reason.
