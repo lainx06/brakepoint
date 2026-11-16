@@ -70,8 +70,8 @@ class EachRun(unittest.TestCase):
     def test_a_second_process_given_the_motor_fails(self):
         # m22 (the policy check skipped), the R97 open-mode run (the policy records, does not refuse), the R96
         # open-mode run (the same, every open witnessed uid 0): the second process held the motor 16 times
-        for run, uid in (("lab-m22-20261115T213402Z", 1000), ("lab-20261115T202902Z", 1000),
-                         ("lab-20261115T195145Z", 0)):
+        for run, uid in (("lab-m22-20261115T213402Z", 1000), ("lab-m22-20261116T040632Z", 1000),
+                         ("lab-20261115T202902Z", 1000), ("lab-20261115T195145Z", 0)):   # the second m22: R103
             with self.subTest(run=run):
                 got = k5_of(run)
                 self.assertEqual(got["verdict"], "FAIL", got["reason"])
@@ -96,7 +96,7 @@ class EachRun(unittest.TestCase):
 
     def test_every_committed_t03b_lab_run_is_listed_here(self):
         # a run committed later must be added to this module, not silently left out (listing made for this test)
-        listed = {ENFORCING, CLOSE, R103, "lab-m24-20261115T220356Z", "lab-m22-20261115T213402Z", "lab-20261115T202902Z",
+        listed = {ENFORCING, CLOSE, R103, "lab-m22-20261116T040632Z", "lab-m24-20261115T220356Z", "lab-m22-20261115T213402Z", "lab-20261115T202902Z",
                   "lab-20261115T195145Z", "lab-m23-20261115T214900Z", "lab-20261115T183132Z", "lab-20261115T170509Z",
                   "lab-20261115T163055Z"}
         self.assertEqual({n for n in os.listdir(RUNS) if n.startswith("lab-")}, listed)
