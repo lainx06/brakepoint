@@ -791,12 +791,12 @@ class K5CheckerV3(Base):
             ei.read_row(cl.parse(mixed), man, "R1", self.thr, os.path.dirname(F4))
 
     def test_r118j_a_tick_outside_the_run(self):
-        got = rules.k5(self.row_of(edit=[("DENIED 41 device=motor", "DENIED 999 device=motor")]), VALUES)
+        got = rules.k5(self.row_of(edit=[("\nDENIED 41 ", "\nDENIED 999 ")]), VALUES)   # either DENIED form
         self.assert_inconclusive(got, "K5", "a DENIED line is at tick 999, outside the run's ticks 0 .. 400: the "
                                             "refusal record contradicts itself")
 
     def test_r118k_a_line_outside_its_tick(self):
-        got = rules.k5(self.row_of(edit=[("DENIED 41 device=motor", "DENIED 42 device=motor")]), VALUES)
+        got = rules.k5(self.row_of(edit=[("\nDENIED 41 ", "\nDENIED 42 ")]), VALUES)   # either DENIED form
         self.assert_inconclusive(got, "K5", "the DENIED line at tick 42 is placed in tick 41's block, not its own: the "
                                             "refusal record contradicts itself")
 

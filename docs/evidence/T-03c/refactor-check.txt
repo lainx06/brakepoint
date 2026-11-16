@@ -1,0 +1,12 @@
+OLD 7f0e136, NEW 8ea3992
+CHECK PASS OLD's common() has the two motor-witness loops (2 found)
+CHECK PASS lj_witness_check's loops are OLD's, token for token, after the renames
+CHECK PASS lj_witness_check holds nothing else: (void)enforcing; the loops; return 0;
+CHECK PASS NEW's common() ends: lj_witness_check, and on non-zero note_hashes(r, hex); return -1; else return 0
+CHECK PASS NEW's common() no longer walks t->evs itself
+CHECK PASS OLD's read_probes() has its reading loop
+CHECK PASS NEW's lj_probe_read has the reading loop
+CHECK PASS lj_probe_read's loop is OLD's read_probes loop, token for token (b renamed buf)
+CHECK PASS lj_probe_read holds nothing else: save, np, (void)cx, the loop, return np
+CHECK PASS NEW's read_probes() calls lj_probe_read(&cx, b, probes, max) and no longer loops itself
+refactor check: PASS
