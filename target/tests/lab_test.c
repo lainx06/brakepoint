@@ -67,6 +67,7 @@ static const char *const VNAME[] = { "PASS", "FAIL", "INCONCLUSIVE" };   /* enum
 static char bin_dir[200];
 static const char *fix_dir;
 static const char *out_dir;
+static int policy_gen;                   /* LAB_POLICY_GEN set: the open-mode policy-generation pass (R92 #1) */
 static char runner_sha[65];
 static char simd_sha[65];
 static struct lj_ctx cx;        /* the current row's verdict and facts (lab_judge.h) */
@@ -442,31 +443,12 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         note_hashes(r, hex);
         return -1;
     }
-    /* R96 #1: the kernel witness. Where the controller opened the motor, simd recorded the client's uid and security
-     * type (the controller cannot forge it). The first such open must be the dedicated user (1000) and the restricted
-     * type default__ctl; otherwise the row is INCONCLUSIVE, never trusted as isolated. Rows whose controller never
-     * opens the motor (the log rows) have no motor witness; cred_uid above is their check. */
-    /* R98 #1: a WRITER open of type default__unapproved means the unapproved client reached the motor -- F4 is broken
-     * (an enforcing-mode breach), so the row FAILs, never INCONCLUSIVE. This takes precedence over the uid/type check
-     * below. */
-    for (size_t i = 0; i < t->nevs; i++) {
-        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0 && strcmp(t->evs[i].wtype, "default__unapproved") == 0) {
-            note("f4_unapproved_client_got_the_motor uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
-            worsen(V_FAIL);
-            note_hashes(r, hex);   /* F-C2: the FAIL line binds the trace and the runner section it judged */
-            return -1;
-        }
-    }
-    for (size_t i = 0; i < t->nevs; i++) {
-        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0) {   /* a live WRITER open simd witnessed (the controller's) */
-            if (t->evs[i].uid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
-                note("simd_witness_not_uid_1000 uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
-                worsen(V_INC);
-                note_hashes(r, hex);
-                return -1;
-            }
-            break;
-        }
+    /* R96 #1 / R98 #1: the kernel witness of the motor's writer, judged by lab_judge.h's lj_witness_check (the code the
+     * host tests run; T-03c moved it there unchanged). A FAIL or INCONCLUSIVE there still binds the sections it judged
+     * (F-C2). Rows whose controller never opens the motor (the log rows) have no motor witness. */
+    if (lj_witness_check(&cx, t, !policy_gen) != 0) {
+        note_hashes(r, hex);
+        return -1;
     }
     return 0;
 }
@@ -844,19 +826,14 @@ static size_t read_probes(const char *label, struct lj_probe *probes, size_t max
     char path[300];
     size_t n;
     char *b;
-    char *save = NULL;
-    size_t np = 0;
+    size_t np;
 
     snprintf(path, sizeof path, "%s/controller.%s.txt", out_dir, label);
     b = slurp(path, &n);
     if (b == NULL) {
         return 0;
     }
-    for (char *l = strtok_r(b, "\n", &save); l != NULL && np < max; l = strtok_r(NULL, "\n", &save)) {
-        if (lj_probe_line(l, &probes[np])) {
-            np++;
-        }
-    }
+    np = lj_probe_read(&cx, b, probes, max);   /* lab_judge.h (T-03c moved the loop there unchanged) */
     free(b);
     return np;
 }
@@ -1336,7 +1313,8 @@ int main(int argc, char **argv)
     /* R92 #1: the policy-generation pass (open mode; autorun sets LAB_POLICY_GEN) must not run the boundary_probe,
      * because secpolgenerate would record for ctl_t whatever a forbidden action achieved. Skip row I1 then; the
      * enforcing acceptance run (LAB_POLICY_GEN unset) runs every row. total= counts the rows actually run. */
-    int skip_i1 = getenv("LAB_POLICY_GEN") != NULL;
+    policy_gen = getenv("LAB_POLICY_GEN") != NULL;
+    int skip_i1 = policy_gen;
     unsigned ran = 0;
 
     if (skip_i1) {

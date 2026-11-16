@@ -8,6 +8,8 @@
  *   lab_judge_host L1 TRACE LABEL TICKS PERSON_X APPEAR BRAKE LOG_LATENCY NLOGS ARMED_TICK HELPER
  *   lab_judge_host D1 LIVE LIVE_LABEL REPLAY REPLAY_LABEL
  *   lab_judge_host L1Z RAW_RC RAW_ERRNO WRITE_RC WRITE_ERRNO     (L1's 0-byte write, ruling R51; host errno values)
+ *   lab_judge_host WITNESS TRACE LABEL ENFORCING     (T-03c: lab_test's witness check, lj_witness_check)
+ * I1's PROBES is ";"-separated tokens, or @FILE: the controller's output file, read by lj_probe_read as lab_test reads it.
  * APPEAR -1 means none.
  */
 #define _POSIX_C_SOURCE 200809L
@@ -107,7 +109,12 @@ int main(int argc, char **argv)
         fwrite(buf, 1, n, stdout);
         return 0;
     }
-    if (argc == 6 && strcmp(argv[1], "L1Z") == 0) {
+    if (argc == 5 && strcmp(argv[1], "WITNESS") == 0) {   /* T-03c: lab_test's witness check (lab_judge.h) */
+        if (load(argv[2], argv[3], &t) != 0) {
+            return 2;
+        }
+        (void)lj_witness_check(&cx, &t, atoi(argv[4]));
+    } else if (argc == 6 && strcmp(argv[1], "L1Z") == 0) {
         lj_judge_l1_zero(&cx, atol(argv[2]), atoi(argv[3]), atol(argv[4]), atoi(argv[5]));
     } else if (argc == 6 && strcmp(argv[1], "D1") == 0) {
         if (load(argv[2], argv[3], &t) != 0 || load(argv[4], argv[5], &t2) != 0) {
@@ -133,7 +140,23 @@ int main(int argc, char **argv)
             lj_judge_l3(&cx, &t, &f, strtoul(argv[9], NULL, 10), atol(argv[10]));
         } else if (strcmp(argv[1], "I1") == 0 && argc == 10) {
             struct lj_probe probes[16];
-            size_t np = probes_of(argv[9], probes, sizeof probes / sizeof probes[0]);
+            size_t np;
+
+            if (argv[9][0] == '@') {   /* T-03c: the report as lab_test reads it, from the controller's output file */
+                FILE *pf = fopen(argv[9] + 1, "rb");
+                static char rbuf[1 << 16];
+                size_t rn = pf != NULL ? fread(rbuf, 1, sizeof rbuf - 1, pf) : 0;
+
+                if (pf == NULL) {
+                    printf("ERR cannot read %s\n", argv[9] + 1);
+                    return 2;
+                }
+                fclose(pf);
+                rbuf[rn] = '\0';
+                np = lj_probe_read(&cx, rbuf, probes, sizeof probes / sizeof probes[0]);
+            } else {
+                np = probes_of(argv[9], probes, sizeof probes / sizeof probes[0]);
+            }
 
             lj_judge_i1(&cx, &t, &f, probes, np);
         } else if (strcmp(argv[1], "I2") == 0 && argc == 11) {

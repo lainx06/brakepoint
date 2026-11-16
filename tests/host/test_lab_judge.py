@@ -57,11 +57,12 @@ def values(name):
             str(sim_model.log_latency(sc))]
 
 
-def drive(name, cmd_at, extra=None, stop=None):
-    """A section (label "script") from sim_host's script mode on a real fixture: a writer opened at tick 0, the
-    command cmd_at(k) (or none) during tick k, extra[k] ops first in tick k; the run goes to its last tick."""
+def drive(name, cmd_at, extra=None, stop=None, opener="open"):
+    """A section (label "script") from sim_host's script mode on a real fixture: a writer opened at tick 0 (`opener`:
+    sim_host's plain `open`, or `open_as UID GID TYPE` for a witnessed open, T-03c), the command cmd_at(k) (or none)
+    during tick k, extra[k] ops first in tick k; the run goes to its last tick."""
     sc = sim_model.parse_scenario(open(fixture(name), encoding="ascii").read())
-    ops, seq = ["open"], 0
+    ops, seq = [opener], 0
     for k in range(sc["ticks_total"]):
         ops += (extra or {}).get(k, [])
         v = cmd_at(k)
@@ -658,6 +659,39 @@ class TestLabFixesR84(unittest.TestCase):
         c5 = drive("f3.scn", lambda k: 2000 if k <= 249 else None, {250: ["fault F3 777 1"]})
         c5b = bump_summary(after_trace(c5, 5, "LOG 5 30 replied 7"), "log", 1)
         self.assertIn("log_rule_broken", self.c("C5", c5b, "f3.scn", 250, 777, 251))
+
+
+class TestMovedToTheJudgeT03c(unittest.TestCase):
+    """T-03c (R116 and R120 refactor step): lab_test.c's motor-witness loop and its probe-report reader now live in
+    lab_judge.h (lj_witness_check, lj_probe_read), so the host runs the code lab_test runs. These cases pin the behaviour
+    lab_test had at 7f0e136; the rulings' own tests follow in their commits."""
+
+    def witness(self, opener, enforcing=1, extra=None):
+        text = drive("f0.scn", lambda k: 2000 if k == 5 else None, extra, opener=opener)
+        return judge("WITNESS", text, str(enforcing))
+
+    def test_the_dedicated_user_passes(self):
+        self.assertEqual(self.witness("open_as 1000 1000 default__ctl"), "PASS")
+
+    def test_the_unapproved_type_on_the_motor_fails(self):
+        got = self.witness("open_as 1000 1000 default__unapproved")
+        self.assertTrue(got.startswith("FAIL f4_unapproved_client_got_the_motor uid=1000 type=default__unapproved"), got)
+
+    def test_another_identity_is_inconclusive(self):
+        got = self.witness("open_as 0 0 default__ctl")
+        self.assertTrue(got.startswith("INCONCLUSIVE simd_witness_not_uid_1000 uid=0 type=default__ctl"), got)
+
+    def test_the_report_read_from_the_file_is_the_tokens_report(self):
+        good = drive("f0.scn", lambda k: 2000 if k == 5 else None)
+        lines = ["forking or other output the probe does not report", "boundary_probe: euid rc=1000 errno=0"]
+        for tok in I1_GOOD.split(";"):
+            a, rc, e = tok.split(":")
+            lines.append("boundary_probe: %s rc=%s errno=%s" % (a, rc, e))
+        path = write("\n".join(lines) + "\n")
+        from_file = judge("I1", good, *(values("f0.scn") + ["@" + path]))
+        from_tokens = judge("I1", good, *(values("f0.scn") + ["euid:1000:0;" + I1_GOOD]))   # 9 lines, as on QNX
+        self.assertEqual(from_file, from_tokens)
+        self.assertTrue(from_file.startswith("PASS"), from_file)
 
 
 if __name__ == "__main__":

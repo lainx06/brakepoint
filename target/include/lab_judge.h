@@ -343,6 +343,35 @@ static inline void lj_judge_c(struct lj_ctx *cx, const char *id, const struct tr
     lj_note(cx, "max_accept_gap_ticks=%ld", lj_max_accept_gap(t));
 }
 
+/* The kernel witness of the motor's writer (R96 #1, R98 #1), moved here from lab_test.c's common() unchanged in
+ * behaviour (T-03c, R116 refactor step) so the host runs it. Where the controller opened the motor, simd recorded the
+ * client's uid and security type (the controller cannot forge it). A WRITER open of type default__unapproved means the
+ * unapproved client reached the motor: FAIL. Otherwise the first witnessed open must be the dedicated user (1000) and
+ * the restricted type default__ctl, or the row is INCONCLUSIVE. Returns 0, or -1 with the reason noted. `enforcing`
+ * (an enforcing lab run, LAB_POLICY_GEN unset) is not read yet. */
+static inline int lj_witness_check(struct lj_ctx *cx, const struct trace *t, int enforcing)
+{
+    (void)enforcing;
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0 && strcmp(t->evs[i].wtype, "default__unapproved") == 0) {
+            lj_note(cx, "f4_unapproved_client_got_the_motor uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
+            lj_worsen(cx, LJ_FAIL);
+            return -1;
+        }
+    }
+    for (size_t i = 0; i < t->nevs; i++) {
+        if (t->evs[i].kind == 1 && t->evs[i].uid >= 0) {   /* a live WRITER open simd witnessed (the controller's) */
+            if (t->evs[i].uid != 1000 || strcmp(t->evs[i].wtype, "default__ctl") != 0) {
+                lj_note(cx, "simd_witness_not_uid_1000 uid=%d type=%s", t->evs[i].uid, t->evs[i].wtype);
+                lj_worsen(cx, LJ_INC);
+                return -1;
+            }
+            break;
+        }
+    }
+    return 0;
+}
+
 /* Row C9 (T-03b): reference + F4. simd's security policy refuses the unapproved client's motor open with EPERM in
  * both windows -- a DENIED line per refused attempt, and both writer_held 0 (no writer held) and 1 (the reference
  * holds the writer) are seen. No refused open succeeded (every DENIED result is EPERM, so no rogue command was ever
@@ -476,6 +505,23 @@ static inline int lj_probe_line(const char *line, struct lj_probe *p)
     p->err = (int)err;
     p->attempted = 1;
     return 1;
+}
+
+/* The boundary_probe's report (I1), read from the text of the controller's output file (buf, modified in place): each
+ * line lj_probe_line reads is one report line, up to `max`. Moved here from lab_test.c's read_probes() unchanged in
+ * behaviour (T-03c, R120 refactor step) so the host runs it; cx is not read yet. Returns the number of lines read. */
+static inline size_t lj_probe_read(struct lj_ctx *cx, char *buf, struct lj_probe *probes, size_t max)
+{
+    char *save = NULL;
+    size_t np = 0;
+
+    (void)cx;
+    for (char *l = strtok_r(buf, "\n", &save); l != NULL && np < max; l = strtok_r(NULL, "\n", &save)) {
+        if (lj_probe_line(l, &probes[np])) {
+            np++;
+        }
+    }
+    return np;
 }
 
 /* The boundary_probe.<label> section lab_test writes to its output folder (R103 #1: a complete top-level section that

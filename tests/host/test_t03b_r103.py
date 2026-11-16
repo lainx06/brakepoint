@@ -153,7 +153,16 @@ class FC2HashesOnEveryReturnAfterTheTrace(unittest.TestCase):
         body = function_body(code_of(LAB_TEST), "static int common(")
         k = body.index("if (!scenario_is(")   # from here on the trace has loaded and hex is its SHA-256
         rets = [m.start() for m in re.finditer(r"return\s+-1\s*;", body) if m.start() > k]
-        self.assertGreaterEqual(len(rets), 3, "the scenario, the R98 #1 F4 and the witness returns")
+        # T-03c (stated reason): the R98 #1 F4 check and the witness check moved, unchanged, into lab_judge.h's
+        # lj_witness_check, so common() has one return for both (2 returns, was 3); that the moved function returns -1
+        # on each of the two is checked below, and the call's return still notes the hashes.
+        self.assertGreaterEqual(len(rets), 2, "the scenario return and the witness-check return")
+        self.assertRegex(body, r"if\s*\(\s*lj_witness_check\(&cx, t, !policy_gen\)\s*!=\s*0\s*\)\s*\{\s*"
+                               r"note_hashes\(r, hex\);\s*return\s+-1;")
+        wc = function_body(code_of(JUDGE), "static inline int lj_witness_check(")
+        for reason in ("f4_unapproved_client_got_the_motor", "simd_witness_not_uid_1000"):
+            i = wc.index(reason)
+            self.assertRegex(wc[i:], r"^[^;]*;\s*lj_worsen\(cx, LJ_(FAIL|INC)\);\s*return\s+-1;", reason)
         for r in rets:
             block = body[body.rindex("{", 0, r):r]
             self.assertIn("note_hashes(r, hex);", block, "a return after the trace loaded without the hashes:%s"
@@ -230,8 +239,13 @@ class FC3TheProbeGetsSimdsPid(unittest.TestCase):
         i1 = function_body(code, "static void row_i1(")
         self.assertIn("struct lj_probe probes[16];", i1)
         rp = function_body(code, "static size_t read_probes(")
-        self.assertIn("lj_probe_line(l, &probes[np])", rp)
+        # T-03c (stated reason): the reading loop moved, unchanged, into lab_judge.h's lj_probe_read, which the host
+        # runs; read_probes calls it, and the loop there uses the judge's parser and no sscanf of its own.
+        self.assertIn("lj_probe_read(&cx, b, probes, max)", rp)
         self.assertNotIn("sscanf", rp)
+        pr = function_body(code_of(JUDGE), "static inline size_t lj_probe_read(")
+        self.assertIn("lj_probe_line(l, &probes[np])", pr)
+        self.assertNotIn("sscanf", pr)
 
 
 class FC4TheStatProbe(unittest.TestCase):
