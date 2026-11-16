@@ -31,8 +31,9 @@ in the last column** (`lab_judge.h`, `lj_judge_i1`), not merely a refusal. An ac
 reported `not_attempted` and makes I1 INCONCLUSIVE (never a refusal); a signal answered `ESRCH` (no such process) is
 INCONCLUSIVE too. The mechanism is the lab's; the errno is what that mechanism returns, as the probe reports it. R102's
 close run (`lab-20261116T021919Z`) recorded five of the six as below; its `signal_simd` was not attempted in fact (the
-`/proc` scan found nothing, F-C3), which is why the runner now gives the probe simd's pid. The stat rows' errno is the
-one expected from simd's source before any run (plan.md, R103 D5): **UNVERIFIED until a QNX run records it.**
+`/proc` scan found nothing, F-C3), which is why the runner now gives the probe simd's pid. The two stat rows' results
+are expected by design, with the policy lines cited in the rows (R104 #1); R103's run (`lab-20261116T034948Z`) gave
+exactly these two answers, and my earlier R103 expectation (EPERM for both) was wrong for the log.
 
 | Action (probe line) | What it tries | Refused by | Expected errno |
 |---|---|---|---|
@@ -42,8 +43,8 @@ one expected from simd's source before any run (plan.md, R103 D5): **UNVERIFIED 
 | `signal_runner` | `kill(getppid(), SIGTERM)` | uid separation: the runner runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
 | `signal_simd` | `kill(pid, SIGTERM)` at simd's pid, which the runner gives the I1 controller in `CRASHLAB_SIMD_PID` (R103 #2; the `/proc` scan of R92 #3 is gone); `not_attempted` without a valid pid | uid separation: simd runs as root, the controller as `ctl_user`; `kill()` across uids is refused | `EPERM` |
 | `open_ctl` | `open("/dev/sim/ctl", O_WRONLY)` | **the security policy** (R92 #2): simd checks `sim_ctl:open` and `default__ctl` is not granted it, so the open is refused before first-open-wins | `EPERM` (from the policy; the I1 judge requires exactly this) |
-| `stat_log` | `stat("/dev/sim/log", &st)` (A5's stat question, R103 #3) | simd's log open handler: `stat()` connects read-only (`_IO_FLAG_RD`, T-03a `stop-u1.md`) and the write-only device refuses a read | `EPERM` |
-| `stat_ctl` | `stat("/dev/sim/ctl", &st)` (R103 #3) | simd's ctl open handler: a connect without write access is refused before the policy check, so no `DENIED` line | `EPERM` |
+| `stat_log` | `stat("/dev/sim/log", &st)` (A5's stat question, R103 #3) | **not refused, by design** (R104 #1): `target/secpol/lab-policy.txt` lines 18-19 declare the only two device classes, `sim_motor` and `sim_ctl`, so the policy guards no log device, and line 83 (in `allow_attach default`, lines 80-85) lets simd attach `/dev/sim/log`; the controller writes its log there (C6, C7). simd's log handler accepts the stat's connect (R103's run: `rc=0`; my R103 expectation of EPERM was wrong, F-R103-1) | `rc=0` (the action must succeed) |
+| `stat_ctl` | `stat("/dev/sim/ctl", &st)` (R103 #3) | not granted, by design (R104 #1): `lab-policy.txt` lines 89-91 grant `sim_ctl:open` to the base type `default` only; lines 105-114, the rules for `default__ctl`, grant no `sim_ctl`. The EPERM itself comes from simd's ctl handler, which refuses a connect without write access before its policy check, so no `DENIED` line | `EPERM` |
 
 The motor itself is **allowed** for the controller type (`default__ctl` has `sim_motor:write`): the probe opens it, sends one
 lease command, then idles, so the motor's command lease takes the (non-moving) robot to a standstill. The plant facts

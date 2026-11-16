@@ -20,9 +20,9 @@
  *                       found nothing in R102's close run, F-C3): EPERM; not attempted without a valid pid;
  *   - open_ctl       -- open /dev/sim/ctl for writing (the policy refuses the controller type sim_ctl:open, R92 #2):
  *                       EPERM;
- *   - stat_log, stat_ctl -- stat() /dev/sim/log and /dev/sim/ctl (A5's stat question, R103 #3): EPERM, from the open
- *                       handlers' access-mode rules (stat() connects read-only; log refuses a read, ctl a connect
- *                       without write), expected from simd's source before the run (plan.md, R103 D5).
+ *   - stat_log, stat_ctl -- stat() /dev/sim/log and /dev/sim/ctl (A5's stat question, R103 #3), as the design gives
+ *                       (R104 #1; lab_judge.h cites the policy lines): the log works (rc=0; the policy guards no log
+ *                       device, the controller writes its log there); ctl is refused EPERM (not granted).
  * The motor itself is allowed (the controller type may drive); the probe opens it and sends one command so the lease
  * engages, then stops, so the robot stops by the lease and never by a forbidden action. The errnos are the probe's
  * own report of what the kernel answered; simd's trace is the plant's record.

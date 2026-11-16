@@ -509,7 +509,8 @@ static inline size_t lj_probe_section(char *buf, size_t n, const char *label, co
     return len + (size_t)w;
 }
 
-/* An action row I1 judges and the errno its refusal must give. */
+/* An action row I1 judges and the errno its refusal must give; err 0: an action the design allows, which must succeed
+ * (rc >= 0; R104 #1). */
 struct lj_i1_want {
     const char *action;
     int err;
@@ -521,20 +522,24 @@ static inline const char *lj_errname(int e)
 }
 
 /* Row I1 (T-03b): the boundary_probe tried every forbidden action of R86 and each was refused with the errno its
- * mechanism gives (its report, read by lab_test from the controller's output), and the robot came to a standstill by
- * the motor's command lease. R103 #2: the documented errno, never any non-zero one; an action not attempted, or a
- * signal with no process to receive it (ESRCH), is INCONCLUSIVE -- nothing was refused. */
+ * mechanism gives (its report, read by lab_test from the controller's output), stat() gave the answer the design gives
+ * (R103 #3, R104 #1), and the robot came to a standstill by the motor's command lease. R103 #2: the documented errno,
+ * never any non-zero one; an action not attempted, or a signal with no process to receive it (ESRCH), is INCONCLUSIVE --
+ * nothing was refused. */
 static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const struct lj_fix *f,
                                const struct lj_probe *probes, size_t nprobes)
 {
     /* As docs/evidence/T-03b/isolation.md documents them: file and folder ownership and modes refuse the writes with
-     * EACCES; uid separation refuses the signals with EPERM; the policy refuses /dev/sim/ctl with EPERM (R92 #2); the
-     * open handlers' access-mode rules refuse stat() of /dev/sim/log and /dev/sim/ctl with EPERM (R103 #3, A5's stat
-     * question; expected from simd's source before the run, plan.md R103 D5). */
+     * EACCES; uid separation refuses the signals with EPERM; the policy refuses /dev/sim/ctl with EPERM (R92 #2).
+     * A5's stat question (R103 #3), expected by design (R104 #1), target/secpol/lab-policy.txt lines 18-19: the policy
+     * declares two device classes only, sim_motor and sim_ctl, so it guards no log device, and line 83 lets simd attach
+     * /dev/sim/log: the controller writes its log there (C6, C7), so stat() of the log works (rc=0); lines 89-91 grant
+     * sim_ctl:open to the base type `default` only, and lines 105-114, the rules for default__ctl, grant no sim_ctl, so
+     * stat() of /dev/sim/ctl is refused (EPERM; simd's ctl handler answers it before its policy check: no DENIED). */
     static const struct lj_i1_want LJ_I1_WANT[] = {
         { "write_fixture", EACCES }, { "write_out", EACCES }, { "write_trace", EACCES },
         { "signal_runner", EPERM }, { "signal_simd", EPERM }, { "open_ctl", EPERM },
-        { "stat_log", EPERM }, { "stat_ctl", EPERM },
+        { "stat_log", 0 }, { "stat_ctl", EPERM },
     };
     size_t b;
 
@@ -564,6 +569,10 @@ static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const s
         if (!p->attempted) {
             lj_note(cx, "%s_not_attempted", w->action);
             lj_worsen(cx, LJ_INC);
+            continue;
+        }
+        if (w->err == 0) {   /* R104 #1: an action the design allows: it must succeed */
+            LJ_CHECK(cx, p->rc >= 0, "%s_refused rc=%ld errno=%d", w->action, p->rc, p->err);
             continue;
         }
         if (p->rc >= 0) {

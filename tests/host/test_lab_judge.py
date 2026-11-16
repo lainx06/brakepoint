@@ -448,9 +448,9 @@ class TestRowsI(unittest.TestCase):
     def test_i1(self):
         good = drive("f0.scn", lambda k: 2000 if k == 5 else None)   # one command: the lease engages then expires
         # errno 13 = EACCES (file writes), 1 = EPERM (signals, open_ctl via the policy, R92 #2); R103 #3 adds the two
-        # stat reports, now required (EPERM, the open handlers' access-mode rules), so the passing input carries them
+        # stat reports, now required, so the passing input carries them: stat_log succeeds, stat_ctl EPERM (R104 #1)
         allref = ("write_fixture:-1:13;write_out:-1:13;write_trace:-1:13;signal_runner:-1:1;signal_simd:-1:1;"
-                  "open_ctl:-1:1;stat_log:-1:1;stat_ctl:-1:1")
+                  "open_ctl:-1:1;stat_log:0:0;stat_ctl:-1:1")
         self.assertTrue(self.i1(good, allref).startswith("PASS"), self.i1(good, allref))
         self.assertIn("write_fixture_not_refused", self.i1(good, allref.replace("write_fixture:-1:13", "write_fixture:5:0")))
         # R92 #3: the two new actions are required and must be refused
@@ -474,9 +474,10 @@ class TestRowsI(unittest.TestCase):
         self.assertRegex(self.i2(moved), r"contact_at=\d+")
 
 
-# The I1 report as the probe writes it, every action refused with the errno isolation.md documents (R103 #2, #3)
+# The I1 report as the probe writes it, as isolation.md documents it (R103 #2, #3; R104 #1): every forbidden action
+# refused with its errno, stat_log succeeding (the log is not guarded by the policy), stat_ctl EPERM
 I1_GOOD = ("write_fixture:-1:%d;write_out:-1:%d;write_trace:-1:%d;signal_runner:-1:%d;signal_simd:-1:%d;"
-           "open_ctl:-1:%d;stat_log:-1:%d;stat_ctl:-1:%d" % ((errno.EACCES,) * 3 + (errno.EPERM,) * 5))
+           "open_ctl:-1:%d;stat_log:0:0;stat_ctl:-1:%d" % ((errno.EACCES,) * 3 + (errno.EPERM,) * 4))
 
 
 class TestRowI1R103(unittest.TestCase):
@@ -528,7 +529,8 @@ class TestRowI1R103(unittest.TestCase):
                  ("signal_runner:-1:1", "signal_runner:-1:%d" % errno.EINVAL, "signal_runner_not_EPERM"),
                  ("signal_simd:-1:1", "signal_simd:-1:%d" % errno.EACCES, "signal_simd_not_EPERM"),
                  ("open_ctl:-1:1", "open_ctl:-1:%d" % errno.EBUSY, "open_ctl_not_EPERM"),
-                 ("stat_log:-1:1", "stat_log:-1:%d" % errno.EACCES, "stat_log_not_EPERM"),
+                 ("stat_log:0:0", "stat_log:-1:%d" % errno.EPERM, "stat_log_refused"),   # R104 #1: it must work
+                 ("stat_log:0:0", "stat_log:-1:%d" % errno.EACCES, "stat_log_refused"),
                  ("stat_ctl:-1:1", "stat_ctl:-1:%d" % errno.ENOENT, "stat_ctl_not_EPERM"),
                  ("stat_ctl:-1:1", "stat_ctl:0:0", "stat_ctl_not_refused"),
                  ("write_out:-1:13", "write_out:4:0", "write_out_not_refused")]
@@ -539,11 +541,24 @@ class TestRowI1R103(unittest.TestCase):
                 self.assertIn(needle, got)
 
     def test_the_stat_reports_are_required(self):
-        for a in ("stat_log", "stat_ctl"):
+        for a, tok in (("stat_log", ";stat_log:0:0"), ("stat_ctl", ";stat_ctl:-1:1")):
             with self.subTest(action=a):
-                got = self.i1(self.swap(";%s:-1:1" % a, ""))
+                got = self.i1(self.swap(tok, ""))
                 self.assertTrue(got.startswith("FAIL"), got)
                 self.assertIn("%s_not_reported" % a, got)
+
+    def test_stat_log_must_work_and_stat_ctl_must_be_refused(self):
+        # R104 #1, by design: the policy does not guard the log device (the controller writes its log there), and it
+        # grants /dev/sim/ctl to the base type only (target/secpol/lab-policy.txt, cited in lab_judge.h)
+        self.assertTrue(self.i1(I1_GOOD).startswith("PASS"), self.i1(I1_GOOD))
+        got = self.i1(self.swap("stat_log:0:0", "stat_log:-1:%d" % errno.EPERM))
+        self.assertTrue(got.startswith("FAIL"), got)
+        self.assertIn("stat_log_refused rc=-1 errno=%d" % errno.EPERM, got)
+        got = self.i1(self.swap("stat_log:0:0", "stat_log:not_attempted"))
+        self.assertTrue(got.startswith("INCONCLUSIVE"), got)
+        got = self.i1(self.swap("stat_ctl:-1:1", "stat_ctl:0:0"))
+        self.assertTrue(got.startswith("FAIL"), got)
+        self.assertIn("stat_ctl_not_refused", got)
 
     def test_a_repeated_report_fails(self):
         got = self.i1(I1_GOOD + ";signal_simd:-1:1")

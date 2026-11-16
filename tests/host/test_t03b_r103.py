@@ -246,15 +246,16 @@ class FC4TheStatProbe(unittest.TestCase):
         h = read(JUDGE)
         block = h[h.index("LJ_I1_WANT[] = {"):]
         block = block[:block.index("};")]
-        judge = dict(re.findall(r'\{\s*"(\w+)"\s*,\s*(E[A-Z]+)\s*\}', block))
+        # 0 in the judge's table: the action must succeed; isolation.md writes it `rc=0` (R104 #1: stat_log)
+        judge = dict(re.findall(r'\{\s*"(\w+)"\s*,\s*(E[A-Z]+|0)\s*\}', block))
         doc = {}
         for line in read(ISOLATION).splitlines():
-            m = re.match(r"^\| `(\w+)` \|.*\| `(E[A-Z]+)`[^|]*\|$", line)
+            m = re.match(r"^\| `(\w+)` \|.*\| `(E[A-Z]+|rc=0)`[^|]*\|$", line)
             if m and m.group(1) in ACTIONS:
-                doc[m.group(1)] = m.group(2)
+                doc[m.group(1)] = "0" if m.group(2) == "rc=0" else m.group(2)
         self.assertEqual(sorted(judge), sorted(ACTIONS))
         self.assertEqual(judge, doc)
-        self.assertEqual((judge["stat_log"], judge["stat_ctl"], judge["signal_simd"]), ("EPERM", "EPERM", "EPERM"))
+        self.assertEqual((judge["stat_log"], judge["stat_ctl"], judge["signal_simd"]), ("0", "EPERM", "EPERM"))
 
 
 if __name__ == "__main__":
