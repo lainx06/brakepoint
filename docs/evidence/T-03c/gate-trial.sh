@@ -1,0 +1,71 @@
+#!/bin/bash
+# T-03c close (plan section 8; R129): the rehearsal of owner-baseline.md's steps 1-3 in a throwaway clone. Runs in a
+# plain shell from the repository root; writes only inside a folder from mktemp -d, deleted at the end. Nothing is
+# committed in this repository, tests/baseline/ is not touched, no tag is made (step 4 is not rehearsed).
+#   docs/evidence/T-03c/gate-trial.sh COMMIT      (COMMIT: the commit that holds owner-baseline.md and the proposal)
+# 1. A clone at COMMIT. Before step 2, the gate of the owner's T-03b baseline 4552fdc on it: expected to fail (T-03c
+#    changed files that baseline guards).
+# 2. owner-baseline.md's code blocks 1-3, extracted from the clone's copy and run there as written (the scratch
+#    commit of step 2 is made with a scratch identity set in the clone only), then the expected lines checked.
+set -u
+C=${1:?usage: gate-trial.sh COMMIT}
+REPO=$(pwd -P)
+D=$(mktemp -d) || exit 2
+trap 'rm -rf -- "${D:?}"' EXIT
+U=$(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/-u \1/p' | tr '\n' ' ')
+G() { env $U git "$@"; }
+fail=0
+check() {   # check WHAT CONDITION-RESULT(0 = held)
+  if [ "$2" = 0 ]; then echo "CHECK PASS $1"; else echo "CHECK FAIL $1"; fail=1; fi
+}
+P=docs/evidence/T-03c/proposed-baseline.json
+DOC=docs/evidence/T-03c/owner-baseline.md
+echo "COMMIT $(G -C "$REPO" rev-parse "$C")"
+G clone -q --no-hardlinks "$REPO" "$D/c" && G -C "$D/c" checkout -q "$C" || exit 2
+G -C "$D/c" config user.name scratch && G -C "$D/c" config user.email scratch@invalid || exit 2
+for f in "$P" "$DOC" tests/baseline/verdicts.json; do
+  [ -s "$D/c/$f" ]; check "input $f exists and is not empty ($(wc -c < "$D/c/$f") bytes)" $?
+done
+[ "$(wc -c < "$D/c/$P")" = 18620 ]; check "the proposal is 18620 bytes, as owner-baseline.md says" $?
+[ "$(sha256sum < "$D/c/$P" | cut -d' ' -f1)" = 391e78818d787b62e392bf8440e4903dd974a62c7b6d8fdb12227f3678f85895 ]
+check "the proposal's SHA-256 is the one owner-baseline.md states" $?
+[ -z "$(G -C "$D/c" status --porcelain)" ]; check "the clone's tree is clean" $?
+
+echo "== before step 2: the gate of the owner's T-03b baseline 4552fdc, at COMMIT"
+G -C "$D/c" show 4552fdc:host/baseline_gate.py > "$D/gate-4552fdc.py"
+env $U python3 -I "$D/gate-4552fdc.py" --repo "$D/c" --baseline-commit 4552fdc > "$D/old.txt" 2>&1
+rc=$?; sed -e "s#$D#<tmp>#g" "$D/old.txt" | grep -E 'baseline gate: (PASS|FAIL|DIFFERS)|GATE|changed' | head -20
+echo "exit=$rc"
+[ "$rc" != 0 ]; check "the T-03b baseline's gate does not pass at COMMIT (exit $rc)" $?
+
+echo "== owner-baseline.md, code blocks 1-3, run as written"
+awk '/^ *```/{n++; next} n % 2 == 1 {sub(/^   /, ""); print > (dir "/block" (n + 1) / 2 ".sh")}' dir="$D" "$D/c/$DOC"
+nb=$(ls "$D"/block*.sh 2>/dev/null | wc -l)
+[ "$nb" = 4 ]; check "owner-baseline.md has 4 code blocks (steps 1-4; step 4, the tag, is not run)" $?
+cat "$D/block1.sh" "$D/block2.sh" "$D/block3.sh" > "$D/steps.sh"
+echo "-- the commands run:"
+cat "$D/steps.sh"
+echo "-- their output:"
+( cd "$D/c" && env $U bash "$D/steps.sh" ) > "$D/out.txt" 2>&1
+rc=$?
+B=$(G -C "$D/c" rev-parse HEAD)
+sed -e "s#$D#<tmp>#g" -e "s#$B#<scratch baseline>#g" "$D/out.txt"
+echo "(the steps' shell exited $rc)"
+grep -qx SAME "$D/out.txt"; check "step 1 prints SAME" $?
+cmp -s "$D/c/tests/baseline/verdicts.json" "$D/c/$P"; check "step 2: the clone's tests/baseline/verdicts.json is the proposal" $?
+[ "$(G -C "$D/c" log -1 --format=%s)" = "owner: T-03c checker-v3 verdict baseline (R128, R129, R131)" ]
+check "step 2's commit is the clone's HEAD" $?
+grep -qx 'exit=0' "$D/out.txt"; check "step 3: the gate exits 0" $?
+T05=8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json
+for want in "previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal" \
+            "previous $T05: 8 of 8 cells equal" \
+            "previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal"; do
+  grep -qF "$want" "$D/out.txt"; check "step 3 prints: $want" $?
+done
+[ "$(grep -E '^baseline gate: (PASS|FAIL)' "$D/out.txt" | tail -1)" = \
+  "baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)" ]
+check "step 3's last verdict line is the gate's PASS" $?
+! grep -q '^GATE FAIL' "$D/out.txt"
+check "step 3: no GATE FAIL line (no finding, the run folders of the three records among them, R122)" $?
+echo "T-03c owner-baseline rehearsal: $([ "$fail" = 0 ] && echo 'every CHECK passed' || echo 'a CHECK failed')"
+exit "$fail"
