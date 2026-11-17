@@ -1,0 +1,3 @@
+make: make lab MUTANT=m24
+qemu-run: host/qemu-run.sh --mode headless --accel tcg --runs-dir docs/evidence/T-03c/runs --suite lab-m24 --timeout 1200
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=build/run/lab-m24-20261116T234710Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel build/run/lab-m24-20261116T234710Z/image/output/ifs.bin -nic none -no-reboot -pidfile build/run/lab-m24-20261116T234710Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:build/run/lab-m24-20261116T234710Z/serial.log -monitor unix:build/run/lab-m24-20261116T234710Z/mon.sock\,server\,nowait
