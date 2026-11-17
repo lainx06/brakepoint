@@ -7,7 +7,8 @@ agent's scratch folder into (owner-agent-steps.md says how).
 FOLDER must hold `output/` (the agent's scratch folder, copied whole). This writes into FOLDER:
   - handback.sha256: every file of output/, `<sha256>  <size>  <path>` (the listing the builder's agent-output check
     compares the committed files with); a link or another kind of file in output/ refuses;
-  - transcript.redacted.<ext>: FILE with each TEXT replaced by LABEL (longest TEXT first), e.g.
+  - transcript.redacted.<ext>: FILE with each TEXT replaced by LABEL (longest TEXT first; whole words and whole
+    paths only: no letter, digit, `_`, `.` or `-` may touch it on either side, so a login inside "plain" stays), e.g.
     `--redact '~agent=<the agent user's home folder>' --redact '<agent>=<the agent user's name>'`: committed files hold no absolute
     path or account name (CLAUDE.md "Git"); the agent's own files are never redacted;
   - transcript.sha256: the SHA-256 and size of the original transcript and of the redacted copy, and each rule's
@@ -62,8 +63,11 @@ def main(argv):
     text = raw.decode("utf-8", "replace")
     counts = []
     for label, find in sorted(rules, key=lambda r: -len(r[1])):
-        counts.append((label, text.count(find)))
-        text = text.replace(find, label)
+        # whole words and whole paths only (ai-patch-1: the owner's login is the tail of "plain", and a substring
+        # replace turned every plain.c into p<owner>.c): no name character may touch the text on either side
+        pat = re.compile(r"(?<![A-Za-z0-9_.-])" + re.escape(find) + r"(?![A-Za-z0-9_-])")
+        text, n = pat.subn(lambda m: label, text)
+        counts.append((label, n))
     ext = os.path.splitext(a.transcript)[1] or ".txt"
     red = text.encode("utf-8")
     with open(os.path.join(a.folder, "transcript.redacted" + ext), "wb") as f:

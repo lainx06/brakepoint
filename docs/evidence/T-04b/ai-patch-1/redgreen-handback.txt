@@ -1,0 +1,10 @@
+# The hand-back redaction fix, red then green (builder-made). Red: the tools' tests in a scratch copy of tools/ with agent_handback.py from 80ea206 (the tool the owner ran); only the Handback class is relevant there (the package and prompt tests need the repository around the folder).
+$ python3 -I -m unittest discover -s <scratch>/tools -p test_tools.py -k Handback   (old agent_handback.py)
+FAIL: test_a_name_is_replaced_as_a_whole_word_only (test_tools.Handback.test_a_name_is_replaced_as_a_whole_word_only)
+AssertionError: '"cmd": "gcc console.c", "who": "<owner>"' not found in '{"cmd": "gcc cons<owner>.c", "who": "<owner>", "p": "~agent/x", "q": "~agent2/y"}\n'
+Ran 4 tests in 0.114s
+FAILED (failures=1)
+
+$ python3 -I -m unittest discover -s docs/evidence/T-04b/tools -p test_tools.py -k Handback   (the fixed tool)
+Ran 4 tests in 0.111s
+OK

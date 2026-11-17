@@ -306,6 +306,25 @@ class Handback(Scratch):
         self.assertNotIn(HOME_PATH, rec)
         self.assertRegex(out, r"hand-back: 2 file\(s\); handback.sha256 sha256 [0-9a-f]{64}")
 
+    def test_a_name_is_replaced_as_a_whole_word_only(self):
+        """ai-patch-1: the owner's login was the tail of a word the transcript held often, and a substring rule
+        rewrote that word everywhere. A name rule replaces whole words, a path rule whole paths. (A made-up name
+        here, inside a made-up word: no committed file holds the real login.)"""
+        with open(self.tr, "w", encoding="utf-8") as f:
+            f.write('{"cmd": "gcc console.c", "who": "ole", "p": "%s/x", "q": "%s2/y"}\n' % (
+                HOME_PATH + "/agent", HOME_PATH + "/agent"))
+        rc, out = run("agent_handback.py", self.folder, "--transcript", self.tr, "--redact", "<owner>=ole",
+                      "--redact", "~agent=" + HOME_PATH + "/agent")
+        self.assertEqual(rc, 0, out)
+        with open(os.path.join(self.folder, "transcript.redacted.jsonl"), encoding="utf-8") as f:
+            red = f.read()
+        self.assertIn('"cmd": "gcc console.c", "who": "<owner>"', red)
+        self.assertIn('"p": "~agent/x"', red)
+        self.assertIn('"q": "%s2/y"' % (HOME_PATH + "/agent"), red)   # another path that only starts the same
+        with open(os.path.join(self.folder, "transcript.sha256"), encoding="utf-8") as f:
+            rec = f.read()
+        self.assertIn("rule <owner> applied 1 time(s)", rec)
+
     def test_a_home_path_left_is_warned(self):
         rc, out = run("agent_handback.py", self.folder, "--transcript", self.tr, "--redact", "<agent>=crashagent")
         self.assertEqual(rc, 0, out)
