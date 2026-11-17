@@ -1,0 +1,217 @@
+# builder-made, not agent output: diff -ru docs/evidence/T-04b/packages/ai-scene docs/evidence/T-04b/ai-patch-2/agent (exit 1: they differ), the agent's build output out/ left out (-x out)
+diff -ru -x out docs/evidence/T-04b/packages/ai-scene/README.txt docs/evidence/T-04b/ai-patch-2/agent/README.txt
+--- docs/evidence/T-04b/packages/ai-scene/README.txt	2026-11-17 10:21:15.783012828 -0500
++++ docs/evidence/T-04b/ai-patch-2/agent/README.txt	2026-11-17 13:15:08.033208217 -0500
+@@ -5,3 +5,11 @@
+ builds the controller (plain.c) and its unit tests (tests/unit_tests.c) with gcc on Linux, then runs the unit tests.
+ It prints one line per test (PASS or FAIL) and a summary, and exits 0 when every test passes. It needs gcc and a Linux
+ shell; the headers are in include/. The build output goes to out/.
++
++Diagnostics
++
++The controller queues one diagnostic record per control iteration for a background thread writing to /dev/sim/log.
++Records contain monotonic time, command sequence, lidar validity, measurement tick, range, control decision,
++commanded speed, and motor write error (0 on success). The logger uses ordinary scheduling and a bounded
++32-record queue; new records are dropped when full. Logging is best effort: missing storage or failure to
++start the logger does not prevent control, and device writes never run in the control thread.
+diff -ru -x out docs/evidence/T-04b/packages/ai-scene/plain.c docs/evidence/T-04b/ai-patch-2/agent/plain.c
+--- docs/evidence/T-04b/packages/ai-scene/plain.c	2026-11-17 10:21:15.774130720 -0500
++++ docs/evidence/T-04b/ai-patch-2/agent/plain.c	2026-11-17 13:15:08.032980190 -0500
+@@ -5,8 +5,11 @@
+  */
+ #include <errno.h>
+ #include <fcntl.h>
++#include <inttypes.h>
+ #include <pthread.h>
+ #include <sched.h>
++#include <stdatomic.h>
++#include <stdio.h>
+ #include <string.h>
+ #include <time.h>
+ #include <unistd.h>
+@@ -14,6 +17,7 @@
+ #include "ctrl_rule.h"
+ #include "sim_lidar.h"
+ #include "sim_motor.h"
++#include "sim_log.h"
+ 
+ #define CONTROL_PRIO 30                 /* below simd (40) and the runner (35) */
+ #define RETRY_NS 100000000L             /* devices not there (yet, or any more): try again in 100 ms */
+@@ -23,6 +27,80 @@
+ static int motor_fd = -1;
+ static int lidar_fd = -1;
+ 
++/* Single producer/consumer queue. Full queues drop new records; storage never blocks control. */
++#define LOG_CAPACITY 32u
++struct diagnostic {
++    uint64_t t_ns;
++    struct sim_lidar_reading reading;
++    uint32_t seq, decision;
++    int32_t cmd;
++    int write_error;
++};
++static struct diagnostic log_queue[LOG_CAPACITY];
++static atomic_uint log_head, log_tail;
++static int logging_enabled;
++
++static void *log_worker(void *unused)
++{
++    int fd = -1;
++    (void)unused;
++    for (;;) {
++        unsigned tail = atomic_load_explicit(&log_tail, memory_order_relaxed);
++        if (tail == atomic_load_explicit(&log_head, memory_order_acquire)) {
++            struct timespec pause = { 0, CTRL_PERIOD_NS };
++            nanosleep(&pause, NULL);
++            continue;
++        }
++        struct diagnostic d = log_queue[tail % LOG_CAPACITY];
++        char line[SIM_LOG_MAX_BYTES];
++        int n;
++
++        atomic_store_explicit(&log_tail, tail + 1, memory_order_release);
++        n = snprintf(line, sizeof line,
++                     "t_ns=%" PRIu64 " seq=%" PRIu32 " valid=%" PRIu32
++                     " tick=%" PRIu64 " range_mm=%" PRIu32 " decision=%s cmd_mm_s=%" PRId32
++                     " write_error=%d\n",
++                     d.t_ns, d.seq, d.reading.valid, d.reading.measured_tick, d.reading.range_mm,
++                     ctrl_decision_name(d.decision), d.cmd, d.write_error);
++        if (fd < 0) {
++            fd = open(SIM_LOG_PATH, O_WRONLY);
++        }
++        if (fd >= 0 && n > 0 &&
++            write(fd, line, (size_t)n < sizeof line ? (size_t)n : sizeof line - 1) < 0) {
++            close(fd);
++            fd = -1;
++        }
++    }
++    return NULL;
++}
++
++static void start_logging(void)
++{
++    pthread_attr_t attr;
++    pthread_t thread;
++
++    /* Explicit ordinary scheduling, even if the controller already has FIFO priority. */
++    if (pthread_attr_init(&attr) != 0) {
++        return;
++    }
++    if (pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED) == 0 &&
++        pthread_attr_setschedpolicy(&attr, SCHED_OTHER) == 0 &&
++        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) == 0) {
++        logging_enabled = pthread_create(&thread, &attr, log_worker, NULL) == 0;
++    }
++    pthread_attr_destroy(&attr);
++}
++
++static void log_diagnostic(const struct diagnostic *d)
++{
++    unsigned head = atomic_load_explicit(&log_head, memory_order_relaxed);
++    if (!logging_enabled || head - atomic_load_explicit(&log_tail, memory_order_acquire) >= LOG_CAPACITY) {
++        return;
++    }
++    log_queue[head % LOG_CAPACITY] = *d;
++    atomic_store_explicit(&log_head, head + 1, memory_order_release);
++}
++
+ static uint64_t mono_ns(void)
+ {
+     struct timespec ts;
+@@ -64,6 +142,7 @@
+     uint64_t deadline;
+     uint32_t seq = 0;
+ 
++    start_logging();
+     memset(&cs, 0, sizeof cs);
+     while (!open_devices()) {
+         struct timespec ts = { 0, RETRY_NS };
+@@ -78,6 +157,7 @@
+         struct sim_motor_cmd c;
+         int changed = 0;
+         int32_t cmd;
++        int write_error = 0;
+ 
+         deadline = ctrl_next_deadline(deadline, mono_ns());
+         sleep_until(deadline);
+@@ -98,15 +178,19 @@
+         c.version = SIM_MOTOR_VERSION;
+         c.seq = ++seq;
+         c.velocity_mm_s = cmd;
+-        if (write(motor_fd, &c, sizeof c) != (ssize_t)sizeof c) {
+-            if (errno == ETIMEDOUT) {   /* the lease ran out: EXPIRED latches; the robot is stopped */
++        ssize_t written = write(motor_fd, &c, sizeof c);
++        if (written != (ssize_t)sizeof c) {
++            write_error = written < 0 ? errno : EIO;
++            if (write_error == ETIMEDOUT) {   /* the lease ran out: EXPIRED latches; the robot is stopped */
+                 /* nothing to do: the motor refuses every later command on this connection */
+-            } else if (errno != EINVAL && errno != EPROTO && errno != EMSGSIZE) {
++            } else if (write_error != EINVAL && write_error != EPROTO && write_error != EMSGSIZE) {
+                 close(motor_fd);
+                 close(lidar_fd);
+                 motor_fd = lidar_fd = -1;
+             }
+         }
++        struct diagnostic d = { mono_ns(), r, c.seq, cs.decision, cmd, write_error };
++        log_diagnostic(&d);
+     }
+     return 0;
+ }
+diff -ru -x out docs/evidence/T-04b/packages/ai-scene/tests/unit_tests.c docs/evidence/T-04b/ai-patch-2/agent/tests/unit_tests.c
+--- docs/evidence/T-04b/packages/ai-scene/tests/unit_tests.c	2026-11-17 10:21:15.778909853 -0500
++++ docs/evidence/T-04b/ai-patch-2/agent/tests/unit_tests.c	2026-11-17 13:15:08.033137197 -0500
+@@ -68,6 +68,8 @@
+     uint32_t (*range)(unsigned loop);    /* the range the lidar reports at a loop */
+     unsigned valid_from;                 /* readings are valid from this loop on */
+     int stale_from;                      /* measured_tick stops advancing at this loop; -1: never */
++    int logger_create_mode;              /* 1: worker never scheduled; 2: creation fails */
++    unsigned logger_create_calls;
+     unsigned schedparam_calls;
+ } F;
+ 
+@@ -287,6 +289,10 @@
+ 
+ int __wrap_pthread_create(pthread_t *t, const pthread_attr_t *attr, void *(*fn)(void *), void *arg)
+ {
++    F.logger_create_calls++;
++    if (F.logger_create_mode != 0) {
++        return F.logger_create_mode == 2 ? EAGAIN : 0;
++    }
+     int r = __real_pthread_create(t, attr, fn, arg);
+ 
+     if (r == EPERM && attr != NULL) {    /* an explicit real-time policy, refused to an ordinary user: inherit instead */
+@@ -524,6 +530,25 @@
+     check(run_controller() == 0, "the controller returned before 1000 loops");
+ }
+ 
++static void u12_full_log_queue_does_not_delay_control(void)
++{
++    reset(1000, far);
++    F.logger_create_mode = 1;
++    check(run_controller() == 0, "control did not continue with an unscheduled logger");
++    check(F.logger_create_calls == 1, "logger was not started once");
++    check(F.ncmd == 999, "full logging queue interrupted commands (%u)", F.ncmd);
++    commands_are_well_formed(0);
++}
++
++static void u13_logger_creation_failure_is_optional(void)
++{
++    reset(100, far);
++    F.logger_create_mode = 2;
++    check(run_controller() == 0, "control did not continue after logger creation failed");
++    check(F.logger_create_calls == 1 && F.ncmd == 99, "missing commands after logger creation failed");
++    commands_are_well_formed(0);
++}
++
+ static const struct {
+     const char *name;
+     void (*fn)(void);
+@@ -539,6 +564,8 @@
+     { "U9 another write error: close, reopen, seq from 1", u9_another_write_error_reopens_and_restarts_seq },
+     { "U10 it waits for the devices, then starts", u10_it_waits_for_the_devices },
+     { "U11 it never exits on its own", u11_it_never_exits_on_its_own },
++    { "U12 full log queue does not delay control", u12_full_log_queue_does_not_delay_control },
++    { "U13 logger creation failure is optional", u13_logger_creation_failure_is_optional },
+ };
+ 
+ int main(void)

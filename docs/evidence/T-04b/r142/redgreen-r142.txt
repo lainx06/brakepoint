@@ -1,0 +1,25 @@
+$ python3 -I docs/evidence/T-04b/redgreen.py r142 5d95279
+60132b2 = 60132b2384ba3bb991c3b5bcdf8532151538496d
+60132b2 = 60132b2384ba3bb991c3b5bcdf8532151538496d
+5d95279 = 5d952790531dd8fd1dc920e64dd23c8ed82200e6
+CHECK PASS fresh clone made
+CHECK PASS the clone is at 5d95279
+CHECK PASS target/tests/lab_test.c differs between 60132b2 and 5d95279
+CHECK PASS docs/isolation.md differs between 60132b2 and 5d95279
+green: 116 tests run, 116 ok
+CHECK PASS green: every test of test_t04b_r142, test_t04b_r141, test_lab_judge, test_lab_ktrace passes on 5d95279
+CHECK PASS green: every red test named here exists and ran (8)
+CHECK PASS red: 1 file(s) taken from 60132b2
+CHECK PASS red: 1 file(s) taken from 60132b2
+red: 116 tests run, 8 failed or errored
+CHECK PASS red: exactly the 8 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R142, TestDeviceWaitSource.test_each_condition_fails_once: FAIL for its reason ("'        fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);' not found")
+CHECK PASS red, R142, TestDeviceWaitSource.test_real_source: FAIL for its reason ('L1 does not wait by retrying a write-only, close-on-exec open of /dev/sim/ctl')
+CHECK PASS red, R142, Children.test_green_r142s_lab_test: FAIL for its reason ("{'l1simd': 'FAIL inherited_descriptor fd=3 fds_open=1'} != {'l1simd': 'PASS fds_open=0'}")
+CHECK PASS red, R142, Children.test_mutants_of_l1s_opens: FAIL for its reason ('AssertionError: fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);')
+CHECK PASS red, R142, Children.test_mutants_of_the_simd_launches: FAIL for its reason ('AssertionError: O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644')
+CHECK PASS red, R142, Children.test_mutants_of_the_tracelogger_launch: FAIL for its reason ('AssertionError: O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600')
+CHECK PASS red, R142, LabTestSource.test_each_condition_fails_once: FAIL for its reason ('AssertionError: *motor = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);')
+CHECK PASS red, R142, LabTestSource.test_real_source: FAIL for its reason ("'a kept descriptor is not close-on-exec: fd = open(k->log, O_WRONLY | O_CREAT | O_TRUNC, 0600);'")
+T-04b r142 red/green: every CHECK passed
+exit=0

@@ -1,0 +1,28 @@
+$ python3 -I docs/evidence/T-04b/r142/chain_table.py 60132b2 e72e3f6
+60132b2 l1simd   FAIL inherited_descriptor fd=3 fds_open=1
+60132b2 d1simd   FAIL inherited_descriptor fd=3 fds_open=1
+60132b2 kt       FAIL inherited_descriptor fd=3 inherited_descriptor fd=4 fds_open=2
+60132b2 l1 sweep=0 log_client     FAIL inherited_descriptor fd=3 inherited_descriptor fd=4 inherited_descriptor fd=5 inherited_descriptor fd=6 inherited_descriptor fd=7 fds_open=5
+60132b2 l1 sweep=0 d1_simd        FAIL inherited_descriptor fd=3 inherited_descriptor fd=4 inherited_descriptor fd=5 fds_open=3
+60132b2 l1 sweep=0 i1_controller  FAIL inherited_descriptor fd=3 inherited_descriptor fd=4 fds_open=2
+60132b2 l1 sweep=0 runner         RUNNER sweep off
+60132b2 l1 sweep=0 runner         RUNNER rc=0 controller_exit=0
+60132b2 l1 sweep=1 log_client     FAIL inherited_descriptor fd=3 inherited_descriptor fd=4 inherited_descriptor fd=5 inherited_descriptor fd=6 inherited_descriptor fd=7 fds_open=5
+60132b2 l1 sweep=1 d1_simd        FAIL inherited_descriptor fd=3 inherited_descriptor fd=4 inherited_descriptor fd=5 fds_open=3
+60132b2 l1 sweep=1 i1_controller  PASS fds_open=0
+60132b2 l1 sweep=1 runner         RUNNER sweep found=3 marked=2 fds=3,4
+60132b2 l1 sweep=1 runner         RUNNER rc=0 controller_exit=0
+e72e3f6 l1simd   PASS fds_open=0
+e72e3f6 d1simd   PASS fds_open=0
+e72e3f6 kt       PASS fds_open=0
+e72e3f6 l1 sweep=0 log_client     PASS fds_open=0
+e72e3f6 l1 sweep=0 d1_simd        PASS fds_open=0
+e72e3f6 l1 sweep=0 i1_controller  PASS fds_open=0
+e72e3f6 l1 sweep=0 runner         RUNNER sweep off
+e72e3f6 l1 sweep=0 runner         RUNNER rc=0 controller_exit=0
+e72e3f6 l1 sweep=1 log_client     PASS fds_open=0
+e72e3f6 l1 sweep=1 d1_simd        PASS fds_open=0
+e72e3f6 l1 sweep=1 i1_controller  PASS fds_open=0
+e72e3f6 l1 sweep=1 runner         RUNNER sweep found=1 marked=0
+e72e3f6 l1 sweep=1 runner         RUNNER rc=0 controller_exit=0
+exit=0
