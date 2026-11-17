@@ -55,7 +55,8 @@
 - 2026-11-09: the lead reviews committed files only. Commit what you want reviewed, by explicit path.
 - 2026-11-09 (T-01 M1): check that an accelerator actually works (CPU flag, /proc/misc, or a QEMU probe), not only that its device file is readable.
 - 2026-11-09 (T-01 M1): hash every file an image refers to; a VMDK descriptor points at a separate data file.
-- 2026-11-10 (T-01 M2): a channel that another process must connect to cannot be _NTO_CHF_PRIVATE.- 2026-11-10 (T-01 M4): binaries built from a different path differ (debug info, build ID). To check a rebuild is unchanged, compare stripped code sections, not whole-file hashes.
+- 2026-11-10 (T-01 M2): a channel that another process must connect to cannot be _NTO_CHF_PRIVATE.
+- 2026-11-10 (T-01 M4): binaries built from a different path differ (debug info, build ID). To check a rebuild is unchanged, compare stripped code sections, not whole-file hashes.
 - 2026-11-10 (T-01 M5): every condition a check claims to test (in comments or docs) must be in its PASS expression; show that condition failing once.
 - 2026-11-10 (T-01 M5): in enforcing mode, secpol_get_type_name() returned NULL with a NULL handle; secpol_open(NULL, SECPOL_USE_AS_DEFAULT) first.
 - 2026-11-10 (T-01b): serial logs keep CRLF line ends; strip the trailing \r before matching lines.
@@ -67,3 +68,11 @@
 - Never edit a tracked file between a build and its run; run notes go under build/ (T-03a U1).
 - A reader's capacity limit is reported as such, never as malformed (T-03a F-1, F-2).
 - Owner-close scripts must run in a plain shell: no reliance on sandbox-only variables like TMPDIR (T-03a close).
+- A rule that compares two records says in the plan what happens after the run's last tick; both sides keep working there for a moment (T-05).
+- A tool that must end before its output is read is ended explicitly and judged by its exit status, never assumed to end by itself (T-05).
+- When a page cannot be seen on the build machine, turn the drawing into data (a display list) and test the data; the look stays UNVERIFIED until someone has seen it (T-05).
+- A red/green script runs its harness on the old code before it is trusted: an old page can fail for the harness's reasons (T-05).
+- Try an acceptance script once before committing it; its own faults look like findings (T-05).
+- The rule against editing tracked files while a build or QEMU run is in progress covers evidence scripts too; draft under build/ and apply after the run (T-03c run 1).
+- Run the suite, read its result, then commit in a separate step; never chain them in one command or write a test count before it is printed (T-03c).
+- A record of every open a device grants needs a value for each kind of open it can grant, including a connect with neither read nor write (a stat); test that case on the host before the run (T-03c).
