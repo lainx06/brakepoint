@@ -239,10 +239,10 @@ def matrix(run):
     return obj, "\n".join(md)
 
 
-def baseline(run, run_path, run_files, guarded):
+def baseline(run, run_path, run_files, guarded, card):
     """The proposed verdict baseline (ruling R55): one row per controller x scenario x rule, the recorded run's files
     and every file a verdict depends on, each with its SHA-256. The owner reviews it and commits it; the checker
-    never writes tests/baseline/."""
+    never writes tests/baseline/. `card` is the card id check.py read from locks/card (T-03c R132 #4)."""
     rows = []
     for entry in run["rows"]:
         ident = entry["identity"]
@@ -252,7 +252,7 @@ def baseline(run, run_path, run_files, guarded):
                          "scenario": ident["scenario"] if ident else None,
                          "fault": fault_word(ident) if ident else None,
                          "rule": r["rule"], "applies": r["applies"], "verdict": r["verdict"]})
-    return {"format": 1, "card": "T-03b", "run": {"path": run_path, "files": run_files},
+    return {"format": 1, "card": card, "run": {"path": run_path, "files": run_files},
             "rows_judged": [entry["row"] for entry in run["rows"]], "guarded": guarded, "rows": rows}
 
 

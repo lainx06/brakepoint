@@ -903,12 +903,57 @@ class RealTree(unittest.TestCase):
                            timeout=900, env=env)
         return p.returncode, [l for l in (p.stdout + p.stderr).split("\n") if l]
 
+    def put_card(self, content, link_to=None):
+        path = os.path.join(self.tree, "locks", "card")
+        if os.path.lexists(path):
+            os.remove(path)
+        if link_to is not None:
+            os.symlink(link_to, path)
+        elif content is not None:
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(content)
+
+    def keep_card(self):
+        with open(os.path.join(self.tree, "locks", "card"), encoding="utf-8", newline="") as f:
+            self.addCleanup(self.put_card, f.read())
+
+    def test_r132_the_card_is_the_trees_locks_card(self):
+        # T-03c R132 #4: a made-up card id in the scratch tree's locks/card, which no constant in the checker can match
+        self.keep_card()
+        for content, want in (("T-99z\n", "T-99z"), ("T-99z", "T-99z"), ("T-98\n", "T-98")):   # T-98: the T-02 form
+            with self.subTest(content=content):
+                self.put_card(content)
+                rc, text, err = self.baseline(*self.GUARD)
+                self.assertEqual((rc, err), (0, ""))
+                self.assertEqual(json.loads(text)["card"], want)
+
+    def test_r132_a_missing_or_malformed_card_lock_refuses(self):
+        # T-03c R132 #4: refused before any row is judged; exit 2, nothing on stdout, the reason names locks/card
+        self.keep_card()
+        other = os.path.join(self.root, "card-elsewhere")
+        with open(other, "w", encoding="ascii") as f:
+            f.write("T-03c\n")
+        # (T-03 is a well-formed id, as the Makefile's form takes cards like T-02: not among these)
+        cases = [(c, None) for c in ("", "\n", "T-3c\n", "T-003c\n", "t-03c\n", " T-03c\n", "T-03c \n", "T-03cc\n",
+                                     "T-03c\r\n", "T-03c\n\n", "T-03c\nT-04a\n", "T-0\u00b33c\n")]
+        cases += [(None, None), (None, other)]      # no locks/card; locks/card a link to a well-formed file
+        for content, link in cases:
+            with self.subTest(content=content, link=link):
+                self.put_card(content, link)
+                rc, text, err = self.baseline(*self.GUARD)
+                self.assertEqual((rc, text), (2, ""))
+                self.assertIn("the record's card comes from locks/card (R132 #4)", err)
+
     def test_the_proposed_baseline(self):
         self.assertEqual((self.rc, self.err), (0, ""))
         base = json.loads(self.text)
         rel = os.path.relpath(self.folder, self.tree).replace(os.sep, "/")
+        with open(os.path.join(self.tree, "locks", "card"), encoding="ascii") as f:
+            card = f.read().rstrip("\n")
+        # (T-03c R132 #4, the stated reason for the changed expectation: the card is the tree's locks/card, no longer
+        # checker-v2's constant "T-03b")
         self.assertEqual((base["format"], base["card"], base["run"]["path"], base["rows_judged"]),
-                         (1, "T-03b", "runs/" + cl.RUN, self.ROWS.split(",")))      # T-03b: checker-v2 made it
+                         (1, card, "runs/" + cl.RUN, self.ROWS.split(",")))
         self.assertEqual(rel, "runs/" + cl.RUN)
         self.assertEqual(base["run"]["files"], {n: cl.sha_bytes(t.encode("latin-1")) for n, t in self.files.items()})
         want = ["checker/check.py", "checker/evidence_in.py", "checker/report.py", "checker/rules.py",

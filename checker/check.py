@@ -11,7 +11,9 @@ the simulated robot's motion (K1-K4) and which process was given or refused the 
       program, of the rules document
       and of the fixtures the rows ran. Each --guard PATH (inside the repository) adds one more file to guard; the
       baseline gate says which ones it requires. It writes nothing: the owner reviews the output and commits
-      tests/baseline/verdicts.json. RUN_DIR must be inside the repository.
+      tests/baseline/verdicts.json. RUN_DIR must be inside the repository. The record's `card` is the card id in
+      locks/card (T-03c R132 #4; checker-v2 wrote the constant T-03b): a locks/card that is missing, a link, or not
+      one card id like T-03c (the Makefile's form) refuses the command (exit 2), and no record is printed.
 
 Verdicts are PASS, FAIL or INCONCLUSIVE; a rule that has nothing to judge is reported as "does not apply". Missing or
 incomplete evidence is INCONCLUSIVE, never PASS: the run gate, the row gate and each rule's inputs are checked first
@@ -124,6 +126,22 @@ def run_listing(run_dir):
     return sorted(out)
 
 
+CARD_RE = re.compile(r"T-[0-9]{2}[a-z]?\n?")   # locks/card's form, as the Makefile checks it (T-02 scope 9)
+
+
+def read_card():
+    """T-03c R132 #4: the baseline record's card, read from locks/card: (card, None), or (None, why it is refused)."""
+    path = os.path.join(REPO, "locks", "card")
+    if os.path.islink(path) or not os.path.isfile(path):
+        return None, "locks/card is missing or is not a regular file"
+    with open(path, "rb") as f:
+        raw = f.read(64)
+    text = raw.decode("ascii", "replace")
+    if not CARD_RE.fullmatch(text):
+        return None, "locks/card must hold one card id like T-03c, found %r" % text[:20]
+    return text.rstrip("\n"), None
+
+
 def parse_rows(text):
     labels = text.split(",")
     if not all(LABEL_RE.fullmatch(l) for l in labels) or len(set(labels)) != len(labels):
@@ -152,6 +170,9 @@ def main(argv):
         extra = [os.path.relpath(os.path.realpath(os.path.join(REPO, g)), REPO) for g in a.guard]
         if any(os.path.isabs(g) or e.split(os.sep)[0] == os.pardir for g, e in zip(a.guard, extra)):
             ap.error("--guard takes paths inside the repository, relative to its root")
+        card, why = read_card()   # T-03c R132 #4: before any row is judged, so a refusal prints no record
+        if card is None:
+            ap.error("the record's card comes from locks/card (R132 #4): %s" % why)
         run = judge_run(a.run_dir, a.rows)
         gate_program = os.path.relpath(evidence_in.RUN_GATE, REPO)
         guarded = {p.replace(os.sep, "/"): file_sha(p) for p in GUARDED_FILES + (gate_program,) + tuple(extra)}
@@ -160,7 +181,7 @@ def main(argv):
                 path = "target/tests/fixtures/" + entry["identity"]["scenario"]
                 guarded[path] = file_sha(path)
         run_files = {n: file_sha(os.path.join(inside, n)) for n in run_listing(a.run_dir)}
-        sys.stdout.write(report.dump(report.baseline(run, inside.replace(os.sep, "/"), run_files, guarded)))
+        sys.stdout.write(report.dump(report.baseline(run, inside.replace(os.sep, "/"), run_files, guarded, card)))
         return 3 if run["errors"] else 0
     run = judge_run(a.run_dir, a.rows)
     matrix_obj, matrix_md = report.matrix(run)

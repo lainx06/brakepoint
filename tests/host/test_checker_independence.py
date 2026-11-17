@@ -19,7 +19,7 @@ file by a name it builds at run time. So the checker is also run for real, in a 
 file it opens must be one of its declared inputs: the run folder's files, the fixtures, the thresholds file, the rules
 document, the checker's own modules and host/evidence.py (with their __pycache__ files), and the standard library's
 own files (its imports); it may write only the --out folder; in `baseline` mode it may also read the files it hashes
-(the run gate's program and each --guard path). An open of a file descriptor (subprocess wraps the run gate's output
+(the run gate's program and each --guard path) and locks/card, the record's card (T-03c R132 #4). An open of a file descriptor (subprocess wraps the run gate's output
 pipes so) names no file and is let through; a relative path is not. It must start exactly one process, the run gate.
 The hook sees only the checker's own process: the run gate is a separate program, guarded by its hash."""
 
@@ -321,6 +321,8 @@ class FilesRead(unittest.TestCase):
         for path in (os.path.join(CHECKER, "thresholds.json"), os.path.join(self.run_dir, "serial.log"),
                      os.path.join(REPO, "target", "tests", "fixtures", "f1.scn"), os.path.join(out, "matrix.json")):
             self.assertIn(os.path.realpath(path), seen)
+        # T-03c R132 #4: only `baseline` reads locks/card (a matrix has no card)
+        self.assertNotIn(os.path.realpath(os.path.join(REPO, "locks", "card")), seen)
 
     def test_baseline_opens_only_its_inputs(self):
         args = ["baseline", self.run_inside, "--rows", "C1,C2,C3,C4,C5,C6,C7,C8"]
@@ -328,7 +330,9 @@ class FilesRead(unittest.TestCase):
             args += ["--guard", g]
         code, events = self.audited(*args)
         self.assertIn(code, (0, None))
-        extra = [os.path.join(REPO, "host", "a6_check.py")] + [os.path.join(REPO, g) for g in GUARDS]
+        # (T-03c R132 #4, the stated reason for the added input: the record's card is read from locks/card)
+        extra = [os.path.join(REPO, "host", "a6_check.py")] + [os.path.join(REPO, g) for g in GUARDS] + \
+            [os.path.join(REPO, "locks", "card")]
         self.assertEqual(breaches(events, self.run_inside, declared(extra_reads=extra), self.gate_call(self.run_inside)),
                          [])
         seen = self.opened(events)
