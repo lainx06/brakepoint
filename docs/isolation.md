@@ -36,6 +36,15 @@ runner launches the controller under test with (`target/runner/runner.c`, `start
   The spawn's file actions give the controller `/dev/null` as stdin and its output file as stdout and stderr; row I1
   checks that nothing else is open ("The descriptors at the probe's start", below).
 
+  lab_test's other children get the same fix (T-04b, R142): simd in L1 and D1, log_client in L1, and tracelogger.
+  Every descriptor lab_test keeps from `open()` is close-on-exec, and each fork child that takes a file as its stdin,
+  stdout or stderr closes the original after a checked `dup2`. Before R142, `l1()` held `/dev/sim/ctl` and
+  `/dev/sim/motor` to lab_test's end. By the code, every later child of lab_test then inherited them: D1's simd, and
+  the runner of each row after L1 (L2, L3, I1, I2), which before R141 passed them on to the controller. On the target
+  they referred to L1's ended simd. Whether QNX copies such a descriptor at all is UNVERIFIED, since it copies each
+  one through its server. On the host, with Linux descriptors, they are copied
+  (`tests/host/test_t04b_r142.py`).
+
 The runner's SPAWN line prints the identity it set (`cred_uid`, `cred_gid`, `settypeid`): that is the runner's intent,
 never the proof. The evidence of who a client was is simd's record of the kernel's client information: the WRITER
 witness on a motor write open and, from T-03c (R115), a CLIENT line for every open of the motor, the lidar and the log
@@ -98,6 +107,9 @@ A clean report is `fd_scan rc=0 errno=0` and `fd_scan_check rc=3 errno=0`.
   - F-3 reproduced on the code before R141 (I1 FAIL on descriptor 3);
   - each layer of the fix closing it on its own;
   - a mutant that drops both of lab_test's layers making I1 FAIL whenever the runner's sweep is off.
+- **What was tested on the host for R142** (`tests/host/test_t04b_r142.py`): lab_test.c's own launch code for
+  each of its other children, cut from the file's text, with the child giving the probe's report. Before R142 each
+  child inherits what lab_test held at its fork; with R142 every report is clean, and so is I1's after L1.
 - **What stays UNVERIFIED until a lab run:** the QNX side of each scan.
 
 The motor itself is **allowed** for the controller type (`default__ctl` has `sim_motor:write`): the probe opens it,

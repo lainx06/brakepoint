@@ -75,6 +75,14 @@ def mutate(text, old, new):
     return text.replace(old, new)
 
 
+def mutate_rr(text, old, new):
+    """mutate() inside run_runner() only. T-04b R142 (the stated reason): the same open and child lines are now also in
+    L1's and D1's simd launches (tests/host/test_t04b_r142.py), so a mutant of run_runner names its function."""
+    i = text.index("static int run_runner(")
+    j = text.index("\n}\n", i) + 3
+    return text[:i] + mutate(text[i:j], old, new) + text[j:]
+
+
 _n = [0]
 
 
@@ -155,9 +163,9 @@ class Chain(unittest.TestCase):
     def test_mutants_of_lab_tests_two_layers(self):
         """R141 #2's mutant: dropping the O_CLOEXEC alone leaves the close after dup2, and dropping the close alone
         leaves the O_CLOEXEC; only dropping both brings F-3 back, and then only while the runner's sweep is off."""
-        no_cloexec = mutate(self.new, "O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644", "O_WRONLY | O_CREAT | O_TRUNC, 0644")
-        no_close = mutate(self.new, "        if (fd != STDOUT_FILENO) {\n            close(fd);\n        }\n", "")
-        neither = mutate(no_cloexec, "        if (fd != STDOUT_FILENO) {\n            close(fd);\n        }\n", "")
+        no_cloexec = mutate_rr(self.new, "O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644", "O_WRONLY | O_CREAT | O_TRUNC, 0644")
+        no_close = mutate_rr(self.new, "        if (fd != STDOUT_FILENO) {\n            close(fd);\n        }\n", "")
+        neither = mutate_rr(no_cloexec, "        if (fd != STDOUT_FILENO) {\n            close(fd);\n        }\n", "")
         for text, sweep, want in ((no_cloexec, False, "PASS fds_open=0"), (no_close, False, "PASS fds_open=0"),
                                   (neither, False, "FAIL inherited_descriptor fd=3 fds_open=1"),
                                   (neither, True, "PASS fds_open=0")):
@@ -376,7 +384,7 @@ class LabTestSource(unittest.TestCase):
                 ("        if (dup2(fd, STDOUT_FILENO) != STDOUT_FILENO) {\n            _exit(127);\n        }\n",
                  "        dup2(fd, STDOUT_FILENO);\n", "does not close")):
             with self.subTest(change=new[:40]):
-                got = lab_test_problems(mutate(self.raw, old, new))
+                got = lab_test_problems(mutate_rr(self.raw, old, new))
                 self.assertTrue(any(needle in x for x in got), got)
 
 

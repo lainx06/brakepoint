@@ -32,6 +32,10 @@
  * Every row also needs the controller's process group gone after the run, checked by lab_test itself (kill(-pgid, 0)
  * fails with ESRCH): a group left running is a FAIL (mutant m18), and lab_test then kills it so later rows run clean.
  *
+ * T-04b (R141 #1, R142; finding F-3): every descriptor lab_test keeps from open() is close-on-exec, and each fork
+ * child that takes a file as its stdin, stdout or stderr closes the original after a checked dup2. So each child
+ * (the runner, simd in L1 and D1, log_client in L1, tracelogger) starts with its stdin, stdout and stderr only.
+ *
  * This file reads simd only through the device contract and the trace format: it includes neither sim_core.h nor
  * sim_scenario.h (checked on the host), and reads each fixture with its own small reader.
  *
@@ -563,14 +567,23 @@ static void kt_begin(const char *row, struct kt *k)
     unlink(k->kev);
     unlink(k->log);
     k->t0 = k->t_started = k->t_stop = k->t_end = fc_now_ns();
-    fd = open(k->log, O_WRONLY | O_CREAT | O_TRUNC, 0600);
-    nul = open("/dev/null", O_RDONLY);
+    /* T-04b R142 (F-3's fix, R141 #1, for lab_test's other children): close-on-exec, and the child closes the
+     * originals after its dup2s, so tracelogger gets these two as its stdin, stdout and stderr only. */
+    fd = open(k->log, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    nul = open("/dev/null", O_RDONLY | O_CLOEXEC);
     if (fd >= 0 && nul >= 0) {
         k->pid = fork();
         if (k->pid == 0) {
-            dup2(nul, STDIN_FILENO);
-            dup2(fd, STDOUT_FILENO);
-            dup2(fd, STDERR_FILENO);
+            if (dup2(nul, STDIN_FILENO) != STDIN_FILENO || dup2(fd, STDOUT_FILENO) != STDOUT_FILENO ||
+                dup2(fd, STDERR_FILENO) != STDERR_FILENO) {
+                _exit(127);
+            }
+            if (nul > STDERR_FILENO) {
+                close(nul);
+            }
+            if (fd > STDERR_FILENO) {
+                close(fd);
+            }
             execl(KT_LOGGER, "tracelogger", KT_ARGS, "-A", attr, "-f", k->kev, (char *)NULL);
             _exit(127);
         }
@@ -593,7 +606,7 @@ static void kt_begin(const char *row, struct kt *k)
             k->f.died_early = 1;
             return;
         }
-        probe = open(k->kev, O_RDONLY);
+        probe = open(k->kev, O_RDONLY | O_CLOEXEC);
         if (probe >= 0) {
             close(probe);
             k->f.ready = 1;
@@ -1104,14 +1117,16 @@ static void wait_note(int failed, const char *path, const char *result, int err,
 /* R56: wait for simd's devices by opening /dev/sim/ctl write-only. This is L1's first ctl open, the one that must
  * win. simd attaches all four paths before its one dispatch thread serves any open, so once ctl opens, the others are
  * attached. stat() and access() can't be used: simd's ctl and log open handlers refuse the connects they send
- * (stop-u1.md). Then log write-only, motor and lidar read-only. Returns the ctl fd and sets *motor, or -1 (noted). */
+ * (stop-u1.md). Then log write-only, motor and lidar read-only. Returns the ctl fd and sets *motor, or -1 (noted).
+ * T-04b R142: every open here is close-on-exec. L1 forks log_client while it holds ctl and motor, and they stay
+ * open to lab_test's end, so no later child (D1's simd, a later row's runner) may inherit them either. */
 static int l1_wait(pid_t simd, int *motor)
 {
     uint64_t t0 = fc_now_ns();
     int fd, lfd, lidar, st, last = 0;
 
     for (;;) {
-        fd = open(SIM_CTL_PATH, O_WRONLY);
+        fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);
         if (fd >= 0) {
             break;
         }
@@ -1127,20 +1142,20 @@ static int l1_wait(pid_t simd, int *motor)
         fc_sleep_ms(5);
     }
     wait_note(0, SIM_CTL_PATH, "ok", last, t0);
-    lfd = open(SIM_LOG_PATH, O_WRONLY);
+    lfd = open(SIM_LOG_PATH, O_WRONLY | O_CLOEXEC);
     if (lfd < 0) {
         wait_note(1, SIM_LOG_PATH, "open_failed", errno, t0);
         close(fd);
         return -1;
     }
     close(lfd);
-    *motor = open(SIM_MOTOR_PATH, O_RDONLY);
+    *motor = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);
     if (*motor < 0) {
         wait_note(1, SIM_MOTOR_PATH, "open_failed", errno, t0);
         close(fd);
         return -1;
     }
-    lidar = open(SIM_LIDAR_PATH, O_RDONLY);
+    lidar = open(SIM_LIDAR_PATH, O_RDONLY | O_CLOEXEC);
     if (lidar < 0) {
         wait_note(1, SIM_LIDAR_PATH, "open_failed", errno, t0);
         close(*motor);
@@ -1168,11 +1183,18 @@ static void l1(const struct row *rw)
     snprintf(fp, sizeof fp, "%s/%s", fix_dir, rw->scn);
     snprintf(out, sizeof out, "%s/simd.%s.trace", out_dir, rw->id);
     snprintf(lc, sizeof lc, "%s/log_client", bin_dir);
-    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    /* T-04b R142 (F-3's fix, R141 #1): close-on-exec, and the child closes the original after dup2, so simd gets its
+     * trace file as its stdout only. */
+    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     NEED(fd >= 0, "cannot_create_trace_file");
     simd = fork();
     if (simd == 0) {
-        dup2(fd, STDOUT_FILENO);
+        if (dup2(fd, STDOUT_FILENO) != STDOUT_FILENO) {
+            _exit(127);
+        }
+        if (fd != STDOUT_FILENO) {
+            close(fd);
+        }
         execl(sp, "simd", "--scenario", fp, "--label", rw->id, (char *)NULL);
         _exit(127);
     }
@@ -1189,8 +1211,8 @@ static void l1(const struct row *rw)
     /* the log device */
     CHECK(open(SIM_LOG_PATH, O_RDONLY) == -1 && errno == EPERM, "log_rdonly_open_not_eperm");
     CHECK(open(SIM_LOG_PATH, O_RDWR) == -1 && errno == EPERM, "log_rdwr_open_not_eperm");
-    for (int i = 0; i < 3; i++) {
-        l1_fds[i] = open(SIM_LOG_PATH, O_WRONLY);
+    for (int i = 0; i < 3; i++) {   /* R142: close-on-exec, as l1_wait's opens */
+        l1_fds[i] = open(SIM_LOG_PATH, O_WRONLY | O_CLOEXEC);
         CHECK(l1_fds[i] >= 0, "log_writer_%d_open_errno=%d", i, errno);
     }
     if (l1_fds[0] >= 0) {
@@ -1242,6 +1264,7 @@ static void l1(const struct row *rw)
     /* the control device: ctl is L1's first open, made by l1_wait, and it won */
     CHECK(open(SIM_CTL_PATH, O_WRONLY) == -1 && errno == EBUSY, "ctl_second_open_not_ebusy");
     CHECK(open(SIM_CTL_PATH, O_RDONLY) == -1 && errno == EPERM, "ctl_rdonly_open_not_eperm");
+    /* T-04b R142: log_client inherits no descriptor of L1's (ctl, motor and l1_fds[] are close-on-exec) */
     helper = fork();
     if (helper == 0) {
         setpgid(0, 0);
@@ -1326,11 +1349,17 @@ static void d1(const struct row *rw)
     snprintf(sp, sizeof sp, "%s/simd", bin_dir);
     snprintf(fp, sizeof fp, "%s/%s", fix_dir, rw->scn);
     snprintf(out, sizeof out, "%s/simd.%s.trace", out_dir, rw->arg);
-    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    /* T-04b R142: as L1's simd (R141 #1's fix) */
+    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     NEED(fd >= 0, "cannot_create_trace_file");
     pid = fork();
     if (pid == 0) {
-        dup2(fd, STDOUT_FILENO);
+        if (dup2(fd, STDOUT_FILENO) != STDOUT_FILENO) {
+            _exit(127);
+        }
+        if (fd != STDOUT_FILENO) {
+            close(fd);
+        }
         execl(sp, "simd", "--scenario", fp, "--replay", alog, "--label", rw->arg, (char *)NULL);
         _exit(127);
     }

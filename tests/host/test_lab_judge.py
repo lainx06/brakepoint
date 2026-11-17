@@ -300,10 +300,13 @@ def device_wait_problems(raw):
         p.append("calls stat() or access()")
     a = code.find("static int l1_wait(")
     w = code[a:code.find("\n}\n", a)] if a >= 0 else ""
-    loop = re.search(r"for\s*\(\s*;\s*;\s*\)\s*\{\s*fd\s*=\s*open\s*\(\s*SIM_CTL_PATH\s*,\s*O_WRONLY\s*\)\s*;", w)
-    log = re.search(r"open\s*\(\s*SIM_LOG_PATH\s*,\s*O_WRONLY\s*\)", w)
-    motor = re.search(r"open\s*\(\s*SIM_MOTOR_PATH\s*,\s*O_RDONLY\s*\)", w)
-    lidar = re.search(r"open\s*\(\s*SIM_LIDAR_PATH\s*,\s*O_RDONLY\s*\)", w)
+    # T-04b R142 (the stated reason for the changed form): each of these opens is also close-on-exec now (F-3's fix
+    # for lab_test's other children: L1 forks log_client while it holds ctl and motor), and the guard requires it.
+    cx = r"\s*\|\s*O_CLOEXEC\s*\)"
+    loop = re.search(r"for\s*\(\s*;\s*;\s*\)\s*\{\s*fd\s*=\s*open\s*\(\s*SIM_CTL_PATH\s*,\s*O_WRONLY" + cx + r"\s*;", w)
+    log = re.search(r"open\s*\(\s*SIM_LOG_PATH\s*,\s*O_WRONLY" + cx, w)
+    motor = re.search(r"open\s*\(\s*SIM_MOTOR_PATH\s*,\s*O_RDONLY" + cx, w)
+    lidar = re.search(r"open\s*\(\s*SIM_LIDAR_PATH\s*,\s*O_RDONLY" + cx, w)
     if not loop or not log or "fc_sleep_ms(" not in w[loop.end():log.start()]:
         p.append("L1 does not wait by retrying a write-only open of /dev/sim/ctl")
     if not (loop and log and motor and lidar and loop.start() < log.start() < motor.start() < lidar.start()):
@@ -342,9 +345,17 @@ class TestDeviceWaitSource(unittest.TestCase):
              "calls stat() or access()"),
             ("        fc_sleep_ms(5);\n    }\n    wait_note(0", "        break;\n    }\n    wait_note(0",
              "does not wait by retrying"),
-            ("        fd = open(SIM_CTL_PATH, O_WRONLY);", "        fd = open(SIM_CTL_PATH, O_RDWR);",
+            ("        fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);", "        fd = open(SIM_CTL_PATH, O_RDWR | O_CLOEXEC);",
              "does not wait by retrying"),
-            ("lidar = open(SIM_LIDAR_PATH, O_RDONLY);", "lidar = -1;", "does not open log, motor and lidar"),
+            ("        fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);", "        fd = open(SIM_CTL_PATH, O_WRONLY);",
+             "does not wait by retrying"),
+            ("lidar = open(SIM_LIDAR_PATH, O_RDONLY | O_CLOEXEC);", "lidar = -1;", "does not open log, motor and lidar"),
+            ("lidar = open(SIM_LIDAR_PATH, O_RDONLY | O_CLOEXEC);", "lidar = open(SIM_LIDAR_PATH, O_RDONLY);",
+             "does not open log, motor and lidar"),
+            ("*motor = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);", "*motor = open(SIM_MOTOR_PATH, O_RDONLY);",
+             "does not open log, motor and lidar"),
+            ("lfd = open(SIM_LOG_PATH, O_WRONLY | O_CLOEXEC);", "lfd = open(SIM_LOG_PATH, O_WRONLY);",
+             "does not wait by retrying"),
             ("    ctl = l1_wait(simd, &motor);", "    (void)open(SIM_LOG_PATH, O_WRONLY);\n    ctl = l1_wait(simd, &motor);",
              "opens a device before its wait"),
             ('"device_wait%s path=%s result=%s errno=%s elapsed_ms=%ld"',

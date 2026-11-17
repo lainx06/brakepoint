@@ -16,11 +16,26 @@
  *   - the judgment: the probe's output file read by lab_judge.h's lj_probe_read and judged by lj_i1_fds, the I1 code
  *     lab_test runs; a runner rc by lj_runner_rc_reason.
  *
+ * T-04b R142 (F-3's fix for lab_test's other children), built with -DFD_CHAIN_RUN_CHILDREN as well: lab_test's own
+ * code for its other children, cut from a lab_test.c's text by tests/host/test_t04b_r142.py into the frag_*.inc files
+ * included in the wrappers below, each wrapper giving the locals that code uses:
+ *   - L1's simd launch (frag_l1_simd.inc) and D1's (frag_d1_simd.inc): open simd.<id>.trace, fork, dup2, exec simd;
+ *   - kt_begin's tracelogger launch (frag_kt.inc): open its log and /dev/null, fork, three dup2s, exec tracelogger;
+ *   - L1's device opens and log_client: the real l1_wait() (frag_l1_wait.inc), L1's three log writers
+ *     (frag_l1_writers.inc) and the log_client fork (frag_l1_helper.inc); then, still holding ctl and motor as L1
+ *     leaves them, D1's simd launch and the I1 runner (run_runner.inc), the rows that follow L1 in a lab run.
+ * Each child is this binary again, run as simd, tracelogger or log_client: probe_fds(), the same report as the
+ * controller's, judged by lj_i1_fds. The device paths are files in OUT_DIR; NEED and CHECK only print.
+ *
  * One binary, its role taken from the name it is run as (argv[0]'s last part):
  *   fd_chain_host labtest BIN_DIR OUT_DIR LABEL     lab_test's run_runner(LABEL, "boundary_probe", ...), exit 0 if it
  *                                                   ran (built only with -DFD_CHAIN_RUN_RUNNER, needs run_runner.inc)
  *   runner ...                                      the stand-in runner (the argv run_runner gives)
- *   boundary_probe                                  probe_fds(), then exit 0
+ *   boundary_probe, simd, tracelogger, log_client   probe_fds(), then exit 0
+ *   fd_chain_host l1simd|d1simd|kt BIN_DIR OUT_DIR  one child's launch (-DFD_CHAIN_RUN_CHILDREN); its report lands in
+ *                                                   OUT_DIR/simd.L1.trace, simd.C7-replay.trace or kt.log
+ *   fd_chain_host l1 BIN_DIR OUT_DIR                L1's opens and log_client (its report on this stdout), then D1's
+ *                                                   simd and the I1 runner chain (-DFD_CHAIN_RUN_CHILDREN)
  *   fd_chain_host judge FILE                        "<VERDICT><notes>" of lj_i1_fds on the report in FILE
  *   fd_chain_host rcreason N                        lj_runner_rc_reason(N)
  *   fd_chain_host sweep N...                        opens N files (the first close-on-exec, the rest not), runs
@@ -49,6 +64,160 @@ extern char **environ;
 
 #ifdef FD_CHAIN_RUN_RUNNER
 #include "run_runner.inc"
+#endif
+
+#ifdef FD_CHAIN_RUN_CHILDREN
+#include <stdint.h>
+
+#include "fc_common.h"
+
+/* what lab_test's cut code uses, given here: the device paths are files in OUT_DIR; NEED and CHECK print only */
+static char h_ctl[512], h_log[512], h_motor[512], h_lidar[512], h_kt_logger[512];
+#undef SIM_CTL_PATH
+#undef SIM_LOG_PATH
+#undef SIM_MOTOR_PATH
+#undef SIM_LIDAR_PATH
+#define SIM_CTL_PATH h_ctl
+#define SIM_LOG_PATH h_log
+#define SIM_MOTOR_PATH h_motor
+#define SIM_LIDAR_PATH h_lidar
+#define KT_LOGGER h_kt_logger
+#define KT_ARGS "-d1"
+#define L1_WAIT_NS 1000000000ULL
+#define NEED(cond, ...)                                    \
+    do {                                                   \
+        if (!(cond)) {                                     \
+            fprintf(stderr, "NEED failed: " __VA_ARGS__);  \
+            fputc('\n', stderr);                           \
+            return -1;                                     \
+        }                                                  \
+    } while (0)
+#define CHECK(cond, ...)                                   \
+    do {                                                   \
+        if (!(cond)) {                                     \
+            fprintf(stderr, "CHECK failed: " __VA_ARGS__); \
+            fputc('\n', stderr);                           \
+        }                                                  \
+    } while (0)
+
+struct h_row {
+    const char *id;
+    const char *arg;
+};
+struct h_kt {
+    pid_t pid;
+    char log[512];
+    char kev[512];
+};
+static int l1_fds[3] = { -1, -1, -1 };
+
+static void wait_note(int failed, const char *path, const char *result, int err, uint64_t t0)
+{
+    fprintf(stderr, "device_wait%s path=%s result=%s errno=%d t0=%llu\n", failed ? "_failed" : "", path, result, err,
+            (unsigned long long)t0);
+}
+
+#include "frag_l1_wait.inc"
+
+static int l1_simd_launch(const char *sp, const char *fp, const char *out, const struct h_row *rw)
+{
+    int fd, st;
+    pid_t simd;
+
+#include "frag_l1_simd.inc"
+    return waitpid(simd, &st, 0) == simd ? 0 : -1;
+}
+
+static int d1_simd_launch(const char *sp, const char *fp, const char *alog, const char *out, const struct h_row *rw)
+{
+    int st, fd;
+    pid_t pid;
+
+#include "frag_d1_simd.inc"
+    return 0;
+}
+
+static int kt_launch(struct h_kt *k, const char *attr)
+{
+    int fd, nul, st;
+
+    k->pid = -1;
+#include "frag_kt.inc"
+    return k->pid > 0 && waitpid(k->pid, &st, 0) == k->pid ? 0 : -1;
+}
+
+/* L1 up to its log_client, as l1() runs it; then the three log writers closed and ctl and motor kept, as l1() leaves
+ * them (it never closes them) */
+static int l1_children(const char *lc, int *ctl_out, int *motor_out)
+{
+    int motor = -1, ctl, st;
+    pid_t helper;
+
+    ctl = l1_wait(getpid(), &motor);
+    if (ctl < 0) {
+        return -1;
+    }
+#include "frag_l1_writers.inc"
+#include "frag_l1_helper.inc"
+    if (helper <= 0 || waitpid(helper, &st, 0) != helper) {
+        return -1;
+    }
+    for (int i = 0; i < 3; i++) {
+        if (l1_fds[i] >= 0) {
+            close(l1_fds[i]);
+        }
+    }
+    *ctl_out = ctl;
+    *motor_out = motor;
+    return 0;
+}
+
+static int children_main(const char *what, const char *bin, const char *out)
+{
+    char sp[512], fp[512], path[512], alog[512];
+    struct h_row l1row = { "L1", NULL }, d1row = { "D1", "C7-replay" };
+
+    snprintf(sp, sizeof sp, "%s/simd", bin);
+    snprintf(fp, sizeof fp, "%s/f5.scn", out);
+    snprintf(alog, sizeof alog, "%s/C7.accept", out);
+    snprintf(h_kt_logger, sizeof h_kt_logger, "%s/tracelogger", bin);
+    snprintf(h_ctl, sizeof h_ctl, "%s/dev.ctl", out);
+    snprintf(h_log, sizeof h_log, "%s/dev.log", out);
+    snprintf(h_motor, sizeof h_motor, "%s/dev.motor", out);
+    snprintf(h_lidar, sizeof h_lidar, "%s/dev.lidar", out);
+    if (strcmp(what, "l1simd") == 0) {
+        snprintf(path, sizeof path, "%s/simd.%s.trace", out, l1row.id);
+        return l1_simd_launch(sp, fp, path, &l1row) == 0 ? 0 : 1;
+    }
+    if (strcmp(what, "d1simd") == 0) {
+        snprintf(path, sizeof path, "%s/simd.%s.trace", out, d1row.arg);
+        return d1_simd_launch(sp, fp, alog, path, &d1row) == 0 ? 0 : 1;
+    }
+    if (strcmp(what, "kt") == 0) {
+        struct h_kt k;
+
+        snprintf(k.log, sizeof k.log, "%s/kt.log", out);
+        snprintf(k.kev, sizeof k.kev, "%s/kt.kev", out);
+        return kt_launch(&k, "crashlab_row=M5") == 0 ? 0 : 1;
+    }
+    if (strcmp(what, "l1") == 0) {
+        int ctl = -1, motor = -1;
+
+        snprintf(path, sizeof path, "%s/log_client", bin);
+        if (l1_children(path, &ctl, &motor) != 0) {
+            return 1;
+        }
+        snprintf(path, sizeof path, "%s/simd.%s.trace", out, d1row.arg);
+        if (d1_simd_launch(sp, fp, alog, path, &d1row) != 0) {
+            return 1;
+        }
+        snprintf(bin_dir, sizeof bin_dir, "%s", bin);
+        out_dir = out;
+        fix_dir = out;
+        return run_runner("I1", "boundary_probe", "f0.scn", NULL, 0, NULL, 0) == 0 ? 0 : 1;
+    }
+    return 2;
+}
 #endif
 
 static const char *base(const char *p)
@@ -174,7 +343,8 @@ int main(int argc, char **argv)
     if (strcmp(me, "runner") == 0) {
         return stand_in_runner(argc, argv);
     }
-    if (strcmp(me, "boundary_probe") == 0) {
+    if (strcmp(me, "boundary_probe") == 0 || strcmp(me, "simd") == 0 || strcmp(me, "tracelogger") == 0 ||
+        strcmp(me, "log_client") == 0) {
         probe_fds();
         return 0;
     }
@@ -194,6 +364,11 @@ int main(int argc, char **argv)
         out_dir = argv[3];
         fix_dir = argv[3];
         return run_runner(argv[4], "boundary_probe", "f0.scn", NULL, 0, NULL, 0) == 0 ? 0 : 1;
+    }
+#endif
+#ifdef FD_CHAIN_RUN_CHILDREN
+    if (argc == 4) {
+        return children_main(argv[1], argv[2], argv[3]);
     }
 #endif
     printf("ERR usage\n");

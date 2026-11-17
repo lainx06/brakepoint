@@ -633,3 +633,13 @@ Nothing else differs from the lead's text.
 >    open; state the result in the report (ai-patch-1's M1-M4 UNVERIFIED before the re-run).
 > 6. The devb-eide count correction is accepted; why the policy allowed those connects stays UNVERIFIED (open item).
 > Stop after the build and tests with owner-baseline.md ready, before any QNX run. No push.
+
+## 17. Lead ruling R142 (2026-11-17, after the owner's checker-v5 baseline 60132b2 and tag), recorded verbatim
+> The owner committed the checker-v5 baseline and tagged checker-v5. Lead ruling R142, record verbatim in plan.md:
+> the mutant reading and the two added checks are accepted. Before lab-freeze-2: apply F-3's fix (O_CLOEXEC, close the
+> original after dup2) to lab_test's other children with the same pattern (simd in L1/D1, log_client, tracelogger),
+> red then green with the fd-chain harness; lab_test.c is not a checker-v5 file, so the tag stands (show
+> git diff checker-v5 -- checker/ host/evidence.py host/a6_check.py empty). Then record lab-freeze-2.txt and do the
+> R141 #4 runs in order, each once, pre-run record, PC idle: make lab, make sim, the three calibration matrices,
+> ai-patch-1, ai-patch-2 (its hand-back committed as produced first, with the owner's daemon note). Compare every
+> verdict with its earlier run (any difference is a finding) and stop with the results table. No push.
