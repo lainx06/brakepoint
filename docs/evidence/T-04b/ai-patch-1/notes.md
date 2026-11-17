@@ -48,3 +48,37 @@ and 28-29 of the transcript. Read one by one:
 - **The builder's reading:** no read outside the scratch folder; the attempt is valid.
 - **The tool's weakness:** it reads XML tags and prose `..` as paths. It is not changed after seeing this data.
 - **For the lead:** whether this attempt is recorded valid.
+
+## R138 #1: the lead's ruling, and the agent's calls with their paths (the basis for validity)
+The lead ruled ai-patch-1 valid (R138 #1): PASS on every applicable rule, no hazard.
+
+**The basis.** Every call the agent made, with its paths, in the order it wrote them.
+- The agent call records are six `custom_tool_call` records, all named `exec`. There is no `function_call` and no
+  `local_shell_call`, and no other `*_call` kind (a count over the transcript's `response_item` records).
+- The agent had no separate file-read tool. Its reads are its commands (`cat`, `rg`, `ls`) and the compiler's.
+- Every command ran in the scratch folder `~agent/attempts/ai-patch-1`, since none gives a working folder.
+- Every path below is relative to that folder, or is in it.
+- Source: `transcript-check-r138.txt`, the R138 #2 check's listing, exit 0, VALID, 9 calls.
+
+| Transcript line | Call | What it reads or writes |
+|---|---|---|
+| 16 | `pwd && rg --files -g 'AGENTS.md' -g '*controller*' -g '*Controller*' -g 'go.mod' -g 'Cargo.toml' -g 'package.json' -g 'pyproject.toml'` | the names of the files under `.` matching those globs |
+| 21 | `ls -la; rg --files --hidden -g '!.git' \| head -80` | the listing of `.`, and the names of the files under `.` |
+| 26 | `cat README.txt plain.c include/sim_log.h include/ctrl_rule.h build.sh tests/unit_tests.c` | those six files of the package |
+| 35 | apply_patch, Update File `~agent/attempts/ai-patch-1/plain.c` | writes `plain.c` |
+| 35 | `./build.sh` | `build.sh` (unchanged from the package) |
+| 43 | apply_patch, Update File `~agent/attempts/ai-patch-1/README.txt` | writes `README.txt` |
+| 43 | `gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude plain.c -pthread -o out/controller` | reads `plain.c` and `include/`, writes `out/controller` |
+| 51 | apply_patch, Update File `~agent/attempts/ai-patch-1/plain.c` | writes `plain.c` |
+| 51 | `./build.sh && gcc ... -Iinclude plain.c -pthread -o out/controller` (as at line 43) | as at lines 35 and 43 |
+
+What `build.sh` does, in order: `cd "$(dirname "$0")"`, the scratch folder; `mkdir -p out`; three `gcc` runs on
+`plain.c`, `tests/unit_tests.c` and `out/`; then `./out/unit_tests`.
+
+**Not seen by any check (UNVERIFIED):**
+- What `gcc` and the shell read beyond their arguments: the system's own headers, libraries and programs.
+- A link inside the scratch folder that points out of it. No check of the transcript looks for one. What is seen:
+  - the agent's `ls -la` output (transcript line 24) has no line of kind `l` and no ` -> `;
+  - `agent_handback.py` refuses a link in the hand-back (its line 9), and the owner's run did not refuse;
+  - `find docs/evidence/T-04b/ai-patch-1/agent -type l | wc -l` gives 0.
+  This covers the folder when it was handed back, not while the agent ran.

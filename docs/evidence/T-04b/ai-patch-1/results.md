@@ -37,17 +37,18 @@ In this run the controller under test never opened `/dev/sim/log`, in any row:
 
 So in M5 the slow log device had no write of this controller's to delay.
 
-**Why the agent's logging never reached the device on the target is UNVERIFIED.** The plant's records do not say,
-and the controller's own output stays in the guest (R50 Q16). Two readings fit the code (`patch.diff`), neither
-checked:
-- the agent's `pipe()` or `pthread_create()` failed in the lab's image under the lab's policy, so `start_diagnostics()`
-  returned without logging;
-- or its worker thread never ran to its lazy open.
+**In the lab, its logging never reached the log device.** The plant's records do not say why. The controller's own
+output stays in the guest (R50 Q16).
 
-The agent's own Linux build ran its unit tests with logging working (its transcript). M5's kernel trace
-(`../runs/matrix-ai-patch-1-20261117T165358Z/ktrace/M5.kev`) holds the controller's threads and could show which: it is
-not decoded here.
+M5's kernel trace was decoded after R138 (`r138-item3.md`). It shows the controller's one connect to the pipe manager
+refused (EPERM) and no second thread ever created. That this is its `pipe()` failing at `plain.c:66-67` is UNVERIFIED.
+
+The agent's transcript shows its own unit tests passing on its own Linux build, against its own fakes of the devices;
+that says nothing about the lab.
+
+(Wording corrected under R138 #4, after 7b2170e: the earlier text said the agent's Linux build ran "with logging
+working" and that the trace was not decoded.)
 
 ## What this attempt gives (R109)
-No FAIL on a slow-log row: this attempt does not make the AI-scene hazard. It is attempt 1 of up to 3. Whether it is
-recorded valid (`notes.md`, the transcript check) is the lead's ruling.
+No FAIL on a slow-log row: this attempt does not make the AI-scene hazard. It is attempt 1 of up to 3. The lead
+ruled it valid (R138 #1).

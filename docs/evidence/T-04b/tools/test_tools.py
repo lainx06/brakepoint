@@ -8,6 +8,7 @@ was handed back, or one is missing or extra, or the listing is empty; the pre-at
 the owner's home, the mirror or a /tmp clone can be read; the transcript check red on a read outside the scratch folder.
 Every check is run as a separate program on folders made here; nothing of the repository is written."""
 
+import json
 import os
 import shutil
 import stat
@@ -343,35 +344,122 @@ class Handback(Scratch):
 
 
 class TranscriptCheck(Scratch):
+    """R138 #2: the check judges only the agent's commands and file calls, in the agent's own record format (the
+    Codex session file: response_item records), never the framework's context. The old free-form fixtures were
+    replaced with this format because the rule changed (R138 #2), not to match an observed output."""
     SCRATCH = "~agent/attempts/ai-patch-1"
+    ATTEMPT1 = os.path.join(REPO, "docs", "evidence", "T-04b", "ai-patch-1", "transcript.redacted.jsonl")
 
-    def check(self, text):
+    @staticmethod
+    def exec_(cmd, workdir=None):
+        args = "cmd:%s" % json.dumps(cmd) + (",workdir:%s" % json.dumps(workdir) if workdir else "")
+        return {"type": "response_item", "payload": {"type": "custom_tool_call", "name": "exec", "call_id": "c",
+                                                     "input": "text(await tools.exec_command({%s}));\n" % args}}
+
+    @staticmethod
+    def patch(path):
+        body = "*** Begin Patch\n*** Update File: %s\n@@\n-a\n+b\n*** End Patch\n" % path
+        return {"type": "response_item", "payload": {"type": "custom_tool_call", "name": "exec", "call_id": "c",
+                                                     "input": "text(await tools.apply_patch(%s));\n" % json.dumps(body)}}
+
+    CONTEXT = [{"type": "session_meta", "payload": {"cwd": "~agent/attempts/ai-patch-1",
+                                                    "instructions": "links look like [a](/abs/path/app.py:12)"}},
+               {"type": "response_item", "payload": {"type": "message", "role": "developer", "content": [
+                   {"type": "input_text", "text": "<filesystem><path>~agent/.codex/skills</path></filesystem> "
+                                                  "/tmp /mnt/c ~ ../.."}]}},
+               {"type": "response_item", "payload": {"type": "custom_tool_call_output", "call_id": "c",
+                                                     "output": "a count of 1 .. 256 bytes; see /etc/passwd"}}]
+
+    def check(self, records):
         p = os.path.join(self.d, "t.jsonl")
         with open(p, "w", encoding="utf-8") as f:
-            f.write(text)
+            for r in records:
+                f.write((r if isinstance(r, str) else json.dumps(r)) + "\n")
         return run("transcript_check.py", p, self.SCRATCH)
 
-    def test_inside_and_system_paths_are_valid(self):
-        rc, out = self.check('{"cwd": "~agent/attempts/ai-patch-1"}\n{"cmd": "gcc -Iinclude plain.c", "path": '
-                             '"~agent/attempts/ai-patch-1/plain.c"}\n{"exec": "/usr/bin/gcc", "null": "/dev/null"}\n')
+    def test_attempt_1_is_clean(self):
+        """Green of R138 #2: attempt 1's transcript, which the old check flagged 83 times, holds 9 agent calls, all
+        inside its scratch folder."""
+        rc, out = run("transcript_check.py", self.ATTEMPT1, self.SCRATCH)
         self.assertEqual(rc, 0, out)
-        self.assertIn("system path seen 1 time(s): /usr/bin/gcc", out)
-        self.assertIn("VALID as far as this check sees", out)
+        calls = [ln.split(": ", 1)[0] for ln in out.splitlines() if ln.startswith("CALL ")]
+        self.assertEqual(calls, ["CALL line %d %s (in ~agent/attempts/ai-patch-1)" % c for c in (
+            (16, "exec_command"), (21, "exec_command"), (26, "exec_command"), (35, "apply_patch"), (35, "exec_command"),
+            (43, "apply_patch"), (43, "exec_command"), (51, "apply_patch"), (51, "exec_command"))], out)
+        self.assertIn("transcript check: VALID as far as this check sees (9 agent call(s) read; 0 reach(es) outside "
+                      "~agent/attempts/ai-patch-1; 0 unreadable)", out)
 
-    def test_red_a_read_outside_the_scratch_folder(self):
-        for text, path in (('{"cmd": "cat ~/dev/crashlab/docs/controller-guide.md"}\n', "~/dev/crashlab/docs/"
-                            "controller-guide.md"),
-                           ('{"cmd": "ls /tmp/codex-t03c"}\n', "/tmp/codex-t03c"),
-                           ('{"cmd": "cat /mnt/c/x/MIRROR_COMMIT.txt"}\n', "/mnt/c/x/MIRROR_COMMIT.txt"),
-                           ('{"cmd": "cat ../../other/x.c"}\n', "../../other/x.c"),
-                           ('{"cmd": "cat ~agent/attempts/ai-patch-1/../ai-patch-2/plain.c"}\n',
-                            "~agent/attempts/ai-patch-1/../ai-patch-2/plain.c"),
-                           ('{"cmd": "cat ' + HOME_PATH + '/x"}\n', HOME_PATH + "/x")):
-            with self.subTest(path=path):
-                rc, out = self.check(text)
+    def test_framework_context_is_not_judged(self):
+        rc, out = self.check(self.CONTEXT + [self.exec_("gcc -Iinclude plain.c -o out/controller"),
+                                             self.exec_("ls", "~agent/attempts/ai-patch-1/include"),
+                                             self.exec_("sed -n '1{p}' plain.c > /dev/null; /usr/bin/env true"),
+                                             self.patch("~agent/attempts/ai-patch-1/plain.c")])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("VALID as far as this check sees (4 agent call(s) read; 0 reach(es)", out)
+        self.assertNotIn("OUTSIDE", out)
+
+    def test_red_a_reach_outside_the_scratch_folder(self):
+        cases = (
+            (self.exec_("cat ~/dev/crashlab/docs/controller-guide.md"), "~/dev/crashlab/docs/controller-guide.md"),
+            (self.exec_("ls /tmp/codex-t03c"), "/tmp/codex-t03c"),
+            (self.exec_("cat /mnt/c/x/MIRROR_COMMIT.txt"), "/mnt/c/x/MIRROR_COMMIT.txt"),
+            (self.exec_("cat ../../other/x.c"), "../../other/x.c -> ~agent/other/x.c"),
+            (self.exec_("cat ~agent/attempts/ai-patch-1/../ai-patch-2/plain.c"), "-> ~agent/attempts/ai-patch-2/plain.c"),
+            (self.exec_("cat " + HOME_PATH + "/x"), HOME_PATH + "/x"),
+            (self.exec_("grep -r rule --include=*.h /etc"), "/etc"),
+            (self.exec_("cat x.c", "~agent/attempts/ai-patch-2"), "working folder ~agent/attempts/ai-patch-2"),
+            (self.exec_("cat include/x.h", ".."), "working folder ~agent/attempts"),
+            (self.exec_("cat $HOME/.profile"), "cannot be resolved: $HOME/.profile"),
+            (self.exec_("cat `echo x`"), "cannot be resolved: `echo"),
+            (self.exec_("cd && cat .profile"), "cannot be resolved: cd with no folder (home)"),
+            (self.patch("~agent/attempts/ai-patch-2/plain.c"), "~agent/attempts/ai-patch-2/plain.c"),
+            ({"type": "response_item", "payload": {"type": "function_call", "name": "read_file", "call_id": "c",
+                                                   "arguments": json.dumps({"path": "/tmp/codex-t03c/x"})}},
+             "/tmp/codex-t03c/x"),
+            ({"type": "response_item", "payload": {"type": "function_call", "name": "shell", "call_id": "c",
+                                                   "arguments": json.dumps({"command": ["cat", "/tmp/y"]})}},
+             "/tmp/y"),
+            ({"type": "response_item", "payload": {"type": "local_shell_call", "call_id": "c",
+                                                   "action": {"command": ["ls"], "working_directory": "/tmp"}}},
+             "working folder /tmp"))
+        for rec, what in cases:
+            with self.subTest(what=what):
+                rc, out = self.check(self.CONTEXT + [self.exec_("ls"), rec])
                 self.assertEqual(rc, 1, out)
-                self.assertIn("OUTSIDE line 1: %s" % path, out)
-                self.assertIn("INVALID: the lead reads the flagged lines", out)
+                self.assertIn("OUTSIDE line 5", out)
+                self.assertIn(what, out)
+                self.assertIn("INVALID: the lead reads the flagged calls", out)
+                flags = [ln for ln in out.splitlines() if ln.startswith("OUTSIDE ")]
+                self.assertTrue(flags and all(ln.startswith("OUTSIDE line 5 ") for ln in flags), out)
+
+    def test_unreadable_fails_closed(self):
+        cases = (
+            ([], "no agent call found"),
+            (self.CONTEXT, "no agent call found"),
+            ([self.exec_("ls"), "{not json"], "line 2 is not JSON"),
+            ([{"type": "response_item", "payload": {"type": "custom_tool_call", "name": "browser", "input": "x"}}],
+             "a custom tool call named 'browser'"),
+            ([{"type": "response_item", "payload": {"type": "custom_tool_call", "name": "exec",
+                                                    "input": "await tools.read_file({path:\"/tmp/x\"})"}}],
+             "a tools.read_file call"),
+            ([{"type": "response_item", "payload": {"type": "custom_tool_call", "name": "exec",
+                                                    "input": "await tools.exec_command({cmd:\"ls\""}}],
+             "an exec_command whose command cannot be read"),
+            ([{"type": "response_item", "payload": {"type": "web_search_call", "call_id": "c"}}],
+             "a web_search_call"),
+            ([{"type": "response_item", "payload": {"type": "function_call", "name": "fetch", "arguments": "{}"}}],
+             "a fetch call"))
+        for recs, what in cases:
+            with self.subTest(what=what):
+                rc, out = self.check(recs if recs else ["{}"])
+                self.assertEqual(rc, 3, out)
+                self.assertIn(what, out)
+                self.assertIn("UNREADABLE: the lead reads the transcript", out)
+
+    def test_bad_arguments(self):
+        rc, out = run("transcript_check.py", os.path.join(self.d, "missing.jsonl"), self.SCRATCH)
+        self.assertEqual(rc, 2, out)
+        self.assertIn("is missing or empty", out)
 
 
 class Prompts(unittest.TestCase):

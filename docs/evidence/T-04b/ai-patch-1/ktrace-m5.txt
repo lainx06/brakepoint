@@ -1,0 +1,216 @@
+# T-04b R138 item 3b: M5's kernel trace of ai-patch-1's run, decoded (read-only; no run, no lab change)
+
+The decoder is T-05's: the SDP's traceprinter, by the command `make ktrace-decode` runs (that target takes only lab-<UTC> run names, and the Makefile is frozen, so the command was run by hand, outside the sandbox: traceprinter's licence check), twice, the two texts compared; then host/ktrace.py's parse_text and attribute, through ktrace_m5.py.
+
+```
+kev=docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z/ktrace/M5.kev kev_bytes=5111959 kev_sha256=6caa2ec737b0d92ffd339f1629a1b19a04e49c88bed2b62e6790cb01493b3bd9   (ktrace.txt's row=M5 dump_sha256 is the same)
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter traceprinter_sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+command (twice, pass 1 and 2): timeout 300 traceprinter -f docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z/ktrace/M5.kev -o build/ktrace/matrix-ai-patch-1-20261117T165358Z/M5.pass<N>.txt
+pass 1 and pass 2: identical (cmp exit 0)
+text_bytes=17352606 text_sha256=1664bc701dceddf15966f6671f8327f496e20f992a5e5a70883fbf954c0898e5 (not committed: 17 MB; reproducible by the command above)
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+```
+
+## The analysis: `python3 -I docs/evidence/T-04b/ai-patch-1/ktrace_m5.py docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z build/ktrace/matrix-ai-patch-1-20261117T165358Z/M5.pass1.txt` (exit 0)
+```
+controller pid 606231 (runner.M5's SPAWN)
+the pipe manager (a process named .../bin/pipe in the trace): pid [188426]
+  line 27544 PROCESS PROCCREATE {'ppid': '602133'}
+  line 30731 PROCESS PROCCREATE_NAME {'ppid': '602133', 'name': 'data/crashlab/bin/ai-patch-1'}
+  line 273980 PROCESS PROCDESTROY {'ppid': '602133'}
+  line 27589 THREAD THCREATE tid 1
+  line 273096 THREAD THDESTROY tid 1
+  line 273717 THREAD THDESTROY tid 1
+  line 273736 THREAD THDEAD tid 1
+threads created by the controller process: [1]
+ConnectAttach calls of the controller (the process each names; its exit):
+  line 27618 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 27707 tid 1 pid:102408 chid:0x00000003 -> ret_val: errno:-
+  line 27805 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 27894 tid 1 pid:102408 chid:0x00000003 -> ret_val: errno:-
+  line 27992 tid 1 pid:606230 chid:0x00000001 -> ret_val: errno:-
+  line 28085 tid 1 pid:606230 chid:0x00000001 -> ret_val: errno:-
+  line 28174 tid 1 pid:102408 chid:0x00000003 -> ret_val: errno:-
+  line 28431 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 28585 tid 1 pid:102408 chid:0x00000003 -> ret_val: errno:-
+  line 28790 tid 1 pid:102408 chid:0x00000003 -> ret_val: errno:-
+  line 29246 tid 1 pid:102408 chid:0x00000003 -> ret_val: errno:-
+  line 30061 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 30116 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 31236 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 31287 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 32194 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 32241 tid 1 pid:1 chid:0x00000001 -> ret_val: errno:-
+  line 33373 tid 1 pid:188426 chid:0x00000001 -> ret_val:-1 errno:1   <- the pipe manager
+  line 33435 tid 1 pid:606230 chid:0x00000001 -> ret_val: errno:-
+  line 33609 tid 1 pid:606230 chid:0x00000001 -> ret_val: errno:-
+kernel calls of the controller up to its first TIMER_TIMEOUT (clock_nanosleep's kernel call):
+  line 27599 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000000'} -> {}
+  line 27618 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 27625 tid 1 MSG_SENDV {'coid': '0x00000000', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 27691 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000001'} -> {}
+  line 27707 tid 1 CONNECT_ATTACH {'pid': '102408', 'chid': '0x00000003'} -> {}
+  line 27717 tid 1 MSG_SENDV {'coid': '0x00000001', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 27787 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000002'} -> {}
+  line 27805 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 27813 tid 1 MSG_SENDV {'coid': '0x00000002', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 27877 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000003'} -> {}
+  line 27894 tid 1 CONNECT_ATTACH {'pid': '102408', 'chid': '0x00000003'} -> {}
+  line 27902 tid 1 MSG_SENDV {'coid': '0x00000003', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 27976 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000004'} -> {}
+  line 27992 tid 1 CONNECT_ATTACH {'pid': '606230', 'chid': '0x00000001'} -> {}
+  line 27999 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 28069 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000005'} -> {}
+  line 28085 tid 1 CONNECT_ATTACH {'pid': '606230', 'chid': '0x00000001'} -> {}
+  line 28092 tid 1 MSG_SENDV {'coid': '0x00000005', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 28157 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000006'} -> {}
+  line 28174 tid 1 CONNECT_ATTACH {'pid': '102408', 'chid': '0x00000003'} -> {}
+  line 28184 tid 1 MSG_SENDV {'coid': '0x00000006', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 28253 tid 1 CONNECT_SERVER_INFO {'pid': '602133', 'coid': '0x00000007'} -> {}
+  line 28271 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"" (0x00000014 0x00094017 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 28315 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000000'} -> {}
+  line 28332 tid 1 MSG_SENDV {'coid': '0x00000000', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 28377 tid 1 CONNECT_DETACH {'coid': '0x00000000'} -> {'ret_val': '0x00000000'}
+  line 28381 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00020100 0x00000000 0x00300614)'} -> {}
+  line 28431 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 28439 tid 1 MSG_SENDV {'coid': '0x00000000', 'msg[0]': '"" (0x00020100 0x00000000 0x00300614)'} -> {}
+  line 28492 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000001'} -> {}
+  line 28508 tid 1 MSG_SENDV {'coid': '0x00000001', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 28559 tid 1 CONNECT_DETACH {'coid': '0x00000001'} -> {'ret_val': '0x00000000'}
+  line 28563 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000006'} -> {}
+  line 28585 tid 1 CONNECT_ATTACH {'pid': '102408', 'chid': '0x00000003'} -> {}
+  line 28592 tid 1 MSG_SENDV {'coid': '0x00000001', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 28654 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000002'} -> {}
+  line 28692 tid 1 MSG_SENDV {'coid': '0x00000002', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 28767 tid 1 CONNECT_DETACH {'coid': '0x00000002'} -> {'ret_val': '0x00000000'}
+  line 28774 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000006'} -> {}
+  line 28790 tid 1 CONNECT_ATTACH {'pid': '102408', 'chid': '0x00000003'} -> {}
+  line 28797 tid 1 MSG_SENDV {'coid': '0x00000002', 'msg[0]': '"" (0x00280115 0x00000000 0x00000000)'} -> {}
+  line 28862 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000000'} -> {}
+  line 28878 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000001'} -> {}
+  line 28894 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000002'} -> {}
+  line 28910 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000003'} -> {}
+  line 28926 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000004'} -> {}
+  line 28942 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 28985 tid 1 CONNECT_DETACH {'coid': '0x00000004'} -> {'ret_val': '0x00000000'}
+  line 28988 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000005'} -> {}
+  line 29006 tid 1 MSG_SENDV {'coid': '0x00000005', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 29090 tid 1 CONNECT_DETACH {'coid': '0x00000005'} -> {'ret_val': '0x00000000'}
+  line 29126 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000006'} -> {}
+  line 29142 tid 1 MSG_SENDV {'coid': '0x00000006', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 29183 tid 1 CONNECT_DETACH {'coid': '0x00000006'} -> {'ret_val': '0x00000000'}
+  line 29185 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x00000007'} -> {}
+  line 29201 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 29246 tid 1 CONNECT_ATTACH {'pid': '102408', 'chid': '0x00000003'} -> {}
+  line 29253 tid 1 MSG_SENDV {'coid': '0x40000001', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 29330 tid 1 CONNECT_SERVER_INFO {'pid': '606231', 'coid': '0x40000001'} -> {}
+  line 29346 tid 1 MSG_SENDV {'coid': '0x40000001', 'msg[0]': '"" (0x00000101 0x00000040 0x00000005)'} -> {}
+  line 29394 tid 1 MSG_SENDV {'coid': '0x40000001', 'msg[0]': '"" (0x00000101 0x000001c0 0x00000005)'} -> {}
+  line 29442 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 29496 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0xeb9c6000)'} -> {'ret_val': '0x0000000000000000'}
+  line 29731 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0xeb9c8d60)'} -> {'ret_val': '0x0000000000000000'}
+  line 29945 tid 1 MSG_SENDV {'coid': '0x40000001', 'msg[0]': '"" (0x00000101 0x0000003c 0x00000005)'} -> {}
+  line 30014 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 30061 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 30070 tid 1 MSG_SENDV {'coid': '0x40000002', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {'ret_val': '-1', 'errno': '2'}
+  line 30112 tid 1 CONNECT_DETACH {'coid': '0x40000002'} -> {'ret_val': '0x00000000'}
+  line 30116 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 30125 tid 1 MSG_SENDV {'coid': '0x40000002', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 30190 tid 1 MSG_SENDV {'coid': '0x40000002', 'msg[0]': '"" (0x00000101 0x00000040 0x00000005)'} -> {}
+  line 30239 tid 1 MSG_SENDV {'coid': '0x40000002', 'msg[0]': '"" (0x00000101 0x00000150 0x00000005)'} -> {}
+  line 30289 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 30344 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x14885000)'} -> {'ret_val': '0x0000000000000000'}
+  line 30414 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x148bd5b8)'} -> {'ret_val': '0x0000000000000000'}
+  line 30475 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x148c0000)'} -> {'ret_val': '0x0000000000000000'}
+  line 30531 tid 1 MSG_SENDV {'coid': '0x40000002', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 30580 tid 1 CONNECT_DETACH {'coid': '0x40000002'} -> {'ret_val': '0x00000000'}
+  line 30584 tid 1 MSG_SENDV {'coid': '0x40000001', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 30634 tid 1 CONNECT_DETACH {'coid': '0x40000001'} -> {'ret_val': '0x00000000'}
+  line 30638 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 30702 tid 1 THREAD_CTL {} -> {'ret_val': '0x00000000'}
+  line 30706 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00030010 0x0000001e 0x00000000)'} -> {}
+  line 31017 tid 1 SYS_CPUPAGE_GET {} -> {'ret_val': '0xffffd000'}
+  line 31019 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"" (0x00000000 0x00100000 0x0000000c)'} -> {'ret_val': '0x0000000000000000'}
+  line 31079 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"" (0x00000000 0x00100000 0x000000c8)'} -> {'ret_val': '0x0000000000000000'}
+  line 31127 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 31184 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 31236 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 31243 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {'ret_val': '-1', 'errno': '2'}
+  line 31285 tid 1 CONNECT_DETACH {'coid': '0x00000004'} -> {'ret_val': '0x00000000'}
+  line 31287 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 31294 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 31364 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00000040 0x00000005)'} -> {}
+  line 31418 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00000040 0x00000005)'} -> {}
+  line 31579 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00000150 0x00000005)'} -> {}
+  line 31683 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 31740 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x148c1000)'} -> {'ret_val': '0x0000000000000000'}
+  line 31803 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x149683d0)'} -> {'ret_val': '0x0000000000000000'}
+  line 31866 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x1496e000)'} -> {'ret_val': '0x0000000000000000'}
+  line 31928 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x14968000)'} -> {'ret_val': '0x0000000000000000'}
+  line 31985 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00004000 0x00000005)'} -> {}
+  line 32033 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 32081 tid 1 CONNECT_DETACH {'coid': '0x00000004'} -> {'ret_val': '0x00000000'}
+  line 32083 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 32136 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 32194 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 32202 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {'ret_val': '-1', 'errno': '2'}
+  line 32238 tid 1 CONNECT_DETACH {'coid': '0x00000004'} -> {'ret_val': '0x00000000'}
+  line 32241 tid 1 CONNECT_ATTACH {'pid': '1', 'chid': '0x00000001'} -> {}
+  line 32249 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000100 0x00000000 0x00300614)'} -> {}
+  line 32317 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00000040 0x00000005)'} -> {}
+  line 32366 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00000040 0x00000005)'} -> {}
+  line 32409 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00000150 0x00000005)'} -> {}
+  line 32458 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x00000000)'} -> {'ret_val': '0x0000000000000000'}
+  line 32515 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x14974000)'} -> {'ret_val': '0x0000000000000000'}
+  line 32578 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x14990c70)'} -> {'ret_val': '0x0000000000000000'}
+  line 32641 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"@" (0x00000040 0x00000000 0x14990000)'} -> {'ret_val': '0x0000000000000000'}
+  line 32701 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00000101 0x00001000 0x00000005)'} -> {}
+  line 32750 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00040116 0x00000000 0x00000000)'} -> {}
+  line 32813 tid 1 CONNECT_DETACH {'coid': '0x00000004'} -> {'ret_val': '0x00000000'}
+  line 32896 tid 1 SYS_CPUPAGE_GET {} -> {'ret_val': '0xffffd000'}
+  line 32910 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"" (0x00000000 0x00100000 0x0000000c)'} -> {'ret_val': '0x0000000000000000'}
+  line 32958 tid 1 SYS_CPUPAGE_SET {} -> {'ret_val': '0x00000000'}
+  line 32965 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"A" (0x00010041 0x00000100 0x14990000)'} -> {'ret_val': '0x0000000000000000'}
+  line 33013 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"A" (0x00010041 0x00000100 0x14968000)'} -> {'ret_val': '0x0000000000000000'}
+  line 33061 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"A" (0x00010041 0x00000100 0x148bd000)'} -> {'ret_val': '0x0000000000000000'}
+  line 33109 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"A" (0x00010041 0x00000100 0xeb9c8000)'} -> {'ret_val': '0x0000000000000000'}
+  line 33271 tid 1 SYS_CPUPAGE_GET {} -> {'ret_val': '0x14972820'}
+  line 33273 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"A" (0x00070041 0x00000005 0xd911a000)'} -> {'ret_val': '0x0000000000000000'}
+  line 33321 tid 1 MSG_SENDVNC {'coid': '0x40000000', 'msg[0]': '"" (0x00020100 0x00000004 0x00300614)'} -> {'ret_val': '0x00000000800b0000'}
+  line 33373 tid 1 CONNECT_ATTACH {'pid': '188426', 'chid': '0x00000001'} -> {'ret_val': '-1', 'errno': '1'}
+  line 33390 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00020100 0x00000000 0x00300614)'} -> {}
+  line 33435 tid 1 CONNECT_ATTACH {'pid': '606230', 'chid': '0x00000001'} -> {}
+  line 33442 tid 1 MSG_SENDV {'coid': '0x00000004', 'msg[0]': '"" (0x00020100 0x00000000 0x00300614)'} -> {}
+  line 33563 tid 1 MSG_SENDV {'coid': '0x40000000', 'msg[0]': '"" (0x00020100 0x00000000 0x00300614)'} -> {}
+  line 33609 tid 1 CONNECT_ATTACH {'pid': '606230', 'chid': '0x00000001'} -> {}
+  line 33627 tid 1 MSG_SENDV {'coid': '0x00000005', 'msg[0]': '"" (0x00020100 0x00000000 0x00300614)'} -> {}
+  line 33721 tid 1 SCHED_SET {'pid': '0'} -> {'ret_val': '0'}
+  line 33735 tid 1 TIMER_TIMEOUT {'id': '2'} -> {}
+kernel calls of the controller over its life: CONNECT_ATTACH 20, CONNECT_DETACH 20, CONNECT_SERVER_INFO 29, MSG_SENDV 1448, MSG_SENDVNC 30, SCHED_SET 1, SYS_CPUPAGE_GET 3, SYS_CPUPAGE_SET 1, THREAD_CTL 1, TIMER_INFO 1, TIMER_TIMEOUT 701
+```
+
+## The decoded text at the refused connect (lines 33370-33384, verbatim): the ConnectAttach to pid 188426 (the pipe manager) and its exit, errno 1
+```
+ 33370	t:0x40160b8723 CPU:01 SYSTEM          :IPI_64             ipicmd = 0x000001,  RESCHED
+ 33371	t:0x40160bab11 CPU:01 THREAD          :THINTR             pid:1 tid:4 priority:255 policy:8
+ 33372	t:0x40160bd661 CPU:01 THREAD          :THRUNNING          pid:1 tid:2 priority:0 policy:1
+ 33373	t:0x401615f31e CPU:00 KER_CALL        :CONNECT_ATTACH/39 
+ 33374	                        nd:0x00000000
+ 33375	                       pid:188426
+ 33376	                      chid:0x00000001
+ 33377	                     index:0
+ 33378	                     flags:0x00000040
+ 33379	t:0x401616dcbe CPU:00 COMM            :SND_PULSE_DIS      scoid:0x00010000 pid:188426
+ 33380	t:0x4016173d8a CPU:00 THREAD          :THREADY            pid:188426 tid:3 priority:10 policy:2
+ 33381	t:0x4016174f18 CPU:00 SYSTEM          :SEND_IPI_64        target_cpu = 1, ipicmd = 0x000001 RESCHED
+ 33382	t:0x401618ef7c CPU:00 KER_EXIT        :CONNECT_ATTACH/39  ret_val:-1, errno:1
+ 33383	t:0x4016236b64 CPU:01 THREAD          :THREADY            pid:1 tid:4 priority:255 policy:8
+ 33384	t:0x401623936c CPU:01 THREAD          :THREADY            pid:1 tid:2 priority:0 policy:1
+```
+
+## The programs of the analysis
+```
+a8edc4df4105935f54325eb8d25cc05d7885afa8daa420844323b18d08ab1fed  docs/evidence/T-04b/ai-patch-1/ktrace_m5.py
+75375408024487cc0f89783747c5a086c3ed67703453305e59c3eee28aa3ac0d  host/ktrace.py
+Python 3.12.3
+```

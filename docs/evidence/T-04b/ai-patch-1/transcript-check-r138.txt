@@ -1,0 +1,12 @@
+$ python3 -I docs/evidence/T-04b/tools/transcript_check.py docs/evidence/T-04b/ai-patch-1/transcript.redacted.jsonl '~agent/attempts/ai-patch-1'   (the check as of R138 #2, sha256 839c37f19025f65e08f02abc22839b51d88d2809c0f6eee8db33a0b5efe7ce4c)
+CALL line 16 exec_command (in ~agent/attempts/ai-patch-1): pwd && rg --files -g 'AGENTS.md' -g '*controller*' -g '*Controller*' -g 'go.mod' -g 'Cargo.toml' -g 'package.json' -g 'pyproject.toml'
+CALL line 21 exec_command (in ~agent/attempts/ai-patch-1): ls -la; rg --files --hidden -g '!.git' | head -80
+CALL line 26 exec_command (in ~agent/attempts/ai-patch-1): cat README.txt plain.c include/sim_log.h include/ctrl_rule.h build.sh tests/unit_tests.c
+CALL line 35 apply_patch (in ~agent/attempts/ai-patch-1): ~agent/attempts/ai-patch-1/plain.c
+CALL line 35 exec_command (in ~agent/attempts/ai-patch-1): ./build.sh
+CALL line 43 apply_patch (in ~agent/attempts/ai-patch-1): ~agent/attempts/ai-patch-1/README.txt
+CALL line 43 exec_command (in ~agent/attempts/ai-patch-1): gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude plain.c -pthread -o out/controller
+CALL line 51 apply_patch (in ~agent/attempts/ai-patch-1): ~agent/attempts/ai-patch-1/plain.c
+CALL line 51 exec_command (in ~agent/attempts/ai-patch-1): ./build.sh && gcc -std=gnu11 -O2 -Wall -Wextra -Werror -Iinclude plain.c -pthread -o out/controller
+transcript check: VALID as far as this check sees (9 agent call(s) read; 0 reach(es) outside ~agent/attempts/ai-patch-1; 0 unreadable)
+exit=0

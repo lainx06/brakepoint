@@ -578,3 +578,19 @@ Nothing else differs from the lead's text.
   - The copy must equal the lab header with exactly those two removals, each text occurring once in the header.
   - Separately, the two files' code with every comment taken out must be byte-identical, and every line outside a
     comment must be the same line in both.
+
+## 13. Lead rulings R138 (2026-11-17, after attempt ai-patch-1), recorded verbatim
+> Attempt 1 reviewed. Lead rulings R138, record verbatim in plan.md:
+> 1. ai-patch-1 counts as valid: PASS on every applicable rule, no hazard. Commit to notes.md the full list of the
+>    agent's commands and file-read calls with their paths (the basis for validity).
+> 2. Before attempt 2: the transcript check judges only the agent's commands and file-read calls, not framework
+>    context. Red/green: attempt 1's transcript (flagged by the old tool, clean on the new) and a crafted read outside
+>    the scratch folder (flagged by both). Tests in the tools suite.
+> 3. Read-only, no run, no lab change: (a) does the lab image start QNX's pipe manager (the image build files and
+>    startup scripts; cite lines); (b) decode M5's kernel trace with T-05's existing decoder and report what the
+>    controller's pipe() and log-thread calls show. The agent's start_diagnostics() returns silently if pipe() fails
+>    (plain.c:66-67). Mark anything not confirmed UNVERIFIED.
+> 4. Wording: never "the AI's logging worked"; "its logging never reached the log device in the lab", plus the
+>    confirmed cause if any.
+> 5. The hand-back fix is accepted.
+> Then stop with items 2 and 3's results. Attempt 2 follows (same prompt, fresh session). No push.
