@@ -1,0 +1,29 @@
+CHECK PASS lab-20261116T222413Z/serial.log is non-empty (704558 bytes)
+old a6: 4419905 at 44199054a89c396bc8910e9f2cb38991de4c1233
+CHECK PASS control: the new a6 accepts the unedited copy (exit 0)
+CHECK PASS control: the old a6 accepts the unedited copy (exit 0)
+CHECK PASS M134a: the edit changed the serial log
+M134a new a6 exit 1; its reasons:
+    - simd.C1: CLIENT at tick 3 device=motor access=w pid=806934 is a write open with no WRITER open right before it (R134 #1)
+    - simd.C1: the WRITER open at tick 3 is not followed by its CLIENT line (device=motor with write access, the same tick; R134 #1)
+CHECK PASS M134a: the new a6 refuses the copy
+CHECK PASS M134a: the new a6 says 'simd.C1: the WRITER open at tick 3 is not followed by its CLIENT line'
+CHECK PASS M134a: the new a6 says 'simd.C1: CLIENT at tick 3 device=motor access=w'
+CHECK PASS M134a: refused by the rule under test, not the trace-hash check
+CHECK PASS M134a: the a6 of 4419905 accepts it (only the new guard catches it; exit 0)
+CHECK PASS M134b: the edit changed the serial log
+M134b new a6 exit 1; its reasons:
+    - simd.I1: DENIED at tick 3 device=ctl has writer_held=1; a ctl refusal has writer_held=0 (R134 #2)
+CHECK PASS M134b: the new a6 refuses the copy
+CHECK PASS M134b: the new a6 says 'simd.I1: DENIED at tick 3 device=ctl has writer_held=1; a ctl refusal has writer_held=0 (R134 #2)'
+CHECK PASS M134b: refused by the rule under test, not the trace-hash check
+CHECK PASS M134b: the a6 of 4419905 accepts it (only the new guard catches it; exit 0)
+CHECK PASS M134c: the edit changed the serial log
+M134c new a6 exit 1; its reasons:
+    - simd.C7-replay: CLIENT at tick 3 in a section that is not a live run (mode=replay): a replay has no clients (R134 #3)
+CHECK PASS M134c: the new a6 refuses the copy
+CHECK PASS M134c: the new a6 says 'simd.C7-replay: CLIENT at tick 3 in a section that is not a live run (mode=replay): a replay has no clients (R134 #3)'
+CHECK PASS M134c: refused by the rule under test, not the trace-hash check
+CHECK PASS M134c: the a6 of 4419905 accepts it (only the new guard catches it; exit 0)
+T-04b R134 evidence mutants: every CHECK passed
+mutants exit=0

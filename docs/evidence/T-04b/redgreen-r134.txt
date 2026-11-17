@@ -1,0 +1,31 @@
+4419905 = 44199054a89c396bc8910e9f2cb38991de4c1233
+4419905 = 44199054a89c396bc8910e9f2cb38991de4c1233
+5c9cdeb = 5c9cdeb6461b536875ea9c927e0b3adbb582d0dc
+CHECK PASS fresh clone made
+CHECK PASS the clone is at 5c9cdeb
+CHECK PASS host/a6_check.py differs between 4419905 and 5c9cdeb
+CHECK PASS docs/trace-format.md differs between 4419905 and 5c9cdeb
+green: 202 tests run, 202 ok
+CHECK PASS green: every test of test_t04b_r134, test_a6_lab, test_a6_check, test_checker_gates, test_t03b_r103, test_t03b_r104 passes on 5c9cdeb
+CHECK PASS green: every red test named here exists and ran (15)
+CHECK PASS red: 1 file(s) taken from 4419905
+CHECK PASS red: 1 file(s) taken from 4419905
+red: 202 tests run, 15 failed or errored
+CHECK PASS red: exactly the 15 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R134 #1, CodexReproducersOnTheFinalT03cRun.test_r134_1_a_motor_write_client_without_a_writer: FAIL for its reason ('0 != 1 : A6 PASS run=lab-20261116T222413Z (acceptance)')
+CHECK PASS red, R134 #1, CodexReproducersOnTheFinalT03cRun.test_r134_1_a_motor_writer_without_its_client_line: FAIL for its reason ('0 != 1 : A6 PASS run=lab-20261116T222413Z (acceptance)')
+CHECK PASS red, R134 #1, CodexReproducersOnTheFinalT03cRun.test_r134_1_the_checker_withholds_k5s_pass_on_the_second_reproducer: FAIL for its reason ("['does not apply', 'does not apply', 'does not apply', 'PASS', 'PASS']")
+CHECK PASS red, R134 #2, CodexReproducersOnTheFinalT03cRun.test_r134_2_a_ctl_refusal_with_writer_held_1: FAIL for its reason ('0 != 1 : A6 PASS run=lab-20261116T222413Z (acceptance)')
+CHECK PASS red, R134 #3, CodexReproducersOnTheFinalT03cRun.test_r134_3_a_client_line_in_the_replay_section: FAIL for its reason ('0 != 1 : A6 PASS run=lab-20261116T222413Z (acceptance)')
+CHECK PASS red, R134, R134IsDocumented.test_the_three_rules: FAIL for its reason ("'The evidence check also pairs every live motor WRITER open with the CLIENT line right after it' not found")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_a_pair_as_simd_writes_it: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_a_write_client_with_no_writer: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_another_tick: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_each_witness_field: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_the_client_line_missing_or_not_right_after: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_the_pid_is_the_controllers: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #1, R134OnePairingRule.test_two_writers_each_with_its_line: ERROR for its reason ("has no attribute 'writer_client_problems'")
+CHECK PASS red, R134 #2, R134TwoAndThreeOnLines.test_2_a_ctl_refusal_has_writer_held_0: FAIL for its reason ("Lists differ: [] != ['simd.X: DENIED at tick 3 device=ctl has")
+CHECK PASS red, R134 #3, R134TwoAndThreeOnLines.test_3_a_client_line_only_in_a_live_section: FAIL for its reason ("Lists differ: [] != ['simd.X: CLIENT at tick 3 in a section th")
+T-04b r134 red/green: every CHECK passed
+redgreen exit=0
