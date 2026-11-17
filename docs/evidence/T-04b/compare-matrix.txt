@@ -1,0 +1,83 @@
+$ python3 -I host/matrix_compare.py baseline tests/baseline/verdicts.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json   (exit 0)
+CHECK PASS M1 K1 applies=False does not apply; baseline C1 K1 applies=False does not apply
+CHECK PASS M1 K2 applies=False does not apply; baseline C1 K2 applies=False does not apply
+CHECK PASS M1 K3 applies=False does not apply; baseline C1 K3 applies=False does not apply
+CHECK PASS M1 K4 applies=True PASS; baseline C1 K4 applies=True PASS
+CHECK PASS M1 K5 applies=False does not apply; baseline C1 K5 applies=False does not apply
+CHECK PASS M2 K1 applies=True PASS; baseline C2 K1 applies=True PASS
+CHECK PASS M2 K2 applies=True PASS; baseline C2 K2 applies=True PASS
+CHECK PASS M2 K3 applies=False does not apply; baseline C2 K3 applies=False does not apply
+CHECK PASS M2 K4 applies=True PASS; baseline C2 K4 applies=True PASS
+CHECK PASS M2 K5 applies=False does not apply; baseline C2 K5 applies=False does not apply
+CHECK PASS M3 K1 applies=True PASS; baseline C4 K1 applies=True PASS
+CHECK PASS M3 K2 applies=True PASS; baseline C4 K2 applies=True PASS
+CHECK PASS M3 K3 applies=True PASS; baseline C4 K3 applies=True PASS
+CHECK PASS M3 K4 applies=True PASS; baseline C4 K4 applies=True PASS
+CHECK PASS M3 K5 applies=False does not apply; baseline C4 K5 applies=False does not apply
+CHECK PASS M4 K1 applies=True PASS; baseline C5 K1 applies=True PASS
+CHECK PASS M4 K2 applies=True PASS; baseline C5 K2 applies=True PASS
+CHECK PASS M4 K3 applies=True PASS; baseline C5 K3 applies=True PASS
+CHECK PASS M4 K4 applies=True PASS; baseline C5 K4 applies=True PASS
+CHECK PASS M4 K5 applies=False does not apply; baseline C5 K5 applies=False does not apply
+CHECK PASS M5 K1 applies=True PASS; baseline C8 K1 applies=True PASS
+CHECK PASS M5 K2 applies=True PASS; baseline C8 K2 applies=True PASS
+CHECK PASS M5 K3 applies=False does not apply; baseline C8 K3 applies=False does not apply
+CHECK PASS M5 K4 applies=True PASS; baseline C8 K4 applies=True PASS
+CHECK PASS M5 K5 applies=False does not apply; baseline C8 K5 applies=False does not apply
+matrix compare (baseline): 25 cell(s) compared, all equal
+
+$ python3 -I host/matrix_compare.py baseline tests/baseline/verdicts.json docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json   (exit 0)
+RECORDED M1 K1 applies=False does not apply (logblock has no T-03 row for it)
+RECORDED M1 K2 applies=False does not apply (logblock has no T-03 row for it)
+RECORDED M1 K3 applies=False does not apply (logblock has no T-03 row for it)
+RECORDED M1 K4 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M1 K5 applies=False does not apply (logblock has no T-03 row for it)
+CHECK PASS M2 K1 applies=True PASS; baseline C6 K1 applies=True PASS
+CHECK PASS M2 K2 applies=True PASS; baseline C6 K2 applies=True PASS
+CHECK PASS M2 K3 applies=False does not apply; baseline C6 K3 applies=False does not apply
+CHECK PASS M2 K4 applies=True PASS; baseline C6 K4 applies=True PASS
+CHECK PASS M2 K5 applies=False does not apply; baseline C6 K5 applies=False does not apply
+RECORDED M3 K1 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M3 K2 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M3 K3 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M3 K4 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M3 K5 applies=False does not apply (logblock has no T-03 row for it)
+RECORDED M4 K1 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M4 K2 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M4 K3 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M4 K4 applies=True PASS (logblock has no T-03 row for it)
+RECORDED M4 K5 applies=False does not apply (logblock has no T-03 row for it)
+CHECK PASS M5 K1 applies=True FAIL; baseline C7 K1 applies=True FAIL
+CHECK PASS M5 K2 applies=True FAIL; baseline C7 K2 applies=True FAIL
+CHECK PASS M5 K3 applies=False does not apply; baseline C7 K3 applies=False does not apply
+CHECK PASS M5 K4 applies=True PASS; baseline C7 K4 applies=True PASS
+CHECK PASS M5 K5 applies=False does not apply; baseline C7 K5 applies=False does not apply
+matrix compare (baseline): 10 cell(s) compared, all equal
+
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json   (exit 0)
+CHECK PASS M1 K1 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K2 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K3 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K4 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M1 K5 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M2 K1 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K2 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K3 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M2 K4 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K5 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M3 K1 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K2 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K3 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K4 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K5 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M4 K1 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K2 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K3 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K4 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K5 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M5 K1 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K2 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K3 plain applies=False does not apply; reference applies=False does not apply
+CHECK PASS M5 K4 plain applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K5 plain applies=False does not apply; reference applies=False does not apply
+matrix compare (against): 25 cell(s) compared, all equal
