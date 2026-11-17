@@ -1,0 +1,25 @@
+# T-04b: open items for later cards
+
+These items come out of T-04b's attempts and the lead's rulings. Each is carried to the card it names and into the
+report's open items (A8). Nothing here changes the lab, the packages or a verdict.
+
+| Id | For | Item | Source |
+|---|---|---|---|
+| OI-1 | T-04c: README and codelab | **F-2.** "A controller may use only the lab's devices; the security policy refuses other system services (for example pipe() fails with EPERM)." | R139 #3; `ai-patch-1/results.md` (F-2), `ai-patch-1/r138-item3.md`, `ai-patch-1/r139-eperm.md` |
+
+## OI-1 in more detail
+- **The rule.** The controller runs as `default__ctl`. The frozen policy (`target/secpol/lab-policy.txt:105-114`)
+  grants that type the lab's motor and nothing more:
+  - no `channel_connect`;
+  - no `:channel connect` rule.
+
+  Under QNX 8.0's rule, it can therefore connect only to channels of type `default`: simd's devices, and the process
+  manager's own calls. The source is "Rules for connecting to channels" in the SDP's `secpol_language.html`.
+- **What a reader needs to know:** a system service with a typed channel is refused with EPERM. One example is the
+  pipe manager, behind `pipe()`.
+- **The policy stays as it is,** by least privilege (R139 #1).
+- **What attempt 1 showed in the lab:** the AI-written controller's logging never reached the log device, because
+  its connect to the pipe manager was refused (EPERM). The cause is CONFIRMED by the docs and the policy text.
+  - That the refused connect is `pipe()`'s is UNVERIFIED.
+  - Why three spawn-time connects to devb-eide (`devb_t`) were allowed is UNVERIFIED. It is open for whoever writes the
+    codelab's explanation (`ai-patch-1/r139-eperm.md`).

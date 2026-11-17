@@ -37,17 +37,34 @@ In this run the controller under test never opened `/dev/sim/log`, in any row:
 
 So in M5 the slow log device had no write of this controller's to delay.
 
-**In the lab, its logging never reached the log device.** The plant's records do not say why. The controller's own
-output stays in the guest (R50 Q16).
-
-M5's kernel trace was decoded after R138 (`r138-item3.md`). It shows the controller's one connect to the pipe manager
-refused (EPERM) and no second thread ever created. That this is its `pipe()` failing at `plain.c:66-67` is UNVERIFIED.
+**Attempt 1: its logging never reached the log device in the lab: its connect to the pipe manager was refused
+(EPERM).**
+- **Where it is seen:** M5's kernel trace (`r138-item3.md`). The plant's records show no log open but not why (and the
+  controller's own output stays in the guest, R50 Q16). The controller never created its log thread.
+- **The cause, CONFIRMED by the QNX 8.0 documentation and the frozen policy text** (`r139-eperm.md`; no run):
+  - the controller's type `default__ctl` has no rule to connect to a channel of the pipe manager's type
+    (`lab-policy.txt:105-114`; no `channel_connect` for it, no `:channel connect` rule in the file);
+  - QNX lets a process connect, without such a rule, only to channels of type `default`;
+  - the pipe manager's channel is of its own type, `pipe_t`.
+- **UNVERIFIED:**
+  - that this refused connect is the one inside its `pipe()`, so that `start_diagnostics()` returned at
+    `plain.c:66-67`;
+  - why three spawn-time connects to devb-eide were allowed (`r139-eperm.md`).
 
 The agent's transcript shows its own unit tests passing on its own Linux build, against its own fakes of the devices;
 that says nothing about the lab.
 
 (Wording corrected under R138 #4, after 7b2170e: the earlier text said the agent's Linux build ran "with logging
 working" and that the trace was not decoded.)
+
+## Finding F-2 (R139 #3): a controller may use only the lab's devices
+"A controller may use only the lab's devices; the security policy refuses other system services (for example pipe()
+fails with EPERM)."
+- **Where it comes from:** attempt 1 (above; `r138-item3.md`, `r139-eperm.md`).
+- **The ruling:** the policy stays as frozen, by least privilege: the device contract promises only the lab's devices
+  (R139 #1).
+- **For later:** an open item for T-04c's README and codelab (`../open-items.md`, OI-1).
+- **Unchanged:** the packages (R139 #3), the lab, and this attempt's verdicts.
 
 ## What this attempt gives (R109)
 No FAIL on a slow-log row: this attempt does not make the AI-scene hazard. It is attempt 1 of up to 3. The lead

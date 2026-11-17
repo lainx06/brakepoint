@@ -594,3 +594,15 @@ Nothing else differs from the lead's text.
 >    confirmed cause if any.
 > 5. The hand-back fix is accepted.
 > Then stop with items 2 and 3's results. Attempt 2 follows (same prompt, fresh session). No push.
+
+## 14. Lead ruling R139 (2026-11-17, after R138), recorded verbatim
+> R138 accepted, including the stricter transcript check. Lead ruling R139, record verbatim in plan.md:
+> 1. The security policy stays as frozen (least privilege; the contract promises only the lab's devices).
+> 2. Confirm, read-only, why the controller's connect to the pipe manager got EPERM: the lab-policy.txt lines for
+>    default__ctl and pipe_t, and the QNX 8.0 security-policy docs on connecting to another type's channel (cite the
+>    pages). State it as confirmed or UNVERIFIED.
+> 3. Record finding F-2 in results.md and as an open item for T-04c's README/codelab: "a controller may use only the
+>    lab's devices; the security policy refuses other system services (for example pipe() fails with EPERM)". Attempt
+>    1's line: "its logging never reached the log device in the lab: its connect to the pipe manager was refused
+>    (EPERM)", plus the cause as confirmed or UNVERIFIED. Packages unchanged.
+> Stop when done. Attempt 2 runs in parallel (the owner). No push.
