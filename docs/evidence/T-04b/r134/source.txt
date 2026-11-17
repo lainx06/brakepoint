@@ -1,0 +1,19 @@
+Where codex-t03c-findings.md came from (T-04b, R134)
+
+R134 says: copy <mirror>/codex-t03c-findings.md here first (<mirror> is the owner's Windows mirror folder; its path
+is left out because committed files hold no absolute paths or account names, CLAUDE.md "Git", A5 item 4).
+
+What the builder found on 2026-11-16:
+- The mirror folder holds no codex-t03c-findings.md. It holds the repository copy at e6fc82f
+  (MIRROR_COMMIT.txt) and "Claude outputs/T-04b.md".
+- The file is in the Codex re-check's throwaway clone under /tmp (clone at 44199054a89c396bc8910e9f2cb38991de4c1233,
+  that is 4419905, the T-03c close), at the clone's root, untracked there. Modified 2026-11-16 21:29 local time.
+- Copied from there with `cp -p`, unchanged:
+    size    6195 bytes
+    sha256  6966bc26570ddc56cf690ce4202ae1c0d2e3ad309748c74835acc57eb80ca2c7
+  (the source and this copy hash the same).
+- Its three findings are the three of R134, in the same order: (1) motor WRITER/CLIENT records not paired,
+  (2) a ctl refusal with writer_held=1, (3) a CLIENT line in a replay section.
+
+For the owner: please confirm this is the report the lead triaged (or put the lead's copy in the mirror and say
+which differs). If it differs, the builder adds the other file beside this one; this one is not edited.

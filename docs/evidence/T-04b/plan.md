@@ -462,3 +462,71 @@ reads `docs/evidence/$(CARD)/lab-freeze.txt` if it exists.
   - braking limit 2000 mm/s²; lease 10 cycles;
   - the thresholds in `checker/thresholds.json`.
 - **What a verdict means:** a PASS says only that no rule broke in that run.
+
+---
+
+## 10. Lead rulings R134-R135 (2026-11-16), recorded verbatim
+One substitution, marked `<mirror>`: the owner's Windows mirror folder's path. Committed files hold no absolute paths or
+account names (CLAUDE.md "Git"; `host/a5-check.sh` item 4 refuses a Windows user-folder path in any tracked file).
+Nothing else differs from the lead's text.
+
+> R134 (Codex re-check of T-03c, all three confirmed, all in host/a6_check.py; evidence in docs/evidence/T-04b/r134/;
+> copy `<mirror>`/codex-t03c-findings.md there first; nothing committed under T-03c is edited):
+>  1. (high) a6 pairs every motor WRITER open with its CLIENT device=motor access=w line (same tick, same pid, witness
+>     fields equal), and refuses a motor-write CLIENT with no WRITER open.
+>  2. a6 refuses a DENIED device=ctl line with writer_held other than 0.
+>  3. a6 refuses any CLIENT line in a replay section.
+>  Each: Codex's reproducer as a host test, red on 4419905, then green; one evidence mutant each.
+>
+> R135: Q1 option A. The AI runs are judged by checker-v4 = checker-v3's rules (git diff checker-v3 -- checker/rules.py
+>  empty) + R134 + the matrix suite in host/a6_check.py and host/evidence.py. One owner baseline and the checker-v4 tag
+>  cover both, before LAB_FREEZE. The card's A5 check becomes git diff checker-v4 -- checker/ docs/checker-rules.md
+>  host/evidence.py host/a6_check.py (empty). Q2 ship sim_log.h unchanged, plain.c not including it. Q3 the split,
+>  accepted; the calibration matrix shows reference and logblock unchanged. Q4 five rows M1-M5. Q5 a separate Linux
+>  user; the pre-attempt read check covers the repo, any /tmp clones and `<mirror>` (propose how
+>  the mirror is kept unreadable); the transcript is checked for reads outside the scratch folder, and such an attempt is
+>  recorded invalid. Q6 accepted. Q7 accepted. Q8 yes, M5's kernel trace. Q9 drop the label block, checked
+>  mechanically. Q10 xhigh for R134 and the matrix suite, high after. Q11 accepted. Q12 gcc only.
+> Order: R134, then the matrix suite, then the split and plain.c, then the calibration matrix runs (reference, logblock,
+> plain), then stop with the results and owner-baseline.md for checker-v4 (rehearsed in a /tmp clone). No LAB_FREEZE,
+> no push.
+
+### Builder's notes on applying R134-R135 (for the lead; each is how the builder reads the ruling, open to correction)
+- **N1, the findings file.** It was not in the mirror folder. It was in the Codex re-check's throwaway clone under
+  `/tmp` (at `4419905`, the clone's root, untracked), and its three findings are R134's three. Copied unchanged to
+  `r134/codex-t03c-findings.md` (6195 bytes, SHA-256 `6966bc26…ca2c7`); `r134/source.txt` says where it came from and
+  asks the owner to confirm it is the report the lead triaged.
+- **N2, R134 #1 "same pid".** A live WRITER open carries `uid`, `gid` and `type` but no pid (`docs/trace-format.md`,
+  WRITER). So the check is:
+  - the CLIENT line paired with a WRITER open is the line right after it (simd writes both from the one open handler,
+    `target/sim/simd.c` `motor_open`), in the same tick, `device=motor` with write access (`w` or `rw`), and with the
+    WRITER's `uid`, `gid` and `type`;
+  - its `pid` is the controller's pid on the runner's SPAWN line, the lab's only other record of who that writer is;
+  - a live section with a witnessed WRITER open and no runner section is refused, since there is no pid to compare.
+    No lab section has one (L1 opens the motor read-only);
+  - a motor CLIENT line with write access that is not right after a WRITER open is refused.
+
+  If the lead means a different pid, the check changes before the checker-v4 baseline.
+- **N3, where R134 applies.**
+  - #1 applies to every live simd section of a run made after T-03b: the runs where simd writes CLIENT lines (a6's
+    `new_t03c_run`), the matrix runs included.
+  - #2 and #3 apply to every simd section of those runs.
+  - Every committed lab acceptance run that today's a6 accepts is checked again with the new a6. Any run it now refuses
+    is listed in the stop record with the reason.
+- **N4, Q4.**
+  - Rows M1-M5 are section 1.1's table without M6.
+  - Section 1.5's mapping becomes: reference M1→C1, M2→C2, M3→C4, M4→C5, M5→C8; logblock M2→C6, M5→C7 (its M1, M3
+    and M4 are recorded, not compared).
+- **N5, Q8.** Every matrix run records M5's kernel trace with the lab's T-05 mechanism (a lock file for the matrix
+  rows, staged and hashed like `locks/ktrace`).
+- **N6, the order.** R135's order has one stop, after the calibration runs. The plan's stop 1 (the full diff before
+  the first unsandboxed run) is folded into it: the runs go ahead once the suite passes, and the diffs of the Makefile,
+  `host/qemu-run.sh`, `target/image/autorun.sh`, `host/a6_check.py` and `host/evidence.py` are in the stop record.
+- **N7, checker-v4's documents.**
+  - `docs/checker-rules.md` gains a checker-v4 paragraph (as checker-v2 and checker-v3 have): what changed is the run
+    gate only (R134, the matrix suite); the code of K1-K5 and the thresholds are unchanged.
+  - Its "run gate" section names the matrix suite.
+  - `docs/evidence/T-04b/checker-v4-approval.md` holds the hashes, as `checker-v3-approval.md` does.
+  - `git diff checker-v3 -- checker/rules.py` and `-- checker/thresholds.json` stay empty (tested).
+- **N8, the card's A5.** It becomes `git diff checker-v4 -- checker/ docs/checker-rules.md host/evidence.py
+  host/a6_check.py` (empty) at every AI run. The freeze check records it beside the lab-path diff.
