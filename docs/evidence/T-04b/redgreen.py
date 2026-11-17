@@ -5,6 +5,9 @@ red on the code before its fix, green on the fix, from a fresh clone (any C harn
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX            # R134 #1-#3 (the Codex re-check of T-03c)
     python3 -I docs/evidence/T-04b/redgreen.py matrix FIX          # R135: the controller matrix (scope 1)
     python3 -I docs/evidence/T-04b/redgreen.py split FIX           # R135 Q3: the ctrl_rule.h split, plain.c (scope 2)
+    python3 -I docs/evidence/T-04b/redgreen.py r141fix FIX         # R141 #1: lab_test.c and runner.c (F-3's fix)
+    python3 -I docs/evidence/T-04b/redgreen.py r141guard FIX       # R141 #2, #3: the probe's report, its judges, the
+                                                                   # freeze check (the guard of the fix)
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX --survey   # print what fails on the old code, check nothing
 
 The form of docs/evidence/T-03c/redgreen.py. A fresh clone of FIX, run with the GIT_* variables removed (R43). Green:
@@ -234,7 +237,108 @@ SPLIT = {
             ('R135 Q3', "repo/target/controllers/plain.c'"),
     },
 }
-MILESTONES = {"r134": R134, "matrix": MATRIX, "split": SPLIT}
+# R141 #1 (F-3's fix): lab_test.c and runner.c from the F-3 record (0d9df1c), everything else as fixed, the new guard
+# included, so the old code is judged by the new probe and judges. lab_fd.h stays: no old file includes it.
+R141FIX = {
+    "old_code": "0d9df1c",
+    "code": ("target/tests/lab_test.c", "target/runner/runner.c"),
+    "old_docs": "0d9df1c",
+    "docs": (),
+    "created": (),
+    "modules": ("test_t04b_r141", "test_runner_source", "test_lab_judge"),
+    # test id -> (ruling, a text its red failure must show), from the survey of d5aceed (every failing test listed)
+    "red": {
+        'test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once':
+            ('R141 #1', "'lj_runner_rc_reason(r->rc));' not found"),
+        'test_lab_judge.TestDeviceWaitSource.test_real_source':
+            ('R141 #1', 'a missing SPAWN line is not reported first'),
+        'test_runner_source.TestRunnerSource.test_each_condition_fails_once':
+            ('R141 #1', "'            rc = 7;\\n            goto stop;' not found"),
+        'test_runner_source.TestRunnerSource.test_real_source':
+            ('R141 #1', 'the descriptors are not made close-on-ex'),
+        'test_t04b_r141.Chain.test_green_both':
+            ('R141 #1', "'RUNNER sweep found=1 marked=0\\n' not found in 'RUNNER sweep found=2 marked=1 fds=3"),
+        'test_t04b_r141.Chain.test_green_r141s_lab_test_alone':
+            ('R141 #1', "'boundary_probe: fd_open rc=3 errno=0\\nboundary_probe: fd_sca"),
+        'test_t04b_r141.Chain.test_mutants_of_lab_tests_two_layers':
+            ('R141 #1', 'AssertionError: O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644'),
+        'test_t04b_r141.Chain.test_mutants_of_the_probes_scan':
+            ('R141 #1', 'AssertionError: False is not true'),
+        'test_t04b_r141.LabTestSource.test_each_condition_fails_once':
+            ('R141 #1', 'AssertionError:         if (fd != STDOUT_FILENO) {'),
+        'test_t04b_r141.LabTestSource.test_real_source':
+            ('R141 #1', '["the runner\'s output file is not opened c'),
+    },
+}
+# R141 #2 and #3 (the guard): the probe, lab_judge.h, a6, the freeze check and the Makefile's stamp line from the F-3
+# record, with the three lab documents, against the fixed lab_test.c and runner.c and the new tests.
+R141GUARD = {
+    "old_code": "0d9df1c",
+    "code": ("target/controllers/boundary_probe.c", "target/include/lab_judge.h", "host/a6_check.py",
+             "host/freeze_check.py", "Makefile"),
+    "old_docs": "0d9df1c",
+    "docs": ("docs/isolation.md", "docs/trace-format.md", "docs/checker-rules.md"),
+    "created": (),
+    "modules": ("test_t04b_r141", "test_a6_lab", "test_a6_matrix", "test_matrix_target", "test_lab_judge"),
+    # test id -> (ruling, a text its red failure must show), from the survey of d5aceed (every failing test listed)
+    "red": {
+        'test_a6_lab.TestLabRules.test_b_t03a_02_runner_pid_args_and_repeated_keys':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_lab.TestLabRules.test_b_t03a_02_runner_sha_required_on_new_runs_except_legacy':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_lab.TestLabRules.test_the_made_up_run_passes':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_lab.TestR131NoAccessOpen.test_access_none_is_accepted':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_r128_6_the_user_probe_is_recorded':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_lab.TestT03cM2RulesOnANewRun.test_the_made_up_run_passes':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_lab.TestT03cRulesOnANewRun.test_the_made_up_run_passes':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_a6_matrix.MatrixRunFolder.test_a6_accepts_a_complete_matrix_run_with_a_fail_row':
+            ('R141 #3', 'A6 FAIL run=matrix-ctl-under-test-20261120T000000Z (acceptance)'),
+        'test_a6_matrix.MatrixRunFolder.test_each_manifest_line':
+            ('R141 #3', 'A6 FAIL run=matrix-ctl-under-test-20261120T000000Z (acceptance)'),
+        'test_a6_matrix.MatrixRunFolder.test_the_checker_judges_a_matrix_run':
+            ('R141 #3', "['not read', 'not read', 'not read', 'INCONCLUSIVE'"),
+        'test_lab_judge.TestRowI1R103.test_r141_the_descriptor_report_inside_row_i1':
+            ('R141 #2', 'PASS expired_tick=15 probes=11'),
+        'test_matrix_target.FreezeCheck.test_r141_a_later_freeze_record_is_the_freeze':
+            ('R141 #3', 'freeze check: FAIL, 1 file(s) changed'),
+        'test_matrix_target.FreezeCheck.test_r141_freeze_records_must_be_numbered_without_a_gap':
+            ('R141 #3', '0 != 1 : lab_freeze='),
+        'test_matrix_target.FreezeCheck.test_r141_the_checker_v5_tag_is_checked_once_it_exists':
+            ('R141 #3', '1 != 0 : lab_freeze=none'),
+        'test_t04b_r141.A6TheDescriptorReport.test_a_new_run_without_the_report_and_the_pre_r141_runs':
+            ('R141 #2', "'I1: action fd_scan missing in the probe section' not found in []"),
+        'test_t04b_r141.A6TheDescriptorReport.test_a_run_whose_probe_found_a_descriptor':
+            ('R141 #2', '"I1: inherited descriptor 3 open at the probe\'s start (R141 #2)" not found'),
+        'test_t04b_r141.A6TheDescriptorReport.test_each_case_as_lab_test_judges_it':
+            ('R141 #2', "unexpected keyword argument 'fds'"),
+        'test_t04b_r141.A6TheDescriptorReport.test_the_made_up_new_run_passes_with_the_report':
+            ('R141 #2', 'boundary_probe.I1: an action the I1 tabl'),
+        'test_t04b_r141.A6TheDescriptorReport.test_the_two_lists_are_the_committed_runs':
+            ('R141 #2', "has no attribute 'PRE_R141_I1_RUNS'"),
+        'test_t04b_r141.Chain.test_green_both':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+        'test_t04b_r141.Chain.test_green_r141s_lab_test_alone':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+        'test_t04b_r141.Chain.test_green_the_runners_sweep_alone':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+        'test_t04b_r141.Chain.test_mutants_of_lab_tests_two_layers':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+        'test_t04b_r141.Chain.test_mutants_of_the_probes_scan':
+            ('R141 #2', 'AssertionError:     long max = sysconf(_SC_OPEN_MAX);'),
+        'test_t04b_r141.Chain.test_mutants_of_the_sweep':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+        'test_t04b_r141.Chain.test_red_f3_reproduced_with_the_old_lab_test_and_no_sweep':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+        'test_t04b_r141.SweepAndJudge':
+            ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
+    },
+}
+MILESTONES = {"r134": R134, "matrix": MATRIX, "split": SPLIT, "r141fix": R141FIX, "r141guard": R141GUARD}
 
 bad = 0
 
@@ -309,7 +413,10 @@ def main(argv):
             print("green: %d tests run, %d ok" % (len(status), sum(v == "ok" for v in status.values())))
             check(len(status) > 0 and all(v == "ok" for v in status.values()),
                   "green: every test of %s passes on %s" % (", ".join(ms["modules"]), fix))
-            check(set(ms["red"]) <= set(status), "green: every red test named here exists and ran (%d)" % len(ms["red"]))
+            # a class whose setUpClass errors on the old code is one id there ("module.Class"); on green it ran as its
+            # tests ("module.Class.test_..."): it exists if any of them ran (T-04b R141, SweepAndJudge's harness build)
+            check(all(t in status or any(k.startswith(t + ".") for k in status) for t in ms["red"]),
+                  "green: every red test named here exists and ran (%d)" % len(ms["red"]))
         for old, files in ((ms["old_code"], ms["code"]), (ms["old_docs"], ms["docs"])):
             if not files:   # T-04b: `git checkout OLD --` with no path would move the whole clone to OLD
                 continue

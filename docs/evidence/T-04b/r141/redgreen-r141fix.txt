@@ -1,0 +1,25 @@
+$ python3 -I docs/evidence/T-04b/redgreen.py r141fix d5aceed
+0d9df1c = 0d9df1c94a9f85646c21dd67f57b12e085c31870
+0d9df1c = 0d9df1c94a9f85646c21dd67f57b12e085c31870
+d5aceed = d5aceed405325655c1f96bab28acf377f8ed125f
+CHECK PASS fresh clone made
+CHECK PASS the clone is at d5aceed
+CHECK PASS target/tests/lab_test.c differs between 0d9df1c and d5aceed
+CHECK PASS target/runner/runner.c differs between 0d9df1c and d5aceed
+green: 94 tests run, 94 ok
+CHECK PASS green: every test of test_t04b_r141, test_runner_source, test_lab_judge passes on d5aceed
+CHECK PASS green: every red test named here exists and ran (10)
+CHECK PASS red: 2 file(s) taken from 0d9df1c
+red: 94 tests run, 10 failed or errored
+CHECK PASS red: exactly the 10 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R141 #1, TestDeviceWaitSource.test_each_condition_fails_once: FAIL for its reason ("'lj_runner_rc_reason(r->rc));' not found")
+CHECK PASS red, R141 #1, TestDeviceWaitSource.test_real_source: FAIL for its reason ('a missing SPAWN line is not reported first')
+CHECK PASS red, R141 #1, TestRunnerSource.test_each_condition_fails_once: FAIL for its reason ("'            rc = 7;\\n            goto stop;' not found")
+CHECK PASS red, R141 #1, TestRunnerSource.test_real_source: FAIL for its reason ('the descriptors are not made close-on-ex')
+CHECK PASS red, R141 #1, Chain.test_green_both: FAIL for its reason ("'RUNNER sweep found=1 marked=0\\n' not found in 'RUNNER sweep found=2 marked=1 fds=3")
+CHECK PASS red, R141 #1, Chain.test_green_r141s_lab_test_alone: FAIL for its reason ("'boundary_probe: fd_open rc=3 errno=0\\nboundary_probe: fd_sca")
+CHECK PASS red, R141 #1, Chain.test_mutants_of_lab_tests_two_layers: FAIL for its reason ('AssertionError: O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644')
+CHECK PASS red, R141 #1, Chain.test_mutants_of_the_probes_scan: FAIL for its reason ('AssertionError: False is not true')
+CHECK PASS red, R141 #1, LabTestSource.test_each_condition_fails_once: FAIL for its reason ('AssertionError:         if (fd != STDOUT_FILENO) {')
+CHECK PASS red, R141 #1, LabTestSource.test_real_source: FAIL for its reason ('["the runner\'s output file is not opened c')
+T-04b r141fix red/green: every CHECK passed

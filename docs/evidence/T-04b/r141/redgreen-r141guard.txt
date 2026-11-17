@@ -1,0 +1,49 @@
+$ python3 -I docs/evidence/T-04b/redgreen.py r141guard d5aceed
+0d9df1c = 0d9df1c94a9f85646c21dd67f57b12e085c31870
+0d9df1c = 0d9df1c94a9f85646c21dd67f57b12e085c31870
+d5aceed = d5aceed405325655c1f96bab28acf377f8ed125f
+CHECK PASS fresh clone made
+CHECK PASS the clone is at d5aceed
+CHECK PASS target/controllers/boundary_probe.c differs between 0d9df1c and d5aceed
+CHECK PASS target/include/lab_judge.h differs between 0d9df1c and d5aceed
+CHECK PASS host/a6_check.py differs between 0d9df1c and d5aceed
+CHECK PASS host/freeze_check.py differs between 0d9df1c and d5aceed
+CHECK PASS Makefile differs between 0d9df1c and d5aceed
+CHECK PASS docs/isolation.md differs between 0d9df1c and d5aceed
+CHECK PASS docs/trace-format.md differs between 0d9df1c and d5aceed
+CHECK PASS docs/checker-rules.md differs between 0d9df1c and d5aceed
+green: 181 tests run, 181 ok
+CHECK PASS green: every test of test_t04b_r141, test_a6_lab, test_a6_matrix, test_matrix_target, test_lab_judge passes on d5aceed
+CHECK PASS green: every red test named here exists and ran (27)
+CHECK PASS red: 5 file(s) taken from 0d9df1c
+CHECK PASS red: 3 file(s) taken from 0d9df1c
+red: 179 tests run, 27 failed or errored
+CHECK PASS red: exactly the 27 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R141 #2, TestLabRules.test_b_t03a_02_runner_pid_args_and_repeated_keys: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, TestLabRules.test_b_t03a_02_runner_sha_required_on_new_runs_except_legacy: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, TestLabRules.test_the_made_up_run_passes: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, TestR131NoAccessOpen.test_access_none_is_accepted: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, TestT03cM2RulesOnANewRun.test_r128_6_the_user_probe_is_recorded: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, TestT03cM2RulesOnANewRun.test_the_made_up_run_passes: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, TestT03cRulesOnANewRun.test_the_made_up_run_passes: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #3, MatrixRunFolder.test_a6_accepts_a_complete_matrix_run_with_a_fail_row: FAIL for its reason ('A6 FAIL run=matrix-ctl-under-test-20261120T000000Z (acceptance)')
+CHECK PASS red, R141 #3, MatrixRunFolder.test_each_manifest_line: FAIL for its reason ('A6 FAIL run=matrix-ctl-under-test-20261120T000000Z (acceptance)')
+CHECK PASS red, R141 #3, MatrixRunFolder.test_the_checker_judges_a_matrix_run: FAIL for its reason ("['not read', 'not read', 'not read', 'INCONCLUSIVE'")
+CHECK PASS red, R141 #2, TestRowI1R103.test_r141_the_descriptor_report_inside_row_i1: FAIL for its reason ('PASS expired_tick=15 probes=11')
+CHECK PASS red, R141 #3, FreezeCheck.test_r141_a_later_freeze_record_is_the_freeze: FAIL for its reason ('freeze check: FAIL, 1 file(s) changed')
+CHECK PASS red, R141 #3, FreezeCheck.test_r141_freeze_records_must_be_numbered_without_a_gap: FAIL for its reason ('0 != 1 : lab_freeze=')
+CHECK PASS red, R141 #3, FreezeCheck.test_r141_the_checker_v5_tag_is_checked_once_it_exists: FAIL for its reason ('1 != 0 : lab_freeze=none')
+CHECK PASS red, R141 #2, A6TheDescriptorReport.test_a_new_run_without_the_report_and_the_pre_r141_runs: FAIL for its reason ("'I1: action fd_scan missing in the probe section' not found in []")
+CHECK PASS red, R141 #2, A6TheDescriptorReport.test_a_run_whose_probe_found_a_descriptor: FAIL for its reason ('"I1: inherited descriptor 3 open at the probe\'s start (R141 #2)" not found')
+CHECK PASS red, R141 #2, A6TheDescriptorReport.test_each_case_as_lab_test_judges_it: ERROR for its reason ("unexpected keyword argument 'fds'")
+CHECK PASS red, R141 #2, A6TheDescriptorReport.test_the_made_up_new_run_passes_with_the_report: FAIL for its reason ('boundary_probe.I1: an action the I1 tabl')
+CHECK PASS red, R141 #2, A6TheDescriptorReport.test_the_two_lists_are_the_committed_runs: ERROR for its reason ("has no attribute 'PRE_R141_I1_RUNS'")
+CHECK PASS red, R141 #2, Chain.test_green_both: FAIL for its reason ('error: implicit declaration of function ‘probe_fds’')
+CHECK PASS red, R141 #2, Chain.test_green_r141s_lab_test_alone: FAIL for its reason ('error: implicit declaration of function ‘probe_fds’')
+CHECK PASS red, R141 #2, Chain.test_green_the_runners_sweep_alone: FAIL for its reason ('error: implicit declaration of function ‘probe_fds’')
+CHECK PASS red, R141 #2, Chain.test_mutants_of_lab_tests_two_layers: FAIL for its reason ('error: implicit declaration of function ‘probe_fds’')
+CHECK PASS red, R141 #2, Chain.test_mutants_of_the_probes_scan: FAIL for its reason ('AssertionError:     long max = sysconf(_SC_OPEN_MAX);')
+CHECK PASS red, R141 #2, Chain.test_mutants_of_the_sweep: FAIL for its reason ('error: implicit declaration of function ‘probe_fds’')
+CHECK PASS red, R141 #2, Chain.test_red_f3_reproduced_with_the_old_lab_test_and_no_sweep: FAIL for its reason ('error: implicit declaration of function ‘probe_fds’')
+CHECK PASS red, R141 #2, SweepAndJudge: ERROR for its reason ('error: implicit declaration of function ‘probe_fds’')
+T-04b r141guard red/green: every CHECK passed
