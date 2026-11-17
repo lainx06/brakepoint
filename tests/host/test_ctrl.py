@@ -123,9 +123,14 @@ class TestModelSweep(unittest.TestCase):
 
 class TestFrozen(unittest.TestCase):
     def test_constants(self):
-        text = open(os.path.join(INCLUDE, "ctrl_core.h"), encoding="utf-8").read()
+        # T-04b (R135 Q3; stated reason): the rule's constants moved unchanged to ctrl_rule.h, which ctrl_core.h
+        # includes; each is defined once, in ctrl_rule.h, with its frozen value
+        text = open(os.path.join(INCLUDE, "ctrl_rule.h"), encoding="utf-8").read()
+        core = open(os.path.join(INCLUDE, "ctrl_core.h"), encoding="utf-8").read()
         got = {k: re.search(r"#define %s\s+(\S+)" % k, text).group(1) for k in FROZEN_CONSTANTS}
         self.assertEqual(got, FROZEN_CONSTANTS)
+        for k in FROZEN_CONSTANTS:
+            self.assertEqual(len(re.findall(r"#define %s\s" % k, text + core)), 1, k)
 
     def test_fixtures(self):
         for name, sha in FROZEN_FIXTURES.items():
@@ -204,6 +209,7 @@ class TestMutationsAreLabelled(unittest.TestCase):
 
 class TestIncludes(unittest.TestCase):
     ALLOWED = {"ctrl_core.h", "sim_lidar.h", "sim_log.h", "sim_motor.h"}
+    PLAIN_ALLOWED = {"ctrl_rule.h", "sim_lidar.h", "sim_motor.h"}   # T-04b (R135 Q2, Q3): no log device, no ring
 
     def includes(self, path):
         return set(re.findall(r'(?m)^#include "([^"]+)"', open(path, encoding="utf-8").read()))
@@ -212,17 +218,22 @@ class TestIncludes(unittest.TestCase):
         for name in ("reference.c", "buggy-fast.c", "logblock.c"):
             with self.subTest(file=name):
                 self.assertLessEqual(self.includes(os.path.join(CTRL, name)), self.ALLOWED)
-        self.assertEqual(self.includes(os.path.join(INCLUDE, "ctrl_core.h")), {"sim_lidar.h"})
+        # T-04b (R135 Q3; stated reason): the split: ctrl_core.h includes the rule, the rule the lidar's contract
+        self.assertEqual(self.includes(os.path.join(INCLUDE, "ctrl_core.h")), {"ctrl_rule.h"})
+        self.assertEqual(self.includes(os.path.join(INCLUDE, "ctrl_rule.h")), {"sim_lidar.h"})
+        self.assertLessEqual(self.includes(os.path.join(CTRL, "plain.c")), self.PLAIN_ALLOWED)
         self.assertLessEqual(self.includes(os.path.join(REPO, "target", "tests", "log_client.c")),
                              {"sim_log.h", "sim_motor.h"})
 
     def test_no_deprecated_qnx_macro_in_new_code(self):
         """Scope 8 (R50, the Manifests page): __QNXNTO__ is deprecated; no new file uses it (T-03a and T-03b)."""
         new = ("reference.c", "buggy-fast.c", "logblock.c",
-               "unapproved_client.c", "boundary_probe.c", "forking_controller.c")   # T-03b probes
+               "unapproved_client.c", "boundary_probe.c", "forking_controller.c",   # T-03b probes
+               "plain.c")   # T-04b
         for path in (os.path.join(CTRL, n) for n in new):
             self.assertNotIn("__QNXNTO__", open(path, encoding="utf-8").read())
-        for rel in ("target/include/ctrl_core.h", "target/runner/runner.c", "target/tests/log_client.c"):
+        for rel in ("target/include/ctrl_core.h", "target/include/ctrl_rule.h", "target/runner/runner.c",
+                    "target/tests/log_client.c"):
             self.assertNotIn("__QNXNTO__", open(os.path.join(REPO, rel), encoding="utf-8").read())
 
     def test_t03b_probes_are_labelled_deliberate(self):

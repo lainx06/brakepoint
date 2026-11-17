@@ -46,7 +46,8 @@ STDLIB = {"check.py": {"argparse", "os", "re", "sys"},
 OWN = {"check.py": {"evidence_in", "report", "rules"}, "evidence_in.py": {"evidence"}, "report.py": set(),
        "rules.py": set()}
 FORBIDDEN_NAMES = ("sim_core", "sim_model", "sim_scenario", "sim_trace_read", "sim_replay", "sim_host", "lab_judge",
-                   "ctrl_core", "ctrl_model", "target/include", "tests/host", "tests\", \"host")
+                   "ctrl_core", "ctrl_model", "target/include", "tests/host", "tests\", \"host",
+                   "ctrl_rule", "plain_unit")   # T-04b: the split rule header and the plain controller's unit tests
 PATH_INSERTS = {"check.py": ["sys.path.insert(0, HERE)"],
                 "evidence_in.py": ["sys.path.insert(0, os.path.join(REPO, 'host'))"]}
 LOADERS = ("importlib", "__import__", "eval", "exec", "compile", "runpy", "imp")
