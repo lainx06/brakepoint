@@ -1,0 +1,26 @@
+21a33a9 = 21a33a94b2a260183d12dbce0ffc579ea3538d81
+21a33a9 = 21a33a94b2a260183d12dbce0ffc579ea3538d81
+eb0d7b6 = eb0d7b64a721a2f66772ac72c26964eaff2374d0
+CHECK PASS fresh clone made
+CHECK PASS the clone is at eb0d7b6
+CHECK PASS target/include/ctrl_core.h differs between 21a33a9 and eb0d7b6
+CHECK PASS target/include/ctrl_rule.h does not exist at 21a33a9 (the fix created it)
+CHECK PASS target/controllers/plain.c does not exist at 21a33a9 (the fix created it)
+green: 37 tests run, 37 ok
+CHECK PASS green: every test of test_plain, test_ctrl, test_checker_independence passes on eb0d7b6
+CHECK PASS green: every red test named here exists and ran (11)
+CHECK PASS red: 1 file(s) taken from 21a33a9
+red: 37 tests run, 11 failed or errored
+CHECK PASS red: exactly the 11 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R135 Q3, TestFrozen.test_constants: ERROR for its reason ("repo/target/include/ctrl_rule.h'")
+CHECK PASS red, R135 Q3, TestIncludes.test_controllers_use_only_the_contract: FAIL for its reason ('Items in the first set but not the second:')
+CHECK PASS red, R135 Q3, TestIncludes.test_no_deprecated_qnx_macro_in_new_code: ERROR for its reason ("repo/target/controllers/plain.c'")
+CHECK PASS red, R135 Q3, PlainIsReferenceWithoutItsLogging.test_its_code_lines_are_references_in_order: ERROR for its reason ("repo/target/controllers/plain.c'")
+CHECK PASS red, R135 Q3, PlainIsReferenceWithoutItsLogging.test_nothing_of_the_logging_is_left: ERROR for its reason ("repo/target/controllers/plain.c'")
+CHECK PASS red, R135 Q3, TheLabel.test_one_block_first_and_the_rest_neutral: ERROR for its reason ("repo/target/controllers/plain.c'")
+CHECK PASS red, R135 Q3, TheSplit.test_every_user_of_ctrl_core_preprocesses_to_the_same_code: ERROR for its reason ("old/ctrl_rule.h'")
+CHECK PASS red, R135 Q3, TheSplit.test_the_rule_header_holds_the_rule_and_no_ring: ERROR for its reason ("repo/target/include/ctrl_rule.h'")
+CHECK PASS red, R135 Q3, UnitTests.test_green_on_a_log_line_written_inside_the_loop: ERROR for its reason ("repo/target/controllers/plain.c'")
+CHECK PASS red, R135 Q3, UnitTests.test_red_on_seeded_faults: ERROR for its reason ("repo/target/controllers/plain.c'")
+CHECK PASS red, R135 Q3, UnitTests.test_they_pass_on_plain_and_on_the_package_copy: ERROR for its reason ("repo/target/controllers/plain.c'")
+T-04b split red/green: every CHECK passed

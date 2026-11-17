@@ -4,6 +4,7 @@ red on the code before its fix, green on the fix, from a fresh clone (any C harn
 
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX            # R134 #1-#3 (the Codex re-check of T-03c)
     python3 -I docs/evidence/T-04b/redgreen.py matrix FIX          # R135: the controller matrix (scope 1)
+    python3 -I docs/evidence/T-04b/redgreen.py split FIX           # R135 Q3: the ctrl_rule.h split, plain.c (scope 2)
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX --survey   # print what fails on the old code, check nothing
 
 The form of docs/evidence/T-03c/redgreen.py. A fresh clone of FIX, run with the GIT_* variables removed (R43). Green:
@@ -199,7 +200,41 @@ MATRIX = {
             ('R135', "repo/locks/ktrace-matrix'"),
     },
 }
-MILESTONES = {"r134": R134, "matrix": MATRIX}
+SPLIT = {
+    "old_code": "21a33a9",   # the matrix records commit: ctrl_core.h before the split, no plain controller
+    "code": ("target/include/ctrl_core.h",),
+    "old_docs": "21a33a9",
+    "docs": (),
+    "created": ("target/include/ctrl_rule.h", "target/controllers/plain.c"),
+    "created_at": "old_code",
+    "modules": ("test_plain", "test_ctrl", "test_checker_independence"),
+    # test id -> (ruling, a text its red failure must show), from the survey of eb0d7b6 (every failing test listed)
+    "red": {
+        'test_ctrl.TestFrozen.test_constants':
+            ('R135 Q3', "repo/target/include/ctrl_rule.h'"),
+        'test_ctrl.TestIncludes.test_controllers_use_only_the_contract':
+            ('R135 Q3', 'Items in the first set but not the second:'),
+        'test_ctrl.TestIncludes.test_no_deprecated_qnx_macro_in_new_code':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+        'test_plain.PlainIsReferenceWithoutItsLogging.test_its_code_lines_are_references_in_order':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+        'test_plain.PlainIsReferenceWithoutItsLogging.test_nothing_of_the_logging_is_left':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+        'test_plain.TheLabel.test_one_block_first_and_the_rest_neutral':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+        'test_plain.TheSplit.test_every_user_of_ctrl_core_preprocesses_to_the_same_code':
+            ('R135 Q3', "old/ctrl_rule.h'"),
+        'test_plain.TheSplit.test_the_rule_header_holds_the_rule_and_no_ring':
+            ('R135 Q3', "repo/target/include/ctrl_rule.h'"),
+        'test_plain.UnitTests.test_green_on_a_log_line_written_inside_the_loop':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+        'test_plain.UnitTests.test_red_on_seeded_faults':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+        'test_plain.UnitTests.test_they_pass_on_plain_and_on_the_package_copy':
+            ('R135 Q3', "repo/target/controllers/plain.c'"),
+    },
+}
+MILESTONES = {"r134": R134, "matrix": MATRIX, "split": SPLIT}
 
 bad = 0
 
@@ -276,6 +311,8 @@ def main(argv):
                   "green: every test of %s passes on %s" % (", ".join(ms["modules"]), fix))
             check(set(ms["red"]) <= set(status), "green: every red test named here exists and ran (%d)" % len(ms["red"]))
         for old, files in ((ms["old_code"], ms["code"]), (ms["old_docs"], ms["docs"])):
+            if not files:   # T-04b: `git checkout OLD --` with no path would move the whole clone to OLD
+                continue
             r = run(["git", "-C", clone, "checkout", "--quiet", old, "--"] + list(files), clone, env)
             check(r.returncode == 0, "red: %d file(s) taken from %s" % (len(files), old))
         for f in ms["created"]:
