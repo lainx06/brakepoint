@@ -225,5 +225,28 @@ class R131NoAccessAndTheUserProbe(unittest.TestCase):
                 self.assertIn("cannot tell the helper itself from a leftover process (R131 #2)", text)
 
 
+class R132TheCheckerV3Paragraph(unittest.TestCase):
+    """T-03c R132 #4: checker-rules.md's checker-v3 paragraph names the row gate's CLIENT form and says where the
+    baseline record's card comes from."""
+
+    def setUp(self):
+        text = unwrap(read(CHECKER_RULES))
+        i = text.index("checker-v3 (T-03c, rulings")
+        self.par = text[i:text.index("This document was updated before the code", i)]
+
+    def test_the_rulings_and_what_changed(self):
+        self.assertIn("checker-v3 (T-03c, rulings R117, R118, R125 Q5, R115 with R125 Q3, R131 #1 and R132 #4) changed "
+                      "K5, the row gate and the baseline record's `card` only", self.par)
+
+    def test_the_client_form(self):
+        self.assertIn("the row gate knows both DENIED forms and the CLIENT line's form (simd's record of an open it "
+                      "granted: `device`, `access` `r`, `w`, `rw` or `none`, `pid`, `uid`, `gid`, `type`", self.par)
+
+    def test_the_card_from_locks(self):
+        self.assertIn("`check.py baseline` writes the record's `card` from `locks/card`, which must hold one card id like "
+                      "`T-03c` (else the command refuses and prints no record), where checker-v2 wrote the constant "
+                      "`T-03b` (R132 #4)", self.par)
+
+
 if __name__ == "__main__":
     unittest.main()

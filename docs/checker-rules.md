@@ -23,10 +23,14 @@ was fixed in the plan before checker-v2 read them (`docs/evidence/T-03b/plan.md`
 thresholds file and every number above are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v1`.
 `docs/evidence/T-03b/checker-v2-approval.md` holds this document's hash and the thresholds file's.
 
-checker-v3 (T-03c, rulings R117, R118 and R125 Q5) changed K5 and the row gate only, after the T-03b review round:
-a DENIED line names its device and only motor refusals count; K5 is INCONCLUSIVE on a DENIED record that contradicts
-itself (a tick outside the run, a line out of tick order, a count unlike lab_test's own); the row gate knows both
-DENIED forms. This document was updated before the code (`docs/evidence/T-03c/plan.md`). K1-K4, the thresholds file
+checker-v3 (T-03c, rulings R117, R118, R125 Q5, R115 with R125 Q3, R131 #1 and R132 #4) changed K5, the row gate and
+the baseline record's `card` only, after the T-03b review round: a DENIED line names its device and only motor
+refusals count; K5 is INCONCLUSIVE on a DENIED record that contradicts itself (a tick outside the run, a line out of
+tick order, a count unlike lab_test's own); the row gate knows both DENIED forms and the CLIENT line's form (simd's
+record of an open it granted: `device`, `access` `r`, `w`, `rw` or `none`, `pid`, `uid`, `gid`, `type`; listed under
+"When the answer is INCONCLUSIVE", 2); and `check.py baseline` writes the record's `card` from `locks/card`, which
+must hold one card id like `T-03c` (else the command refuses and prints no record), where checker-v2 wrote the
+constant `T-03b` (R132 #4). This document was updated before the code (`docs/evidence/T-03c/plan.md`). K1-K4, the thresholds file
 and every number are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v2`.
 `docs/evidence/T-03c/checker-v3-approval.md` holds this document's hash and the thresholds file's.
 
