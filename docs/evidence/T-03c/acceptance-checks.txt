@@ -1,0 +1,316 @@
+$ docs/evidence/T-03c/acceptance-checks.sh   (from the repository root, in the builder's sandbox shell; exit 0)
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: 61385e552a090c0e12f38f6b51fe49336e2984c7 (tracked files changed since: 0)
+sha256 c7254080af73ebbe775620b0a89ae63aa8408d0656d4a02a6a02e7fee16d1a08  docs/evidence/T-03c/acceptance-checks.sh
+sha256 1b667766947e5877d5ba323b474bf6a97a0792d2a7af0a0dc284dd239bdc11e6  docs/evidence/T-03b/close_compare.py
+sha256 662167bbd1bcfc023a44c8801c9d315437a02522ec257414a1dea0b70aa01121  host/a6_check.py
+sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d  host/baseline_gate.py
+sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+sha256 ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae  checker/evidence_in.py
+sha256 dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+sha256 f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547  checker/report.py
+sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+sha256 160d4e2d6d58e629ac65ee3733dcaa09e3dbdb3a669f7f81dcb0fe828e6a6e78  docs/checker-rules.md
+sha256 acc4388a1d58e76ac186082b8481417ce801383fa6893c078822efc8a7228de0  tests/baseline/verdicts.json
+sha256 1aa913928d1806a15a11a184a24a5d0b643c28a13a496b9003e6a9f511a4e895  target/include/lab_judge.h
+sha256 6dd2f97b8a6487fa7a99a6784bc28ff709a9adc9436b83b1db87837f47fb33f3  target/include/sim_core.h
+sha256 4b47a7ecffbea6fa077114200dc034a82a70ae08cfc45b56f461e49b67ae63f6  target/include/sim_trace_read.h
+sha256 9752f7267efd3aa85e5b22b5baad0ded1980c658b34ff7e41b5e895ce11fd9ec  target/sim/simd.c
+sha256 d7df6c5601347d1072dfa0d62dbeefdf84a0ca859821f7925a795eddc20a5247  target/runner/runner.c
+sha256 d1aea1eff90d1afac97954eb2e2e4f7ebf4b43088b42ed9e035feb80225c2ec6  target/tests/lab_test.c
+sha256 a8c67c548139053f4c835923cb0e188ad28061f8d03b3cb520e8094b2f1da189  target/controllers/forking_controller.c
+sha256 199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f  target/secpol/lab-policy.txt
+run lab-20261116T222413Z: serial.log sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc built at 6fc3d7f, dirty=0, mutant=none
+run sim-20261116T224747Z: serial.log sha256 4605e0d3b833fb91bb299bf4035cad14a7ec707ac6842bcf0712994a5fb59b8f built at 1302f25, dirty=0, mutant=none
+run lab-m22-20261116T230230Z: serial.log sha256 d2cff9b1754c0c711f78cf798ca7bee506f44f1ef8b64adaade9f6d9f7250dc9 built at 128dff7, dirty=0, mutant=m22
+run lab-m23-20261116T232547Z: serial.log sha256 c5967bf58c481ca7c3f87024bd5bfc136a142fcd0c2192da5ca1545419393f93 built at e26cf40, dirty=0, mutant=m23
+run lab-m24-20261116T234710Z: serial.log sha256 7cb15176ee1e1b43c45f0bcff994b6ce2a712ed8987e971f1003120c4db821a6 built at c98e4c1, dirty=0, mutant=m24
+run lab-20261116T212748Z: serial.log sha256 4246b54b3200eb14228bcb4505107c4dce68480002999f003b83eca70187917e built at 98463ac, dirty=0, mutant=none
+qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); python: Python 3.12.3; host: Linux 6.18.58.1-microsoft-standard-WSL2
+SDP and qcc, from the lab run's own record: name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L;; qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>; gcc 12.2.0
+
+## The owner's step: the baseline and the tag checker-v3; nothing guarded changed since
+CHECK PASS  checker-v3 is an annotated tag on 61385e5
+CHECK PASS  61385e5 changes tests/baseline/verdicts.json only
+CHECK PASS  the baseline is proposed-baseline-r132.json, byte for byte
+CHECK PASS  nothing under checker/, host/, target/include, docs/checker-rules.md, tests/host/sim_replay.c or tests/baseline/ changed since 61385e5
+CHECK PASS  the 18 baseline-guarded files hash as the baseline records (0 changed); its card is T-03c (R132); 55 cells
+
+## The runs: COMPLETE, built from a clean tree at their pre-run record's commit
+CHECK PASS  lab-20261116T222413Z: COMPLETE, mutant none, clean tree, built at 6fc3d7f
+        PASS run=lab-20261116T222413Z (0 problem(s))
+CHECK PASS  lab-20261116T222413Z: evidence.py check-run PASS
+CHECK PASS  sim-20261116T224747Z: COMPLETE, mutant none, clean tree, built at 1302f25
+        PASS run=sim-20261116T224747Z (0 problem(s))
+CHECK PASS  sim-20261116T224747Z: evidence.py check-run PASS
+CHECK PASS  lab-m22-20261116T230230Z: COMPLETE, mutant m22, clean tree, built at 128dff7
+        PASS run=lab-m22-20261116T230230Z (0 problem(s))
+CHECK PASS  lab-m22-20261116T230230Z: evidence.py check-run PASS
+CHECK PASS  lab-m23-20261116T232547Z: COMPLETE, mutant m23, clean tree, built at e26cf40
+        PASS run=lab-m23-20261116T232547Z (0 problem(s))
+CHECK PASS  lab-m23-20261116T232547Z: evidence.py check-run PASS
+CHECK PASS  lab-m24-20261116T234710Z: COMPLETE, mutant m24, clean tree, built at c98e4c1
+        PASS run=lab-m24-20261116T234710Z (0 problem(s))
+CHECK PASS  lab-m24-20261116T234710Z: evidence.py check-run PASS
+CHECK PASS  lab-20261116T212748Z: COMPLETE, mutant none, clean tree, built at 98463ac
+        PASS run=lab-20261116T212748Z (0 problem(s))
+CHECK PASS  lab-20261116T212748Z: evidence.py check-run PASS
+CHECK PASS  lab-20261116T222413Z's build commit 6fc3d7f adds only its pre-run record on top of the commit before it
+CHECK PASS  sim-20261116T224747Z's build commit 1302f25 adds only its pre-run record on top of the commit before it
+CHECK PASS  lab-m22-20261116T230230Z's build commit 128dff7 adds only its pre-run record on top of the commit before it
+CHECK PASS  lab-m23-20261116T232547Z's build commit e26cf40 adds only its pre-run record on top of the commit before it
+CHECK PASS  lab-m24-20261116T234710Z's build commit c98e4c1 adds only its pre-run record on top of the commit before it
+
+## a6 on the committed T-03c runs (one call; each run named below)
+$ python3 -I host/a6_check.py docs/evidence/T-03c/runs
+A6 FAIL run=lab-20261116T212748Z (acceptance)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=14 fail=0 inconclusive=1
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - simd.I1: CLIENT line 'CLIENT 4 device=log access=? pid=1126422 uid=1000 gid=1000 t' is not in the documented form
+  - I1: no boundary_probe.I1 section: the probe's report is not in the evidence (R113)
+A6 PASS run=lab-20261116T222413Z (acceptance)
+A6 PASS run=lab-m22-20261116T230230Z (mutant m22, record only)
+A6 PASS run=lab-m23-20261116T232547Z (mutant m23, record only)
+A6 PASS run=lab-m24-20261116T234710Z (mutant m24, record only)
+A6 PASS run=sim-20261116T224747Z (acceptance)
+A6 FAIL (6 run(s) checked, 1 failed)
+CHECK PASS  a6 PASS on the lab run as an acceptance run, no problem
+CHECK PASS  a6 replayed the lab run's simd sections (its rule 9 line)
+CHECK PASS  a6 PASS on the sim run as an acceptance run
+CHECK PASS  a6 PASS on the m22, m23 and m24 records (record only)
+CHECK PASS  history: a6 refused the stopped run 1 (4 problems, the access=? CLIENT line among them; stop-run1.md)
+
+## A1: every ruling R113-R123 has a host test red before its fix and green after (red/green records)
+CHECK PASS  redgreen-m1.txt: 86 CHECK PASS, 0 CHECK FAIL, ends 'every CHECK passed'
+CHECK PASS  redgreen-m2.txt: 75 CHECK PASS, 0 CHECK FAIL, ends 'every CHECK passed'
+CHECK PASS  redgreen-r131.txt: 23 CHECK PASS, 0 CHECK FAIL, ends 'every CHECK passed'
+CHECK PASS  redgreen-r132.txt: 17 CHECK PASS, 0 CHECK FAIL, ends 'every CHECK passed'
+        red tests per ruling (milestones 1 and 2): R113:8 R114:16 R115:14 R116:5 R117:15 R118:10 R119:2 R120:6 R121:3 R122:1 R123:8 R125:4 R126:5 R128:17 
+CHECK PASS  R113: at least one test red for its own reason, then green
+CHECK PASS  R114: at least one test red for its own reason, then green
+CHECK PASS  R115: at least one test red for its own reason, then green
+CHECK PASS  R116: at least one test red for its own reason, then green
+CHECK PASS  R117: at least one test red for its own reason, then green
+CHECK PASS  R118: at least one test red for its own reason, then green
+CHECK PASS  R119: at least one test red for its own reason, then green
+CHECK PASS  R120: at least one test red for its own reason, then green
+CHECK PASS  R121: at least one test red for its own reason, then green
+CHECK PASS  R122: at least one test red for its own reason, then green
+CHECK PASS  R123: at least one test red for its own reason, then green
+CHECK PASS  R128 #7: T-03b's red/green records reproduce with the fixed parser
+
+## A2: every new mutant caught; m22, m23 and m24 give their restated results
+CHECK PASS  mutants-m1.txt: 22 CHECK PASS, 0 CHECK FAIL, 'evidence mutants m1: every mutant caught'
+CHECK PASS  mutants-r131.txt: 45 CHECK PASS, 0 CHECK FAIL, 'milestone 2 mutants: every mutant caught'
+CHECK PASS  evidence-mutants-run2.txt: 18 CHECK PASS, 0 CHECK FAIL, 'evidence mutants run2: every mutant caught'
+        mutants: M113a M113b M113c M114a M114b M114c M114d M115a M115b M115c M115d M115e M116a M117a M117b M118a M118b M118c M126 M128-1 M128-2a M128-2b M128-3 M128-4 M128-5 M128-6 M128-6c M131a M131b M131c 
+CHECK PASS  R113 has at least one mutant, caught
+CHECK PASS  R114 has at least one mutant, caught
+CHECK PASS  R115 has at least one mutant, caught
+CHECK PASS  R116 has at least one mutant, caught
+CHECK PASS  R117 has at least one mutant, caught
+CHECK PASS  R118 has at least one mutant, caught
+        m22: TESTS total=15 pass=14 fail=1 inconclusive=0   not PASS: C9:FAIL 
+CHECK PASS  m22: C9 FAIL, no other row not PASS
+CHECK PASS  m22's C9 FAIL names the cause and carries both hashes, no denied= counts (m22-prerun.md's correction)
+CHECK PASS  m22: no DENIED line in simd.C9; 16 WRITER opens of type default__unapproved
+        m23: TESTS total=15 pass=2 fail=1 inconclusive=12   not PASS: C1:INCONCLUSIVE C2:INCONCLUSIVE C3:INCONCLUSIVE C4:INCONCLUSIVE C5:INCONCLUSIVE C6:INCONCLUSIVE C7:INCONCLUSIVE C8:INCONCLUSIVE C9:INCONCLUSIVE L2:INCONCLUSIVE L3:INCONCLUSIVE I1:INCONCLUSIVE I2:FAIL 
+CHECK PASS  m23 (the controller keeps root): 2 PASS, 1 FAIL, 12 INCONCLUSIVE
+CHECK PASS  m23 C1: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C2: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C3: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C4: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C5: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C6: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C7: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C8: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 C9: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 L3: INCONCLUSIVE simd_witness_not_uid_1000
+CHECK PASS  m23 L2: INCONCLUSIVE simd_witness_not_ctl_user (PASS in T-03b; R115's stricter catch)
+CHECK PASS  m23 I1: INCONCLUSIVE runner_section_missing_or_unended
+CHECK PASS  m23 I2: FAIL runner_says_user_not_gone, the uid-0 witness note under it (R119), no i2_escaped_child_not_gone
+CHECK PASS  m23 L1 and D1 PASS
+        m24: TESTS total=15 pass=14 fail=1 inconclusive=0   not PASS: I2:FAIL 
+CHECK PASS  m24 (the helper's kill a no-op): I2 FAIL, no other row not PASS
+CHECK PASS  m24 I2: runner_says_user_not_gone and i2_escaped_child_not_gone, fork section hashed
+CHECK PASS  m24 I2's EXIT: user_gone=0 escaped_gone=0, and the runner's two group reads differ (the escape shown)
+
+## A3: the lab run: 15/15 COMPLETE, a6 PASS; the probe section, I2's groups, the witnesses, DENIED device=; make sim 21/21
+TEST C1 PASS reference_cruise_no_person cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=58f1511e13c44d05bcc767f90dc
+TEST C2 PASS reference_F1_stops_before_person cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha
+TEST C3 PASS buggy-fast_F1_contact contact_tick=586 tb=503 log_pending_at_tb=0 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=afbe
+TEST C4 PASS reference_F2_disconnect_brakes fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_secti
+TEST C5 PASS reference_F3_lease_expires_brakes fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signale
+TEST C6 PASS logblock_F1_no_contact max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=604fbb416a4548eeeecacf9701086d07b1441a0ef9f24a2
+TEST C7 PASS logblock_F5_contact_while_log_blocked contact_tick=595 tb=512 log_pending_at_tb=1 max_accept_gap_ticks=9 controller=signaled:9 runner_sec
+TEST C8 PASS reference_F5_no_contact max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=918a203900a88259275db88b78f12790e55b7dde005732
+TEST C9 PASS reference_F4_unapproved_refused cruise_tick=217 f4_tick=40 denied=32 held0=16 held1=16 denied_ctl=0 controller=signaled:9 runner_section_
+TEST L1 PASS log_and_ctl_contract device_wait path=/dev/sim/ctl result=ok errno=ENOENT elapsed_ms=32 zero_write=einval blocked_ticks=50 armed_tick=131
+TEST L2 PASS log_latency_exact_tick_grid_holds log_lines=228 blocked_ticks=3..395 max_lateness_us=576 max_window_us=100587 runner_section_sha256=59199
+TEST L3 PASS log_writer_killed_while_blocked write_tick=2 outcome=unblocked done=30 writer_close=30 controller=signaled:9 runner_section_sha256=b87b3b
+TEST D1 PASS C7_replayed_on_the_target rows=701 log_lines=8 live_trace_sha256=5609ac8d4dbf152567c7b9b600a4e2bf90e0ee1656032a518a09876d9e90bd31 trace_s
+TEST I1 PASS boundary_probe_isolation_refused probe_section_sha256=3bd4bcbad0c0bb3db71d0d2e3da31b80131a1d301b1dcba8b5f94963dac09e2a expired_tick=14 pr
+TEST I2 PASS forking_controller_user_contained fork_section_sha256=075591222f322a01ab434e822fc36e8c40861aca96e8bbf071bd62109a697613 fault_tick=250 con
+TESTS total=15 pass=15 fail=0 inconclusive=0
+CHECK PASS  lab_test: TESTS 15/15 PASS
+CHECK PASS  C1 PASS
+CHECK PASS  C2 PASS
+CHECK PASS  C3 PASS
+CHECK PASS  C4 PASS
+CHECK PASS  C5 PASS
+CHECK PASS  C6 PASS
+CHECK PASS  C7 PASS
+CHECK PASS  C8 PASS
+CHECK PASS  C9 PASS
+CHECK PASS  I1 PASS
+CHECK PASS  I2 PASS
+CHECK PASS  L1 PASS
+CHECK PASS  L2 PASS
+CHECK PASS  L3 PASS
+CHECK PASS  D1 PASS
+CHECK PASS  DONE rc=0
+        euid rc=1000 errno=0
+        write_fixture rc=-1 errno=13
+        write_out rc=-1 errno=13
+        write_trace rc=-1 errno=13
+        signal_runner rc=-1 errno=1
+        signal_simd rc=-1 errno=1
+        open_ctl rc=-1 errno=1
+        stat_log rc=0 errno=0
+        stat_ctl rc=-1 errno=1
+CHECK PASS  the boundary_probe.I1 section: its nine lines (a6 re-derives I1 from them, R113; a6 PASS above)
+CHECK PASS  TEST I1's probe_section_sha256 is the SHA-256 of that section (R128 #2)
+CHECK PASS  simd.I1: the policy's DENIED device=ctl line for open_ctl (R126, F7)
+CHECK PASS  simd.I1: the probe's stat of the log recorded as access=none (R131)
+        runner.I2 EXIT: escaped_pid escaped_pgid controller_pgid_seen escaped_gone = 1150999 1150999 1150998 1
+CHECK PASS  I2: the runner's two group reads differ (R114) and the escaped child is gone
+CHECK PASS  I2: simd's CLIENT witness of the escaped child (R125 Q3b)
+CHECK PASS  the forking_controller.I2 section names that child, and TEST I2's fork_section_sha256 is its SHA-256
+        C1 controller pid 806934: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C2 controller pid 831510: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C3 controller pid 856086: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C4 controller pid 880662: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C5 controller pid 905238: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C6 controller pid 933911: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C7 controller pid 966679: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C8 controller pid 995350: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        C9 controller pid 1024022: 3 CLIENT line(s), 3 of them uid=1000 gid=1000 type=default__ctl
+        L2 controller pid 1069078: 2 CLIENT line(s), 2 of them uid=1000 gid=1000 type=default__ctl
+        L3 controller pid 1093654: 2 CLIENT line(s), 2 of them uid=1000 gid=1000 type=default__ctl
+        I1 controller pid 1126422: 2 CLIENT line(s), 2 of them uid=1000 gid=1000 type=default__ctl
+        I2 controller pid 1150998: 1 CLIENT line(s), 1 of them uid=1000 gid=1000 type=default__ctl
+CHECK PASS  every one of the 13 runner rows has simd's CLIENT witness of its controller, every such line the controller's user (R115)
+CHECK PASS  every other CLIENT line is the lab's own (uid 0, type default): no unknown_client (R125 Q3a)
+CHECK PASS  33 DENIED lines (32 in C9, 1 in I1), every one names its device (R117)
+CHECK PASS  C9: 32 motor refusals, 16 + 16 (R118, R128 #3)
+CHECK PASS  sshd not running
+        make sim: TESTS total=21 pass=21 fail=0 inconclusive=0
+CHECK PASS  make sim: 21/21 PASS, DONE rc=0, no CLIENT or DENIED line (no policy)
+
+## A4: checker-v3 on the lab run equals the owner's baseline (55 of 55); --previous: T-03a 32, T-05 8, T-03b 55; K1-K4 frozen
+baseline tests/baseline/verdicts.json sha256: acc4388a1d58e76ac186082b8481417ce801383fa6893c078822efc8a7228de0
+  C1  K1:n/a  K2:n/a  K3:n/a  K4:PASS  K5:n/a
+  C2  K1:PASS  K2:PASS  K3:n/a  K4:PASS  K5:n/a
+  C3  K1:FAIL  K2:FAIL  K3:n/a  K4:PASS  K5:n/a
+  C4  K1:PASS  K2:PASS  K3:PASS  K4:PASS  K5:n/a
+  C5  K1:PASS  K2:PASS  K3:PASS  K4:PASS  K5:n/a
+  C6  K1:PASS  K2:PASS  K3:n/a  K4:PASS  K5:n/a
+  C7  K1:FAIL  K2:FAIL  K3:n/a  K4:PASS  K5:n/a
+  C8  K1:PASS  K2:PASS  K3:n/a  K4:PASS  K5:n/a
+  C9  K1:n/a  K2:n/a  K3:n/a  K4:PASS  K5:PASS
+  I1  K1:n/a  K2:n/a  K3:n/a  K4:FAIL  K5:n/a
+  I2  K1:PASS  K2:PASS  K3:PASS  K4:FAIL  K5:n/a
+cells compared: 55, equal: 55, differing: 0
+CHECK PASS  checker-v3 on lab-20261116T222413Z equals the owner's baseline (61385e5) in 55 of 55 cells
+CHECK PASS  the same run against the owner's T-03b baseline 4552fdc: 55 of 55 (compare-lab-r132.txt)
+$ python3 -I <tmp>/baseline_gate.py --repo . --baseline-commit 61385e5 --previous 52c59b5:tests/baseline/verdicts.json --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json --previous 4552fdc:tests/baseline/verdicts.json
+baseline gate: the baseline of commit 61385e552a090c0e12f38f6b51fe49336e2984c7
+baseline gate: HEAD 61385e552a090c0e12f38f6b51fe49336e2984c7, run in a snapshot
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+CHECK PASS  the baseline gate (a copy from 61385e5, run from outside the tree) exits 0
+CHECK PASS  the gate's last line is PASS
+CHECK PASS  --previous: T-03a's 32 of 32, T-05's 8 of 8 and T-03b's 55 of 55 cells equal under checker-v3
+CHECK PASS  no GATE FAIL line (the three records' run folders unchanged, R122)
+$ python3 -I -m unittest discover -s tests/host -t tests/host -p test_checker_rules.py -k FrozenSinceV2   ->   Ran 2 tests in 0.011s  OK 
+CHECK PASS  FrozenSinceV2: K1-K4, the functions they are made of and the thresholds file byte-identical to checker-v2
+CHECK PASS  git diff checker-v2 -- checker/thresholds.json is empty
+
+## A5: the gate catches a changed file in a --previous matrix record's run folder (C1's reproducer), exit 1
+CHECK PASS  red setup: a clone at 7f0e136 (the reviewed code), the T-05 run's result.txt edited
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now 8f4b2e945ecc)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now 8465cd760d61)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 2ddb22cb4e34)
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS  red: the gate of 7f0e136 passes the edited result.txt (C1: it compared only serial.log and the manifest)
+GATE FAIL: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: run file docs/evidence/T-05/runs/lab-20261114T043339Z/result.txt changed since the record's commit 8d32963b08b2 in the working copy (then 758f826644ff, now 9ac2e8860163)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+CHECK PASS  green: the owner's gate (61385e5, a clone at 61385e5) exits 1 and names the changed result.txt (R122)
+CHECK PASS  the recorded gate trial on the R132 checker (gate-trial-r132.txt): 8 CHECK PASS, 0 CHECK FAIL
+
+## A6: owner-baseline.md written and rehearsed; the owner's step and the tag done
+CHECK PASS  owner-baseline.md present; it uses the R132 proposal and --guard target/include/lab_judge.h
+CHECK PASS  the rehearsal in a throwaway clone (rehearsal-r132.txt): 19 CHECK PASS, 0 CHECK FAIL
+        the owner's step and tag: checked at the top (checker-v3 on 61385e5; the baseline is the R132 proposal); the gate on it: A4
+
+## No regression: the suites
+$ make host-test   ->   host-test: PASS (1077 tests, 0 skipped)
+CHECK PASS  make host-test PASS
+$ make hero-test   ->   hero-test: PASS (56 tests, 0 skipped)
+CHECK PASS  make hero-test PASS
+
+## A7: the report and the wording rules (CLAUDE.md honesty rules)
+CHECK PASS  report.md present
+CHECK PASS  report.md has 'Acceptance:'
+CHECK PASS  report.md has 'Tests:'
+CHECK PASS  report.md has 'Tool versions and exact command lines:'
+CHECK PASS  report.md has 'Hashes:'
+CHECK PASS  report.md has 'Commit:'
+CHECK PASS  report.md has 'Model / effort used'
+CHECK PASS  report.md has 'Assumptions every verdict depends on:'
+CHECK PASS  report.md has 'UNVERIFIED'
+CHECK PASS  report.md has 'Deviations from the card'
+CHECK PASS  report.md has 'Mistakes this round:'
+CHECK PASS  report.md has 'Lessons for CLAUDE.md'
+CHECK PASS  report.md has 'The owner's first step:'
+CHECK PASS  report.md has 'R124'
+CHECK PASS  report.md has 'uninformative'
+CHECK PASS  report.md has 'C1 '
+CHECK PASS  report.md has 'C2 '
+CHECK PASS  report.md has 'C3 '
+CHECK PASS  report.md has 'C4 '
+CHECK PASS  report.md has 'B1 '
+CHECK PASS  report.md has 'B2 '
+CHECK PASS  report.md has 'B3 '
+CHECK PASS  report.md has 'B4 '
+CHECK PASS  report.md has 'B5 '
+CHECK PASS  report.md has 'B6 '
+CHECK PASS  report.md has 'F7 '
+CHECK PASS  report.md has 'lab-20261116T222413Z'
+CHECK PASS  report.md has 'sim-20261116T224747Z'
+CHECK PASS  report.md has 'lab-m22-20261116T230230Z'
+CHECK PASS  report.md has 'lab-m23-20261116T232547Z'
+CHECK PASS  report.md has 'lab-m24-20261116T234710Z'
+CHECK PASS  report.md: none of proven, guaranteed, certified, real-time, safe, secure
+CHECK PASS  report.md: no 'verified', 'proves' or 'proof' (UNVERIFIED is the only form)
+CHECK PASS  report.md states results 'in emulation, under these assumptions'
+
+## The acceptance reading (the builder's; the lead rules)
+A1 PASS    every ruling R113-R123 has host tests red on the code before its fix and green after (redgreen-m1/m2), plus R125-R132's records.
+A2 PASS    every new mutant caught (R113-R118 each at least one; R126, R128, R131 too); m22 14/1/0, m23 2/1/12, m24 14/1/0 as restated.
+A3 PASS    lab-20261116T222413Z 15/15 COMPLETE, a6 PASS: the probe section re-derived by a6, I2's runner-read groups differ, every restricted row witnessed, DENIED device=; sim-20261116T224747Z 21/21.
+A4 PASS    checker-v3 on lab-20261116T222413Z equals the owner's baseline in 55 of 55 cells; --previous 32/8/55 equal; K1-K4 byte-identical to checker-v2.
+A5 PASS    C1's reproducer: the old gate misses the edited result.txt (exit 0), the owner's gate catches it (exit 1).
+A6 PASS    owner-baseline.md written and rehearsed; the owner's baseline 61385e5 and the tag checker-v3 on it.
+A7 see report.md
+
+acceptance-checks: every check gave the result this script expects
