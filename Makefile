@@ -523,6 +523,12 @@ host-test:
 	  $(BUILD)/host/contract_layout
 	fi
 	python3 -I tests/host/run.py tests/host
+	# T-04b (R136, plan N10): a card's tools kept outside the frozen lab paths (docs/evidence/<card>/tools/, built after
+	# LAB_FREEZE) have their tests run here too, so they are part of the full suite
+	for d in docs/evidence/*/tools; do
+	  [ -d "$$d" ] || continue
+	  python3 -I tests/host/run.py "$$d" "host-test ($$d)"
+	done
 
 # T-05 (ruling R78, Q78-4): the hero page's own script, run under nodejs by tests/hero. Not part of host-test, which
 # stays Python-only. A missing nodejs is a FAIL here, never a skip: the page's script was not run.

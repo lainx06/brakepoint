@@ -530,3 +530,33 @@ Nothing else differs from the lead's text.
   - `git diff checker-v3 -- checker/rules.py` and `-- checker/thresholds.json` stay empty (tested).
 - **N8, the card's A5.** It becomes `git diff checker-v4 -- checker/ docs/checker-rules.md host/evidence.py
   host/a6_check.py` (empty) at every AI run. The freeze check records it beside the lab-path diff.
+
+## 11. Lead ruling R136 (2026-11-17, after the owner's checker-v4 baseline 2dbbe4a and tag), recorded verbatim
+> The owner committed the checker-v4 baseline and tagged checker-v4. Lead ruling R136, record verbatim in plan.md:
+> the SPAWN-pid pairing, the split-check redo and the make -n slip are accepted as recorded (the make -n lesson goes
+> in the report's CLAUDE.md list). Q5: WSL automount umask=077, chmod 700 on the owner's home, every /tmp clone
+> removed; write the exact owner commands into owner-agent-steps.md, and the pre-attempt read check must fail on the
+> repo, /tmp and the mirror. A7: make lab and make sim now, each once, outside the sandbox, pre-run record, PC idle;
+> both must pass with git diff checker-v4 -- checker/ docs/checker-rules.md host/evidence.py host/a6_check.py empty.
+> Then record LAB_FREEZE (R133 is satisfied by R134), build scope 3 and 4 (the packages, owner-agent-steps.md), and stop
+> for the owner's first attempt. No push.
+
+### Builder's notes on applying R136
+- **N9, where scope 3 and 4 live.** R106 freezes `target/`, `host/`, `checker/`, the Makefile and the fixtures at
+  LAB_FREEZE, and the freeze check is stricter (it adds the tests, the locks and the lab documents). R136 records
+  LAB_FREEZE before scope 3 and 4. So their tools go in `docs/evidence/T-04b/tools/`, outside every frozen path:
+  - the package check and the agent-output check;
+  - the owner's package, pre-attempt and hand-back scripts;
+  - the transcript check;
+  - their tests.
+- **N10, their tests in the suite.** Before the A7 runs and the freeze, `make host-test` gains one step: it also runs
+  the tests of every `docs/evidence/<card>/tools/` folder that exists, so these tools' tests are part of the full
+  suite before every commit. A host test pins that step.
+- **N11, the order.**
+  1. This record and that step (one commit).
+  2. The pre-run record.
+  3. `make lab` and `make sim`, each once, outside the sandbox.
+  4. a6, the checker-v4 diff and the baseline gate.
+  5. LAB_FREEZE: `lab-freeze.txt` naming the commit that holds the A7 runs.
+  6. Scope 3 and 4, with the freeze check run (and recorded) after.
+  7. Stop.

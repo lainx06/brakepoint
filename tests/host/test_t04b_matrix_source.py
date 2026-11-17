@@ -113,6 +113,14 @@ class MakefileMatrix(unittest.TestCase):
                                    "$(MAKE) matrix-ctl", "$(MAKE) image PROFILE=matrix", "--suite \"matrix-$$NAME\"")]
         self.assertEqual(at, sorted(at))
 
+    def test_host_test_runs_the_card_tools_tests(self):
+        """R136, plan N10: make host-test also runs every docs/evidence/<card>/tools/ folder's tests."""
+        r = self.recipe("host-test")
+        at = [r.index(s) for s in ("python3 -I tests/host/run.py tests/host\n",
+                                   "for d in docs/evidence/*/tools; do",
+                                   'python3 -I tests/host/run.py "$$d" "host-test ($$d)"')]
+        self.assertEqual(at, sorted(at))
+
     def test_the_compile_is_the_labs(self):
         r = self.recipe("matrix-ctl")
         self.assertIn('$(QCC) $(QCCFLAGS) $(PATHMAP) -I"target/include" -o "$(BIN)/$$NAME" "$$CTRL"', r)
