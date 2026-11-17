@@ -1,0 +1,15 @@
+$ diff tests/baseline/verdicts.json docs/evidence/T-04b/proposed-baseline-v4.json   (at 8911cd1; exit 1: they differ in these lines only)
+2c2
+<   "card": "T-03c",
+---
+>   "card": "T-04b",
+10,11c10,11
+<     "docs/checker-rules.md": "160d4e2d6d58e629ac65ee3733dcaa09e3dbdb3a669f7f81dcb0fe828e6a6e78",
+<     "host/a6_check.py": "662167bbd1bcfc023a44c8801c9d315437a02522ec257414a1dea0b70aa01121",
+---
+>     "docs/checker-rules.md": "fadd23a4d0e0cd62602d016341327f7496ddcf8ba1c46f932661975549261ed7",
+>     "host/a6_check.py": "3027fdd4b457d9ad73eebefbab77cf7b4ed880c2e0284df89f1948362da67704",
+13c13
+<     "host/evidence.py": "391486c7d6eb98cafa2326e199f6d598826d4e4c6fdb8f84a266c8fd44818cd7",
+---
+>     "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555",
