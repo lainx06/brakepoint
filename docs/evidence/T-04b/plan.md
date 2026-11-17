@@ -606,3 +606,11 @@ Nothing else differs from the lead's text.
 >    1's line: "its logging never reached the log device in the lab: its connect to the pipe manager was refused
 >    (EPERM)", plus the cause as confirmed or UNVERIFIED. Packages unchanged.
 > Stop when done. Attempt 2 runs in parallel (the owner). No push.
+
+## 15. Lead ruling R140 (2026-11-17, after R139), recorded verbatim
+> R139 accepted (cause CONFIRMED from the local SDP docs; OI-1 recorded). Lead ruling R140, record verbatim in
+> plan.md: read-only, before or alongside attempt 2's run: from target/runner/runner.c's spawn path (file actions,
+> FD_CLOEXEC, what is open when the controller is spawned), list every file descriptor the controller starts with and
+> what each refers to. Expected: only its stdin, stdout and stderr (the runner's redirects), which would explain the
+> three devb-eide connects. Any other inherited descriptor, above all one to an evidence or output file, is finding F-3:
+> stop and report it before anything else. Cite lines; mark what the trace cannot show UNVERIFIED.
