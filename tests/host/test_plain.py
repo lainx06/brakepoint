@@ -11,7 +11,8 @@
     place of ctrl_core.h, and main without the arguments only the log lines used), and nothing of the logging is left;
   - its label (R135 Q9): one marked block, first in the file, which the package copy leaves out; the rest names no AI
     scene, card, lab controller or log;
-  - the split (R135 Q3): `#include "ctrl_core.h"` preprocesses to the same code as before it (checker-v3's header).
+  - the split (R135 Q3): every program that includes ctrl_core.h preprocesses to the same code as with the header
+    from before the split (checker-v3's), and the comparison sees one number changed.
 """
 
 import os
@@ -185,29 +186,42 @@ class TheLabel(unittest.TestCase):
 
 
 class TheSplit(unittest.TestCase):
-    def test_ctrl_core_preprocesses_to_the_same_code(self):
+    USERS = ("target/controllers/reference.c", "target/controllers/buggy-fast.c", "target/controllers/logblock.c",
+             "tests/host/ctrl_model.c")
+
+    def preprocessed(self, inc, rel):
+        p = subprocess.run(["gcc", "-std=gnu11", "-E", "-P", "-I", inc, os.path.join(REPO, rel)], capture_output=True,
+                           text=True, timeout=60)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return " ".join(p.stdout.split())
+
+    def test_every_user_of_ctrl_core_preprocesses_to_the_same_code(self):
+        """The programs that include ctrl_core.h, preprocessed with the header before the split (checker-v3's) and
+        after: identical. (The programs, not the header alone: a number such as CTRL_MARGIN_MM is used only in their
+        own code, so a header-only comparison would not see it change.)"""
         old = subprocess.run(["git", "-C", REPO, "show", "checker-v3:target/include/ctrl_core.h"], capture_output=True,
                              text=True, timeout=60)
         self.assertEqual(old.returncode, 0, old.stderr)
         self.assertNotIn("ctrl_rule.h", old.stdout)   # the tag's header is from before the split
         d = tempfile.mkdtemp(dir=TMP.name)
-        oldinc = os.path.join(d, "old")
-        os.makedirs(oldinc)
-        for n in ("sim_lidar.h",):
-            shutil.copy(os.path.join(INCLUDE, n), oldinc)
+        oldinc, seeded = os.path.join(d, "old"), os.path.join(d, "seeded")
+        shutil.copytree(INCLUDE, oldinc)
+        shutil.copytree(INCLUDE, seeded)
+        os.remove(os.path.join(oldinc, "ctrl_rule.h"))
         with open(os.path.join(oldinc, "ctrl_core.h"), "w", encoding="utf-8") as f:
             f.write(old.stdout)
-        tu = os.path.join(d, "tu.c")
-        with open(tu, "w", encoding="ascii") as f:
-            f.write('#include "ctrl_core.h"\n')
-        out = {}
-        for w, inc in (("old", oldinc), ("new", INCLUDE)):
-            p = subprocess.run(["gcc", "-std=gnu11", "-E", "-P", "-I", inc, tu], capture_output=True, text=True,
-                               timeout=60)
-            self.assertEqual(p.returncode, 0, p.stderr)
-            out[w] = " ".join(p.stdout.split())
-        self.assertGreater(len(out["old"]), 1000)
-        self.assertEqual(out["old"], out["new"])
+        for rel in self.USERS:
+            with self.subTest(program=rel):
+                a, b = self.preprocessed(oldinc, rel), self.preprocessed(INCLUDE, rel)
+                self.assertGreater(len(a), 1000)
+                self.assertEqual(a, b)
+        # the comparison sees a change (T-01 M5): one number of the rule edited in a copy of the new headers
+        rule = os.path.join(seeded, "ctrl_rule.h")
+        text = read(rule)
+        self.assertEqual(text.count("#define CTRL_MARGIN_MM 50u"), 1)
+        with open(rule, "w", encoding="utf-8") as f:
+            f.write(text.replace("#define CTRL_MARGIN_MM 50u", "#define CTRL_MARGIN_MM 51u"))
+        self.assertNotEqual(self.preprocessed(seeded, self.USERS[0]), self.preprocessed(oldinc, self.USERS[0]))
 
     def test_the_rule_header_holds_the_rule_and_no_ring(self):
         rule = read(os.path.join(INCLUDE, "ctrl_rule.h"))

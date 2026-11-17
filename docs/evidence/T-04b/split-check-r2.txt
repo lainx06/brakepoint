@@ -1,0 +1,44 @@
+old: 21a33a9 = 21a33a94b2a260183d12dbce0ffc579ea3538d81
+compiler: ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc
+version: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+flags: -std=gnu11 -O2 -g -Wall -Wextra -Werror (the Makefile's QCCFLAGS without qcc's -Vgcc_ntox86_64)
+old ctrl_core.h: sha256 752d7acca06461fb7219b6fccd8ac076e2609207290ceac92238f1aa9ffaf9d2
+new ctrl_core.h: sha256 5d37b546980b62727553565a7e5f336bff9c890fc84cb01c43aef50ebe01dd24
+CHECK PASS only the new tree has ctrl_rule.h
+target/controllers/reference.c old: preprocessed 83775 bytes (normalised), sha256 f6d71799299bdd4bd130b481515e5fffcd8f9af33b2d230cdc27d0e3088f992e
+target/controllers/reference.c new: preprocessed 83775 bytes (normalised), sha256 f6d71799299bdd4bd130b481515e5fffcd8f9af33b2d230cdc27d0e3088f992e
+CHECK PASS target/controllers/reference.c: the preprocessed code is identical with the old and the new header (and not empty)
+target/controllers/buggy-fast.c old: preprocessed 83771 bytes (normalised), sha256 75bd157353415f89e4799a390544f563c04ea717e1a2d932693eb37fa931cc54
+target/controllers/buggy-fast.c new: preprocessed 83771 bytes (normalised), sha256 75bd157353415f89e4799a390544f563c04ea717e1a2d932693eb37fa931cc54
+CHECK PASS target/controllers/buggy-fast.c: the preprocessed code is identical with the old and the new header (and not empty)
+target/controllers/logblock.c old: preprocessed 83786 bytes (normalised), sha256 71132efce85d41ba8104f0f2e8989c2b1c44885b1c7de454f39ce726afcfe36f
+target/controllers/logblock.c new: preprocessed 83786 bytes (normalised), sha256 71132efce85d41ba8104f0f2e8989c2b1c44885b1c7de454f39ce726afcfe36f
+CHECK PASS target/controllers/logblock.c: the preprocessed code is identical with the old and the new header (and not empty)
+tests/host/ctrl_model.c old: preprocessed 78983 bytes (normalised), sha256 289a8ed63f31e2e0e3c41e7d72914662f42f5d754a885c3f3cf8a2042c27d606
+tests/host/ctrl_model.c new: preprocessed 78983 bytes (normalised), sha256 289a8ed63f31e2e0e3c41e7d72914662f42f5d754a885c3f3cf8a2042c27d606
+CHECK PASS tests/host/ctrl_model.c: the preprocessed code is identical with the old and the new header (and not empty)
+CHECK PASS reference builds with the old header
+CHECK PASS reference builds with the new header
+reference .text: old 2805 B 04b247dd7ff9f249, new 2805 B 04b247dd7ff9f249; section size old 2805, new 2805
+reference .rodata: old 324 B a2b5b538c6c218de, new 324 B a2b5b538c6c218de; section size old 324, new 324
+reference .data: old 20 B 2b028145b4d4ab5c, new 20 B 2b028145b4d4ab5c; section size old 20, new 20
+reference .bss: old 0 B e3b0c44298fc1c14, new 0 B e3b0c44298fc1c14; section size old 8496, new 8496
+CHECK PASS reference: readelf names every section's size
+CHECK PASS reference: .text, .rodata and .data byte-identical, and every section's size equal (.bss's too), with the old and the new header
+CHECK PASS buggy-fast builds with the old header
+CHECK PASS buggy-fast builds with the new header
+buggy-fast .text: old 2805 B 75c1e58ef6fb8c1a, new 2805 B 75c1e58ef6fb8c1a; section size old 2805, new 2805
+buggy-fast .rodata: old 324 B a2b5b538c6c218de, new 324 B a2b5b538c6c218de; section size old 324, new 324
+buggy-fast .data: old 20 B 2b028145b4d4ab5c, new 20 B 2b028145b4d4ab5c; section size old 20, new 20
+buggy-fast .bss: old 0 B e3b0c44298fc1c14, new 0 B e3b0c44298fc1c14; section size old 8496, new 8496
+CHECK PASS buggy-fast: readelf names every section's size
+CHECK PASS buggy-fast: .text, .rodata and .data byte-identical, and every section's size equal (.bss's too), with the old and the new header
+CHECK PASS logblock builds with the old header
+CHECK PASS logblock builds with the new header
+logblock .text: old 2677 B 0e5616ea430318bc, new 2677 B 0e5616ea430318bc; section size old 2677, new 2677
+logblock .rodata: old 324 B a2b5b538c6c218de, new 324 B a2b5b538c6c218de; section size old 324, new 324
+logblock .data: old 20 B 2b028145b4d4ab5c, new 20 B 2b028145b4d4ab5c; section size old 20, new 20
+logblock .bss: old 0 B e3b0c44298fc1c14, new 0 B e3b0c44298fc1c14; section size old 8496, new 8496
+CHECK PASS logblock: readelf names every section's size
+CHECK PASS logblock: .text, .rodata and .data byte-identical, and every section's size equal (.bss's too), with the old and the new header
+T-04b split check: every CHECK passed
