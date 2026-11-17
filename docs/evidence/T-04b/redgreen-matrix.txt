@@ -1,0 +1,86 @@
+f940800 = f940800a3bd9d4d8267019b6025c463235c52f0a
+f940800 = f940800a3bd9d4d8267019b6025c463235c52f0a
+b3c211b = b3c211bca34b320b3895496b4269c74f794d9da2
+CHECK PASS fresh clone made
+CHECK PASS the clone is at b3c211b
+CHECK PASS host/a6_check.py differs between f940800 and b3c211b
+CHECK PASS host/evidence.py differs between f940800 and b3c211b
+CHECK PASS host/qemu-run.sh differs between f940800 and b3c211b
+CHECK PASS Makefile differs between f940800 and b3c211b
+CHECK PASS target/tests/lab_test.c differs between f940800 and b3c211b
+CHECK PASS target/image/autorun.sh differs between f940800 and b3c211b
+CHECK PASS docs/trace-format.md differs between f940800 and b3c211b
+CHECK PASS docs/checker-rules.md differs between f940800 and b3c211b
+CHECK PASS host/matrix_input.py does not exist at f940800 (the fix created it)
+CHECK PASS host/freeze_check.py does not exist at f940800 (the fix created it)
+CHECK PASS host/matrix_compare.py does not exist at f940800 (the fix created it)
+CHECK PASS locks/ktrace-matrix does not exist at f940800 (the fix created it)
+green: 259 tests run, 259 ok
+CHECK PASS green: every test of test_a6_matrix, test_matrix_target, test_matrix_compare, test_t04b_matrix_source, test_qemu_run, test_lab_ktrace, test_a6_lab, test_a6_check, test_t04b_r134 passes on b3c211b
+CHECK PASS green: every red test named here exists and ran (61)
+CHECK PASS red: 6 file(s) taken from f940800
+CHECK PASS red: 2 file(s) taken from f940800
+red: 259 tests run, 61 failed or errored
+CHECK PASS red: exactly the 61 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R135, TestA6.test_only_selects_and_rejects_unknown: FAIL for its reason ("'a6_check: not found or not a target-test, sim, lab or matrix run: tar")
+CHECK PASS red, R135, MatrixNames.test_the_folder_name: FAIL for its reason ('None != {\'suite\': \'matrix-ai-patch-1\', \'profile\':[128 chars]h-1"}')
+CHECK PASS red, R135, MatrixNames.test_the_source_path: ERROR for its reason ("has no attribute 'MATRIX_SRC_RE'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_a_controller_that_keeps_every_fact_passes: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_a_fail_row_is_accepted_when_its_test_line_says_fail: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_no_lab_only_rule_fires: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_r134_applies_to_a_matrix_run: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_rule_11_each_verdict_is_the_one_a6_reads: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_the_controller_is_the_one_the_folder_names: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_the_controller_runs_as_the_dedicated_user: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_the_sections_are_exactly_m1_to_m5: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRulesOnSections.test_the_structure: ERROR for its reason ("has no attribute 'matrix_version'")
+CHECK PASS red, R135, MatrixRunFolder.test_a6_accepts_a_complete_matrix_run_with_a_fail_row: FAIL for its reason ('1 != 0 : a6_check: not found or not a target-test, sim or lab run: mat')
+CHECK PASS red, R135, MatrixRunFolder.test_an_inconclusive_row_is_refused: FAIL for its reason ("'matrix run needs TESTS total=5 inconclusive=0, has total=5 pass=4 fai")
+CHECK PASS red, R135, MatrixRunFolder.test_each_manifest_line: FAIL for its reason ('1 != 0 : a6_check: not found or not a target-test, sim or lab run: mat')
+CHECK PASS red, R135, MatrixRunFolder.test_the_checker_judges_a_matrix_run: FAIL for its reason ("Lists differ: ['not read', 'not read', 'not read'] != ['ctl-under-test")
+CHECK PASS red, R135, MatrixRunFolder.test_the_make_line_names_the_manifests_source: FAIL for its reason ('"commands.txt make line(s) [\'make matrix CTRL=target/controllers/x.c N')
+CHECK PASS red, R135, TestAutorunSource.test_each_condition_fails_once: FAIL for its reason ('\' "$D/ktrace-rows" --matrix "$ctl"\\n\' not found in \'#!/bin/sh\\n# /data')
+CHECK PASS red, R135, TestAutorunSource.test_real_source: FAIL for its reason ("Lists differ: ['lab_test does not get the staged rows fi[319 chars]ONE")
+CHECK PASS red, R135, MatrixCompare.test_against: FAIL for its reason ('2 != 0 : ')
+CHECK PASS red, R135, MatrixCompare.test_bad_arguments: FAIL for its reason ("'matrix_compare.py baseline BASELINE_JSON MATRIX_JSON' not found in ''")
+CHECK PASS red, R135, MatrixCompare.test_logblock_equal_and_its_unmapped_rows_recorded: FAIL for its reason ('2 != 0 : ')
+CHECK PASS red, R135, MatrixCompare.test_red_one_cell_changed: FAIL for its reason ('2 != 1 : ')
+CHECK PASS red, R135, MatrixCompare.test_reference_equal: FAIL for its reason ('2 != 0 : ')
+CHECK PASS red, R135, MatrixCompare.test_refusals: FAIL for its reason ('2 != 1 : ')
+CHECK PASS red, R135, FreezeCheck.test_a_freeze_with_nothing_changed: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_a_malformed_record_refuses: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_a_record_that_is_not_an_ancestor: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_make_matrix_ctl_refuses_after_a_lab_edit: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_nothing_recorded: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_red_a_checker_file_edited_after_the_checker_v4_tag: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_red_a_lab_file_edited_after_the_freeze: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, FreezeCheck.test_red_each_kind_of_lab_path: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_a_source_that_changes_during_the_build: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_a_symlinked_source: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_an_untracked_or_uncommitted_source: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_make_matrix_refuses_before_it_builds: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_refusals: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_the_build_and_its_stamp_lines: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_the_calibration_name_is_the_programs_own_source: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MakeMatrixCtl.test_twice_on_one_build: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MatrixImage.test_a_malformed_matrix_trace_lock: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MatrixImage.test_a_matrix_image_needs_a_matrix_build: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, MatrixImage.test_the_image: ERROR for its reason ("repo/host/matrix_input.py'")
+CHECK PASS red, R135, TestT04bMatrixSuite.test_a_lab_image_is_not_a_matrix_image: FAIL for its reason ('"suite matrix-ctl-x needs an image built with PROFILE=matrix, found \'l')
+CHECK PASS red, R135, TestT04bMatrixSuite.test_a_malformed_name: FAIL for its reason ("'suite matrix-aaaaaaaaaaaaaaaaaaaaaaaaa: NAME must be [a-z][a-z0-9-]{0")
+CHECK PASS red, R135, TestT04bMatrixSuite.test_a_matrix_run: FAIL for its reason ('1 != 0 : qemu-run: unknown suite matrix-ctl-x (boot-test features sim ')
+CHECK PASS red, R135, TestT04bMatrixSuite.test_the_manifest_must_name_the_controller: FAIL for its reason ('"suite matrix-ctl-x needs the manifest\'s one matrix_ctl_name=ctl-x" no')
+CHECK PASS red, R135, AutorunMatrixProfile.test_the_case: ERROR for its reason ('ValueError: substring not found')
+CHECK PASS red, R135, CheckerV4IsCheckerV3sRules.test_the_rules_document_names_checker_v4: FAIL for its reason ("'checker-v4 (T-04b, rulings R134 and R135) changed the run gate only' ")
+CHECK PASS red, R135, LabTestMatrixMode.test_each_row_is_judged_as_its_situation: FAIL for its reason ("'row_plain(rw, matrix != NULL ? MATRIX_SITU[i] : rw->id);' not found i")
+CHECK PASS red, R135, LabTestMatrixMode.test_the_exit_rule: FAIL for its reason ("'return counts[V_INC] == 0 && ran == n ? 0 : 1;' not found in ' \\n#inc")
+CHECK PASS red, R135, LabTestMatrixMode.test_the_lab_line_names_the_controller: FAIL for its reason ('\'printf("LAB runner_sha256=%s simd_sha256=%s controller=%s controller_')
+CHECK PASS red, R135, LabTestMatrixMode.test_the_matrix_is_refused_in_the_policy_generation_pass: FAIL for its reason ("Regex didn't match: 'if \\\\(policy_gen\\\\) \\\\{[^}]*refused --matrix[^}]*")
+CHECK PASS red, R135, LabTestMatrixMode.test_the_name_rule_is_the_folders: ERROR for its reason ("has no attribute 'MATRIX_RUN_RE'")
+CHECK PASS red, R135, LabTestMatrixMode.test_the_rows_are_the_evidence_checks: FAIL for its reason ('unexpectedly None')
+CHECK PASS red, R135, MakefileMatrix.test_ctrl_and_name_are_never_shell_text: FAIL for its reason ("'\\nexport CTRL NAME\\n' not found in '# Crash-Test Lab (working name): ")
+CHECK PASS red, R135, MakefileMatrix.test_the_compile_is_the_labs: ERROR for its reason ('ValueError: substring not found')
+CHECK PASS red, R135, MakefileMatrix.test_the_image_stages_four_programs: FAIL for its reason ('\'for b in simd runner lab_test "$$ctl"; do\' not found in \'# Crash-Test')
+CHECK PASS red, R135, MakefileMatrix.test_the_inputs_and_the_freeze_are_checked_before_the_build: ERROR for its reason ('ValueError: substring not found')
+CHECK PASS red, R135, TheTraceLock.test_m5: ERROR for its reason ("repo/locks/ktrace-matrix'")
+T-04b matrix red/green: every CHECK passed

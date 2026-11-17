@@ -3,6 +3,7 @@
 red on the code before its fix, green on the fix, from a fresh clone (any C harness is compiled fresh inside it).
 
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX            # R134 #1-#3 (the Codex re-check of T-03c)
+    python3 -I docs/evidence/T-04b/redgreen.py matrix FIX          # R135: the controller matrix (scope 1)
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX --survey   # print what fails on the old code, check nothing
 
 The form of docs/evidence/T-03c/redgreen.py. A fresh clone of FIX, run with the GIT_* variables removed (R43). Green:
@@ -62,7 +63,143 @@ R134 = {
             ("R134 #3", "Lists differ: [] != ['simd.X: CLIENT at tick 3 in a section th"),
     },
 }
-MILESTONES = {"r134": R134}
+MATRIX = {
+    "old_code": "f940800",   # R134's records commit: the lab before any matrix code
+    "code": ("host/a6_check.py", "host/evidence.py", "host/qemu-run.sh", "Makefile", "target/tests/lab_test.c",
+             "target/image/autorun.sh"),
+    "old_docs": "f940800",
+    "docs": ("docs/trace-format.md", "docs/checker-rules.md"),
+    "created": ("host/matrix_input.py", "host/freeze_check.py", "host/matrix_compare.py", "locks/ktrace-matrix"),
+    "created_at": "old_code",
+    "modules": ("test_a6_matrix", "test_matrix_target", "test_matrix_compare", "test_t04b_matrix_source",
+                "test_qemu_run", "test_lab_ktrace", "test_a6_lab", "test_a6_check", "test_t04b_r134"),
+    # test id -> (ruling, a text its red failure must show), from the survey of b3c211b (every failing test listed)
+    "red": {
+        'test_a6_check.TestA6.test_only_selects_and_rejects_unknown':
+            ('R135', "'a6_check: not found or not a target-test, sim, lab or matrix run: tar"),
+        'test_a6_matrix.MatrixNames.test_the_folder_name':
+            ('R135', 'None != {\'suite\': \'matrix-ai-patch-1\', \'profile\':[128 chars]h-1"}'),
+        'test_a6_matrix.MatrixNames.test_the_source_path':
+            ('R135', "has no attribute 'MATRIX_SRC_RE'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_a_controller_that_keeps_every_fact_passes':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_a_fail_row_is_accepted_when_its_test_line_says_fail':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_no_lab_only_rule_fires':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_r134_applies_to_a_matrix_run':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_rule_11_each_verdict_is_the_one_a6_reads':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_the_controller_is_the_one_the_folder_names':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_the_controller_runs_as_the_dedicated_user':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_the_sections_are_exactly_m1_to_m5':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRulesOnSections.test_the_structure':
+            ('R135', "has no attribute 'matrix_version'"),
+        'test_a6_matrix.MatrixRunFolder.test_a6_accepts_a_complete_matrix_run_with_a_fail_row':
+            ('R135', '1 != 0 : a6_check: not found or not a target-test, sim or lab run: mat'),
+        'test_a6_matrix.MatrixRunFolder.test_an_inconclusive_row_is_refused':
+            ('R135', "'matrix run needs TESTS total=5 inconclusive=0, has total=5 pass=4 fai"),
+        'test_a6_matrix.MatrixRunFolder.test_each_manifest_line':
+            ('R135', '1 != 0 : a6_check: not found or not a target-test, sim or lab run: mat'),
+        'test_a6_matrix.MatrixRunFolder.test_the_checker_judges_a_matrix_run':
+            ('R135', "Lists differ: ['not read', 'not read', 'not read'] != ['ctl-under-test"),
+        'test_a6_matrix.MatrixRunFolder.test_the_make_line_names_the_manifests_source':
+            ('R135', '"commands.txt make line(s) [\'make matrix CTRL=target/controllers/x.c N'),
+        'test_lab_ktrace.TestAutorunSource.test_each_condition_fails_once':
+            ('R135', '\' "$D/ktrace-rows" --matrix "$ctl"\\n\' not found in \'#!/bin/sh\\n# /data'),
+        'test_lab_ktrace.TestAutorunSource.test_real_source':
+            ('R135', "Lists differ: ['lab_test does not get the staged rows fi[319 chars]ONE"),
+        'test_matrix_compare.MatrixCompare.test_against':
+            ('R135', '2 != 0 : '),
+        'test_matrix_compare.MatrixCompare.test_bad_arguments':
+            ('R135', "'matrix_compare.py baseline BASELINE_JSON MATRIX_JSON' not found in ''"),
+        'test_matrix_compare.MatrixCompare.test_logblock_equal_and_its_unmapped_rows_recorded':
+            ('R135', '2 != 0 : '),
+        'test_matrix_compare.MatrixCompare.test_red_one_cell_changed':
+            ('R135', '2 != 1 : '),
+        'test_matrix_compare.MatrixCompare.test_reference_equal':
+            ('R135', '2 != 0 : '),
+        'test_matrix_compare.MatrixCompare.test_refusals':
+            ('R135', '2 != 1 : '),
+        'test_matrix_target.FreezeCheck.test_a_freeze_with_nothing_changed':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_a_malformed_record_refuses':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_a_record_that_is_not_an_ancestor':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_make_matrix_ctl_refuses_after_a_lab_edit':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_nothing_recorded':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_red_a_checker_file_edited_after_the_checker_v4_tag':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_red_a_lab_file_edited_after_the_freeze':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.FreezeCheck.test_red_each_kind_of_lab_path':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_a_source_that_changes_during_the_build':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_a_symlinked_source':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_an_untracked_or_uncommitted_source':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_make_matrix_refuses_before_it_builds':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_refusals':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_the_build_and_its_stamp_lines':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_the_calibration_name_is_the_programs_own_source':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MakeMatrixCtl.test_twice_on_one_build':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MatrixImage.test_a_malformed_matrix_trace_lock':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MatrixImage.test_a_matrix_image_needs_a_matrix_build':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_matrix_target.MatrixImage.test_the_image':
+            ('R135', "repo/host/matrix_input.py'"),
+        'test_qemu_run.TestT04bMatrixSuite.test_a_lab_image_is_not_a_matrix_image':
+            ('R135', '"suite matrix-ctl-x needs an image built with PROFILE=matrix, found \'l'),
+        'test_qemu_run.TestT04bMatrixSuite.test_a_malformed_name':
+            ('R135', "'suite matrix-aaaaaaaaaaaaaaaaaaaaaaaaa: NAME must be [a-z][a-z0-9-]{0"),
+        'test_qemu_run.TestT04bMatrixSuite.test_a_matrix_run':
+            ('R135', '1 != 0 : qemu-run: unknown suite matrix-ctl-x (boot-test features sim '),
+        'test_qemu_run.TestT04bMatrixSuite.test_the_manifest_must_name_the_controller':
+            ('R135', '"suite matrix-ctl-x needs the manifest\'s one matrix_ctl_name=ctl-x" no'),
+        'test_t04b_matrix_source.AutorunMatrixProfile.test_the_case':
+            ('R135', 'ValueError: substring not found'),
+        'test_t04b_matrix_source.CheckerV4IsCheckerV3sRules.test_the_rules_document_names_checker_v4':
+            ('R135', "'checker-v4 (T-04b, rulings R134 and R135) changed the run gate only' "),
+        'test_t04b_matrix_source.LabTestMatrixMode.test_each_row_is_judged_as_its_situation':
+            ('R135', "'row_plain(rw, matrix != NULL ? MATRIX_SITU[i] : rw->id);' not found i"),
+        'test_t04b_matrix_source.LabTestMatrixMode.test_the_exit_rule':
+            ('R135', "'return counts[V_INC] == 0 && ran == n ? 0 : 1;' not found in ' \\n#inc"),
+        'test_t04b_matrix_source.LabTestMatrixMode.test_the_lab_line_names_the_controller':
+            ('R135', '\'printf("LAB runner_sha256=%s simd_sha256=%s controller=%s controller_'),
+        'test_t04b_matrix_source.LabTestMatrixMode.test_the_matrix_is_refused_in_the_policy_generation_pass':
+            ('R135', "Regex didn't match: 'if \\\\(policy_gen\\\\) \\\\{[^}]*refused --matrix[^}]*"),
+        'test_t04b_matrix_source.LabTestMatrixMode.test_the_name_rule_is_the_folders':
+            ('R135', "has no attribute 'MATRIX_RUN_RE'"),
+        'test_t04b_matrix_source.LabTestMatrixMode.test_the_rows_are_the_evidence_checks':
+            ('R135', 'unexpectedly None'),
+        'test_t04b_matrix_source.MakefileMatrix.test_ctrl_and_name_are_never_shell_text':
+            ('R135', "'\\nexport CTRL NAME\\n' not found in '# Crash-Test Lab (working name): "),
+        'test_t04b_matrix_source.MakefileMatrix.test_the_compile_is_the_labs':
+            ('R135', 'ValueError: substring not found'),
+        'test_t04b_matrix_source.MakefileMatrix.test_the_image_stages_four_programs':
+            ('R135', '\'for b in simd runner lab_test "$$ctl"; do\' not found in \'# Crash-Test'),
+        'test_t04b_matrix_source.MakefileMatrix.test_the_inputs_and_the_freeze_are_checked_before_the_build':
+            ('R135', 'ValueError: substring not found'),
+        'test_t04b_matrix_source.TheTraceLock.test_m5':
+            ('R135', "repo/locks/ktrace-matrix'"),
+    },
+}
+MILESTONES = {"r134": R134, "matrix": MATRIX}
 
 bad = 0
 
