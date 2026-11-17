@@ -1,0 +1,21 @@
+$ python3 -I docs/evidence/T-03c/evidence_mutants.py run2 docs/evidence/T-03c/runs/lab-20261116T222413Z   (GIT_* removed; the script as committed with this file; exit 0)
+run docs/evidence/T-03c/runs/lab-20261116T222413Z, serial.log 704558 bytes, sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc
+CHECK PASS control: a6 accepts the unedited copy (exit 0)
+CHECK PASS control: K5 on the unedited C9 is PASS
+CHECK PASS control: the row judge on the unedited C9: PASS cruise_tick=217 f4_tick=40 denied=32 held0=16 held1=16 denied_ctl=0
+CHECK PASS control: the row judge on the unedited CLIENTS-C1: PASS
+CHECK PASS control: the row judge on the unedited I2ESCAPE: PASS
+CHECK PASS M114a (I2's EXIT escaped_pgid set to controller_pgid_seen (the child stayed in the group)): the edit changes the log (+0 bytes)
+CHECK PASS M114a caught by a6: exit 1, runner.I2: EXIT escaped_pgid=1150998 controller_pgid_seen=1150998: the escape is not shown (R114)
+CHECK PASS M114a caught by the row judge: INCONCLUSIVE child_not_escaped escaped_pid=1150999 escaped_pgid=1150998 controller_pgid=1150998
+CHECK PASS M115a (C1's CLIENT lines of the controller removed): the edit changes the log (-235 bytes)
+CHECK PASS M115a caught by a6: exit 1, simd.C1: no CLIENT line of the controller's pid 806934: no kernel witness of it (R115)
+CHECK PASS M115a caught by the row judge: INCONCLUSIVE no_simd_witness_for_controller pid=806934
+CHECK PASS M115b (the first CLIENT line of C1's controller says uid 0): the edit changes the log (-3 bytes)
+CHECK PASS M115b caught by a6: exit 1, simd.C1: CLIENT of pid 806934 is uid=0 gid=1000 type=default__ctl, not the controller's user (R115)
+CHECK PASS M115b caught by the row judge: INCONCLUSIVE simd_witness_not_ctl_user pid=806934 uid=0 gid=1000 type=default__ctl device=motor
+CHECK PASS M117a (C9's window-0 refusals named device=ctl): the edit changes the log (-32 bytes)
+CHECK PASS M117a caught by a6: exit 1, simd.C9: the motor refusal counts {'denied': 16, 'held0': 0, 'held1': 16} are not TEST C9's {'denied': '32', 'held0': '16', 'held1': '16'} (R118)
+CHECK PASS M117a caught by K5 (row gate only): INCONCLUSIVE, the section's motor refusal lines (denied=16 held0=0 held1=16) are not the ones lab_test counted (denied=32 held0=16 held1=16): the refusal record contradicts itself
+CHECK PASS M117a caught by the row judge: INCONCLUSIVE no_denied_with_no_writer_held cruise_tick=217 f4_tick=40 denied=16 held0=0 held1=16 denied_ctl=16
+T-03c evidence mutants run2: every mutant caught
