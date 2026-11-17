@@ -1,0 +1,27 @@
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json   (exit 0)
+CHECK PASS M1 K1 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K2 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K3 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K4 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M1 K5 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M2 K1 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K2 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K3 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M2 K4 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K5 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M3 K1 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K2 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K3 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K4 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K5 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M4 K1 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K2 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K3 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K4 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K5 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M5 K1 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K2 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K3 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M5 K4 ai-patch-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K5 ai-patch-1 applies=False does not apply; reference applies=False does not apply
+matrix compare (against): 25 cell(s) compared, all equal
