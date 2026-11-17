@@ -75,13 +75,19 @@ def section(label, fx, cmd_at, extra=None, opener="1000 1000 default__ctl", clie
     """A live simd.<label> section of fixture fx, as simd prints it (script mode, with simd's head). `opener` is the
     "<uid> <gid> <type>" simd witnesses on the motor open (R96 #1); the default is the dedicated user. T-03c (R115):
     `clients` are the CLIENT ops recorded at tick 0 (sim_host's `client` op); by default, for a row the runner starts, the
-    controller's own lidar open (and in I2 the escaped child's, R125 Q3b)."""
+    controller's own lidar open (and in I2 the escaped child's, R125 Q3b).
+    T-04b (R134 #1; stated reason: the new pairing rule requires what simd prints): the motor write open is followed by
+    its CLIENT line, as simd's motor_open writes them, with the opener's witness and the controller's pid (the pid the
+    made-up runner section's SPAWN names). `opener=None` opens no motor writer: the real L1 opens the motor read-only
+    and has no WRITER line, and R134 #1 refuses a writer that no runner section names."""
     sc = sim_model.parse_scenario(open(os.path.join(FIX, fx), encoding="ascii").read())
     if clients is None and label in LAB_ROWS:
         clients = ["client lidar r %d 1000 1000 default__ctl" % ctl_pid(label)]
         if label == "I2":
             clients.append("client lidar r %d 1000 1000 default__ctl" % ESCAPED)
-    ops, seq = ["open_as " + opener] + list(clients or []), 0   # R96 #1: the motor held as the dedicated user
+    # R96 #1: the motor held as the dedicated user; T-04b R134 #1: its CLIENT line right after the WRITER open
+    writer = [] if opener is None else ["open_as " + opener, "client motor w %d %s" % (ctl_pid(label), opener)]
+    ops, seq = writer + list(clients or []), 0
     for k in range(sc["ticks_total"]):
         ops += (extra or {}).get(k, [])
         v = cmd_at(k)
@@ -113,7 +119,8 @@ def made_up_sections():
         "C6": section("C6", "f1.scn", brake_at(496)),
         "C7": section("C7", "f5.scn", brake_at(504), {496: ["log 40"]}),
         "C8": section("C8", "f5.scn", brake_at(496), {496: ["log 40"]}),
-        "L1": section("L1", "l1.scn", lambda k: None, {3: ["log 256"], 60: ["log 1"] * 32, 140: ["fault F3 999 1"]}),
+        "L1": section("L1", "l1.scn", lambda k: None, {3: ["log 256"], 60: ["log 1"] * 32, 140: ["fault F3 999 1"]},
+                      opener=None),   # T-04b R134 #1: as the real L1, no motor writer
         "L2": section("L2", "l2.scn", lambda k: None, {k: ["log 32"] * 4 for k in range(5, 390, 7)}),
         "L3": section("L3", "l3.scn", lambda k: None, {5: ["log 39"], 30: ["fault F2 1013 1", "resolve 0 unblocked",
                                                                            "close"]}),
@@ -336,7 +343,7 @@ class TestLabRules(unittest.TestCase):
             ("L2", section("L2", "l2.scn", lambda k: None, {5: ["log 32"]}), "rule 11: L2: 1 LOG lines"),
             ("L3", section("L3", "l3.scn", lambda k: None, {5: ["log 39"], 30: ["fault F2 1013 1"], 60: ["close"]}),
              "rule 11: L3: the waiting write"),
-            ("L1", section("L1", "l1.scn", lambda k: None, {3: ["log 256"], 140: ["fault F3 999 1"]}),
+            ("L1", section("L1", "l1.scn", lambda k: None, {3: ["log 256"], 140: ["fault F3 999 1"]}, opener=None),
              "rule 11: L1: 1 LOG lines, not 33"),
         ]
         for label, text, needle in cases:
@@ -723,16 +730,19 @@ class TestT03cM2RulesOnANewRun(unittest.TestCase):
     def has(self, got, needle):
         self.assertTrue(any(needle in p for p in got), got)
 
-    def with_clients(self, label, clients):
+    def with_clients(self, label, clients, opener="1000 1000 default__ctl"):
         s = dict(self.secs)
-        s[label] = section(label, *ROW_ARGS[label], clients=clients)
+        s[label] = section(label, *ROW_ARGS[label], clients=clients, opener=opener)
         return serial(s)
 
     def test_the_made_up_run_passes(self):
         self.assertEqual(self.problems(serial(self.secs)), [])
 
     def test_r115_each_row_needs_its_controllers_witness(self):
-        self.has(self.problems(self.with_clients("C1", [])), "simd.C1: no CLIENT line of the controller's pid 1001")
+        # T-04b (R134 #1; stated reason): a motor writer's own CLIENT line is a witness of the controller now, so "no
+        # witness of it" is a controller with no granted open at all, the motor included (opener=None)
+        self.has(self.problems(self.with_clients("C1", [], opener=None)),
+                 "simd.C1: no CLIENT line of the controller's pid 1001")
         self.has(self.problems(self.with_clients("C1", ["client lidar r 1001 0 0 default__ctl"])),
                  "simd.C1: CLIENT of pid 1001 is uid=0 gid=0 type=default__ctl, not the controller's user (R115)")
         self.has(self.problems(self.with_clients("L2", ["client log w 1002 1000 1000 default"])),

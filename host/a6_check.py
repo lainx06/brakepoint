@@ -715,6 +715,45 @@ def client_problems(label, lines, spawn, exit_, run_id):
     return p
 
 
+WRITER_OPEN_RE = re.compile(r"^WRITER (\d+) open(?: uid=(-?\d+) gid=(-?\d+) type=([^\s=]{1,23}))?$")
+
+
+def writer_client_problems(name, lines, writer_pid):
+    """T-04b R134 #1 (Codex re-check of T-03c, finding 1) for one live simd section of a run made after T-03b: simd
+    writes a motor write open as a WRITER line and then its CLIENT line, from the one open handler (docs/trace-format.md,
+    CLIENT). So every WRITER open must be followed right away by `CLIENT <the same tick> device=motor access=w|rw` with
+    the WRITER's uid, gid and type; that CLIENT's pid must be `writer_pid`, the controller's pid on the runner's SPAWN
+    line (the WRITER line carries no pid; None: the section has no runner record, and a writer it cannot name is
+    refused); and a motor CLIENT line with write access must be right after a WRITER open."""
+    p = []
+    for i, l in enumerate(lines):
+        w = WRITER_OPEN_RE.match(l)
+        if w:
+            c = CLIENT_RE.match(lines[i + 1]) if i + 1 < len(lines) else None
+            if c is None or c.group(2) != "motor" or c.group(3) not in ("w", "rw") or c.group(1) != w.group(1):
+                p.append("%s: the WRITER open at tick %s is not followed by its CLIENT line (device=motor with write "
+                         "access, the same tick; R134 #1)" % (name, w.group(1)))
+                continue
+            if (c.group(5), c.group(6), c.group(7)) != (w.group(2), w.group(3), w.group(4)):
+                p.append("%s: the CLIENT line of the WRITER open at tick %s has uid=%s gid=%s type=%s, the WRITER's "
+                         "witness uid=%s gid=%s type=%s (R134 #1)" % (name, w.group(1), c.group(5), c.group(6),
+                                                                      c.group(7), w.group(2), w.group(3), w.group(4)))
+            if writer_pid is None:
+                p.append("%s: the WRITER open at tick %s, with no runner record of the writer's pid (R134 #1)" % (
+                    name, w.group(1)))
+            elif c.group(4) != writer_pid:
+                p.append("%s: the motor writer opened at tick %s is pid %s, the runner's SPAWN names controller_pid %s "
+                         "(R134 #1)" % (name, w.group(1), c.group(4), writer_pid))
+            continue
+        c = CLIENT_RE.match(l)
+        if c and c.group(2) == "motor" and c.group(3) in ("w", "rw"):
+            prev = WRITER_OPEN_RE.match(lines[i - 1]) if i > 0 else None
+            if prev is None or prev.group(1) != c.group(1):
+                p.append("%s: CLIENT at tick %s device=motor access=%s pid=%s is a write open with no WRITER open right "
+                         "before it (R134 #1)" % (name, c.group(1), c.group(3), c.group(4)))
+    return p
+
+
 def i2_problems(log, body, runners):
     """R114 (a run made after T-03b): the runner shows I2's escape (its two getpgid reads differ), and the
     forking_controller.I2 section is there, in its documented form, naming EXIT's escaped_pid."""
@@ -762,8 +801,11 @@ def section_sha_problems(log, body):
 def denied_problems(name, lines, run_id, total):
     """R117 and R118 for one simd section of a lab acceptance run: every DENIED line in one documented form, the T-03b
     form only in a committed T-03b run, the T-03c form in any other; its tick within 0 .. ticks_total and placed in its
-    own tick's block (after TRACE <tick>, before the next TRACE line)."""
+    own tick's block (after TRACE <tick>, before the next TRACE line). T-04b R134 #2: a ctl refusal has writer_held=0.
+    R134 #3: a CLIENT line only in a live section (SCENARIO mode=live; a replay has no clients)."""
     p, forms, cur = [], set(), None
+    head = tokens_kv(lines[0]) if lines and lines[0].startswith("SCENARIO ") else {}
+    mode = head.get("mode")
     for l in lines:
         if l.startswith("TRACE "):
             cur = l.split()[1]
@@ -774,6 +816,9 @@ def denied_problems(name, lines, run_id, total):
                 p.append("%s: CLIENT line %r is not in the documented form" % (name, l[:60]))
             elif not new_t03c_run(run_id):
                 p.append("%s: a CLIENT line in a committed run made before T-03c (R115)" % name)
+            elif mode != "live":   # T-04b R134 #3: simd writes a CLIENT line for a live open; a replay has no clients
+                p.append("%s: CLIENT at tick %s in a section that is not a live run (mode=%s): a replay has no clients "
+                         "(R134 #3)" % (name, m.group(1), mode))
             elif int(m.group(1)) > total or m.group(1) != cur:
                 p.append("%s: CLIENT at tick %s is outside the run or its tick's block (R118, R115)" % (name, m.group(1)))
             continue
@@ -784,6 +829,10 @@ def denied_problems(name, lines, run_id, total):
             p.append("%s: DENIED line %r is in neither documented form" % (name, l[:60]))
             continue
         forms.add("T-03c" if DENIED_T03C_RE.match(l) else "T-03b")
+        c = DENIED_T03C_RE.match(l)
+        if c and c.group(2) == "ctl" and c.group(6) != "0":   # T-04b R134 #2: ctl has no writer (docs/trace-format.md)
+            p.append("%s: DENIED at tick %s device=ctl has writer_held=%s; a ctl refusal has writer_held=0 (R134 #2)" % (
+                name, c.group(1), c.group(6)))
         if int(m.group(1)) > total:
             p.append("%s: DENIED at tick %s, outside 0 .. ticks_total=%d (R118)" % (name, m.group(1), total))
         elif m.group(1) != cur:
@@ -1122,6 +1171,9 @@ def lab_problems(log, man_text, run_name=""):
         if new_t03c_run(run_name) and label in lab_rows:   # R115: a row the runner started as ctl_user
             rf = runner_facts(runners.get("runner." + label, {"lines": []}))
             p += client_problems(label, lines, (rf.get("SPAWN") or [{}])[0], (rf.get("EXIT") or [{}])[0], run_name)
+        if new_t03c_run(run_name) and sc.get("mode") == "live":   # T-04b R134 #1: each WRITER open and its CLIENT line
+            rf = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
+            p += writer_client_problems("simd." + label, lines, (rf.get("SPAWN") or [{}])[0].get("controller_pid"))
         if label == "C9":   # R118 (C4): the section's motor refusals are the ones lab_test counted on its TEST line
             t9 = [tokens_kv(l) for l in body if l.startswith("TEST C9 ")]
             mr = motor_refusals(lines)
