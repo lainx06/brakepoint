@@ -8,6 +8,7 @@ red on the code before its fix, green on the fix, from a fresh clone (any C harn
     python3 -I docs/evidence/T-04b/redgreen.py r141fix FIX         # R141 #1: lab_test.c and runner.c (F-3's fix)
     python3 -I docs/evidence/T-04b/redgreen.py r141guard FIX       # R141 #2, #3: the probe's report, its judges, the
                                                                    # freeze check (the guard of the fix)
+    python3 -I docs/evidence/T-04b/redgreen.py r142 FIX            # R142: lab_test.c's other children (F-3's fix)
     python3 -I docs/evidence/T-04b/redgreen.py r134 FIX --survey   # print what fails on the old code, check nothing
 
 The form of docs/evidence/T-03c/redgreen.py. A fresh clone of FIX, run with the GIT_* variables removed (R43). Green:
@@ -338,7 +339,38 @@ R141GUARD = {
             ('R141 #2', 'error: implicit declaration of function ‘probe_fds’'),
     },
 }
-MILESTONES = {"r134": R134, "matrix": MATRIX, "split": SPLIT, "r141fix": R141FIX, "r141guard": R141GUARD}
+# R142 (F-3's fix for lab_test's other children): lab_test.c and docs/isolation.md from the owner's checker-v5 baseline
+# commit 60132b2 (lab_test.c as R141 left it), against R142's tests.
+R142 = {
+    "old_code": "60132b2",
+    "code": ("target/tests/lab_test.c",),
+    "old_docs": "60132b2",
+    "docs": ("docs/isolation.md",),
+    "created": (),
+    "modules": ("test_t04b_r142", "test_t04b_r141", "test_lab_judge", "test_lab_ktrace"),
+    # test id -> (ruling, a text its red failure must show), from the survey of e72e3f6 (every failing test listed); the
+    # record is made on the commit after it, which names close-on-exec in test_lab_judge's two l1_wait messages
+    "red": {
+        'test_lab_judge.TestDeviceWaitSource.test_each_condition_fails_once':
+            ('R142', "'        fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);' not found"),
+        'test_lab_judge.TestDeviceWaitSource.test_real_source':
+            ('R142', 'L1 does not wait by retrying a write-only, close-on-exec open of /dev/sim/ctl'),
+        'test_t04b_r142.Children.test_green_r142s_lab_test':
+            ('R142', "{'l1simd': 'FAIL inherited_descriptor fd=3 fds_open=1'} != {'l1simd': 'PASS fds_open=0'}"),
+        'test_t04b_r142.Children.test_mutants_of_l1s_opens':
+            ('R142', 'AssertionError: fd = open(SIM_CTL_PATH, O_WRONLY | O_CLOEXEC);'),
+        'test_t04b_r142.Children.test_mutants_of_the_simd_launches':
+            ('R142', 'AssertionError: O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644'),
+        'test_t04b_r142.Children.test_mutants_of_the_tracelogger_launch':
+            ('R142', 'AssertionError: O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600'),
+        'test_t04b_r142.LabTestSource.test_each_condition_fails_once':
+            ('R142', 'AssertionError: *motor = open(SIM_MOTOR_PATH, O_RDONLY | O_CLOEXEC);'),
+        'test_t04b_r142.LabTestSource.test_real_source':
+            ('R142', "'a kept descriptor is not close-on-exec: fd = open(k->log, O_WRONLY | O_CREAT | O_TRUNC, 0600);'"),
+    },
+}
+MILESTONES = {"r134": R134, "matrix": MATRIX, "split": SPLIT, "r141fix": R141FIX, "r141guard": R141GUARD,
+              "r142": R142}
 
 bad = 0
 

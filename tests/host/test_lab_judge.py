@@ -308,9 +308,9 @@ def device_wait_problems(raw):
     motor = re.search(r"open\s*\(\s*SIM_MOTOR_PATH\s*,\s*O_RDONLY" + cx, w)
     lidar = re.search(r"open\s*\(\s*SIM_LIDAR_PATH\s*,\s*O_RDONLY" + cx, w)
     if not loop or not log or "fc_sleep_ms(" not in w[loop.end():log.start()]:
-        p.append("L1 does not wait by retrying a write-only open of /dev/sim/ctl")
+        p.append("L1 does not wait by retrying a write-only, close-on-exec open of /dev/sim/ctl")
     if not (loop and log and motor and lidar and loop.start() < log.start() < motor.start() < lidar.start()):
-        p.append("L1 does not open log, motor and lidar with their allowed access after ctl")
+        p.append("L1 does not open log, motor and lidar with their allowed access, close-on-exec, after ctl")
     b = code.find("static void l1(const struct row *rw)")
     body = code[b:code.find("/* ---- D1:", b)] if b >= 0 else ""
     first_open = re.search(r"\bopen\s*\(\s*SIM_\w+_PATH", body)
