@@ -19,7 +19,8 @@
 #   - R20: the manifest's mutant id must fit the suite (sim-mN and lab-mN need mN; every other suite needs none).
 #   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m15, trace, secpol (headless) or qemu
 #     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7). T-03a adds
-#     lab, lab-m1 and lab-m16 .. lab-m21 (profile lab).
+#     lab, lab-m1 and lab-m16 .. lab-m21 (profile lab). T-04b (R135) adds matrix-<NAME> (profile matrix): NAME is
+#     [a-z][a-z0-9-]{0,23} and must be the manifest's matrix_ctl_name (from the build stamp, as R20's mutant id).
 #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
 #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
 #   - R17: env.txt records the three SDP version records.
@@ -192,9 +193,14 @@ case "$suite" in
   lab|lab-*)     want=lab ;;
   trace)         want=trace ;;
   secpol)        want=secpol ;;
+  matrix-*)      [[ "$suite" =~ ^matrix-[a-z][a-z0-9-]{0,23}$ ]] || die "suite $suite: NAME must be [a-z][a-z0-9-]{0,23}"
+                 [ "$(grep -c '^matrix_ctl_name=' "$MANIFEST")" -eq 1 ] \
+                   && [ "$(sed -n 's/^matrix_ctl_name=//p' "$MANIFEST")" = "${suite#matrix-}" ] \
+                   || die "suite $suite needs the manifest's one matrix_ctl_name=${suite#matrix-} (T-04b)"
+                 want=matrix ;;
   qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
                  want=$profile ;;   # interactive `make qemu` boots whatever was deployed
-  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m24 trace secpol; qemu interactive)" ;;
+  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m24 trace secpol matrix-<NAME>; qemu interactive)" ;;
 esac
 [ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
 [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"

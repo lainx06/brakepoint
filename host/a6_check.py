@@ -62,6 +62,14 @@ Lab runs (T-03a): lab-<UTC time>, lab-mN-<UTC time>, lab_test's C1-C8, L1-L3 and
  10. every simd section as rule 10 above; SUMMARY's form follows the SCENARIO line (T-03a: log= and fault=).
  11. the matrix re-judged on the host from the sections (Python, from the documents, not lab_test's code): each row's
      expected plant fact (plan section 6) holds, and every LOG line obeys the log rule (A2).
+Controller-matrix runs (T-04b, R135): matrix-<NAME>-<UTC time>, one controller binary <NAME> (built by `make matrix`
+from one committed source file) through lab_test's rows M1-M5 (MATRIX_ROWS: each the situation of a calibration row).
+Always acceptance runs. Rules 1-10 and Q12 as for a lab run, with the matrix's sections (exactly simd.M1-M5 and
+runner.M1-M5), its binaries (simd, runner, lab_test, <NAME>) and fixtures; every T-03c and T-04b record rule (R115-R118,
+R134); the manifest's matrix lines (matrix_manifest_problems: the controller's name, source and hashes, the freeze
+check, the kernel-trace rows); lab_test's LAB line naming the controller and its hash. Rule 11: a row may be PASS or
+FAIL, never INCONCLUSIVE (TESTS inconclusive=0), and its TEST verdict must be what a6 reads from the section, the row
+judged as its situation's row.
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
 Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
@@ -85,7 +93,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 DRIVER = "tests/host/sim_replay.c"
 
 RUN_RE = re.compile(r"^(target-test|sim|lab)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
-TEST_RE = re.compile(r"^TEST ([TSCLDI]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")   # T-03b: I1, I2 join the C/L/D rows
+TEST_RE = re.compile(r"^TEST ([TSCLDIM]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")   # T-03b: I1, I2 join the C/L/D rows;
+#                                                                          T-04b: the matrix rows M1-M5
 TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)\s*$")
 FIXTURE_RE = re.compile(r"(?m)^([0-9a-f]{64})  stage/fixtures/(\S+)$")
 SPECS = {
@@ -117,6 +126,29 @@ LAB_SECTIONS_T03B = {"C9": ("f4.scn", None), "I1": ("f0.scn", None), "I2": ("f2.
 LAB_BINARIES_T03B = ("boundary_probe", "forking_controller", "unapproved_client")
 LAB_TESTS_T03B = ["C9", "I1", "I2"]
 LAB_FIXTURES_T03B = ("f4.scn",)
+
+
+# T-04b (R135): the controller matrix. One controller (the run folder's NAME, built by `make matrix` from one committed
+# source file) through five rows on the lab's existing fixtures, under the enforcing lab policy as default__ctl, uid
+# 1000. Each row is the situation of one calibration row, whose expected plant facts lab_test's row gate applies to it
+# (lj_judge_c with that row's id) and rule 11 here re-judges (lab_row_facts with that id). A matrix run is an
+# acceptance run when its evidence is complete; its rows may be PASS or FAIL, never INCONCLUSIVE, and each TEST verdict
+# must be the one a6 reads from the section.
+MATRIX_RUN_RE = re.compile(r"^matrix-([a-z][a-z0-9-]{0,23})-\d{8}T\d{6}Z$")
+MATRIX_ROWS = {"M1": ("f0.scn", None, None, "C1"), "M2": ("f1.scn", None, None, "C2"),
+               "M3": ("f2.scn", "F2", 250, "C4"), "M4": ("f3.scn", "F3", 250, "C5"),
+               "M5": ("f5.scn", None, None, "C8")}   # label -> (fixture, fault, fault tick, the situation's row)
+MATRIX_KTRACE_ROWS = "M5"   # R135 Q8: every matrix run records M5's kernel trace (locks/ktrace-matrix)
+
+
+def matrix_version(name):
+    """The structure of a matrix run of controller `name`: (rows, sections, tests, binaries, fixtures, situations), the
+    lab's tuple plus each row's situation."""
+    rows = {k: (scn, name, fault, at) for k, (scn, fault, at, _s) in MATRIX_ROWS.items()}
+    sections = {k: (v[0], None) for k, v in MATRIX_ROWS.items()}
+    fixtures = tuple(sorted({v[0] for v in MATRIX_ROWS.values()}))
+    return (rows, sections, sorted(MATRIX_ROWS), ("simd", "runner", "lab_test", name), fixtures,
+            {k: v[3] for k, v in MATRIX_ROWS.items()})
 
 
 def lab_version(run_id):
@@ -1067,10 +1099,17 @@ def lab_row_facts(label, lines, sc, runner):
     return p
 
 
-def lab_problems(log, man_text, run_name=""):
+def lab_problems(log, man_text, run_name="", matrix=None):
     """Rules 8 (lab), 9, 10 and 11 for a lab acceptance run (T-03a; T-03b adds C9, I1, I2). The run id picks the
-    structure (lab_version): the T-03b rows for a new run, the smaller T-03a set for a committed legacy run."""
-    lab_rows, lab_sections, _t, _b, _f = lab_version(run_name)
+    structure (lab_version): the T-03b rows for a new run, the smaller T-03a set for a committed legacy run.
+    T-04b (R135): `matrix` is matrix_version(name) for a controller-matrix run: its rows and sections, the LAB line
+    naming the controller, and rule 11 comparing a6's reading of each row (as its situation's row) with the row's TEST
+    verdict; every other rule as for a lab run."""
+    if matrix is None:
+        lab_rows, lab_sections, _t, _b, _f = lab_version(run_name)
+        situations = None
+    else:
+        lab_rows, lab_sections, _t, _b, _f, situations = matrix
     need_user = run_name not in LEGACY_RUNNER_SHA_RUNS   # R91 Q8: new runs must report user_gone=1
     fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
     sims = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
@@ -1090,6 +1129,13 @@ def lab_problems(log, man_text, run_name=""):
     if len(lab) != 1 or lab[0].get("simd_sha256") != simd_sha or lab[0].get("runner_sha256") != runner_sha:
         p.append("A5: lab_test's LAB line %s does not name the manifest's runner %s and simd %s" % (
             lab, (runner_sha or "")[:12], (simd_sha or "")[:12]))
+    if matrix is not None:   # T-04b: the matrix's LAB line also names the controller under test, with its hash
+        name = matrix[3][3]
+        ctl_sha = manifest_sha(man_text, "stage/bin/" + name)
+        if len(lab) != 1 or lab[0].get("controller") != name or ctl_sha is None or \
+                lab[0].get("controller_sha256") != ctl_sha:
+            p.append("matrix: lab_test's LAB line %s does not name the controller %s with the manifest's %s" % (
+                lab, name, (ctl_sha or "")[:12]))
     for label, (scen, ctl, fault, at) in sorted(lab_rows.items()):
         name = "runner." + label
         sec = runners.get(name)
@@ -1204,29 +1250,76 @@ def lab_problems(log, man_text, run_name=""):
         src = "C7" if label == "C7-replay" else label
         if label == "C7-replay":
             continue   # D1: rule 8's REPLAY check and rule 9 cover it; its LOG/FAULT lines are C7's
-        p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
+        if situations is None:
+            p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
+            continue
+        # T-04b (R135): a matrix row may be PASS or FAIL; its TEST verdict must be what a6 reads from the section, the
+        # row judged as its situation's row (PASS: every expected fact held; FAIL: one did not)
+        facts = lab_row_facts(situations[label], lines, sc, runner)
+        said = [m.group(2) for m in (TEST_RE.match(l) for l in body) if m and m.group(1) == label]
+        if said not in (["PASS"], ["FAIL"]) or (said == ["PASS"]) != (not facts):
+            p.append("rule 11 (matrix): a6 reads %s, judged as %s, as %s%s, but its TEST line says %s" % (
+                label, situations[label], "PASS" if not facts else "FAIL", "" if not facts else
+                " (%s)" % "; ".join(facts), " ".join(said) or "nothing"))
     p += i1_probe_problems(log, body, sims, runners, run_name)   # R113, R126
     if new_t03c_run(run_name):
         p += section_sha_problems(log, body)   # R128 #2
         if "runner.I2" in runners:
             p += i2_problems(log, body, runners)   # R114
     pt = {n: evidence.plant_text(s["lines"]) for n, s in sims.items()}
-    if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
-        p.append("D1: simd.C7-replay's plant is not simd.C7's")
+    if "C7-replay" in lab_sections and (pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7")):
+        p.append("D1: simd.C7-replay's plant is not simd.C7's")   # T-04b: only where the structure has D1
     p += q
     p += replay_problems(run_name, {n: s for n, s in sims.items() if n in want_sims}, man_text, lab_sections)
     return p
 
 
+def matrix_manifest_problems(man_text, name):
+    """T-04b (R135): what `make matrix` records about the controller under test and the freeze (the build stamp, copied
+    into the manifest): its name, its source's repository path, git blob and SHA-256, its binary's SHA-256 (the
+    manifest's stage/bin/<name> line), and the freeze check's lines (`none` before LAB_FREEZE or checker-v4 exist; a
+    commit after, with no lab or checker file changed since); and the kernel-trace rows (R135 Q8: M5)."""
+    man, p = evidence.kv(man_text), []
+    lines = evidence.lines_of(man_text)
+    for k in ("matrix_ctl_name", "matrix_ctl_src", "matrix_ctl_src_blob", "matrix_ctl_src_sha256",
+              "matrix_ctl_bin_sha256", "lab_freeze", "lab_freeze_changed_files", "checker_v4", "checker_v4_changed_files",
+              "ktrace_rows"):
+        if len([l for l in lines if l.startswith(k + "=")]) != 1:
+            p.append("matrix: the manifest needs exactly one %s= line" % k)
+    if man.get("matrix_ctl_name") != name:
+        p.append("matrix: the manifest's matrix_ctl_name=%s, the run folder names %s" % (man.get("matrix_ctl_name"), name))
+    if not re.fullmatch(r"[0-9a-f]{40}", man.get("matrix_ctl_src_blob", "")) or \
+            not re.fullmatch(r"[0-9a-f]{64}", man.get("matrix_ctl_src_sha256", "")):
+        p.append("matrix: the manifest's matrix_ctl_src_blob / matrix_ctl_src_sha256 are not a git blob and a SHA-256")
+    if man.get("matrix_ctl_bin_sha256") is None or man.get("matrix_ctl_bin_sha256") != manifest_sha(
+            man_text, "stage/bin/" + name):
+        p.append("matrix: the manifest's matrix_ctl_bin_sha256 is not its stage/bin/%s hash" % name)
+    for k in ("lab_freeze", "checker_v4"):
+        v, n = man.get(k, ""), man.get(k + "_changed_files", "")
+        if not ((v == "none" and n == "none") or (re.fullmatch(r"[0-9a-f]{40}", v) and n == "0")):
+            p.append("matrix: %s=%s %s_changed_files=%s (none and none, or a commit and 0)" % (k, v, k, n))
+    if man.get("ktrace_rows") != MATRIX_KTRACE_ROWS:
+        p.append("matrix: ktrace_rows=%s, the matrix traces %s (R135 Q8)" % (man.get("ktrace_rows"),
+                                                                             MATRIX_KTRACE_ROWS))
+    return p
+
+
 def check_run(run_dir, locks_dir, acceptance, suite):
-    spec = SPECS[suite]
-    program, tests = spec["program"], spec["tests"]
-    binaries, fixtures = spec["binaries"], spec["fixtures"]
     run_id = os.path.basename(os.path.normpath(run_dir))
+    matrix = None
+    if suite == "matrix":   # T-04b (R135): the structure comes from the controller the run folder names
+        matrix = matrix_version(MATRIX_RUN_RE.match(run_id).group(1))
+        program, tests, binaries, fixtures = evidence.LAB_TEST, matrix[2], matrix[3], matrix[4]
+    else:
+        spec = SPECS[suite]
+        program, tests = spec["program"], spec["tests"]
+        binaries, fixtures = spec["binaries"], spec["fixtures"]
     if suite == "lab":   # T-03b: a new lab run carries C9/I1/I2 and their binaries/fixtures; a legacy run does not
         _r, _s, tests, binaries, fixtures = lab_version(run_id)
     problems = evidence.run_problems(run_dir, locks_dir)
     man_text = read(os.path.join(run_dir, "deploy-manifest.txt")) or ""
+    if matrix is not None:
+        problems += matrix_manifest_problems(man_text, matrix[3][3])
     for b in binaries:
         if not re.search(r"(?m)^[0-9a-f]{64}  stage/bin/%s$" % re.escape(b), man_text):
             problems.append("manifest has no sha256 for %s" % b)
@@ -1288,7 +1381,11 @@ def check_run(run_dir, locks_dir, acceptance, suite):
         if (total, npass, nfail, ninc) != seen:
             problems.append("TESTS total=%d pass=%d fail=%d inconclusive=%d disagrees with the TEST lines "
                             "(%d/%d/%d/%d)" % ((total, npass, nfail, ninc) + seen))
-        if acceptance and (total, npass, nfail, ninc) != (len(tests), len(tests), 0, 0):
+        if acceptance and matrix is not None:   # T-04b: a matrix row may FAIL; its evidence must be complete
+            if (total, ninc) != (len(tests), 0):
+                problems.append("matrix run needs TESTS total=%d inconclusive=0, has total=%d pass=%d fail=%d "
+                                "inconclusive=%d" % (len(tests), total, npass, nfail, ninc))
+        elif acceptance and (total, npass, nfail, ninc) != (len(tests), len(tests), 0, 0):
             problems.append("acceptance run needs TESTS total=%d pass=%d fail=0 inconclusive=0, has total=%d "
                             "pass=%d fail=%d inconclusive=%d" % (len(tests), len(tests), total, npass, nfail, ninc))
     end_rc = sec["rc"] if sec else None
@@ -1297,17 +1394,17 @@ def check_run(run_dir, locks_dir, acceptance, suite):
             problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
         if acceptance and log.done[0] != 0:
             problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
-    if suite in ("sim", "lab"):
+    if suite in ("sim", "lab", "matrix"):
         for n, s in sorted(log.sections.items()):
             if evidence.is_simd_section(n):
                 problems += format_problems(n, s["lines"])
     if suite == "sim" and acceptance:
         problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
-    if suite == "lab":
+    if suite in ("lab", "matrix"):
         problems += trace_sha_problems(log, body)
         problems += runner_sha_problems(log, body, os.path.basename(os.path.normpath(run_dir)))
-    if suite == "lab" and acceptance:
-        problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
+    if suite in ("lab", "matrix") and acceptance:
+        problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)), matrix)
     return problems
 
 
@@ -1320,11 +1417,13 @@ def main(argv):
     if not os.path.isdir(a.runs_dir):
         print("a6_check: no such folder %s" % a.runs_dir)
         return 2
-    runs = sorted(d for d in os.listdir(a.runs_dir) if RUN_RE.match(d) and (not a.only or d in a.only))
+    runs = sorted(d for d in os.listdir(a.runs_dir) if (RUN_RE.match(d) or MATRIX_RUN_RE.match(d)) and
+                  (not a.only or d in a.only))
     if a.only and set(a.only) - set(runs):
-        print("a6_check: not found or not a target-test, sim or lab run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
+        print("a6_check: not found or not a target-test, sim, lab or matrix run: %s" % ", ".join(
+            sorted(set(a.only) - set(runs))))
         return 1
-    acceptance = [r for r in runs if RUN_RE.match(r).group(2) is None]
+    acceptance = [r for r in runs if MATRIX_RUN_RE.match(r) or RUN_RE.match(r).group(2) is None]
     if not acceptance:
         print("A6 FAIL: no target-test run found and no sim run found and no lab run found in %s (mutant runs alone are "
               "not acceptance evidence)" % a.runs_dir)
@@ -1332,7 +1431,7 @@ def main(argv):
     failed = 0
     for r in runs:
         m = RUN_RE.match(r)
-        suite, mutant = m.group(1), m.group(2)
+        suite, mutant = (m.group(1), m.group(2)) if m else ("matrix", None)   # T-04b: a matrix run has no mutant
         label = "mutant %s, record only" % mutant if mutant else "acceptance"
         probs = check_run(os.path.join(a.runs_dir, r), a.locks, mutant is None, suite)
         if probs:

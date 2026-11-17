@@ -231,6 +231,10 @@ def parse(text, feature_owner=None, test_owner=MOTOR_TEST):
 DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "locks")
 RUN_DIR_RE = re.compile(r"^(?P<suite>[a-z0-9-]+?)-(?P<ts>\d{8}T\d{6}Z)$")
 SUITE_PROFILE = {"boot-test": "hello", "features": "features", "trace": "trace", "secpol": "secpol"}
+# T-04b (R135): a controller-matrix run, `matrix-<NAME>-<UTC>`: one controller binary, built by `make matrix` from one
+# committed source file (its repository path, MATRIX_SRC_RE), run through the matrix rows (host/a6_check.py)
+MATRIX_SUITE_RE = re.compile(r"^matrix-([a-z][a-z0-9-]{0,23})$")
+MATRIX_SRC_RE = re.compile(r"^(?!.*(?:^|/)\.\.?(?:/|$))(?!.*//)[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}\.c$")
 EVIDENCE_FILES = ("deploy-manifest.txt", "deploy-manifest.sha256", "env.txt", "commands.txt", "result.txt",
                   "dumps.txt", "serial.log", "serial-raw.sha256", "image-check.txt")
 MANIFEST_BIN_RE = re.compile(r"^([0-9a-f]{64})  stage/bin/(\S+)$")
@@ -273,6 +277,10 @@ def expected_for(folder):
         mutant = t.group(1)
         return {"suite": suite, "profile": "tests", "mutant": mutant or "none",
                 "make": "make target-test" + (" MUTANT=%s" % mutant if mutant else "")}
+    x = MATRIX_SUITE_RE.match(suite)
+    if x:   # T-04b (R135, the controller matrix): the make line names the source, so run_problems completes it
+        return {"suite": suite, "profile": "matrix", "mutant": "none", "matrix_name": x.group(1),
+                "make": "make matrix CTRL=<the manifest's matrix_ctl_src> NAME=%s" % x.group(1)}
     if suite in SUITE_PROFILE:
         return {"suite": suite, "profile": SUITE_PROFILE[suite], "mutant": "none", "make": "make " + suite}
     return None
@@ -303,6 +311,11 @@ def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
     p = ["%s missing or empty" % f for f, t in files.items() if not t]
     man_text, env_text = files["deploy-manifest.txt"] or "", files["env.txt"] or ""
     man, env = kv(man_text), kv(env_text)
+    if exp["profile"] == "matrix":   # T-04b (R135): the make line is `make matrix CTRL=<source> NAME=<the folder's>`
+        src = man.get("matrix_ctl_src", "")
+        if not MATRIX_SRC_RE.match(src):
+            p.append("deploy-manifest.txt matrix_ctl_src=%r is not a repository path of one .c file (T-04b)" % src[:80])
+        exp = dict(exp, make="make matrix CTRL=%s NAME=%s" % (src, exp["matrix_name"]))
     result, dumps = kv(files["result.txt"]), kv(files["dumps.txt"])
     locks = read_locks(locks_dir)
 

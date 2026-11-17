@@ -13,6 +13,8 @@
 #    copy of locks/ktrace; each kernel trace it left (/dev/shmem/crashlab.<row>.kev, only a complete one) is then
 #    printed as an od dump between "=== CRASHLAB KDUMP BEGIN <row> <bytes>" and "=== CRASHLAB KDUMP END <row>". The
 #    host turns each into one summary line and a file, and checks it against lab_test's own hash (R22 style).
+#    T-04b (R135): the matrix profile does the same for `lab_test ... --matrix <name>` (rows M1-M5, one controller
+#    under test, named by the staged matrix-ctl file; the trace rows from locks/ktrace-matrix).
 # 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
 # Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
 
@@ -150,6 +152,38 @@ case "$PROFILE" in
             cat /dev/secpolgenerate/errors
             echo "=== CRASHLAB END secpol_generated_errors rc=$?"
         fi
+        ;;
+    matrix)
+        # T-04b (R135): the controller matrix. One controller under test, /data/crashlab/bin/<name> (the staged
+        # matrix-ctl file names it), through lab_test's rows M1-M5 under the enforcing lab policy, as the lab case runs
+        # its rows. The image holds only simd, runner, lab_test and that controller. An open-mode (policy-generation)
+        # image is refused: LAB_POLICY_GEN makes lab_test print no TEST line, so the run is never evidence.
+        echo "=== CRASHLAB BEGIN sshd_disable"
+        pids="$(slay -p sshd 2>/dev/null | tr '\n' ' ')"
+        echo "sshd pids: ${pids:-none}"
+        echo "=== CRASHLAB END sshd_disable rc=0"
+        if [ -e /dev/secpolgenerate/policy ]; then
+            export LAB_POLICY_GEN=1
+        fi
+        ctl=$(cat "$D/matrix-ctl" 2>/dev/null)
+        echo "=== CRASHLAB BEGIN lab_test"
+        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows" --matrix "$ctl"
+        rc=$?
+        echo "=== CRASHLAB END lab_test rc=$rc"
+        for f in "$D"/out/*.trace; do
+            [ -f "$f" ] && cat "$f"
+        done
+        # T-05: the kernel traces of the rows named in ktrace-rows (M5, R135 Q8), dumped like the binaries above
+        for f in /dev/shmem/crashlab.*.kev; do
+            [ -f "$f" ] || continue
+            n=${f##*/crashlab.}
+            n=${n%.kev}
+            sz=$(wc -c < "$f")
+            sz=$((sz))
+            echo "=== CRASHLAB KDUMP BEGIN $n $sz"
+            od -An -tx1 -v "$f"
+            echo "=== CRASHLAB KDUMP END $n"
+        done
         ;;
     *)
         echo "autorun: profile '$PROFILE' has no programs yet"

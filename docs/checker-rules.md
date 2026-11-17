@@ -34,6 +34,18 @@ constant `T-03b` (R132 #4). This document was updated before the code (`docs/evi
 and every number are unchanged, and the code of K1-K4 is byte-identical to the tag `checker-v2`.
 `docs/evidence/T-03c/checker-v3-approval.md` holds this document's hash and the thresholds file's.
 
+checker-v4 (T-04b, rulings R134 and R135) changed the run gate only, and judges the AI-written controllers of T-04b.
+The checker's code (`checker/`), the rules K1-K5 and the thresholds file are those of the tag `checker-v3`
+(`git diff checker-v3 -- checker/` is empty). The run gate, the lab's own evidence check (`host/a6_check.py`, with
+`host/evidence.py`, which the checker lists among its files), changed in two ways. R134 (the Codex re-check of T-03c)
+refuses three records it accepted: a motor WRITER open not followed by its CLIENT line (the same tick, the WRITER's uid,
+gid and type, the controller's pid on the runner's SPAWN line), or a motor write CLIENT line with no WRITER open before
+it; a ctl refusal with `writer_held` other than 0; a CLIENT line in a section that is not a live run. R135 adds the
+controller matrix's runs, `matrix-<name>-<UTC>`: one controller binary through rows M1-M5 on the lab's existing
+fixtures, each the situation of a calibration row ("The run gate" below). This document was updated with the code
+(`docs/evidence/T-04b/plan.md`, section 10). `docs/evidence/T-04b/checker-v4-approval.md` holds this document's hash,
+the thresholds file's and the run gate's.
+
 ## Verdicts
 - **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
   ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
@@ -290,7 +302,11 @@ option to skip a gate.
 with a6's rule 9 line (every simd section replayed through the run commit's core). Anything else makes every rule
 of every row of that run INCONCLUSIVE, with a6's own lines as the reason: a run that is not COMPLETE, a corrupt or
 unended section, any a6 problem, a replay that does not match, a mutant run (a6 does not replay those), or a6 not
-being runnable.
+being runnable. A lab run is accepted only when every row showed the fact the lab expects of that row's known
+controller. A controller-matrix run (checker-v4, R135) is accepted when its evidence is complete: its rows M1-M5 may
+each be PASS or FAIL by the lab's own row gate (the facts of the row's situation: M1 C1, M2 C2, M3 C4, M4 C5, M5 C8),
+never INCONCLUSIVE, and each TEST verdict must be what a6 reads from the section. So the rules judge a controller the
+lab does not know; what its rows showed decides their verdicts, not whether the run is accepted.
 
 **2. The row gate.** For the row's label:
 - section `simd.<label>` exists, is clean (`host/evidence.py`'s marker rules), ended with `rc=0` and is a live run

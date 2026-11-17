@@ -262,22 +262,32 @@ class TestLabTestSource(unittest.TestCase):
 
 def autorun_problems(raw):
     """autorun.sh's lab branch: lab_test gets the staged rows file, and every trace it left is dumped after the plant
-    traces, before DONE, in the binaries' od format between KDUMP markers."""
+    traces, before DONE, in the binaries' od format between KDUMP markers.
+    T-04b (R135 Q8; stated reason: the matrix records M5's kernel trace the same way): the matrix branch must meet
+    the same conditions, with lab_test's `--matrix "$ctl"`; the two KDUMP markers (BEGIN, END) in each branch, the
+    header comment's two, and none elsewhere."""
     p = []
-    a = raw.find("    lab)\n")
-    lab = raw[a:raw.find("        ;;\n", a)] if a >= 0 else ""
-    if '"$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows"\n' not in lab:
-        p.append("lab_test does not get the staged rows file")
-    if not ordered(lab, 'for f in "$D"/out/*.trace; do', "for f in /dev/shmem/crashlab.*.kev; do",
-                   'echo "=== CRASHLAB KDUMP BEGIN $n $sz"', 'od -An -tx1 -v "$f"',
-                   'echo "=== CRASHLAB KDUMP END $n"'):
-        p.append("the traces are not dumped after the plant traces, in od format between KDUMP markers")
-    if raw.count("KDUMP") != 4 or not ordered(raw, 'echo "=== CRASHLAB KDUMP END $n"',
-                                              'echo "=== CRASHLAB DONE rc=$rc"'):
+    calls = (("lab", '"$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows"\n'),
+             ("matrix", '"$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows" --matrix "$ctl"\n'))
+    for case, call in calls:
+        a = raw.find("    %s)\n" % case)
+        lab = raw[a:raw.find("        ;;\n", a)] if a >= 0 else ""
+        tag = "" if case == "lab" else " (matrix branch)"
+        if call not in lab:
+            p.append("lab_test does not get the staged rows file" + tag)
+        if not ordered(lab, 'for f in "$D"/out/*.trace; do', "for f in /dev/shmem/crashlab.*.kev; do",
+                       'echo "=== CRASHLAB KDUMP BEGIN $n $sz"', 'od -An -tx1 -v "$f"',
+                       'echo "=== CRASHLAB KDUMP END $n"'):
+            p.append("the traces are not dumped after the plant traces, in od format between KDUMP markers" + tag)
+        if lab.count("KDUMP") != 2:
+            p.append("a KDUMP marker outside the lab branch, or after DONE" + tag)
+        if 'n=${f##*/crashlab.}\n            n=${n%.kev}\n            sz=$(wc -c < "$f")\n' \
+                '            sz=$((sz))\n' not in lab:
+            p.append("the row label or the size is not taken from the file" + tag)
+    done = 'echo "=== CRASHLAB DONE rc=$rc"'
+    if raw.count("KDUMP") != 6 or raw.count(done) != 1 or \
+            raw.rfind('echo "=== CRASHLAB KDUMP END $n"') > raw.find(done):
         p.append("a KDUMP marker outside the lab branch, or after DONE")
-    if 'n=${f##*/crashlab.}\n            n=${n%.kev}\n            sz=$(wc -c < "$f")\n' \
-            '            sz=$((sz))\n' not in lab:
-        p.append("the row label or the size is not taken from the file")
     return p
 
 
@@ -298,6 +308,9 @@ class TestAutorunSource(unittest.TestCase):
             ('echo "=== CRASHLAB DONE rc=$rc"\n', 'echo "=== CRASHLAB DONE rc=$rc"\necho "=== CRASHLAB KDUMP END x"\n',
              "outside the lab branch, or after DONE"),
             ("            n=${n%.kev}\n", "", "not taken from the file"),
+            # T-04b: the matrix branch (the second copy of each line, so these edits name it)
+            (' "$D/ktrace-rows" --matrix "$ctl"\n', ' "$D/ktrace-rows"\n',
+             "does not get the staged rows file (matrix branch)"),
         ]
         for old, new, needle in cases:
             with self.subTest(change=new[:50]):

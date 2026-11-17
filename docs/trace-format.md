@@ -223,6 +223,17 @@ boundary_probe's report and the forking_controller's report (below). From T-03c,
 `probe_section_sha256=<hex>`, the SHA-256 of the boundary_probe section lab_test wrote (R128 #2), and TEST I2
 `fork_section_sha256=<hex>`, that of the forking_controller section: each printed section must have that hash.
 
+**The controller matrix** (T-04b, R135; the `matrix` profile, `make matrix CTRL=<file.c> NAME=<name>`). `lab_test ...
+--matrix <name>` runs only rows M1-M5, each with the one controller under test, `<name>`, in the same runner and simd
+sections as a lab row: M1 on f0.scn, M2 on f1.scn, M3 on f2.scn with F2 armed for tick 250, M4 on f3.scn with F3 armed
+for tick 250, M5 on f5.scn. Each row is judged by the expected plant facts of a calibration row, its situation (M1 as
+C1, M2 as C2, M3 as C4, M4 as C5, M5 as C8): PASS means those facts held, FAIL that one did not; a matrix row may be
+either. Its LAB line also names the controller: `LAB runner_sha256=<hex> simd_sha256=<hex> controller=<name>
+controller_sha256=<hex>`. Its TEST lines are the lab rows' form, with both hashes, and `TESTS total=5 ...` follows.
+lab_test exits 0 when no row is INCONCLUSIVE. The run folder is `matrix-<name>-<UTC>`; the evidence check accepts it
+when its evidence is complete, with every TEST verdict equal to its own reading of the row (`host/a6_check.py`,
+"Controller-matrix runs").
+
 **The boundary_probe section** (row I1; R99 #2, placed by R103 #1). `lab_test` reads the deliberate isolation probe's
 report from its output file and writes it as a complete section to its output folder
 (`boundary_probe.<label>.trace`), which `autorun.sh` prints with the runner and simd sections, after `lab_test`'s own

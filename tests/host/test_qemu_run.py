@@ -444,6 +444,45 @@ class TestRefusals(QemuRunTestCase):
                 self.assertEqual(self.s.read_kv(os.path.join(ev, "env.txt"))["mutant"], m)
 
 
+class TestT04bMatrixSuite(QemuRunTestCase):
+    """T-04b (R135): suite matrix-<NAME> needs a matrix image whose manifest names that controller (matrix_ctl_name,
+    from the build stamp, as R20's mutant id), and a NAME of the run folder's form; a refusal exits 1 before QEMU
+    starts and creates no run directory."""
+
+    def assert_refused(self, rc, out, needle):
+        self.assertEqual(rc, 1, out)
+        self.assertIn(needle, out)
+        self.assertFalse(os.path.exists(os.path.join(self.s.repo, RUNS_DIR)))
+
+    def test_a_malformed_name(self):
+        # a suite the general check allows ([a-z0-9-]{1,40}) but not a matrix NAME (a letter first; at most 24)
+        for name in ("1x", "a" * 25):
+            with self.subTest(name=name):
+                self.s.write_manifest(profile="matrix", extra_lines=["matrix_ctl_name=%s" % name])
+                rc, out, _ = self.s.run(suite="matrix-" + name)
+                self.assert_refused(rc, out, "suite matrix-%s: NAME must be [a-z][a-z0-9-]{0,23}" % name)
+
+    def test_the_manifest_must_name_the_controller(self):
+        for lines in ([], ["matrix_ctl_name=other"], ["matrix_ctl_name=ctl-x", "matrix_ctl_name=ctl-x"]):
+            with self.subTest(lines=lines):
+                self.s.write_manifest(profile="matrix", extra_lines=lines)
+                rc, out, _ = self.s.run(suite="matrix-ctl-x")
+                self.assert_refused(rc, out, "suite matrix-ctl-x needs the manifest's one matrix_ctl_name=ctl-x")
+
+    def test_a_lab_image_is_not_a_matrix_image(self):
+        self.s.write_manifest(profile="lab", extra_lines=["matrix_ctl_name=ctl-x"])
+        rc, out, _ = self.s.run(suite="matrix-ctl-x")
+        self.assert_refused(rc, out, "suite matrix-ctl-x needs an image built with PROFILE=matrix, found 'lab'")
+
+    def test_a_matrix_run(self):
+        self.s.write_manifest(profile="matrix", extra_lines=["matrix_ctl_name=ctl-x"])
+        rc, out, ev = self.s.run(suite="matrix-ctl-x")
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(os.path.basename(ev), r"^matrix-ctl-x-\d{8}T\d{6}Z$")
+        env = self.s.read_kv(os.path.join(ev, "env.txt"))
+        self.assertEqual((env["suite"], env["profile"], env["mutant"]), ("matrix-ctl-x", "matrix", "none"))
+
+
 class TestDiskExtents(QemuRunTestCase):
     """Fix a: the image check covers the .vmdk descriptor and the disk data file it names."""
 

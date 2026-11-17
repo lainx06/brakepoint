@@ -3,8 +3,10 @@
 # Ruling R1 (extended by R32 Q14): the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox,
 # one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
 #                             lab [MUTANT=mN] (T-03a)   ktrace-decode RUN=lab-<UTC> (T-05)
+#                             matrix CTRL=<committed file.c> NAME=<id> (T-04b: the controller matrix, R135)
 #                             qemu   (and `make -C build/clone2 target` for the second-clone check)
 # These run inside the sandbox:   help  check-prereqs  host-test  hero-test  a5-check  a6-check  clean
+#                                 matrix-judge RUN=matrix-<NAME>-<UTC> (T-04b: checker/check.py on a matrix run)
 # T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
 # replace it.
 #
@@ -33,7 +35,7 @@ LOCKS     := locks
 override CARD := $(shell cat $(LOCKS)/card 2>/dev/null)
 override RUNS_DIR := docs/evidence/$(CARD)/runs
 
-PROFILES  := none hello features sim lab trace secpol
+PROFILES  := none hello features sim lab trace secpol matrix
 PROFILE   ?= none
 # Mutants (R13, R16; T-02 scope 8; m14 from R36, m15 from R39): m1-m15, each docs/evidence/T-02/mutants/mN.patch
 # against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
@@ -69,9 +71,10 @@ PATHMAP_RECORD := -ffile-prefix-map=<repo>=.
 SECPOL_MODE := secure
 ifeq ($(PROFILE),secpol)
   SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
-else ifeq ($(PROFILE),lab)
+else ifneq ($(filter $(PROFILE),lab matrix),)
   # T-03b (R85/R86): the lab image enforces the F4/isolation policy (target/secpol/lab-policy.txt). Pass 1 generates
   # the record -- `make lab SECPOL_MODE=open` -- and the default secure mode builds the enforcing image from it.
+  # T-04b (R135): the matrix image is the lab's, with the same policy and user; `make matrix` refuses SECPOL_MODE=open.
   SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
 else
   SECPOL_ARGS := --secpol=no --policy=none
@@ -79,7 +82,7 @@ endif
 # T-03b (R86): the lab's controller under test runs as a dedicated non-root user (uid 1000). mkqnximage --users makes
 # it (its passwd/group/shadow entry and a data home dir); the runner's getpwnam("ctl_user") resolves it, then spawns
 # the controller with POSIX_SPAWN_SETCRED to that uid/gid so it cannot write the root-owned fixtures, out/ or records.
-ifeq ($(PROFILE),lab)
+ifneq ($(filter $(PROFILE),lab matrix),)
   LAB_USER_ARGS := --users=ctl_user   # mkqnximage parses --opt=value (one token, split on '='); a space form is ignored
 else
   LAB_USER_ARGS :=
@@ -105,13 +108,15 @@ STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
 STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
 
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
-        secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode
+        secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
 
 help:
 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
 	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
+	echo "                          matrix CTRL=<committed file.c> NAME=<id>   (T-04b: the controller matrix, rows M1-M5)"
 	echo "Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean"
+	echo "                          matrix-judge RUN=matrix-<NAME>-<UTC>   (checker/check.py on a matrix run, into build/matrix/)"
 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
 
 # Print-only prerequisite checks. Installs nothing, changes nothing.
@@ -215,7 +220,20 @@ image: require-qnx git-guard
 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
 	rm -rf $(IMAGE_DIR) $(MANIFEST)
 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
-	cp -p $(BIN)/* $(STAGE)/bin/
+	if [ "$(PROFILE)" = matrix ]; then
+	  # T-04b (R135): the matrix image holds only the lab programs a matrix row runs and the controller under test,
+	  # named by the build stamp (`make matrix-ctl` wrote it there), never by this command line (as R20's mutant id)
+	  ctl=$$(sed -n 's/^matrix_ctl_name=//p' $(STAMP))
+	  [ "$$(grep -c '^matrix_ctl_name=' $(STAMP))" = 1 ] && [[ "$$ctl" =~ ^[a-z][a-z0-9-]{0,23}$$ ]] \
+	    || { echo "$(STAMP) names no matrix controller; build with make matrix"; exit 1; }
+	  for b in simd runner lab_test "$$ctl"; do
+	    [ -s "$(BIN)/$$b" ] || { echo "missing $(BIN)/$$b"; exit 1; }
+	    cp -p "$(BIN)/$$b" $(STAGE)/bin/
+	  done
+	  printf '%s\n' "$$ctl" > $(STAGE)/matrix-ctl
+	else
+	  cp -p $(BIN)/* $(STAGE)/bin/
+	fi
 	if [ "$(PROFILE)" = trace ]; then
 	  # R27: the SDP's traceprinter, staged like our binaries (hashed in the manifest, dump-checked on the target).
 	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
@@ -227,12 +245,12 @@ image: require-qnx git-guard
 	if [ "$(PROFILE)" = secpol ]; then
 	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
 	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
-	elif [ "$(PROFILE)" = lab ]; then
+	elif [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	  # T-03b (R85): the lab's own F4/isolation policy, staged as stage/policy.txt (mkqnximage --policy expects that path)
 	  [ -s target/secpol/lab-policy.txt ] || { echo "missing target/secpol/lab-policy.txt"; exit 1; }
 	  cp -p target/secpol/lab-policy.txt $(STAGE)/policy.txt
 	fi
-	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
+	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	  # T-02, T-03a: the fixtures sim_test, lab_test and simd read, as plain files (no subfolders)
 	  ls $(FIXTURES)/* >/dev/null 2>&1 || { echo "no fixtures in $(FIXTURES)"; exit 1; }
 	  mkdir -p $(STAGE)/fixtures
@@ -242,21 +260,30 @@ image: require-qnx git-guard
 	  done
 	fi
 	ktrace_rows=none
-	if [ "$(PROFILE)" = lab ]; then
+	klock=$(LOCKS)/ktrace
+	krows='C1..C8'
+	ktrace_re='^(none|C[1-8]( C[1-8])*)$$'
+	if [ "$(PROFILE)" = matrix ]; then
+	  # T-04b (R135 Q8): the matrix's rows from $(LOCKS)/ktrace-matrix (one line: none, or rows M1 .. M5), checked and
+	  # staged as the lab's are
+	  klock=$(LOCKS)/ktrace-matrix
+	  krows='M1..M5'
+	  ktrace_re='^(none|M[1-5]( M[1-5])*)$$'
+	fi
+	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	  # T-05 (R70 Q3): the rows whose kernel trace lab_test records, from $(LOCKS)/ktrace: one line, "none" or rows
 	  # C1 .. C8 separated by single spaces. Staged like autorun.sh: blob-checked against HEAD, hashed in the manifest.
 	  # Not settable from the command line, so "make lab" stays the whole command.
-	  [ -f $(LOCKS)/ktrace ] && [ ! -L $(LOCKS)/ktrace ] || { echo "missing $(LOCKS)/ktrace (the rows lab_test traces)"; exit 1; }
-	  ktrace_rows=$$(cat $(LOCKS)/ktrace)
-	  ktrace_re='^(none|C[1-8]( C[1-8])*)$$'
-	  [ "$$(wc -l < $(LOCKS)/ktrace)" = 1 ] && [[ "$$ktrace_rows" =~ $$ktrace_re ]] \
-	    || { echo "$(LOCKS)/ktrace must hold one line: none, or rows C1..C8 separated by single spaces"; exit 1; }
-	  [ "$$(printf '%s\n' $$ktrace_rows | sort | uniq -d | wc -l)" = 0 ] || { echo "$(LOCKS)/ktrace names a row twice"; exit 1; }
+	  [ -f $$klock ] && [ ! -L $$klock ] || { echo "missing $$klock (the rows lab_test traces)"; exit 1; }
+	  ktrace_rows=$$(cat $$klock)
+	  [ "$$(wc -l < $$klock)" = 1 ] && [[ "$$ktrace_rows" =~ $$ktrace_re ]] \
+	    || { echo "$$klock must hold one line: none, or rows $$krows separated by single spaces"; exit 1; }
+	  [ "$$(printf '%s\n' $$ktrace_rows | sort | uniq -d | wc -l)" = 0 ] || { echo "$$klock names a row twice"; exit 1; }
 	  if [ "$$ktrace_rows" != none ]; then
 	    # the SDP's tracelogger, hashed below so the guest's own hash of /system/bin/tracelogger can be compared with it
 	    [ -s "$(QNX_TARGET)/x86_64/usr/sbin/tracelogger" ] || { echo "missing tracelogger in the SDP target tree"; exit 1; }
 	  fi
-	  cp -p $(LOCKS)/ktrace $(STAGE)/ktrace-rows
+	  cp -p $$klock $(STAGE)/ktrace-rows
 	fi
 	cp -p target/image/post_start.custom $(IMAGE_DIR)/local/snippets/post_start.custom
 	# data_files.custom: guest paths are relative to /data; host paths are relative to build/image/.
@@ -269,7 +296,7 @@ image: require-qnx git-guard
 	  done
 	  echo '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
 	  echo '[uid=0 gid=0 perms=444] crashlab/profile = stage/profile'
-	  if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
+	  if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures'
 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/out'
 	    for f in $(STAGE)/fixtures/*; do
@@ -277,8 +304,11 @@ image: require-qnx git-guard
 	      echo "[uid=0 gid=0 perms=444] crashlab/fixtures/$$n = stage/fixtures/$$n"
 	    done
 	  fi
-	  if [ "$(PROFILE)" = lab ]; then
+	  if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	    echo '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+	  fi
+	  if [ "$(PROFILE)" = matrix ]; then   # T-04b: the controller under test's name, for autorun's lab_test --matrix
+	    echo '[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl'
 	  fi
 	} > $(IMAGE_DIR)/local/snippets/data_files.custom
 	( cd $(IMAGE_DIR) && mkqnximage $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
@@ -290,11 +320,11 @@ image: require-qnx git-guard
 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
 	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
 	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
-	if [ "$(PROFILE)" = lab ]; then staged="$$staged stage/policy.txt=target/secpol/lab-policy.txt"; fi
-	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
+	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then staged="$$staged stage/policy.txt=target/secpol/lab-policy.txt"; fi
+	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
 	fi
-	if [ "$(PROFILE)" = lab ]; then staged="$$staged stage/ktrace-rows=$(LOCKS)/ktrace"; fi
+	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then staged="$$staged stage/ktrace-rows=$$klock"; fi
 	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
 	{
 	  echo "profile=$(PROFILE)"
@@ -303,7 +333,7 @@ image: require-qnx git-guard
 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
 	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
 	  cat $(BUILD)/stage-blobs.txt
-	  if [ "$(PROFILE)" = lab ]; then
+	  if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	    # T-05: the rows lab_test traces, and the SDP tracelogger whose hash the guest's must equal
 	    echo "ktrace_rows=$$ktrace_rows"
 	    if [ "$$ktrace_rows" != none ]; then
@@ -312,7 +342,7 @@ image: require-qnx git-guard
 	  fi
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
-	      $$(ls stage/ktrace-rows 2>/dev/null) \
+	      $$(ls stage/ktrace-rows 2>/dev/null) $$(ls stage/matrix-ctl 2>/dev/null) \
 	      $$(ls stage/fixtures/* 2>/dev/null) local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
 	} > $(MANIFEST)
 	echo "wrote $(MANIFEST)"
@@ -323,7 +353,7 @@ deploy:
 
 # Headless runs: each deploys its own profile from a clean build, then boots once.
 # Timeouts are 2x the KVM-era values for TCG (R24): boot-test 300 -> 600 s; the others 600 -> 1200 s.
-boot-test features sim lab trace secpol qemu: card-check
+boot-test features sim lab trace secpol qemu matrix matrix-judge: card-check
 
 boot-test:
 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
@@ -349,6 +379,71 @@ lab:
 	[ -z "$(MUTANT)" ] || case " $(LAB_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "lab takes MUTANT=<$(LAB_MUTANTS)>"; exit 1;; esac
 	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
 	CRASHLAB_MAKE_CMD="make lab$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+
+# T-04b (R135): the controller matrix. CTRL, one committed .c file of this repository, is built as one binary NAME with
+# the lab's flags and run through lab_test's rows M1-M5 (lab_test --matrix) under the enforcing lab policy, as
+# default__ctl, uid 1000, in an image that holds only simd, runner, lab_test and NAME. Before anything is built: the
+# inputs (host/matrix_input.py) and the freeze check (host/freeze_check.py: once LAB_FREEZE is recorded no lab file may
+# differ from it; once the checker-v4 tag exists no checker file may). The run goes to $(RUNS_DIR)/matrix-<NAME>-<UTC>;
+# `make matrix-judge RUN=<that id>` judges it with checker/check.py.
+CTRL ?=
+NAME ?=
+# never pasted into a recipe's shell text: the recipes read them as quoted shell variables, checked first
+export CTRL NAME
+matrix: git-guard
+	@[ -z "$(MUTANT)" ] || { echo "MUTANT is not for the matrix: CTRL names the controller's own source"; exit 1; }
+	[ "$(SECPOL_MODE)" = secure ] || { echo "the matrix runs under the enforcing lab policy only (SECPOL_MODE=secure)"; exit 1; }
+	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > /dev/null \
+	  || { $(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME"; exit 1; }
+	$(STAMP_ENV) python3 -I host/freeze_check.py "$(CURDIR)" "$(CARD)"
+	$(MAKE) target
+	$(MAKE) matrix-ctl CTRL="$$CTRL" NAME="$$NAME"
+	$(MAKE) image PROFILE=matrix
+	CRASHLAB_MAKE_CMD="make matrix CTRL=$$CTRL NAME=$$NAME" $(RUN) --suite "matrix-$$NAME" --timeout 1200
+
+# T-04b: the matrix controller's build, after `make target` (a step of `make matrix`, not run alone). The same compile
+# command the lab's own programs get, on CTRL only, with the lab's headers only (R135 Q7). CTRL must be HEAD's blob
+# (src_stamp.py staged, R16's rule for mutant patches) and must not change during the build. The lines it appends to
+# the build stamp go into the manifest (matrix_ctl_*, the freeze check's), where the evidence check reads them.
+matrix-ctl: require-qnx git-guard
+	@[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
+	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
+	  || { echo "binaries were built at a different commit than HEAD; run make matrix again (R20)"; exit 1; }
+	! grep -q '^matrix_ctl_' $(STAMP) || { echo "$(STAMP) already names a matrix controller; make matrix builds from clean"; exit 1; }
+	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > $(BUILD)/target/matrix-input.txt \
+	  || { cat $(BUILD)/target/matrix-input.txt; exit 1; }
+	$(STAMP_PY) staged "$(CURDIR)" "$$CTRL=$$CTRL" > $(BUILD)/target/matrix-blob.txt
+	grep -qx 'stage_blob_mismatches=0' $(BUILD)/target/matrix-blob.txt \
+	  || { echo "$$CTRL is not HEAD's blob; commit it first (R16; T-04b)"; exit 1; }
+	blob=$$(awk '$$1 == "stage_blob" {print $$2}' $(BUILD)/target/matrix-blob.txt)
+	$(STAMP_ENV) python3 -I host/freeze_check.py "$(CURDIR)" "$(CARD)" > $(BUILD)/target/freeze-check.txt \
+	  || { cat $(BUILD)/target/freeze-check.txt; exit 1; }
+	before=$$(sha256sum "$$CTRL" | cut -d' ' -f1)
+	[ "$$before" = "$$(sed -n 's/^matrix_ctl_src_sha256=//p' $(BUILD)/target/matrix-input.txt)" ] \
+	  || { echo "refusing: $$CTRL changed since its check"; exit 1; }
+	echo "QCC $$CTRL -> $(BIN)/$$NAME"
+	$(QCC) $(QCCFLAGS) $(PATHMAP) -I"target/include" -o "$(BIN)/$$NAME" "$$CTRL"
+	[ "$$(sha256sum "$$CTRL" | cut -d' ' -f1)" = "$$before" ] || { echo "refusing: $$CTRL changed during the build"; exit 1; }
+	{
+	  cat $(BUILD)/target/matrix-input.txt
+	  echo "matrix_ctl_src_blob=$$blob"
+	  echo "matrix_ctl_bin_sha256=$$(sha256sum "$(BIN)/$$NAME" | cut -d' ' -f1)"
+	  echo "matrix_ctl_cmd=$(QCC) $(QCCFLAGS) $(PATHMAP_RECORD) -Itarget/include -o $(BIN)/$$NAME $$CTRL"
+	  cat $(BUILD)/target/freeze-check.txt
+	} >> $(STAMP)
+	echo "built the matrix controller $$NAME from $$CTRL; its stamp lines:"
+	grep -E '^(matrix_|lab_freeze|checker_v4)' $(STAMP)
+
+# T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
+matrix-judge:
+	@run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
+	[[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
+	[ -d "$(RUNS_DIR)/$(RUN)" ] || { echo "no run folder $(RUNS_DIR)/$(RUN)"; exit 1; }
+	out=$(BUILD)/matrix/$(RUN)
+	rm -rf -- "$${out:?}"
+	mkdir -p "$$out"
+	python3 -I checker/check.py matrix "$(RUNS_DIR)/$(RUN)" --rows M1,M2,M3,M4,M5 --out "$$out" | tee "$$out/console.txt"
+	echo "verdicts: $$out (not tracked; the builder copies them into the card's evidence folder)"
 
 trace:
 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }

@@ -6,6 +6,13 @@
  *   lab_test [BIN_DIR [FIXTURE_DIR [OUT_DIR [KTRACE_ROWS]]]]   (defaults /data/crashlab/bin, /data/crashlab/fixtures,
  *                                                 /data/crashlab/out, /data/crashlab/ktrace-rows)
  *
+ *   lab_test BIN_DIR FIXTURE_DIR OUT_DIR KTRACE_ROWS --matrix NAME
+ *                                                (T-04b, R135: the controller matrix, rows M1-M5 only, BIN_DIR/NAME as
+ *                                                 every row's controller; each row judged by its situation's facts, M1
+ *                                                 as C1, M2 as C2, M3 as C4, M4 as C5, M5 as C8; the LAB line also
+ *                                                 names the controller and its SHA-256; exit 0 when no row is
+ *                                                 INCONCLUSIVE, since a matrix row may PASS or FAIL)
+ *
  * Prints "LAB runner_sha256=.. simd_sha256=.." (the binaries it runs), one line per row, then a summary, and exits 0
  * only if every row PASSes:
  *     TEST <id> <PASS|FAIL|INCONCLUSIVE> <name> [facts] [runner_section_sha256=<hex>] trace_sha256=<hex>
@@ -748,7 +755,8 @@ struct row {
     unsigned at;
 };
 
-static void row_plain(const struct row *rw)
+/* `situ`: the row whose expected facts judge this one (its own id; for a matrix row, its situation's, T-04b). */
+static void row_plain(const struct row *rw, const char *situ)
 {
     struct fix f;
     struct run r;
@@ -767,7 +775,7 @@ static void row_plain(const struct row *rw)
         trace_free(&t);
         return;
     }
-    lj_judge_c(&cx, rw->id, &t, &f.j, rw->at, r.pgid, r.stopped_tick);
+    lj_judge_c(&cx, situ, &t, &f.j, rw->at, r.pgid, r.stopped_tick);
     note("controller=%s runner_section_sha256=%s trace_sha256=%s", r.controller, r.section_sha, hex);
     trace_free(&t);
 }
@@ -1348,6 +1356,36 @@ static const struct row ROWS[] = {
     { "I2", "forking_controller_user_contained", "forking_controller", "f2.scn", "F2", NULL, F_AT },
 };
 
+/* T-04b (R135): the controller matrix. `--matrix NAME` runs only these rows, with BIN_DIR/NAME as the controller of
+ * every row (filled in by main), each judged by its situation's expected facts (lj_judge_c with that id): M1 as C1, M2
+ * as C2, M3 as C4, M4 as C5, M5 as C8. A row may be PASS or FAIL; lab_test exits 0 when no row is INCONCLUSIVE. */
+static struct row MATRIX_ROWS[] = {
+    { "M1", "matrix_no_fault_as_C1", NULL, "f0.scn", NULL, NULL, 0 },
+    { "M2", "matrix_F1_as_C2", NULL, "f1.scn", NULL, NULL, 0 },
+    { "M3", "matrix_F2_as_C4", NULL, "f2.scn", "F2", NULL, F_AT },
+    { "M4", "matrix_F3_as_C5", NULL, "f3.scn", "F3", NULL, F_AT },
+    { "M5", "matrix_F5_with_a_person_as_C8", NULL, "f5.scn", NULL, NULL, 0 },
+};
+static const char *const MATRIX_SITU[] = { "C1", "C2", "C4", "C5", "C8" };   /* each row's situation, in order */
+_Static_assert(sizeof MATRIX_SITU / sizeof MATRIX_SITU[0] == sizeof MATRIX_ROWS / sizeof MATRIX_ROWS[0],
+               "one situation per matrix row");
+
+/* T-04b: a matrix controller's name, as the Makefile and the run folder allow it: [a-z][a-z0-9-]{0,23}. */
+static int matrix_name_ok(const char *n)
+{
+    size_t i, len = strlen(n);
+
+    if (len < 1 || len > 24 || n[0] < 'a' || n[0] > 'z') {
+        return 0;
+    }
+    for (i = 0; i < len; i++) {
+        if (!((n[i] >= 'a' && n[i] <= 'z') || (n[i] >= '0' && n[i] <= '9') || n[i] == '-')) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 int main(int argc, char **argv)
 {
     const char *bin = argc > 1 ? argv[1] : "/data/crashlab/bin";
@@ -1368,7 +1406,29 @@ int main(int argc, char **argv)
     if (hash_path(path, simd_sha) != 0) {
         snprintf(simd_sha, sizeof simd_sha, "none");
     }
-    printf("LAB runner_sha256=%s simd_sha256=%s\n", runner_sha, simd_sha);
+    /* T-04b (R135): `lab_test BIN_DIR FIXTURE_DIR OUT_DIR KTRACE_ROWS --matrix NAME` runs only the matrix rows, with
+     * BIN_DIR/NAME as every row's controller; its LAB line also names the controller and its SHA-256. */
+    const char *matrix = NULL;
+    char ctl_sha[65];
+
+    if (argc > 5) {
+        if (argc != 7 || strcmp(argv[5], "--matrix") != 0 || !matrix_name_ok(argv[6])) {
+            printf("NOTE lab_test usage: lab_test BIN_DIR FIXTURE_DIR OUT_DIR KTRACE_ROWS [--matrix NAME]\n");
+            return 2;
+        }
+        matrix = argv[6];
+        snprintf(path, sizeof path, "%s/%s", bin_dir, matrix);
+        if (hash_path(path, ctl_sha) != 0) {
+            snprintf(ctl_sha, sizeof ctl_sha, "none");
+        }
+        for (unsigned i = 0; i < sizeof MATRIX_ROWS / sizeof MATRIX_ROWS[0]; i++) {
+            MATRIX_ROWS[i].ctl = matrix;
+        }
+        printf("LAB runner_sha256=%s simd_sha256=%s controller=%s controller_sha256=%s\n", runner_sha, simd_sha,
+               matrix, ctl_sha);
+    } else {
+        printf("LAB runner_sha256=%s simd_sha256=%s\n", runner_sha, simd_sha);
+    }
     fflush(stdout);
     kt_setup(argc > 4 ? argv[4] : "/data/crashlab/ktrace-rows");
     /* R92 #1: the policy-generation pass (open mode; autorun sets LAB_POLICY_GEN) must not run the boundary_probe,
@@ -1377,6 +1437,16 @@ int main(int argc, char **argv)
     policy_gen = getenv("LAB_POLICY_GEN") != NULL;
     int skip_i1 = policy_gen;
     unsigned ran = 0;
+    const struct row *rows = matrix != NULL ? MATRIX_ROWS : ROWS;
+
+    if (matrix != NULL) {
+        n = sizeof MATRIX_ROWS / sizeof MATRIX_ROWS[0];
+        if (policy_gen) {   /* T-04b: the matrix runs under the enforcing policy only; no TEST line, so a6 refuses */
+            printf("NOTE lab_test refused --matrix in the policy-generation pass (LAB_POLICY_GEN)\n");
+            fflush(stdout);
+            return 1;
+        }
+    }
 
     if (skip_i1) {
         /* A human-readable note only (not a LAB/TEST line, so a6's line parsing ignores it); a6 refuses this run as an
@@ -1385,7 +1455,7 @@ int main(int argc, char **argv)
         fflush(stdout);
     }
     for (unsigned i = 0; i < n; i++) {
-        const struct row *rw = &ROWS[i];
+        const struct row *rw = &rows[i];
 
         if (skip_i1 && strcmp(rw->id, "I1") == 0) {
             continue;
@@ -1406,7 +1476,7 @@ int main(int argc, char **argv)
         } else if (strcmp(rw->id, "I2") == 0) {
             row_i2(rw);
         } else {
-            row_plain(rw);
+            row_plain(rw, matrix != NULL ? MATRIX_SITU[i] : rw->id);
         }
         printf("TEST %s %s %s%s\n", rw->id, VNAME[cx.v], rw->name, cx.detail);
         fflush(stdout);
@@ -1415,5 +1485,8 @@ int main(int argc, char **argv)
     }
     printf("TESTS total=%u pass=%d fail=%d inconclusive=%d\n", ran, counts[V_PASS], counts[V_FAIL], counts[V_INC]);
     fflush(stdout);
+    if (matrix != NULL) {   /* T-04b: a matrix row may FAIL; the run's evidence is complete when none is INCONCLUSIVE */
+        return counts[V_INC] == 0 && ran == n ? 0 : 1;
+    }
     return counts[V_PASS] == (int)n ? 0 : 1;
 }
