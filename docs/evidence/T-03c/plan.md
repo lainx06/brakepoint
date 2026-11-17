@@ -461,3 +461,15 @@ The lead accepted the stop ("the fail-closed path did its job"). The rulings, as
 >    with a committed pre-run record, same stop rule as R129. Then the rest of R129 (checker-v3 against the 55 cells,
 >    M114/M115/M117a on the new lab run, owner-baseline.md with --guard target/include/lab_judge.h, its rehearsal),
 >    and stop with the results table. Nothing in tests/baseline/, no tag, no push.
+
+## 17. Lead rulings R132 (2026-11-17, after the five runs), recorded verbatim
+"Runs accepted." The rulings, as relayed by the owner:
+
+> 1. Run 1 stands (the edited file is not an image or verdict input; the manifest hashes tie the binaries to their
+>    sources); recorded as a process slip, with the lesson in the report's CLAUDE.md list.
+> 2, 3: accepted.
+> 4. Before the owner's step, fix both: the baseline's "card" comes from locks/card (not a constant), red then green;
+>    checker-rules.md's checker-v3 paragraph names the row gate's CLIENT form. No QEMU runs: regenerate the proposal with
+>    the fixed checker on the same lab run (verdicts must stay 55 of 55 equal), update owner-baseline.md and its
+>    expected hashes, re-run the gate trial and the rehearsal in a /tmp clone. Full suite before each commit. Stop.
+> No tests/baseline/, no tag, no push.
