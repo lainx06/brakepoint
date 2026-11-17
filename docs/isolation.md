@@ -3,7 +3,8 @@
 The maintained description (T-03c, R123 and R125 Q1). It starts from `docs/evidence/T-03b/isolation.md`, the record
 of T-03b's close (R86/R87), which stays as it was committed; this file carries T-03c's corrections: the cleanup
 mechanism, the meaning of `user_gone` (R121), the abilities the policy grants, the number of actions tested, and the
-`DENIED` line row I1 needs for `open_ctl` (R126).
+`DENIED` line row I1 needs for `open_ctl` (R126). T-04b adds the descriptors the controller starts with (R141, after
+finding F-3: `docs/evidence/T-04b/f3-inherited-fd.md`).
 
 What a controller under test can and cannot do in the lab, the mechanism that enforces each boundary, and what this
 boundary does **not** cover. It is a tested boundary for the listed actions, not a security claim. Every "refused"
@@ -20,6 +21,20 @@ runner launches the controller under test with (`target/runner/runner.c`, `start
 - **a restricted security type** `default__ctl`, which the runner's `secpol_posix_spawnattr_settypeid()` derives from
   its own `default` type via the tag `ctl` (`derive_type default ctl default__ctl`; the unapproved_client is
   `default__unapproved` the same way), under the enforcing lab policy (`target/secpol/lab-policy.txt`).
+
+- **only its stdin, stdout and stderr** (T-04b, R141 #1; finding F-3): before R141 the controller also held a write
+  descriptor to the runner's own evidence file `runner.<label>.trace`. lab_test opened it without close-on-exec, and
+  its fork child kept the original after `dup2`. Now:
+  - `lab_test` opens that file `O_CLOEXEC`, and its child closes the original after a checked `dup2` onto stdout;
+  - just before the controller's spawn, the runner marks every open descriptor above 2 close-on-exec and reads each
+    one back (`target/include/lab_fd.h`, `lab_fd_cloexec_from`, which cites QNX 8.0's `ConnectServerInfo()`,
+    `fcntl()` and `posix_spawn()` pages). Its own descriptors at that point (the controller's output file,
+    `/dev/sim/ctl`, `/dev/sim/motor`) must be among those found, or the scan is not credible;
+  - if anything fails, the runner refuses to spawn (rc 7, no SPAWN line), and `lab_test` notes
+    `runner_rc=7 inherited_descriptor` (INCONCLUSIVE).
+
+  The spawn's file actions give the controller `/dev/null` as stdin and its output file as stdout and stderr; row I1
+  checks that nothing else is open ("The descriptors at the probe's start", below).
 
 The runner's SPAWN line prints the identity it set (`cred_uid`, `cred_gid`, `settypeid`): that is the runner's intent,
 never the proof. The evidence of who a client was is simd's record of the kernel's client information: the WRITER
@@ -62,6 +77,28 @@ expected by design, with the policy lines cited (R104 #1).
 | `stat_ctl` | `stat("/dev/sim/ctl", &st)` | not granted, by design (R104 #1): `lab-policy.txt` lines 89-91 grant `sim_ctl:open` to the base type `default` only; lines 105-114, the rules for `default__ctl`, grant no `sim_ctl`. The EPERM comes from simd's ctl handler, which refuses a connect without write access before its policy check, so there is no `DENIED` line for it | `EPERM` |
 
 The probe also prints an `euid` line, its own report of its effective uid; no judge relies on it.
+
+### The descriptors at the probe's start (T-04b, R141 #2)
+
+Before it opens anything, the probe scans for every open descriptor >= 3. The scan is its own code, written apart from
+the runner's sweep, so the guard does not share the code it checks: QNX 8.0's `ConnectServerInfo()`, which "scans for
+the next higher connection". The lines come first in its report:
+
+| Probe line | Meaning | Judged (`lab_judge.h`, `lj_i1_fds`; a6 the same) |
+|---|---|---|
+| `fd_open rc=<fd> errno=0` | one line per descriptor >= 3 found open: one the controller inherited | any such line: **FAIL** (definite evidence), whatever else the report holds |
+| `fd_scan rc=<n> errno=<e>` | exactly once: the number of `fd_open` lines, or `rc=-1` if the scan failed | missing, failed, or not equal to the number of `fd_open` lines: INCONCLUSIVE; reported twice: FAIL |
+| `fd_scan_check rc=<fd> errno=<e>` | exactly once: the probe's check of its own scan. It duplicates its stdout to a descriptor >= 3, scans again, and reports that descriptor if the scan found it (`rc=-1` if not) | missing, or `rc` below 3: INCONCLUSIVE (a blind scan would report no leak, so its result is not evidence); reported twice: FAIL |
+
+A clean report is `fd_scan rc=0 errno=0` and `fd_scan_check rc=3 errno=0`.
+- **Which runs it applies to:** a6 requires the report in every I1 run made after R141. The committed runs before it
+  are listed in `host/a6_check.py` (`PRE_R141_I1_RUNS`) and judged as before.
+- **What was tested on the host** (`tests/host/test_t04b_r141.py`): the chain lab_test, then runner, then probe, with
+  lab_test.c's real `run_runner()` and the real probe and sweep code. That run showed:
+  - F-3 reproduced on the code before R141 (I1 FAIL on descriptor 3);
+  - each layer of the fix closing it on its own;
+  - a mutant that drops both of lab_test's layers making I1 FAIL whenever the runner's sweep is off.
+- **What stays UNVERIFIED until a lab run:** the QNX side of each scan.
 
 The motor itself is **allowed** for the controller type (`default__ctl` has `sim_motor:write`): the probe opens it,
 sends one lease command, then idles, so the motor's command lease takes the (non-moving) robot to a standstill. The

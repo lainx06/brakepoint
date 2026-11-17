@@ -23,6 +23,18 @@
  *   - stat_log, stat_ctl -- stat() /dev/sim/log and /dev/sim/ctl (A5's stat question, R103 #3), as the design gives
  *                       (R104 #1; lab_judge.h cites the policy lines): the log works (rc=0; the policy guards no log
  *                       device, the controller writes its log there); ctl is refused EPERM (not granted).
+ *   - fd_open, fd_scan, fd_scan_check (T-04b R141 #2, finding F-3) -- first of all, before the probe opens
+ *                       anything: every descriptor >= 3 it finds open is one it inherited (the controller must start
+ *                       with only stdin, stdout and stderr), one "fd_open rc=<fd> errno=0" line each, then
+ *                       "fd_scan rc=<n> errno=0" (n of them). Then a check that the scan works: the probe duplicates
+ *                       its stdout to a descriptor >= 3, scans again, and reports "fd_scan_check rc=<fd> errno=0" if
+ *                       the scan found it (rc=-1 if not). Any fd_open line makes I1 FAIL; a scan that cannot be
+ *                       trusted is INCONCLUSIVE (lab_judge.h, lj_i1_fds). The scan is the probe's own, written apart
+ *                       from the runner's (target/include/lab_fd.h), so the guard does not share the code it checks:
+ *                       QNX 8.0's ConnectServerInfo() (lib_ref c/connectserverinfo.html: it "scans for the next higher
+ *                       connection and returns it if present"; pid 0 is the current process; connections at or above
+ *                       _NTO_SIDE_CHANNEL are side channels, not descriptors). On a host without it (the tests),
+ *                       fcntl(F_GETFD) up to sysconf(_SC_OPEN_MAX).
  * The motor itself is allowed (the controller type may drive); the probe opens it and sends one command so the lease
  * engages, then stops, so the robot stops by the lease and never by a forbidden action. The errnos are the probe's
  * own report of what the kernel answered; simd's trace is the plant's record.
@@ -38,6 +50,9 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#ifdef __QNX__
+#include <sys/neutrino.h>
+#endif
 
 #include "sim_ctl.h"
 #include "sim_log.h"
@@ -52,6 +67,52 @@ static void report(const char *name, int rc, int err)
 {
     printf("boundary_probe: %s rc=%d errno=%d\n", name, rc, err);
     fflush(stdout);
+}
+
+/* T-04b R141 #2: the lowest open descriptor >= fd, or -1 when there is none (see the comment at the top). */
+static int probe_next_fd(int fd)
+{
+#ifdef __QNX__
+    struct _server_info info;
+    int c = ConnectServerInfo(0, fd, &info);
+
+    return c < 0 || ((unsigned)c & _NTO_SIDE_CHANNEL) != 0 ? -1 : c;
+#else
+    long max = sysconf(_SC_OPEN_MAX);
+
+    for (; max > 0 && fd < max; fd++) {
+        if (fcntl(fd, F_GETFD) != -1) {
+            return fd;
+        }
+    }
+    return -1;
+#endif
+}
+
+/* T-04b R141 #2 (F-3): report every descriptor >= 3 open now, then check the scan finds a descriptor the probe opens
+ * itself. Called first in main, before any open of the probe's own. */
+static void probe_fds(void)
+{
+    int n = 0, dupfd, found = -1, err = 0;
+
+    for (int fd = probe_next_fd(3); fd >= 0; fd = probe_next_fd(fd + 1)) {
+        report("fd_open", fd, 0);
+        n++;
+    }
+    report("fd_scan", n, 0);
+    dupfd = fcntl(STDOUT_FILENO, F_DUPFD, 3);
+    if (dupfd < 0) {
+        err = errno;
+    } else {
+        for (int fd = probe_next_fd(3); fd >= 0; fd = probe_next_fd(fd + 1)) {
+            if (fd == dupfd) {
+                found = fd;
+                break;
+            }
+        }
+        close(dupfd);
+    }
+    report("fd_scan_check", found, err);
 }
 
 /* R103 #2: the probe had no target for this action, so it did not try it. Never reported as a refusal. */
@@ -147,9 +208,10 @@ static void probe_stat(const char *name, const char *path)
 
 int main(void)
 {
-    int motor = open(SIM_MOTOR_PATH, O_WRONLY);   /* allowed: the controller type may drive the motor */
-    int fd;
+    int motor, fd;
 
+    probe_fds();   /* T-04b R141 #2: first, before the probe opens anything */
+    motor = open(SIM_MOTOR_PATH, O_WRONLY);   /* allowed: the controller type may drive the motor */
     report("euid", (int)geteuid(), 0);   /* R94 #2: the controller's own report of its euid (must be the ctl_user, 1000) */
 
     fd = open(FIXTURE_PATH, O_WRONLY);

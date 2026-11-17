@@ -25,7 +25,15 @@
  * process of the user is left). The section ("=== CRASHLAB BEGIN runner.L") goes to stdout.
  *
  * Exit codes: 0 the run finished (whatever the plant did), 1 a system call failed, 2 bad arguments, 3 the hard
- * timeout, 4 simd did not start or exited with rc != 0, 5 the arm was refused.
+ * timeout, 4 simd did not start or exited with rc != 0, 5 the arm was refused, 6 the controller's dedicated user could
+ * not be resolved (R94 #2; not spawned), 7 a descriptor the controller would inherit could not be made close-on-exec
+ * (T-04b R141 #1, finding F-3; not spawned). For 6 and 7 there is no SPAWN line, so the row is INCONCLUSIVE.
+ *
+ * T-04b R141 #1 (F-3): just before the controller's spawn, every open descriptor above 2 is marked close-on-exec and
+ * read back (lab_fd.h, which cites the QNX 8.0 pages for ConnectServerInfo(), fcntl() and posix_spawn()). The
+ * controller then starts with only the three the spawn's file actions give it. The runner's own descriptors at that
+ * point (the controller's output file, /dev/sim/ctl and /dev/sim/motor) must be among those found, or the scan is not
+ * credible. Any failure refuses the spawn (rc 7). Descriptors it had to mark are named on one stderr line.
  *
  * QNX 8.0 documentation relied on: posix_spawn() (POSIX_SPAWN_SETPGROUP: a new group whose id is the child's pid;
  * POSIX_SPAWN_SETCRED: the child's uid/gid; FD_CLOEXEC descriptors are closed in the child), posix_spawnattr_setpgroup(),
@@ -58,6 +66,7 @@
 #include "sim_lidar.h"
 #include "sim_motor.h"
 #include "sim_sha256.h"
+#include "lab_fd.h"
 
 /* T-03b isolation and F4 (R86, R85). The controller under test runs under a dedicated non-root user and a restricted
  * security type; the unapproved_client runs under its own restricted type. These names must match the policy
@@ -702,6 +711,29 @@ int main(int argc, char **argv)
         timeout = 1;
         rc = 3;
         goto stop;
+    }
+    /* T-04b R141 #1 (F-3): no descriptor above 2 reaches the controller except through the spawn's own file actions.
+     * Every open one is marked close-on-exec here and read back; cout_fd, ctl_fd and motor_fd, open now, must be
+     * among those found. Any failure: refuse to spawn (rc 7, no SPAWN line; lab_test notes inherited_descriptor). */
+    {
+        const int must[] = { cout_fd, ctl_fd, motor_fd };
+        struct lab_fd_sweep sw;
+
+        if (lab_fd_cloexec_from(3, must, sizeof must / sizeof must[0], &sw) != 0) {
+            int e = errno;
+
+            fprintf(stderr, "runner: inherited_descriptor fd=%d could not be made close-on-exec (errno=%d %s); not "
+                            "spawning\n", sw.bad_fd, e, strerror(e));
+            rc = 7;
+            goto stop;
+        }
+        if (sw.nmarked > 0) {
+            fprintf(stderr, "runner: inherited_descriptors marked_close_on_exec=%zu fds=", sw.nmarked);
+            for (size_t i = 0; i < sw.nmarked && i < sizeof sw.marked / sizeof sw.marked[0]; i++) {
+                fprintf(stderr, "%s%d", i > 0 ? "," : "", sw.marked[i]);
+            }
+            fprintf(stderr, "%s\n", sw.nmarked > sizeof sw.marked / sizeof sw.marked[0] ? ",..." : "");
+        }
     }
     if (give_simd_pid) {
         /* R103 #2 (F-C3): the boundary_probe (row I1) gets simd's pid from here, so it can try to signal simd without a

@@ -46,6 +46,22 @@ fixtures, each the situation of a calibration row ("The run gate" below). This d
 (`docs/evidence/T-04b/plan.md`, section 10). `docs/evidence/T-04b/checker-v4-approval.md` holds this document's hash,
 the thresholds file's and the run gate's.
 
+checker-v5 (T-04b, ruling R141, after finding F-3) changed the run gate and lab_test's I1 judge only. The checker's
+code (`checker/`), K1-K5 and the thresholds file are checker-v4's (`git diff checker-v4 -- checker/rules.py` is
+empty). The changes:
+- **The probe's descriptor report.** In every I1 run made after R141, the evidence check requires it in the
+  boundary_probe section and reads it as `lab_judge.h`'s `lj_i1_fds` does (`docs/isolation.md`, "The descriptors at
+  the probe's start"): an inherited descriptor makes its reading of I1 FAIL, and an untrusted scan INCONCLUSIVE.
+- **The committed runs made before R141** are judged as before: the I1 runs in `PRE_R141_I1_RUNS`, and the four
+  checker-v4 matrix runs, whose manifests carry the `checker_v4` freeze lines (`MATRIX_V4_RUNS`).
+- **The checker-v5 freeze lines.** Every later matrix run carries `checker_v5` lines: `host/freeze_check.py` names
+  them after the newest checker tag.
+- **lab_test's judge.** `target/include/lab_judge.h`, a file the baseline guards, learned the descriptor report and
+  the runner's rc 7 (`inherited_descriptor`).
+
+This document was updated with the code (`docs/evidence/T-04b/plan.md`, section 16).
+`docs/evidence/T-04b/checker-v5-approval.md` holds this document's hash, the thresholds file's and the run gate's.
+
 ## Verdicts
 - **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
   ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
@@ -303,7 +319,9 @@ with a6's rule 9 line (every simd section replayed through the run commit's core
 of every row of that run INCONCLUSIVE, with a6's own lines as the reason: a run that is not COMPLETE, a corrupt or
 unended section, any a6 problem, a replay that does not match, a mutant run (a6 does not replay those), or a6 not
 being runnable. A lab run is accepted only when every row showed the fact the lab expects of that row's known
-controller. A controller-matrix run (checker-v4, R135) is accepted when its evidence is complete: its rows M1-M5 may
+controller. From checker-v5 (R141) a lab run's I1 section must also hold the probe's descriptor report, and a matrix run made after
+R141 its manifest's `checker_v5` freeze lines.
+A controller-matrix run (checker-v4, R135) is accepted when its evidence is complete: its rows M1-M5 may
 each be PASS or FAIL by the lab's own row gate (the facts of the row's situation: M1 C1, M2 C2, M3 C4, M4 C5, M5 C8),
 never INCONCLUSIVE, and each TEST verdict must be what a6 reads from the section. So the rules judge a controller the
 lab does not know; what its rows showed decides their verdicts, not whether the run is accepted.

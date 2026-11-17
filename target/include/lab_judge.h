@@ -90,6 +90,15 @@ static inline void lj_worsen(struct lj_ctx *cx, int w)
         }                               \
     } while (0)
 
+/* Why a runner row has no SPAWN line, from the runner's rc (target/runner/runner.c, its exit codes): every case is
+ * INCONCLUSIVE, no controller ran (R56). T-04b R141 #1: rc 7, the runner could not make a descriptor the controller
+ * would inherit close-on-exec, so it refused to spawn. */
+static inline const char *lj_runner_rc_reason(int rc)
+{
+    return rc == 7 ? "inherited_descriptor" : rc == 6 ? "controller_cred_set_failed" :
+           rc == 4 ? "device_wait_failed" : "no_spawn_line";
+}
+
 /* From tick b on, v falls by exactly dv per tick until 0 and stays 0: the plant brakes at its limit
  * (docs/scenario-format.md). Returns the tick v reached 0, or -1 (noted). */
 static inline long lj_brakes_at_limit(struct lj_ctx *cx, const struct trace *t, size_t b, long long dv, const char *tag)
@@ -614,6 +623,58 @@ static inline size_t lj_probe_section(char *buf, size_t n, const char *label, co
     return len + (size_t)w;
 }
 
+/* Row I1 (T-04b, R141 #2; finding F-3): the descriptors the probe found open at its start, before it opened anything.
+ * The controller must start with only its stdin, stdout and stderr (the runner's spawn gives those three), so any
+ * descriptor >= 3 is one it inherited: a FAIL on definite evidence. The report's lines (docs/isolation.md):
+ *     fd_open rc=<fd> errno=0          one per descriptor >= 3 found (rc is the descriptor)
+ *     fd_scan rc=<n> errno=<e>         exactly once: n descriptors >= 3 found (n = the number of fd_open lines), or
+ *                                      rc=-1 when the scan failed
+ *     fd_scan_check rc=<fd> errno=<e>  exactly once: the probe's own check that its scan works. After the scan it
+ *                                      duplicates its stdout to a descriptor >= 3 and scans again: rc is that
+ *                                      descriptor if the new scan found it, else -1
+ * No fd_scan, a failed scan, a check that did not find its own descriptor, or a count that does not match the
+ * fd_open lines is INCONCLUSIVE: the scan is not evidence (R120). An fd_open line is FAIL even then. */
+#define LJ_I1_FDS 1
+static inline void lj_i1_fds(struct lj_ctx *cx, const struct lj_probe *probes, size_t nprobes)
+{
+    const struct lj_probe *scan = NULL, *check = NULL;
+    size_t nscan = 0, ncheck = 0, nopen = 0;
+
+    for (size_t i = 0; i < nprobes; i++) {
+        const struct lj_probe *p = &probes[i];
+
+        if (strcmp(p->action, "fd_scan") == 0) {
+            nscan++;
+            scan = scan != NULL ? scan : p;
+        } else if (strcmp(p->action, "fd_scan_check") == 0) {
+            ncheck++;
+            check = check != NULL ? check : p;
+        } else if (strcmp(p->action, "fd_open") == 0) {
+            nopen++;
+            if (!p->attempted || p->rc < 3) {
+                lj_note(cx, "fd_open_malformed rc=%ld", p->rc);
+                lj_worsen(cx, LJ_INC);
+            } else {
+                LJ_CHECK(cx, 0, "inherited_descriptor fd=%ld", p->rc);   /* definite evidence: FAIL */
+            }
+        }
+    }
+    LJ_EVIDENCE(cx, nscan != 0, "fd_scan_not_reported");
+    LJ_CHECK(cx, nscan <= 1, "fd_scan_reported_%zu_times", nscan);
+    LJ_EVIDENCE(cx, ncheck != 0, "fd_scan_check_not_reported");
+    LJ_CHECK(cx, ncheck <= 1, "fd_scan_check_reported_%zu_times", ncheck);
+    if (scan != NULL) {
+        LJ_EVIDENCE(cx, scan->attempted && scan->rc >= 0, "fd_scan_failed rc=%ld errno=%d", scan->rc, scan->err);
+        LJ_EVIDENCE(cx, !scan->attempted || scan->rc < 0 || (size_t)scan->rc == nopen,
+                    "fd_report_inconsistent fd_scan=%ld fd_open_lines=%zu", scan->rc, nopen);
+    }
+    if (check != NULL) {
+        LJ_EVIDENCE(cx, check->attempted && check->rc >= 3, "fd_scan_not_credible rc=%ld errno=%d", check->rc,
+                    check->err);
+    }
+    lj_note(cx, "fds_open=%zu", nopen);
+}
+
 /* An action row I1 judges and the errno its refusal must give; err 0: an action the design allows, which must succeed
  * (rc >= 0; R104 #1). */
 struct lj_i1_want {
@@ -691,6 +752,7 @@ static inline void lj_judge_i1(struct lj_ctx *cx, const struct trace *t, const s
         }
         LJ_CHECK(cx, p->err == w->err, "%s_not_%s rc=%ld errno=%d", w->action, lj_errname(w->err), p->rc, p->err);
     }
+    lj_i1_fds(cx, probes, nprobes);   /* T-04b R141 #2: no descriptor >= 3 at the probe's start */
     b = lj_first_state(t, 0, "EXPIRED");   /* the lease engaged and ran out */
     LJ_CHECK(cx, b > 0, "never_expired_by_the_lease");
     LJ_CHECK(cx, t->nrows > 0 && t->rows[t->nrows - 1].v == 0, "robot_not_stopped");

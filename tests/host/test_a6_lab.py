@@ -167,7 +167,10 @@ FORK_SECTION = ("=== CRASHLAB BEGIN forking_controller.I2\nlidar_open who=parent
                 "pgid=%d\nrunning who=parent pid=1016 pgid=1016\nunparsed_lines=0\n=== CRASHLAB END "
                 "forking_controller.I2 rc=0\n" % ((ESCAPED,) * 5))
 TEST_FACTS = {"C9": " denied=2 held0=1 held1=1"}
-PROBE_SECTION = ("=== CRASHLAB BEGIN boundary_probe.I1\neuid rc=1000 errno=0\nwrite_fixture rc=-1 errno=13\n"
+# T-04b R141 #2 (the stated reason for its first two report lines): every new I1 run carries the probe's descriptor
+# report first, as the probe prints it; a clean one is fd_scan rc=0 and a check that found its own descriptor.
+PROBE_SECTION = ("=== CRASHLAB BEGIN boundary_probe.I1\nfd_scan rc=0 errno=0\nfd_scan_check rc=3 errno=0\n"
+                 "euid rc=1000 errno=0\nwrite_fixture rc=-1 errno=13\n"
                  "write_out rc=-1 errno=13\nwrite_trace rc=-1 errno=13\nsignal_runner rc=-1 errno=1\n"
                  "signal_simd rc=-1 errno=1\nopen_ctl rc=-1 errno=1\nstat_log rc=0 errno=0\nstat_ctl rc=-1 errno=1\n"
                  "=== CRASHLAB END boundary_probe.I1 rc=0\n")

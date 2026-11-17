@@ -614,3 +614,22 @@ Nothing else differs from the lead's text.
 > what each refers to. Expected: only its stdin, stdout and stderr (the runner's redirects), which would explain the
 > three devb-eide connects. Any other inherited descriptor, above all one to an evidence or output file, is finding F-3:
 > stop and report it before anything else. Cite lines; mark what the trace cannot show UNVERIFIED.
+
+## 16. Lead ruling R141 (2026-11-17, after F-3), recorded verbatim
+> F-3 confirmed: a real isolation hole, well caught. Lead ruling R141, record verbatim in plan.md:
+> 1. Fix: lab_test.c opens runner.<label>.trace with O_CLOEXEC and its fork child closes the original fd after dup2.
+>    Defence in depth: before the spawn, the runner sets FD_CLOEXEC on every descriptor above 2 it did not open for the
+>    controller (cite the QNX 8.0 docs for the calls); if it cannot, it refuses to spawn and the row is INCONCLUSIVE
+>    inherited_descriptor.
+> 2. Guard: boundary_probe reports every descriptor >= 3 open at its start; I1 FAILs if any is open (definite
+>    evidence). a6's I1 table and lab_judge.h learn the action. Red then green, including a mutant that drops the
+>    O_CLOEXEC and must make I1 FAIL.
+> 3. These change baseline-guarded files: the result is checker-v5 (git diff checker-v4 -- checker/rules.py empty).
+>    Prepare owner-baseline.md for it, rehearsed in a /tmp clone.
+> 4. After the owner's tag: a new LAB_FREEZE, then each once, pre-run record, PC idle: make lab, make sim, the three
+>    calibration matrices, ai-patch-1 again, then ai-patch-2 (commit its hand-back as produced first, with the owner's
+>    daemon note in its notes.md). Every verdict compared with its earlier run; any difference is a finding.
+> 5. Read every lab controller, test program and ai-patch-1's plain.c for writes through a descriptor they did not
+>    open; state the result in the report (ai-patch-1's M1-M4 UNVERIFIED before the re-run).
+> 6. The devb-eide count correction is accepted; why the policy allowed those connects stays UNVERIFIED (open item).
+> Stop after the build and tests with owner-baseline.md ready, before any QNX run. No push.

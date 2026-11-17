@@ -208,7 +208,13 @@ wait. Every result other than `ok` ends the run with rc 4 and no SPAWN line. Und
 lab_test's stderr, which `autorun.sh` does not redirect, so these lines are meant to reach the serial log inside the
 `lab_test` section (first shown by the lab run after R56); the evidence chain reads no result from them.
 `lab_test` reports a runner section with no SPAWN line first, as
-`runner_rc=4 device_wait_failed` (INCONCLUSIVE). Its row L1 waits for its own simd the same way and notes
+`runner_rc=4 device_wait_failed` (INCONCLUSIVE). From T-04b (R141 #1) the runner also refuses to spawn when a
+descriptor above 2 cannot be made close-on-exec, with one stderr line, `runner: inherited_descriptor fd=<n> could not
+be made close-on-exec (errno=<n> <text>); not spawning`, and rc 7. `lab_test` notes it as
+`runner_rc=7 inherited_descriptor` (INCONCLUSIVE). When it had to mark descriptors, the runner names them on one stderr
+line, `runner: inherited_descriptors marked_close_on_exec=<n> fds=<list>`; with R141's lab_test there are none to mark,
+so the line is not expected in a lab run. The reason for each rc is `lab_judge.h`'s `lj_runner_rc_reason` (6:
+`controller_cred_set_failed`). Its row L1 waits for its own simd the same way and notes
 `device_wait path=... result=... errno=... elapsed_ms=...` (or `device_wait_failed ...`) on its TEST line.
 
 The lab suite's `lab_test` prints, inside its own section, one `LAB runner_sha256=<hex> simd_sha256=<hex>` line (the
@@ -246,7 +252,10 @@ refused the run: nested sections make both corrupt, "Parser rules" above). One l
 === CRASHLAB END boundary_probe.<label> rc=0
 ```
 `not_attempted` means the probe had no target for that action (no simd pid given; no simd trace in the output
-folder): it is never a refusal, and row I1 is then INCONCLUSIVE. The actions and the errno each must give are in
+folder): it is never a refusal, and row I1 is then INCONCLUSIVE. From T-04b (R141 #2) the section starts with the
+probe's descriptor report, in the same grammar: an `fd_open rc=<fd> errno=0` line per inherited descriptor, then
+`fd_scan` and `fd_scan_check` (`docs/isolation.md`, "The descriptors at the probe's start"). a6 requires them in every
+I1 run but the committed ones made before R141. The actions and the errno each must give are in
 `docs/isolation.md` (the table itself is `LJ_I1_WANT` in `target/include/lab_judge.h`, which lab_test's judge and
 the evidence check both read). From T-03c the evidence check requires this section in every lab run with a
 `TEST I1` line made after R99 #2, judges it against that table, and refuses a run whose section is missing, lacks an

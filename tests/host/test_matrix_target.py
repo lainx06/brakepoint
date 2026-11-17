@@ -156,7 +156,8 @@ class MakeMatrixCtl(MatrixScratch):
 
 
 class FreezeCheck(MatrixScratch):
-    """host/freeze_check.py: LAB_FREEZE's record and the checker-v4 tag (red: a lab file changed after either)."""
+    """host/freeze_check.py: LAB_FREEZE's record and the checker-v4 tag (red: a lab file changed after either);
+    T-04b R141: the later freeze records and the checker-v5 tag."""
 
     def record_freeze(self, commit=None, text=None):
         commit = commit or self.r.git("rev-parse", "HEAD").strip()
@@ -230,6 +231,68 @@ class FreezeCheck(MatrixScratch):
         rc, out = self.freeze()
         self.assertEqual(rc, 1, out)
         self.assertIn("checker_v4_changed_files=1\nchanged checker_v4 checker/check.py", out)
+
+    def test_r141_the_checker_v5_tag_is_checked_once_it_exists(self):
+        """T-04b R141 #3: the newest checker tag is the one checked, and its lines are named after it."""
+        self.r.write("checker/check.py", "# the checker\n")
+        self.r.git("add", "-A")
+        self.r.commit("a checker")
+        self.r.git("tag", "checker-v4")
+        self.r.append("host/a6_check.py", "# the run gate, changed for checker-v5\n")
+        self.r.git("add", "-A")
+        self.r.commit("checker-v5's change")
+        rc, out = self.freeze()
+        self.assertEqual(rc, 1, out)   # before checker-v5 exists: checker-v4 is checked, and a6 differs from it
+        self.assertIn("checker_v4_changed_files=1\nchanged checker_v4 host/a6_check.py", out)
+        self.r.git("tag", "checker-v5")
+        v5 = self.r.git("rev-parse", "HEAD").strip()
+        rc, out = self.freeze()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out.splitlines()[2:], ["checker_v5=%s" % v5, "checker_v5_changed_files=0"])
+        self.assertNotIn("checker_v4", out)
+        self.r.append("checker/check.py", "# edited after checker-v5\n")
+        rc, out = self.freeze()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("checker_v5_changed_files=1\nchanged checker_v5 checker/check.py", out)
+
+    def test_r141_a_later_freeze_record_is_the_freeze(self):
+        """T-04b R141 #4: a new LAB_FREEZE goes in lab-freeze-2.txt; the committed lab-freeze.txt is not rewritten."""
+        c1 = self.record_freeze()
+        self.r.append("target/hello/hello.c", "/* the lab changed by a ruling */\n")
+        self.r.git("add", "-A")
+        self.r.commit("the ruled change")
+        rc, out = self.freeze()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("lab_freeze=%s\nlab_freeze_changed_files=1" % c1, out)
+        c2 = self.r.git("rev-parse", "HEAD").strip()
+        self.r.write("docs/evidence/T-04b/lab-freeze-2.txt", c2 + "\n")
+        self.r.git("add", "-A")
+        self.r.commit("LAB_FREEZE 2 recorded")
+        rc, out = self.freeze()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("lab_freeze=%s\nlab_freeze_changed_files=0" % c2, out)
+        self.r.append("target/hello/hello.c", "/* edited after the second freeze */\n")
+        rc, out = self.freeze()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("lab_freeze=%s\nlab_freeze_changed_files=1\nchanged lab_freeze target/hello/hello.c" % c2, out)
+
+    def test_r141_freeze_records_must_be_numbered_without_a_gap(self):
+        head = self.record_freeze()
+        for name, text, needle in (
+                ("lab-freeze-3.txt", head + "\n", "must run from 1 (lab-freeze.txt) without a gap"),
+                ("lab-freeze-1.txt", head + "\n", "lab-freeze-1.txt is not a record name"),
+                ("lab-freeze-2.txt", "not-a-commit\n", "lab-freeze-2.txt must hold one line")):
+            with self.subTest(name=name):
+                self.r.write("docs/evidence/T-04b/" + name, text)
+                rc, out = self.freeze()
+                self.assertEqual(rc, 1, out)
+                self.assertIn(needle, out)
+                os.remove(self.r.path("docs/evidence/T-04b/" + name))
+        self.r.write("docs/evidence/T-04b/lab-freeze-2.txt", head + "\n")
+        self.r.write("docs/evidence/T-04b/lab-freeze.txt", "not-a-commit\n")   # every record must be valid
+        rc, out = self.freeze()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("lab-freeze.txt must hold one line", out)
 
     def test_a_malformed_record_refuses(self):
         head = self.r.git("rev-parse", "HEAD").strip()

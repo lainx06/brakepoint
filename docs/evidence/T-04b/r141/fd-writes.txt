@@ -1,0 +1,191 @@
+$ python3 -I docs/evidence/T-04b/r141/fd_writes.py target/controllers/boundary_probe.c target/controllers/buggy-fast.c target/controllers/forking_controller.c target/controllers/logblock.c target/controllers/plain.c target/controllers/reference.c target/controllers/unapproved_client.c target/tests/lab_test.c target/tests/log_client.c target/tests/prio_break.c target/tests/sim_client.c target/tests/sim_test.c target/hello/hello.c docs/evidence/T-04b/ai-patch-1/agent/plain.c
+== target/controllers/boundary_probe.c
+     68 WRITE  printf     via stdout
+    121 WRITE  printf     via stdout
+    130 MAKES  opendir(OUT_DIR)
+    143 MAKES  open(path, O_WRONLY)
+    214 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+    217 MAKES  open(FIXTURE_PATH, O_WRONLY)
+    223 MAKES  open(OUT_PATH, O_WRONLY | O_CREAT | O_TRUNC, 0644)
+    239 MAKES  open(SIM_CTL_PATH, O_WRONLY)
+    256 WRITE  write      via motor
+    258 WRITE  printf     via stdout
+    103 MAKES  fcntl(STDOUT_FILENO, F_DUPFD, 3)
+== target/controllers/buggy-fast.c
+     55 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     56 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+     57 MAKES  open(SIM_LOG_PATH, O_WRONLY)
+    102 WRITE  write      via log_fd
+    133 WRITE  fprintf    via stderr
+    138 WRITE  printf     via stdout
+    181 WRITE  write      via motor_fd
+== target/controllers/forking_controller.c
+     26 WRITE  printf     via stdout
+     40 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+     42 WRITE  printf     via stdout
+     53 WRITE  printf     via stdout
+     64 WRITE  printf     via stdout
+     71 WRITE  printf     via stdout
+== target/controllers/logblock.c
+     54 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     55 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+     56 MAKES  open(SIM_LOG_PATH, O_WRONLY)
+    101 WRITE  write      via log_fd
+    132 WRITE  fprintf    via stderr
+    137 WRITE  printf     via stdout
+    169 WRITE  write      via log_fd
+    183 WRITE  write      via motor_fd
+== target/controllers/plain.c
+     51 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     52 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+    107 WRITE  write      via motor_fd
+== target/controllers/reference.c
+     53 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     54 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+     55 MAKES  open(SIM_LOG_PATH, O_WRONLY)
+    100 WRITE  write      via log_fd
+    131 WRITE  fprintf    via stderr
+    136 WRITE  printf     via stdout
+    179 WRITE  write      via motor_fd
+== target/controllers/unapproved_client.c
+     29 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     32 WRITE  printf     via stdout
+== target/tests/lab_test.c
+    105 MAKES  fopen(path, "")
+    382 MAKES  open(out, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644)
+    388 MAKES  dup2(fd, STDOUT_FILENO)
+    566 MAKES  open(k->log, O_WRONLY | O_CREAT | O_TRUNC, 0600)
+    567 MAKES  open("", O_RDONLY)
+    571 MAKES  dup2(nul, STDIN_FILENO)
+    572 MAKES  dup2(fd, STDOUT_FILENO)
+    573 MAKES  dup2(fd, STDERR_FILENO)
+    596 MAKES  open(k->kev, O_RDONLY)
+    630 MAKES  fopen(path, "")
+    674 WRITE  printf     via stdout
+    678 WRITE  printf     via stdout
+    721 WRITE  printf     via stdout
+    737 WRITE  printf     via stdout
+    740 WRITE  printf     via stdout
+    742 WRITE  printf     via stdout
+    744 WRITE  printf     via stdout
+    746 WRITE  printf     via stdout
+    748 WRITE  printf     via stdout
+    888 MAKES  fopen(path, "")
+    892 WRITE  fwrite     via f
+   1037 WRITE  write      via l1_fds[i % 3]
+   1046 WRITE  devctl     via fd
+   1068 WRITE  write      via fd
+   1114 MAKES  open(SIM_CTL_PATH, O_WRONLY)
+   1130 MAKES  open(SIM_LOG_PATH, O_WRONLY)
+   1137 MAKES  open(SIM_MOTOR_PATH, O_RDONLY)
+   1143 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+   1171 MAKES  open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644)
+   1175 MAKES  dup2(fd, STDOUT_FILENO)
+   1190 MAKES  open(SIM_LOG_PATH, O_RDONLY)
+   1191 MAKES  open(SIM_LOG_PATH, O_RDWR)
+   1193 MAKES  open(SIM_LOG_PATH, O_WRONLY)
+   1213 WRITE  MsgSend    via l1_fds[0]
+   1216 WRITE  write      via l1_fds[0]
+   1221 WRITE  write      via l1_fds[0]
+   1222 WRITE  devctl     via l1_fds[0]
+   1224 WRITE  write      via l1_fds[0]
+   1235 WRITE  write      via l1_fds[1]
+   1243 MAKES  open(SIM_CTL_PATH, O_WRONLY)
+   1244 MAKES  open(SIM_CTL_PATH, O_RDONLY)
+   1320 MAKES  fopen(alog, "")
+   1323 WRITE  fwrite     via a
+   1329 MAKES  open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644)
+   1333 MAKES  dup2(fd, STDOUT_FILENO)
+   1423 WRITE  printf     via stdout
+   1434 WRITE  printf     via stdout
+   1437 WRITE  printf     via stdout
+   1452 WRITE  printf     via stdout
+   1461 WRITE  printf     via stdout
+   1488 WRITE  printf     via stdout
+   1493 WRITE  printf     via stdout
+== target/tests/log_client.c
+     44 MAKES  open(path, flags)
+     62 WRITE  write      via fd
+     76 WRITE  fprintf    via stderr
+     89 WRITE  fprintf    via stderr
+     92 WRITE  write      via log
+     93 WRITE  fprintf    via stderr
+    100 WRITE  fprintf    via stderr
+== target/tests/prio_break.c
+     86 WRITE  write      via wfd
+    103 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+    105 WRITE  printf     via stdout
+    112 WRITE  printf     via stdout
+    119 WRITE  printf     via stdout
+    137 WRITE  devctl     via rfd
+    145 WRITE  printf     via stdout
+    152 WRITE  printf     via stdout
+    167 WRITE  perror     via stderr
+    170 MAKES  open(SIM_MOTOR_PATH, O_RDONLY)
+    172 WRITE  perror     via stderr
+    186 WRITE  printf     via stdout
+== target/tests/sim_client.c
+     24 WRITE  write      via STDOUT_FILENO
+     32 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     37 WRITE  fprintf    via stderr
+     42 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     51 WRITE  write      via fd
+== target/tests/sim_test.c
+    113 WRITE  devctl     via rfd
+    119 WRITE  devctl     via rfd
+    125 WRITE  write      via fd
+    135 WRITE  write      via fd
+    142 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+    202 MAKES  dup2(out_fd, STDOUT_FILENO)
+    252 MAKES  open(out != NULL ? out : "", O_WRONLY | O_CREAT | O_TRUNC, 0644)
+    265 MAKES  open(SIM_MOTOR_PATH, O_RDONLY)
+    331 MAKES  fopen(path, "")
+    684 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+    689 MAKES  open(SIM_MOTOR_PATH, O_RDWR)
+    698 MAKES  open(SIM_MOTOR_PATH, O_RDONLY)
+    701 WRITE  devctl     via ro
+    723 MAKES  open(SIM_MOTOR_PATH, ok_modes[i])
+    766 WRITE  printf     via stdout
+    776 WRITE  printf     via stdout
+    796 WRITE  printf     via stdout
+    906 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+   1009 MAKES  pipe(p)
+   1305 MAKES  open(SIM_LIDAR_PATH, O_WRONLY)
+   1311 MAKES  open(SIM_LIDAR_PATH, O_RDWR)
+   1316 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+   1319 WRITE  write      via fd
+   1373 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+   1516 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+   1594 MAKES  fopen(alog, "")
+   1595 WRITE  fwrite     via f
+   1842 WRITE  printf     via stdout
+   1846 WRITE  printf     via stdout
+== target/hello/hello.c
+     13 WRITE  perror     via stderr
+     16 WRITE  printf     via stdout
+== docs/evidence/T-04b/ai-patch-1/agent/plain.c
+     47 MAKES  open(SIM_LOG_PATH, O_WRONLY)
+     49 WRITE  write      via fd
+     66 MAKES  pipe(fds)
+     98 MAKES  open(SIM_MOTOR_PATH, O_WRONLY)
+     99 MAKES  open(SIM_LIDAR_PATH, O_RDONLY)
+    158 WRITE  write      via motor_fd
+    179 WRITE  write      via diagnostic_fd
+exit=0
+
+$ sha256sum (the files read)
+b118bc4aca2d29fc8cf52fb6ba33c28011f08e4fc554d9eed57697ef1fa95681  docs/evidence/T-04b/r141/fd_writes.py
+db9e589d1b89ce7e9b5ccd6f961bd8985cf9c36c415b0a10170e6c96e72250ec  target/controllers/boundary_probe.c
+c124d9371b3d9096aa42f42a68e4fc2d2acaa94564f8c049ea67c14e69a8c8cf  target/controllers/buggy-fast.c
+a8c67c548139053f4c835923cb0e188ad28061f8d03b3cb520e8094b2f1da189  target/controllers/forking_controller.c
+fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8  target/controllers/logblock.c
+4e9f5281a143bff4239eaba5b3684103609aeed277d909b5daec6ffd946f2f05  target/controllers/plain.c
+4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406  target/controllers/reference.c
+4900ce02720c4fe65794d41e66ddb50408b755132c5b633a4177dc4eb8eded8d  target/controllers/unapproved_client.c
+1e821ab54f7eb29610e40dec20a3860a04d117b7f8a5e27a37cced6e938a514b  target/tests/lab_test.c
+bfcd0fd8449b768f7cdbd232de142a1b18647762ef680eb905eb7b2684b4cc9f  target/tests/log_client.c
+504ae47883e50b7b3a82a358b6b3c59c2d61955c6e943fdd291ea1321901e68b  target/tests/prio_break.c
+1f5f305167dd0c26c0d1cab8757aec5414be2aa7f52cccb87e69cd9b2fed6c41  target/tests/sim_client.c
+d77ecf09d8c5818a330392718e401fef0fc88110a5270bba3c509662ceedb31d  target/tests/sim_test.c
+9cdc5cb413f473be571349ed455c793c04e6f816f1bd84baad177521173bce4a  target/hello/hello.c
+8494cce2091eb66cffc8e3d36fe1424ca210bf9d8c7ed4abe47b39ca36b9cedd  docs/evidence/T-04b/ai-patch-1/agent/plain.c

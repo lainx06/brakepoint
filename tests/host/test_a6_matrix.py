@@ -107,8 +107,10 @@ def manifest(extra=None):
     bins = {"simd": mod.BIN["simd"], "runner": mod.BIN["runner"], "lab_test": sha("lab_test"), NAME: sha(NAME)}
     stamp = {"matrix_ctl_name": NAME, "matrix_ctl_src": CTRL, "matrix_ctl_src_blob": "c" * 40,
              "matrix_ctl_src_sha256": "d" * 64, "matrix_ctl_bin_sha256": sha(NAME), "lab_freeze": "none",
-             "lab_freeze_changed_files": "none", "checker_v4": "none", "checker_v4_changed_files": "none",
+             "lab_freeze_changed_files": "none", "checker_v5": "none", "checker_v5_changed_files": "none",
              "ktrace_rows": "M5"}
+    # T-04b R141 #3 (the stated reason for checker_v5): a matrix run made after R141 carries the checker-v5 tag's
+    # freeze lines; only the four committed checker-v4 runs (a6's MATRIX_V4_RUNS) carry checker_v4's
     stamp.update(extra or {})
     lines = ["git_commit=%s" % head] + ["%s=%s" % (k, v) for k, v in stamp.items() if v is not None]
     lines += ["%s  stage/bin/%s" % (h, n) for n, h in bins.items()]
@@ -270,7 +272,13 @@ class MatrixRunFolder(unittest.TestCase):
                  ({"matrix_ctl_src_blob": "x"}, "are not a git blob and a SHA-256"),
                  ({"lab_freeze": "f" * 40, "lab_freeze_changed_files": "1"}, "lab_freeze=%s lab_freeze_changed_files=1"
                   % ("f" * 40)),
-                 ({"checker_v4": "f" * 40, "checker_v4_changed_files": "none"}, "checker_v4_changed_files=none"),
+                 ({"checker_v5": "f" * 40, "checker_v5_changed_files": "none"}, "checker_v5_changed_files=none"),
+                 ({"checker_v5": "f" * 40, "checker_v5_changed_files": "2"}, "checker_v5_changed_files=2"),
+                 # T-04b R141 #3: a new run with checker-v4's lines, instead of or beside checker-v5's, is refused
+                 ({"checker_v5": None, "checker_v5_changed_files": None, "checker_v4": "e" * 40,
+                   "checker_v4_changed_files": "0"}, "the manifest needs exactly one checker_v5= line"),
+                 ({"checker_v4": "e" * 40, "checker_v4_changed_files": "0"},
+                  "the manifest has checker_v4 lines; this run's checker tag lines are checker_v5's (R141 #3)"),
                  ({"ktrace_rows": "none"}, "ktrace_rows=none, the matrix traces M5 (R135 Q8)"),
                  ({"lab_freeze": None}, "the manifest needs exactly one lab_freeze= line")]
         for extra, needle in cases:
@@ -278,10 +286,10 @@ class MatrixRunFolder(unittest.TestCase):
                 rc, out = self.a6(run_files(serial(self.secs), man=manifest(extra)))
                 self.assertEqual(rc, 1, out)
                 self.assertIn(needle, out)
-        # a frozen tree with nothing changed since the freeze and since checker-v4 is accepted
+        # a frozen tree with nothing changed since the freeze and since checker-v5 is accepted
         rc, out = self.a6(run_files(serial(self.secs), man=manifest(
-            {"lab_freeze": "f" * 40, "lab_freeze_changed_files": "0", "checker_v4": "e" * 40,
-             "checker_v4_changed_files": "0"})))
+            {"lab_freeze": "f" * 40, "lab_freeze_changed_files": "0", "checker_v5": "e" * 40,
+             "checker_v5_changed_files": "0"})))
         self.assertEqual(rc, 0, out)
 
     def test_the_make_line_names_the_manifests_source(self):

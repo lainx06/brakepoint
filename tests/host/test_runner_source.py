@@ -22,7 +22,9 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 RUNNER = os.path.join(REPO, "target", "runner", "runner.c")
-ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h"}
+# T-04b R141 #1 (the stated reason for the added header): lab_fd.h, the descriptor sweep (standard headers and QNX's
+# sys/neutrino.h only, no simulator code)
+ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h"}
 SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
 
 
@@ -56,6 +58,25 @@ def problems(raw):
     if not opens or any("O_CLOEXEC" not in o for o in opens):
         p.append("an output file is not close-on-exec")
     p += device_wait_problems(code, ctl_spawn)
+    p += sweep_problems(code, ctl_spawn)
+    return p
+
+
+def sweep_problems(code, ctl_spawn):
+    """T-04b R141 #1 (F-3): just before the controller's spawn, every open descriptor above 2 is made close-on-exec
+    (lab_fd.h's lab_fd_cloexec_from, from 3), with the runner's own cout_fd, ctl_fd and motor_fd as the descriptors
+    the scan must find; on failure the runner prints the descriptor, sets rc 7 and goes to stop without spawning."""
+    p = []
+    m = re.search(r"const int must\[\] = \{ cout_fd, ctl_fd, motor_fd \};\s*struct lab_fd_sweep sw;\s*"
+                  r"if \(lab_fd_cloexec_from\(3, must, sizeof must / sizeof must\[0\], &sw\) != 0\) \{(.*?)\n        \}",
+                  code, re.S)
+    if not m or not ctl_spawn or m.start() > ctl_spawn.start():
+        p.append("the descriptors are not made close-on-exec (from 3, must cout_fd, ctl_fd, motor_fd) before the "
+                 "controller starts")
+    elif not re.search(r"inherited_descriptor fd=%d.*rc = 7;\s*goto stop;", m.group(1), re.S):
+        p.append("a failed descriptor sweep does not print the descriptor, give rc 7 and stop without spawning")
+    elif re.search(r"start_child\s*\(", code[m.start():ctl_spawn.start()]):
+        p.append("another child starts between the descriptor sweep and the controller")
     return p
 
 
@@ -137,6 +158,15 @@ class TestRunnerSource(unittest.TestCase):
             ('device_wait_line(SIM_LIDAR_PATH, "open_failed", errno, wait0);\n        rc = 4;',
              'rc = 4;', "does not give rc 4"),
             ('    device_wait_line(SIM_CTL_PATH, "ok", last, wait0);\n', "\n", "does not give rc 4"),
+            # T-04b R141 #1: the descriptor sweep before the controller's spawn
+            ("lab_fd_cloexec_from(3, must,", "lab_fd_cloexec_from(4, must,", "not made close-on-exec"),
+            ("const int must[] = { cout_fd, ctl_fd, motor_fd };", "const int must[] = { cout_fd, ctl_fd };",
+             "not made close-on-exec"),
+            ("            rc = 7;\n            goto stop;", "            rc = 1;\n            goto stop;", "give rc 7"),
+            ("            rc = 7;\n            goto stop;", "            rc = 7;", "give rc 7"),
+            ("    if (give_simd_pid) {\n        /* R103 #2 (F-C3)",
+             "    (void)start_child(&simd_pid, simd, NULL, cout_fd, cout_fd, 0, 0, NULL);\n    if (give_simd_pid) {\n"
+             "        /* R103 #2 (F-C3)", "another child starts between"),
         ]
         for old, new, needle in cases:
             with self.subTest(change=new[:50]):

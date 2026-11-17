@@ -70,6 +70,9 @@ R134); the manifest's matrix lines (matrix_manifest_problems: the controller's n
 check, the kernel-trace rows); lab_test's LAB line naming the controller and its hash. Rule 11: a row may be PASS or
 FAIL, never INCONCLUSIVE (TESTS inconclusive=0), and its TEST verdict must be what a6 reads from the section, the row
 judged as its situation's row.
+T-04b R141 (finding F-3): an I1 run made after R141 (any not in PRE_R141_I1_RUNS) must carry the probe's descriptor
+report in its boundary_probe section, judged as lab_judge.h's lj_i1_fds judges it (docs/isolation.md); a matrix run
+not in MATRIX_V4_RUNS carries the checker_v5 freeze lines, the four committed checker-v4 runs the checker_v4 lines.
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
 Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
@@ -598,6 +601,17 @@ I1_TABLE_RE = re.compile(r"static const struct lj_i1_want LJ_I1_WANT\[\] = \{(.*
 I1_ENTRY_RE = re.compile(r'\{ "([a-z0-9_]{1,23})", (EACCES|EPERM|0) \},?')
 PROBE_LINE_RE = re.compile(r"^([a-z0-9_]{1,23}) (?:rc=(-?\d+) errno=(\d+)|(not_attempted))$")
 I1_INFO_ACTIONS = ("euid",)   # the probe's own report of its euid: printed, judged by no one
+# T-04b R141 #2 (finding F-3): the probe's report of the descriptors open at its start (docs/isolation.md; lab_judge.h,
+# lj_i1_fds). Required in every I1 run except the ones committed before R141, which the probe did not yet report them
+# in: PRE_R141_I1_RUNS, every committed lab run folder with a TEST I1 line at R141 (tests/host/test_t04b_r141.py
+# checks that every committed I1 run is either in it or has the report).
+I1_FD_ACTIONS = ("fd_open", "fd_scan", "fd_scan_check")
+PRE_R141_I1_RUNS = frozenset((
+    "lab-20261115T170509Z", "lab-20261115T211523Z", "lab-20261116T021919Z", "lab-20261116T034948Z",
+    "lab-20261116T155030Z", "lab-m22-20261115T213402Z", "lab-m22-20261116T040632Z", "lab-m23-20261115T214900Z",
+    "lab-m24-20261115T220356Z", "lab-20261116T212748Z", "lab-20261116T222413Z", "lab-m22-20261116T230230Z",
+    "lab-m23-20261116T232547Z", "lab-m24-20261116T234710Z", "lab-20261117T151749Z",
+))
 # R117: the two DENIED forms (docs/trace-format.md)
 DENIED_T03C_RE = re.compile(r"^DENIED (\d+) device=(motor|ctl) pid=(-?\d+) type=([^\s=]{1,23}) result=([A-Z0-9]+) "
                             r"writer_held=([01])$")
@@ -619,10 +633,11 @@ def i1_table():
     return [(a, 0 if e == "0" else QNX_ERRNO[e]) for a, e in entries]
 
 
-def i1_reading(lines, table):
+def i1_reading(lines, table, fds=False):
     """R113: (verdict, reasons, problems) of the boundary_probe section's report, judged as lj_judge_i1 judges it
     (docs/isolation.md): each action exactly once with its expected result; a definite FAIL outranks INCONCLUSIVE
-    (R119). `problems`: lines the section's grammar does not allow (docs/trace-format.md)."""
+    (R119). `problems`: lines the section's grammar does not allow (docs/trace-format.md). fds (T-04b R141 #2): the
+    run must also hold the probe's descriptor report, judged as lj_i1_fds judges it."""
     seen, problems, reasons, worst = {}, [], [], "PASS"
     rank = {"PASS": 0, "INCONCLUSIVE": 1, "FAIL": 2}
     for l in lines:
@@ -630,7 +645,8 @@ def i1_reading(lines, table):
         if m is None:
             problems.append("boundary_probe.I1: line %r is not a report line" % l[:60])
             continue
-        if m.group(1) not in dict(table) and m.group(1) not in I1_INFO_ACTIONS:
+        if m.group(1) not in dict(table) and m.group(1) not in I1_INFO_ACTIONS and \
+                not (fds and m.group(1) in I1_FD_ACTIONS):
             problems.append("boundary_probe.I1: an action the I1 table does not have: %r" % l[:60])
             continue
         seen.setdefault(m.group(1), []).append(m)
@@ -661,6 +677,29 @@ def i1_reading(lines, table):
             mark("INCONCLUSIVE", "I1: %s errno=%d: no process received it (nothing was refused)" % (action, err))
         elif err != want:
             mark("FAIL", "I1: %s rc=%d errno=%d is not the expected errno %d" % (action, rc, err, want))
+    if fds:
+        for m in seen.get("fd_open", []):
+            if m.group(4) or int(m.group(2)) < 3:
+                mark("INCONCLUSIVE", "I1: fd_open line %r is not a descriptor >= 3" % m.group(0)[:40])
+            else:
+                mark("FAIL", "I1: inherited descriptor %s open at the probe's start (R141 #2)" % m.group(2))
+        nopen = len(seen.get("fd_open", []))
+        for action in ("fd_scan", "fd_scan_check"):
+            got = seen.get(action, [])
+            if len(got) != 1:
+                mark("INCONCLUSIVE" if not got else "FAIL", "I1: action %s %s in the probe section" % (
+                    action, "missing" if not got else "reported %d times" % len(got)))
+                continue
+            m = got[0]
+            rc = None if m.group(4) else int(m.group(2))
+            if action == "fd_scan":
+                if rc is None or rc < 0:
+                    mark("INCONCLUSIVE", "I1: fd_scan failed (%s)" % m.group(0)[:40])
+                elif rc != nopen:
+                    mark("INCONCLUSIVE", "I1: fd_scan rc=%d, but %d fd_open line(s)" % (rc, nopen))
+            elif rc is None or rc < 3:
+                mark("INCONCLUSIVE", "I1: fd_scan_check did not find its own descriptor (%s): the scan is not "
+                                     "evidence" % m.group(0)[:40])
     return worst, reasons, problems
 
 
@@ -681,7 +720,7 @@ def i1_probe_problems(log, body, sims, runners, run_id):
     p = ["boundary_probe.I1: %s" % x for x in log.section_problems("boundary_probe.I1")]
     if not sec["ended"] or sec["rc"] != 0:
         p.append("boundary_probe.I1: not ended with rc=0 (rc=%s)" % sec["rc"])
-    verdict, reasons, bad = i1_reading(sec["lines"], table)
+    verdict, reasons, bad = i1_reading(sec["lines"], table, fds=run_id not in PRE_R141_I1_RUNS)
     p += bad
     if verdict != "PASS":
         p += reasons
@@ -1274,15 +1313,26 @@ def lab_problems(log, man_text, run_name="", matrix=None):
     return p
 
 
-def matrix_manifest_problems(man_text, name):
+# T-04b (R141 #3): the matrix runs made under checker-v4, whose manifests carry the checker_v4 freeze lines. Every later
+# matrix run is made under checker-v5 and carries checker_v5 lines (host/freeze_check.py names them after the newest
+# checker tag). tests/host/test_t04b_r141.py checks this is every committed matrix run made before R141.
+MATRIX_V4_RUNS = frozenset((
+    "matrix-reference-20261117T045233Z", "matrix-logblock-20261117T045803Z", "matrix-plain-20261117T050323Z",
+    "matrix-ai-patch-1-20261117T165358Z",
+))
+
+
+def matrix_manifest_problems(man_text, name, run_id=None):
     """T-04b (R135): what `make matrix` records about the controller under test and the freeze (the build stamp, copied
     into the manifest): its name, its source's repository path, git blob and SHA-256, its binary's SHA-256 (the
-    manifest's stage/bin/<name> line), and the freeze check's lines (`none` before LAB_FREEZE or checker-v4 exist; a
-    commit after, with no lab or checker file changed since); and the kernel-trace rows (R135 Q8: M5)."""
+    manifest's stage/bin/<name> line), and the freeze check's lines (`none` before LAB_FREEZE or the checker tag exist;
+    a commit after, with no lab or checker file changed since); and the kernel-trace rows (R135 Q8: M5). The checker
+    tag's lines are checker_v4's for the runs in MATRIX_V4_RUNS and checker_v5's for every other run (R141 #3)."""
     man, p = evidence.kv(man_text), []
     lines = evidence.lines_of(man_text)
+    ck = "checker_v4" if run_id in MATRIX_V4_RUNS else "checker_v5"
     for k in ("matrix_ctl_name", "matrix_ctl_src", "matrix_ctl_src_blob", "matrix_ctl_src_sha256",
-              "matrix_ctl_bin_sha256", "lab_freeze", "lab_freeze_changed_files", "checker_v4", "checker_v4_changed_files",
+              "matrix_ctl_bin_sha256", "lab_freeze", "lab_freeze_changed_files", ck, ck + "_changed_files",
               "ktrace_rows"):
         if len([l for l in lines if l.startswith(k + "=")]) != 1:
             p.append("matrix: the manifest needs exactly one %s= line" % k)
@@ -1294,7 +1344,10 @@ def matrix_manifest_problems(man_text, name):
     if man.get("matrix_ctl_bin_sha256") is None or man.get("matrix_ctl_bin_sha256") != manifest_sha(
             man_text, "stage/bin/" + name):
         p.append("matrix: the manifest's matrix_ctl_bin_sha256 is not its stage/bin/%s hash" % name)
-    for k in ("lab_freeze", "checker_v4"):
+    other = "checker_v5" if ck == "checker_v4" else "checker_v4"
+    if any(l.startswith(other + "=") or l.startswith(other + "_changed_files=") for l in lines):
+        p.append("matrix: the manifest has %s lines; this run's checker tag lines are %s's (R141 #3)" % (other, ck))
+    for k in ("lab_freeze", ck):
         v, n = man.get(k, ""), man.get(k + "_changed_files", "")
         if not ((v == "none" and n == "none") or (re.fullmatch(r"[0-9a-f]{40}", v) and n == "0")):
             p.append("matrix: %s=%s %s_changed_files=%s (none and none, or a commit and 0)" % (k, v, k, n))
@@ -1319,7 +1372,7 @@ def check_run(run_dir, locks_dir, acceptance, suite):
     problems = evidence.run_problems(run_dir, locks_dir)
     man_text = read(os.path.join(run_dir, "deploy-manifest.txt")) or ""
     if matrix is not None:
-        problems += matrix_manifest_problems(man_text, matrix[3][3])
+        problems += matrix_manifest_problems(man_text, matrix[3][3], run_id)
     for b in binaries:
         if not re.search(r"(?m)^[0-9a-f]{64}  stage/bin/%s$" % re.escape(b), man_text):
             problems.append("manifest has no sha256 for %s" % b)

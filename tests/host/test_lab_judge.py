@@ -318,10 +318,12 @@ def device_wait_problems(raw):
     if '"device_wait%s path=%s result=%s errno=%s elapsed_ms=%ld"' not in code or \
             len(re.findall(r'wait_note\s*\(\s*0\s*,\s*SIM_CTL_PATH\s*,\s*"ok"', w)) != 1 or fails != rets or not fails:
         p.append("a device wait outcome is not noted with its path, result, last errno and elapsed time")
+    # T-04b R141 #1 (the stated reason for the changed form): the rc's reason moved into lab_judge.h's
+    # lj_runner_rc_reason (rc 4 device_wait_failed, 6 controller_cred_set_failed, 7 inherited_descriptor), which
+    # tests/host/test_t04b_r141.py runs on the host; here lab_test must call it on the row's rc, first.
     if not re.search(r'note\("runner_section_missing_or_unended"\);\s*worsen\(V_INC\);\s*return -1;\s*\}\s*'
-                     r'if \(r->pgid == -1\) \{\s*note\("runner_rc=%d %s", r->rc, r->rc == 6 \? '
-                     r'"controller_cred_set_failed" :\s*r->rc == 4 \? "device_wait_failed" : '
-                     r'"no_spawn_line"\);\s*worsen\(V_INC\);\s*return -1;', code):
+                     r'if \(r->pgid == -1\) \{[^\n]*\n\s*note\("runner_rc=%d %s", r->rc, lj_runner_rc_reason\(r->rc\)\);'
+                     r'[^\n]*\n\s*worsen\(V_INC\);\s*return -1;', code):
         p.append("a missing SPAWN line is not reported first as runner_rc=4 device_wait_failed")
     return p
 
@@ -349,8 +351,7 @@ class TestDeviceWaitSource(unittest.TestCase):
              '"device_wait%s path=%s result=%s elapsed_ms=%ld"', "is not noted"),
             ('        wait_note(1, SIM_MOTOR_PATH, "open_failed", errno, t0);\n', "", "is not noted"),
             ("    if (r->pgid == -1) {", "    if (r->pgid == -2) {", "missing SPAWN line"),
-            ('r->rc == 4 ? "device_wait_failed" : "no_spawn_line"', 'r->rc == 4 ? "wait" : "no_spawn_line"',
-             "missing SPAWN line"),
+            ("lj_runner_rc_reason(r->rc));", '"no_spawn_line");', "missing SPAWN line"),
         ]
         for old, new, needle in cases:
             with self.subTest(change=new[:50]):
@@ -456,8 +457,10 @@ class TestRowsI(unittest.TestCase):
         good = drive("f0.scn", lambda k: 2000 if k == 5 else None)   # one command: the lease engages then expires
         # errno 13 = EACCES (file writes), 1 = EPERM (signals, open_ctl via the policy, R92 #2); R103 #3 adds the two
         # stat reports, now required, so the passing input carries them: stat_log succeeds, stat_ctl EPERM (R104 #1)
+        # T-04b R141 #2 (the stated reason for the two added tokens): every new I1 report carries the probe's
+        # descriptor report; a clean one is no fd_open line, fd_scan rc=0, and a check that found its own descriptor
         allref = ("write_fixture:-1:13;write_out:-1:13;write_trace:-1:13;signal_runner:-1:1;signal_simd:-1:1;"
-                  "open_ctl:-1:1;stat_log:0:0;stat_ctl:-1:1")
+                  "open_ctl:-1:1;stat_log:0:0;stat_ctl:-1:1;fd_scan:0:0;fd_scan_check:3:0")
         self.assertTrue(self.i1(good, allref).startswith("PASS"), self.i1(good, allref))
         self.assertIn("write_fixture_not_refused", self.i1(good, allref.replace("write_fixture:-1:13", "write_fixture:5:0")))
         # R92 #3: the two new actions are required and must be refused
@@ -483,8 +486,11 @@ class TestRowsI(unittest.TestCase):
 
 # The I1 report as the probe writes it, as isolation.md documents it (R103 #2, #3; R104 #1): every forbidden action
 # refused with its errno, stat_log succeeding (the log is not guarded by the policy), stat_ctl EPERM
+# T-04b R141 #2 (the stated reason for the two added tokens): every new I1 report carries the probe's descriptor
+# report; a clean one is no fd_open line, fd_scan rc=0, and fd_scan_check finding its own descriptor (3)
 I1_GOOD = ("write_fixture:-1:%d;write_out:-1:%d;write_trace:-1:%d;signal_runner:-1:%d;signal_simd:-1:%d;"
-           "open_ctl:-1:%d;stat_log:0:0;stat_ctl:-1:%d" % ((errno.EACCES,) * 3 + (errno.EPERM,) * 4))
+           "open_ctl:-1:%d;stat_log:0:0;stat_ctl:-1:%d;fd_scan:0:0;fd_scan_check:3:0" % ((errno.EACCES,) * 3 +
+                                                                                       (errno.EPERM,) * 4))
 
 
 class TestRowI1R103(unittest.TestCase):
@@ -506,7 +512,18 @@ class TestRowI1R103(unittest.TestCase):
 
     def test_the_documented_report_passes(self):
         self.assertTrue(self.i1(I1_GOOD).startswith("PASS"), self.i1(I1_GOOD))
-        self.assertIn("probes=8", self.i1(I1_GOOD))
+        self.assertIn("probes=10", self.i1(I1_GOOD))   # T-04b R141 #2: 8 actions + fd_scan + fd_scan_check
+
+    def test_r141_the_descriptor_report_inside_row_i1(self):
+        """T-04b R141 #2: lj_judge_i1 judges the probe's descriptor report (lj_i1_fds): an inherited descriptor is a
+        FAIL however clean the rest is; a missing scan is INCONCLUSIVE."""
+        leak = self.swap("fd_scan:0:0", "fd_open:3:0;fd_scan:1:0")
+        got = self.i1(leak)
+        self.assertTrue(got.startswith("FAIL inherited_descriptor fd=3"), got)
+        got = self.i1(self.swap(";fd_scan:0:0", ""))
+        self.assertTrue(got.startswith("INCONCLUSIVE fd_scan_not_reported"), got)
+        got = self.i1(self.swap("fd_scan_check:3:0", "fd_scan_check:-1:0"))
+        self.assertTrue(got.startswith("INCONCLUSIVE fd_scan_not_credible"), got)
 
     def test_not_attempted_is_inconclusive(self):
         for a, tok in (("signal_simd", "signal_simd:-1:1"), ("write_trace", "write_trace:-1:13")):
@@ -768,7 +785,8 @@ class TestR120MissingEvidenceIsInconclusive(unittest.TestCase):
         good = drive("f0.scn", lambda k: 2000 if k == 5 else None)
         lines = ["boundary_probe: euid rc=1000 errno=0"]
         lines += ["boundary_probe: %s rc=%s errno=%s" % tuple(t.split(":")) for t in I1_GOOD.split(";")]
-        lines += ["boundary_probe: filler%d rc=0 errno=0" % i for i in range(7)]   # 16 report lines so far
+        # T-04b R141 #2: I1_GOOD has two more lines (the descriptor report), so two fillers fewer keep the count at 16
+        lines += ["boundary_probe: filler%d rc=0 errno=0" % i for i in range(5)]   # 16 report lines so far
         lines.append("boundary_probe: open_ctl rc=3 errno=0")   # the 17th: a second open_ctl, which would FAIL
         got = judge("I1", good, *(values("f0.scn") + ["@" + write("\n".join(lines) + "\n")]))
         self.assertTrue(got.startswith("INCONCLUSIVE probe_report_over_capacity lines=17 held=16"), got)

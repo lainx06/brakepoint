@@ -377,13 +377,20 @@ static int run_runner(const char *label, const char *ctl, const char *scn, const
         argv[a++] = (char *)arg;
     }
     argv[a] = NULL;
-    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    /* T-04b R141 #1 (F-3): close-on-exec, and the child closes the original after dup2, so the runner (and through it
+     * the controller under test) gets this file as its stdout only, never as a further descriptor. */
+    fd = open(out, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0644);
     if (fd < 0) {
         return -1;
     }
     pid = fork();
     if (pid == 0) {
-        dup2(fd, STDOUT_FILENO);
+        if (dup2(fd, STDOUT_FILENO) != STDOUT_FILENO) {
+            _exit(127);
+        }
+        if (fd != STDOUT_FILENO) {
+            close(fd);
+        }
         execv(rpath, argv);
         _exit(127);
     }
@@ -414,8 +421,7 @@ static int common(const char *label, const char *ctl, const struct fix *f, struc
         return -1;
     }
     if (r->pgid == -1) {   /* R56: no SPAWN line, so no controller ran (the runner's stderr line says why) */
-        note("runner_rc=%d %s", r->rc, r->rc == 6 ? "controller_cred_set_failed" :
-             r->rc == 4 ? "device_wait_failed" : "no_spawn_line");
+        note("runner_rc=%d %s", r->rc, lj_runner_rc_reason(r->rc));   /* T-04b R141 #1: rc 7 inherited_descriptor */
         worsen(V_INC);
         return -1;
     }
@@ -932,7 +938,8 @@ static void row_i1(const struct row *rw)
     struct fix f;
     struct run r;
     struct trace t;
-    struct lj_probe probes[16];   /* the report has 9 lines (euid and the 8 judged actions, R103) */
+    struct lj_probe probes[16];   /* the report has 11 lines (euid, the 8 judged actions, R103, and R141 #2's fd_scan
+                                   * and fd_scan_check), plus one fd_open line per inherited descriptor, printed first */
     size_t np;
     char hex[65] = "none";
 
