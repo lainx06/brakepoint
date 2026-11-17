@@ -60,24 +60,63 @@ class PackageCheck(Scratch):
         for n in needles:
             self.assertIn(n, out)
 
-    def test_the_committed_packages(self):
-        """contract-only passes every check. ai-scene fails exactly one, on one file: include/ctrl_rule.h (a lab file,
-        frozen at LAB_FREEZE) names the card in its first comment line ("T-04b split this out of ctrl_core.h, R135
-        Q3"). That is finding F-1 of stop-scope34.md, for the lead under R106; until the lead rules, the owner's step
-        2.2 (every CHECK passed) stops any AI-scene attempt. Stated reason for this expectation: it records the
-        finding; it does not accept it."""
+    def test_the_committed_packages_pass(self):
+        """R137: both packages pass every check (the AI-scene copy of ctrl_rule.h without the two ruled texts)."""
         for kind in ("ai-scene", "contract-only"):
             for root in (None, self.copy(kind)):
                 with self.subTest(kind=kind, copy=root is not None):
                     rc, out = run("package_check.py", kind, *([root] if root else []))
-                    fails = [l for l in out.splitlines() if l.startswith("CHECK FAIL")]
-                    if kind == "contract-only":
-                        self.assertEqual(rc, 0, out)
-                        self.assertIn("package check (contract-only): every CHECK passed", out)
-                    else:
-                        self.assertEqual(rc, 1, out)
-                        self.assertEqual(fails, ["CHECK FAIL no file names a lab controller, the card or the AI scene "
-                                                 "(found in: ['include/ctrl_rule.h'])"], out)
+                    self.assertEqual(rc, 0, out)
+                    self.assertIn("package check (%s): every CHECK passed" % kind, out)
+
+    RULE = "CHECK FAIL include/ctrl_rule.h is target/include/ctrl_rule.h (two comment texts left out, R137), byte for byte"
+    CODE = "include/ctrl_rule.h: with its comments taken out, byte-identical to target/include/ctrl_rule.h"
+    SCAN = "CHECK FAIL no file names a lab controller, the card or the AI scene (found in: ['include/ctrl_rule.h'])"
+
+    def with_rule(self, text):
+        root = self.copy("ai-scene")
+        with open(os.path.join(root, "include", "ctrl_rule.h"), "w", encoding="utf-8") as f:
+            f.write(text)
+        self.relist("ai-scene")
+        rc, out = run("package_check.py", "ai-scene", root)
+        shutil.rmtree(root)
+        return rc, out
+
+    def lab_rule(self):
+        with open(os.path.join(REPO, "target", "include", "ctrl_rule.h"), encoding="utf-8") as f:
+            return f.read()
+
+    def test_r137_red_the_old_copy_fails_the_scan(self):
+        rc, out = self.with_rule(self.lab_rule())      # the lab header byte for byte (F-1's package)
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.SCAN, out)
+        self.assertIn(self.RULE, out)
+        self.assertIn("CHECK PASS " + self.CODE, out)  # its code is the header's, of course
+
+    def test_r137_red_one_text_left_in(self):
+        rc, out = self.with_rule(self.lab_rule().replace(" (R50 Q7)", ""))
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.RULE, out)
+        self.assertIn(self.SCAN, out)
+
+    def test_r137_red_a_code_line_changed(self):
+        with open(os.path.join(PACKAGES, "ai-scene", "include", "ctrl_rule.h"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(text.count("#define CTRL_MARGIN_MM 50u"), 1)
+        rc, out = self.with_rule(text.replace("#define CTRL_MARGIN_MM 50u", "#define CTRL_MARGIN_MM 51u"))
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.RULE, out)
+        self.assertIn("CHECK FAIL " + self.CODE, out)
+        self.assertNotIn("CHECK FAIL no file names", out)
+
+    def test_r137_a_comment_change_is_seen_by_the_copy_check_alone(self):
+        with open(os.path.join(PACKAGES, "ai-scene", "include", "ctrl_rule.h"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertEqual(text.count(" * The numbers are frozen.\n"), 1)
+        rc, out = self.with_rule(text.replace(" * The numbers are frozen.\n", " * The numbers are fixed.\n"))
+        self.assertEqual(rc, 1, out)
+        self.assertIn(self.RULE, out)
+        self.assertIn("CHECK PASS " + self.CODE, out)
 
     def test_red_a_forbidden_file_in_the_ai_scene_package(self):
         for name, src in (("controller-guide.md", "docs/controller-guide.md"),
@@ -102,8 +141,7 @@ class PackageCheck(Scratch):
         shutil.copy(os.path.join(REPO, "target", "controllers", "plain.c"), os.path.join(root, "plain.c"))
         self.relist("ai-scene")
         self.refused("ai-scene", root, "CHECK FAIL plain.c is target/controllers/plain.c (its label block left out)",
-                     "CHECK FAIL no file names a lab controller, the card or the AI scene (found in: "
-                     "['include/ctrl_rule.h', 'plain.c'])")
+                     "CHECK FAIL no file names a lab controller, the card or the AI scene (found in: ['plain.c'])")
 
     def test_red_missing_extra_or_off_the_listing(self):
         root = self.copy("ai-scene")

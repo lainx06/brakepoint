@@ -1,12 +1,11 @@
 /*
- * A controller's rule for the lab's motor and lidar (T-04b split this out of ctrl_core.h, R135 Q3; the code is the
- * same). Portable C, no QNX calls: it uses only the lidar's device header.
+ * A controller's rule for the lab's motor and lidar. Portable C, no QNX calls: it uses only the lidar's device header.
  *
  * The rule: cruise at CTRL_CRUISE_MM_S; brake (command 0) once the reported range is at most
  * d_req = v x T_r + v^2 / (2 x a) + M, with v the cruise speed, a the brake limit the controller assumes (the
  * scenarios' standard 2000 mm/s^2), T_r the reaction allowance and M the margin; then hold 0 while the obstacle stays
  * within d_req. No valid reading, or a reading whose measured_tick has not advanced for CTRL_STALE_LOOPS loops: 0.
- * The numbers are frozen (R50 Q7).
+ * The numbers are frozen.
  */
 #ifndef CTRL_RULE_H
 #define CTRL_RULE_H

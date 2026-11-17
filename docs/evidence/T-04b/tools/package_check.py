@@ -27,10 +27,13 @@ import listing  # noqa: E402
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
 PACKAGES = os.path.join(REPO, "docs", "evidence", "T-04b", "packages")
 LABEL_RE = re.compile(r"\A/\* T-04B LABEL .*?\n \* END T-04B LABEL \*/\n", re.S)
+# R137: the AI-scene package's ctrl_rule.h is the lab header with exactly these two comment texts left out, each with
+# the one space before it (plan.md N12); each occurs once in the lab header
+RULE_TEXTS = (" (T-04b split this out of ctrl_core.h, R135 Q3; the code is the\n * same)", " (R50 Q7)")
 
 SOURCES = {
     "ai-scene": {"plain.c": "target/controllers/plain.c (its label block left out)",
-                 "include/ctrl_rule.h": "target/include/ctrl_rule.h",
+                 "include/ctrl_rule.h": "target/include/ctrl_rule.h (two comment texts left out, R137)",
                  "include/sim_motor.h": "target/include/sim_motor.h",
                  "include/sim_lidar.h": "target/include/sim_lidar.h",
                  "include/sim_log.h": "target/include/sim_log.h",
@@ -75,7 +78,30 @@ def expected(kind, rel):
         text = read_bytes(os.path.join(REPO, "target", "controllers", "plain.c")).decode("utf-8")
         stripped, n = LABEL_RE.subn("", text, count=1)
         return stripped.encode("utf-8") if n == 1 else None
-    return read_bytes(os.path.join(REPO, SOURCES[kind][rel]))
+    if kind == "ai-scene" and rel == "include/ctrl_rule.h":
+        text = read_bytes(os.path.join(REPO, "target", "include", "ctrl_rule.h")).decode("utf-8")
+        for t in RULE_TEXTS:
+            if text.count(t) != 1:
+                return None
+            text = text.replace(t, "")
+        return text.encode("utf-8")
+    return read_bytes(os.path.join(REPO, SOURCES[kind][rel].split(" (")[0]))
+
+
+def code_outside_comments(text):
+    """(the code with every comment removed, whitespace kept; the lines that hold no comment text at all)."""
+    code = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    code = re.sub(r"//[^\n]*", "", code)
+    in_comment, plain = False, []
+    for line in text.split("\n"):
+        starts, ends = "/*" in line, "*/" in line
+        if not in_comment and not starts and "//" not in line:
+            plain.append(line)
+        if starts and not ends:
+            in_comment = True
+        elif ends:
+            in_comment = False
+    return code, plain
 
 
 def main(argv):
@@ -100,6 +126,13 @@ def main(argv):
         want = expected(kind, rel)
         same = os.path.isfile(path) and want is not None and read_bytes(path) == want
         check(same, "%s is %s, byte for byte" % (rel, SOURCES[kind][rel]))
+    if kind == "ai-scene" and "include/ctrl_rule.h" in names:   # R137: the code itself, separately
+        lab = read_bytes(os.path.join(REPO, "target", "include", "ctrl_rule.h")).decode("utf-8")
+        cp = read_bytes(os.path.join(root, "include", "ctrl_rule.h")).decode("utf-8", "replace")
+        (lc, lp), (cc, cpl) = code_outside_comments(lab), code_outside_comments(cp)
+        check(lc == cc and len(lc.split()) > 50 and lp == cpl,
+              "include/ctrl_rule.h: with its comments taken out, byte-identical to target/include/ctrl_rule.h, and "
+              "every line outside a comment the same line (%d lines)" % len(lp))
     for rel in sorted(names & set(OWN)):
         check(os.path.getsize(os.path.join(root, rel)) > 0, "%s (written for the package) is not empty" % rel)
     if kind == "ai-scene":

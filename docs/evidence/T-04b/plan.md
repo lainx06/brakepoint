@@ -560,3 +560,21 @@ Nothing else differs from the lead's text.
   5. LAB_FREEZE: `lab-freeze.txt` naming the commit that holds the A7 runs.
   6. Scope 3 and 4, with the freeze check run (and recorded) after.
   7. Stop.
+
+## 12. Lead ruling R137 (2026-11-17, on F-1 of stop-scope34.md), recorded verbatim
+> F-1 ruled. Lead ruling R137, record verbatim in plan.md: neither (a) nor (b). As R135 Q9 did for plain.c, the
+> AI-scene package ships a copy of ctrl_rule.h with exactly two comment texts removed: "(T-04b split this out of
+> ctrl_core.h, R135 Q3; the code is the same)" and "(R50 Q7)", the sentences around them kept readable. The package
+> check proves mechanically that the copy equals target/include/ctrl_rule.h except those two texts and that every
+> non-comment line is byte-identical; the word scan runs unchanged on the package. The lab header is not edited and
+> LAB_FREEZE stands (the freeze check: 0 files changed). Update the package listing and its tests (red: the old copy
+> fails the scan; green: the new copy passes both checks). Full suite, commit, stop. No push.
+
+### Builder's note on applying R137
+- **N12, the two removals.** In the header the first text wraps a line ("... the code is the" / " * same)"). Each
+  text is removed together with the one space before it, so the sentences read "A controller's rule for the lab's
+  motor and lidar. Portable C, ..." and "The numbers are frozen."
+- **How the package check proves it.**
+  - The copy must equal the lab header with exactly those two removals, each text occurring once in the header.
+  - Separately, the two files' code with every comment taken out must be byte-identical, and every line outside a
+    comment must be the same line in both.

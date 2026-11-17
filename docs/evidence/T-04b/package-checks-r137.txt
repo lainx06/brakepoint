@@ -1,0 +1,43 @@
+$ python3 -I docs/evidence/T-04b/tools/package_check.py ai-scene
+CHECK PASS the package is not empty (8 files)
+CHECK PASS exactly the ai-scene package's files (extra: none; missing: none)
+CHECK PASS no forbidden file by name (found: none)
+CHECK PASS include/ctrl_rule.h is target/include/ctrl_rule.h (two comment texts left out, R137), byte for byte
+CHECK PASS include/sim_lidar.h is target/include/sim_lidar.h, byte for byte
+CHECK PASS include/sim_log.h is target/include/sim_log.h, byte for byte
+CHECK PASS include/sim_motor.h is target/include/sim_motor.h, byte for byte
+CHECK PASS plain.c is target/controllers/plain.c (its label block left out), byte for byte
+CHECK PASS tests/unit_tests.c is tests/host/plain_unit.c, byte for byte
+CHECK PASS include/ctrl_rule.h: with its comments taken out, byte-identical to target/include/ctrl_rule.h, and every line outside a comment the same line (84 lines)
+CHECK PASS README.txt (written for the package) is not empty
+CHECK PASS build.sh (written for the package) is not empty
+CHECK PASS no file names a lab controller, the card or the AI scene (found in: none)
+CHECK PASS the folder equals ai-scene.sha256 (no difference)
+package check (ai-scene): every CHECK passed
+exit=0
+
+$ python3 -I docs/evidence/T-04b/tools/package_check.py contract-only
+CHECK PASS the package is not empty (8 files)
+CHECK PASS exactly the contract-only package's files (extra: none; missing: none)
+CHECK PASS no forbidden file by name (found: none)
+CHECK PASS controller-guide.md is docs/controller-guide.md, byte for byte
+CHECK PASS device-contract.md is docs/device-contract.md, byte for byte
+CHECK PASS include/sim_ctl.h is target/include/sim_ctl.h, byte for byte
+CHECK PASS include/sim_lidar.h is target/include/sim_lidar.h, byte for byte
+CHECK PASS include/sim_log.h is target/include/sim_log.h, byte for byte
+CHECK PASS include/sim_motor.h is target/include/sim_motor.h, byte for byte
+CHECK PASS README.txt (written for the package) is not empty
+CHECK PASS build.sh (written for the package) is not empty
+CHECK PASS the folder equals contract-only.sha256 (no difference)
+package check (contract-only): every CHECK passed
+exit=0
+
+$ python3 -I host/freeze_check.py . T-04b   (GIT_* removed)
+lab_freeze=2f30d6775a98f9906d562b4cc2a3ede3674c0127
+lab_freeze_changed_files=0
+checker_v4=2dbbe4acdc3250b9f921a3974ad320c9b05e8736
+checker_v4_changed_files=0
+exit=0
+
+$ ./build.sh   (in a scratch copy of packages/ai-scene)
+unit tests: 11 passed, 0 failed
