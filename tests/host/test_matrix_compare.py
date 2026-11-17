@@ -130,8 +130,11 @@ class MatrixCompare(unittest.TestCase):
         self.assertIn("CHECK FAIL M5 K2 plain applies=True FAIL; reference applies=True PASS", out)
 
     def test_bad_arguments(self):
-        rc, out = self.run_tool("baseline", BASELINE)
-        self.assertEqual(rc, 2, out)
+        # the tool's own usage text (exit 2 alone would also be Python's for a missing script)
+        for args in (("baseline", BASELINE), ("compare", BASELINE, BASELINE)):
+            rc, out = self.run_tool(*args)
+            self.assertEqual(rc, 2, out)
+            self.assertIn("matrix_compare.py baseline BASELINE_JSON MATRIX_JSON", out)
 
 
 if __name__ == "__main__":
