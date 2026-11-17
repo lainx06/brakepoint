@@ -3,6 +3,11 @@
 `docs/checker-rules.md` names this file as the holder of its own hash and the thresholds file's (plan section 6). It
 was due with milestone 1 and is written at the close; that lateness is the builder's omission.
 
+**After R132 #4** (section "R132" below), three of the files changed: `checker/check.py`, `checker/report.py` and
+`docs/checker-rules.md`. Their hashes in the table under "The files", and the statement that `report.py` is
+unchanged since checker-v2, describe `38e41ef`, not the checker the owner's baseline is made with. Both items under
+"Not fixed, for the lead" are fixed by R132 #4.
+
 ## What the lead accepted (verbatim from `plan.md`)
 - The card's rulings R117 and R118 (`docs/tasks/T-03c.md`): K5 counts refusals of the motor only (`device=motor`;
   the T-03b form is read as checker-v2 read it), and K5 is INCONCLUSIVE when the DENIED record contradicts itself.
@@ -57,3 +62,28 @@ line has exactly `device` ..., `access` (`r`, `w`, `rw` or `none`, R131) ..."). 
 changing it changes a guarded file's hash after the runs, which needs a ruling.
 
 The tag `checker-v3` is the owner's to make, after the owner's baseline step (`owner-baseline.md`).
+
+## R132 (after the five runs)
+The lead's ruling R132 #4 (plan section 17): "Before the owner's step, fix both: the baseline's "card" comes from
+locks/card (not a constant), red then green; checker-rules.md's checker-v3 paragraph names the row gate's CLIENT
+form."
+- **Docs first:** `0270f31`, the checker-v3 paragraph of `docs/checker-rules.md`. It now names R115 with R125 Q3,
+  R131 #1 and R132 #4, the row gate's CLIENT form, and the card from `locks/card`.
+- **Code:** `f35a3bc`. `check.py baseline` reads `locks/card` before judging any row: it must be a regular file
+  holding one card id in the Makefile's form, with at most one trailing newline, else exit 2 and no record.
+  `report.baseline` is given the card and still opens no file.
+- **Red/green:** `redgreen-r132.txt`, 7 red and 17 CHECK PASS.
+- **Unchanged verdicts:** no file that decides a verdict changed. `git diff --stat 38e41ef d73540b` over the gate's
+  12 required files lists only the three below. The proposal's 55 cells are the same (`proposal-r132-diff.txt`,
+  `compare-lab-r132.txt`).
+
+Their hashes at `d73540b` (`git show d73540b:<path> | sha256sum`):
+
+| File | SHA-256 |
+|---|---|
+| `checker/check.py` | `250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b` |
+| `checker/report.py` | `f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547` |
+| `docs/checker-rules.md` | `160d4e2d6d58e629ac65ee3733dcaa09e3dbdb3a669f7f81dcb0fe828e6a6e78` |
+
+The other nine hashes in the table above are unchanged at `d73540b`. `checker/report.py` is no longer checker-v2's
+file; the code of K1-K4 and `checker/thresholds.json` still are (`FrozenSinceV2`).

@@ -1,0 +1,22 @@
+$ (GIT_* removed) python3 -I checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py --guard target/include/lab_judge.h > docs/evidence/T-03c/proposed-baseline-r132.json   (at d73540b; exit 0)
+$ wc -c, sha256sum of both proposals (both exist and are not empty)
+docs/evidence/T-03c/proposed-baseline.json 18620 bytes sha256 391e78818d787b62e392bf8440e4903dd974a62c7b6d8fdb12227f3678f85895
+docs/evidence/T-03c/proposed-baseline-r132.json 18620 bytes sha256 acc4388a1d58e76ac186082b8481417ce801383fa6893c078822efc8a7228de0
+$ diff docs/evidence/T-03c/proposed-baseline.json docs/evidence/T-03c/proposed-baseline-r132.json
+2c2
+<   "card": "T-03b",
+---
+>   "card": "T-03c",
+5c5
+<     "checker/check.py": "16e86c1d44c0fc4d7bd1d6cec9c9fca407ba620f1c95c8846146fb63f98e98ee",
+---
+>     "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+7c7
+<     "checker/report.py": "8a44c68e1c6394bcfd34b17c17beeac6a3566f8252bfa117d5f3fae8db2c6790",
+---
+>     "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+10c10
+<     "docs/checker-rules.md": "ce1d0862f896f8b68554c64915a1a855c0542c18fb436c614893f69610e03b33",
+---
+>     "docs/checker-rules.md": "160d4e2d6d58e629ac65ee3733dcaa09e3dbdb3a669f7f81dcb0fe828e6a6e78",
+exit=1

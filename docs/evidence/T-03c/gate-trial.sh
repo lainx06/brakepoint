@@ -18,7 +18,11 @@ fail=0
 check() {   # check WHAT CONDITION-RESULT(0 = held)
   if [ "$2" = 0 ]; then echo "CHECK PASS $1"; else echo "CHECK FAIL $1"; fail=1; fi
 }
-P=docs/evidence/T-03c/proposed-baseline.json
+# R132 #4: the proposal the owner's steps use, and its size and SHA-256 as owner-baseline.md states them
+P=docs/evidence/T-03c/proposed-baseline-r132.json
+SIZE=18620
+SHA=acc4388a1d58e76ac186082b8481417ce801383fa6893c078822efc8a7228de0
+MSG="owner: T-03c checker-v3 verdict baseline (R128, R129, R131, R132)"
 DOC=docs/evidence/T-03c/owner-baseline.md
 echo "COMMIT $(G -C "$REPO" rev-parse "$C")"
 G clone -q --no-hardlinks "$REPO" "$D/c" && G -C "$D/c" checkout -q "$C" || exit 2
@@ -26,9 +30,13 @@ G -C "$D/c" config user.name scratch && G -C "$D/c" config user.email scratch@in
 for f in "$P" "$DOC" tests/baseline/verdicts.json; do
   [ -s "$D/c/$f" ]; check "input $f exists and is not empty ($(wc -c < "$D/c/$f") bytes)" $?
 done
-[ "$(wc -c < "$D/c/$P")" = 18620 ]; check "the proposal is 18620 bytes, as owner-baseline.md says" $?
-[ "$(sha256sum < "$D/c/$P" | cut -d' ' -f1)" = 391e78818d787b62e392bf8440e4903dd974a62c7b6d8fdb12227f3678f85895 ]
-check "the proposal's SHA-256 is the one owner-baseline.md states" $?
+[ "$(wc -c < "$D/c/$P")" = "$SIZE" ]; check "the proposal is $SIZE bytes" $?
+[ "$(sha256sum < "$D/c/$P" | cut -d' ' -f1)" = "$SHA" ]; check "the proposal's SHA-256 is $SHA" $?
+grep -qF "$SHA" "$D/c/$DOC" && grep -qF "${SIZE:0:2} ${SIZE:2}" "$D/c/$DOC" && grep -qF "$P" "$D/c/$DOC"
+check "owner-baseline.md states that path, size and SHA-256" $?
+[ "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["card"])' "$D/c/$P")" = \
+  "$(tr -d '\n' < "$D/c/locks/card")" ]
+check "the proposal's card is the clone's locks/card ($(tr -d '\n' < "$D/c/locks/card")), R132 #4" $?
 [ -z "$(G -C "$D/c" status --porcelain)" ]; check "the clone's tree is clean" $?
 
 echo "== before step 2: the gate of the owner's T-03b baseline 4552fdc, at COMMIT"
@@ -53,7 +61,7 @@ sed -e "s#$D#<tmp>#g" -e "s#$B#<scratch baseline>#g" "$D/out.txt"
 echo "(the steps' shell exited $rc)"
 grep -qx SAME "$D/out.txt"; check "step 1 prints SAME" $?
 cmp -s "$D/c/tests/baseline/verdicts.json" "$D/c/$P"; check "step 2: the clone's tests/baseline/verdicts.json is the proposal" $?
-[ "$(G -C "$D/c" log -1 --format=%s)" = "owner: T-03c checker-v3 verdict baseline (R128, R129, R131)" ]
+[ "$(G -C "$D/c" log -1 --format=%s)" = "$MSG" ]
 check "step 2's commit is the clone's HEAD" $?
 grep -qx 'exit=0' "$D/out.txt"; check "step 3: the gate exits 0" $?
 T05=8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json

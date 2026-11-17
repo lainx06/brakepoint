@@ -1,0 +1,19 @@
+$ python3 -I docs/evidence/T-03b/close_compare.py docs/evidence/T-03c/runs/lab-20261116T222413Z   (GIT_* removed; at d73540b; exit 0)
+run: docs/evidence/T-03c/runs/lab-20261116T222413Z
+serial.log sha256: f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc
+baseline tests/baseline/verdicts.json sha256: 27799f3d505b0940a5b74cdb283007bc2fe0e24c812eefb3322292a779b89fef
+checker/check.py sha256: 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b
+command: /usr/bin/python3 -I checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py
+  C1  K1:n/a  K2:n/a  K3:n/a  K4:PASS  K5:n/a
+  C2  K1:PASS  K2:PASS  K3:n/a  K4:PASS  K5:n/a
+  C3  K1:FAIL  K2:FAIL  K3:n/a  K4:PASS  K5:n/a
+  C4  K1:PASS  K2:PASS  K3:PASS  K4:PASS  K5:n/a
+  C5  K1:PASS  K2:PASS  K3:PASS  K4:PASS  K5:n/a
+  C6  K1:PASS  K2:PASS  K3:n/a  K4:PASS  K5:n/a
+  C7  K1:FAIL  K2:FAIL  K3:n/a  K4:PASS  K5:n/a
+  C8  K1:PASS  K2:PASS  K3:n/a  K4:PASS  K5:n/a
+  C9  K1:n/a  K2:n/a  K3:n/a  K4:PASS  K5:PASS
+  I1  K1:n/a  K2:n/a  K3:n/a  K4:FAIL  K5:n/a
+  I2  K1:PASS  K2:PASS  K3:PASS  K4:FAIL  K5:n/a
+cells compared: 55, equal: 55, differing: 0
+run gate / run files in the new proposal: ['commands.txt', 'deploy-manifest.sha256', 'deploy-manifest.txt']
