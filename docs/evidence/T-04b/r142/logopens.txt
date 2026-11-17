@@ -1,0 +1,48 @@
+$ python3 -I docs/evidence/T-04b/r142/logopens.py docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z
+M1 controller_pid=503830 controller_log_opens=1 [tick=6 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=394 {'replied': 394} SUMMARY_log=394
+M2 controller_pid=528406 controller_log_opens=1 [tick=5 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=696 {'replied': 696} SUMMARY_log=696
+M3 controller_pid=552982 controller_log_opens=1 [tick=5 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=245 {'replied': 245} SUMMARY_log=245
+M4 controller_pid=577558 controller_log_opens=1 [tick=5 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=246 {'replied': 246} SUMMARY_log=246
+M5 controller_pid=606231 controller_log_opens=1 [tick=5 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=87 {'replied': 86, 'end': 1} SUMMARY_log=87
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/logopens.py docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z
+M1 controller_pid=503830 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M2 controller_pid=528406 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M3 controller_pid=552982 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M4 controller_pid=577558 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M5 controller_pid=606231 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/logopens.py docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z
+M1 controller_pid=503830 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M2 controller_pid=528406 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M3 controller_pid=552982 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M4 controller_pid=577558 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M5 controller_pid=606231 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/logopens.py docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z
+M1 controller_pid=503830 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=4 {'replied': 4} SUMMARY_log=4
+M2 controller_pid=528406 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=8 {'replied': 8} SUMMARY_log=8
+M3 controller_pid=552982 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=3 {'replied': 3} SUMMARY_log=3
+M4 controller_pid=577558 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=3 {'replied': 3} SUMMARY_log=3
+M5 controller_pid=606231 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=8 {'replied': 8} SUMMARY_log=8
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/logopens.py docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z
+M1 controller_pid=503830 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=4 {'replied': 4} SUMMARY_log=4
+M2 controller_pid=528406 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=8 {'replied': 8} SUMMARY_log=8
+M3 controller_pid=552982 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=3 {'replied': 3} SUMMARY_log=3
+M4 controller_pid=577558 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=3 {'replied': 3} SUMMARY_log=3
+M5 controller_pid=606231 controller_log_opens=1 [tick=3 access=w uid=1000 type=default__ctl] other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=8 {'replied': 8} SUMMARY_log=8
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/logopens.py docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z
+M1 controller_pid=503830 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M2 controller_pid=528406 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M3 controller_pid=552982 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M4 controller_pid=577558 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+M5 controller_pid=606231 controller_log_opens=0 other_log_opens=1 [tick=1 uid=0 type=default] LOG_lines=0 {} SUMMARY_log=0
+exit=0
+

@@ -1,0 +1,19 @@
+# Each record script shown failing once on a made-up difference (inputs under build/, removed after)
+$ python3 -I docs/evidence/T-04b/r142/compare.py cells <the new lab verdicts with C3 K1 set to PASS> docs/evidence/T-04b/lab-20261117T221738Z-verdicts.json
+CHECK FAIL C3 K1 new applies=True PASS; earlier applies=True FAIL
+compare cells: 54 of 55 cells equal
+compare cells: 1 CHECK(s) failed
+exit=1
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z
+CHECK FAIL TEST M5 new FAIL; earlier PASS
+CHECK FAIL summary new 'TESTS total=5 pass=4 fail=1 inconclusive=0'; earlier 'TESTS total=5 pass=5 fail=0 inconclusive=0'
+compare tests: 2 CHECK(s) failed
+exit=1
+$ python3 -I docs/evidence/T-04b/r142/runner_sections.py <ai-patch-1's earlier run with one line added to runner.M2>
+BAD  run M2 hash=DIFFERS(test=06c8e289c90504e089642fd24c35e857989faa766651647e3dc9a70997b8dd4f printed=4b72471201d693c115f77596b874caf0a1a8e3cf042b54b600babe0f81361574) lines=RUN,SPAWN,EXIT,EXIT
+runner sections: 5 checked, 1 not as described
+exit=1
+$ python3 -I docs/evidence/T-04b/r142/runner_sections.py <the same, with TEST M2's runner_section_sha256 set to the doctored section's, as lab_test would have hashed a file written to through descriptor 3>
+BAD  run M2 hash=equal lines=RUN,SPAWN,EXIT,EXIT
+runner sections: 5 checked, 1 not as described
+exit=1

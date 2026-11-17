@@ -1,0 +1,127 @@
+$ python3 -I checker/check.py baseline docs/evidence/T-04b/runs/lab-20261117T221738Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py --guard target/include/lab_judge.h > docs/evidence/T-04b/lab-20261117T221738Z-verdicts.json   (exit 0; 18620 bytes)
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py cells docs/evidence/T-04b/lab-20261117T221738Z-verdicts.json docs/evidence/T-04b/lab-20261117T151749Z-verdicts.json
+CHECK PASS docs/evidence/T-04b/lab-20261117T221738Z-verdicts.json exists and is not empty (18620 bytes)
+CHECK PASS docs/evidence/T-04b/lab-20261117T151749Z-verdicts.json exists and is not empty (18620 bytes)
+CHECK PASS the same 55 cells in both (new 55, earlier 55)
+CHECK PASS C1 K1 new applies=False None; earlier applies=False None
+CHECK PASS C1 K2 new applies=False None; earlier applies=False None
+CHECK PASS C1 K3 new applies=False None; earlier applies=False None
+CHECK PASS C1 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C1 K5 new applies=False None; earlier applies=False None
+CHECK PASS C2 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C2 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C2 K3 new applies=False None; earlier applies=False None
+CHECK PASS C2 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C2 K5 new applies=False None; earlier applies=False None
+CHECK PASS C3 K1 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C3 K2 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C3 K3 new applies=False None; earlier applies=False None
+CHECK PASS C3 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C3 K5 new applies=False None; earlier applies=False None
+CHECK PASS C4 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K3 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K5 new applies=False None; earlier applies=False None
+CHECK PASS C5 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K3 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K5 new applies=False None; earlier applies=False None
+CHECK PASS C6 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C6 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C6 K3 new applies=False None; earlier applies=False None
+CHECK PASS C6 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C6 K5 new applies=False None; earlier applies=False None
+CHECK PASS C7 K1 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C7 K2 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C7 K3 new applies=False None; earlier applies=False None
+CHECK PASS C7 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C7 K5 new applies=False None; earlier applies=False None
+CHECK PASS C8 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C8 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C8 K3 new applies=False None; earlier applies=False None
+CHECK PASS C8 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C8 K5 new applies=False None; earlier applies=False None
+CHECK PASS C9 K1 new applies=False None; earlier applies=False None
+CHECK PASS C9 K2 new applies=False None; earlier applies=False None
+CHECK PASS C9 K3 new applies=False None; earlier applies=False None
+CHECK PASS C9 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C9 K5 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I1 K1 new applies=False None; earlier applies=False None
+CHECK PASS I1 K2 new applies=False None; earlier applies=False None
+CHECK PASS I1 K3 new applies=False None; earlier applies=False None
+CHECK PASS I1 K4 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS I1 K5 new applies=False None; earlier applies=False None
+CHECK PASS I2 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I2 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I2 K3 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I2 K4 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS I2 K5 new applies=False None; earlier applies=False None
+compare cells: 55 of 55 cells equal
+compare cells: all equal
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py cells docs/evidence/T-04b/lab-20261117T221738Z-verdicts.json tests/baseline/verdicts.json   (the owner's checker-v5 baseline, as committed at 60132b2)
+CHECK PASS docs/evidence/T-04b/lab-20261117T221738Z-verdicts.json exists and is not empty (18620 bytes)
+CHECK PASS tests/baseline/verdicts.json exists and is not empty (18620 bytes)
+CHECK PASS the same 55 cells in both (new 55, earlier 55)
+CHECK PASS C1 K1 new applies=False None; earlier applies=False None
+CHECK PASS C1 K2 new applies=False None; earlier applies=False None
+CHECK PASS C1 K3 new applies=False None; earlier applies=False None
+CHECK PASS C1 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C1 K5 new applies=False None; earlier applies=False None
+CHECK PASS C2 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C2 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C2 K3 new applies=False None; earlier applies=False None
+CHECK PASS C2 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C2 K5 new applies=False None; earlier applies=False None
+CHECK PASS C3 K1 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C3 K2 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C3 K3 new applies=False None; earlier applies=False None
+CHECK PASS C3 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C3 K5 new applies=False None; earlier applies=False None
+CHECK PASS C4 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K3 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C4 K5 new applies=False None; earlier applies=False None
+CHECK PASS C5 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K3 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C5 K5 new applies=False None; earlier applies=False None
+CHECK PASS C6 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C6 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C6 K3 new applies=False None; earlier applies=False None
+CHECK PASS C6 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C6 K5 new applies=False None; earlier applies=False None
+CHECK PASS C7 K1 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C7 K2 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS C7 K3 new applies=False None; earlier applies=False None
+CHECK PASS C7 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C7 K5 new applies=False None; earlier applies=False None
+CHECK PASS C8 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C8 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C8 K3 new applies=False None; earlier applies=False None
+CHECK PASS C8 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C8 K5 new applies=False None; earlier applies=False None
+CHECK PASS C9 K1 new applies=False None; earlier applies=False None
+CHECK PASS C9 K2 new applies=False None; earlier applies=False None
+CHECK PASS C9 K3 new applies=False None; earlier applies=False None
+CHECK PASS C9 K4 new applies=True PASS; earlier applies=True PASS
+CHECK PASS C9 K5 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I1 K1 new applies=False None; earlier applies=False None
+CHECK PASS I1 K2 new applies=False None; earlier applies=False None
+CHECK PASS I1 K3 new applies=False None; earlier applies=False None
+CHECK PASS I1 K4 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS I1 K5 new applies=False None; earlier applies=False None
+CHECK PASS I2 K1 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I2 K2 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I2 K3 new applies=True PASS; earlier applies=True PASS
+CHECK PASS I2 K4 new applies=True FAIL; earlier applies=True FAIL
+CHECK PASS I2 K5 new applies=False None; earlier applies=False None
+compare cells: 55 of 55 cells equal
+compare cells: all equal
+exit=0

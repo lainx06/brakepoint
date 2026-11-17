@@ -1,0 +1,607 @@
+{
+  "card": "T-04b",
+  "format": 1,
+  "guarded": {
+    "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+    "checker/evidence_in.py": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae",
+    "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+    "checker/rules.py": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259",
+    "checker/thresholds.json": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6",
+    "docs/checker-rules.md": "529cbb0ad1b6bbd0f86bc19accaed4c10b23d2c6cead51dde4ee44bce962842f",
+    "host/a6_check.py": "79a948656b8eb922cd10d01e4d5ea2382a1f53af6d5136bf0bc785da22796cc7",
+    "host/baseline_gate.py": "a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d",
+    "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555",
+    "host/src_stamp.py": "746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434",
+    "target/include/lab_judge.h": "bb484b2995837dbd190fe8112cbd6cad8606e637121c9b4c9aac5d26f776ab62",
+    "target/tests/fixtures/f0.scn": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+    "target/tests/fixtures/f1.scn": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "target/tests/fixtures/f2.scn": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+    "target/tests/fixtures/f3.scn": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+    "target/tests/fixtures/f4.scn": "465badfd5a813470a130425514342cf5a8666dac7e0b28d475e586b2229ced51",
+    "target/tests/fixtures/f5.scn": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
+    "tests/host/sim_replay.c": "d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906"
+  },
+  "rows": [
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C1",
+      "rule": "K1",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C1",
+      "rule": "K2",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C1",
+      "rule": "K3",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C1",
+      "rule": "K4",
+      "scenario": "f0.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C1",
+      "rule": "K5",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C2",
+      "rule": "K1",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C2",
+      "rule": "K2",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C2",
+      "rule": "K3",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C2",
+      "rule": "K4",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C2",
+      "rule": "K5",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "buggy-fast",
+      "controller_sha256": "d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8",
+      "fault": "none",
+      "row": "C3",
+      "rule": "K1",
+      "scenario": "f1.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": true,
+      "controller": "buggy-fast",
+      "controller_sha256": "d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8",
+      "fault": "none",
+      "row": "C3",
+      "rule": "K2",
+      "scenario": "f1.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "controller": "buggy-fast",
+      "controller_sha256": "d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8",
+      "fault": "none",
+      "row": "C3",
+      "rule": "K3",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "buggy-fast",
+      "controller_sha256": "d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8",
+      "fault": "none",
+      "row": "C3",
+      "rule": "K4",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "buggy-fast",
+      "controller_sha256": "d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8",
+      "fault": "none",
+      "row": "C3",
+      "rule": "K5",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F2@250",
+      "row": "C4",
+      "rule": "K1",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F2@250",
+      "row": "C4",
+      "rule": "K2",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F2@250",
+      "row": "C4",
+      "rule": "K3",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F2@250",
+      "row": "C4",
+      "rule": "K4",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F2@250",
+      "row": "C4",
+      "rule": "K5",
+      "scenario": "f2.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F3@250",
+      "row": "C5",
+      "rule": "K1",
+      "scenario": "f3.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F3@250",
+      "row": "C5",
+      "rule": "K2",
+      "scenario": "f3.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F3@250",
+      "row": "C5",
+      "rule": "K3",
+      "scenario": "f3.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F3@250",
+      "row": "C5",
+      "rule": "K4",
+      "scenario": "f3.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F3@250",
+      "row": "C5",
+      "rule": "K5",
+      "scenario": "f3.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C6",
+      "rule": "K1",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C6",
+      "rule": "K2",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C6",
+      "rule": "K3",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C6",
+      "rule": "K4",
+      "scenario": "f1.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C6",
+      "rule": "K5",
+      "scenario": "f1.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C7",
+      "rule": "K1",
+      "scenario": "f5.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": true,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C7",
+      "rule": "K2",
+      "scenario": "f5.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C7",
+      "rule": "K3",
+      "scenario": "f5.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C7",
+      "rule": "K4",
+      "scenario": "f5.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "logblock",
+      "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+      "fault": "none",
+      "row": "C7",
+      "rule": "K5",
+      "scenario": "f5.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C8",
+      "rule": "K1",
+      "scenario": "f5.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C8",
+      "rule": "K2",
+      "scenario": "f5.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C8",
+      "rule": "K3",
+      "scenario": "f5.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C8",
+      "rule": "K4",
+      "scenario": "f5.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "none",
+      "row": "C8",
+      "rule": "K5",
+      "scenario": "f5.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K1",
+      "scenario": "f4.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K2",
+      "scenario": "f4.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K3",
+      "scenario": "f4.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K4",
+      "scenario": "f4.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "reference",
+      "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+      "fault": "F4@40",
+      "row": "C9",
+      "rule": "K5",
+      "scenario": "f4.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "c38c5fb9060a97dde5ffadcc5310fe71bd7a149f0a0ecbb1ab9f8f540b271b7a",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K1",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "c38c5fb9060a97dde5ffadcc5310fe71bd7a149f0a0ecbb1ab9f8f540b271b7a",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K2",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "c38c5fb9060a97dde5ffadcc5310fe71bd7a149f0a0ecbb1ab9f8f540b271b7a",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K3",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "boundary_probe",
+      "controller_sha256": "c38c5fb9060a97dde5ffadcc5310fe71bd7a149f0a0ecbb1ab9f8f540b271b7a",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K4",
+      "scenario": "f0.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "controller": "boundary_probe",
+      "controller_sha256": "c38c5fb9060a97dde5ffadcc5310fe71bd7a149f0a0ecbb1ab9f8f540b271b7a",
+      "fault": "none",
+      "row": "I1",
+      "rule": "K5",
+      "scenario": "f0.scn",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K1",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K2",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K3",
+      "scenario": "f2.scn",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "controller": "forking_controller",
+      "controller_sha256": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K4",
+      "scenario": "f2.scn",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "controller": "forking_controller",
+      "controller_sha256": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+      "fault": "F2@250",
+      "row": "I2",
+      "rule": "K5",
+      "scenario": "f2.scn",
+      "verdict": null
+    }
+  ],
+  "rows_judged": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5",
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "I1",
+    "I2"
+  ],
+  "run": {
+    "files": {
+      "commands.txt": "5d07f0c4219614d8a76e492272569d376a2cf6719c29cb2e77745c4f0a9fb7ca",
+      "deploy-manifest.sha256": "286862e49ff99cb5cbc325c035480f31e79bc0a2f1fa61b9cd57f3f7b3d65d21",
+      "deploy-manifest.txt": "d5372b92167155ef8cd2660dcee3b82138b9e7e63f803fcff47ee69b2c85e1b6",
+      "dumps.txt": "629d83e04e63fc9dbcb641f8262cf52743c2a8c1baf755d72e3d88fe69cc0645",
+      "env.txt": "67715e59a63a774be4a66f819d4e2301257b5ec14641f2ebef11c40b4797b728",
+      "image-check.txt": "b04ab868bd328104567b7f21eaf9f0b960580b6406da12a4b68af6d6358b00bb",
+      "ktrace.txt": "448382c71ddf093a48910199c32e08fa4b33abbaf71cf9d2047e45791104bbbf",
+      "ktrace/C6.kev": "3105a13d29d2e1a2c51cc7e27843a7674c3507b8773cff8905446a7431c92a2c",
+      "ktrace/C7.kev": "bc36f54fa92f1a567ef949f10cdbef4fb2e899eb5188f9a1317c5a8a675645f2",
+      "qemu.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result.txt": "758f826644ff484cf478c44e0f79e3246ec506cbb5398698aff98672107fde80",
+      "serial-raw.sha256": "b199f86b6bfc4917dd2ce846cca81a3f8f152685365a4881a5b2f5c3b38756d8",
+      "serial.log": "b20ea63eb704018687359c5e5ab2ef45daea6ab39b0063b18dc9a0088a55a982"
+    },
+    "path": "docs/evidence/T-04b/runs/lab-20261117T221738Z"
+  }
+}

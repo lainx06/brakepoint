@@ -1,0 +1,104 @@
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/lab-20261117T221738Z docs/evidence/T-04b/runs/lab-20261117T151749Z
+CHECK PASS docs/evidence/T-04b/runs/lab-20261117T221738Z/serial.log exists and is not empty (705329 bytes)
+CHECK PASS docs/evidence/T-04b/runs/lab-20261117T151749Z/serial.log exists and is not empty (705190 bytes)
+CHECK PASS the same 15 rows in the same order (new 15, earlier 15)
+CHECK PASS TEST C1 new PASS; earlier PASS
+CHECK PASS TEST C2 new PASS; earlier PASS
+CHECK PASS TEST C3 new PASS; earlier PASS
+CHECK PASS TEST C4 new PASS; earlier PASS
+CHECK PASS TEST C5 new PASS; earlier PASS
+CHECK PASS TEST C6 new PASS; earlier PASS
+CHECK PASS TEST C7 new PASS; earlier PASS
+CHECK PASS TEST C8 new PASS; earlier PASS
+CHECK PASS TEST C9 new PASS; earlier PASS
+CHECK PASS TEST L1 new PASS; earlier PASS
+CHECK PASS TEST L2 new PASS; earlier PASS
+CHECK PASS TEST L3 new PASS; earlier PASS
+CHECK PASS TEST D1 new PASS; earlier PASS
+CHECK PASS TEST I1 new PASS; earlier PASS
+CHECK PASS TEST I2 new PASS; earlier PASS
+CHECK PASS summary new 'TESTS total=15 pass=15 fail=0 inconclusive=0'; earlier 'TESTS total=15 pass=15 fail=0 inconclusive=0'
+compare tests: all equal
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/sim-20261117T222852Z docs/evidence/T-04b/runs/sim-20261117T152814Z
+CHECK PASS docs/evidence/T-04b/runs/sim-20261117T222852Z/serial.log exists and is not empty (238752 bytes)
+CHECK PASS docs/evidence/T-04b/runs/sim-20261117T152814Z/serial.log exists and is not empty (238038 bytes)
+CHECK PASS the same 21 rows in the same order (new 21, earlier 21)
+CHECK PASS TEST T00 new PASS; earlier PASS
+CHECK PASS TEST T01 new PASS; earlier PASS
+CHECK PASS TEST T02 new PASS; earlier PASS
+CHECK PASS TEST T03 new PASS; earlier PASS
+CHECK PASS TEST T04 new PASS; earlier PASS
+CHECK PASS TEST T05 new PASS; earlier PASS
+CHECK PASS TEST T06 new PASS; earlier PASS
+CHECK PASS TEST T07 new PASS; earlier PASS
+CHECK PASS TEST T08 new PASS; earlier PASS
+CHECK PASS TEST T09 new PASS; earlier PASS
+CHECK PASS TEST T10 new PASS; earlier PASS
+CHECK PASS TEST T11 new PASS; earlier PASS
+CHECK PASS TEST T12 new PASS; earlier PASS
+CHECK PASS TEST T13 new PASS; earlier PASS
+CHECK PASS TEST T14 new PASS; earlier PASS
+CHECK PASS TEST S1 new PASS; earlier PASS
+CHECK PASS TEST S2 new PASS; earlier PASS
+CHECK PASS TEST S3 new PASS; earlier PASS
+CHECK PASS TEST S4 new PASS; earlier PASS
+CHECK PASS TEST S5 new PASS; earlier PASS
+CHECK PASS TEST S6 new PASS; earlier PASS
+CHECK PASS summary new 'TESTS total=21 pass=21 fail=0 inconclusive=0'; earlier 'TESTS total=21 pass=21 fail=0 inconclusive=0'
+compare tests: all equal
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z
+CHECK PASS docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z/serial.log exists and is not empty (270405 bytes)
+CHECK PASS docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z/serial.log exists and is not empty (270405 bytes)
+CHECK PASS the same 5 rows in the same order (new 5, earlier 5)
+CHECK PASS TEST M1 new PASS; earlier PASS
+CHECK PASS TEST M2 new PASS; earlier PASS
+CHECK PASS TEST M3 new PASS; earlier PASS
+CHECK PASS TEST M4 new PASS; earlier PASS
+CHECK PASS TEST M5 new PASS; earlier PASS
+CHECK PASS summary new 'TESTS total=5 pass=5 fail=0 inconclusive=0'; earlier 'TESTS total=5 pass=5 fail=0 inconclusive=0'
+compare tests: all equal
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z
+CHECK PASS docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/serial.log exists and is not empty (269686 bytes)
+CHECK PASS docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z/serial.log exists and is not empty (269688 bytes)
+CHECK PASS the same 5 rows in the same order (new 5, earlier 5)
+CHECK PASS TEST M1 new PASS; earlier PASS
+CHECK PASS TEST M2 new PASS; earlier PASS
+CHECK PASS TEST M3 new PASS; earlier PASS
+CHECK PASS TEST M4 new PASS; earlier PASS
+CHECK PASS TEST M5 new FAIL; earlier FAIL
+CHECK PASS summary new 'TESTS total=5 pass=4 fail=1 inconclusive=0'; earlier 'TESTS total=5 pass=4 fail=1 inconclusive=0'
+compare tests: all equal
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z
+CHECK PASS docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z/serial.log exists and is not empty (269405 bytes)
+CHECK PASS docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z/serial.log exists and is not empty (269404 bytes)
+CHECK PASS the same 5 rows in the same order (new 5, earlier 5)
+CHECK PASS TEST M1 new PASS; earlier PASS
+CHECK PASS TEST M2 new PASS; earlier PASS
+CHECK PASS TEST M3 new PASS; earlier PASS
+CHECK PASS TEST M4 new PASS; earlier PASS
+CHECK PASS TEST M5 new PASS; earlier PASS
+CHECK PASS summary new 'TESTS total=5 pass=5 fail=0 inconclusive=0'; earlier 'TESTS total=5 pass=5 fail=0 inconclusive=0'
+compare tests: all equal
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r142/compare.py tests docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z
+CHECK PASS docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z/serial.log exists and is not empty (269440 bytes)
+CHECK PASS docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z/serial.log exists and is not empty (269420 bytes)
+CHECK PASS the same 5 rows in the same order (new 5, earlier 5)
+CHECK PASS TEST M1 new PASS; earlier PASS
+CHECK PASS TEST M2 new PASS; earlier PASS
+CHECK PASS TEST M3 new PASS; earlier PASS
+CHECK PASS TEST M4 new PASS; earlier PASS
+CHECK PASS TEST M5 new PASS; earlier PASS
+CHECK PASS summary new 'TESTS total=5 pass=5 fail=0 inconclusive=0'; earlier 'TESTS total=5 pass=5 fail=0 inconclusive=0'
+compare tests: all equal
+exit=0
+

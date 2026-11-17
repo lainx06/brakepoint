@@ -1,0 +1,22 @@
+# The first attempt, refused by the gate itself: the builder put the gate's copy under build/, inside the tree it checks (a usage error, not a finding)
+$ git show 60132b2:host/baseline_gate.py > build/r142-gate/baseline_gate.py; python3 -I build/r142-gate/baseline_gate.py --repo . --baseline-commit 60132b2   (GIT_* removed)
+GATE FAIL: REFUSED: this gate file is inside the tree it checks. Copy it out first, from the commit that holds the baseline, and run the copy (see this file's header)
+baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)
+exit=1
+
+# The run as the owner's step has it, the copy in a folder outside the repository
+$ B=60132b2; git show "$B:host/baseline_gate.py" > <a folder outside the tree>/baseline_gate.py; python3 -I <that folder>/baseline_gate.py --repo . --baseline-commit "$B"   (GIT_* removed)
+baseline gate: the baseline of commit 60132b2384ba3bb991c3b5bcdf8532151538496d
+baseline gate: HEAD 5bc4b5e9da6528c4bdafbb50933db268b45f8921, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+
+$ python3 -I host/freeze_check.py . T-04b   (GIT_* removed)
+lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6
+lab_freeze_changed_files=0
+checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d
+checker_v5_changed_files=0
+exit=0
+
+$ git diff --quiet checker-v5 -- checker/ host/evidence.py host/a6_check.py; git diff --stat checker-v5 -- checker/ host/evidence.py host/a6_check.py
+exit=0 (0: empty)
