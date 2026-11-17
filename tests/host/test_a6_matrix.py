@@ -33,7 +33,11 @@ RUN = "matrix-%s-20261120T000000Z" % NAME
 CTRL = "docs/evidence/T-04b/agent/plain.c"
 A6 = os.path.join(REPO, "host", "a6_check.py")
 CHECK = os.path.join(REPO, "checker", "check.py")
-ROWS = sorted(a6_check.MATRIX_ROWS)
+# the matrix the plan names (section 1.1 with R135 N4), this test's own copy: a6's table is compared with it
+# (test_the_structure), never used to make the expectation
+TABLE = {"M1": ("f0.scn", None, None, "C1"), "M2": ("f1.scn", None, None, "C2"), "M3": ("f2.scn", "F2", 250, "C4"),
+         "M4": ("f3.scn", "F3", 250, "C5"), "M5": ("f5.scn", None, None, "C8")}
+ROWS = sorted(TABLE)
 
 
 def sha(text):
@@ -62,7 +66,7 @@ def sections(m5_brake=496):
 
 def runner_section(label, name=NAME, cred_uid=1000):
     mod = cl.lab()
-    scen, fault, at, _situation = a6_check.MATRIX_ROWS[label]
+    scen, fault, at, _situation = TABLE[label]
     pg = pid(label)
     lines = ["RUN scenario=%s scenario_sha256=%s controller=%s controller_sha256=%s simd_sha256=%s fault=%s at_tick=%s "
              "args=0" % (scen, mod.sha_file(scen), name, sha(name), mod.BIN["simd"], fault or "none",
@@ -176,6 +180,7 @@ class MatrixRulesOnSections(unittest.TestCase):
         self.assertEqual(situations, {"M1": "C1", "M2": "C2", "M3": "C4", "M4": "C5", "M5": "C8"})
         self.assertEqual(binaries, ("simd", "runner", "lab_test", NAME))
         self.assertEqual(fixtures, ("f0.scn", "f1.scn", "f2.scn", "f3.scn", "f5.scn"))
+        self.assertEqual(a6_check.MATRIX_ROWS, TABLE)
 
     def test_a_controller_that_keeps_every_fact_passes(self):
         self.assertEqual(self.problems(serial(self.secs)), [])
@@ -300,7 +305,7 @@ class MatrixRunFolder(unittest.TestCase):
                 rows[cells[0]] = cells[1:]
         self.assertEqual(sorted(rows), ROWS, r.stdout)
         for label in ROWS:
-            scn, fault, at, _s = a6_check.MATRIX_ROWS[label]
+            scn, fault, at, _s = TABLE[label]
             self.assertEqual(rows[label][:3], [NAME, scn, "%s@%d" % (fault, at) if fault else "none"], rows[label])
         self.assertEqual(rows["M5"][3:5], ["FAIL", "FAIL"], rows["M5"])            # K1, K2: the contact
         for label in ("M1", "M2", "M3", "M4"):
