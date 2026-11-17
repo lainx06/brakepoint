@@ -1,0 +1,723 @@
+diff --git a/Makefile b/Makefile
+index c74d177..7563c24 100644
+--- a/Makefile
++++ b/Makefile
+@@ -3,8 +3,10 @@
+ # Ruling R1 (extended by R32 Q14): the targets below that need the QNX toolchain or QEMU run OUTSIDE the sandbox,
+ # one approved prompt each:   target  image  deploy PROFILE=...  boot-test  features  sim [MUTANT=mN]  trace  secpol
+ #                             lab [MUTANT=mN] (T-03a)   ktrace-decode RUN=lab-<UTC> (T-05)
++#                             matrix CTRL=<committed file.c> NAME=<id> (T-04b: the controller matrix, R135)
+ #                             qemu   (and `make -C build/clone2 target` for the second-clone check)
+ # These run inside the sandbox:   help  check-prereqs  host-test  hero-test  a5-check  a6-check  clean
++#                                 matrix-judge RUN=matrix-<NAME>-<UTC> (T-04b: checker/check.py on a matrix run)
+ # T-02 retired target-test and the tests profile (R32 Q7): sim_motor is no longer built (R31b); simd and sim_test
+ # replace it.
+ #
+@@ -33,7 +35,7 @@ LOCKS     := locks
+ override CARD := $(shell cat $(LOCKS)/card 2>/dev/null)
+ override RUNS_DIR := docs/evidence/$(CARD)/runs
+ 
+-PROFILES  := none hello features sim lab trace secpol
++PROFILES  := none hello features sim lab trace secpol matrix
+ PROFILE   ?= none
+ # Mutants (R13, R16; T-02 scope 8; m14 from R36, m15 from R39): m1-m15, each docs/evidence/T-02/mutants/mN.patch
+ # against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
+@@ -69,9 +71,10 @@ PATHMAP_RECORD := -ffile-prefix-map=<repo>=.
+ SECPOL_MODE := secure
+ ifeq ($(PROFILE),secpol)
+   SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
+-else ifeq ($(PROFILE),lab)
++else ifneq ($(filter $(PROFILE),lab matrix),)
+   # T-03b (R85/R86): the lab image enforces the F4/isolation policy (target/secpol/lab-policy.txt). Pass 1 generates
+   # the record -- `make lab SECPOL_MODE=open` -- and the default secure mode builds the enforcing image from it.
++  # T-04b (R135): the matrix image is the lab's, with the same policy and user; `make matrix` refuses SECPOL_MODE=open.
+   SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
+ else
+   SECPOL_ARGS := --secpol=no --policy=none
+@@ -79,7 +82,7 @@ endif
+ # T-03b (R86): the lab's controller under test runs as a dedicated non-root user (uid 1000). mkqnximage --users makes
+ # it (its passwd/group/shadow entry and a data home dir); the runner's getpwnam("ctl_user") resolves it, then spawns
+ # the controller with POSIX_SPAWN_SETCRED to that uid/gid so it cannot write the root-owned fixtures, out/ or records.
+-ifeq ($(PROFILE),lab)
++ifneq ($(filter $(PROFILE),lab matrix),)
+   LAB_USER_ARGS := --users=ctl_user   # mkqnximage parses --opt=value (one token, split on '='); a space form is ignored
+ else
+   LAB_USER_ARGS :=
+@@ -105,13 +108,15 @@ STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
+ STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
+ 
+ .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
+-        secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode
++        secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
+ 
+ help:
+ 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
+ 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
+ 	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
++	echo "                          matrix CTRL=<committed file.c> NAME=<id>   (T-04b: the controller matrix, rows M1-M5)"
+ 	echo "Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean"
++	echo "                          matrix-judge RUN=matrix-<NAME>-<UTC>   (checker/check.py on a matrix run, into build/matrix/)"
+ 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
+ 
+ # Print-only prerequisite checks. Installs nothing, changes nothing.
+@@ -215,7 +220,20 @@ image: require-qnx git-guard
+ 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
+ 	rm -rf $(IMAGE_DIR) $(MANIFEST)
+ 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
+-	cp -p $(BIN)/* $(STAGE)/bin/
++	if [ "$(PROFILE)" = matrix ]; then
++	  # T-04b (R135): the matrix image holds only the lab programs a matrix row runs and the controller under test,
++	  # named by the build stamp (`make matrix-ctl` wrote it there), never by this command line (as R20's mutant id)
++	  ctl=$$(sed -n 's/^matrix_ctl_name=//p' $(STAMP))
++	  [ "$$(grep -c '^matrix_ctl_name=' $(STAMP))" = 1 ] && [[ "$$ctl" =~ ^[a-z][a-z0-9-]{0,23}$$ ]] \
++	    || { echo "$(STAMP) names no matrix controller; build with make matrix"; exit 1; }
++	  for b in simd runner lab_test "$$ctl"; do
++	    [ -s "$(BIN)/$$b" ] || { echo "missing $(BIN)/$$b"; exit 1; }
++	    cp -p "$(BIN)/$$b" $(STAGE)/bin/
++	  done
++	  printf '%s\n' "$$ctl" > $(STAGE)/matrix-ctl
++	else
++	  cp -p $(BIN)/* $(STAGE)/bin/
++	fi
+ 	if [ "$(PROFILE)" = trace ]; then
+ 	  # R27: the SDP's traceprinter, staged like our binaries (hashed in the manifest, dump-checked on the target).
+ 	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
+@@ -227,12 +245,12 @@ image: require-qnx git-guard
+ 	if [ "$(PROFILE)" = secpol ]; then
+ 	  [ -s target/secpol/policy.txt ] || { echo "missing target/secpol/policy.txt"; exit 1; }
+ 	  cp -p target/secpol/policy.txt $(STAGE)/policy.txt
+-	elif [ "$(PROFILE)" = lab ]; then
++	elif [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	  # T-03b (R85): the lab's own F4/isolation policy, staged as stage/policy.txt (mkqnximage --policy expects that path)
+ 	  [ -s target/secpol/lab-policy.txt ] || { echo "missing target/secpol/lab-policy.txt"; exit 1; }
+ 	  cp -p target/secpol/lab-policy.txt $(STAGE)/policy.txt
+ 	fi
+-	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
++	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	  # T-02, T-03a: the fixtures sim_test, lab_test and simd read, as plain files (no subfolders)
+ 	  ls $(FIXTURES)/* >/dev/null 2>&1 || { echo "no fixtures in $(FIXTURES)"; exit 1; }
+ 	  mkdir -p $(STAGE)/fixtures
+@@ -242,21 +260,30 @@ image: require-qnx git-guard
+ 	  done
+ 	fi
+ 	ktrace_rows=none
+-	if [ "$(PROFILE)" = lab ]; then
++	klock=$(LOCKS)/ktrace
++	krows='C1..C8'
++	ktrace_re='^(none|C[1-8]( C[1-8])*)$$'
++	if [ "$(PROFILE)" = matrix ]; then
++	  # T-04b (R135 Q8): the matrix's rows from $(LOCKS)/ktrace-matrix (one line: none, or rows M1 .. M5), checked and
++	  # staged as the lab's are
++	  klock=$(LOCKS)/ktrace-matrix
++	  krows='M1..M5'
++	  ktrace_re='^(none|M[1-5]( M[1-5])*)$$'
++	fi
++	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	  # T-05 (R70 Q3): the rows whose kernel trace lab_test records, from $(LOCKS)/ktrace: one line, "none" or rows
+ 	  # C1 .. C8 separated by single spaces. Staged like autorun.sh: blob-checked against HEAD, hashed in the manifest.
+ 	  # Not settable from the command line, so "make lab" stays the whole command.
+-	  [ -f $(LOCKS)/ktrace ] && [ ! -L $(LOCKS)/ktrace ] || { echo "missing $(LOCKS)/ktrace (the rows lab_test traces)"; exit 1; }
+-	  ktrace_rows=$$(cat $(LOCKS)/ktrace)
+-	  ktrace_re='^(none|C[1-8]( C[1-8])*)$$'
+-	  [ "$$(wc -l < $(LOCKS)/ktrace)" = 1 ] && [[ "$$ktrace_rows" =~ $$ktrace_re ]] \
+-	    || { echo "$(LOCKS)/ktrace must hold one line: none, or rows C1..C8 separated by single spaces"; exit 1; }
+-	  [ "$$(printf '%s\n' $$ktrace_rows | sort | uniq -d | wc -l)" = 0 ] || { echo "$(LOCKS)/ktrace names a row twice"; exit 1; }
++	  [ -f $$klock ] && [ ! -L $$klock ] || { echo "missing $$klock (the rows lab_test traces)"; exit 1; }
++	  ktrace_rows=$$(cat $$klock)
++	  [ "$$(wc -l < $$klock)" = 1 ] && [[ "$$ktrace_rows" =~ $$ktrace_re ]] \
++	    || { echo "$$klock must hold one line: none, or rows $$krows separated by single spaces"; exit 1; }
++	  [ "$$(printf '%s\n' $$ktrace_rows | sort | uniq -d | wc -l)" = 0 ] || { echo "$$klock names a row twice"; exit 1; }
+ 	  if [ "$$ktrace_rows" != none ]; then
+ 	    # the SDP's tracelogger, hashed below so the guest's own hash of /system/bin/tracelogger can be compared with it
+ 	    [ -s "$(QNX_TARGET)/x86_64/usr/sbin/tracelogger" ] || { echo "missing tracelogger in the SDP target tree"; exit 1; }
+ 	  fi
+-	  cp -p $(LOCKS)/ktrace $(STAGE)/ktrace-rows
++	  cp -p $$klock $(STAGE)/ktrace-rows
+ 	fi
+ 	cp -p target/image/post_start.custom $(IMAGE_DIR)/local/snippets/post_start.custom
+ 	# data_files.custom: guest paths are relative to /data; host paths are relative to build/image/.
+@@ -269,7 +296,7 @@ image: require-qnx git-guard
+ 	  done
+ 	  echo '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
+ 	  echo '[uid=0 gid=0 perms=444] crashlab/profile = stage/profile'
+-	  if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
++	  if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/fixtures'
+ 	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/out'
+ 	    for f in $(STAGE)/fixtures/*; do
+@@ -277,9 +304,12 @@ image: require-qnx git-guard
+ 	      echo "[uid=0 gid=0 perms=444] crashlab/fixtures/$$n = stage/fixtures/$$n"
+ 	    done
+ 	  fi
+-	  if [ "$(PROFILE)" = lab ]; then
++	  if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	    echo '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+ 	  fi
++	  if [ "$(PROFILE)" = matrix ]; then   # T-04b: the controller under test's name, for autorun's lab_test --matrix
++	    echo '[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl'
++	  fi
+ 	} > $(IMAGE_DIR)/local/snippets/data_files.custom
+ 	( cd $(IMAGE_DIR) && mkqnximage $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
+ 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
+@@ -290,11 +320,11 @@ image: require-qnx git-guard
+ 	[ -n "$$extents" ] || { echo "disk descriptor names no data file"; exit 1; }
+ 	staged="stage/autorun.sh=target/image/autorun.sh local/snippets/post_start.custom=target/image/post_start.custom"
+ 	if [ "$(PROFILE)" = secpol ]; then staged="$$staged stage/policy.txt=target/secpol/policy.txt"; fi
+-	if [ "$(PROFILE)" = lab ]; then staged="$$staged stage/policy.txt=target/secpol/lab-policy.txt"; fi
+-	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ]; then
++	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then staged="$$staged stage/policy.txt=target/secpol/lab-policy.txt"; fi
++	if [ "$(PROFILE)" = sim ] || [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
+ 	fi
+-	if [ "$(PROFILE)" = lab ]; then staged="$$staged stage/ktrace-rows=$(LOCKS)/ktrace"; fi
++	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then staged="$$staged stage/ktrace-rows=$$klock"; fi
+ 	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
+ 	{
+ 	  echo "profile=$(PROFILE)"
+@@ -303,7 +333,7 @@ image: require-qnx git-guard
+ 	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
+ 	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
+ 	  cat $(BUILD)/stage-blobs.txt
+-	  if [ "$(PROFILE)" = lab ]; then
++	  if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+ 	    # T-05: the rows lab_test traces, and the SDP tracelogger whose hash the guest's must equal
+ 	    echo "ktrace_rows=$$ktrace_rows"
+ 	    if [ "$$ktrace_rows" != none ]; then
+@@ -312,7 +342,7 @@ image: require-qnx git-guard
+ 	  fi
+ 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
+ 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
+-	      $$(ls stage/ktrace-rows 2>/dev/null) \
++	      $$(ls stage/ktrace-rows 2>/dev/null) $$(ls stage/matrix-ctl 2>/dev/null) \
+ 	      $$(ls stage/fixtures/* 2>/dev/null) local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
+ 	} > $(MANIFEST)
+ 	echo "wrote $(MANIFEST)"
+@@ -323,7 +353,7 @@ deploy:
+ 
+ # Headless runs: each deploys its own profile from a clean build, then boots once.
+ # Timeouts are 2x the KVM-era values for TCG (R24): boot-test 300 -> 600 s; the others 600 -> 1200 s.
+-boot-test features sim lab trace secpol qemu: card-check
++boot-test features sim lab trace secpol qemu matrix matrix-judge: card-check
+ 
+ boot-test:
+ 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+@@ -350,6 +380,71 @@ lab:
+ 	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
+ 	CRASHLAB_MAKE_CMD="make lab$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+ 
++# T-04b (R135): the controller matrix. CTRL, one committed .c file of this repository, is built as one binary NAME with
++# the lab's flags and run through lab_test's rows M1-M5 (lab_test --matrix) under the enforcing lab policy, as
++# default__ctl, uid 1000, in an image that holds only simd, runner, lab_test and NAME. Before anything is built: the
++# inputs (host/matrix_input.py) and the freeze check (host/freeze_check.py: once LAB_FREEZE is recorded no lab file may
++# differ from it; once the checker-v4 tag exists no checker file may). The run goes to $(RUNS_DIR)/matrix-<NAME>-<UTC>;
++# `make matrix-judge RUN=<that id>` judges it with checker/check.py.
++CTRL ?=
++NAME ?=
++# never pasted into a recipe's shell text: the recipes read them as quoted shell variables, checked first
++export CTRL NAME
++matrix: git-guard
++	@[ -z "$(MUTANT)" ] || { echo "MUTANT is not for the matrix: CTRL names the controller's own source"; exit 1; }
++	[ "$(SECPOL_MODE)" = secure ] || { echo "the matrix runs under the enforcing lab policy only (SECPOL_MODE=secure)"; exit 1; }
++	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > /dev/null \
++	  || { $(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME"; exit 1; }
++	$(STAMP_ENV) python3 -I host/freeze_check.py "$(CURDIR)" "$(CARD)"
++	$(MAKE) target
++	$(MAKE) matrix-ctl CTRL="$$CTRL" NAME="$$NAME"
++	$(MAKE) image PROFILE=matrix
++	CRASHLAB_MAKE_CMD="make matrix CTRL=$$CTRL NAME=$$NAME" $(RUN) --suite "matrix-$$NAME" --timeout 1200
++
++# T-04b: the matrix controller's build, after `make target` (a step of `make matrix`, not run alone). The same compile
++# command the lab's own programs get, on CTRL only, with the lab's headers only (R135 Q7). CTRL must be HEAD's blob
++# (src_stamp.py staged, R16's rule for mutant patches) and must not change during the build. The lines it appends to
++# the build stamp go into the manifest (matrix_ctl_*, the freeze check's), where the evidence check reads them.
++matrix-ctl: require-qnx git-guard
++	@[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
++	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
++	  || { echo "binaries were built at a different commit than HEAD; run make matrix again (R20)"; exit 1; }
++	! grep -q '^matrix_ctl_' $(STAMP) || { echo "$(STAMP) already names a matrix controller; make matrix builds from clean"; exit 1; }
++	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > $(BUILD)/target/matrix-input.txt \
++	  || { cat $(BUILD)/target/matrix-input.txt; exit 1; }
++	$(STAMP_PY) staged "$(CURDIR)" "$$CTRL=$$CTRL" > $(BUILD)/target/matrix-blob.txt
++	grep -qx 'stage_blob_mismatches=0' $(BUILD)/target/matrix-blob.txt \
++	  || { echo "$$CTRL is not HEAD's blob; commit it first (R16; T-04b)"; exit 1; }
++	blob=$$(awk '$$1 == "stage_blob" {print $$2}' $(BUILD)/target/matrix-blob.txt)
++	$(STAMP_ENV) python3 -I host/freeze_check.py "$(CURDIR)" "$(CARD)" > $(BUILD)/target/freeze-check.txt \
++	  || { cat $(BUILD)/target/freeze-check.txt; exit 1; }
++	before=$$(sha256sum "$$CTRL" | cut -d' ' -f1)
++	[ "$$before" = "$$(sed -n 's/^matrix_ctl_src_sha256=//p' $(BUILD)/target/matrix-input.txt)" ] \
++	  || { echo "refusing: $$CTRL changed since its check"; exit 1; }
++	echo "QCC $$CTRL -> $(BIN)/$$NAME"
++	$(QCC) $(QCCFLAGS) $(PATHMAP) -I"target/include" -o "$(BIN)/$$NAME" "$$CTRL"
++	[ "$$(sha256sum "$$CTRL" | cut -d' ' -f1)" = "$$before" ] || { echo "refusing: $$CTRL changed during the build"; exit 1; }
++	{
++	  cat $(BUILD)/target/matrix-input.txt
++	  echo "matrix_ctl_src_blob=$$blob"
++	  echo "matrix_ctl_bin_sha256=$$(sha256sum "$(BIN)/$$NAME" | cut -d' ' -f1)"
++	  echo "matrix_ctl_cmd=$(QCC) $(QCCFLAGS) $(PATHMAP_RECORD) -Itarget/include -o $(BIN)/$$NAME $$CTRL"
++	  cat $(BUILD)/target/freeze-check.txt
++	} >> $(STAMP)
++	echo "built the matrix controller $$NAME from $$CTRL; its stamp lines:"
++	grep -E '^(matrix_|lab_freeze|checker_v4)' $(STAMP)
++
++# T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
++matrix-judge:
++	@run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
++	[[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
++	[ -d "$(RUNS_DIR)/$(RUN)" ] || { echo "no run folder $(RUNS_DIR)/$(RUN)"; exit 1; }
++	out=$(BUILD)/matrix/$(RUN)
++	rm -rf -- "$${out:?}"
++	mkdir -p "$$out"
++	python3 -I checker/check.py matrix "$(RUNS_DIR)/$(RUN)" --rows M1,M2,M3,M4,M5 --out "$$out" | tee "$$out/console.txt"
++	echo "verdicts: $$out (not tracked; the builder copies them into the card's evidence folder)"
++
+ trace:
+ 	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=trace
+diff --git a/host/a6_check.py b/host/a6_check.py
+index ea87a0c..1f4dd63 100644
+--- a/host/a6_check.py
++++ b/host/a6_check.py
+@@ -62,6 +62,14 @@ Lab runs (T-03a): lab-<UTC time>, lab-mN-<UTC time>, lab_test's C1-C8, L1-L3 and
+  10. every simd section as rule 10 above; SUMMARY's form follows the SCENARIO line (T-03a: log= and fault=).
+  11. the matrix re-judged on the host from the sections (Python, from the documents, not lab_test's code): each row's
+      expected plant fact (plan section 6) holds, and every LOG line obeys the log rule (A2).
++Controller-matrix runs (T-04b, R135): matrix-<NAME>-<UTC time>, one controller binary <NAME> (built by `make matrix`
++from one committed source file) through lab_test's rows M1-M5 (MATRIX_ROWS: each the situation of a calibration row).
++Always acceptance runs. Rules 1-10 and Q12 as for a lab run, with the matrix's sections (exactly simd.M1-M5 and
++runner.M1-M5), its binaries (simd, runner, lab_test, <NAME>) and fixtures; every T-03c and T-04b record rule (R115-R118,
++R134); the manifest's matrix lines (matrix_manifest_problems: the controller's name, source and hashes, the freeze
++check, the kernel-trace rows); lab_test's LAB line naming the controller and its hash. Rule 11: a row may be PASS or
++FAIL, never INCONCLUSIVE (TESTS inconclusive=0), and its TEST verdict must be what a6 reads from the section, the row
++judged as its situation's row.
+ Any missing item fails A6 for that run; never PASS on missing evidence.
+ 
+ Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
+@@ -85,7 +93,8 @@ REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+ DRIVER = "tests/host/sim_replay.c"
+ 
+ RUN_RE = re.compile(r"^(target-test|sim|lab)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
+-TEST_RE = re.compile(r"^TEST ([TSCLDI]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")   # T-03b: I1, I2 join the C/L/D rows
++TEST_RE = re.compile(r"^TEST ([TSCLDIM]\d\d?) (PASS|FAIL|INCONCLUSIVE) ")   # T-03b: I1, I2 join the C/L/D rows;
++#                                                                          T-04b: the matrix rows M1-M5
+ TESTS_RE = re.compile(r"^TESTS total=(\d+) pass=(\d+) fail=(\d+) inconclusive=(\d+)\s*$")
+ FIXTURE_RE = re.compile(r"(?m)^([0-9a-f]{64})  stage/fixtures/(\S+)$")
+ SPECS = {
+@@ -119,6 +128,29 @@ LAB_TESTS_T03B = ["C9", "I1", "I2"]
+ LAB_FIXTURES_T03B = ("f4.scn",)
+ 
+ 
++# T-04b (R135): the controller matrix. One controller (the run folder's NAME, built by `make matrix` from one committed
++# source file) through five rows on the lab's existing fixtures, under the enforcing lab policy as default__ctl, uid
++# 1000. Each row is the situation of one calibration row, whose expected plant facts lab_test's row gate applies to it
++# (lj_judge_c with that row's id) and rule 11 here re-judges (lab_row_facts with that id). A matrix run is an
++# acceptance run when its evidence is complete; its rows may be PASS or FAIL, never INCONCLUSIVE, and each TEST verdict
++# must be the one a6 reads from the section.
++MATRIX_RUN_RE = re.compile(r"^matrix-([a-z][a-z0-9-]{0,23})-\d{8}T\d{6}Z$")
++MATRIX_ROWS = {"M1": ("f0.scn", None, None, "C1"), "M2": ("f1.scn", None, None, "C2"),
++               "M3": ("f2.scn", "F2", 250, "C4"), "M4": ("f3.scn", "F3", 250, "C5"),
++               "M5": ("f5.scn", None, None, "C8")}   # label -> (fixture, fault, fault tick, the situation's row)
++MATRIX_KTRACE_ROWS = "M5"   # R135 Q8: every matrix run records M5's kernel trace (locks/ktrace-matrix)
++
++
++def matrix_version(name):
++    """The structure of a matrix run of controller `name`: (rows, sections, tests, binaries, fixtures, situations), the
++    lab's tuple plus each row's situation."""
++    rows = {k: (scn, name, fault, at) for k, (scn, fault, at, _s) in MATRIX_ROWS.items()}
++    sections = {k: (v[0], None) for k, v in MATRIX_ROWS.items()}
++    fixtures = tuple(sorted({v[0] for v in MATRIX_ROWS.values()}))
++    return (rows, sections, sorted(MATRIX_ROWS), ("simd", "runner", "lab_test", name), fixtures,
++            {k: v[3] for k, v in MATRIX_ROWS.items()})
++
++
+ def lab_version(run_id):
+     """The lab structure a run is checked against (R91): the full T-03b set for a new run, the smaller T-03a set for
+     a committed legacy run. Returns (rows, sections, tests, binaries, fixtures)."""
+@@ -715,6 +747,45 @@ def client_problems(label, lines, spawn, exit_, run_id):
+     return p
+ 
+ 
++WRITER_OPEN_RE = re.compile(r"^WRITER (\d+) open(?: uid=(-?\d+) gid=(-?\d+) type=([^\s=]{1,23}))?$")
++
++
++def writer_client_problems(name, lines, writer_pid):
++    """T-04b R134 #1 (Codex re-check of T-03c, finding 1) for one live simd section of a run made after T-03b: simd
++    writes a motor write open as a WRITER line and then its CLIENT line, from the one open handler (docs/trace-format.md,
++    CLIENT). So every WRITER open must be followed right away by `CLIENT <the same tick> device=motor access=w|rw` with
++    the WRITER's uid, gid and type; that CLIENT's pid must be `writer_pid`, the controller's pid on the runner's SPAWN
++    line (the WRITER line carries no pid; None: the section has no runner record, and a writer it cannot name is
++    refused); and a motor CLIENT line with write access must be right after a WRITER open."""
++    p = []
++    for i, l in enumerate(lines):
++        w = WRITER_OPEN_RE.match(l)
++        if w:
++            c = CLIENT_RE.match(lines[i + 1]) if i + 1 < len(lines) else None
++            if c is None or c.group(2) != "motor" or c.group(3) not in ("w", "rw") or c.group(1) != w.group(1):
++                p.append("%s: the WRITER open at tick %s is not followed by its CLIENT line (device=motor with write "
++                         "access, the same tick; R134 #1)" % (name, w.group(1)))
++                continue
++            if (c.group(5), c.group(6), c.group(7)) != (w.group(2), w.group(3), w.group(4)):
++                p.append("%s: the CLIENT line of the WRITER open at tick %s has uid=%s gid=%s type=%s, the WRITER's "
++                         "witness uid=%s gid=%s type=%s (R134 #1)" % (name, w.group(1), c.group(5), c.group(6),
++                                                                      c.group(7), w.group(2), w.group(3), w.group(4)))
++            if writer_pid is None:
++                p.append("%s: the WRITER open at tick %s, with no runner record of the writer's pid (R134 #1)" % (
++                    name, w.group(1)))
++            elif c.group(4) != writer_pid:
++                p.append("%s: the motor writer opened at tick %s is pid %s, the runner's SPAWN names controller_pid %s "
++                         "(R134 #1)" % (name, w.group(1), c.group(4), writer_pid))
++            continue
++        c = CLIENT_RE.match(l)
++        if c and c.group(2) == "motor" and c.group(3) in ("w", "rw"):
++            prev = WRITER_OPEN_RE.match(lines[i - 1]) if i > 0 else None
++            if prev is None or prev.group(1) != c.group(1):
++                p.append("%s: CLIENT at tick %s device=motor access=%s pid=%s is a write open with no WRITER open right "
++                         "before it (R134 #1)" % (name, c.group(1), c.group(3), c.group(4)))
++    return p
++
++
+ def i2_problems(log, body, runners):
+     """R114 (a run made after T-03b): the runner shows I2's escape (its two getpgid reads differ), and the
+     forking_controller.I2 section is there, in its documented form, naming EXIT's escaped_pid."""
+@@ -762,8 +833,11 @@ def section_sha_problems(log, body):
+ def denied_problems(name, lines, run_id, total):
+     """R117 and R118 for one simd section of a lab acceptance run: every DENIED line in one documented form, the T-03b
+     form only in a committed T-03b run, the T-03c form in any other; its tick within 0 .. ticks_total and placed in its
+-    own tick's block (after TRACE <tick>, before the next TRACE line)."""
++    own tick's block (after TRACE <tick>, before the next TRACE line). T-04b R134 #2: a ctl refusal has writer_held=0.
++    R134 #3: a CLIENT line only in a live section (SCENARIO mode=live; a replay has no clients)."""
+     p, forms, cur = [], set(), None
++    head = tokens_kv(lines[0]) if lines and lines[0].startswith("SCENARIO ") else {}
++    mode = head.get("mode")
+     for l in lines:
+         if l.startswith("TRACE "):
+             cur = l.split()[1]
+@@ -774,6 +848,9 @@ def denied_problems(name, lines, run_id, total):
+                 p.append("%s: CLIENT line %r is not in the documented form" % (name, l[:60]))
+             elif not new_t03c_run(run_id):
+                 p.append("%s: a CLIENT line in a committed run made before T-03c (R115)" % name)
++            elif mode != "live":   # T-04b R134 #3: simd writes a CLIENT line for a live open; a replay has no clients
++                p.append("%s: CLIENT at tick %s in a section that is not a live run (mode=%s): a replay has no clients "
++                         "(R134 #3)" % (name, m.group(1), mode))
+             elif int(m.group(1)) > total or m.group(1) != cur:
+                 p.append("%s: CLIENT at tick %s is outside the run or its tick's block (R118, R115)" % (name, m.group(1)))
+             continue
+@@ -784,6 +861,10 @@ def denied_problems(name, lines, run_id, total):
+             p.append("%s: DENIED line %r is in neither documented form" % (name, l[:60]))
+             continue
+         forms.add("T-03c" if DENIED_T03C_RE.match(l) else "T-03b")
++        c = DENIED_T03C_RE.match(l)
++        if c and c.group(2) == "ctl" and c.group(6) != "0":   # T-04b R134 #2: ctl has no writer (docs/trace-format.md)
++            p.append("%s: DENIED at tick %s device=ctl has writer_held=%s; a ctl refusal has writer_held=0 (R134 #2)" % (
++                name, c.group(1), c.group(6)))
+         if int(m.group(1)) > total:
+             p.append("%s: DENIED at tick %s, outside 0 .. ticks_total=%d (R118)" % (name, m.group(1), total))
+         elif m.group(1) != cur:
+@@ -1018,10 +1099,17 @@ def lab_row_facts(label, lines, sc, runner):
+     return p
+ 
+ 
+-def lab_problems(log, man_text, run_name=""):
++def lab_problems(log, man_text, run_name="", matrix=None):
+     """Rules 8 (lab), 9, 10 and 11 for a lab acceptance run (T-03a; T-03b adds C9, I1, I2). The run id picks the
+-    structure (lab_version): the T-03b rows for a new run, the smaller T-03a set for a committed legacy run."""
+-    lab_rows, lab_sections, _t, _b, _f = lab_version(run_name)
++    structure (lab_version): the T-03b rows for a new run, the smaller T-03a set for a committed legacy run.
++    T-04b (R135): `matrix` is matrix_version(name) for a controller-matrix run: its rows and sections, the LAB line
++    naming the controller, and rule 11 comparing a6's reading of each row (as its situation's row) with the row's TEST
++    verdict; every other rule as for a lab run."""
++    if matrix is None:
++        lab_rows, lab_sections, _t, _b, _f = lab_version(run_name)
++        situations = None
++    else:
++        lab_rows, lab_sections, _t, _b, _f, situations = matrix
+     need_user = run_name not in LEGACY_RUNNER_SHA_RUNS   # R91 Q8: new runs must report user_gone=1
+     fixtures = {f: h for h, f in FIXTURE_RE.findall(man_text)}
+     sims = {n: s for n, s in log.sections.items() if evidence.is_simd_section(n)}
+@@ -1041,6 +1129,13 @@ def lab_problems(log, man_text, run_name=""):
+     if len(lab) != 1 or lab[0].get("simd_sha256") != simd_sha or lab[0].get("runner_sha256") != runner_sha:
+         p.append("A5: lab_test's LAB line %s does not name the manifest's runner %s and simd %s" % (
+             lab, (runner_sha or "")[:12], (simd_sha or "")[:12]))
++    if matrix is not None:   # T-04b: the matrix's LAB line also names the controller under test, with its hash
++        name = matrix[3][3]
++        ctl_sha = manifest_sha(man_text, "stage/bin/" + name)
++        if len(lab) != 1 or lab[0].get("controller") != name or ctl_sha is None or \
++                lab[0].get("controller_sha256") != ctl_sha:
++            p.append("matrix: lab_test's LAB line %s does not name the controller %s with the manifest's %s" % (
++                lab, name, (ctl_sha or "")[:12]))
+     for label, (scen, ctl, fault, at) in sorted(lab_rows.items()):
+         name = "runner." + label
+         sec = runners.get(name)
+@@ -1122,6 +1217,9 @@ def lab_problems(log, man_text, run_name=""):
+         if new_t03c_run(run_name) and label in lab_rows:   # R115: a row the runner started as ctl_user
+             rf = runner_facts(runners.get("runner." + label, {"lines": []}))
+             p += client_problems(label, lines, (rf.get("SPAWN") or [{}])[0], (rf.get("EXIT") or [{}])[0], run_name)
++        if new_t03c_run(run_name) and sc.get("mode") == "live":   # T-04b R134 #1: each WRITER open and its CLIENT line
++            rf = runner_facts(runners["runner." + label]) if "runner." + label in runners else {}
++            p += writer_client_problems("simd." + label, lines, (rf.get("SPAWN") or [{}])[0].get("controller_pid"))
+         if label == "C9":   # R118 (C4): the section's motor refusals are the ones lab_test counted on its TEST line
+             t9 = [tokens_kv(l) for l in body if l.startswith("TEST C9 ")]
+             mr = motor_refusals(lines)
+@@ -1152,29 +1250,76 @@ def lab_problems(log, man_text, run_name=""):
+         src = "C7" if label == "C7-replay" else label
+         if label == "C7-replay":
+             continue   # D1: rule 8's REPLAY check and rule 9 cover it; its LOG/FAULT lines are C7's
+-        p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
++        if situations is None:
++            p += ["rule 11: %s" % x for x in lab_row_facts(src, lines, sc, runner)]
++            continue
++        # T-04b (R135): a matrix row may be PASS or FAIL; its TEST verdict must be what a6 reads from the section, the
++        # row judged as its situation's row (PASS: every expected fact held; FAIL: one did not)
++        facts = lab_row_facts(situations[label], lines, sc, runner)
++        said = [m.group(2) for m in (TEST_RE.match(l) for l in body) if m and m.group(1) == label]
++        if said not in (["PASS"], ["FAIL"]) or (said == ["PASS"]) != (not facts):
++            p.append("rule 11 (matrix): a6 reads %s, judged as %s, as %s%s, but its TEST line says %s" % (
++                label, situations[label], "PASS" if not facts else "FAIL", "" if not facts else
++                " (%s)" % "; ".join(facts), " ".join(said) or "nothing"))
+     p += i1_probe_problems(log, body, sims, runners, run_name)   # R113, R126
+     if new_t03c_run(run_name):
+         p += section_sha_problems(log, body)   # R128 #2
+         if "runner.I2" in runners:
+             p += i2_problems(log, body, runners)   # R114
+     pt = {n: evidence.plant_text(s["lines"]) for n, s in sims.items()}
+-    if pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7"):
+-        p.append("D1: simd.C7-replay's plant is not simd.C7's")
++    if "C7-replay" in lab_sections and (pt.get("simd.C7") != pt.get("simd.C7-replay") or not pt.get("simd.C7")):
++        p.append("D1: simd.C7-replay's plant is not simd.C7's")   # T-04b: only where the structure has D1
+     p += q
+     p += replay_problems(run_name, {n: s for n, s in sims.items() if n in want_sims}, man_text, lab_sections)
+     return p
+ 
+ 
++def matrix_manifest_problems(man_text, name):
++    """T-04b (R135): what `make matrix` records about the controller under test and the freeze (the build stamp, copied
++    into the manifest): its name, its source's repository path, git blob and SHA-256, its binary's SHA-256 (the
++    manifest's stage/bin/<name> line), and the freeze check's lines (`none` before LAB_FREEZE or checker-v4 exist; a
++    commit after, with no lab or checker file changed since); and the kernel-trace rows (R135 Q8: M5)."""
++    man, p = evidence.kv(man_text), []
++    lines = evidence.lines_of(man_text)
++    for k in ("matrix_ctl_name", "matrix_ctl_src", "matrix_ctl_src_blob", "matrix_ctl_src_sha256",
++              "matrix_ctl_bin_sha256", "lab_freeze", "lab_freeze_changed_files", "checker_v4", "checker_v4_changed_files",
++              "ktrace_rows"):
++        if len([l for l in lines if l.startswith(k + "=")]) != 1:
++            p.append("matrix: the manifest needs exactly one %s= line" % k)
++    if man.get("matrix_ctl_name") != name:
++        p.append("matrix: the manifest's matrix_ctl_name=%s, the run folder names %s" % (man.get("matrix_ctl_name"), name))
++    if not re.fullmatch(r"[0-9a-f]{40}", man.get("matrix_ctl_src_blob", "")) or \
++            not re.fullmatch(r"[0-9a-f]{64}", man.get("matrix_ctl_src_sha256", "")):
++        p.append("matrix: the manifest's matrix_ctl_src_blob / matrix_ctl_src_sha256 are not a git blob and a SHA-256")
++    if man.get("matrix_ctl_bin_sha256") is None or man.get("matrix_ctl_bin_sha256") != manifest_sha(
++            man_text, "stage/bin/" + name):
++        p.append("matrix: the manifest's matrix_ctl_bin_sha256 is not its stage/bin/%s hash" % name)
++    for k in ("lab_freeze", "checker_v4"):
++        v, n = man.get(k, ""), man.get(k + "_changed_files", "")
++        if not ((v == "none" and n == "none") or (re.fullmatch(r"[0-9a-f]{40}", v) and n == "0")):
++            p.append("matrix: %s=%s %s_changed_files=%s (none and none, or a commit and 0)" % (k, v, k, n))
++    if man.get("ktrace_rows") != MATRIX_KTRACE_ROWS:
++        p.append("matrix: ktrace_rows=%s, the matrix traces %s (R135 Q8)" % (man.get("ktrace_rows"),
++                                                                             MATRIX_KTRACE_ROWS))
++    return p
++
++
+ def check_run(run_dir, locks_dir, acceptance, suite):
+-    spec = SPECS[suite]
+-    program, tests = spec["program"], spec["tests"]
+-    binaries, fixtures = spec["binaries"], spec["fixtures"]
+     run_id = os.path.basename(os.path.normpath(run_dir))
++    matrix = None
++    if suite == "matrix":   # T-04b (R135): the structure comes from the controller the run folder names
++        matrix = matrix_version(MATRIX_RUN_RE.match(run_id).group(1))
++        program, tests, binaries, fixtures = evidence.LAB_TEST, matrix[2], matrix[3], matrix[4]
++    else:
++        spec = SPECS[suite]
++        program, tests = spec["program"], spec["tests"]
++        binaries, fixtures = spec["binaries"], spec["fixtures"]
+     if suite == "lab":   # T-03b: a new lab run carries C9/I1/I2 and their binaries/fixtures; a legacy run does not
+         _r, _s, tests, binaries, fixtures = lab_version(run_id)
+     problems = evidence.run_problems(run_dir, locks_dir)
+     man_text = read(os.path.join(run_dir, "deploy-manifest.txt")) or ""
++    if matrix is not None:
++        problems += matrix_manifest_problems(man_text, matrix[3][3])
+     for b in binaries:
+         if not re.search(r"(?m)^[0-9a-f]{64}  stage/bin/%s$" % re.escape(b), man_text):
+             problems.append("manifest has no sha256 for %s" % b)
+@@ -1236,7 +1381,11 @@ def check_run(run_dir, locks_dir, acceptance, suite):
+         if (total, npass, nfail, ninc) != seen:
+             problems.append("TESTS total=%d pass=%d fail=%d inconclusive=%d disagrees with the TEST lines "
+                             "(%d/%d/%d/%d)" % ((total, npass, nfail, ninc) + seen))
+-        if acceptance and (total, npass, nfail, ninc) != (len(tests), len(tests), 0, 0):
++        if acceptance and matrix is not None:   # T-04b: a matrix row may FAIL; its evidence must be complete
++            if (total, ninc) != (len(tests), 0):
++                problems.append("matrix run needs TESTS total=%d inconclusive=0, has total=%d pass=%d fail=%d "
++                                "inconclusive=%d" % (len(tests), total, npass, nfail, ninc))
++        elif acceptance and (total, npass, nfail, ninc) != (len(tests), len(tests), 0, 0):
+             problems.append("acceptance run needs TESTS total=%d pass=%d fail=0 inconclusive=0, has total=%d "
+                             "pass=%d fail=%d inconclusive=%d" % (len(tests), len(tests), total, npass, nfail, ninc))
+     end_rc = sec["rc"] if sec else None
+@@ -1245,17 +1394,17 @@ def check_run(run_dir, locks_dir, acceptance, suite):
+             problems.append("DONE rc=%d but END %s rc=%s" % (log.done[0], program, end_rc))
+         if acceptance and log.done[0] != 0:
+             problems.append("acceptance run needs DONE rc=0, has DONE rc=%d" % log.done[0])
+-    if suite in ("sim", "lab"):
++    if suite in ("sim", "lab", "matrix"):
+         for n, s in sorted(log.sections.items()):
+             if evidence.is_simd_section(n):
+                 problems += format_problems(n, s["lines"])
+     if suite == "sim" and acceptance:
+         problems += sim_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
+-    if suite == "lab":
++    if suite in ("lab", "matrix"):
+         problems += trace_sha_problems(log, body)
+         problems += runner_sha_problems(log, body, os.path.basename(os.path.normpath(run_dir)))
+-    if suite == "lab" and acceptance:
+-        problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)))
++    if suite in ("lab", "matrix") and acceptance:
++        problems += lab_problems(log, man_text, os.path.basename(os.path.normpath(run_dir)), matrix)
+     return problems
+ 
+ 
+@@ -1268,11 +1417,13 @@ def main(argv):
+     if not os.path.isdir(a.runs_dir):
+         print("a6_check: no such folder %s" % a.runs_dir)
+         return 2
+-    runs = sorted(d for d in os.listdir(a.runs_dir) if RUN_RE.match(d) and (not a.only or d in a.only))
++    runs = sorted(d for d in os.listdir(a.runs_dir) if (RUN_RE.match(d) or MATRIX_RUN_RE.match(d)) and
++                  (not a.only or d in a.only))
+     if a.only and set(a.only) - set(runs):
+-        print("a6_check: not found or not a target-test, sim or lab run: %s" % ", ".join(sorted(set(a.only) - set(runs))))
++        print("a6_check: not found or not a target-test, sim, lab or matrix run: %s" % ", ".join(
++            sorted(set(a.only) - set(runs))))
+         return 1
+-    acceptance = [r for r in runs if RUN_RE.match(r).group(2) is None]
++    acceptance = [r for r in runs if MATRIX_RUN_RE.match(r) or RUN_RE.match(r).group(2) is None]
+     if not acceptance:
+         print("A6 FAIL: no target-test run found and no sim run found and no lab run found in %s (mutant runs alone are "
+               "not acceptance evidence)" % a.runs_dir)
+@@ -1280,7 +1431,7 @@ def main(argv):
+     failed = 0
+     for r in runs:
+         m = RUN_RE.match(r)
+-        suite, mutant = m.group(1), m.group(2)
++        suite, mutant = (m.group(1), m.group(2)) if m else ("matrix", None)   # T-04b: a matrix run has no mutant
+         label = "mutant %s, record only" % mutant if mutant else "acceptance"
+         probs = check_run(os.path.join(a.runs_dir, r), a.locks, mutant is None, suite)
+         if probs:
+diff --git a/host/evidence.py b/host/evidence.py
+index 8d41cff..743acc0 100644
+--- a/host/evidence.py
++++ b/host/evidence.py
+@@ -231,6 +231,10 @@ def parse(text, feature_owner=None, test_owner=MOTOR_TEST):
+ DEFAULT_LOCKS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "locks")
+ RUN_DIR_RE = re.compile(r"^(?P<suite>[a-z0-9-]+?)-(?P<ts>\d{8}T\d{6}Z)$")
+ SUITE_PROFILE = {"boot-test": "hello", "features": "features", "trace": "trace", "secpol": "secpol"}
++# T-04b (R135): a controller-matrix run, `matrix-<NAME>-<UTC>`: one controller binary, built by `make matrix` from one
++# committed source file (its repository path, MATRIX_SRC_RE), run through the matrix rows (host/a6_check.py)
++MATRIX_SUITE_RE = re.compile(r"^matrix-([a-z][a-z0-9-]{0,23})$")
++MATRIX_SRC_RE = re.compile(r"^(?!.*(?:^|/)\.\.?(?:/|$))(?!.*//)[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}\.c$")
+ EVIDENCE_FILES = ("deploy-manifest.txt", "deploy-manifest.sha256", "env.txt", "commands.txt", "result.txt",
+                   "dumps.txt", "serial.log", "serial-raw.sha256", "image-check.txt")
+ MANIFEST_BIN_RE = re.compile(r"^([0-9a-f]{64})  stage/bin/(\S+)$")
+@@ -273,6 +277,10 @@ def expected_for(folder):
+         mutant = t.group(1)
+         return {"suite": suite, "profile": "tests", "mutant": mutant or "none",
+                 "make": "make target-test" + (" MUTANT=%s" % mutant if mutant else "")}
++    x = MATRIX_SUITE_RE.match(suite)
++    if x:   # T-04b (R135, the controller matrix): the make line names the source, so run_problems completes it
++        return {"suite": suite, "profile": "matrix", "mutant": "none", "matrix_name": x.group(1),
++                "make": "make matrix CTRL=<the manifest's matrix_ctl_src> NAME=%s" % x.group(1)}
+     if suite in SUITE_PROFILE:
+         return {"suite": suite, "profile": SUITE_PROFILE[suite], "mutant": "none", "make": "make " + suite}
+     return None
+@@ -303,6 +311,11 @@ def run_problems(run_dir, locks_dir=DEFAULT_LOCKS):
+     p = ["%s missing or empty" % f for f, t in files.items() if not t]
+     man_text, env_text = files["deploy-manifest.txt"] or "", files["env.txt"] or ""
+     man, env = kv(man_text), kv(env_text)
++    if exp["profile"] == "matrix":   # T-04b (R135): the make line is `make matrix CTRL=<source> NAME=<the folder's>`
++        src = man.get("matrix_ctl_src", "")
++        if not MATRIX_SRC_RE.match(src):
++            p.append("deploy-manifest.txt matrix_ctl_src=%r is not a repository path of one .c file (T-04b)" % src[:80])
++        exp = dict(exp, make="make matrix CTRL=%s NAME=%s" % (src, exp["matrix_name"]))
+     result, dumps = kv(files["result.txt"]), kv(files["dumps.txt"])
+     locks = read_locks(locks_dir)
+ 
+diff --git a/host/qemu-run.sh b/host/qemu-run.sh
+index 62ca3f7..36c114e 100755
+--- a/host/qemu-run.sh
++++ b/host/qemu-run.sh
+@@ -19,7 +19,8 @@
+ #   - R20: the manifest's mutant id must fit the suite (sim-mN and lab-mN need mN; every other suite needs none).
+ #   - T-02: the suite must be one of boot-test, features, sim, sim-m1 .. sim-m15, trace, secpol (headless) or qemu
+ #     (interactive only); anything else is refused (target-test was retired with sim_motor, R32 Q7). T-03a adds
+-#     lab, lab-m1 and lab-m16 .. lab-m21 (profile lab).
++#     lab, lab-m1 and lab-m16 .. lab-m21 (profile lab). T-04b (R135) adds matrix-<NAME> (profile matrix): NAME is
++#     [a-z][a-z0-9-]{0,23} and must be the manifest's matrix_ctl_name (from the build stamp, as R20's mutant id).
+ #   - R22: the committed serial.log has each od dump replaced by one summary line; the raw log stays in build/
+ #     and its SHA-256 is recorded. A missing, truncated or mismatched dump makes the run INCONCLUSIVE.
+ #   - R17: env.txt records the three SDP version records.
+@@ -192,9 +193,14 @@ case "$suite" in
+   lab|lab-*)     want=lab ;;
+   trace)         want=trace ;;
+   secpol)        want=secpol ;;
++  matrix-*)      [[ "$suite" =~ ^matrix-[a-z][a-z0-9-]{0,23}$ ]] || die "suite $suite: NAME must be [a-z][a-z0-9-]{0,23}"
++                 [ "$(grep -c '^matrix_ctl_name=' "$MANIFEST")" -eq 1 ] \
++                   && [ "$(sed -n 's/^matrix_ctl_name=//p' "$MANIFEST")" = "${suite#matrix-}" ] \
++                   || die "suite $suite needs the manifest's one matrix_ctl_name=${suite#matrix-} (T-04b)"
++                 want=matrix ;;
+   qemu)          [ "$mode" = interactive ] || die "suite qemu is for --mode interactive only"
+                  want=$profile ;;   # interactive `make qemu` boots whatever was deployed
+-  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m24 trace secpol; qemu interactive)" ;;
++  *)             die "unknown suite $suite (boot-test features sim sim-m1..sim-m15 lab lab-m1 lab-m16..lab-m24 trace secpol matrix-<NAME>; qemu interactive)" ;;
+ esac
+ [ "$mode" = headless ] || [ "$suite" = qemu ] || die "--mode interactive is only for suite qemu"
+ [ "$profile" = "$want" ] || die "suite $suite needs an image built with PROFILE=$want, found '$profile'"
+diff --git a/target/image/autorun.sh b/target/image/autorun.sh
+index 17d6021..f0a779a 100755
+--- a/target/image/autorun.sh
++++ b/target/image/autorun.sh
+@@ -13,6 +13,8 @@
+ #    copy of locks/ktrace; each kernel trace it left (/dev/shmem/crashlab.<row>.kev, only a complete one) is then
+ #    printed as an od dump between "=== CRASHLAB KDUMP BEGIN <row> <bytes>" and "=== CRASHLAB KDUMP END <row>". The
+ #    host turns each into one summary line and a file, and checks it against lab_test's own hash (R22 style).
++#    T-04b (R135): the matrix profile does the same for `lab_test ... --matrix <name>` (rows M1-M5, one controller
++#    under test, named by the staged matrix-ctl file; the trace rows from locks/ktrace-matrix).
+ # 4. "=== CRASHLAB DONE rc=N", then `shutdown` (default: reboot), which QEMU's -no-reboot turns into QEMU exiting.
+ # Profile "none" stops after step 2 and leaves the console up for interactive use (no DONE marker, no shutdown).
+ 
+@@ -151,6 +153,38 @@ case "$PROFILE" in
+             echo "=== CRASHLAB END secpol_generated_errors rc=$?"
+         fi
+         ;;
++    matrix)
++        # T-04b (R135): the controller matrix. One controller under test, /data/crashlab/bin/<name> (the staged
++        # matrix-ctl file names it), through lab_test's rows M1-M5 under the enforcing lab policy, as the lab case runs
++        # its rows. The image holds only simd, runner, lab_test and that controller. An open-mode (policy-generation)
++        # image is refused: LAB_POLICY_GEN makes lab_test print no TEST line, so the run is never evidence.
++        echo "=== CRASHLAB BEGIN sshd_disable"
++        pids="$(slay -p sshd 2>/dev/null | tr '\n' ' ')"
++        echo "sshd pids: ${pids:-none}"
++        echo "=== CRASHLAB END sshd_disable rc=0"
++        if [ -e /dev/secpolgenerate/policy ]; then
++            export LAB_POLICY_GEN=1
++        fi
++        ctl=$(cat "$D/matrix-ctl" 2>/dev/null)
++        echo "=== CRASHLAB BEGIN lab_test"
++        "$D/bin/lab_test" "$D/bin" "$D/fixtures" "$D/out" "$D/ktrace-rows" --matrix "$ctl"
++        rc=$?
++        echo "=== CRASHLAB END lab_test rc=$rc"
++        for f in "$D"/out/*.trace; do
++            [ -f "$f" ] && cat "$f"
++        done
++        # T-05: the kernel traces of the rows named in ktrace-rows (M5, R135 Q8), dumped like the binaries above
++        for f in /dev/shmem/crashlab.*.kev; do
++            [ -f "$f" ] || continue
++            n=${f##*/crashlab.}
++            n=${n%.kev}
++            sz=$(wc -c < "$f")
++            sz=$((sz))
++            echo "=== CRASHLAB KDUMP BEGIN $n $sz"
++            od -An -tx1 -v "$f"
++            echo "=== CRASHLAB KDUMP END $n"
++        done
++        ;;
+     *)
+         echo "autorun: profile '$PROFILE' has no programs yet"
+         rc=2
