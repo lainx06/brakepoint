@@ -5,6 +5,7 @@ on the fix, from a fresh clone (the C harnesses are compiled fresh inside it, so
     python3 -I docs/evidence/T-03c/redgreen.py m1 FIX            # milestone 1 (R113, R116-R123, R126)
     python3 -I docs/evidence/T-03c/redgreen.py m2 FIX            # milestone 2 (R114, R115, R125 Q3, R128 #1-#6)
     python3 -I docs/evidence/T-03c/redgreen.py r131 FIX          # R131 #1 (CLIENT access=none) and #2 (docs)
+    python3 -I docs/evidence/T-03c/redgreen.py r132 FIX          # R132 #4 (the card from locks/card; the v3 paragraph)
     python3 -I docs/evidence/T-03c/redgreen.py m1 FIX --survey   # print what fails on the old code, check nothing
 
 A fresh clone of FIX, run with the GIT_* variables removed (R43). Green: every test of the milestone's modules passes
@@ -199,7 +200,25 @@ R131 = {
         'test_t03c_docs.R131NoAccessAndTheUserProbe.test_the_user_probe_is_stated_uninformative': ('R131 #2', "'uninformative' not found in '# Controller isolation and containment T"),
     },
 }
-MILESTONES = {"m1": M1, "m2": M2, "r131": R131}
+R132 = {
+    "old_code": "0270f31",   # R132's docs-first commit: the checker as checker-v2 wrote the card (the constant T-03b)
+    "code": ("checker/check.py", "checker/report.py"),
+    "old_docs": "eb1de6c",   # the commit before R132's docs-first commit 0270f31
+    "docs": ("docs/checker-rules.md",),
+    "created": (),
+    "modules": ("test_t03c_docs", "test_checker_baseline_gate", "test_checker_independence", "test_checker_report"),
+    # test id -> (ruling, a text its red failure must show), from the survey of f35a3bc (every failing test listed)
+    "red": {
+        'test_checker_baseline_gate.RealTree.test_r132_a_missing_or_malformed_card_lock_refuses': ('R132 #4', '"card": "T-03b"'),
+        'test_checker_baseline_gate.RealTree.test_r132_the_card_is_the_trees_locks_card': ('R132 #4', "'T-03b' != 'T-99z'"),
+        'test_checker_baseline_gate.RealTree.test_the_proposed_baseline': ('R132 #4', "(1, 'T-03b', 'runs/lab-20261114T000000Z'"),
+        'test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs': ('R132 #4', "/locks/card' not found in"),
+        'test_t03c_docs.R132TheCheckerV3Paragraph.test_the_card_from_locks': ('R132 #4', "`check.py baseline` writes the record's `card` from `locks/card`"),
+        'test_t03c_docs.R132TheCheckerV3Paragraph.test_the_client_form': ('R132 #4', "the row gate knows both DENIED forms and the CLIENT line's form"),
+        'test_t03c_docs.R132TheCheckerV3Paragraph.test_the_rulings_and_what_changed': ('R132 #4', 'checker-v3 (T-03c, rulings R117, R118, R125 Q5, R115 with R125 Q3, R131 #1 and R132 #4)'),
+    },
+}
+MILESTONES = {"m1": M1, "m2": M2, "r131": R131, "r132": R132}
 
 bad = 0
 

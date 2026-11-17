@@ -1,0 +1,24 @@
+$ python3 -I docs/evidence/T-03c/redgreen.py r132 f35a3bc   (GIT_* removed by the script; the script as committed with this file; exit 0)
+0270f31 = 0270f31945f9b092733a77f9181243a07fe2195e
+eb1de6c = eb1de6ccf80b8da8542325ffc46783195f181d97
+f35a3bc = f35a3bc336ec8ca2d54cbf09e2e960348a35e812
+CHECK PASS fresh clone made
+CHECK PASS the clone is at f35a3bc
+CHECK PASS checker/check.py differs between 0270f31 and f35a3bc
+CHECK PASS checker/report.py differs between 0270f31 and f35a3bc
+CHECK PASS docs/checker-rules.md differs between eb1de6c and f35a3bc
+green: 125 tests run, 125 ok
+CHECK PASS green: every test of test_t03c_docs, test_checker_baseline_gate, test_checker_independence, test_checker_report passes on f35a3bc
+CHECK PASS green: every red test named here exists and ran (7)
+CHECK PASS red: 2 file(s) taken from 0270f31
+CHECK PASS red: 1 file(s) taken from eb1de6c
+red: 125 tests run, 7 failed or errored
+CHECK PASS red: exactly the 7 named tests fail, no other (extra: []; missing: [])
+CHECK PASS red, R132 #4, RealTree.test_r132_a_missing_or_malformed_card_lock_refuses: FAIL for its reason ('"card": "T-03b"')
+CHECK PASS red, R132 #4, RealTree.test_r132_the_card_is_the_trees_locks_card: FAIL for its reason ("'T-03b' != 'T-99z'")
+CHECK PASS red, R132 #4, RealTree.test_the_proposed_baseline: FAIL for its reason ("(1, 'T-03b', 'runs/lab-20261114T000000Z'")
+CHECK PASS red, R132 #4, FilesRead.test_baseline_opens_only_its_inputs: FAIL for its reason ("/locks/card' not found in")
+CHECK PASS red, R132 #4, R132TheCheckerV3Paragraph.test_the_card_from_locks: FAIL for its reason ("`check.py baseline` writes the record's `card` from `locks/card`")
+CHECK PASS red, R132 #4, R132TheCheckerV3Paragraph.test_the_client_form: FAIL for its reason ("the row gate knows both DENIED forms and the CLIENT line's form")
+CHECK PASS red, R132 #4, R132TheCheckerV3Paragraph.test_the_rulings_and_what_changed: FAIL for its reason ('checker-v3 (T-03c, rulings R117, R118, R125 Q5, R115 with R125 Q3, R131 #1 and R132 #4)')
+T-03c r132 red/green: every CHECK passed
