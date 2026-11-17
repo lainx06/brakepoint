@@ -1,0 +1,87 @@
+$ docs/evidence/T-03c/gate-trial.sh dc2e7e4   (from the repository root, GIT_* removed by the script; exit 0)
+COMMIT dc2e7e4d17d1c3091792f65b1d234bbed3af2429
+CHECK PASS input docs/evidence/T-03c/proposed-baseline.json exists and is not empty (18620 bytes)
+CHECK PASS input docs/evidence/T-03c/owner-baseline.md exists and is not empty (5042 bytes)
+CHECK PASS input tests/baseline/verdicts.json exists and is not empty (18518 bytes)
+CHECK PASS the proposal is 18620 bytes, as owner-baseline.md says
+CHECK PASS the proposal's SHA-256 is the one owner-baseline.md states
+CHECK PASS the clone's tree is clean
+== before step 2: the gate of the owner's T-03b baseline 4552fdc, at COMMIT
+GATE FAIL: guarded file checker/evidence_in.py changed or is gone in HEAD's snapshot (baseline 8f4b2e945ecc, now ca244893da8a)
+GATE FAIL: guarded file checker/rules.py changed or is gone in HEAD's snapshot (baseline 8465cd760d61, now dbdc4784b161)
+GATE FAIL: guarded file docs/checker-rules.md changed or is gone in HEAD's snapshot (baseline 85b0d0dc13fc, now ce1d0862f896)
+GATE FAIL: guarded file host/a6_check.py changed or is gone in HEAD's snapshot (baseline 742422667d3f, now 662167bbd1bc)
+GATE FAIL: guarded file host/baseline_gate.py changed or is gone in HEAD's snapshot (baseline 28003d30a422, now a165110aafe3)
+GATE FAIL: guarded file host/evidence.py changed or is gone in HEAD's snapshot (baseline 2ddb22cb4e34, now 391486c7d6eb)
+GATE FAIL: guarded file checker/evidence_in.py changed or is gone in the working copy (baseline 8f4b2e945ecc, now ca244893da8a)
+GATE FAIL: guarded file checker/rules.py changed or is gone in the working copy (baseline 8465cd760d61, now dbdc4784b161)
+GATE FAIL: guarded file docs/checker-rules.md changed or is gone in the working copy (baseline 85b0d0dc13fc, now ce1d0862f896)
+GATE FAIL: guarded file host/a6_check.py changed or is gone in the working copy (baseline 742422667d3f, now 662167bbd1bc)
+GATE FAIL: guarded file host/baseline_gate.py changed or is gone in the working copy (baseline 28003d30a422, now a165110aafe3)
+GATE FAIL: guarded file host/evidence.py changed or is gone in the working copy (baseline 2ddb22cb4e34, now 391486c7d6eb)
+baseline gate: FAIL (12 finding(s); the owner regenerates the baseline after review)
+exit=1
+CHECK PASS the T-03b baseline's gate does not pass at COMMIT (exit 1)
+== owner-baseline.md, code blocks 1-3, run as written
+CHECK PASS owner-baseline.md has 4 code blocks (steps 1-4; step 4, the tag, is not run)
+-- the commands run:
+python3 -I checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z \
+    --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 \
+    --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py \
+    --guard target/include/lab_judge.h \
+    | diff - docs/evidence/T-03c/proposed-baseline.json && echo SAME
+cp docs/evidence/T-03c/proposed-baseline.json tests/baseline/verdicts.json
+git add tests/baseline/verdicts.json
+git commit -m "owner: T-03c checker-v3 verdict baseline (R128, R129, R131)"
+B=$(git rev-parse HEAD); echo "$B"
+D=$(mktemp -d) && git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"
+python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B" \
+    --previous 52c59b5:tests/baseline/verdicts.json \
+    --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json \
+    --previous 4552fdc:tests/baseline/verdicts.json; echo "exit=$?"
+rm -rf -- "${D:?}"
+-- their output:
+SAME
+[detached HEAD 222efa5] owner: T-03c checker-v3 verdict baseline (R128, R129, R131)
+ 1 file changed, 29 insertions(+), 28 deletions(-)
+<scratch baseline>
+baseline gate: the baseline of commit <scratch baseline>
+baseline gate: HEAD <scratch baseline>, run in a snapshot
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now ca244893da8a)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (e2f7450dce5f, now ce1d0862f896)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (e5a8f32ed817, now 662167bbd1bc)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (128469c21188, now a165110aafe3)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 391486c7d6eb)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 16e86c1d44c0)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now ca244893da8a)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now 8a44c68e1c63)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now 391486c7d6eb)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (8f4b2e945ecc, now ca244893da8a)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (8465cd760d61, now dbdc4784b161)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (85b0d0dc13fc, now ce1d0862f896)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (742422667d3f, now 662167bbd1bc)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (28003d30a422, now a165110aafe3)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (2ddb22cb4e34, now 391486c7d6eb)
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+(the steps' shell exited 0)
+CHECK PASS step 1 prints SAME
+CHECK PASS step 2: the clone's tests/baseline/verdicts.json is the proposal
+CHECK PASS step 2's commit is the clone's HEAD
+CHECK PASS step 3: the gate exits 0
+CHECK PASS step 3 prints: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+CHECK PASS step 3 prints: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+CHECK PASS step 3 prints: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+CHECK PASS step 3's last verdict line is the gate's PASS
+CHECK PASS step 3: no GATE FAIL line (no finding, the run folders of the three records among them, R122)
+T-03c owner-baseline rehearsal: every CHECK passed
