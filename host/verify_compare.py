@@ -41,7 +41,9 @@ def cells(d):
 
 
 def word(c):
-    return c[1] if c[0] else "does not apply"
+    """The checker's own rule (checker/report.py cell()): "does not apply" exactly when the verdict is None; a cell it
+    could not judge is (None, "INCONCLUSIVE") and stays INCONCLUSIVE (plan.md 12.4)."""
+    return "does not apply" if c[1] is None else c[1]
 
 
 def tag_blob_sha(tag, path):

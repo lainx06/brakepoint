@@ -996,3 +996,15 @@ byte for byte; A3; A4), and the mutation pass runs again, into new records; the 
 - **The tests** run verify.sh with a cleared environment (`PATH=/usr/bin:/bin`, a test HOME and TMPDIR); the test
   TMPDIR must be empty after every run. They use T-05's two-row run; the eight runs are the clean-clone record's.
 - **`--runs FILE`** is read from where it was named; the run list's own lines are repository paths.
+
+### 12.4 Found while making the red-case record: an INCONCLUSIVE cell shown as "does not apply"
+- **What.** When the checker cannot judge a rule (its run gate fails, for example), the cell is
+  `applies: null, verdict: INCONCLUSIVE`. `host/run_report.py` (since milestone 2) and `host/verify_compare.py` took a
+  falsy `applies` for "does not apply". So such a cell was printed and counted as "does not apply". In a report, a row
+  whose only judged rule was INCONCLUSIVE would have been counted among the PASS rows of the opening lines.
+- **Where it showed.** `verify-red-case.sh`'s changed copy: a6 fails, so checker-v6 makes every cell INCONCLUSIVE.
+  The first output counted "INCONCLUSIVE 0 (does not apply 10)". verify.sh still printed DIFFERENT and exited 1. None
+  of the eight committed reports has such a cell, and remaking them gives the same bytes.
+- **The fix.** The checker's own rule (`checker/report.py` `cell()`): "does not apply" exactly when the verdict is
+  None. Tests: `tests/host/test_t04c_inconclusive_cells.py`, red on `fb2959a`, green on the fix, both from clean
+  clones (`redgreen_cells.py` into `redgreen-cells.txt`).

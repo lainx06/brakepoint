@@ -159,7 +159,9 @@ def comparison(run_dir, run_id, card, tag, tag_commit):
 
 
 def cell_word(cell):
-    return cell[1] if cell[0] else "does not apply"
+    """The checker's own rule (checker/report.py cell()): "does not apply" exactly when the verdict is None; a cell it
+    could not judge is (None, "INCONCLUSIVE") and stays INCONCLUSIVE (plan.md 12.4)."""
+    return "does not apply" if cell[1] is None else cell[1]
 
 
 def row_match(comp, row, cells, ident, is_matrix):
@@ -189,9 +191,9 @@ def row_match(comp, row, cells, ident, is_matrix):
     else:
         text = "Matches the owner-approved baseline: no owner-approved baseline covers this run. Matches the earlier " \
                "committed record: " + said
-    fails = [k for k in RULES if k in want and want[k] == (True, "FAIL")]
-    incs = [k for k in RULES if k in want and want[k] == (True, "INCONCLUSIVE")]
-    mine = [k for k in RULES if cells.get(k) == (True, "FAIL")]
+    fails = [k for k in RULES if k in want and cell_word(want[k]) == "FAIL"]
+    incs = [k for k in RULES if k in want and cell_word(want[k]) == "INCONCLUSIVE"]
+    mine = [k for k in RULES if k in cells and cell_word(cells[k]) == "FAIL"]
     if fails == ["K4"]:
         exp = "K4 FAIL, no progress"
     elif fails:
@@ -449,8 +451,8 @@ def build(args):
                                  "words": fault_words(ident["fault"], ident["at_tick"])},
                        "short": short_situation(sc, ident["fault"], ident["at_tick"])})
         names = rule_names(md)
-        rv = [{"rule": r["rule"], "name": names.get(r["rule"], ""), "verdict": r["verdict"] if r["applies"] else
-               "does not apply", "sentence": r["sentence"]} for r in rj["rules"]]
+        rv = [{"rule": r["rule"], "name": names.get(r["rule"], ""), "verdict": cell_word((r["applies"], r["verdict"])),
+               "sentence": r["sentence"]} for r in rj["rules"]]
         cells = {r["rule"]: (r["applies"], r["verdict"]) for r in rj["rules"]}
         verdicts.append({"row": row, "rules": rv, "run_scope": run_scope_sentence(md),
                          "checker_report": "%s/%s.md" % (vdir, row),
