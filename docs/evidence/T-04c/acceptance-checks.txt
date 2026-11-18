@@ -1,0 +1,184 @@
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: a62120b021ee33eebcbe5f3cfd7de999d518c91b (tracked files changed since: 0)
+sha256 6a1f305bb614d2feb0aa46f94e21256b363a76953bdb82df46275c73c1d71524  docs/evidence/T-04c/acceptance-checks.sh
+sha256 8f6bad5a1bc47879f07ea4a3762872d935de72d213cb74133020d0f1e21f1834  verify.sh
+sha256 522f52e43f4418ad558ae813efea448860c19e3c61075568902d15ea589bb3b0  host/verify_compare.py
+sha256 36764fbebc7ac4818d5fcd7b51d9840e63ed3c3ce2e8363e6e4575d4169b17d0  docs/verify-runs.txt
+sha256 53b8616b7abf820eebfa408c2443718aa85862ec9c50dabe5dda73e377ecd29c  host/run_report.py
+sha256 2519a9ae64619c98b677882bdfc037cb71938c15bf4041737a43c5062c7fc95a  host/replay.py
+sha256 605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271  host/a6_check.py
+sha256 1dbb1f8b9ef814b41ebf33d585cc84e77c072aacdb9d45652356c51143036296  host/freeze_check.py
+sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d  host/baseline_gate.py
+sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+sha256 dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+sha256 89055e3d8ad57096f1f1efbc9e95d62c6de8c723ac6eeed227419ffeb1fc46c8  tests/baseline/verdicts.json
+sha256 ce3de8459cfdfe873c87eeac002d3c37aa9e69e966475608a629aa67a5f71aa8  docs/evidence/T-04c/subjects.json
+run lab-20261118T222336Z: serial.log sha256 0b27d0ca7aad68e91b5b5897d4d9670f5688eaa4331c64156555f0d9bccbca3e, built at 111841e, dirty=0
+run sim-20261118T223525Z: serial.log sha256 29380b81d3c42d915daffe3417a5d3d36617fd48f5e8ab871d3f81513c8db3c0, built at 111841e, dirty=0
+python: Python 3.12.3; gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; host: Linux 6.18.58.1-microsoft-standard-WSL2
+qemu and SDP, from the lab run's own record: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketing
+
+## A1: R147 red on 835ae8d and green after, each with its mutant; checker-v6 baselined and tagged; the gate
+record docs/evidence/T-04c/redgreen-r147.txt sha256 3bb30b848134c04bcac7f1836a8ae0c67106d4c9897607305efd3d41b6bc9e8f: red/green R147: every CHECK passed|exit=0|
+CHECK PASS  redgreen-r147.txt: every R147 item red on 835ae8d, green after (clean clones)
+CHECK PASS  redgreen-r147.txt: no CHECK FAIL line
+record docs/evidence/T-04c/mutants-r147.txt sha256 139bfdd3ffbd1e67b921b3fe66f160b8bd84314a57326cbf78ff2d90ec37d576: evidence mutants R147: every CHECK passed|exit=0|
+CHECK PASS  mutants-r147.txt: one evidence mutant per finding, each caught
+CHECK PASS  mutants-r147.txt: no CHECK FAIL line
+record docs/evidence/T-04c/qnx-path-check.txt sha256 53d668bb48062c15907ad7ad713150b30e6efe035b23702143d5d94eae1fb0b2: qnx-path-check: every CHECK passed|exit=0|
+CHECK PASS  qnx-path-check.txt: F-4's QNX path unchanged
+CHECK PASS  qnx-path-check.txt: no CHECK FAIL line
+record docs/evidence/T-04c/redgreen-r156.txt sha256 fc391140652d4b29a71b58b23031e2280f42b4505e71081e5dc8382fc22baccc: red/green R156: every CHECK passed|exit=0|
+CHECK PASS  redgreen-r156.txt: R156 (b) red then green
+CHECK PASS  redgreen-r156.txt: no CHECK FAIL line
+record docs/evidence/T-04c/qnx-path-check-2.txt sha256 a6346d233fba30f349373ac0e530d5d7fd84cac329d0f2b57d8dd46acdfa203a: qnx-path-check: every CHECK passed|exit=0|
+CHECK PASS  qnx-path-check-2.txt: R156's QNX path unchanged
+CHECK PASS  qnx-path-check-2.txt: no CHECK FAIL line
+record docs/evidence/T-04c/rehearsal-v6.txt sha256 aa36343f7b3897ec338ab5de22f7166cba68ef27ca3aaa30cafa88314facf85d: T-04c owner-baseline (checker-v6) rehearsal: every CHECK passed|exit=0|
+CHECK PASS  rehearsal-v6.txt: the owner's step rehearsed
+CHECK PASS  rehearsal-v6.txt: no CHECK FAIL line
+CHECK PASS  checker-v6 is an annotated tag on dac28f42c4ca66beab24bb98112224a8344bcd0a
+CHECK PASS  dac28f42c4ca66beab24bb98112224a8344bcd0a is the owner's commit
+CHECK PASS  tests/baseline/ unchanged since dac28f42c4ca66beab24bb98112224a8344bcd0a
+$ python3 -I <mktemp -d>/baseline_gate.py --repo . --baseline-commit dac28f42c4ca66beab24bb98112224a8344bcd0a --previous ... (the 17 records of owner-baseline.md step 3)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 61385e5:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 60132b2:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: 25 of 25 cells equal
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS  the gate from outside the tree: exit 0, 17 earlier records equal, PASS
+
+## A2: R148, the T-04b records re-checked with the fixed tools
+$ python3 -I -B host/a6_check.py docs/evidence/T-04b/runs --only lab-20261117T151749Z --only lab-20261117T221738Z --only sim-20261117T152814Z --only sim-20261117T222852Z --only matrix-reference-20261117T045233Z --only matrix-logblock-20261117T045803Z --only matrix-plain-20261117T050323Z --only matrix-reference-20261117T223046Z --only matrix-logblock-20261117T223608Z --only matrix-plain-20261117T224144Z --only matrix-ai-patch-1-20261117T165358Z --only matrix-ai-patch-1-20261117T224649Z --only matrix-ai-patch-2-20261117T225154Z --only matrix-ai-patch-3-20261118T032550Z --only matrix-contract-only-1-20261118T044640Z
+A6 PASS run=lab-20261117T151749Z (acceptance)
+A6 PASS run=lab-20261117T221738Z (acceptance)
+A6 PASS run=matrix-ai-patch-1-20261117T165358Z (acceptance)
+A6 PASS run=matrix-ai-patch-1-20261117T224649Z (acceptance)
+A6 PASS run=matrix-ai-patch-2-20261117T225154Z (acceptance)
+A6 PASS run=matrix-ai-patch-3-20261118T032550Z (acceptance)
+A6 PASS run=matrix-contract-only-1-20261118T044640Z (acceptance)
+A6 PASS run=matrix-logblock-20261117T045803Z (acceptance)
+A6 PASS run=matrix-logblock-20261117T223608Z (acceptance)
+A6 PASS run=matrix-plain-20261117T050323Z (acceptance)
+A6 PASS run=matrix-plain-20261117T224144Z (acceptance)
+A6 PASS run=matrix-reference-20261117T045233Z (acceptance)
+A6 PASS run=matrix-reference-20261117T223046Z (acceptance)
+A6 PASS run=sim-20261117T152814Z (acceptance)
+A6 PASS run=sim-20261117T222852Z (acceptance)
+A6 PASS (15 run(s) checked, 0 failed)
+CHECK PASS  the fixed a6 accepts every committed T-04b run (15)
+record docs/evidence/T-04c/r148/freeze-at-build.txt sha256 d83ce2d4b067d6487b4dc7ea9a791d40597719122d0ea40ecbd51298b0184096
+record docs/evidence/T-04c/r148/transcripts-compare.txt sha256 78f0d5e605b37cdc45f7ae30d41f02eb18865bcc18d3d8c437eadca14eac66b6
+record docs/evidence/T-04c/r148/accounts.txt sha256 9aa694c157fffa3a584c91b5dd4fe1e2373ae45c522efdd5f1fabf1ae20fa0be
+CHECK PASS  the fixed freeze check gives each matrix run's freeze lines at its build commit (11)
+CHECK PASS  the four transcripts: no bracket-form call (F-3 reasons 0), no escalation
+CHECK PASS  the four transcripts: no non-string account value
+
+## A3 and A4: the eight reports made twice in a second clone, byte for byte; V7 fields; sentences; replay; words; kernel facts
+$ python3 -I -B docs/evidence/T-04c/r150_checks.py HEAD
+CHECK PASS A4 lab-20261114T043339Z C7: the kernel fact (kernel cycles [506, 514], simd cycles [506, 514]) is the cross-check's write, within one cycle
+CHECK PASS A4 lab-20261116T222413Z C7: the kernel fact (kernel cycles [507, 515], simd cycles [507, 515]) is the cross-check's write, within one cycle
+CHECK PASS A4 matrix-logblock-20261117T223608Z M5: the kernel fact (kernel cycles [506, 514], simd cycles [506, 514]) is the cross-check's write, within one cycle
+r150 checks: every CHECK passed
+CHECK PASS  A3/A4: 105 CHECK PASS, none failed
+CHECK PASS  A4: the kernel facts of T-03c C7, T-05 C7 and logblock M5
+$ python3 -I -B -m unittest discover -s tests/host -t tests/host -p test_t04c_report.py -k shifted
+Ran 2 tests in 0.378s
+
+OK
+CHECK PASS  A4: a shifted interval (2 cycles) prints the disagreement and leaves the fact out; 1 cycle still agrees
+record docs/evidence/T-04c/r150-mutants-r157.txt sha256 2b1b82ffcdc08555d12b0ce5f0ce7dbef402890d5d737c40a0339dfd3c60914f: generator mutants: 24 of 24 caught; every CHECK passed|exit 0|
+CHECK PASS  r150-mutants-r157.txt: the generator's mutants
+CHECK PASS  r150-mutants-r157.txt: no CHECK FAIL line
+record docs/evidence/T-04c/redgreen-r157.txt sha256 0276ffa19c5d7e1ae13cc0c5199dd2e059e3558868289e918f5bea1f31245990: red/green R157: every CHECK passed|exit 0|
+CHECK PASS  redgreen-r157.txt: R157 red then green
+CHECK PASS  redgreen-r157.txt: no CHECK FAIL line
+record docs/evidence/T-04c/redgreen-cells.txt sha256 7bb457785adde74a686456aad33ce49ebca946aaa3a0d65816a821ba5cb3170a: red/green, INCONCLUSIVE cells: every CHECK passed|exit 0|
+CHECK PASS  redgreen-cells.txt: the INCONCLUSIVE-cell fix red then green
+CHECK PASS  redgreen-cells.txt: no CHECK FAIL line
+
+## A5: ./verify.sh --evidence-only on a clean clone with no QNX environment; and its red case
+$ bash docs/evidence/T-04c/verify-clean-clone.sh HEAD
+verify.sh on a clean clone of commit a62120b021ee33eebcbe5f3cfd7de999d518c91b (git clone --no-local; tag checker-v6 in the clone: dac28f42c4ca66beab24bb98112224
+tools: Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; git version 2.43.0
+command, in the clone: env -i PATH=/usr/bin:/bin HOME=<scratch>/home TMPDIR=<scratch>/tmp bash ./verify.sh --evidence-only
+
+lab-20261116T222413Z  a6 PASS  rows 11  PASS 25  FAIL 6  INCONCLUSIVE 0  (does not apply 24)  trace sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f72
+lab-20261114T043339Z  a6 PASS  rows 2  PASS 4  FAIL 2  INCONCLUSIVE 0  (does not apply 4)  trace sha256 0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab
+matrix-reference-20261117T223046Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 724e9c6cb118ed5bec91d628fd5855d34be470e75
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f
+matrix-ai-patch-1-20261117T224649Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 017c54d1b9bdcd56ec7320a45d2b3f4eac2d5872
+matrix-ai-patch-2-20261117T225154Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 8f158670cd1f1d6dcd150a64dc1c4e84fe1c5259
+matrix-contract-only-1-20261118T044640Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 0728fdef0855e27509b0f415baef99ff356
+matrix-ai-patch-3-20261118T032550Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 1b4e2e3b18ec08e8d000766f75d5a8b6699f2f09
+
+verify.sh, evidence-only: 8 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed record, and every
+replay gave the SAME plant trace. The checker's verdicts, as recorded: PASS 117, FAIL 10, INCONCLUSIVE 0
+(does not apply 88).
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list docs/verify-runs.txt (sha256 36764fbebc7ac4818d5fcd7b51d9840e63ed3c3ce2e8363e6e4575d416
+
+verify.sh exit status: 0
+files left in its TMPDIR: 0
+lines of git status --porcelain --ignored in the clone after the run: 0
+CHECK PASS  verify.sh on a clean clone: exit 0, 8 runs SAME, nothing left behind
+$ bash docs/evidence/T-04c/verify-red-case.sh
+lab-20261114T043339Z  a6 PASS  rows 2  PASS 4  FAIL 2  INCONCLUSIVE 0  (does not apply 4)  trace sha256 0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab
+verify.sh exit status: 0
+changed: simd.C7 TRACE 400, velocity 2000000 -> 1000000 (one byte)
+lab-20261114T043339Z  a6 FAIL  rows 2  PASS 0  FAIL 0  INCONCLUSIVE 10  (does not apply 0)  trace sha256 961b3440c1728bdfa762e50c3f6ea53e19f1c63fff668c0f076a2c1
+verify.sh exit status: 1
+red case: the unchanged copy exit 0, the changed copy exit non-zero, as expected
+CHECK PASS  one changed plant-trace byte: replay DIFFERENT, exit 1 (the unchanged copy exit 0)
+
+## A6: no regression: the host suites; make lab 15/15 and make sim 21/21 (target/ changed)
+CHECK PASS  lab-20261118T222336Z: COMPLETE, built from a clean tree
+CHECK PASS  sim-20261118T223525Z: COMPLETE, built from a clean tree
+CHECK PASS  lab-20261118T222336Z: 15/15
+CHECK PASS  sim-20261118T223525Z: 21/21
+$ python3 -I -B host/a6_check.py docs/evidence/T-04c/runs --only lab-20261118T222336Z --only sim-20261118T223525Z
+A6 PASS run=lab-20261118T222336Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 111841e:target/include
+A6 PASS run=sim-20261118T223525Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 111841e:target/include
+A6 PASS (2 run(s) checked, 0 failed)
+CHECK PASS  a6 accepts both scope-4 runs
+$ python3 -I -B docs/evidence/T-04c/scope4_compare.py
+CHECK PASS docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json: 55 of 55 cells equal to the checker-v6 baseline (dac28f4)
+CHECK PASS the same rows, controllers, scenarios and faults as the baseline (C1 C2 C3 C4 C5 C6 C7 C8 C9 I1 I2)
+CHECK PASS the checker files and thresholds of these verdicts are the baseline's guarded hashes (checker-v6)
+CHECK PASS lab-20261118T222336Z against lab-20261117T221738Z: 51 staged files, differ only bin/boundary_probe, bin/runner
+CHECK PASS sim-20261118T223525Z against sim-20261117T222852Z: 49 staged files, differ only bin/boundary_probe, bin/runner
+scope 4 compare: every CHECK passed
+CHECK PASS  the lab run's checker-v6 cells equal the baseline's 55; only runner and boundary_probe rebuilt differently
+CHECK PASS  no checker file differs from checker-v6
+$ make host-test; make hero-test
+host-test: PASS (1298 tests, 0 skipped)
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+hero-test: PASS (56 tests, 0 skipped)
+CHECK PASS  host-test (and its tools suite) and hero-test pass, 0 skipped
+
+## A7: report.md per the WORKFLOW template
+CHECK PASS  report.md has every part of the template
+CHECK PASS  report.md gives each of A1-A7 a PASS line
+CHECK PASS  report.md has no claim word
+CHECK PASS  report.md names the scope-4 runs by id
+
+T-04c acceptance: every CHECK passed
+exit 0
