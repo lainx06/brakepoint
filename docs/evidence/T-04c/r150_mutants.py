@@ -66,10 +66,16 @@ def env():
 
 
 def run_tests(names):
-    p = subprocess.run([sys.executable, "-I", "-B", "-W", "ignore::ResourceWarning", "-m", "unittest"] + names,
-                       cwd=os.path.join(CLONE, "tests", "host"), capture_output=True, text=True, env=dict(
-                           env(), PYTHONPATH=os.path.join(CLONE, "tests", "host")), timeout=1800)
-    return p.returncode, p.stdout + p.stderr
+    """unittest discover in the clone's tests/host (python3 -I ignores PYTHONPATH and the working folder: run 1 of
+    this script passed it a PYTHONPATH, so nothing imported and every mutant looked caught); -k selects one test.
+    Returns (exit, output, tests run)."""
+    k = [] if names == ["test_t04c_report"] else ["-k", names[0].rsplit(".", 1)[1]]
+    host = os.path.join(CLONE, "tests", "host")
+    p = subprocess.run([sys.executable, "-I", "-B", "-W", "ignore::ResourceWarning", "-m", "unittest", "discover", "-s",
+                        host, "-t", host, "-p", "test_t04c_report.py"] + k, cwd=CLONE, capture_output=True, text=True,
+                       env=env(), timeout=1800)
+    m = __import__("re").search(r"(?m)^Ran (\d+) tests?", p.stdout + p.stderr)
+    return p.returncode, p.stdout + p.stderr, int(m.group(1)) if m else 0
 
 
 def main(argv):
@@ -86,8 +92,12 @@ def main(argv):
     gen = os.path.join(CLONE, GEN)
     with open(gen, encoding="utf-8") as f:
         orig = f.read()
-    rc, out = run_tests(["test_t04c_report"])
-    check(rc == 0, "the unmutated generator passes tests/host/test_t04c_report.py (%s)" % out.strip().splitlines()[-1])
+    rc, out, ran = run_tests(["test_t04c_report"])
+    check(rc == 0 and ran >= 20, "the unmutated generator passes tests/host/test_t04c_report.py (%d tests; %s)" % (
+        ran, out.strip().splitlines()[-1]))
+    for name, old, new, test in MUTANTS:   # each named test runs, and passes, on the unmutated generator
+        rc, out, ran = run_tests([test])
+        check(rc == 0 and ran == 1, "unmutated: %s runs (%d test) and passes" % (test.split(".", 1)[1], ran))
     for name, old, new, test in MUTANTS:
         n = orig.count(old)
         if n != 1:
@@ -95,9 +105,10 @@ def main(argv):
             continue
         with open(gen, "w", encoding="utf-8") as f:
             f.write(orig.replace(old, new))
-        rc, out = run_tests([test])
-        caught = rc != 0
-        check(caught, "mutant %r caught by %s" % (name, test.split(".", 1)[1]))
+        rc, out, ran = run_tests([test])
+        caught = rc != 0 and ran == 1 and ("FAILED (failures=" in out or "FAILED (errors=" in out) and \
+            "ImportError" not in out and "ModuleNotFoundError" not in out
+        check(caught, "mutant %r caught by %s (%d test ran)" % (name, test.split(".", 1)[1], ran))
     with open(gen, "w", encoding="utf-8") as f:
         f.write(orig)
     shutil.rmtree(CLONE)

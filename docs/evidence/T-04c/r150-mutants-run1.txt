@@ -1,0 +1,20 @@
+command: python3 -I -B docs/evidence/T-04c/r150_mutants.py 8adc314 (every GIT_* variable removed)
+script sha256 e84a0d09a0f8bfb36f0986ec226429c260530b963f745faee35bcffa47ed8f7f
+generator mutants at 8adc3140b9b58ba4d8291cf4de4a905dac00a5e6
+CHECK FAIL the unmutated generator passes tests/host/test_t04c_report.py (FAILED (errors=1))
+CHECK PASS mutant 'tolerance two cycles' caught by KernelFact.test_red_an_interval_shifted_by_two_cycles_is_a_disagreement_and_no_fact
+CHECK PASS mutant 'no cross-check gate' caught by KernelFact.test_red_a_cross_check_that_does_not_agree
+CHECK PASS mutant 'no REPLY-blocked check' caught by KernelFact.test_red_the_control_thread_not_reply_blocked_at_the_cycle
+CHECK PASS mutant 'a sentence rewritten' caught by Report.test_the_checkers_sentences_are_kept_byte_for_byte
+CHECK PASS mutant 'the tick note left out' caught by Report.test_the_first_lines_are_plain_words
+CHECK PASS mutant "the filtered text's hash not checked" caught by KernelFact.test_red_records_that_do_not_hang_together
+CHECK PASS mutant 'no refusal without the timeline' caught by KernelFact.test_red_a_traced_fail_row_without_its_timeline_refuses
+CHECK PASS mutant "the tag's blobs not compared" caught by Refusals.test_red_verdicts_whose_checker_files_are_not_the_tags
+CHECK PASS mutant 'an absolute path accepted' caught by Refusals.test_red_an_absolute_path
+CHECK PASS mutant 'no replay command in the page' caught by Report.test_one_replay_command_and_it_gives_same
+CHECK PASS mutant 'the no-trace text changed' caught by KernelFact.test_a_fail_row_with_no_kernel_trace
+CHECK PASS mutant 'a claim word in the fixed lines' caught by Report.test_no_claim_word_and_cycles_in_the_reports_own_words
+CHECK PASS mutant "tick in the report's own words" caught by Report.test_no_claim_word_and_cycles_in_the_reports_own_words
+CHECK PASS mutant "the V7 serial.log hash not the file's" caught by Report.test_the_v7_evidence_fields
+generator mutants: 13 of 14 caught; 1 CHECK(s) failed
+exit=1
