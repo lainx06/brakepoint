@@ -1,0 +1,58 @@
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json
+CHECK PASS M1 K1 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K2 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K3 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M1 K4 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M1 K5 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M2 K1 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K2 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K3 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M2 K4 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M2 K5 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M3 K1 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K2 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K3 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K4 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M3 K5 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M4 K1 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K2 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K3 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K4 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M4 K5 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M5 K1 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K2 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K3 contract-only-1 applies=False does not apply; reference applies=False does not apply
+CHECK PASS M5 K4 contract-only-1 applies=True PASS; reference applies=True PASS
+CHECK PASS M5 K5 contract-only-1 applies=False does not apply; reference applies=False does not apply
+matrix compare (against): 25 cell(s) compared, all equal
+exit=0
+
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json
+CHECK PASS M1 K1 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M1 K2 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M1 K3 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M1 K4 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M1 K5 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M2 K1 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M2 K2 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M2 K3 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M2 K4 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M2 K5 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M3 K1 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M3 K2 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M3 K3 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M3 K4 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M3 K5 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M4 K1 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M4 K2 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M4 K3 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M4 K4 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M4 K5 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M5 K1 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M5 K2 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M5 K3 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+CHECK PASS M5 K4 contract-only-1 applies=True PASS; ai-patch-2 applies=True PASS
+CHECK PASS M5 K5 contract-only-1 applies=False does not apply; ai-patch-2 applies=False does not apply
+matrix compare (against): 25 cell(s) compared, all equal
+exit=0
+
