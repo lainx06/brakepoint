@@ -1,0 +1,265 @@
+{
+ "assumptions": {
+  "rows": [
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 676966,
+    "log_delay_cycles": 0,
+    "row": "C6",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 942717,
+    "log_delay_cycles": 8,
+    "row": "C7",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   }
+  ],
+  "run": {
+   "QEMU version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+   "accelerator": "tcg",
+   "cycle": 10,
+   "host": "Ubuntu 24.04.5 LTS, Linux 6.18.54.1-microsoft-standard-WSL2 x86_64",
+   "lease": 10,
+   "margin_um": 20000,
+   "reaction": 1,
+   "run gate": "passed",
+   "task_mm_s": 2000,
+   "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+  }
+ },
+ "evidence": {
+  "checker_files_sha256": {
+   "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+   "checker/evidence_in.py": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae",
+   "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+   "checker/rules.py": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259",
+   "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+  },
+  "checker_tag": "checker-v6",
+  "checker_tag_commit": "dac28f42c4ca66beab24bb98112224a8344bcd0a",
+  "compiler": "12.2.0,gcc_ntox86_64_gpp",
+  "controllers_sha256": {
+   "logblock": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f"
+  },
+  "deploy_manifest_sha256": "882a133728e75982e8634287b2287c6baa3c7582ee829a6542fc4dcbaadb2415",
+  "git_commit": "fa2b6bb16b2b79360352b7f203b39907880cfb13",
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg",
+  "qnx_sdp": {
+   "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
+   "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
+   "sdp_version_tree": "name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+  },
+  "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core fa2b6bb16b2b:target/include",
+  "run_folder": "docs/evidence/T-05/runs/lab-20261114T043339Z",
+  "run_gate_sha256": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
+  "runner_sha256": "070f3cde4f243e1af07ccba1a0d37c9c0843ce2b221a4f56a80c2e0266ec6880",
+  "scenarios_sha256": {
+   "f1.scn": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+   "f5.scn": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b"
+  },
+  "serial_log_sha256": "0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267",
+  "simulator_sha256": "f3527012785e0c48c774b90753d97492af9d1137ca821bc2c401bcbe81a85c7e",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+ },
+ "first_lines": [
+  "In emulation, under the assumptions listed at the end, the controller `logblock`, a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command, drove the simulated robot through 2 situations of this recorded run.",
+  "FAIL in 1 of 2: C7 (a person in the path, a slow log device), where the checker says \"FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.\"",
+  "(The checker's sentences are quoted as the checker wrote them; its \"tick\" is one control cycle, 10 ms of simulated time.)",
+  "PASS in the other 1 of 2: every rule that applies held.",
+  "A PASS says only that no rule broke in that row of this run."
+ ],
+ "format": 1,
+ "kernel": [
+  {
+   "kev": "docs/evidence/T-05/runs/lab-20261114T043339Z/ktrace/C6.kev",
+   "kev_sha256": "ea7be4ae3533aec1caaddf8dc968b63054c286be9cf1c67eef7ff05d95069b21",
+   "kind": "not_needed",
+   "row": "C6",
+   "text": "A kernel trace was recorded for this row; it has no FAIL, so no kernel fact is shown."
+  },
+  {
+   "bytes": 53,
+   "crosscheck_lines": [
+    "the kernel trace has 8 write(s) to the log that simd received and 1 send(s) that never reached simd; simd recorded 8 LOG lines",
+    "send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it",
+    "write 1: thread 1, bytes kernel=56 simd=56, accept tick kernel=4 simd=4 (difference 0), reply tick kernel=12 simd=12 (difference 0): agree",
+    "write 2: thread 2, bytes kernel=33 simd=33, accept tick kernel=111 simd=111 (difference 0), reply tick kernel=119 simd=119 (difference 0): agree",
+    "write 3: thread 2, bytes kernel=34 simd=34, accept tick kernel=211 simd=211 (difference 0), reply tick kernel=219 simd=219 (difference 0): agree",
+    "write 4: thread 2, bytes kernel=34 simd=34, accept tick kernel=311 simd=311 (difference 0), reply tick kernel=319 simd=319 (difference 0): agree",
+    "write 5: thread 2, bytes kernel=34 simd=34, accept tick kernel=411 simd=411 (difference 0), reply tick kernel=419 simd=419 (difference 0): agree",
+    "write 6: thread 1, bytes kernel=53 simd=53, accept tick kernel=506 simd=506 (difference 0), reply tick kernel=514 simd=514 (difference 0): agree",
+    "write 7: thread 2, bytes kernel=31 simd=31, accept tick kernel=519 simd=519 (difference 0), reply tick kernel=527 simd=527 (difference 0): agree",
+    "write 8: thread 2, bytes kernel=31 simd=31, accept tick kernel=619 simd=619 (difference 0), reply tick kernel=627 simd=627 (difference 0): agree",
+    "tolerated sends that never reached simd: 1"
+   ],
+   "cycle": 510,
+   "kernel": [
+    506,
+    514
+   ],
+   "kev": "docs/evidence/T-05/runs/lab-20261114T043339Z/ktrace/C7.kev",
+   "kev_sha256": "5717531e717dd78b410ac07059b79bd320a44c00b875d24ffaa7a2a7fa91afcb",
+   "kind": "fact",
+   "row": "C7",
+   "simd": [
+    506,
+    514
+   ],
+   "text": "Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514."
+  }
+ ],
+ "replay": {
+  "command": "python3 -I host/replay.py --report docs/evidence/T-04c/reports/lab-20261114T043339Z/report.json",
+  "rows": [
+   {
+    "accept_log_sha256": "f33f05601e11ebbd9702e873af86ccf0755f610dff9a96f40475d1a0dcf9d6ee",
+    "plant_trace_sha256": "8c0749b4c2c3ade8f258020a9b102a54156903ff2826f22d59b8142ef54f34f7",
+    "replayed_plant_trace_sha256": "8c0749b4c2c3ade8f258020a9b102a54156903ff2826f22d59b8142ef54f34f7",
+    "result": "SAME",
+    "row": "C6"
+   },
+   {
+    "accept_log_sha256": "5081951683d1f4048d71a73c674f8f06e2b093826e16318756b1ff52e97922d7",
+    "plant_trace_sha256": "1a8eacf031502c7cf34c3119b1c31a5e14c1f4730ed580dbe3d109de95b90ff0",
+    "replayed_plant_trace_sha256": "1a8eacf031502c7cf34c3119b1c31a5e14c1f4730ed580dbe3d109de95b90ff0",
+    "result": "SAME",
+    "row": "C7"
+   }
+  ]
+ },
+ "run": {
+  "card": "T-05",
+  "folder": "docs/evidence/T-05/runs/lab-20261114T043339Z",
+  "git_commit": "fa2b6bb16b2b79360352b7f203b39907880cfb13",
+  "id": "lab-20261114T043339Z",
+  "kind": "lab",
+  "status": "counted"
+ },
+ "tested": [
+  {
+   "calibration_situation": null,
+   "controller": "logblock",
+   "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C6",
+   "scenario": {
+    "file": "f1.scn",
+    "sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "logblock",
+   "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C7",
+   "scenario": {
+    "file": "f5.scn",
+    "sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device is slow: each write waits 8 cycles for its reply",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, a slow log device"
+  }
+ ],
+ "timing": "in emulation, under these assumptions",
+ "verdicts": [
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C6.md",
+   "row": "C6",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 499, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 205. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C7.md",
+   "row": "C7",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "FAIL: the robot braked 0.09 m too late.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 212. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No run-scope statement: K1 FAIL, K2 FAIL."
+  }
+ ]
+}

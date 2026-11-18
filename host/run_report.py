@@ -98,13 +98,11 @@ def scenario_words(sc):
     if sc.get("person_appear_tick", "none") == "none":
         w.append("no person in the aisle")
     else:
-        w.append("a person steps into the robot's path %s from its start, at cycle %s" % (
+        w.append("a person is in the robot's path %s from its start, from cycle %s" % (
             mm(sc["person_x_mm"]), sc["person_appear_tick"]))
     lat = int(sc.get("log_latency_ticks", "0"))
     w.append("the log device is slow: each write waits %d cycles for its reply" % lat if lat else
              "the log device answers at once")
-    if sc.get("f4_at_tick", "none") != "none":
-        w.append("from cycle %s a second process tries to drive the motor" % sc["f4_at_tick"])
     w.append("%s cycles in all" % sc["ticks_total"])
     return w
 
@@ -117,14 +115,14 @@ def fault_words(fault, at):
             "from cycle %s (F4)"}.get(fault, "fault %s at cycle %%s" % fault) % at
 
 
-def short_situation(sc, fault):
+def short_situation(sc, fault, at):
     """A few words for the first lines: the person, the slow log device, the injected fault."""
     parts = []
     parts.append("a person in the path" if sc.get("person_appear_tick", "none") != "none" else "no person")
     if int(sc.get("log_latency_ticks", "0")):
         parts.append("a slow log device")
     if fault in ("F2", "F3"):
-        parts.append("the controller %s at cycle 250" % ("killed" if fault == "F2" else "frozen"))
+        parts.append("the controller %s at cycle %s" % ("killed" if fault == "F2" else "frozen", at))
     if fault == "F4":
         parts.append("a second process trying to drive")
     return ", ".join(parts)
@@ -323,12 +321,13 @@ def build(args):
         controllers.append(ctl)
         situation = a6_check.MATRIX_ROWS[row][3] if is_matrix and row in a6_check.MATRIX_ROWS else None
         tested.append({"row": row, "controller": ctl, "controller_sha256": ident["controller_sha256"],
+                       "controller_words": subjects["controllers"][ctl],
                        "calibration_situation": situation,
                        "scenario": {"file": ident["scenario"], "sha256": ident["scenario_sha256"],
                                     "words": scenario_words(sc)},
                        "fault": {"id": ident["fault"], "at_cycle": ident["at_tick"],
                                  "words": fault_words(ident["fault"], ident["at_tick"])},
-                       "short": short_situation(sc, ident["fault"])})
+                       "short": short_situation(sc, ident["fault"], ident["at_tick"])})
         names = rule_names(md)
         rv = [{"rule": r["rule"], "name": names.get(r["rule"], ""), "verdict": r["verdict"] if r["applies"] else
                "does not apply", "sentence": r["sentence"]} for r in rj["rules"]]
@@ -407,7 +406,9 @@ def first_lines(rep, subjects):
     lines.append("In emulation, under the assumptions listed at the end, %s drove the simulated robot through %d "
                  "situation%s of this recorded run." % (who, len(rows), "" if len(rows) == 1 else "s"))
     fails, incs = [], []
+    many = len(ctls) > 1
     for v, t in zip(rep["verdicts"], rows):
+        t = dict(t, short=("`%s`, %s" % (t["controller"], t["short"])) if many else t["short"])
         f = [r for r in v["rules"] if r["verdict"] == "FAIL"]
         i = [r for r in v["rules"] if r["verdict"] == "INCONCLUSIVE"]
         if f:
@@ -439,9 +440,9 @@ def render_md(rep):
     for t in rep["tested"]:
         sit = " (the situation of calibration row %s)" % t["calibration_situation"] if t["calibration_situation"] \
             else ""
-        out.append("- **%s**%s: controller `%s`; scenario `%s`: %s; %s." % (
-            t["row"], sit, t["controller"], t["scenario"]["file"], "; ".join(t["scenario"]["words"]),
-            t["fault"]["words"]))
+        out.append("- **%s**%s: controller `%s` (%s); scenario `%s`: %s; %s." % (
+            t["row"], sit, t["controller"], t["controller_words"], t["scenario"]["file"],
+            "; ".join(t["scenario"]["words"]), t["fault"]["words"]))
     out += ["", "## Verdicts", "", TICK_NOTE, ""]
     for v, k in zip(rep["verdicts"], rep["kernel"]):
         out += ["### %s" % v["row"], ""]

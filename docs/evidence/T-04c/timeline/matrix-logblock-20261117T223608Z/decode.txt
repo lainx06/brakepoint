@@ -1,0 +1,9 @@
+run=matrix-logblock-20261117T223608Z
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+traceprinter_sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+row=M5 usable=yes
+kev=docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/ktrace/M5.kev kev_bytes=5971671 kev_sha256=dadedd93da268e7245ad9f26b90f5651d7d97fd390929cc5c9788ed7eb43cd9b
+text=build/ktrace/matrix-logblock-20261117T223608Z/M5.txt text_bytes=20009194 text_sha256=68f28ee4185471f43938b25c4b0261933e9156ddfd8906a51f4c62a1eb2f2f6a second_pass=identical
+command=timeout 300 ~/qnx800/host/linux/x86_64/usr/bin/traceprinter -f docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z/ktrace/M5.kev -o build/ktrace/matrix-logblock-20261117T223608Z/M5.txt
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+console_bytes=0

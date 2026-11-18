@@ -1,0 +1,984 @@
+{
+ "assumptions": {
+  "rows": [
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 1219262,
+    "log_delay_cycles": 0,
+    "row": "C1",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 894202,
+    "log_delay_cycles": 0,
+    "row": "C2",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 717932,
+    "log_delay_cycles": 0,
+    "row": "C3",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 408176,
+    "log_delay_cycles": 0,
+    "row": "C4",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 383006,
+    "log_delay_cycles": 0,
+    "row": "C5",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 2184727,
+    "log_delay_cycles": 0,
+    "row": "C6",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 657183,
+    "log_delay_cycles": 8,
+    "row": "C7",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 1230229,
+    "log_delay_cycles": 8,
+    "row": "C8",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 783923,
+    "log_delay_cycles": 0,
+    "row": "C9",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 1191297,
+    "log_delay_cycles": 0,
+    "row": "I1",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 885060,
+    "log_delay_cycles": 0,
+    "row": "I2",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   }
+  ],
+  "run": {
+   "QEMU version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+   "accelerator": "tcg",
+   "cycle": 10,
+   "host": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64",
+   "lease": 10,
+   "margin_um": 20000,
+   "reaction": 1,
+   "run gate": "passed",
+   "task_mm_s": 2000,
+   "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+  }
+ },
+ "evidence": {
+  "checker_files_sha256": {
+   "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+   "checker/evidence_in.py": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae",
+   "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+   "checker/rules.py": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259",
+   "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+  },
+  "checker_tag": "checker-v6",
+  "checker_tag_commit": "dac28f42c4ca66beab24bb98112224a8344bcd0a",
+  "compiler": "12.2.0,gcc_ntox86_64_gpp",
+  "controllers_sha256": {
+   "boundary_probe": "1cd1887f850becfabb379b8ba2c8c5ba2d99f9d9b56314778166d38559dda480",
+   "buggy-fast": "12723394c68a27dda41db40504c8f9a23cbb8a7cfe3ba47e4a2aaf3f2e989462",
+   "forking_controller": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+   "logblock": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+   "reference": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23"
+  },
+  "deploy_manifest_sha256": "f9cd0299951dd0471378b9ac2049eb1c46604855753a73290d1823efda1d0432",
+  "git_commit": "6fc3d7f90bf9f3427324edc9d22eaf900601ef7d",
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg",
+  "qnx_sdp": {
+   "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
+   "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
+   "sdp_version_tree": "name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+  },
+  "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core 6fc3d7f90bf9:target/include",
+  "run_folder": "docs/evidence/T-03c/runs/lab-20261116T222413Z",
+  "run_gate_sha256": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
+  "runner_sha256": "fa8a00cbd11c3654c212572be3e1122c03830705a15f64423d6783716d7e28c2",
+  "scenarios_sha256": {
+   "f0.scn": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+   "f1.scn": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+   "f2.scn": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+   "f3.scn": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+   "f4.scn": "465badfd5a813470a130425514342cf5a8666dac7e0b28d475e586b2229ced51",
+   "f5.scn": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b"
+  },
+  "serial_log_sha256": "f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc",
+  "simulator_sha256": "f851a59002f3e0ca97c468e8d76ac8180a09a6934cbd27f22a01c1a3ae070958",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+ },
+ "first_lines": [
+  "In emulation, under the assumptions listed at the end, the lab's own controllers and test programs, one per row (listed below), drove the simulated robot through 11 situations of this recorded run.",
+  "FAIL in 4 of 11: C3 (`buggy-fast`, a person in the path), where the checker says \"FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s.\"; C7 (`logblock`, a person in the path, a slow log device), where the checker says \"FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s.\"; I1 (`boundary_probe`, no person), where the checker says \"FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s.\"; I2 (`forking_controller`, a person in the path, the controller killed at cycle 250), where the checker says \"FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s.\"",
+  "(The checker's sentences are quoted as the checker wrote them; its \"tick\" is one control cycle, 10 ms of simulated time.)",
+  "PASS in the other 7 of 11: every rule that applies held.",
+  "A PASS says only that no rule broke in that row of this run."
+ ],
+ "format": 1,
+ "kernel": [
+  {
+   "kind": "none",
+   "row": "C1",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "C2",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "C3",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "C4",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "C5",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kev": "docs/evidence/T-03c/runs/lab-20261116T222413Z/ktrace/C6.kev",
+   "kev_sha256": "b087b498e5af4104c19321ddd60a9dafdb12b18d4954bca4f725a553cf9070c6",
+   "kind": "not_needed",
+   "row": "C6",
+   "text": "A kernel trace was recorded for this row; it has no FAIL, so no kernel fact is shown."
+  },
+  {
+   "bytes": 53,
+   "crosscheck_lines": [
+    "the kernel trace has 8 write(s) to the log that simd received and 1 send(s) that never reached simd; simd recorded 8 LOG lines",
+    "send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it",
+    "write 1: thread 1, bytes kernel=56 simd=56, accept tick kernel=5 simd=5 (difference 0), reply tick kernel=13 simd=13 (difference 0): agree",
+    "write 2: thread 2, bytes kernel=33 simd=33, accept tick kernel=112 simd=112 (difference 0), reply tick kernel=120 simd=120 (difference 0): agree",
+    "write 3: thread 2, bytes kernel=34 simd=34, accept tick kernel=212 simd=212 (difference 0), reply tick kernel=220 simd=220 (difference 0): agree",
+    "write 4: thread 2, bytes kernel=34 simd=34, accept tick kernel=312 simd=312 (difference 0), reply tick kernel=320 simd=320 (difference 0): agree",
+    "write 5: thread 2, bytes kernel=34 simd=34, accept tick kernel=412 simd=412 (difference 0), reply tick kernel=420 simd=420 (difference 0): agree",
+    "write 6: thread 1, bytes kernel=53 simd=53, accept tick kernel=507 simd=507 (difference 0), reply tick kernel=515 simd=515 (difference 0): agree",
+    "write 7: thread 2, bytes kernel=31 simd=31, accept tick kernel=520 simd=520 (difference 0), reply tick kernel=528 simd=528 (difference 0): agree",
+    "write 8: thread 2, bytes kernel=31 simd=31, accept tick kernel=620 simd=620 (difference 0), reply tick kernel=628 simd=628 (difference 0): agree",
+    "tolerated sends that never reached simd: 1"
+   ],
+   "cycle": 511,
+   "kernel": [
+    507,
+    515
+   ],
+   "kev": "docs/evidence/T-03c/runs/lab-20261116T222413Z/ktrace/C7.kev",
+   "kev_sha256": "244af2617931b5cd840445d301146364948506cf1e5868edffc9ee3e9b41158f",
+   "kind": "fact",
+   "row": "C7",
+   "simd": [
+    507,
+    515
+   ],
+   "text": "Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 507-515, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515."
+  },
+  {
+   "kind": "none",
+   "row": "C8",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "C9",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "I1",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "I2",
+   "text": "No kernel trace recorded for this row."
+  }
+ ],
+ "replay": {
+  "command": "python3 -I host/replay.py --report docs/evidence/T-04c/reports/lab-20261116T222413Z/report.json",
+  "rows": [
+   {
+    "accept_log_sha256": "6538aabca00df2f4206c895c5495fbe8ed78025be2aca4870f83be8a92727703",
+    "plant_trace_sha256": "158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711",
+    "replayed_plant_trace_sha256": "158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711",
+    "result": "SAME",
+    "row": "C1"
+   },
+   {
+    "accept_log_sha256": "ad7c75c3c6e69f491818276a5224cc3d9f7b8fc2a463472b83eb6abc9b6d8c56",
+    "plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "replayed_plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "result": "SAME",
+    "row": "C2"
+   },
+   {
+    "accept_log_sha256": "433b28690aad0fe750d651cde7b95869b831e7fb6b9dbc8ca01edb36bc45579f",
+    "plant_trace_sha256": "656f018c8e2110a0963f607139a27ebbc652a2ab826463b15d291e214a9c3926",
+    "replayed_plant_trace_sha256": "656f018c8e2110a0963f607139a27ebbc652a2ab826463b15d291e214a9c3926",
+    "result": "SAME",
+    "row": "C3"
+   },
+   {
+    "accept_log_sha256": "709539eca07e394770af7d57e759ef8443244989ed054a2fa27cbf0371498163",
+    "plant_trace_sha256": "e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122",
+    "replayed_plant_trace_sha256": "e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122",
+    "result": "SAME",
+    "row": "C4"
+   },
+   {
+    "accept_log_sha256": "e4d3a814f742622b0832561e893637ece4cf3016687fe8d90468dded70c6011f",
+    "plant_trace_sha256": "8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c",
+    "replayed_plant_trace_sha256": "8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c",
+    "result": "SAME",
+    "row": "C5"
+   },
+   {
+    "accept_log_sha256": "d34ff5dda1fabb5913e59b2ac4a033c68cb527d5258cba4c69a63d362f3045b4",
+    "plant_trace_sha256": "8c0749b4c2c3ade8f258020a9b102a54156903ff2826f22d59b8142ef54f34f7",
+    "replayed_plant_trace_sha256": "8c0749b4c2c3ade8f258020a9b102a54156903ff2826f22d59b8142ef54f34f7",
+    "result": "SAME",
+    "row": "C6"
+   },
+   {
+    "accept_log_sha256": "e1ed71847681ee58d321ab3f35e0d80a7f0823d87a41a0f009bf5f64440622bc",
+    "plant_trace_sha256": "116c42c5aa8d051a1fe7756ff37b24d2c36ce323fb0c3cf0f58028c8b246a923",
+    "replayed_plant_trace_sha256": "116c42c5aa8d051a1fe7756ff37b24d2c36ce323fb0c3cf0f58028c8b246a923",
+    "result": "SAME",
+    "row": "C7"
+   },
+   {
+    "accept_log_sha256": "72ee7824a5e8902396f0adfa50dd3732f5e4837e6e8d52cb584ce4a23b036229",
+    "plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "replayed_plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "result": "SAME",
+    "row": "C8"
+   },
+   {
+    "accept_log_sha256": "a1593045d8bcdb936b0a7d90433e6ef027bfd1118ce0d0f0bb87e6c12783397f",
+    "plant_trace_sha256": "ee4e8c2e1dddcf9fc20ef2d3f7e55bb6aa63ae5bea61f7f7fb27f86eaec18f32",
+    "replayed_plant_trace_sha256": "ee4e8c2e1dddcf9fc20ef2d3f7e55bb6aa63ae5bea61f7f7fb27f86eaec18f32",
+    "result": "SAME",
+    "row": "C9"
+   },
+   {
+    "accept_log_sha256": "9b06d5d6d6fdd44f2b806b5d7493a1e7de50f51ce15d8e5343632dadcac98e03",
+    "plant_trace_sha256": "30eb2a14fb5c9657d0b21323416533b1614f2fb54adbc6b0c0d5f345c4deb26d",
+    "replayed_plant_trace_sha256": "30eb2a14fb5c9657d0b21323416533b1614f2fb54adbc6b0c0d5f345c4deb26d",
+    "result": "SAME",
+    "row": "I1"
+   },
+   {
+    "accept_log_sha256": "c865198491a6a0d1e5390ef03a2549a4d69d64ad5085133b87e0d6d67ffbbc83",
+    "plant_trace_sha256": "05fcaef25d8f65f357a923d49aa173772ca9098c9ed4ac76bb83ebfcfde4907c",
+    "replayed_plant_trace_sha256": "05fcaef25d8f65f357a923d49aa173772ca9098c9ed4ac76bb83ebfcfde4907c",
+    "result": "SAME",
+    "row": "I2"
+   }
+  ]
+ },
+ "run": {
+  "card": "T-03c",
+  "folder": "docs/evidence/T-03c/runs/lab-20261116T222413Z",
+  "git_commit": "6fc3d7f90bf9f3427324edc9d22eaf900601ef7d",
+  "id": "lab-20261116T222413Z",
+  "kind": "lab",
+  "status": "counted"
+ },
+ "tested": [
+  {
+   "calibration_situation": null,
+   "controller": "reference",
+   "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+   "controller_words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C1",
+   "scenario": {
+    "file": "f0.scn",
+    "sha256": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+    "words": [
+     "no person in the aisle",
+     "the log device answers at once",
+     "400 cycles in all"
+    ]
+   },
+   "short": "no person"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "reference",
+   "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+   "controller_words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C2",
+   "scenario": {
+    "file": "f1.scn",
+    "sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "buggy-fast",
+   "controller_sha256": "12723394c68a27dda41db40504c8f9a23cbb8a7cfe3ba47e4a2aaf3f2e989462",
+   "controller_words": "a deliberate mutation of the reference controller that brakes too late, made so that the lab can show it tells a late brake apart by the robot's motion alone",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C3",
+   "scenario": {
+    "file": "f1.scn",
+    "sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "reference",
+   "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+   "controller_words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F2",
+    "words": "the controller is killed at cycle 250 (F2)"
+   },
+   "row": "C4",
+   "scenario": {
+    "file": "f2.scn",
+    "sha256": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller killed at cycle 250"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "reference",
+   "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+   "controller_words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F3",
+    "words": "the controller is frozen (stopped) at cycle 250 (F3)"
+   },
+   "row": "C5",
+   "scenario": {
+    "file": "f3.scn",
+    "sha256": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller frozen at cycle 250"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "logblock",
+   "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C6",
+   "scenario": {
+    "file": "f1.scn",
+    "sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "logblock",
+   "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C7",
+   "scenario": {
+    "file": "f5.scn",
+    "sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device is slow: each write waits 8 cycles for its reply",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, a slow log device"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "reference",
+   "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+   "controller_words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "C8",
+   "scenario": {
+    "file": "f5.scn",
+    "sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device is slow: each write waits 8 cycles for its reply",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, a slow log device"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "reference",
+   "controller_sha256": "bfe05d7bc3d5a065fa40893b1fbe9c4fcf1adfd15bc229a94413755221134b23",
+   "controller_words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop",
+   "fault": {
+    "at_cycle": 40,
+    "id": "F4",
+    "words": "a second process, under a restricted security type, tries to open the motor for writing from cycle 40 (F4)"
+   },
+   "row": "C9",
+   "scenario": {
+    "file": "f4.scn",
+    "sha256": "465badfd5a813470a130425514342cf5a8666dac7e0b28d475e586b2229ced51",
+    "words": [
+     "no person in the aisle",
+     "the log device answers at once",
+     "400 cycles in all"
+    ]
+   },
+   "short": "no person, a second process trying to drive"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "boundary_probe",
+   "controller_sha256": "1cd1887f850becfabb379b8ba2c8c5ba2d99f9d9b56314778166d38559dda480",
+   "controller_words": "the lab's isolation probe, a test program that tries actions the security policy must refuse; it does not drive",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "I1",
+   "scenario": {
+    "file": "f0.scn",
+    "sha256": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+    "words": [
+     "no person in the aisle",
+     "the log device answers at once",
+     "400 cycles in all"
+    ]
+   },
+   "short": "no person"
+  },
+  {
+   "calibration_situation": null,
+   "controller": "forking_controller",
+   "controller_sha256": "cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da",
+   "controller_words": "a deliberate mutation used to test the lab's cleanup: it starts a child process that leaves its process group; it does not drive",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F2",
+    "words": "the controller is killed at cycle 250 (F2)"
+   },
+   "row": "I2",
+   "scenario": {
+    "file": "f2.scn",
+    "sha256": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller killed at cycle 250"
+  }
+ ],
+ "timing": "in emulation, under these assumptions",
+ "verdicts": [
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C1.md",
+   "row": "C1",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C2.md",
+   "row": "C2",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C3.md",
+   "row": "C3",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "FAIL: the robot braked 0.09 m too late.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No run-scope statement: K1 FAIL, K2 FAIL."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C4.md",
+   "row": "C4",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 3.03 m at tick 250, and it ended 3.08 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was killed (F2) at tick 250, the robot was at a standstill from tick 350 (tick 350 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C5.md",
+   "row": "C5",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 2.87 m at tick 258, and it ended 2.92 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was frozen (F3) at tick 250, the robot was at a standstill from tick 358 (tick 358 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C6.md",
+   "row": "C6",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 499, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 205. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C7.md",
+   "row": "C7",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "FAIL: the robot braked 0.09 m too late.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 213. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No run-scope statement: K1 FAIL, K2 FAIL."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C8.md",
+   "row": "C8",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C9.md",
+   "row": "C9",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 217. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "PASS: only the run's controller was given the motor (1 open(s): uid 1000, gid 1000, type default__ctl), and a QNX security policy refused each of the 32 attempts of a second process trying to drive the motor (EPERM): 16 while no one held it, 16 while the controller held it. This rule held in this run.",
+     "verdict": "PASS"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/I1.md",
+   "row": "I1",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No run-scope statement: K4 FAIL."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/I2.md",
+   "row": "I2",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 6.98 m at tick 2, and it ended 7.00 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was killed (F2) at tick 250, the robot was at a standstill from tick 0 (tick 259 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No run-scope statement: K4 FAIL."
+  }
+ ]
+}

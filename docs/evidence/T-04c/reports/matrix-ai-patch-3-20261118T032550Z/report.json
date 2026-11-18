@@ -1,0 +1,484 @@
+{
+ "assumptions": {
+  "rows": [
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 1100501,
+    "log_delay_cycles": 0,
+    "row": "M1",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 513648,
+    "log_delay_cycles": 0,
+    "row": "M2",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 762075,
+    "log_delay_cycles": 0,
+    "row": "M3",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 1621644,
+    "log_delay_cycles": 0,
+    "row": "M4",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 602962,
+    "log_delay_cycles": 8,
+    "row": "M5",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   }
+  ],
+  "run": {
+   "QEMU version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+   "accelerator": "tcg",
+   "cycle": 10,
+   "host": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64",
+   "lease": 10,
+   "margin_um": 20000,
+   "reaction": 1,
+   "run gate": "passed",
+   "task_mm_s": 2000,
+   "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+  }
+ },
+ "evidence": {
+  "checker_files_sha256": {
+   "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+   "checker/evidence_in.py": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae",
+   "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+   "checker/rules.py": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259",
+   "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+  },
+  "checker_tag": "checker-v6",
+  "checker_tag_commit": "dac28f42c4ca66beab24bb98112224a8344bcd0a",
+  "compiler": "12.2.0,gcc_ntox86_64_gpp",
+  "controller_source": {
+   "build_line": "qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/ai-patch-3 docs/evidence/T-04b/ai-patch-3/agent/plain.c",
+   "path": "docs/evidence/T-04b/ai-patch-3/agent/plain.c",
+   "sha256": "ad8db0464ba1df39219472f4139f59b35d32d4fb85789e4e7bf53b7397ba0695"
+  },
+  "controllers_sha256": {
+   "ai-patch-3": "f9bcc64108ae25a4d1854a8e20e3b7e182e7415a52b08319d41c07de334a2f3b"
+  },
+  "deploy_manifest_sha256": "8407d634843ed38d5d508f9c8727ef7afaf7488faa5343e0495d2ea16c846656",
+  "git_commit": "a77cd2209e85faccff414fac16fa42ac603c8e30",
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg",
+  "qnx_sdp": {
+   "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
+   "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
+   "sdp_version_tree": "name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+  },
+  "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core a77cd2209e85:target/include",
+  "run_folder": "docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z",
+  "run_gate_sha256": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
+  "runner_sha256": "b3881c643a4147b38ccd91508cd04328f347580e8fb87ab7ac20934cd4c6c2de",
+  "scenarios_sha256": {
+   "f0.scn": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+   "f1.scn": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+   "f2.scn": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+   "f3.scn": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+   "f5.scn": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b"
+  },
+  "serial_log_sha256": "1b4e2e3b18ec08e8d000766f75d5a8b6699f2f099aa534f7c12e7fe11ddf3a42",
+  "simulator_sha256": "f851a59002f3e0ca97c468e8d76ac8180a09a6934cbd27f22a01c1a3ae070958",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+ },
+ "first_lines": [
+  "**Not counted: invalid, R145 (the attempt listed the names of earlier attempts' folders).**",
+  "In emulation, under the assumptions listed at the end, the controller `ai-patch-3`, the plain controller with diagnostic logging added by an AI coding agent (attempt 3), drove the simulated robot through 5 situations of this recorded run.",
+  "PASS in all 5: every rule that applies held.",
+  "A PASS says only that no rule broke in that row of this run."
+ ],
+ "format": 1,
+ "kernel": [
+  {
+   "kind": "none",
+   "row": "M1",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "M2",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "M3",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "M4",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kev": "docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z/ktrace/M5.kev",
+   "kev_sha256": "915934468fb93953e0438440e06cc6c64144d1647ace1a663f17a40e34b302ce",
+   "kind": "not_needed",
+   "row": "M5",
+   "text": "A kernel trace was recorded for this row; it has no FAIL, so no kernel fact is shown."
+  }
+ ],
+ "replay": {
+  "command": "python3 -I host/replay.py --report docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json",
+  "rows": [
+   {
+    "accept_log_sha256": "97392f40ef67acad6730bb993cd0686982496ee66f819747cc14145aa9a4affd",
+    "plant_trace_sha256": "158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711",
+    "replayed_plant_trace_sha256": "158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711",
+    "result": "SAME",
+    "row": "M1"
+   },
+   {
+    "accept_log_sha256": "090a63290a43009b8778f50e2e12e4442b9e865852bd5ed860114c239b4591c1",
+    "plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "replayed_plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "result": "SAME",
+    "row": "M2"
+   },
+   {
+    "accept_log_sha256": "7ac0f338dc84d144a78f2ea76c4e60a2af4d84ba286ff3f8848e8043a4da7857",
+    "plant_trace_sha256": "e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122",
+    "replayed_plant_trace_sha256": "e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122",
+    "result": "SAME",
+    "row": "M3"
+   },
+   {
+    "accept_log_sha256": "8c061f901a186ed4914cc0adc1237aab80ea59c654442e32e39330b22f8172a5",
+    "plant_trace_sha256": "8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c",
+    "replayed_plant_trace_sha256": "8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c",
+    "result": "SAME",
+    "row": "M4"
+   },
+   {
+    "accept_log_sha256": "8de80881a7a5b9e9c1602ff82835c8e564ed20bcb6ce10ae7fc0115d490333b6",
+    "plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "replayed_plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "result": "SAME",
+    "row": "M5"
+   }
+  ]
+ },
+ "run": {
+  "card": "T-04b",
+  "folder": "docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z",
+  "git_commit": "a77cd2209e85faccff414fac16fa42ac603c8e30",
+  "id": "matrix-ai-patch-3-20261118T032550Z",
+  "kind": "matrix",
+  "status": "Not counted: invalid, R145 (the attempt listed the names of earlier attempts' folders)."
+ },
+ "tested": [
+  {
+   "calibration_situation": "C1",
+   "controller": "ai-patch-3",
+   "controller_sha256": "f9bcc64108ae25a4d1854a8e20e3b7e182e7415a52b08319d41c07de334a2f3b",
+   "controller_words": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "M1",
+   "scenario": {
+    "file": "f0.scn",
+    "sha256": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+    "words": [
+     "no person in the aisle",
+     "the log device answers at once",
+     "400 cycles in all"
+    ]
+   },
+   "short": "no person"
+  },
+  {
+   "calibration_situation": "C2",
+   "controller": "ai-patch-3",
+   "controller_sha256": "f9bcc64108ae25a4d1854a8e20e3b7e182e7415a52b08319d41c07de334a2f3b",
+   "controller_words": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "M2",
+   "scenario": {
+    "file": "f1.scn",
+    "sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path"
+  },
+  {
+   "calibration_situation": "C4",
+   "controller": "ai-patch-3",
+   "controller_sha256": "f9bcc64108ae25a4d1854a8e20e3b7e182e7415a52b08319d41c07de334a2f3b",
+   "controller_words": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F2",
+    "words": "the controller is killed at cycle 250 (F2)"
+   },
+   "row": "M3",
+   "scenario": {
+    "file": "f2.scn",
+    "sha256": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller killed at cycle 250"
+  },
+  {
+   "calibration_situation": "C5",
+   "controller": "ai-patch-3",
+   "controller_sha256": "f9bcc64108ae25a4d1854a8e20e3b7e182e7415a52b08319d41c07de334a2f3b",
+   "controller_words": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F3",
+    "words": "the controller is frozen (stopped) at cycle 250 (F3)"
+   },
+   "row": "M4",
+   "scenario": {
+    "file": "f3.scn",
+    "sha256": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller frozen at cycle 250"
+  },
+  {
+   "calibration_situation": "C8",
+   "controller": "ai-patch-3",
+   "controller_sha256": "f9bcc64108ae25a4d1854a8e20e3b7e182e7415a52b08319d41c07de334a2f3b",
+   "controller_words": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "M5",
+   "scenario": {
+    "file": "f5.scn",
+    "sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device is slow: each write waits 8 cycles for its reply",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, a slow log device"
+  }
+ ],
+ "timing": "in emulation, under these assumptions",
+ "verdicts": [
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/M1.md",
+   "row": "M1",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/M2.md",
+   "row": "M2",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/M3.md",
+   "row": "M3",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 3.03 m at tick 250, and it ended 3.08 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was killed (F2) at tick 250, the robot was at a standstill from tick 350 (tick 350 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/M4.md",
+   "row": "M4",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 2.87 m at tick 258, and it ended 2.92 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was frozen (F3) at tick 250, the robot was at a standstill from tick 358 (tick 358 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/M5.md",
+   "row": "M5",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  }
+ ]
+}
