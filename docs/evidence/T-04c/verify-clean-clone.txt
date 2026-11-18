@@ -1,0 +1,24 @@
+verify.sh on a clean clone of commit 9486ffad215f3fcc2d2b5c297a7fc9c1587a5ccf (git clone --no-local; tag checker-v6 in the clone: dac28f42c4ca66beab24bb98112224a8344bcd0a)
+tools: Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; git version 2.43.0
+command, in the clone: env -i PATH=/usr/bin:/bin HOME=<scratch>/home TMPDIR=<scratch>/tmp bash ./verify.sh --evidence-only
+
+lab-20261116T222413Z  a6 PASS  rows 11  PASS 25  FAIL 6  INCONCLUSIVE 0  (does not apply 24)  trace sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc  matrix.json bytes same  verdicts EQUAL  replay SAME
+lab-20261114T043339Z  a6 PASS  rows 2  PASS 4  FAIL 2  INCONCLUSIVE 0  (does not apply 4)  trace sha256 0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267  matrix.json bytes same  verdicts EQUAL  replay SAME
+matrix-reference-20261117T223046Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 724e9c6cb118ed5bec91d628fd5855d34be470e75580f85fac32682f7a70c0bb  matrix.json bytes same  verdicts EQUAL  replay SAME
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+matrix-ai-patch-1-20261117T224649Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 017c54d1b9bdcd56ec7320a45d2b3f4eac2d5872cc2027f5f69dc089a2e1076f  matrix.json bytes same  verdicts EQUAL  replay SAME
+matrix-ai-patch-2-20261117T225154Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 8f158670cd1f1d6dcd150a64dc1c4e84fe1c525940566215d178035da51331bf  matrix.json bytes same  verdicts EQUAL  replay SAME
+matrix-contract-only-1-20261118T044640Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 0728fdef0855e27509b0f415baef99ff356a6b8658f28c2ccb03313623a5e268  matrix.json bytes same  verdicts EQUAL  replay SAME
+matrix-ai-patch-3-20261118T032550Z  a6 PASS  rows 5  PASS 15  FAIL 0  INCONCLUSIVE 0  (does not apply 10)  trace sha256 1b4e2e3b18ec08e8d000766f75d5a8b6699f2f099aa534f7c12e7fe11ddf3a42  matrix.json bytes same  verdicts EQUAL  replay SAME
+
+verify.sh, evidence-only: 8 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed record, and every
+replay gave the SAME plant trace. The checker's verdicts, as recorded: PASS 117, FAIL 10, INCONCLUSIVE 0
+(does not apply 88).
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list docs/verify-runs.txt (sha256 36764fbebc7ac4818d5fcd7b51d9840e63ed3c3ce2e8363e6e4575d4169b17d0)
+
+verify.sh exit status: 0
+files left in its TMPDIR: 0
+lines of git status --porcelain --ignored in the clone after the run: 0

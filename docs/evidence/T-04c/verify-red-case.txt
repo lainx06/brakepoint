@@ -1,0 +1,25 @@
+== the unchanged copy: env -i PATH=/usr/bin:/bin HOME=<scratch> TMPDIR=<scratch> bash ./verify.sh --evidence-only --runs build/verify-red-case/runs.txt
+lab-20261114T043339Z  a6 PASS  rows 2  PASS 4  FAIL 2  INCONCLUSIVE 0  (does not apply 4)  trace sha256 0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267  matrix.json bytes same  verdicts EQUAL  replay SAME
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed record, and every
+replay gave the SAME plant trace. The checker's verdicts, as recorded: PASS 4, FAIL 2, INCONCLUSIVE 0
+(does not apply 4).
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list build/verify-red-case/runs.txt (sha256 ff604a3c407383e1ebac8cb1ad5b9c6578e5141d85038f6b1c827bc51dc36fe0)
+verify.sh exit status: 0
+
+changed: simd.C7 TRACE 400, velocity 2000000 -> 1000000 (one byte)
+== the changed copy: env -i PATH=/usr/bin:/bin HOME=<scratch> TMPDIR=<scratch> bash ./verify.sh --evidence-only --runs build/verify-red-case/runs.txt
+lab-20261114T043339Z  a6 FAIL  rows 2  PASS 0  FAIL 0  INCONCLUSIVE 10  (does not apply 0)  trace sha256 961b3440c1728bdfa762e50c3f6ea53e19f1c63fff668c0f076a2c1158706042  matrix.json bytes differ (information only)  verdicts DIFFERENT [C6 K1: committed PASS, here INCONCLUSIVE] [C6 K2: committed PASS, here INCONCLUSIVE] [C6 K3: committed does not apply, here INCONCLUSIVE] [C6 K4: committed PASS, here INCONCLUSIVE] [C6 K5: committed does not apply, here INCONCLUSIVE] [C7 K1: committed FAIL, here INCONCLUSIVE] [C7 K2: committed FAIL, here INCONCLUSIVE] [C7 K3: committed does not apply, here INCONCLUSIVE] [C7 K4: committed PASS, here INCONCLUSIVE] [C7 K5: committed does not apply, here INCONCLUSIVE]  replay DIFFERENT
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+1 of 1 run(s) differ from the committed evidence:
+- lab-20261114T043339Z; its evidence check (a6) failed:   - Q12: TEST C7 judged a trace with sha256 003977e0a4891038, but the printed simd.C7 has 364fca261fa7445a   - D1: simd.C7-replay's plant is not simd.C7's   - rule 9: simd.C7 is not what the core computes from its scenario, its accept log and its recorded wall times (replay rc=0; line 796: the run has 'TRACE 400 5770000 1000000 2000 OK 3230 3270 398 1 1 0 109640488345', the replay 'TRACE 400 5770000 2000000 2000 OK 3230 3270 398 1 1 0 109640488345') ; its verdicts differ from the committed record; its replay gave a DIFFERENT plant trace (replay C7: recorded plant trace sha256 7050fb92f2c7e01a476ba6d423841c94d57525e97e7cd4a338554739849d2e52, replayed 1a8eacf031502c7cf34c3119b1c31a5e14c1f4730ed580dbe3d109de95b90ff0, report 1a8eacf031502c7cf34c3119b1c31a5e14c1f4730ed580dbe3d109de95b90ff0: DIFFERENT (the plant traces differ))
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list build/verify-red-case/runs.txt (sha256 ff604a3c407383e1ebac8cb1ad5b9c6578e5141d85038f6b1c827bc51dc36fe0)
+verify.sh exit status: 1
+
+red case: the unchanged copy exit 0, the changed copy exit non-zero, as expected

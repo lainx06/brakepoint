@@ -1,0 +1,16 @@
+red/green, INCONCLUSIVE cells: old fb2959a82462a04688f2b9f7c4e00ede81de9a8e, new 9486ffad215f3fcc2d2b5c297a7fc9c1587a5ccf
+copied into old: tests/host/test_t04c_inconclusive_cells.py (4703 bytes, from 9486ffad215f)
+CHECK PASS the same 2 tests on both sides
+InconclusiveCells.test_red_the_report_shows_an_inconclusive_cell_and_does_not_count_it_as_pass old fail  new pass
+    old failed with: False is not true : INCONCLUSIVE cell: C1's K4 is not shown as INCONCLUSIVE
+CHECK PASS test_red_the_report_shows_an_inconclusive_cell_and_does_not_count_it_as_pass: red on old for its own reason
+CHECK PASS test_red_the_report_shows_an_inconclusive_cell_and_does_not_count_it_as_pass: passes on new
+InconclusiveCells.test_red_verify_compare_counts_and_names_an_inconclusive_cell            old fail  new pass
+    old failed with: 4ce187bc4103b04724d083e0297af63e4983175bab4fec0267  matrix.json bytes differ (information only)  verdicts DIFFERENT [C6 K4: committed PASS, here does not apply]
+CHECK PASS test_red_verify_compare_counts_and_names_an_inconclusive_cell: red on old for its own reason
+CHECK PASS test_red_verify_compare_counts_and_names_an_inconclusive_cell: passes on new
+CHECK PASS test_t04c_report.py passes on new: 20 tests
+CHECK PASS test_t04c_r157.py passes on new: 14 tests
+CHECK PASS test_verify_sh.py passes on new: 8 tests
+red/green, INCONCLUSIVE cells: every CHECK passed
+exit 0
