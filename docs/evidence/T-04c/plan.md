@@ -962,3 +962,37 @@ text). `r150_mutants.py`'s mutants that name changed text move to the new text, 
 
 **Then:** `make_reports.sh` remakes the eight reports. `r150_checks.py` runs again (two makes in a second clone,
 byte for byte; A3; A4), and the mutation pass runs again, into new records; the stop-2 records are kept.
+
+### 12.2 R157: what was found while building it
+- **Two refusals no test covered yet** got tests: a baseline row of another subject (controller hash, scenario,
+  fault) refuses; an earlier record that is not tracked, or is changed from HEAD, refuses. The second is an in-process
+  test of the new `comparison()`, so on the old code it errors (no such function) instead of failing; it is not a
+  `test_red_` test.
+- **Records' fault form.** The checker's identity writes no fault as `None` and a fault as `F2` with `at_tick`; the
+  baseline and matrix.json write `none` and `F2@250`. The subject check compares both in the records' form.
+- **The first red/green run** (`redgreen-r157-run1.txt`) failed one CHECK for the harness's reason: in
+  `test_red_the_opening_fail_list_marks_what_the_baseline_expects`, `assertIn` put the whole page before the R157
+  tag, and the runner keeps the first 4000 characters of a failure text. The test now uses `assertTrue` with the tag
+  first; what it asserts is unchanged.
+- **The first mutation pass** (`r150-mutants-r157-run1.txt`) missed one mutant for its own reason: with env.txt read
+  as Latin-1, `sdp_line` already refuses "QNXÂ®", so no report is made and the named test never runs. That
+  mutant is replaced by one that copies the recorded SDP fields into report.json as Latin-1, which the named test must
+  catch.
+
+### 12.3 Milestone 3 as built (plan.md section 3, with these choices)
+- **`verify.sh`** at the repository root does the three steps per run. The cell comparison and the cross-record checks
+  are in `host/verify_compare.py`: each cell, plus the checker files the verdicts name equal to the committed record's
+  and to `checker-v6`'s own blobs, the thresholds hash, and the report naming this run folder, these rows and this
+  serial.log hash. Each run line also prints `a6 PASS|FAIL` and whether the two matrix.json files are byte-identical
+  (information only).
+- **No bytecode in the checkout.** `checker/check.py` (checker-v6, unchanged) starts the run gate with its own
+  interpreter and `-I` but without `-B`, which wrote `host/__pycache__/` into a scratch clone in the first try.
+  verify.sh now runs Python through a two-line wrapper in its temporary folder that adds `-B` (`exec -a` keeps the
+  wrapper as `sys.executable`, so the checker's child gets `-B` too). `test_writes_nothing` fails on the draft without
+  the wrapper (it lists `host/__pycache__`) and passes with it.
+- **The red case** copies T-05's run to `build/verify-test/red/runs/<run>/`, changes the first digit of C7's velocity
+  at cycle 400, and writes a copy of its report naming the copy (and the copy's serial.log hash, so that the replay is
+  what tells them apart). The replay gives DIFFERENT and verify.sh exits 1. The unchanged copy gives SAME and exit 0.
+- **The tests** run verify.sh with a cleared environment (`PATH=/usr/bin:/bin`, a test HOME and TMPDIR); the test
+  TMPDIR must be empty after every run. They use T-05's two-row run; the eight runs are the clean-clone record's.
+- **`--runs FILE`** is read from where it was named; the run list's own lines are repository paths.
