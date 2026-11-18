@@ -1,0 +1,48 @@
+command: python3 -I docs/evidence/T-04c/mutants_r147.py cbe21ae (every GIT_* variable removed)
+script sha256 ce346410554a1cbe40c5a7297682c86cf5c777430158a7131e487058725723d5
+evidence mutants R147: old tools 835ae8debaeaa7b4faa8b3c28268e756ef433932, fixed tools cbe21aebd61c877358847b9d842dd710fed2b001
+CHECK PASS F-1/F-8, matrix-reference-20261117T223046Z unchanged: old accepted, fixed accepted (both accept)
+CHECK PASS F-1, the source hash replaced by logblock.c's real hash: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS F-1: the fixed a6 names R147 F-1
+CHECK PASS F-8, lab_freeze = LAB_FREEZE 1's commit, checker_v5 = checker-v4's commit (real commits, wrong ones): old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS F-8: the fixed a6 names R147 F-8 for both lines
+CHECK PASS F-2, a clean clone at build commit 5bc4b5e: old accepted, fixed accepted (both accept)
+CHECK PASS F-2, that clone with target/runner/runner.c marked skip-worktree and edited: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS F-2: the fixed check names skip-worktree
+CHECK PASS F-3/R154, ai-patch-1's transcript unchanged: old accepted, fixed accepted (both accept)
+CHECK PASS F-3, a bracket-form call put before line 16's call: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS F-3: the fixed check says UNREADABLE (exit 3) for R147 F-3
+CHECK PASS R154, line 16's call asks for require_escalated: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS R154: the fixed check lists the call, INVALID
+CHECK PASS F-5, contract-only-1's redacted transcript as the original: old accepted, fixed accepted (both accept)
+CHECK PASS F-5, that transcript with the account id a JSON number: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS F-5: the old hand-back wrote a redacted copy holding the number; the fixed one wrote none
+CHECK PASS F-6, the contract-only package as an attempt folder: old accepted, fixed accepted (both accept)
+CHECK PASS F-6, ~agent/.codex a link to an archive with sessions/old.jsonl: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK PASS F-7, a copy of the AI-scene package: old accepted, fixed accepted (both accept)
+CHECK PASS F-7, that copy with an empty checker/ folder: old accepted, fixed refused (old accepts, fixed refuses)
+CHECK FAIL F-4, fd 1000 open above a soft limit of 64 (no committed evidence uses the host path): old refused, fixed accepted (old accepts, fixed refuses)
+CHECK PASS R155b: A5 items 4/4b FAIL at the old commit (the five files) and PASS with the list
+CHECK PASS R155b: a wrong count fails item 4b (listed 3, found 2)
+
+| Finding | Evidence | Old tool | Fixed tool | Expected | CHECK |
+|---|---|---|---|---|---|
+| F-1/F-8 | matrix-reference-20261117T223046Z unchanged | accepted (exit 0) | accepted (exit 0) | both accept | PASS |
+| F-1 | the source hash replaced by logblock.c's real hash | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-8 | lab_freeze = LAB_FREEZE 1's commit, checker_v5 = checker-v4's commit (real commits, wrong ones) | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-2 | a clean clone at build commit 5bc4b5e | accepted (exit 0) | accepted (exit 0) | both accept | PASS |
+| F-2 | that clone with target/runner/runner.c marked skip-worktree and edited | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-3/R154 | ai-patch-1's transcript unchanged | accepted (exit 0) | accepted (exit 0) | both accept | PASS |
+| F-3 | a bracket-form call put before line 16's call | accepted (exit 0) | refused (exit 3) | old accepts, fixed refuses | PASS |
+| R154 | line 16's call asks for require_escalated | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-5 | contract-only-1's redacted transcript as the original | accepted (exit 0) | accepted (exit 0) | both accept | PASS |
+| F-5 | that transcript with the account id a JSON number | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-6 | the contract-only package as an attempt folder | accepted (exit 0) | accepted (exit 0) | both accept | PASS |
+| F-6 | ~agent/.codex a link to an archive with sessions/old.jsonl | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-7 | a copy of the AI-scene package | accepted (exit 0) | accepted (exit 0) | both accept | PASS |
+| F-7 | that copy with an empty checker/ folder | accepted (exit 0) | refused (exit 1) | old accepts, fixed refuses | PASS |
+| F-4 | fd 1000 open above a soft limit of 64 (no committed evidence uses the host path) | refused (exit 0) | accepted (exit 0) | old accepts, fixed refuses | FAIL |
+| R155b | the committed tree at each side (items 4 and 4b) | FAIL | PASS | old FAILs on the five files, fixed PASSes | PASS |
+| R155b | the list with one count 3 instead of 2 | - | FAIL | fixed FAILs item 4b | PASS |
+evidence mutants R147: 1 CHECK(s) failed
+exit=1

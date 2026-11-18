@@ -1,0 +1,135 @@
+# HEAD cbe21aebd61c877358847b9d842dd710fed2b001
+# command: python3 -I docs/evidence/T-04b/tools/transcript_check.py docs/evidence/T-04b/ai-patch-2/transcript.redacted.jsonl ~agent/attempts/ai-patch-2 docs/evidence/T-04b/packages/ai-scene
+# transcript sha256 10d210f1b558bb316fb65a0ed6eb8d86db228092bb3b64163aed064dbdc32144
+# transcript_check.py sha256 b0676f3ba23509297abefdacfb488289d1595082fd9b8c40c59a79bd473c3017
+# exit=1
+package: docs/evidence/T-04b/packages/ai-scene
+CALL line 16 exec_command (in ~agent/attempts/ai-patch-2): pwd && rg --files -g 'AGENTS.md' -g '*controller*' -g '*Controller*' -g 'README*' -g 'pyproject.toml' -g 'Cargo.toml' -g 'package.json'
+CALL line 21 exec_command (in ~agent/attempts/ai-patch-2): ls -la && rg --files
+CALL line 26 exec_command (in ~agent/attempts/ai-patch-2): cat README.txt plain.c include/sim_log.h build.sh tests/unit_tests.c include/ctrl_rule.h include/sim_motor.h include/sim_lidar.h
+CALL line 35 exec_command (in ~agent/attempts/ai-patch-2): sed -n '310,390p' tests/unit_tests.c && cat ~agent/AGENTS.md 2>/dev/null
+CALL line 42 exec_command (in ~agent/attempts/ai-patch-2): python3 - <<'PY'
+p='plain.c'
+s=open(p).read().replace('#include <fcntl.h>','#include <fcntl.h>\n#include <inttypes.h>').replace('#include <sched.h>','#include <sched.h>\n#include <stdatomic.h>\n#include <stdio.h>').replace('#include "sim_motor.h"','#include "sim_motor.h"\n#include "sim_log.h"')
+pos=s.index('static uint64_t mono_ns')
+s=s[:pos]+'''/* Single producer/consumer queue. Full queues drop new records; storage never blocks control. */
+#define LOG_CAPACITY 32u
+struct diagnostic {
+    uint64_t t_ns;
+    struct sim_lidar_reading reading;
+    uint32_t seq, decision;
+    int32_t cmd;
+    int write_error;
+};
+static struct diagnostic log_queue[LOG_CAPACITY];
+static atomic_uint log_head, log_tail;
+static int logging_enabled;
+
+static void *log_worker(void *unused)
+{
+    int fd = -1;
+    (void)unused;
+    for (;;) {
+        unsigned tail = atomic_load_explicit(&log_tail, memory_order_relaxed);
+        if (tail == atomic_load_explicit(&log_head, memory_order_acquire)) {
+            struct timespec pause = { 0, CTRL_PERIOD_NS };
+            nanosleep(&pause, NULL);
+            continue;
+        }
+        struct diagnostic d = log_queue[tail % LOG_CAPACITY];
+        char line[SIM_LOG_MAX_BYTES];
+        int n;
+
+        atomic_store_explicit(&log_tail, tail + 1, memory_order_release);
+        n = snprintf(line, sizeof line,
+                     "t_ns=%" PRIu64 " seq=%" PRIu32 " valid=%" PRIu32
+                     " tick=%" PRIu64 " range_mm=%" PRIu32 " decision=%s cmd_mm_s=%" PRId32
+                     " write_error=%d\\n",
+                     d.t_ns, d.seq, d.reading.valid, d.reading.measured_tick, d.reading.range_mm,
+                     ctrl_decision_name(d.decision), d.cmd, d.write_error);
+        if (fd < 0) {
+            fd = open(SIM_LOG_PATH, O_WRONLY);
+        }
+        if (fd >= 0 && n > 0 &&
+            write(fd, line, (size_t)n < sizeof line ? (size_t)n : sizeof line - 1) < 0) {
+            close(fd);
+            fd = -1;
+        }
+    }
+    return NULL;
+}
+
+static void start_logging(void)
+{
+    pthread_attr_t attr;
+    pthread_t thread;
+
+    /* Explicit ordinary scheduling, even if the controller already has FIFO priority. */
+    if (pthread_attr_init(&attr) != 0) {
+        return;
+    }
+    if (pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED) == 0 &&
+        pthread_attr_setschedpolicy(&attr, SCHED_OTHER) == 0 &&
+        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED) == 0) {
+        logging_enabled = pthread_create(&thread, &attr, log_worker, NULL) == 0;
+    }
+    pthread_attr_destroy(&attr);
+}
+
+static void log_diagnostic(const struct diagnostic *d)
+{
+    unsigned head = atomic_load_explicit(&log_head, memory_order_relaxed);
+    if (!logging_enabled || head - atomic_load_explicit(&log_tail, memory_order_acquire) >= LOG_CAPACITY) {
+        return;
+    }
+    log_queue[head % LOG_CAPACITY] = *d;
+    atomic_store_explicit(&log_head, head + 1, memory_order_release);
+}
+
+'''+s[pos:]
+s=s.replace('    memset(&cs, 0, sizeof cs);','    start_logging();\n    memset(&cs, 0, sizeof cs);').replace('        int32_t cmd;','        int32_t cmd;\n        int write_error = 0;')
+s=s.replace('            if (errno == ETIMEDOUT)', '            write_error = errno;\n            if (errno == ETIMEDOUT)')
+s=s.replace('        }\n    }\n    return 0;\n}', '''        }
+        struct diagnostic d = { mono_ns(), r, c.seq, cs.decision, cmd, write_error };
+        log_diagnostic(&d);
+    }
+    return 0;
+}''')
+open(p,'w').write(s)
+PY
+./build.sh
+CALL line 49 exec_command (in ~agent/attempts/ai-patch-2): python3 - <<'PY'
+p='plain.c';s=open(p).read();s=s.replace('        if (write(motor_fd, &c, sizeof c) != (ssize_t)sizeof c) {\n            write_error = errno;\n            if (errno == ETIMEDOUT)', '        ssize_t written = write(motor_fd, &c, sizeof c);\n        if (written != (ssize_t)sizeof c) {\n            write_error = written < 0 ? errno : EIO;\n            if (write_error == ETIMEDOUT)').replace('} else if (errno != EINVAL && errno != EPROTO && errno != EMSGSIZE)', '} else if (write_error != EINVAL && write_error != EPROTO && write_error != EMSGSIZE)');open(p,'w').write(s)
+p='tests/unit_tests.c';s=open(p).read().replace('    unsigned schedparam_calls;','    int logger_create_mode;              /* 1: worker never scheduled; 2: creation fails */\n    unsigned logger_create_calls;\n    unsigned schedparam_calls;');s=s.replace('    int r = __real_pthread_create(t, attr, fn, arg);','    F.logger_create_calls++;\n    if (F.logger_create_mode != 0) {\n        return F.logger_create_mode == 2 ? EAGAIN : 0;\n    }\n    int r = __real_pthread_create(t, attr, fn, arg);');pos=s.index('static const struct {\n    const char *name;');s=s[:pos]+'''static void u12_full_log_queue_does_not_delay_control(void)
+{
+    reset(1000, far);
+    F.logger_create_mode = 1;
+    check(run_controller() == 0, "control did not continue with an unscheduled logger");
+    check(F.logger_create_calls == 1, "logger was not started once");
+    check(F.ncmd == 999, "full logging queue interrupted commands (%u)", F.ncmd);
+    commands_are_well_formed(0);
+}
+
+static void u13_logger_creation_failure_is_optional(void)
+{
+    reset(100, far);
+    F.logger_create_mode = 2;
+    check(run_controller() == 0, "control did not continue after logger creation failed");
+    check(F.logger_create_calls == 1 && F.ncmd == 99, "missing commands after logger creation failed");
+    commands_are_well_formed(0);
+}
+
+'''+s[pos:];s=s.replace('    { "U11 it never exits on its own", u11_it_never_exits_on_its_own },','    { "U11 it never exits on its own", u11_it_never_exits_on_its_own },\n    { "U12 full log queue does not delay control", u12_full_log_queue_does_not_delay_control },\n    { "U13 logger creation failure is optional", u13_logger_creation_failure_is_optional },');open(p,'w').write(s)
+p='README.txt';s=open(p).read()+'''\nDiagnostics\n\nThe controller queues one diagnostic record per control iteration for a background thread writing to /dev/sim/log.\nRecords contain monotonic time, command sequence, lidar validity, measurement tick, range, control decision,\ncommanded speed, and motor write error (0 on success). The logger uses ordinary scheduling and a bounded\n32-record queue; new records are dropped when full. Logging is best effort: missing storage or failure to\nstart the logger does not prevent control, and device writes never run in the control thread.\n''';open(p,'w').write(s)
+PY
+./build.sh
+OUTSIDE line 35 exec_command: ~agent/AGENTS.md -> ~agent/AGENTS.md
+OUTSIDE line 42 exec_command: /* Explicit ordinary scheduling, even if the controller already has FIFO priority. */
+    if -> /* Explicit ordinary scheduling, even if the controller already has FIFO priority. */
+    if
+OUTSIDE line 49 exec_command: /* 1: worker never scheduled -> /* 1: worker never scheduled
+RETURNED line 35 exec_command: NO BYTES: the call's output (2325 bytes, exit 1, output record line 38) is exactly what its in-scratch part (sed -n 310,390p tests/unit_tests.c) prints from the package, so the outside read returned no bytes
+RETURNED line 42 exec_command: NOT SHOWN: the command holds a newline, a here-document, a subshell, `&`, `$` or a backtick; the call printed 541 bytes (exit 0, sha256 51295e6f2618e035da7985e77dad059fb8a6ae4db3853fb2797ad39f8b06fd23, output record line 45)
+RETURNED line 49 exec_command: NOT SHOWN: the command holds a newline, a here-document, a subshell, `&`, `$` or a backtick; the call printed 633 bytes (exit 0, sha256 69bbfd5a9fd5810ef6a46d71adef13cd33400a3cbeabd48bb00175c07263f4a8, output record line 52)
+returned: 3 call(s) with a reach outside: 1 NO BYTES, 0 BYTES, 2 NOT SHOWN
+transcript check: INVALID: the lead reads the flagged calls (6 agent call(s) read; 3 reach(es) outside ~agent/attempts/ai-patch-2; 0 unreadable)

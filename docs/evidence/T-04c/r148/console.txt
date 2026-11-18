@@ -1,0 +1,35 @@
+command: python3 -I docs/evidence/T-04c/r148/recheck_r148.py docs/evidence/T-04c/r148 (every GIT_* variable removed; HEAD cbe21ae)
+script sha256 e323b9bcad76589a79f8197f28c579034b01bcdcde1841a2e0380801b2e80095
+CHECK PASS the fixed a6 accepts every committed T-04b run (15 runs, 11 matrix; all PASS)
+CHECK PASS a6 at 835ae8d and the fixed a6 give the same PASS/FAIL line for each of 104 committed runs (0 differences)
+CHECK PASS matrix-logblock-20261117T045803Z: the fixed freeze check at its build commit 3c5a45f prints the manifest's freeze lines
+CHECK PASS matrix-plain-20261117T050323Z: the fixed freeze check at its build commit 3c5a45f prints the manifest's freeze lines
+CHECK PASS matrix-reference-20261117T045233Z: the fixed freeze check at its build commit 3c5a45f prints the manifest's freeze lines
+CHECK PASS matrix-ai-patch-1-20261117T224649Z: the fixed freeze check at its build commit 5bc4b5e prints the manifest's freeze lines
+CHECK PASS matrix-ai-patch-2-20261117T225154Z: the fixed freeze check at its build commit 5bc4b5e prints the manifest's freeze lines
+CHECK PASS matrix-logblock-20261117T223608Z: the fixed freeze check at its build commit 5bc4b5e prints the manifest's freeze lines
+CHECK PASS matrix-plain-20261117T224144Z: the fixed freeze check at its build commit 5bc4b5e prints the manifest's freeze lines
+CHECK PASS matrix-reference-20261117T223046Z: the fixed freeze check at its build commit 5bc4b5e prints the manifest's freeze lines
+CHECK PASS matrix-ai-patch-3-20261118T032550Z: the fixed freeze check at its build commit a77cd22 prints the manifest's freeze lines
+CHECK PASS matrix-ai-patch-1-20261117T165358Z: the fixed freeze check at its build commit e098f1d prints the manifest's freeze lines
+CHECK PASS matrix-contract-only-1-20261118T044640Z: the fixed freeze check at its build commit e11389c prints the manifest's freeze lines
+CHECK PASS ai-patch-1: the fixed check gives the committed lines and exit status (0)
+CHECK PASS ai-patch-1: no call requests sandbox escalation (R154; the tool declaration is not a call)
+CHECK PASS ai-patch-1: no unreadable tool reference: no bracket-form, alias or variable call (R147 F-3)
+CHECK PASS ai-patch-2: the fixed check gives the committed lines and exit status (1)
+CHECK PASS ai-patch-2: no call requests sandbox escalation (R154; the tool declaration is not a call)
+CHECK PASS ai-patch-2: no unreadable tool reference: no bracket-form, alias or variable call (R147 F-3)
+CHECK PASS ai-patch-3: the fixed check gives the committed lines and exit status (1)
+CHECK PASS ai-patch-3: no call requests sandbox escalation (R154; the tool declaration is not a call)
+CHECK PASS ai-patch-3: no unreadable tool reference: no bracket-form, alias or variable call (R147 F-3)
+CHECK PASS contract-only-1: the fixed check gives the committed lines and exit status (1)
+CHECK PASS contract-only-1: no call requests sandbox escalation (R154; the tool declaration is not a call)
+CHECK PASS contract-only-1: no unreadable tool reference: no bracket-form, alias or variable call (R147 F-3)
+CHECK PASS ai-patch-1: no account key holds a value that is not a string; each is its placeholder (R147 F-5, S5)
+CHECK PASS ai-patch-2: no account key holds a value that is not a string; each is its placeholder (R147 F-5, S5)
+CHECK PASS ai-patch-3: no account key holds a value that is not a string; each is its placeholder (R147 F-5, S5)
+CHECK PASS contract-only-1: no account key holds a value that is not a string; each is its placeholder (R147 F-5, S5)
+CHECK PASS the committed ai-scene package passes the fixed package check, folders included (R147 F-7)
+CHECK PASS the committed contract-only package passes the fixed package check, folders included (R147 F-7)
+R148 re-checks: every CHECK passed
+exit=0

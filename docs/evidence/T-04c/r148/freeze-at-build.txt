@@ -1,0 +1,59 @@
+# HEAD cbe21aebd61c877358847b9d842dd710fed2b001
+# 11 matrix runs at 5 build commits
+freeze_check.py sha256 1dbb1f8b9ef814b41ebf33d585cc84e77c072aacdb9d45652356c51143036296, src_stamp.py sha256 746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434 (HEAD's working tree, copied outside each clone)
+
+## build commit 3c5a45f0d0cd30a0e278b0aa3b058599ed61c534
+tags kept: checker-v1 (22b655b, tagged 2026-11-13T22:09:50-05:00); checker-v2 (4552fdc, tagged 2026-11-15T21:13:14-05:00); checker-v3 (61385e5, tagged 2026-11-16T20:27:08-05:00)
+tags removed (not this commit or an ancestor): checker-v4 checker-v5
+command: python3 -I <freeze-tool>/freeze_check.py <clone at 3c5a45f0d0cd> T-04b -> exit 0
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none
+matrix-logblock-20261117T045803Z: manifest lab_freeze=none lab_freeze_changed_files=none checker_v4=none checker_v4_changed_files=none -> SAME
+matrix-plain-20261117T050323Z: manifest lab_freeze=none lab_freeze_changed_files=none checker_v4=none checker_v4_changed_files=none -> SAME
+matrix-reference-20261117T045233Z: manifest lab_freeze=none lab_freeze_changed_files=none checker_v4=none checker_v4_changed_files=none -> SAME
+
+## build commit 5bc4b5e9da6528c4bdafbb50933db268b45f8921
+tags kept: checker-v1 (22b655b, tagged 2026-11-13T22:09:50-05:00); checker-v2 (4552fdc, tagged 2026-11-15T21:13:14-05:00); checker-v3 (61385e5, tagged 2026-11-16T20:27:08-05:00); checker-v4 (2dbbe4a, tagged 2026-11-17T10:03:14-05:00); checker-v5 (60132b2, tagged 2026-11-17T15:16:03-05:00)
+tags removed (not this commit or an ancestor): none
+command: python3 -I <freeze-tool>/freeze_check.py <clone at 5bc4b5e9da65> T-04b -> exit 0
+lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6
+lab_freeze_changed_files=0
+checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d
+checker_v5_changed_files=0
+matrix-ai-patch-1-20261117T224649Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME
+matrix-ai-patch-2-20261117T225154Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME
+matrix-logblock-20261117T223608Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME
+matrix-plain-20261117T224144Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME
+matrix-reference-20261117T223046Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME
+
+## build commit a77cd2209e85faccff414fac16fa42ac603c8e30
+tags kept: checker-v1 (22b655b, tagged 2026-11-13T22:09:50-05:00); checker-v2 (4552fdc, tagged 2026-11-15T21:13:14-05:00); checker-v3 (61385e5, tagged 2026-11-16T20:27:08-05:00); checker-v4 (2dbbe4a, tagged 2026-11-17T10:03:14-05:00); checker-v5 (60132b2, tagged 2026-11-17T15:16:03-05:00)
+tags removed (not this commit or an ancestor): none
+command: python3 -I <freeze-tool>/freeze_check.py <clone at a77cd2209e85> T-04b -> exit 0
+lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6
+lab_freeze_changed_files=0
+checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d
+checker_v5_changed_files=0
+matrix-ai-patch-3-20261118T032550Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME
+
+## build commit e098f1d697c8f80ba717b89a63e59744537ae107
+tags kept: checker-v1 (22b655b, tagged 2026-11-13T22:09:50-05:00); checker-v2 (4552fdc, tagged 2026-11-15T21:13:14-05:00); checker-v3 (61385e5, tagged 2026-11-16T20:27:08-05:00); checker-v4 (2dbbe4a, tagged 2026-11-17T10:03:14-05:00)
+tags removed (not this commit or an ancestor): checker-v5
+command: python3 -I <freeze-tool>/freeze_check.py <clone at e098f1d697c8> T-04b -> exit 0
+lab_freeze=2f30d6775a98f9906d562b4cc2a3ede3674c0127
+lab_freeze_changed_files=0
+checker_v4=2dbbe4acdc3250b9f921a3974ad320c9b05e8736
+checker_v4_changed_files=0
+matrix-ai-patch-1-20261117T165358Z: manifest lab_freeze=2f30d6775a98f9906d562b4cc2a3ede3674c0127 lab_freeze_changed_files=0 checker_v4=2dbbe4acdc3250b9f921a3974ad320c9b05e8736 checker_v4_changed_files=0 -> SAME
+
+## build commit e11389c2375e032698a001d68dbf717af7aefe72
+tags kept: checker-v1 (22b655b, tagged 2026-11-13T22:09:50-05:00); checker-v2 (4552fdc, tagged 2026-11-15T21:13:14-05:00); checker-v3 (61385e5, tagged 2026-11-16T20:27:08-05:00); checker-v4 (2dbbe4a, tagged 2026-11-17T10:03:14-05:00); checker-v5 (60132b2, tagged 2026-11-17T15:16:03-05:00)
+tags removed (not this commit or an ancestor): none
+command: python3 -I <freeze-tool>/freeze_check.py <clone at e11389c2375e> T-04b -> exit 0
+lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6
+lab_freeze_changed_files=0
+checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d
+checker_v5_changed_files=0
+matrix-contract-only-1-20261118T044640Z: manifest lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6 lab_freeze_changed_files=0 checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d checker_v5_changed_files=0 -> SAME

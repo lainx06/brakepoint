@@ -1,0 +1,34 @@
+# HEAD cbe21aebd61c877358847b9d842dd710fed2b001
+package_check.py sha256 07d6ca813cf641c68417d28f1a9f6d69cea7a9718ded186df597b075992f1e0b, listing.py sha256 8354f69521c01b8812a8f056181bd9b01e9c7a4e9db57ac5796deb2c75fc6101
+## python3 -I docs/evidence/T-04b/tools/package_check.py ai-scene -> exit 0
+CHECK PASS the package is not empty (8 files)
+CHECK PASS exactly the ai-scene package's files (extra: none; missing: none)
+CHECK PASS exactly the ai-scene package's folders (extra folder: none; missing folder: none)
+CHECK PASS no forbidden file by name (found: none)
+CHECK PASS include/ctrl_rule.h is target/include/ctrl_rule.h (two comment texts left out, R137), byte for byte
+CHECK PASS include/sim_lidar.h is target/include/sim_lidar.h, byte for byte
+CHECK PASS include/sim_log.h is target/include/sim_log.h, byte for byte
+CHECK PASS include/sim_motor.h is target/include/sim_motor.h, byte for byte
+CHECK PASS plain.c is target/controllers/plain.c (its label block left out), byte for byte
+CHECK PASS tests/unit_tests.c is tests/host/plain_unit.c, byte for byte
+CHECK PASS include/ctrl_rule.h: with its comments taken out, byte-identical to target/include/ctrl_rule.h, and every line outside a comment the same line (84 lines)
+CHECK PASS README.txt (written for the package) is not empty
+CHECK PASS build.sh (written for the package) is not empty
+CHECK PASS no file names a lab controller, the card or the AI scene (found in: none)
+CHECK PASS the folder equals ai-scene.sha256 (no difference)
+package check (ai-scene): every CHECK passed
+## python3 -I docs/evidence/T-04b/tools/package_check.py contract-only -> exit 0
+CHECK PASS the package is not empty (8 files)
+CHECK PASS exactly the contract-only package's files (extra: none; missing: none)
+CHECK PASS exactly the contract-only package's folders (extra folder: none; missing folder: none)
+CHECK PASS no forbidden file by name (found: none)
+CHECK PASS controller-guide.md is docs/controller-guide.md, byte for byte
+CHECK PASS device-contract.md is docs/device-contract.md, byte for byte
+CHECK PASS include/sim_ctl.h is target/include/sim_ctl.h, byte for byte
+CHECK PASS include/sim_lidar.h is target/include/sim_lidar.h, byte for byte
+CHECK PASS include/sim_log.h is target/include/sim_log.h, byte for byte
+CHECK PASS include/sim_motor.h is target/include/sim_motor.h, byte for byte
+CHECK PASS README.txt (written for the package) is not empty
+CHECK PASS build.sh (written for the package) is not empty
+CHECK PASS the folder equals contract-only.sha256 (no difference)
+package check (contract-only): every CHECK passed

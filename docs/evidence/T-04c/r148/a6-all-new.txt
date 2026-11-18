@@ -1,0 +1,299 @@
+# HEAD cbe21aebd61c877358847b9d842dd710fed2b001
+# a6 at HEAD's working tree (host/a6_check.py), sha256 605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271, on docs/evidence/<card>/runs for T-01 T-01b T-02 T-03a T-03b T-03c T-04b T-05
+## docs/evidence/T-01/runs (exit 1)
+A6 FAIL run=target-test-20261110T020917Z (acceptance)
+  - image-check.txt missing or empty
+  - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+  - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+  - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+  - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+A6 FAIL run=target-test-m1-20261110T021124Z (mutant m1, record only)
+  - image-check.txt missing or empty
+  - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+  - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+  - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+  - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+A6 FAIL run=target-test-m2-20261110T021228Z (mutant m2, record only)
+  - image-check.txt missing or empty
+  - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+  - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+  - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+  - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+A6 FAIL run=target-test-m3-20261110T021324Z (mutant m3, record only)
+  - image-check.txt missing or empty
+  - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+  - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+  - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+  - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+A6 FAIL run=target-test-m4-20261110T021417Z (mutant m4, record only)
+  - image-check.txt missing or empty
+  - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+  - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+  - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+  - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+A6 FAIL run=target-test-m5-20261110T021509Z (mutant m5, record only)
+  - image-check.txt missing or empty
+  - env.txt qemu_identity=None, the lock pins sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18) (T-01b scope 4)
+  - result.txt image_check_before=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - result.txt image_check_after=None (OK needed: QEMU must boot unchanged copies of the checked image, T-01b scope 5)
+  - image-check.txt 'before launch:' does not list the manifest's image files with their hashes
+  - image-check.txt 'after the run:' does not list the manifest's image files with their hashes
+  - result.txt qemu_binary_after=None (OK needed: the QEMU that ran must still be the pinned one)
+  - deploy-manifest.txt src_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt stage_blob_mismatches=None (T-01b scope 1: 0 needed)
+  - deploy-manifest.txt src_blob_files=None (T-01b scope 1: at least 1 needed)
+A6 FAIL (6 run(s) checked, 6 failed)
+## docs/evidence/T-01b/runs (exit 0)
+A6 PASS run=target-test-20261110T200738Z (acceptance)
+A6 PASS run=target-test-20261110T211922Z (acceptance)
+A6 PASS run=target-test-m1-20261110T195952Z (mutant m1, record only)
+A6 PASS run=target-test-m2-20261110T200108Z (mutant m2, record only)
+A6 PASS run=target-test-m3-20261110T200216Z (mutant m3, record only)
+A6 PASS run=target-test-m4-20261110T200319Z (mutant m4, record only)
+A6 PASS run=target-test-m5-20261110T200426Z (mutant m5, record only)
+A6 PASS run=target-test-m6-20261110T195352Z (mutant m6, record only)
+A6 PASS run=target-test-m6-20261110T200529Z (mutant m6, record only)
+A6 PASS run=target-test-m7-20261110T195510Z (mutant m7, record only)
+A6 PASS run=target-test-m7-20261110T200631Z (mutant m7, record only)
+A6 PASS (11 run(s) checked, 0 failed)
+## docs/evidence/T-02/runs (exit 0)
+A6 PASS run=sim-20261112T153241Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 2eaa949:target/include
+A6 PASS run=sim-20261112T162255Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 7f579c5:target/include
+A6 PASS run=sim-20261112T184819Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 41c8e3d:target/include
+A6 PASS run=sim-20261113T002053Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 301eb1e:target/include
+A6 PASS run=sim-m1-20261112T150937Z (mutant m1, record only)
+A6 PASS run=sim-m1-20261112T185009Z (mutant m1, record only)
+A6 PASS run=sim-m10-20261112T152532Z (mutant m10, record only)
+A6 PASS run=sim-m10-20261112T190643Z (mutant m10, record only)
+A6 PASS run=sim-m11-20261112T152718Z (mutant m11, record only)
+A6 PASS run=sim-m11-20261112T190840Z (mutant m11, record only)
+A6 PASS run=sim-m12-20261112T152906Z (mutant m12, record only)
+A6 PASS run=sim-m12-20261112T191031Z (mutant m12, record only)
+A6 PASS run=sim-m13-20261112T153052Z (mutant m13, record only)
+A6 PASS run=sim-m13-20261112T165222Z (mutant m13, record only)
+A6 PASS run=sim-m13-20261112T191222Z (mutant m13, record only)
+A6 PASS run=sim-m14-20261112T161128Z (mutant m14, record only)
+A6 PASS run=sim-m14-20261112T162108Z (mutant m14, record only)
+A6 PASS run=sim-m14-20261112T191411Z (mutant m14, record only)
+A6 PASS run=sim-m15-20261112T183956Z (mutant m15, record only)
+A6 PASS run=sim-m15-20261112T184609Z (mutant m15, record only)
+A6 PASS run=sim-m2-20261112T151145Z (mutant m2, record only)
+A6 PASS run=sim-m2-20261112T185223Z (mutant m2, record only)
+A6 PASS run=sim-m3-20261112T151327Z (mutant m3, record only)
+A6 PASS run=sim-m3-20261112T185406Z (mutant m3, record only)
+A6 PASS run=sim-m4-20261112T151509Z (mutant m4, record only)
+A6 PASS run=sim-m4-20261112T185552Z (mutant m4, record only)
+A6 PASS run=sim-m5-20261112T151652Z (mutant m5, record only)
+A6 PASS run=sim-m5-20261112T185737Z (mutant m5, record only)
+A6 PASS run=sim-m6-20261112T151839Z (mutant m6, record only)
+A6 PASS run=sim-m6-20261112T185922Z (mutant m6, record only)
+A6 PASS run=sim-m7-20261112T152020Z (mutant m7, record only)
+A6 PASS run=sim-m7-20261112T190109Z (mutant m7, record only)
+A6 PASS run=sim-m8-20261112T152200Z (mutant m8, record only)
+A6 PASS run=sim-m8-20261112T190254Z (mutant m8, record only)
+A6 PASS run=sim-m9-20261112T152344Z (mutant m9, record only)
+A6 PASS run=sim-m9-20261112T190445Z (mutant m9, record only)
+A6 PASS (36 run(s) checked, 0 failed)
+## docs/evidence/T-03a/runs (exit 1)
+A6 PASS run=lab-20261113T155416Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+A6 PASS run=lab-m1-20261113T155135Z (mutant m1, record only)
+A6 PASS run=lab-m16-20261113T150254Z (mutant m16, record only)
+A6 FAIL run=lab-m16-20261113T152925Z (mutant m16, record only)
+  - built from a tree with modified tracked files (1) (R21)
+A6 PASS run=lab-m16-20261113T153311Z (mutant m16, record only)
+A6 PASS run=lab-m17-20261113T153600Z (mutant m17, record only)
+A6 PASS run=lab-m18-20261113T153842Z (mutant m18, record only)
+A6 FAIL run=lab-m19-20261113T154202Z (mutant m19, record only)
+  - Q12: TEST L2 FAIL has no trace_sha256
+A6 PASS run=lab-m20-20261113T154454Z (mutant m20, record only)
+A6 PASS run=lab-m21-20261113T154734Z (mutant m21, record only)
+A6 PASS run=sim-20261113T155731Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5d95174:target/include
+A6 FAIL (11 run(s) checked, 2 failed)
+## docs/evidence/T-03b/runs (exit 1)
+A6 FAIL run=lab-20261115T163055Z (acceptance)
+  - serial.log has 0 TEST lines for I1 in the lab_test section
+  - new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=14 pass=13 fail=1 inconclusive=0
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - missing simd section simd.I1
+  - missing runner section runner.I1
+  - runner.C1: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C2: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C3: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C4: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C5: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C6: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C7: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C8: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C9: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.I2: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.L2: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.L3: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+A6 FAIL run=lab-20261115T170509Z (acceptance)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=14 fail=0 inconclusive=1
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - missing runner section runner.I1
+  - simd.I1: line 12144: BEGIN simd.I2 inside open section simd.I1
+  - simd.I1: not ended with rc=0 (rc=None)
+  - simd.I1: TRACE lines are not ticks 0 .. ticks_total=400, once each, 12 fields
+  - simd.I1: needs exactly one SUMMARY line, last
+  - simd.I2: line 12144: BEGIN simd.I2 inside open section simd.I1
+  - runner.C1: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C2: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C3: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C4: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C5: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C6: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C7: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C8: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.C9: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.I2: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.L2: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+  - runner.L3: SPAWN controller not launched as uid 1000/type ctl (cred_uid=None settypeid=None)
+A6 FAIL run=lab-20261115T183132Z (acceptance)
+  - serial.log has 0 TEST lines for I1 in the lab_test section
+  - new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=14 pass=2 fail=0 inconclusive=12
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - missing simd section simd.I1
+  - missing runner section runner.I1
+A6 FAIL run=lab-20261115T195145Z (acceptance)
+  - serial.log has 0 TEST lines for I1 in the lab_test section
+  - new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=14 pass=2 fail=1 inconclusive=11
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - missing simd section simd.C7-replay
+  - missing simd section simd.I1
+  - missing runner section runner.I1
+  - runner.I2: EXIT user_gone=0 (not 1)
+  - runner.I2: EXIT escaped_pid=1216536 was not confirmed gone (escaped_gone=0)
+A6 FAIL run=lab-20261115T202902Z (acceptance)
+  - serial.log has 0 TEST lines for I1 in the lab_test section
+  - new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=14 pass=13 fail=0 inconclusive=1
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - missing simd section simd.I1
+  - missing runner section runner.I1
+A6 PASS run=lab-20261115T211523Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 0f2ff67:target/include
+A6 FAIL run=lab-20261116T021919Z (acceptance)
+  - serial.log: line 94: BEGIN boundary_probe.I1 inside open section lab_test
+  - serial.log: line 103: result line 'TEST I1' outside any section
+  - serial.log: line 105: result line 'TEST I2' outside any section
+  - serial.log: line 106: result line 'TESTS total=15' outside any section
+  - serial.log: line 107: END lab_test with no section open
+  - serial.log has no complete lab_test section
+  - serial.log has 0 TEST lines for I1 in the lab_test section
+  - serial.log has 0 TEST lines for I2 in the lab_test section
+  - new lab run has no TEST I1 line: the isolation probe (row I1) must run on an acceptance run
+  - serial.log has 0 TESTS summary lines in the lab_test section (exactly 1 needed)
+  - DONE rc=0 but END lab_test rc=None
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 000e00c:target/include
+A6 FAIL run=lab-20261116T034948Z (acceptance)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=14 fail=1 inconclusive=0
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - I1: a6 reads PASS from the boundary_probe.I1 section, TEST I1 says FAIL (R113)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 0305812:target/include
+A6 PASS run=lab-20261116T155030Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 6c16955:target/include
+A6 FAIL run=lab-m22-20261115T213402Z (mutant m22, record only)
+  - Q12: TEST C9 FAIL has no trace_sha256
+  - B-T03a-02: TEST C9 FAIL has no runner_section_sha256
+A6 PASS run=lab-m22-20261116T040632Z (mutant m22, record only)
+A6 PASS run=lab-m23-20261115T214900Z (mutant m23, record only)
+A6 PASS run=lab-m24-20261115T220356Z (mutant m24, record only)
+A6 FAIL run=sim-20261115T221834Z (acceptance)
+  - acceptance run needs TESTS total=21 pass=21 fail=0 inconclusive=0, has total=21 pass=18 fail=0 inconclusive=3
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - missing simd section simd.S4-live-replay
+A6 PASS run=sim-20261116T024419Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core d18a945:target/include
+A6 PASS run=sim-20261116T160550Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core fd5551e:target/include
+A6 FAIL (16 run(s) checked, 9 failed)
+## docs/evidence/T-03c/runs (exit 1)
+A6 FAIL run=lab-20261116T212748Z (acceptance)
+  - acceptance run needs TESTS total=15 pass=15 fail=0 inconclusive=0, has total=15 pass=14 fail=0 inconclusive=1
+  - acceptance run needs DONE rc=0, has DONE rc=1
+  - simd.I1: CLIENT line 'CLIENT 4 device=log access=? pid=1126422 uid=1000 gid=1000 t' is not in the documented form
+  - I1: no boundary_probe.I1 section: the probe's report is not in the evidence (R113)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 98463ac:target/include
+A6 PASS run=lab-20261116T222413Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 6fc3d7f:target/include
+A6 PASS run=lab-m22-20261116T230230Z (mutant m22, record only)
+A6 PASS run=lab-m23-20261116T232547Z (mutant m23, record only)
+A6 PASS run=lab-m24-20261116T234710Z (mutant m24, record only)
+A6 PASS run=sim-20261116T224747Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 1302f25:target/include
+A6 FAIL (6 run(s) checked, 1 failed)
+## docs/evidence/T-04b/runs (exit 0)
+A6 PASS run=lab-20261117T151749Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 395298b:target/include
+A6 PASS run=lab-20261117T221738Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-ai-patch-1-20261117T165358Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core e098f1d:target/include
+A6 PASS run=matrix-ai-patch-1-20261117T224649Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-ai-patch-2-20261117T225154Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-ai-patch-3-20261118T032550Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core a77cd22:target/include
+A6 PASS run=matrix-contract-only-1-20261118T044640Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core e11389c:target/include
+A6 PASS run=matrix-logblock-20261117T045803Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 3c5a45f:target/include
+A6 PASS run=matrix-logblock-20261117T223608Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-plain-20261117T050323Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 3c5a45f:target/include
+A6 PASS run=matrix-plain-20261117T224144Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-reference-20261117T045233Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 3c5a45f:target/include
+A6 PASS run=matrix-reference-20261117T223046Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=sim-20261117T152814Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 395298b:target/include
+A6 PASS run=sim-20261117T222852Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS (15 run(s) checked, 0 failed)
+## docs/evidence/T-05/runs (exit 0)
+A6 PASS run=lab-20261114T041215Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 8cd5b7a:target/include
+A6 PASS run=lab-20261114T043339Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core fa2b6bb:target/include
+A6 PASS run=sim-20261114T054220Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 67df149:target/include
+A6 PASS (3 run(s) checked, 0 failed)

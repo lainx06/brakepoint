@@ -1,0 +1,14 @@
+# diff tests/baseline/verdicts.json docs/evidence/T-04c/proposed-baseline-v6.json (at cbe21ae; the proposal written by checker/check.py baseline, 18716 bytes, sha256 89055e3d8ad57096f1f1efbc9e95d62c6de8c723ac6eeed227419ffeb1fc46c8)
+2c2
+<   "card": "T-04b",
+---
+>   "card": "T-04c",
+10,11c10,11
+<     "docs/checker-rules.md": "529cbb0ad1b6bbd0f86bc19accaed4c10b23d2c6cead51dde4ee44bce962842f",
+<     "host/a6_check.py": "79a948656b8eb922cd10d01e4d5ea2382a1f53af6d5136bf0bc785da22796cc7",
+---
+>     "docs/checker-rules.md": "6ce97e70d142ff60fa062ac3aace2a1881b203a2a644ce71e8f507083929bda9",
+>     "host/a6_check.py": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
+13a14
+>     "host/freeze_check.py": "1dbb1f8b9ef814b41ebf33d585cc84e77c072aacdb9d45652356c51143036296",
+# diff exit=1

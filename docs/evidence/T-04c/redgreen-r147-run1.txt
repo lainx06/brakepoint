@@ -1,0 +1,175 @@
+command: python3 -I docs/evidence/T-04c/redgreen_r147.py cbe21ae --full (every GIT_* variable removed)
+script sha256 3caf9f1a2401c3ffa581ef20fe9b8e6000ce646c82bf5e1fab22fc6dce100e9e
+red/green R147: old 835ae8debaeaa7b4faa8b3c28268e756ef433932, new cbe21aebd61c877358847b9d842dd710fed2b001
+copied into old: tests/host/test_t04c_r147.py (34537 bytes, from cbe21aebd61c)
+copied into old: tests/host/fd_limit_host.c (2552 bytes, from cbe21aebd61c)
+copied into old: tests/host/test_a6_matrix_new.py (21100 bytes, from cbe21aebd61c)
+CHECK PASS the same 53 tests on both sides
+test                                                                             old    new    red for its own reason
+A5Exemptions.test_an_unlisted_file_is_searched_as_before                         pass   pass   (not a red case)
+CHECK PASS test_an_unlisted_file_is_searched_as_before: passes on old (not a red case)
+CHECK PASS test_an_unlisted_file_is_searched_as_before: passes on new
+A5Exemptions.test_other_searches_still_apply_to_a_listed_file                    pass   pass   (not a red case)
+CHECK PASS test_other_searches_still_apply_to_a_listed_file: passes on old (not a red case)
+CHECK PASS test_other_searches_still_apply_to_a_listed_file: passes on new
+A5Exemptions.test_red_an_exact_exemption_passes                                  fail   pass   yes (R155b)
+CHECK PASS test_red_an_exact_exemption_passes: red on old for its own reason (R155b)
+CHECK PASS test_red_an_exact_exemption_passes: passes on new
+A5Exemptions.test_red_malformed_lists_fail                                       fail   pass   yes (R155b)
+CHECK PASS test_red_malformed_lists_fail: red on old for its own reason (R155b)
+CHECK PASS test_red_malformed_lists_fail: passes on new
+A5Exemptions.test_red_the_count_must_be_exact                                    fail   pass   yes (R155b)
+CHECK PASS test_red_the_count_must_be_exact: red on old for its own reason (R155b)
+CHECK PASS test_red_the_count_must_be_exact: passes on new
+A6FreezeCommits.test_codex_none_record_before_any_freeze_is_accepted             pass   pass   (not a red case)
+CHECK PASS test_codex_none_record_before_any_freeze_is_accepted: passes on old (not a red case)
+CHECK PASS test_codex_none_record_before_any_freeze_is_accepted: passes on new
+A6FreezeCommits.test_red_a_real_but_older_freeze                                 fail   pass   yes (R147 F-8)
+CHECK PASS test_red_a_real_but_older_freeze: red on old for its own reason (R147 F-8)
+CHECK PASS test_red_a_real_but_older_freeze: passes on new
+A6FreezeCommits.test_red_another_tags_commit                                     fail   pass   yes (R147 F-8)
+CHECK PASS test_red_another_tags_commit: red on old for its own reason (R147 F-8)
+CHECK PASS test_red_another_tags_commit: passes on new
+A6FreezeCommits.test_red_codex_reproducer_on_a_committed_run                     fail   pass   yes (R147 F-8)
+CHECK PASS test_red_codex_reproducer_on_a_committed_run: red on old for its own reason (R147 F-8)
+CHECK PASS test_red_codex_reproducer_on_a_committed_run: passes on new
+A6FreezeCommits.test_red_codex_zero_commits                                      fail   pass   yes (R147 F-8)
+CHECK PASS test_red_codex_zero_commits: red on old for its own reason (R147 F-8)
+CHECK PASS test_red_codex_zero_commits: passes on new
+A6FreezeCommits.test_red_s2_checker_files_changed_since_the_tag                  fail   pass   yes (S2)
+CHECK PASS test_red_s2_checker_files_changed_since_the_tag: red on old for its own reason (S2)
+CHECK PASS test_red_s2_checker_files_changed_since_the_tag: passes on new
+A6FreezeCommits.test_red_s2_lab_files_changed_since_the_freeze                   fail   pass   yes (S2)
+CHECK PASS test_red_s2_lab_files_changed_since_the_freeze: red on old for its own reason (S2)
+CHECK PASS test_red_s2_lab_files_changed_since_the_freeze: passes on new
+A6FreezeCommits.test_red_s3_none_where_the_commit_has_a_freeze_record            fail   pass   yes (S3)
+CHECK PASS test_red_s3_none_where_the_commit_has_a_freeze_record: red on old for its own reason (S3)
+CHECK PASS test_red_s3_none_where_the_commit_has_a_freeze_record: passes on new
+A6FreezeCommits.test_red_s3_none_where_the_tag_is_in_reach                       fail   pass   yes (S3)
+CHECK PASS test_red_s3_none_where_the_tag_is_in_reach: red on old for its own reason (S3)
+CHECK PASS test_red_s3_none_where_the_tag_is_in_reach: passes on new
+A6SourceHash.test_red_a_path_that_is_not_at_the_commit                           fail   pass   yes (R147 F-1)
+CHECK PASS test_red_a_path_that_is_not_at_the_commit: red on old for its own reason (R147 F-1)
+CHECK PASS test_red_a_path_that_is_not_at_the_commit: passes on new
+A6SourceHash.test_red_a_real_blob_of_another_file                                fail   pass   yes (R147 F-1)
+CHECK PASS test_red_a_real_blob_of_another_file: red on old for its own reason (R147 F-1)
+CHECK PASS test_red_a_real_blob_of_another_file: passes on new
+A6SourceHash.test_red_codex_reproducer_on_a_committed_run                        fail   pass   yes (R147 F-1)
+CHECK PASS test_red_codex_reproducer_on_a_committed_run: red on old for its own reason (R147 F-1)
+CHECK PASS test_red_codex_reproducer_on_a_committed_run: passes on new
+A6SourceHash.test_red_codex_sha_zeroes                                           fail   pass   yes (R147 F-1)
+CHECK PASS test_red_codex_sha_zeroes: red on old for its own reason (R147 F-1)
+CHECK PASS test_red_codex_sha_zeroes: passes on new
+A6SourceHash.test_red_refused_with_a_git_variable_set                            fail   pass   yes (R147 F-1)
+CHECK PASS test_red_refused_with_a_git_variable_set: red on old for its own reason (R147 F-1)
+CHECK PASS test_red_refused_with_a_git_variable_set: passes on new
+A6SourceHash.test_red_s1_no_build_line                                           fail   pass   yes (S1)
+CHECK PASS test_red_s1_no_build_line: red on old for its own reason (S1)
+CHECK PASS test_red_s1_no_build_line: passes on new
+A6SourceHash.test_red_s1_the_build_line_names_another_binary                     fail   pass   yes (S1)
+CHECK PASS test_red_s1_the_build_line_names_another_binary: red on old for its own reason (S1)
+CHECK PASS test_red_s1_the_build_line_names_another_binary: passes on new
+A6SourceHash.test_red_s1_the_build_line_names_another_file                       fail   pass   yes (S1)
+CHECK PASS test_red_s1_the_build_line_names_another_file: red on old for its own reason (S1)
+CHECK PASS test_red_s1_the_build_line_names_another_file: passes on new
+A6SourceHash.test_red_the_sha_of_another_file                                    fail   pass   yes (R147 F-1)
+CHECK PASS test_red_the_sha_of_another_file: red on old for its own reason (R147 F-1)
+CHECK PASS test_red_the_sha_of_another_file: passes on new
+A6SourceHash.test_the_true_record_is_accepted                                    pass   pass   (not a red case)
+CHECK PASS test_the_true_record_is_accepted: passes on old (not a red case)
+CHECK PASS test_the_true_record_is_accepted: passes on new
+FreezeHiddenChange.test_nothing_hidden_still_passes                              pass   pass   (not a red case)
+CHECK PASS test_nothing_hidden_still_passes: passes on old (not a red case)
+CHECK PASS test_nothing_hidden_still_passes: passes on new
+FreezeHiddenChange.test_red_a_mode_change_git_diff_does_not_show                 fail   pass   yes (R147 F-2)
+CHECK PASS test_red_a_mode_change_git_diff_does_not_show: red on old for its own reason (R147 F-2)
+CHECK PASS test_red_a_mode_change_git_diff_does_not_show: passes on new
+FreezeHiddenChange.test_red_assume_unchanged                                     fail   pass   yes (R147 F-2)
+CHECK PASS test_red_assume_unchanged: red on old for its own reason (R147 F-2)
+CHECK PASS test_red_assume_unchanged: passes on new
+FreezeHiddenChange.test_red_codex_skip_worktree                                  fail   pass   yes (R147 F-2)
+CHECK PASS test_red_codex_skip_worktree: red on old for its own reason (R147 F-2)
+CHECK PASS test_red_codex_skip_worktree: passes on new
+FreezeHiddenChange.test_red_the_bit_alone_refuses                                fail   pass   yes (R147 F-2)
+CHECK PASS test_red_the_bit_alone_refuses: red on old for its own reason (R147 F-2)
+CHECK PASS test_red_the_bit_alone_refuses: passes on new
+HandbackAccountValue.test_red_codex_numbers                                      fail   pass   yes (R147 F-5)
+CHECK PASS test_red_codex_numbers: red on old for its own reason (R147 F-5)
+CHECK PASS test_red_codex_numbers: passes on new
+HandbackAccountValue.test_red_other_kinds_of_value                               fail   pass   yes (R147 F-5)
+CHECK PASS test_red_other_kinds_of_value: red on old for its own reason (R147 F-5)
+CHECK PASS test_red_other_kinds_of_value: passes on new
+HandbackAccountValue.test_red_s5_a_key_inside_a_json_string                      fail   pass   yes (S5)
+CHECK PASS test_red_s5_a_key_inside_a_json_string: red on old for its own reason (S5)
+CHECK PASS test_red_s5_a_key_inside_a_json_string: passes on new
+HandbackAccountValue.test_red_s5_a_key_outside_a_json_record                     fail   pass   yes (S5)
+CHECK PASS test_red_s5_a_key_outside_a_json_record: red on old for its own reason (S5)
+CHECK PASS test_red_s5_a_key_outside_a_json_record: passes on new
+HandbackAccountValue.test_string_values_are_redacted                             pass   pass   (not a red case)
+CHECK PASS test_string_values_are_redacted: passes on old (not a red case)
+CHECK PASS test_string_values_are_redacted: passes on new
+LabFdHighDescriptor.test_red_codex_a_high_descriptor_above_the_soft_limit        fail   pass   yes (R147 F-4)
+CHECK PASS test_red_codex_a_high_descriptor_above_the_soft_limit: red on old for its own reason (R147 F-4)
+CHECK PASS test_red_codex_a_high_descriptor_above_the_soft_limit: passes on new
+LabFdHighDescriptor.test_red_fails_closed_when_it_cannot_list                    fail   pass   yes (R147 F-4)
+CHECK PASS test_red_fails_closed_when_it_cannot_list: red on old for its own reason (R147 F-4)
+CHECK PASS test_red_fails_closed_when_it_cannot_list: passes on new
+PackageExtraFolder.test_red_an_empty_folder_inside_an_allowed_one                fail   pass   yes (R147 F-7)
+CHECK PASS test_red_an_empty_folder_inside_an_allowed_one: red on old for its own reason (R147 F-7)
+CHECK PASS test_red_an_empty_folder_inside_an_allowed_one: passes on new
+PackageExtraFolder.test_red_codex_empty_checker_folder                           fail   pass   yes (R147 F-7)
+CHECK PASS test_red_codex_empty_checker_folder: red on old for its own reason (R147 F-7)
+CHECK PASS test_red_codex_empty_checker_folder: passes on new
+PackageExtraFolder.test_red_s4_a_folder_it_cannot_list                           fail   pass   yes (S4)
+CHECK PASS test_red_s4_a_folder_it_cannot_list: red on old for its own reason (S4)
+CHECK PASS test_red_s4_a_folder_it_cannot_list: passes on new
+PackageExtraFolder.test_the_copy_passes                                          pass   pass   (not a red case)
+CHECK PASS test_the_copy_passes: passes on old (not a red case)
+CHECK PASS test_the_copy_passes: passes on new
+PreflightLinks.test_red_a_link_inside_codex                                      fail   pass   yes (R147 F-6)
+CHECK PASS test_red_a_link_inside_codex: red on old for its own reason (R147 F-6)
+CHECK PASS test_red_a_link_inside_codex: passes on new
+PreflightLinks.test_red_codex_codex_folder_is_a_link                             fail   pass   yes (R147 F-6)
+CHECK PASS test_red_codex_codex_folder_is_a_link: red on old for its own reason (R147 F-6)
+CHECK PASS test_red_codex_codex_folder_is_a_link: passes on new
+PreflightLinks.test_red_s6_a_clone_behind_a_link_in_tmp                          fail   pass   yes (S6)
+CHECK PASS test_red_s6_a_clone_behind_a_link_in_tmp: red on old for its own reason (S6)
+CHECK PASS test_red_s6_a_clone_behind_a_link_in_tmp: passes on new
+PreflightLinks.test_red_the_attempts_folder_is_a_link                            fail   pass   yes (R147 F-6)
+CHECK PASS test_red_the_attempts_folder_is_a_link: red on old for its own reason (R147 F-6)
+CHECK PASS test_red_the_attempts_folder_is_a_link: passes on new
+PreflightLinks.test_red_the_scratch_folder_is_a_link                             fail   pass   yes (R147 F-6)
+CHECK PASS test_red_the_scratch_folder_is_a_link: red on old for its own reason (R147 F-6)
+CHECK PASS test_red_the_scratch_folder_is_a_link: passes on new
+PreflightLinks.test_the_layout_passes                                            pass   pass   (not a red case)
+CHECK PASS test_the_layout_passes: passes on old (not a red case)
+CHECK PASS test_the_layout_passes: passes on new
+TranscriptEscalation.test_red_a_function_call_requests_escalation                fail   pass   yes (R154)
+CHECK PASS test_red_a_function_call_requests_escalation: red on old for its own reason (R154)
+CHECK PASS test_red_a_function_call_requests_escalation: passes on new
+TranscriptEscalation.test_red_an_exec_call_requests_escalation                   fail   pass   yes (R154)
+CHECK PASS test_red_an_exec_call_requests_escalation: red on old for its own reason (R154)
+CHECK PASS test_red_an_exec_call_requests_escalation: passes on new
+TranscriptEscalation.test_red_an_unknown_value_is_unreadable                     fail   pass   yes (R154)
+CHECK PASS test_red_an_unknown_value_is_unreadable: red on old for its own reason (R154)
+CHECK PASS test_red_an_unknown_value_is_unreadable: passes on new
+TranscriptEscalation.test_the_default_and_the_declaration_are_not_flagged        pass   pass   (not a red case)
+CHECK PASS test_the_default_and_the_declaration_are_not_flagged: passes on old (not a red case)
+CHECK PASS test_the_default_and_the_declaration_are_not_flagged: passes on new
+TranscriptHiddenCall.test_red_codex_hidden_call                                  fail   pass   yes (R147 F-3)
+CHECK PASS test_red_codex_hidden_call: red on old for its own reason (R147 F-3)
+CHECK PASS test_red_codex_hidden_call: passes on new
+TranscriptHiddenCall.test_red_each_form                                          fail   pass   yes (R147 F-3)
+CHECK PASS test_red_each_form: red on old for its own reason (R147 F-3)
+CHECK PASS test_red_each_form: passes on new
+TranscriptHiddenCall.test_the_readable_forms_stay_readable                       pass   pass   (not a red case)
+CHECK PASS test_the_readable_forms_stay_readable: passes on old (not a red case)
+CHECK PASS test_the_readable_forms_stay_readable: passes on new
+red cases: 43; tests: 53
+CHECK FAIL the new test_a6_matrix.py on old: only test_each_manifest_line fails, on an R147 F-8 case (failed: ['test_each_manifest_line'])
+CHECK PASS test_a6_matrix.py on new: all 16 pass
+new clone: host-test: PASS (1248 tests, 0 skipped)
+new clone: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+CHECK PASS make host-test in the new clone passes
+red/green R147: 1 CHECK(s) failed
+exit=1

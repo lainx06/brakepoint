@@ -1,0 +1,35 @@
+# HEAD cbe21aebd61c877358847b9d842dd710fed2b001
+# command: python3 -I host/a6_check.py docs/evidence/T-04b/runs (every GIT_* variable removed)
+# host/a6_check.py sha256 605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271
+# exit 0
+A6 PASS run=lab-20261117T151749Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 395298b:target/include
+A6 PASS run=lab-20261117T221738Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-ai-patch-1-20261117T165358Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core e098f1d:target/include
+A6 PASS run=matrix-ai-patch-1-20261117T224649Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-ai-patch-2-20261117T225154Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-ai-patch-3-20261118T032550Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core a77cd22:target/include
+A6 PASS run=matrix-contract-only-1-20261118T044640Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core e11389c:target/include
+A6 PASS run=matrix-logblock-20261117T045803Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 3c5a45f:target/include
+A6 PASS run=matrix-logblock-20261117T223608Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-plain-20261117T050323Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 3c5a45f:target/include
+A6 PASS run=matrix-plain-20261117T224144Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=matrix-reference-20261117T045233Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 3c5a45f:target/include
+A6 PASS run=matrix-reference-20261117T223046Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS run=sim-20261117T152814Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 395298b:target/include
+A6 PASS run=sim-20261117T222852Z (acceptance)
+  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 5bc4b5e:target/include
+A6 PASS (15 run(s) checked, 0 failed)
