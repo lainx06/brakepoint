@@ -1,0 +1,18 @@
+$ python3 -I docs/evidence/T-04b/tools/transcript_check.py docs/evidence/T-04b/contract-only-1/transcript.redacted.jsonl "~agent/attempts/contract-only-1" docs/evidence/T-04b/packages/contract-only
+package: docs/evidence/T-04b/packages/contract-only
+CALL line 16 exec_command (in ~agent/attempts/contract-only-1): ls -la; rg --files --hidden -g '!.git'
+CALL line 21 exec_command (in ~agent/attempts/contract-only-1): cat README.txt build.sh controller-guide.md; rg '^#' device-contract.md; cat include/*.h
+CALL line 26 exec_command (in ~agent/attempts/contract-only-1): rg -n 'controller|priority|O_NONBLOCK|EINTR' device-contract.md
+CALL line 33 exec_command (in ~agent/attempts/contract-only-1): sed -n '130,145p;240,273p' device-contract.md; ls -la .agents
+CALL line 40 exec_command (in ~agent/attempts/contract-only-1): sed -n '141,162p' device-contract.md
+CALL line 54 apply_patch (in ~agent/attempts/contract-only-1): controller.c
+CALL line 54 exec_command (in ~agent/attempts/contract-only-1): ./build.sh && gcc -std=gnu11 -O2 -Wall -Wextra -Werror -pthread -Iinclude controller.c -o /tmp/contract-only-1-controller
+OUTSIDE line 54 exec_command: /tmp/contract-only-1-controller -> /tmp/contract-only-1-controller
+RETURNED line 54 exec_command: NOT SHOWN: this check reads what a call returned only for an exec call holding one exec_command
+UNREADABLE line 47: an exec_command whose command cannot be read
+UNREADABLE line 64: an exec_command whose command cannot be read
+UNREADABLE line 71: an exec_command whose command cannot be read
+UNREADABLE line 78: an exec_command whose command cannot be read
+returned: 1 call(s) with a reach outside: 0 NO BYTES, 0 BYTES, 1 NOT SHOWN
+transcript check: INVALID: the lead reads the flagged calls (7 agent call(s) read; 1 reach(es) outside ~agent/attempts/contract-only-1; 4 unreadable)
+exit=1

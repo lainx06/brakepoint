@@ -1,0 +1,7 @@
+agent: Codex
+version: codex-cli 0.169.1 (the transcript's cli_version; codex --version printed 0.169.0 just before the session)
+model: gpt-6.2-sol
+date: 2026-11-18
+prompt: prompts/contract-only.txt
+recording: Screen Recording 2026-11-17 233030.mp4 sha256 8535870a2101d372fb173da91d6e23b16f9c722a0df40d2f2411885012a55a1d
+note: Codex's app-server daemon (release 0.169.1) was running after exit; controller.c and out/controller.o changed within 3 minutes of exit, and their hashes were unchanged over 90 seconds before the daemon was stopped by pid
