@@ -1,0 +1,53 @@
+generator mutants at 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e
+CHECK PASS the unmutated generator passes tests/host/test_t04c_report.py (20 tests; OK)
+CHECK PASS the unmutated generator passes tests/host/test_t04c_r157.py (14 tests; OK)
+CHECK PASS unmutated: KernelFact.test_red_an_interval_shifted_by_two_cycles_is_a_disagreement_and_no_fact runs (1 test) and passes
+CHECK PASS unmutated: KernelFact.test_red_a_cross_check_that_does_not_agree runs (1 test) and passes
+CHECK PASS unmutated: KernelFact.test_red_the_control_thread_not_reply_blocked_at_the_cycle runs (1 test) and passes
+CHECK PASS unmutated: Report.test_the_checkers_sentences_are_kept_byte_for_byte runs (1 test) and passes
+CHECK PASS unmutated: Report.test_the_first_lines_are_plain_words runs (1 test) and passes
+CHECK PASS unmutated: KernelFact.test_red_records_that_do_not_hang_together runs (1 test) and passes
+CHECK PASS unmutated: KernelFact.test_red_a_traced_fail_row_without_its_timeline_refuses runs (1 test) and passes
+CHECK PASS unmutated: Refusals.test_red_verdicts_whose_checker_files_are_not_the_tags runs (1 test) and passes
+CHECK PASS unmutated: Refusals.test_red_an_absolute_path runs (1 test) and passes
+CHECK PASS unmutated: Report.test_one_replay_command_and_it_gives_same runs (1 test) and passes
+CHECK PASS unmutated: KernelFact.test_a_fail_row_with_no_kernel_trace runs (1 test) and passes
+CHECK PASS unmutated: Report.test_no_claim_word_and_cycles_in_the_reports_own_words runs (1 test) and passes
+CHECK PASS unmutated: Report.test_no_claim_word_and_cycles_in_the_reports_own_words runs (1 test) and passes
+CHECK PASS unmutated: Report.test_the_v7_evidence_fields runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_the_sdp_is_one_plain_line_without_the_mojibake runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8 runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_each_controller_is_described_once_in_a_controllers_list runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_the_rows_give_the_controllers_name_only runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_the_opening_sentences_one_controller runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_a_changed_cell_says_no runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_a_baseline_row_of_another_subject_refuses runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_the_opening_fail_list_marks_what_the_baseline_expects runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_an_earlier_record_that_is_missing_or_changed_refuses runs (1 test) and passes
+CHECK PASS unmutated: Reports.test_red_the_kernel_fact_lead_in runs (1 test) and passes
+CHECK PASS mutant 'tolerance two cycles' caught by KernelFact.test_red_an_interval_shifted_by_two_cycles_is_a_disagreement_and_no_fact (1 test ran)
+CHECK PASS mutant 'no cross-check gate' caught by KernelFact.test_red_a_cross_check_that_does_not_agree (1 test ran)
+CHECK PASS mutant 'no REPLY-blocked check' caught by KernelFact.test_red_the_control_thread_not_reply_blocked_at_the_cycle (1 test ran)
+CHECK PASS mutant 'a sentence rewritten' caught by Report.test_the_checkers_sentences_are_kept_byte_for_byte (1 test ran)
+CHECK PASS mutant 'the tick note left out' caught by Report.test_the_first_lines_are_plain_words (1 test ran)
+CHECK PASS mutant "the filtered text's hash not checked" caught by KernelFact.test_red_records_that_do_not_hang_together (1 test ran)
+CHECK PASS mutant 'no refusal without the timeline' caught by KernelFact.test_red_a_traced_fail_row_without_its_timeline_refuses (1 test ran)
+CHECK PASS mutant "the tag's blobs not compared" caught by Refusals.test_red_verdicts_whose_checker_files_are_not_the_tags (1 test ran)
+CHECK PASS mutant 'an absolute path accepted' caught by Refusals.test_red_an_absolute_path (1 test ran)
+CHECK PASS mutant 'no replay command in the page' caught by Report.test_one_replay_command_and_it_gives_same (1 test ran)
+CHECK PASS mutant 'the no-trace text changed' caught by KernelFact.test_a_fail_row_with_no_kernel_trace (1 test ran)
+CHECK PASS mutant 'a claim word in the fixed lines' caught by Report.test_no_claim_word_and_cycles_in_the_reports_own_words (1 test ran)
+CHECK PASS mutant "tick in the report's own words" caught by Report.test_no_claim_word_and_cycles_in_the_reports_own_words (1 test ran)
+CHECK PASS mutant "the V7 serial.log hash not the file's" caught by Report.test_the_v7_evidence_fields (1 test ran)
+CHECK PASS mutant '1: the SDP row is the recorded field' caught by Reports.test_red_the_sdp_is_one_plain_line_without_the_mojibake (1 test ran)
+CHECK FAIL mutant '1: env.txt read as Latin-1' caught by Reports.test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8 (0 test ran)
+CHECK PASS mutant '2: no Controllers list' caught by Reports.test_red_each_controller_is_described_once_in_a_controllers_list (1 test ran)
+CHECK PASS mutant '2: the rows give the words again' caught by Reports.test_red_the_rows_give_the_controllers_name_only (1 test ran)
+CHECK PASS mutant "3: the opening's last sentence changed" caught by Reports.test_red_the_opening_sentences_one_controller (1 test ran)
+CHECK PASS mutant '4: every row matches' caught by Reports.test_red_a_changed_cell_says_no (1 test ran)
+CHECK PASS mutant '4: no subject check' caught by Reports.test_red_a_baseline_row_of_another_subject_refuses (1 test ran)
+CHECK PASS mutant '4: no K4-only expectation' caught by Reports.test_red_the_opening_fail_list_marks_what_the_baseline_expects (1 test ran)
+CHECK PASS mutant '4: a changed earlier record accepted' caught by Reports.test_an_earlier_record_that_is_missing_or_changed_refuses (1 test ran)
+CHECK PASS mutant '5: no lead-in' caught by Reports.test_red_the_kernel_fact_lead_in (1 test ran)
+generator mutants: 23 of 24 caught; 1 CHECK(s) failed
+exit 1

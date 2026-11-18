@@ -54,7 +54,12 @@ MUTANTS = [   # (name, old text, new text, the test that must catch it)
     ("1: the SDP row is the recorded field", '"| QNX SDP | %s |" % e["qnx_sdp_line"]',
      '"| QNX SDP | %s |" % e["qnx_sdp"]["sdp_version_tree"]',
      R + "Reports.test_red_the_sdp_is_one_plain_line_without_the_mojibake"),
-    ("1: env.txt read as Latin-1", '        return data.decode("utf-8")', '        return data.decode("latin-1")',
+    # run 1 had ("1: env.txt read as Latin-1", 'return data.decode("utf-8")' -> 'return data.decode("latin-1")'):
+    # sdp_line then refuses "QNX\u00c2\u00ae" itself, no report is made, and no named test runs (r150-mutants-r157-run1.txt)
+    ("1: the recorded SDP fields copied as Latin-1",
+     '"qnx_sdp": {k: env.get(k) for k in ("sdp_version_tree", "sdp_version_owner", "sdp_version_packages")},',
+     '"qnx_sdp": {k: (env.get(k) or "").encode("utf-8").decode("latin-1") for k in ("sdp_version_tree", '
+     '"sdp_version_owner", "sdp_version_packages")},',
      R + "Reports.test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8"),
     ("2: no Controllers list", '    out += ["## Controllers", ""] + ', '    out += [] + [] * 0 + ',
      R + "Reports.test_red_each_controller_is_described_once_in_a_controllers_list"),

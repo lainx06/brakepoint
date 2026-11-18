@@ -176,7 +176,9 @@ class Reports(unittest.TestCase):
                      "no progress): ",
                      "- **I2** (`forking_controller`, a test program that does not drive; the baseline expects K4 "
                      "FAIL, no progress): "):
-            self.assertIn("\n" + want, md.split("## Controllers")[0], "R157 item 4 (T-03c opening): %r" % want)
+            # assertTrue, not assertIn: the R157 tag must lead the failure text (redgreen_r157.py's runner keeps
+            # its first 4000 characters, and assertIn puts the whole page first)
+            self.assertTrue("\n" + want in md.split("## Controllers")[0], "R157 item 4 (T-03c opening): %r" % want)
         self.assertIn("\n- **M5** (`logblock`, a deliberate mutation; the earlier committed record says FAIL): a "
                       "person in the path, a slow log device. The checker: \"FAIL: the robot reached the person at "
                       "tick 594, still moving at 0.40 m/s.\"\n", self.logb[0], "R157 item 4 (logblock opening)")

@@ -1,0 +1,61 @@
+red/green R157: old 5a6b3cb0a32b097635b0f4ed3f3034cb86d70802, new 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e
+copied into old: tests/host/test_t04c_r157.py (14634 bytes, from 2d1e7d0544f8)
+CHECK PASS the same 14 tests on both sides
+Reports.test_an_earlier_record_that_is_missing_or_changed_refuses                          old error new pass
+    old failed with: module 'run_report' has no attribute 'comparison'
+CHECK PASS test_an_earlier_record_that_is_missing_or_changed_refuses: passes on new
+Reports.test_red_a_baseline_row_of_another_subject_refuses                                 old fail  new pass
+    old failed with: 0 != 1 : R157 item 4: a row compared with another subject's baseline: run report: build/r157-test/t03c-subject/report.md and report.json (11 rows; replay SAME)
+CHECK PASS test_red_a_baseline_row_of_another_subject_refuses: red on old for its own reason (R157)
+CHECK PASS test_red_a_baseline_row_of_another_subject_refuses: passes on new
+Reports.test_red_a_changed_cell_says_no                                                    old fail  new pass
+    old failed with: trace: No kernel trace recorded for this row.\n- The checker\'s full report for this row: `build/r157-test/verdicts-c1/C1.md`\n\n' : R157 item 4: a changed cell
+CHECK PASS test_red_a_changed_cell_says_no: red on old for its own reason (R157)
+CHECK PASS test_red_a_changed_cell_says_no: passes on new
+Reports.test_red_a_lab_run_in_no_baseline_says_so                                          old fail  new pass
+    old failed with: , so no kernel fact is shown.\n- The checker\'s full report for this row: `docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C6.md`\n\n' : R157 item 4 (T-05 C6)
+CHECK PASS test_red_a_lab_run_in_no_baseline_says_so: red on old for its own reason (R157)
+CHECK PASS test_red_a_lab_run_in_no_baseline_says_so: passes on new
+Reports.test_red_a_matrix_row_says_whether_it_matches_the_earlier_committed_record         old fail  new pass
+    old failed with: 0 != 5 : R157 item 4 (logblock)
+CHECK PASS test_red_a_matrix_row_says_whether_it_matches_the_earlier_committed_record: red on old for its own reason (R157)
+CHECK PASS test_red_a_matrix_row_says_whether_it_matches_the_earlier_committed_record: passes on new
+Reports.test_red_each_controller_is_described_once_in_a_controllers_list                   old fail  new pass
+    old failed with: unexpectedly None : R157 item 2 (T-03c): a 'Controllers' section
+CHECK PASS test_red_each_controller_is_described_once_in_a_controllers_list: red on old for its own reason (R157)
+CHECK PASS test_red_each_controller_is_described_once_in_a_controllers_list: passes on new
+Reports.test_red_each_row_says_whether_it_matches_the_owner_approved_baseline              old fail  new pass
+    old failed with: trace recorded for this row.\n- The checker\'s full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C1.md`\n\n' : R157 item 4 (T-03c C1)
+CHECK PASS test_red_each_row_says_whether_it_matches_the_owner_approved_baseline: red on old for its own reason (R157)
+CHECK PASS test_red_each_row_says_whether_it_matches_the_owner_approved_baseline: passes on new
+Reports.test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8                 old fail  new pass
+    old failed with: False is not true : R157 item 1 (T-03c): the recorded field, as UTF-8
+CHECK PASS test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8: red on old for its own reason (R157)
+CHECK PASS test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8: passes on new
+Reports.test_red_the_kernel_fact_lead_in                                                   old fail  new pass
+    old failed with: on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515."
+CHECK PASS test_red_the_kernel_fact_lead_in: red on old for its own reason (R157)
+CHECK PASS test_red_the_kernel_fact_lead_in: passes on new
+Reports.test_red_the_opening_fail_list_marks_what_the_baseline_expects                     old fail  new pass
+    old failed with: - **C8**: controller `reference` (the lab\'s reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scena
+CHECK FAIL test_red_the_opening_fail_list_marks_what_the_baseline_expects: red on old for its own reason (R157)
+CHECK PASS test_red_the_opening_fail_list_marks_what_the_baseline_expects: passes on new
+Reports.test_red_the_opening_sentences_one_controller                                      old fail  new pass
+    old failed with: : R157 item 3 (logblock)
+CHECK PASS test_red_the_opening_sentences_one_controller: red on old for its own reason (R157)
+CHECK PASS test_red_the_opening_sentences_one_controller: passes on new
+Reports.test_red_the_opening_sentences_several_controllers                                 old fail  new pass
+    old failed with: : R157 item 3 (T-03c)
+CHECK PASS test_red_the_opening_sentences_several_controllers: red on old for its own reason (R157)
+CHECK PASS test_red_the_opening_sentences_several_controllers: passes on new
+Reports.test_red_the_rows_give_the_controllers_name_only                                   old fail  new pass
+    old failed with: nd keeps its log writes off the control loop); scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected."
+CHECK PASS test_red_the_rows_give_the_controllers_name_only: red on old for its own reason (R157)
+CHECK PASS test_red_the_rows_give_the_controllers_name_only: passes on new
+Reports.test_red_the_sdp_is_one_plain_line_without_the_mojibake                            old fail  new pass
+    old failed with: -  'entry in QNX Software Center; R17) |'] : R157 item 1 (T-03c): one plain SDP line
+CHECK PASS test_red_the_sdp_is_one_plain_line_without_the_mojibake: red on old for its own reason (R157)
+CHECK PASS test_red_the_sdp_is_one_plain_line_without_the_mojibake: passes on new
+CHECK PASS test_t04c_report.py (changed with its stated reason) passes on new: 20 tests
+red/green R157: 1 CHECK(s) failed
+exit 1
