@@ -1,0 +1,183 @@
+/*
+ * A controller for the motor and the lidar (sim_motor.h, sim_lidar.h). It cruises at CTRL_CRUISE_MM_S, brakes using
+ * the stopping envelope d_req = v x T_r + v^2 / (2 x a) + M (ctrl_rule.h), and keeps its lease alive with a command
+ * every loop.
+ */
+#include <errno.h>
+#include <fcntl.h>
+#include <inttypes.h>
+#include <pthread.h>
+#include <sched.h>
+#include <stdatomic.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include <unistd.h>
+
+#include "ctrl_rule.h"
+#include "sim_lidar.h"
+#include "sim_log.h"
+#include "sim_motor.h"
+
+#define CONTROL_PRIO 30                 /* below simd (40) and the runner (35) */
+#define RETRY_NS 100000000L             /* devices not there (yet, or any more): try again in 100 ms */
+
+static const struct ctrl_params PARAMS = { CTRL_CRUISE_MM_S, CTRL_REACTION_MS, CTRL_MARGIN_MM, CTRL_BRAKE_MM_S2 };
+
+static int motor_fd = -1;
+static int lidar_fd = -1;
+
+struct diagnostic {
+    uint64_t deadline_ns;
+    uint64_t measured_tick;
+    uint32_t range_mm;
+    uint32_t decision;
+    uint32_t seq;
+    int32_t velocity_mm_s;
+};
+
+/* One producer and one consumer. Drop a transition if the pending slot is still occupied. */
+static struct diagnostic pending_log;
+static atomic_bool log_pending;
+
+static void *write_diagnostics(void *arg)
+{
+    const struct timespec poll_interval = { 0, CTRL_PERIOD_NS };
+    int fd = -1;
+
+    (void)arg;
+    for (;;) {
+        if (!atomic_load_explicit(&log_pending, memory_order_acquire)) {
+            nanosleep(&poll_interval, NULL);
+            continue;
+        }
+
+        struct diagnostic entry = pending_log;
+        char line[SIM_LOG_MAX_BYTES];
+        int len;
+
+        atomic_store_explicit(&log_pending, 0, memory_order_release);
+        if (fd < 0) {
+            fd = open(SIM_LOG_PATH, O_WRONLY);
+            if (fd < 0) {
+                continue;
+            }
+        }
+        len = snprintf(line, sizeof line,
+                       "deadline_ns=%" PRIu64 " seq=%" PRIu32 " decision=%s measured_tick=%" PRIu64
+                       " range_mm=%" PRIu32 " velocity_mm_s=%" PRId32 "\n",
+                       entry.deadline_ns, entry.seq, ctrl_decision_name(entry.decision),
+                       entry.measured_tick, entry.range_mm, entry.velocity_mm_s);
+        if (len > 0 && (size_t)len < sizeof line && write(fd, line, (size_t)len) != len) {
+            close(fd);
+            fd = -1;
+        }
+    }
+    return NULL;
+}
+
+static uint64_t mono_ns(void)
+{
+    struct timespec ts;
+
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000000000ULL + (uint64_t)ts.tv_nsec;
+}
+
+static void sleep_until(uint64_t t)
+{
+    struct timespec ts = { (time_t)(t / 1000000000ULL), (long)(t % 1000000000ULL) };
+
+    while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL) == EINTR) {
+    }
+}
+
+/* Open the two devices; on any failure close what opened and report 0 (the caller retries). */
+static int open_devices(void)
+{
+    motor_fd = open(SIM_MOTOR_PATH, O_WRONLY);
+    lidar_fd = open(SIM_LIDAR_PATH, O_RDONLY);
+    if (motor_fd >= 0 && lidar_fd >= 0) {
+        return 1;
+    }
+    if (motor_fd >= 0) {
+        close(motor_fd);
+    }
+    if (lidar_fd >= 0) {
+        close(lidar_fd);
+    }
+    motor_fd = lidar_fd = -1;
+    return 0;
+}
+
+int main(void)
+{
+    struct sched_param sp = { .sched_priority = CONTROL_PRIO };
+    struct ctrl_state cs;
+    pthread_t logger;
+    int logging;
+    uint64_t deadline;
+    uint32_t seq = 0;
+
+    memset(&cs, 0, sizeof cs);
+    while (!open_devices()) {
+        struct timespec ts = { 0, RETRY_NS };
+
+        nanosleep(&ts, NULL);
+    }
+    /* Start the logger before raising the control thread's scheduling priority. */
+    logging = pthread_create(&logger, NULL, write_diagnostics, NULL) == 0;
+    if (logging) {
+        pthread_detach(logger);
+    }
+    pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
+
+    deadline = mono_ns();
+    for (;;) {
+        struct sim_lidar_reading r;
+        struct sim_motor_cmd c;
+        int changed = 0;
+        int32_t cmd;
+
+        deadline = ctrl_next_deadline(deadline, mono_ns());
+        sleep_until(deadline);
+        if (motor_fd < 0) {   /* the devices went away (simd ended): keep trying, never exit on our own */
+            if (!open_devices()) {
+                deadline += (uint64_t)RETRY_NS;
+                continue;
+            }
+            seq = 0;
+        }
+        memset(&r, 0, sizeof r);
+        if (read(lidar_fd, &r, sizeof r) != (ssize_t)sizeof r) {
+            memset(&r, 0, sizeof r);   /* no reading: valid 0, the rule commands 0 */
+        }
+        cmd = ctrl_step(&cs, &PARAMS, &r, &changed);
+        memset(&c, 0, sizeof c);
+        c.magic = SIM_MOTOR_MAGIC;
+        c.version = SIM_MOTOR_VERSION;
+        c.seq = ++seq;
+        c.velocity_mm_s = cmd;
+        if (write(motor_fd, &c, sizeof c) != (ssize_t)sizeof c) {
+            if (errno == ETIMEDOUT) {   /* the lease ran out: EXPIRED latches; the robot is stopped */
+                /* nothing to do: the motor refuses every later command on this connection */
+            } else if (errno != EINVAL && errno != EPROTO && errno != EMSGSIZE) {
+                close(motor_fd);
+                close(lidar_fd);
+                motor_fd = lidar_fd = -1;
+            }
+        }
+        if (logging && changed && !atomic_load_explicit(&log_pending, memory_order_acquire)) {
+            pending_log = (struct diagnostic) {
+                .deadline_ns = deadline,
+                .measured_tick = r.measured_tick,
+                .range_mm = r.range_mm,
+                .decision = cs.decision,
+                .seq = c.seq,
+                .velocity_mm_s = cmd,
+            };
+            atomic_store_explicit(&log_pending, 1, memory_order_release);
+        }
+    }
+    return 0;
+}
