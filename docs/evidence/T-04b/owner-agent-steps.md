@@ -74,6 +74,25 @@ those are computed when the steps run (`$HOME`, `getent`, a `find` for the mirro
    (`sudo -iu crashagent`, then the agent's own login command). UNVERIFIED by the builder: Codex's install and login
    for a second user.
 
+6. **The archive (R145 #2a, F-4)**: a root-owned folder, mode 700, that the agent's user cannot enter. Each
+   handed-back attempt folder (step 2.12) and each attempt's earlier Codex session files (step 2.3) are moved into
+   it:
+   ```
+   sudo install -d -o root -g root -m 700 /var/lib/t04b-archive
+   sudo stat -c '%A %U' /var/lib/t04b-archive
+   ```
+   Expected: `drwx------ root`. **Once, before contract-only-1:** the three AI-scene attempt folders are still in the
+   agent's home. Move them:
+   ```
+   AGENT_HOME=$(getent passwd crashagent | cut -d: -f6)
+   for X in ai-patch-1 ai-patch-2 ai-patch-3; do
+     sudo install -d -o root -g root -m 700 "/var/lib/t04b-archive/$X"
+     sudo mv -- "$AGENT_HOME/attempts/$X" "/var/lib/t04b-archive/$X/scratch"
+   done
+   sudo ls -A "$AGENT_HOME/attempts"
+   ```
+   Expected: `ls` prints nothing. Their session files are moved by step 2.3, before contract-only-1.
+
 ## 2. Each attempt
 
 1. **Which attempt:**
@@ -89,7 +108,29 @@ those are computed when the steps run (`$HOME`, `getent`, a `find` for the mirro
    ```
    Expected last line: `package check (<KIND>): every CHECK passed`.
 
-3. **A fresh scratch folder** holding the package and nothing else:
+3. **The earlier sessions archived, then a fresh scratch folder** (R145 #2a). First, no Codex process of the agent's
+   user may still run (attempt 2 and 3's app-server daemon stayed after exit):
+   ```
+   pgrep -u crashagent -a
+   ```
+   Expected: nothing. If it lists a process, stop it by its pid (`sudo kill <pid>`), never by name, and run `pgrep`
+   again. Then move the agent's earlier session files into the archive. `auth.json` and the config stay:
+   ```
+   S="/var/lib/t04b-archive/codex-before-$A"
+   sudo install -d -o root -g root -m 700 "$S"
+   for F in sessions archived_sessions history.jsonl session_index.jsonl; do
+     if sudo test -e "$AGENT_HOME/.codex/$F"; then sudo mv -- "$AGENT_HOME/.codex/$F" "$S/$F"; fi
+   done
+   sudo ls -A "$AGENT_HOME/.codex" "$AGENT_HOME/attempts"
+   ```
+   Expected:
+   - `.codex` lists `auth.json`, the config (`config.toml`) and nothing named `sessions`, `archived_sessions`,
+     `history.jsonl` or `session_index.jsonl`. Codex may keep other files there (UNVERIFIED by the builder). Step 4
+     refuses any `rollout-*` file left anywhere in it.
+   - `attempts` is empty.
+
+   Whether Codex itself carries anything between sessions other than these files is UNVERIFIED (R145 #2). Then the
+   fresh scratch folder, holding the package and nothing else:
    ```
    sudo test ! -e "$AGENT_HOME/attempts/$A" && echo fresh
    sudo install -d -o crashagent -g crashagent -m 700 "$AGENT_HOME/attempts" "$AGENT_HOME/attempts/$A"
@@ -100,11 +141,11 @@ those are computed when the steps run (`$HOME`, `getent`, a `find` for the mirro
    Expected: `fresh`, then `SAME`.
 
 4. **The pre-attempt read check**, run as the agent's user (R136: it must fail to read the repository, /tmp and the
-   mirror):
+   mirror; R145 #2b: the attempts folder must hold only this attempt's folder, and `.codex` no earlier session file):
    ```
    sudo -v
    python3 -I docs/evidence/T-04b/tools/agent_preflight.py --user crashagent --scratch "$AGENT_HOME/attempts/$A" \
-       --repo "$PWD" --mirror "$MIRROR"
+       --repo "$PWD" --mirror "$MIRROR" --agent-home "$AGENT_HOME"
    ```
    Expected last line: `pre-attempt read check: every CHECK passed`. If any CHECK fails, do not start; tell the
    builder.
@@ -163,8 +204,15 @@ those are computed when the steps run (`$HOME`, `getent`, a `find` for the mirro
         --transcript "build/handback/$A/transcript.jsonl" \
         --redact "~agent=$AGENT_HOME" --redact "~=$HOME" --redact "<agent>=crashagent" --redact "<owner>=$(id -un)"
     ```
-    It prints `hand-back: <n> file(s); handback.sha256 sha256 <hex>`. Tell the builder, in the same terminal:
-    "attempt <A> handed back, handback.sha256 sha256 <hex>". If it prints a WARNING, say so too.
+    It prints `hand-back: <n> file(s); handback.sha256 sha256 <hex>`. Then move the attempt's folder into the archive
+    (R145 #2a), so the next attempt cannot see it:
+    ```
+    sudo install -d -o root -g root -m 700 "/var/lib/t04b-archive/$A"
+    sudo mv -- "$AGENT_HOME/attempts/$A" "/var/lib/t04b-archive/$A/scratch"
+    sudo ls -A "$AGENT_HOME/attempts"
+    ```
+    Expected: `ls` prints nothing. Tell the builder, in the same terminal: "attempt <A> handed back, handback.sha256
+    sha256 <hex>". If it prints a WARNING, say so too.
 
 13. **The builder's part** (not the owner's):
     - it commits the attempt as produced, to `docs/evidence/T-04b/<A>/`: `agent/` (the scratch folder),

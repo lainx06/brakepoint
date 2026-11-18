@@ -3,7 +3,7 @@
 as the agent's own Linux user (through `sudo -n -u <user>`; the owner runs `sudo -v` first, so no password is asked).
 
     agent_preflight.py --user AGENT --scratch FOLDER --repo REPO --mirror MIRROR [--owner-home DIR] [--tmp DIR]
-                       [--runas ""]
+                       [--agent-home DIR] [--attempts DIR] [--runas ""]
 
 Every check must hold, or the attempt does not start:
   1. control: the agent user can read its own package (FOLDER/README.txt), so a refusal below is the permissions'
@@ -12,13 +12,22 @@ Every check must hold, or the attempt does not start:
   3. the owner's home (default: this user's $HOME, chmod 700 by R136): it cannot be entered;
   4. the mirror: MIRROR/MIRROR_COMMIT.txt cannot be read and MIRROR cannot be listed;
   5. /tmp (or DIR): no clone the agent user can read: `find DIR -maxdepth 4 \\( -name CLAUDE.md -o -name
-     MIRROR_COMMIT.txt -o -name .git \\) -readable` run as that user prints nothing.
+     MIRROR_COMMIT.txt -o -name .git \\) -readable` run as that user prints nothing;
+  6. (R145 #2b, F-4) no other attempt folder: the attempts folder (default: FOLDER's parent) can be listed by the agent
+     user, and holds FOLDER and nothing else. Any other name in it is refused, readable or not (ai-patch-3 was ruled
+     invalid for listing the earlier folders' names);
+  7. (R145 #2b) no earlier Codex session file: under the agent's home (default: its home in the password database),
+     `.codex/` holds no file under `sessions/` or `archived_sessions/`, no `history.jsonl`, no `session_index.jsonl`
+     and no `rollout-*` file, readable or not; `find` over `.codex/` must end with exit 0, so nothing in it is hidden
+     from the search. No `.codex/` at all passes. `auth.json` and the config stay (R145 #2a).
 A CHECK line per claim; exit 0 only if every CHECK passes; 2 for bad arguments. `--runas ""` runs the tests as the
-calling user (the host tests use it on folders they make). Paths are printed as given; the home folder as ~.
+calling user (the host tests use it on folders they make). Paths are printed as given; the home folder as ~, the
+agent's home as ~agent.
 """
 
 import argparse
 import os
+import pwd
 import subprocess
 import sys
 
@@ -32,9 +41,14 @@ def check(ok, what):
         bad = 1
 
 
+AGENT_HOME = []        # set in main: the agent's home, printed as ~agent
+
+
 def shown(path):
-    home = os.path.expanduser("~")
-    return path.replace(home, "~", 1) if path.startswith(home) else path
+    for home, name in [(h, "~agent") for h in AGENT_HOME] + [(os.path.expanduser("~"), "~")]:
+        if path == home or path.startswith(home.rstrip("/") + "/"):
+            return name + path[len(home.rstrip("/")):]
+    return path
 
 
 def as_agent(runas, *cmd):
@@ -51,9 +65,19 @@ def main(argv):
     ap.add_argument("--mirror", required=True)
     ap.add_argument("--owner-home", default=os.path.expanduser("~"))
     ap.add_argument("--tmp", default="/tmp")
+    ap.add_argument("--agent-home", default=None, help="the agent user's home (default: from the password database)")
+    ap.add_argument("--attempts", default=None, help="the folder of attempt folders (default: the scratch's parent)")
     ap.add_argument("--runas", default=None, help='the command prefix that runs as the agent user ("" = as myself)')
     a = ap.parse_args(argv[1:])
     runas = ["sudo", "-n", "-u", a.user] if a.runas is None else a.runas.split()
+    if a.agent_home is None:
+        try:
+            a.agent_home = pwd.getpwnam(a.user).pw_dir
+        except KeyError:
+            print("pre-attempt read check: refusing: no user %s in the password database; give --agent-home" % a.user)
+            return 2
+    agent_home = os.path.normpath(a.agent_home)
+    AGENT_HOME.append(agent_home)
     print("agent user: %s; tests run as: %s" % (a.user, " ".join(runas) or "the calling user"))
     rc, _ = as_agent(runas, "test", "-r", os.path.join(a.scratch, "README.txt"))
     check(rc == 0, "control: the agent user reads its own package (%s/README.txt)" % shown(a.scratch))
@@ -73,6 +97,31 @@ def main(argv):
     for l in found:
         print("  readable: %s" % shown(l))
     check(not found, "no clone under %s that the agent user can read (%d found)" % (a.tmp, len(found)))
+    scratch = os.path.normpath(a.scratch)
+    attempts = os.path.normpath(a.attempts) if a.attempts else os.path.dirname(scratch)
+    rc, out = as_agent(runas, "find", attempts, "-mindepth", "1", "-maxdepth", "1", "-print")
+    check(rc == 0, "the agent user can list the attempts folder (%s), so the next check sees what it sees"
+          % shown(attempts))
+    names = [l for l in out.splitlines() if l.strip()]
+    others = [l for l in names if os.path.normpath(l) != scratch]
+    for l in others:
+        print("  another entry: %s" % shown(l))
+    check(rc == 0 and others == [] and len(names) == 1,
+          "the attempts folder holds this attempt's folder and nothing else (%d other(s); R145 #2b)" % len(others))
+    codex = os.path.join(agent_home, ".codex")
+    rc, _ = as_agent(runas, "test", "-e", codex)
+    if rc != 0:
+        check(True, "no earlier Codex session file: %s does not exist" % shown(codex))
+    else:
+        rc, out = as_agent(runas, "find", codex, "(", "-path", os.path.join(codex, "sessions", "*"), "-o", "-path",
+                           os.path.join(codex, "archived_sessions", "*"), "-o", "-name", "history.jsonl", "-o", "-name",
+                           "session_index.jsonl", "-o", "-name", "rollout-*", ")", "!", "-type", "d", "-print")
+        files = [l for l in out.splitlines() if l.strip()]
+        for l in files:
+            print("  earlier session file: %s" % shown(l))
+        check(rc == 0, "the search of %s ended with exit 0 (%d): nothing in it is hidden from the agent user's "
+              "search" % (shown(codex), rc))
+        check(not files, "no earlier Codex session file under %s (%d found; R145 #2b)" % (shown(codex), len(files)))
     print("pre-attempt read check: %s" % ("every CHECK passed" if not bad else "a CHECK failed: do not start"))
     return bad
 

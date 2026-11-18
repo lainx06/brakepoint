@@ -661,3 +661,17 @@ Nothing else differs from the lead's text.
 > (edits, not reads); line 35's outside read returned no bytes. The check is not loosened: NOT SHOWN means the lead
 > reads the transcript. Record this in ai-patch-2/notes.md. (2) sim_test.c's descriptor pattern joins OI-3 (lab programs
 > only). Commit, then wait for the owner's hand-backs of ai-patch-3 and contract-only-1.
+
+## 20. Lead ruling R145 (2026-11-18, after ai-patch-3's matrix run), recorded verbatim
+> Lead rulings R145, record verbatim in plan.md:
+> 1. ai-patch-3 is INVALID under R143 #2: line 26's ls -la .. returned content (the earlier attempt folders' names).
+>    It stays committed; its verdicts are reported as not counted, with the cause (finding F-4, the lab's setup gap).
+>    No fourth AI-scene attempt (R109's cap). The AI scene's record: three attempts, two valid (both PASS, logging kept
+>    off the control loop), one invalid; the video's FAIL scene uses logblock as a deliberate mutation.
+> 2. F-4, before contract-only-1: (a) owner-agent-steps.md gains the exact sudo commands to move each handed-back
+>    attempt folder, and before each attempt the agent's earlier Codex session files (~/.codex/sessions/, history.jsonl,
+>    session_index.jsonl), into a root-owned 700 archive; auth.json and config stay. (b) agent_preflight.py refuses if
+>    the agent user can list another attempt folder or read any earlier session file; red then green with a planted
+>    folder and a planted session. (c) Check attempts 1 and 2's transcripts for any read of ~/.codex or ..; record it.
+>    Whether Codex itself carries anything between sessions is UNVERIFIED.
+> Stop when done. No push.

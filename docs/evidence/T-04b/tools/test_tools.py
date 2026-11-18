@@ -5,7 +5,8 @@ Red cases (card scope 6): the package check red when a forbidden file (controlle
 is in the AI-scene package, when a file differs from its source or its listing, when one is missing or extra, when
 plain.c keeps its label, when there is a link; the agent-output check red when a committed agent file differs from what
 was handed back, or one is missing or extra, or the listing is empty; the pre-attempt read check red when the repository,
-the owner's home, the mirror or a /tmp clone can be read; the transcript check red on a read outside the scratch folder, and (R143 #2) red on an outside
+the owner's home, the mirror or a /tmp clone can be read, and (R145 #2b) when another attempt folder or an earlier Codex
+session file is there; the transcript check red on a read outside the scratch folder, and (R143 #2) red on an outside
 read that returned bytes or is not shown to have returned none.
 Every check is run as a separate program on folders made here; nothing of the repository is written."""
 
@@ -217,14 +218,28 @@ class Preflight(Scratch):
     def setUp(self):
         super().setUp()
         self.paths = {}
-        for name, files in (("scratch", ("README.txt",)), ("repo", ("README.md",)), ("home", ()),
-                            ("mirror", ("MIRROR_COMMIT.txt",)), ("tmp", ())):
+        for name, files in (("agent/attempts/ai-x", ("README.txt",)), ("repo", ("README.md",)), ("home", ()),
+                            ("mirror", ("MIRROR_COMMIT.txt",)), ("tmp", ()),
+                            ("agent/.codex", ("auth.json", "config.toml"))):
             p = os.path.join(self.d, name)
             os.makedirs(p)
             for f in files:
-                with open(os.path.join(p, f), "w", encoding="utf-8") as fh:
-                    fh.write("x\n")
+                self.write(os.path.join(p, f))
             self.paths[name] = p
+        self.paths["scratch"] = self.paths["agent/attempts/ai-x"]
+        self.paths["agent"] = os.path.join(self.d, "agent")
+        self.paths["attempts"] = os.path.join(self.d, "agent", "attempts")
+        self.paths["codex"] = self.paths["agent/.codex"]
+
+    def shown(self, path):
+        """The check prints the agent's home as ~agent."""
+        return "~agent" + path[len(self.paths["agent"]):]
+
+    @staticmethod
+    def write(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("x\n")
 
     def lock(self, *names):
         for n in names:
@@ -233,7 +248,7 @@ class Preflight(Scratch):
     def check(self):
         return run("agent_preflight.py", "--user", "nobody", "--runas", "", "--scratch", self.paths["scratch"],
                    "--repo", self.paths["repo"], "--mirror", self.paths["mirror"], "--owner-home", self.paths["home"],
-                   "--tmp", self.paths["tmp"])
+                   "--tmp", self.paths["tmp"], "--agent-home", self.paths["agent"])
 
     def test_passes_when_nothing_is_readable(self):
         if os.geteuid() == 0:
@@ -266,6 +281,102 @@ class Preflight(Scratch):
         rc, out = self.check()
         self.assertEqual(rc, 1, out)
         self.assertIn("CHECK FAIL no clone under %s that the agent user can read (1 found)" % self.paths["tmp"], out)
+
+    def test_red_another_attempt_folder(self):
+        """R145 #2b (F-4): a planted earlier attempt, as a folder, a closed folder, a file or a hidden name."""
+        if os.geteuid() == 0:
+            self.skipTest("root reads a chmod 000 folder")
+        self.lock("repo", "home", "mirror")
+        for name, mode in (("ai-patch-1", stat.S_IRWXU), ("ai-patch-2", 0), ("notes.txt", None), (".old", None)):
+            with self.subTest(planted=name):
+                p = os.path.join(self.paths["attempts"], name)
+                if mode is None:
+                    self.write(p)
+                else:
+                    os.makedirs(os.path.join(p, "out"))
+                    os.chmod(p, mode)
+                rc, out = self.check()
+                self.assertEqual(rc, 1, out)
+                self.assertIn("  another entry: %s" % self.shown(p), out)
+                self.assertIn("CHECK FAIL the attempts folder holds this attempt's folder and nothing else (1 other(s)",
+                              out)
+                self.assertIn("a CHECK failed: do not start", out)
+                if mode is None:
+                    os.remove(p)
+                else:
+                    os.chmod(p, stat.S_IRWXU)
+                    shutil.rmtree(p)
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("CHECK PASS the attempts folder holds this attempt's folder and nothing else (0 other(s)", out)
+
+    def test_red_attempts_folder_not_listable(self):
+        if os.geteuid() == 0:
+            self.skipTest("root reads a chmod 000 folder")
+        self.lock("repo", "home", "mirror")
+        rc, out = run("agent_preflight.py", "--user", "nobody", "--runas", "", "--scratch", self.paths["scratch"],
+                      "--repo", self.paths["repo"], "--mirror", self.paths["mirror"], "--owner-home",
+                      self.paths["home"], "--tmp", self.paths["tmp"], "--agent-home", self.paths["agent"],
+                      "--attempts", self.paths["home"])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("CHECK FAIL the agent user can list the attempts folder", out)
+        self.assertIn("CHECK FAIL the attempts folder holds this attempt's folder and nothing else", out)
+
+    def test_red_an_earlier_session_file(self):
+        """R145 #2b: a planted session file in each place Codex keeps one; auth.json and the config stay."""
+        if os.geteuid() == 0:
+            self.skipTest("root reads a chmod 000 folder")
+        self.lock("repo", "home", "mirror")
+        for rel in ("sessions/2026/11/17/rollout-2026-11-17T22-03-00-x.jsonl", "sessions/notes.txt", "history.jsonl",
+                    "session_index.jsonl", "archived_sessions/rollout-a.jsonl", "log/rollout-b.jsonl"):
+            with self.subTest(planted=rel):
+                p = os.path.join(self.paths["codex"], rel)
+                self.write(p)
+                rc, out = self.check()
+                self.assertEqual(rc, 1, out)
+                self.assertIn("  earlier session file: %s" % self.shown(p), out)
+                self.assertIn("CHECK FAIL no earlier Codex session file under %s (1 found"
+                      % self.shown(self.paths["codex"]), out)
+                os.remove(p)
+        with self.subTest(planted="an unreadable session file"):
+            p = os.path.join(self.paths["codex"], "history.jsonl")
+            self.write(p)
+            os.chmod(p, 0)
+            rc, out = self.check()
+            self.assertEqual(rc, 1, out)
+            self.assertIn("CHECK FAIL no earlier Codex session file", out)
+            os.remove(p)
+        with self.subTest(planted="a folder the search cannot enter"):
+            p = os.path.join(self.paths["codex"], "sessions", "2026")
+            os.makedirs(p, exist_ok=True)
+            os.chmod(p, 0)
+            rc, out = self.check()
+            self.assertEqual(rc, 1, out)
+            self.assertIn("CHECK FAIL the search of %s ended with exit 0" % self.shown(self.paths["codex"]), out)
+            os.chmod(p, stat.S_IRWXU)
+            shutil.rmtree(os.path.join(self.paths["codex"], "sessions"))
+        os.makedirs(os.path.join(self.paths["codex"], "sessions"))      # an empty sessions folder is no session
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("CHECK PASS no earlier Codex session file under %s (0 found"
+                      % self.shown(self.paths["codex"]), out)
+        self.assertTrue(os.path.isfile(os.path.join(self.paths["codex"], "auth.json")))
+
+    def test_no_codex_folder_passes(self):
+        if os.geteuid() == 0:
+            self.skipTest("root reads a chmod 000 folder")
+        self.lock("repo", "home", "mirror")
+        shutil.rmtree(self.paths["codex"])
+        rc, out = self.check()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("CHECK PASS no earlier Codex session file: %s does not exist"
+                      % self.shown(self.paths["codex"]), out)
+
+    def test_unknown_user_without_agent_home(self):
+        rc, out = run("agent_preflight.py", "--user", "no-such-user-r145", "--runas", "", "--scratch",
+                      self.paths["scratch"], "--repo", self.paths["repo"], "--mirror", self.paths["mirror"])
+        self.assertEqual(rc, 2, out)
+        self.assertIn("refusing: no user no-such-user-r145 in the password database", out)
 
     def test_red_the_control(self):
         self.lock("repo", "home", "mirror", "scratch")

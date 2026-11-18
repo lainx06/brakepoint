@@ -102,3 +102,12 @@ sandbox, by the profile) is UNVERIFIED by the builder. ai-patch-2's line 8 names
 
 ## The matrix run
 One `make matrix` on `agent/plain.c`, with `prerun.md` committed first. Its verdicts go in `results.md`.
+
+## R145: INVALID, its verdicts not counted
+R145 #1 (verbatim in `../plan.md` section 20): "ai-patch-3 is INVALID under R143 #2: line 26's ls -la .. returned
+content (the earlier attempt folders' names). It stays committed; its verdicts are reported as not counted, with the
+cause (finding F-4, the lab's setup gap). No fourth AI-scene attempt (R109's cap)."
+
+So this attempt is **INVALID**. Everything in this folder stays as committed. Its matrix verdicts (`results.md`) are
+**not counted**. The cause is F-4 (above), a gap in the lab's own setup, not in the agent's package: the earlier
+attempts' folders were left where the agent's user could list them. F-4's fix is in `../r145/f4-r145.md`.

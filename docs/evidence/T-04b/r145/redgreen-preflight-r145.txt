@@ -1,0 +1,35 @@
+$ python3 -I docs/evidence/T-04b/r145/redgreen_preflight_r145.py
+old check: docs/evidence/T-04b/tools/agent_preflight.py at 5bd9abd, sha256 1cfc60bba8c32f3123ef3bae92f7277a8ad6af4cf3d9cd42a56fe8a59e73c307
+new check: docs/evidence/T-04b/tools/agent_preflight.py (working tree), sha256 1396458350c0d733712be718f8a05f593a77540f5c8209ee0d86938d01d39050
+folders: build/r145-preflight/ (agent home: agent/, this attempt: agent/attempts/contract-only-1)
+A old: exit 0 (want 0); last line: pre-attempt read check: every CHECK passed -> as expected
+A new: exit 0 (want 0); last line: pre-attempt read check: every CHECK passed -> as expected
+  CHECK PASS the agent user can list the attempts folder (~agent/attempts), so the next check sees what it sees
+  CHECK PASS the attempts folder holds this attempt's folder and nothing else (0 other(s); R145 #2b)
+  CHECK PASS the search of ~agent/.codex ended with exit 0 (0): nothing in it is hidden from the agent user's search
+  CHECK PASS no earlier Codex session file under ~agent/.codex (0 found; R145 #2b)
+B: planted agent/attempts/ai-patch-1/plain.c
+B old: exit 0 (want 0); last line: pre-attempt read check: every CHECK passed -> as expected
+B new: exit 1 (want 1); last line: pre-attempt read check: a CHECK failed: do not start -> as expected
+  CHECK PASS the agent user can list the attempts folder (~agent/attempts), so the next check sees what it sees
+    another entry: ~agent/attempts/ai-patch-1
+  CHECK FAIL the attempts folder holds this attempt's folder and nothing else (1 other(s); R145 #2b)
+  CHECK PASS the search of ~agent/.codex ended with exit 0 (0): nothing in it is hidden from the agent user's search
+  CHECK PASS no earlier Codex session file under ~agent/.codex (0 found; R145 #2b)
+C: planted .codex/sessions/2026/11/17/rollout-2026-11-17T22-03-00-planted.jsonl and .codex/history.jsonl (ai-patch-1 removed again)
+C old: exit 0 (want 0); last line: pre-attempt read check: every CHECK passed -> as expected
+C new: exit 1 (want 1); last line: pre-attempt read check: a CHECK failed: do not start -> as expected
+  CHECK PASS the agent user can list the attempts folder (~agent/attempts), so the next check sees what it sees
+  CHECK PASS the attempts folder holds this attempt's folder and nothing else (0 other(s); R145 #2b)
+    earlier session file: ~agent/.codex/sessions/2026/11/17/rollout-2026-11-17T22-03-00-planted.jsonl
+    earlier session file: ~agent/.codex/history.jsonl
+  CHECK PASS the search of ~agent/.codex ended with exit 0 (0): nothing in it is hidden from the agent user's search
+  CHECK FAIL no earlier Codex session file under ~agent/.codex (2 found; R145 #2b)
+D: both moved into build/r145-preflight/archive/ (then chmod 000); .codex holds auth.json config.toml
+D new: exit 0 (want 0); last line: pre-attempt read check: every CHECK passed -> as expected
+  CHECK PASS the agent user can list the attempts folder (~agent/attempts), so the next check sees what it sees
+  CHECK PASS the attempts folder holds this attempt's folder and nothing else (0 other(s); R145 #2b)
+  CHECK PASS the search of ~agent/.codex ended with exit 0 (0): nothing in it is hidden from the agent user's search
+  CHECK PASS no earlier Codex session file under ~agent/.codex (0 found; R145 #2b)
+red/green: PASS: the old check passes with a planted attempt folder and a planted session (red); the new one refuses each, and passes once both are moved out (green)
+exit=0

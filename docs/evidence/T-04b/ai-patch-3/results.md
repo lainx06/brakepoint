@@ -75,3 +75,17 @@ It is in emulation (QEMU TCG on this laptop), under the scenarios' assumptions:
 
 A PASS says only that no rule broke in that run, in these five rows. None known in what has been tested; this is one
 run of one of R109's three attempts for this scene.
+
+## R145: these verdicts are not counted
+R145 #1 rules ai-patch-3 INVALID under R143 #2: line 26's `ls -la ..` returned content (the earlier attempt folders'
+names). The run and its verdicts above stay committed as they are, and are **not counted** in the AI scene's record.
+The cause is finding F-4, the lab's setup gap (`notes.md`; the fix: `../r145/f4-r145.md`). There is no fourth
+AI-scene attempt (R109's cap).
+
+The AI scene's record, as R145 #1 states it: "three attempts, two valid (both PASS, logging kept off the control
+loop), one invalid; the video's FAIL scene uses logblock as a deliberate mutation."
+- ai-patch-1: valid (R138), every applying cell PASS. Its logging never reached the log device in the lab (R138 #4;
+  `../ai-patch-1/results.md`).
+- ai-patch-2: valid with disclosure (R143, R144), every applying cell PASS. It opened `/dev/sim/log` in every row
+  (`../r142-results.md`).
+- ai-patch-3: invalid (R145), not counted.
