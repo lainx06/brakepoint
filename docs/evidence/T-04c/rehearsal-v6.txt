@@ -1,0 +1,148 @@
+command: docs/evidence/T-04c/gate-trial-v6.sh 764b313 (repository root; the clone in a mktemp -d folder, removed at the end)
+script sha256 3192913b59da5e091ef3a825758d47bcd5e6ce77c6547b83d109d744b1aeb82f
+COMMIT 764b313728450cd235168d2e9ac4571a77148ea4
+CHECK PASS input docs/evidence/T-04c/proposed-baseline-v6.json exists and is not empty (18716 bytes)
+CHECK PASS input docs/evidence/T-04c/owner-baseline.md exists and is not empty (6991 bytes)
+CHECK PASS input tests/baseline/verdicts.json exists and is not empty (18620 bytes)
+CHECK PASS the proposal is 18716 bytes
+CHECK PASS the proposal's SHA-256 is 89055e3d8ad57096f1f1efbc9e95d62c6de8c723ac6eeed227419ffeb1fc46c8
+CHECK PASS owner-baseline.md states that file, size and SHA-256
+the clone's tags: checker-v1 checker-v2 checker-v3 checker-v4 checker-v5 
+CHECK PASS the proposal's card is the clone's locks/card (T-04c), R132 #4
+CHECK PASS the clone's tree is clean
+== before step 2: the gate of the owner's checker-v5 baseline 60132b2, at COMMIT
+GATE FAIL: guarded file docs/checker-rules.md changed or is gone in HEAD's snapshot (baseline 529cbb0ad1b6, now 6ce97e70d142)
+GATE FAIL: guarded file host/a6_check.py changed or is gone in HEAD's snapshot (baseline 79a948656b8e, now 605be65994e7)
+GATE FAIL: guarded file docs/checker-rules.md changed or is gone in the working copy (baseline 529cbb0ad1b6, now 6ce97e70d142)
+GATE FAIL: guarded file host/a6_check.py changed or is gone in the working copy (baseline 79a948656b8e, now 605be65994e7)
+baseline gate: FAIL (4 finding(s); the owner regenerates the baseline after review)
+exit=1
+CHECK PASS the checker-v5 baseline's gate does not pass at COMMIT (exit 1)
+== owner-baseline.md, code blocks 1-3, run as written
+CHECK PASS owner-baseline.md has 4 code blocks (steps 1-4; step 4, the tag, is not run)
+-- the commands run:
+python3 -I checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z \
+    --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 \
+    --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py \
+    --guard target/include/lab_judge.h --guard host/freeze_check.py \
+    | diff - docs/evidence/T-04c/proposed-baseline-v6.json && echo SAME
+cp docs/evidence/T-04c/proposed-baseline-v6.json tests/baseline/verdicts.json
+git add tests/baseline/verdicts.json
+git commit -m "owner: T-04c checker-v6 verdict baseline (R147, R149)"
+B=$(git rev-parse HEAD); echo "$B"
+D=$(mktemp -d) && git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"
+python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B" \
+    --previous 52c59b5:tests/baseline/verdicts.json \
+    --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json \
+    --previous 4552fdc:tests/baseline/verdicts.json \
+    --previous 61385e5:tests/baseline/verdicts.json \
+    --previous 2dbbe4a:tests/baseline/verdicts.json \
+    --previous 60132b2:tests/baseline/verdicts.json \
+    --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json \
+    --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json \
+    --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json \
+    --previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json \
+    --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json \
+    --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json \
+    --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json \
+    --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json \
+    --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json \
+    --previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json \
+    --previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json; echo "exit=$?"
+rm -rf -- "${D:?}"
+-- their output:
+SAME
+[detached HEAD 9aa3027] owner: T-04c checker-v6 verdict baseline (R147, R149)
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+<scratch baseline>
+baseline gate: the baseline of commit <scratch baseline>
+baseline gate: HEAD <scratch baseline>, run in a snapshot
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (267b4066f783, now 250ceb199556)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now ca244893da8a)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (15e060acd039, now f53bbfd57241)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (e2f7450dce5f, now 6ce97e70d142)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (e5a8f32ed817, now 605be65994e7)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (128469c21188, now a165110aafe3)
+baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now b0575398bb62)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 250ceb199556)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now ca244893da8a)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now f53bbfd57241)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now b0575398bb62)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (16e86c1d44c0, now 250ceb199556)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (8f4b2e945ecc, now ca244893da8a)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (8a44c68e1c63, now f53bbfd57241)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (8465cd760d61, now dbdc4784b161)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (85b0d0dc13fc, now 6ce97e70d142)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (742422667d3f, now 605be65994e7)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (28003d30a422, now a165110aafe3)
+baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (2ddb22cb4e34, now b0575398bb62)
+baseline gate: previous 61385e5:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (160d4e2d6d58, now 6ce97e70d142)
+baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (662167bbd1bc, now 605be65994e7)
+baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (391486c7d6eb, now b0575398bb62)
+baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file target/include/lab_judge.h changed since that record (1aa913928d18, now bb484b299583)
+baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (fadd23a4d0e0, now 6ce97e70d142)
+baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (3027fdd4b457, now 605be65994e7)
+baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: guarded file target/include/lab_judge.h changed since that record (1aa913928d18, now bb484b299583)
+baseline gate: previous 60132b2:tests/baseline/verdicts.json: 55 of 55 cells equal
+baseline gate: previous 60132b2:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (529cbb0ad1b6, now 6ce97e70d142)
+baseline gate: previous 60132b2:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (79a948656b8e, now 605be65994e7)
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z
+baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z
+baseline gate: previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z
+baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z
+baseline gate: previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: 25 of 25 cells equal
+baseline gate: previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z
+baseline gate: previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: 25 of 25 cells equal
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+(the steps' shell exited 0)
+CHECK PASS step 1 prints SAME
+CHECK PASS step 2: the clone's tests/baseline/verdicts.json is the proposal
+CHECK PASS step 2's commit is the clone's HEAD
+CHECK PASS step 3: the gate exits 0
+CHECK PASS step 3 prints: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+CHECK PASS step 3 prints: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+CHECK PASS step 3 prints: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+CHECK PASS step 3 prints: previous 61385e5:tests/baseline/verdicts.json: 55 of 55 cells equal
+CHECK PASS step 3 prints: previous 2dbbe4a:tests/baseline/verdicts.json: 55 of 55 cells equal
+CHECK PASS step 3 prints: previous 60132b2:tests/baseline/verdicts.json: 55 of 55 cells equal
+CHECK PASS step 3 prints: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3 prints: previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: 25 of 25 cells equal
+CHECK PASS step 3's last verdict line is the gate's PASS
+CHECK PASS step 3: no GATE FAIL line (no finding, the run folders of the records among them, R122)
+T-04c owner-baseline (checker-v6) rehearsal: every CHECK passed
+exit=0
