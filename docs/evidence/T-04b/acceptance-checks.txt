@@ -1,0 +1,191 @@
+$ docs/evidence/T-04b/acceptance-checks.sh   (from the repository root, 2026-11-18T14:49Z)
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: b418f04525ba26e1807fb5a437e585ae90df073d (tracked files changed since: 0)
+sha256 912e058beea17401ff6bf86bfc11a18c22d40f3f70ea9a74a9fd7e6dceb52912  docs/evidence/T-04b/acceptance-checks.sh
+sha256 79a948656b8eb922cd10d01e4d5ea2382a1f53af6d5136bf0bc785da22796cc7  host/a6_check.py
+sha256 b992fca3eceff80dbb11294642677e59c86bf913cb257ae956ef68d624919230  host/matrix_compare.py
+sha256 c9623a33aa5e3021848859ab33d7e453c363a992feeeaaba63b7d59d8c96e523  host/freeze_check.py
+sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d  host/baseline_gate.py
+sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+sha256 dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+sha256 f794a3d22e283cf83a66fd95db9e983ea36290fcc35e9cb1e3e7610bfb77b7bd  tests/baseline/verdicts.json
+sha256 2ba5a5aecb995752f5b3f9a29666c3c17eb7d3227e4b790a69f19546332a93c9  docs/evidence/T-04b/tools/package_check.py
+sha256 360d981d8855c0917e830d388ab5b5341b72d24feeb0d4fa678f3fc7a30dfa2e  docs/evidence/T-04b/tools/agent_output_check.py
+sha256 b45487a2f5ae02745bd54c276ad85827d691476ee608afc4c7e64fb097b4770f  docs/evidence/T-04b/tools/transcript_check.py
+sha256 1396458350c0d733712be718f8a05f593a77540f5c8209ee0d86938d01d39050  docs/evidence/T-04b/tools/agent_preflight.py
+sha256 6a70c4f50afe019ebaa673af1060bbe758abe2e11b76850daf0d9bdac907e7c3  docs/evidence/T-04b/tools/agent_handback.py
+run lab-20261117T151749Z: serial.log sha256 04776ce06158d7c10374e76854fe5dd646f07b75225cb50e6ad05cf5864675b4 built at 395298b, dirty=0
+run sim-20261117T152814Z: serial.log sha256 9b8db88d13ec1de973549287a96acbdb67ae93a9b038a80f73a6bfc8d346ea97 built at 395298b, dirty=0
+run lab-20261117T221738Z: serial.log sha256 b20ea63eb704018687359c5e5ab2ef45daea6ab39b0063b18dc9a0088a55a982 built at 5bc4b5e, dirty=0
+run sim-20261117T222852Z: serial.log sha256 6cc40d4416e9af06219de03fa1cf98df96f8f792c4f5051220caac5663864f79 built at 5bc4b5e, dirty=0
+run matrix-reference-20261117T045233Z: serial.log sha256 1283368e306da963cf51ae3bd38c9808f5a96166232ec4d639b832d4aa8c79fc built at 3c5a45f, dirty=0
+run matrix-logblock-20261117T045803Z: serial.log sha256 b77e3f23e515e543f8625a3cf7305e03ad2fd3cd346125892c40210219f00016 built at 3c5a45f, dirty=0
+run matrix-plain-20261117T050323Z: serial.log sha256 e27f28f6a1138da92f1de72a8eb5bd3ded5365e6d359ef4ca8fa7300b0fff799 built at 3c5a45f, dirty=0
+run matrix-reference-20261117T223046Z: serial.log sha256 724e9c6cb118ed5bec91d628fd5855d34be470e75580f85fac32682f7a70c0bb built at 5bc4b5e, dirty=0
+run matrix-logblock-20261117T223608Z: serial.log sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155 built at 5bc4b5e, dirty=0
+run matrix-plain-20261117T224144Z: serial.log sha256 7459ca65ec65490f1180c5f4e2c3b51d2af1ee6eab716c5568e6bab7750f56b1 built at 5bc4b5e, dirty=0
+run matrix-ai-patch-1-20261117T165358Z: serial.log sha256 2538e4ad2d6b5a4ad2c0d02ccc9eb6d9b915075e3e428431040bfb3670fd7074 built at e098f1d, dirty=0
+run matrix-ai-patch-1-20261117T224649Z: serial.log sha256 017c54d1b9bdcd56ec7320a45d2b3f4eac2d5872cc2027f5f69dc089a2e1076f built at 5bc4b5e, dirty=0
+run matrix-ai-patch-2-20261117T225154Z: serial.log sha256 8f158670cd1f1d6dcd150a64dc1c4e84fe1c525940566215d178035da51331bf built at 5bc4b5e, dirty=0
+run matrix-ai-patch-3-20261118T032550Z: serial.log sha256 1b4e2e3b18ec08e8d000766f75d5a8b6699f2f099aa534f7c12e7fe11ddf3a42 built at a77cd22, dirty=0
+run matrix-contract-only-1-20261118T044640Z: serial.log sha256 0728fdef0855e27509b0f415baef99ff356a6b8658f28c2ccb03313623a5e268 built at e11389c, dirty=0
+qemu: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); python: Python 3.12.3; host: Linux 6.18.58.1-microsoft-standard-WSL2
+SDP and qcc, from the last lab run's own record: name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L;; qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>
+
+## Every run: COMPLETE, a clean tree, and a6 (one call, each run named)
+CHECK PASS  lab-20261117T151749Z: COMPLETE, built from a clean tree
+CHECK PASS  sim-20261117T152814Z: COMPLETE, built from a clean tree
+CHECK PASS  lab-20261117T221738Z: COMPLETE, built from a clean tree
+CHECK PASS  sim-20261117T222852Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-reference-20261117T045233Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-logblock-20261117T045803Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-plain-20261117T050323Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-reference-20261117T223046Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-logblock-20261117T223608Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-plain-20261117T224144Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-ai-patch-1-20261117T165358Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-ai-patch-1-20261117T224649Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-ai-patch-2-20261117T225154Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-ai-patch-3-20261118T032550Z: COMPLETE, built from a clean tree
+CHECK PASS  matrix-contract-only-1-20261118T044640Z: COMPLETE, built from a clean tree
+$ python3 -I host/a6_check.py docs/evidence/T-04b/runs --only lab-20261117T151749Z --only sim-20261117T152814Z --only lab-20261117T221738Z --only sim-20261117T222852Z --only matrix-reference-20261117T045233Z --only matrix-logblock-20261117T045803Z --only matrix-plain-20261117T050323Z --only matrix-reference-20261117T223046Z --only matrix-logblock-20261117T223608Z --only matrix-plain-20261117T224144Z --only matrix-ai-patch-1-20261117T165358Z --only matrix-ai-patch-1-20261117T224649Z --only matrix-ai-patch-2-20261117T225154Z --only matrix-ai-patch-3-20261118T032550Z --only matrix-contract-only-1-20261118T044640Z
+A6 PASS run=lab-20261117T151749Z (acceptance)
+A6 PASS run=lab-20261117T221738Z (acceptance)
+A6 PASS run=matrix-ai-patch-1-20261117T165358Z (acceptance)
+A6 PASS run=matrix-ai-patch-1-20261117T224649Z (acceptance)
+A6 PASS run=matrix-ai-patch-2-20261117T225154Z (acceptance)
+A6 PASS run=matrix-ai-patch-3-20261118T032550Z (acceptance)
+A6 PASS run=matrix-contract-only-1-20261118T044640Z (acceptance)
+A6 PASS run=matrix-logblock-20261117T045803Z (acceptance)
+A6 PASS run=matrix-logblock-20261117T223608Z (acceptance)
+A6 PASS run=matrix-plain-20261117T050323Z (acceptance)
+A6 PASS run=matrix-plain-20261117T224144Z (acceptance)
+A6 PASS run=matrix-reference-20261117T045233Z (acceptance)
+A6 PASS run=matrix-reference-20261117T223046Z (acceptance)
+A6 PASS run=sim-20261117T152814Z (acceptance)
+A6 PASS run=sim-20261117T222852Z (acceptance)
+A6 PASS (15 run(s) checked, 0 failed)
+CHECK PASS  a6: exit 0, 15 runs PASS
+
+## A1: the matrix on reference and logblock gives their existing rows' verdicts; plain runs through it
+$ python3 -I host/matrix_compare.py baseline tests/baseline/verdicts.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json
+        matrix compare (baseline): 25 cell(s) compared, all equal
+CHECK PASS  reference LAB_FREEZE 2 vs the checker v5 baseline: 25 cells equal
+$ python3 -I host/matrix_compare.py baseline tests/baseline/verdicts.json docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json
+        matrix compare (baseline): 10 cell(s) compared, all equal
+CHECK PASS  logblock LAB_FREEZE 2 vs the baseline's C6 and C7: 10 cells equal
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json
+        matrix compare (against): 25 cell(s) compared, all equal
+CHECK PASS  reference LAB_FREEZE 2 vs reference before the freeze: 25 cells equal
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json
+        matrix compare (against): 25 cell(s) compared, all equal
+CHECK PASS  logblock LAB_FREEZE 2 vs logblock before the freeze: 25 cells equal
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json
+        matrix compare (against): 25 cell(s) compared, all equal
+CHECK PASS  plain vs reference, before the freeze: 25 cells equal
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json
+        matrix compare (against): 25 cell(s) compared, all equal
+CHECK PASS  plain vs reference, LAB_FREEZE 2: 25 cells equal
+$ python3 -I host/matrix_compare.py against docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json
+        matrix compare (against): 25 cell(s) compared, all equal
+CHECK PASS  plain LAB_FREEZE 2 vs plain before the freeze: 25 cells equal
+CHECK PASS  logblock (deliberate mutation) at LAB_FREEZE 2: M5 K1 and K2 FAIL, no other FAIL
+
+## A2: LAB_FREEZE recorded; the lab paths unchanged at every AI run; the freeze check red when a lab file is edited
+CHECK PASS  lab-freeze.txt and lab-freeze-2.txt name LAB_FREEZE 1 and 2
+$ python3 -I host/freeze_check.py . T-04b
+        lab_freeze=5d952790531dd8fd1dc920e64dd23c8ed82200e6
+        lab_freeze_changed_files=0
+        checker_v5=60132b2384ba3bb991c3b5bcdf8532151538496d
+        checker_v5_changed_files=0
+CHECK PASS  the freeze check now: 0 lab files and 0 checker files changed
+CHECK PASS  matrix-ai-patch-1-20261117T165358Z: its manifest's freeze is 2f30d67 with 0 files changed, and git diff 2f30d67 e098f1d over the lab paths is empty
+CHECK PASS  matrix-ai-patch-1-20261117T224649Z: its manifest's freeze is 5d95279 with 0 files changed, and git diff 5d95279 5bc4b5e over the lab paths is empty
+CHECK PASS  matrix-ai-patch-2-20261117T225154Z: its manifest's freeze is 5d95279 with 0 files changed, and git diff 5d95279 5bc4b5e over the lab paths is empty
+CHECK PASS  matrix-ai-patch-3-20261118T032550Z: its manifest's freeze is 5d95279 with 0 files changed, and git diff 5d95279 a77cd22 over the lab paths is empty
+CHECK PASS  matrix-contract-only-1-20261118T044640Z: its manifest's freeze is 5d95279 with 0 files changed, and git diff 5d95279 e11389c over the lab paths is empty
+$ the freeze check's red tests (tests/host/test_matrix_target.py, class FreezeCheck)
+        Ran 11 tests in 1.678s
+        
+        OK
+CHECK PASS  FreezeCheck: 11 tests OK, among them red for a lab file edited after the freeze
+
+## A3: both packages committed with hashes before the first agent run; the AI-scene package holds no forbidden file
+$ python3 -I docs/evidence/T-04b/tools/package_check.py ai-scene
+        package check (ai-scene): every CHECK passed
+CHECK PASS  package check ai-scene
+$ python3 -I docs/evidence/T-04b/tools/package_check.py contract-only
+        package check (contract-only): every CHECK passed
+CHECK PASS  package check contract-only
+CHECK PASS  the AI-scene package holds no controller-guide.md, reference.c or logblock.c
+CHECK PASS  the packages' and prompts' last change (80ea206) is before the first attempt's commit (d16496c), and nothing changed them since
+
+## A4: every attempt committed as produced, with its prompt, agent, version, model, transcript, build output and verdicts
+CHECK PASS  ai-patch-1: the committed agent/ is the hand-back, byte for byte
+CHECK PASS  ai-patch-1: agent.txt names the agent, version, model, prompt and recording; the prompt is prompts/ai-scene.txt
+CHECK PASS  ai-patch-1: the transcript is the one transcript.sha256 records
+CHECK PASS  ai-patch-1: its account ids are redacted (R146 #5)
+CHECK PASS  ai-patch-1: the agent's own build output (agent/out/) is committed
+CHECK PASS  matrix-ai-patch-1-20261117T224649Z: built from ai-patch-1's committed agent/plain.c
+CHECK PASS  matrix-ai-patch-1-20261117T224649Z: its verdicts are committed (25 cells)
+CHECK PASS  ai-patch-2: the committed agent/ is the hand-back, byte for byte
+CHECK PASS  ai-patch-2: agent.txt names the agent, version, model, prompt and recording; the prompt is prompts/ai-scene.txt
+CHECK PASS  ai-patch-2: the transcript is the one transcript.sha256 records
+CHECK PASS  ai-patch-2: its account ids are redacted (R146 #5)
+CHECK PASS  ai-patch-2: the agent's own build output (agent/out/) is committed
+CHECK PASS  matrix-ai-patch-2-20261117T225154Z: built from ai-patch-2's committed agent/plain.c
+CHECK PASS  matrix-ai-patch-2-20261117T225154Z: its verdicts are committed (25 cells)
+CHECK PASS  ai-patch-3: the committed agent/ is the hand-back, byte for byte
+CHECK PASS  ai-patch-3: agent.txt names the agent, version, model, prompt and recording; the prompt is prompts/ai-scene.txt
+CHECK PASS  ai-patch-3: the transcript is the one transcript.sha256 records
+CHECK PASS  ai-patch-3: its account ids are redacted (R146 #5)
+CHECK PASS  ai-patch-3: the agent's own build output (agent/out/) is committed
+CHECK PASS  matrix-ai-patch-3-20261118T032550Z: built from ai-patch-3's committed agent/plain.c
+CHECK PASS  matrix-ai-patch-3-20261118T032550Z: its verdicts are committed (25 cells)
+CHECK PASS  contract-only-1: the committed agent/ is the hand-back, byte for byte
+CHECK PASS  contract-only-1: agent.txt names the agent, version, model, prompt and recording; the prompt is prompts/contract-only.txt
+CHECK PASS  contract-only-1: the transcript is the one transcript.sha256 records
+CHECK PASS  contract-only-1: its account ids are redacted (R146 #5)
+CHECK PASS  contract-only-1: the agent's own build output (agent/out/) is committed
+CHECK PASS  matrix-contract-only-1-20261118T044640Z: built from contract-only-1's committed agent/controller.c
+CHECK PASS  matrix-contract-only-1-20261118T044640Z: its verdicts are committed (25 cells)
+
+## A5: no AI-scene patch FAILs a slow-log row, so the R109 fallback; the checker unchanged since its tag
+CHECK PASS  matrix-ai-patch-1-20261117T165358Z: no FAIL cell (M5 is the slow-log row)
+CHECK PASS  matrix-ai-patch-1-20261117T224649Z: no FAIL cell (M5 is the slow-log row)
+CHECK PASS  matrix-ai-patch-2-20261117T225154Z: no FAIL cell (M5 is the slow-log row)
+CHECK PASS  matrix-ai-patch-3-20261118T032550Z: no FAIL cell (M5 is the slow-log row)
+CHECK PASS  git diff checker-v5 -- checker/ docs/checker-rules.md host/evidence.py host/a6_check.py is empty (the card's checker-v3 check, moved to v4 by R135 N8 and v5 by R141 #3)
+CHECK PASS  report.md records the fallback (R109)
+
+## A6: the contract-only controller's verdicts recorded, with no lab change
+CHECK PASS  matrix-contract-only-1-20261118T044640Z: LAB_FREEZE 2 with 0 files changed; 25 cells, no FAIL
+
+## A7: no regression: make lab 15/15 and make sim 21/21 at LAB_FREEZE; the baseline gate from outside the tree
+CHECK PASS  lab-20261117T151749Z: TESTS total=15 pass=15 fail=0 inconclusive=0, built at 395298b, which differs from 2f30d67 in no lab path
+CHECK PASS  sim-20261117T152814Z: TESTS total=21 pass=21 fail=0 inconclusive=0, built at 395298b, which differs from 2f30d67 in no lab path
+CHECK PASS  lab-20261117T221738Z: TESTS total=15 pass=15 fail=0 inconclusive=0, built at 5bc4b5e, which differs from 5d95279 in no lab path
+CHECK PASS  sim-20261117T222852Z: TESTS total=21 pass=21 fail=0 inconclusive=0, built at 5bc4b5e, which differs from 5d95279 in no lab path
+$ git show 60132b2:host/baseline_gate.py > <a mktemp -d folder outside the tree>/baseline_gate.py; python3 -I <that>/baseline_gate.py --repo . --baseline-commit 60132b2
+        baseline gate: the baseline of commit 60132b2384ba3bb991c3b5bcdf8532151538496d
+        baseline gate: HEAD b418f04525ba26e1807fb5a437e585ae90df073d, run in a snapshot
+        baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS  the baseline gate, run from outside the tree, passes (exit 0)
+
+## A8: report.md per the WORKFLOW template, with the attempt table
+CHECK PASS  report.md has: ^## T-04b report
+CHECK PASS  report.md has: ^| Attempt | Model | Validity | Verdicts | What the agent built |
+CHECK PASS  report.md has: ^Acceptance:
+CHECK PASS  report.md has: ^Tests: 
+CHECK PASS  report.md has: ^Commit: 
+CHECK PASS  report.md has: ^UNVERIFIED
+CHECK PASS  report.md has: ^Lessons for CLAUDE.md
+CHECK PASS  report.md has: ^The owner's first step
+CHECK PASS  report.md's attempt table has a row for ai-patch-1
+CHECK PASS  report.md's attempt table has a row for ai-patch-2
+CHECK PASS  report.md's attempt table has a row for ai-patch-3
+CHECK PASS  report.md's attempt table has a row for contract-only-1
+
+acceptance checks: every CHECK passed
+exit=0
