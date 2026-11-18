@@ -181,13 +181,18 @@ class Report(NoGit):
         self.assertIn("DIFFERENT", r.stdout)
 
     def test_the_first_lines_are_plain_words(self):
+        """The opening as R157 items 3 and 4 set it (this test's expectations changed with R157, plan.md 12.1: the
+        old opening named the controller with its words and listed the FAIL rows in one sentence)."""
         lines = [l for l in self.md.splitlines() if l.strip()]
         self.assertEqual(lines[0], "# lab-20261114T043339Z: what the robot did")
-        self.assertTrue(lines[1].startswith("In emulation, under the assumptions listed at the end, the controller "
-                                            "`logblock`, a deliberate mutation"), lines[1])
-        self.assertTrue(lines[2].startswith("FAIL in 1 of 2: C7 (a person in the path, a slow log device)"), lines[2])
-        self.assertEqual(lines[3], rr.TICK_NOTE)
-        self.assertEqual(lines[4], "PASS in the other 1 of 2: every rule that applies held.")
+        self.assertEqual(lines[1], "This is one recorded run. Its controller is `logblock`. In emulation, under the "
+                                   "assumptions at the end, it drove the simulated robot through 2 situations.")
+        self.assertEqual(lines[2], "FAIL in 1 of 2:")
+        self.assertTrue(lines[3].startswith("- **C7** (`logblock`, a deliberate mutation; the earlier committed record "
+                                            "says FAIL): a person in the path, a slow log device. The checker: "),
+                        lines[3])
+        self.assertEqual(lines[4], rr.TICK_NOTE)
+        self.assertEqual(lines[5], "PASS in the other 1 of 2: every rule that applies held.")
         self.assertEqual(self.md.count("## Assumptions"), 1, "R150: the assumptions appear once")
 
     def test_the_c7_kernel_fact_is_shown(self):
@@ -225,7 +230,7 @@ class KernelFact(NoGit):
         k = rr.kernel_fact(self.rj["rules"], self.shifted(2))
         self.assertEqual(k["kind"], "disagree", "R151: " + k["text"])
         self.assertIn("disagree", k["text"])
-        self.assertNotIn("Evidence of where the control thread waited", k["text"], "R151: the fact is left out")
+        self.assertNotIn(rr.KERNEL_LEAD_IN, k["text"], "R151: the fact is left out")   # R157 item 5: the new lead-in
         self.assertNotIn("kernel", {x for x in k if x != "kind" and x != "text" and x != "cycle"})
 
     def test_an_interval_shifted_by_one_cycle_still_agrees(self):

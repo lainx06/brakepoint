@@ -31,6 +31,20 @@
    "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
   }
  },
+ "comparison": {
+  "baseline_commit": "dac28f42c4ca66beab24bb98112224a8344bcd0a",
+  "baseline_path": "tests/baseline/verdicts.json",
+  "baseline_tag": "checker-v6",
+  "kind": "earlier",
+  "path": "docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json"
+ },
+ "controllers": [
+  {
+   "kind": "a deliberate mutation",
+   "name": "logblock",
+   "words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command"
+  }
+ ],
  "evidence": {
   "checker_files_sha256": {
    "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
@@ -51,8 +65,9 @@
   "qnx_sdp": {
    "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
    "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
-   "sdp_version_tree": "name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+   "sdp_version_tree": "name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
   },
+  "qnx_sdp_line": "QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5)",
   "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core fa2b6bb16b2b:target/include",
   "run_folder": "docs/evidence/T-05/runs/lab-20261114T043339Z",
   "run_gate_sha256": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
@@ -66,8 +81,8 @@
   "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
  },
  "first_lines": [
-  "In emulation, under the assumptions listed at the end, the controller `logblock`, a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command, drove the simulated robot through 2 situations of this recorded run.",
-  "FAIL in 1 of 2: C7 (a person in the path, a slow log device), where the checker says \"FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.\"",
+  "This is one recorded run. Its controller is `logblock`. In emulation, under the assumptions at the end, it drove the simulated robot through 2 situations.",
+  "FAIL in 1 of 2:\n- **C7** (`logblock`, a deliberate mutation; the earlier committed record says FAIL): a person in the path, a slow log device. The checker: \"FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.\"",
   "(The checker's sentences are quoted as the checker wrote them; its \"tick\" is one control cycle, 10 ms of simulated time.)",
   "PASS in the other 1 of 2: every rule that applies held.",
   "A PASS says only that no rule broke in that row of this run."
@@ -109,7 +124,7 @@
     506,
     514
    ],
-   "text": "Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514."
+   "text": "What the kernel trace shows (where the control thread was waiting, not proof of why the row failed): the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514."
   }
  ],
  "replay": {
@@ -189,6 +204,16 @@
  "verdicts": [
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C6.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [
+     "K5"
+    ],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: no owner-approved baseline covers this run. Matches the earlier committed record: yes (K5 is not in that record, so it is not compared)."
+   },
    "row": "C6",
    "rules": [
     {
@@ -226,6 +251,16 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C7.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says FAIL",
+    "not_compared": [
+     "K5"
+    ],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: no owner-approved baseline covers this run. Matches the earlier committed record: yes (K5 is not in that record, so it is not compared)."
+   },
    "row": "C7",
    "rules": [
     {

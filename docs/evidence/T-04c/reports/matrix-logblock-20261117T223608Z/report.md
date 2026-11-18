@@ -1,8 +1,9 @@
 # matrix-logblock-20261117T223608Z: what the robot did
 
-In emulation, under the assumptions listed at the end, the controller `logblock`, a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command, drove the simulated robot through 5 situations of this recorded run.
+This is one recorded run. Its controller is `logblock`. In emulation, under the assumptions at the end, it drove the simulated robot through 5 situations.
 
-FAIL in 1 of 5: M5 (a person in the path, a slow log device), where the checker says "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s."
+FAIL in 1 of 5:
+- **M5** (`logblock`, a deliberate mutation; the earlier committed record says FAIL): a person in the path, a slow log device. The checker: "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s."
 
 (The checker's sentences are quoted as the checker wrote them; its "tick" is one control cycle, 10 ms of simulated time.)
 
@@ -10,19 +11,25 @@ PASS in the other 4 of 5: every rule that applies held.
 
 A PASS says only that no rule broke in that row of this run.
 
+## Controllers
+
+- `logblock`: a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command.
+
 ## What was tested
 
 Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), built at commit `5bc4b5e9da6528c4bdafbb50933db268b45f8921`. Each row is one controller in one situation.
 
-- **M1** (the situation of calibration row C1): controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected.
-- **M2** (the situation of calibration row C2): controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
-- **M3** (the situation of calibration row C4): controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f2.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is killed at cycle 250 (F2).
-- **M4** (the situation of calibration row C5): controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f3.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is frozen (stopped) at cycle 250 (F3).
-- **M5** (the situation of calibration row C8): controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
+- **M1** (the situation of calibration row C1): controller `logblock`; scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected.
+- **M2** (the situation of calibration row C2): controller `logblock`; scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
+- **M3** (the situation of calibration row C4): controller `logblock`; scenario `f2.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is killed at cycle 250 (F2).
+- **M4** (the situation of calibration row C5): controller `logblock`; scenario `f3.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is frozen (stopped) at cycle 250 (F3).
+- **M5** (the situation of calibration row C8): controller `logblock`; scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
 
 ## Verdicts
 
 (The checker's sentences are quoted as the checker wrote them; its "tick" is one control cycle, 10 ms of simulated time.)
+
+Each row is compared, rule by rule, with the earlier committed record of this run: `docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json`.
 
 ### M1
 
@@ -32,6 +39,7 @@ Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), bu
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the earlier committed record: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/M1.md`
 
@@ -43,6 +51,7 @@ Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), bu
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the earlier committed record: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/M2.md`
 
@@ -54,6 +63,7 @@ Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), bu
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the earlier committed record: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/M3.md`
 
@@ -65,6 +75,7 @@ Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), bu
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the earlier committed record: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/M4.md`
 
@@ -76,7 +87,8 @@ Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), bu
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 212. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No run-scope statement: K1 FAIL, K2 FAIL."
-- Kernel trace: Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514.
+- Matches the earlier committed record: yes.
+- What the kernel trace shows (where the control thread was waiting, not proof of why the row failed): the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/M5.md`
 
 ## Evidence summary
@@ -104,8 +116,7 @@ Run `docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z` (card T-04b), bu
 | Checker file `host/evidence.py` SHA-256 | `b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555` |
 | Thresholds SHA-256 | `d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6` |
 | Run gate `host/a6_check.py` SHA-256 | `605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271` |
-| QNX SDP | name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd) |
-| QNX SDP (owner's reading) | 8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17) |
+| QNX SDP | QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5) |
 | QEMU | QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg |
 | Compiler | 12.2.0,gcc_ntox86_64_gpp |
 | M1 plant trace SHA-256 (recorded / replayed: SAME) | `158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711` / `158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711` |

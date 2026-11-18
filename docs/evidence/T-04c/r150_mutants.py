@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """T-04c milestone 2 (plan.md 2.6: "Mutation pass over the generator"): each mutant of host/run_report.py, applied to
-a clean clone of COMMIT, must be caught by the named test of tests/host/test_t04c_report.py (that test fails or
-errors), and the unmutated clone must pass the whole file.
+a clean clone of COMMIT, must be caught by the named test of tests/host/test_t04c_report.py or (R157, plan.md 12.1)
+tests/host/test_t04c_r157.py (that test fails or errors), and the unmutated clone must pass both files.
 
     r150_mutants.py COMMIT
 
@@ -16,6 +16,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)),
 CLONE = os.path.join(REPO, "build", "r150-mutants")
 GEN = "host/run_report.py"
 T = "test_t04c_report."
+R = "test_t04c_r157."
 MUTANTS = [   # (name, old text, new text, the test that must catch it)
     ("tolerance two cycles", 'if abs(da) > 1 or abs(dd) > 1 or', 'if abs(da) > 2 or abs(dd) > 2 or',
      T + "KernelFact.test_red_an_interval_shifted_by_two_cycles_is_a_disagreement_and_no_fact"),
@@ -49,6 +50,30 @@ MUTANTS = [   # (name, old text, new text, the test that must catch it)
     ("the V7 serial.log hash not the file's", '"serial_log_sha256": sha_file(os.path.join(REPO, run_dir, "serial.log")),',
      '"serial_log_sha256": sha_file(os.path.join(REPO, run_dir, "env.txt")),',
      T + "Report.test_the_v7_evidence_fields"),
+    # R157 (plan.md section 12), one or more per item
+    ("1: the SDP row is the recorded field", '"| QNX SDP | %s |" % e["qnx_sdp_line"]',
+     '"| QNX SDP | %s |" % e["qnx_sdp"]["sdp_version_tree"]',
+     R + "Reports.test_red_the_sdp_is_one_plain_line_without_the_mojibake"),
+    ("1: env.txt read as Latin-1", '        return data.decode("utf-8")', '        return data.decode("latin-1")',
+     R + "Reports.test_red_report_json_keeps_the_recorded_sdp_fields_decoded_as_utf8"),
+    ("2: no Controllers list", '    out += ["## Controllers", ""] + ', '    out += [] + [] * 0 + ',
+     R + "Reports.test_red_each_controller_is_described_once_in_a_controllers_list"),
+    ("2: the rows give the words again", '"- **%s**%s: controller `%s`; scenario `%s`: %s; %s." % (\n'
+     '            t["row"], sit, t["controller"],', '"- **%s**%s: controller `%s`; scenario `%s`: %s; %s." % (\n'
+     '            t["row"], sit, t["controller"] + "` (" + t["controller_words"] + ")`",',
+     R + "Reports.test_red_the_rows_give_the_controllers_name_only"),
+    ("3: the opening's last sentence changed", '"it drove the simulated robot through %d situation%s."',
+     '"it ran the simulated robot through %d situation%s."',
+     R + "Reports.test_red_the_opening_sentences_one_controller"),
+    ("4: every row matches", '    res = "no" if diffs else "yes"', '    res = "yes"',
+     R + "Reports.test_red_a_changed_cell_says_no"),
+    ("4: no subject check", '    if wident != ident:', '    if False:',
+     R + "Reports.test_red_a_baseline_row_of_another_subject_refuses"),
+    ("4: no K4-only expectation", '    if fails == ["K4"]:', '    if False:',
+     R + "Reports.test_red_the_opening_fail_list_marks_what_the_baseline_expects"),
+    ("4: a changed earlier record accepted", '            a6_check.git("diff", "--name-only", "HEAD", "--", path).strip():',
+     '            False:', R + "Reports.test_an_earlier_record_that_is_missing_or_changed_refuses"),
+    ("5: no lead-in", '"text": KERNEL_LEAD_IN + (', '"text": (', R + "Reports.test_red_the_kernel_fact_lead_in"),
 ]
 bad = 0
 
@@ -69,11 +94,11 @@ def run_tests(names):
     """unittest discover in the clone's tests/host (python3 -I ignores PYTHONPATH and the working folder: run 1 of
     this script passed it a PYTHONPATH, so nothing imported and every mutant looked caught); -k selects one test.
     Returns (exit, output, tests run)."""
-    k = [] if names == ["test_t04c_report"] else ["-k", names[0].rsplit(".", 1)[1]]
+    k = [] if "." not in names[0] else ["-k", names[0].rsplit(".", 1)[1]]
     host = os.path.join(CLONE, "tests", "host")
     p = subprocess.run([sys.executable, "-I", "-B", "-W", "ignore::ResourceWarning", "-m", "unittest", "discover", "-s",
-                        host, "-t", host, "-p", "test_t04c_report.py"] + k, cwd=CLONE, capture_output=True, text=True,
-                       env=env(), timeout=1800)
+                        host, "-t", host, "-p", names[0].split(".")[0] + ".py"] + k, cwd=CLONE, capture_output=True,
+                       text=True, env=env(), timeout=1800)
     m = __import__("re").search(r"(?m)^Ran (\d+) tests?", p.stdout + p.stderr)
     return p.returncode, p.stdout + p.stderr, int(m.group(1)) if m else 0
 
@@ -92,12 +117,14 @@ def main(argv):
     gen = os.path.join(CLONE, GEN)
     with open(gen, encoding="utf-8") as f:
         orig = f.read()
-    rc, out, ran = run_tests(["test_t04c_report"])
-    check(rc == 0 and ran >= 20, "the unmutated generator passes tests/host/test_t04c_report.py (%d tests; %s)" % (
-        ran, out.strip().splitlines()[-1]))
+    for mod, least in (("test_t04c_report", 20), ("test_t04c_r157", 14)):
+        rc, out, ran = run_tests([mod])
+        check(rc == 0 and ran >= least, "the unmutated generator passes tests/host/%s.py (%d tests; %s)" % (
+            mod, ran, out.strip().splitlines()[-1]))
     for name, old, new, test in MUTANTS:   # each named test runs, and passes, on the unmutated generator
         rc, out, ran = run_tests([test])
         check(rc == 0 and ran == 1, "unmutated: %s runs (%d test) and passes" % (test.split(".", 1)[1], ran))
+    caught_n = 0
     for name, old, new, test in MUTANTS:
         n = orig.count(old)
         if n != 1:
@@ -108,12 +135,13 @@ def main(argv):
         rc, out, ran = run_tests([test])
         caught = rc != 0 and ran == 1 and ("FAILED (failures=" in out or "FAILED (errors=" in out) and \
             "ImportError" not in out and "ModuleNotFoundError" not in out
+        caught_n += 1 if caught else 0
         check(caught, "mutant %r caught by %s (%d test ran)" % (name, test.split(".", 1)[1], ran))
     with open(gen, "w", encoding="utf-8") as f:
         f.write(orig)
     shutil.rmtree(CLONE)
-    print("generator mutants: %d of %d caught; %s" % (len(MUTANTS) - bad if bad <= len(MUTANTS) else 0, len(MUTANTS),
-                                                      "every CHECK passed" if not bad else "%d CHECK(s) failed" % bad))
+    print("generator mutants: %d of %d caught; %s" % (caught_n, len(MUTANTS), "every CHECK passed" if not bad else
+                                                      "%d CHECK(s) failed" % bad))
     return 1 if bad else 0
 
 

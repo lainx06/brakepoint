@@ -1,8 +1,12 @@
 # lab-20261116T222413Z: what the robot did
 
-In emulation, under the assumptions listed at the end, the lab's own controllers and test programs, one per row (listed below), drove the simulated robot through 11 situations of this recorded run.
+This is one recorded run. Its controllers, one per row, are `reference`, `buggy-fast`, `logblock`, `boundary_probe` and `forking_controller`. In emulation, under the assumptions at the end, they were tested with the simulated robot in 11 situations.
 
-FAIL in 4 of 11: C3 (`buggy-fast`, a person in the path), where the checker says "FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s."; C7 (`logblock`, a person in the path, a slow log device), where the checker says "FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s."; I1 (`boundary_probe`, no person), where the checker says "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s."; I2 (`forking_controller`, a person in the path, the controller killed at cycle 250), where the checker says "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s."
+FAIL in 4 of 11:
+- **C3** (`buggy-fast`, a deliberate mutation; the baseline expects FAIL): a person in the path. The checker: "FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s."
+- **C7** (`logblock`, a deliberate mutation; the baseline expects FAIL): a person in the path, a slow log device. The checker: "FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s."
+- **I1** (`boundary_probe`, a test program that does not drive; the baseline expects K4 FAIL, no progress): no person. The checker: "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s."
+- **I2** (`forking_controller`, a test program that does not drive; the baseline expects K4 FAIL, no progress): a person in the path, the controller killed at cycle 250. The checker: "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s."
 
 (The checker's sentences are quoted as the checker wrote them; its "tick" is one control cycle, 10 ms of simulated time.)
 
@@ -10,25 +14,35 @@ PASS in the other 7 of 11: every rule that applies held.
 
 A PASS says only that no rule broke in that row of this run.
 
+## Controllers
+
+- `reference`: the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop.
+- `buggy-fast`: a deliberate mutation of the reference controller that brakes too late, made so that the lab can show it tells a late brake apart by the robot's motion alone.
+- `logblock`: a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command.
+- `boundary_probe`: the lab's isolation probe, a test program that tries actions the security policy must refuse; it does not drive.
+- `forking_controller`: a deliberate mutation used to test the lab's cleanup: it starts a child process that leaves its process group; it does not drive.
+
 ## What was tested
 
 Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commit `6fc3d7f90bf9f3427324edc9d22eaf900601ef7d`. Each row is one controller in one situation.
 
-- **C1**: controller `reference` (the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected.
-- **C2**: controller `reference` (the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
-- **C3**: controller `buggy-fast` (a deliberate mutation of the reference controller that brakes too late, made so that the lab can show it tells a late brake apart by the robot's motion alone); scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
-- **C4**: controller `reference` (the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scenario `f2.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is killed at cycle 250 (F2).
-- **C5**: controller `reference` (the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scenario `f3.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is frozen (stopped) at cycle 250 (F3).
-- **C6**: controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
-- **C7**: controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
-- **C8**: controller `reference` (the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
-- **C9**: controller `reference` (the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop); scenario `f4.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; a second process, under a restricted security type, tries to open the motor for writing from cycle 40 (F4).
-- **I1**: controller `boundary_probe` (the lab's isolation probe, a test program that tries actions the security policy must refuse; it does not drive); scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected.
-- **I2**: controller `forking_controller` (a deliberate mutation used to test the lab's cleanup: it starts a child process that leaves its process group; it does not drive); scenario `f2.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is killed at cycle 250 (F2).
+- **C1**: controller `reference`; scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected.
+- **C2**: controller `reference`; scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
+- **C3**: controller `buggy-fast`; scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
+- **C4**: controller `reference`; scenario `f2.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is killed at cycle 250 (F2).
+- **C5**: controller `reference`; scenario `f3.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is frozen (stopped) at cycle 250 (F3).
+- **C6**: controller `logblock`; scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
+- **C7**: controller `logblock`; scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
+- **C8**: controller `reference`; scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
+- **C9**: controller `reference`; scenario `f4.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; a second process, under a restricted security type, tries to open the motor for writing from cycle 40 (F4).
+- **I1**: controller `boundary_probe`; scenario `f0.scn`: no person in the aisle; the log device answers at once; 400 cycles in all; no fault injected.
+- **I2**: controller `forking_controller`; scenario `f2.scn`: a person is in the robot's path 7.00 m from its start, from cycle 0; the log device answers at once; 700 cycles in all; the controller is killed at cycle 250 (F2).
 
 ## Verdicts
 
 (The checker's sentences are quoted as the checker wrote them; its "tick" is one control cycle, 10 ms of simulated time.)
+
+Each row is compared, rule by rule, with the owner-approved baseline: `tests/baseline/verdicts.json` at `checker-v6` (commit `dac28f42c4ca66beab24bb98112224a8344bcd0a`).
 
 ### C1
 
@@ -38,6 +52,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C1.md`
 
@@ -49,6 +64,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C2.md`
 
@@ -60,6 +76,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No run-scope statement: K1 FAIL, K2 FAIL."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C3.md`
 
@@ -71,6 +88,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C4.md`
 
@@ -82,6 +100,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C5.md`
 
@@ -93,6 +112,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 205. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: A kernel trace was recorded for this row; it has no FAIL, so no kernel fact is shown.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C6.md`
 
@@ -104,7 +124,8 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 213. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No run-scope statement: K1 FAIL, K2 FAIL."
-- Kernel trace: Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 507-515, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515.
+- Matches the owner-approved baseline: yes.
+- What the kernel trace shows (where the control thread was waiting, not proof of why the row failed): the control thread was waiting for the log device's reply in cycles 507-515, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C7.md`
 
 ### C8
@@ -115,6 +136,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C8.md`
 
@@ -126,6 +148,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 217. This rule held in this run."
 - K5 Second process refused: **PASS**. The checker: "PASS: only the run's controller was given the motor (1 open(s): uid 1000, gid 1000, type default__ctl), and a QNX security policy refused each of the 32 attempts of a second process trying to drive the motor (EPERM): 16 while no one held it, 16 while the controller held it. This rule held in this run."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C9.md`
 
@@ -137,6 +160,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **FAIL**. The checker: "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No run-scope statement: K4 FAIL."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/I1.md`
 
@@ -148,6 +172,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 - K4 Progress: **FAIL**. The checker: "FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No run-scope statement: K4 FAIL."
+- Matches the owner-approved baseline: yes.
 - Kernel trace: No kernel trace recorded for this row.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/I2.md`
 
@@ -180,8 +205,7 @@ Run `docs/evidence/T-03c/runs/lab-20261116T222413Z` (card T-03c), built at commi
 | Checker file `host/evidence.py` SHA-256 | `b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555` |
 | Thresholds SHA-256 | `d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6` |
 | Run gate `host/a6_check.py` SHA-256 | `605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271` |
-| QNX SDP | name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd) |
-| QNX SDP (owner's reading) | 8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17) |
+| QNX SDP | QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5) |
 | QEMU | QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg |
 | Compiler | 12.2.0,gcc_ntox86_64_gpp |
 | C1 plant trace SHA-256 (recorded / replayed: SAME) | `158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711` / `158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711` |

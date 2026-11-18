@@ -1,17 +1,28 @@
 {
-  "about": "T-04c (R150, R153; plan.md 2.4): the only words of a run report that no record holds: what each controller is, in plain words (from each source file's own header comment and the T-04b report), and each attempt run's counting status. Scenario and fault words are computed from the records, never written here.",
+  "about": "T-04c (R150, R153; plan.md 2.4): the only words of a run report that no record holds: what each controller is, in plain words (from each source file's own header comment and the T-04b report), and each attempt run's counting status. Scenario and fault words are computed from the records, never written here. R157 item 4: each controller's kind, a few words for the opening FAIL list.",
   "controllers": {
+    "ai-patch-1": "the plain controller with diagnostic logging added by an AI coding agent (attempt 1)",
+    "ai-patch-2": "the plain controller with diagnostic logging added by an AI coding agent (attempt 2)",
+    "ai-patch-3": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
     "boundary_probe": "the lab's isolation probe, a test program that tries actions the security policy must refuse; it does not drive",
     "buggy-fast": "a deliberate mutation of the reference controller that brakes too late, made so that the lab can show it tells a late brake apart by the robot's motion alone",
     "contract-only-1": "a controller written by an AI coding agent from the device contract and the controller guide alone (attempt 1)",
     "forking_controller": "a deliberate mutation used to test the lab's cleanup: it starts a child process that leaves its process group; it does not drive",
     "logblock": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
-    "ai-patch-1": "the plain controller with diagnostic logging added by an AI coding agent (attempt 1)",
-    "ai-patch-2": "the plain controller with diagnostic logging added by an AI coding agent (attempt 2)",
-    "ai-patch-3": "the plain controller with diagnostic logging added by an AI coding agent (attempt 3)",
     "reference": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop"
   },
   "format": 1,
+  "kinds": {
+    "ai-patch-1": "an AI coding agent's patch",
+    "ai-patch-2": "an AI coding agent's patch",
+    "ai-patch-3": "an AI coding agent's patch",
+    "boundary_probe": "a test program that does not drive",
+    "buggy-fast": "a deliberate mutation",
+    "contract-only-1": "a controller written by an AI coding agent",
+    "forking_controller": "a test program that does not drive",
+    "logblock": "a deliberate mutation",
+    "reference": "the lab's reference controller"
+  },
   "runs": {
     "matrix-ai-patch-3-20261118T032550Z": "Not counted: invalid, R145 (the attempt listed the names of earlier attempts' folders)."
   }

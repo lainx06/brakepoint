@@ -904,3 +904,61 @@ The owner's baseline is `dac28f4`, and `checker-v6` resolves to it.
 - **QNX unchanged.** `qnx-path-check.sh` is extended to `boundary_probe.c` and must show its QNX preprocessed text and
   stripped object unchanged.
 - **The lab run.** `target/` changes again, and `make lab` at the card's end (scope 4) runs the new probe on QNX.
+
+---
+
+## 12. Lead ruling R157 (after stop 2), recorded verbatim (2026-11-18)
+
+> Sample reports read. Lead ruling R157, record verbatim in plan.md; the report's own words only, the checker's quoted
+> sentences unchanged:
+> 1. Fix the SDP line's encoding (QNXÂ®), drop the (R) symbol, and give one plain line: "QNX SDP 8.0 (installed package
+>    8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5)".
+> 2. Describe each controller once, in a "Controllers" list; rows give the name only.
+> 3. Short opening sentences (one recorded run; the controller(s); in emulation, under the assumptions at the end, it
+>    drove the simulated robot through N situations).
+> 4. Per row, a factual line "Matches the owner-approved baseline: yes/no" (for matrix runs: "the earlier committed
+>    record"). In the opening FAIL list, mark each FAIL with what the baseline expects, e.g. "C3 (buggy-fast, a
+>    deliberate mutation; the baseline expects FAIL)", "I1 (boundary_probe, a test program that does not drive; the
+>    baseline expects K4 FAIL, no progress)".
+> 5. Kernel-fact lead-in: "What the kernel trace shows (where the control thread was waiting, not proof of why the row
+>    failed): ...".
+> Tests for each (red then green), the eight reports remade (determinism and second clone again), the A3/A4 checks
+> again. Then milestone 3 (verify.sh evidence-only) and stop at stop 3. No push.
+
+### 12.1 How each is built (`host/run_report.py` only; the checker's sentences are not touched)
+1. **The SDP line.** The cause: `evidence.read_text` (a checker file, unchanged) reads every file as Latin-1, so
+   env.txt's UTF-8 "®" (bytes C2 AE) became "Â®". The generator now reads env.txt as strict UTF-8 (a file that is not
+   UTF-8 refuses). The SDP row is one line built from env.txt's two SDP fields: the major version and the package
+   version and build date from `sdp_version_tree`, the Software Center version from `sdp_version_owner`. A field that
+   does not have that form refuses; no fallback. report.json keeps both fields as recorded (now decoded correctly)
+   and adds the line.
+2. **Controllers.** A "Controllers" section lists each controller of the run once, with its words from
+   `subjects.json`; the rows under "What was tested" give the controller's name only.
+3. **The opening.** Three short sentences: one recorded run; its controller(s), by name; "In emulation, under the
+   assumptions at the end, it drove the simulated robot through N situations." With more than one controller (the
+   lab runs, which include test programs that do not drive), the last sentence says "they were tested with the
+   simulated robot in N situations".
+4. **Matches.** What each row is compared with, cell by cell (each rule's applies and verdict):
+   - a lab run named by the owner-approved baseline (`tests/baseline/verdicts.json` at the checker tag's commit): that
+     baseline. Its rows' controller hash, scenario and fault must be the row's, else it refuses;
+   - any other run: the earlier committed record, `docs/evidence/<run's card>/verdicts/<run>/matrix.json`, which must
+     be tracked and unchanged from HEAD, else it refuses. A rule that record does not hold (K5 before checker-v2) is
+     named as not compared;
+   - the line is "Matches the owner-approved baseline: yes|no." or "Matches the earlier committed record: yes|no.".
+     T-05's lab run is in no owner-approved baseline, so its line says that and gives the earlier record's yes/no.
+   - **The opening FAIL list** gives, per FAIL row: the row, the controller's name and a short kind (a new
+     `kinds` map in `subjects.json`), and what the comparison expects: "the baseline expects FAIL" ("the earlier
+     committed record says FAIL" for the others); "K4 FAIL, no progress" when K4 is its only FAIL; the rule names when
+     its FAIL rules differ from the row's; PASS or INCONCLUSIVE as recorded. The situation and the checker's first FAIL
+     sentence follow, quoted unchanged.
+5. **The kernel fact** starts "What the kernel trace shows (where the control thread was waiting, not proof of why
+   the row failed): ". Its row line is that text alone (the other kernel lines keep "Kernel trace: ").
+
+**Tests, red then green.** `tests/host/test_t04c_r157.py`, one or more tests per item, each failure text naming
+R157. They need no new argument, so on `5a6b3cb` (before R157) they fail for R157's reasons, not the harness's.
+`redgreen_r157.py` runs them in two clean clones, as `redgreen_r156.py` does. Two committed tests change with this
+reason: `test_t04c_report.py`'s first-lines test (the old opening) and the shifted-interval test (the old lead-in
+text). `r150_mutants.py`'s mutants that name changed text move to the new text, with the same tests.
+
+**Then:** `make_reports.sh` remakes the eight reports. `r150_checks.py` runs again (two makes in a second clone,
+byte for byte; A3; A4), and the mutation pass runs again, into new records; the stop-2 records are kept.

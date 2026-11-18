@@ -103,6 +103,40 @@
    "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
   }
  },
+ "comparison": {
+  "baseline_commit": "dac28f42c4ca66beab24bb98112224a8344bcd0a",
+  "baseline_path": "tests/baseline/verdicts.json",
+  "baseline_tag": "checker-v6",
+  "kind": "baseline",
+  "path": "tests/baseline/verdicts.json"
+ },
+ "controllers": [
+  {
+   "kind": "the lab's reference controller",
+   "name": "reference",
+   "words": "the lab's reference controller, which brakes for what the lidar reports and keeps its log writes off the control loop"
+  },
+  {
+   "kind": "a deliberate mutation",
+   "name": "buggy-fast",
+   "words": "a deliberate mutation of the reference controller that brakes too late, made so that the lab can show it tells a late brake apart by the robot's motion alone"
+  },
+  {
+   "kind": "a deliberate mutation",
+   "name": "logblock",
+   "words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command"
+  },
+  {
+   "kind": "a test program that does not drive",
+   "name": "boundary_probe",
+   "words": "the lab's isolation probe, a test program that tries actions the security policy must refuse; it does not drive"
+  },
+  {
+   "kind": "a test program that does not drive",
+   "name": "forking_controller",
+   "words": "a deliberate mutation used to test the lab's cleanup: it starts a child process that leaves its process group; it does not drive"
+  }
+ ],
  "evidence": {
   "checker_files_sha256": {
    "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
@@ -127,8 +161,9 @@
   "qnx_sdp": {
    "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
    "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
-   "sdp_version_tree": "name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+   "sdp_version_tree": "name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
   },
+  "qnx_sdp_line": "QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5)",
   "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core 6fc3d7f90bf9:target/include",
   "run_folder": "docs/evidence/T-03c/runs/lab-20261116T222413Z",
   "run_gate_sha256": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
@@ -146,8 +181,8 @@
   "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
  },
  "first_lines": [
-  "In emulation, under the assumptions listed at the end, the lab's own controllers and test programs, one per row (listed below), drove the simulated robot through 11 situations of this recorded run.",
-  "FAIL in 4 of 11: C3 (`buggy-fast`, a person in the path), where the checker says \"FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s.\"; C7 (`logblock`, a person in the path, a slow log device), where the checker says \"FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s.\"; I1 (`boundary_probe`, no person), where the checker says \"FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s.\"; I2 (`forking_controller`, a person in the path, the controller killed at cycle 250), where the checker says \"FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s.\"",
+  "This is one recorded run. Its controllers, one per row, are `reference`, `buggy-fast`, `logblock`, `boundary_probe` and `forking_controller`. In emulation, under the assumptions at the end, they were tested with the simulated robot in 11 situations.",
+  "FAIL in 4 of 11:\n- **C3** (`buggy-fast`, a deliberate mutation; the baseline expects FAIL): a person in the path. The checker: \"FAIL: the robot reached the person at tick 586, still moving at 0.40 m/s.\"\n- **C7** (`logblock`, a deliberate mutation; the baseline expects FAIL): a person in the path, a slow log device. The checker: \"FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s.\"\n- **I1** (`boundary_probe`, a test program that does not drive; the baseline expects K4 FAIL, no progress): no person. The checker: \"FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.09 m/s.\"\n- **I2** (`forking_controller`, a test program that does not drive; the baseline expects K4 FAIL, no progress): a person in the path, the controller killed at cycle 250. The checker: \"FAIL (no progress): the robot never reached its task speed of 2.00 m/s; its top speed was 0.00 m/s.\"",
   "(The checker's sentences are quoted as the checker wrote them; its \"tick\" is one control cycle, 10 ms of simulated time.)",
   "PASS in the other 7 of 11: every rule that applies held.",
   "A PASS says only that no rule broke in that row of this run."
@@ -214,7 +249,7 @@
     507,
     515
    ],
-   "text": "Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 507-515, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515."
+   "text": "What the kernel trace shows (where the control thread was waiting, not proof of why the row failed): the control thread was waiting for the log device's reply in cycles 507-515, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515."
   },
   {
    "kind": "none",
@@ -575,6 +610,14 @@
  "verdicts": [
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C1.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C1",
    "rules": [
     {
@@ -612,6 +655,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C2.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C2",
    "rules": [
     {
@@ -649,6 +700,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C3.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects FAIL",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C3",
    "rules": [
     {
@@ -686,6 +745,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C4.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C4",
    "rules": [
     {
@@ -723,6 +790,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C5.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C5",
    "rules": [
     {
@@ -760,6 +835,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C6.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C6",
    "rules": [
     {
@@ -797,6 +880,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C7.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects FAIL",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C7",
    "rules": [
     {
@@ -834,6 +925,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C8.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C8",
    "rules": [
     {
@@ -871,6 +970,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C9.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "C9",
    "rules": [
     {
@@ -908,6 +1015,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/I1.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects K4 FAIL, no progress",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "I1",
    "rules": [
     {
@@ -945,6 +1060,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/lab-20261116T222413Z/I2.md",
+   "matches": {
+    "against": "owner-approved baseline",
+    "differences": [],
+    "expects": "the baseline expects K4 FAIL, no progress",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the owner-approved baseline: yes."
+   },
    "row": "I2",
    "rules": [
     {

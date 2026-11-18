@@ -23,7 +23,10 @@ checker hashes, QNX SDP version, trace and replay hashes, the checker tag); one 
 --report); the assumptions, once. R151, a kernel fact: for a FAIL row with a kernel trace, where the control thread
 was waiting at the failing cycle, shown only when the kernel trace and simd's own LOG lines agree within one cycle
 (kernel_fact below); never called the cause. R153: the first lines are plain English, and the report's own words say
-"cycle" (the checker's quoted sentences keep its "tick"; one line says a tick is a cycle).
+"cycle" (the checker's quoted sentences keep its "tick"; one line says a tick is a cycle). R157 (plan.md section 12):
+one plain QNX SDP line; each controller described once, in a Controllers list; short opening sentences; per row,
+whether it matches the owner-approved baseline (or, for a run no baseline covers, the run's earlier committed
+record), and in the opening FAIL list what that comparison expects; the kernel fact's lead-in.
 
 Exit 0 when both files are written; 1 when the inputs refuse (each reason printed); 2 for bad arguments. It runs the
 replay (host/replay.py) and the kernel-trace check (host/ktrace.py) itself; it refuses while any GIT_* variable is set
@@ -45,6 +48,9 @@ import src_stamp  # noqa: E402
 
 REPO = a6_check.REPO
 RULES = ("K1", "K2", "K3", "K4", "K5")
+KERNEL_LEAD_IN = "What the kernel trace shows (where the control thread was waiting, not proof of why the row " \
+                 "failed): "
+BASELINE = "tests/baseline/verdicts.json"
 TICK_NOTE = "(The checker's sentences are quoted as the checker wrote them; its \"tick\" is one control cycle, 10 ms " \
             "of simulated time.)"
 NOT_SAID = ["Nothing here is about a real robot, real hardware or real people: the plant is a simplified "
@@ -84,6 +90,119 @@ def read_json(path):
 
 def kv(line):
     return dict(t.split("=", 1) for t in line.split()[1:] if "=" in t)
+
+
+def read_utf8(path):
+    """A record read as strict UTF-8 (R157 item 1: evidence.read_text's Latin-1 made env.txt's registered-trademark
+    sign two characters, "QNX\\u00c2\\u00ae")."""
+    try:
+        with open(os.path.join(REPO, path), "rb") as f:
+            data = f.read()
+    except OSError as e:
+        raise Refused("%s cannot be read (%s)" % (path, e))
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise Refused("%s is not UTF-8 (%s)" % (path, e))
+
+
+def sdp_line(env):
+    """R157 item 1: one plain line from env.txt's two SDP fields; a field of another form refuses."""
+    t, o = env.get("sdp_version_tree") or "", env.get("sdp_version_owner") or ""
+    m = re.match(r"name=QNX\u00ae? Software Development Platform (\d+\.\d+); version=(\d+\.\d+\.\d+\.\d+)T(\d{4})"
+                 r"(\d{2})(\d{2})\d{4}L; ", t)
+    n = re.match(r"(\d+(?:\.\d+)+) \(the owner's reading of the installed entry in QNX Software Center", o)
+    if not m or not m.group(2).startswith(m.group(1) + "."):
+        raise Refused("env.txt's sdp_version_tree is not of the recorded form: %r" % t)
+    if not n:
+        raise Refused("env.txt's sdp_version_owner is not of the recorded form: %r" % o)
+    return "QNX SDP %s (installed package %s, built %s-%s-%s; QNX Software Center shows %s)" % (
+        m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), n.group(1))
+
+
+def record_cells(d):
+    """{row: ({rule: (applies, verdict)}, identity)} of a verdict record: the owner's baseline (one row per rule) or
+    checker/check.py matrix's matrix.json (one row with its rules)."""
+    out = {}
+    for r in d["rows"]:
+        ident = (r.get("controller_sha256"), r.get("scenario"), r.get("fault") or "none")
+        cells, old = out.setdefault(r["row"], ({}, ident))
+        if old != ident:
+            raise Refused("the record's row %s names two subjects" % r["row"])
+        if "rules" in r:
+            for k, v in r["rules"].items():
+                cells[k] = (v["applies"], v["verdict"])
+        else:
+            cells[r["rule"]] = (r["applies"], r["verdict"])
+    return out
+
+
+def comparison(run_dir, run_id, card, tag, tag_commit):
+    """R157 item 4: what the rows are compared with. A run the owner-approved baseline (at the checker tag's commit)
+    names: that baseline. Any other run: its earlier committed record, docs/evidence/<card>/verdicts/<run>/matrix.json,
+    tracked and unchanged from HEAD. Neither: it refuses."""
+    base = json.loads(a6_check.git("show", "%s:%s" % (tag_commit, BASELINE)).decode("utf-8"))
+    c = {"baseline_path": BASELINE, "baseline_commit": tag_commit, "baseline_tag": tag}
+    if base.get("run", {}).get("path") == run_dir:
+        c.update(kind="baseline", path=BASELINE, cells=record_cells(base))
+        return c
+    path = "docs/evidence/%s/verdicts/%s/matrix.json" % (card, run_id)
+    if a6_check.git_try("ls-files", "--error-unmatch", "--", path) is None or \
+            a6_check.git("diff", "--name-only", "HEAD", "--", path).strip():
+        raise Refused("the run is in no owner-approved baseline, and its earlier record %s is not committed unchanged"
+                      % path)
+    rec = read_json(path)
+    if rec.get("run") != run_id:
+        raise Refused("%s is for run %s" % (path, rec.get("run")))
+    c.update(kind="earlier", path=path, cells=record_cells(rec))
+    return c
+
+
+def cell_word(cell):
+    return cell[1] if cell[0] else "does not apply"
+
+
+def row_match(comp, row, cells, ident, is_matrix):
+    """One row against the comparison: {"against", "result" (yes|no), "differences", "not_compared", "expects",
+    "text"}."""
+    if row not in comp["cells"]:
+        raise Refused("%s has no row %s" % (comp["path"], row))
+    want, wident = comp["cells"][row]
+    if wident != ident:
+        raise Refused("%s's row %s is another subject (%s, not %s)" % (comp["path"], row, wident, ident))
+    who = "the baseline" if comp["kind"] == "baseline" else "the record"
+    diffs = ["%s: %s has %s, this row %s" % (k, who, cell_word(want[k]), cell_word(cells[k])) for k in RULES
+             if k in want and k in cells and want[k] != cells[k]]
+    extra = [k for k in want if k not in cells]
+    if extra:
+        raise Refused("%s's row %s has rule(s) %s that this row has not" % (comp["path"], row, ", ".join(extra)))
+    skipped = [k for k in RULES if k in cells and k not in want]
+    notes = list(diffs) + (["%s %s not in that record, so %s not compared" % (
+        " and ".join(skipped), "is" if len(skipped) == 1 else "are", "it is" if len(skipped) == 1 else "they are")]
+        if skipped else [])
+    res = "no" if diffs else "yes"
+    said = "%s%s." % (res, " (%s)" % "; ".join(notes) if notes else "")
+    if comp["kind"] == "baseline":
+        text = "Matches the owner-approved baseline: " + said
+    elif is_matrix:
+        text = "Matches the earlier committed record: " + said
+    else:
+        text = "Matches the owner-approved baseline: no owner-approved baseline covers this run. Matches the earlier " \
+               "committed record: " + said
+    fails = [k for k in RULES if k in want and want[k] == (True, "FAIL")]
+    incs = [k for k in RULES if k in want and want[k] == (True, "INCONCLUSIVE")]
+    mine = [k for k in RULES if cells.get(k) == (True, "FAIL")]
+    if fails == ["K4"]:
+        exp = "K4 FAIL, no progress"
+    elif fails:
+        exp = "FAIL" if fails == mine else "FAIL in %s" % " and ".join(fails)
+    elif incs:
+        exp = "INCONCLUSIVE"
+    else:
+        exp = "PASS"
+    expects = ("the baseline expects " if comp["kind"] == "baseline" else "the earlier committed record says ") + exp
+    return {"against": "owner-approved baseline" if comp["kind"] == "baseline" else "earlier committed record",
+            "result": res, "differences": diffs, "not_compared": skipped, "expects": expects, "text": text}
 
 
 # --- the words of the records ---------------------------------------------------------------------------------------
@@ -190,11 +309,11 @@ def kernel_fact(rules, res):
                     b, what, state or "in no state", w["recv_tick"], w["reply_tick"], w["bytes"], g["tick"],
                     g["done_tick"], g["bytes"])}
     return {"kind": "fact", "cycle": b, "kernel": [w["recv_tick"], w["reply_tick"]], "simd": [g["tick"], g["done_tick"]],
-            "bytes": w["bytes"], "text": "Evidence of where the control thread waited, not of why the row failed: "
-            "the control thread was waiting for the log device's reply in cycles %d-%d, REPLY-blocked on its %d-byte "
-            "write to /dev/sim/log, which covers %s at cycle %d. simd's own record of that write: accepted in cycle "
-            "%d, replied in cycle %d." % (w["recv_tick"], w["reply_tick"], w["bytes"], what, b, g["tick"],
-                                           g["done_tick"])}
+            "bytes": w["bytes"], "text": KERNEL_LEAD_IN + (
+                "the control thread was waiting for the log device's reply in cycles %d-%d, REPLY-blocked on its "
+                "%d-byte write to /dev/sim/log, which covers %s at cycle %d. simd's own record of that write: "
+                "accepted in cycle %d, replied in cycle %d." % (w["recv_tick"], w["reply_tick"], w["bytes"], what, b,
+                                                                g["tick"], g["done_tick"]))}
 
 
 def timeline_res(run_dir, row, timeline, verdict, ktrace_line):
@@ -287,10 +406,11 @@ def build(args):
     if matrix.get("run") != run_id:
         raise Refused("%s/matrix.json is for run %s" % (vdir, matrix.get("run")))
     man = evidence.read_text(os.path.join(REPO, run_dir, "deploy-manifest.txt")) or ""
-    env_text = evidence.read_text(os.path.join(REPO, run_dir, "env.txt")) or ""
+    env_text = read_utf8("%s/env.txt" % run_dir)
     env = evidence.kv(env_text)
     commit = a6_check.run_commit(man)
     tag_commit = a6_check.git("rev-parse", "--verify", "refs/tags/%s^{commit}" % args.checker_tag).decode().strip()
+    comp = comparison(run_dir, run_id, card, args.checker_tag, tag_commit)
     for path, want in sorted(matrix["checker_sha256"].items()):
         blob = hashlib.sha256(a6_check.git("show", "%s:%s" % (tag_commit, path))).hexdigest()
         if blob != want:
@@ -316,8 +436,8 @@ def build(args):
         sc = kv(sec["lines"][0])
         ident = rj["identity"]
         ctl = ident["controller"]
-        if ctl not in subjects["controllers"]:
-            raise Refused("subjects.json has no words for controller %s" % ctl)
+        if ctl not in subjects["controllers"] or ctl not in subjects.get("kinds", {}):
+            raise Refused("subjects.json has no words or no kind for controller %s" % ctl)
         controllers.append(ctl)
         situation = a6_check.MATRIX_ROWS[row][3] if is_matrix and row in a6_check.MATRIX_ROWS else None
         tested.append({"row": row, "controller": ctl, "controller_sha256": ident["controller_sha256"],
@@ -331,8 +451,13 @@ def build(args):
         names = rule_names(md)
         rv = [{"rule": r["rule"], "name": names.get(r["rule"], ""), "verdict": r["verdict"] if r["applies"] else
                "does not apply", "sentence": r["sentence"]} for r in rj["rules"]]
+        cells = {r["rule"]: (r["applies"], r["verdict"]) for r in rj["rules"]}
         verdicts.append({"row": row, "rules": rv, "run_scope": run_scope_sentence(md),
-                         "checker_report": "%s/%s.md" % (vdir, row)})
+                         "checker_report": "%s/%s.md" % (vdir, row),
+                         "matches": row_match(comp, row, cells, (ident["controller_sha256"], ident["scenario"],
+                                                                 "none" if ident["fault"] in (None, "none") else
+                                                                 "%s@%s" % (ident["fault"], ident["at_tick"])),
+                                   is_matrix)})
         kernel.append(kernel_entry(run_dir, row, rj, ktrace_lines, timeline))
         a = {x["name"]: x["value"] for x in rj["assumptions"]}
         run_level = {"QEMU version": a["QEMU version"], "accelerator": a["accelerator"], "host": a["host"],
@@ -368,6 +493,7 @@ def build(args):
           "checker_files_sha256": matrix["checker_sha256"], "thresholds_sha256": matrix["thresholds_sha256"],
           "run_gate_sha256": sha_file(os.path.join(REPO, "host", "a6_check.py")),
           "qnx_sdp": {k: env.get(k) for k in ("sdp_version_tree", "sdp_version_owner", "sdp_version_packages")},
+          "qnx_sdp_line": sdp_line(env),
           "qemu": "%s, accelerator %s" % (env.get("qemu_version"), env.get("accelerator")),
           "compiler": next((l.strip() for l in env_text.splitlines() if "gcc_ntox86_64" in l), None),
           "replay_driver": driver}
@@ -388,44 +514,59 @@ def build(args):
            "replay": {"command": command, "rows": plant},
            "assumptions": {"run": run_assumptions, "rows": assumption_rows},
            "timing": "in emulation, under these assumptions"}
+    order = []
+    for t in tested:
+        if t["controller"] not in order:
+            order.append(t["controller"])
+    rep["controllers"] = [{"name": c, "words": subjects["controllers"][c], "kind": subjects["kinds"][c]}
+                          for c in order]
+    rep["comparison"] = {k: v for k, v in comp.items() if k != "cells"}
     rep["first_lines"] = first_lines(rep, subjects)
     return rep, out
 
 
+def names(ctls):
+    q = ["`%s`" % c for c in ctls]
+    return q[0] if len(q) == 1 else "%s and %s" % (", ".join(q[:-1]), q[-1])
+
+
 def first_lines(rep, subjects):
-    """R153: the report's first lines, in plain words."""
+    """R153, R157 items 3 and 4: the report's first lines, in plain words: short opening sentences, then each FAIL row
+    with its controller's kind and what the comparison expects, and the checker's first FAIL sentence, quoted."""
     rows = rep["tested"]
-    ctls = sorted(set(t["controller"] for t in rows))
-    if len(ctls) == 1:
-        who = "the controller `%s`, %s," % (ctls[0], subjects["controllers"][ctls[0]])
-    else:
-        who = "the lab's own controllers and test programs, one per row (listed below),"
+    ctls = [c["name"] for c in rep["controllers"]]
+    n = len(rows)
     lines = []
     if rep["run"]["status"] != "counted":
         lines.append("**%s**" % rep["run"]["status"])
-    lines.append("In emulation, under the assumptions listed at the end, %s drove the simulated robot through %d "
-                 "situation%s of this recorded run." % (who, len(rows), "" if len(rows) == 1 else "s"))
+    if len(ctls) == 1:
+        lines.append("This is one recorded run. Its controller is %s. In emulation, under the assumptions at the end, "
+                     "it drove the simulated robot through %d situation%s." % (names(ctls), n, "" if n == 1 else "s"))
+    else:
+        lines.append("This is one recorded run. Its controllers, one per row, are %s. In emulation, under the "
+                     "assumptions at the end, they were tested with the simulated robot in %d situation%s." % (
+                         names(ctls), n, "" if n == 1 else "s"))
+    kinds = {c["name"]: c["kind"] for c in rep["controllers"]}
     fails, incs = [], []
-    many = len(ctls) > 1
     for v, t in zip(rep["verdicts"], rows):
-        t = dict(t, short=("`%s`, %s" % (t["controller"], t["short"])) if many else t["short"])
         f = [r for r in v["rules"] if r["verdict"] == "FAIL"]
         i = [r for r in v["rules"] if r["verdict"] == "INCONCLUSIVE"]
         if f:
-            fails.append((v["row"], t["short"], f[0]["sentence"]))
+            fails.append("- **%s** (`%s`, %s; %s): %s. The checker: \"%s\"" % (
+                v["row"], t["controller"], kinds[t["controller"]], v["matches"]["expects"], t["short"],
+                f[0]["sentence"]))
         elif i:
-            incs.append((v["row"], t["short"]))
+            incs.append("%s (`%s`, %s)" % (v["row"], t["controller"], t["short"]))
     if fails:
-        lines.append("FAIL in %d of %d: %s" % (len(fails), len(rows), "; ".join(
-            "%s (%s), where the checker says \"%s\"" % (r, s, sen) for r, s, sen in fails)))
+        lines.append("FAIL in %d of %d:\n%s" % (len(fails), n, "\n".join(fails)))
         lines.append(TICK_NOTE)
     if incs:
         lines.append("INCONCLUSIVE in %d of %d: %s. Missing or incomplete evidence is never PASS." % (
-            len(incs), len(rows), "; ".join("%s (%s)" % x for x in incs)))
-    rest = len(rows) - len(fails) - len(incs)
+            len(incs), n, "; ".join(incs)))
+    rest = n - len(fails) - len(incs)
     if rest:
         lines.append("PASS in %s: every rule that applies held." % (
-            "all %d" % rest if rest == len(rows) else "the other %d of %d" % (rest, len(rows))))
+            "all %d" % rest if rest == n else "the other %d of %d" % (rest, n)))
     lines.append("A PASS says only that no rule broke in that row of this run.")
     return lines
 
@@ -434,21 +575,32 @@ def render_md(rep):
     r = rep["run"]
     out = ["# %s: what the robot did" % r["id"], ""]
     out += [l + "\n" for l in rep["first_lines"]]
+    out += ["## Controllers", ""] + ["- `%s`: %s." % (c["name"], c["words"]) for c in rep["controllers"]] + [""]
     out += ["## What was tested", "",
             "Run `%s` (card %s), built at commit `%s`. Each row is one controller in one situation." % (
                 r["folder"], r["card"], r["git_commit"]), ""]
     for t in rep["tested"]:
         sit = " (the situation of calibration row %s)" % t["calibration_situation"] if t["calibration_situation"] \
             else ""
-        out.append("- **%s**%s: controller `%s` (%s); scenario `%s`: %s; %s." % (
-            t["row"], sit, t["controller"], t["controller_words"], t["scenario"]["file"],
+        out.append("- **%s**%s: controller `%s`; scenario `%s`: %s; %s." % (
+            t["row"], sit, t["controller"], t["scenario"]["file"],
             "; ".join(t["scenario"]["words"]), t["fault"]["words"]))
-    out += ["", "## Verdicts", "", TICK_NOTE, ""]
+    c = rep["comparison"]
+    if c["kind"] == "baseline":
+        cmp = "Each row is compared, rule by rule, with the owner-approved baseline: `%s` at `%s` (commit `%s`)." % (
+            c["path"], c["baseline_tag"], c["baseline_commit"])
+    else:
+        cmp = "%seach row is compared, rule by rule, with the earlier committed record of this run: `%s`." % (
+            "" if r["kind"] == "matrix" else "No owner-approved baseline covers this run (`%s` at `%s` covers "
+            "another); " % (c["baseline_path"], c["baseline_tag"]), c["path"])
+        cmp = cmp[0].upper() + cmp[1:]
+    out += ["", "## Verdicts", "", TICK_NOTE, "", cmp, ""]
     for v, k in zip(rep["verdicts"], rep["kernel"]):
         out += ["### %s" % v["row"], ""]
         for x in v["rules"]:
             out.append("- %s %s: **%s**. The checker: \"%s\"" % (x["rule"], x["name"], x["verdict"], x["sentence"]))
-        out += ["- This row, the checker: \"%s\"" % v["run_scope"], "- Kernel trace: %s" % k["text"],
+        out += ["- This row, the checker: \"%s\"" % v["run_scope"], "- %s" % v["matches"]["text"],
+                "- %s" % k["text"] if k["kind"] == "fact" else "- Kernel trace: %s" % k["text"],
                 "- The checker's full report for this row: `%s`" % v["checker_report"], ""]
     e = rep["evidence"]
     out += ["## Evidence summary", "", "| What | Value |", "|---|---|",
@@ -469,8 +621,7 @@ def render_md(rep):
         out.append("| Checker file `%s` SHA-256 | `%s` |" % (f, h))
     out += ["| Thresholds SHA-256 | `%s` |" % e["thresholds_sha256"],
             "| Run gate `host/a6_check.py` SHA-256 | `%s` |" % e["run_gate_sha256"],
-            "| QNX SDP | %s |" % e["qnx_sdp"]["sdp_version_tree"], "| QNX SDP (owner's reading) | %s |" %
-            e["qnx_sdp"]["sdp_version_owner"], "| QEMU | %s |" % e["qemu"], "| Compiler | %s |" % e["compiler"]]
+            "| QNX SDP | %s |" % e["qnx_sdp_line"], "| QEMU | %s |" % e["qemu"], "| Compiler | %s |" % e["compiler"]]
     for p in rep["replay"]["rows"]:
         out.append("| %s plant trace SHA-256 (recorded / replayed: %s) | `%s` / `%s` |" % (
             p["row"], p["result"], p["plant_trace_sha256"], p["replayed_plant_trace_sha256"]))

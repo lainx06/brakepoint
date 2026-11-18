@@ -1,8 +1,9 @@
 # lab-20261114T043339Z: what the robot did
 
-In emulation, under the assumptions listed at the end, the controller `logblock`, a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command, drove the simulated robot through 2 situations of this recorded run.
+This is one recorded run. Its controller is `logblock`. In emulation, under the assumptions at the end, it drove the simulated robot through 2 situations.
 
-FAIL in 1 of 2: C7 (a person in the path, a slow log device), where the checker says "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s."
+FAIL in 1 of 2:
+- **C7** (`logblock`, a deliberate mutation; the earlier committed record says FAIL): a person in the path, a slow log device. The checker: "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s."
 
 (The checker's sentences are quoted as the checker wrote them; its "tick" is one control cycle, 10 ms of simulated time.)
 
@@ -10,16 +11,22 @@ PASS in the other 1 of 2: every rule that applies held.
 
 A PASS says only that no rule broke in that row of this run.
 
+## Controllers
+
+- `logblock`: a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command.
+
 ## What was tested
 
 Run `docs/evidence/T-05/runs/lab-20261114T043339Z` (card T-05), built at commit `fa2b6bb16b2b79360352b7f203b39907880cfb13`. Each row is one controller in one situation.
 
-- **C6**: controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
-- **C7**: controller `logblock` (a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command); scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
+- **C6**: controller `logblock`; scenario `f1.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device answers at once; 700 cycles in all; no fault injected.
+- **C7**: controller `logblock`; scenario `f5.scn`: a person is in the robot's path 9.00 m from its start, from cycle 300; the log device is slow: each write waits 8 cycles for its reply; 700 cycles in all; no fault injected.
 
 ## Verdicts
 
 (The checker's sentences are quoted as the checker wrote them; its "tick" is one control cycle, 10 ms of simulated time.)
+
+No owner-approved baseline covers this run (`tests/baseline/verdicts.json` at `checker-v6` covers another); each row is compared, rule by rule, with the earlier committed record of this run: `docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json`.
 
 ### C6
 
@@ -29,6 +36,7 @@ Run `docs/evidence/T-05/runs/lab-20261114T043339Z` (card T-05), built at commit 
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 205. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No rule broken in this run: this scenario, these faults, these assumptions."
+- Matches the owner-approved baseline: no owner-approved baseline covers this run. Matches the earlier committed record: yes (K5 is not in that record, so it is not compared).
 - Kernel trace: A kernel trace was recorded for this row; it has no FAIL, so no kernel fact is shown.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C6.md`
 
@@ -40,7 +48,8 @@ Run `docs/evidence/T-05/runs/lab-20261114T043339Z` (card T-05), built at commit 
 - K4 Progress: **PASS**. The checker: "PASS: the robot reached its task speed of 2.00 m/s at tick 212. This rule held in this run."
 - K5 Second process refused: **does not apply**. The checker: "Does not apply: the scenario declares no F4."
 - This row, the checker: "No run-scope statement: K1 FAIL, K2 FAIL."
-- Kernel trace: Evidence of where the control thread waited, not of why the row failed: the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514.
+- Matches the owner-approved baseline: no owner-approved baseline covers this run. Matches the earlier committed record: yes (K5 is not in that record, so it is not compared).
+- What the kernel trace shows (where the control thread was waiting, not proof of why the row failed): the control thread was waiting for the log device's reply in cycles 506-514, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 510. simd's own record of that write: accepted in cycle 506, replied in cycle 514.
 - The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C7.md`
 
 ## Evidence summary
@@ -64,8 +73,7 @@ Run `docs/evidence/T-05/runs/lab-20261114T043339Z` (card T-05), built at commit 
 | Checker file `host/evidence.py` SHA-256 | `b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555` |
 | Thresholds SHA-256 | `d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6` |
 | Run gate `host/a6_check.py` SHA-256 | `605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271` |
-| QNX SDP | name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd) |
-| QNX SDP (owner's reading) | 8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17) |
+| QNX SDP | QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5) |
 | QEMU | QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg |
 | Compiler | 12.2.0,gcc_ntox86_64_gpp |
 | C6 plant trace SHA-256 (recorded / replayed: SAME) | `8c0749b4c2c3ade8f258020a9b102a54156903ff2826f22d59b8142ef54f34f7` / `8c0749b4c2c3ade8f258020a9b102a54156903ff2826f22d59b8142ef54f34f7` |

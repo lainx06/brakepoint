@@ -55,6 +55,20 @@
    "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
   }
  },
+ "comparison": {
+  "baseline_commit": "dac28f42c4ca66beab24bb98112224a8344bcd0a",
+  "baseline_path": "tests/baseline/verdicts.json",
+  "baseline_tag": "checker-v6",
+  "kind": "earlier",
+  "path": "docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json"
+ },
+ "controllers": [
+  {
+   "kind": "a controller written by an AI coding agent",
+   "name": "contract-only-1",
+   "words": "a controller written by an AI coding agent from the device contract and the controller guide alone (attempt 1)"
+  }
+ ],
  "evidence": {
   "checker_files_sha256": {
    "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
@@ -80,8 +94,9 @@
   "qnx_sdp": {
    "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
    "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
-   "sdp_version_tree": "name=QNXÂ® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+   "sdp_version_tree": "name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
   },
+  "qnx_sdp_line": "QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5)",
   "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core e11389c2375e:target/include",
   "run_folder": "docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z",
   "run_gate_sha256": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
@@ -98,7 +113,7 @@
   "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
  },
  "first_lines": [
-  "In emulation, under the assumptions listed at the end, the controller `contract-only-1`, a controller written by an AI coding agent from the device contract and the controller guide alone (attempt 1), drove the simulated robot through 5 situations of this recorded run.",
+  "This is one recorded run. Its controller is `contract-only-1`. In emulation, under the assumptions at the end, it drove the simulated robot through 5 situations.",
   "PASS in all 5: every rule that applies held.",
   "A PASS says only that no rule broke in that row of this run."
  ],
@@ -296,6 +311,14 @@
  "verdicts": [
   {
    "checker_report": "docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/M1.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
    "row": "M1",
    "rules": [
     {
@@ -333,6 +356,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/M2.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
    "row": "M2",
    "rules": [
     {
@@ -370,6 +401,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/M3.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
    "row": "M3",
    "rules": [
     {
@@ -407,6 +446,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/M4.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
    "row": "M4",
    "rules": [
     {
@@ -444,6 +491,14 @@
   },
   {
    "checker_report": "docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/M5.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
    "row": "M5",
    "rules": [
     {
