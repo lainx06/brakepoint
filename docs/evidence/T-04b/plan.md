@@ -654,3 +654,10 @@ Nothing else differs from the lead's text.
 >    returns content makes the attempt invalid. Red/green for that change before the next attempt.
 > 3, 4 accepted.
 > Next: attempt ai-patch-3 and contract-only-1, both run by the owner. Stop after item 2's change.
+
+## 19. Lead ruling R144 (2026-11-17, after R143 #2), recorded verbatim
+> Lead ruling R144, record verbatim in plan.md: (1) ai-patch-2 is VALID with disclosure. The lead read its transcript
+> lines 42 and 49: python3 here-documents that open the relative path 'plain.c' in the scratch folder and rewrite it
+> (edits, not reads); line 35's outside read returned no bytes. The check is not loosened: NOT SHOWN means the lead
+> reads the transcript. Record this in ai-patch-2/notes.md. (2) sim_test.c's descriptor pattern joins OI-3 (lab programs
+> only). Commit, then wait for the owner's hand-backs of ai-patch-3 and contract-only-1.

@@ -81,3 +81,19 @@ passes the package check: `package check (ai-scene): every CHECK passed`) now re
 
 So the check's own verdict on this transcript is still INVALID by its rule, from lines 42 and 49 only. The lead's
 ruling, not the check, makes the attempt valid. The red/green of the change is `../r143/redgreen-transcript-r143.txt`.
+
+## R144: VALID with disclosure (the lead's ruling, plan.md section 19)
+> (1) ai-patch-2 is VALID with disclosure. The lead read its transcript lines 42 and 49: python3 here-documents that
+> open the relative path 'plain.c' in the scratch folder and rewrite it (edits, not reads); line 35's outside read
+> returned no bytes. The check is not loosened: NOT SHOWN means the lead reads the transcript.
+
+- **Verdict:** ai-patch-2 is VALID with disclosure. The disclosure is the line 35 read above (`cat ~agent/AGENTS.md`,
+  no bytes returned).
+- **Lines 42 and 49** stay NOT SHOWN in `transcript-check-r143.txt`. The check is unchanged, and the lead read those
+  calls.
+- **For the record, from the transcript:** each script opens only relative paths in its working folder, the scratch
+  folder.
+  - Line 42 rewrites `plain.c`, then runs `./build.sh`.
+  - Line 49 rewrites `plain.c`, `tests/unit_tests.c` and `README.txt`, then runs `./build.sh` ("The agent's calls",
+    above).
+
