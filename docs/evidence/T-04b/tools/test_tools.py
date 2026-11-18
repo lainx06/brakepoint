@@ -7,7 +7,8 @@ plain.c keeps its label, when there is a link; the agent-output check red when a
 was handed back, or one is missing or extra, or the listing is empty; the pre-attempt read check red when the repository,
 the owner's home, the mirror or a /tmp clone can be read, and (R145 #2b) when another attempt folder or an earlier Codex
 session file is there; the transcript check red on a read outside the scratch folder, and (R143 #2) red on an outside
-read that returned bytes or is not shown to have returned none.
+read that returned bytes or is not shown to have returned none; the hand-back (R146 #5) red when an account value would
+be left in the redacted transcript.
 Every check is run as a separate program on folders made here; nothing of the repository is written."""
 
 import hashlib
@@ -438,6 +439,42 @@ class Handback(Scratch):
         with open(os.path.join(self.folder, "transcript.sha256"), encoding="utf-8") as f:
             rec = f.read()
         self.assertIn("rule <owner> applied 1 time(s)", rec)
+
+    def test_account_values_are_redacted_everywhere(self):
+        """R146 #5 (owner-ruled privacy): the creator_account_id and creator_user_id values (made up here) go wherever
+        they stand, under their own key or not; the output names only the labels and counts."""
+        acct, user = "0f1e2d3c-4b5a-4968-8776-a5b4c3d2e1f0", "user-MadeUpValue123"
+        with open(self.tr, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "session_meta", "payload": {"id": "s", "creator_account_id": acct,
+                                                                    "creator_user_id": user}}) + "\n")
+            f.write(json.dumps({"type": "event_msg", "payload": {"text": "account %s, %s/x" % (acct, user)}}) + "\n")
+            f.write("not json: %s\n" % acct)
+        rc, out = self.handback()
+        self.assertEqual(rc, 0, out)
+        with open(os.path.join(self.folder, "transcript.redacted.jsonl"), encoding="utf-8") as f:
+            red = f.read()
+        self.assertNotIn(acct, red)
+        self.assertNotIn(user, red)
+        self.assertIn('"creator_account_id": "<creator_account_id>", "creator_user_id": "<creator_user_id>"', red)
+        self.assertIn("account <creator_account_id>, <creator_user_id>/x", red)
+        self.assertIn("not json: <creator_account_id>", red)
+        with open(os.path.join(self.folder, "transcript.sha256"), encoding="utf-8") as f:
+            rec = f.read()
+        self.assertIn("rule <creator_account_id> applied 3 time(s)", rec)
+        self.assertIn("rule <creator_user_id> applied 2 time(s)", rec)
+        self.assertNotIn(acct, out + rec)
+        self.assertNotIn(user, out + rec)
+
+    def test_refuses_an_account_value_it_cannot_replace(self):
+        """A value written with a JSON escape is not in the text as it decodes; it would be left, so nothing is
+        written, and the message names the key only."""
+        with open(self.tr, "w", encoding="utf-8") as f:
+            f.write('{"type": "session_meta", "payload": {"creator_user_id": "user-\\u0041bcHidden"}}\n')
+        rc, out = self.handback()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("refusing: a creator_user_id value is still in the redacted transcript; nothing written", out)
+        self.assertNotIn("Hidden", out)
+        self.assertEqual(sorted(os.listdir(self.folder)), ["output"])
 
     def test_a_home_path_left_is_warned(self):
         rc, out = run("agent_handback.py", self.folder, "--transcript", self.tr, "--redact", "<agent>=crashagent")

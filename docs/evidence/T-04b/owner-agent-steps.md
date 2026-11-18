@@ -204,7 +204,9 @@ those are computed when the steps run (`$HOME`, `getent`, a `find` for the mirro
         --transcript "build/handback/$A/transcript.jsonl" \
         --redact "~agent=$AGENT_HOME" --redact "~=$HOME" --redact "<agent>=crashagent" --redact "<owner>=$(id -un)"
     ```
-    It prints `hand-back: <n> file(s); handback.sha256 sha256 <hex>`. Then move the attempt's folder into the archive
+    It prints `hand-back: <n> file(s); handback.sha256 sha256 <hex>`. Since R146 #5 it also replaces the agent
+    account's `creator_account_id` and `creator_user_id` values in the transcript, and it refuses if one is left.
+    Then move the attempt's folder into the archive
     (R145 #2a), so the next attempt cannot see it:
     ```
     sudo install -d -o root -g root -m 700 "/var/lib/t04b-archive/$A"

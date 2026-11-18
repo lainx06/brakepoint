@@ -1,0 +1,21 @@
+$ python3 -I docs/evidence/T-04b/r146/redgreen_handback_r146.py
+old tool: docs/evidence/T-04b/tools/agent_handback.py at fd430c2, sha256 64106f965e8b70135dc1f23609a93bcfb87c3ecc432dec447100b98a6f6cfd67
+new tool: docs/evidence/T-04b/tools/agent_handback.py (working tree), sha256 6a70c4f50afe019ebaa673af1060bbe758abe2e11b76850daf0d9bdac907e7c3
+values: made up for this record (an account-id-shaped UUID and a user-id-shaped word)
+A: 391 bytes, sha256 f259b31d644666462c1068345f9422ad51d154d95703964dca853f86388f2a4a; B: 287 bytes, sha256 d2d849f8b370a02196175d9b46a3a6e6b7e75fe80eab4be4a0a2a24dfe9b1858
+A old: exit 0; values left in the redacted transcript: 6; output: hand-back: 1 file(s)
+  rule ~agent applied 2 time(s)
+CHECK PASS A old: both values are still there, 6 times in all (red)
+CHECK PASS A old: no value in its output or in transcript.sha256
+A new: exit 0; values left in the redacted transcript: 0; output: hand-back: 1 file(s)
+  rule <creator_account_id> applied 3 time(s)
+  rule <creator_user_id> applied 3 time(s)
+  rule ~agent applied 2 time(s)
+CHECK PASS A new: no value is left (green)
+CHECK PASS A new: each value is replaced by its label, in and out of JSON
+CHECK PASS A new: transcript.sha256 records the counts 3 and 3
+CHECK PASS A new: no value in its output or in transcript.sha256
+CHECK PASS B: without the keys, old and new write the same redacted transcript and handback.sha256
+CHECK PASS B: transcript.sha256 differs only by the two new rule lines, each at 0: ['rule <creator_account_id> applied 0 time(s)', 'rule <creator_user_id> applied 0 time(s)']
+red/green: PASS: the old tool leaves the account values (red); the new one replaces every one, prints none, and changes nothing else (green)
+exit=0

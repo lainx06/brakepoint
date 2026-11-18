@@ -675,3 +675,22 @@ Nothing else differs from the lead's text.
 >    folder and a planted session. (c) Check attempts 1 and 2's transcripts for any read of ~/.codex or ..; record it.
 >    Whether Codex itself carries anything between sessions is UNVERIFIED.
 > Stop when done. No push.
+
+## 21. Lead ruling R146 (2026-11-18, after contract-only-1's matrix run), recorded verbatim
+> contract-only-1 reviewed. Lead rulings R146, record verbatim in plan.md:
+> 1. contract-only-1 is VALID with disclosure: the lead read lines 47, 54, 64, 71 and 78; every outside path is the
+>    agent's own work under /tmp (gcc output, a mktemp -d folder with its own mock test), nothing it did not write was
+>    read. Disclose it in notes.md. The UNREADABLE template literals are a limit of the check; the check is unchanged.
+> 2. Carry-over (r145/carried.txt) accepted: nothing carried in what any agent was given; Codex's own storage outside
+>    the transcripts stays UNVERIFIED.
+> 3. max_accept_gap_ticks 2 and exited:1 at the run's end: recorded, no fault (within the 10-tick lease; fail-closed at
+>    the end); the failing call stays UNVERIFIED.
+> 4. No further contract-only attempts; one valid attempt meets A6.
+> 5. Owner ruling (privacy): the hand-back tool also redacts creator_account_id and creator_user_id values (red then
+>    green). Re-derive the four committed transcript.redacted.jsonl files from the owner's originals with that rule
+>    (ai-patch-1, -2, -3, contract-only-1; the originals' recorded hashes unchanged), in one commit whose message says
+>    it is an owner-ruled privacy redaction and that git history keeps the earlier copies. Never print the values.
+> Then close T-04b: acceptance-checks.sh (A1-A8, runs named by id, plain shell) into acceptance-checks.txt, and
+> report.md per the WORKFLOW template: the attempt table (attempt, model, validity, verdicts, what the agent built), the
+> AI scene's record and the R109 fallback, the contract-only result, findings F-1 to F-4 with status, the open items,
+> the lessons for CLAUDE.md (the make -n one included). Full suite, commit, stop. No push.

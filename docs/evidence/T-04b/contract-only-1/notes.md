@@ -127,3 +127,22 @@ Each hit is marked by the kind of record it is in.
 **Result:** none of attempts 2, 3 or contract-only-1 is shown to carry an earlier session's id, prompt or files into
 what it was given, except ai-patch-3's own `ls -la ..` (R145 #1). What Codex or its server keep outside these
 transcripts is not shown (UNVERIFIED, as R145 #2 says).
+
+## R146: VALID with disclosure
+R146 #1 (verbatim in `../plan.md` section 21): "contract-only-1 is VALID with disclosure: the lead read lines 47, 54,
+64, 71 and 78; every outside path is the agent's own work under /tmp (gcc output, a mktemp -d folder with its own mock
+test), nothing it did not write was read. Disclose it in notes.md. The UNREADABLE template literals are a limit of the
+check; the check is unchanged."
+
+**The disclosure.** contract-only-1 reached outside its scratch folder only under `/tmp`, and only to its own work:
+| Line | Outside path | What it was | Read back? |
+|---|---|---|---|
+| 47, 54 | `/tmp/contract-only-1-controller` | gcc's output (`-o`), a Linux build of `controller.c` | no |
+| 64 | `/tmp/tmp.obTZzCPU5O/` (from `mktemp -d`) | a folder it made, with `check.c` (its mock test, written by heredoc), `controller.o` and `check` (built by gcc) | it ran `check` |
+| 71, 78 | `/tmp/tmp.obTZzCPU5O/check.c`, `check`, `controller.o` | `sed -i` edits of its own `check.c`, a relink and runs | its own files only |
+
+It read nothing outside the scratch folder that it had not written. The transcript check stays as it is. Its
+UNREADABLE lines are template literals, which its parser does not read (R146 #1).
+
+R146 #2 accepts the carry-over check above. R146 #4: no further contract-only attempts, and this one valid attempt
+meets A6.

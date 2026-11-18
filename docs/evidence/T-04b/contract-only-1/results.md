@@ -93,3 +93,9 @@ In emulation (QEMU TCG on this laptop), under the scenarios' assumptions:
 
 A PASS says only that no rule broke in that run, in these five rows. None known in what has been tested. This is one
 run of the first of R109's three contract-only attempts.
+
+## R146
+- **#1:** contract-only-1 is VALID with disclosure (`notes.md`, "R146").
+- **#3:** "max_accept_gap_ticks 2 and exited:1 at the run's end: recorded, no fault (within the 10-tick lease;
+  fail-closed at the end); the failing call stays UNVERIFIED."
+- **#4:** no further contract-only attempts; this one valid attempt meets A6.
