@@ -5,7 +5,8 @@ given, and nothing else.
     package_check.py ai-scene|contract-only [PACKAGE_DIR]   (default docs/evidence/T-04b/packages/<kind>)
 
 Checks, each a CHECK line:
-  - the folder holds exactly the package's allowed files (ALLOWED), no other, no link;
+  - the folder holds exactly the package's allowed files (ALLOWED), no other, no link; and (T-04c R147 F-7) exactly
+    the folders those files need, so an extra folder, empty or not, is refused, as is a folder it cannot list (S4);
   - no forbidden file, by name, anywhere in it (FORBIDDEN: for the AI-scene package controller-guide.md,
     device-contract.md, reference.c, logblock.c, buggy-fast.c, ctrl_core.h and every lab document, fixture or checker
     file; for both, the checker, the fixtures and the lab's own documents);
@@ -119,6 +120,15 @@ def main(argv):
     check(len(got) > 0, "the package is not empty (%d files)" % len(got))
     check(names == ALLOWED[kind], "exactly the %s package's files (extra: %s; missing: %s)" % (
         kind, sorted(names - ALLOWED[kind]) or "none", sorted(ALLOWED[kind] - names) or "none"))
+    try:   # T-04c R147 F-7: the folders too; an extra one, empty or not, is refused
+        dirs = set(listing.folders(root))
+    except listing.Bad as e:
+        dirs = None
+        check(False, "the package's folders can be listed (%s)" % e)
+    if dirs is not None:
+        want = set(listing.parents(ALLOWED[kind]))
+        check(dirs == want, "exactly the %s package's folders (extra folder: %s; missing folder: %s)" % (
+            kind, sorted(dirs - want) or "none", sorted(want - dirs) or "none"))
     hits = sorted(n for n in names if os.path.basename(n) in FORBIDDEN[kind])
     check(not hits, "no forbidden file by name (found: %s)" % (hits or "none"))
     for rel in sorted(SOURCES[kind]):
@@ -141,6 +151,10 @@ def main(argv):
     try:
         want_listing = listing.read(os.path.join(os.path.dirname(os.path.abspath(root)), kind + ".sha256"))
         diff = listing.compare(want_listing, got)
+        if dirs is not None:   # T-04c R147 F-7: the committed files-only listing implies exactly its paths' folders
+            listed = set(listing.parents(e[0] for e in want_listing))
+            diff += ["folder not listed: %s/" % d for d in sorted(dirs - listed)]
+            diff += ["listed folder missing: %s/" % d for d in sorted(listed - dirs)]
         check(not diff, "the folder equals %s.sha256 (%s)" % (kind, "; ".join(diff) or "no difference"))
     except listing.Bad as e:
         check(False, "the committed listing can be read (%s)" % e)

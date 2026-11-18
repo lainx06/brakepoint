@@ -14,7 +14,10 @@ FOLDER must hold `output/` (the agent's scratch folder, copied whole). This writ
     (R146 #5, owner-ruled privacy redaction): every value of a `creator_account_id` or `creator_user_id` key in any
     JSON record of the transcript (the agent's account, in Codex's `session_meta`) is replaced everywhere in the
     transcript, wherever it stands, by `<creator_account_id>` or `<creator_user_id>`. The values are never printed;
-    if one is still there after the redaction, it refuses and writes nothing;
+    if one is still there after the redaction, it refuses and writes nothing. T-04c R147 F-5: it refuses, writing
+    nothing, when an account key holds anything but a non-empty string (a number, null, true/false, an array, an
+    object, ""), since such a value cannot be replaced; and (S5) when either key name occurs anywhere in the redacted
+    text but as its placeholder or as a JSON key whose value is the placeholder;
   - transcript.sha256: the SHA-256 and size of the original transcript and of the redacted copy, and each rule's
     LABEL with how many times it was applied (never the TEXT it replaced).
 It prints the SHA-256 of handback.sha256 (the owner pastes it to the builder) and warns about any home path still in
@@ -37,25 +40,59 @@ HOME_RE = re.compile("/(?:" + "home" + "|" + "Users" + ")/[A-Za-z0-9._-]+|C:" + 
 ACCOUNT_KEYS = ("creator_account_id", "creator_user_id")     # R146 #5: their values are redacted to <key>
 
 
+def json_kind(v):
+    """A JSON value's kind, in JSON's words."""
+    if isinstance(v, bool):
+        return "true/false"
+    return {int: "number", float: "number", type(None): "null", list: "array", dict: "object", str: "string"}.get(
+        type(v), type(v).__name__)
+
+
 def account_values(text):
-    """{key: set of values} of ACCOUNT_KEYS in every JSON record (one per line) of the text; other lines are skipped."""
+    """{key: set of values} of ACCOUNT_KEYS in every JSON record (one per line) of the text; other lines are skipped.
+    T-04c R147 F-5: raises ValueError, naming only the key and the value's kind (never the value), when an account key
+    holds anything but a non-empty string, a value this hand-back could not replace."""
     found = {k: set() for k in ACCOUNT_KEYS}
 
     def walk(x):
         if isinstance(x, dict):
             for k, v in x.items():
-                if k in found and isinstance(v, str) and v and v != "<%s>" % k:
-                    found[k].add(v)
+                if k in found:
+                    if not isinstance(v, str) or not v:
+                        raise ValueError("a %s holds %s, not a non-empty string (R147 F-5)" % (
+                            k, "an empty string" if v == "" else "a JSON " + json_kind(v)))
+                    if v != "<%s>" % k:
+                        found[k].add(v)
                 walk(v)
         elif isinstance(x, list):
             for v in x:
                 walk(v)
     for line in text.splitlines():
         try:
-            walk(json.loads(line))
+            rec = json.loads(line)
         except ValueError:
             continue
+        walk(rec)
     return found
+
+
+def textual_leftovers(text):
+    """T-04c S5: the account keys that occur in the text anywhere but as their placeholder `<key>` or as a JSON key
+    whose value is that placeholder (`"key": "<key>"`, or its escaped form inside a JSON string): a key in a line that
+    is not JSON, or inside a JSON string, whose value this hand-back never saw."""
+    bad = []
+    for key in ACCOUNT_KEYS:
+        ph = re.escape("<%s>" % key)
+        for m in re.finditer(re.escape(key), text):
+            s, e = m.start(), m.end()
+            if text[s - 1:s] == "<" and text[e:e + 1] == ">":
+                continue
+            if text[s - 1:s] == '"' and re.match(r'"\s*:\s*"%s"' % ph, text[e:]):
+                continue
+            if text[s - 2:s] == '\\"' and re.match(r'\\"\s*:\s*\\"%s\\"' % ph, text[e:]):
+                continue
+            bad.append(key)
+    return sorted(set(bad))
 
 
 def redact(raw, rules):
@@ -79,6 +116,10 @@ def redact(raw, rules):
     left = [k for k, v in account_values(text).items() if v]
     if left:
         raise ValueError("a %s value is still in the redacted transcript" % " and a ".join(left))
+    left = textual_leftovers(text)
+    if left:
+        raise ValueError("a %s is in the redacted transcript in a form this hand-back did not replace (a line that is "
+                         "not JSON, or inside a JSON string; S5)" % " and a ".join(left))
     return text.encode("utf-8"), counts
 
 

@@ -62,6 +62,23 @@ empty). The changes:
 This document was updated with the code (`docs/evidence/T-04b/plan.md`, section 16).
 `docs/evidence/T-04b/checker-v5-approval.md` holds this document's hash, the thresholds file's and the run gate's.
 
+checker-v6 (T-04c, rulings R147, R149 and R154 Q2, after the T-04b review round) changed the run gate only. The
+checker's code (`checker/`), K1-K5 and the thresholds file are checker-v5's (`git diff checker-v5 -- checker/` is
+empty). The run gate (`host/a6_check.py`) now compares a matrix run's manifest with its commit's own git objects; shape
+alone never passes:
+- **The controller's source (R147 F-1).** `matrix_ctl_src` is a file of the run's commit whose blob is
+  `matrix_ctl_src_blob`, and that blob's SHA-256 is `matrix_ctl_src_sha256`. The build line `matrix_ctl_cmd` names that
+  file and the run's binary (S1).
+- **The freezes (R147 F-8).** `lab_freeze` is the commit the highest freeze record of the run commit's card names, read
+  in that commit's tree, each record byte-identical at HEAD. The checker tag line names the commit the tag resolves to,
+  which is the run's commit or an ancestor of it. A `none` passes only where that commit has no freeze record, and
+  only where the tag is absent or out of its reach (S3). A named freeze or tag with `_changed_files=0` must have no
+  file under `host/freeze_check.py`'s frozen paths changed between it and the run's commit (S2). The run gate imports
+  those path lists from `host/freeze_check.py`, which the checker-v6 baseline guards.
+
+This document was updated with the code (`docs/evidence/T-04c/plan.md`, sections 1.2, 1.3 and 10).
+`docs/evidence/T-04c/checker-v6-approval.md` holds this document's hash, the thresholds file's and the run gate's.
+
 ## Verdicts
 - **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
   ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
@@ -320,7 +337,8 @@ of every row of that run INCONCLUSIVE, with a6's own lines as the reason: a run 
 unended section, any a6 problem, a replay that does not match, a mutant run (a6 does not replay those), or a6 not
 being runnable. A lab run is accepted only when every row showed the fact the lab expects of that row's known
 controller. From checker-v5 (R141) a lab run's I1 section must also hold the probe's descriptor report, and a matrix run made after
-R141 its manifest's `checker_v5` freeze lines.
+R141 its manifest's `checker_v5` freeze lines. From checker-v6 (R147) a matrix run's source and freeze lines must also agree with
+its commit's git objects (the checker-v6 paragraph above).
 A controller-matrix run (checker-v4, R135) is accepted when its evidence is complete: its rows M1-M5 may
 each be PASS or FAIL by the lab's own row gate (the facts of the row's situation: M1 C1, M2 C2, M3 C4, M4 C5, M5 C8),
 never INCONCLUSIVE, and each TEST verdict must be what a6 reads from the section. So the rules judge a controller the

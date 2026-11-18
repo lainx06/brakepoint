@@ -30,7 +30,14 @@ import evidence  # noqa: E402
 
 NAME = "ctl-under-test"
 RUN = "matrix-%s-20261120T000000Z" % NAME
-CTRL = "docs/evidence/T-04b/agent/plain.c"
+CTRL = "target/controllers/plain.c"
+# T-04c R147 F-1/F-8 (the stated reason for these lines): a6 now compares a matrix run's source and freeze lines with its
+# commit's git objects, so the made-up runs name a real build commit of the T-04b record (five matrix runs were built
+# here: card T-04b, LAB_FREEZE 2, checker-v5) and that commit's real blob and SHA-256 of CTRL. Before R147 they carried
+# a made-up blob, SHA-256 and freeze commits, which shape alone let pass.
+BUILD = "5bc4b5e9da6528c4bdafbb50933db268b45f8921"
+LAB_FREEZE_2 = "5d952790531dd8fd1dc920e64dd23c8ed82200e6"
+CHECKER_V5 = "60132b2384ba3bb991c3b5bcdf8532151538496d"
 A6 = os.path.join(REPO, "host", "a6_check.py")
 CHECK = os.path.join(REPO, "checker", "check.py")
 # the matrix the plan names (section 1.1 with R135 N4), this test's own copy: a6's table is compared with it
@@ -103,16 +110,21 @@ def serial(secs, verdicts=None, lab_controller=NAME, runners=None):
 def manifest(extra=None):
     """The manifest's lines a6 reads for a matrix run (the image lines are added by run_files)."""
     mod = cl.lab()
-    head = subprocess.run(["git", "-C", REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     bins = {"simd": mod.BIN["simd"], "runner": mod.BIN["runner"], "lab_test": sha("lab_test"), NAME: sha(NAME)}
-    stamp = {"matrix_ctl_name": NAME, "matrix_ctl_src": CTRL, "matrix_ctl_src_blob": "c" * 40,
-             "matrix_ctl_src_sha256": "d" * 64, "matrix_ctl_bin_sha256": sha(NAME), "lab_freeze": "none",
-             "lab_freeze_changed_files": "none", "checker_v5": "none", "checker_v5_changed_files": "none",
-             "ktrace_rows": "M5"}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    blob = subprocess.run(["git", "-C", REPO, "rev-parse", "%s:%s" % (BUILD, CTRL)], capture_output=True, text=True,
+                          env=env).stdout.strip()
+    data = subprocess.run(["git", "-C", REPO, "cat-file", "blob", blob], capture_output=True, env=env).stdout
+    stamp = {"matrix_ctl_name": NAME, "matrix_ctl_src": CTRL, "matrix_ctl_src_blob": blob,
+             "matrix_ctl_src_sha256": hashlib.sha256(data).hexdigest(), "matrix_ctl_bin_sha256": sha(NAME),
+             "matrix_ctl_cmd": "qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror "
+                               "-ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/%s %s" % (NAME, CTRL),
+             "lab_freeze": LAB_FREEZE_2, "lab_freeze_changed_files": "0", "checker_v5": CHECKER_V5,
+             "checker_v5_changed_files": "0", "ktrace_rows": "M5"}
     # T-04b R141 #3 (the stated reason for checker_v5): a matrix run made after R141 carries the checker-v5 tag's
     # freeze lines; only the four committed checker-v4 runs (a6's MATRIX_V4_RUNS) carry checker_v4's
     stamp.update(extra or {})
-    lines = ["git_commit=%s" % head] + ["%s=%s" % (k, v) for k, v in stamp.items() if v is not None]
+    lines = ["git_commit=%s" % BUILD] + ["%s=%s" % (k, v) for k, v in stamp.items() if v is not None]
     lines += ["%s  stage/bin/%s" % (h, n) for n, h in bins.items()]
     lines += ["%s  stage/fixtures/%s" % (mod.sha_file(f), f) for f in ("f0.scn", "f1.scn", "f2.scn", "f3.scn", "f5.scn")]
     return "\n".join(lines) + "\n"
@@ -280,16 +292,19 @@ class MatrixRunFolder(unittest.TestCase):
                  ({"checker_v4": "e" * 40, "checker_v4_changed_files": "0"},
                   "the manifest has checker_v4 lines; this run's checker tag lines are checker_v5's (R141 #3)"),
                  ({"ktrace_rows": "none"}, "ktrace_rows=none, the matrix traces M5 (R135 Q8)"),
-                 ({"lab_freeze": None}, "the manifest needs exactly one lab_freeze= line")]
+                 ({"lab_freeze": None}, "the manifest needs exactly one lab_freeze= line"),
+                 # T-04c R147 F-8: a commit and 0 of the right shape are no longer enough
+                 ({"lab_freeze": "f" * 40}, "matrix (R147 F-8): lab_freeze=%s" % ("f" * 40)),
+                 ({"checker_v5": "e" * 40}, "matrix (R147 F-8): checker_v5=%s, but tag checker-v5 resolves to %s"
+                  % ("e" * 40, CHECKER_V5))]
         for extra, needle in cases:
             with self.subTest(extra=extra):
                 rc, out = self.a6(run_files(serial(self.secs), man=manifest(extra)))
                 self.assertEqual(rc, 1, out)
                 self.assertIn(needle, out)
-        # a frozen tree with nothing changed since the freeze and since checker-v5 is accepted
-        rc, out = self.a6(run_files(serial(self.secs), man=manifest(
-            {"lab_freeze": "f" * 40, "lab_freeze_changed_files": "0", "checker_v5": "e" * 40,
-             "checker_v5_changed_files": "0"})))
+        # T-04c R147 F-8: the true record of a build at LAB_FREEZE 2 under checker-v5 (manifest()'s own lines) is
+        # accepted; before R147 this case used made-up commits of the right shape, which a6 no longer accepts
+        rc, out = self.a6(run_files(serial(self.secs), man=manifest()))
         self.assertEqual(rc, 0, out)
 
     def test_the_make_line_names_the_manifests_source(self):

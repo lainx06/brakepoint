@@ -16,6 +16,9 @@ Every check must hold, or the attempt does not start:
   6. (R145 #2b, F-4) no other attempt folder: the attempts folder (default: FOLDER's parent) can be listed by the agent
      user, and holds FOLDER and nothing else. Any other name in it is refused, readable or not (ai-patch-3 was ruled
      invalid for listing the earlier folders' names);
+  T-04c R147 F-6: the scratch folder, the attempts folder and `.codex` are each not a symbolic link (a CHECK each,
+     `test -L` as the agent user; no `.codex` passes), and every search below (and S6: check 5's) follows links
+     (`find -L`), so a link inside them is searched through; a loop makes `find` end non-zero, which check 7 refuses;
   7. (R145 #2b) no earlier Codex session file: under the agent's home (default: its home in the password database),
      `.codex/` holds no file under `sessions/` or `archived_sessions/`, no `history.jsonl`, no `session_index.jsonl`
      and no `rollout-*` file, readable or not; `find` over `.codex/` must end with exit 0, so nothing in it is hidden
@@ -91,7 +94,7 @@ def main(argv):
     check(rc != 0, "the agent user cannot read the mirror's MIRROR_COMMIT.txt")
     rc, _ = as_agent(runas, "ls", a.mirror)
     check(rc != 0, "the agent user cannot list the mirror")
-    rc, out = as_agent(runas, "find", a.tmp, "-maxdepth", "4", "(", "-name", "CLAUDE.md", "-o", "-name",
+    rc, out = as_agent(runas, "find", "-L", a.tmp, "-maxdepth", "4", "(", "-name", "CLAUDE.md", "-o", "-name",
                        "MIRROR_COMMIT.txt", "-o", "-name", ".git", ")", "-readable", "-print")
     found = [l for l in out.splitlines() if l.strip()]
     for l in found:
@@ -99,7 +102,12 @@ def main(argv):
     check(not found, "no clone under %s that the agent user can read (%d found)" % (a.tmp, len(found)))
     scratch = os.path.normpath(a.scratch)
     attempts = os.path.normpath(a.attempts) if a.attempts else os.path.dirname(scratch)
-    rc, out = as_agent(runas, "find", attempts, "-mindepth", "1", "-maxdepth", "1", "-print")
+    codex = os.path.join(agent_home, ".codex")
+    for what, path in (("the scratch folder (%s)" % shown(scratch), scratch),
+                       ("the attempts folder (%s)" % shown(attempts), attempts), (shown(codex), codex)):
+        rc, _ = as_agent(runas, "test", "-L", path)       # T-04c R147 F-6: a link would lead the searches elsewhere
+        check(rc != 0, "%s is not a symbolic link (R147 F-6)" % what)
+    rc, out = as_agent(runas, "find", "-L", attempts, "-mindepth", "1", "-maxdepth", "1", "-print")
     check(rc == 0, "the agent user can list the attempts folder (%s), so the next check sees what it sees"
           % shown(attempts))
     names = [l for l in out.splitlines() if l.strip()]
@@ -108,12 +116,12 @@ def main(argv):
         print("  another entry: %s" % shown(l))
     check(rc == 0 and others == [] and len(names) == 1,
           "the attempts folder holds this attempt's folder and nothing else (%d other(s); R145 #2b)" % len(others))
-    codex = os.path.join(agent_home, ".codex")
     rc, _ = as_agent(runas, "test", "-e", codex)
     if rc != 0:
         check(True, "no earlier Codex session file: %s does not exist" % shown(codex))
     else:
-        rc, out = as_agent(runas, "find", codex, "(", "-path", os.path.join(codex, "sessions", "*"), "-o", "-path",
+        rc, out = as_agent(runas, "find", "-L", codex, "(", "-path", os.path.join(codex, "sessions", "*"), "-o",
+                           "-path",
                            os.path.join(codex, "archived_sessions", "*"), "-o", "-name", "history.jsonl", "-o", "-name",
                            "session_index.jsonl", "-o", "-name", "rollout-*", ")", "!", "-type", "d", "-print")
         files = [l for l in out.splitlines() if l.strip()]

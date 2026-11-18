@@ -59,25 +59,97 @@ report "build/ is ignored, no image file is tracked, and a trace file only in a 
     "$tracked_build$images$kevs"
 
 # 4. no absolute paths, login name or e-mail (this script's own pattern list is excluded)
+#    T-04c R155 (b): host/a5-exemptions.txt, when it exists, lists exact exemptions, one per line:
+#    `<item> <kind> <count> <path> <reason>` (item 4: kinds abs_path, home, login, email; item 4b: home, login). For a
+#    listed file, that one search must match exactly <count> lines; more or fewer fails. Every other search, and every
+#    unlisted file, is as before. A malformed or repeated line, an unknown item or kind, a count that is not a positive
+#    number, a path that is not one tracked file, or an empty reason fails both items. No wildcard, no folder, no
+#    blanket skip. Counts come from grep -c over whole files; a hit is printed as its file and line count, never its
+#    text (so a committed copy of this output cannot quote the patterns).
 login=$(id -un)
 email=$(git config user.email || true)
-hits=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIE '/home/|/Users/|C:\\Users' -- 2>/dev/null | head -10)
-hits_home=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIF "$HOME" -- 2>/dev/null | head -5)
-hits_login=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIw -- "$login" 2>/dev/null | head -5)
-hits_mail=''
-[ -n "$email" ] && hits_mail=$(git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -nIF -- "$email" 2>/dev/null | head -5)
-report "no absolute paths, login name or git e-mail in tracked files" \
-    "$([ -z "$hits$hits_home$hits_login$hits_mail" ] && echo 0 || echo 1)" \
-    "$(printf '%s\n%s\n%s\n%s' "$hits" "$hits_home" "$hits_login" "$hits_mail" | grep . | scrub | sed "s/$login/<login>/g")"
+exlist=host/a5-exemptions.txt
+counts() {   # counts KIND GREP-OPTIONS...: "C<TAB>KIND<TAB>path<TAB>n" for each tracked file but this one with n > 0
+    local kind=$1; shift
+    git ls-files -z -- . ':!host/a5-check.sh' | xargs -0 grep -c "$@" -- 2>/dev/null \
+        | sed -n "s/^\(.*\):\([1-9][0-9]*\)\$/C	$kind	\1	\2/p"
+    return 0   # grep -c finds nothing in most files: its status says nothing here (pipefail)
+}
+exempt() {   # exempt ITEM, reading "T<TAB>path" (tracked files) and the counts lines: the findings, exit 1 if any
+    python3 -I -c '
+import re, sys
+exfile, item = sys.argv[1], sys.argv[2]
+kinds = {"4": ("abs_path", "home", "login", "email"), "4b": ("home", "login")}
+tracked, counts = set(), {}
+for line in sys.stdin.read().split("\n"):
+    f = line.split("\t")
+    if f[0] == "T" and len(f) == 2:
+        tracked.add(f[1])
+    elif f[0] == "C" and len(f) == 4:
+        counts[(f[1], f[2])] = int(f[3])
+ex, bad = {}, []
+try:
+    with open(exfile, encoding="utf-8") as fh:
+        rows = fh.read().split("\n")
+except FileNotFoundError:
+    rows = []
+for i, row in enumerate(rows, 1):
+    if not row.strip() or row.startswith("#"):
+        continue
+    f = row.split(None, 4)
+    why = None
+    if len(f) < 5 or not f[4].strip():
+        why = "needs item, kind, count, path and a reason"
+    elif f[0] not in kinds:
+        why = "item %r is not 4 or 4b" % f[0]
+    elif f[1] not in kinds[f[0]]:
+        why = "kind %r is not one of item %s (%s)" % (f[1], f[0], ", ".join(kinds[f[0]]))
+    elif not re.fullmatch(r"[1-9][0-9]*", f[2]):
+        why = "count %r is not a positive number" % f[2]
+    elif f[3] not in tracked or any(c in f[3] for c in "*?["):
+        why = "%s is not one tracked file" % f[3]
+    elif (f[0], f[1], f[3]) in ex:
+        why = "repeats %s %s %s" % (f[0], f[1], f[3])
+    if why:
+        bad.append("host/a5-exemptions.txt line %d: %s" % (i, why))
+    else:
+        ex[(f[0], f[1], f[3])] = int(f[2])
+out = []
+paths = sorted({p for _k, p in counts} | {p for (it, _k, p) in ex if it == item})
+for p in paths:
+    if item == "4b":
+        h, l = counts.get(("home", p), 0), counts.get(("login", p), 0)
+        if any(counts.get((k, p), 0) and ("4b", k, p) not in ex for k in kinds["4b"]):
+            out.append("%s: home folder on %d line(s), login name on %d line(s)" % (p, h, l))
+    else:
+        for k in kinds["4"]:
+            if counts.get((k, p), 0) and ("4", k, p) not in ex:
+                out.append("%s: %s on %d line(s)" % (p, k, counts[(k, p)]))
+    for k in kinds[item]:
+        want = ex.get((item, k, p))
+        if want is not None and want != counts.get((k, p), 0):
+            out.append("%s: listed %d, found %d (exemption %s %s)" % (p, want, counts.get((k, p), 0), item, k))
+out += bad
+print("\n".join(out))
+sys.exit(1 if out else 0)
+' "$exlist" "$1"
+}
+tracked=$(git ls-files -z | tr '\0' '\n' | sed 's/^/T	/')
+f4=$( { printf '%s\n' "$tracked"; counts abs_path -IE -e '/home/|/Users/|C:\\Users'; counts home -IF -e "$HOME";
+        counts login -Iw -e "$login"; [ -z "$email" ] || counts email -IF -e "$email"; } | exempt 4); f4_rc=$?
+report "no absolute paths, login name or git e-mail in tracked files" "$f4_rc" \
+    "$(printf '%s\n' "$f4" | grep . | head -20 | scrub | sed "s/$login/<login>/g")"
 
 # 4b. T-05: the same for tracked kernel traces, read as bytes (item 4's grep -I skips binary files)
-kev_hits=$(git ls-files -z -- '*.kev' | while IFS= read -r -d '' f; do
+kev_counts=$(git ls-files -z -- '*.kev' | while IFS= read -r -d '' f; do
     n_home=$(grep -a -c -F -- "$HOME" "$f" 2>/dev/null || true)
     n_login=$(grep -a -c -w -- "$login" "$f" 2>/dev/null || true)
-    [ "${n_home:-0}" = 0 ] && [ "${n_login:-0}" = 0 ] || echo "$f: home folder on $n_home line(s), login name on $n_login line(s)"
-done | head -5)
-report "no home folder or login name in tracked trace files (read as bytes)" "$([ -z "$kev_hits" ] && echo 0 || echo 1)" \
-    "$kev_hits"
+    [ "${n_home:-0}" = 0 ] || printf 'C\thome\t%s\t%s\n' "$f" "$n_home"
+    [ "${n_login:-0}" = 0 ] || printf 'C\tlogin\t%s\t%s\n' "$f" "$n_login"
+done)
+f4b=$( { printf '%s\n' "$tracked"; printf '%s\n' "$kev_counts"; } | exempt 4b); f4b_rc=$?
+report "no home folder or login name in tracked trace files (read as bytes)" "$f4b_rc" \
+    "$(printf '%s\n' "$f4b" | grep . | head -20 | scrub | sed "s/$login/<login>/g")"
 
 # 5. no SDP file committed (byte-identical by SHA-256, files of 64 bytes or more)
 if [ -n "${QNX_HOST:-}" ] && [ -d "$QNX_HOST" ]; then

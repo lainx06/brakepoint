@@ -1,0 +1,9 @@
+# host/a5-exemptions.txt (T-04c R155 (b)): A5's exact exemptions, read by host/a5-check.sh items 4 and 4b.
+# One per line: <item> <kind> <count> <path> <reason>. For the listed file, that one search must match exactly <count>
+# lines (GNU grep -c over the whole file); more or fewer fails. Every other search applies to the file as before.
+# Item 4 kinds: abs_path, home, login, email. Item 4b kinds: home, login. No wildcard, no folder.
+4 abs_path 1 docs/evidence/T-04b/ai-patch-2/notes.md its hand-back scan record quotes the absolute-path patterns A5 searches for (R155 b)
+4 abs_path 1 docs/evidence/T-04b/ai-patch-3/notes.md its hand-back scan record quotes the absolute-path patterns A5 searches for (R155 b)
+4 abs_path 1 docs/evidence/T-04b/contract-only-1/notes.md its hand-back scan record quotes the absolute-path patterns A5 searches for (R155 b)
+4b login 2 docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z/ktrace/M5.kev the kernel trace splits the controller's target path /data/crashlab/bin/plain into chunks, and the last chunk equals the login as a word (OI-4, R155 a)
+4b login 2 docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z/ktrace/M5.kev the kernel trace splits the controller's target path /data/crashlab/bin/plain into chunks, and the last chunk equals the login as a word (OI-4, R155 a)

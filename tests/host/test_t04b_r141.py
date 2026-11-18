@@ -181,8 +181,10 @@ class Chain(unittest.TestCase):
                         "            if (0) {")
         no_readback = mutate(no_set, "        flags = fcntl(fd, F_GETFD);\n        if (flags == -1 || (flags & FD_CLOEXEC) == 0) {",
                              "        if (0) {")
-        blind = mutate(self.lab_fd, "    long max = sysconf(_SC_OPEN_MAX);\n\n    if (fd < 0) {",
-                       "    long max = 0;\n\n    if (fd < 0) {")
+        # T-04c R147 F-4 (the stated reason for this mutant's new text): the host fallback lists /proc/self/fd now,
+        # so the blind scan is made in that code; the expectation is unchanged
+        blind = mutate(self.lab_fd, "        if ((int)v != dirfd(d) && (int)v >= fd && (best < 0 || (int)v < best)) {",
+                       "        if (0) {")
         runner, ctl, v = chain(build(self.old, lab_fd=no_set), sweep=True)
         self.assertIn("RUNNER inherited_descriptor fd=3 errno=%d rc=7" % 5, runner)   # EIO, Linux's 5
         # the controller was not spawned: its output file (opened before the sweep, as runner.c's) stays empty

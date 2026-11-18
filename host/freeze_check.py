@@ -17,6 +17,12 @@ naming a commit that is an ancestor of HEAD, no file under CHECKER_PATHS (the ca
 docs/checker-rules.md, host/evidence.py, host/a6_check.py) may differ from it. Its lines are named after it:
 `checker_v5=...` once checker-v5 exists, `checker_v4=...` before (`checker_v4=none` while neither exists).
 
+T-04c (R147 F-2): "differ" is decided by the working bytes themselves, not by git diff alone. An index entry under the
+frozen paths with skip-worktree or assume-unchanged set refuses (either bit hides a change from git diff); and every
+file of the freeze commit's tree under the paths is hashed here as a git blob from its raw working bytes and compared,
+mode included, with the freeze's blob (a file that is gone, or that the index tracks there and the freeze does not
+hold, differs too). git diff's and the untracked list are kept, so nothing reported before is lost.
+
 Prints `lab_freeze=<commit|none>`, `lab_freeze_changed_files=<n|none>`, `checker_vN=<commit|none>`,
 `checker_vN_changed_files=<n|none>`, then one `changed <what> <path>` line per changed file. Exit 0 when nothing
 recorded has a changed file (before LAB_FREEZE and the tag exist: none and none); 1 when one has, or when the record
@@ -24,8 +30,10 @@ is not what is described above (a malformed record refuses; it is never read as 
 The caller removes every GIT_* variable (R43); git runs through host/src_stamp.py's git(), which refuses otherwise.
 """
 
+import hashlib
 import os
 import re
+import stat
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
@@ -101,11 +109,68 @@ def tag_commit(repo, tag):
     return commit
 
 
+def hidden_bits(repo, paths):
+    """T-04c R147 F-2: the index entries under paths with skip-worktree (`git ls-files -v` tag S or s) or
+    assume-unchanged (a lower-case tag) set, as (path, which). Either bit hides a working-tree change from git diff."""
+    out = []
+    for entry in git_text(repo, "ls-files", "-v", "-z", "--", *paths).split("\0"):
+        if not entry:
+            continue
+        tag, path = entry[:1], entry[2:]
+        if tag in ("S", "s"):
+            out.append((path, "skip-worktree" + (" and assume-unchanged" if tag == "s" else "")))
+        elif tag.islower():
+            out.append((path, "assume-unchanged"))
+    return out
+
+
+def blob_id(data):
+    """The git blob id of these bytes, computed here (no clean filter, line-end setting or index stat cache)."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def frozen_tree(repo, commit, paths):
+    """{path: (mode, object id)} of every file under paths in commit's tree."""
+    tree = {}
+    for entry in git_text(repo, "ls-tree", "-r", "-z", commit, "--", *paths).split("\0"):
+        if entry:
+            meta, path = entry.split("\t", 1)
+            mode, _kind, obj = meta.split(" ")
+            tree[path] = (mode, obj)
+    return tree
+
+
+def working(repo, path):
+    """(mode, blob id) of the working file as git would record it, None if there is none, ("other", None) for any
+    other kind of file."""
+    full = os.path.join(repo, path)
+    try:
+        st = os.lstat(full)
+    except FileNotFoundError:
+        return None
+    if stat.S_ISLNK(st.st_mode):
+        return "120000", blob_id(os.fsencode(os.readlink(full)))
+    if stat.S_ISREG(st.st_mode):
+        with open(full, "rb") as f:
+            return ("100755" if st.st_mode & stat.S_IXUSR else "100644"), blob_id(f.read())
+    return "other", None
+
+
 def changed(repo, commit, paths):
-    """The files under paths that differ from commit in the working tree (staged included), or are untracked."""
+    """The files under paths that differ from commit in the working tree (staged included), or are untracked. T-04c
+    R147 F-2: refuses (Refused) an index entry under paths with skip-worktree or assume-unchanged set, and adds to
+    git diff's list every file of commit's tree whose working bytes or mode are not its blob's, or that is gone, and
+    every file the index tracks there that commit's tree does not hold."""
+    hidden = hidden_bits(repo, paths)
+    if hidden:
+        raise src_stamp.Refused("an index entry under the frozen paths hides the working tree from git diff (R147 F-2): "
+                                + "; ".join("%s has %s set" % h for h in hidden[:10]))
     diff = git_text(repo, "diff", "--name-only", "-z", commit, "--", *paths).split("\0")
     extra = git_text(repo, "ls-files", "--others", "--exclude-standard", "-z", "--", *paths).split("\0")
-    return sorted({p for p in diff + extra if p})
+    tree = frozen_tree(repo, commit, paths)
+    differ = {p for p, want in tree.items() if working(repo, p) != want}
+    added = {p for p in git_text(repo, "ls-files", "-z", "--", *paths).split("\0") if p and p not in tree}
+    return sorted({p for p in diff + extra if p} | differ | added)
 
 
 def main(argv):

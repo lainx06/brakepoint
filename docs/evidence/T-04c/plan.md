@@ -849,3 +849,9 @@ Before every stop: everything committed, the resume note (`~/crashlab-resume.md`
 ### 10.2 Notes
 - The A5 FAIL found at the plan commit (`cf8290d`, `build/console/t04c-a5-cf8290d.txt`, not committed) is what R155
   (b) and (c) answer.
+- Correction to 10.1, R155 (a): the byte before the `<login>` piece is the last byte of the event record's timestamp,
+  not a header byte. Each record is a 4-byte header, a 4-byte timestamp and 8 bytes of the string
+  (`open-items.md`, OI-4).
+- Found while counting for R155 (b): in the builder's interactive shell, `grep` is a shell function that runs ugrep.
+  A5's script runs GNU grep 3.11, whose `-w` counts 2 lines in both `.kev` files, where ugrep counts 0 in one. The
+  exemption counts are GNU grep's.

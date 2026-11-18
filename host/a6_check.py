@@ -73,6 +73,10 @@ judged as its situation's row.
 T-04b R141 (finding F-3): an I1 run made after R141 (any not in PRE_R141_I1_RUNS) must carry the probe's descriptor
 report in its boundary_probe section, judged as lab_judge.h's lj_i1_fds judges it (docs/isolation.md); a matrix run
 not in MATRIX_V4_RUNS carries the checker_v5 freeze lines, the four committed checker-v4 runs the checker_v4 lines.
+T-04c (R147 F-1, F-8 and the stricter S1-S3; checker-v6): a matrix run's source and freeze lines are compared with its
+commit's own git objects (matrix_record_problems): the source file's blob and SHA-256, the build line, the freeze
+record and the checker tag; and (S2) no file under freeze_check.py's frozen paths changed between a recorded freeze
+and the run's commit. Shape alone never passes.
 Any missing item fails A6 for that run; never PASS on missing evidence.
 
 Usage: a6_check.py RUNS_DIR [--only RUN_ID ...] [--locks DIR]   (DIR holds the lab's locks; default locks/)
@@ -81,6 +85,7 @@ Exit 0 = A6 PASS (at least one acceptance run checked, every checked run passes)
 
 import argparse
 import atexit
+import hashlib
 import os
 import re
 import subprocess
@@ -90,9 +95,10 @@ import tempfile
 # python3 -I leaves this script's folder off sys.path; add it (never the cwd) for the shared checks.
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import evidence  # noqa: E402
+import freeze_check  # noqa: E402  (T-04c S2: the frozen path lists and the record names, one source)
 import src_stamp  # noqa: E402
 
-REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+REPO =os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 DRIVER = "tests/host/sim_replay.c"
 
 RUN_RE = re.compile(r"^(target-test|sim|lab)(?:-(m[0-9]+))?-\d{8}T\d{6}Z$")
@@ -1354,6 +1360,137 @@ def matrix_manifest_problems(man_text, name, run_id=None):
     if man.get("ktrace_rows") != MATRIX_KTRACE_ROWS:
         p.append("matrix: ktrace_rows=%s, the matrix traces %s (R135 Q8)" % (man.get("ktrace_rows"),
                                                                              MATRIX_KTRACE_ROWS))
+    return p + matrix_record_problems(man, lines, name, ck)
+
+
+# T-04c (R147 F-1, F-8; the stricter S1-S3 the lead accepted, R154 Q2): shape alone never passes. The matrix lines are
+# compared with the run commit's own git objects, read through rule 9's git() (no replace objects, no system or global
+# config; refused while any GIT_* variable is set, R43).
+HEX40 = re.compile(r"[0-9a-f]{40}")
+
+
+def git_try(*args):
+    """git()'s output as text, or None when git refuses (a missing object, a path that is not there)."""
+    try:
+        return git(*args).decode("utf-8", "surrogateescape")
+    except RuntimeError:
+        return None
+
+
+def reaches(a, c):
+    """Is commit a the commit c or one of its ancestors?"""
+    return subprocess.run(["git", "--no-replace-objects", "-C", REPO, "merge-base", "--is-ancestor", a, c],
+                          capture_output=True, env=src_stamp.git_run_env()).returncode == 0
+
+
+def freeze_expected(c):
+    """(the lab_freeze value a build at commit c had to record, [problems]): the commit the highest lab-freeze record
+    of c's card names in c's own tree (freeze_check.py's records: lab-freeze.txt, lab-freeze-2.txt, ... numbered from
+    1 without a gap), or "none" when c has none. Each record must be byte-identical at HEAD (a record is never
+    rewritten, R141 #4) and name a commit that is c or an ancestor of it."""
+    card = (git_try("show", "%s:locks/card" % c) or "").rstrip("\n")
+    if not freeze_check.CARD_RE.match(card):
+        return None, ["matrix (R147 F-8): locks/card at the run's commit %s is not one card id" % c[:12]]
+    records = {}
+    for path in (git_try("ls-tree", "--name-only", "-z", c, "--", "docs/evidence/%s/" % card) or "").split("\0"):
+        m = freeze_check.FREEZE_RE.match(path.rsplit("/", 1)[-1]) if path else None
+        if m:
+            if m.group(1) == "1":
+                return None, ["matrix (R147 F-8): %s at %s is not a record name (the first is lab-freeze.txt)" % (
+                    path, c[:12])]
+            records[int(m.group(1)) if m.group(1) else 1] = path
+    if not records:
+        return "none", []
+    if sorted(records) != list(range(1, len(records) + 1)):
+        return None, ["matrix (R147 F-8): the freeze records of %s at %s are numbered %s, not 1.. without a gap" % (
+            card, c[:12], sorted(records))]
+    commit, p = None, []
+    for n in sorted(records):
+        text = git_try("show", "%s:%s" % (c, records[n]))
+        if text is None or text != git_try("show", "HEAD:%s" % records[n]):
+            p.append("matrix (R147 F-8): %s at the run's commit %s is not byte-identical to HEAD's (a freeze record is "
+                     "never rewritten)" % (records[n], c[:12]))
+            continue
+        one = text[:-1] if text.endswith("\n") else text
+        if not HEX40.fullmatch(one) or git_try("cat-file", "-t", one) != "commit\n" or not reaches(one, c):
+            p.append("matrix (R147 F-8): %s at %s does not name a commit that is the run's commit or an ancestor of it"
+                     % (records[n], c[:12]))
+            continue
+        commit = one
+    return (None if p else commit), p
+
+
+def matrix_record_problems(man, lines, name, ck):
+    """T-04c: what the matrix lines claim, against the run commit (git_commit=C):
+      F-1  C:<matrix_ctl_src> is a file whose blob is matrix_ctl_src_blob, and that blob's SHA-256 is
+           matrix_ctl_src_sha256;
+      S1   exactly one matrix_ctl_cmd line, ending in `-o build/target/x86_64/<name> <matrix_ctl_src>`;
+      F-8  lab_freeze is freeze_expected(C); the checker tag line (ck: checker_v4 or checker_v5) names the commit its
+           tag (checker-v4, checker-v5) resolves to, and that commit is C or an ancestor of C;
+      S3   a `none` there only where C has no freeze record, and only where the tag is absent or neither C nor an
+           ancestor of C (freeze_check.py refuses a tag that is not an ancestor of HEAD, so a build with the tag
+           present names its commit);
+      S2   a commit with _changed_files=0: `git diff --name-only <commit> C` over freeze_check.py's own LAB_PATHS
+           (lab_freeze) or CHECKER_PATHS (the tag) lists nothing; with the run's clean-tree stamp (rule 1) that is the
+           build's tree."""
+    names = src_stamp.git_env_names(os.environ)
+    if names:
+        return ["matrix (R147 F-1, F-8): refused, GIT_* variables are set (%s); run it with them removed (R43)"
+                % " ".join(names)]
+    c = man.get("git_commit", "")
+    if not HEX40.fullmatch(c) or git_try("cat-file", "-t", c) != "commit\n":
+        return ["matrix (R147 F-1, F-8): git_commit=%s is not a commit of this repository" % c]
+    p = []
+    src, blob, sha = man.get("matrix_ctl_src", ""), man.get("matrix_ctl_src_blob", ""), man.get("matrix_ctl_src_sha256",
+                                                                                                   "")
+    entry = re.fullmatch(r"(100644|100755) blob ([0-9a-f]{40})\t(.*)\0", git_try("ls-tree", "-z", c, "--", src) or "",
+                         re.S) if src else None
+    if entry is None or entry.group(3) != src:
+        p.append("matrix (R147 F-1): matrix_ctl_src=%s is not a file of the run's commit %s" % (src, c[:12]))
+    elif entry.group(2) != blob:
+        p.append("matrix (R147 F-1): matrix_ctl_src_blob=%s, but %s:%s is blob %s" % (blob, c[:12], src,
+                                                                                       entry.group(2)))
+    else:
+        got = hashlib.sha256(git("cat-file", "blob", blob)).hexdigest()
+        if got != sha:
+            p.append("matrix (R147 F-1): matrix_ctl_src_sha256=%s, but blob %s's SHA-256 is %s" % (sha, blob[:12],
+                                                                                                    got))
+    cmds = [l for l in lines if l.startswith("matrix_ctl_cmd=")]
+    tail = " -o build/target/x86_64/%s %s" % (name, src)
+    if len(cmds) != 1 or not cmds[0].endswith(tail):
+        p.append("matrix (S1): the manifest needs one matrix_ctl_cmd line ending in '%s' (has %d: %s)" % (
+            tail.strip(), len(cmds), "; ".join(x[:160] for x in cmds) or "none"))
+    expect, fp = freeze_expected(c)
+    p += fp
+    v = man.get("lab_freeze")
+    if expect is not None and v != expect:
+        p.append("matrix (%s): lab_freeze=%s, but %s" % (
+            "S3" if v == "none" else "R147 F-8", v,
+            "the run's commit %s has no freeze record" % c[:12] if expect == "none" else
+            "the highest freeze record at the run's commit %s names %s" % (c[:12], expect)))
+    tag, v = ck.replace("_", "-"), man.get(ck)
+    tc = (git_try("rev-parse", "--verify", "-q", "refs/tags/%s^{commit}" % tag) or "").strip() or None
+    if v == "none":
+        if tc is not None and reaches(tc, c):
+            p.append("matrix (S3): %s=none, but tag %s (%s) is the run's commit or an ancestor of it, so a build there "
+                     "names it" % (ck, tag, tc[:12]))
+    elif tc is None:
+        p.append("matrix (R147 F-8): %s=%s, but there is no tag %s" % (ck, v, tag))
+    elif v != tc:
+        p.append("matrix (R147 F-8): %s=%s, but tag %s resolves to %s" % (ck, v, tag, tc))
+    elif not reaches(tc, c):
+        p.append("matrix (R147 F-8): tag %s (%s) is not the run's commit %s or an ancestor of it" % (tag, tc[:12],
+                                                                                                   c[:12]))
+    for what, paths in (("lab_freeze", freeze_check.LAB_PATHS), (ck, freeze_check.CHECKER_PATHS)):
+        base = man.get(what, "")
+        if HEX40.fullmatch(base) and man.get(what + "_changed_files") == "0" and \
+                git_try("cat-file", "-t", base) == "commit\n":
+            diff = git_try("diff", "--no-renames", "--name-only", "-z", base, c, "--", *paths)
+            files = [f for f in (diff or "").split("\0") if f]
+            if diff is None or files:
+                p.append("matrix (S2): %s_changed_files=0, but %s file(s) under its frozen paths differ between %s and "
+                         "the run's commit %s: %s" % (what, len(files) if diff is not None else "an unknown number of",
+                                                      base[:12], c[:12], " ".join(files[:10])))
     return p
 
 
