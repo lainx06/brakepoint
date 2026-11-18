@@ -1,0 +1,8 @@
+$ python3 -I -B docs/evidence/T-04c/scope4_compare.py
+CHECK PASS docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json: 55 of 55 cells equal to the checker-v6 baseline (dac28f4)
+CHECK PASS the same rows, controllers, scenarios and faults as the baseline (C1 C2 C3 C4 C5 C6 C7 C8 C9 I1 I2)
+CHECK PASS the checker files and thresholds of these verdicts are the baseline's guarded hashes (checker-v6)
+CHECK PASS lab-20261118T222336Z against lab-20261117T221738Z: 51 staged files, differ only bin/boundary_probe, bin/runner
+CHECK PASS sim-20261118T223525Z against sim-20261117T222852Z: 49 staged files, differ only bin/boundary_probe, bin/runner
+scope 4 compare: every CHECK passed
+exit 0

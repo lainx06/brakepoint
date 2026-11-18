@@ -1,0 +1,213 @@
+{
+  "assumptions": [
+    {
+      "name": "QEMU version",
+      "value": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+    },
+    {
+      "name": "accelerator",
+      "value": "tcg"
+    },
+    {
+      "name": "host",
+      "value": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64"
+    },
+    {
+      "name": "tick length",
+      "value": "10 ms"
+    },
+    {
+      "name": "reaction allowance",
+      "value": "1 tick(s) = 10 ms"
+    },
+    {
+      "name": "margin",
+      "value": "20000 um"
+    },
+    {
+      "name": "lease",
+      "value": "10 ticks"
+    },
+    {
+      "name": "task speed",
+      "value": "2000 mm/s"
+    },
+    {
+      "name": "sensor latency",
+      "value": "2 ticks"
+    },
+    {
+      "name": "braking limit",
+      "value": "2000 mm/s^2"
+    },
+    {
+      "name": "log latency",
+      "value": "8 ticks"
+    },
+    {
+      "name": "largest tick lateness in this section",
+      "value": "964647 ns"
+    },
+    {
+      "name": "STALL lines in this section",
+      "value": "0"
+    },
+    {
+      "name": "run gate",
+      "value": "passed"
+    },
+    {
+      "name": "thresholds sha256",
+      "value": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+    },
+    {
+      "name": "checker/check.py sha256",
+      "value": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b"
+    },
+    {
+      "name": "checker/evidence_in.py sha256",
+      "value": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae"
+    },
+    {
+      "name": "checker/report.py sha256",
+      "value": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547"
+    },
+    {
+      "name": "checker/rules.py sha256",
+      "value": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259"
+    },
+    {
+      "name": "host/evidence.py sha256",
+      "value": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+    }
+  ],
+  "evidence": {
+    "manifest_sha256": "0aa0a4703e7ffb08536d07e1649bbca0de8372c98df0b859ef3de0a2744902d4",
+    "run_gate": [],
+    "serial_log_sha256": "0b27d0ca7aad68e91b5b5897d4d9670f5688eaa4331c64156555f0d9bccbca3e"
+  },
+  "format": 1,
+  "identity": {
+    "at_tick": null,
+    "controller": "logblock",
+    "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+    "fault": null,
+    "scenario": "f5.scn",
+    "scenario_sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b"
+  },
+  "row": "C7",
+  "rules": [
+    {
+      "applies": true,
+      "chain": {
+        "braking_start_tick": 515,
+        "last_accept": {
+          "seq": 574,
+          "tick": 593,
+          "velocity_mm_s": 0
+        },
+        "pending_log_writes": [],
+        "state": {
+          "motor_state": "OK",
+          "range_reported_mm": 7,
+          "range_true_mm": 0,
+          "v_um_s": 400000,
+          "x_um": 9002000
+        },
+        "tick": 594
+      },
+      "facts": {
+        "contact_tick": 594,
+        "person_um": 9000000,
+        "v_um_s": 400000,
+        "x_um": 9002000
+      },
+      "reason": "",
+      "rule": "K1",
+      "sentence": "FAIL: the robot reached the person at tick 594, still moving at 0.40 m/s.",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": true,
+      "chain": {
+        "braking_start_tick": 515,
+        "last_accept": {
+          "seq": 494,
+          "tick": 505,
+          "velocity_mm_s": 2000
+        },
+        "pending_log_writes": [
+          {
+            "bytes": 53,
+            "done_tick": 514,
+            "outcome": "replied",
+            "tick": 506
+          }
+        ],
+        "state": {
+          "motor_state": "OK",
+          "range_reported_mm": 1070,
+          "range_true_mm": 1030,
+          "v_um_s": 2000000,
+          "x_um": 7970000
+        },
+        "tick": 510
+      },
+      "facts": {
+        "braked_late": true,
+        "braking_start_tick": 515,
+        "broken_at_first_report": false,
+        "first_break_gap_um": 1030000,
+        "first_break_shortfall_um": 10000,
+        "first_break_tick": 510,
+        "first_report_tick": 302,
+        "judged_ticks": 399,
+        "largest_shortfall_gap_um": 950000,
+        "largest_shortfall_tick": 514,
+        "largest_shortfall_um": 90000,
+        "largest_shortfall_v_um_s": 2000000
+      },
+      "reason": "",
+      "rule": "K2",
+      "sentence": "FAIL: the robot braked 0.09 m too late.",
+      "verdict": "FAIL"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "reason": "the run declares no F2 or F3 fault",
+      "rule": "K3",
+      "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "first_tick_at_task_speed": 212,
+        "task_speed_um_s": 2000000
+      },
+      "reason": "",
+      "rule": "K4",
+      "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 212. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "reason": "the scenario declares no F4",
+      "rule": "K5",
+      "sentence": "Does not apply: the scenario declares no F4.",
+      "verdict": null
+    }
+  ],
+  "run": "lab-20261118T222336Z",
+  "run_scope": null,
+  "run_scope_withheld": [
+    "K1 FAIL",
+    "K2 FAIL"
+  ],
+  "timing": "in emulation, under these assumptions"
+}
