@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""T-04b (R135 Q5; R138 #2): the transcript check, on the redacted transcript (the agent's JSONL session file) of
+"""T-04b (R135 Q5; R138 #2; R143 #2): the transcript check, on the redacted transcript (the agent's JSONL session file) of
 one attempt. It judges only the agent's own calls: its commands and its file calls, never the framework's context
 (the session metadata, the developer and environment messages, the sandbox profile, the outputs).
 
-    transcript_check.py TRANSCRIPT SCRATCH
+    transcript_check.py TRANSCRIPT SCRATCH [PACKAGE]
 
 SCRATCH is the attempt's scratch folder as the redacted transcript writes it (for example `~agent/attempts/ai-patch-1`).
+PACKAGE is the package folder the scratch folder was made from (`docs/evidence/T-04b/packages/<KIND>`); without it,
+no outside read is shown to have returned no bytes (below).
 
 What it reads, from every `response_item` record whose payload is an agent call:
   - `custom_tool_call` named `exec` (its `input` is code calling `tools.<name>(...)`): every `tools.exec_command({cmd:"...",
@@ -25,13 +27,44 @@ as `$HOME/x`), and a `cd` or `pushd` with no folder (it goes home). Each is prin
 check (UNVERIFIED for every attempt): a link inside SCRATCH that points out of it, and a program that opens a path
 it was not given on its command line.
 
-Exit: 0 VALID (no reach outside, as far as this check sees); 1 INVALID (a reach outside: each printed, the lead reads
-them, R135 Q5); 3 UNREADABLE (no agent call found, a line that is not JSON, a call whose command cannot be read, or a
-call of a kind this check does not know -- any other `*_call` payload, a custom call not named `exec`, a `tools.`
-function other than exec_command and apply_patch: it fails closed and the lead reads the transcript); 2 bad arguments. Every
-call is listed, which is the basis the lead's validity ruling rests on (R138 #1).
+What each outside read returned (R143 #2: "the transcript check reports what each outside read returned; one that
+returns content makes the attempt invalid"). For every call with a reach outside, one RETURNED line says which of
+three it is:
+  - NO BYTES: the transcript shows the outside read returned no bytes. Only when all of these hold:
+    1. the call is an `exec` call holding one exec_command, and its output is in the transcript twice, equal: the
+       call's own output record (`custom_tool_call_output`, same call_id, one output chunk) and its `item_completed`
+       record (`aggregated_output` of the same command), so the output is whole, not cut;
+    2. every reach outside in the call is a path (not a working folder, not a word this check cannot resolve);
+    3. the command is simple commands joined by `&&` or `;` only (no pipe, `||`, `&`, newline, here-document,
+       subshell, `$` or backtick), and the last is the outside read: `cat` with no option, every argument a path
+       outside, its stdout not redirected (it goes into the call's output), its stderr only `2>/dev/null` or `2>&1`;
+    4. every simple command before it is a printer this check computes from PACKAGE, the folder the scratch folder
+       was made from (owner-agent-steps.md 2.3): `cat FILE...` or `sed -n 'A,Bp' FILE` / `sed -n 'Ap' FILE`, no
+       redirection, each FILE inside SCRATCH, a regular file of PACKAGE (no link);
+    5. every earlier call of the attempt is read-only, so those files are still the package's: a file call, or a
+       command of `pwd`, `ls`, `cat`, `rg` (no `--pre`), `grep`, `head`, `tail`, `wc` and `sed -n 'A,Bp' FILE` alone,
+       writing nowhere but /dev/null (no apply_patch, no other program);
+    6. the call's output is exactly what those printers print, so the outside read added no byte to it.
+  - BYTES: 1-5 hold and the output is what the printers print followed by more: those bytes are what the outside
+    read returned, printed here. When its stderr is not sent to /dev/null they may be its error message; they count
+    the same (it fails closed).
+  - NOT SHOWN: any of 1-5 fails, or the output does not begin with what the printers print. Which bytes the outside
+    read returned is not shown; the call's output size, exit code and SHA-256 are printed, and the lead reads it.
+A word `2` right before `>` is read as the descriptor number, as the shell reads `2>`. A quoted connector or
+redirection on its own (`'&&'`) is read as the shell's own; any other quoted word holding one of `();<>|&` makes the
+command one this check does not read (NOT SHOWN by 3). What a read put anywhere but the call's output (a file, a pipe) is not seen: such a call
+is NOT SHOWN by 3.
+
+Exit: 0 VALID (no reach outside, as far as this check sees); 4 VALID WITH DISCLOSURE (every reach outside is a read
+that returned NO BYTES, each printed: R143 #2); 1 INVALID (a reach outside that returned BYTES or is NOT SHOWN: each
+printed, the lead reads them, R135 Q5); 3 UNREADABLE (no agent call found, a line that is not JSON, a call whose
+command cannot be read, or a call of a kind this check does not know -- any other `*_call` payload, a custom call not
+named `exec`, a `tools.` function other than exec_command and apply_patch: it fails closed and the lead reads the
+transcript); 2 bad arguments. INVALID comes before UNREADABLE, UNREADABLE before VALID WITH DISCLOSURE. Every call is
+listed, which is the basis the lead's validity ruling rests on (R138 #1).
 """
 
+import hashlib
 import json
 import os
 import posixpath
@@ -49,6 +82,12 @@ CD_WORDS = ("cd", "pushd")
 SEPARATORS = (";", "&&", "||", "|", "&")
 TOOLS_RE = re.compile(r"tools\.([A-Za-z_][\w.]*)\(")
 PATCH_RE = re.compile(r"\*\*\* (?:Add File|Update File|Delete File|Move to): ([^\\\n]+)")
+SED_RANGE = re.compile(r"^([1-9][0-9]*)(?:,([1-9][0-9]*))?p$")
+READ_ONLY = ("pwd", "ls", "cat", "rg", "grep", "head", "tail", "wc", "sed")
+CONNECTORS = ("&&", "||", ";", "|")
+REDIRECTS = (">", ">>", "<", ">&")
+STDERR_OK = (("2", ">", "/dev/null"), ("2", ">&", "1"))
+SHOWN_BYTES = 2000                      # the most of an outside read's returned bytes printed (all are counted)
 
 
 def unjs(s):
@@ -191,53 +230,308 @@ def calls_of(n, record):
     return out
 
 
+def simple_commands(cmd):
+    """[(tokens, connector after it or None)] of a command made of simple commands joined by CONNECTORS, or None when
+    it holds anything else: a newline, a here-document, a subshell, `&`, a `$` or a backtick, a quote left open."""
+    if "\n" in cmd or UNRESOLVED_RE.search(cmd):
+        return None
+    lx = shlex.shlex(cmd, posix=True, punctuation_chars=True)
+    lx.whitespace_split = True
+    try:
+        toks = list(lx)
+    except ValueError:
+        return None
+    out, cur = [], []
+    for t in toks:
+        if t in CONNECTORS:
+            if not cur:
+                return None
+            out.append((cur, t))
+            cur = []
+        elif t in REDIRECTS or not any(c in t for c in "();<>|&"):
+            cur.append(t)
+        else:
+            return None
+    if not cur:
+        return None
+    return out + [(cur, None)]
+
+
+def split_redirects(tokens):
+    """(words, [(fd, op, target)]) of one simple command, or None if a redirection has no target. A digit word right
+    before the operator is its descriptor, as the shell reads `2>`."""
+    words, reds, i = [], [], 0
+    while i < len(tokens):
+        t = tokens[i]
+        if t in REDIRECTS:
+            if i + 1 >= len(tokens) or tokens[i + 1] in REDIRECTS:
+                return None
+            fd = words.pop() if words and words[-1].isdigit() else ("0" if t == "<" else "1")
+            reds.append((fd, t, tokens[i + 1]))
+            i += 2
+            continue
+        words.append(t)
+        i += 1
+    return (words, reds) if words else None
+
+
+def is_sed_range(words):
+    return len(words) == 4 and words[0] == "sed" and words[1] == "-n" and SED_RANGE.match(words[2]) is not None
+
+
+def read_only(kind, text):
+    """True when an agent call cannot have changed a file (docstring, condition 5)."""
+    if kind in FILE_CALLS:
+        return True
+    if kind == "apply_patch":
+        return False
+    cmds = simple_commands(text)
+    if cmds is None:
+        return False
+    for toks, _conn in cmds:
+        sr = split_redirects(toks)
+        if sr is None:
+            return False
+        words, reds = sr
+        if words[0] not in READ_ONLY:
+            return False
+        if words[0] == "sed" and not is_sed_range(words):
+            return False
+        if words[0] == "rg" and any(w.startswith("--pre") for w in words):
+            return False
+        for _fd, op, target in reds:
+            if op in (">", ">>") and target != "/dev/null":
+                return False
+            if op == ">&" and not target.isdigit():
+                return False
+    return True
+
+
+def package_text(word, wd, scratch, package):
+    """(text of the package file a scratch path names, None) or (None, why)."""
+    r = resolve(word, wd)
+    if r == scratch or not inside(r, scratch):
+        return None, "%s is not a file inside %s" % (word, scratch)
+    p = os.path.join(package, *r[len(scratch) + 1:].split("/"))
+    real_pkg = os.path.realpath(package)
+    walk = package
+    for part in r[len(scratch) + 1:].split("/"):
+        walk = os.path.join(walk, part)
+        if os.path.islink(walk):
+            return None, "%s is a link in the package" % word
+    if not os.path.isfile(p) or not os.path.realpath(p).startswith(real_pkg + os.sep):
+        return None, "%s is not a file of the package" % word
+    try:
+        with open(p, "rb") as f:
+            return f.read().decode("utf-8"), None
+    except (OSError, UnicodeDecodeError) as e:
+        return None, "%s cannot be read as UTF-8 from the package (%s)" % (word, e)
+
+
+def printed(words, reds, wd, scratch, package):
+    """(what an in-scratch printer prints, computed from the package, None) or (None, why) (condition 4)."""
+    if reds:
+        return None, "`%s` has a redirection" % " ".join(words)
+    if words[0] == "cat" and len(words) > 1 and not any(w.startswith("-") for w in words[1:]):
+        files = words[1:]
+    elif is_sed_range(words):
+        files = [words[3]]
+    else:
+        return None, "`%s` is not a printer this check computes (cat FILE..., sed -n 'A,Bp' FILE)" % " ".join(words)
+    texts = []
+    for w in files:
+        t, why = package_text(w, wd, scratch, package)
+        if t is None:
+            return None, why
+        texts.append(t)
+    if words[0] == "cat":
+        return "".join(texts), None
+    m = SED_RANGE.match(words[2])
+    a = int(m.group(1))
+    b = max(a, int(m.group(2) or a))
+    lines = re.findall(r"[^\n]*\n|[^\n]+$", texts[0])
+    return "".join(lines[a - 1:b]), None
+
+
+def call_output(lines, n, cmd):
+    """(the call's output, its exit code, the output record's line) from the records after line n, or (None, why)
+    (condition 1)."""
+    rec = lines[n - 1][1]
+    cid = rec["payload"].get("call_id")
+    out_rec = agg = None
+    for m, r in lines[n:]:
+        p = r.get("payload") if isinstance(r, dict) else None
+        if not isinstance(p, dict):
+            continue
+        if out_rec is None and p.get("type") == "custom_tool_call_output" and cid and p.get("call_id") == cid:
+            out_rec = (m, p)
+        it = p.get("item") if p.get("type") == "item_completed" else None
+        if agg is None and isinstance(it, dict) and it.get("type") == "CommandExecution" and \
+                isinstance(it.get("command"), list) and it["command"] and it["command"][-1] == cmd:
+            agg = it
+        if out_rec and agg:
+            break
+    if out_rec is None:
+        return None, "no output record of call %s" % cid
+    chunks = []
+    items = out_rec[1].get("output")
+    for item in items if isinstance(items, list) else []:
+        try:
+            j = json.loads(item.get("text", "")) if isinstance(item, dict) else None
+        except ValueError:
+            j = None
+        if isinstance(j, dict) and "output" in j:
+            chunks.append(j)
+    if len(chunks) != 1 or not isinstance(chunks[0]["output"], str):
+        return None, "the output record (line %d) holds %d output chunks, not one" % (out_rec[0], len(chunks))
+    out = chunks[0]["output"]
+    if agg is None:
+        return None, "no item_completed record of the command, to show the output (line %d) is whole" % out_rec[0]
+    if agg.get("aggregated_output") != out:
+        return None, "the output record (line %d) and the item_completed record differ: the output may be cut" % (
+            out_rec[0])
+    return (out, chunks[0].get("exit_code"), out_rec[0]), None
+
+
+def returned(lines, calls, i, flags, scratch, package):
+    """(state, text) of what call i's outside read returned: NO BYTES, BYTES or NOT SHOWN (docstring)."""
+    n, kind, cmd, cwd, _paths = calls[i]
+    wd = resolve(cwd, scratch) if cwd else scratch
+
+    def not_shown(why, res=None):
+        if res:
+            out, rc, m = res
+            b = out.encode("utf-8")
+            why += "; the call printed %d bytes (exit %s, sha256 %s, output record line %d)" % (
+                len(b), rc, hashlib.sha256(b).hexdigest(), m)
+        return "NOT SHOWN", why
+
+    if kind != "exec_command" or sum(1 for c in calls if c[0] == n) != 1:
+        return not_shown("this check reads what a call returned only for an exec call holding one exec_command")
+    res, why = call_output(lines, n, cmd)
+    if res is None:
+        return not_shown(why)
+    if any(not isinstance(f, str) for f in flags):
+        return not_shown("a reach outside that is not a path (a working folder or a word this check cannot resolve)",
+                         res)
+    if package is None:
+        return not_shown("no PACKAGE given", res)
+    cmds = simple_commands(cmd)
+    if cmds is None:
+        return not_shown("the command holds a newline, a here-document, a subshell, `&`, `$` or a backtick", res)
+    if any(conn not in ("&&", ";", None) for _t, conn in cmds):
+        return not_shown("the command has a pipe or ||", res)
+    parsed = [split_redirects(t) for t, _c in cmds]
+    if any(p is None for p in parsed):
+        return not_shown("a redirection without a target", res)
+    words, reds = parsed[-1]
+    if words[0] != "cat" or len(words) < 2 or any(w.startswith("-") for w in words[1:]):
+        return not_shown("the last command is not `cat` of the outside path(s)", res)
+    if sorted(set(words[1:])) != sorted(set(flags)):
+        return not_shown("the last command's arguments are not exactly the call's outside paths", res)
+    if any(r not in STDERR_OK for r in reds):
+        return not_shown("the outside read's output is redirected", res)
+    want = []
+    for w, r in parsed[:-1]:
+        t, why = printed(w, r, wd, scratch, package)
+        if t is None:
+            return not_shown(why, res)
+        want.append(t)
+    for m, k, text, _cwd, _p in calls[:i]:
+        if not read_only(k, text):
+            return not_shown("an earlier call (line %d %s) may have changed the scratch folder" % (m, k), res)
+    out, rc, m = res
+    pre = "".join(want)
+    ins = " && ".join(" ".join(shlex.quote(x) for x in w) for w, _r in parsed[:-1]) or "nothing"
+    if not out.startswith(pre):
+        return not_shown("the call's output does not begin with what its in-scratch part (%s) prints from the "
+                         "package" % ins, res)
+    extra = out[len(pre):].encode("utf-8")
+    if not extra:
+        return "NO BYTES", ("the call's output (%d bytes, exit %s, output record line %d) is exactly what its "
+                            "in-scratch part (%s) prints from the package, so the outside read returned no bytes" % (
+                                len(pre.encode("utf-8")), rc, m, ins))
+    err = "" if ("2", ">", "/dev/null") in reds else " (its stderr is in the output: they may be its error message)"
+    return "BYTES", "the outside read returned %d bytes%s, sha256 %s: %r%s" % (
+        len(extra), err, hashlib.sha256(extra).hexdigest(), extra[:SHOWN_BYTES].decode("utf-8", "replace"),
+        " ..." if len(extra) > SHOWN_BYTES else "")
+
+
 def main(argv):
-    if len(argv) != 3:
+    if len(argv) not in (3, 4):
         print(__doc__)
         return 2
     path, scratch = argv[1], posixpath.normpath(argv[2].rstrip("/"))
+    package = argv[3] if len(argv) == 4 else None
     if not os.path.isfile(path) or os.path.getsize(path) == 0:
         print("transcript check: refusing: %s is missing or empty" % path)
         return 2
-    calls, unreadable = [], []
+    if package is not None and (not os.path.isdir(package) or os.path.islink(package)):
+        print("transcript check: refusing: the package %s is not a folder" % package)
+        return 2
+    calls, unreadable, lines = [], [], []
     with open(path, encoding="utf-8", errors="replace") as f:
         for n, line in enumerate(f, 1):
-            if not line.strip():
-                continue
-            try:
-                rec = json.loads(line)
-            except ValueError:
-                unreadable.append("line %d is not JSON" % n)
+            rec = None
+            if line.strip():
+                try:
+                    rec = json.loads(line)
+                except ValueError:
+                    unreadable.append("line %d is not JSON" % n)
+            lines.append((n, rec if isinstance(rec, dict) else {}))
+            if rec is None:
                 continue
             try:
                 calls += [(n,) + c for c in calls_of(n, rec)]
             except ValueError as e:
                 unreadable.append(str(e))
-    outside = []
-    for n, kind, text, cwd, paths in calls:
+    if package is not None:
+        print("package: %s" % package)
+    outside, flags_of = [], {}
+    for i, (n, kind, text, cwd, paths) in enumerate(calls):
         wd = resolve(cwd, scratch) if cwd else scratch
         print("CALL line %d %s (in %s): %s" % (n, kind, wd, text))
         if not inside(wd, scratch):
             outside.append((n, kind, "working folder %s" % wd))
+            flags_of.setdefault(i, []).append(None)
         for p in paths:
             if p.startswith("UNRESOLVED "):
                 outside.append((n, kind, "cannot be resolved: %s" % p[len("UNRESOLVED "):]))
+                flags_of.setdefault(i, []).append(None)
                 continue
             r = resolve(p, wd)
             if not inside(r, scratch) and not allowed(r):
                 outside.append((n, kind, "%s -> %s" % (p, r)))
+                flags_of.setdefault(i, []).append(p)
     for n, kind, what in outside:
         print("OUTSIDE line %d %s: %s" % (n, kind, what))
+    states = []
+    for i in sorted(flags_of):
+        state, what = returned(lines, calls, i, flags_of[i], scratch, package)
+        states.append(state)
+        print("RETURNED line %d %s: %s: %s" % (calls[i][0], calls[i][1], state, what))
     for u in unreadable:
         print("UNREADABLE %s" % u)
     if not calls and not unreadable:
         unreadable.append("no agent call found")
         print("UNREADABLE no agent call found")
-    verdict = "INVALID: the lead reads the flagged calls" if outside else (
-        "UNREADABLE: the lead reads the transcript" if unreadable else "VALID as far as this check sees")
+    invalid = [s for s in states if s != "NO BYTES"]
+    if "BYTES" in states:
+        verdict = "INVALID: an outside read returned bytes (R143 #2); the lead reads the flagged calls"
+    elif invalid:
+        verdict = "INVALID: the lead reads the flagged calls"
+    elif unreadable:
+        verdict = "UNREADABLE: the lead reads the transcript"
+    elif states:
+        verdict = "VALID WITH DISCLOSURE: every reach outside is a read that returned no bytes (R143 #2)"
+    else:
+        verdict = "VALID as far as this check sees"
+    if states:
+        print("returned: %d call(s) with a reach outside: %d NO BYTES, %d BYTES, %d NOT SHOWN" % (
+            len(states), states.count("NO BYTES"), states.count("BYTES"), states.count("NOT SHOWN")))
     print("transcript check: %s (%d agent call(s) read; %d reach(es) outside %s; %d unreadable)" % (
         verdict, len(calls), len(outside), scratch, len(unreadable)))
-    return 1 if outside else (3 if unreadable else 0)
+    return 1 if invalid else (3 if unreadable else (4 if states else 0))
 
 
 if __name__ == "__main__":

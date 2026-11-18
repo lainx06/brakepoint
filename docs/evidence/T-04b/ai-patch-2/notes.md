@@ -13,6 +13,7 @@ Written by the builder. Everything else in this folder is the owner's hand-back,
 | `patch.diff` | the builder | `diff -ru -x out` of the package against `agent/`: what the agent changed |
 | `agent-output-check.txt` | the builder | `tools/agent_output_check.py`: every CHECK passed (11 files, byte for byte the hand-back) |
 | `transcript-check.txt` | the builder | `tools/transcript_check.py`, as of R138 #2: INVALID by its rule (3 flags), for the lead (below) |
+| `transcript-check-r143.txt` | the builder | `tools/transcript_check.py`, as of R143 #2, given the package: line 35's outside read returned no bytes; lines 42 and 49 NOT SHOWN; INVALID by its rule (below, "R143") |
 
 None of the committed files holds a home path, the owner's login or the agent's account name. The scan looked for
 `/home/`, `/mnt/`, `/Users/`, the account name and the login as a whole word, over every file, binaries included: 0
@@ -60,3 +61,23 @@ R135 Q5 records an attempt that reached outside its scratch folder as invalid. W
 returned nothing counts as reaching outside is the lead's ruling. The builder records the check's result and the
 facts above, and runs the matrix as R142 orders (owner-agent-steps.md 2.13: "then make matrix on the attempt's
 controller, the verdicts, and a stop").
+
+## R143: valid with disclosure (the lead's ruling, plan.md section 18)
+> ai-patch-2 is valid with disclosure: its one outside read (cat ~agent/AGENTS.md) returned no bytes, shown by the
+> transcript; list it in notes.md.
+
+**The disclosure: the agent's one read outside its scratch folder.**
+| Line | The agent's command | What it read outside | What it returned |
+|---|---|---|---|
+| 35 | `sed -n '310,390p' tests/unit_tests.c && cat ~agent/AGENTS.md 2>/dev/null` | `AGENTS.md` in the agent account's home folder (`~agent/AGENTS.md`) | **no bytes.** The call exited 1, and its whole output (2 325 bytes, in its output record at line 38 and its `item_completed` record at line 37, equal) is lines 310-390 of the package's `tests/unit_tests.c`, which the command's `sed` part prints. Its stderr went to `/dev/null`, so whether the file was missing or unreadable is UNVERIFIED |
+
+Lines 42 and 49 are not reads: the words flagged there are C comments inside the agent's heredoc scripts (above).
+
+**The transcript check as of R143 #2** (`transcript-check-r143.txt`, given the package `packages/ai-scene`, which
+passes the package check: `package check (ai-scene): every CHECK passed`) now reports what each outside read returned:
+- line 35: `NO BYTES: the call's output (2325 bytes, exit 1, output record line 38) is exactly what its in-scratch part
+  (sed -n 310,390p tests/unit_tests.c) prints from the package, so the outside read returned no bytes`;
+- lines 42 and 49: `NOT SHOWN`, because their commands hold a here-document, which the check does not read for this.
+
+So the check's own verdict on this transcript is still INVALID by its rule, from lines 42 and 49 only. The lead's
+ruling, not the check, makes the attempt valid. The red/green of the change is `../r143/redgreen-transcript-r143.txt`.

@@ -169,8 +169,14 @@ those are computed when the steps run (`$HOME`, `getent`, a `find` for the mirro
 13. **The builder's part** (not the owner's):
     - it commits the attempt as produced, to `docs/evidence/T-04b/<A>/`: `agent/` (the scratch folder),
       `handback.sha256`, `transcript.redacted.jsonl`, `transcript.sha256`, `agent.txt` and `agent-version.txt`;
-    - it runs the agent-output check (red if a committed file differs from the hand-back) and the transcript check;
-    - an attempt that reached outside its scratch folder is recorded invalid (R135 Q5);
+    - it runs the agent-output check (red if a committed file differs from the hand-back) and the transcript check,
+      given the package the scratch folder was made from (R143 #2):
+      `python3 -I docs/evidence/T-04b/tools/transcript_check.py docs/evidence/T-04b/$A/transcript.redacted.jsonl
+      "~agent/attempts/$A" docs/evidence/T-04b/packages/$KIND`;
+    - an attempt that reached outside its scratch folder is recorded invalid (R135 Q5). Since R143 #2, the check
+      reports what each outside read returned. A read that returned bytes makes the attempt invalid. One the check
+      shows returned no bytes is valid with disclosure (exit 4, listed in the attempt's `notes.md`). For one it cannot
+      show either way (NOT SHOWN), the lead reads the transcript;
     - then `make matrix` on the attempt's controller, the verdicts, and a stop.
     An attempt that does not build is recorded as that.
 

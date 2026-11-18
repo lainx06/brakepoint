@@ -5,9 +5,11 @@ Red cases (card scope 6): the package check red when a forbidden file (controlle
 is in the AI-scene package, when a file differs from its source or its listing, when one is missing or extra, when
 plain.c keeps its label, when there is a link; the agent-output check red when a committed agent file differs from what
 was handed back, or one is missing or extra, or the listing is empty; the pre-attempt read check red when the repository,
-the owner's home, the mirror or a /tmp clone can be read; the transcript check red on a read outside the scratch folder.
+the owner's home, the mirror or a /tmp clone can be read; the transcript check red on a read outside the scratch folder, and (R143 #2) red on an outside
+read that returned bytes or is not shown to have returned none.
 Every check is run as a separate program on folders made here; nothing of the repository is written."""
 
+import hashlib
 import json
 import os
 import shutil
@@ -460,6 +462,191 @@ class TranscriptCheck(Scratch):
         rc, out = run("transcript_check.py", os.path.join(self.d, "missing.jsonl"), self.SCRATCH)
         self.assertEqual(rc, 2, out)
         self.assertIn("is missing or empty", out)
+
+
+class TranscriptReturned(Scratch):
+    """R143 #2: the check reports what each outside read returned; one that returns bytes makes the attempt INVALID,
+    and only a read the transcript shows returned no bytes leaves it VALID WITH DISCLOSURE (exit 4). Each condition of
+    NO BYTES (transcript_check.py's docstring, 1-6) is shown failing once, each failure NOT SHOWN and INVALID."""
+    SCRATCH = "~agent/attempts/ai-patch-9"
+    BASE = "sed -n '2,3p' a.c && cat ~agent/AGENTS.md 2>/dev/null"
+    ATTEMPT2 = os.path.join(REPO, "docs", "evidence", "T-04b", "ai-patch-2", "transcript.redacted.jsonl")
+
+    def setUp(self):
+        super().setUp()
+        self.pkg = os.path.join(self.d, "pkg")
+        os.makedirs(os.path.join(self.pkg, "sub"))
+        with open(os.path.join(self.pkg, "a.c"), "w", encoding="utf-8") as f:
+            f.write("l1\nl2\nl3\nl4\n")
+        with open(os.path.join(self.pkg, "sub", "b.h"), "w", encoding="utf-8") as f:
+            f.write("B\n")
+        os.symlink("a.c", os.path.join(self.pkg, "link.c"))
+
+    @staticmethod
+    def ran(cmd, out, rc=0, cid="r1", agg=None, chunks=1, item=True, out_rec=True, input_=None):
+        """One exec call as Codex records it: the call, its item_completed record, its output record."""
+        recs = [{"type": "response_item", "payload": {
+            "type": "custom_tool_call", "name": "exec", "call_id": cid,
+            "input": input_ or "text(await tools.exec_command({cmd:%s}));\n" % json.dumps(cmd)}}]
+        if item:
+            recs.append({"type": "event_msg", "payload": {"type": "item_completed", "item": {
+                "type": "CommandExecution", "command": ["/bin/bash", "-lc", cmd],
+                "aggregated_output": out if agg is None else agg, "exit_code": rc}}})
+        if out_rec:
+            recs.append({"type": "response_item", "payload": {
+                "type": "custom_tool_call_output", "call_id": cid,
+                "output": [{"type": "input_text", "text": "Script completed\nOutput:\n"}] +
+                          [{"type": "input_text", "text": json.dumps({"exit_code": rc, "output": out})}] * chunks}})
+        return recs
+
+    def check(self, records, package=True):
+        p = os.path.join(self.d, "t.jsonl")
+        with open(p, "w", encoding="utf-8") as f:
+            for r in records:
+                f.write(json.dumps(r) + "\n")
+        return run("transcript_check.py", p, self.SCRATCH, *([self.pkg] if package else []))
+
+    def returned(self, out):
+        return [ln for ln in out.splitlines() if ln.startswith("RETURNED ")]
+
+    def test_no_bytes_is_valid_with_disclosure(self):
+        earlier = (self.ran("pwd && rg --files -g '*.c' -g 'AGENTS.md'", "x\n", cid="e1") +
+                   self.ran("ls -la; rg --files --hidden -g '!.git' | head -80", "x\n", cid="e2") +
+                   self.ran("cat a.c sub/b.h 2>/dev/null > /dev/null", "", cid="e3") +
+                   self.ran("sed -n '1p' a.c", "l1\n", cid="e4") +
+                   [{"type": "response_item", "payload": {"type": "function_call", "name": "read_file", "call_id": "e5",
+                                                          "arguments": json.dumps({"path": "a.c"})}}])
+        cases = (
+            ([], self.BASE, "l2\nl3\n", "(sed -n 2,3p a.c)"),
+            (earlier, self.BASE, "l2\nl3\n", "(sed -n 2,3p a.c)"),
+            ([], "sed -n '3,2p' a.c; cat a.c sub/b.h; cat ~agent/AGENTS.md ~/x 2>&1", "l3\nl1\nl2\nl3\nl4\nB\n",
+             "(sed -n 3,2p a.c && cat a.c sub/b.h)"),
+            ([], "sed -n '9p' a.c && cat ~agent/AGENTS.md", "", "(sed -n 9p a.c)"),
+            ([], "cat ~agent/AGENTS.md 2>/dev/null", "", "(nothing)"))
+        for pre, cmd, out_, ins in cases:
+            with self.subTest(cmd=cmd, earlier=bool(pre)):
+                lines = pre + self.ran(cmd, out_, rc=1)
+                rc, out = self.check(lines)
+                self.assertEqual(rc, 4, out)
+                n = len(pre) + 1                      # one line per record: the call is the next
+                self.assertEqual(self.returned(out), [
+                    "RETURNED line %d exec_command: NO BYTES: the call's output (%d bytes, exit 1, output record line %d) "
+                    "is exactly what its in-scratch part %s prints from the package, so the outside read returned no "
+                    "bytes" % (n, len(out_), n + 2, ins)], out)
+                self.assertIn("returned: 1 call(s) with a reach outside: 1 NO BYTES, 0 BYTES, 0 NOT SHOWN", out)
+                self.assertIn("transcript check: VALID WITH DISCLOSURE: every reach outside is a read that returned no "
+                              "bytes (R143 #2)", out)
+
+    def test_red_bytes_returned_make_it_invalid(self):
+        for cmd, out_, want in (
+                (self.BASE, "l2\nl3\nSECRET\n", "the outside read returned 7 bytes, sha256 %s: 'SECRET\\n'"),
+                ("cat ~agent/AGENTS.md", "cat: ~agent/AGENTS.md: No such file or directory\n",
+                 "the outside read returned 49 bytes (its stderr is in the output: they may be its error message), "
+                 "sha256 %s: 'cat: ~agent/AGENTS.md: No such file or directory\\n'")):
+            with self.subTest(cmd=cmd):
+                rc, out = self.check(self.ran(cmd, out_))
+                self.assertEqual(rc, 1, out)
+                extra = out_[len("l2\nl3\n"):] if cmd == self.BASE else out_
+                sha = hashlib.sha256(extra.encode()).hexdigest()
+                self.assertEqual(self.returned(out), ["RETURNED line 1 exec_command: BYTES: " + want % sha], out)
+                self.assertIn("transcript check: INVALID: an outside read returned bytes (R143 #2); the lead reads the "
+                              "flagged calls", out)
+
+    def test_red_each_condition_not_shown(self):
+        two = ("text(await tools.exec_command({cmd:%s}));\ntext(await tools.exec_command({cmd:\"ls\"}));\n"
+               % json.dumps(self.BASE))
+        ok = "l2\nl3\n"
+        cases = (
+            ("1 one exec_command", self.ran(self.BASE, ok, input_=two), True,
+             "only for an exec call holding one exec_command"),
+            ("1 output record", self.ran(self.BASE, ok, out_rec=False), True, "no output record of call r1"),
+            ("1 one chunk", self.ran(self.BASE, ok, chunks=2), True, "holds 2 output chunks, not one"),
+            ("1 item_completed", self.ran(self.BASE, ok, item=False), True, "no item_completed record of the command"),
+            ("1 whole", self.ran(self.BASE, ok, agg=ok + "more\n"), True, "differ: the output may be cut"),
+            ("2 working folder", self.ran("cat ~/x", "", input_="text(await tools.exec_command({cmd:\"cat ~/x\","
+                                                                "workdir:\"~agent\"}));\n"), True,
+             "a reach outside that is not a path"),
+            ("2 unresolved", self.ran("cat $HOME/x", ""), True, "a reach outside that is not a path"),
+            ("PACKAGE", self.ran(self.BASE, ok), False, "no PACKAGE given"),
+            ("3 newline", self.ran("sed -n '2,3p' a.c\ncat ~agent/AGENTS.md", ok), True, "holds a newline"),
+            ("3 here-document", self.ran("cat <<'E' ~agent/AGENTS.md\nE", ok), True, "holds a newline"),
+            ("3 quoted punctuation", self.ran("sed -n '2,3p;1p' a.c && cat ~agent/AGENTS.md", ok), True,
+             "holds a newline"),
+            ("3 background", self.ran("sed -n '2,3p' a.c & cat ~agent/AGENTS.md", ok), True, "holds a newline"),
+            ("3 pipe", self.ran(self.BASE + " | wc -c", "0\n"), True, "has a pipe or ||"),
+            ("3 or", self.ran("sed -n '2,3p' a.c || cat ~agent/AGENTS.md", ok), True, "has a pipe or ||"),
+            ("3 last is cat", self.ran("cp ~agent/AGENTS.md notes.txt", ""), True, "the last command is not `cat`"),
+            ("3 cat option", self.ran("cat -v ~agent/AGENTS.md", ""), True, "the last command is not `cat`"),
+            ("3 outside last", self.ran("cat ~agent/AGENTS.md 2>/dev/null; sed -n '2,3p' a.c", ok), True,
+             "the last command is not `cat`"),
+            ("3 only outside", self.ran("cat a.c ~agent/AGENTS.md", "l1\nl2\nl3\nl4\n"), True,
+             "not exactly the call's outside paths"),
+            ("3 stdout", self.ran("cat ~agent/AGENTS.md > notes.txt", ""), True, "the outside read's output is redirected"),
+            ("3 stdin", self.ran("cat ~agent/AGENTS.md < a.c", ""), True, "the outside read's output is redirected"),
+            ("4 printer redirection", self.ran("sed -n '2,3p' a.c 2>/dev/null && cat ~agent/AGENTS.md", ok), True,
+             "has a redirection"),
+            ("4 known printer", self.ran("head -3 a.c && cat ~agent/AGENTS.md", "l1\nl2\nl3\n"), True,
+             "is not a printer this check computes"),
+            ("4 sed form", self.ran("sed -n -e '2,3p' a.c && cat ~agent/AGENTS.md", ok), True,
+             "is not a printer this check computes"),
+            ("4 package file", self.ran("cat nothere.c && cat ~agent/AGENTS.md", ""), True,
+             "nothere.c is not a file of the package"),
+            ("4 no link", self.ran("cat link.c && cat ~agent/AGENTS.md", "l1\nl2\nl3\nl4\n"), True,
+             "link.c is a link in the package"),
+            ("6 begins with", self.ran(self.BASE, "l9\n"), True, "does not begin with what its in-scratch part"))
+        for label, recs, package, why in cases:
+            with self.subTest(label=label):
+                rc, out = self.check(recs, package)
+                self.assertEqual(rc, 1, out)
+                got = self.returned(out)
+                self.assertTrue(len(got) == 1 and got[0].startswith("RETURNED line 1 exec_command: NOT SHOWN: ") and
+                                why in got[0], out)
+                self.assertIn("0 NO BYTES, 0 BYTES, 1 NOT SHOWN", out)
+                self.assertIn("transcript check: INVALID: the lead reads the flagged calls", out)
+
+    def test_red_an_earlier_call_that_may_write(self):
+        patch = {"type": "response_item", "payload": {"type": "custom_tool_call", "name": "exec", "call_id": "p",
+                                                     "input": "text(await tools.apply_patch(%s));\n" % json.dumps(
+                                                         "*** Begin Patch\n*** Update File: a.c\n@@\n-a\n+b\n"
+                                                         "*** End Patch\n")}}
+        for label, rec in (("apply_patch", [patch]),
+                           ("redirect", self.ran("ls > a.c", "", cid="e")),
+                           ("append", self.ran("cat sub/b.h >> a.c", "", cid="e")),
+                           ("dup", self.ran("ls >& a.c", "", cid="e")),
+                           ("program", self.ran("python3 x.py", "", cid="e")),
+                           ("sed -i", self.ran("sed -i 's/l2/zz/' a.c", "", cid="e")),
+                           ("rg --pre", self.ran("rg --pre ./x l2", "", cid="e")),
+                           ("unparsed", self.ran("ls\nls", "", cid="e"))):
+            with self.subTest(label=label):
+                rc, out = self.check(rec + self.ran(self.BASE, "l2\nl3\n"))
+                self.assertEqual(rc, 1, out)
+                self.assertTrue(any("NOT SHOWN: an earlier call (line 1 " in ln and "may have changed the scratch "
+                                    "folder" in ln for ln in self.returned(out)), out)
+
+    def test_attempt_2(self):
+        """ai-patch-2 (R143 #2): line 35's outside read returned no bytes; lines 42 and 49 (comment text the check
+        reads as paths, ai-patch-2/notes.md) are NOT SHOWN, so the check stays INVALID by its rule for the lead."""
+        pkg = os.path.join(PACKAGES, "ai-scene")
+        rc, out = run("transcript_check.py", self.ATTEMPT2, "~agent/attempts/ai-patch-2", pkg)
+        self.assertEqual(rc, 1, out)
+        got = [ln.split(": ", 2)[:2] for ln in self.returned(out)]
+        self.assertEqual(got, [["RETURNED line 35 exec_command", "NO BYTES"],
+                               ["RETURNED line 42 exec_command", "NOT SHOWN"],
+                               ["RETURNED line 49 exec_command", "NOT SHOWN"]], out)
+        self.assertIn("RETURNED line 35 exec_command: NO BYTES: the call's output (2325 bytes, exit 1, output record "
+                      "line 38) is exactly what its in-scratch part (sed -n 310,390p tests/unit_tests.c) prints from "
+                      "the package, so the outside read returned no bytes", out)
+        rc, out = run("transcript_check.py", self.ATTEMPT2, "~agent/attempts/ai-patch-2")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("RETURNED line 35 exec_command: NOT SHOWN: no PACKAGE given", out)
+
+    def test_bad_package(self):
+        p = os.path.join(self.d, "t.jsonl")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(json.dumps(self.ran("ls", "")[0]) + "\n")
+        rc, out = run("transcript_check.py", p, self.SCRATCH, os.path.join(self.d, "nope"))
+        self.assertEqual(rc, 2, out)
+        self.assertIn("is not a folder", out)
 
 
 class Prompts(unittest.TestCase):

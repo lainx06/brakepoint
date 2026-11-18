@@ -643,3 +643,14 @@ Nothing else differs from the lead's text.
 > R141 #4 runs in order, each once, pre-run record, PC idle: make lab, make sim, the three calibration matrices,
 > ai-patch-1, ai-patch-2 (its hand-back committed as produced first, with the owner's daemon note). Compare every
 > verdict with its earlier run (any difference is a finding) and stop with the results table. No push.
+
+## 18. Lead ruling R143 (2026-11-17, after R142's runs), recorded verbatim
+> R142 results accepted: no verdict moved, the descriptor guard works on QNX, ai-patch-2 logged in every row and
+> passed M5. Lead ruling R143, record verbatim in plan.md:
+> 1. l1()'s open ctl/motor descriptors: no lab change now (R142's close-on-exec and the runner's sweep already cover
+>    it); open item OI-3 for the next lab change. The report states F-3's full reach, this included.
+> 2. ai-patch-2 is valid with disclosure: its one outside read (cat ~agent/AGENTS.md) returned no bytes, shown by the
+>    transcript; list it in notes.md. From now on the transcript check reports what each outside read returned; one that
+>    returns content makes the attempt invalid. Red/green for that change before the next attempt.
+> 3, 4 accepted.
+> Next: attempt ai-patch-3 and contract-only-1, both run by the owner. Stop after item 2's change.
