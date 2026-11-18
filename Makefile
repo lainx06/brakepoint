@@ -114,6 +114,7 @@ help:
 	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
 	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
+	echo "                          ktrace-decode RUN_DIR=docs/evidence/<card>/runs/<run>   (a committed lab or matrix run)"
 	echo "                          matrix CTRL=<committed file.c> NAME=<id>   (T-04b: the controller matrix, rows M1-M5)"
 	echo "Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean"
 	echo "                          matrix-judge RUN=matrix-<NAME>-<UTC>   (checker/check.py on a matrix run, into build/matrix/)"
@@ -468,11 +469,23 @@ qemu:
 # command, and the size and SHA-256 of every input and output, with the home folder as ~. Nothing under docs/ is
 # written: the builder copies what the card commits.
 RUN ?=
+RUN_DIR ?=
 ktrace-decode: require-qnx git-guard card-check
 	@run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
-	[[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a lab run id of the current card, like RUN=lab-20261114T120000Z"; exit 1; }
-	run=$(RUNS_DIR)/$(RUN)
-	out=$(BUILD)/ktrace/$(RUN)
+	# T-04c (plan.md 2.2): RUN_DIR=docs/evidence/<card>/runs/<lab-... or matrix-...> decodes a committed run of any
+	# card (every file of its ktrace/ folder tracked); RUN= keeps its meaning (a lab run of the current card)
+	if [ -n "$(RUN_DIR)" ]; then
+	  [ "$(origin RUN)" != "command line" ] || { echo "give RUN or RUN_DIR, not both"; exit 1; }
+	  dir_re='^docs/evidence/T-[0-9]{2}[a-z]?/runs/(lab|matrix-[a-z][a-z0-9-]{0,23})-[0-9]{8}T[0-9]{6}Z$$'
+	  [[ "$(RUN_DIR)" =~ $$dir_re ]] || { echo "RUN_DIR must be docs/evidence/<card>/runs/<lab- or matrix- run id>"; exit 1; }
+	  git ls-files --error-unmatch -- "$(RUN_DIR)/ktrace.txt" > /dev/null 2>&1 || { echo "$(RUN_DIR)/ktrace.txt is not a committed file"; exit 1; }
+	  run=$(RUN_DIR)
+	else
+	  [[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a lab run id of the current card, like RUN=lab-20261114T120000Z"; exit 1; }
+	  run=$(RUNS_DIR)/$(RUN)
+	fi
+	id=$${run##*/}
+	out=$(BUILD)/ktrace/$$id
 	[ -s "$$run/ktrace.txt" ] || { echo "no $$run/ktrace.txt (not a traced lab run)"; exit 1; }
 	grep -qx 'overall=OK' "$$run/ktrace.txt" || { echo "$$run/ktrace.txt does not say overall=OK"; exit 1; }
 	grep -qx 'status=COMPLETE' "$$run/result.txt" || { echo "$$run is not a COMPLETE run"; exit 1; }
@@ -483,13 +496,14 @@ ktrace-decode: require-qnx git-guard card-check
 	rm -rf -- "$${out:?}"
 	mkdir -p "$$out"
 	{
-	  echo "run=$(RUN)"
+	  echo "run=$$id"
 	  echo "traceprinter=$$tp"
 	  echo "traceprinter_sha256=$$(sha256sum "$$tp" | cut -d' ' -f1)"
 	} > "$$out/decode.txt"
 	for r in $$rows; do
 	  kev="$$run/ktrace/$$r.kev"
 	  [ -s "$$kev" ] || { echo "missing or empty $$kev"; exit 1; }
+	  [ -z "$(RUN_DIR)" ] || git ls-files --error-unmatch -- "$$kev" > /dev/null 2>&1 || { echo "$$kev is not a committed file"; exit 1; }
 	  want=$$(sed -n "s/^row=$$r .* dump_bytes=\([0-9]*\) dump_sha256=\([0-9a-f]*\) .*/\1 \2/p" "$$run/ktrace.txt")
 	  got="$$(wc -c < "$$kev" | tr -d ' ') $$(sha256sum "$$kev" | cut -d' ' -f1)"
 	  [ "$$got" = "$$want" ] || { echo "$$kev ($$got) is not the file ktrace.txt records ($$want)"; exit 1; }

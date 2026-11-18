@@ -197,3 +197,59 @@ class KtraceDecodeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class KtraceDecodeRunDir(unittest.TestCase):
+    """T-04c (plan.md 2.2): `make ktrace-decode RUN_DIR=docs/evidence/<card>/runs/<run>` decodes a committed lab or
+    matrix run of any card: its ktrace.txt and each .kev it decodes must be tracked files; RUN keeps its meaning."""
+    setUp = KtraceDecodeTest.setUp            # the same scratch repository and fake traceprinter, not its tests
+    tearDown = KtraceDecodeTest.tearDown
+    OTHER = "docs/evidence/T-01/runs/matrix-ctl-20261114T000000Z"
+    M5 = b"\x00\x05kernel trace of M5\xfd" * 20
+
+    def other_run(self, commit=True, kev_tracked=True):
+        self.r.write(self.OTHER + "/ktrace.txt", report({"M5": (self.M5, "yes")}))
+        self.r.write(self.OTHER + "/result.txt", "status=COMPLETE\nreason=x\n")
+        os.makedirs(self.r.path(self.OTHER + "/ktrace"), exist_ok=True)
+        with open(self.r.path(self.OTHER + "/ktrace/M5.kev"), "wb") as f:
+            f.write(self.M5)
+        if commit:
+            self.r.git("add", "-f", self.OTHER + "/ktrace.txt", self.OTHER + "/result.txt")
+            if kev_tracked:
+                self.r.git("add", "-f", self.OTHER + "/ktrace/M5.kev")
+            self.r.commit("another card's matrix run")
+
+    def test_a_committed_matrix_run_of_another_card(self):
+        self.other_run()
+        rc, out = self.r.make("ktrace-decode", "RUN_DIR=" + self.OTHER)
+        self.assertEqual(rc, 0, out)
+        rec = self.r.read("build/ktrace/matrix-ctl-20261114T000000Z/decode.txt")
+        self.assertIn("run=matrix-ctl-20261114T000000Z\n", rec)
+        self.assertIn("kev=%s/ktrace/M5.kev kev_bytes=%d kev_sha256=%s\n" % (self.OTHER, len(self.M5), sha(self.M5)),
+                      rec)
+        self.assertEqual(self.r.git("status", "--porcelain"), "")
+
+    def test_red_an_uncommitted_run_or_trace_is_refused(self):
+        self.other_run(commit=False)
+        rc, out = self.r.make("ktrace-decode", "RUN_DIR=" + self.OTHER)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("%s/ktrace.txt is not a committed file" % self.OTHER, out)
+
+    def test_red_an_untracked_trace_file_is_refused(self):
+        self.other_run(kev_tracked=False)
+        rc, out = self.r.make("ktrace-decode", "RUN_DIR=" + self.OTHER)
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("%s/ktrace/M5.kev is not a committed file" % self.OTHER, out)
+
+    def test_red_bad_arguments(self):
+        self.other_run()
+        for args, needle in ((("RUN_DIR=" + self.OTHER, "RUN=" + RUN), "give RUN or RUN_DIR, not both"),
+                             (("RUN_DIR=build/" + self.OTHER,), "RUN_DIR must be docs/evidence/<card>/runs/"),
+                             (("RUN_DIR=docs/evidence/T-01/runs/../runs/matrix-ctl-20261114T000000Z",),
+                              "RUN_DIR must be docs/evidence/<card>/runs/"),
+                             (("RUN_DIR=docs/evidence/T-01/runs/sim-20261114T000000Z",),
+                              "RUN_DIR must be docs/evidence/<card>/runs/")):
+            with self.subTest(args=args):
+                rc, out = self.r.make("ktrace-decode", *args)
+                self.assertNotEqual(rc, 0, out)
+                self.assertIn(needle, out)

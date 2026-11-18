@@ -1,0 +1,32 @@
+command: . ~/qnx800/qnxsdp-env.sh; docs/evidence/T-04c/qnx-path-check.sh 6a4ab59 (run 2: runner.c and boundary_probe.c)
+script sha256 6f2bc314a4fdcbd155922c3223ef03c69c8fa2af7de8f45f76254c244159f789
+compiler: ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc; ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+flags: -std=gnu11 -O2 -Wall -Wextra -Werror (the Makefile's QCCFLAGS without -g and qcc's -Vgcc_ntox86_64); old 835ae8debaeaa7b4faa8b3c28268e756ef433932; new 6a4ab59f33aad61dac39534c4803f1ac24514cf9
+old: runner.i 157557 bytes sha256 800d041e84eeb3d43f58c2d0058dcee68a2a2d1bf8a6f7e14ab351882b314350; runner stripped object 36824 bytes sha256 8dfcf3965a39f35a606cd529e6251814f9ecef277e17a58f8424e44a45b677e7
+old: boundary_probe.i 89420 bytes sha256 f973ee2a79d90f6b9316598b7031f41b4e428b731680670fa0bf038c4bdb886b; boundary_probe stripped object 8272 bytes sha256 05b2a6bd2a0a813e14468b601d4b8cfdbff1cd2a5d2ca490199bb2fed90d16b5
+old: lab_fd.h sha256 6796a1061b71622b9e907a5f5c96b1622ca15df6d80e741308646dbad980202b; runner.c sha256 ac1f2bf960818a37ce95524e0149f2aa6758773514f69653818887b6189a7b53; runner.i 157557 bytes sha256 800d041e84eeb3d43f58c2d0058dcee68a2a2d1bf8a6f7e14ab351882b314350; stripped object 36824 bytes sha256 8dfcf3965a39f35a606cd529e6251814f9ecef277e17a58f8424e44a45b677e7
+CHECK PASS runner.c builds for QNX at old
+new: runner.i 157557 bytes sha256 800d041e84eeb3d43f58c2d0058dcee68a2a2d1bf8a6f7e14ab351882b314350; runner stripped object 36824 bytes sha256 8dfcf3965a39f35a606cd529e6251814f9ecef277e17a58f8424e44a45b677e7
+new: boundary_probe.i 89420 bytes sha256 f973ee2a79d90f6b9316598b7031f41b4e428b731680670fa0bf038c4bdb886b; boundary_probe stripped object 8272 bytes sha256 05b2a6bd2a0a813e14468b601d4b8cfdbff1cd2a5d2ca490199bb2fed90d16b5
+new: lab_fd.h sha256 523da2ba9731268f2a20a7dc47e73e7c5a3c07e7593383a322d37778a2c6084b; runner.c sha256 ac1f2bf960818a37ce95524e0149f2aa6758773514f69653818887b6189a7b53; runner.i 157557 bytes sha256 800d041e84eeb3d43f58c2d0058dcee68a2a2d1bf8a6f7e14ab351882b314350; stripped object 36824 bytes sha256 8dfcf3965a39f35a606cd529e6251814f9ecef277e17a58f8424e44a45b677e7
+CHECK PASS runner.c builds for QNX at new
+seeded: runner.i 157557 bytes sha256 9ce23d2351870a6bb0edb14a22a9c55164ec6803130f5ff761b59c7bb7dbb6aa; runner stripped object 36824 bytes sha256 0e2c43bdcee4237121ccdc3b02473fcb93aa3bce2cb9550f9d99b9cec7064281
+seeded: boundary_probe.i 89420 bytes sha256 f973ee2a79d90f6b9316598b7031f41b4e428b731680670fa0bf038c4bdb886b; boundary_probe stripped object 8272 bytes sha256 05b2a6bd2a0a813e14468b601d4b8cfdbff1cd2a5d2ca490199bb2fed90d16b5
+seeded: lab_fd.h sha256 fa8bc43705ef3c582570d0da87bde5012516244a8891614a16e9ecbded247a6f; runner.c sha256 ac1f2bf960818a37ce95524e0149f2aa6758773514f69653818887b6189a7b53; runner.i 157557 bytes sha256 9ce23d2351870a6bb0edb14a22a9c55164ec6803130f5ff761b59c7bb7dbb6aa; stripped object 36824 bytes sha256 0e2c43bdcee4237121ccdc3b02473fcb93aa3bce2cb9550f9d99b9cec7064281
+CHECK PASS runner.c builds for QNX at old with the seeded QNX-branch change
+seededprobe: runner.i 157557 bytes sha256 800d041e84eeb3d43f58c2d0058dcee68a2a2d1bf8a6f7e14ab351882b314350; runner stripped object 36824 bytes sha256 8dfcf3965a39f35a606cd529e6251814f9ecef277e17a58f8424e44a45b677e7
+seededprobe: boundary_probe.i 89424 bytes sha256 2138c6996c6e30e314b56bc676a97ee4b5b334e793cca3cb8b0b092972ece6fc; boundary_probe stripped object 7976 bytes sha256 e497fa085a6fd796c7fc8326664c056e64e8071345a772e75dfccbbfb21108c9
+seededprobe: lab_fd.h sha256 6796a1061b71622b9e907a5f5c96b1622ca15df6d80e741308646dbad980202b; runner.c sha256 ac1f2bf960818a37ce95524e0149f2aa6758773514f69653818887b6189a7b53; runner.i 157557 bytes sha256 800d041e84eeb3d43f58c2d0058dcee68a2a2d1bf8a6f7e14ab351882b314350; stripped object 36824 bytes sha256 8dfcf3965a39f35a606cd529e6251814f9ecef277e17a58f8424e44a45b677e7
+CHECK PASS the probe builds for QNX at old with its seeded QNX-branch change
+CHECK PASS lab_fd.h itself differs between old and new (the Linux branch changed)
+CHECK PASS the preprocessed QNX translation unit is byte-identical at old and new
+CHECK PASS the QNX object, debug sections stripped, is byte-identical at old and new
+CHECK PASS the preprocessed comparison sees the seeded QNX-branch change
+CHECK PASS the object comparison sees the seeded QNX-branch change
+CHECK PASS boundary_probe.c itself differs between old and new (its host branch changed)
+CHECK PASS the probe's preprocessed QNX translation unit is byte-identical at old and new
+CHECK PASS the probe's QNX object, debug sections stripped, is byte-identical at old and new
+CHECK PASS the probe's preprocessed comparison sees its seeded QNX-branch change
+CHECK PASS the probe's object comparison sees its seeded QNX-branch change
+qnx-path-check: every CHECK passed
+exit=0

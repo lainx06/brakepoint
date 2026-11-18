@@ -1,0 +1,90 @@
+{
+  "checker_sha256": {
+    "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+    "checker/evidence_in.py": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae",
+    "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+    "checker/rules.py": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259",
+    "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+  },
+  "evidence": {
+    "manifest_sha256": "882a133728e75982e8634287b2287c6baa3c7582ee829a6542fc4dcbaadb2415",
+    "run_gate": [],
+    "serial_log_sha256": "0796bd9d6fb0c94ce187bc4103b04724d083e0297af63e4983175bab4fec0267"
+  },
+  "format": 1,
+  "not_judged": [
+    "simd.C1",
+    "simd.C2",
+    "simd.C3",
+    "simd.C4",
+    "simd.C5",
+    "simd.C7-replay",
+    "simd.C8",
+    "simd.L1",
+    "simd.L2",
+    "simd.L3"
+  ],
+  "rows": [
+    {
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C6",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f1.scn"
+    },
+    {
+      "controller": "logblock",
+      "controller_sha256": "badd6d45e7058094f90f0998a2dfbc74146fa0230591613bcd9d8c73e582516f",
+      "fault": "none",
+      "row": "C7",
+      "rules": {
+        "K1": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K2": {
+          "applies": true,
+          "verdict": "FAIL"
+        },
+        "K3": {
+          "applies": false,
+          "verdict": null
+        },
+        "K4": {
+          "applies": true,
+          "verdict": "PASS"
+        },
+        "K5": {
+          "applies": false,
+          "verdict": null
+        }
+      },
+      "scenario": "f5.scn"
+    }
+  ],
+  "run": "lab-20261114T043339Z",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6",
+  "timing": "in emulation, under these assumptions"
+}

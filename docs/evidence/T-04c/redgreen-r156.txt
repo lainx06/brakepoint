@@ -1,0 +1,16 @@
+command: python3 -I -B docs/evidence/T-04c/redgreen_r156.py 6a4ab59 (every GIT_* variable removed)
+script sha256 91b3f11b8a62715173797620223dc2bcd1d67b98443cd4cf40700ed5e6f4d8d5
+red/green R156: old dac28f42c4ca66beab24bb98112224a8344bcd0a, new 6a4ab59f33aad61dac39534c4803f1ac24514cf9
+copied into old: tests/host/test_t04c_r156.py (2864 bytes, from 6a4ab59f33aa)
+copied into old: tests/host/probe_fd_limit_host.c (2618 bytes, from 6a4ab59f33aa)
+CHECK PASS the same 2 tests on both sides
+ProbeHighDescriptor.test_red_a_descriptor_above_the_soft_limit_is_reported                 old fail  new pass
+CHECK PASS test_red_a_descriptor_above_the_soft_limit_is_reported: red on old for its own reason (R156)
+CHECK PASS test_red_a_descriptor_above_the_soft_limit_is_reported: passes on new
+ProbeHighDescriptor.test_red_a_scan_that_cannot_list_is_a_failed_scan                      old fail  new pass
+CHECK PASS test_red_a_scan_that_cannot_list_is_a_failed_scan: red on old for its own reason (R156)
+CHECK PASS test_red_a_scan_that_cannot_list_is_a_failed_scan: passes on new
+CHECK PASS test_t03b_r103.py (changed with its stated reason) passes on new: 14 tests
+CHECK PASS test_t04b_r141.py (changed with its stated reason) passes on new: 18 tests
+red/green R156: every CHECK passed
+exit=0
