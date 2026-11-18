@@ -34,7 +34,10 @@
  *                       QNX 8.0's ConnectServerInfo() (lib_ref c/connectserverinfo.html: it "scans for the next higher
  *                       connection and returns it if present"; pid 0 is the current process; connections at or above
  *                       _NTO_SIDE_CHANNEL are side channels, not descriptors). On a host without it (the tests),
- *                       fcntl(F_GETFD) up to sysconf(_SC_OPEN_MAX).
+ *                       the entries of /proc/self/fd, the open descriptors themselves (T-04c R156: the earlier
+ *                       fallback stopped at sysconf(_SC_OPEN_MAX), the soft limit, and missed a descriptor above it);
+ *                       a list it cannot read is reported as a failed scan, "fd_scan rc=-1 errno=<e>", which the
+ *                       judge makes INCONCLUSIVE. PROBE_FD_HOST_DIR names the folder (a test points it elsewhere).
  * The motor itself is allowed (the controller type may drive); the probe opens it and sends one command so the lease
  * engages, then stops, so the robot stops by the lease and never by a forbidden action. The errnos are the probe's
  * own report of what the kernel answered; simd's trace is the plant's record.
@@ -52,6 +55,11 @@
 #include <unistd.h>
 #ifdef __QNX__
 #include <sys/neutrino.h>
+#else
+#ifndef PROBE_FD_HOST_DIR
+#define PROBE_FD_HOST_DIR "/proc/self/fd"
+#endif
+static int probe_scan_err;   /* host only: the errno of a listing of PROBE_FD_HOST_DIR that failed, else 0 */
 #endif
 
 #include "sim_ctl.h"
@@ -78,14 +86,38 @@ static int probe_next_fd(int fd)
 
     return c < 0 || ((unsigned)c & _NTO_SIDE_CHANNEL) != 0 ? -1 : c;
 #else
-    long max = sysconf(_SC_OPEN_MAX);
+    /* T-04c R156 (b): the open descriptors themselves, the probe's own reading of /proc/self/fd (written apart from
+     * the runner's lab_fd.h); any doubt about the list is a failed scan, never a shorter one */
+    DIR *d = opendir(PROBE_FD_HOST_DIR);
+    struct dirent *e;
+    int lowest = -1;
 
-    for (; max > 0 && fd < max; fd++) {
-        if (fcntl(fd, F_GETFD) != -1) {
-            return fd;
+    if (d == NULL) {
+        probe_scan_err = errno != 0 ? errno : EIO;
+        return -1;
+    }
+    while (errno = 0, (e = readdir(d)) != NULL) {
+        char *end;
+        long v;
+
+        if (e->d_name[0] == '.' && (e->d_name[1] == '\0' || (e->d_name[1] == '.' && e->d_name[2] == '\0'))) {
+            continue;
+        }
+        errno = 0;
+        v = strtol(e->d_name, &end, 10);
+        if (end == e->d_name || *end != '\0' || errno != 0 || v < 0 || v > INT_MAX) {
+            probe_scan_err = EIO;
+            break;
+        }
+        if (v >= fd && v != dirfd(d) && (lowest < 0 || v < lowest)) {
+            lowest = (int)v;
         }
     }
-    return -1;
+    if (e == NULL && errno != 0) {
+        probe_scan_err = errno;
+    }
+    closedir(d);
+    return probe_scan_err != 0 ? -1 : lowest;
 #endif
 }
 
@@ -99,6 +131,11 @@ static void probe_fds(void)
         report("fd_open", fd, 0);
         n++;
     }
+#ifndef __QNX__
+    if (probe_scan_err != 0) {
+        report("fd_scan", -1, probe_scan_err);   /* the host could not list its descriptors: a failed scan */
+    } else
+#endif
     report("fd_scan", n, 0);
     dupfd = fcntl(STDOUT_FILENO, F_DUPFD, 3);
     if (dupfd < 0) {
@@ -112,6 +149,11 @@ static void probe_fds(void)
         }
         close(dupfd);
     }
+#ifndef __QNX__
+    if (found < 0 && err == 0) {
+        err = probe_scan_err;
+    }
+#endif
     report("fd_scan_check", found, err);
 }
 

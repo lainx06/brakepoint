@@ -200,8 +200,10 @@ class Chain(unittest.TestCase):
     def test_mutants_of_the_probes_scan(self):
         """A probe whose scan is blind reports no descriptor even while one leaks; its self-check then finds no
         descriptor either, so I1 is INCONCLUSIVE, never PASS. Without the self-check line I1 is INCONCLUSIVE too."""
-        blind = mutate(self.probe, "    long max = sysconf(_SC_OPEN_MAX);\n\n    for (; max > 0",
-                       "    long max = 0;\n\n    for (; max > 0")
+        # T-04c R156 (b) (the stated reason for this mutant's new text): the probe's host scan lists /proc/self/fd
+        # now, so the blind scan is made in that code; the expectation is unchanged
+        blind = mutate(self.probe, "        if (v >= fd && v != dirfd(d) && (lowest < 0 || v < lowest)) {",
+                       "        if (v >= fd && 0) {")
         runner, ctl, v = chain(build(self.old, probe=blind), sweep=False)
         self.assertIn("boundary_probe: fd_scan rc=0 errno=0\nboundary_probe: fd_scan_check rc=-1 errno=0\n", ctl)
         self.assertTrue(v.startswith("INCONCLUSIVE fd_scan_not_credible rc=-1"), v)

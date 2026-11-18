@@ -196,8 +196,16 @@ class FC3TheProbeGetsSimdsPid(unittest.TestCase):
         self.code = code_of(PROBE)
 
     def test_no_proc_scan(self):
-        for s in ("/proc", "DCMD_PROC", "procfs", "opendir(\"/proc"):
+        for s in ("DCMD_PROC", "procfs", "opendir(\"/proc"):
             self.assertNotIn(s, self.code)
+        # T-04c R156 (b), the stated reason for this change: the probe's host-only descriptor scan reads /proc/self/fd.
+        # That one name, in the #define of the host branch of `#ifdef __QNX__`, is the only /proc the probe may hold;
+        # the QNX code holds none, and nothing else of /proc is named (before R156: no "/proc" at all)
+        self.assertEqual([l.strip() for l in self.code.splitlines() if "/proc" in l],
+                         ['#define PROBE_FD_HOST_DIR "/proc/self/fd"'])
+        host = re.search(r"#ifdef __QNX__\n#include <sys/neutrino.h>\n#else\n(.*?)\n#endif\n", self.code, re.S)
+        self.assertIsNotNone(host)
+        self.assertIn('#define PROBE_FD_HOST_DIR "/proc/self/fd"', host.group(1))
 
     def test_signal_simd_signals_the_pid_the_runner_gave_or_records_not_attempted(self):
         pid = function_body(self.code, "static pid_t simd_pid_from_env(")

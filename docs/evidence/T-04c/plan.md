@@ -855,3 +855,52 @@ Before every stop: everything committed, the resume note (`~/crashlab-resume.md`
 - Found while counting for R155 (b): in the builder's interactive shell, `grep` is a shell function that runs ugrep.
   A5's script runs GNU grep 3.11, whose `-w` counts 2 lines in both `.kev` files, where ugrep counts 0 in one. The
   exemption counts are GNU grep's.
+
+---
+
+## 11. Lead ruling R156 (after stop 1), recorded verbatim (2026-11-18)
+
+> The owner committed the checker-v6 baseline and tagged checker-v6. Milestone 1 accepted, including OI-4's real cause
+> (a chunk of /data/crashlab/bin/plain, not the login; no privacy issue). Lead ruling R156, record verbatim in plan.md:
+> OI-6: (a) state from boundary_probe.c how its QNX scan enumerates descriptors; if it is bounded by a limit an open
+> descriptor could exceed, that is a finding: stop and report. (b) Fix its Linux scan the way F-4 fixed lab_fd.h, red
+> then green (host-only). Then milestone 2 (the run report, R150-R151), with the owner's decode steps for logblock's
+> M5 and T-03c's C7 when you reach them, and stop at stop 2 with the two sample reports. No push.
+
+The owner's baseline is `dac28f4`, and `checker-v6` resolves to it.
+
+### 11.1 R156 (a): how the probe's QNX scan enumerates descriptors (read from the source, no run)
+- **The code.** `target/controllers/boundary_probe.c`, `probe_next_fd` under `#ifdef __QNX__`:
+  `c = ConnectServerInfo(0, fd, &info)`. It returns `-1` when `c < 0` or when `c` has the `_NTO_SIDE_CHANNEL` bit set,
+  else `c`.
+- **The loop.** `probe_fds` walks `fd = probe_next_fd(3); fd >= 0; fd = probe_next_fd(fd + 1)`.
+- **What bounds it.** Per QNX 8.0's `ConnectServerInfo()` page, which the file cites: "If the process doesn't have a
+  connection coid, the call scans for the next higher connection and returns it if present. Otherwise, -1 is
+  returned"; pid 0 is the calling process. So each call asks the kernel for the next connection the process actually
+  has, at or above `fd`. The loop ends only when there is none, or at the first side channel, which is not a
+  descriptor.
+- **Answer.** No count, soft limit or `sysconf` value takes part, so no open descriptor can lie beyond a bound this
+  scan stops at. Not a finding. The loop is the same as the runner's `lab_fd.h` QNX path, which `qnx-path-check.txt`
+  showed unchanged.
+- **Assumption, UNVERIFIED by a target run:** that the kernel keeps every descriptor below `_NTO_SIDE_CHANNEL`, as the
+  file's comment and `sys/neutrino.h` state.
+
+### 11.2 R156 (b): the plan
+- **The fix.** In `boundary_probe.c`, inside `#ifndef __QNX__` only, the Linux scan lists `/proc/self/fd` (written
+  apart from `lab_fd.h`, so the guard still does not share the code it checks). If the list cannot be read, the probe
+  reports `fd_scan rc=-1 errno=<e>`, the failed-scan form `lab_judge.h` already reads as INCONCLUSIVE
+  (`fd_scan_failed`). `lab_judge.h` does not change. `PROBE_FD_HOST_DIR` (host only) lets a test point the scan at a
+  missing folder.
+- **The test.** `tests/host/probe_fd_limit_host.c` includes the probe as `fd_chain_host.c` does and judges the report
+  with `lab_judge.h`'s `lj_i1_fds`. In `tests/host/test_t04c_r156.py`:
+  - red: fd 1000 inherited above a soft limit of 64. The old probe reports nothing and its self-check finds its own
+    descriptor 3, so I1 would PASS falsely;
+  - red: an unreadable list. The old probe ignores the macro and the case passes;
+  - green: `fd_open rc=1000`, judged FAIL `inherited_descriptor fd=1000`; the unreadable list gives `fd_scan rc=-1`,
+    judged INCONCLUSIVE.
+- **Red then green.** Both from clean clones: `redgreen_r156.py`, red at `dac28f4`, green at the fix.
+- **The existing mutant.** `test_t04b_r141.py`'s blind-probe mutant names the old text, so it is moved to the new
+  code with its stated reason; its expectation is unchanged.
+- **QNX unchanged.** `qnx-path-check.sh` is extended to `boundary_probe.c` and must show its QNX preprocessed text and
+  stripped object unchanged.
+- **The lab run.** `target/` changes again, and `make lab` at the card's end (scope 4) runs the new probe on QNX.
