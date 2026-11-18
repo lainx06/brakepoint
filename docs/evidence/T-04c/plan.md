@@ -771,3 +771,81 @@ Before every stop: everything committed, the resume note (`~/crashlab-resume.md`
   literals; template literals and `${`), and of the account keys' JSON types (types only, never a value).
 - `grep -n` for every line number cited in 1.1.
 - Free disk: `df -h --output=avail .` -> 927G; memory: `free -g` -> 19 total, 16 free.
+
+---
+
+## 10. The lead's rulings on this plan (R154, R155), recorded verbatim (2026-11-18)
+
+> Plan OK'd. Lead rulings R154-R155, record verbatim in plan.md:
+> Q1 fix the four tools in place (their committed outputs unchanged; old versions in git at 835ae8d). Q2 S1-S6 all
+> accepted. Q3 as listed. Q4 yes: the owner decodes T-03c's C7 trace too. Q5-Q8 as recommended. Q9 open item.
+> R154: the transcript check lists every call that requests sandbox escalation (sandbox_permissions require_escalated)
+> and hands it to the lead (like NOT SHOWN); R148's re-check confirms no call in the four transcripts made one (the
+> declaration aside). Red then green.
+> R155: (a) find, read-only, why the login name appears in the two matrix-plain M5.kev files (likely an absolute build
+> path in debug info); record it as OI-4, fixed at the next lab change (for example -ffile-prefix-map). (b) a5 gets an
+> exact exemption list: file, line count and reason, for those two committed .kev files and the three notes.md files
+> that quote its patterns; never a blanket skip; red then green. (c) the SDP item runs outside the sandbox at the close
+> (owner).
+> Go: milestone 1 as planned, and stop with the red/green record, the R148 re-checks and owner-baseline.md rehearsed.
+> No push.
+
+### 10.1 How each is built (milestone 1)
+- **Q1-Q9.** As section 7 recommends:
+  - the four tools are fixed in place in `docs/evidence/T-04b/tools/`, and none of their committed outputs changes;
+  - S1-S6 are in milestone 1;
+  - Q9 goes into `docs/evidence/T-04c/open-items.md` as OI-5.
+- **R154, the transcript check.**
+  - **Which calls are listed:** every agent call whose arguments ask for sandbox escalation gets one `ESCALATION`
+    line (the call's line number, the key and its value, the command). That is an `exec_command` object in an `exec`
+    input with `sandbox_permissions: "require_escalated"`, or a `function_call` whose JSON arguments hold
+    `sandbox_permissions` = `"require_escalated"` or `with_escalated_permissions` = `true`.
+  - **The verdict:** INVALID ("the lead reads the flagged calls", exit 1), ranked as NOT SHOWN.
+  - **Values:** `"use_default"` (and `with_escalated_permissions: false`) lists nothing. Any other value, or one the
+    check cannot read, is UNREADABLE (fail closed).
+  - **What is not judged:** the framework's tool declaration (the developer record, which names `require_escalated`
+    as an option), as with every framework record.
+  - **Tests:** red on `835ae8d` (the old check prints VALID for such a call), then green.
+  - **R148:** the re-check prints each transcript's ESCALATION count; expected 0 in all four.
+- **R155 (a), OI-4.**
+  - **What was found** (read-only, `python3 -I` over the two files' bytes; the login is written `<login>` here):
+    - the two `M5.kev` files of `matrix-plain-*` each hold the login name as a whole word on 2 lines;
+    - it is not a host path and not debug info. It is the last four letters of the controller's own target path,
+      `/data/crashlab/bin/plain`, which the kernel trace carries as a string event split into chunks (`/dat`,
+      `a/crashl`, `ab/bin/p`, `<login>` followed by NUL bytes);
+    - the chunk boundary leaves `<login>` with a trace header byte before it and NUL after it, so a whole-word byte
+      search matches it;
+    - each file holds the chunked path twice (`grep -a -c` of `ab/bin/p` -> 2), once per hit;
+    - the reference controller's trace of the same run set has 0 hits.
+  - **The ruling's guess:** "likely an absolute build path in debug info" is therefore not the cause, and
+    `-ffile-prefix-map` would not change these bytes (the matrix build line already has
+    `-ffile-prefix-map=<repo>=.`).
+  - **The record:** OI-4 is recorded with this cause in `docs/evidence/T-04c/open-items.md`, with the fix left to the
+    lead at the next lab change. A controller name whose last four letters are not the owner's login would avoid it,
+    and so would the exemption of (b), which stays exact. T-04b's own `open-items.md` is not edited (committed
+    evidence).
+- **R155 (b), the exemption list.**
+  - **The file:** `host/a5-exemptions.txt`, one line per exemption: `<item> <kind> <count> <path> <reason>`. Item and
+    kind name exactly one of A5's searches: `4 abs_path` (the absolute-path pattern), `4 home`, `4 login`, `4 email`,
+    `4b home`, `4b login`.
+  - **The five lines planned:**
+    - the three `notes.md` files of `ai-patch-2`, `ai-patch-3` and `contract-only-1`, each `4 abs_path 1`: their scan
+      record quotes A5's patterns;
+    - the two `M5.kev` files, each `4b login 2` (OI-4).
+  - **The rule:** for a listed file, that search's matching line count must equal the listed count exactly. More or
+    fewer fails the item, and prints the file, the expected and the found count. Every other search still applies
+    to that file. Every unlisted file is searched as before.
+  - **What fails item 4 outright:** a listed file that is not tracked, a malformed or repeated line, an unknown item
+    or kind, a count that is not a positive number, or an empty reason. There is no wildcard and no folder entry.
+  - **Counting:** each count comes from `grep -c` over the whole file, never from output cut by `head`.
+  - **Its own output:** A5 prints `path:line` for each hit, never the matching line's text for an exempt file, so a
+    committed A5 record cannot itself carry the quoted pattern (memory note on A5 self-quoting).
+  - **Tests** in `tests/host/test_a5_check.py`'s scratch repository: an exact count passes; one more hit, or one
+    fewer, fails; a malformed line fails; an untracked listed file fails; another search in an exempt file still
+    fails. All red on `835ae8d` (the old A5 has no list), then green.
+- **R155 (c).** The SDP item stays as it is. The owner runs A5 outside the sandbox at the close (section 4), and the
+  report says so.
+
+### 10.2 Notes
+- The A5 FAIL found at the plan commit (`cf8290d`, `build/console/t04c-a5-cf8290d.txt`, not committed) is what R155
+  (b) and (c) answer.
