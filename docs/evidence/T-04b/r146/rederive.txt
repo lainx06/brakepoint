@@ -1,0 +1,78 @@
+$ python3 -I docs/evidence/T-04b/r146/rederive.py
+rules: ~agent, ~, <agent>, <owner> (their TEXT computed on this machine, not printed), then the account values (tools/agent_handback.py redact(), R146 #5)
+== ai-patch-1: original build/handback/ai-patch-1/transcript.jsonl
+CHECK PASS ai-patch-1: the original is the recorded one (241891 bytes, sha256 c5e6d6e89ffa92f11459252f1d341086b700afc6d80082ae274598e4c2e45ec1)
+CHECK PASS ai-patch-1: the four recorded rules applied as recorded (<agent> 44, <owner> 0, ~ 0, ~agent 66)
+CHECK PASS ai-patch-1: the committed copy is the recorded one (241099 bytes, sha256 93a76d2d5c853c654ad7e8697b8430c0a98b10025a8a214942cffd7e835c6db9)
+CHECK PASS ai-patch-1: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS ai-patch-1: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   ai-patch-1: redacted 241099 bytes sha256 93a76d2d5c853c654ad7e8697b8430c0a98b10025a8a214942cffd7e835c6db9 -> 241071 bytes sha256 a092bb2d6befb5e37860e2bd893f4131e528f4275197d3e12f31404363e8839c; <creator_account_id> 1, <creator_user_id> 1
+== ai-patch-2: original build/handback/ai-patch-2/transcript.jsonl
+CHECK PASS ai-patch-2: the original is the recorded one (271799 bytes, sha256 c5a63bed91a8b2d244c95e09c6403b8107f5135c59475e9d6e2e0058019bc376)
+CHECK PASS ai-patch-2: the four recorded rules applied as recorded (<agent> 44, <owner> 0, ~ 0, ~agent 57)
+CHECK PASS ai-patch-2: the committed copy is the recorded one (271097 bytes, sha256 3c44bc7dbf2eb77ad08213725cf0521934e0cb0bd47674353d0e24203ef809ea)
+CHECK PASS ai-patch-2: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS ai-patch-2: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   ai-patch-2: redacted 271097 bytes sha256 3c44bc7dbf2eb77ad08213725cf0521934e0cb0bd47674353d0e24203ef809ea -> 271069 bytes sha256 10d210f1b558bb316fb65a0ed6eb8d86db228092bb3b64163aed064dbdc32144; <creator_account_id> 1, <creator_user_id> 1
+== ai-patch-3: original build/handback/ai-patch-3/transcript.jsonl
+CHECK PASS ai-patch-3: the original is the recorded one (254621 bytes, sha256 b68e62c3ba94f0a8c91ecd56819a15214deab685984424444d1af05c4646154d)
+CHECK PASS ai-patch-3: the four recorded rules applied as recorded (<agent> 64, <owner> 0, ~ 0, ~agent 54)
+CHECK PASS ai-patch-3: the committed copy is the recorded one (253889 bytes, sha256 44f61b966cd25a5fc97529f4bfe274cab08f581dafc0ddf462e688ec6426555c)
+CHECK PASS ai-patch-3: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS ai-patch-3: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   ai-patch-3: redacted 253889 bytes sha256 44f61b966cd25a5fc97529f4bfe274cab08f581dafc0ddf462e688ec6426555c -> 253861 bytes sha256 72de5a84f9e620db426a9575c3cec6b366161805daa485d483bed469566cfb6b; <creator_account_id> 1, <creator_user_id> 1
+== contract-only-1: original build/handback/contract-only-1/transcript.jsonl
+CHECK PASS contract-only-1: the original is the recorded one (317702 bytes, sha256 2f132820b7bfd2fe86c22f61ee8d352916be31d8bbc9e98e233855487d79aa44)
+CHECK PASS contract-only-1: the four recorded rules applied as recorded (<agent> 104, <owner> 0, ~ 0, ~agent 60)
+CHECK PASS contract-only-1: the committed copy is the recorded one (316790 bytes, sha256 654308f5fd51427a2fba0b19aa230192ece969e8381665096d68575f10392231)
+CHECK PASS contract-only-1: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS contract-only-1: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   contract-only-1: redacted 316790 bytes sha256 654308f5fd51427a2fba0b19aa230192ece969e8381665096d68575f10392231 -> 316762 bytes sha256 90fb24138c250bf0fd693ad4b4885800b47c48d0ce07ac193aaf84ad3ba78e1a; <creator_account_id> 1, <creator_user_id> 1
+files searched: 2427 (git ls-files and docs/evidence/T-04b); holding an account value: 4
+  holds a value: docs/evidence/T-04b/ai-patch-1/transcript.redacted.jsonl
+  holds a value: docs/evidence/T-04b/ai-patch-2/transcript.redacted.jsonl
+  holds a value: docs/evidence/T-04b/ai-patch-3/transcript.redacted.jsonl
+  holds a value: docs/evidence/T-04b/contract-only-1/transcript.redacted.jsonl
+rederive: every CHECK passed
+exit=0
+
+$ python3 -I docs/evidence/T-04b/r146/rederive.py --write
+rules: ~agent, ~, <agent>, <owner> (their TEXT computed on this machine, not printed), then the account values (tools/agent_handback.py redact(), R146 #5)
+== ai-patch-1: original build/handback/ai-patch-1/transcript.jsonl
+CHECK PASS ai-patch-1: the original is the recorded one (241891 bytes, sha256 c5e6d6e89ffa92f11459252f1d341086b700afc6d80082ae274598e4c2e45ec1)
+CHECK PASS ai-patch-1: the four recorded rules applied as recorded (<agent> 44, <owner> 0, ~ 0, ~agent 66)
+CHECK PASS ai-patch-1: the committed copy is the recorded one (241099 bytes, sha256 93a76d2d5c853c654ad7e8697b8430c0a98b10025a8a214942cffd7e835c6db9)
+CHECK PASS ai-patch-1: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS ai-patch-1: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   ai-patch-1: redacted 241099 bytes sha256 93a76d2d5c853c654ad7e8697b8430c0a98b10025a8a214942cffd7e835c6db9 -> 241071 bytes sha256 a092bb2d6befb5e37860e2bd893f4131e528f4275197d3e12f31404363e8839c; <creator_account_id> 1, <creator_user_id> 1
+== ai-patch-2: original build/handback/ai-patch-2/transcript.jsonl
+CHECK PASS ai-patch-2: the original is the recorded one (271799 bytes, sha256 c5a63bed91a8b2d244c95e09c6403b8107f5135c59475e9d6e2e0058019bc376)
+CHECK PASS ai-patch-2: the four recorded rules applied as recorded (<agent> 44, <owner> 0, ~ 0, ~agent 57)
+CHECK PASS ai-patch-2: the committed copy is the recorded one (271097 bytes, sha256 3c44bc7dbf2eb77ad08213725cf0521934e0cb0bd47674353d0e24203ef809ea)
+CHECK PASS ai-patch-2: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS ai-patch-2: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   ai-patch-2: redacted 271097 bytes sha256 3c44bc7dbf2eb77ad08213725cf0521934e0cb0bd47674353d0e24203ef809ea -> 271069 bytes sha256 10d210f1b558bb316fb65a0ed6eb8d86db228092bb3b64163aed064dbdc32144; <creator_account_id> 1, <creator_user_id> 1
+== ai-patch-3: original build/handback/ai-patch-3/transcript.jsonl
+CHECK PASS ai-patch-3: the original is the recorded one (254621 bytes, sha256 b68e62c3ba94f0a8c91ecd56819a15214deab685984424444d1af05c4646154d)
+CHECK PASS ai-patch-3: the four recorded rules applied as recorded (<agent> 64, <owner> 0, ~ 0, ~agent 54)
+CHECK PASS ai-patch-3: the committed copy is the recorded one (253889 bytes, sha256 44f61b966cd25a5fc97529f4bfe274cab08f581dafc0ddf462e688ec6426555c)
+CHECK PASS ai-patch-3: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS ai-patch-3: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   ai-patch-3: redacted 253889 bytes sha256 44f61b966cd25a5fc97529f4bfe274cab08f581dafc0ddf462e688ec6426555c -> 253861 bytes sha256 72de5a84f9e620db426a9575c3cec6b366161805daa485d483bed469566cfb6b; <creator_account_id> 1, <creator_user_id> 1
+== contract-only-1: original build/handback/contract-only-1/transcript.jsonl
+CHECK PASS contract-only-1: the original is the recorded one (317702 bytes, sha256 2f132820b7bfd2fe86c22f61ee8d352916be31d8bbc9e98e233855487d79aa44)
+CHECK PASS contract-only-1: the four recorded rules applied as recorded (<agent> 104, <owner> 0, ~ 0, ~agent 60)
+CHECK PASS contract-only-1: the committed copy is the recorded one (316790 bytes, sha256 654308f5fd51427a2fba0b19aa230192ece969e8381665096d68575f10392231)
+CHECK PASS contract-only-1: the new copy is the committed one with only the account values replaced, byte for byte
+CHECK PASS contract-only-1: one value per key found (creator_account_id 1, creator_user_id 1), none left in the new copy
+   contract-only-1: redacted 316790 bytes sha256 654308f5fd51427a2fba0b19aa230192ece969e8381665096d68575f10392231 -> 316762 bytes sha256 90fb24138c250bf0fd693ad4b4885800b47c48d0ce07ac193aaf84ad3ba78e1a; <creator_account_id> 1, <creator_user_id> 1
+written: the four transcript.redacted.jsonl and transcript.sha256
+files searched: 2427 (git ls-files and docs/evidence/T-04b); holding an account value: 0
+CHECK PASS no file holds an account value
+rederive: every CHECK passed
+exit=0
+
+$ diff the transcript check's output on the new ai-patch-1 copy with its committed record (first line and exit line left out): same
+$ diff the transcript check's output on the new ai-patch-2 copy with its committed record (first line and exit line left out): same
+$ diff the transcript check's output on the new ai-patch-3 copy with its committed record (first line and exit line left out): same
+$ diff the transcript check's output on the new contract-only-1 copy with its committed record (first line and exit line left out): same
