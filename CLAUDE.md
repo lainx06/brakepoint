@@ -76,3 +76,12 @@
 - The rule against editing tracked files while a build or QEMU run is in progress covers evidence scripts too; draft under build/ and apply after the run (T-03c run 1).
 - Run the suite, read its result, then commit in a separate step; never chain them in one command or write a test count before it is printed (T-03c).
 - A record of every open a device grants needs a value for each kind of open it can grant, including a connect with neither read nor write (a stat); test that case on the host before the run (T-03c).
+- Never `make -n` a target whose recipe calls $(MAKE): GNU make runs those lines even under -n (with .ONESHELL, the whole recipe). Read the recipe, or try it in a scratch repository with fake tools (T-04b R136).
+- A "same code" check compares what uses the code, not the header alone; seed one change to show the check sees it (T-04b).
+- A file that goes into an agent's package is checked for what it names (the card, rulings, lab files) before the lab freezes, not only by its file name (T-04b F-1).
+- A child inherits every descriptor not opened close-on-exec, and dup2 keeps the original: open with O_CLOEXEC and close the original after dup2 (T-04b F-3).
+- Archive each agent attempt's folder and the agent's session files before the next attempt, and have the read check refuse anything left; an attempt can read whatever its user can read (T-04b F-4).
+- Hand-backs redact the agent vendor's account ids (creator_account_id, creator_user_id) as well as paths and names; a tool that prints ids leaves those fields out (T-04b R146).
+- A transcript check that cannot parse a call reports it UNREADABLE and fails closed; the lead reads it. Never loosen the check to make an attempt pass (T-04b R144, R146).
+- In the sandbox, a chmod 000 folder that exists when a sandboxed command starts is masked by a tmpfs: make and remove such test folders within one command (T-04b R145).
+- Record the model per agent attempt: an agent's default model can change between attempts without anyone choosing it (T-04b ai-patch-3).
