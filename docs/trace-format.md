@@ -370,6 +370,28 @@ each as bytes for the home folder and the login name.
 tool's SHA-256, the first lines it prints, each command, the size and SHA-256 of every input and output). The
 kernel trace's own format is QNX's; this project reads it only through `traceprinter`'s text.
 
+**Markers** (T-04d, ruling R166; `target/include/sim_marks.h`). simd stamps its own control cycles and fault onsets
+into the kernel trace, so the trace and QNX System Profiler show the lab's cycle numbers beside the kernel's thread
+states. Each marker is a QNX user simple event, class `_NTO_TRACE_USER`, made with
+`TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, event, data0, data1)`. The QNX 8.0 C Library Reference, TraceEvent(),
+"User-generated trace events", says these commands need no `PROCMGR_AID_TRACE` ability, and that the event is the
+caller's choice from `_NTO_TRACE_USERFIRST` to `_NTO_TRACE_USERLAST` (0 .. 1023).
+
+| Event | data0 | data1 | When simd makes it |
+|---|---|---|---|
+| 1000, the cycle mark | the cycle k (simd's tick), 0 .. `ticks_total` | `ticks_total` | tick 0: after the core's start, before the first TimerSettime; tick k >= 1: after the core's step of tick k, before the timer's re-arm |
+| 1001, the fault mark | the tick of the FAULT line | the fault's number, 1 .. 5 for F1 .. F5 | right after its tick's cycle mark (F1, F4, F5, and F2/F3 in a replay), or right after the signal (a live F2/F3) |
+
+traceprinter prints them as class `USREVENT` (the IDE: "User Event"), followed by the event number (the SAT guide,
+"User class"). simd ignores the call's result and records nothing about a marker, so the plant trace above does not
+change. With no trace running, nothing depends on what the call does. A marker never decides a row or a verdict. Any
+process may insert user events, so `host/ktrace.py`'s marker check (its check 5) refuses a marker that is not on simd's
+own thread. In a run made after R166, the check also requires that:
+- every cycle has exactly one cycle mark, in its own cycle by the trace's TimerSettime alignment;
+- every FAULT line has exactly one fault mark, in that line's cycle.
+A disagreement makes the row's kernel facts INCONCLUSIVE in the run report. Kernel traces of runs made before R166
+(`PRE_R166_TRACED_RUNS`) have no markers, and are read as before.
+
 **What a kernel trace does not show.** Events the kernel dropped because its buffers were full are not in it (the
 host's later checks look for the signs). It is a recording made in emulation, with tracing switched on, which adds
 load to the rows it covers.

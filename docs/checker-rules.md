@@ -79,6 +79,23 @@ alone never passes:
 This document was updated with the code (`docs/evidence/T-04c/plan.md`, sections 1.2, 1.3 and 10).
 `docs/evidence/T-04c/checker-v6-approval.md` holds this document's hash, the thresholds file's and the run gate's.
 
+checker-v7 (T-04d, ruling R165) changed the run gate only. The checker's code (`checker/`), K1-K5 and the thresholds
+file are checker-v6's (`git diff checker-v6 -- checker/` is empty). Until checker-v6 the run gate and the build's freeze
+check knew a fixed list of checker tags (checker-v4, checker-v5), so after each new tag a matrix run's checker lines
+needed another edit (T-04c open item OI-5). Now both use one rule, `newest_checker_tag` in `host/freeze_check.py`:
+- **The run's checker tag** is the newest checker tag that is the run's commit or an ancestor of it. "Newest" is the
+  highest N of a tag named `checker-vN`, counting N >= 4 only: the freeze lines start with checker-v4 (R135 N8), and
+  checker-v1..v3 predate them, so a build that only those reach recorded `checker_v4=none`.
+- **Tag names.** A tag whose name starts `checker-v` but is not of that form refuses; it is never skipped.
+- **Off the run's line.** A tag on a commit the run does not descend from is passed over.
+- **What a6 accepts.** A matrix run's manifest must carry exactly that tag's `checker_vN` and `checker_vN_changed_files`
+  lines and no other `checker_vM` line. R147's checks against git objects are unchanged: the tag line names the
+  commit the tag resolves to, that commit reaches the run's commit, and no checker file changed between them.
+- **The four committed checker-v4 runs** (`MATRIX_V4_RUNS`) must still derive checker-v4.
+So a run naming a missing tag, an older tag than the newest that reaches it, or a tag off its line is refused. This
+document was updated with the code (`docs/evidence/T-04d/plan.md`, section 1.1).
+`docs/evidence/T-04d/checker-v7-approval.md` holds this document's hash, the thresholds file's and the run gate's.
+
 ## Verdicts
 - **PASS:** the rule held, and the evidence is complete. A rule's PASS sentence says only that this rule held, and
   ends "This rule held in this run." The run-scope sentence, "No rule broken in this run: this scenario, these faults,
@@ -337,7 +354,8 @@ of every row of that run INCONCLUSIVE, with a6's own lines as the reason: a run 
 unended section, any a6 problem, a replay that does not match, a mutant run (a6 does not replay those), or a6 not
 being runnable. A lab run is accepted only when every row showed the fact the lab expects of that row's known
 controller. From checker-v5 (R141) a lab run's I1 section must also hold the probe's descriptor report, and a matrix run made after
-R141 its manifest's `checker_v5` freeze lines. From checker-v6 (R147) a matrix run's source and freeze lines must also agree with
+R141 its manifest's checker tag freeze lines (`checker_v5` until checker-v6; from checker-v7, R165, those of the newest
+checker tag that reaches the run's commit). From checker-v6 (R147) a matrix run's source and freeze lines must also agree with
 its commit's git objects (the checker-v6 paragraph above).
 A controller-matrix run (checker-v4, R135) is accepted when its evidence is complete: its rows M1-M5 may
 each be PASS or FAIL by the lab's own row gate (the facts of the row's situation: M1 C1, M2 C2, M3 C4, M4 C5, M5 C8),

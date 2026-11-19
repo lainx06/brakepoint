@@ -23,6 +23,11 @@
   arm_next and then step 10's fire_fault and reply_due_logs (docs/scenario-format.md); log_write defers its reply
   (_RESMGR_NOREPLY) and never replies itself (MsgReply only in reply_due_logs); fire_fault signals the process group
   (kill with a negative pid) and records it; the run's end answers every still-waiting write (MsgError EIO).
+- T-04d (R166, the stated reason the tick handler's call list changed): the kernel-trace markers. The tick handler now
+  calls now_ns, sim_tick, sim_marks_cycle, sim_marks_faults, arm_next, fire_fault and reply_due_logs, in that order;
+  main marks tick 0 (sim_marks_cycle, sim_marks_faults) after sim_start and before the first arm_next; fire_fault marks
+  its fault after recording it; mark() makes the one TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, ...) call and nothing
+  else, and does no I/O; sim_marks.h's two functions take the plant as a const pointer and assign nothing through it.
 These read the source text; the target tests (sim_test) check the behaviour. Each guard is also shown failing on a
 mutated copy of the real source (T-01 M5 lesson: show every checked condition failing once).
 """
@@ -38,7 +43,7 @@ CORE = [os.path.join(REPO, "target", "include", n) for n in ("sim_core.h", "sim_
 HANDLERS = ("log_open", "log_write", "log_read", "log_devctl", "log_unblock", "log_close_dup", "reply_due_logs",
             "ctl_open", "ctl_write", "ctl_read", "ctl_devctl", "fire_fault",
             "motor_open", "motor_write", "motor_read", "motor_devctl", "motor_close_ocb", "lidar_open", "lidar_read",
-            "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns")
+            "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns", "mark")
 C_KEYWORDS = {"if", "while", "for", "switch", "return", "sizeof"}
 IO_CALL = re.compile(r"\b(f?printf|puts|fputs|fwrite|write|fflush|fopen|open|read|sim_print_\w+|MsgSend\w*|sleep|"
                      r"usleep|nanosleep|delay)\s*\(")
@@ -252,8 +257,41 @@ def handler_problems(raw):
     p += ["no handler %s" % h for h in HANDLERS if h not in fns]
     p += ["I/O in %s" % h for h in HANDLERS if h in fns and IO_CALL.search(fns[h])]
     calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("on_tick", "")) if c not in C_KEYWORDS]
-    if calls != ["now_ns", "sim_tick", "arm_next", "fire_fault", "reply_due_logs"]:
-        p.append("on_tick calls %s, not just now_ns, sim_tick, arm_next, fire_fault and reply_due_logs" % calls)
+    if calls != ["now_ns", "sim_tick", "sim_marks_cycle", "sim_marks_faults", "arm_next", "fire_fault",
+                 "reply_due_logs"]:
+        p.append("on_tick calls %s, not just now_ns, sim_tick, sim_marks_cycle, sim_marks_faults, arm_next, "
+                 "fire_fault and reply_due_logs" % calls)
+    return p
+
+
+MARKS = os.path.join(REPO, "target", "include", "sim_marks.h")
+
+
+def marks_problems(raw, marks_raw):
+    """T-04d R166: simd's markers (the module docstring's T-04d item)."""
+    fns, p = functions(strip(raw)), []
+    calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("mark", "")) if c not in C_KEYWORDS]
+    if calls != ["TraceEvent"] or "_NTO_TRACE_INSERTSUSEREVENT" not in fns.get("mark", ""):
+        p.append("mark() calls %s, not just TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, ...)" % calls)
+    ff = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("fire_fault", "")) if c not in C_KEYWORDS]
+    if "sim_marks_faults" not in ff or "sim_rule_fault" not in ff or ff.index("sim_marks_faults") < ff.index(
+            "sim_rule_fault"):
+        p.append("fire_fault does not mark its fault after recording it")
+    main = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("main", "")) if c not in C_KEYWORDS]
+    try:
+        i = main.index("sim_start")
+        ok = main[i + 1:i + 3] == ["sim_marks_cycle", "sim_marks_faults"] and "arm_next" in main[i + 3:] and \
+            "arm_next" not in main[:i + 3]
+    except ValueError:
+        ok = False
+    if not ok:
+        p.append("main does not mark tick 0 right after sim_start and before the first arm_next")
+    m = strip(marks_raw)
+    for fn in ("sim_marks_cycle", "sim_marks_faults"):
+        if not re.search(r"\b%s\s*\(\s*const struct sim \*s\b" % fn, m):
+            p.append("%s does not take the plant as a const pointer" % fn)
+    if re.search(r"\bs->[\w.\[\]>-]*\s*(=(?!=)|\+\+|--|[-+*/|&^]=)", m) or re.search(r"\(\s*struct sim\s*\*\s*\)", m):
+        p.append("sim_marks.h assigns through the plant pointer or casts it")
     return p
 
 
@@ -297,6 +335,13 @@ class TestRealSource(unittest.TestCase):
         self.assertEqual(channel_problems(raw) + float_problems(raw) + simd_clock_problems(raw) +
                          handler_problems(raw) + timer_problems(raw) + deferral_problems(raw), [])
 
+    def test_simd_markers(self):
+        with open(MARKS, encoding="utf-8") as f:
+            marks = f.read()
+        with open(SIMD, encoding="utf-8") as f:
+            raw = f.read()
+        self.assertEqual(marks_problems(raw, marks), [], "R166")
+
     def test_core_headers(self):
         for path in CORE:
             raw = open(path, encoding="utf-8").read()
@@ -319,6 +364,36 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
         text = self.simd if text is None else text
         self.assertIn(old, text)
         return text.replace(old, new, 1)
+
+    def test_marker_mutations(self):
+        """T-04d R166: each marker condition failing once."""
+        with open(MARKS, encoding="utf-8") as f:
+            marks = f.read()
+        tick_marks = ("    sim_marks_cycle(&S, mark);                       /* T-04d R166: the cycle mark, then the "
+                      "step's fault marks */\n    (void)sim_marks_faults(&S, &marked_rec, mark);\n")
+        cases = [  # (old, new, needle, in simd.c (True) or in sim_marks.h)
+            (tick_marks + "    if (!over && arm_next(now) != 0) {\n        arm_failed = 1;\n    }\n",
+             "    if (!over && arm_next(now) != 0) {\n        arm_failed = 1;\n    }\n" + tick_marks, "on_tick calls", True),
+            ("    (void)TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)event, (int)data0, (int)data1);",
+             "    (void)TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)event, (int)data0, (int)data1);\n    "
+             "printf(\"m\");", "I/O in mark", True),
+            ("    (void)TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)event, (int)data0, (int)data1);",
+             "    (void)TraceEvent(_NTO_TRACE_INSERTUSRSTREVENT, (int)event, \"m\");", "mark() calls", True),
+            ("    (void)sim_marks_faults(&S, &marked_rec, mark);   /* T-04d R166: its fault mark",
+             "    /* removed */ (void)0;   /* T-04d R166: its fault mark", "fire_fault does not mark", True),
+            ("    sim_start(&S, wall0);\n    sim_marks_cycle(&S, mark);", "    sim_start(&S, wall0);\n    (void)0;",
+             "main does not mark tick 0", True),
+            ("static inline void sim_marks_cycle(const struct sim *s,", "static inline void sim_marks_cycle(struct sim *s,",
+             "sim_marks_cycle does not take the plant as a const pointer", False),
+            ("            emit(SIM_MARK_FAULT, (uint32_t)e->tick, e->fault);",
+             "            emit(SIM_MARK_FAULT, (uint32_t)e->tick, e->fault);\n            ((struct sim *)s)->tick++;",
+             "sim_marks.h assigns through the plant pointer or casts it", False)]
+        for old, new, needle, in_simd in cases:
+            with self.subTest(change=new[:50]):
+                simd = self.mutated(old, new) if in_simd else self.simd
+                mk = marks if in_simd else self.mutated(old, new, marks)
+                got = marks_problems(simd, mk) + handler_problems(simd)
+                self.assertTrue(any(needle in x for x in got), "R166: %s not among %r" % (needle, got))
 
     def test_channel_mutations(self):
         cases = [("(_NTO_CHF_FIXED_PRIORITY | _NTO_CHF_UNBLOCK | _NTO_CHF_DISCONNECT)",

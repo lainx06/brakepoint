@@ -385,7 +385,7 @@ lab:
 # the lab's flags and run through lab_test's rows M1-M5 (lab_test --matrix) under the enforcing lab policy, as
 # default__ctl, uid 1000, in an image that holds only simd, runner, lab_test and NAME. Before anything is built: the
 # inputs (host/matrix_input.py) and the freeze check (host/freeze_check.py: once LAB_FREEZE is recorded no lab file may
-# differ from it; once the newest checker tag (checker-v4, checker-v5 after R141) exists no checker file may). The run goes to $(RUNS_DIR)/matrix-<NAME>-<UTC>;
+# differ from it; once a checker tag reaches HEAD, no checker file may differ from the newest one, T-04d R165). The run goes to $(RUNS_DIR)/matrix-<NAME>-<UTC>;
 # `make matrix-judge RUN=<that id>` judges it with checker/check.py.
 CTRL ?=
 NAME ?=

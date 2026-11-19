@@ -5,7 +5,8 @@ It reads the text QNX's traceprinter decoded from a row's .kev file (never the b
 
   ktrace.py filter RUN_DIR --row ROW --text FULL_TEXT --decode DECODE_TXT --out FILTERED --record RECORD
       writes the lines the checks below need: the header; every CONTROL and PROCESS event; every THREAD THRUNNING
-      event (who runs on which CPU); and every other event of the row's simd and controller processes. Every kept
+      event (who runs on which CPU); every USREVENT event (T-04d, R166: whoever inserted it, so check 5 sees a
+      marker from another process); and every other event of the row's simd and controller processes. Every kept
       line is a line of the full text, in the same order. RECORD gets the full text's SHA-256 (it must be the one
       DECODE_TXT records), the filtered text's SHA-256 and the counts (ruling R70 Q4).
   ktrace.py check RUN_DIR --row ROW --text TEXT --verdict ROW.json [--out DIR]
@@ -30,8 +31,23 @@ It reads the text QNX's traceprinter decoded from a row's .kev file (never the b
          send is listed and counted.
       4. the card's A4, where it applies: with no log latency, no write keeps the control thread waiting over more
          than one tick; where the checker's K2 is FAIL, one write of the control thread covers its first break tick.
+      5. T-04d (R166): simd's kernel-trace markers (target/include/sim_marks.h; docs/trace-format.md, "Markers"), for
+         every run not in PRE_R166_TRACED_RUNS. QNX user simple events, traceprinter's class USREVENT: event 1000
+         (data0 the cycle, data1 ticks_total) once per tick, event 1001 (data0 the tick, data1 the fault number) once
+         per FAULT line. AGREE needs: M1 every event 1000 or 1001 on simd's thread 1 (any process may insert user
+         events, so one on another thread is DISAGREE); M2 exactly ticks_total + 1 cycle marks whose data0, in time
+         order, is 0 .. N and whose data1 is N; M3 cycle mark 0 before T_0 (simd's first TimerSettime), mark k at or
+         after T_k for k >= 1 and, for k < N, before simd's TimerSettime entry made in tick k; M4 the fault marks, in
+         time order, are simd's FAULT lines (tick, number) one to one, each after its tick's cycle mark and before the
+         next one. Otherwise DISAGREE (a run after R166 with no marks too). It never decides a verdict; a DISAGREE
+         makes the row's kernel facts INCONCLUSIVE in the run report (R166).
       It prints the report and, with --out, writes ROW.align.json and ROW.crosscheck.txt there.
       Exit 0: complete, AGREE, and every condition that applies holds; 1: anything else; 2: bad arguments.
+
+Parsing (T-04d, stricter): a line that starts "t:0x" is an event line or the text refuses (before T-04d one that
+EVENT_RE missed was read as a field of the event before it); a USREVENT line must be a user simple event
+(USREVENT_RE) or a user string event (USRSTR_RE), with or without traceprinter 1.02's column padding, or the text
+refuses. `filter` keeps every USREVENT event, whichever thread it is given to.
 
 Standard library only; it imports host/evidence.py's marker parser and no simulator or checker code. It never
 decides a verdict: PASS and FAIL below are about this program's own conditions.
@@ -63,6 +79,31 @@ STATES = {"THRUNNING": "running", "THREADY": "ready", "THREPLY": "reply", "THSEN
           "THNANOSLEEP": "sleep"}
 SCOPE = ("in emulation (QEMU TCG), for this one recorded row; ticks are simd's, timestamps are the kernel trace's "
          "cycle counts")
+# T-04d (R166): the user events (traceprinter's USREVENT) of target/include/sim_marks.h, and traceprinter's two forms
+# of a user simple event and of a user string event: the SAT guide's ("USREVENT:EVENT:111, d0:0x00000001
+# d1:0x0000000b") and the same with traceprinter 1.02's column padding.
+MARK_CYCLE, MARK_FAULT = 1000, 1001
+USREVENT_RE = re.compile(r"^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT *:EVENT:(\d+),? +d0:0x([0-9a-f]{1,8}) +"
+                         r"d1:0x([0-9a-f]{1,8}) *$")
+USRSTR_RE = re.compile(r'^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT *:EVENT:(\d+),? +STR:"(.*)" *$')
+# The committed runs with a kernel trace made before R166, whose simd made no markers: their traces are read as before,
+# and their reports and alignment files stay byte for byte as committed. tests/host/test_t04d_r166_decoder.py checks
+# the list against every committed traced run's manifest (simd.c's blob without the marker call).
+PRE_R166_TRACED_RUNS = frozenset((
+    "lab-20261114T043339Z",
+    "lab-20261115T163055Z", "lab-20261115T170509Z", "lab-20261115T183132Z", "lab-20261115T195145Z",
+    "lab-20261115T202902Z", "lab-20261115T211523Z", "lab-20261116T021919Z", "lab-20261116T034948Z",
+    "lab-20261116T155030Z", "lab-m22-20261115T213402Z", "lab-m22-20261116T040632Z", "lab-m23-20261115T214900Z",
+    "lab-m24-20261115T220356Z",
+    "lab-20261116T212748Z", "lab-20261116T222413Z", "lab-m22-20261116T230230Z", "lab-m23-20261116T232547Z",
+    "lab-m24-20261116T234710Z",
+    "lab-20261117T151749Z", "lab-20261117T221738Z", "matrix-ai-patch-1-20261117T165358Z",
+    "matrix-ai-patch-1-20261117T224649Z", "matrix-ai-patch-2-20261117T225154Z", "matrix-ai-patch-3-20261118T032550Z",
+    "matrix-contract-only-1-20261118T044640Z", "matrix-logblock-20261117T045803Z", "matrix-logblock-20261117T223608Z",
+    "matrix-plain-20261117T050323Z", "matrix-plain-20261117T224144Z", "matrix-reference-20261117T045233Z",
+    "matrix-reference-20261117T223046Z",
+    "lab-20261118T222336Z",
+))
 
 
 class Refused(Exception):
@@ -100,6 +141,16 @@ def parse_text(text):
         line = lines[n]
         if line == "":
             continue
+        if " USREVENT" in line[:40] and line.startswith("t:0x"):      # T-04d (R166): a user event, two forms only
+            u, us = USREVENT_RE.match(line), USRSTR_RE.match(line)
+            if u is None and us is None:
+                raise Refused("line %d: a USREVENT line in no form this program reads: %r" % (n + 1, line[:80]))
+            g = u or us
+            cur = {"t": int(g.group(1), 16), "cpu": int(g.group(2)), "cls": "USREVENT", "ev": "EVENT", "num": None,
+                   "code": int(g.group(3)), "f": ({"d0": int(u.group(4), 16), "d1": int(u.group(5), 16)} if u else
+                                                 {"str": us.group(4)}), "line": n + 1, "last": n + 1}
+            events.append(cur)
+            continue
         m = EVENT_RE.match(line)
         if m:
             name, num = m.group(4), None
@@ -118,7 +169,7 @@ def parse_text(text):
             events.append(cur)
             continue
         c = CONT_RE.match(line)
-        if c is None or cur is None:
+        if c is None or cur is None or line.startswith("t:0x"):   # T-04d: a t:0x line is an event or nothing
             raise Refused("line %d is not an event line: %r" % (n + 1, line[:60]))
         cur["f"][c.group(1).strip()] = c.group(2).strip()
         cur["last"] = n + 1
@@ -178,7 +229,7 @@ def filter_lines(text, pids):
     end = lines.index(HEADER_END)
     out, kept = lines[:end + 1], 0
     for e in events:
-        if e["cls"] in ("CONTROL", "PROCESS") or (e["cls"] == "THREAD" and (e["ev"] == "THRUNNING" or
+        if e["cls"] in ("CONTROL", "PROCESS", "USREVENT") or (e["cls"] == "THREAD" and (e["ev"] == "THRUNNING" or
                                                                            e["who"][0] in pids)) or \
                 (e["cls"] != "THREAD" and ((e["who"] is not None and e["who"][0] in pids) or named_pid(e, pids))):
             out += lines[e["line"] - 1:e["last"]]
@@ -215,6 +266,7 @@ def read_row(run_dir, row):
         out["log_latency_ticks"] = int(scen["log_latency_ticks"])
         out["wall"] = [int(l.split(" ")[-1]) for l in simd if l.startswith("TRACE ")]
         ticks = [int(l.split(" ")[1]) for l in simd if l.startswith("TRACE ")]
+        out["faults"] = [(int(l.split(" ")[1]), int(l.split(" ")[2][1:])) for l in simd if l.startswith("FAULT ")]
         out["logs"] = []
         for l in simd:
             if l.startswith("LOG "):
@@ -386,6 +438,72 @@ def lanes(events, t, threads):
     return out
 
 
+# --- T-04d (R166): simd's kernel-trace markers ------------------------------------------------------------------
+
+def markers_check(events, al, row):
+    """(result, lines, summary): AGREE or DISAGREE for check 5 (the module docstring, M1-M4), one line per problem
+    found (at most 10 shown, all counted), and what was found."""
+    n, simd = row["ticks_total"], (row["simd_pid"], 1)
+    marks = sorted((e for e in events if e["cls"] == "USREVENT" and e.get("code") in (MARK_CYCLE, MARK_FAULT)),
+                   key=lambda e: (e["t"], e["line"]))
+    p = []
+    for e in marks:
+        if "d0" not in e["f"]:
+            p.append("line %d: event %d is a string event, not a marker" % (e["line"], e["code"]))
+        elif e.get("who") != simd:                                                             # M1
+            p.append("line %d: event %d (data0 %d) is on thread %s, not simd's thread %d/1" % (
+                e["line"], e["code"], e["f"]["d0"], "%d/%d" % e["who"] if e.get("who") else "unknown",
+                row["simd_pid"]))
+    marks = [e for e in marks if "d0" in e["f"]]
+    cycles = [e for e in marks if e["code"] == MARK_CYCLE]
+    faults = [e for e in marks if e["code"] == MARK_FAULT]
+    got = [e["f"]["d0"] for e in cycles]
+    if got != list(range(n + 1)):                                                              # M2
+        i = next((i for i, g in enumerate(got) if i > n or g != i), len(got))
+        p.append("the cycle marks' data0, in time order, are not 0 .. %d: %d mark(s), the first difference at "
+                 "position %d (%s)" % (n, len(cycles), i, "mark %d" % got[i] if i < len(got) else "no mark"))
+    p += ["line %d: cycle mark %d has data1 %d, not ticks_total %d" % (e["line"], e["f"]["d0"], e["f"]["d1"], n)
+          for e in cycles if e["f"]["d1"] != n]
+    t, sets = al["t"], al["set_t"]
+    if got == list(range(n + 1)):                                                               # M3
+        for k, e in enumerate(cycles):
+            lo = t[k] if k >= 1 else None
+            hi = sets[k] if k < n else None
+            if (lo is not None and e["t"] < lo) or (hi is not None and e["t"] >= hi):
+                p.append("line %d: cycle mark %d is outside its place (%s)" % (e["line"], k, (
+                    "before tick 0's TimerSettime entry" if k == 0 else
+                    "at or after tick %d's timer pulse and before its TimerSettime entry" % k if k < n else
+                    "at or after the last tick's timer pulse")))
+        want = row["faults"]
+        have = [(e["f"]["d0"], e["f"]["d1"]) for e in faults]
+        if have != want:                                                                         # M4
+            p.append("the fault marks %s are not simd's FAULT lines %s" % (have[:6], want[:6]))
+        else:
+            for e in faults:
+                k = e["f"]["d0"]
+                after = cycles[k]["t"] if k <= n else None
+                before = cycles[k + 1]["t"] if k < n else None
+                if after is None or e["t"] <= after or (before is not None and e["t"] >= before):
+                    p.append("line %d: the fault mark of F%d at tick %d is not between cycle mark %d and the next" % (
+                        e["line"], e["f"]["d1"], k, k))
+    elif row["faults"] != [(e["f"]["d0"], e["f"]["d1"]) for e in faults]:
+        p.append("the fault marks %s are not simd's FAULT lines %s" % (
+            [(e["f"]["d0"], e["f"]["d1"]) for e in faults][:6], row["faults"][:6]))
+    summary = {"result": "DISAGREE" if p else "AGREE", "cycle_marks": len(cycles), "fault_marks": len(faults),
+               "faults": [list(f) for f in row["faults"]], "problems": len(p),
+               "first_problem": p[0] if p else None, "events": {"cycle": MARK_CYCLE, "fault": MARK_FAULT}}
+    lines = ["markers (R166): %d cycle mark(s) and %d fault mark(s) on the kernel trace; simd ran ticks 0 .. %d and "
+             "recorded %d FAULT line(s)%s" % (len(cycles), len(faults), n, len(row["faults"]), (
+                 " (%s)" % ", ".join("F%d at cycle %d" % (b, a) for a, b in row["faults"])) if row["faults"] else "")]
+    lines += ["markers problem: %s" % x for x in p[:10]]
+    if len(p) > 10:
+        lines.append("markers problems not shown: %d" % (len(p) - 10))
+    lines.append("markers: %s" % ("DISAGREE: " + p[0] if p else
+                                  "AGREE (every cycle mark in its own cycle by the alignment, every fault mark in "
+                                  "its FAULT line's cycle)"))
+    return summary["result"], lines, summary
+
+
 # --- the cross-check ------------------------------------------------------------------------------------------------
 
 def log_connection(events, row):
@@ -551,6 +669,9 @@ def run_check(run_dir, row_label, text, verdict):
            "reason": None, "crosscheck": None, "tolerated": 0, "lines": [], "conditions": [], "measurements": [],
            "align": None,
            "text_sha256": sha256(text.encode("latin-1"))}
+    # T-04d (R166): None for a run made before the markers (PRE_R166_TRACED_RUNS): read as before, nothing added
+    res["markers"] = None if res["run"] in PRE_R166_TRACED_RUNS else {
+        "result": "DISAGREE", "lines": ["markers: DISAGREE: not checked, the trace is not complete"], "summary": None}
     try:
         row = read_row(run_dir, row_label)
         res["serial_log_sha256"] = row["serial_log_sha256"]
@@ -575,6 +696,9 @@ def run_check(run_dir, row_label, text, verdict):
         if probs:
             raise Refused("%s (%d such problem(s))" % (probs[0], len(probs)))
         al = align(header, events, row)
+        if res["markers"] is not None:
+            result, mlines, summary = markers_check(events, al, row)
+            res["markers"] = {"result": result, "lines": mlines, "summary": summary}
         coid = log_connection(events, row)
         if coid is None:
             raise Refused("the trace does not show the controller opening %s" % LOG_PATH)
@@ -598,13 +722,16 @@ def run_check(run_dir, row_label, text, verdict):
                                    for w in writes],
                         "logs": row["logs"], "crosscheck": res["crosscheck"], "tolerated_sends": res["tolerated"],
                         "text_sha256": res["text_sha256"], "serial_log_sha256": row["serial_log_sha256"]}
+        if res["markers"] is not None:
+            res["align"]["markers"] = res["markers"]["summary"]
     except Refused as e:
         res["reason"] = str(e)
     return res
 
 
 def passed(res):
-    return res["trace"] == "COMPLETE" and res["crosscheck"] == "AGREE" and all(c[1] == "PASS" for c in res["conditions"])
+    return res["trace"] == "COMPLETE" and res["crosscheck"] == "AGREE" and all(c[1] == "PASS" for c in res["conditions"]) \
+        and (res["markers"] is None or res["markers"]["result"] == "AGREE")
 
 
 def report_text(res):
@@ -613,6 +740,8 @@ def report_text(res):
     if res["trace"] != "COMPLETE":
         out += ["trace: INCONCLUSIVE: %s" % res["reason"],
                 "A2 INCONCLUSIVE: no tick alignment and no cross-check on an incomplete trace; it is never used in part"]
+        if res["markers"] is not None:
+            out += res["markers"]["lines"]
         return "\n".join(out) + "\n"
     out += ["trace: COMPLETE (buffer numbers consecutive on every CPU: %s; every kernel-call entry of the three "
             "threads has its exit; every tick found)" % ", ".join(
@@ -620,6 +749,8 @@ def report_text(res):
             "alignment: every one of the %d ticks is named by simd's TimerSettime deadline, equal to the nanosecond "
             "to the one the plant trace gives; %d other pulse(s) to simd" % (res["align"]["ticks_total"],
                                                                            res["align"]["other_pulses"])]
+    if res["markers"] is not None:
+        out += res["markers"]["lines"]
     out += res["lines"]
     out.append("crosscheck: %s" % res["crosscheck"])
     if res["reason"]:
@@ -685,11 +816,12 @@ def main(argv):
             with open(a.record, "w", encoding="utf-8", newline="") as fh:
                 fh.write("run=%s row=%s\nfull_text_sha256=%s full_text_bytes=%d full_text_events=%d\n"
                          "filtered_text_sha256=%s filtered_text_bytes=%d filtered_text_events=%d\n"
-                         "kept: the header; CONTROL and PROCESS events; THREAD THRUNNING events; every other event of "
-                         "pid %d (simd) and pid %d (the controller), by thread or by a pid field\n" % (
+                         "kept: the header; CONTROL and PROCESS events; THREAD THRUNNING events; %severy other event "
+                         "of pid %d (simd) and pid %d (the controller), by thread or by a pid field\n" % (
                              row["run"], a.row, full_sha, len(text.encode("latin-1")), total,
-                             sha256(out.encode("latin-1")), len(out.encode("latin-1")), kept, row["simd_pid"],
-                             row["controller_pid"]))
+                             sha256(out.encode("latin-1")), len(out.encode("latin-1")), kept,
+                             "" if row["run"] in PRE_R166_TRACED_RUNS else "every USREVENT event (R166); ",
+                             row["simd_pid"], row["controller_pid"]))
             print("filtered %s: kept %d of %d events" % (a.row, kept, total))
             return 0
         with open(a.verdict, encoding="utf-8") as fh:

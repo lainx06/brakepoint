@@ -346,7 +346,10 @@ class A6TheDescriptorReport(unittest.TestCase):
                     found_matrix.add(name)
                     with open(os.path.join(runs, name, "deploy-manifest.txt"), encoding="latin-1") as f:
                         man = f.read()
-                    key = "checker_v4" if name in a6_check.MATRIX_V4_RUNS else "checker_v5"
+                    # T-04d R165 (the stated reason for this change): a run not in MATRIX_V4_RUNS carries the lines of the
+                    # newest checker tag that reaches its commit, checker-v5 or later (checker_v5 for every run made
+                    # before R165); which tag exactly is checked by test_t04d_r165.CommittedMatrixRuns
+                    key = "checker_v4" if name in a6_check.MATRIX_V4_RUNS else "checker_v([5-9]|[1-9][0-9]+)"
                     self.assertRegex(man, r"(?m)^%s=" % key, name)
         self.assertLessEqual(set(a6_check.PRE_R141_I1_RUNS), found_i1)
         self.assertLessEqual(set(a6_check.MATRIX_V4_RUNS), found_matrix)

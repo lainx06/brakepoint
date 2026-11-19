@@ -12,10 +12,14 @@ staged changes included, against it) and none may be untracked there. LAB_PATHS 
 checker/, the Makefile; the fixtures are under target/) and, stricter (plan section 6), the tests, the baseline, the
 locks and the lab's own documents.
 
-The checker tag: the newest of CHECKER_TAGS that exists (checker-v5, R141 #3; else checker-v4, R135). Once it exists,
-naming a commit that is an ancestor of HEAD, no file under CHECKER_PATHS (the card's A5 check after R135: checker/,
-docs/checker-rules.md, host/evidence.py, host/a6_check.py) may differ from it. Its lines are named after it:
-`checker_v5=...` once checker-v5 exists, `checker_v4=...` before (`checker_v4=none` while neither exists).
+The checker tag (T-04d R165; before it, a fixed list: checker-v5, R141 #3, else checker-v4, R135): the newest
+checker tag that is HEAD or an ancestor of HEAD, by newest_checker_tag below, the one rule a6 also uses for a run's
+commit. "Newest" is the highest N of a tag named checker-vN (N from 1, no leading zero); a tag whose name starts
+"checker-v" but is not of that form refuses (it is never skipped), and a tag on a commit HEAD does not descend from is
+passed over (before R165 it refused). Only N >= 4 counts: the freeze lines start with checker-v4 (R135 N8), and
+checker-v1..v3 predate them, so a build that only those reach printed `checker_v4=none`, as it still does. No file under CHECKER_PATHS (the card's A5 check after R135: checker/,
+docs/checker-rules.md, host/evidence.py, host/a6_check.py) may differ from the tag's commit. Its lines are named after
+it: `checker_v7=...` for checker-v7 (`checker_v4=none` while no checker tag reaches HEAD, the form before any tag).
 
 T-04c (R147 F-2): "differ" is decided by the working bytes themselves, not by git diff alone. An index entry under the
 frozen paths with skip-worktree or assume-unchanged set refuses (either bit hides a change from git diff); and every
@@ -43,7 +47,9 @@ LAB_PATHS = ("Makefile", "checker", "host", "target", "tests/host", "tests/hero"
              "docs/device-contract.md", "docs/controller-guide.md", "docs/checker-rules.md", "docs/scenario-format.md",
              "docs/trace-format.md", "docs/isolation.md")
 CHECKER_PATHS = ("checker", "docs/checker-rules.md", "host/evidence.py", "host/a6_check.py")
-CHECKER_TAGS = (("checker_v5", "checker-v5"), ("checker_v4", "checker-v4"))   # newest first (R141 #3)
+CHECKER_TAG_RE = re.compile(r"^checker-v([1-9][0-9]*)$")   # T-04d R165: checker-vN, N from 1, no leading zero
+NO_TAG_KEY = "checker_v4"   # the key of the `none` lines while no checker tag reaches the commit (the old form)
+FIRST_FREEZE_TAG = 4   # the freeze lines start with checker-v4 (R135 N8): checker-v1..v3 predate them and are never named
 FREEZE_RE = re.compile(r"^lab-freeze(?:-([1-9][0-9]*))?\.txt$")
 CARD_RE = re.compile(r"^T-[0-9]{2}[a-z]?$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -99,14 +105,42 @@ def record_commit(repo, path):
     return lines[0]
 
 
-def tag_commit(repo, tag):
-    """The commit the tag names, or None if there is no such tag. Raises Refused if it names no ancestor of HEAD."""
-    if git_text(repo, "tag", "--list", tag).strip() != tag:
-        return None
-    commit = git_text(repo, "rev-parse", "--verify", "refs/tags/%s^{commit}" % tag).strip()
-    if not COMMIT_RE.match(commit) or not is_ancestor(repo, commit):
-        raise src_stamp.Refused("tag %s names %s, which is not a commit that HEAD descends from" % (tag, commit))
-    return commit
+def newest_checker_tag(names, resolve, reaches, first=FIRST_FREEZE_TAG):
+    """T-04d R165: the one rule for "the run's checker tag", used by this check at HEAD and by a6 at a run's commit.
+    names: every tag name starting "checker-v"; resolve(name): the commit the tag names (a 40-hex string), or None;
+    reaches(commit): is commit the commit in question or one of its ancestors? Returns (key, tag, commit) of the
+    tag with the highest N >= first among those whose commit reaches, or None if no such tag does (checker-v1..v3,
+    from before the freeze lines, are checked for their form and never chosen). Raises ValueError for a
+    name that starts "checker-v" but is not checker-vN (N from 1, no leading zero), or a tag that names no commit:
+    such a tag is never skipped. A tag whose commit does not reach is passed over (R165: "newest and an ancestor")."""
+    best = None
+    for name in sorted(set(names)):
+        m = CHECKER_TAG_RE.match(name)
+        if m is None:
+            raise ValueError("tag %s starts with checker-v but is not a checker tag name checker-vN (R165)" % name)
+        commit = resolve(name)
+        if commit is None or not COMMIT_RE.match(commit):
+            raise ValueError("tag %s names no commit (R165)" % name)
+        n = int(m.group(1))
+        if n >= first and reaches(commit) and (best is None or n > best[0]):
+            best = (n, name, commit)
+    return None if best is None else ("checker_v%d" % best[0], best[1], best[2])
+
+
+def checker_tag_at_head(repo):
+    """(key, tag, commit) of the newest checker tag that is HEAD or an ancestor of it, or None. Raises Refused for a
+    malformed checker tag name."""
+    names = [n for n in git_text(repo, "tag", "--list", "checker-v*").split("\n") if n]
+
+    def resolve(name):
+        try:
+            return git_text(repo, "rev-parse", "--verify", "refs/tags/%s^{commit}" % name).strip()
+        except src_stamp.Refused:
+            return None
+    try:
+        return newest_checker_tag(names, resolve, lambda c: is_ancestor(repo, c))
+    except ValueError as e:
+        raise src_stamp.Refused(str(e))
 
 
 def hidden_bits(repo, paths):
@@ -181,12 +215,8 @@ def main(argv):
     try:
         git_text(repo, "rev-parse", "--verify", "HEAD")   # refuses first if any GIT_* variable is set
         out, bad = [], 0
-        checker = ("checker_v4", None)
-        for key, tag in CHECKER_TAGS:
-            c = tag_commit(repo, tag)
-            if c is not None:
-                checker = (key, c)
-                break
+        found = checker_tag_at_head(repo)   # T-04d R165: the newest checker tag that reaches HEAD
+        checker = (NO_TAG_KEY, None) if found is None else (found[0], found[2])
         for what, commit, paths in (("lab_freeze", freeze_commit(repo, card), LAB_PATHS),
                                     (checker[0], checker[1], CHECKER_PATHS)):
             if commit is None:

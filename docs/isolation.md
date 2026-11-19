@@ -176,6 +176,9 @@ So B-T02-02's two windows are closed **for the controller under test**.
 - The motor and `/dev/sim/ctl` are guarded by the policy; the lidar and log devices are not.
 - WRITER lines carry no pid, so a child of the controller with the same identity cannot be told from the controller
   on the motor (R124; `docs/checker-rules.md`, K5).
+- Inserting a QNX user trace event needs no ability (T-04d, R166), so the controller can put events into a recorded
+  kernel trace, including events with the numbers of simd's markers. Isolation does not stop that. Instead,
+  `host/ktrace.py` refuses any marker that is not on simd's own thread (`docs/trace-format.md`, "Markers").
 - Emulation only, under the run's stated assumptions (TCG, virtual time); not a statement about real hardware.
 - QEMU `snapshot=on`, the hard timeout and the pidfile stop are unchanged and are the lab's outer stop, not part of
   this boundary.

@@ -34,6 +34,14 @@
  *   - /dev/sim/ctl takes the runner's one arm (the first open with write access wins for the life of simd); at the
  *     start of the armed tick the tick handler sends SIGKILL (F2) or SIGSTOP (F3) to the controller's process group
  *     with kill(), which does not block, and records the FAULT line.
+ *
+ * T-04d (ruling R166; docs/trace-format.md, "Kernel trace", "Markers"): simd stamps QNX kernel-trace markers, one user
+ * simple event per control cycle (its tick number) and one per FAULT record (its fault number), with
+ * TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, ...) (sim_marks.h). The call is a kernel call that does not block and
+ * needs no ability; its result is not used and nothing about it is recorded, so the plant trace is unchanged.
+ * Nothing depends on what the call does when no trace is running. Order in a tick: the core's step, the cycle mark,
+ * the marks of the FAULT records the step made, the timer's re-arm, the armed F2/F3 and its mark, the due log
+ * replies.
  */
 #include <dlfcn.h>
 #include <errno.h>
@@ -47,12 +55,14 @@
 #include <sys/dispatch.h>
 #include <sys/iofunc.h>
 #include <sys/neutrino.h>
+#include <sys/trace.h>
 #include <time.h>
 #include <unistd.h>
 
 #include "sim_core.h"
 #include "sim_ctl.h"
 #include "sim_log.h"
+#include "sim_marks.h"
 #include "sim_sha256.h"
 
 #define SIMD_PRIO 40
@@ -87,8 +97,16 @@ static struct {
 } logwait[SIM_LOG_PENDING_MAX];
 
 static int ctl_claimed;                 /* /dev/sim/ctl's one open with write access happened */
+static uint32_t marked_rec;             /* T-04d R166: the first record not yet looked at for a fault mark */
 static int fault_armed;                 /* the runner's arm: */
 static struct sim_ctl_arm fault_arm;
+
+/* T-04d R166: one kernel-trace marker (sim_marks.h). The result is deliberately not used: simd records nothing
+ * about a marker, and whether the markers are in a recorded trace is judged on the host (host/ktrace.py). */
+static void mark(uint32_t event, uint32_t data0, uint32_t data1)
+{
+    (void)TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, (int)event, (int)data0, (int)data1);
+}
 
 static uint64_t now_ns(void)
 {
@@ -570,6 +588,7 @@ static void fire_fault(void)
     r = kill(-(pid_t)fault_arm.pgid, sig);
     sim_rule_fault(&S, fault_arm.fault, fault_arm.pgid, r == 0 ? 1u : 0u, 0);
     fault_armed = 0;   /* delivered once */
+    (void)sim_marks_faults(&S, &marked_rec, mark);   /* T-04d R166: its fault mark, if it was recorded */
 }
 
 /* ---- ticks -------------------------------------------------------------------------------------------------- */
@@ -596,6 +615,8 @@ static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handl
     (void)handle;
     int over = sim_tick(&S, now);
 
+    sim_marks_cycle(&S, mark);                       /* T-04d R166: the cycle mark, then the step's fault marks */
+    (void)sim_marks_faults(&S, &marked_rec, mark);
     if (!over && arm_next(now) != 0) {
         arm_failed = 1;
     }
@@ -843,6 +864,8 @@ int main(int argc, char **argv)
     /* Tick 0. No client message is handled before the loop below, so nothing can happen before tick 0. */
     wall0 = now_ns();
     sim_start(&S, wall0);
+    sim_marks_cycle(&S, mark);                       /* T-04d R166: cycle 0's mark and its fault marks (F5) */
+    (void)sim_marks_faults(&S, &marked_rec, mark);
     deadline_ns = wall0;
     if (arm_next(wall0) != 0) {
         return fail("timer_settime");

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""T-04c (R150, R151, R153; plan.md sections 2.4, 2.5): the run report. From a committed run folder and checker-v6's
-output for it, writes report.md and report.json.
+"""T-04c (R150, R151, R153; plan.md sections 2.4, 2.5): the run report. From a committed run folder and the checker's
+output for it (the tag given; checker-v6 in T-04c), writes report.md and report.json.
 
     run_report.py --run RUN_DIR --verdicts VERDICT_DIR --subjects SUBJECTS_JSON --checker-tag TAG --out OUT_DIR
                   [--timeline TIMELINE_DIR]
@@ -27,6 +27,12 @@ was waiting at the failing cycle, shown only when the kernel trace and simd's ow
 one plain QNX SDP line; each controller described once, in a Controllers list; short opening sentences; per row,
 whether it matches the owner-approved baseline (or, for a run no baseline covers, the run's earlier committed
 record), and in the opening FAIL list what that comparison expects; the kernel fact's lead-in.
+T-04d R167 (R201: every report made from T-04d on): per row, beside the verdicts and never as one, which of the motor,
+lidar and log the controller opened (simd's CLIENT lines of the SPAWN line's controller pid), the WRITER lines' opens
+and closes, other processes' opens, and how many log writes simd accepted and how each ended (its LOG lines, which
+name no writer); a row with none of those lines says so (device_use below). T-04d R166: for a run made after the
+kernel-trace markers (not in ktrace.PRE_R166_TRACED_RUNS) every traced row needs TIMELINE_DIR and gets its marker
+check's result; a FAIL row whose markers do not AGREE gets "Kernel facts: INCONCLUSIVE" and no kernel fact.
 
 Exit 0 when both files are written; 1 when the inputs refuse (each reason printed); 2 for bad arguments. It runs the
 replay (host/replay.py) and the kernel-trace check (host/ktrace.py) itself; it refuses while any GIT_* variable is set
@@ -60,8 +66,8 @@ NOT_SAID = ["Nothing here is about a real robot, real hardware or real people: t
             "Where a kernel fact is shown, it says where the control thread waited in this run's kernel trace. It "
             "does not say why a row failed; the causal story comes from the controlled runs (the same controller with "
             "and without the slow log device).",
-            "The verdicts are the checker's (checker-v6, a separate checker, frozen before the fix); this report "
-            "only collects them."]
+            "The verdicts are the checker's (%s, a separate checker, frozen before the fix); this report "
+            "only collects them."]   # %s: the checker tag (T-04d; T-04c wrote checker-v6 here)
 
 
 class Refused(Exception):
@@ -350,6 +356,9 @@ def kernel_entry(run_dir, row, rj, ktrace_lines, timeline):
     its records do not hang together); it refuses without TIMELINE_DIR. A traced row with no FAIL: not needed. A row
     with no kernel trace: "No kernel trace recorded for this row." """
     fails = [r for r in rj["rules"] if r["verdict"] == "FAIL"]
+    run_id = os.path.basename(run_dir)
+    if row in ktrace_lines and run_id not in ktrace.PRE_R166_TRACED_RUNS:
+        return kernel_entry_r166(run_dir, row, rj, ktrace_lines, timeline, fails)
     if row in ktrace_lines and fails:
         if timeline is None:
             raise Refused("row %s FAILs and has a kernel trace, but no --timeline was given: R151 needs its kernel fact "
@@ -370,6 +379,128 @@ def kernel_entry(run_dir, row, rj, ktrace_lines, timeline):
         k["kev"] = "%s/ktrace/%s.kev" % (run_dir, row)
         k["kev_sha256"] = kl.get("dump_sha256")
     return k
+
+
+def kernel_entry_r166(run_dir, row, rj, ktrace_lines, timeline, fails):
+    """T-04d R166: a traced row of a run made after the kernel-trace markers. Every such row needs its timeline, for
+    the marker check; a FAIL row gets its kernel fact only when the markers AGREE (otherwise its kernel facts are
+    INCONCLUSIVE), and every row gets the marker check's result."""
+    if timeline is None:
+        raise Refused("row %s has a kernel trace made after R166, but no --timeline was given: its marker check is "
+                      "needed" % row)
+    res, why = timeline_res(run_dir, row, timeline, rj, ktrace_lines[row])
+    if res is None:
+        k = {"kind": "disagree", "text": "The kernel trace's records do not hang together (%s): no kernel fact is "
+             "shown." % why}
+        mk = "Kernel-trace markers (R166): not checked: %s." % why
+    else:
+        m = res["markers"]
+        first = m["lines"][-1][len("markers: "):]
+        mk = "Kernel-trace markers (R166): %s" % (
+            "AGREE: %d cycle marks and %d fault marks, each in its own cycle by the trace's alignment." % (
+                m["summary"]["cycle_marks"], m["summary"]["fault_marks"]) if m["result"] == "AGREE" else first)
+        if fails and m["result"] != "AGREE":
+            k = {"kind": "disagree", "text": "Kernel facts: INCONCLUSIVE: the kernel trace's cycle markers disagree "
+                 "with its alignment (%s); no kernel fact is shown." % first}
+        elif fails:
+            k = kernel_fact(rj["rules"], res)
+        else:
+            k = {"kind": "not_needed", "text": "A kernel trace was recorded for this row; it has no FAIL, so no kernel "
+                 "fact is shown."}
+        if fails:
+            k["crosscheck_lines"] = res["lines"]
+        k["markers"] = m["summary"] if m["summary"] else {"result": m["result"]}
+    k["markers_text"] = mk
+    k["row"] = row
+    kl = dict(t.split("=", 1) for t in ktrace_lines[row].split()[1:] if "=" in t)
+    k["kev"] = "%s/ktrace/%s.kev" % (run_dir, row)
+    k["kev_sha256"] = kl.get("dump_sha256")
+    return k
+
+
+# --- T-04d R167: the devices the controller used -------------------------------------------------------------------
+
+DEVICES = ("motor", "lidar", "log")
+ACCESS_WORDS = {"r": "for reading", "w": "for writing", "rw": "for reading and writing",
+                "none": "with neither reading nor writing (a stat-like connect)"}
+LOG_ENDS = ("replied", "lost", "unblocked", "closed", "end")
+
+
+def device_use(row, simd_lines, runner_lines):
+    """R167: the facts of one row from simd's own CLIENT, WRITER and LOG lines (docs/trace-format.md), and the runner's
+    SPAWN line's controller pid only to tell the controller's opens from others'. Never a verdict."""
+    spawn = [kv(l) for l in runner_lines if l.startswith("SPAWN ")]
+    pid = spawn[0].get("controller_pid") if len(spawn) == 1 else None
+    d = {"row": row, "controller_pid": int(pid) if pid and pid.isdigit() else None,
+         "controller_opens": {dev: [] for dev in DEVICES}, "other_opens": [], "writer": {"open": 0, "close": 0},
+         "log_writes": {"accepted": 0, **{e: 0 for e in LOG_ENDS}}, "client_lines": 0, "writer_lines": 0,
+         "log_lines": 0}
+    for l in simd_lines:
+        f = l.split(" ")
+        if f[0] == "CLIENT":
+            c = kv(l)
+            d["client_lines"] += 1
+            o = {"cycle": int(f[1]), "access": c.get("access")}
+            if d["controller_pid"] is not None and c.get("pid") == str(d["controller_pid"]):
+                d["controller_opens"].setdefault(c.get("device"), []).append(o)
+            else:
+                d["other_opens"].append(dict(o, device=c.get("device"), pid=int(c.get("pid", "-1")),
+                                             type=c.get("type")))
+        elif f[0] == "WRITER":
+            d["writer_lines"] += 1
+            d["writer"]["open" if f[2] == "open" else "close"] += 1
+        elif f[0] == "LOG":
+            d["log_lines"] += 1
+            d["log_writes"]["accepted"] += 1
+            d["log_writes"][f[3]] = d["log_writes"].get(f[3], 0) + 1
+    d["text"] = device_use_text(d)
+    return d
+
+
+def plural(n, one, many=None):
+    return "%d %s" % (n, one if n == 1 else (many or one + "s"))
+
+
+def log_counts(w):
+    """How simd's accepted log writes ended: "8 log writes, 8 replied" (and any other outcome, by name)."""
+    s = "%s, %d replied" % (plural(w["accepted"], "log write"), w["replied"])
+    extra = [("lost", "lost"), ("unblocked", "unblocked"), ("closed", "ended by a close"),
+             ("end", "still waiting at the end")]
+    return s + "".join(", %d %s" % (w[k], words) for k, words in extra if w.get(k))
+
+
+def device_use_text(d):
+    lead = "Devices used (simd's own records; facts, not a verdict): "
+    if not (d["client_lines"] or d["writer_lines"] or d["log_lines"]):
+        return lead + "no CLIENT, WRITER or LOG line recorded for this row (simd records CLIENT lines only under a " \
+                      "security policy)."
+    parts = []
+    if d["client_lines"] == 0:
+        parts.append("no CLIENT line (simd records them only under a security policy), so which process opened a "
+                     "device is not recorded")
+        parts.append("motor: %s and %s (WRITER lines name no process)" % (
+            plural(d["writer"]["open"], "writer open"), plural(d["writer"]["close"], "close")))
+        parts.append("simd accepted %s (its LOG lines name no writer)" % log_counts(d["log_writes"]))
+        return lead + "; ".join(parts) + "."
+    for dev in DEVICES:
+        opens = d["controller_opens"].get(dev, [])
+        if not opens:
+            parts.append("%s device: never opened%s" % (dev, ", 0 writes" if dev == "log" and
+                                                       not d["log_writes"]["accepted"] else ""))
+        else:
+            parts.append("%s: opened %s" % (dev, ", ".join("%s at cycle %d" % (
+                ACCESS_WORDS.get(o["access"], o["access"]), o["cycle"]) for o in opens)))
+    if d["log_writes"]["accepted"] or d["controller_opens"].get("log"):
+        parts.append("simd accepted %s (its LOG lines name no writer)" % log_counts(d["log_writes"]))
+    by_pid = {}
+    for o in d["other_opens"]:
+        by_pid.setdefault((o["pid"], o["type"]), []).append(o)
+    if by_pid:
+        parts.append("other processes: %s" % "; ".join(
+            "pid %d (type %s) opened %s" % (pid, typ, ", ".join("%s %s at cycle %d" % (
+                o["device"], ACCESS_WORDS.get(o["access"], o["access"]), o["cycle"]) for o in opens))
+            for (pid, typ), opens in by_pid.items()))
+    return lead + "; ".join(parts) + "."
 
 
 # --- the report -----------------------------------------------------------------------------------------------------
@@ -423,7 +554,7 @@ def build(args):
                                                  ).splitlines() if l.startswith("row=")}
     rows = [r["row"] for r in matrix["rows"]]
     is_matrix = run_id.startswith("matrix-")
-    rep_rows, tested, verdicts, kernel, plant, assumption_rows = [], [], [], [], [], []
+    rep_rows, tested, verdicts, kernel, plant, assumption_rows, devices = [], [], [], [], [], [], []
     run_assumptions = None
     controllers = []
     for row in rows:
@@ -461,6 +592,8 @@ def build(args):
                                                                  "%s@%s" % (ident["fault"], ident["at_tick"])),
                                    is_matrix)})
         kernel.append(kernel_entry(run_dir, row, rj, ktrace_lines, timeline))
+        rsec = log.sections.get("runner." + row)
+        devices.append(device_use(row, sec["lines"], rsec["lines"] if rsec else []))
         a = {x["name"]: x["value"] for x in rj["assumptions"]}
         run_level = {"QEMU version": a["QEMU version"], "accelerator": a["accelerator"], "host": a["host"],
                      "cycle": num(a["tick length"], "ms", "tick length"),
@@ -512,7 +645,7 @@ def build(args):
     rep = {"format": 1,
            "run": {"id": run_id, "card": card, "folder": run_dir, "git_commit": commit,
                    "kind": "matrix" if is_matrix else "lab", "status": status or "counted"},
-           "tested": tested, "verdicts": verdicts, "kernel": kernel, "evidence": ev,
+           "tested": tested, "verdicts": verdicts, "kernel": kernel, "evidence": ev, "device_use": devices,
            "replay": {"command": command, "rows": plant},
            "assumptions": {"run": run_assumptions, "rows": assumption_rows},
            "timing": "in emulation, under these assumptions"}
@@ -597,13 +730,15 @@ def render_md(rep):
             "another); " % (c["baseline_path"], c["baseline_tag"]), c["path"])
         cmp = cmp[0].upper() + cmp[1:]
     out += ["", "## Verdicts", "", TICK_NOTE, "", cmp, ""]
-    for v, k in zip(rep["verdicts"], rep["kernel"]):
+    for v, k, d in zip(rep["verdicts"], rep["kernel"], rep["device_use"]):
         out += ["### %s" % v["row"], ""]
         for x in v["rules"]:
             out.append("- %s %s: **%s**. The checker: \"%s\"" % (x["rule"], x["name"], x["verdict"], x["sentence"]))
         out += ["- This row, the checker: \"%s\"" % v["run_scope"], "- %s" % v["matches"]["text"],
-                "- %s" % k["text"] if k["kind"] == "fact" else "- Kernel trace: %s" % k["text"],
-                "- The checker's full report for this row: `%s`" % v["checker_report"], ""]
+                "- %s" % k["text"] if k["kind"] == "fact" else "- Kernel trace: %s" % k["text"]]
+        if "markers_text" in k:
+            out.append("- %s" % k["markers_text"])
+        out += ["- %s" % d["text"], "- The checker's full report for this row: `%s`" % v["checker_report"], ""]
     e = rep["evidence"]
     out += ["## Evidence summary", "", "| What | Value |", "|---|---|",
             "| Run folder | `%s` |" % e["run_folder"], "| Built at commit | `%s` |" % e["git_commit"],
@@ -650,7 +785,8 @@ def render_md(rep):
         out.append("| %s | %d | %.2f | %d | %.3f | %d |" % (
             x["row"], x["sensor_latency_cycles"], x["braking_limit_mm_s2"] / 1000.0, x["log_delay_cycles"],
             x["largest_cycle_lateness_ns"] / 1e6, x["stall_lines"]))
-    out += ["", "## What this report does not say", ""] + ["- " + s for s in NOT_SAID] + [""]
+    tag = rep["evidence"]["checker_tag"]
+    out += ["", "## What this report does not say", ""] + ["- " + (s % tag if "%s" in s else s) for s in NOT_SAID] + [""]
     return "\n".join(out)
 
 

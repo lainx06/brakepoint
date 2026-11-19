@@ -73,6 +73,9 @@ judged as its situation's row.
 T-04b R141 (finding F-3): an I1 run made after R141 (any not in PRE_R141_I1_RUNS) must carry the probe's descriptor
 report in its boundary_probe section, judged as lab_judge.h's lj_i1_fds judges it (docs/isolation.md); a matrix run
 not in MATRIX_V4_RUNS carries the checker_v5 freeze lines, the four committed checker-v4 runs the checker_v4 lines.
+T-04d (R165; checker-v7): the checker tag lines a matrix run must carry are those of the newest checker tag that is the
+run's commit or an ancestor of it (freeze_check.newest_checker_tag, the one rule the build's freeze check uses at
+HEAD), in place of the fixed checker_v4/checker_v5 choice; a run in MATRIX_V4_RUNS must still derive checker-v4.
 T-04c (R147 F-1, F-8 and the stricter S1-S3; checker-v6): a matrix run's source and freeze lines are compared with its
 commit's own git objects (matrix_record_problems): the source file's blob and SHA-256, the build line, the freeze
 record and the checker tag; and (S2) no file under freeze_check.py's frozen paths changed between a recorded freeze
@@ -1319,9 +1322,10 @@ def lab_problems(log, man_text, run_name="", matrix=None):
     return p
 
 
-# T-04b (R141 #3): the matrix runs made under checker-v4, whose manifests carry the checker_v4 freeze lines. Every later
-# matrix run is made under checker-v5 and carries checker_v5 lines (host/freeze_check.py names them after the newest
-# checker tag). tests/host/test_t04b_r141.py checks this is every committed matrix run made before R141.
+# T-04b (R141 #3): the matrix runs made under checker-v4, whose manifests carry the checker_v4 freeze lines.
+# tests/host/test_t04b_r141.py checks this is every committed matrix run made before R141. T-04d (R165): which tag's
+# lines a run carries is derived from git (checker_tag_expected); this list stays as a cross-check that can only
+# refuse: a run listed here must derive checker-v4.
 MATRIX_V4_RUNS = frozenset((
     "matrix-reference-20261117T045233Z", "matrix-logblock-20261117T045803Z", "matrix-plain-20261117T050323Z",
     "matrix-ai-patch-1-20261117T165358Z",
@@ -1332,11 +1336,16 @@ def matrix_manifest_problems(man_text, name, run_id=None):
     """T-04b (R135): what `make matrix` records about the controller under test and the freeze (the build stamp, copied
     into the manifest): its name, its source's repository path, git blob and SHA-256, its binary's SHA-256 (the
     manifest's stage/bin/<name> line), and the freeze check's lines (`none` before LAB_FREEZE or the checker tag exist;
-    a commit after, with no lab or checker file changed since); and the kernel-trace rows (R135 Q8: M5). The checker
-    tag's lines are checker_v4's for the runs in MATRIX_V4_RUNS and checker_v5's for every other run (R141 #3)."""
+    a commit after, with no lab or checker file changed since); and the kernel-trace rows (R135 Q8: M5). T-04d (R165):
+    the checker tag's lines are those of the newest checker tag that is the run's commit or an ancestor of it
+    (checker_tag_expected); a run in MATRIX_V4_RUNS must derive checker_v4 (R141 #3)."""
     man, p = evidence.kv(man_text), []
     lines = evidence.lines_of(man_text)
-    ck = "checker_v4" if run_id in MATRIX_V4_RUNS else "checker_v5"
+    ck, cp = checker_tag_expected(man.get("git_commit", ""))
+    p += cp
+    if run_id in MATRIX_V4_RUNS and ck != "checker_v4":
+        p.append("matrix (R165): run %s is one of the committed checker-v4 runs, but the newest checker tag at its "
+                 "commit is %s" % (run_id, ck.replace("_", "-")))
     for k in ("matrix_ctl_name", "matrix_ctl_src", "matrix_ctl_src_blob", "matrix_ctl_src_sha256",
               "matrix_ctl_bin_sha256", "lab_freeze", "lab_freeze_changed_files", ck, ck + "_changed_files",
               "ktrace_rows"):
@@ -1350,8 +1359,8 @@ def matrix_manifest_problems(man_text, name, run_id=None):
     if man.get("matrix_ctl_bin_sha256") is None or man.get("matrix_ctl_bin_sha256") != manifest_sha(
             man_text, "stage/bin/" + name):
         p.append("matrix: the manifest's matrix_ctl_bin_sha256 is not its stage/bin/%s hash" % name)
-    other = "checker_v5" if ck == "checker_v4" else "checker_v4"
-    if any(l.startswith(other + "=") or l.startswith(other + "_changed_files=") for l in lines):
+    for other in sorted({m.group(1) for m in (re.match(r"(checker_v[0-9]+)(?:_changed_files)?=", l) for l in lines)
+                         if m} - {ck}):
         p.append("matrix: the manifest has %s lines; this run's checker tag lines are %s's (R141 #3)" % (other, ck))
     for k in ("lab_freeze", ck):
         v, n = man.get(k, ""), man.get(k + "_changed_files", "")
@@ -1420,13 +1429,34 @@ def freeze_expected(c):
     return (None if p else commit), p
 
 
+def checker_tag_expected(c):
+    """T-04d (R165): (key, [problems]) of the checker tag a build at commit c had to name: the key of the newest checker
+    tag that is c or an ancestor of c (freeze_check.newest_checker_tag, through rule 9's git), or checker_v4 when no
+    checker tag reaches c (the `none` form). A malformed checker tag name, or a run commit that is not a commit of
+    this repository, gives a problem (the key is then checker_v4, and the commit's own problem is reported again by
+    matrix_record_problems)."""
+    if src_stamp.git_env_names(os.environ):   # matrix_record_problems refuses the run for it (R43); no git here
+        return freeze_check.NO_TAG_KEY, []
+    if not HEX40.fullmatch(c or "") or git_try("cat-file", "-t", c) != "commit\n":
+        return freeze_check.NO_TAG_KEY, []
+    names = [n for n in (git_try("tag", "--list", "checker-v*") or "").split("\n") if n]
+
+    def resolve(tag):
+        return (git_try("rev-parse", "--verify", "-q", "refs/tags/%s^{commit}" % tag) or "").strip() or None
+    try:
+        found = freeze_check.newest_checker_tag(names, resolve, lambda t: reaches(t, c))
+    except ValueError as e:
+        return freeze_check.NO_TAG_KEY, ["matrix (R165): %s" % e]
+    return (freeze_check.NO_TAG_KEY if found is None else found[0]), []
+
+
 def matrix_record_problems(man, lines, name, ck):
     """T-04c: what the matrix lines claim, against the run commit (git_commit=C):
       F-1  C:<matrix_ctl_src> is a file whose blob is matrix_ctl_src_blob, and that blob's SHA-256 is
            matrix_ctl_src_sha256;
       S1   exactly one matrix_ctl_cmd line, ending in `-o build/target/x86_64/<name> <matrix_ctl_src>`;
-      F-8  lab_freeze is freeze_expected(C); the checker tag line (ck: checker_v4 or checker_v5) names the commit its
-           tag (checker-v4, checker-v5) resolves to, and that commit is C or an ancestor of C;
+      F-8  lab_freeze is freeze_expected(C); the checker tag line (ck, checker_vN: R165, the newest checker tag that
+           reaches C) names the commit its tag (checker-vN) resolves to, and that commit is C or an ancestor of C;
       S3   a `none` there only where C has no freeze record, and only where the tag is absent or neither C nor an
            ancestor of C (freeze_check.py refuses a tag that is not an ancestor of HEAD, so a build with the tag
            present names its commit);
