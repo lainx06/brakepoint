@@ -1,0 +1,13 @@
+--- host/ktrace.py	2026-11-18 23:25:00.485201628 -0500
++++ build/t04d/preview/ktrace.py	2026-11-19 10:54:17.982496363 -0500
+@@ -83,8 +83,8 @@
+ # of a user simple event and of a user string event: the SAT guide's ("USREVENT:EVENT:111, d0:0x00000001
+ # d1:0x0000000b") and the same with traceprinter 1.02's column padding.
+ MARK_CYCLE, MARK_FAULT = 1000, 1001
+-USREVENT_RE = re.compile(r"^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT *:EVENT:(\d+),? +d0:0x([0-9a-f]{1,8}) +"
+-                         r"d1:0x([0-9a-f]{1,8}) *$")
++USREVENT_RE = re.compile(r"^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT +:EVENT:(\d+) +(?:STR:\"(?:.*)\")?, d0:0x([0-9a-f]{8}) "
++                         r"d1:0x([0-9a-f]{8})$")
+ USRSTR_RE = re.compile(r'^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT *:EVENT:(\d+),? +STR:"(.*)" *$')
+ # The committed runs with a kernel trace made before R166, whose simd made no markers: their traces are read as before,
+ # and their reports and alignment files stay byte for byte as committed. tests/host/test_t04d_r166_decoder.py checks

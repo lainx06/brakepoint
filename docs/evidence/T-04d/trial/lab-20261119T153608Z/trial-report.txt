@@ -1,0 +1,69 @@
+R199 trial report (trial, not evidence of any verdict): run lab-20261119T153608Z, at HEAD 05d5bd7efbe48a03b7c3903c9b7a14eea9e9b52c
+the run's commit: 840c7ead556a1feae0f0acac5be255927522b77f; simd 3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2
+CHECK PASS result.txt says status=COMPLETE
+CHECK PASS lab_test: TESTS total=15 pass=15 fail=0 inconclusive=0
+$ python3 -I -B host/a6_check.py docs/evidence/T-04d/runs --only lab-20261119T153608Z   (exit 0)
+  A6 PASS run=lab-20261119T153608Z (acceptance)
+    rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 840c7ea:target/include
+  A6 PASS (1 run(s) checked, 0 failed)
+CHECK PASS a6 PASS (acceptance)
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/lab-20261119T153608Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out docs/evidence/T-04d/trial/lab-20261119T153608Z/verdicts   (exit 0)
+CHECK PASS 55 of 55 cells equal to the checker-v7 baseline (tests/baseline/verdicts.json)
+CHECK PASS 55 of 55 cells equal to T-04c's lab run record (docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json)
+CHECK PASS every TEST line's verdict equals T-04c's lab run's (15 rows)
+ktrace.txt: row=C6 state=ok tracelogger_exit=0 kev_bytes=6091943 kev_sha256=81bc39347ca80f94707774ef0298dd602abc535ed2d53f36eb5bbfc6e772b90b dump_bytes=6091943 dump_sha256=81bc39347ca80f94707774ef0298dd602abc535ed2d53f36eb5bbfc6e772b90b match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes | row=C7 state=ok tracelogger_exit=0 kev_bytes=5976135 kev_sha256=89871989d89bc43b9e4afb65a8642f9aee30556c4cf112905d8b9ebec1ee0db5 dump_bytes=5976135 dump_sha256=89871989d89bc43b9e4afb65a8642f9aee30556c4cf112905d8b9ebec1ee0db5 match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes | overall=OK
+CHECK PASS ktrace.txt: overall=OK
+CHECK PASS C6: capture state=ok usable=yes
+== C6: decoded text build/ktrace/lab-20261119T153608Z/C6.txt, 20414751 bytes, sha256 5f36e1244dd184fe7cb4e540d954b1dfda1470ad2d10fb0a16e713fc74e2c5c3
+  USREVENT lines: 702; with event 1000 or 1001: 702; not in a form read here: 0
+CHECK PASS C6: tracelogger recorded the User class (simd's markers are in the trace)
+  printed (line 20079): t:0x61ea1184a0 CPU:00 USREVENT        :EVENT:1000         STR:"", d0:0x00000000 d1:0x000002bc
+    the THREAD line before it on its CPU: t:0x61e9f3cd60 CPU:00 THREAD          :THRUNNING          pid:950294 tid:1 priority:40 policy:1
+  printed (line 23960): t:0x61eca47a1e CPU:00 USREVENT        :EVENT:1000        , d0:0x00000001 d1:0x000002bc
+    the THREAD line before it on its CPU: t:0x61ec9d58c2 CPU:00 THREAD          :THRUNNING          pid:950294 tid:1 priority:40 policy:1
+  printed (line 28022): t:0x61eef3addc CPU:01 USREVENT        :EVENT:1000        , d0:0x00000002 d1:0x000002bc
+    the THREAD line before it on its CPU: t:0x61eef02b9e CPU:01 THREAD          :THRUNNING          pid:950294 tid:1 priority:40 policy:1
+  does the printed USREVENT line itself name a pid or tid? no (the thread is the one last seen running on its CPU)
+  cycle marks per cycle, 0 .. 700: 1: 701 (number of marks: number of cycles)
+CHECK PASS C6: exactly one cycle mark per cycle
+  fault marks (tick, number): [(300, 1)]; simd's FAULT lines: [(300, 1)]
+CHECK PASS C6: one fault mark per FAULT line, in order
+  markers by thread (pid, tid): {(950294, 1): 702}; simd is (950294, 1), the controller pid 950295
+CHECK PASS C6: every marker is on simd's thread 1
+  CONTROL buffers per CPU: {'00': 197, '01': 181}; gaps (missing numbers): {'00': [], '01': []}
+CHECK PASS C6: no dropped buffer (every CPU's buffer numbers consecutive from 1)
+  (information) T-03c's C6 trace, before the markers, used {'00': 171, '01': 189} buffers per CPU
+$ python3 -I -B host/ktrace.py filter ... --row C6   (exit 2): ktrace: line 20079: a USREVENT line in no form this program reads: 't:0x61ea1184a0 CPU:00 USREVENT        :EVENT:1000         STR:"", d0:0x00000000 '
+$ python3 -I -B host/ktrace.py check ... --row C6   (exit 2)
+
+CHECK FAIL C6: host/ktrace.py check exit 0, markers AGREE
+CHECK PASS C7: capture state=ok usable=yes
+== C7: decoded text build/ktrace/lab-20261119T153608Z/C7.txt, 20061649 bytes, sha256 8049dd0713b5b7193f9e2a988deff61e6e7ce8e321212484f5da97d2b4a54cf3
+  USREVENT lines: 703; with event 1000 or 1001: 703; not in a form read here: 0
+CHECK PASS C7: tracelogger recorded the User class (simd's markers are in the trace)
+  printed (line 20762): t:0x69a7ed585e CPU:01 USREVENT        :EVENT:1000         STR:"", d0:0x00000000 d1:0x000002bc
+    the THREAD line before it on its CPU: t:0x69a7cdff40 CPU:01 THREAD          :THRUNNING          pid:983062 tid:1 priority:40 policy:1
+  printed (line 20763): t:0x69a7ee6d78 CPU:01 USREVENT        :EVENT:1001         STR:"", d0:0x00000000 d1:0x00000005
+    the THREAD line before it on its CPU: t:0x69a7cdff40 CPU:01 THREAD          :THRUNNING          pid:983062 tid:1 priority:40 policy:1
+  printed (line 24544): t:0x69aa75fdeb CPU:00 USREVENT        :EVENT:1000        , d0:0x00000001 d1:0x000002bc
+    the THREAD line before it on its CPU: t:0x69aa6abcd1 CPU:00 THREAD          :THRUNNING          pid:983062 tid:1 priority:40 policy:1
+  does the printed USREVENT line itself name a pid or tid? no (the thread is the one last seen running on its CPU)
+  cycle marks per cycle, 0 .. 700: 1: 701 (number of marks: number of cycles)
+CHECK PASS C7: exactly one cycle mark per cycle
+  fault marks (tick, number): [(0, 5), (300, 1)]; simd's FAULT lines: [(0, 5), (300, 1)]
+CHECK PASS C7: one fault mark per FAULT line, in order
+  markers by thread (pid, tid): {(983062, 1): 703}; simd is (983062, 1), the controller pid 983063
+CHECK PASS C7: every marker is on simd's thread 1
+  CONTROL buffers per CPU: {'00': 183, '01': 188}; gaps (missing numbers): {'00': [], '01': []}
+CHECK PASS C7: no dropped buffer (every CPU's buffer numbers consecutive from 1)
+  (information) T-03c's C7 trace, before the markers, used {'01': 184, '00': 185} buffers per CPU
+$ python3 -I -B host/ktrace.py filter ... --row C7   (exit 2): ktrace: line 20762: a USREVENT line in no form this program reads: 't:0x69a7ed585e CPU:01 USREVENT        :EVENT:1000         STR:"", d0:0x00000000 '
+$ python3 -I -B host/ktrace.py check ... --row C7   (exit 2)
+
+CHECK FAIL C7: host/ktrace.py check exit 0, markers AGREE
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04d/runs/lab-20261119T153608Z   (exit 0, information)
+  B1 run lab-20261119T153608Z: 15 simd section(s), through 840c7ead556a, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 840c7ead556a: none
+  B1: SAME, every section through every core
+R199 trial report: 2 CHECK(s) failed
+R199: no dropped buffer and no verdict differs from T-04c's records; the freeze may follow if the lead agrees
