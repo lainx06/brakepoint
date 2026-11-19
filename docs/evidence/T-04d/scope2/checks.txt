@@ -1,0 +1,483 @@
+T-04d scope 2 checks at HEAD 6f39754887a4fa9521ca7000fae6b3072705dadb: runs lab-20261119T173829Z, sim-20261119T174932Z, matrix-reference-20261119T175128Z, matrix-logblock-20261119T175705Z
+== 0. the tree
+$ python3 -I -B host/freeze_check.py . T-04d   (exit 0)
+  lab_freeze=f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b
+  lab_freeze_changed_files=0
+  checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+  checker_v7_changed_files=0
+CHECK PASS freeze_check: LAB_FREEZE 3 (f7d7ff4) and checker-v7 (d416d11), 0 changed files each
+$ git rev-parse checker-v7^{commit} d416d11eb5cc2b6a2f17625928207ded5acaa909:tests/baseline/verdicts.json HEAD:tests/baseline/verdicts.json   (exit 0)
+  d416d11eb5cc2b6a2f17625928207ded5acaa909
+  3402d88728d25a5f742946ddbefae685ec82ca99
+  3402d88728d25a5f742946ddbefae685ec82ca99
+CHECK PASS the tag checker-v7 is d416d11, and tests/baseline/verdicts.json at HEAD is d416d11's blob
+== 1. the runs
+-- lab-20261119T173829Z
+CHECK PASS lab-20261119T173829Z: result.txt says status=COMPLETE
+  manifest: profile=lab mutant=none git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 git_modified_tracked_files=0 git_untracked_target_files=0
+CHECK PASS lab-20261119T173829Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+$ git diff --quiet f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b 644b86ea208e61731c9ec8b5762ec9d50da7f599 -- Makefile checker host target tests/host tests/hero tests/baseline locks docs/device-contract.md docs/controller-guide.md docs/checker-rules.md docs/scenario-format.md docs/trace-format.md docs/isolation.md   (exit 0)
+CHECK PASS lab-20261119T173829Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS lab-20261119T173829Z: `TESTS total=15 pass=15 fail=0 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+$ python3 -I -B host/a6_check.py docs/evidence/T-04d/runs --only lab-20261119T173829Z   (exit 0)
+  A6 PASS run=lab-20261119T173829Z (acceptance)
+    rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 644b86e:target/include
+  A6 PASS (1 run(s) checked, 0 failed)
+CHECK PASS lab-20261119T173829Z: a6 PASS (acceptance), with its rule 9 line
+-- sim-20261119T174932Z
+CHECK PASS sim-20261119T174932Z: result.txt says status=COMPLETE
+  manifest: profile=sim mutant=none git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 git_modified_tracked_files=0 git_untracked_target_files=0
+CHECK PASS sim-20261119T174932Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+$ git diff --quiet f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b 644b86ea208e61731c9ec8b5762ec9d50da7f599 -- Makefile checker host target tests/host tests/hero tests/baseline locks docs/device-contract.md docs/controller-guide.md docs/checker-rules.md docs/scenario-format.md docs/trace-format.md docs/isolation.md   (exit 0)
+CHECK PASS sim-20261119T174932Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS sim-20261119T174932Z: `TESTS total=21 pass=21 fail=0 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+$ python3 -I -B host/a6_check.py docs/evidence/T-04d/runs --only sim-20261119T174932Z   (exit 0)
+  A6 PASS run=sim-20261119T174932Z (acceptance)
+    rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 644b86e:target/include
+  A6 PASS (1 run(s) checked, 0 failed)
+CHECK PASS sim-20261119T174932Z: a6 PASS (acceptance), with its rule 9 line
+-- matrix-reference-20261119T175128Z
+CHECK PASS matrix-reference-20261119T175128Z: result.txt says status=COMPLETE
+  manifest: profile=matrix mutant=none git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 git_modified_tracked_files=0 git_untracked_target_files=0
+CHECK PASS matrix-reference-20261119T175128Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+$ git diff --quiet f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b 644b86ea208e61731c9ec8b5762ec9d50da7f599 -- Makefile checker host target tests/host tests/hero tests/baseline locks docs/device-contract.md docs/controller-guide.md docs/checker-rules.md docs/scenario-format.md docs/trace-format.md docs/isolation.md   (exit 0)
+CHECK PASS matrix-reference-20261119T175128Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS matrix-reference-20261119T175128Z: `TESTS total=5 pass=5 fail=0 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+  manifest freeze lines: lab_freeze=f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b lab_freeze_changed_files=0 checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909 checker_v7_changed_files=0
+CHECK PASS matrix-reference-20261119T175128Z: the manifest's R165 lines name checker-v7, and LAB_FREEZE 3's, 0 changed files each
+$ python3 -I -B host/a6_check.py docs/evidence/T-04d/runs --only matrix-reference-20261119T175128Z   (exit 0)
+  A6 PASS run=matrix-reference-20261119T175128Z (acceptance)
+    rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 644b86e:target/include
+  A6 PASS (1 run(s) checked, 0 failed)
+CHECK PASS matrix-reference-20261119T175128Z: a6 PASS (acceptance), with its rule 9 line
+-- matrix-logblock-20261119T175705Z
+CHECK PASS matrix-logblock-20261119T175705Z: result.txt says status=COMPLETE
+  manifest: profile=matrix mutant=none git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 git_modified_tracked_files=0 git_untracked_target_files=0
+CHECK PASS matrix-logblock-20261119T175705Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+$ git diff --quiet f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b 644b86ea208e61731c9ec8b5762ec9d50da7f599 -- Makefile checker host target tests/host tests/hero tests/baseline locks docs/device-contract.md docs/controller-guide.md docs/checker-rules.md docs/scenario-format.md docs/trace-format.md docs/isolation.md   (exit 0)
+CHECK PASS matrix-logblock-20261119T175705Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS matrix-logblock-20261119T175705Z: `TESTS total=5 pass=4 fail=1 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+  manifest freeze lines: lab_freeze=f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b lab_freeze_changed_files=0 checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909 checker_v7_changed_files=0
+CHECK PASS matrix-logblock-20261119T175705Z: the manifest's R165 lines name checker-v7, and LAB_FREEZE 3's, 0 changed files each
+$ python3 -I -B host/a6_check.py docs/evidence/T-04d/runs --only matrix-logblock-20261119T175705Z   (exit 0)
+  A6 PASS run=matrix-logblock-20261119T175705Z (acceptance)
+    rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 644b86e:target/include
+  A6 PASS (1 run(s) checked, 0 failed)
+CHECK PASS matrix-logblock-20261119T175705Z: a6 PASS (acceptance), with its rule 9 line
+== 2. every verdict against its earlier record
+-- lab-20261119T173829Z
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/lab-20261119T173829Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z   (exit 0)
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply |
+  | C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |
+  | C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |
+  | C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply |
+  | C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |
+  | C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | C9 | reference | f4.scn | F4@40 | does not apply | does not apply | does not apply | PASS | PASS |
+  | I1 | boundary_probe | f0.scn | none | does not apply | does not apply | does not apply | FAIL | does not apply |
+  | I2 | forking_controller | f2.scn | F2@250 | PASS | PASS | PASS | FAIL | does not apply |
+  Sections of this run that were not judged (not among the rows named for this check): simd.C7-replay, simd.L1, simd.L2, simd.L3.
+  wrote 24 files to docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z
+CHECK PASS lab-20261119T173829Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS lab-20261119T173829Z: the verdicts' checker files and thresholds are the checker-v7 baseline's guarded hashes
+CHECK PASS 55 of 55 cells equal to the checker-v7 baseline (tests/baseline/verdicts.json, d416d11)
+CHECK PASS the same rows, controllers, scenarios and faults as the checker-v7 baseline (tests/baseline/verdicts.json, d416d11) (C1 C2 C3 C4 C5 C6 C7 C8 C9 I1 I2)
+CHECK PASS 55 of 55 cells equal to T-04c's lab run record (docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json)
+CHECK PASS the same rows, controllers, scenarios and faults as T-04c's lab run record (docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json) (C1 C2 C3 C4 C5 C6 C7 C8 C9 I1 I2)
+CHECK PASS 15 TEST lines; each verdict equals lab-20261118T222336Z's (15 TEST lines)
+NOTE lab-20261119T173829Z: rows whose controller binary's SHA-256 differs from the baseline's: C1 (reference), C2 (reference), C3 (buggy-fast), C4 (reference), C5 (reference), C6 (logblock), C7 (logblock), C8 (reference), C9 (reference), I1 (boundary_probe) (information: a binary built at another commit can differ with the same source)
+-- sim-20261119T174932Z
+CHECK PASS 21 TEST lines; each verdict equals sim-20261118T223525Z's (21 TEST lines)
+-- matrix-reference-20261119T175128Z
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z --rows M1,M2,M3,M4,M5 --out docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z   (exit 0)
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | M1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply |
+  | M2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | M3 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M4 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M5 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  Sections of this run that were not judged (not among the rows named for this check): none.
+  wrote 12 files to docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z
+CHECK PASS matrix-reference-20261119T175128Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS matrix-reference-20261119T175128Z: the verdicts' checker files and thresholds are the checker-v7 baseline's guarded hashes
+CHECK PASS 25 of 25 cells equal to its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json)
+CHECK PASS the same rows, controllers, scenarios and faults as its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json) (M1 M2 M3 M4 M5)
+  M5 cells (applies, verdict): {'K1': (True, 'PASS'), 'K2': (True, 'PASS'), 'K3': (False, None), 'K4': (True, 'PASS'), 'K5': (False, None)}
+CHECK PASS 5 TEST lines; each verdict equals matrix-reference-20261117T223046Z's (5 TEST lines)
+NOTE matrix-reference-20261119T175128Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+-- matrix-logblock-20261119T175705Z
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z --rows M1,M2,M3,M4,M5 --out docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z   (exit 0)
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | M1 | logblock | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply |
+  | M2 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | M3 | logblock | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M4 | logblock | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M5 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |
+  Sections of this run that were not judged (not among the rows named for this check): none.
+  wrote 12 files to docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z
+CHECK PASS matrix-logblock-20261119T175705Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS matrix-logblock-20261119T175705Z: the verdicts' checker files and thresholds are the checker-v7 baseline's guarded hashes
+CHECK PASS 25 of 25 cells equal to its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json)
+CHECK PASS the same rows, controllers, scenarios and faults as its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json) (M1 M2 M3 M4 M5)
+  M5 cells (applies, verdict): {'K1': (True, 'FAIL'), 'K2': (True, 'FAIL'), 'K3': (False, None), 'K4': (True, 'PASS'), 'K5': (False, None)}
+CHECK PASS 5 TEST lines; each verdict equals matrix-logblock-20261117T223608Z's (5 TEST lines)
+NOTE matrix-logblock-20261119T175705Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+== 3. the kernel traces (A2, R204)
+-- lab-20261119T173829Z C6
+  .kev 6096519 bytes sha256 1f2cbb2299a748ceaeda93978a8e9067881a3df9d321daaab92d6c778423d0e9; decoded text 20418330 bytes sha256 a3d9deba0ccaac4bfee344ebd8cb08bdd14baa69dc1b979e7f5144a343a4bbbe
+CHECK PASS lab-20261119T173829Z C6: the committed .kev is the file ktrace.txt (capture and dump) and the decode record name
+CHECK PASS lab-20261119T173829Z C6: the decoded text is the one the decode record names, decoded twice and identical
+$ python3 -I -B host/ktrace.py filter docs/evidence/T-04d/runs/lab-20261119T173829Z --row C6 --text build/ktrace/lab-20261119T173829Z/C6.txt --decode build/ktrace/lab-20261119T173829Z/decode.txt --out docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C6.filtered.txt --record docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C6.filter.txt   (exit 0)
+  filtered C6: kept 74152 of 162663 events
+CHECK PASS lab-20261119T173829Z C6: the filter record names the decoded text and the filtered text (sha256 590916fd07c19ccbd461ea64aa0508c2b46eba790e5479a3947275299e30d4b5)
+$ python3 -I -B host/ktrace.py check docs/evidence/T-04d/runs/lab-20261119T173829Z --row C6 --text docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C6.filtered.txt --verdict docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z/C6.json --out docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z   (exit 0)
+  decoded text sha256: 590916fd07c19ccbd461ea64aa0508c2b46eba790e5479a3947275299e30d4b5
+  trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..192, cpu1 1..186; every kernel-call entry of the three threads has its exit; every tick found)
+  markers (R166): 701 cycle mark(s) and 1 fault mark(s) on the kernel trace; simd ran ticks 0 .. 700 and recorded 1 FAULT line(s) (F1 at cycle 300)
+  markers: each marker's thread is inferred, not printed: traceprinter prints no pid or tid on a user event, so a marker belongs to the thread last seen running on its CPU before it (R206); 0 marker(s) had no running thread before them on their CPU
+  markers: AGREE (every cycle mark in its own cycle by the alignment, every fault mark in its FAULT line's cycle; each marker on simd's thread 1 by inference)
+  send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it
+  tolerated sends that never reached simd: 1
+  crosscheck: AGREE
+  A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+  A4 PASS no_block: no log latency in this row: 2 write(s) of the control thread, the longest wait spans 0 tick(s) (at most 1 allowed)
+  measured, not required: one clock offset fits every tick (wall_k between its pulse and its TimerSettime entry): yes; offset between -97991872 and -97978461 ns
+  measured, not required: from a tick's pulse to its TimerSettime entry: median 22476 ns, largest 222550 ns
+  measured, not required: cycles per second (trace header): 3914851540
+CHECK PASS lab-20261119T173829Z C6: the check read the filtered text (its sha256)
+CHECK PASS lab-20261119T173829Z C6: trace COMPLETE, host/ktrace.py check exit 0, markers AGREE, crosscheck AGREE
+-- lab-20261119T173829Z C7
+  .kev 5994119 bytes sha256 d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7; decoded text 20114446 bytes sha256 b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37
+CHECK PASS lab-20261119T173829Z C7: the committed .kev is the file ktrace.txt (capture and dump) and the decode record name
+CHECK PASS lab-20261119T173829Z C7: the decoded text is the one the decode record names, decoded twice and identical
+$ python3 -I -B host/ktrace.py filter docs/evidence/T-04d/runs/lab-20261119T173829Z --row C7 --text build/ktrace/lab-20261119T173829Z/C7.txt --decode build/ktrace/lab-20261119T173829Z/decode.txt --out docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C7.filtered.txt --record docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C7.filter.txt   (exit 0)
+  filtered C7: kept 72489 of 159778 events
+CHECK PASS lab-20261119T173829Z C7: the filter record names the decoded text and the filtered text (sha256 fc5ffd4ea8b4a4821ddb6d3cd796b94602d14afa99c41155bda2005c30d642dc)
+$ python3 -I -B host/ktrace.py check docs/evidence/T-04d/runs/lab-20261119T173829Z --row C7 --text docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C7.filtered.txt --verdict docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z/C7.json --out docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z   (exit 0)
+  decoded text sha256: fc5ffd4ea8b4a4821ddb6d3cd796b94602d14afa99c41155bda2005c30d642dc
+  trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..185, cpu1 1..187; every kernel-call entry of the three threads has its exit; every tick found)
+  markers (R166): 701 cycle mark(s) and 2 fault mark(s) on the kernel trace; simd ran ticks 0 .. 700 and recorded 2 FAULT line(s) (F5 at cycle 0, F1 at cycle 300)
+  markers: each marker's thread is inferred, not printed: traceprinter prints no pid or tid on a user event, so a marker belongs to the thread last seen running on its CPU before it (R206); 0 marker(s) had no running thread before them on their CPU
+  markers: AGREE (every cycle mark in its own cycle by the alignment, every fault mark in its FAULT line's cycle; each marker on simd's thread 1 by inference)
+  send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it
+  tolerated sends that never reached simd: 1
+  crosscheck: AGREE
+  A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+  A4 PASS block_covers_break: the checker's K2 first break is tick 511: the control thread's write of 53 bytes waits from tick 507 to tick 515 in the kernel trace (simd: 507 to 515), which covers it
+  measured, not required: one clock offset fits every tick (wall_k between its pulse and its TimerSettime entry): yes; offset between -97991571 and -97981937 ns
+  measured, not required: from a tick's pulse to its TimerSettime entry: median 22144 ns, largest 213269 ns
+  measured, not required: cycles per second (trace header): 3914851540
+CHECK PASS lab-20261119T173829Z C7: the check read the filtered text (its sha256)
+CHECK PASS lab-20261119T173829Z C7: trace COMPLETE, host/ktrace.py check exit 0, markers AGREE, crosscheck AGREE
+-- matrix-reference-20261119T175128Z M5
+  .kev 6007847 bytes sha256 ecf1ccba1ec1d9d6a4ef338d8eced0aa78c968bdaef2464d5f8709fd9a16dfd5; decoded text 20151958 bytes sha256 a6d6e0242431ad4199b50baea36d4a4dbb1bf876e632f2367ce8265d9890332e
+CHECK PASS matrix-reference-20261119T175128Z M5: the committed .kev is the file ktrace.txt (capture and dump) and the decode record name
+CHECK PASS matrix-reference-20261119T175128Z M5: the decoded text is the one the decode record names, decoded twice and identical
+$ python3 -I -B host/ktrace.py filter docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z --row M5 --text build/ktrace/matrix-reference-20261119T175128Z/M5.txt --decode build/ktrace/matrix-reference-20261119T175128Z/decode.txt --out docs/evidence/T-04d/scope2/timeline/matrix-reference-20261119T175128Z/M5.filtered.txt --record docs/evidence/T-04d/scope2/timeline/matrix-reference-20261119T175128Z/M5.filter.txt   (exit 0)
+  filtered M5: kept 73055 of 160066 events
+CHECK PASS matrix-reference-20261119T175128Z M5: the filter record names the decoded text and the filtered text (sha256 619c290fdfa090dccf615d843b94d4e67e580f70f1058cfd8b97a6b453248e44)
+$ python3 -I -B host/ktrace.py check docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z --row M5 --text docs/evidence/T-04d/scope2/timeline/matrix-reference-20261119T175128Z/M5.filtered.txt --verdict docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z/M5.json --out docs/evidence/T-04d/scope2/timeline/matrix-reference-20261119T175128Z   (exit 0)
+  decoded text sha256: 619c290fdfa090dccf615d843b94d4e67e580f70f1058cfd8b97a6b453248e44
+  trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..184, cpu1 1..188; every kernel-call entry of the three threads has its exit; every tick found)
+  markers (R166): 701 cycle mark(s) and 2 fault mark(s) on the kernel trace; simd ran ticks 0 .. 700 and recorded 2 FAULT line(s) (F5 at cycle 0, F1 at cycle 300)
+  markers: each marker's thread is inferred, not printed: traceprinter prints no pid or tid on a user event, so a marker belongs to the thread last seen running on its CPU before it (R206); 0 marker(s) had no running thread before them on their CPU
+  markers: AGREE (every cycle mark in its own cycle by the alignment, every fault mark in its FAULT line's cycle; each marker on simd's thread 1 by inference)
+  tolerated sends that never reached simd: 0
+  crosscheck: AGREE
+  A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+  measured, not required: one clock offset fits every tick (wall_k between its pulse and its TimerSettime entry): yes; offset between -86367190 and -86358528 ns
+  measured, not required: from a tick's pulse to its TimerSettime entry: median 21171 ns, largest 280718 ns
+  measured, not required: cycles per second (trace header): 3965722807
+CHECK PASS matrix-reference-20261119T175128Z M5: the check read the filtered text (its sha256)
+CHECK PASS matrix-reference-20261119T175128Z M5: trace COMPLETE, host/ktrace.py check exit 0, markers AGREE, crosscheck AGREE
+-- matrix-logblock-20261119T175705Z M5
+  .kev 5984231 bytes sha256 7df39ae0b0896e95ac4d5638ad8b86f5706094c5d4660810c3a8bb4892529c34; decoded text 20079155 bytes sha256 25701bb1f3e70dba0da6af50f67123d6211f0fd2d0ea7284c5d0714d5a57d481
+CHECK PASS matrix-logblock-20261119T175705Z M5: the committed .kev is the file ktrace.txt (capture and dump) and the decode record name
+CHECK PASS matrix-logblock-20261119T175705Z M5: the decoded text is the one the decode record names, decoded twice and identical
+$ python3 -I -B host/ktrace.py filter docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z --row M5 --text build/ktrace/matrix-logblock-20261119T175705Z/M5.txt --decode build/ktrace/matrix-logblock-20261119T175705Z/decode.txt --out docs/evidence/T-04d/scope2/timeline/matrix-logblock-20261119T175705Z/M5.filtered.txt --record docs/evidence/T-04d/scope2/timeline/matrix-logblock-20261119T175705Z/M5.filter.txt   (exit 0)
+  filtered M5: kept 72443 of 159472 events
+CHECK PASS matrix-logblock-20261119T175705Z M5: the filter record names the decoded text and the filtered text (sha256 ddae82c3e744e6dc1f2ef46aa178b651c83047f30ee5e009e783d85aa50c40dd)
+$ python3 -I -B host/ktrace.py check docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z --row M5 --text docs/evidence/T-04d/scope2/timeline/matrix-logblock-20261119T175705Z/M5.filtered.txt --verdict docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/M5.json --out docs/evidence/T-04d/scope2/timeline/matrix-logblock-20261119T175705Z   (exit 0)
+  decoded text sha256: ddae82c3e744e6dc1f2ef46aa178b651c83047f30ee5e009e783d85aa50c40dd
+  trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..187, cpu1 1..184; every kernel-call entry of the three threads has its exit; every tick found)
+  markers (R166): 701 cycle mark(s) and 2 fault mark(s) on the kernel trace; simd ran ticks 0 .. 700 and recorded 2 FAULT line(s) (F5 at cycle 0, F1 at cycle 300)
+  markers: each marker's thread is inferred, not printed: traceprinter prints no pid or tid on a user event, so a marker belongs to the thread last seen running on its CPU before it (R206); 0 marker(s) had no running thread before them on their CPU
+  markers: AGREE (every cycle mark in its own cycle by the alignment, every fault mark in its FAULT line's cycle; each marker on simd's thread 1 by inference)
+  send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it
+  tolerated sends that never reached simd: 1
+  crosscheck: AGREE
+  A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+  A4 PASS block_covers_break: the checker's K2 first break is tick 511: the control thread's write of 53 bytes waits from tick 507 to tick 515 in the kernel trace (simd: 507 to 515), which covers it
+  measured, not required: one clock offset fits every tick (wall_k between its pulse and its TimerSettime entry): yes; offset between -86057817 and -86046118 ns
+  measured, not required: from a tick's pulse to its TimerSettime entry: median 21488 ns, largest 206975 ns
+  measured, not required: cycles per second (trace header): 3917021955
+CHECK PASS matrix-logblock-20261119T175705Z M5: the check read the filtered text (its sha256)
+CHECK PASS matrix-logblock-20261119T175705Z M5: trace COMPLETE, host/ktrace.py check exit 0, markers AGREE, crosscheck AGREE
+marker results of the 4 traced rows: AGREE 4, DISAGREE 0, INCONCLUSIVE 0, not run 0
+== 4. R198
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04d/runs/lab-20261119T173829Z   (exit 0)
+  B1 run lab-20261119T173829Z: 15 simd section(s), through 644b86ea208e, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 644b86ea208e: none
+  B1 simd.C1 core 644b86ea208e: SAME
+  B1 simd.C1 core 1eb4440963a3: SAME
+  B1 simd.C2 core 644b86ea208e: SAME
+  B1 simd.C2 core 1eb4440963a3: SAME
+  B1 simd.C3 core 644b86ea208e: SAME
+  B1 simd.C3 core 1eb4440963a3: SAME
+  B1 simd.C4 core 644b86ea208e: SAME
+  B1 simd.C4 core 1eb4440963a3: SAME
+  B1 simd.C5 core 644b86ea208e: SAME
+  B1 simd.C5 core 1eb4440963a3: SAME
+  B1 simd.C6 core 644b86ea208e: SAME
+  B1 simd.C6 core 1eb4440963a3: SAME
+  B1 simd.C7 core 644b86ea208e: SAME
+  B1 simd.C7 core 1eb4440963a3: SAME
+  B1 simd.C7-replay core 644b86ea208e: SAME
+  B1 simd.C7-replay core 1eb4440963a3: SAME
+  B1 simd.C8 core 644b86ea208e: SAME
+  B1 simd.C8 core 1eb4440963a3: SAME
+  B1 simd.C9 core 644b86ea208e: SAME
+  B1 simd.C9 core 1eb4440963a3: SAME
+  B1 simd.I1 core 644b86ea208e: SAME
+  B1 simd.I1 core 1eb4440963a3: SAME
+  B1 simd.I2 core 644b86ea208e: SAME
+  B1 simd.I2 core 1eb4440963a3: SAME
+  B1 simd.L1 core 644b86ea208e: SAME
+  B1 simd.L1 core 1eb4440963a3: SAME
+  B1 simd.L2 core 644b86ea208e: SAME
+  B1 simd.L2 core 1eb4440963a3: SAME
+  B1 simd.L3 core 644b86ea208e: SAME
+  B1 simd.L3 core 1eb4440963a3: SAME
+  B1: SAME, every section through every core
+CHECK PASS B1 lab-20261119T173829Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04d/runs/sim-20261119T174932Z   (exit 0)
+  B1 run sim-20261119T174932Z: 10 simd section(s), through 644b86ea208e, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 644b86ea208e: none
+  B1 simd.S1 core 644b86ea208e: SAME
+  B1 simd.S1 core 1eb4440963a3: SAME
+  B1 simd.S2 core 644b86ea208e: SAME
+  B1 simd.S2 core 1eb4440963a3: SAME
+  B1 simd.S2-early core 644b86ea208e: SAME
+  B1 simd.S2-early core 1eb4440963a3: SAME
+  B1 simd.S3 core 644b86ea208e: SAME
+  B1 simd.S3 core 1eb4440963a3: SAME
+  B1 simd.S4-live core 644b86ea208e: SAME
+  B1 simd.S4-live core 1eb4440963a3: SAME
+  B1 simd.S4-live-replay core 644b86ea208e: SAME
+  B1 simd.S4-live-replay core 1eb4440963a3: SAME
+  B1 simd.S4-replay1 core 644b86ea208e: SAME
+  B1 simd.S4-replay1 core 1eb4440963a3: SAME
+  B1 simd.S4-replay2 core 644b86ea208e: SAME
+  B1 simd.S4-replay2 core 1eb4440963a3: SAME
+  B1 simd.S5 core 644b86ea208e: SAME
+  B1 simd.S5 core 1eb4440963a3: SAME
+  B1 simd.S6 core 644b86ea208e: SAME
+  B1 simd.S6 core 1eb4440963a3: SAME
+  B1: SAME, every section through every core
+CHECK PASS B1 sim-20261119T174932Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z   (exit 0)
+  B1 run matrix-reference-20261119T175128Z: 5 simd section(s), through 644b86ea208e, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 644b86ea208e: none
+  B1 simd.M1 core 644b86ea208e: SAME
+  B1 simd.M1 core 1eb4440963a3: SAME
+  B1 simd.M2 core 644b86ea208e: SAME
+  B1 simd.M2 core 1eb4440963a3: SAME
+  B1 simd.M3 core 644b86ea208e: SAME
+  B1 simd.M3 core 1eb4440963a3: SAME
+  B1 simd.M4 core 644b86ea208e: SAME
+  B1 simd.M4 core 1eb4440963a3: SAME
+  B1 simd.M5 core 644b86ea208e: SAME
+  B1 simd.M5 core 1eb4440963a3: SAME
+  B1: SAME, every section through every core
+CHECK PASS B1 matrix-reference-20261119T175128Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z   (exit 0)
+  B1 run matrix-logblock-20261119T175705Z: 5 simd section(s), through 644b86ea208e, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 644b86ea208e: none
+  B1 simd.M1 core 644b86ea208e: SAME
+  B1 simd.M1 core 1eb4440963a3: SAME
+  B1 simd.M2 core 644b86ea208e: SAME
+  B1 simd.M2 core 1eb4440963a3: SAME
+  B1 simd.M3 core 644b86ea208e: SAME
+  B1 simd.M3 core 1eb4440963a3: SAME
+  B1 simd.M4 core 644b86ea208e: SAME
+  B1 simd.M4 core 1eb4440963a3: SAME
+  B1 simd.M5 core 644b86ea208e: SAME
+  B1 simd.M5 core 1eb4440963a3: SAME
+  B1: SAME, every section through every core
+CHECK PASS B1 matrix-logblock-20261119T175705Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b2 docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04c/runs/sim-20261118T223525Z docs/evidence/T-04d/runs/lab-20261119T173829Z   (exit 0)
+  B2 sim sim-20261119T174932Z against sim-20261118T223525Z; lab lab-20261119T173829Z C7-replay against C7
+  B2 simd.S1 (new) / simd.S1 (earlier): plant SAME (589 lines, sha256 0465aef5937805aa / 0465aef5937805aa), accept log SAME
+  B2 simd.S2 (new) / simd.S2 (earlier): plant SAME (147 lines, sha256 ff9b2af664cc4a16 / ff9b2af664cc4a16), accept log SAME
+  B2 simd.S2-early (new) / simd.S2-early (earlier): plant SAME (121 lines, sha256 3f6262fe0761230c / 3f6262fe0761230c), accept log SAME
+  B2 simd.S3 (new) / simd.S3 (earlier): plant SAME (315 lines, sha256 ced21ce9544c9141 / ced21ce9544c9141), accept log SAME
+  B2 simd.S4-replay1 (new) / simd.S4-replay1 (earlier): plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B2 simd.S4-replay2 (new) / simd.S4-replay2 (earlier): plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B2 simd.C7-replay / simd.C7: plant SAME (1392 lines, sha256 a4f8ce3f8590263e / a4f8ce3f8590263e), accept log SAME
+  B2: SAME, every row byte for byte
+CHECK PASS B2: S1, S2, S2-early, S3, S4-replay1, S4-replay2 against sim-20261118T223525Z, and C7-replay against C7, SAME (exit 0)
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b3 docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04c/runs/lab-20261118T222336Z   (exit 0)
+  B3 lab-20261119T173829Z against lab-20261118T222336Z (reported; decides nothing: live rows do not repeat their scheduling, R198)
+  B3 simd.C1 / simd.C1: plant DIFFERENT (802 lines, sha256 dd1a2eb50ad115c2 / 0ecbc29818e429ce), accept log DIFFERENT (first difference line 408: 'TRACE 204 2010000 2000000 2000 OK 10000 10000 202 1 0 0' against 'LOG 203 34 replied 203')
+  B3 simd.C2 / simd.C2: plant DIFFERENT (1407 lines, sha256 1f8f0bbea9358b5f / fa034a8636add79a), accept log DIFFERENT (first difference line 207: 'LOG 103 33 replied 103' against 'TRACE 104 505000 1000000 2000 OK 10000 10000 102 1 0 0')
+  B3 simd.C3 / simd.C3: plant SAME (1408 lines, sha256 6e1d8979331a3632 / 6e1d8979331a3632), accept log SAME
+  B3 simd.C4 / simd.C4: plant DIFFERENT (953 lines, sha256 43c5a45711765f7f / 2108bcd0c01cb7d4), accept log DIFFERENT (first difference line 207: 'TRACE 104 505000 1000000 2000 OK 6495 6515 102 1 1 0' against 'LOG 103 33 replied 103')
+  B3 simd.C5 / simd.C5: plant DIFFERENT (952 lines, sha256 a59f8401a3cda1ca / da242401d9fa9c25), accept log DIFFERENT (first difference line 408: 'LOG 203 34 replied 203' against 'TRACE 204 2010000 2000000 2000 OK 4990 5030 202 1 1 0')
+  B3 simd.C6 / simd.C6: plant SAME (1406 lines, sha256 1b3f154d32ebea5a / 1b3f154d32ebea5a), accept log SAME
+  B3 simd.C7 / simd.C7: plant DIFFERENT (1392 lines, sha256 a4f8ce3f8590263e / 8add872bdc6118fe), accept log DIFFERENT (first difference line 8: 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0' against 'LOG 4 56 replied 12')
+  B3 simd.C7-replay / simd.C7-replay: plant DIFFERENT (1392 lines, sha256 a4f8ce3f8590263e / 8add872bdc6118fe), accept log DIFFERENT (first difference line 8: 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0' against 'LOG 4 56 replied 12')
+  B3 simd.C8 / simd.C8: plant DIFFERENT (1408 lines, sha256 395c4e56e7a6171a / 4fffb748563707e6), accept log DIFFERENT (first difference line 409: 'TRACE 204 2010000 2000000 2000 OK 10000 10000 202 1 0 0' against 'LOG 203 34 replied 211')
+  B3 simd.C9 / simd.C9: plant DIFFERENT (790 lines, sha256 2e27e9ad401d52c2 / c1d152433575b5b9), accept log DIFFERENT (first difference line 19: 'TRACE 17 0 0 0 IDLE 10000 10000 15 1 0 0' against 'ACCEPT 16 1 2000')
+  B3 simd.I1 / simd.I1: plant SAME (403 lines, sha256 e91897c531118a7b / e91897c531118a7b), accept log SAME
+  B3 simd.I2 / simd.I2: plant SAME (702 lines, sha256 320178133f522a6d / 320178133f522a6d), accept log SAME
+  B3 simd.L1 / simd.L1: plant DIFFERENT (436 lines, sha256 66247c940f81ab8f / 0228c8476eeb3a39), accept log DIFFERENT (first difference line 60: 'TRACE 51 0 0 0 IDLE 10000 10000 49 1 0 0' against 'LOG 50 1 replied 100')
+  B3 simd.L2 / simd.L2: plant SAME (630 lines, sha256 fb0ffa9995f162c2 / fb0ffa9995f162c2), accept log SAME
+  B3 simd.L3 / simd.L3: plant SAME (306 lines, sha256 9b38f2ccf6bca777 / 9b38f2ccf6bca777), accept log SAME
+NOTE B3 (reported only) lab-20261119T173829Z against docs/evidence/T-04c/runs/lab-20261118T222336Z: exit 0
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b3 docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04c/runs/sim-20261118T223525Z   (exit 0)
+  B3 sim-20261119T174932Z against sim-20261118T223525Z (reported; decides nothing: live rows do not repeat their scheduling, R198)
+  B3 simd.S1 / simd.S1: plant SAME (589 lines, sha256 0465aef5937805aa / 0465aef5937805aa), accept log SAME
+  B3 simd.S2 / simd.S2: plant SAME (147 lines, sha256 ff9b2af664cc4a16 / ff9b2af664cc4a16), accept log SAME
+  B3 simd.S2-early / simd.S2-early: plant SAME (121 lines, sha256 3f6262fe0761230c / 3f6262fe0761230c), accept log SAME
+  B3 simd.S3 / simd.S3: plant SAME (315 lines, sha256 ced21ce9544c9141 / ced21ce9544c9141), accept log SAME
+  B3 simd.S4-live / simd.S4-live: plant DIFFERENT (361 lines, sha256 18942237ac29bd72 / f46fe4e94aa4e8fa), accept log DIFFERENT (first difference line 23: 'ACCEPT 15 6 800' against 'TRACE 16 13600 160000 800 OK 10000 10000 14 1 0 0')
+  B3 simd.S4-live-replay / simd.S4-live-replay: plant DIFFERENT (361 lines, sha256 18942237ac29bd72 / f46fe4e94aa4e8fa), accept log DIFFERENT (first difference line 23: 'ACCEPT 15 6 800' against 'TRACE 16 13600 160000 800 OK 10000 10000 14 1 0 0')
+  B3 simd.S4-replay1 / simd.S4-replay1: plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B3 simd.S4-replay2 / simd.S4-replay2: plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B3 simd.S5 / simd.S5: plant DIFFERENT (934 lines, sha256 616ecf195c3fdd23 / c58d2b4b85a39e8a), accept log DIFFERENT (first difference line 32: 'WRITER 27 open' against 'TRACE 28 6100 0 0 DISCONNECTED 10000 10000 26 1 0 0')
+  B3 simd.S6 / simd.S6: plant DIFFERENT (223 lines, sha256 06332e3da37a92bb / 6390f2431683a9ac), accept log DIFFERENT (first difference line 23: 'ACCEPT 15 6 1000' against 'TRACE 16 13600 160000 1000 OK 10000 10000 14 1 0 0')
+NOTE B3 (reported only) sim-20261119T174932Z against docs/evidence/T-04c/runs/sim-20261118T223525Z: exit 0
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b3 docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z   (exit 0)
+  B3 matrix-reference-20261119T175128Z against matrix-reference-20261117T223046Z (reported; decides nothing: live rows do not repeat their scheduling, R198)
+  B3 simd.M1 / simd.M1: plant DIFFERENT (802 lines, sha256 8297b9ba37975ef2 / 0ecbc29818e429ce), accept log DIFFERENT (first difference line 609: 'LOG 303 34 replied 303' against 'TRACE 304 4010000 2000000 2000 OK 10000 10000 302 1 0 0')
+  B3 simd.M2 / simd.M2: plant DIFFERENT (1407 lines, sha256 c6b7b5a9aaf38e76 / 63326e17336f6944), accept log DIFFERENT (first difference line 610: 'TRACE 304 4010000 2000000 2000 OK 4990 5030 302 1 1 0' against 'LOG 303 34 replied 303')
+  B3 simd.M3 / simd.M3: plant SAME (953 lines, sha256 303512e81d6597d6 / 303512e81d6597d6), accept log SAME
+  B3 simd.M4 / simd.M4: plant DIFFERENT (951 lines, sha256 4fab2725aaa6dc50 / 27e48c75b0bb33fe), accept log DIFFERENT (first difference line 7: 'TRACE 5 0 0 0 IDLE 7000 7000 3 1 1 0' against 'ACCEPT 4 1 2000')
+  B3 simd.M5 / simd.M5: plant DIFFERENT (1408 lines, sha256 395c4e56e7a6171a / 74b1911b2b4d7754), accept log DIFFERENT (first difference line 8: 'ACCEPT 4 1 2000' against 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0')
+NOTE B3 (reported only) matrix-reference-20261119T175128Z against docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z: exit 0
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b3 docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z   (exit 0)
+  B3 matrix-logblock-20261119T175705Z against matrix-logblock-20261117T223608Z (reported; decides nothing: live rows do not repeat their scheduling, R198)
+  B3 simd.M1 / simd.M1: plant DIFFERENT (801 lines, sha256 32e1b7d4a8b4c47d / 62dd9989b8dc9107), accept log DIFFERENT (first difference line 5: 'TRACE 4 0 0 0 IDLE 10000 10000 2 1 0 0' against 'WRITER 3 open')
+  B3 simd.M2 / simd.M2: plant DIFFERENT (1407 lines, sha256 d48009af620cb4f0 / 51a60235078d10a9), accept log DIFFERENT (first difference line 610: 'LOG 303 34 replied 303' against 'TRACE 304 4010000 2000000 2000 OK 4990 5030 302 1 1 0')
+  B3 simd.M3 / simd.M3: plant DIFFERENT (953 lines, sha256 f8ed92fbb31de152 / 2703934f0b06228c), accept log DIFFERENT (first difference line 408: 'TRACE 204 2010000 2000000 2000 OK 4990 5030 202 1 1 0' against 'LOG 203 34 replied 203')
+  B3 simd.M4 / simd.M4: plant DIFFERENT (952 lines, sha256 63841573be9e9cac / 8cd62759d5f1cd43), accept log DIFFERENT (first difference line 403: 'TRACE 202 1970100 1980000 2000 OK 5030 5070 200 1 1 0' against 'ACCEPT 201 198 2000')
+  B3 simd.M5 / simd.M5: plant DIFFERENT (1392 lines, sha256 a4f8ce3f8590263e / 8add872bdc6118fe), accept log DIFFERENT (first difference line 8: 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0' against 'LOG 4 56 replied 12')
+NOTE B3 (reported only) matrix-logblock-20261119T175705Z against docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z: exit 0
+== 5. A5's check on the new .kev files (read as bytes; counts only)
+  the login name is read (it is the home folder's last part: yes); neither is printed
+  $ grep -a -c -F -- <home> docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C6.kev -> 0 (exit 1); grep -a -c -w -- <login> docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C6.kev -> 0 (exit 1)
+CHECK PASS docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C6.kev: no home folder and no login name in the trace's bytes
+  $ grep -a -c -F -- <home> docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C7.kev -> 0 (exit 1); grep -a -c -w -- <login> docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C7.kev -> 0 (exit 1)
+CHECK PASS docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C7.kev: no home folder and no login name in the trace's bytes
+  $ grep -a -c -F -- <home> docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev -> 0 (exit 1); grep -a -c -w -- <login> docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev -> 0 (exit 1)
+CHECK PASS docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev: no home folder and no login name in the trace's bytes
+  $ grep -a -c -F -- <home> docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/ktrace/M5.kev -> 0 (exit 1); grep -a -c -w -- <login> docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/ktrace/M5.kev -> 0 (exit 1)
+CHECK PASS docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/ktrace/M5.kev: no home folder and no login name in the trace's bytes
+== 6. the baseline gate of d416d11 (a copy from that commit, run from outside the tree)
+CHECK PASS owner-baseline.md step 3 names 27 earlier records
+gate copy: git show d416d11:host/baseline_gate.py (sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d), in a mkdtemp folder outside the tree
+$ python3 -I <mktemp -d>/baseline_gate.py --repo . --baseline-commit d416d11eb5cc2b6a2f17625928207ded5acaa909 --previous ... (27 records)   (exit 0)
+  baseline gate: the baseline of commit d416d11eb5cc2b6a2f17625928207ded5acaa909
+  baseline gate: HEAD 6f39754887a4fa9521ca7000fae6b3072705dadb, run in a snapshot
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: 32 of 32 cells equal
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: rule K5 is new (8 cells, not compared)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (267b4066f783, now 250ceb199556)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now ca244893da8a)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (15e060acd039, now f53bbfd57241)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (e2f7450dce5f, now 9aa6c675f083)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (e5a8f32ed817, now 1c73646fe518)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (128469c21188, now a165110aafe3)
+  baseline gate: previous 52c59b5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now b0575398bb62)
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: 8 of 8 cells equal
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: rule K5 is new (2 cells, not compared)
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/check.py changed since that record (267b4066f783, now 250ceb199556)
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/evidence_in.py changed since that record (b75c02426a2d, now ca244893da8a)
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/report.py changed since that record (15e060acd039, now f53bbfd57241)
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file checker/rules.py changed since that record (c71a3286be35, now dbdc4784b161)
+  baseline gate: previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json: guarded file host/evidence.py changed since that record (64c5f1ad96d0, now b0575398bb62)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: 55 of 55 cells equal
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/check.py changed since that record (16e86c1d44c0, now 250ceb199556)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/evidence_in.py changed since that record (8f4b2e945ecc, now ca244893da8a)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/report.py changed since that record (8a44c68e1c63, now f53bbfd57241)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file checker/rules.py changed since that record (8465cd760d61, now dbdc4784b161)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (85b0d0dc13fc, now 9aa6c675f083)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (742422667d3f, now 1c73646fe518)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/baseline_gate.py changed since that record (28003d30a422, now a165110aafe3)
+  baseline gate: previous 4552fdc:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (2ddb22cb4e34, now b0575398bb62)
+  baseline gate: previous 61385e5:tests/baseline/verdicts.json: 55 of 55 cells equal
+  baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (160d4e2d6d58, now 9aa6c675f083)
+  baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (662167bbd1bc, now 1c73646fe518)
+  baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file host/evidence.py changed since that record (391486c7d6eb, now b0575398bb62)
+  baseline gate: previous 61385e5:tests/baseline/verdicts.json: guarded file target/include/lab_judge.h changed since that record (1aa913928d18, now bb484b299583)
+  baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: 55 of 55 cells equal
+  baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (fadd23a4d0e0, now 9aa6c675f083)
+  baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (3027fdd4b457, now 1c73646fe518)
+  baseline gate: previous 2dbbe4a:tests/baseline/verdicts.json: guarded file target/include/lab_judge.h changed since that record (1aa913928d18, now bb484b299583)
+  baseline gate: previous 60132b2:tests/baseline/verdicts.json: 55 of 55 cells equal
+  baseline gate: previous 60132b2:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (529cbb0ad1b6, now 9aa6c675f083)
+  baseline gate: previous 60132b2:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (79a948656b8e, now 1c73646fe518)
+  baseline gate: previous dac28f4:tests/baseline/verdicts.json: 55 of 55 cells equal
+  baseline gate: previous dac28f4:tests/baseline/verdicts.json: guarded file docs/checker-rules.md changed since that record (6ce97e70d142, now 9aa6c675f083)
+  baseline gate: previous dac28f4:tests/baseline/verdicts.json: guarded file host/a6_check.py changed since that record (605be65994e7, now 1c73646fe518)
+  baseline gate: previous dac28f4:tests/baseline/verdicts.json: guarded file host/freeze_check.py changed since that record (1dbb1f8b9ef8, now adba8576e671)
+  baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-reference-20261117T045233Z
+  baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-logblock-20261117T045803Z
+  baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-plain-20261117T050323Z
+  baseline gate: previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T165358Z
+  baseline gate: previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-plain-20261117T224144Z
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z
+  baseline gate: previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z
+  baseline gate: previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z
+  baseline gate: previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json: its run is docs/evidence/T-05/runs/lab-20261114T043339Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json: 10 of 10 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json: its run is docs/evidence/T-03c/runs/lab-20261116T222413Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json: 55 of 55 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: its run is docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z
+  baseline gate: previous 0939642:docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json: 25 of 25 cells equal
+  baseline gate: previous a62120b:docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json: its run is docs/evidence/T-04c/runs/lab-20261118T222336Z
+  baseline gate: previous a62120b:docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json: 55 of 55 cells equal
+  baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+CHECK PASS the baseline gate exits 0 and its last line is `baseline gate: PASS ...`
+CHECK PASS each of the 27 earlier records: every cell equal (27 `N of N cells equal` lines)
+== summary
+marker results of the traced rows: AGREE 4, DISAGREE 0, INCONCLUSIVE 0, not run 0
+NOTE lab-20261119T173829Z: rows whose controller binary's SHA-256 differs from the baseline's: C1 (reference), C2 (reference), C3 (buggy-fast), C4 (reference), C5 (reference), C6 (logblock), C7 (logblock), C8 (reference), C9 (reference), I1 (boundary_probe) (information: a binary built at another commit can differ with the same source)
+NOTE matrix-reference-20261119T175128Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+NOTE matrix-logblock-20261119T175705Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+NOTE B3 (reported only) lab-20261119T173829Z against docs/evidence/T-04c/runs/lab-20261118T222336Z: exit 0
+NOTE B3 (reported only) sim-20261119T174932Z against docs/evidence/T-04c/runs/sim-20261118T223525Z: exit 0
+NOTE B3 (reported only) matrix-reference-20261119T175128Z against docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z: exit 0
+NOTE B3 (reported only) matrix-logblock-20261119T175705Z against docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z: exit 0
+scope 2 checks: every CHECK passed

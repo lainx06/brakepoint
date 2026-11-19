@@ -1,0 +1,13 @@
+text docs/evidence/T-04d/scope2/timeline/lab-20261119T173829Z/C7.filtered.txt, sha256 fc5ffd4ea8b4a4821ddb6d3cd796b94602d14afa99c41155bda2005c30d642dc
+trace header: TRACE_DATE Thu Nov 19 17:40:25 2026; TRACE_CYCLES_PER_SEC 3914851540; TRACE_CPU_NUM 2; TRACE_SYS_RELEASE 8.0.0
+tracelogger: tracelogger -d1 -E -w -c -k 64 -b 256 -F 2 -A crashlab_row=C7 -f /dev/shmem/crashlab.C7.kev
+first event: line 22, CONTROL TIME on CPU 1, timestamp 0x6a918a4772; last kept event 7371.915 ms after it
+simd: pid 983062, thread 1; the controller (logblock): pid 983063, its control thread is thread 1
+user events 1000 (cycle) and 1001 (fault): 701 and 2; inferred threads (pid, tid): {(983062, 1): 703}
+fault mark: user event 1001, data0 0 (the tick), data1 5 (the fault number), CPU 1, at 103.946 ms (timestamp 0x6aa9cb9c0c, text line 6860)
+fault mark: user event 1001, data0 300 (the tick), data1 1 (the fault number), CPU 1, at 3104.501 ms (timestamp 0x6d65f466e1, text line 74205)
+cycle mark: user event 1000, data0 0, data1 700, CPU 1, at 103.929 ms (timestamp 0x6aa9ca8ed2, text line 6859)
+cycle mark: user event 1000, data0 300, data1 700, CPU 1, at 3104.492 ms (timestamp 0x6d65f3e02f, text line 74204)
+cycle mark: user event 1000, data0 507, data1 700, CPU 1, at 5174.662 ms (timestamp 0x6f490352f5, text line 117903)
+cycle mark: user event 1000, data0 515, data1 700, CPU 1, at 5254.552 ms (timestamp 0x6f5ba7a23b, text line 118779)
+the control thread's write of 53 bytes: sent at 5175.614 ms (tick 507), received by simd at 5175.635 ms, replied at 5254.566 ms, its call exits at 5254.588 ms (tick 515): 78.974 ms in the kernel between send and exit

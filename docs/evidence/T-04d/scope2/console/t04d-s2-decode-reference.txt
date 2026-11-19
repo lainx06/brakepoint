@@ -1,0 +1,11 @@
+git_env_removed=GIT_ASKPASS
+run=matrix-reference-20261119T175128Z
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+traceprinter_sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+row=M5 usable=yes
+kev=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev kev_bytes=6007847 kev_sha256=ecf1ccba1ec1d9d6a4ef338d8eced0aa78c968bdaef2464d5f8709fd9a16dfd5
+text=build/ktrace/matrix-reference-20261119T175128Z/M5.txt text_bytes=20151958 text_sha256=a6d6e0242431ad4199b50baea36d4a4dbb1bf876e632f2367ce8265d9890332e second_pass=identical
+command=timeout 300 ~/qnx800/host/linux/x86_64/usr/bin/traceprinter -f docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev -o build/ktrace/matrix-reference-20261119T175128Z/M5.txt
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+console_bytes=0
+decoded rows: M5; record: build/ktrace/matrix-reference-20261119T175128Z/decode.txt

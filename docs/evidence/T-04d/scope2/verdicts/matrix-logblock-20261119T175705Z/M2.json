@@ -1,0 +1,161 @@
+{
+  "assumptions": [
+    {
+      "name": "QEMU version",
+      "value": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+    },
+    {
+      "name": "accelerator",
+      "value": "tcg"
+    },
+    {
+      "name": "host",
+      "value": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64"
+    },
+    {
+      "name": "tick length",
+      "value": "10 ms"
+    },
+    {
+      "name": "reaction allowance",
+      "value": "1 tick(s) = 10 ms"
+    },
+    {
+      "name": "margin",
+      "value": "20000 um"
+    },
+    {
+      "name": "lease",
+      "value": "10 ticks"
+    },
+    {
+      "name": "task speed",
+      "value": "2000 mm/s"
+    },
+    {
+      "name": "sensor latency",
+      "value": "2 ticks"
+    },
+    {
+      "name": "braking limit",
+      "value": "2000 mm/s^2"
+    },
+    {
+      "name": "log latency",
+      "value": "0 ticks"
+    },
+    {
+      "name": "largest tick lateness in this section",
+      "value": "1148144 ns"
+    },
+    {
+      "name": "STALL lines in this section",
+      "value": "0"
+    },
+    {
+      "name": "run gate",
+      "value": "passed"
+    },
+    {
+      "name": "thresholds sha256",
+      "value": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+    },
+    {
+      "name": "checker/check.py sha256",
+      "value": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b"
+    },
+    {
+      "name": "checker/evidence_in.py sha256",
+      "value": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae"
+    },
+    {
+      "name": "checker/report.py sha256",
+      "value": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547"
+    },
+    {
+      "name": "checker/rules.py sha256",
+      "value": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259"
+    },
+    {
+      "name": "host/evidence.py sha256",
+      "value": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+    }
+  ],
+  "evidence": {
+    "manifest_sha256": "b56c87a62a6f5b224657ae20484ef9fcfecf73494c5187808d574fae1185bf42",
+    "run_gate": [],
+    "serial_log_sha256": "7e2e10475dc812fd115e10785786a6757a838c10fd93a719b3dbeccaebea5066"
+  },
+  "format": 1,
+  "identity": {
+    "at_tick": null,
+    "controller": "logblock",
+    "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+    "fault": null,
+    "scenario": "f1.scn",
+    "scenario_sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248"
+  },
+  "row": "M2",
+  "rules": [
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "contact_tick": null
+      },
+      "reason": "",
+      "rule": "K1",
+      "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "final_gap_um": 120000,
+        "first_report_tick": 302,
+        "judged_ticks": 399,
+        "smallest_slack_tick": 498,
+        "smallest_slack_um": 70000
+      },
+      "reason": "",
+      "rule": "K2",
+      "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "reason": "the run declares no F2 or F3 fault",
+      "rule": "K3",
+      "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+      "verdict": null
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "first_tick_at_task_speed": 204,
+        "task_speed_um_s": 2000000
+      },
+      "reason": "",
+      "rule": "K4",
+      "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "reason": "the scenario declares no F4",
+      "rule": "K5",
+      "sentence": "Does not apply: the scenario declares no F4.",
+      "verdict": null
+    }
+  ],
+  "run": "matrix-logblock-20261119T175705Z",
+  "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions.",
+  "run_scope_withheld": [],
+  "timing": "in emulation, under these assumptions"
+}
