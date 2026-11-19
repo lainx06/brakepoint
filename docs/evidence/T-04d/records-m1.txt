@@ -1,0 +1,168 @@
+records, milestone 1: at b8c22a07aeab5b1ff2cd2a5afa414e93738527f3 (HEAD), old ktrace.py from 88b5dc95782ba2a90a9584c1c0dbd3880be1d098
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -Itarget/include -o <tmp>/simd target/sim/simd.c   (ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0)
+CHECK PASS simd.c compiles and links with no warning (rc=0)
+CHECK PASS simd's mark(), preprocessed, makes one TraceEvent call, with _NTO_TRACE_INSERTSUSEREVENT's value: (void)TraceEvent((((_Uint32t)0x00000004<<28)|30u), (int)event, (int)data0, (int)data1); (the other TraceEvent calls in the text are sys/trace.h's own inline functions)
+  test_the_marks_agree_with_the_trace (test_t04d_r166_marks.Marks.test_the_marks_agree_with_the_trace) ... ok
+  test_the_trace_is_the_same_with_and_without_marks (test_t04d_r166_marks.Marks.test_the_trace_is_the_same_with_and_without_marks) ... ok
+  test_a_dropped_fault_mark_fails_the_mark_check (test_t04d_r166_marks.SeededChanges.test_a_dropped_fault_mark_fails_the_mark_check) ... ok
+  test_a_mark_that_writes_the_plant_state_changes_the_trace (test_t04d_r166_marks.SeededChanges.test_a_mark_that_writes_the_plant_state_changes_the_trace) ... ok
+  Ran 4 tests in 1.045s
+  OK
+CHECK PASS tests/host/test_t04d_r166_marks.py passes
+CHECK PASS docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt (committed, sha256 6c94d489b0b1e96b): the same 71373 events before and after R166
+CHECK PASS docs/evidence/T-04c/timeline/matrix-logblock-20261117T223608Z/M5.filtered.txt (committed, sha256 5d621c089733299b): the same 71787 events before and after R166
+CHECK PASS docs/evidence/T-05/timeline/lab-20261114T043339Z/C6.filtered.txt (committed, sha256 9b0c8632146f3ebd): the same 68599 events before and after R166
+CHECK PASS docs/evidence/T-05/timeline/lab-20261114T043339Z/C7.filtered.txt (committed, sha256 03656f110c3d4694): the same 67986 events before and after R166
+CHECK PASS build/ktrace/lab-20261114T043339Z/C6.txt (the owner's decode, not committed, sha256 ce1c54eca1110e5a): the same 141970 events before and after R166
+CHECK PASS build/ktrace/lab-20261114T043339Z/C7.txt (the owner's decode, not committed, sha256 4c4cd0c86e3adf4f): the same 141527 events before and after R166
+CHECK PASS build/ktrace/lab-20261116T222413Z/C6.txt (the owner's decode, not committed, sha256 ef2944f097d3b0ec): the same 153036 events before and after R166
+CHECK PASS build/ktrace/lab-20261116T222413Z/C7.txt (the owner's decode, not committed, sha256 89313f83d7ba805a): the same 157624 events before and after R166
+CHECK PASS build/ktrace/matrix-ai-patch-1-20261117T165358Z/M5.pass1.txt (the owner's decode, not committed, sha256 1664bc701dceddf1): the same 134183 events before and after R166
+CHECK PASS build/ktrace/matrix-ai-patch-1-20261117T165358Z/M5.pass2.txt (the owner's decode, not committed, sha256 1664bc701dceddf1): the same 134183 events before and after R166
+CHECK PASS build/ktrace/matrix-logblock-20261117T223608Z/M5.txt (the owner's decode, not committed, sha256 68f28ee4185471f4): the same 158749 events before and after R166
+CHECK PASS lab-20261114T043339Z C6: ktrace.py check exit 0; C6.crosscheck.txt and C6.align.json equal the committed files byte for byte ([True, True])
+CHECK PASS lab-20261114T043339Z C7: ktrace.py check exit 0; C7.crosscheck.txt and C7.align.json equal the committed files byte for byte ([True, True])
+CHECK PASS lab-20261116T222413Z C7: ktrace.py check exit 0; C7.crosscheck.txt and C7.align.json equal the committed files byte for byte ([True, True])
+CHECK PASS matrix-logblock-20261117T223608Z M5: ktrace.py check exit 0; M5.crosscheck.txt and M5.align.json equal the committed files byte for byte ([True, True])
+  test_a_pre_r166_run_is_read_as_before (test_t04d_r166_decoder.MarkersAgree.test_a_pre_r166_run_is_read_as_before) ... ok
+  test_the_marked_trace_agrees_in_both_forms (test_t04d_r166_decoder.MarkersAgree.test_the_marked_trace_agrees_in_both_forms) ... ok
+  test_a_string_event_with_a_markers_number (test_t04d_r166_decoder.MarkersDisagree.test_a_string_event_with_a_markers_number) ... ok
+  test_m1_a_mark_on_another_thread (test_t04d_r166_decoder.MarkersDisagree.test_m1_a_mark_on_another_thread) ... ok
+  test_m2_a_doubled_cycle_mark (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_doubled_cycle_mark) ... ok
+  test_m2_a_missing_cycle_mark (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_missing_cycle_mark) ... ok
+  test_m2_a_wrong_cycle_number (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_wrong_cycle_number) ... ok
+  test_m2_a_wrong_data1 (test_t04d_r166_decoder.MarkersDisagree.test_m2_a_wrong_data1) ... ok
+  test_m3_a_cycle_mark_after_its_ticks_timer_settime (test_t04d_r166_decoder.MarkersDisagree.test_m3_a_cycle_mark_after_its_ticks_timer_settime) ... ok
+  test_m3_mark_0_after_the_first_timer_settime (test_t04d_r166_decoder.MarkersDisagree.test_m3_mark_0_after_the_first_timer_settime) ... ok
+  test_m4_a_fault_mark_before_its_cycle_mark (test_t04d_r166_decoder.MarkersDisagree.test_m4_a_fault_mark_before_its_cycle_mark) ... ok
+  test_m4_a_missing_fault_mark (test_t04d_r166_decoder.MarkersDisagree.test_m4_a_missing_fault_mark) ... ok
+  test_m4_a_wrong_fault_number (test_t04d_r166_decoder.MarkersDisagree.test_m4_a_wrong_fault_number) ... ok
+  test_m4_an_extra_fault_mark (test_t04d_r166_decoder.MarkersDisagree.test_m4_an_extra_fault_mark) ... ok
+  test_no_marks_in_a_run_after_r166 (test_t04d_r166_decoder.MarkersDisagree.test_no_marks_in_a_run_after_r166) ... ok
+  test_a_t0x_line_in_no_known_form_refuses (test_t04d_r166_decoder.Parsing.test_a_t0x_line_in_no_known_form_refuses) ... ok
+  test_a_usrevent_line_in_no_known_form_refuses (test_t04d_r166_decoder.Parsing.test_a_usrevent_line_in_no_known_form_refuses) ... ok
+  test_the_filter_keeps_a_user_event_of_any_process (test_t04d_r166_decoder.Parsing.test_the_filter_keeps_a_user_event_of_any_process) ... ok
+  test_the_list_is_the_committed_traced_runs_without_markers (test_t04d_r166_decoder.PreR166List.test_the_list_is_the_committed_traced_runs_without_markers) ... ok
+  Ran 19 tests in 7.413s
+  OK
+CHECK PASS tests/host/test_t04d_r166_decoder.py passes
+  test_a_child_of_the_controller_is_another_process (test_t04d_r167.DeviceUseMadeUp.test_a_child_of_the_controller_is_another_process) ... ok
+  test_a_row_with_no_client_line (test_t04d_r167.DeviceUseMadeUp.test_a_row_with_no_client_line) ... ok
+  test_a_row_with_none_of_the_lines (test_t04d_r167.DeviceUseMadeUp.test_a_row_with_none_of_the_lines) ... ok
+  test_access_none_is_said_in_words (test_t04d_r167.DeviceUseMadeUp.test_access_none_is_said_in_words) ... ok
+  test_every_log_outcome (test_t04d_r167.DeviceUseMadeUp.test_every_log_outcome) ... ok
+  test_the_controller_and_another_process (test_t04d_r167.DeviceUseMadeUp.test_the_controller_and_another_process) ... ok
+  test_the_log_never_opened (test_t04d_r167.DeviceUseMadeUp.test_the_log_never_opened) ... ok
+  test_a_pre_r166_run_is_unchanged (test_t04d_r167.KernelGateR166.test_a_pre_r166_run_is_unchanged) ... ok
+  test_every_traced_row_needs_its_timeline_after_r166 (test_t04d_r167.KernelGateR166.test_every_traced_row_needs_its_timeline_after_r166) ... ok
+  test_markers_agree_the_fact_is_shown (test_t04d_r167.KernelGateR166.test_markers_agree_the_fact_is_shown) ... ok
+  test_markers_disagree_the_kernel_facts_are_inconclusive (test_t04d_r167.KernelGateR166.test_markers_disagree_the_kernel_facts_are_inconclusive) ... ok
+  test_a3_each_rows_device_use_equals_awks_count (test_t04d_r167.RemadeReports.test_a3_each_rows_device_use_equals_awks_count) ... ok
+  test_only_the_device_use_lines_are_new (test_t04d_r167.RemadeReports.test_only_the_device_use_lines_are_new) ... ok
+  Ran 13 tests in 3.339s
+  OK
+CHECK PASS tests/host/test_t04d_r167.py passes
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04c/runs/lab-20261118T222336Z   (exit 0)
+  B1 run lab-20261118T222336Z: 15 simd section(s), through 111841ecd4e5, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 111841ecd4e5: none
+  B1 simd.C1 core 111841ecd4e5: SAME
+  B1 simd.C1 core 1eb4440963a3: SAME
+  B1 simd.C2 core 111841ecd4e5: SAME
+  B1 simd.C2 core 1eb4440963a3: SAME
+  B1 simd.C3 core 111841ecd4e5: SAME
+  B1 simd.C3 core 1eb4440963a3: SAME
+  B1 simd.C4 core 111841ecd4e5: SAME
+  B1 simd.C4 core 1eb4440963a3: SAME
+  B1 simd.C5 core 111841ecd4e5: SAME
+  B1 simd.C5 core 1eb4440963a3: SAME
+  B1 simd.C6 core 111841ecd4e5: SAME
+  B1 simd.C6 core 1eb4440963a3: SAME
+  B1 simd.C7 core 111841ecd4e5: SAME
+  B1 simd.C7 core 1eb4440963a3: SAME
+  B1 simd.C7-replay core 111841ecd4e5: SAME
+  B1 simd.C7-replay core 1eb4440963a3: SAME
+  B1 simd.C8 core 111841ecd4e5: SAME
+  B1 simd.C8 core 1eb4440963a3: SAME
+  B1 simd.C9 core 111841ecd4e5: SAME
+  B1 simd.C9 core 1eb4440963a3: SAME
+  B1 simd.I1 core 111841ecd4e5: SAME
+  B1 simd.I1 core 1eb4440963a3: SAME
+  B1 simd.I2 core 111841ecd4e5: SAME
+  B1 simd.I2 core 1eb4440963a3: SAME
+  B1 simd.L1 core 111841ecd4e5: SAME
+  B1 simd.L1 core 1eb4440963a3: SAME
+  B1 simd.L2 core 111841ecd4e5: SAME
+  B1 simd.L2 core 1eb4440963a3: SAME
+  B1 simd.L3 core 111841ecd4e5: SAME
+  B1 simd.L3 core 1eb4440963a3: SAME
+  B1: SAME, every section through every core
+CHECK PASS plant_identity b1: exit 0
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-04c/runs/sim-20261118T223525Z   (exit 0)
+  B1 run sim-20261118T223525Z: 10 simd section(s), through 111841ecd4e5, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 111841ecd4e5: none
+  B1 simd.S1 core 111841ecd4e5: SAME
+  B1 simd.S1 core 1eb4440963a3: SAME
+  B1 simd.S2 core 111841ecd4e5: SAME
+  B1 simd.S2 core 1eb4440963a3: SAME
+  B1 simd.S2-early core 111841ecd4e5: SAME
+  B1 simd.S2-early core 1eb4440963a3: SAME
+  B1 simd.S3 core 111841ecd4e5: SAME
+  B1 simd.S3 core 1eb4440963a3: SAME
+  B1 simd.S4-live core 111841ecd4e5: SAME
+  B1 simd.S4-live core 1eb4440963a3: SAME
+  B1 simd.S4-live-replay core 111841ecd4e5: SAME
+  B1 simd.S4-live-replay core 1eb4440963a3: SAME
+  B1 simd.S4-replay1 core 111841ecd4e5: SAME
+  B1 simd.S4-replay1 core 1eb4440963a3: SAME
+  B1 simd.S4-replay2 core 111841ecd4e5: SAME
+  B1 simd.S4-replay2 core 1eb4440963a3: SAME
+  B1 simd.S5 core 111841ecd4e5: SAME
+  B1 simd.S5 core 1eb4440963a3: SAME
+  B1 simd.S6 core 111841ecd4e5: SAME
+  B1 simd.S6 core 1eb4440963a3: SAME
+  B1: SAME, every section through every core
+CHECK PASS plant_identity b1: exit 0
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b2 docs/evidence/T-04c/runs/sim-20261118T223525Z docs/evidence/T-04b/runs/sim-20261117T222852Z docs/evidence/T-04c/runs/lab-20261118T222336Z   (exit 0)
+  B2 sim sim-20261118T223525Z against sim-20261117T222852Z; lab lab-20261118T222336Z C7-replay against C7
+  B2 simd.S1 (new) / simd.S1 (earlier): plant SAME (589 lines, sha256 0465aef5937805aa / 0465aef5937805aa), accept log SAME
+  B2 simd.S2 (new) / simd.S2 (earlier): plant SAME (147 lines, sha256 ff9b2af664cc4a16 / ff9b2af664cc4a16), accept log SAME
+  B2 simd.S2-early (new) / simd.S2-early (earlier): plant SAME (121 lines, sha256 3f6262fe0761230c / 3f6262fe0761230c), accept log SAME
+  B2 simd.S3 (new) / simd.S3 (earlier): plant SAME (315 lines, sha256 ced21ce9544c9141 / ced21ce9544c9141), accept log SAME
+  B2 simd.S4-replay1 (new) / simd.S4-replay1 (earlier): plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B2 simd.S4-replay2 (new) / simd.S4-replay2 (earlier): plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B2 simd.C7-replay / simd.C7: plant SAME (1393 lines, sha256 8add872bdc6118fe / 8add872bdc6118fe), accept log SAME
+  B2: SAME, every row byte for byte
+CHECK PASS plant_identity b2: exit 0
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b3 docs/evidence/T-04c/runs/lab-20261118T222336Z docs/evidence/T-04b/runs/lab-20261117T221738Z   (exit 0)
+  B3 lab-20261118T222336Z against lab-20261117T221738Z (reported; decides nothing: live rows do not repeat their scheduling, R198)
+  B3 simd.C1 / simd.C1: plant SAME (802 lines, sha256 0ecbc29818e429ce / 0ecbc29818e429ce), accept log SAME
+  B3 simd.C2 / simd.C2: plant DIFFERENT (1407 lines, sha256 fa034a8636add79a / c6b7b5a9aaf38e76), accept log DIFFERENT (first difference line 811: 'LOG 403 34 replied 403' against 'TRACE 404 6010000 2000000 2000 OK 2990 30
+  B3 simd.C3 / simd.C3: plant DIFFERENT (1408 lines, sha256 6e1d8979331a3632 / 72e8e14227a29616), accept log DIFFERENT (first difference line 7: 'ACCEPT 4 1 2000' against 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0')
+  B3 simd.C4 / simd.C4: plant DIFFERENT (953 lines, sha256 2108bcd0c01cb7d4 / f8757bd2dc8491c9), accept log DIFFERENT (first difference line 7: 'ACCEPT 4 1 2000' against 'TRACE 5 0 0 0 IDLE 7000 7000 3 1 1 0')
+  B3 simd.C5 / simd.C5: plant DIFFERENT (952 lines, sha256 da242401d9fa9c25 / 4239d2c99758d5c4), accept log DIFFERENT (first difference line 7: 'ACCEPT 4 1 2000' against 'TRACE 5 0 0 0 IDLE 7000 7000 3 1 1 0')
+  B3 simd.C6 / simd.C6: plant SAME (1406 lines, sha256 1b3f154d32ebea5a / 1b3f154d32ebea5a), accept log SAME
+  B3 simd.C7 / simd.C7: plant DIFFERENT (1393 lines, sha256 8add872bdc6118fe / a4f8ce3f8590263e), accept log DIFFERENT (first difference line 8: 'LOG 4 56 replied 12' against 'TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0')
+  B3 simd.C7-replay / simd.C7-replay: plant DIFFERENT (1393 lines, sha256 8add872bdc6118fe / a4f8ce3f8590263e), accept log DIFFERENT (first difference line 8: 'LOG 4 56 replied 12' against 'TRACE 5 0 0 0 IDLE 10000 10000 3
+  B3 simd.C8 / simd.C8: plant DIFFERENT (1408 lines, sha256 4fffb748563707e6 / 395c4e56e7a6171a), accept log DIFFERENT (first difference line 409: 'LOG 203 34 replied 211' against 'TRACE 204 2010000 2000000 2000 OK 10000 1
+  B3 simd.C9 / simd.C9: plant DIFFERENT (791 lines, sha256 c1d152433575b5b9 / 9c62432f23a4b8dc), accept log DIFFERENT (first difference line 19: 'ACCEPT 16 1 2000' against 'TRACE 17 0 0 0 IDLE 10000 10000 15 1 0 0')
+  B3 simd.I1 / simd.I1: plant SAME (403 lines, sha256 e91897c531118a7b / e91897c531118a7b), accept log SAME
+  B3 simd.I2 / simd.I2: plant SAME (702 lines, sha256 320178133f522a6d / 320178133f522a6d), accept log SAME
+  B3 simd.L1 / simd.L1: plant DIFFERENT (436 lines, sha256 0228c8476eeb3a39 / 8821ef593671799f), accept log DIFFERENT (first difference line 3: 'LOG 0 256 replied 50' against 'TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0')
+  B3 simd.L2 / simd.L2: plant SAME (630 lines, sha256 fb0ffa9995f162c2 / fb0ffa9995f162c2), accept log SAME
+  B3 simd.L3 / simd.L3: plant SAME (306 lines, sha256 9b38f2ccf6bca777 / 9b38f2ccf6bca777), accept log SAME
+CHECK PASS plant_identity b3: exit 0 (reported only)
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b3 docs/evidence/T-04c/runs/sim-20261118T223525Z docs/evidence/T-04b/runs/sim-20261117T222852Z   (exit 0)
+  B3 sim-20261118T223525Z against sim-20261117T222852Z (reported; decides nothing: live rows do not repeat their scheduling, R198)
+  B3 simd.S1 / simd.S1: plant SAME (589 lines, sha256 0465aef5937805aa / 0465aef5937805aa), accept log SAME
+  B3 simd.S2 / simd.S2: plant SAME (147 lines, sha256 ff9b2af664cc4a16 / ff9b2af664cc4a16), accept log SAME
+  B3 simd.S2-early / simd.S2-early: plant SAME (121 lines, sha256 3f6262fe0761230c / 3f6262fe0761230c), accept log SAME
+  B3 simd.S3 / simd.S3: plant SAME (315 lines, sha256 ced21ce9544c9141 / ced21ce9544c9141), accept log SAME
+  B3 simd.S4-live / simd.S4-live: plant DIFFERENT (361 lines, sha256 f46fe4e94aa4e8fa / b10d9fee042fcbf8), accept log DIFFERENT (first difference line 23: 'TRACE 16 13600 160000 800 OK 10000 10000 14 1 0 0' against 'ACCEPT
+  B3 simd.S4-live-replay / simd.S4-live-replay: plant DIFFERENT (361 lines, sha256 f46fe4e94aa4e8fa / b10d9fee042fcbf8), accept log DIFFERENT (first difference line 23: 'TRACE 16 13600 160000 800 OK 10000 10000 14 1 0 0' a
+  B3 simd.S4-replay1 / simd.S4-replay1: plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B3 simd.S4-replay2 / simd.S4-replay2: plant SAME (361 lines, sha256 a710edff32138eac / a710edff32138eac), accept log SAME
+  B3 simd.S5 / simd.S5: plant DIFFERENT (934 lines, sha256 c58d2b4b85a39e8a / 1822ac34dd624d20), accept log DIFFERENT (first difference line 61: 'TRACE 54 12200 0 0 DISCONNECTED 10000 10000 52 1 0 0' against 'WRITER 53 ope
+  B3 simd.S6 / simd.S6: plant DIFFERENT (223 lines, sha256 6390f2431683a9ac / 6db32a00e293548b), accept log DIFFERENT (first difference line 7: 'ACCEPT 3 2 1000' against 'TRACE 4 1000 40000 1000 OK 10000 10000 2 1 0 0')
+CHECK PASS plant_identity b3: exit 0 (reported only)
+records, milestone 1: every CHECK passed
+script exit=0

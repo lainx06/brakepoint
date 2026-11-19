@@ -172,7 +172,7 @@ def main(argv):
         own = rc != 0 and n >= 1 and "\nFAIL: " in text and "\nERROR: " not in text and tag in text
         caught += own
         check(own, "%s CAUGHT by %s (%s; %s)%s" % (mid, name, path, what, "" if own else
-                                                  " -- rc=%d ran=%d: %s" % (rc, n, text[-600:])))
+                                                  " -- rc=%d ran=%d: %s" % (rc, n, text[-600:].replace(REPO, "<repo>"))))
     print("mutants caught: %d of %d" % (caught, len(MUTANTS)))
     shutil.rmtree(ROOT)
     print("mutants, milestone 1: %s" % ("every CHECK passed" if not bad else "%d CHECK(s) failed" % bad))
