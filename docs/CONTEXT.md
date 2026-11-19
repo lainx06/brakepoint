@@ -1,7 +1,7 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.3, 2026-11-19 (R173-R205; 4.1-4.3 add amendments
-R183-R197 and R205, the 2D plant, at the end of §2b):** the entry is built as a finished
+Source of truth for scope, rules and schedule. **Version 4.4, 2026-11-19 (R173-R207; 4.1-4.4 add amendments
+R183-R197, R205 (the 2D plant) and R207 (the cold-viewer test) at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
 wherever older text in this file disagrees with it.** Planning is not limited by team size or time (owner).
@@ -435,6 +435,20 @@ measured.
     - (d) one builder at a time: it starts after T-04d, and its first step is S-01's design study (part 5).
   - The final "what this does not show" box still says "a simplified software-in-the-loop plant", never "realistic
     physics".
+
+### Version 4.4 amendment (R207, 2026-11-19, owner-approved)
+- **R207 Cold-viewer test before submission (required).**
+  - **Who:** at least one person with no technical background who has never seen the project.
+  - **What they see:** the final video only, then the README's first screen.
+  - **What they're asked:**
+    1. "What does this do?"
+    2. "What went wrong in it?"
+    3. "Why does it matter?"
+  - **Pass:** they answer all three correctly in their own words, with no help.
+  - **Fail:** a wrong or missing answer means the video or README is re-cut and the test repeated with a new viewer.
+  - **Record:** their answers are written down as given (no names unless they agree) in
+    `docs/evidence/release/cold-viewer.md`.
+  - **When:** it runs after the AI judge simulations and before Gate B. It never replaces the claims review.
 
 ## 3. Architecture
 | Part | Where | Role |
