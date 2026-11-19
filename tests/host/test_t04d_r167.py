@@ -139,8 +139,10 @@ class RemadeReports(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls._t = tempfile.mkdtemp(dir=os.path.join(REPO, "build")) if os.path.isdir(os.path.join(REPO, "build")) \
-            else tempfile.mkdtemp()
+        # inside the repository (run_report.py refuses a folder outside it); build/ is ignored, and a fresh clone has
+        # none yet (a clean clone's run of this class made nothing before: mutants-m1-run1.txt, m167-1)
+        os.makedirs(os.path.join(REPO, "build"), exist_ok=True)
+        cls._t = tempfile.mkdtemp(dir=os.path.join(REPO, "build"))
         cls.out = {}
         env = no_git_env()
         for run, tl in REMADE:

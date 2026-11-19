@@ -120,6 +120,7 @@ class MarkersDisagree(unittest.TestCase):
         res = check(text)
         self.assertEqual(res["trace"], "COMPLETE", "R166: the edit must not break the trace itself: %s" % res["reason"])
         m = res["markers"]
+        self.assertIsNotNone(m, "R166: %s: a run after R166 got no marker check" % needle)
         self.assertEqual(m["result"], "DISAGREE", "R166: %s: not refused; %r" % (needle, m["lines"]))
         self.assertTrue(any(needle in l for l in m["lines"]), "R166: %s not among %r" % (needle, m["lines"]))
         self.assertFalse(ktrace.passed(res), "R166: check must not pass with markers DISAGREE")
