@@ -381,27 +381,39 @@ def kernel_entry(run_dir, row, rj, ktrace_lines, timeline):
     return k
 
 
+NOT_RUN = "Kernel facts: INCONCLUSIVE; marker check not run (%s)."   # R204's words, for a trace the decoder refuses
+
+
 def kernel_entry_r166(run_dir, row, rj, ktrace_lines, timeline, fails):
-    """T-04d R166: a traced row of a run made after the kernel-trace markers. Every such row needs its timeline, for
-    the marker check; a FAIL row gets its kernel fact only when the markers AGREE (otherwise its kernel facts are
-    INCONCLUSIVE), and every row gets the marker check's result."""
+    """T-04d R166, R204, R206: a traced row of a run made after the kernel-trace markers. Every such row needs its
+    timeline, for the marker check. Its kernel line:
+      - the decoder refused the trace, or its records do not hang together: "Kernel facts: INCONCLUSIVE; marker check
+        not run (<why>)." (R204), whatever the row's verdicts;
+      - the markers do not AGREE (DISAGREE, or INCONCLUSIVE for a marker with no inferred thread): a FAIL row gets
+        "Kernel facts: INCONCLUSIVE: ..." and no kernel fact;
+      - the markers AGREE: a FAIL row gets its kernel fact (R151); a row with no FAIL needs none.
+    Every row gets the marker check's result as a second line, which says that a marker's thread is inferred (R206).
+    k["markers_result"] is AGREE, DISAGREE, INCONCLUSIVE or NOT RUN, for the report's count."""
     if timeline is None:
         raise Refused("row %s has a kernel trace made after R166, but no --timeline was given: its marker check is "
                       "needed" % row)
     res, why = timeline_res(run_dir, row, timeline, rj, ktrace_lines[row])
-    if res is None:
-        k = {"kind": "disagree", "text": "The kernel trace's records do not hang together (%s): no kernel fact is "
-             "shown." % why}
-        mk = "Kernel-trace markers (R166): not checked: %s." % why
+    m = None if res is None else res["markers"]
+    if res is None or res.get("trace") != "COMPLETE" or m is None or m["result"] == "NOT RUN":
+        why = why or res.get("reason") or "the trace is not complete"
+        k = {"kind": "not_run", "text": NOT_RUN % why, "markers_result": "NOT RUN"}
+        mk = "Kernel-trace markers (R166): NOT RUN: %s." % why
     else:
-        m = res["markers"]
         first = m["lines"][-1][len("markers: "):]
         mk = "Kernel-trace markers (R166): %s" % (
-            "AGREE: %d cycle marks and %d fault marks, each in its own cycle by the trace's alignment." % (
-                m["summary"]["cycle_marks"], m["summary"]["fault_marks"]) if m["result"] == "AGREE" else first)
+            "AGREE: %d cycle marks and %d fault marks, each in its own cycle by the trace's alignment; each marker's "
+            "thread is inferred as the thread last seen running on its CPU (traceprinter prints no pid or tid on a user "
+            "event)." % (m["summary"]["cycle_marks"], m["summary"]["fault_marks"]) if m["result"] == "AGREE" else
+            first)
         if fails and m["result"] != "AGREE":
-            k = {"kind": "disagree", "text": "Kernel facts: INCONCLUSIVE: the kernel trace's cycle markers disagree "
-                 "with its alignment (%s); no kernel fact is shown." % first}
+            k = {"kind": "disagree", "text": "Kernel facts: INCONCLUSIVE: the kernel trace's cycle markers %s (%s); no "
+                 "kernel fact is shown." % ("disagree with its alignment" if m["result"] == "DISAGREE" else
+                                            "could not all be given a thread", first)}
         elif fails:
             k = kernel_fact(rj["rules"], res)
         else:
@@ -409,13 +421,22 @@ def kernel_entry_r166(run_dir, row, rj, ktrace_lines, timeline, fails):
                  "fact is shown."}
         if fails:
             k["crosscheck_lines"] = res["lines"]
-        k["markers"] = m["summary"] if m["summary"] else {"result": m["result"]}
+        k["markers"] = m["summary"]
+        k["markers_result"] = m["result"]
     k["markers_text"] = mk
     k["row"] = row
     kl = dict(t.split("=", 1) for t in ktrace_lines[row].split()[1:] if "=" in t)
     k["kev"] = "%s/ktrace/%s.kev" % (run_dir, row)
     k["kev_sha256"] = kl.get("dump_sha256")
     return k
+
+
+def marker_counts(kernel):
+    """R204: the traced rows of a run after R166, counted by their marker check's result; None for a run with none."""
+    got = [k["markers_result"] for k in kernel if "markers_result" in k]
+    if not got:
+        return None
+    return {r: got.count(r) for r in ("AGREE", "DISAGREE", "INCONCLUSIVE", "NOT RUN")}
 
 
 # --- T-04d R167: the devices the controller used -------------------------------------------------------------------
@@ -656,6 +677,9 @@ def build(args):
     rep["controllers"] = [{"name": c, "words": subjects["controllers"][c], "kind": subjects["kinds"][c]}
                           for c in order]
     rep["comparison"] = {k: v for k, v in comp.items() if k != "cells"}
+    counts = marker_counts(kernel)
+    if counts is not None:   # R204: counted and reported (a run before R166 has no marker check: nothing is added)
+        rep["kernel_markers"] = counts
     rep["first_lines"] = first_lines(rep, subjects)
     return rep, out
 
@@ -730,12 +754,17 @@ def render_md(rep):
             "another); " % (c["baseline_path"], c["baseline_tag"]), c["path"])
         cmp = cmp[0].upper() + cmp[1:]
     out += ["", "## Verdicts", "", TICK_NOTE, "", cmp, ""]
+    if "kernel_markers" in rep:   # R204
+        c = rep["kernel_markers"]
+        out += ["Kernel-trace markers (R166) over this run's %d traced row(s): %d AGREE, %d DISAGREE, %d INCONCLUSIVE, "
+                "%d not run (the decoder refused the trace). A kernel fact is shown only for a row whose markers "
+                "AGREE." % (sum(c.values()), c["AGREE"], c["DISAGREE"], c["INCONCLUSIVE"], c["NOT RUN"]), ""]
     for v, k, d in zip(rep["verdicts"], rep["kernel"], rep["device_use"]):
         out += ["### %s" % v["row"], ""]
         for x in v["rules"]:
             out.append("- %s %s: **%s**. The checker: \"%s\"" % (x["rule"], x["name"], x["verdict"], x["sentence"]))
         out += ["- This row, the checker: \"%s\"" % v["run_scope"], "- %s" % v["matches"]["text"],
-                "- %s" % k["text"] if k["kind"] == "fact" else "- Kernel trace: %s" % k["text"]]
+                "- %s" % k["text"] if k["kind"] in ("fact", "not_run") else "- Kernel trace: %s" % k["text"]]
         if "markers_text" in k:
             out.append("- %s" % k["markers_text"])
         out += ["- %s" % d["text"], "- The checker's full report for this row: `%s`" % v["checker_report"], ""]

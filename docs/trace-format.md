@@ -384,13 +384,33 @@ caller's choice from `_NTO_TRACE_USERFIRST` to `_NTO_TRACE_USERLAST` (0 .. 1023)
 
 traceprinter prints them as class `USREVENT` (the IDE: "User Event"), followed by the event number (the SAT guide,
 "User class"). simd ignores the call's result and records nothing about a marker, so the plant trace above does not
-change. With no trace running, nothing depends on what the call does. A marker never decides a row or a verdict. Any
-process may insert user events, so `host/ktrace.py`'s marker check (its check 5) refuses a marker that is not on simd's
-own thread. In a run made after R166, the check also requires that:
+change. With no trace running, nothing depends on what the call does. A marker never decides a row or a verdict.
+
+**How traceprinter 1.02 prints them** (T-04d R206, from the R199 trial's 1 405 user events,
+`docs/evidence/T-04d/trial/trial.md`). The class is padded to 16 columns, then comes the event field `EVENT:<n>`,
+then one of two forms:
+- form A: `, d0:0x<8 hex> d1:0x<8 hex>`, with the comma in column 18 of the event field;
+- form B: `STR:"<text>", d0:0x<8 hex> d1:0x<8 hex>`, from column 19.
+`<text>` is d0's own bytes, little endian, up to its first NUL byte. traceprinter prints form B exactly when those
+bytes are all printable (0x20 .. 0x7e; none at all counts), for example `STR:""` for d0 = 0 and `STR:"~"` for d0 =
+126. `host/ktrace.py` reads exactly these two forms, with:
+- the padding as printed for the event number's width;
+- the STR text equal to d0's bytes;
+- form A only where those bytes are not printable.
+Any other user-event line refuses the text: the SAT guide's unpadded form, a string event, a d0 with no NUL in its four
+bytes.
+
+**Who made a marker.** No pid or tid is printed on a user event, so the decoder infers it: a marker belongs to the
+thread last seen running on its CPU before it, and its report says so. Any process may insert user events, so the
+marker check (check 5) refuses a marker whose inferred thread is not simd's thread 1: DISAGREE. A marker with no
+running event before it on its CPU has no inferred thread: INCONCLUSIVE.
+
+**What else the check requires**, in a run made after R166:
 - every cycle has exactly one cycle mark, in its own cycle by the trace's TimerSettime alignment;
 - every FAULT line has exactly one fault mark, in that line's cycle.
-A disagreement makes the row's kernel facts INCONCLUSIVE in the run report. Kernel traces of runs made before R166
-(`PRE_R166_TRACED_RUNS`) have no markers, and are read as before.
+Anything but AGREE makes a FAIL row's kernel facts INCONCLUSIVE in the run report. A trace the decoder refuses gets
+"kernel facts: INCONCLUSIVE; marker check not run" (R204), and the report counts its traced rows by result. Kernel
+traces of runs made before R166 (`PRE_R166_TRACED_RUNS`) have no markers, and are read as before.
 
 **What a kernel trace does not show.** Events the kernel dropped because its buffers were full are not in it (the
 host's later checks look for the signs). It is a recording made in emulation, with tracing switched on, which adds

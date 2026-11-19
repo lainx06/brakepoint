@@ -31,23 +31,26 @@ It reads the text QNX's traceprinter decoded from a row's .kev file (never the b
          send is listed and counted.
       4. the card's A4, where it applies: with no log latency, no write keeps the control thread waiting over more
          than one tick; where the checker's K2 is FAIL, one write of the control thread covers its first break tick.
-      5. T-04d (R166): simd's kernel-trace markers (target/include/sim_marks.h; docs/trace-format.md, "Markers"), for
-         every run not in PRE_R166_TRACED_RUNS. QNX user simple events, traceprinter's class USREVENT: event 1000
-         (data0 the cycle, data1 ticks_total) once per tick, event 1001 (data0 the tick, data1 the fault number) once
-         per FAULT line. AGREE needs: M1 every event 1000 or 1001 on simd's thread 1 (any process may insert user
-         events, so one on another thread is DISAGREE); M2 exactly ticks_total + 1 cycle marks whose data0, in time
-         order, is 0 .. N and whose data1 is N; M3 cycle mark 0 before T_0 (simd's first TimerSettime), mark k at or
-         after T_k for k >= 1 and, for k < N, before simd's TimerSettime entry made in tick k; M4 the fault marks, in
-         time order, are simd's FAULT lines (tick, number) one to one, each after its tick's cycle mark and before the
-         next one. Otherwise DISAGREE (a run after R166 with no marks too). It never decides a verdict; a DISAGREE
-         makes the row's kernel facts INCONCLUSIVE in the run report (R166).
+      5. T-04d (R166, R204, R206): simd's kernel-trace markers (target/include/sim_marks.h; docs/trace-format.md,
+         "Markers"), for every run not in PRE_R166_TRACED_RUNS. QNX user simple events, traceprinter's class
+         USREVENT: event 1000 (data0 the cycle, data1 ticks_total) once per tick, event 1001 (data0 the tick, data1
+         the fault number) once per FAULT line. traceprinter prints no pid or tid on a user event, so a marker's
+         thread is inferred: the thread last seen running on its CPU before it (R206; the report says so). AGREE
+         needs: M1 every event 1000 or 1001 on simd's thread 1 by that inference (any process may insert user events,
+         so one on another thread is DISAGREE; one with no running thread before it on its CPU is INCONCLUSIVE);
+         M2 exactly ticks_total + 1 cycle marks whose data0, in time order, is 0 .. N and whose data1 is N; M3 cycle
+         mark 0 before T_0 (simd's first TimerSettime), mark k at or after T_k for k >= 1 and, for k < N, before
+         simd's TimerSettime entry made in tick k; M4 the fault marks, in time order, are simd's FAULT lines (tick,
+         number) one to one, each after its tick's cycle mark and before the next one. A problem with M1-M4 is
+         DISAGREE (a run after R166 with no marks too); otherwise a marker with no inferred thread is INCONCLUSIVE.
+         A trace the decoder refuses gets NOT RUN (R204). Only AGREE lets the run report show a kernel fact.
       It prints the report and, with --out, writes ROW.align.json and ROW.crosscheck.txt there.
       Exit 0: complete, AGREE, and every condition that applies holds; 1: anything else; 2: bad arguments.
 
 Parsing (T-04d, stricter): a line that starts "t:0x" is an event line or the text refuses (before T-04d one that
-EVENT_RE missed was read as a field of the event before it); a USREVENT line must be a user simple event
-(USREVENT_RE) or a user string event (USRSTR_RE), with or without traceprinter 1.02's column padding, or the text
-refuses. `filter` keeps every USREVENT event, whichever thread it is given to.
+EVENT_RE missed was read as a field of the event before it); a USREVENT line must be a user simple event in one of
+the two forms traceprinter 1.02 printed in the R199 trial (R206; user_event below), or the text refuses. `filter` keeps
+every USREVENT event, whichever thread it is given to.
 
 Standard library only; it imports host/evidence.py's marker parser and no simulator or checker code. It never
 decides a verdict: PASS and FAIL below are about this program's own conditions.
@@ -79,13 +82,20 @@ STATES = {"THRUNNING": "running", "THREADY": "ready", "THREPLY": "reply", "THSEN
           "THNANOSLEEP": "sleep"}
 SCOPE = ("in emulation (QEMU TCG), for this one recorded row; ticks are simd's, timestamps are the kernel trace's "
          "cycle counts")
-# T-04d (R166): the user events (traceprinter's USREVENT) of target/include/sim_marks.h, and traceprinter's two forms
-# of a user simple event and of a user string event: the SAT guide's ("USREVENT:EVENT:111, d0:0x00000001
-# d1:0x0000000b") and the same with traceprinter 1.02's column padding.
+# T-04d (R166, R206): the user events (traceprinter's USREVENT) of target/include/sim_marks.h. traceprinter 1.02
+# prints a user simple event in exactly two forms (the R199 trial, docs/evidence/T-04d/trial/trial.md, all 1 405 of
+# its user events): the class padded to 16 columns, then the event field "EVENT:<n>", then either
+#   A  ", d0:0x<8 hex> d1:0x<8 hex>", with the comma in column 18 of the event field, or
+#   B  "STR:\"<text>\", d0:0x<8 hex> d1:0x<8 hex>", from column 19, where <text> is d0's own bytes (little endian) up to
+#      its first NUL byte.
+# traceprinter prints B exactly when those bytes are all printable (0x20 .. 0x7e; none at all counts): user_event
+# requires the text to equal them in B, and requires them not to be printable in A. A d0 with no NUL byte in its own
+# four bytes was never seen, so its form is not known: refused. No pid or tid is printed on a user event.
 MARK_CYCLE, MARK_FAULT = 1000, 1001
-USREVENT_RE = re.compile(r"^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT *:EVENT:(\d+),? +d0:0x([0-9a-f]{1,8}) +"
-                         r"d1:0x([0-9a-f]{1,8}) *$")
-USRSTR_RE = re.compile(r'^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT *:EVENT:(\d+),? +STR:"(.*)" *$')
+USREVENT_A = re.compile(r"^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT {8}:EVENT:([0-9]+)( +), d0:0x([0-9a-f]{8}) "
+                        r"d1:0x([0-9a-f]{8})$")
+USREVENT_B = re.compile(r'^t:0x([0-9a-f]+) CPU:(\d\d) USREVENT {8}:EVENT:([0-9]+)( +)STR:"(.*)", d0:0x([0-9a-f]{8}) '
+                        r'd1:0x([0-9a-f]{8})$')
 # The committed runs with a kernel trace made before R166, whose simd made no markers: their traces are read as before,
 # and their reports and alignment files stay byte for byte as committed. tests/host/test_t04d_r166_decoder.py checks
 # the list against every committed traced run's manifest (simd.c's blob without the marker call).
@@ -141,14 +151,8 @@ def parse_text(text):
         line = lines[n]
         if line == "":
             continue
-        if " USREVENT" in line[:40] and line.startswith("t:0x"):      # T-04d (R166): a user event, two forms only
-            u, us = USREVENT_RE.match(line), USRSTR_RE.match(line)
-            if u is None and us is None:
-                raise Refused("line %d: a USREVENT line in no form this program reads: %r" % (n + 1, line[:80]))
-            g = u or us
-            cur = {"t": int(g.group(1), 16), "cpu": int(g.group(2)), "cls": "USREVENT", "ev": "EVENT", "num": None,
-                   "code": int(g.group(3)), "f": ({"d0": int(u.group(4), 16), "d1": int(u.group(5), 16)} if u else
-                                                 {"str": us.group(4)}), "line": n + 1, "last": n + 1}
+        if " USREVENT" in line[:40] and line.startswith("t:0x"):      # T-04d (R166, R206): two forms only
+            cur = user_event(line, n + 1)
             events.append(cur)
             continue
         m = EVENT_RE.match(line)
@@ -176,6 +180,42 @@ def parse_text(text):
     if not events:
         raise Refused("the text holds no event")
     return header, events
+
+
+def d0_text(d0):
+    """What traceprinter 1.02 prints as STR for a user event's d0 (R206): its own bytes, little endian, up to the first
+    NUL byte, when every one of them is printable (0x20 .. 0x7e); False when one is not; None when d0's four bytes hold
+    no NUL (a form the trial never showed)."""
+    b = d0.to_bytes(4, "little")
+    if 0 not in b:
+        return None
+    t = b[:b.index(0)]
+    return t.decode("ascii") if all(0x20 <= c <= 0x7e for c in t) else False
+
+
+def user_event(line, n):
+    """A USREVENT line as an event, or Refused: form A or B exactly (the comment at USREVENT_A), its padding as printed
+    for its event number's width, and its STR text (B) or the absence of one (A) exactly what d0's bytes make."""
+    a, b = USREVENT_A.match(line), USREVENT_B.match(line)
+    if a is None and b is None:
+        raise Refused("line %d: a USREVENT line in neither form traceprinter 1.02 prints (R206): %r" % (n, line[:100]))
+    g = a or b
+    width = 18 if a else 19
+    if len("EVENT:" + g.group(3)) + len(g.group(4)) != width:
+        raise Refused("line %d: a USREVENT line whose padding is not traceprinter's (R206): %r" % (n, line[:100]))
+    d0, d1 = int(g.group(5 if a else 6), 16), int(g.group(6 if a else 7), 16)
+    want = d0_text(d0)
+    if want is None:
+        raise Refused("line %d: a user event whose d0 0x%08x holds no NUL byte: traceprinter's form for it is not known "
+                      "(R206)" % (n, d0))
+    if b is not None and want != b.group(5):
+        raise Refused("line %d: the user event's STR text %r is not d0's own bytes %r (R206)" % (
+            n, b.group(5), "not printable" if want is False else want))
+    if a is not None and want is not False:
+        raise Refused("line %d: a user event printed without STR whose d0 bytes are printable %r: traceprinter prints "
+                      "them (R206)" % (n, want))
+    return {"t": int(g.group(1), 16), "cpu": int(g.group(2)), "cls": "USREVENT", "ev": "EVENT", "num": None,
+            "code": int(g.group(3)), "form": "A" if a else "B", "f": {"d0": d0, "d1": d1}, "line": n, "last": n}
 
 
 def number(event, key):
@@ -440,21 +480,26 @@ def lanes(events, t, threads):
 
 # --- T-04d (R166): simd's kernel-trace markers ------------------------------------------------------------------
 
+ATTRIBUTION = ("markers: each marker's thread is inferred, not printed: traceprinter prints no pid or tid on a user "
+               "event, so a marker belongs to the thread last seen running on its CPU before it (R206)")
+
+
 def markers_check(events, al, row):
-    """(result, lines, summary): AGREE or DISAGREE for check 5 (the module docstring, M1-M4), one line per problem
-    found (at most 10 shown, all counted), and what was found."""
+    """(result, lines, summary): AGREE, DISAGREE or INCONCLUSIVE for check 5 (the module docstring, M1-M4), one line
+    per problem found (at most 10 shown, all counted), and what was found. M1's thread is inferred (R206): the thread
+    last seen running on the marker's CPU before it (attribute()). A marker with no running event earlier on its CPU
+    has no inferred thread: the result is INCONCLUSIVE, unless a problem makes it DISAGREE."""
     n, simd = row["ticks_total"], (row["simd_pid"], 1)
     marks = sorted((e for e in events if e["cls"] == "USREVENT" and e.get("code") in (MARK_CYCLE, MARK_FAULT)),
                    key=lambda e: (e["t"], e["line"]))
-    p = []
+    p, unseen = [], []
     for e in marks:
-        if "d0" not in e["f"]:
-            p.append("line %d: event %d is a string event, not a marker" % (e["line"], e["code"]))
-        elif e.get("who") != simd:                                                             # M1
-            p.append("line %d: event %d (data0 %d) is on thread %s, not simd's thread %d/1" % (
-                e["line"], e["code"], e["f"]["d0"], "%d/%d" % e["who"] if e.get("who") else "unknown",
-                row["simd_pid"]))
-    marks = [e for e in marks if "d0" in e["f"]]
+        if e.get("who") is None:                                                               # M1, R206
+            unseen.append("line %d: event %d (data0 %d) on CPU %d: no thread was seen running on that CPU before it, "
+                          "so its thread cannot be inferred" % (e["line"], e["code"], e["f"]["d0"], e["cpu"]))
+        elif e["who"] != simd:                                                                 # M1
+            p.append("line %d: event %d (data0 %d) is on thread %d/%d, not simd's thread %d/1" % (
+                e["line"], e["code"], e["f"]["d0"], e["who"][0], e["who"][1], row["simd_pid"]))
     cycles = [e for e in marks if e["code"] == MARK_CYCLE]
     faults = [e for e in marks if e["code"] == MARK_FAULT]
     got = [e["f"]["d0"] for e in cycles]
@@ -489,19 +534,25 @@ def markers_check(events, al, row):
     elif row["faults"] != [(e["f"]["d0"], e["f"]["d1"]) for e in faults]:
         p.append("the fault marks %s are not simd's FAULT lines %s" % (
             [(e["f"]["d0"], e["f"]["d1"]) for e in faults][:6], row["faults"][:6]))
-    summary = {"result": "DISAGREE" if p else "AGREE", "cycle_marks": len(cycles), "fault_marks": len(faults),
-               "faults": [list(f) for f in row["faults"]], "problems": len(p),
-               "first_problem": p[0] if p else None, "events": {"cycle": MARK_CYCLE, "fault": MARK_FAULT}}
+    result = "DISAGREE" if p else "INCONCLUSIVE" if unseen else "AGREE"
+    summary = {"result": result, "cycle_marks": len(cycles), "fault_marks": len(faults),
+               "faults": [list(f) for f in row["faults"]], "problems": len(p), "no_inferred_thread": len(unseen),
+               "first_problem": p[0] if p else unseen[0] if unseen else None,
+               "events": {"cycle": MARK_CYCLE, "fault": MARK_FAULT}, "thread": "inferred (R206)"}
     lines = ["markers (R166): %d cycle mark(s) and %d fault mark(s) on the kernel trace; simd ran ticks 0 .. %d and "
              "recorded %d FAULT line(s)%s" % (len(cycles), len(faults), n, len(row["faults"]), (
                  " (%s)" % ", ".join("F%d at cycle %d" % (b, a) for a, b in row["faults"])) if row["faults"] else "")]
+    lines.append(ATTRIBUTION + "; %d marker(s) had no running thread before them on their CPU" % len(unseen))
     lines += ["markers problem: %s" % x for x in p[:10]]
     if len(p) > 10:
         lines.append("markers problems not shown: %d" % (len(p) - 10))
-    lines.append("markers: %s" % ("DISAGREE: " + p[0] if p else
+    lines += ["markers with no inferred thread: %s" % x for x in unseen[:10]]
+    if len(unseen) > 10:
+        lines.append("markers with no inferred thread not shown: %d" % (len(unseen) - 10))
+    lines.append("markers: %s" % ("DISAGREE: " + p[0] if p else "INCONCLUSIVE: " + unseen[0] if unseen else
                                   "AGREE (every cycle mark in its own cycle by the alignment, every fault mark in "
-                                  "its FAULT line's cycle)"))
-    return summary["result"], lines, summary
+                                  "its FAULT line's cycle; each marker on simd's thread 1 by inference)"))
+    return result, lines, summary
 
 
 # --- the cross-check ------------------------------------------------------------------------------------------------
@@ -670,8 +721,9 @@ def run_check(run_dir, row_label, text, verdict):
            "align": None,
            "text_sha256": sha256(text.encode("latin-1"))}
     # T-04d (R166): None for a run made before the markers (PRE_R166_TRACED_RUNS): read as before, nothing added
-    res["markers"] = None if res["run"] in PRE_R166_TRACED_RUNS else {
-        "result": "DISAGREE", "lines": ["markers: DISAGREE: not checked, the trace is not complete"], "summary": None}
+    res["markers"] = None if res["run"] in PRE_R166_TRACED_RUNS else {   # R204, until the check runs
+        "result": "NOT RUN", "lines": ["markers: NOT RUN: the decoder refused this trace (R204: kernel facts "
+                                       "INCONCLUSIVE; marker check not run)"], "summary": None}
     try:
         row = read_row(run_dir, row_label)
         res["serial_log_sha256"] = row["serial_log_sha256"]
