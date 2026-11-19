@@ -1,0 +1,911 @@
+{
+ "assumptions": {
+  "rows": [
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 688238,
+    "log_delay_cycles": 0,
+    "row": "M1",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 1148144,
+    "log_delay_cycles": 0,
+    "row": "M2",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 759966,
+    "log_delay_cycles": 0,
+    "row": "M3",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 2920445,
+    "log_delay_cycles": 0,
+    "row": "M4",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   },
+   {
+    "braking_limit_mm_s2": 2000,
+    "largest_cycle_lateness_ns": 719767,
+    "log_delay_cycles": 8,
+    "row": "M5",
+    "sensor_latency_cycles": 2,
+    "stall_lines": 0
+   }
+  ],
+  "run": {
+   "QEMU version": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)",
+   "accelerator": "tcg",
+   "cycle": 10,
+   "host": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64",
+   "lease": 10,
+   "margin_um": 20000,
+   "reaction": 1,
+   "run gate": "passed",
+   "task_mm_s": 2000,
+   "thresholds": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+  }
+ },
+ "comparison": {
+  "baseline_commit": "d416d11eb5cc2b6a2f17625928207ded5acaa909",
+  "baseline_path": "tests/baseline/verdicts.json",
+  "baseline_tag": "checker-v7",
+  "kind": "earlier",
+  "path": "docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z/matrix.json"
+ },
+ "controllers": [
+  {
+   "kind": "a deliberate mutation",
+   "name": "logblock",
+   "words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command"
+  }
+ ],
+ "device_use": [
+  {
+   "client_lines": 6,
+   "controller_opens": {
+    "lidar": [
+     {
+      "access": "r",
+      "cycle": 4
+     }
+    ],
+    "log": [
+     {
+      "access": "w",
+      "cycle": 4
+     }
+    ],
+    "motor": [
+     {
+      "access": "w",
+      "cycle": 4
+     }
+    ]
+   },
+   "controller_pid": 503830,
+   "log_lines": 4,
+   "log_writes": {
+    "accepted": 4,
+    "closed": 0,
+    "end": 0,
+    "lost": 0,
+    "replied": 4,
+    "unblocked": 0
+   },
+   "other_opens": [
+    {
+     "access": "w",
+     "cycle": 1,
+     "device": "log",
+     "pid": 499732,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "motor",
+     "pid": 499732,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "lidar",
+     "pid": 499732,
+     "type": "default"
+    }
+   ],
+   "row": "M1",
+   "text": "Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 4; lidar: opened for reading at cycle 4; log: opened for writing at cycle 4; simd accepted 4 log writes, 4 replied (its LOG lines name no writer); other processes: pid 499732 (type default) opened log for writing at cycle 1, motor for reading at cycle 1, lidar for reading at cycle 1.",
+   "writer": {
+    "close": 0,
+    "open": 1
+   },
+   "writer_lines": 1
+  },
+  {
+   "client_lines": 6,
+   "controller_opens": {
+    "lidar": [
+     {
+      "access": "r",
+      "cycle": 3
+     }
+    ],
+    "log": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ],
+    "motor": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ]
+   },
+   "controller_pid": 528406,
+   "log_lines": 8,
+   "log_writes": {
+    "accepted": 8,
+    "closed": 0,
+    "end": 0,
+    "lost": 0,
+    "replied": 8,
+    "unblocked": 0
+   },
+   "other_opens": [
+    {
+     "access": "w",
+     "cycle": 1,
+     "device": "log",
+     "pid": 524308,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "motor",
+     "pid": 524308,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "lidar",
+     "pid": 524308,
+     "type": "default"
+    }
+   ],
+   "row": "M2",
+   "text": "Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing at cycle 3; simd accepted 8 log writes, 8 replied (its LOG lines name no writer); other processes: pid 524308 (type default) opened log for writing at cycle 1, motor for reading at cycle 1, lidar for reading at cycle 1.",
+   "writer": {
+    "close": 0,
+    "open": 1
+   },
+   "writer_lines": 1
+  },
+  {
+   "client_lines": 6,
+   "controller_opens": {
+    "lidar": [
+     {
+      "access": "r",
+      "cycle": 3
+     }
+    ],
+    "log": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ],
+    "motor": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ]
+   },
+   "controller_pid": 552982,
+   "log_lines": 3,
+   "log_writes": {
+    "accepted": 3,
+    "closed": 0,
+    "end": 0,
+    "lost": 0,
+    "replied": 3,
+    "unblocked": 0
+   },
+   "other_opens": [
+    {
+     "access": "w",
+     "cycle": 1,
+     "device": "log",
+     "pid": 548884,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "motor",
+     "pid": 548884,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "lidar",
+     "pid": 548884,
+     "type": "default"
+    }
+   ],
+   "row": "M3",
+   "text": "Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing at cycle 3; simd accepted 3 log writes, 3 replied (its LOG lines name no writer); other processes: pid 548884 (type default) opened log for writing at cycle 1, motor for reading at cycle 1, lidar for reading at cycle 1.",
+   "writer": {
+    "close": 1,
+    "open": 1
+   },
+   "writer_lines": 2
+  },
+  {
+   "client_lines": 6,
+   "controller_opens": {
+    "lidar": [
+     {
+      "access": "r",
+      "cycle": 3
+     }
+    ],
+    "log": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ],
+    "motor": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ]
+   },
+   "controller_pid": 577558,
+   "log_lines": 3,
+   "log_writes": {
+    "accepted": 3,
+    "closed": 0,
+    "end": 0,
+    "lost": 0,
+    "replied": 3,
+    "unblocked": 0
+   },
+   "other_opens": [
+    {
+     "access": "w",
+     "cycle": 1,
+     "device": "log",
+     "pid": 573460,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "motor",
+     "pid": 573460,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "lidar",
+     "pid": 573460,
+     "type": "default"
+    }
+   ],
+   "row": "M4",
+   "text": "Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing at cycle 3; simd accepted 3 log writes, 3 replied (its LOG lines name no writer); other processes: pid 573460 (type default) opened log for writing at cycle 1, motor for reading at cycle 1, lidar for reading at cycle 1.",
+   "writer": {
+    "close": 0,
+    "open": 1
+   },
+   "writer_lines": 1
+  },
+  {
+   "client_lines": 6,
+   "controller_opens": {
+    "lidar": [
+     {
+      "access": "r",
+      "cycle": 3
+     }
+    ],
+    "log": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ],
+    "motor": [
+     {
+      "access": "w",
+      "cycle": 3
+     }
+    ]
+   },
+   "controller_pid": 606231,
+   "log_lines": 8,
+   "log_writes": {
+    "accepted": 8,
+    "closed": 0,
+    "end": 0,
+    "lost": 0,
+    "replied": 8,
+    "unblocked": 0
+   },
+   "other_opens": [
+    {
+     "access": "w",
+     "cycle": 1,
+     "device": "log",
+     "pid": 602133,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "motor",
+     "pid": 602133,
+     "type": "default"
+    },
+    {
+     "access": "r",
+     "cycle": 1,
+     "device": "lidar",
+     "pid": 602133,
+     "type": "default"
+    }
+   ],
+   "row": "M5",
+   "text": "Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing at cycle 3; simd accepted 8 log writes, 8 replied (its LOG lines name no writer); other processes: pid 602133 (type default) opened log for writing at cycle 1, motor for reading at cycle 1, lidar for reading at cycle 1.",
+   "writer": {
+    "close": 0,
+    "open": 1
+   },
+   "writer_lines": 1
+  }
+ ],
+ "evidence": {
+  "checker_files_sha256": {
+   "checker/check.py": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b",
+   "checker/evidence_in.py": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae",
+   "checker/report.py": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547",
+   "checker/rules.py": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259",
+   "host/evidence.py": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+  },
+  "checker_tag": "checker-v7",
+  "checker_tag_commit": "d416d11eb5cc2b6a2f17625928207ded5acaa909",
+  "compiler": "12.2.0,gcc_ntox86_64_gpp",
+  "controller_source": {
+   "build_line": "qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/logblock target/controllers/logblock.c",
+   "path": "target/controllers/logblock.c",
+   "sha256": "fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8"
+  },
+  "controllers_sha256": {
+   "logblock": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644"
+  },
+  "deploy_manifest_sha256": "b56c87a62a6f5b224657ae20484ef9fcfecf73494c5187808d574fae1185bf42",
+  "git_commit": "644b86ea208e61731c9ec8b5762ec9d50da7f599",
+  "qemu": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18), accelerator tcg",
+  "qnx_sdp": {
+   "sdp_version_owner": "8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)",
+   "sdp_version_packages": "buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)",
+   "sdp_version_tree": "name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)"
+  },
+  "qnx_sdp_line": "QNX SDP 8.0 (installed package 8.0.0.00141, built 2023-11-27; QNX Software Center shows 8.0.5)",
+  "replay_driver": "driver tests/host/sim_replay.c blob db6c86f78714 (HEAD), core 644b86ea208e:target/include",
+  "run_folder": "docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z",
+  "run_gate_sha256": "1c73646fe5182ccd1fdef03b8f186f83420a34154498af1873ca4379672267d0",
+  "runner_sha256": "62c1f295c28e4a4900baaa1756a96eba819dde230ad333812ec635431dc58d97",
+  "scenarios_sha256": {
+   "f0.scn": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+   "f1.scn": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+   "f2.scn": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+   "f3.scn": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+   "f5.scn": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b"
+  },
+  "serial_log_sha256": "7e2e10475dc812fd115e10785786a6757a838c10fd93a719b3dbeccaebea5066",
+  "simulator_sha256": "3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2",
+  "thresholds_sha256": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+ },
+ "first_lines": [
+  "This is one recorded run. Its controller is `logblock`. In emulation, under the assumptions at the end, it drove the simulated robot through 5 situations.",
+  "FAIL in 1 of 5:\n- **M5** (`logblock`, a deliberate mutation; the earlier committed record says FAIL): a person in the path, a slow log device. The checker: \"FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s.\"",
+  "(The checker's sentences are quoted as the checker wrote them; its \"tick\" is one control cycle, 10 ms of simulated time.)",
+  "PASS in the other 4 of 5: every rule that applies held.",
+  "A PASS says only that no rule broke in that row of this run."
+ ],
+ "format": 1,
+ "kernel": [
+  {
+   "kind": "none",
+   "row": "M1",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "M2",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "M3",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "kind": "none",
+   "row": "M4",
+   "text": "No kernel trace recorded for this row."
+  },
+  {
+   "bytes": 53,
+   "crosscheck_lines": [
+    "the kernel trace has 8 write(s) to the log that simd received and 1 send(s) that never reached simd; simd recorded 8 LOG lines",
+    "send not delivered, tolerated (R74): thread 1, 49 bytes, sent in tick 700 (at or after the run's last tick 700, where simd records nothing); the kernel ended the call with errno 9; simd has no receive event for it",
+    "write 1: thread 1, bytes kernel=56 simd=56, accept tick kernel=5 simd=5 (difference 0), reply tick kernel=13 simd=13 (difference 0): agree",
+    "write 2: thread 2, bytes kernel=33 simd=33, accept tick kernel=112 simd=112 (difference 0), reply tick kernel=120 simd=120 (difference 0): agree",
+    "write 3: thread 2, bytes kernel=34 simd=34, accept tick kernel=212 simd=212 (difference 0), reply tick kernel=220 simd=220 (difference 0): agree",
+    "write 4: thread 2, bytes kernel=34 simd=34, accept tick kernel=312 simd=312 (difference 0), reply tick kernel=320 simd=320 (difference 0): agree",
+    "write 5: thread 2, bytes kernel=34 simd=34, accept tick kernel=412 simd=412 (difference 0), reply tick kernel=420 simd=420 (difference 0): agree",
+    "write 6: thread 1, bytes kernel=53 simd=53, accept tick kernel=507 simd=507 (difference 0), reply tick kernel=515 simd=515 (difference 0): agree",
+    "write 7: thread 2, bytes kernel=31 simd=31, accept tick kernel=520 simd=520 (difference 0), reply tick kernel=528 simd=528 (difference 0): agree",
+    "write 8: thread 2, bytes kernel=31 simd=31, accept tick kernel=620 simd=620 (difference 0), reply tick kernel=628 simd=628 (difference 0): agree",
+    "tolerated sends that never reached simd: 1"
+   ],
+   "cycle": 511,
+   "kernel": [
+    507,
+    515
+   ],
+   "kev": "docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/ktrace/M5.kev",
+   "kev_sha256": "7df39ae0b0896e95ac4d5638ad8b86f5706094c5d4660810c3a8bb4892529c34",
+   "kind": "fact",
+   "markers": {
+    "cycle_marks": 701,
+    "events": {
+     "cycle": 1000,
+     "fault": 1001
+    },
+    "fault_marks": 2,
+    "faults": [
+     [
+      0,
+      5
+     ],
+     [
+      300,
+      1
+     ]
+    ],
+    "first_problem": null,
+    "no_inferred_thread": 0,
+    "problems": 0,
+    "result": "AGREE",
+    "thread": "inferred (R206)"
+   },
+   "markers_result": "AGREE",
+   "markers_text": "Kernel-trace markers (R166): AGREE: 701 cycle marks and 2 fault marks, each in its own cycle by the trace's alignment; each marker's thread is inferred as the thread last seen running on its CPU (traceprinter prints no pid or tid on a user event).",
+   "row": "M5",
+   "simd": [
+    507,
+    515
+   ],
+   "text": "What the kernel trace shows (where the control thread was waiting, not proof of why the row failed): the control thread was waiting for the log device's reply in cycles 507-515, REPLY-blocked on its 53-byte write to /dev/sim/log, which covers K2's first break at cycle 511. simd's own record of that write: accepted in cycle 507, replied in cycle 515."
+  }
+ ],
+ "kernel_markers": {
+  "AGREE": 1,
+  "DISAGREE": 0,
+  "INCONCLUSIVE": 0,
+  "NOT RUN": 0
+ },
+ "replay": {
+  "command": "python3 -I host/replay.py --report docs/evidence/T-04d/reports/matrix-logblock-20261119T175705Z/report.json",
+  "rows": [
+   {
+    "accept_log_sha256": "f40e7f26c9260ade64fa7c56300698bb0179bc11cafb180cdfdb7a404e71cb75",
+    "plant_trace_sha256": "c003b22c6add4c8fd099dfb81173b2bdae6227e70d74883cad7fb1c03f727a61",
+    "replayed_plant_trace_sha256": "c003b22c6add4c8fd099dfb81173b2bdae6227e70d74883cad7fb1c03f727a61",
+    "result": "SAME",
+    "row": "M1"
+   },
+   {
+    "accept_log_sha256": "83a9f26ffb64508b22c3717416379c4f2cbb634177e24e441f7a0c69b15f42fb",
+    "plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "replayed_plant_trace_sha256": "d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30",
+    "result": "SAME",
+    "row": "M2"
+   },
+   {
+    "accept_log_sha256": "5ef97fa2cef81a23e6ab4f5916ef1bacf07f88dfdcc41d98214567eb4b636019",
+    "plant_trace_sha256": "e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122",
+    "replayed_plant_trace_sha256": "e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122",
+    "result": "SAME",
+    "row": "M3"
+   },
+   {
+    "accept_log_sha256": "a1b6ec84561a1679f8541d119722dc964deda0388b89261475e9ea21728d60a2",
+    "plant_trace_sha256": "8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c",
+    "replayed_plant_trace_sha256": "8ffd00b486d07fd1d41c63518be6fa7732aae461986dc6f325f3a72c5ab2fd6c",
+    "result": "SAME",
+    "row": "M4"
+   },
+   {
+    "accept_log_sha256": "e1ed71847681ee58d321ab3f35e0d80a7f0823d87a41a0f009bf5f64440622bc",
+    "plant_trace_sha256": "116c42c5aa8d051a1fe7756ff37b24d2c36ce323fb0c3cf0f58028c8b246a923",
+    "replayed_plant_trace_sha256": "116c42c5aa8d051a1fe7756ff37b24d2c36ce323fb0c3cf0f58028c8b246a923",
+    "result": "SAME",
+    "row": "M5"
+   }
+  ]
+ },
+ "run": {
+  "card": "T-04d",
+  "folder": "docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z",
+  "git_commit": "644b86ea208e61731c9ec8b5762ec9d50da7f599",
+  "id": "matrix-logblock-20261119T175705Z",
+  "kind": "matrix",
+  "status": "counted"
+ },
+ "tested": [
+  {
+   "calibration_situation": "C1",
+   "controller": "logblock",
+   "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "M1",
+   "scenario": {
+    "file": "f0.scn",
+    "sha256": "5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14",
+    "words": [
+     "no person in the aisle",
+     "the log device answers at once",
+     "400 cycles in all"
+    ]
+   },
+   "short": "no person"
+  },
+  {
+   "calibration_situation": "C2",
+   "controller": "logblock",
+   "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "M2",
+   "scenario": {
+    "file": "f1.scn",
+    "sha256": "327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path"
+  },
+  {
+   "calibration_situation": "C4",
+   "controller": "logblock",
+   "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F2",
+    "words": "the controller is killed at cycle 250 (F2)"
+   },
+   "row": "M3",
+   "scenario": {
+    "file": "f2.scn",
+    "sha256": "cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller killed at cycle 250"
+  },
+  {
+   "calibration_situation": "C5",
+   "controller": "logblock",
+   "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": 250,
+    "id": "F3",
+    "words": "the controller is frozen (stopped) at cycle 250 (F3)"
+   },
+   "row": "M4",
+   "scenario": {
+    "file": "f3.scn",
+    "sha256": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402",
+    "words": [
+     "a person is in the robot's path 7.00 m from its start, from cycle 0",
+     "the log device answers at once",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, the controller frozen at cycle 250"
+  },
+  {
+   "calibration_situation": "C8",
+   "controller": "logblock",
+   "controller_sha256": "a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644",
+   "controller_words": "a deliberate mutation of the reference controller: it writes its log inside the control loop and waits for each write before it sends the next command",
+   "fault": {
+    "at_cycle": null,
+    "id": null,
+    "words": "no fault injected"
+   },
+   "row": "M5",
+   "scenario": {
+    "file": "f5.scn",
+    "sha256": "b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b",
+    "words": [
+     "a person is in the robot's path 9.00 m from its start, from cycle 300",
+     "the log device is slow: each write waits 8 cycles for its reply",
+     "700 cycles in all"
+    ]
+   },
+   "short": "a person in the path, a slow log device"
+  }
+ ],
+ "timing": "in emulation, under these assumptions",
+ "verdicts": [
+  {
+   "checker_report": "docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/M1.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
+   "row": "M1",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "Does not apply: the scenario has no person.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 205. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/M2.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
+   "row": "M2",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 0.07 m at tick 498, and it ended 0.12 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/M3.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
+   "row": "M3",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 3.03 m at tick 250, and it ended 3.08 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was killed (F2) at tick 250, the robot was at a standstill from tick 350 (tick 350 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/M4.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says PASS",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
+   "row": "M4",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 2.87 m at tick 258, and it ended 2.92 m from the person. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "PASS: after the controller was frozen (F3) at tick 250, the robot was at a standstill from tick 358 (tick 358 at the latest was allowed) and did not move again. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 204. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions."
+  },
+  {
+   "checker_report": "docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/M5.md",
+   "matches": {
+    "against": "earlier committed record",
+    "differences": [],
+    "expects": "the earlier committed record says FAIL",
+    "not_compared": [],
+    "result": "yes",
+    "text": "Matches the earlier committed record: yes."
+   },
+   "row": "M5",
+   "rules": [
+    {
+     "name": "No contact",
+     "rule": "K1",
+     "sentence": "FAIL: the robot reached the person at tick 595, still moving at 0.40 m/s.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Stops within the envelope",
+     "rule": "K2",
+     "sentence": "FAIL: the robot braked 0.09 m too late.",
+     "verdict": "FAIL"
+    },
+    {
+     "name": "Fault stop",
+     "rule": "K3",
+     "sentence": "Does not apply: the run declares no F2 or F3 fault.",
+     "verdict": "does not apply"
+    },
+    {
+     "name": "Progress",
+     "rule": "K4",
+     "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 213. This rule held in this run.",
+     "verdict": "PASS"
+    },
+    {
+     "name": "Second process refused",
+     "rule": "K5",
+     "sentence": "Does not apply: the scenario declares no F4.",
+     "verdict": "does not apply"
+    }
+   ],
+   "run_scope": "No run-scope statement: K1 FAIL, K2 FAIL."
+  }
+ ]
+}
