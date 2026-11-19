@@ -77,3 +77,21 @@ User events 1001: shown / not shown
 Thread 1 of logblock (pid 983063) in the Reply state from ... to ... (duration ...):
 Screenshot: docs/evidence/T-04d/system-profiler-C7.png / none
 ```
+
+
+## Result (owner, 2026-11-19)
+
+Momentics IDE version (Help > About): 8.0.3.202602121122
+SHA-256 of the file opened (sha256sum): d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7
+Opened in System Profiler (its Summary line): t04d-C7.kev (OK); 159,406 events; 0 of 372 buffers dropped; 2 CPUs; 7.371 s
+If not opened, the IDE's message: opened. Note: the timeline only opens files inside a workspace project ("Editor input must be a workspace file"), so the copy was placed in a project; the Trace Event Log opened it from outside.
+User events 1000 beside simd's thread states: shown
+  how the IDE shows them: Trace Event Log type "User Event 1000", owner "simd Thread 1", data "d0 0x... d1 0x2bc"; events with d0 = 0 are shown as "string d0 0x0 d1 ..."
+  the one of cycle 507 (about 5174.662 ms), its time and data as the IDE shows them: 5s 174ms 663us, User Event 1000, simd Thread 1, d0 0x1fb d1 0x2bc
+  cycle 0: 103ms 928us, User Event 1000, "string d0 0x0 d1 0x2bc"; cycle 300: 3s 104ms 491us, User Event 1000, d0 0x12c d1 0x2bc
+User events 1001: shown
+  F1: 3s 104ms 500us, User Event 1001, simd Thread 1, d0 0x12c d1 0x1
+  F5: 103ms 946us, User Event 1001, simd Thread 1, "string d0 0x0 d1 0x5"
+The blocked write: logblock (pid 983063) Thread 1, MsgSend (64) Enter type _IO_WRITE(258) to simd (pid 983062) at 5s 175ms 524us, Reply state from 5s 175ms 622us; timeline selection of the blocked stretch 5.175 s - 5.254 s (79.054 ms).
+User event count in the IDE: not counted.
+Screenshots: system-profiler-C7.png (timeline, 5.175-5.254 s selected), system-profiler-C7-log-5174.png, system-profiler-C7-log-3104.png, system-profiler-C7-log-0104.png (Trace Event Log). Cropped: no title bar, file tab or path.
