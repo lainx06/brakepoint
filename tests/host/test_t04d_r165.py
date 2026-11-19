@@ -8,8 +8,9 @@ Two parts, each on throwaway repositories (nothing of this repository is written
 - A6NewestTag: host/a6_check.py's matrix_manifest_problems in-process, its REPO pointed at a small scratch repository
   with checker tags checker-v4 .. checker-v7 and a LAB_FREEZE record.
 A test named test_red_* fails on the code before R165 (88b5dc9) for R165's own reason; docs/evidence/T-04d/
-redgreen_r165.py runs this file on both. Every other test passes on both (a guard: refused before and after, or
-accepted before and after). Each failure message starts with "R165" (T-04c lesson: the tag first)."""
+redgreen_r165.py runs this file on both. The other A6NewestTag tests check R165's own refusal reasons: on the old code
+the record is refused too, for the old fixed checker_v5 key, so they fail there with a6's other problems listed. The
+remaining tests pass on both (guards). Each failure message starts with "R165" (T-04c lesson: the tag first)."""
 
 import hashlib
 import os
@@ -218,7 +219,7 @@ class A6NewestTag(unittest.TestCase):
         self.refused(self.problems(self.manifest(), run_id=run_id), "matrix (R165): run %s" % run_id,
                      "a MATRIX_V4_RUNS run whose commit checker-v7 reaches")
 
-    def test_only_tags_from_checker_v4_count(self):
+    def test_red_r165_only_tags_from_checker_v4_count(self):
         for n in (4, 5, 6, 7):
             sgit(self.root, "tag", "-d", "checker-v%d" % n)
         for n in (1, 2, 3):

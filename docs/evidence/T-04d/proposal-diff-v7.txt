@@ -1,0 +1,16 @@
+$ diff tests/baseline/verdicts.json docs/evidence/T-04d/proposed-baseline-v7.json   (at f60f2b5; tests/baseline/verdicts.json is the checker-v6 baseline, dac28f4)
+2c2
+<   "card": "T-04c",
+---
+>   "card": "T-04d",
+10,11c10,11
+<     "docs/checker-rules.md": "6ce97e70d142ff60fa062ac3aace2a1881b203a2a644ce71e8f507083929bda9",
+<     "host/a6_check.py": "605be65994e744171deecce9b8343f354b88186b85da7028fe4d642845e15271",
+---
+>     "docs/checker-rules.md": "9aa6c675f08378d243abe564c730ce72554021fbbaccab51bcaa4bc2708f708f",
+>     "host/a6_check.py": "1c73646fe5182ccd1fdef03b8f186f83420a34154498af1873ca4379672267d0",
+14c14
+<     "host/freeze_check.py": "1dbb1f8b9ef814b41ebf33d585cc84e77c072aacdb9d45652356c51143036296",
+---
+>     "host/freeze_check.py": "adba8576e6713ac477ebca35e1e1a8592ea0f26c7349f282ec5ce1e50e2790f3",
+exit=1

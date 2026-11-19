@@ -341,6 +341,8 @@ class TestRealSource(unittest.TestCase):
         with open(SIMD, encoding="utf-8") as f:
             raw = f.read()
         self.assertEqual(marks_problems(raw, marks), [], "R166")
+        # R31d and R31a for the header simd now uses (stricter, T-04d): no floating point, no clock read
+        self.assertEqual(float_problems(marks) + core_clock_problems(marks), [], "R166")
 
     def test_core_headers(self):
         for path in CORE:
@@ -388,6 +390,10 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
             ("            emit(SIM_MARK_FAULT, (uint32_t)e->tick, e->fault);",
              "            emit(SIM_MARK_FAULT, (uint32_t)e->tick, e->fault);\n            ((struct sim *)s)->tick++;",
              "sim_marks.h assigns through the plant pointer or casts it", False)]
+        fl = self.mutated("    uint32_t n = 0;", "    double n = 0;", marks)
+        self.assertIn("a floating-point type", float_problems(fl), "R166")
+        ck = self.mutated("    uint32_t n = 0;", "    uint32_t n = (uint32_t)clock();", marks)
+        self.assertEqual(core_clock_problems(ck), ["a clock read"], "R166")
         for old, new, needle, in_simd in cases:
             with self.subTest(change=new[:50]):
                 simd = self.mutated(old, new) if in_simd else self.simd

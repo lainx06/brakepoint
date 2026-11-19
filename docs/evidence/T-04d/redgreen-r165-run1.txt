@@ -1,0 +1,76 @@
+red/green R165: old 88b5dc95782ba2a90a9584c1c0dbd3880be1d098, new f60f2b5ba7b36852e1396515821638a38d40c0a4
+copied into old: tests/host/test_t04d_r165.py (14281 bytes, from f60f2b5ba7b3)
+CHECK PASS the same 15 tests on both sides
+test                                                                               old    new    red for its own reason
+A6NewestTag.test_a_checker_file_changed_since_the_tag                              fail   pass   (a guard: the same on both)
+CHECK FAIL test_a_checker_file_changed_since_the_tag: passes on old too (a guard)
+CHECK PASS test_a_checker_file_changed_since_the_tag: passes on new
+A6NewestTag.test_a_committed_checker_v4_run_must_derive_checker_v4                 fail   pass   (a guard: the same on both)
+CHECK FAIL test_a_committed_checker_v4_run_must_derive_checker_v4: passes on old too (a guard)
+CHECK PASS test_a_committed_checker_v4_run_must_derive_checker_v4: passes on new
+A6NewestTag.test_a_missing_tag_is_refused                                          fail   pass   (a guard: the same on both)
+CHECK FAIL test_a_missing_tag_is_refused: passes on old too (a guard)
+CHECK PASS test_a_missing_tag_is_refused: passes on new
+A6NewestTag.test_a_tag_that_does_not_reach_the_run_is_refused                      fail   pass   (a guard: the same on both)
+CHECK FAIL test_a_tag_that_does_not_reach_the_run_is_refused: passes on old too (a guard)
+CHECK PASS test_a_tag_that_does_not_reach_the_run_is_refused: passes on new
+A6NewestTag.test_an_older_tag_named_where_checker_v7_reaches                       fail   pass   (a guard: the same on both)
+CHECK FAIL test_an_older_tag_named_where_checker_v7_reaches: passes on old too (a guard)
+CHECK PASS test_an_older_tag_named_where_checker_v7_reaches: passes on new
+A6NewestTag.test_only_tags_from_checker_v4_count                                   fail   pass   (a guard: the same on both)
+CHECK FAIL test_only_tags_from_checker_v4_count: passes on old too (a guard)
+CHECK PASS test_only_tags_from_checker_v4_count: passes on new
+A6NewestTag.test_red_r165_a_malformed_checker_tag_name_refuses                     fail   pass   NO: False is not true : R165: a malformed checker tag name is never skipped: not refused with 'matrix (R165): tag checker-v7x'; a6 gave ['matrix: the manifest needs exactly one checker_v5= line', 'matrix:
+CHECK FAIL test_red_r165_a_malformed_checker_tag_name_refuses: red on old for R165's own reason
+CHECK PASS test_red_r165_a_malformed_checker_tag_name_refuses: passes on new
+A6NewestTag.test_red_r165_a_run_under_checker_v7_is_accepted                       fail   pass   NO: Lists differ: ['matrix: the manifest needs exactly one c[280 chars]9ec'] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+'matrix: the manifest needs exactly one checker_v5= li
+CHECK FAIL test_red_r165_a_run_under_checker_v7_is_accepted: red on old for R165's own reason
+CHECK PASS test_red_r165_a_run_under_checker_v7_is_accepted: passes on new
+A6NewestTag.test_the_tag_must_name_the_commit_it_resolves_to                       fail   pass   (a guard: the same on both)
+CHECK FAIL test_the_tag_must_name_the_commit_it_resolves_to: passes on old too (a guard)
+CHECK PASS test_the_tag_must_name_the_commit_it_resolves_to: passes on new
+CommittedMatrixRuns.test_each_committed_run_carries_its_derived_tag                pass   pass   (a guard: the same on both)
+CHECK PASS test_each_committed_run_carries_its_derived_tag: passes on old too (a guard)
+CHECK PASS test_each_committed_run_carries_its_derived_tag: passes on new
+FreezeNewestTag.test_red_r165_a_file_changed_after_the_newest_tag                  fail   pass   NO: 'checker_v7=4c85716ec79e08efbeb04e0d2e24c3702d23378c\nchecker_v7_changed_files=1\nchanged checker_v7 checker/check.py' not found in 'lab_freeze=none\nlab_freeze_changed_files=none\nchecker_v5=253bf6e6
+CHECK FAIL test_red_r165_a_file_changed_after_the_newest_tag: red on old for R165's own reason
+CHECK PASS test_red_r165_a_file_changed_after_the_newest_tag: passes on new
+FreezeNewestTag.test_red_r165_a_malformed_checker_tag_name_refuses                 fail   pass   NO: 0 != 1 : R165: a tag named checker-v07 must refuse, never be skipped; got rc=0:
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=f46b1840f7ce8387c2f1782e4f6e3d48e6948332
+checker_v4_changed_fil
+CHECK FAIL test_red_r165_a_malformed_checker_tag_name_refuses: red on old for R165's own reason
+CHECK PASS test_red_r165_a_malformed_checker_tag_name_refuses: passes on new
+FreezeNewestTag.test_red_r165_a_newer_tag_off_the_line_is_passed_over              fail   pass   NO: Tuples differ: (1, []) != (0, ['checker_v4=f46b1840f7ce8387c2f1782e4[43 chars]=0'])
+
+First differing element 0:
+1
+0
+
+- (1, [])
++ (0,
++  ['checker_v4=f46b1840f7ce8387c2f1782e4f6e3d48e6948332',
++   'che
+CHECK FAIL test_red_r165_a_newer_tag_off_the_line_is_passed_over: red on old for R165's own reason
+CHECK PASS test_red_r165_a_newer_tag_off_the_line_is_passed_over: passes on new
+FreezeNewestTag.test_red_r165_the_newest_of_four_tags                              fail   pass   NO: Lists differ: ['checker_v5=253bf6e6455be8b71507393b0480399db50de06[28 chars]s=1'] != ['checker_v7=4c85716ec79e08efbeb04e0d2e24c3702d23378[28 chars]s=0']
+
+First differing element 0:
+'checker_v5=253bf6e
+CHECK FAIL test_red_r165_the_newest_of_four_tags: red on old for R165's own reason
+CHECK PASS test_red_r165_the_newest_of_four_tags: passes on new
+FreezeNewestTag.test_tags_before_the_freeze_lines_give_none                        pass   pass   (a guard: the same on both)
+CHECK PASS test_tags_before_the_freeze_lines_give_none: passes on old too (a guard)
+CHECK PASS test_tags_before_the_freeze_lines_give_none: passes on new
+red cases: 6; tests: 15
+CHECK PASS test_t04b_r141.py on new: all 18 pass
+CHECK PASS test_t04c_r147.py on new: all 53 pass
+CHECK PASS test_a6_matrix.py on new: all 16 pass
+CHECK PASS test_matrix_target.py on new: all 22 pass
+red/green R165: 13 CHECK(s) failed
+redgreen rc=1
