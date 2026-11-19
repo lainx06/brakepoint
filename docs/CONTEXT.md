@@ -1,7 +1,7 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.2, 2026-11-18 (R173-R197; 4.1 and 4.2 add review
-amendments R183-R197 at the end of §2b):** the entry is built as a finished
+Source of truth for scope, rules and schedule. **Version 4.3, 2026-11-19 (R173-R205; 4.1-4.3 add amendments
+R183-R197 and R205, the 2D plant, at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
 wherever older text in this file disagrees with it.** Planning is not limited by team size or time (owner).
@@ -418,6 +418,23 @@ measured.
     INCONCLUSIVE and a minimizer on seeded defects; it lists an external application adapter as future work. It is
     the closest rival to our checker plus minimizer, and the reason R191 matters.
   - **Recheck, Ambre, Tether, Latewatch, CANopy, DeltaX** (reported, unchecked).
+
+### Version 4.3 amendment (R205, 2026-11-19, owner-approved)
+- **R205 The plant becomes 2D before the final freeze.**
+  - **The plant:** a floor plan with x, y, heading, turning and obstacles. A 3D physics model is not built; a 3D
+    *picture* on the web page is a presentation choice only.
+  - **Why:** it answers the "synthetic 1-D aisle" critique, and it lets GUARD steer (G2 in
+    `docs/evidence/external/guard-integration-notes.md`).
+  - **Conditions:**
+    - (a) today's 1D aisle stays a special case (a straight line with y = 0). Every committed 1D run must replay
+      identically in that mode on the host (the B1/B2 style of R198);
+    - (b) the spec (R184) is written for 2D from the start: K1-K6, the stopping envelope, the lidar, contract version
+      5 and the scenario format;
+    - (c) it lands on a `plant-2d` branch through cards, plan first, and merges only when its tests pass and before
+      checker-v8 and LAB_FREEZE-4;
+    - (d) one builder at a time: it starts after T-04d, and its first step is S-01's design study (part 5).
+  - The final "what this does not show" box still says "a simplified software-in-the-loop plant", never "realistic
+    physics".
 
 ## 3. Architecture
 | Part | Where | Role |
