@@ -1,0 +1,30 @@
+COMMIT bc432c27f2dbf5fc22a7de55776d043e64079d5d; checker-v7 d416d11eb5cc2b6a2f17625928207ded5acaa909; the block from this checkout's docs/evidence/T-04d/freeze-steps.md (sha256 1aa6610b797de078)
+CHECK PASS the clone's tree is clean at COMMIT
+CHECK PASS freeze-steps.md has 1 code block
+-- the commands run:
+C=$(git rev-parse HEAD); echo "$C"
+printf '%s\n' "$C" > docs/evidence/T-04d/lab-freeze.txt
+git add docs/evidence/T-04d/lab-freeze.txt
+git commit -m "owner: T-04d LAB_FREEZE 3 recorded (R200)"
+U=$(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/-u \1/p' | tr '\n' ' ')
+env $U python3 -I -B host/freeze_check.py . T-04d; echo "exit=$?"
+-- their output:
+bc432c27f2dbf5fc22a7de55776d043e64079d5d
+[scratch f559b9b] owner: T-04d LAB_FREEZE 3 recorded (R200)
+ 1 file changed, 1 insertion(+)
+ create mode 100644 docs/evidence/T-04d/lab-freeze.txt
+lab_freeze=bc432c27f2dbf5fc22a7de55776d043e64079d5d
+lab_freeze_changed_files=0
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0
+exit=0
+CHECK PASS the block prints: bc432c27f2dbf5fc22a7de55776d043e64079d5d
+CHECK PASS the block prints: lab_freeze=bc432c27f2dbf5fc22a7de55776d043e64079d5d
+CHECK PASS the block prints: lab_freeze_changed_files=0
+CHECK PASS the block prints: checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+CHECK PASS the block prints: checker_v7_changed_files=0
+CHECK PASS the block prints: exit=0
+CHECK PASS no changed line
+CHECK PASS the scratch commit adds exactly docs/evidence/T-04d/lab-freeze.txt
+CHECK PASS the record is one line, COMMIT's 40-hex id
+T-04d LAB_FREEZE 3 rehearsal: every CHECK passed

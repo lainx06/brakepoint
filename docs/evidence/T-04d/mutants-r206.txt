@@ -1,0 +1,28 @@
+mutants, R206: clone of bc432c27f2dbf5fc22a7de55776d043e64079d5d
+CHECK PASS r206-m1: its test test_t04d_r206.py test_refused_one_space_more_or_less_before_the_comma passes on the unchanged clone (ran 1)
+CHECK PASS r206-m2: its test test_t04d_r206.py test_refused_a_str_text_that_is_not_d0s_bytes passes on the unchanged clone (ran 1)
+CHECK PASS r206-m3: its test test_t04d_r206.py test_refused_no_str_text_for_a_d0_whose_bytes_are_printable passes on the unchanged clone (ran 1)
+CHECK PASS r206-m4: its test test_t04d_r206.py test_refused_a_d0_with_no_nul_byte passes on the unchanged clone (ran 1)
+CHECK PASS r206-m5: its test test_t04d_r206.py test_refused_the_class_padded_otherwise passes on the unchanged clone (ran 1)
+CHECK PASS r206-m6: its test test_t04d_r206.py test_red_r206_each_real_line_is_read passes on the unchanged clone (ran 1)
+CHECK PASS r206-m7: its test test_t04d_r206.py test_red_r206_each_real_line_is_read passes on the unchanged clone (ran 1)
+CHECK PASS r206-m8: its test test_t04d_r206.py test_new_r206_a_marker_before_any_running_event_on_its_cpu_is_inconclusive passes on the unchanged clone (ran 1)
+CHECK PASS r206-m9: its test test_t04d_r206.py test_red_r206_the_trials_traces_are_complete_and_their_markers_agree passes on the unchanged clone (ran 1)
+CHECK PASS r206-m10: its test test_t04d_r206.py test_new_r204_a_refused_trace_gets_marker_check_not_run passes on the unchanged clone (ran 1)
+CHECK PASS r206-m11: its test test_t04d_r206.py test_new_r204_a_refused_trace_gets_marker_check_not_run passes on the unchanged clone (ran 1)
+CHECK PASS r206-m12: its test test_t04d_r206.py test_new_r204_a_refused_trace_gets_marker_check_not_run passes on the unchanged clone (ran 1)
+CHECK PASS r206-m1 CAUGHT by test_refused_one_space_more_or_less_before_the_comma (host/ktrace.py; the padding is traceprinter's for the event number's width)
+CHECK PASS r206-m2 CAUGHT by test_refused_a_str_text_that_is_not_d0s_bytes (host/ktrace.py; a STR text equals d0's own bytes)
+CHECK PASS r206-m3 CAUGHT by test_refused_no_str_text_for_a_d0_whose_bytes_are_printable (host/ktrace.py; form A only for a d0 whose bytes are not printable)
+CHECK PASS r206-m4 CAUGHT by test_refused_a_d0_with_no_nul_byte (host/ktrace.py; a d0 with no NUL byte is refused)
+CHECK PASS r206-m5 CAUGHT by test_refused_the_class_padded_otherwise (host/ktrace.py; the class padded to 16 columns exactly)
+CHECK PASS r206-m6 CAUGHT by test_red_r206_each_real_line_is_read (host/ktrace.py; printable is 0x20 .. 0x7e)
+CHECK PASS r206-m7 CAUGHT by test_red_r206_each_real_line_is_read (host/ktrace.py; d0's bytes are little endian)
+CHECK PASS r206-m8 CAUGHT by test_new_r206_a_marker_before_any_running_event_on_its_cpu_is_inconclusive (host/ktrace.py; a marker with no inferred thread makes the check INCONCLUSIVE)
+CHECK PASS r206-m9 CAUGHT by test_red_r206_the_trials_traces_are_complete_and_their_markers_agree (host/ktrace.py; the report states that the thread is inferred)
+CHECK PASS r206-m10 CAUGHT by test_new_r204_a_refused_trace_gets_marker_check_not_run (host/ktrace.py; a refused trace's marker check is NOT RUN)
+CHECK PASS r206-m11 CAUGHT by test_new_r204_a_refused_trace_gets_marker_check_not_run (host/run_report.py; the report's 'kernel facts: INCONCLUSIVE; marker check not run')
+CHECK PASS r206-m12 CAUGHT by test_new_r204_a_refused_trace_gets_marker_check_not_run (host/run_report.py; the refused rows are counted)
+mutants caught: 12 of 12
+mutants, R206: every CHECK passed
+script exit=0

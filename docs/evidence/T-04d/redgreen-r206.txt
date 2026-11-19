@@ -1,0 +1,65 @@
+red/green R206: old 2b8f61426ab53a0de3703b3b65a37cf28aa3242c, new bc432c27f2dbf5fc22a7de55776d043e64079d5d
+copied into old: tests/host/test_t04d_r206.py (12339 bytes, from bc432c27f2db)
+copied into old: tests/host/test_t04d_r166_decoder.py (15417 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C6.align.json (364117 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C6.check-console.txt (3266 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C6.crosscheck.txt (3266 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C6.filter.txt (504 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C6.filtered.txt (9607815 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C7.align.json (350479 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C7.check-console.txt (3347 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C7.crosscheck.txt (3347 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C7.filter.txt (504 bytes, from bc432c27f2db)
+copied into old: docs/evidence/T-04d/trial/lab-20261119T153608Z/timeline/C7.filtered.txt (9393389 bytes, from bc432c27f2db)
+CHECK PASS the same 15 tests on both sides
+test                                                                                   old    new    on old
+RealLines.test_red_r206_each_real_line_is_read                                         fail   pass   yes
+CHECK PASS test_red_r206_each_real_line_is_read: red for R206's own reason
+CHECK PASS test_red_r206_each_real_line_is_read: passes on new
+RealLines.test_red_r206_the_guides_form_and_a_string_event_are_refused                 fail   pass   yes
+CHECK PASS test_red_r206_the_guides_form_and_a_string_event_are_refused: red for R206's own reason
+CHECK PASS test_red_r206_the_guides_form_and_a_string_event_are_refused: passes on new
+RealLines.test_refused_a_d0_with_no_nul_byte                                           fail   pass   yes
+CHECK PASS test_refused_a_d0_with_no_nul_byte: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_a_d0_with_no_nul_byte: passes on new
+RealLines.test_refused_a_str_text_for_a_d0_whose_bytes_are_not_printable               fail   pass   yes
+CHECK PASS test_refused_a_str_text_for_a_d0_whose_bytes_are_not_printable: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_a_str_text_for_a_d0_whose_bytes_are_not_printable: passes on new
+RealLines.test_refused_a_str_text_that_is_not_d0s_bytes                                fail   pass   yes
+CHECK PASS test_refused_a_str_text_that_is_not_d0s_bytes: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_a_str_text_that_is_not_d0s_bytes: passes on new
+RealLines.test_refused_a_trailing_space_and_short_hex                                  fail   pass   yes
+CHECK PASS test_refused_a_trailing_space_and_short_hex: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_a_trailing_space_and_short_hex: passes on new
+RealLines.test_refused_no_str_text_for_a_d0_whose_bytes_are_printable                  fail   pass   yes
+CHECK PASS test_refused_no_str_text_for_a_d0_whose_bytes_are_printable: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_no_str_text_for_a_d0_whose_bytes_are_printable: passes on new
+RealLines.test_refused_one_space_more_or_less_before_str                               fail   pass   yes
+CHECK PASS test_refused_one_space_more_or_less_before_str: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_one_space_more_or_less_before_str: passes on new
+RealLines.test_refused_one_space_more_or_less_before_the_comma                         fail   pass   yes
+CHECK PASS test_refused_one_space_more_or_less_before_the_comma: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_one_space_more_or_less_before_the_comma: passes on new
+RealLines.test_refused_the_class_padded_otherwise                                      fail   pass   yes
+CHECK PASS test_refused_the_class_padded_otherwise: refused on old too (the old decoder's own message), R206's reason only on new
+CHECK PASS test_refused_the_class_padded_otherwise: passes on new
+RealLines.test_the_test_generator_writes_the_real_lines                                pass   pass   yes
+CHECK PASS test_the_test_generator_writes_the_real_lines: passes on old too (a guard)
+CHECK PASS test_the_test_generator_writes_the_real_lines: passes on new
+TrialRows.test_new_r204_a_refused_trace_gets_marker_check_not_run                      fail   pass   yes
+CHECK PASS test_new_r204_a_refused_trace_gets_marker_check_not_run: fails on old (needs the real lines read)
+CHECK PASS test_new_r204_a_refused_trace_gets_marker_check_not_run: passes on new
+TrialRows.test_new_r206_a_marker_before_any_running_event_on_its_cpu_is_inconclusive   fail   pass   yes
+CHECK PASS test_new_r206_a_marker_before_any_running_event_on_its_cpu_is_inconclusive: fails on old (needs the real lines read)
+CHECK PASS test_new_r206_a_marker_before_any_running_event_on_its_cpu_is_inconclusive: passes on new
+TrialRows.test_red_r206_the_trials_traces_are_complete_and_their_markers_agree         fail   pass   yes
+CHECK PASS test_red_r206_the_trials_traces_are_complete_and_their_markers_agree: red for R206's own reason
+CHECK PASS test_red_r206_the_trials_traces_are_complete_and_their_markers_agree: passes on new
+TrialRows.test_the_filtered_texts_are_the_ones_their_records_name                      pass   pass   yes
+CHECK PASS test_the_filtered_texts_are_the_ones_their_records_name: passes on old too (a guard)
+CHECK PASS test_the_filtered_texts_are_the_ones_their_records_name: passes on new
+CHECK PASS test_t04d_r166_decoder.py on new: all 21 pass
+CHECK PASS test_t04d_r167.py on new: all 13 pass
+CHECK PASS test_ktrace.py on new: all 32 pass
+red/green R206: every CHECK passed
+script exit=0
