@@ -85,3 +85,8 @@
 - A transcript check that cannot parse a call reports it UNREADABLE and fails closed; the lead reads it. Never loosen the check to make an attempt pass (T-04b R144, R146).
 - In the sandbox, a chmod 000 folder that exists when a sandboxed command starts is masked by a tmpfs: make and remove such test folders within one command (T-04b R145).
 - Record the model per agent attempt: an agent's default model can change between attempts without anyone choosing it (T-04b ai-patch-3).
+- A checker cell whose applies is null is INCONCLUSIVE: decide "does not apply" by the verdict being null, as the checker does, never by a falsy applies (T-04c).
+- A script that must write nothing checks its children too: a child started with sys.executable -I but no -B writes bytecode into the tree; the test hashes the whole checkout, .git included (T-04c).
+- Put a test's tag first in its failure message: a harness that truncates failure texts cuts it off otherwise (T-04c).
+- A mutant counts only if its named test runs: code that refuses earlier hides the test it was meant for (T-04c).
+- A comparison that uses .get(key, default) with the compared value as the default compares nothing: compare against the record's own key (T-04c).
