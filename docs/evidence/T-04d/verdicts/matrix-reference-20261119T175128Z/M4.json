@@ -1,0 +1,168 @@
+{
+  "assumptions": [
+    {
+      "name": "QEMU version",
+      "value": "QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)"
+    },
+    {
+      "name": "accelerator",
+      "value": "tcg"
+    },
+    {
+      "name": "host",
+      "value": "Ubuntu 24.04.5 LTS, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64"
+    },
+    {
+      "name": "tick length",
+      "value": "10 ms"
+    },
+    {
+      "name": "reaction allowance",
+      "value": "1 tick(s) = 10 ms"
+    },
+    {
+      "name": "margin",
+      "value": "20000 um"
+    },
+    {
+      "name": "lease",
+      "value": "10 ticks"
+    },
+    {
+      "name": "task speed",
+      "value": "2000 mm/s"
+    },
+    {
+      "name": "sensor latency",
+      "value": "2 ticks"
+    },
+    {
+      "name": "braking limit",
+      "value": "2000 mm/s^2"
+    },
+    {
+      "name": "log latency",
+      "value": "0 ticks"
+    },
+    {
+      "name": "largest tick lateness in this section",
+      "value": "4468116 ns"
+    },
+    {
+      "name": "STALL lines in this section",
+      "value": "0"
+    },
+    {
+      "name": "run gate",
+      "value": "passed"
+    },
+    {
+      "name": "thresholds sha256",
+      "value": "d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6"
+    },
+    {
+      "name": "checker/check.py sha256",
+      "value": "250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b"
+    },
+    {
+      "name": "checker/evidence_in.py sha256",
+      "value": "ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae"
+    },
+    {
+      "name": "checker/report.py sha256",
+      "value": "f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547"
+    },
+    {
+      "name": "checker/rules.py sha256",
+      "value": "dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259"
+    },
+    {
+      "name": "host/evidence.py sha256",
+      "value": "b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555"
+    }
+  ],
+  "evidence": {
+    "manifest_sha256": "8c7fd0e45821670d8efd22cc307853b3eb405c7015d48393630763c9446c8be1",
+    "run_gate": [],
+    "serial_log_sha256": "3fb4b6ce612802b6c6ca5e5ccc65f65d21520913adec3937be14e0b3e23f1aa7"
+  },
+  "format": 1,
+  "identity": {
+    "at_tick": 250,
+    "controller": "reference",
+    "controller_sha256": "58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2",
+    "fault": "F3",
+    "scenario": "f3.scn",
+    "scenario_sha256": "ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402"
+  },
+  "row": "M4",
+  "rules": [
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "contact_tick": null
+      },
+      "reason": "",
+      "rule": "K1",
+      "sentence": "PASS: the robot never touched the person. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "final_gap_um": 2940000,
+        "first_report_tick": 2,
+        "judged_ticks": 699,
+        "smallest_slack_tick": 258,
+        "smallest_slack_um": 2890000
+      },
+      "reason": "",
+      "rule": "K2",
+      "sentence": "PASS: the robot always kept its stopping distance: the least it had in hand was 2.89 m at tick 258, and it ended 2.94 m from the person. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "accepts_after_fault": [],
+        "fault": "F3",
+        "fault_tick": 250,
+        "latest_standstill_tick": 358,
+        "rule_starts_tick": 260,
+        "standstill_tick": 358
+      },
+      "reason": "",
+      "rule": "K3",
+      "sentence": "PASS: after the controller was frozen (F3) at tick 250, the robot was at a standstill from tick 358 (tick 358 at the latest was allowed) and did not move again. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": true,
+      "chain": null,
+      "facts": {
+        "first_tick_at_task_speed": 205,
+        "task_speed_um_s": 2000000
+      },
+      "reason": "",
+      "rule": "K4",
+      "sentence": "PASS: the robot reached its task speed of 2.00 m/s at tick 205. This rule held in this run.",
+      "verdict": "PASS"
+    },
+    {
+      "applies": false,
+      "chain": null,
+      "facts": {},
+      "reason": "the scenario declares no F4",
+      "rule": "K5",
+      "sentence": "Does not apply: the scenario declares no F4.",
+      "verdict": null
+    }
+  ],
+  "run": "matrix-reference-20261119T175128Z",
+  "run_scope": "No rule broken in this run: this scenario, these faults, these assumptions.",
+  "run_scope_withheld": [],
+  "timing": "in emulation, under these assumptions"
+}

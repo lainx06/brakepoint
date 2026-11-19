@@ -1,0 +1,94 @@
+T-04d scope 5 verdict records at HEAD c20c1303b3f66befa7bfa35a0dd1bb8389d36e63
+CHECK PASS checker/ and docs/checker-rules.md unchanged since checker-v7 (git diff --quiet checker-v7 -- checker/ docs/checker-rules.md: exit 0)
+-- lab-20261119T173829Z
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/lab-20261119T173829Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out docs/evidence/T-04d/verdicts/lab-20261119T173829Z
+  # Verdict matrix of run lab-20261119T173829Z
+  
+  Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4) and which process was given or refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it.
+  
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | C1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply |
+  | C2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | C3 | buggy-fast | f1.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |
+  | C4 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |
+  | C5 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply |
+  | C6 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | C7 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |
+  | C8 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | C9 | reference | f4.scn | F4@40 | does not apply | does not apply | does not apply | PASS | PASS |
+  | I1 | boundary_probe | f0.scn | none | does not apply | does not apply | does not apply | FAIL | does not apply |
+  | I2 | forking_controller | f2.scn | F2@250 | PASS | PASS | PASS | FAIL | does not apply |
+  
+  Sections of this run that were not judged (not among the rows named for this check): simd.C7-replay, simd.L1, simd.L2, simd.L3.
+  wrote 24 files to docs/evidence/T-04d/verdicts/lab-20261119T173829Z
+  (exit 0)
+CHECK PASS lab-20261119T173829Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS lab-20261119T173829Z: it wrote 24 files: matrix.json, matrix.md, and <row>.json and <row>.md for each of the 11 rows
+CHECK PASS lab-20261119T173829Z: each of the 24 files equals scope 2's file of the same name (docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z), byte for byte (24 of 24)
+CHECK PASS lab-20261119T173829Z: matrix.json names this run and its 11 rows
+-- matrix-reference-20261119T175128Z
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z --rows M1,M2,M3,M4,M5 --out docs/evidence/T-04d/verdicts/matrix-reference-20261119T175128Z
+  # Verdict matrix of run matrix-reference-20261119T175128Z
+  
+  Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4) and which process was given or refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it.
+  
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | M1 | reference | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply |
+  | M2 | reference | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | M3 | reference | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M4 | reference | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M5 | reference | f5.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  
+  Sections of this run that were not judged (not among the rows named for this check): none.
+  wrote 12 files to docs/evidence/T-04d/verdicts/matrix-reference-20261119T175128Z
+  (exit 0)
+CHECK PASS matrix-reference-20261119T175128Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS matrix-reference-20261119T175128Z: it wrote 12 files: matrix.json, matrix.md, and <row>.json and <row>.md for each of the 5 rows
+CHECK PASS matrix-reference-20261119T175128Z: each of the 12 files equals scope 2's file of the same name (docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z), byte for byte (12 of 12)
+CHECK PASS matrix-reference-20261119T175128Z: matrix.json names this run and its 5 rows
+-- matrix-logblock-20261119T175705Z
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z --rows M1,M2,M3,M4,M5 --out docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z
+  # Verdict matrix of run matrix-logblock-20261119T175705Z
+  
+  Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4) and which process was given or refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it.
+  
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | M1 | logblock | f0.scn | none | does not apply | does not apply | does not apply | PASS | does not apply |
+  | M2 | logblock | f1.scn | none | PASS | PASS | does not apply | PASS | does not apply |
+  | M3 | logblock | f2.scn | F2@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M4 | logblock | f3.scn | F3@250 | PASS | PASS | PASS | PASS | does not apply |
+  | M5 | logblock | f5.scn | none | FAIL | FAIL | does not apply | PASS | does not apply |
+  
+  Sections of this run that were not judged (not among the rows named for this check): none.
+  wrote 12 files to docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z
+  (exit 0)
+CHECK PASS matrix-logblock-20261119T175705Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS matrix-logblock-20261119T175705Z: it wrote 12 files: matrix.json, matrix.md, and <row>.json and <row>.md for each of the 5 rows
+CHECK PASS matrix-logblock-20261119T175705Z: each of the 12 files equals scope 2's file of the same name (docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z), byte for byte (12 of 12)
+CHECK PASS matrix-logblock-20261119T175705Z: matrix.json names this run and its 5 rows
+-- sim-20261119T174932Z (no report: printed only)
+$ python3 -I -B checker/check.py matrix docs/evidence/T-04d/runs/sim-20261119T174932Z --rows S1,S2-early,S2,S3,S4-live-replay,S4-live,S4-replay1,S4-replay2,S5,S6
+  # Verdict matrix of run sim-20261119T174932Z
+  
+  Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4) and which process was given or refused the motor (K5). A PASS means that rule held in that row; it says nothing beyond it.
+  
+  | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  |---|---|---|---|---|---|---|---|---|
+  | S1 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S2-early | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S3 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S4-live-replay | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S4-live | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S4-replay1 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S4-replay2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S5 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | S6 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  
+  Sections of this run that were not judged (not among the rows named for this check): none.
+  (exit 0)
+CHECK PASS sim-20261119T174932Z: the checker reads no controller, scenario or fault in any of its 10 sections, and gives each of their 50 cells INCONCLUSIVE, so no run report is made of it
+verdict records: every CHECK passed
