@@ -1,0 +1,64 @@
+R199 trial report (trial, not evidence of any verdict): run lab-20261116T222413Z, at HEAD d416d11eb5cc2b6a2f17625928207ded5acaa909
+the run's commit: 6fc3d7f90bf9f3427324edc9d22eaf900601ef7d; simd f851a59002f3e0ca97c468e8d76ac8180a09a6934cbd27f22a01c1a3ae070958
+CHECK PASS result.txt says status=COMPLETE
+CHECK PASS lab_test: TESTS total=15 pass=15 fail=0 inconclusive=0
+$ python3 -I -B host/a6_check.py docs/evidence/T-03c/runs --only lab-20261116T222413Z   (exit 0)
+  A6 PASS run=lab-20261116T222413Z (acceptance)
+    rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714; core 6fc3d7f:target/include
+  A6 PASS (1 run(s) checked, 0 failed)
+CHECK PASS a6 PASS (acceptance)
+$ python3 -I -B checker/check.py matrix docs/evidence/T-03c/runs/lab-20261116T222413Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --out build/trial-try/lab-20261116T222413Z/verdicts   (exit 0)
+CHECK PASS 55 of 55 cells equal to the checker-v7 baseline (tests/baseline/verdicts.json)
+CHECK PASS 55 of 55 cells equal to T-04c's lab run record (docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json)
+CHECK PASS every TEST line's verdict equals T-04c's lab run's (15 rows)
+ktrace.txt: row=C6 state=ok tracelogger_exit=0 kev_bytes=5795127 kev_sha256=b087b498e5af4104c19321ddd60a9dafdb12b18d4954bca4f725a553cf9070c6 dump_bytes=5795127 dump_sha256=b087b498e5af4104c19321ddd60a9dafdb12b18d4954bca4f725a553cf9070c6 match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes | row=C7 state=ok tracelogger_exit=0 kev_bytes=5935335 kev_sha256=244af2617931b5cd840445d301146364948506cf1e5868edffc9ee3e9b41158f dump_bytes=5935335 dump_sha256=244af2617931b5cd840445d301146364948506cf1e5868edffc9ee3e9b41158f match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes | overall=OK
+CHECK PASS ktrace.txt: overall=OK
+CHECK PASS C6: capture state=ok usable=yes
+== C6: decoded text build/ktrace/lab-20261116T222413Z/C6.txt, 19540700 bytes, sha256 ef2944f097d3b0ec4f8496dd6262b78421d1b3a7557787f647ff7452ecfd1e21
+  USREVENT lines: 0; with event 1000 or 1001: 0; not in a form read here: 0
+CHECK FAIL C6: tracelogger recorded the User class (simd's markers are in the trace)
+  does the printed USREVENT line itself name a pid or tid? no (the thread is the one last seen running on its CPU)
+  cycle marks per cycle, 0 .. 700: 0: 701 (number of marks: number of cycles)
+CHECK FAIL C6: exactly one cycle mark per cycle
+  fault marks (tick, number): []; simd's FAULT lines: [(300, 1)]
+CHECK FAIL C6: one fault mark per FAULT line, in order
+  markers by thread (pid, tid): {}; simd is (933910, 1), the controller pid 933911
+CHECK FAIL C6: every marker is on simd's thread 1
+  CONTROL buffers per CPU: {'00': 171, '01': 189}; gaps (missing numbers): {'00': [], '01': []}
+CHECK PASS C6: no dropped buffer (every CPU's buffer numbers consecutive from 1)
+  (information) T-03c's C6 trace, before the markers, used {'00': 171, '01': 189} buffers per CPU
+$ python3 -I -B host/ktrace.py filter ... --row C6   (exit 0): filtered C6: kept 70348 of 153036 events
+$ python3 -I -B host/ktrace.py check ... --row C6   (exit 1)
+  trace: INCONCLUSIVE: line 51994: KER_EXIT MSG_SENDV by thread 933911/1, whose last state is THREPLY (1 such problem(s))
+  A2 INCONCLUSIVE: no tick alignment and no cross-check on an incomplete trace; it is never used in part
+CHECK FAIL C6: host/ktrace.py check exit 0, markers AGREE
+CHECK PASS C7: capture state=ok usable=yes
+== C7: decoded text build/ktrace/lab-20261116T222413Z/C7.txt, 19903504 bytes, sha256 89313f83d7ba805a41b9f1f4a12b596532a1629dcd05350c41221ee007a1b14e
+  USREVENT lines: 0; with event 1000 or 1001: 0; not in a form read here: 0
+CHECK FAIL C7: tracelogger recorded the User class (simd's markers are in the trace)
+  does the printed USREVENT line itself name a pid or tid? no (the thread is the one last seen running on its CPU)
+  cycle marks per cycle, 0 .. 700: 0: 701 (number of marks: number of cycles)
+CHECK FAIL C7: exactly one cycle mark per cycle
+  fault marks (tick, number): []; simd's FAULT lines: [(0, 5), (300, 1)]
+CHECK FAIL C7: one fault mark per FAULT line, in order
+  markers by thread (pid, tid): {}; simd is (966678, 1), the controller pid 966679
+CHECK FAIL C7: every marker is on simd's thread 1
+  CONTROL buffers per CPU: {'00': 185, '01': 184}; gaps (missing numbers): {'01': [], '00': []}
+CHECK PASS C7: no dropped buffer (every CPU's buffer numbers consecutive from 1)
+  (information) T-03c's C7 trace, before the markers, used {'01': 184, '00': 185} buffers per CPU
+$ python3 -I -B host/ktrace.py filter ... --row C7   (exit 0): filtered C7: kept 71373 of 157624 events
+$ python3 -I -B host/ktrace.py check ... --row C7   (exit 0)
+  trace: COMPLETE (buffer numbers consecutive on every CPU: cpu0 1..185, cpu1 1..184; every kernel-call entry of the three threads has its exit; every tick found)
+  crosscheck: AGREE
+  A2 PASS: every tick found, and the kernel's and simd's records of each log write simd received agree within one tick
+  A4 PASS block_covers_break: the checker's K2 first break is tick 511: the control thread's write of 53 bytes waits from tick 507 to tick 515 in the kernel trace (simd: 507 to 515), which covers it
+  measured, not required: one clock offset fits every tick (wall_k between its pulse and its TimerSettime entry): yes; offset between -95679415 and -95671336 ns
+  measured, not required: from a tick's pulse to its TimerSettime entry: median 16268 ns, largest 200193 ns
+  measured, not required: cycles per second (trace header): 4159239178
+CHECK FAIL C7: host/ktrace.py check exit 0, markers AGREE
+$ python3 -I -B docs/evidence/T-04d/tools/plant_identity.py b1 docs/evidence/T-03c/runs/lab-20261116T222413Z   (exit 0, information)
+  B1 run lab-20261116T222413Z: 15 simd section(s), through 6fc3d7f90bf9, 1eb4440963a3
+  B1 core headers the driver uses (7): sim_core.h sim_ctl.h sim_lidar.h sim_log.h sim_motor.h sim_scenario.h sim_sha256.h; blobs that differ at 1eb4440963a3 from 6fc3d7f90bf9: none
+  B1: SAME, every section through every core
+R199 trial report: 10 CHECK(s) failed
+R199: no dropped buffer and no verdict differs from T-04c's records; the freeze may follow if the lead agrees
