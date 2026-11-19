@@ -1,0 +1,83 @@
+T-04d report checks at 5481730aedf090018a9dd6874afdf05ad175ac49
+CHECK PASS three committed reports, this card's judged runs (3: lab-20261119T173829Z matrix-logblock-20261119T175705Z matrix-reference-20261119T175128Z)
+CHECK PASS make 1 in the second clone (build/t04d-reports-clone2) exits 0
+CHECK PASS lab-20261119T173829Z/report.json: make 1 in the second clone equals the committed file (57352 bytes)
+CHECK PASS lab-20261119T173829Z/report.md: make 1 in the second clone equals the committed file (30801 bytes)
+CHECK PASS matrix-logblock-20261119T175705Z/report.json: make 1 in the second clone equals the committed file (29211 bytes)
+CHECK PASS matrix-logblock-20261119T175705Z/report.md: make 1 in the second clone equals the committed file (16355 bytes)
+CHECK PASS matrix-reference-20261119T175128Z/report.json: make 1 in the second clone equals the committed file (26808 bytes)
+CHECK PASS matrix-reference-20261119T175128Z/report.md: make 1 in the second clone equals the committed file (15878 bytes)
+CHECK PASS make 2 in the second clone (build/t04d-reports-clone2) exits 0
+CHECK PASS lab-20261119T173829Z/report.json: make 2 in the second clone equals the committed file (57352 bytes)
+CHECK PASS lab-20261119T173829Z/report.md: make 2 in the second clone equals the committed file (30801 bytes)
+CHECK PASS matrix-logblock-20261119T175705Z/report.json: make 2 in the second clone equals the committed file (29211 bytes)
+CHECK PASS matrix-logblock-20261119T175705Z/report.md: make 2 in the second clone equals the committed file (16355 bytes)
+CHECK PASS matrix-reference-20261119T175128Z/report.json: make 2 in the second clone equals the committed file (26808 bytes)
+CHECK PASS matrix-reference-20261119T175128Z/report.md: make 2 in the second clone equals the committed file (15878 bytes)
+CHECK PASS lab-20261119T173829Z: the report is of docs/evidence/T-04d/runs/lab-20261119T173829Z, counted, with one device_use entry per row (11)
+CHECK PASS A3 lab-20261119T173829Z C1: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C2: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C3: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C4: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=1 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C5: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C6: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C7: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C8: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C9: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z I1: device_use equals awk's count from serial.log (client=5 writer_open=1 writer_close=0 log=0 replied=0 lost=0 unblocked=0 closed=0 end=0; 5 open line(s))
+CHECK PASS A3 lab-20261119T173829Z I2: device_use equals awk's count from serial.log (client=5 writer_open=0 writer_close=0 log=0 replied=0 lost=0 unblocked=0 closed=0 end=0; 5 open line(s))
+CHECK PASS A3 lab-20261119T173829Z: report.md has 11 device-use lines, one per row, in row order, each that row's text
+CHECK PASS lab-20261119T173829Z: the V7 fields (43 hashes, the checker tag checker-v7, QNX SDP, QEMU)
+CHECK PASS lab-20261119T173829Z C1: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C2: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C3: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C4: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C5: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C6: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C7: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C8: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z C9: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z I1: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z I2: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS lab-20261119T173829Z: every row (11) matches the record the generator compares with (docs/evidence/T-04d/verdicts/lab-20261119T173829Z/matrix.json)
+CHECK PASS R166 lab-20261119T173829Z: every traced row's marker check is AGREE (C6 AGREE, C7 AGREE); kernel_markers {'AGREE': 2, 'DISAGREE': 0, 'INCONCLUSIVE': 0, 'NOT RUN': 0}
+CHECK PASS lab-20261119T173829Z: one replay command, and it prints SAME (11 of 11 rows)
+CHECK PASS lab-20261119T173829Z: no claim word, no 'tick' in the report's own words
+CHECK PASS matrix-logblock-20261119T175705Z: the report is of docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z, counted, with one device_use entry per row (5)
+CHECK PASS A3 matrix-logblock-20261119T175705Z M1: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M2: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M3: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=1 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M4: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M5: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z: report.md has 5 device-use lines, one per row, in row order, each that row's text
+CHECK PASS matrix-logblock-20261119T175705Z: the V7 fields (26 hashes, the checker tag checker-v7, QNX SDP, QEMU)
+CHECK PASS matrix-logblock-20261119T175705Z M1: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-logblock-20261119T175705Z M2: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-logblock-20261119T175705Z M3: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-logblock-20261119T175705Z M4: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-logblock-20261119T175705Z M5: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-logblock-20261119T175705Z: every row (5) matches the record the generator compares with (docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z/matrix.json)
+CHECK PASS R166 matrix-logblock-20261119T175705Z: every traced row's marker check is AGREE (M5 AGREE); kernel_markers {'AGREE': 1, 'DISAGREE': 0, 'INCONCLUSIVE': 0, 'NOT RUN': 0}
+CHECK PASS matrix-logblock-20261119T175705Z: one replay command, and it prints SAME (5 of 5 rows)
+CHECK PASS matrix-logblock-20261119T175705Z: no claim word, no 'tick' in the report's own words
+CHECK PASS matrix-reference-20261119T175128Z: the report is of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z, counted, with one device_use entry per row (5)
+CHECK PASS A3 matrix-reference-20261119T175128Z M1: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M2: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M3: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=1 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M4: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M5: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z: report.md has 5 device-use lines, one per row, in row order, each that row's text
+CHECK PASS matrix-reference-20261119T175128Z: the V7 fields (26 hashes, the checker tag checker-v7, QNX SDP, QEMU)
+CHECK PASS matrix-reference-20261119T175128Z M1: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-reference-20261119T175128Z M2: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-reference-20261119T175128Z M3: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-reference-20261119T175128Z M4: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-reference-20261119T175128Z M5: the checker's 6 sentences, verbatim in report.md and report.json
+CHECK PASS matrix-reference-20261119T175128Z: every row (5) matches the record the generator compares with (docs/evidence/T-04d/verdicts/matrix-reference-20261119T175128Z/matrix.json)
+CHECK PASS R166 matrix-reference-20261119T175128Z: every traced row's marker check is AGREE (M5 AGREE); kernel_markers {'AGREE': 1, 'DISAGREE': 0, 'INCONCLUSIVE': 0, 'NOT RUN': 0}
+CHECK PASS matrix-reference-20261119T175128Z: one replay command, and it prints SAME (5 of 5 rows)
+CHECK PASS matrix-reference-20261119T175128Z: no claim word, no 'tick' in the report's own words
+CHECK PASS R166 lab-20261119T173829Z C7: the kernel fact (kernel cycles [507, 515], simd cycles [507, 515]) is the cross-check's write, within one cycle
+CHECK PASS R166 matrix-logblock-20261119T175705Z M5: the kernel fact (kernel cycles [507, 515], simd cycles [507, 515]) is the cross-check's write, within one cycle
+T-04d report checks: every CHECK passed
+exit=0

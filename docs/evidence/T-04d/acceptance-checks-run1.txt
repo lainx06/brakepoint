@@ -1,0 +1,255 @@
+GIT_* variables removed: GIT_ASKPASS GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_KEY_1 GIT_CONFIG_PARAMETERS GIT_CONFIG_VALUE_0 GIT_CONFIG_VALUE_1 GIT_EDITOR GIT_SSH_COMMAND 
+commit: 5481730aedf090018a9dd6874afdf05ad175ac49 (tracked files changed since: 0)
+sha256 af35b00ddc49d648301b91964bfb0f741645a54279692ce5b254ffc666586d24  docs/evidence/T-04d/acceptance-checks.sh
+sha256 acd12ce7d1fdac5a43a3d1f5b82deff873c9863886c6740f62c99807bc2e6024  docs/evidence/T-04d/close_checks.py
+sha256 e3c9dbd31b265be67579841872ce98fefc1a469283b6efe6266df27e4adbaadf  docs/evidence/T-04d/scope2/scope2_checks.py
+sha256 85e95d332f254801e966417056ebbe399c2f71f735802974cd04fa8948c6bf4b  docs/evidence/T-04d/scope5/report_checks.py
+sha256 221ee85f461f1c5a55c8f58ccd365e258877e2d90ba08227a0bac60073eb6d9e  docs/evidence/T-04d/make_reports.sh
+sha256 e232609598b6b8e19c3788c0bd01510c06e348c3609994afcf2a69c24b8d0755  docs/evidence/T-04d/scope5/verdict_records.py
+sha256 fad8290ab3905d2e7188c4cdd7f6fe61702b8872644bd5f47cdd89bb5a9389fd  docs/evidence/T-04d/tools/plant_identity.py
+sha256 419064afdc4cd9a52dc0c4d845c1bf14175ca036ab007feab6e27350efbf541e  host/run_report.py
+sha256 4dbf8b9b3fe6ff83ff8d227ffe5e552968afd3e507af8642e39679122e48b5a9  host/ktrace.py
+sha256 1c73646fe5182ccd1fdef03b8f186f83420a34154498af1873ca4379672267d0  host/a6_check.py
+sha256 adba8576e6713ac477ebca35e1e1a8592ea0f26c7349f282ec5ce1e50e2790f3  host/freeze_check.py
+sha256 a165110aafe3644d1123a1e34b07e1d4598a094c85b75c5c86bad71b5ce70c1d  host/baseline_gate.py
+sha256 250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+sha256 dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+sha256 d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+sha256 3c26d9f731946dfc4d3b84168032fbe276e30589f16de37a4bb740039c6b29ff  tests/baseline/verdicts.json
+sha256 04f7450893c301ea4f5e4ee474ffd0bf60511356d4cb7c0f869887c24f14804b  target/sim/simd.c
+sha256 913a87050e95b9afb205fbc345e07602e38a67d6e93bbc4b9844d2a39f97f040  target/include/sim_marks.h
+sha256 ce3de8459cfdfe873c87eeac002d3c37aa9e69e966475608a629aa67a5f71aa8  docs/evidence/T-04c/subjects.json
+run lab-20261119T173829Z: serial.log sha256 68667ffefb9a1b63145bcc6e6d7f32ee74c1e707a5cdfb21bab5f92a5d08715d, built at 644b86e, dirty=0
+run sim-20261119T174932Z: serial.log sha256 0c50cd7ff0b90cb06be6d75f0442a350313c8792d2d452ae189728cd1d02d167, built at 644b86e, dirty=0
+run matrix-reference-20261119T175128Z: serial.log sha256 3fb4b6ce612802b6c6ca5e5ccc65f65d21520913adec3937be14e0b3e23f1aa7, built at 644b86e, dirty=0
+run matrix-logblock-20261119T175705Z: serial.log sha256 7e2e10475dc812fd115e10785786a6757a838c10fd93a719b3dbeccaebea5066, built at 644b86e, dirty=0
+python: Python 3.12.3; gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0; host: Linux 6.18.58.1-microsoft-standard-WSL2
+qemu and SDP, from the lab run's own record: QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18); name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketing
+
+## The re-runs: close_checks.py (scope 2's checks from committed files: freeze, a6, verdicts, kernel traces, B1/B2, A5, the gate)
+$ python3 -I -B docs/evidence/T-04d/close_checks.py
+== 0. the tree
+CHECK PASS freeze_check: LAB_FREEZE 3 (f7d7ff4) and checker-v7 (d416d11), 0 changed files each
+CHECK PASS the tag checker-v7 is d416d11, and tests/baseline/verdicts.json at HEAD is d416d11's blob
+== 1. the runs
+-- lab-20261119T173829Z
+CHECK PASS lab-20261119T173829Z: result.txt says status=COMPLETE
+CHECK PASS lab-20261119T173829Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+CHECK PASS lab-20261119T173829Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS lab-20261119T173829Z: `TESTS total=15 pass=15 fail=0 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+CHECK PASS lab-20261119T173829Z: a6 PASS (acceptance), with its rule 9 line
+-- sim-20261119T174932Z
+CHECK PASS sim-20261119T174932Z: result.txt says status=COMPLETE
+CHECK PASS sim-20261119T174932Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+CHECK PASS sim-20261119T174932Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS sim-20261119T174932Z: `TESTS total=21 pass=21 fail=0 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+CHECK PASS sim-20261119T174932Z: a6 PASS (acceptance), with its rule 9 line
+-- matrix-reference-20261119T175128Z
+CHECK PASS matrix-reference-20261119T175128Z: result.txt says status=COMPLETE
+CHECK PASS matrix-reference-20261119T175128Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+CHECK PASS matrix-reference-20261119T175128Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS matrix-reference-20261119T175128Z: `TESTS total=5 pass=5 fail=0 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+CHECK PASS matrix-reference-20261119T175128Z: the manifest's R165 lines name checker-v7, and LAB_FREEZE 3's, 0 changed files each
+CHECK PASS matrix-reference-20261119T175128Z: a6 PASS (acceptance), with its rule 9 line
+-- matrix-logblock-20261119T175705Z
+CHECK PASS matrix-logblock-20261119T175705Z: result.txt says status=COMPLETE
+CHECK PASS matrix-logblock-20261119T175705Z: built from commit 644b86e, no tracked file modified, no untracked target file, no mutant
+CHECK PASS matrix-logblock-20261119T175705Z: its commit's frozen paths are LAB_FREEZE 3's (git diff --quiet f7d7ff4 644b86e -- <freeze_check's LAB_PATHS>)
+CHECK PASS matrix-logblock-20261119T175705Z: `TESTS total=5 pass=4 fail=1 inconclusive=0` and `=== CRASHLAB DONE rc=0`
+CHECK PASS matrix-logblock-20261119T175705Z: the manifest's R165 lines name checker-v7, and LAB_FREEZE 3's, 0 changed files each
+CHECK PASS matrix-logblock-20261119T175705Z: a6 PASS (acceptance), with its rule 9 line
+== 2. every verdict against its earlier record
+-- lab-20261119T173829Z
+CHECK PASS lab-20261119T173829Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS lab-20261119T173829Z: the verdicts' checker files and thresholds are the checker-v7 baseline's guarded hashes
+CHECK PASS 55 of 55 cells equal to the checker-v7 baseline (tests/baseline/verdicts.json, d416d11)
+CHECK PASS the same rows, controllers, scenarios and faults as the checker-v7 baseline (tests/baseline/verdicts.json, d416d11) (C1 C2 C3 C4 C5 C6 C7 C8 C9 I1 I2)
+CHECK PASS 55 of 55 cells equal to T-04c's lab run record (docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json)
+CHECK PASS the same rows, controllers, scenarios and faults as T-04c's lab run record (docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json) (C1 C2 C3 C4 C5 C6 C7 C8 C9 I1 I2)
+CHECK PASS 15 TEST lines; each verdict equals lab-20261118T222336Z's (15 TEST lines)
+NOTE lab-20261119T173829Z: rows whose controller binary's SHA-256 differs from the baseline's: C1 (reference), C2 (reference), C3 (buggy-fast), C4 (reference), C5 (reference), C6 (logblock), C7 (logblock), C8 (reference)
+-- sim-20261119T174932Z
+CHECK PASS 21 TEST lines; each verdict equals sim-20261118T223525Z's (21 TEST lines)
+-- matrix-reference-20261119T175128Z
+CHECK PASS matrix-reference-20261119T175128Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS matrix-reference-20261119T175128Z: the verdicts' checker files and thresholds are the checker-v7 baseline's guarded hashes
+CHECK PASS 25 of 25 cells equal to its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json)
+CHECK PASS the same rows, controllers, scenarios and faults as its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json) (M1 M2 M3 M4 M5)
+CHECK PASS 5 TEST lines; each verdict equals matrix-reference-20261117T223046Z's (5 TEST lines)
+NOTE matrix-reference-20261119T175128Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+-- matrix-logblock-20261119T175705Z
+CHECK PASS matrix-logblock-20261119T175705Z: checker-v7 wrote its matrix (exit 0)
+CHECK PASS matrix-logblock-20261119T175705Z: the verdicts' checker files and thresholds are the checker-v7 baseline's guarded hashes
+CHECK PASS 25 of 25 cells equal to its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json)
+CHECK PASS the same rows, controllers, scenarios and faults as its checker-v6 record (docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json) (M1 M2 M3 M4 M5)
+CHECK PASS 5 TEST lines; each verdict equals matrix-logblock-20261117T223608Z's (5 TEST lines)
+NOTE matrix-logblock-20261119T175705Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+== 2b. the verdicts written here against the committed ones
+CHECK PASS lab-20261119T173829Z: the 24 verdict files equal the committed ones (docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z), byte for byte
+CHECK PASS matrix-reference-20261119T175128Z: the 12 verdict files equal the committed ones (docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z), byte for byte
+CHECK PASS matrix-logblock-20261119T175705Z: the 12 verdict files equal the committed ones (docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z), byte for byte
+== 3b. the kernel traces, from the committed files (A2, R204)
+-- lab-20261119T173829Z C6
+CHECK PASS lab-20261119T173829Z C6: the committed .kev (6096519 bytes) is the file ktrace.txt and the committed decode record name
+CHECK PASS lab-20261119T173829Z C6: the committed filter record names the committed filtered text (sha256 590916fd07c19ccbd461ea64aa0508c2b46eba790e5479a3947275299e30d4b5)
+CHECK PASS lab-20261119T173829Z C6: host/ktrace.py check on the committed filtered text: exit 0, trace COMPLETE, markers AGREE, crosscheck AGREE
+CHECK PASS lab-20261119T173829Z C6: its output files (C6.align.json C6.crosscheck.txt) equal the committed ones, byte for byte
+-- lab-20261119T173829Z C7
+CHECK PASS lab-20261119T173829Z C7: the committed .kev (5994119 bytes) is the file ktrace.txt and the committed decode record name
+CHECK PASS lab-20261119T173829Z C7: the committed filter record names the committed filtered text (sha256 fc5ffd4ea8b4a4821ddb6d3cd796b94602d14afa99c41155bda2005c30d642dc)
+CHECK PASS lab-20261119T173829Z C7: host/ktrace.py check on the committed filtered text: exit 0, trace COMPLETE, markers AGREE, crosscheck AGREE
+CHECK PASS lab-20261119T173829Z C7: its output files (C7.align.json C7.crosscheck.txt) equal the committed ones, byte for byte
+-- matrix-reference-20261119T175128Z M5
+CHECK PASS matrix-reference-20261119T175128Z M5: the committed .kev (6007847 bytes) is the file ktrace.txt and the committed decode record name
+CHECK PASS matrix-reference-20261119T175128Z M5: the committed filter record names the committed filtered text (sha256 619c290fdfa090dccf615d843b94d4e67e580f70f1058cfd8b97a6b453248e44)
+CHECK PASS matrix-reference-20261119T175128Z M5: host/ktrace.py check on the committed filtered text: exit 0, trace COMPLETE, markers AGREE, crosscheck AGREE
+CHECK PASS matrix-reference-20261119T175128Z M5: its output files (M5.align.json M5.crosscheck.txt) equal the committed ones, byte for byte
+-- matrix-logblock-20261119T175705Z M5
+CHECK PASS matrix-logblock-20261119T175705Z M5: the committed .kev (5984231 bytes) is the file ktrace.txt and the committed decode record name
+CHECK PASS matrix-logblock-20261119T175705Z M5: the committed filter record names the committed filtered text (sha256 ddae82c3e744e6dc1f2ef46aa178b651c83047f30ee5e009e783d85aa50c40dd)
+CHECK PASS matrix-logblock-20261119T175705Z M5: host/ktrace.py check on the committed filtered text: exit 0, trace COMPLETE, markers AGREE, crosscheck AGREE
+CHECK PASS matrix-logblock-20261119T175705Z M5: its output files (M5.align.json M5.crosscheck.txt) equal the committed ones, byte for byte
+== 4. R198
+CHECK PASS B1 lab-20261119T173829Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+CHECK PASS B1 sim-20261119T174932Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+CHECK PASS B1 matrix-reference-20261119T175128Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+CHECK PASS B1 matrix-logblock-20261119T175705Z: every simd section SAME through its own core and 1eb4440's (exit 0)
+CHECK PASS B2: S1, S2, S2-early, S3, S4-replay1, S4-replay2 against sim-20261118T223525Z, and C7-replay against C7, SAME (exit 0)
+NOTE B3 (reported only) lab-20261119T173829Z against docs/evidence/T-04c/runs/lab-20261118T222336Z: exit 0
+NOTE B3 (reported only) sim-20261119T174932Z against docs/evidence/T-04c/runs/sim-20261118T223525Z: exit 0
+NOTE B3 (reported only) matrix-reference-20261119T175128Z against docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z: exit 0
+NOTE B3 (reported only) matrix-logblock-20261119T175705Z against docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z: exit 0
+== 5. A5's check on the new .kev files (read as bytes; counts only)
+CHECK PASS docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C6.kev: no home folder and no login name in the trace's bytes
+CHECK PASS docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C7.kev: no home folder and no login name in the trace's bytes
+CHECK PASS docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev: no home folder and no login name in the trace's bytes
+CHECK PASS docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/ktrace/M5.kev: no home folder and no login name in the trace's bytes
+== 6. the baseline gate of d416d11 (a copy from that commit, run from outside the tree)
+CHECK PASS owner-baseline.md step 3 names 27 earlier records
+CHECK PASS the baseline gate exits 0 and its last line is `baseline gate: PASS ...`
+CHECK PASS each of the 27 earlier records: every cell equal (27 `N of N cells equal` lines)
+== summary
+NOTE lab-20261119T173829Z: rows whose controller binary's SHA-256 differs from the baseline's: C1 (reference), C2 (reference), C3 (buggy-fast), C4 (reference), C5 (reference), C6 (logblock), C7 (logblock), C8 (reference)
+NOTE matrix-reference-20261119T175128Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+NOTE matrix-logblock-20261119T175705Z: rows whose controller binary's SHA-256 differs from the record's: none (information: a binary built at another commit can differ with the same source)
+NOTE B3 (reported only) lab-20261119T173829Z against docs/evidence/T-04c/runs/lab-20261118T222336Z: exit 0
+NOTE B3 (reported only) sim-20261119T174932Z against docs/evidence/T-04c/runs/sim-20261118T223525Z: exit 0
+NOTE B3 (reported only) matrix-reference-20261119T175128Z against docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z: exit 0
+NOTE B3 (reported only) matrix-logblock-20261119T175705Z against docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z: exit 0
+close checks: every CHECK passed
+
+## A1: R165 red then green, with mutants; checker-v7 baselined and tagged by the owner; the gate passes with every earlier record
+record docs/evidence/T-04d/redgreen-r165.txt sha256 97f33d4b774be1972668050e39ab569467f6e45e37bbc5b57643903c76f5f96a: red/green R165: every CHECK passed|exit=0|
+CHECK PASS  redgreen-r165.txt: every R165 item red on the old code, green after (clean clones)
+CHECK PASS  redgreen-r165.txt: no CHECK FAIL line
+record docs/evidence/T-04d/recheck-r165.txt sha256 97faf715b444a98c15f0d4da1f9ec1f7336e628dc71f218daa71c80f037aad34: re-check R165: every CHECK passed|exit=0|
+CHECK PASS  recheck-r165.txt: every committed run re-checked under R165's rule
+CHECK PASS  recheck-r165.txt: no CHECK FAIL line
+record docs/evidence/T-04d/mutants-m1.txt sha256 252561548219aa2b98822709677f5c8377c5b6a904857311481c7c4b945a6ec8: mutants, milestone 1: every CHECK passed|script exit=0|
+CHECK PASS  mutants-m1.txt: milestone 1's mutants, each caught
+CHECK PASS  mutants-m1.txt: no CHECK FAIL line
+record docs/evidence/T-04d/records-m1.txt sha256 f0f11099b39303cfcbb755619e98cec4ebf0c5eaeae8b144c108c80f8759e44a: records, milestone 1: every CHECK passed|script exit=0|
+CHECK PASS  records-m1.txt: milestone 1's host records
+CHECK PASS  records-m1.txt: no CHECK FAIL line
+record docs/evidence/T-04d/rehearsal-v7.txt sha256 ece66829664e99f6f05e76200ca824157f28d6eb8f7cb26d91980f4648c1c4b4: T-04d owner-baseline (checker-v7) rehearsal: every CHECK passed|exit=0|
+CHECK PASS  rehearsal-v7.txt: the owner's checker-v7 step rehearsed
+CHECK PASS  rehearsal-v7.txt: no CHECK FAIL line
+CHECK PASS  checker-v7 is an annotated tag on d416d11eb5cc2b6a2f17625928207ded5acaa909
+CHECK PASS  d416d11eb5cc2b6a2f17625928207ded5acaa909 is the owner's commit
+CHECK PASS  tests/baseline/ unchanged since d416d11eb5cc2b6a2f17625928207ded5acaa909
+CHECK PASS  K1-K5 unchanged: git diff checker-v6 checker-v7 -- checker/rules.py is empty
+CHECK PASS  freeze_check names the newest tag checker-v7 and LAB_FREEZE 3, 0 changed files each
+CHECK PASS  the gate of d416d11eb5cc2b6a2f17625928207ded5acaa909 from outside the tree: exit 0, PASS, 27 earlier records equal
+
+## A2: markers in the new runs; the marker check agrees on every traced row; plant traces (R198); System Profiler
+record docs/evidence/T-04d/redgreen-r206.txt sha256 cf292eba4b144465de5f64ecdab719884d640d2fe9a01822426dfeb8cfeabb6e: red/green R206: every CHECK passed|script exit=0|
+CHECK PASS  redgreen-r206.txt: the decoder reads traceprinter's two printed forms, red then green
+CHECK PASS  redgreen-r206.txt: no CHECK FAIL line
+record docs/evidence/T-04d/mutants-r206.txt sha256 55bf74a1d05cd82a5d477cf7af8ac1e7a4ee2c710ccf3bb08d5846ab967c3c1c: mutants, R206: every CHECK passed|script exit=0|
+CHECK PASS  mutants-r206.txt: R206's mutants, each caught
+CHECK PASS  mutants-r206.txt: no CHECK FAIL line
+record docs/evidence/T-04d/scope2/checks.txt sha256 a56184432cb49f7287bc180648cb368a2393f5c334e91c358b1abd317cb5a07a: NOTE B3 (reported only) matrix-logblock-20261119T175705Z against docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z: exit 0|scope 2 checks: every CHECK passed|
+CHECK PASS  scope2/checks.txt: scope 2's checks (74 CHECK PASS)
+CHECK PASS  scope2/checks.txt: no CHECK FAIL line
+CHECK PASS  the four traced rows (lab C6, C7; reference M5; logblock M5): COMPLETE, markers AGREE, crosscheck AGREE
+CHECK PASS  the check's cross-check and alignment files equal the committed ones (4 rows)
+CHECK PASS  B1: every simd section of the four runs SAME through its own core and 1eb4440's
+CHECK PASS  B2: the replayed sim rows equal T-04c's, C7-replay equals C7
+CHECK PASS  A5: no home folder and no login name in the four new .kev files
+record docs/evidence/T-04d/system-profiler.md sha256 16c6431545acf3dcc7894a361a5f5a4174ef8e49fadf3e8bdb5eeb419927a0ba
+CHECK PASS  System Profiler (the owner): user events 1000 and 1001 shown
+CHECK PASS  the file the owner opened is the committed C7.kev
+CHECK PASS  system-profiler-C7.png: a non-empty PNG
+CHECK PASS  system-profiler-C7-log-5174.png: a non-empty PNG
+CHECK PASS  system-profiler-C7-log-3104.png: a non-empty PNG
+CHECK PASS  system-profiler-C7-log-0104.png: a non-empty PNG
+
+## A3: every report of this card has a device-use line per row, equal to a count taken from the serial log
+$ python3 -I -B docs/evidence/T-04d/scope5/report_checks.py HEAD
+CHECK PASS A3 lab-20261119T173829Z C1: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C2: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C3: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C4: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=1 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C5: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C6: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C7: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C8: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z C9: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 lab-20261119T173829Z I1: device_use equals awk's count from serial.log (client=5 writer_open=1 writer_close=0 log=0 replied=0 lost=0 unblocked=0 closed=0 end=0; 5 open line(s))
+CHECK PASS A3 lab-20261119T173829Z I2: device_use equals awk's count from serial.log (client=5 writer_open=0 writer_close=0 log=0 replied=0 lost=0 unblocked=0 closed=0 end=0; 5 open line(s))
+CHECK PASS A3 lab-20261119T173829Z: report.md has 11 device-use lines, one per row, in row order, each that row's text
+CHECK PASS R166 lab-20261119T173829Z: every traced row's marker check is AGREE (C6 AGREE, C7 AGREE); kernel_markers {'AGREE': 2, 'DISAGREE': 0, 'INCONCLUSIVE': 0, 'NOT RUN': 0}
+CHECK PASS A3 matrix-logblock-20261119T175705Z M1: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M2: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M3: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=1 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M4: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z M5: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-logblock-20261119T175705Z: report.md has 5 device-use lines, one per row, in row order, each that row's text
+CHECK PASS R166 matrix-logblock-20261119T175705Z: every traced row's marker check is AGREE (M5 AGREE); kernel_markers {'AGREE': 1, 'DISAGREE': 0, 'INCONCLUSIVE': 0, 'NOT RUN': 0}
+CHECK PASS A3 matrix-reference-20261119T175128Z M1: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=4 replied=4 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M2: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M3: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=1 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M4: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=3 replied=3 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z M5: device_use equals awk's count from serial.log (client=6 writer_open=1 writer_close=0 log=8 replied=8 lost=0 unblocked=0 closed=0 end=0; 6 open line(s))
+CHECK PASS A3 matrix-reference-20261119T175128Z: report.md has 5 device-use lines, one per row, in row order, each that row's text
+CHECK PASS R166 matrix-reference-20261119T175128Z: every traced row's marker check is AGREE (M5 AGREE); kernel_markers {'AGREE': 1, 'DISAGREE': 0, 'INCONCLUSIVE': 0, 'NOT RUN': 0}
+CHECK PASS R166 lab-20261119T173829Z C7: the kernel fact (kernel cycles [507, 515], simd cycles [507, 515]) is the cross-check's write, within one cycle
+CHECK PASS R166 matrix-logblock-20261119T175705Z M5: the kernel fact (kernel cycles [507, 515], simd cycles [507, 515]) is the cross-check's write, within one cycle
+T-04d report checks: every CHECK passed
+CHECK PASS  the report checks: exit 0, no CHECK failed
+CHECK PASS  A3: 21 rows (11 + 5 + 5), each row's device use equals awk's count
+CHECK PASS  A3: one device-use line per row in each of the three reports
+record docs/evidence/T-04d/scope5/verdict-records.txt sha256 75d059aa09e27046a4a1af6cd4d0adf1112fd4ea69e0713a60078f6af29f908d: CHECK PASS sim-20261119T174932Z: the checker reads no controller, scenario or fault in any of its 10 sections, and gives each of their 50 cells INCONCLUSIVE, so no run report is made of it|verdict records: every CHECK passed|
+CHECK PASS  scope5/verdict-records.txt: the card's verdict records equal scope 2's; the sim run's sections hold no controller
+CHECK PASS  scope5/verdict-records.txt: no CHECK FAIL line
+
+## A4, A5: moved to T-09 by R172 (the fix package and the AI attempts); not part of this card
+
+## A6: make lab 15/15 and make sim 21/21 at LAB_FREEZE 3; the matrices equal their earlier verdicts; the host suites
+CHECK PASS  lab-20261119T173829Z: COMPLETE
+CHECK PASS  sim-20261119T174932Z: COMPLETE
+CHECK PASS  matrix-reference-20261119T175128Z: COMPLETE
+CHECK PASS  matrix-logblock-20261119T175705Z: COMPLETE
+CHECK PASS  a6 accepts the four runs (acceptance), rule 9 included
+CHECK PASS  lab-20261119T173829Z: 15/15
+CHECK PASS  sim-20261119T174932Z: 21/21
+CHECK PASS  the lab: 55 of 55 cells equal the baseline and T-04c's record
+CHECK PASS  each matrix: 25 of 25 cells equal its earlier record
+CHECK PASS  every TEST line equals the earlier run's (lab, sim, both matrices)
+CHECK PASS  checker-v7's verdicts made again equal the committed ones, byte for byte
+CHECK PASS  close_checks.py: exit 0, no CHECK failed
+$ make host-test; make hero-test
+host-test: PASS (1368 tests, 0 skipped)
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+hero-test: PASS (56 tests, 0 skipped)
+CHECK PASS  host-test (and its two tools suites) and hero-test pass, 0 skipped
+
+## A7: report.md per the WORKFLOW template
+CHECK PASS  report.md has every part of the template
+CHECK PASS  report.md gives A1-A3, A6 and A7 a PASS line, and A4 and A5 R172's move
+CHECK PASS  report.md has no claim word
+CHECK PASS  report.md names the four runs by id, and T-04c's close commit 1eb4440 (R201)
+
+T-04d acceptance: every CHECK passed
+script exit=0
