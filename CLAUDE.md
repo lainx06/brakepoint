@@ -90,3 +90,10 @@
 - Put a test's tag first in its failure message: a harness that truncates failure texts cuts it off otherwise (T-04c).
 - A mutant counts only if its named test runs: code that refuses earlier hides the test it was meant for (T-04c).
 - A comparison that uses .get(key, default) with the compared value as the default compares nothing: compare against the record's own key (T-04c).
+
+## Lessons from T-04d
+- Acceptance scripts are records of their card's close commit; a later card may legitimately break them (R201).
+- Before a freeze, run a labelled trial on the real target whenever a feature depends on a tool's printed output: traceprinter's real format differed from its documentation (R199, R206).
+- Owner steps run in the Ubuntu terminal app, not VS Code's terminal: VS Code sets GIT_* variables, which the lab's guards refuse (R43).
+- QNX System Profiler's timeline only opens trace files inside a workspace project; copy the .kev into a project first.
+- Before reading values from a trace in the IDE, check the open file's name and SHA-256: an old trace with the same name was read by mistake once.
