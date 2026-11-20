@@ -1,7 +1,7 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.4, 2026-11-19 (R173-R207; 4.1-4.4 add amendments
-R183-R197, R205 (the 2D plant) and R207 (the cold-viewer test) at the end of §2b):** the entry is built as a finished
+Source of truth for scope, rules and schedule. **Version 4.5, 2026-11-19 (R173-R210; 4.1-4.5 add amendments
+R183-R197, R205 (the 2D plant), R207 (the cold-viewer test) and R210 (the competitor watch) at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
 wherever older text in this file disagrees with it.** Planning is not limited by team size or time (owner).
@@ -449,6 +449,23 @@ measured.
   - **Record:** their answers are written down as given (no names unless they agree) in
     `docs/evidence/release/cold-viewer.md`.
   - **When:** it runs after the AI judge simulations and before Gate B. It never replaces the claims review.
+
+### Version 4.5 amendment (R210, 2026-11-19, owner-approved)
+- **R210 Competitor watch up to the deadline.**
+  - **Sweeps:** at Gate A (Nov 29), the claims review (Dec 6), Gate B (Dec 10) and a final sweep on Dec 12. Each
+    covers:
+    - GitHub (repos naming the QNX Global Hackathon, the `qnx` topic sorted by recent updates);
+    - Devpost project pages naming the event;
+    - the organiser's Reddit thread;
+    - the rivals already tracked.
+  - **Record:** each sweep goes into `docs/evidence/competition/watch.md`: date, what's new or changed, a threat
+    rating, and our response. Every rival claim is marked as the rival's own description.
+  - **Responses, by timing:**
+    - before the final freeze, a response may be a planned feature or test, through a card as usual;
+    - after the freeze, only presentation changes: README, video, Devpost text, the comparison section. They never
+      change the lab, the checker or a published measurement.
+  - **Never:** copying a rival's code or text, or speaking of a rival disrespectfully. Comparisons state what each
+    entry describes about itself, side by side.
 
 ## 3. Architecture
 | Part | Where | Role |
