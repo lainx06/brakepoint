@@ -1,0 +1,69 @@
+# S-01 stop 1: the full suite (make host-test), run twice in the sandbox, and the failing modules on a clean clone of HEAD
+
+## run 1 (plan.md untracked in the tree): timeout 1200 make host-test
+Ran 1368 tests in 336.880s
+FAILED (failures=9, errors=2)
+host-test: FAIL (9 failures, 2 errors)
+exit=2
+
+## run 2 (all S-01 drafts in the tree): timeout 1200 make host-test
+Ran 1368 tests in 329.431s
+FAILED (failures=9, errors=2)
+host-test: FAIL (9 failures, 2 errors)
+exit=2
+failing tests (identical in both runs; diff of the two lists is empty):
+ERROR: test_codex_rows_removed_from_the_working_copys_baseline (test_checker_baseline_gate.RealTree.test_codex_rows_removed_from_the_working_copys_baseline)
+ERROR: test_previous_records_of_an_earlier_checker (test_checker_baseline_gate.RealTree.test_previous_records_of_an_earlier_checker)
+FAIL: test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+FAIL: test_a_guarded_file_that_is_not_there (test_checker_baseline_gate.RealTree.test_a_guarded_file_that_is_not_there)
+FAIL: test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs (test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs) (where='the working copy')
+FAIL: test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs (test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs) (where="HEAD's snapshot")
+FAIL: test_the_proposed_baseline (test_checker_baseline_gate.RealTree.test_the_proposed_baseline)
+FAIL: test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass (test_checker_baseline_gate.RealTree.test_the_real_gate_passes_on_it_and_fails_on_each_move_toward_pass)
+FAIL: test_without_the_guard_arguments_the_gate_says_what_is_missing (test_checker_baseline_gate.RealTree.test_without_the_guard_arguments_the_gate_says_what_is_missing)
+FAIL: test_baseline_opens_only_its_inputs (test_checker_independence.FilesRead.test_baseline_opens_only_its_inputs)
+FAIL: test_card_file_names_one_card_with_a_folder (test_qemu_run.TestCardAccelerator.test_card_file_names_one_card_with_a_folder)
+
+the reasons printed (run 2):
+      3 -  "locks/card must hold one card id like T-03c, found 'S-01\\n'\n")
+      1 AssertionError: Regex didn't match: '^T-[0-9]{2}[a-z]?\\n$' not found in 'S-01\n'
+      1 check.py: error: the record's card comes from locks/card (R132 #4): locks/card must hold one card id like T-03c, found 'S-01\n'
+
+## clean clone of HEAD: git clone -q . build/s01/clone-head; then in it, for each module M:
+##   timeout 900 python3 -I -m unittest discover -s tests/host -t tests/host -p M
+## modules: test_qemu_run.py, test_checker_independence.py, test_checker_baseline_gate.py
+clone HEAD fca7874 lead: CONTEXT v4.5 (R210 competitor watch)
+S-01
+0
+Ran 80 tests in 95.958s
+
+FAILED (failures=1)
+Ran 8 tests in 1.562s
+
+FAILED (failures=1)
+Ran 63 tests in 45.629s
+
+FAILED (failures=7, errors=2)
+
+
+## not run: the tools suites (docs/evidence/T-04b/tools, T-04d/tools) and hero-test: make stops at the first failing step (UNVERIFIED this session)
+
+## the cause, shown in the clean clone only (the repository's locks/card is untouched):
+## printf 'T-04d\n' > locks/card; the two modules that need no commit:
+== test_qemu_run.py (clone, locks/card=T-04d)
+Ran 80 tests in 94.957s
+
+OK
+== test_checker_independence.py (clone, locks/card=T-04d)
+Ran 8 tests in 2.073s
+
+OK
+## the baseline gate refuses a working copy that differs from its commit, so the one-line change was committed in the clone
+## (git commit -m 'scratch clone only: locks/card = T-04d (S-01 cause check)' locks/card -> 6577554), then:
+== test_checker_baseline_gate.py (clone at 6577554, locks/card=T-04d)
+Ran 63 tests in 121.190s
+
+OK
+
+## so all 11 failures come from locks/card = S-01 (lead's ea1f2a2): check.py baseline (CARD_RE, checker/check.py:129, R132 #4)
+## and test_qemu_run's card regex both require T-NN. With a T-form card, every test of the three modules passes (80 + 8 + 63).

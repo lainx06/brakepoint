@@ -1,0 +1,36 @@
+# S-01 stop 1 after R211 (locks/card = T-04d, owner commit 4dd848c): all four suites, in the sandbox, with the S-01 files in the tree
+# Run 1 started at 4dd848c; the lead's c79854f (docs/tasks/S-01.md only) landed while it ran, so run 2 was made at c79854f and is the one this commit relies on.
+
+## run 1: timeout 1500 make host-test (includes the docs/evidence/*/tools suites); timeout 600 make hero-test
+Ran 1368 tests in 420.008s
+OK
+host-test: PASS (1368 tests, 0 skipped)
+Ran 42 tests in 3.188s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.624s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+exit=0
+hero-test: nodejs v18.19.1
+Ran 56 tests in 7.986s
+OK
+hero-test: PASS (56 tests, 0 skipped)
+exit=0
+
+## run 2: timeout 1500 make host-test (includes the docs/evidence/*/tools suites); timeout 600 make hero-test
+Ran 1368 tests in 404.797s
+OK
+host-test: PASS (1368 tests, 0 skipped)
+Ran 42 tests in 3.187s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.628s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+exit=0
+hero-test: nodejs v18.19.1
+Ran 56 tests in 7.999s
+OK
+hero-test: PASS (56 tests, 0 skipped)
+exit=0

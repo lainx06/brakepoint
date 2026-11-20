@@ -1,0 +1,35 @@
+== M5: cycles 0..700 (701 TRACE lines), STALL lines 0, SUMMARY max_lateness_ns=719767 complete=1
+lateness_k = wall_k - wall_(k-1) - 10 ms, k=1..700: min -0.375 ms, median -0.005 ms, p99 0.329 ms, max 0.720 ms (at cycle 1)
+cycles with lateness > 5 ms (S5 threshold): 0; > 1 ms: 0; < -1 ms (early): 0
+window_k = wall_(k+10) - wall_k, k=0..690: min 99.434 ms, max 100.675 ms; windows > 105 ms (S5 threshold): 0
+wall_k - deadline_k (deadline reconstructed with sim_next_deadline): min 0.560 ms, median 0.709 ms, max 1.229 ms (at cycle 217); negative (pulse handled before its deadline): 0
+recomputed max lateness == SUMMARY max_lateness_ns: True; recomputed STALL cycles == STALL lines: True
+the five latest cycles (k: lateness, wall - deadline): 1: 0.720 ms, 0.720 ms; 217: 0.547 ms, 1.229 ms; 415: 0.453 ms, 1.076 ms; 456: 0.420 ms, 1.043 ms; 624: 0.405 ms, 1.048 ms
+== M1: cycles 0..400 (401 TRACE lines), STALL lines 0, SUMMARY max_lateness_ns=688238 complete=1
+lateness_k = wall_k - wall_(k-1) - 10 ms, k=1..400: min -0.266 ms, median 0.002 ms, p99 0.201 ms, max 0.688 ms (at cycle 1)
+cycles with lateness > 5 ms (S5 threshold): 0; > 1 ms: 0; < -1 ms (early): 0
+window_k = wall_(k+10) - wall_k, k=0..390: min 99.697 ms, max 100.713 ms; windows > 105 ms (S5 threshold): 0
+wall_k - deadline_k (deadline reconstructed with sim_next_deadline): min 0.568 ms, median 0.651 ms, max 0.982 ms (at cycle 175); negative (pulse handled before its deadline): 0
+recomputed max lateness == SUMMARY max_lateness_ns: True; recomputed STALL cycles == STALL lines: True
+the five latest cycles (k: lateness, wall - deadline): 1: 0.688 ms, 0.688 ms; 262: 0.320 ms, 0.908 ms; 175: 0.271 ms, 0.982 ms; 325: 0.224 ms, 0.826 ms; 190: 0.201 ms, 0.869 ms
+== M2: cycles 0..700 (701 TRACE lines), STALL lines 0, SUMMARY max_lateness_ns=1148144 complete=1
+lateness_k = wall_k - wall_(k-1) - 10 ms, k=1..700: min -1.154 ms, median 0.004 ms, p99 0.306 ms, max 1.148 ms (at cycle 1)
+cycles with lateness > 5 ms (S5 threshold): 0; > 1 ms: 2; < -1 ms (early): 1
+window_k = wall_(k+10) - wall_k, k=0..690: min 98.931 ms, max 101.201 ms; windows > 105 ms (S5 threshold): 0
+wall_k - deadline_k (deadline reconstructed with sim_next_deadline): min 1.029 ms, median 1.158 ms, max 2.381 ms (at cycle 514); negative (pulse handled before its deadline): 0
+recomputed max lateness == SUMMARY max_lateness_ns: True; recomputed STALL cycles == STALL lines: True
+the five latest cycles (k: lateness, wall - deadline): 1: 1.148 ms, 1.148 ms; 514: 1.099 ms, 2.381 ms; 389: 0.560 ms, 1.721 ms; 137: 0.394 ms, 1.472 ms; 488: 0.361 ms, 1.432 ms
+== M3: cycles 0..700 (701 TRACE lines), STALL lines 0, SUMMARY max_lateness_ns=759966 complete=1
+lateness_k = wall_k - wall_(k-1) - 10 ms, k=1..700: min -0.577 ms, median -0.008 ms, p99 0.439 ms, max 0.760 ms (at cycle 1)
+cycles with lateness > 5 ms (S5 threshold): 0; > 1 ms: 0; < -1 ms (early): 0
+window_k = wall_(k+10) - wall_k, k=0..690: min 99.483 ms, max 100.780 ms; windows > 105 ms (S5 threshold): 0
+wall_k - deadline_k (deadline reconstructed with sim_next_deadline): min 0.591 ms, median 0.769 ms, max 1.349 ms (at cycle 516); negative (pulse handled before its deadline): 0
+recomputed max lateness == SUMMARY max_lateness_ns: True; recomputed STALL cycles == STALL lines: True
+the five latest cycles (k: lateness, wall - deadline): 1: 0.760 ms, 0.760 ms; 262: 0.615 ms, 1.242 ms; 471: 0.542 ms, 1.262 ms; 526: 0.540 ms, 1.238 ms; 691: 0.475 ms, 1.153 ms
+== M4: cycles 0..700 (701 TRACE lines), STALL lines 0, SUMMARY max_lateness_ns=2920445 complete=1
+lateness_k = wall_k - wall_(k-1) - 10 ms, k=1..700: min -3.052 ms, median -0.006 ms, p99 0.549 ms, max 2.920 ms (at cycle 202)
+cycles with lateness > 5 ms (S5 threshold): 0; > 1 ms: 1; < -1 ms (early): 1
+window_k = wall_(k+10) - wall_k, k=0..690: min 96.965 ms, max 103.059 ms; windows > 105 ms (S5 threshold): 0
+wall_k - deadline_k (deadline reconstructed with sim_next_deadline): min 0.145 ms, median 0.284 ms, max 3.258 ms (at cycle 202); negative (pulse handled before its deadline): 0
+recomputed max lateness == SUMMARY max_lateness_ns: True; recomputed STALL cycles == STALL lines: True
+the five latest cycles (k: lateness, wall - deadline): 202: 2.920 ms, 3.258 ms; 547: 0.742 ms, 0.900 ms; 623: 0.620 ms, 0.817 ms; 350: 0.620 ms, 0.817 ms; 426: 0.601 ms, 0.799 ms

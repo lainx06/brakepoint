@@ -1,0 +1,372 @@
+S-01 SDP inventory; date -u: 2026-11-20T00:57:58Z
+## 1 libtraceparser and its header
+
+$ find ~/qnx800/target ~/qnx800/host -name 'libtraceparser*'
+~/qnx800/target/qnx/aarch64le/usr/lib/libtraceparserS.a
+~/qnx800/target/qnx/aarch64le/usr/lib/libtraceparser.a
+~/qnx800/target/qnx/aarch64le/usr/lib/libtraceparser.so.1.sym
+~/qnx800/target/qnx/aarch64le/usr/lib/libtraceparser.so
+~/qnx800/target/qnx/aarch64le/usr/lib/libtraceparser.so.1
+~/qnx800/target/qnx/x86_64/usr/lib/libtraceparserS.a
+~/qnx800/target/qnx/x86_64/usr/lib/libtraceparser.a
+~/qnx800/target/qnx/x86_64/usr/lib/libtraceparser.so.1.sym
+~/qnx800/target/qnx/x86_64/usr/lib/libtraceparser.so
+~/qnx800/target/qnx/x86_64/usr/lib/libtraceparser.so.1
+(exit 0)
+
+$ find ~/qnx800/target ~/qnx800/host -name 'traceparser.h'
+~/qnx800/target/qnx/usr/include/sys/traceparser.h
+(exit 0)
+
+$ grep -nE 'traceparser[a-z_]* *\(' ~/qnx800/target/qnx/usr/include/sys/traceparser.h
+98:extern struct traceparser_state* traceparser_init(struct traceparser_state* __state_ptr);
+99:extern void  traceparser_destroy(struct traceparser_state** __state_ptr_ptr);
+100:extern const void* traceparser_get_info(struct traceparser_state* __state_ptr,
+102:extern int   traceparser_debug(struct traceparser_state* __state_ptr,
+104:extern void  traceparser_sort(struct traceparser_state* __state_ptr, unsigned __sort);
+105:extern int   traceparser_cs(struct traceparser_state* __state_ptr, void* __user_data,
+107:extern int   traceparser_cs_range(struct traceparser_state* __state_ptr, void* __user_data,
+110:extern int   traceparser(struct traceparser_state* __state_ptr, void* __user_data, const char* __file_name);
+111:extern int   traceparser_one_event(struct traceparser_state *tps_p, traceevent_t* t_e_p);
+(exit 0)
+## 2 procmgr_event_notify() and the event types
+
+$ find ~/qnx800/target ~/qnx800/host -name 'procmgr.h'
+~/qnx800/target/qnx/usr/include/sys/procmgr.h
+(exit 0)
+
+$ grep -n 'procmgr_event' ~/qnx800/target/qnx/usr/include/sys/procmgr.h
+74:extern int procmgr_event_notify(unsigned __flags, const struct sigevent *__event);
+75:extern int procmgr_event_notify_add(unsigned flags, const struct sigevent *event);
+76:extern int procmgr_event_notify_delete(int __id);
+77:extern int procmgr_event_trigger(unsigned __flags);
+78:extern int procmgr_event_trigger_updateable(unsigned __flags, int __value);
+(exit 0)
+
+$ grep -n 'PROCMGR_EVENT_' ~/qnx800/target/qnx/usr/include/sys/procmgr.h
+51:#define PROCMGR_EVENT_SYNC				0x00000001	/* sync() was called */
+52:#define PROCMGR_EVENT_PATHSPACE			0x00000002  /* pathname space changed */
+53:#define PROCMGR_EVENT_TOD				0x00000004  /* time-of-day changed */
+54:#define PROCMGR_EVENT_SYSCONF			0x00010000	/* a sysconf() was changed */
+55:#define PROCMGR_EVENT_CONFSTR			0x00020000  /* a confstr() was changed */
+56:#define PROCMGR_EVENT_DAEMON_DEATH		0x00040000  /* a process in session 1 terminated */
+57:#define PROCMGR_EVENT_CONTIG_ALLOC_FAIL	0x00080000  /* a contiguous allocation request failed */
+58:#define PROCMGR_EVENT_PROCESS_DEATH		0x00100000  /* a process terminated */
+59:#define PROCMGR_EVENT_APS_BANKRUPTCY	0x00200000  /* APS bankruptcy detected */
+60:#define PROCMGR_EVENT_PROCESS_CREATE	0x00400000  /* a process was created */
+61:#define PROCMGR_EVENT_PRIVILEGED		0xffff0000
+(exit 0)
+
+$ find ~/qnx800/target/qnx/usr/help/eclipse/plugins -path '*lib_ref*' -iname 'procmgr_event*'
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_event_notify_add.html
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_event_notify.html
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_event_trigger.html
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.lib_ref/topic/p/procmgr_event_notify_delete.html
+(exit 0)
+## 3 libsecpolev and its header
+
+$ find ~/qnx800/target ~/qnx800/host -name 'libsecpolev*'
+~/qnx800/target/qnx/aarch64le/lib/libsecpolev.so.1
+~/qnx800/target/qnx/aarch64le/lib/libsecpolev.so
+~/qnx800/target/qnx/aarch64le/lib/libsecpolev.so.1.sym
+~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1
+~/qnx800/target/qnx/x86_64/lib/libsecpolev.so
+~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1.sym
+(exit 0)
+
+$ find ~/qnx800/target ~/qnx800/host -name 'secpolev*.h'
+~/qnx800/target/qnx/usr/include/secpol/secpolev.h
+(exit 0)
+
+$ grep -nE '^[^ /*].*secpolev_[a-z_]+ *\(' ~/qnx800/target/qnx/usr/include/secpol/secpolev.h
+112:int secpolev_init(unsigned flags__, unsigned buffer_count__,
+125:int secpolev_shutdown(secpolev_shutdown_type_t type__);
+133:int secpolev_flush(void);
+145:secpolev_event_type_t secpolev_wait_event(unsigned *flags__);
+154:uint64_t secpolev_get_timestamp(void);
+160:pid_t secpolev_get_pid(void);
+171:const char *secpolev_get_process_name(void);
+181:const char *secpolev_get_process_type(void);
+208:int secpolev_get_ability_info(unsigned *id__, const char **name__, unsigned *flags__,
+226:int secpolev_get_path_info(const char **path__, secpolev_path_event_status_t *status__);
+246:int secpolev_get_custom_perm_info(const char **class_name__, const char **perm_name__,
+261:uint64_t secpolev_get_dropped_count(void);
+270:void secpolev_set_log_callback(secpolev_log_callback_t log_callback__);
+277:void secpolev_log(char const *format__, ...) __attribute__ ((format (printf, 1, 2)));
+285:void secpolev_vlog(char const *format__, va_list args__) __attribute__ ((format (printf, 1, 0)));
+(exit 0)
+
+$ find ~/qnx800/target/qnx/usr/help/eclipse/plugins -iname '*secpolev*'
+(exit 0)
+
+$ grep -rl 'secpolev_init' ~/qnx800/target/qnx/usr/help/eclipse/plugins | head -5
+(exit 0)
+## 4 secpolgenerate
+
+$ find ~/qnx800/target ~/qnx800/host -name 'secpolgenerate*'
+~/qnx800/target/qnx/aarch64le/bin/secpolgenerate
+~/qnx800/target/qnx/aarch64le/bin/secpolgenerate.sym
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/s/secpolgenerate.html
+~/qnx800/target/qnx/x86_64/bin/secpolgenerate
+~/qnx800/target/qnx/x86_64/bin/secpolgenerate.sym
+(exit 0)
+## 5 the process introspection API
+
+$ grep -rli 'introspect' ~/qnx800/target/qnx/usr/include ~/qnx800/target/qnx/usr/help/eclipse/plugins
+~/qnx800/target/qnx/usr/include/c++/v1/type_traits
+~/qnx800/target/qnx/usr/include/c++/12.2.0/type_traits
+(exit 0)
+
+$ find ~/qnx800/target/qnx/usr/help/eclipse/plugins -iname '*introspect*'
+(exit 0)
+
+$ ls ~/qnx800/target/qnx/usr/include/sys | grep -iE 'proc|debug'
+dcmd_proc.h
+debug.h
+kdebug.h
+process.h
+procfs.h
+procmgr.h
+procmsg.h
+(exit 0)
+
+$ grep -c 'DCMD_PROC_' ~/qnx800/target/qnx/usr/include/sys/procfs.h
+62
+(exit 0)
+
+$ grep -nE '#define DCMD_PROC_(SYSINFO|INFO|MAPINFO|MAPDEBUG|TIDSTATUS|STATUS|PAGEDATA)\b' ~/qnx800/target/qnx/usr/include/sys/procfs.h
+160:#define DCMD_PROC_SYSINFO		(__DIO_RAW(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 0, 0x9c, _POSIX_DEVDIR_FROM))
+166:#define DCMD_PROC_INFO			(__DIOF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 1, procfs_info))
+176:#define DCMD_PROC_MAPINFO		(__DIOF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 2, procfs_mapinfo))
+191:#define DCMD_PROC_MAPDEBUG		(__DIOTF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 3, procfs_debuginfo))
+235:#define DCMD_PROC_STATUS		(__DIOF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 7, procfs_status))
+247:#define DCMD_PROC_TIDSTATUS		(__DIOTF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 7, procfs_status))
+344:#define DCMD_PROC_PAGEDATA		(__DIOF(_DCMD_PROC, __PROC_SUBCMD_PROCFS + 20, procfs_mapinfo))
+(exit 0)
+## 6 the High Availability Manager
+
+$ find ~/qnx800/target ~/qnx800/host -name 'ham' -o -name 'libham*' -o -name 'ham.h'
+(exit 0)
+
+$ find ~/qnx800/target ~/qnx800/host \( -iname '*ham*' -o -name 'libha*' -o -path '*/include/ha/*' \) -not -path '*/usr/help/*'
+~/qnx800/target/qnx/usr/include/python3.13/internal/pycore_hamt.h
+(exit 0)
+
+$ ls ~/qnx800/.packages/metadata | wc -l
+225
+(exit 0)
+
+$ ls ~/qnx800/.packages/metadata | grep -icE 'ham|high.?avail'
+0
+(exit 1)
+
+$ ls ~/qnx800/target/qnx/usr/help/eclipse/plugins | grep -i ham
+com.qnx.doc.ham
+(exit 0)
+
+$ ls ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.sys_arch/topic | grep -i '^ham'
+ham.html
+ham_ACTIONS.html
+ham_API.html
+ham_CONDITIONS.html
+ham_CUSTOM.html
+ham_ENTITIES.html
+ham_HAM.html
+ham_HAMFS.html
+ham_HAMHIER.html
+ham_HA_modules.html
+ham_Inherent_HA.html
+ham_MULTISTAGE.html
+ham_Other_conditions.html
+ham_PUBLISHING.html
+ham_QNXWAY.html
+ham_SELFMONITOR.html
+ham_SUBSCRIBING.html
+ham_State_transitions.html
+(exit 0)
+
+$ ls ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.ham/topic | wc -l
+58
+(exit 0)
+
+$ grep -l 'ha/ham.h' ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.ham/topic/*.html | wc -l
+8
+(exit 0)
+
+$ ls -d ~/qnx800/target/qnx/usr/include/ha
+ls: cannot access '~/qnx800/target/qnx/usr/include/ha': No such file or directory
+(exit 2)
+## 7 tracelogger and traceprinter versions
+
+$ find ~/qnx800/target ~/qnx800/host -name tracelogger -o -name traceprinter
+~/qnx800/target/qnx/aarch64le/usr/sbin/tracelogger
+~/qnx800/target/qnx/aarch64le/usr/bin/traceprinter
+~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger
+~/qnx800/target/qnx/x86_64/usr/bin/traceprinter
+~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+(exit 0)
+
+$ sha256sum ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger ~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4  ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger
+dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c  ~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+(exit 0)
+
+$ python3 -I -B docs/evidence/S-01/scripts/qnxinfo.py ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger ~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+== ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger
+-- section QNX_usage
+%C - logs events into an event file
+
+%C	[-acrw] [-n num] [-k num] [-b num] [-F [0-7]] [-s seconds] [-f file] [-d1] [-P] [-R] [-M -S max_filesize]
+	[-A key=value] [-v]
+
+%C	- logs events into an event file - default
+	event file is /dev/shmem/tracebuffer.kev.
+
+Options:
+	-a Enable Security Class events
+	-A <key=value> Add an additional attribute setting whose key is <key>
+	and whose value is the string <value>.  Multiple -A's can be specified
+	-b <num> maximum number of dynamic buffers allocated in tracelogger
+		( default is 64 of ~11k each )
+	-c continuous mode
+		( default is iterations mode )
+	-d1 Launch in daemon mode
+	-D <seconds> enable a periodic flush of kernel events
+		( default is off )
+	-E  Enable events, even when in daemon mode
+	-f <file> name of the file to store logged events
+		( default is /dev/shmem/tracebuffer.kev )
+		if file is - then the logged events will be streamed to stdout
+		if file is an existing FIFO special file created with mkfifo()
+		or the mkfifo utility the logged events will be streamed to the FIFO
+	-F <num> Filtering
+		( 0 - Do not set any filtering )
+		( 1 - disable Kernel calls Class )
+		( 2 - disable Interrupt Class )
+		( 3 - disable Process Class )
+		( 4 - disable Thread Class )
+		( 5 - unused )
+		( 6 - disable Communication Class )
+		( 7 - disable System Class )
+		( 8 - disable Hypervisor Class )
+	-k <num> number of buffers allocated in the kernel per CPU
+		( default is 8 of ~16k each )
+	-M  use direct mapping mode (-S option is required)
+	-n <num> number of iterations to be logged in iterations mode
+		( default is 32, 0 for unlimited )
+	-p <addr> physical memory address to use for kernel buffers
+	-P  Preserve the kernel buffer memory in a shared object after the run
+	-r  Launch in ring mode
+		( default linear mode )
+	-R  Reuse the kernel buffer memory (-P must have been previously used)
+	-s <seconds> number of seconds to log in timed base mode
+		( 0 for unlimited duration (default). Also accepts fractions )
+	-S <size[kM]> maximum size of output file
+	-v  increase verbosity
+	-w	wide events
+		( default is fast events )
+-- section QNX_info
+NAME=tracelogger
+DESCRIPTION=Trace logger utility
+DATE=2026/05/28-10:57:53-EDT
+STATE=lookup
+HOST=docker-n5
+USER=builder
+VERSION=QNXOS_805_B132
+TAGID=QNXOS_805-132
+PACKAGE=com.qnx.qnx800.target.microkernel.tools/0.1.0.00132T202605281115L
+== ~/qnx800/host/linux/x86_64/usr/bin/traceprinter
+-- section QNX_usage
+%C - prints events from an event file
+
+%C	[-vun] [-f in_file] [-o out_file] [ -p fmt ]
+
+%C	- prints out trace data stored in the event file
+	to stdout/out_file. traceprinter looks in the default
+	file /dev/shmem/tracebuffer.kev for the event file.
+
+Options:
+	-v            verbose option
+	-u            output the events unsorted (that is, do
+				  not merge the per-CPU buffers)
+	-n            remove new line characters from printed
+				  argument lines
+	-f <in_file>  name of the file that contains trace info
+				  (default is /dev/shmem/tracebuffer.kev)
+	-o <out_file> name of the output file where the data
+				  should be printed/stored (default is stdout)
+	-p <fmt>
+				  %% Print %
+				  %c 64bit cycle count
+				  %C CPU
+				  %e Event Id
+				  %t usec timestamp
+				  %Z Event Class
+				  %z Event Sub Type
+
+				  They follow the same syntax as printf format
+				  specifiers with 1 addition. a negative precision
+				  will truncate the leading characters instead of
+				  the trailing characters.
+
+				  examples:
+				  "t:0x%08c CPU:%02C %-16Z:%-18z" (default)
+					t:0x4be9a514 CPU:01 SYSTEM          :
+
+				  "e:%06e t:%014t c:0x%010c CPU:%02C %-16Z:%-18z"
+					e:0000000010 t:0.000.016us c:0x004be9a514 CPU:01 SYSTEM          :
+
+Usage notes:
+	Must run tracelogger utility first to create trace
+	data information (event file). tracelogger outputs
+	trace data to /dev/shmem/tracebuffer.kev by default.
+	traceprinter will parse and print out this trace data.
+-- section QNX_info
+NAME=traceprinter
+DATE=2026-05-28EDT-11:02:35
+STATE=lookup
+PACKAGE=com.qnx.qnx800.host.linux.x86_64.misc/0.1.0.00132T202605281115L
+(exit 0)
+
+$ grep -h 'text_head=' docs/evidence/T-04d/trial/lab-20261119T153608Z/make-decode.txt
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+text_head=TRACEPRINTER version 1.02|TRACEPARSER LIBRARY version 1.02|
+(exit 0)
+## 8 the SDP version
+
+$ ls -d ~/qnx800/.packages/metadata/com.qnx.qnx800/*/ ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/*/ ~/qnx800/.packages/metadata/com.qnx.qnx800.target.microkernel.tools/*/
+~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/
+~/qnx800/.packages/metadata/com.qnx.qnx800.target.microkernel.tools/0.1.0.00132T202605281115L/
+~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/
+(exit 0)
+
+$ grep -o 'buildversion: [^"]*' ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/*/ResourceDescriptor.afd | head -1
+buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)
+(exit 0)
+
+$ grep -oE '"com.qnx.marketingVersion"[^,}]*' ~/qnx800/.packages/metadata/com.qnx.qnx800/*/ResourceDescriptor.afd | head -1
+"com.qnx.marketingVersion": "8.0 Build 141 - November 27
+(exit 0)
+
+$ grep -h '^sdp_version' docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/env.txt
+sdp_version_owner=8.0.5 (the owner's reading of the installed entry in QNX Software Center; R17)
+sdp_version_packages=buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500) (from ~/qnx800/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/12.2.0.00500T202604231841L/ResourceDescriptor.afd)
+sdp_version_tree=name=QNX® Software Development Platform 8.0; version=8.0.0.00141T202311271501L; marketingVersion=8.0 Build 141 - November 27, 2023 (from ~/qnx800/.packages/metadata/com.qnx.qnx800/8.0.0.00141T202311271501L/ResourceDescriptor.afd)
+(exit 0)
+## 9 the QEMU version
+
+$ type -P qemu-system-x86_64
+/usr/bin/qemu-system-x86_64
+(exit 0)
+
+$ qemu-system-x86_64 --version | head -1
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+(exit 0)
+
+$ sha256sum $(type -P qemu-system-x86_64)
+8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854  /usr/bin/qemu-system-x86_64
+(exit 0)
+
+$ grep '^qemu-system-x86_64 ' locks/host-tools.lock
+qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+(exit 0)
