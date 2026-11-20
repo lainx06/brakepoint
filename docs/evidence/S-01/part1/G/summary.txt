@@ -1,0 +1,31 @@
+step=G kind=gdb rng=random exit=0 stopped_by=gdb-batch-ended wall_ms=159765 max_rss_kb=511924
+end_marker_lines=0 serial_dump_rc=3 image_after=OK
+tests=none
+file serial.raw.log bytes=1690802 sha256=08d0c24b480fcd87bc3207b74f3118fda89db7e54c8e09d6c5cbdbb6d5aa9f18
+file serial.log bytes=3648 sha256=3db96fc7fbfc358e27477784ecb5bc94d716119b63e4732161c3c06c50f741e3
+gdb log (the lines that matter):
+warning: No executable has been specified and target does not support
+0x000000000000fff0 in ?? ()
+== connected
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 0
+Breakpoint 1 at 0x5b8947d880
+Breakpoint 1, 0x0000005b8947d880 in ?? ()
+== hit 1
+rip            0x5b8947d880        0x5b8947d880
+0x5b8947d880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5b8947d888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 2903530747
+Breakpoint 1, 0x0000005b8947d880 in ?? ()
+== hit 2
+rip            0x5b8947d880        0x5b8947d880
+0x5b8947d880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5b8947d888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 2904780626
+warning: Remote failure reply: E14
+0x0000005b8947d880 in ?? ()
+== after reverse-continue
+rip            0x5b8947d880        0x5b8947d880
+0x5b8947d880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5b8947d888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 2904780626
+Remote communication error.  Target disconnected: error while reading: Connection reset by peer.

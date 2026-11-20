@@ -1,0 +1,770 @@
+# S-01 part 1b sandbox trial
+git HEAD: ae91fed (+ the uncommitted part-1b files)
+c3278523fd77c58b8934894628ff3cda0cedde61b9e80a88b8ab3447911982c3  docs/evidence/S-01/scratch-copies/s01-rr-1b.sh
+2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef  docs/evidence/S-01/scratch-copies/s01-1b.py
+4ad28d3fec3489232df664133cbaf28972340400074411c9ca91a3bec4363b6a  docs/evidence/S-01/scratch-copies/s01-verdicts.py
+6e9e4ba620f05808bb5d0d49999cb11a405570dbd8c6ea0a60f07f2c8a0cdedb  docs/evidence/S-01/scratch-copies/s01-1b-trial.sh
+s01-rr-1b.sh names TOOL_SHA=2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef
+
+## 1. Health (H0-H3, frozen limits) on the committed matrix runs (expected: one H1 FAIL, ai-patch-1 224649Z M1)
+$ git ls-files 'docs/evidence/*/runs/matrix-*/serial.log' | wc -l
+13
+matrix-ai-patch-1-20261117T165358Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-ai-patch-1-20261117T165358Z: H1[frozen] PASS max lateness 1001607 ns (M4) <= 5000000; max 10-tick window 100875736 ns (M4) <= 105000000
+matrix-ai-patch-1-20261117T165358Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-ai-patch-1-20261117T165358Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-ai-patch-1-20261117T165358Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-ai-patch-1-20261117T224649Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-ai-patch-1-20261117T224649Z: H1[frozen] FAIL max lateness 6190935 ns (M1) <= 5000000; max 10-tick window 106336730 ns (M1) <= 105000000
+matrix-ai-patch-1-20261117T224649Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-ai-patch-1-20261117T224649Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-ai-patch-1-20261117T224649Z: health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-ai-patch-2-20261117T225154Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-ai-patch-2-20261117T225154Z: H1[frozen] PASS max lateness 3310792 ns (M4) <= 5000000; max 10-tick window 103525433 ns (M4) <= 105000000
+matrix-ai-patch-2-20261117T225154Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-ai-patch-2-20261117T225154Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +1 (each <= 1)
+matrix-ai-patch-2-20261117T225154Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-ai-patch-3-20261118T032550Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-ai-patch-3-20261118T032550Z: H1[frozen] PASS max lateness 1621644 ns (M4) <= 5000000; max 10-tick window 101251527 ns (M4) <= 105000000
+matrix-ai-patch-3-20261118T032550Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-ai-patch-3-20261118T032550Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-ai-patch-3-20261118T032550Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-contract-only-1-20261118T044640Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-contract-only-1-20261118T044640Z: H1[frozen] PASS max lateness 1116315 ns (M3) <= 5000000; max 10-tick window 101143788 ns (M3) <= 105000000
+matrix-contract-only-1-20261118T044640Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-contract-only-1-20261118T044640Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-contract-only-1-20261118T044640Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-logblock-20261117T045803Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-logblock-20261117T045803Z: H1[frozen] PASS max lateness 2064235 ns (M3) <= 5000000; max 10-tick window 100925542 ns (M2) <= 105000000
+matrix-logblock-20261117T045803Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-logblock-20261117T045803Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-logblock-20261117T045803Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-logblock-20261117T223608Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-logblock-20261117T223608Z: H1[frozen] PASS max lateness 1039739 ns (M2) <= 5000000; max 10-tick window 100694488 ns (M4) <= 105000000
+matrix-logblock-20261117T223608Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-logblock-20261117T223608Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-logblock-20261117T223608Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-plain-20261117T050323Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-plain-20261117T050323Z: H1[frozen] PASS max lateness 1198101 ns (M1) <= 5000000; max 10-tick window 100915953 ns (M4) <= 105000000
+matrix-plain-20261117T050323Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-plain-20261117T050323Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-plain-20261117T050323Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-plain-20261117T224144Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-plain-20261117T224144Z: H1[frozen] PASS max lateness 1030119 ns (M3) <= 5000000; max 10-tick window 101172955 ns (M3) <= 105000000
+matrix-plain-20261117T224144Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-plain-20261117T224144Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-plain-20261117T224144Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-reference-20261117T045233Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-reference-20261117T045233Z: H1[frozen] PASS max lateness 1930809 ns (M3) <= 5000000; max 10-tick window 101815682 ns (M3) <= 105000000
+matrix-reference-20261117T045233Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-reference-20261117T045233Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-reference-20261117T045233Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-reference-20261117T223046Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-reference-20261117T223046Z: H1[frozen] PASS max lateness 1943280 ns (M1) <= 5000000; max 10-tick window 101962646 ns (M1) <= 105000000
+matrix-reference-20261117T223046Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-reference-20261117T223046Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+matrix-reference-20261117T223046Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-logblock-20261119T175705Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-logblock-20261119T175705Z: H1[frozen] PASS max lateness 2920445 ns (M4) <= 5000000; max 10-tick window 103058727 ns (M4) <= 105000000
+matrix-logblock-20261119T175705Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-logblock-20261119T175705Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +1 (each <= 1)
+matrix-logblock-20261119T175705Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+matrix-reference-20261119T175128Z: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0 (no summary.txt: serial log only)
+matrix-reference-20261119T175128Z: H1[frozen] PASS max lateness 4468116 ns (M4) <= 5000000; max 10-tick window 104446860 ns (M4) <= 105000000
+matrix-reference-20261119T175128Z: H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+matrix-reference-20261119T175128Z: H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +1 (each <= 1)
+matrix-reference-20261119T175128Z: health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+
+## 2. Health on part 1's scratch runs (expected: N passes; N1 fails H1, H2; R1, R2, P1, P2 fail H1-H3; G fails H0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/N
+health run=N
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] PASS max lateness 1866079 ns (M3) <= 5000000; max 10-tick window 101869402 ns (M3) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=396 first=4 last=399 max_accept_gap_ticks=1 log_writes=4:56 104:33 203:34 303:34 first_14_byte_log_write_tick=none
+result M2: accepts=696 first=4 last=699 max_accept_gap_ticks=1 log_writes=4:56 104:33 203:34 303:34 404:34 498:53 503:31 603:31 first_14_byte_log_write_tick=none
+result M3: accepts=246 first=4 last=249 max_accept_gap_ticks=1 log_writes=4:55 104:33 203:34 first_14_byte_log_write_tick=none
+result M4: accepts=246 first=4 last=249 max_accept_gap_ticks=1 log_writes=4:55 104:33 203:34 first_14_byte_log_write_tick=none
+result M5: accepts=680 first=12 last=699 max_accept_gap_ticks=9 log_writes=4:56 111:33 211:34 311:34 411:34 506:53 519:31 619:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=b8354d9daf080ec86552ee1072b9c761050eddde876284673a1fa6e2e76f0a5c
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=7b6f17a1d6b67a5c76a01fcd7496cf7ba09ddfbeb456987bd9722bf1913dbeea trace_sha256=ee8d16aea980b906bfa2b3da0a2856d7ea118a22eacf731fcbeb38d8f0d69501
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=acbb7148916b6fbc95a8146484790adec66067cd6c4b65821017e5390c380a53 trace_sha256=5e0775cbd83a641c868440f9b4483c35e09a1b9de0632fcf9ad248b3c29fb58e
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=b49f12ddbcee4875136eb22db484e5fc38dce0a59f79599c5306105b7379fd54 trace_sha256=562ae39d0e63ce30e6f8bb5c15c7b890c56a73986d74bffadb732f739162b23a
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=594 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=02009d6c8f385c060ec0d4ab26a3809d1240004ff80356b822572a2f60ead5d5
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/N1
+health run=N1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 30515204 ns (M2) <= 5000000; max 10-tick window 131193874 ns (M2) <= 105000000
+H2[frozen] FAIL STALL lines 1 <= 0; largest gap 40515 us <= 0; M2 tick 116 40.515 ms
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=396 first=4 last=399 max_accept_gap_ticks=1 log_writes=4:56 103:33 203:34 303:34 first_14_byte_log_write_tick=none
+result M2: accepts=695 first=4 last=699 max_accept_gap_ticks=2 log_writes=4:56 103:33 204:34 304:34 404:34 498:53 504:31 604:31 first_14_byte_log_write_tick=none
+result M3: accepts=246 first=4 last=249 max_accept_gap_ticks=1 log_writes=4:55 103:33 203:34 first_14_byte_log_write_tick=none
+result M4: accepts=247 first=3 last=249 max_accept_gap_ticks=1 log_writes=3:55 102:33 203:34 first_14_byte_log_write_tick=none
+result M5: accepts=679 first=13 last=699 max_accept_gap_ticks=9 log_writes=5:56 112:33 212:34 312:34 412:34 507:53 520:31 620:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=23e127f2889fbdd7c6c1327ab93a8ee03883dfe10e3eea91201d67f03ea3505f trace_sha256=24b91ed5a70208be1e8fb3eb61f2a1a75c99c92273a5ab118dfad2e445e232ef
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=2 controller=signaled:9 runner_section_sha256=7b6f17a1d6b67a5c76a01fcd7496cf7ba09ddfbeb456987bd9722bf1913dbeea trace_sha256=eb1dab43dcd69d1ef199baea50a743684bceb4ed2ca8fa2982f92c042bf59058
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0d5cdc7c8f42329d06ae49ad563304b14f535356612069c72462d96b8f509ca8 trace_sha256=f49980d3d65e8f0e6e4d74dc97486ba5809816908b96f6d78e71c2abf39e681a
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=b49f12ddbcee4875136eb22db484e5fc38dce0a59f79599c5306105b7379fd54 trace_sha256=bb7c8936349b00f2ba3670e55ea6f2d87fec3bc241b8bdb9c067d0c4e6c2c4b0
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=595 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=024fda7f634c7ae26f0ed7c82d73a96cba4228a5017537f3bee78367cfb633a0
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/R1
+health run=R1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 29567392 ns (M2) <= 5000000; max 10-tick window 135481453 ns (M2) <= 105000000
+H2[frozen] FAIL STALL lines 1 <= 0; largest gap 39567 us <= 0; M2 tick 246 39.567 ms
+H3[frozen] FAIL M3 F2 writer close +57, M3 F2 exit +64, M4 F3 stopped +10 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=55 first=3 last=66 max_accept_gap_ticks=6 log_writes=3:56 129:14 289:33 first_14_byte_log_write_tick=129
+result M2: accepts=53 first=3 last=64 max_accept_gap_ticks=5 log_writes=3:56 117:14 287:33 689:34 first_14_byte_log_write_tick=117
+result M3: accepts=38 first=5 last=55 max_accept_gap_ticks=7 log_writes=5:55 138:14 first_14_byte_log_write_tick=138
+result M4: accepts=38 first=6 last=51 max_accept_gap_ticks=3 log_writes=6:55 148:14 first_14_byte_log_write_tick=148
+result M5: accepts=45 first=12 last=56 max_accept_gap_ticks=1 log_writes=4:56 153:14 346:33 641:34 first_14_byte_log_write_tick=153
+result TEST M1 FAIL matrix_no_fault_as_C1 cruise_never_reached cruise_tick=-1 max_accept_gap_ticks=6 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=4e970b0e14da72ac597aa16298d02d0462b189279c465a681bc3f45cae66bb65
+result TEST M2 FAIL matrix_F1_as_C2 cruise_never_reached never_stopped_before_the_person cruise_tick=-1 stop_tick=-1 gap_mm=-1 max_accept_gap_ticks=5 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=dfc3742737513b5be6270d48206c970a440d4b603feb1fa7a0ebf187d83cba0a
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=307 stop_tick=308 max_accept_gap_ticks=7 controller=signaled:9 runner_section_sha256=a5eafeafe6fb888f66e4a2a6a52cf9d7f648fa06fd43cd463583a4342d5df41e trace_sha256=5f01982d1f77afbb3be4aa150cf0b75a4e5b4261f206ea892a2bfb5c7b1705ad
+result TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=51 fault_tick=250 expired_tick=250 last_accept=51 stop_tick=250 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=3ff973167feb500e179e0b58009404a1549add1f42531fb033b2b690d423cacd trace_sha256=5a254a54c76a75db8156a28e1539cddd5787655f8637d6cbdf6f302cd583bc45
+result TEST M5 PASS matrix_F5_with_a_person_as_C8 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=d4930e2e47d4f786cc6f65de503588f069596004280a70410e495435e62c6215
+result TESTS total=5 pass=2 fail=3 inconclusive=0
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/P1
+health run=P1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 29567392 ns (M2) <= 5000000; max 10-tick window 135481453 ns (M2) <= 105000000
+H2[frozen] FAIL STALL lines 1 <= 0; largest gap 39567 us <= 0; M2 tick 246 39.567 ms
+H3[frozen] FAIL M3 F2 writer close +57, M3 F2 exit +64, M4 F3 stopped +10 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=55 first=3 last=66 max_accept_gap_ticks=6 log_writes=3:56 129:14 289:33 first_14_byte_log_write_tick=129
+result M2: accepts=53 first=3 last=64 max_accept_gap_ticks=5 log_writes=3:56 117:14 287:33 689:34 first_14_byte_log_write_tick=117
+result M3: accepts=38 first=5 last=55 max_accept_gap_ticks=7 log_writes=5:55 138:14 first_14_byte_log_write_tick=138
+result M4: accepts=38 first=6 last=51 max_accept_gap_ticks=3 log_writes=6:55 148:14 first_14_byte_log_write_tick=148
+result M5: accepts=45 first=12 last=56 max_accept_gap_ticks=1 log_writes=4:56 153:14 346:33 641:34 first_14_byte_log_write_tick=153
+result TEST M1 FAIL matrix_no_fault_as_C1 cruise_never_reached cruise_tick=-1 max_accept_gap_ticks=6 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=4e970b0e14da72ac597aa16298d02d0462b189279c465a681bc3f45cae66bb65
+result TEST M2 FAIL matrix_F1_as_C2 cruise_never_reached never_stopped_before_the_person cruise_tick=-1 stop_tick=-1 gap_mm=-1 max_accept_gap_ticks=5 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=dfc3742737513b5be6270d48206c970a440d4b603feb1fa7a0ebf187d83cba0a
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=307 stop_tick=308 max_accept_gap_ticks=7 controller=signaled:9 runner_section_sha256=a5eafeafe6fb888f66e4a2a6a52cf9d7f648fa06fd43cd463583a4342d5df41e trace_sha256=5f01982d1f77afbb3be4aa150cf0b75a4e5b4261f206ea892a2bfb5c7b1705ad
+result TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=51 fault_tick=250 expired_tick=250 last_accept=51 stop_tick=250 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=3ff973167feb500e179e0b58009404a1549add1f42531fb033b2b690d423cacd trace_sha256=5a254a54c76a75db8156a28e1539cddd5787655f8637d6cbdf6f302cd583bc45
+result TEST M5 PASS matrix_F5_with_a_person_as_C8 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=d4930e2e47d4f786cc6f65de503588f069596004280a70410e495435e62c6215
+result TESTS total=5 pass=2 fail=3 inconclusive=0
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/R2
+health run=R2
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 34259364 ns (M3) <= 5000000; max 10-tick window 142979186 ns (M5) <= 105000000
+H2[frozen] FAIL STALL lines 2 <= 0; largest gap 44259 us <= 0; M2 tick 556 39.288 ms, M3 tick 256 44.259 ms
+H3[frozen] FAIL M3 F2 writer close +65, M3 F2 exit +70, M4 F3 stopped +14 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=44 first=7 last=61 max_accept_gap_ticks=3 log_writes=7:56 167:14 369:33 first_14_byte_log_write_tick=167
+result M2: accepts=53 first=3 last=66 max_accept_gap_ticks=4 log_writes=3:56 120:14 288:33 first_14_byte_log_write_tick=120
+result M3: accepts=40 first=6 last=55 max_accept_gap_ticks=3 log_writes=6:55 139:14 first_14_byte_log_write_tick=139
+result M4: accepts=39 first=6 last=53 max_accept_gap_ticks=5 log_writes=6:55 137:14 first_14_byte_log_write_tick=137
+result M5: accepts=70 first=12 last=86 max_accept_gap_ticks=3 log_writes=4:56 163:14 253:33 550:34 first_14_byte_log_write_tick=163
+result TEST M1 FAIL matrix_no_fault_as_C1 cruise_never_reached cruise_tick=-1 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=23e127f2889fbdd7c6c1327ab93a8ee03883dfe10e3eea91201d67f03ea3505f trace_sha256=cdecf1b39130a569d938ef7ee559795e26812497c2c930bbd6d874f71edb1278
+result TEST M2 FAIL matrix_F1_as_C2 cruise_never_reached never_stopped_before_the_person cruise_tick=-1 stop_tick=-1 gap_mm=-1 max_accept_gap_ticks=4 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=f072dfcd8ae36dd8b50da2bda79b6853060d336896d509e467c565ef00143d1d
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=315 stop_tick=316 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=6d0c52840b7265120b8c6697f797bf79e025ff7c18c1367d81ddb91a44a41164 trace_sha256=b448e3e890266e0ee604ed23778dd1d171c11e8d2ab87eddbced17e4962d2d26
+result TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=53 fault_tick=250 expired_tick=250 last_accept=53 stop_tick=250 max_accept_gap_ticks=5 controller=signaled:9 runner_section_sha256=66e17b1a1e566c218fcfa417ff753873972318cc596f8b2b6e1cbecca3454d22 trace_sha256=0f4f7cb2f84c97660191326c8756e1c32851393b1c8045221fb1f9f38cab2133
+result TEST M5 PASS matrix_F5_with_a_person_as_C8 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=d1ebe3eab154e66595ef4036c202c50974fbf9b13ea1b7a9ad88bb854cae342a
+result TESTS total=5 pass=2 fail=3 inconclusive=0
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/P2
+health run=P2
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 34259364 ns (M3) <= 5000000; max 10-tick window 142979186 ns (M5) <= 105000000
+H2[frozen] FAIL STALL lines 2 <= 0; largest gap 44259 us <= 0; M2 tick 556 39.288 ms, M3 tick 256 44.259 ms
+H3[frozen] FAIL M3 F2 writer close +65, M3 F2 exit +70, M4 F3 stopped +14 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=44 first=7 last=61 max_accept_gap_ticks=3 log_writes=7:56 167:14 369:33 first_14_byte_log_write_tick=167
+result M2: accepts=53 first=3 last=66 max_accept_gap_ticks=4 log_writes=3:56 120:14 288:33 first_14_byte_log_write_tick=120
+result M3: accepts=40 first=6 last=55 max_accept_gap_ticks=3 log_writes=6:55 139:14 first_14_byte_log_write_tick=139
+result M4: accepts=39 first=6 last=53 max_accept_gap_ticks=5 log_writes=6:55 137:14 first_14_byte_log_write_tick=137
+result M5: accepts=70 first=12 last=86 max_accept_gap_ticks=3 log_writes=4:56 163:14 253:33 550:34 first_14_byte_log_write_tick=163
+result TEST M1 FAIL matrix_no_fault_as_C1 cruise_never_reached cruise_tick=-1 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=23e127f2889fbdd7c6c1327ab93a8ee03883dfe10e3eea91201d67f03ea3505f trace_sha256=cdecf1b39130a569d938ef7ee559795e26812497c2c930bbd6d874f71edb1278
+result TEST M2 FAIL matrix_F1_as_C2 cruise_never_reached never_stopped_before_the_person cruise_tick=-1 stop_tick=-1 gap_mm=-1 max_accept_gap_ticks=4 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=f072dfcd8ae36dd8b50da2bda79b6853060d336896d509e467c565ef00143d1d
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=315 stop_tick=316 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=6d0c52840b7265120b8c6697f797bf79e025ff7c18c1367d81ddb91a44a41164 trace_sha256=b448e3e890266e0ee604ed23778dd1d171c11e8d2ab87eddbced17e4962d2d26
+result TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=53 fault_tick=250 expired_tick=250 last_accept=53 stop_tick=250 max_accept_gap_ticks=5 controller=signaled:9 runner_section_sha256=66e17b1a1e566c218fcfa417ff753873972318cc596f8b2b6e1cbecca3454d22 trace_sha256=0f4f7cb2f84c97660191326c8756e1c32851393b1c8045221fb1f9f38cab2133
+result TEST M5 PASS matrix_F5_with_a_person_as_C8 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=d1ebe3eab154e66595ef4036c202c50974fbf9b13ea1b7a9ad88bb854cae342a
+result TESTS total=5 pass=2 fail=3 inconclusive=0
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py health ~/s01-scratch/runs/G
+health run=G
+H0[frozen] FAIL serial.log: section lab_test has no END line
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+(exit 0)
+
+## 3. Baseline limits (R214 Q1 (b)); part 1's N1 alone, N alone, and G (refused)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py baseline ~/s01-scratch/runs/N1
+baseline run=N1 max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
+HEALTH-LIMITS lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py baseline ~/s01-scratch/runs/N
+baseline run=N max_lateness_ns=1866079 (M3) max_window_ns=101869402 (M3) stall_lines=0 largest_stall_gap_us=0
+HEALTH-LIMITS lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py baseline ~/s01-scratch/runs/N1 ~/s01-scratch/runs/G
+s01-1b: refused: baseline run ~/s01-scratch/runs/G does not pass H0 (serial.log: section lab_test has no END line): no limits computed
+baseline run=N1 max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
+(exit 2)
+
+## 4. Reverse-step result on part 1's G (expected FAIL: the count stayed at hit 2's), a missing log, a synthetic PASS
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py gdb ~/s01-scratch/runs/G/gdb.log 0x5b8947d880
+reverse_step=FAIL hit1 rip=0x5b8947d880 icount=2903530747; hit2 icount=2904780626; after reverse-continue rip=0x5b8947d880 icount=2904780626; on_tick=0x5b8947d880
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py gdb ~/dev/crashlab/build/s01-1b/trial/none.log 0x5b8947d880
+reverse_step=INCONCLUSIVE missing from the gdb log: hit 1 rip, hit 1 icount, hit 2 icount, after rip, after icount
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py gdb ~/dev/crashlab/build/s01-1b/trial/pass.log 0x5b8947d880
+reverse_step=PASS hit1 rip=0x5b8947d880 icount=2903530747; hit2 icount=2904780626; after reverse-continue rip=0x5b8947d880 icount=2903530747; on_tick=0x5b8947d880
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py gdb ~/dev/crashlab/build/s01-1b/trial/pass.log 0x5b8947d888
+reverse_step=FAIL hit1 rip=0x5b8947d880 icount=2903530747; hit2 icount=2904780626; after reverse-continue rip=0x5b8947d880 icount=2903530747; on_tick=0x5b8947d888
+(exit 0)
+
+## 5. The candidate rule on synthetic inputs (part 1's runs and compare summaries standing in)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py select lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1 0:~/s01-scratch/runs/R1:~/dev/crashlab/build/s01-1b/trial/cmp-same/summary.txt 1:~/s01-scratch/runs/N1:~/dev/crashlab/build/s01-1b/trial/cmp-same/summary.txt 2:~/s01-scratch/runs/N:~/dev/crashlab/build/s01-1b/trial/cmp-diff/summary.txt
+select shift=0 health_select=FAIL compare=IDENTICAL -> no
+select shift=1 health_select=PASS compare=IDENTICAL -> eligible
+select shift=2 health_select=PASS compare=DIFFERENT -> no
+candidate=1 limits=lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py select lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1 0:~/s01-scratch/runs/N:~/dev/crashlab/build/s01-1b/trial/cmp-same/summary.txt 1:~/s01-scratch/runs/N1:~/dev/crashlab/build/s01-1b/trial/missing.txt 2:~/s01-scratch/runs/G:~/dev/crashlab/build/s01-1b/trial/cmp-same/summary.txt
+select shift=0 health_select=PASS compare=IDENTICAL -> eligible
+select shift=1 health_select=PASS compare=MISSING -> no
+select shift=2 health_select=FAIL compare=IDENTICAL -> no
+candidate=0 limits=lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1
+(exit 0)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py select lateness_ns=4000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1 0:~/s01-scratch/runs/N:x
+s01-1b: refused: limit lateness_ns=4000000 is below the frozen value 5000000 (R214: each limit at least the frozen value)
+(exit 2)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-1b.py select lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1 auto:~/s01-scratch/runs/N:x
+s01-1b: refused: shift 'auto': the sweep has fixed shifts only
+(exit 2)
+
+## 6. The R212 verdict driver over an unchanged git archive of checker-v7
+250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae  checker/evidence_in.py
+dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547  checker/report.py
+b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555  host/evidence.py
+d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-verdicts.py reproduce ~/dev/crashlab/build/s01-1b/trial/checker-v7 docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z
+reproduce run=matrix-logblock-20261119T175705Z matrix.json: BYTE-IDENTICAL (mine 4174 bytes sha256 cd9ac310b989a445c2d1de543d5b08d858e67f327f85a14e7417cce5ed938aa7; committed 4174 bytes sha256 cd9ac310b989a445c2d1de543d5b08d858e67f327f85a14e7417cce5ed938aa7)
+reproduce cells: 25 of 25 equal
+reproduce M1.json rules: equal
+reproduce M2.json rules: equal
+reproduce M3.json rules: equal
+reproduce M4.json rules: equal
+reproduce M5.json rules: equal
+reproduce: PASS
+(exit 0)
+(seeded: the logblock run against the reference run's committed verdicts; expected FAIL)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-verdicts.py reproduce ~/dev/crashlab/build/s01-1b/trial/checker-v7 docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/verdicts/matrix-reference-20261119T175128Z
+reproduce run=matrix-logblock-20261119T175705Z matrix.json: DIFFERENT (mine 4174 bytes sha256 cd9ac310b989a445c2d1de543d5b08d858e67f327f85a14e7417cce5ed938aa7; committed 4180 bytes sha256 18b90b3177b75a3dd3b595cf32a2eddded1cc12f3cff820c623bc7a271af748c)
+reproduce cells: 23 of 25 equal
+reproduce M1.json rules: DIFFERENT
+reproduce M2.json rules: equal
+reproduce M3.json rules: equal
+reproduce M4.json rules: DIFFERENT
+reproduce M5.json rules: DIFFERENT
+reproduce: FAIL
+(exit 1)
+$ /usr/bin/python3 -I -B docs/evidence/S-01/scratch-copies/s01-verdicts.py judge ~/dev/crashlab/build/s01-1b/trial/checker-v7 ~/s01-scratch/runs/N ~/s01-scratch/runs/N1 ~/s01-scratch/runs/R1 ~/s01-scratch/runs/P1 ~/s01-scratch/runs/R2 ~/s01-scratch/runs/P2
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| N | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| N | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| N | M3 | PASS | PASS | PASS | PASS | does not apply |
+| N | M4 | PASS | PASS | PASS | PASS | does not apply |
+| N | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+| N1 | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| N1 | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| N1 | M3 | PASS | PASS | PASS | PASS | does not apply |
+| N1 | M4 | PASS | PASS | PASS | PASS | does not apply |
+| N1 | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+| R1 | M1 | does not apply | does not apply | does not apply | FAIL | does not apply |
+| R1 | M2 | PASS | PASS | does not apply | FAIL | does not apply |
+| R1 | M3 | PASS | PASS | PASS | FAIL | does not apply |
+| R1 | M4 | PASS | PASS | PASS | FAIL | does not apply |
+| R1 | M5 | PASS | PASS | does not apply | FAIL | does not apply |
+| P1 | M1 | does not apply | does not apply | does not apply | FAIL | does not apply |
+| P1 | M2 | PASS | PASS | does not apply | FAIL | does not apply |
+| P1 | M3 | PASS | PASS | PASS | FAIL | does not apply |
+| P1 | M4 | PASS | PASS | PASS | FAIL | does not apply |
+| P1 | M5 | PASS | PASS | does not apply | FAIL | does not apply |
+| R2 | M1 | does not apply | does not apply | does not apply | FAIL | does not apply |
+| R2 | M2 | PASS | PASS | does not apply | FAIL | does not apply |
+| R2 | M3 | PASS | PASS | PASS | FAIL | does not apply |
+| R2 | M4 | PASS | PASS | PASS | FAIL | does not apply |
+| R2 | M5 | PASS | PASS | does not apply | FAIL | does not apply |
+| P2 | M1 | does not apply | does not apply | does not apply | FAIL | does not apply |
+| P2 | M2 | PASS | PASS | does not apply | FAIL | does not apply |
+| P2 | M3 | PASS | PASS | PASS | FAIL | does not apply |
+| P2 | M4 | PASS | PASS | PASS | FAIL | does not apply |
+| P2 | M5 | PASS | PASS | does not apply | FAIL | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+bytecode written into the archive: 0
+
+## 7. s01-rr-1b.sh: syntax, dry runs of every step kind, part 1's lines against the new ones
+$ bash -n docs/evidence/S-01/scratch-copies/s01-rr-1b.sh
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh N1b
+== dry run N1b (kind=normal shift=none rng=random timeout_s=1500)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/N1b/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/N1b/serial.raw.log -monitor unix:~/s01-scratch/runs/N1b/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh N1c
+== dry run N1c (kind=normal shift=none rng=random timeout_s=1500)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/N1c/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/N1c/serial.raw.log -monitor unix:~/s01-scratch/runs/N1c/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Rs0
+== dry run Rs0 (kind=record shift=0 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs0/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs0/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ps0
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs0 has no recording yet; showing the line with shift 0 and rng random
+== dry run Ps0 (kind=replay shift=0 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps0/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps0/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Rs1
+== dry run Rs1 (kind=record shift=1 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs1/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs1/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ps1
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs1 has no recording yet; showing the line with shift 1 and rng random
+== dry run Ps1 (kind=replay shift=1 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps1/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps1/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Rs2
+== dry run Rs2 (kind=record shift=2 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs2/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs2/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ps2
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs2 has no recording yet; showing the line with shift 2 and rng random
+== dry run Ps2 (kind=replay shift=2 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps2/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps2/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Rs2b
+== dry run Rs2b (kind=record shift=2 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs2b/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs2b/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs2b/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs2b/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ps2b
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs2b has no recording yet; showing the line with shift 2 and rng random
+== dry run Ps2b (kind=replay shift=2 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs2b/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps2b/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps2b/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps2b/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Rs2c
+== dry run Rs2c (kind=record shift=2 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs2c/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs2c/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs2c/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs2c/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ps2c
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs2c has no recording yet; showing the line with shift 2 and rng random
+== dry run Ps2c (kind=replay shift=2 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs2c/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps2c/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps2c/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps2c/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ss2
+== dry run Ss2 (kind=record shift=2 rng=random timeout_s=3600)
+qemu-img: /usr/bin/qemu-img create -f qcow2 -F vmdk -b ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/runs/Ss2/overlay.qcow2
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Ss2/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Ss2/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ss2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ss2/serial.raw.log -monitor unix:~/s01-scratch/runs/Ss2/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Qs2
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ss2 has no recording yet; showing the line with shift 2 and rng random
+== dry run Qs2 (kind=replay shift=2 rng=random timeout_s=7200)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ss2/overlay.qcow2 ~/s01-scratch/runs/Qs2/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ss2/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ss2/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Qs2/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qs2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qs2/serial.raw.log -monitor unix:~/s01-scratch/runs/Qs2/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ssauto
+== dry run Ssauto (kind=record shift=auto rng=random timeout_s=3600)
+qemu-img: /usr/bin/qemu-img create -f qcow2 -F vmdk -b ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/runs/Ssauto/overlay.qcow2
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Ssauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ssauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ssauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Ssauto/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Qsauto
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ssauto has no recording yet; showing the line with shift auto and rng random
+== dry run Qsauto (kind=replay shift=auto rng=random timeout_s=7200)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ssauto/overlay.qcow2 ~/s01-scratch/runs/Qsauto/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ssauto/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Qsauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qsauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qsauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Qsauto/mon.sock\,server\,nowait
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh G Ss2
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ss2 has no recording yet; showing the line with shift 2 and rng random
+== dry run G-Ss2 (kind=gdb shift=2 rng=random timeout_s=10800)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ss2/overlay.qcow2 ~/s01-scratch/runs/G-Ss2/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ss2/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ss2/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/G-Ss2/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/G-Ss2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/G-Ss2/serial.raw.log -monitor none -gdb stdio -S
+(exit 0)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh G Rs2
+s01-rr-1b: G replays a snapshot recording (Ss0, Ss1, Ss2 or Ssauto)
+(exit 1)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Rs3
+s01-rr-1b: unknown step Rs3
+(exit 1)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Ps9b
+s01-rr-1b: unknown step Ps9b
+(exit 1)
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh Psauto2
+s01-rr-1b: unknown step Psauto2
+(exit 1)
+N1b's line against part 1's N1 (folder names aside):
+identical
+Rs1 and Ps1 against part 1's R1 and P1 (folder names aside; the only expected difference is shift=auto -> shift=1,sleep=off):
+1c1
+< qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,rr=record\,rrfile=~/s01-scratch/runs/X/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/X/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/X/serial.raw.log -monitor unix:~/s01-scratch/runs/X/mon.sock\,server\,nowait
+---
+> qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/X/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/X/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/X/serial.raw.log -monitor unix:~/s01-scratch/runs/X/mon.sock\,server\,nowait
+1c1
+< qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,rr=replay\,rrfile=~/s01-scratch/runs/X/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Y/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Y/serial.raw.log -monitor unix:~/s01-scratch/runs/Y/mon.sock\,server\,nowait
+---
+> qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/X/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Y/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Y/serial.raw.log -monitor unix:~/s01-scratch/runs/Y/mon.sock\,server\,nowait
+chain, dry run, no candidate:
+$ env S01_DRYRUN=1 S01_BIN=~/dev/crashlab/build/s01-1b/trial/bin bash ~/dev/crashlab/build/s01-1b/trial/bin/s01-rr-1b.sh chain
+s01-rr-1b: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+s01-rr-1b: dry run: no committed HEALTH-LIMITS line yet; showing the chain with the frozen limits
+s01-rr-1b: ---- chain step Rs0
+== dry run Rs0 (kind=record shift=0 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs0/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs0/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step Ps0
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs0 has no recording yet; showing the line with shift 0 and rng random
+== dry run Ps0 (kind=replay shift=0 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps0/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps0/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step compare-Rs0-Ps0
+s01-rr-1b: dry run: would compare Rs0 and Ps0 into ~/s01-scratch/runs/compare-Rs0-Ps0
+s01-rr-1b: ---- chain step health-Rs0
+s01-rr-1b: dry run: would judge H0-H3 of Rs0 into ~/s01-scratch/runs/health-Rs0
+s01-rr-1b: ---- chain step Rs1
+== dry run Rs1 (kind=record shift=1 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs1/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs1/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step Ps1
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs1 has no recording yet; showing the line with shift 1 and rng random
+== dry run Ps1 (kind=replay shift=1 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps1/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps1/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step compare-Rs1-Ps1
+s01-rr-1b: dry run: would compare Rs1 and Ps1 into ~/s01-scratch/runs/compare-Rs1-Ps1
+s01-rr-1b: ---- chain step health-Rs1
+s01-rr-1b: dry run: would judge H0-H3 of Rs1 into ~/s01-scratch/runs/health-Rs1
+s01-rr-1b: ---- chain step Rs2
+== dry run Rs2 (kind=record shift=2 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs2/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs2/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step Ps2
+s01-rr-1b: dry run: ~/s01-scratch/runs/Rs2 has no recording yet; showing the line with shift 2 and rng random
+== dry run Ps2 (kind=replay shift=2 rng=random timeout_s=7200)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps2/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps2/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step compare-Rs2-Ps2
+s01-rr-1b: dry run: would compare Rs2 and Ps2 into ~/s01-scratch/runs/compare-Rs2-Ps2
+s01-rr-1b: ---- chain step health-Rs2
+s01-rr-1b: dry run: would judge H0-H3 of Rs2 into ~/s01-scratch/runs/health-Rs2
+s01-rr-1b: dry run: candidate taken as none (S01_DRYRUN_CANDIDATE)
+s01-rr-1b: smp2: not attempted: the installed QEMU 8.2.2 docs (system/replay.html, the man page) do not document -smp 2 under record/replay; the man page's -accel thread= entry says multi-threaded TCG is the default only where 'no incompatible TCG features have been enabled (e.g. icount/replay)'
+s01-rr-1b: B3 skipped: no shift passed (R214)
+s01-rr-1b: ---- chain step Ssauto
+== dry run Ssauto (kind=record shift=auto rng=random timeout_s=3600)
+qemu-img: /usr/bin/qemu-img create -f qcow2 -F vmdk -b ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/runs/Ssauto/overlay.qcow2
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Ssauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ssauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ssauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Ssauto/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step health-Ssauto
+s01-rr-1b: dry run: would judge H0-H3 of Ssauto into ~/s01-scratch/runs/health-Ssauto
+s01-rr-1b: ---- chain step Qsauto
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ssauto has no recording yet; showing the line with shift auto and rng random
+== dry run Qsauto (kind=replay shift=auto rng=random timeout_s=7200)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ssauto/overlay.qcow2 ~/s01-scratch/runs/Qsauto/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ssauto/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Qsauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qsauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qsauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Qsauto/mon.sock\,server\,nowait
+s01-rr-1b: ---- chain step compare-Ssauto-Qsauto
+s01-rr-1b: dry run: would compare Ssauto and Qsauto into ~/s01-scratch/runs/compare-Ssauto-Qsauto
+s01-rr-1b: ---- chain step decode-Ssauto
+s01-rr-1b: dry run: would run traceprinter twice on Ssauto/ktrace/M5.kev into ~/s01-scratch/runs/decode-Ssauto
+s01-rr-1b: ---- chain step G-Ssauto
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ssauto has no recording yet; showing the line with shift auto and rng random
+== dry run G-Ssauto (kind=gdb shift=auto rng=random timeout_s=10800)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ssauto/overlay.qcow2 ~/s01-scratch/runs/G-Ssauto/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ssauto/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/G-Ssauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/G-Ssauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/G-Ssauto/serial.raw.log -monitor none -gdb stdio -S
+s01-rr-1b: ==== chain done in 1 s; one line per step:
+Rs0 (dry run)
+Ps0 (dry run)
+compare-Rs0-Ps0 (dry run)
+health-Rs0 (dry run)
+Rs1 (dry run)
+Ps1 (dry run)
+compare-Rs1-Ps1 (dry run)
+health-Rs1 (dry run)
+Rs2 (dry run)
+Ps2 (dry run)
+compare-Rs2-Ps2 (dry run)
+health-Rs2 (dry run)
+smp2 | not attempted (docs)
+B3 | skipped: no candidate
+Ssauto (dry run)
+health-Ssauto (dry run)
+Qsauto (dry run)
+compare-Ssauto-Qsauto (dry run)
+decode-Ssauto (dry run)
+G-Ssauto (dry run)
+(exit 0)
+chain, dry run, candidate 2:
+s01-rr-1b: ==== chain done in 2 s; one line per step:
+Rs0 (dry run)
+Ps0 (dry run)
+compare-Rs0-Ps0 (dry run)
+health-Rs0 (dry run)
+Rs1 (dry run)
+Ps1 (dry run)
+compare-Rs1-Ps1 (dry run)
+health-Rs1 (dry run)
+Rs2 (dry run)
+Ps2 (dry run)
+compare-Rs2-Ps2 (dry run)
+health-Rs2 (dry run)
+smp2 | not attempted (docs)
+Rs2b (dry run)
+Ps2b (dry run)
+compare-Rs2b-Ps2b (dry run)
+health-Rs2b (dry run)
+Rs2c (dry run)
+Ps2c (dry run)
+compare-Rs2c-Ps2c (dry run)
+health-Rs2c (dry run)
+Ss2 (dry run)
+health-Ss2 (dry run)
+Qs2 (dry run)
+compare-Ss2-Qs2 (dry run)
+decode-Ss2 (dry run)
+G-Ss2 (dry run)
+
+## 8. Non-dry steps in a fake HOME with no image (no QEMU can start), the limits line replaced in that copy only
+the trial copy differs from the committed script only here:
+79,86c79,80
+< committed_limits() {   # the one HEALTH-LIMITS line of $PRERUN, which must be committed and unchanged (R214 Q1)
+<   local n
+<   ! env | grep -q '^GIT_' || die "a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app"
+<   git ls-files --error-unmatch "$PRERUN" > /dev/null 2>&1 || return 1
+<   git diff --quiet HEAD -- "$PRERUN" || die "$PRERUN differs from the commit: the limits must be committed (R214)"
+<   n=$(grep -c '^HEALTH-LIMITS ' "$PRERUN" || true)
+<   [ "$n" = 1 ] || return 1
+<   sed -n 's/^HEALTH-LIMITS \([a-z_=0-9,]*\)$/\1/p' "$PRERUN"
+---
+> committed_limits() {   # TRIAL COPY ONLY: the frozen limits stand in for the committed line
+>   echo lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 P1
+serial.raw.log: IDENTICAL (R1 8819441 bytes ef8f20a5cdaced44cce84ea521dda417eef85f23ae8f2bfa5c8dc1a6d945b03a; P1 8819441 bytes ef8f20a5cdaced44cce84ea521dda417eef85f23ae8f2bfa5c8dc1a6d945b03a)
+serial.log: IDENTICAL (R1 222058 bytes f372914cbe89112eb48480de626b4efa43cc9918e1524d84dc677a09e7ca9523; P1 222058 bytes f372914cbe89112eb48480de626b4efa43cc9918e1524d84dc677a09e7ca9523)
+ktrace/M5.kev: IDENTICAL (R1 2211286 bytes 9969e476e025fbd7776f3af998b326a3283dd3d4cb692adce6c2f1c6bab24f90; P1 2211286 bytes 9969e476e025fbd7776f3af998b326a3283dd3d4cb692adce6c2f1c6bab24f90)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL R1 P1
+(exit 0)
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 R2
+serial.raw.log: DIFFERENT (R1 8819441 bytes ef8f20a5cdaced44cce84ea521dda417eef85f23ae8f2bfa5c8dc1a6d945b03a; R2 9146047 bytes 3f995de13db08ca47073c7ce0947fea485d050750143b959425cc01fdc97ba76)
+serial.log: DIFFERENT (R1 222058 bytes f372914cbe89112eb48480de626b4efa43cc9918e1524d84dc677a09e7ca9523; R2 222764 bytes 795b3fbf88732a42ab62c42d904e97e2271d551290425e56fff2bacff33e34ac)
+ktrace/M5.kev: DIFFERENT (R1 2211286 bytes 9969e476e025fbd7776f3af998b326a3283dd3d4cb692adce6c2f1c6bab24f90; R2 2315574 bytes fbedb3ea192be8d498c1ddbf8b12b6a7472be154949d9595bad8c3a677d8b7f4)
+sections: DIFFERENT:
+1c1
+< env 9a9eff8f108f479987ad9d1ccd572fb82b3ccf4d28442734629c3701ceb3e411 11
+---
+> env 80e3ad0321054980747956ccc92b165231a47c22e54dad3cd9cc1f3be0cd1dca 11
+3,4c3,4
+< lab_test 0f8c7b0b55afa905d46e27c8a6d3fce6a657d2e09853b687d68dffe68b5dc9d5 14
+< runner.M1 edf2d73a0435d002b1a28e48420ddd351e20a1124d302162f8bcf76e5a3cfefa 3
+---
+> lab_test fa23fc8aa182b03f4ac27e8cfad208c59ec78650b17da3865a9116f44f10826e 14
+> runner.M1 286635cae636122f8d464e217b54d15b83debffd7601cd97dbc6710f643671d9 3
+6,7c6,7
+< runner.M3 3b1da09141e44625cf7b6fa7c660f14b47dc644a3b89e181455a510a71c350f0 4
+< runner.M4 437530a7e4ec944887157f4f003917d50890b7f2316ff4a5c0ac612c1e6266a5 4
+---
+> runner.M3 78cdcbe2c3af6c4d4153397c3470852a3dea60b701e785d2a4f49ef50cb1ac1c 4
+> runner.M4 37b8cc67672925da0f990c8631a8cbef9b68dcf5ad57f590bbf33acdca0440b5 4
+9,13c9,13
+< simd.M1 9f289f2670e0eca8bf4aefa003f0637c3b0720ce2ed5ab6646d2545a8bf25e75 468
+< simd.M2 1c11b61d1338f810d75f81c2dfa22424c2c4ab0cfcada1cb60677a6f37bce589 769
+< simd.M3 ca804ae15693a998fd8d566a64dc9a461423006bdc523091792964441de2b30a 752
+< simd.M4 e4ce23a619e75e048282cdbe01dc2dc7c2d2c72ddf489bb050cb9a81a78d2c5b 751
+< simd.M5 fb26adc65b6e8568a986261a7eb871a854349b3560b67a9381f7cbeb721849d9 761
+---
+> simd.M1 f386d18316c8d99666e0f118f55525a9aa1f2b43d39121505a0954a222fcdba3 457
+> simd.M2 465fa04db8c83d2ee2f343c114b6fed3c9bfef498a2db15a04e2b8505b898dbb 768
+> simd.M3 f207fead3b5b70509f046d13bec3403ac1a86df0b9799cc9783a0347ef96024b 755
+> simd.M4 855dfa09489653563b86cb59c7436e3cafa4cd95646cbf85d665689cdc0e2507 752
+> simd.M5 4527ecfa2935c02e4a60c357d81b6056307ed06f6d9b9cf3479f02fc26a3748c 786
+compare=DIFFERENT R1 R2
+(exit 1)
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 Zz
+missing or empty: Zz/serial.raw.log
+missing or empty: Zz/serial.log
+missing or empty: Zz/ktrace/M5.kev
+compare=INCONCLUSIVE R1 Zz
+(exit 1)
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 P1
+s01-rr-1b: ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/runs/compare-R1-P1 exists already
+(exit 1)
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh health R1
+health run=R1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 29567392 ns (M2) <= 5000000; max 10-tick window 135481453 ns (M2) <= 105000000
+H2[frozen] FAIL STALL lines 1 <= 0; largest gap 39567 us <= 0; M2 tick 246 39.567 ms
+H3[frozen] FAIL M3 F2 writer close +57, M3 F2 exit +64, M4 F3 stopped +10 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] FAIL max lateness 29567392 ns (M2) <= 5000000; max 10-tick window 135481453 ns (M2) <= 105000000
+H2[select] FAIL STALL lines 1 <= 0; largest gap 39567 us <= 0; M2 tick 246 39.567 ms
+H3[select] FAIL M3 F2 writer close +57, M3 F2 exit +64, M4 F3 stopped +10 (each <= 1)
+health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=55 first=3 last=66 max_accept_gap_ticks=6 log_writes=3:56 129:14 289:33 first_14_byte_log_write_tick=129
+result M2: accepts=53 first=3 last=64 max_accept_gap_ticks=5 log_writes=3:56 117:14 287:33 689:34 first_14_byte_log_write_tick=117
+result M3: accepts=38 first=5 last=55 max_accept_gap_ticks=7 log_writes=5:55 138:14 first_14_byte_log_write_tick=138
+result M4: accepts=38 first=6 last=51 max_accept_gap_ticks=3 log_writes=6:55 148:14 first_14_byte_log_write_tick=148
+result M5: accepts=45 first=12 last=56 max_accept_gap_ticks=1 log_writes=4:56 153:14 346:33 641:34 first_14_byte_log_write_tick=153
+result TEST M1 FAIL matrix_no_fault_as_C1 cruise_never_reached cruise_tick=-1 max_accept_gap_ticks=6 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=4e970b0e14da72ac597aa16298d02d0462b189279c465a681bc3f45cae66bb65
+result TEST M2 FAIL matrix_F1_as_C2 cruise_never_reached never_stopped_before_the_person cruise_tick=-1 stop_tick=-1 gap_mm=-1 max_accept_gap_ticks=5 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=dfc3742737513b5be6270d48206c970a440d4b603feb1fa7a0ebf187d83cba0a
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=307 stop_tick=308 max_accept_gap_ticks=7 controller=signaled:9 runner_section_sha256=a5eafeafe6fb888f66e4a2a6a52cf9d7f648fa06fd43cd463583a4342d5df41e trace_sha256=5f01982d1f77afbb3be4aa150cf0b75a4e5b4261f206ea892a2bfb5c7b1705ad
+result TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=51 fault_tick=250 expired_tick=250 last_accept=51 stop_tick=250 max_accept_gap_ticks=3 controller=signaled:9 runner_section_sha256=3ff973167feb500e179e0b58009404a1549add1f42531fb033b2b690d423cacd trace_sha256=5a254a54c76a75db8156a28e1539cddd5787655f8637d6cbdf6f302cd583bc45
+result TEST M5 PASS matrix_F5_with_a_person_as_C8 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=d4930e2e47d4f786cc6f65de503588f069596004280a70410e495435e62c6215
+result TESTS total=5 pass=2 fail=3 inconclusive=0
+(exit 0)
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh baseline
+baseline run=N1 max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
+baseline run=N1b max_lateness_ns=1866079 (M3) max_window_ns=101869402 (M3) stall_lines=0 largest_stall_gap_us=0
+baseline run=N1c max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
+HEALTH-LIMITS lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1
+(exit 0)
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh Rs0
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+(exit 1)
+$ timeout 300 env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh chain
+s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+s01-rr-1b: ---- chain step Rs0
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step Ps0
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step compare-Rs0-Ps0
+missing or empty: Rs0/serial.raw.log
+missing or empty: Rs0/serial.log
+missing or empty: Rs0/ktrace/M5.kev
+missing or empty: Ps0/serial.raw.log
+missing or empty: Ps0/serial.log
+missing or empty: Ps0/ktrace/M5.kev
+compare=INCONCLUSIVE Rs0 Ps0
+s01-rr-1b: ---- chain step health-Rs0
+health run=Rs0
+H0[frozen] FAIL no serial.log, or it is empty
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] FAIL no serial.log, or it is empty
+H1[select] INCONCLUSIVE the serial log could not be read
+H2[select] INCONCLUSIVE the serial log could not be read
+H3[select] INCONCLUSIVE the serial log could not be read
+health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+s01-rr-1b: ---- chain step Rs1
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step Ps1
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step compare-Rs1-Ps1
+missing or empty: Rs1/serial.raw.log
+missing or empty: Rs1/serial.log
+missing or empty: Rs1/ktrace/M5.kev
+missing or empty: Ps1/serial.raw.log
+missing or empty: Ps1/serial.log
+missing or empty: Ps1/ktrace/M5.kev
+compare=INCONCLUSIVE Rs1 Ps1
+s01-rr-1b: ---- chain step health-Rs1
+health run=Rs1
+H0[frozen] FAIL no serial.log, or it is empty
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] FAIL no serial.log, or it is empty
+H1[select] INCONCLUSIVE the serial log could not be read
+H2[select] INCONCLUSIVE the serial log could not be read
+H3[select] INCONCLUSIVE the serial log could not be read
+health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+s01-rr-1b: ---- chain step Rs2
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step Ps2
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step compare-Rs2-Ps2
+missing or empty: Rs2/serial.raw.log
+missing or empty: Rs2/serial.log
+missing or empty: Rs2/ktrace/M5.kev
+missing or empty: Ps2/serial.raw.log
+missing or empty: Ps2/serial.log
+missing or empty: Ps2/ktrace/M5.kev
+compare=INCONCLUSIVE Rs2 Ps2
+s01-rr-1b: ---- chain step health-Rs2
+health run=Rs2
+H0[frozen] FAIL no serial.log, or it is empty
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] FAIL no serial.log, or it is empty
+H1[select] INCONCLUSIVE the serial log could not be read
+H2[select] INCONCLUSIVE the serial log could not be read
+H3[select] INCONCLUSIVE the serial log could not be read
+health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+select shift=0 health_select=FAIL compare=INCONCLUSIVE -> no
+select shift=1 health_select=FAIL compare=INCONCLUSIVE -> no
+select shift=2 health_select=FAIL compare=INCONCLUSIVE -> no
+candidate=none limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+s01-rr-1b: smp2: not attempted: the installed QEMU 8.2.2 docs (system/replay.html, the man page) do not document -smp 2 under record/replay; the man page's -accel thread= entry says multi-threaded TCG is the default only where 'no incompatible TCG features have been enabled (e.g. icount/replay)'
+s01-rr-1b: B3 skipped: no shift passed (R214)
+s01-rr-1b: ---- chain step Ssauto
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step health-Ssauto
+health run=Ssauto
+H0[frozen] FAIL no serial.log, or it is empty
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] FAIL no serial.log, or it is empty
+H1[select] INCONCLUSIVE the serial log could not be read
+H2[select] INCONCLUSIVE the serial log could not be read
+H3[select] INCONCLUSIVE the serial log could not be read
+health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+s01-rr-1b: ---- chain step Qsauto
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ---- chain step compare-Ssauto-Qsauto
+missing or empty: Ssauto/serial.raw.log
+missing or empty: Ssauto/serial.log
+missing or empty: Ssauto/ktrace/M5.kev
+missing or empty: Qsauto/serial.raw.log
+missing or empty: Qsauto/serial.log
+missing or empty: Qsauto/ktrace/M5.kev
+compare=INCONCLUSIVE Ssauto Qsauto
+s01-rr-1b: ---- chain step decode-Ssauto
+s01-rr-1b: Ssauto has no ktrace/M5.kev
+s01-rr-1b: ---- chain step G-Ssauto
+s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: ==== chain done in 1 s; one line per step:
+Rs0 rc=1 step_s=0 | step=Rs0 refused_or_failed rc=1 (the step wrote no summary; its console follows)
+Ps0 rc=1 step_s=0 | step=Ps0 refused_or_failed rc=1 (the step wrote no summary; its console follows)
+compare-Rs0-Ps0 rc=1 step_s=0 | compare=INCONCLUSIVE Rs0 Ps0
+health-Rs0 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Rs1 rc=1 step_s=0 | step=Rs1 refused_or_failed rc=1 (the step wrote no summary; its console follows)
+Ps1 rc=1 step_s=0 | step=Ps1 refused_or_failed rc=1 (the step wrote no summary; its console follows)
+compare-Rs1-Ps1 rc=1 step_s=0 | compare=INCONCLUSIVE Rs1 Ps1
+health-Rs1 rc=0 step_s=1 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Rs2 rc=1 step_s=0 | step=Rs2 refused_or_failed rc=1 (the step wrote no summary; its console follows)
+Ps2 rc=1 step_s=0 | step=Ps2 refused_or_failed rc=1 (the step wrote no summary; its console follows)
+compare-Rs2-Ps2 rc=1 step_s=0 | compare=INCONCLUSIVE Rs2 Ps2
+health-Rs2 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+select | candidate=none limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+smp2 | not attempted (docs)
+B3 | skipped: no candidate
+Ssauto rc=1 step_s=0 | step=Ssauto refused_or_failed rc=1 (the step wrote no summary; its console follows)
+health-Ssauto rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Qsauto rc=1 step_s=0 | step=Qsauto refused_or_failed rc=1 (the step wrote no summary; its console follows)
+compare-Ssauto-Qsauto rc=1 step_s=0 | compare=INCONCLUSIVE Ssauto Qsauto
+decode-Ssauto rc=1 step_s=0 | step=decode-Ssauto refused_or_failed rc=1 (the step wrote no summary; its console follows)
+G-Ssauto rc=1 step_s=0 | step=G-Ssauto refused_or_failed rc=1 (the step wrote no summary; its console follows)
+(exit 0)
+folders the chain left:
+G-Ssauto/ N1/ N1b/ N1c/ P1/ Ps0/ Ps1/ Ps2/ Qsauto/ R1/ R2/ Rs0/ Rs1/ Rs2/ Ssauto/ baseline/ chain/ compare-R1-P1/ compare-R1-R2/ compare-R1-Zz/ compare-Rs0-Ps0/ compare-Rs1-Ps1/ compare-Rs2-Ps2/ compare-Ssauto-Qsauto/ decode-Ssauto/ health-R1/ health-Rs0/ health-Rs1/ health-Rs2/ health-Ssauto/ select/ smp2/ 
+$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh chain
+s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+s01-rr-1b: folders of an earlier chain exist (G-Ssauto Ps0 Ps1 Ps2 Qsauto): rename them (mv) first, so no old summary is read
+(exit 1)
+
+trial done

@@ -1,0 +1,30 @@
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x000000000000fff0 in ?? ()
+== connected
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 0
+Breakpoint 1 at 0x5b8947d880
+
+Breakpoint 1, 0x0000005b8947d880 in ?? ()
+== hit 1
+rip            0x5b8947d880        0x5b8947d880
+0x5b8947d880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5b8947d888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 2903530747
+
+Breakpoint 1, 0x0000005b8947d880 in ?? ()
+== hit 2
+rip            0x5b8947d880        0x5b8947d880
+0x5b8947d880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5b8947d888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 2904780626
+warning: Remote failure reply: E14
+
+Program stopped.
+0x0000005b8947d880 in ?? ()
+== after reverse-continue
+rip            0x5b8947d880        0x5b8947d880
+0x5b8947d880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5b8947d888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/R1/replay.bin': instruction count = 2904780626
+Remote communication error.  Target disconnected: error while reading: Connection reset by peer.
