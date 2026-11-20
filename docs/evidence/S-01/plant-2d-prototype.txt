@@ -1,0 +1,44 @@
+# S-01 part 5: the throwaway prototype on four committed runs. Prototype SHA-256 5798153c4772a98a3a3d009504806e2810266a4622a305531336a6f8c5d52a21 (the copy in scratch-copies/ is byte-identical).
+# <scratch> is the session's scratch folder outside the repository. Run from the repository root, in the sandbox.
+$ python3 -I -B <scratch>/plant2d_proto.py docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+2D-core self-check: sin_cos(0) = (0, 1073741824) (must be (0, 1073741824)); sin_cos(16384) = (1073741824, 0)
+  SAME simd.C1                  lab-20261119T173829Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C2                  lab-20261119T173829Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C3                  lab-20261119T173829Z: 701 TRACE, 1 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C4                  lab-20261119T173829Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C5                  lab-20261119T173829Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C6                  lab-20261119T173829Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C7-replay           lab-20261119T173829Z: 701 TRACE, 1 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C7                  lab-20261119T173829Z: 701 TRACE, 1 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C8                  lab-20261119T173829Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.C9                  lab-20261119T173829Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.I1                  lab-20261119T173829Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.I2                  lab-20261119T173829Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.L1                  lab-20261119T173829Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.L2                  lab-20261119T173829Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.L3                  lab-20261119T173829Z: 301 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: SAME (15 of 15 sections SAME)
+  SAME simd.S1                  sim-20261119T174932Z: 501 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S2-early            sim-20261119T174932Z: 121 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S2                  sim-20261119T174932Z: 121 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S3                  sim-20261119T174932Z: 261 TRACE, 1 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S4-live-replay      sim-20261119T174932Z: 301 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S4-live             sim-20261119T174932Z: 301 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S4-replay1          sim-20261119T174932Z: 301 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S4-replay2          sim-20261119T174932Z: 301 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S5                  sim-20261119T174932Z: 901 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.S6                  sim-20261119T174932Z: 201 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: SAME (10 of 10 sections SAME)
+  SAME simd.M1                  matrix-logblock-20261119T175705Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M2                  matrix-logblock-20261119T175705Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M3                  matrix-logblock-20261119T175705Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M4                  matrix-logblock-20261119T175705Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M5                  matrix-logblock-20261119T175705Z: 701 TRACE, 1 CONTACT lines equal; max|y|=0 um max|heading|=0
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: SAME (5 of 5 sections SAME)
+  SAME simd.M1                  matrix-reference-20261119T175128Z: 401 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M2                  matrix-reference-20261119T175128Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M3                  matrix-reference-20261119T175128Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M4                  matrix-reference-20261119T175128Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+  SAME simd.M5                  matrix-reference-20261119T175128Z: 701 TRACE, 0 CONTACT lines equal; max|y|=0 um max|heading|=0
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: SAME (5 of 5 sections SAME)
+(exit 0)

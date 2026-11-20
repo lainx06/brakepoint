@@ -1,0 +1,67 @@
+# S-01 part 5: the prototype's seeded mutants (each must change the result except width0). Prototype SHA-256 5798153c4772a98a3a3d009504806e2810266a4622a305531336a6f8c5d52a21.
+
+$ python3 -I -B <scratch>/plant2d_proto.py --mutant brake docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+MUTANT brake
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: DIFF (6 of 15 sections SAME)
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: DIFF (3 of 10 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: DIFF (1 of 5 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: DIFF (1 of 5 sections SAME)
+sections DIFF=24 SAME=11
+SAME sections: simd.C1(lab-20261119T173829Z:) simd.C9(lab-20261119T173829Z:) simd.I2(lab-20261119T173829Z:) simd.L1(lab-20261119T173829Z:) simd.L2(lab-20261119T173829Z:) simd.L3(lab-20261119T173829Z:) simd.S2-early(sim-20261119T174932Z:) simd.S2(sim-20261119T174932Z:) simd.S3(sim-20261119T174932Z:) simd.M1(matrix-logblock-20261119T175705Z:) simd.M1(matrix-reference-20261119T175128Z:) 
+first DIFF:   DIFF simd.C2                  lab-20261119T173829Z: TRACE line 499: recorded 'TRACE 499 7909800 1980000 0 OK 1091 1130 497 1 1 0', prototype 'TRACE 499 7909799 1979900 0 OK 1091 1130 497 1 1 0'; max|y|=0 um max|heading|=0
+(exit 1)
+
+$ python3 -I -B <scratch>/plant2d_proto.py --mutant lease docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+MUTANT lease
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: DIFF (13 of 15 sections SAME)
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: DIFF (3 of 10 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: DIFF (4 of 5 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: DIFF (4 of 5 sections SAME)
+sections DIFF=11 SAME=24
+SAME sections: simd.C1(lab-20261119T173829Z:) simd.C2(lab-20261119T173829Z:) simd.C3(lab-20261119T173829Z:) simd.C4(lab-20261119T173829Z:) simd.C6(lab-20261119T173829Z:) simd.C7-replay(lab-20261119T173829Z:) simd.C7(lab-20261119T173829Z:) simd.C8(lab-20261119T173829Z:) simd.C9(lab-20261119T173829Z:) simd.I2(lab-20261119T173829Z:) simd.L1(lab-20261119T173829Z:) simd.L2(lab-20261119T173829Z:) simd.L3(lab-20261119T173829Z:) simd.S2-early(sim-20261119T174932Z:) simd.S2(sim-20261119T174932Z:) simd.S3(sim-20261119T174932Z:) simd.M1(matrix-logblock-20261119T175705Z:) simd.M2(matrix-logblock-20261119T175705Z:) simd.M3(matrix-logblock-20261119T175705Z:) simd.M5(matrix-logblock-20261119T175705Z:) simd.M1(matrix-reference-20261119T175128Z:) simd.M2(matrix-reference-20261119T175128Z:) simd.M3(matrix-reference-20261119T175128Z:) simd.M5(matrix-reference-20261119T175128Z:) 
+first DIFF:   DIFF simd.C5                  lab-20261119T173829Z: TRACE line 259: recorded 'TRACE 259 3109800 1980000 0 EXPIRED 3891 3930 257 1 1 0', prototype 'TRACE 259 3110000 2000000 2000 OK 3890 3930 257 1 1 0'; max|y|=0 um max|heading|=0
+(exit 1)
+
+$ python3 -I -B <scratch>/plant2d_proto.py --mutant lidar docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+MUTANT lidar
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: DIFF (7 of 15 sections SAME)
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: DIFF (4 of 10 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: DIFF (1 of 5 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: DIFF (1 of 5 sections SAME)
+sections DIFF=22 SAME=13
+SAME sections: simd.C1(lab-20261119T173829Z:) simd.C9(lab-20261119T173829Z:) simd.I1(lab-20261119T173829Z:) simd.I2(lab-20261119T173829Z:) simd.L1(lab-20261119T173829Z:) simd.L2(lab-20261119T173829Z:) simd.L3(lab-20261119T173829Z:) simd.S1(sim-20261119T174932Z:) simd.S2-early(sim-20261119T174932Z:) simd.S5(sim-20261119T174932Z:) simd.S6(sim-20261119T174932Z:) simd.M1(matrix-logblock-20261119T175705Z:) simd.M1(matrix-reference-20261119T175128Z:) 
+first DIFF:   DIFF simd.C2                  lab-20261119T173829Z: TRACE line 499: recorded 'TRACE 499 7909800 1980000 0 OK 1091 1130 497 1 1 0', prototype 'TRACE 499 7909800 1980000 0 OK 1090 1130 497 1 1 0'; max|y|=0 um max|heading|=0
+(exit 1)
+
+$ python3 -I -B <scratch>/plant2d_proto.py --mutant heading docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+MUTANT heading
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: DIFF (3 of 15 sections SAME)
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: DIFF (1 of 10 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: DIFF (0 of 5 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: DIFF (0 of 5 sections SAME)
+sections DIFF=31 SAME=4
+SAME sections: simd.L1(lab-20261119T173829Z:) simd.L2(lab-20261119T173829Z:) simd.L3(lab-20261119T173829Z:) simd.S2-early(sim-20261119T174932Z:) 
+first DIFF:   DIFF simd.C1                  lab-20261119T173829Z: TRACE line 5: recorded 'TRACE 5 100 10000 2000 OK 10000 10000 3 1 0 0', prototype 'TRACE 5 99 10000 2000 OK 10000 10000 3 1 0 0'; max|y|=292 um max|heading|=1
+(exit 1)
+
+$ python3 -I -B <scratch>/plant2d_proto.py --mutant yaw docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+MUTANT yaw
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: DIFF (4 of 15 sections SAME)
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: DIFF (1 of 10 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: DIFF (0 of 5 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: DIFF (0 of 5 sections SAME)
+sections DIFF=30 SAME=5
+SAME sections: simd.I2(lab-20261119T173829Z:) simd.L1(lab-20261119T173829Z:) simd.L2(lab-20261119T173829Z:) simd.L3(lab-20261119T173829Z:) simd.S2-early(sim-20261119T174932Z:) 
+first DIFF:   DIFF simd.C1                  lab-20261119T173829Z: TRACE line 6: recorded 'TRACE 6 300 20000 2000 OK 10000 10000 4 1 0 0', prototype 'TRACE 6 299 20000 2000 OK 10000 10000 4 1 0 0'; max|y|=137149 um max|heading|=396
+(exit 1)
+
+$ python3 -I -B <scratch>/plant2d_proto.py --mutant width0 docs/evidence/T-04d/runs/lab-20261119T173829Z docs/evidence/T-04d/runs/sim-20261119T174932Z docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z
+MUTANT width0
+RUN docs/evidence/T-04d/runs/lab-20261119T173829Z: SAME (15 of 15 sections SAME)
+RUN docs/evidence/T-04d/runs/sim-20261119T174932Z: SAME (10 of 10 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z: SAME (5 of 5 sections SAME)
+RUN docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z: SAME (5 of 5 sections SAME)
+sections DIFF=0 SAME=35
+SAME sections: simd.C1(lab-20261119T173829Z:) simd.C2(lab-20261119T173829Z:) simd.C3(lab-20261119T173829Z:) simd.C4(lab-20261119T173829Z:) simd.C5(lab-20261119T173829Z:) simd.C6(lab-20261119T173829Z:) simd.C7-replay(lab-20261119T173829Z:) simd.C7(lab-20261119T173829Z:) simd.C8(lab-20261119T173829Z:) simd.C9(lab-20261119T173829Z:) simd.I1(lab-20261119T173829Z:) simd.I2(lab-20261119T173829Z:) simd.L1(lab-20261119T173829Z:) simd.L2(lab-20261119T173829Z:) simd.L3(lab-20261119T173829Z:) simd.S1(sim-20261119T174932Z:) simd.S2-early(sim-20261119T174932Z:) simd.S2(sim-20261119T174932Z:) simd.S3(sim-20261119T174932Z:) simd.S4-live-replay(sim-20261119T174932Z:) simd.S4-live(sim-20261119T174932Z:) simd.S4-replay1(sim-20261119T174932Z:) simd.S4-replay2(sim-20261119T174932Z:) simd.S5(sim-20261119T174932Z:) simd.S6(sim-20261119T174932Z:) simd.M1(matrix-logblock-20261119T175705Z:) simd.M2(matrix-logblock-20261119T175705Z:) simd.M3(matrix-logblock-20261119T175705Z:) simd.M4(matrix-logblock-20261119T175705Z:) simd.M5(matrix-logblock-20261119T175705Z:) simd.M1(matrix-reference-20261119T175128Z:) simd.M2(matrix-reference-20261119T175128Z:) simd.M3(matrix-reference-20261119T175128Z:) simd.M4(matrix-reference-20261119T175128Z:) simd.M5(matrix-reference-20261119T175128Z:) 
+first DIFF: 
+(exit 0)

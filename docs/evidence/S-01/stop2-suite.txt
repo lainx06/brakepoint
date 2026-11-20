@@ -1,0 +1,17 @@
+# S-01 stop 2: all four suites, in the sandbox at HEAD 6c1235f with the part-5 files in the tree
+## timeout 1500 make host-test (includes the docs/evidence/*/tools suites); timeout 600 make hero-test
+Ran 1368 tests in 400.494s
+OK
+host-test: PASS (1368 tests, 0 skipped)
+Ran 42 tests in 3.183s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.638s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+exit=0
+hero-test: nodejs v18.19.1
+Ran 56 tests in 8.040s
+OK
+hero-test: PASS (56 tests, 0 skipped)
+exit=0
