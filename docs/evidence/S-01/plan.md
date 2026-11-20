@@ -114,3 +114,20 @@ Commit this plan; parts 2, 3, 4; **stop 1**. Part 5; stop. Part 1 (owner-run, PC
 - **A finding to carry forward:** log replies have one fixed delay per scenario today, so per-reply delays can't be
   produced. Legal-limits mode and minimize need per-reply control. `allowances.md` states this plainly, and it goes
   into the spec (R184).
+
+## Later rulings
+- **R211** (stop 1; in `docs/tasks/S-01.md`, "Stop-1 rulings", lead commit 4dd848c): spike cards take no lock; the
+  findings carried into the spec. Not repeated here.
+- **R212** (the verdict step of part 1; relayed by the owner in the builder's session on 2026-11-20, not yet in
+  `docs/tasks/S-01.md`; the lead's words):
+  "yes to the throwaway driver over an unchanged checker-v7 copy, with the run gate skipped. Committed under
+  docs/evidence/S-01/scratch-copies/ headed "throwaway, not product code"; it must reproduce the committed T-04d
+  logblock verdict record cell for cell before judging any scratch run; every verdict it prints is labelled
+  "checker-v7 rules, run gate not run" and is never cited as evidence of any verdict, only to compare N, N1, R and P.
+  Write it after the owner's blocks run."
+  How the plan applies it: the driver (in `scratch-copies/`) is written after blocks 0-4. It runs in the sandbox on a
+  `git archive checker-v7` copy, calling the checker's own `read_run`, `read_row` and rules as `judge_run` does, minus
+  the run gate. It refuses to judge any scratch run unless its output for
+  `docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z` equals
+  `docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z/matrix.json` cell for cell. The report uses its
+  verdicts only to compare N, N1, R and P.
