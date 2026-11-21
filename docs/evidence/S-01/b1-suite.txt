@@ -1,0 +1,25 @@
+# S-01 part-1b after B1: all four suites, in the sandbox at HEAD 0271d7a with the after-B1 files in the tree
+## timeout 1500 make host-test (includes the docs/evidence/*/tools suites), run twice: the first run's tail cut off the main summary, so it was re-run with full output; timeout 600 make hero-test
+## host-test, second run (full output in build/s01-1b/suite-b1-full.txt):
+Ran 1368 tests in 402.635s
+OK
+host-test: PASS (1368 tests, 0 skipped)
+Ran 42 tests in 3.182s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.627s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+exit=0
+## host-test first run's tools summaries and hero-test (build/s01-1b/suite-b1.txt):
+Ran 42 tests in 3.196s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.626s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+exit=0
+Ran 56 tests in 8.033s
+OK
+hero-test: PASS (56 tests, 0 skipped)
+exit=0

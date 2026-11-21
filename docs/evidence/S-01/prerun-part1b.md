@@ -70,7 +70,12 @@ one-CPU normal run (N1, N1b, N1c), per measure, each at least the frozen value":
 stay as written. `s01-1b.py baseline` computes them and refuses if any of the three runs fails H0. The builder adds
 the one line it prints here, and commits it, before B2:
 
-(the `HEALTH-LIMITS` line goes here after B1)
+HEALTH-LIMITS lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+
+(Added after B1, accepted as computed by R215. It is `s01-1b.py baseline`'s last line, copied from
+`part1b/baseline/summary.txt`: N1 30,515,204 ns, 131,193,874 ns, 1 STALL of 40,515 µs; N1b 38,947,522 ns,
+140,074,139 ns, 1 STALL of 48,947 µs; N1c 1,310,797 ns, 101,321,791 ns, no STALL. Each limit is the larger of the
+frozen value and the worst of the three.)
 
 Every health result is printed against the frozen limits too (`health_frozen=`), and reported that way (R214).
 For reference, part 1's N1 alone gives
@@ -239,9 +244,32 @@ for s in N1 N1b N1c; do bash ~/s01-scratch/bin/s01-rr-1b.sh health $s 2>&1 | tee
 - **Then stop.** The builder reads the folders, adds the `HEALTH-LIMITS` line to section 2, runs the suite and
   commits. Then it gives the chain block.
 
-## The chain block, B2-B4 (for reference only; not to be run before the limits commit)
+## 7. After B1 (R215)
+**B1's records are copied** to `docs/evidence/S-01/part1b/`: N1b's and N1c's `command.txt`, `env.txt`, `summary.txt`,
+`time.txt`, `dumps.txt`, `ktrace.txt` and `rng.txt`; the baseline and the three health summaries; the six console
+files, with `$HOME` written as `~`. The `HEALTH-LIMITS` line is in section 2.
+
+**The "a GIT_* variable is set" line on B1's health steps (the lead's question): the chain refuses to start in that
+case.** Trial `trial-1b-git.txt` (command: `bash docs/evidence/S-01/scratch-copies/s01-1b-gitcheck.sh`) runs the
+committed `s01-rr-1b.sh` unchanged (`c3278523...`) in a fake HOME with no image, with the limits line added but not
+yet committed:
+- chain, GIT_* set (the sandbox's own nine, or `GIT_TRIAL=1` alone): exit 1, no folder made. It prints the GIT_*
+  reason and then "no committed HEALTH-LIMITS line". The second message is misleading (the guard runs inside
+  `committed_limits`, whose failure the chain reports as a missing line), but the chain stops before any step;
+- chain, no GIT_* variable: exit 1, "differs from the commit", no folder made. So the git check works too;
+- health, GIT_* set: the same warning, then exit 0, judged against the frozen limits only. With no committed line,
+  that is also what it does without a GIT_* variable, so B1's health results are what was planned. The chain's own
+  health steps run under the chain, which has already refused any GIT_* variable.
+
+The script is not changed (B0's hashes hold). The block below prints the GIT_* names first, so a set variable shows
+before the chain's two-line refusal. Which variable was set in B1's terminal is not recorded (the guard prints no
+names), UNVERIFIED.
+
+## The chain block, B2-B4 (run after the limits commit)
 ```
 cd ~/dev/crashlab
+git log -1 --format=%h; git status --short | head
+env | grep -o '^GIT_[^=]*'
 . ~/qnx800/qnxsdp-env.sh
 bash ~/s01-scratch/bin/s01-rr-1b.sh chain 2>&1 | tee ~/s01-scratch/console-chain.txt
 ```

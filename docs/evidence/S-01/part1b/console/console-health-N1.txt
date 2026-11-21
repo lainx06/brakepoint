@@ -1,0 +1,18 @@
+s01-rr-1b: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+health run=N1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 30515204 ns (M2) <= 5000000; max 10-tick window 131193874 ns (M2) <= 105000000
+H2[frozen] FAIL STALL lines 1 <= 0; largest gap 40515 us <= 0; M2 tick 116 40.515 ms
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+result M1: accepts=396 first=4 last=399 max_accept_gap_ticks=1 log_writes=4:56 103:33 203:34 303:34 first_14_byte_log_write_tick=none
+result M2: accepts=695 first=4 last=699 max_accept_gap_ticks=2 log_writes=4:56 103:33 204:34 304:34 404:34 498:53 504:31 604:31 first_14_byte_log_write_tick=none
+result M3: accepts=246 first=4 last=249 max_accept_gap_ticks=1 log_writes=4:55 103:33 203:34 first_14_byte_log_write_tick=none
+result M4: accepts=247 first=3 last=249 max_accept_gap_ticks=1 log_writes=3:55 102:33 203:34 first_14_byte_log_write_tick=none
+result M5: accepts=679 first=13 last=699 max_accept_gap_ticks=9 log_writes=5:56 112:33 212:34 312:34 412:34 507:53 520:31 620:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=23e127f2889fbdd7c6c1327ab93a8ee03883dfe10e3eea91201d67f03ea3505f trace_sha256=24b91ed5a70208be1e8fb3eb61f2a1a75c99c92273a5ab118dfad2e445e232ef
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=2 controller=signaled:9 runner_section_sha256=7b6f17a1d6b67a5c76a01fcd7496cf7ba09ddfbeb456987bd9722bf1913dbeea trace_sha256=eb1dab43dcd69d1ef199baea50a743684bceb4ed2ca8fa2982f92c042bf59058
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0d5cdc7c8f42329d06ae49ad563304b14f535356612069c72462d96b8f509ca8 trace_sha256=f49980d3d65e8f0e6e4d74dc97486ba5809816908b96f6d78e71c2abf39e681a
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=b49f12ddbcee4875136eb22db484e5fc38dce0a59f79599c5306105b7379fd54 trace_sha256=bb7c8936349b00f2ba3670e55ea6f2d87fec3bc241b8bdb9c067d0c4e6c2c4b0
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=595 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=024fda7f634c7ae26f0ed7c82d73a96cba4228a5017537f3bee78367cfb633a0
+result TESTS total=5 pass=4 fail=1 inconclusive=0

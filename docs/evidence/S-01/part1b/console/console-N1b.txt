@@ -1,0 +1,8 @@
+s01-rr-1b: free disk under ~/s01-scratch: 923 GiB; memory available: 17 GiB
+s01-rr-1b: N1b: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/N1b/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/N1b/serial.raw.log -monitor unix:~/s01-scratch/runs/N1b/mon.sock\,server\,nowait
+step=N1b kind=normal shift=none rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=120091 max_rss_kb=520232
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15177551 sha256=3f063d863b793868d12c3c4773c031fb8d36e119d19c8c8986b7f52f2ac4590b
+file serial.log bytes=269665 sha256=25e358f4ad06134e0dada0cdfccdad7f93f99305fc696706f00eacfadab76e0c
+file ktrace/M5.kev bytes=4230647 sha256=44f4c8f058093a145df51c425ec696ec3a9f140b25eb5f13ce2b518e3a4b21f8

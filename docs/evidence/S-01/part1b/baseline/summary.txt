@@ -1,0 +1,4 @@
+baseline run=N1 max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
+baseline run=N1b max_lateness_ns=38947522 (M5) max_window_ns=140074139 (M5) stall_lines=1 largest_stall_gap_us=48947
+baseline run=N1c max_lateness_ns=1310797 (M2) max_window_ns=101321791 (M5) stall_lines=0 largest_stall_gap_us=0
+HEALTH-LIMITS lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
