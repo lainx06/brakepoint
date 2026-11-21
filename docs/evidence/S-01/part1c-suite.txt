@@ -1,0 +1,16 @@
+# S-01 part 1c pre-run: all four suites, in the sandbox at HEAD c5b592a with the part-1c files in the tree
+## timeout 1500 make host-test (includes the docs/evidence/*/tools suites); timeout 600 make hero-test; full output in build/s01/1c/suite-{host,hero}.txt
+Ran 56 tests in 8.290s
+OK
+hero-test: PASS (56 tests, 0 skipped)
+hero exit=0
+Ran 1368 tests in 413.246s
+OK
+host-test: PASS (1368 tests, 0 skipped)
+Ran 42 tests in 3.317s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.692s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+host exit=0

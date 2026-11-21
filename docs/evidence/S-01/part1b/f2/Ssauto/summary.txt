@@ -1,0 +1,10 @@
+step=Ssauto kind=record shift=auto rng=random rrsnapshot=init exit=1 stopped_by=guest wall_ms=1023 max_rss_kb=89728
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file serial.raw.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file replay.bin bytes=106 sha256=6d9dc85b097e5fb87e79d0e04cd9f280bb7a131a5ec77048d27f0aaa0a4a3d76
+file overlay.qcow2 bytes=196616 sha256=cdac397c3392055f35b3786955b1a070e615443acde1082951c97e16abafc2f8
+file replay.bin (recording) bytes=106
+qemu stderr (first 20 lines):
+qemu-system-x86_64: The vmdk format used by node '#block360' does not support live migration
+qemu-system-x86_64: Could not create snapshot for icount record

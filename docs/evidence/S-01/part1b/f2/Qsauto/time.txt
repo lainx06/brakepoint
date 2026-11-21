@@ -1,0 +1,24 @@
+Command exited with non-zero status 1
+	Command being timed: "timeout --kill-after=30 7200 /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto,sleep=off,rr=replay,rrfile=~/s01-scratch/runs/Ssauto/replay.bin,rrsnapshot=init -drive file=~/s01-scratch/runs/Qsauto/overlay.qcow2,format=qcow2,if=none,id=img-direct -drive driver=blkreplay,if=none,image=img-direct,id=img-blkreplay -device ide-hd,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qsauto/qemu.pid -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qsauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Qsauto/mon.sock,server,nowait"
+	User time (seconds): 0.01
+	System time (seconds): 0.02
+	Percent of CPU this job got: 91%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.04
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 89396
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 8664
+	Voluntary context switches: 39
+	Involuntary context switches: 2
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

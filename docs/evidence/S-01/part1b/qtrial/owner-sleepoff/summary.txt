@@ -1,0 +1,15 @@
+step=Ssautoq kind=record shift=auto rng=random rrsnapshot=init exit=124 stopped_by=guest wall_ms=110897 max_rss_kb=184356
+end_marker_lines=0 serial_dump_rc=3 image_after=OK
+tests=none
+file serial.raw.log bytes=838 sha256=4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22
+file serial.log bytes=838 sha256=4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22
+file replay.bin bytes=25208070 sha256=8fbf019604d39a8ddc432f2c550fd1b9615b249ae9823edd0bf5380cda54abda
+file overlay.qcow2 bytes=14286989 sha256=c67b29e3b45bc832ccce2447b32519a8f03d65a0a8fc2ffba0888028b5a012c9
+file replay.bin (recording) bytes=25208070
+qemu stderr (first 20 lines):
+qemu-system-x86_64: terminating on signal 15 from pid 63753 (timeout)
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-21 12:39:44 00:00:00.000          0
+2         init                  0 B 2026-11-21 12:39:44 00:00:00.000          0

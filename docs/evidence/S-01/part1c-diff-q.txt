@@ -1,0 +1,159 @@
+# diff -u s01-rr-1b.sh (c3278523...) s01-rr-1b-q.sh (9402ad11...)
+--- docs/evidence/S-01/scratch-copies/s01-rr-1b.sh	2026-11-20 14:45:59.499862394 -0500
++++ docs/evidence/S-01/scratch-copies/s01-rr-1b-q.sh	2026-11-21 12:37:53.511595719 -0500
+@@ -3,6 +3,15 @@
+ # icount shifts, in a scratch folder outside the repository. A copy of part 1's s01-rr.sh (unchanged, still the record
+ # of part 1) with the part-1b changes. It is not the lab's run script and writes nothing into the repository.
+ #
++# QCOW2 COPY (S-01 part 1b finish, the lead's ruling 2 after F2): s01-rr-1b.sh plus a qcow2 copy of the disk for the
++# snapshot steps. Ssauto failed with "The vmdk format used by node ... does not support live migration" / "Could not
++# create snapshot for icount record". New steps, nothing else changes:
++#   qsetup               convert disk-qemu.vmdk to ~/s01-scratch/image-q/disk-qemu.qcow2 and check that its contents
++#                        are the vmdk's (qemu-img compare, virtual sizes, the raw contents' SHA-256); records the hashes
++#   Ssautoq | Qsautoq    Ssauto | Qsauto with the overlay's backing file the qcow2 copy instead of the vmdk
++#   G Ssautoq            G on Ssautoq
++# Every snapshot step also lists the overlay's snapshots (qemu-img snapshot -l) into snapshots.txt.
++#
+ # Usage, from the repository root, in a plain Ubuntu terminal (not the sandbox, not VS Code's terminal):
+ #   bash ~/s01-scratch/bin/s01-rr-1b.sh N1b | N1c        normal, -smp 1: exactly part 1's N1 line (the baseline, B1)
+ #   bash ~/s01-scratch/bin/s01-rr-1b.sh baseline         the selection limits from N1, N1b, N1c (R214 Q1 (b))
+@@ -47,6 +56,8 @@
+   || die "run me from the repository root"
+ MANIFEST=$REF_RUN/deploy-manifest.txt
+ IMG=$SCR/image
++IMGQ=$SCR/image-q                 # qsetup's qcow2 copy of the vmdk image (never part of the original image folder)
++QBASE=$IMGQ/disk-qemu.qcow2
+ step=${1:-}
+ [ -n "$step" ] || die "usage: see the header of this script"
+ [ "$(sha256sum "$TOOL" 2>/dev/null | cut -d' ' -f1)" = "$TOOL_SHA" ] || die "$TOOL is missing or is not the committed copy"
+@@ -319,6 +330,66 @@
+   exit 0
+ fi
+ 
++# ---- qsetup: a qcow2 copy of the vmdk image, its contents checked (ruling 2 after F2) ------------------------------
++imgq_ok() {   # the qcow2 copy against the hash qsetup recorded after every check passed
++  [ -s "$QBASE" ] && [ -s "$QBASE.sha256" ] || return 1
++  [ "$(sha256sum "$QBASE" | cut -d' ' -f1)" = "$(cut -d' ' -f1 "$QBASE.sha256")" ]
++}
++if [ "$step" = qsetup ]; then
++  check_qemu_img
++  [ -d "$IMG" ] || die "run part 1's setup first ($IMG is missing)"
++  image_hashes_ok || die "the image copies in $IMG differ from $MANIFEST"
++  conv=("$QEMU_IMG" convert -f vmdk -O qcow2 "$IMG/disk-qemu.vmdk" "$QBASE")
++  cmpd=("$QEMU_IMG" compare -f vmdk -F qcow2 "$IMG/disk-qemu.vmdk" "$QBASE")
++  cmps=("$QEMU_IMG" compare -s -f vmdk -F qcow2 "$IMG/disk-qemu.vmdk" "$QBASE")
++  rawc=("$QEMU_IMG" convert -f qcow2 -O raw "$QBASE" "$IMGQ/content.raw")
++  if [ -n "$DRY" ]; then
++    for a in conv cmpd cmps rawc; do declare -n arr=$a; { printf '%s:' "$a"; printf ' %q' "${arr[@]}"; echo; } | scrub; done
++    exit 0
++  fi
++  [ ! -e "$IMGQ" ] || die "$IMGQ exists already: rename it (mv) to repeat qsetup"
++  mkdir -p "$IMGQ"
++  vsize() { "$QEMU_IMG" info -f "$1" --output=json "$2" </dev/null | "$PY" -I -c 'import json,sys; print(json.load(sys.stdin)["virtual-size"])'; }
++  set +e
++  {
++    ok=yes
++    echo "qemu_img=$QEMU_IMG sha256=$QEMU_IMG_SHA version=$("$QEMU_IMG" --version </dev/null | head -1)"
++    for f in disk-qemu.vmdk disk-qemu; do
++      echo "source $f bytes=$(stat -c %s "$IMG/$f") sha256=$(sha256sum "$IMG/$f" | cut -c1-64)"
++    done
++    # the vmdk must be one FLAT extent "disk-qemu" at offset 0 covering the whole data file, so that the data file's
++    # bytes are the disk's contents
++    ext=$(grep -E '^(RW|RDONLY|NOACCESS) ' "$IMG/disk-qemu.vmdk")
++    echo "vmdk extents: $ext"
++    sectors=$(sed -n 's/^RW \([0-9]*\) FLAT "disk-qemu" 0$/\1/p' <<< "$ext")
++    if [ "$(wc -l <<< "$ext")" = 1 ] && [ -n "$sectors" ] && [ $((sectors * 512)) = "$(stat -c %s "$IMG/disk-qemu")" ]; then
++      echo "extent_check=OK (one FLAT extent, $sectors sectors = the data file's size)"
++    else echo "extent_check=FAIL"; ok=no; fi
++    { printf 'convert:'; printf ' %q' "${conv[@]}"; echo; }
++    timeout 600 "${conv[@]}" </dev/null 2>&1; rc=$?; echo "convert_rc=$rc"; [ "$rc" = 0 ] || ok=no
++    { printf 'compare:'; printf ' %q' "${cmpd[@]}"; echo; }
++    out=$(timeout 600 "${cmpd[@]}" </dev/null 2>&1); rc=$?; echo "$out"; echo "compare_rc=$rc"
++    [ "$rc" = 0 ] && [ "$out" = "Images are identical." ] || ok=no
++    { printf 'compare_strict (reported, not judged: allocation may differ after a convert):'; printf ' %q' "${cmps[@]}"; echo; }
++    timeout 600 "${cmps[@]}" </dev/null 2>&1; echo "compare_strict_rc=$?"
++    va=$(vsize vmdk "$IMG/disk-qemu.vmdk"); vb=$(vsize qcow2 "$QBASE")
++    echo "virtual_size vmdk=$va qcow2=$vb"
++    [ -n "$va" ] && [ "$va" = "$vb" ] && [ "$va" = "$(stat -c %s "$IMG/disk-qemu")" ] || ok=no
++    { printf 'raw_contents:'; printf ' %q' "${rawc[@]}"; echo; }
++    timeout 600 "${rawc[@]}" </dev/null 2>&1; rc=$?; echo "raw_convert_rc=$rc"; [ "$rc" = 0 ] || ok=no
++    ra=$(sha256sum "$IMG/disk-qemu" | cut -c1-64); rb=$(sha256sum "$IMGQ/content.raw" 2>/dev/null | cut -c1-64)
++    echo "contents_sha256 vmdk_data_file=$ra qcow2_as_raw=$rb bytes=$(stat -c %s "$IMGQ/content.raw" 2>/dev/null)"
++    [ -n "$rb" ] && [ "$ra" = "$rb" ] || ok=no
++    echo "file disk-qemu.qcow2 bytes=$(stat -c %s "$QBASE" 2>/dev/null) sha256=$(sha256sum "$QBASE" 2>/dev/null | cut -c1-64)"
++    if [ "$ok" = yes ]; then echo "qsetup=OK"; else echo "qsetup=FAIL"; fi
++  } 2>&1 | scrub > "$IMGQ/setup.txt"
++  set -e
++  cat "$IMGQ/setup.txt"
++  grep -qx 'qsetup=OK' "$IMGQ/setup.txt" || die "qsetup failed: no hash recorded, so no Ssautoq step will run"
++  sha256sum "$QBASE" | cut -d' ' -f1 > "$QBASE.sha256"
++  exit 0
++fi
++
+ # ---- the QEMU steps ------------------------------------------------------------------------------------------------
+ rec=''; shift_v=''; snap=''
+ case "$step" in
+@@ -327,18 +398,22 @@
+   Ps0|Ps1|Ps2|Psauto|Ps[012]b|Ps[012]c) kind=replay; tmo=7200; rec=$SCR/runs/R${step#P} ;;
+   Ss0|Ss1|Ss2|Ssauto) kind=record; tmo=3600; snap=init ;;
+   Qs0|Qs1|Qs2|Qsauto) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/S${step#Q} ;;
++  Ssautoq) kind=record; tmo=3600; snap=init ;;                              # on the qcow2 copy (qsetup)
++  Qsautoq) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/Ssautoq ;;
+   G) kind=gdb; tmo=10800; snap=init; rn=${2:?G needs a recording (an Ss step)}; rec=$SCR/runs/$rn
+-     [[ "$rn" =~ ^Ss(0|1|2|auto)$ ]] || die "G replays a snapshot recording (Ss0, Ss1, Ss2 or Ssauto)"
++     [[ "$rn" =~ ^Ss(0|1|2|auto|autoq)$ ]] || die "G replays a snapshot recording (Ss0, Ss1, Ss2, Ssauto or Ssautoq)"
+      step=G-$rn ;;
+   *) die "unknown step $step" ;;
+ esac
+ if [ "$kind" != normal ]; then
+-  shift_v=$(sed -E 's/^(G-)?[RPSQ]s(0|1|2|auto)[bc]?$/\2/' <<< "$step")
++  shift_v=$(sed -E 's/^(G-)?[RPSQ]s(0|1|2|auto)[bcq]?$/\2/' <<< "$step")
+ fi
++base=vmdk; [[ "$step" != *autoq ]] || base=qcow2   # Ssautoq, Qsautoq, G-Ssautoq: the overlay sits on qsetup's copy
+ check_qemu
+ [ -z "$snap" ] || check_qemu_img
+ [ -d "$IMG" ] || die "run part 1's setup first ($IMG is missing)"
+ image_hashes_ok || die "the image copies in $IMG differ from $MANIFEST"
++[ "$base" != qcow2 ] || imgq_ok || [ -n "$DRY" ] || die "$QBASE is missing or differs from its recorded hash (run qsetup first)"
+ D=$SCR/runs/$step
+ [ ! -e "$D" ] || die "$D exists already: rename it (mv) to repeat this step"
+ [ -n "$DRY" ] || resources_ok
+@@ -387,7 +462,8 @@
+ fi
+ img_create=(); img_copy=''
+ if [ -n "$snap" ] && [ "$kind" = record ]; then
+-  img_create=("$QEMU_IMG" create -f qcow2 -F vmdk -b "$IMG/disk-qemu.vmdk" "$D/overlay.qcow2")
++  if [ "$base" = qcow2 ]; then img_create=("$QEMU_IMG" create -f qcow2 -F qcow2 -b "$QBASE" "$D/overlay.qcow2")
++  else img_create=("$QEMU_IMG" create -f qcow2 -F vmdk -b "$IMG/disk-qemu.vmdk" "$D/overlay.qcow2"); fi
+ elif [ -n "$snap" ]; then
+   img_copy="cp --sparse=always $rec/overlay.qcow2 $D/overlay.qcow2 (then its SHA-256 must equal $rec/overlay.sha256)"
+ fi
+@@ -418,6 +494,7 @@
+   echo "qemu_version=$("$QEMU" --version </dev/null | head -1)"
+   echo "qemu_sha256=$lock_sha"; echo "accel=tcg"; echo "host_os=$(uname -srm)"
+   [ -z "$snap" ] || echo "qemu_img=$QEMU_IMG sha256=$QEMU_IMG_SHA version=$("$QEMU_IMG" --version </dev/null | head -1) (not in locks/host-tools.lock: a reported deviation, R214 Q4)"
++  [ "$base" != qcow2 ] || echo "disk_base=$QBASE sha256=$(cut -d' ' -f1 "$QBASE.sha256") (qsetup's qcow2 copy of disk-qemu.vmdk; contents checked in image-q/setup.txt)"
+   grep -h '^sdp_version' "$REF_RUN/env.txt"; echo "image=the committed run $REF_RUN's (manifest hashes checked)"; } \
+   | scrub > "$D/env.txt"
+ cp "$MANIFEST" "$D/deploy-manifest.txt"
+@@ -491,9 +568,11 @@
+ fi
+ end_ns=$(date +%s%N)
+ wall=$(( (end_ns - start_ns) / 1000000 ))
+-image_hashes_ok && img_after=OK || img_after=CHANGED
++image_hashes_ok && { [ "$base" != qcow2 ] || imgq_ok; } && img_after=OK || img_after=CHANGED
+ marker=$(grep -c "^$END_MARKER" "$D/serial.raw.log" 2>/dev/null || true)
+ [ "$kind" != record ] || [ -z "$snap" ] || [ ! -s "$D/overlay.qcow2" ] || sha256sum "$D/overlay.qcow2" | cut -d' ' -f1 > "$D/overlay.sha256"
++[ -z "$snap" ] || [ ! -s "$D/overlay.qcow2" ] \
++  || timeout 60 "$QEMU_IMG" snapshot -l "$D/overlay.qcow2" </dev/null > "$D/snapshots.txt" 2>&1 || true
+ 
+ dump_rc=skipped
+ if [ -s "$D/serial.raw.log" ]; then
+@@ -514,6 +593,7 @@
+   done
+   [ "$kind" = record ] && echo "file replay.bin (recording) bytes=$(stat -c %s "$D/replay.bin" 2>/dev/null || echo none)"
+   [ -s "$D/qemu.stderr" ] && { echo "qemu stderr (first 20 lines):"; head -20 "$D/qemu.stderr" | scrub; }
++  [ -e "$D/snapshots.txt" ] && { echo "qemu-img snapshot -l overlay.qcow2:"; cat "$D/snapshots.txt"; }
+   [ -n "$gdb_verdict" ] && echo "$gdb_verdict"
+   [ "$kind" = gdb ] && { echo "gdb log (the lines that matter):"; grep -E '^== |^rip|^0x|Breakpoint|Replay|instruction|reverse|No more|Error|error|warning|snapshot' "$D/gdb.log" | scrub | head -60; }
+   true

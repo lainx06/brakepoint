@@ -1,0 +1,9 @@
+step=Ssautoq kind=record shift=auto rng=random rrsnapshot=init exit=1 stopped_by=guest wall_ms=1038 max_rss_kb=28504
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file replay.bin bytes=23 sha256=1e00f12708f1608933f689cd6046945ad07b5a0a1640d390019b47cfe1dacac5
+file overlay.qcow2 bytes=196616 sha256=fb5f60f31528f5066407a2581b662016130b6c60717242181239c19df73f2e51
+file replay.bin (recording) bytes=23
+qemu stderr (first 20 lines):
+qemu-system-x86_64: -monitor unix:~/s01-scratch/runs/Ssautoq/mon.sock,server,nowait: Failed to create Unix socket: Operation not permitted
+qemu-img snapshot -l overlay.qcow2:

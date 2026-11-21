@@ -1,0 +1,27 @@
+# words that differ between the trials' QEMU lines (the run's own command.txt files, $HOME as ~)
+
+$ diff <(words owner-sleepoff/command.txt) <(words T1/command.txt)
+13d12
+< sleep=off
+(rc=1)
+
+$ diff <(words part1/R1/command.txt, folder R1 read as Rsauto) <(words T2/command.txt)
+12a13
+> sleep=off
+(rc=1)
+
+$ cmp owner-sleepoff and T2 serial against Rs1's (sha256)
+4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22  <qtrial>/home/s01-scratch/runs/Ssautoq/serial.raw.log
+4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22  <qtrial>/t2/home/s01-scratch/runs/Rsauto/serial.raw.log
+4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22  ~/s01-scratch/runs/Rs1/serial.raw.log
+9299ffa45d6d6ffa4109bfa00e393d04ba9b21a63e2a6a69e4972db75442ca18  <qtrial>/t1/home/s01-scratch/runs/Ssautoq/serial.raw.log
+
+$ T1: boot lines and TEST lines
+11:Path=0 - Intel 82371SB
+22:=== CRASHLAB BEGIN env
+33793:=== CRASHLAB BEGIN sshd_disable
+33796:=== CRASHLAB BEGIN lab_test
+33800:TEST M1 FAIL matrix_no_fault_as_C1 cruise_never_reached cruise_tick=-1 max
+33802:TEST M2 FAIL matrix_F1_as_C2 cruise_never_reached never_stopped_before_the
+33804:TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=306 stop_tick=
+33806:TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=57 fault_tick=25

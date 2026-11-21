@@ -1,0 +1,35 @@
+=== qsetup (docs/evidence/S-01/scratch-copies/s01-rr-1b-q.sh), HOME=build/s01/qtrial/home
+qemu_img=/usr/bin/qemu-img sha256=634320b91165669917123e8e79cce1c4d00cee0a4aa4d662d7c0a8186479b3fb version=qemu-img version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+source disk-qemu.vmdk bytes=169 sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3
+source disk-qemu bytes=154792448 sha256=cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559
+vmdk extents: RW 302329 FLAT "disk-qemu" 0
+extent_check=OK (one FLAT extent, 302329 sectors = the data file's size)
+convert: /usr/bin/qemu-img convert -f vmdk -O qcow2 ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/image-q/disk-qemu.qcow2
+convert_rc=0
+compare: /usr/bin/qemu-img compare -f vmdk -F qcow2 ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/image-q/disk-qemu.qcow2
+Images are identical.
+compare_rc=0
+compare_strict (reported, not judged: allocation may differ after a convert): /usr/bin/qemu-img compare -s -f vmdk -F qcow2 ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/image-q/disk-qemu.qcow2
+Strict mode: Offset 4096 block status mismatch!
+compare_strict_rc=1
+virtual_size vmdk=154792448 qcow2=154792448
+raw_contents: /usr/bin/qemu-img convert -f qcow2 -O raw ~/s01-scratch/image-q/disk-qemu.qcow2 ~/s01-scratch/image-q/content.raw
+raw_convert_rc=0
+contents_sha256 vmdk_data_file=cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559 qcow2_as_raw=cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559 bytes=154792448
+file disk-qemu.qcow2 bytes=68550656 sha256=6338a67047443edf80c331d21b9677206fad964b36afa43790b977368fac1bca
+qsetup=OK
+qsetup_script_rc=0
+=== Ssautoq (build/s01/qtrial/s01-rr-1b-q-trial120.sh, tmo=120), HOME=build/s01/qtrial/home
+s01-rr-1b: free disk under ~/s01-scratch: 923 GiB; memory available: 17 GiB
+s01-rr-1b: Ssautoq: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Ssautoq/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Ssautoq/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ssautoq/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ssautoq/serial.raw.log -monitor unix:~/s01-scratch/runs/Ssautoq/mon.sock\,server\,nowait
+~~/dev/crashlab/build/s01/qtrial/s01-rr-1b-q-trial120.sh: line 585: ~/s01-scratch/runs/Ssautoq/serial.raw.log: No such file or directory
+step=Ssautoq kind=record shift=auto rng=random rrsnapshot=init exit=1 stopped_by=guest wall_ms=1038 max_rss_kb=28504
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file replay.bin bytes=23 sha256=1e00f12708f1608933f689cd6046945ad07b5a0a1640d390019b47cfe1dacac5
+file overlay.qcow2 bytes=196616 sha256=fb5f60f31528f5066407a2581b662016130b6c60717242181239c19df73f2e51
+file replay.bin (recording) bytes=23
+qemu stderr (first 20 lines):
+qemu-system-x86_64: -monitor unix:~/s01-scratch/runs/Ssautoq/mon.sock,server,nowait: Failed to create Unix socket: Operation not permitted
+qemu-img snapshot -l overlay.qcow2:
+Ssautoq_script_rc=0

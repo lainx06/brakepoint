@@ -1,0 +1,11 @@
+health run=Ssauto
+H0[frozen] FAIL no serial.log, or it is empty
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] FAIL no serial.log, or it is empty
+H1[select] INCONCLUSIVE the serial log could not be read
+H2[select] INCONCLUSIVE the serial log could not be read
+H3[select] INCONCLUSIVE the serial log could not be read
+health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1

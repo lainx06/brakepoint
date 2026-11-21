@@ -1,0 +1,19 @@
+qemu_img=/usr/bin/qemu-img sha256=634320b91165669917123e8e79cce1c4d00cee0a4aa4d662d7c0a8186479b3fb version=qemu-img version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+source disk-qemu.vmdk bytes=169 sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3
+source disk-qemu bytes=154792448 sha256=cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559
+vmdk extents: RW 302329 FLAT "disk-qemu" 0
+extent_check=OK (one FLAT extent, 302329 sectors = the data file's size)
+convert: /usr/bin/qemu-img convert -f vmdk -O qcow2 ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/image-q/disk-qemu.qcow2
+convert_rc=0
+compare: /usr/bin/qemu-img compare -f vmdk -F qcow2 ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/image-q/disk-qemu.qcow2
+Images are identical.
+compare_rc=0
+compare_strict (reported, not judged: allocation may differ after a convert): /usr/bin/qemu-img compare -s -f vmdk -F qcow2 ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/image-q/disk-qemu.qcow2
+Strict mode: Offset 4096 block status mismatch!
+compare_strict_rc=1
+virtual_size vmdk=154792448 qcow2=154792448
+raw_contents: /usr/bin/qemu-img convert -f qcow2 -O raw ~/s01-scratch/image-q/disk-qemu.qcow2 ~/s01-scratch/image-q/content.raw
+raw_convert_rc=0
+contents_sha256 vmdk_data_file=cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559 qcow2_as_raw=cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559 bytes=154792448
+file disk-qemu.qcow2 bytes=68550656 sha256=6338a67047443edf80c331d21b9677206fad964b36afa43790b977368fac1bca
+qsetup=OK

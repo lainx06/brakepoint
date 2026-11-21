@@ -1,0 +1,209 @@
+# diff -u s01-rr-1b-q.sh (9402ad11...) s01-rr-1c.sh (d338fc19...)
+--- docs/evidence/S-01/scratch-copies/s01-rr-1b-q.sh	2026-11-21 12:37:53.511595719 -0500
++++ docs/evidence/S-01/scratch-copies/s01-rr-1c.sh	2026-11-21 13:11:23.295001295 -0500
+@@ -12,6 +12,16 @@
+ #   G Ssautoq            G on Ssautoq
+ # Every snapshot step also lists the overlay's snapshots (qemu-img snapshot -l) into snapshots.txt.
+ #
++# PART 1c COPY (R216): s01-rr-1b-q.sh with no sleep option on any QEMU line (sleep=off stopped the image finding its
++# disk) and new step names, "n" for "no sleep option":
++#   qsetup                      as in s01-rr-1b-q.sh
++#   Snautoq | Qnautoq | G Snautoq   F3: the snapshot record on the qcow2 copy, its replay, the reverse step
++#   Rn0 Rn1 Rn2 (Rn<S>b, Rn<S>c) | Pn...   F4: records at a fixed shift | their replays
++#   completed STEP              PASS-style check: end marker, TEST M1-M5 once each, one "TESTS total=5" line
++#   sweep                       F4 in one step: Rn0-Rn2, a replay and compare only for a completed record, health,
++#                               the candidate (s01-1b.py select), then B3 for it (R214, R216)
++# Every s-named step (Rs*, Ps*, Ss*, Qs*) and chain are refused here: they are the sleep=off runs' names.
++#
+ # Usage, from the repository root, in a plain Ubuntu terminal (not the sandbox, not VS Code's terminal):
+ #   bash ~/s01-scratch/bin/s01-rr-1b.sh N1b | N1c        normal, -smp 1: exactly part 1's N1 line (the baseline, B1)
+ #   bash ~/s01-scratch/bin/s01-rr-1b.sh baseline         the selection limits from N1, N1b, N1c (R214 Q1 (b))
+@@ -46,7 +56,7 @@
+ [ -z "$DRY" ] || BIN=${S01_BIN:-$BIN}   # a dry run may name another folder holding the two scripts (the sandbox's trial)
+ TOOL=$BIN/s01-1b.py
+ TOOL_SHA=2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef
+-SELF=$BIN/s01-rr-1b.sh
++SELF=$BIN/s01-rr-1c.sh
+ END_MARKER='=== CRASHLAB DONE'
+ die() { echo "s01-rr-1b: $*" >&2; exit 1; }
+ say() { echo "s01-rr-1b: $*"; }
+@@ -237,8 +247,25 @@
+   exit "$rc"
+ fi
+ 
+-# ---- chain: B2, the two-CPU item, B3, B4 (R214 "Running unattended") ------------------------------------------------
+-if [ "$step" = chain ]; then
++# ---- completed STEP: did a record complete (R216: replay a record only if it completed with five TEST lines) ------
++completed5() {   # prints the reason; returns 0 only for an end marker, TEST M1-M5 once each and one TESTS total=5 line
++  local d=$1 tl n u t
++  [ -s "$d/summary.txt" ] && [ -s "$d/serial.raw.log" ] || { echo "not complete: no summary or no serial log"; return 1; }
++  grep -q '^end_marker_lines=1 ' "$d/summary.txt" || { echo "not complete: no end marker"; return 1; }
++  tl=$(tr -d '\r' < "$d/serial.raw.log" | grep -E '^TEST M[1-5] [A-Z]+ ' || true)
++  n=$(grep -c . <<< "$tl" || true); u=$(cut -d' ' -f2 <<< "$tl" | sort -u | grep -c . || true)
++  t=$(tr -d '\r' < "$d/serial.raw.log" | grep -cE '^TESTS total=5 ' || true)
++  [ "$n" = 5 ] && [ "$u" = 5 ] && [ "$t" = 1 ] || { echo "not complete: TEST lines $n (rows $u), TESTS total=5 lines $t"; return 1; }
++  echo "complete: end marker, TEST M1-M5 once each, one TESTS total=5 line"
++}
++if [ "$step" = completed ]; then
++  sn=${2:?completed needs a step}
++  completed5 "$SCR/runs/$sn"; exit $?
++fi
++[ "$step" != chain ] || die "chain belongs to s01-rr-1b.sh (sleep=off, R216): use sweep"
++
++# ---- sweep: F4, the fixed-shift sweep without a sleep option, then B3 (R216) -------------------------------------
++if [ "$step" = sweep ]; then
+   chain_start=$(date +%s)
+   if lim=$(committed_limits) && [ -n "$lim" ]; then
+     say "selection limits (committed in $PRERUN): $lim"
+@@ -246,13 +273,12 @@
+     lim=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+     say "dry run: no committed HEALTH-LIMITS line yet; showing the chain with the frozen limits"
+   else
+-    die "no committed HEALTH-LIMITS line in $PRERUN: the chain starts only after the baseline is committed (R214)"
++    die "no committed HEALTH-LIMITS line in $PRERUN: the sweep starts only after the baseline is committed (R214)"
+   fi
+   if [ -z "$DRY" ]; then
+-    [ -n "${QNX_HOST:-}" ] && [ -x "$QNX_HOST/usr/bin/traceprinter" ] || die "no traceprinter (B4's decode needs it): . ~/qnx800/qnxsdp-env.sh first"
+-    old=$(cd "$SCR/runs" && ls -d [RPSQ]s* compare-[RS]s* health-[RS]s* decode-Ss* G-Ss* select smp2 2>/dev/null | head -5 || true)
+-    [ -z "$old" ] || die "folders of an earlier chain exist ($(echo $old)): rename them (mv) first, so no old summary is read"
+-    out=$SCR/runs/chain
++    old=$(cd "$SCR/runs" && ls -d Rn[012]* Pn[012]* compare-Rn* health-Rn* select-1c sweep 2>/dev/null | head -5 || true)
++    [ -z "$old" ] || die "folders of an earlier sweep exist ($(echo $old)): rename them (mv) first, so no old summary is read"
++    out=$SCR/runs/sweep
+     [ ! -e "$out" ] || die "$out exists already"
+     mkdir -p "$out"
+   fi
+@@ -276,14 +302,14 @@
+       return 0
+     fi
+     set +e
+-    bash "$SELF" "$@" </dev/null 2>&1 | tee "$SCR/runs/chain/console-$name.txt"
++    bash "$SELF" "$@" </dev/null 2>&1 | tee "$SCR/runs/sweep/console-$name.txt"
+     rc=${PIPESTATUS[0]}
+     set -e
+     t1=$(date +%s)
+     if [ ! -s "$f/summary.txt" ]; then
+       mkdir -p "$f"
+       { echo "step=$name refused_or_failed rc=$rc (the step wrote no summary; its console follows)"; \
+-        tail -5 "$SCR/runs/chain/console-$name.txt"; } | scrub > "$f/summary.txt"
++        tail -5 "$SCR/runs/sweep/console-$name.txt"; } | scrub > "$f/summary.txt"
+     fi
+     lines+=("$name rc=$rc step_s=$((t1 - t0)) | $(key_line "$f/summary.txt")")
+   }
+@@ -294,39 +320,42 @@
+     done
+     head -1 "$1" 2>/dev/null | cut -c1-160
+   }
+-  # B2: shifts 0, 1, 2
+-  for s in 0 1 2; do
+-    run_step "Rs$s"; run_step "Ps$s"; run_step compare "Rs$s" "Ps$s"; run_step health "Rs$s"
+-  done
+-  # the candidate, by the committed rule (R213 item 1, R214): its own folder runs/select
++  rec_then_replay() {   # a record; its replay and compare only if it completed (R216); then its health
++    local r=$1 p=$2 why
++    run_step "$r"
++    if [ -n "$DRY" ]; then
++      say "dry run: $p and compare-$r-$p run only if '$(basename "$SELF") completed $r' says complete"
++      run_step "$p"; run_step compare "$r" "$p"
++    elif why=$(completed5 "$SCR/runs/$r"); then
++      run_step "$p"; run_step compare "$r" "$p"
++    else
++      say "$p skipped: $r $why"; lines+=("$p | skipped: $r $why")
++    fi
++    run_step health "$r"
++  }
++  # B2 again (R216): shifts 0, 1, 2, no sleep option
++  for s in 0 1 2; do rec_then_replay "Rn$s" "Pn$s"; done
++  # the candidate, by the committed rule (R213 item 1, R214): its own folder runs/select-1c; a skipped replay has no
++  # compare summary, which select reads as MISSING (not eligible)
+   if [ -n "$DRY" ]; then
+     c=${S01_DRYRUN_CANDIDATE:-none}; say "dry run: candidate taken as $c (S01_DRYRUN_CANDIDATE)"
+   else
+-    mkdir -p "$SCR/runs/select"
+-    "$PY" -I -B "$TOOL" select "$lim" $(for s in 0 1 2; do echo "$s:$SCR/runs/Rs$s:$SCR/runs/compare-Rs$s-Ps$s/summary.txt"; done) \
+-      </dev/null | scrub | tee "$SCR/runs/select/summary.txt"
+-    c=$(sed -n 's/^candidate=\([a-z0-9]*\) .*/\1/p' "$SCR/runs/select/summary.txt")
++    mkdir -p "$SCR/runs/select-1c"
++    "$PY" -I -B "$TOOL" select "$lim" $(for s in 0 1 2; do echo "$s:$SCR/runs/Rn$s:$SCR/runs/compare-Rn$s-Pn$s/summary.txt"; done) \
++      </dev/null | scrub | tee "$SCR/runs/select-1c/summary.txt"
++    c=$(sed -n 's/^candidate=\([a-z0-9]*\) .*/\1/p' "$SCR/runs/select-1c/summary.txt")
+     [ -n "$c" ] || c=none
+-    lines+=("select | $(grep -m1 '^candidate=' "$SCR/runs/select/summary.txt")")
++    lines+=("select-1c | $(grep -m1 '^candidate=' "$SCR/runs/select-1c/summary.txt")")
+   fi
+-  # the two-CPU item (R214): the installed 8.2.2 docs do not document -smp 2 under record/replay
+-  smp2="not attempted: the installed QEMU 8.2.2 docs (system/replay.html, the man page) do not document -smp 2 under record/replay; the man page's -accel thread= entry says multi-threaded TCG is the default only where 'no incompatible TCG features have been enabled (e.g. icount/replay)'"
+-  [ -n "$DRY" ] || { mkdir -p "$SCR/runs/smp2"; echo "smp2=$smp2" > "$SCR/runs/smp2/summary.txt"; }
+-  say "smp2: $smp2"; lines+=("smp2 | not attempted (docs)")
+-  # B3: the candidate twice more, fresh seeds, each replayed and compared (R214 Q2)
++  # (the two-CPU item stays "not attempted"; the builder reports it, R216. B4 is F3, run before the sweep.)
++  # B3: the candidate twice more, fresh seeds, each replayed and compared if it completed (R214 Q2, R216)
+   if [ "$c" != none ]; then
+-    for x in b c; do
+-      run_step "Rs$c$x"; run_step "Ps$c$x"; run_step compare "Rs$c$x" "Ps$c$x"; run_step health "Rs$c$x"
+-    done
++    for x in b c; do rec_then_replay "Rn$c$x" "Pn$c$x"; done
+   else
+     say "B3 skipped: no shift passed (R214)"; lines+=("B3 | skipped: no candidate")
+   fi
+-  # B4: the snapshot recording, its replay, the decode and the reverse step, at the candidate or auto
+-  s4=$c; [ "$s4" != none ] || s4=auto
+-  run_step "Ss$s4"; run_step health "Ss$s4"; run_step "Qs$s4"; run_step compare "Ss$s4" "Qs$s4"
+-  run_step decode "Ss$s4"; run_step G "Ss$s4"
+-  say "==== chain done in $(( $(date +%s) - chain_start )) s; one line per step:"
+-  if [ -n "$DRY" ]; then printf '%s\n' "${lines[@]}"; else printf '%s\n' "${lines[@]}" | scrub | tee "$SCR/runs/chain/summary.txt"; fi
++  say "==== sweep done in $(( $(date +%s) - chain_start )) s; one line per step:"
++  if [ -n "$DRY" ]; then printf '%s\n' "${lines[@]}"; else printf '%s\n' "${lines[@]}" | scrub | tee "$SCR/runs/sweep/summary.txt"; fi
+   exit 0
+ fi
+ 
+@@ -394,21 +423,19 @@
+ rec=''; shift_v=''; snap=''
+ case "$step" in
+   N1b|N1c) kind=normal; tmo=1500 ;;
+-  Rs0|Rs1|Rs2|Rsauto|Rs[012]b|Rs[012]c) kind=record; tmo=3600 ;;
+-  Ps0|Ps1|Ps2|Psauto|Ps[012]b|Ps[012]c) kind=replay; tmo=7200; rec=$SCR/runs/R${step#P} ;;
+-  Ss0|Ss1|Ss2|Ssauto) kind=record; tmo=3600; snap=init ;;
+-  Qs0|Qs1|Qs2|Qsauto) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/S${step#Q} ;;
+-  Ssautoq) kind=record; tmo=3600; snap=init ;;                              # on the qcow2 copy (qsetup)
+-  Qsautoq) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/Ssautoq ;;
+-  G) kind=gdb; tmo=10800; snap=init; rn=${2:?G needs a recording (an Ss step)}; rec=$SCR/runs/$rn
+-     [[ "$rn" =~ ^Ss(0|1|2|auto|autoq)$ ]] || die "G replays a snapshot recording (Ss0, Ss1, Ss2, Ssauto or Ssautoq)"
++  Rn0|Rn1|Rn2|Rn[012]b|Rn[012]c) kind=record; tmo=3600 ;;                  # F4 (R216: the 3600 s cap kept)
++  Pn0|Pn1|Pn2|Pn[012]b|Pn[012]c) kind=replay; tmo=7200; rec=$SCR/runs/R${step#P} ;;
++  Snautoq) kind=record; tmo=3600; snap=init ;;                              # F3, on the qcow2 copy (qsetup)
++  Qnautoq) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/Snautoq ;;
++  G) kind=gdb; tmo=10800; snap=init; rn=${2:?G needs a recording (Snautoq)}; rec=$SCR/runs/$rn
++     [[ "$rn" =~ ^Snautoq$ ]] || die "G replays the snapshot recording Snautoq"
+      step=G-$rn ;;
+   *) die "unknown step $step" ;;
+ esac
+ if [ "$kind" != normal ]; then
+-  shift_v=$(sed -E 's/^(G-)?[RPSQ]s(0|1|2|auto)[bcq]?$/\2/' <<< "$step")
++  shift_v=$(sed -E 's/^(G-)?[RPSQ]n(0|1|2|auto)[bcq]?$/\2/' <<< "$step")
+ fi
+-base=vmdk; [[ "$step" != *autoq ]] || base=qcow2   # Ssautoq, Qsautoq, G-Ssautoq: the overlay sits on qsetup's copy
++base=vmdk; [[ "$step" != *autoq ]] || base=qcow2   # Snautoq, Qnautoq, G-Snautoq: the overlay sits on qsetup's copy
+ check_qemu
+ [ -z "$snap" ] || check_qemu_img
+ [ -d "$IMG" ] || die "run part 1's setup first ($IMG is missing)"
+@@ -446,8 +473,8 @@
+ [ -z "$snap" ] || rr_opts=",rrsnapshot=$snap"
+ case "$kind" in
+   normal) core=(-smp 1 -m 1G -accel tcg -cpu max -drive "file=$IMG/disk-qemu.vmdk,format=vmdk,if=ide,id=drv0,snapshot=on") ;;
+-  record) icount="shift=$shift_v,sleep=off,rr=record,rrfile=$D/replay.bin$rr_opts" ;;
+-  replay|gdb) icount="shift=$shift_v,sleep=off,rr=replay,rrfile=$rec/replay.bin$rr_opts" ;;
++  record) icount="shift=$shift_v,rr=record,rrfile=$D/replay.bin$rr_opts" ;;              # no sleep option (R216)
++  replay|gdb) icount="shift=$shift_v,rr=replay,rrfile=$rec/replay.bin$rr_opts" ;;
+ esac
+ if [ "$kind" != normal ]; then
+   if [ -n "$snap" ]; then core=(-smp 1 -m 1G -accel tcg -cpu max -icount "$icount" "${disk_snap[@]}")
+@@ -490,7 +517,7 @@
+ echo "$rng" > "$D/rng.txt"
+ [ -z "$shift_v" ] || echo "$shift_v" > "$D/shift.txt"
+ { printf 'qemu:'; printf ' %q' "${qcmd[@]}"; echo; } | scrub > "$D/command.txt"
+-{ echo "step=$step kind=$kind shift=${shift_v:-none} sleep=${shift_v:+off} rng=$rng rrsnapshot=${snap:-none} timeout_s=$tmo"
++{ echo "step=$step kind=$kind shift=${shift_v:-none} sleep_option=none rng=$rng rrsnapshot=${snap:-none} timeout_s=$tmo"
+   echo "qemu_version=$("$QEMU" --version </dev/null | head -1)"
+   echo "qemu_sha256=$lock_sha"; echo "accel=tcg"; echo "host_os=$(uname -srm)"
+   [ -z "$snap" ] || echo "qemu_img=$QEMU_IMG sha256=$QEMU_IMG_SHA version=$("$QEMU_IMG" --version </dev/null | head -1) (not in locks/host-tools.lock: a reported deviation, R214 Q4)"
