@@ -1,0 +1,4 @@
+select shift=0 health_select=PASS compare=IDENTICAL -> eligible
+select shift=1 health_select=PASS compare=IDENTICAL -> eligible
+select shift=2 health_select=PASS compare=IDENTICAL -> eligible
+candidate=2 limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1

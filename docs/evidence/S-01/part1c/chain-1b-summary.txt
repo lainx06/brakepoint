@@ -1,0 +1,22 @@
+# S-01 part-1b chain (s01-rr-1b.sh chain), summary written by the builder from the step summaries.
+# The chain was stopped by the owner in Ps1 and never wrote runs/chain/summary.txt. Rs2p and the B4 steps
+# ran later as separate owner lines (part1b-finish.md F1+F2). Every icount line here carried sleep=off:
+# every step is confounded (R216) and none is evidence about fixed shift or the snapshot.
+Rs0 | step=Rs0 kind=record shift=0 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=3427180 max_rss_kb=99136 | end_marker_lines=0 serial_dump_rc=skipped image_after=OK | tests=none
+Ps0 | step=Ps0 kind=replay shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=3432393 max_rss_kb=99360 | end_marker_lines=0 serial_dump_rc=skipped image_after=OK | tests=none
+compare-Rs0-Ps0 | compare=INCONCLUSIVE Rs0 Ps0
+health-Rs0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1 | health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rs1 | step=Rs1 kind=record shift=1 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=3375779 max_rss_kb=184812 | end_marker_lines=0 serial_dump_rc=3 image_after=OK | tests=none
+Ps1 | no summary.txt: interrupted by the owner (Ctrl-C), folder left as is
+Rs2, Ps2, compare-Rs2-Ps2, health-Rs2 | not run (ruling 2 / stopped chain)
+select | not run (stopped chain)
+B3 (two more recordings at the candidate) | not run (stopped chain)
+smp2 | not written (stopped chain); the committed text is in prerun-part1b.md section 1
+--- later, as separate owner lines (part1b-finish.md, rulings 2 and 3)
+Rs2p | step=Rs2p kind=record shift=2 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=843596 max_rss_kb=99340 | end_marker_lines=0 serial_dump_rc=skipped image_after=OK | tests=none
+Ssauto | step=Ssauto kind=record shift=auto rng=random rrsnapshot=init exit=1 stopped_by=guest wall_ms=1023 max_rss_kb=89728 | end_marker_lines=0 serial_dump_rc=skipped image_after=OK | tests=none
+health-Ssauto | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1 | health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Qsauto | step=Qsauto kind=replay shift=auto rng=random rrsnapshot=init exit=1 stopped_by=guest wall_ms=1009 max_rss_kb=89396 | end_marker_lines=0 serial_dump_rc=skipped image_after=OK | tests=none
+compare-Ssauto-Qsauto | compare=INCONCLUSIVE Ssauto Qsauto
+G-Ssauto | no summary.txt (G: 'run decode Ssauto first')
+decode-Ssauto | refused: 'Ssauto has no ktrace/M5.kev' (console-decode-Ssauto.txt), no folder

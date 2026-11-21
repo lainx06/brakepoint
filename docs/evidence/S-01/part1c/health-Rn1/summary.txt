@@ -1,0 +1,22 @@
+health run=Rn1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] PASS max lateness 1230758 ns (M3) <= 5000000; max 10-tick window 101386106 ns (M1) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] PASS max lateness 1230758 ns (M3) <= 38947522; max 10-tick window 101386106 ns (M1) <= 140074139
+H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+H3[select] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=399 first=1 last=399 max_accept_gap_ticks=1 log_writes=1:53 2:56 100:33 200:34 301:34 first_14_byte_log_write_tick=none
+result M2: accepts=699 first=1 last=699 max_accept_gap_ticks=1 log_writes=1:53 2:56 100:33 200:34 301:34 400:34 496:53 500:31 600:31 first_14_byte_log_write_tick=none
+result M3: accepts=249 first=1 last=249 max_accept_gap_ticks=1 log_writes=1:53 2:55 100:33 200:34 first_14_byte_log_write_tick=none
+result M4: accepts=249 first=1 last=249 max_accept_gap_ticks=1 log_writes=1:53 2:55 100:33 200:34 first_14_byte_log_write_tick=none
+result M5: accepts=675 first=9 last=699 max_accept_gap_ticks=9 log_writes=1:53 10:56 116:33 216:34 316:34 416:34 512:53 524:31 624:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=bbcccb0910f5d75b3a31cd46c7a21a2faff0048f7a4d8bb03d14600a0bb00e32 trace_sha256=41b9236b1b54dcb0451dba08cda17e06110ea622cce7f8f4622a0b6bf8f514e9
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=f15c3bfe1c9801cf5609fb702d682954d375dcaf16f8868770b6c973ae262c11 trace_sha256=94833ad011d859172e7d3183e6d5aa451aa569be52d2df433b346e1e46c2fa7b
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=c4954706a0b939a0bdcebfa5d0f9faa43473aadf7ee46d5dacbb69f070fbbce1 trace_sha256=fd4d8ea71fd9ec882f511c90645b0f844b488ce49f81398a77dc61f206b94267
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9adda1030c2535f0783f94e96900155138da08b5dbb0c19439570919243bce5a trace_sha256=a4662bbf9bf5af7e01d8d3249f20110af003c3b9d6cdabe8ffc9c7ff48b7f92d
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=600 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ba9c8a0d752f97b870f433511788280c0ce57b492c802fd7a0414048159e74e8 trace_sha256=6b9f70a1973917ce7093e6dc8235c7af4f5be7eecb8455158f897add4cf17a3c
+result TESTS total=5 pass=4 fail=1 inconclusive=0

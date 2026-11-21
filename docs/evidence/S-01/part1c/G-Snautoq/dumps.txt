@@ -1,0 +1,25 @@
+raw_serial_log_sha256=edf730bc8376cd925b8f8c5e6c85d9234bde753ace421e2bbad2541e81c14b61
+manifest_binaries=4
+dump lab_test: yes
+dump logblock: yes
+dump runner: yes
+dump simd: yes
+dump lab_test: no (duplicate dump)
+dump logblock: no (duplicate dump)
+dump runner: no (duplicate dump)
+dump simd: no (duplicate dump)
+dump lab_test: no (duplicate dump)
+dump logblock: no (duplicate dump)
+dump runner: no (duplicate dump)
+dump simd: no (duplicate dump)
+problem: lab_test: duplicate dump
+problem: logblock: duplicate dump
+problem: runner: duplicate dump
+problem: simd: duplicate dump
+problem: lab_test: duplicate dump
+problem: logblock: duplicate dump
+problem: runner: duplicate dump
+problem: simd: duplicate dump
+problem: ktrace: 3 KTRACE-ROWS lines in the lab_test section (exactly 1 needed)
+problem: ktrace M5: 0 KTRACE lines in the lab_test section (exactly 1 needed)
+overall=PROBLEM

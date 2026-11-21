@@ -1,0 +1,16 @@
+s01-rr-1b: free disk under ~/s01-scratch: 922 GiB; memory available: 17 GiB
+s01-rr-1b: Snautoq: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,rr=record\,rrfile=~/s01-scratch/runs/Snautoq/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Snautoq/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Snautoq/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Snautoq/serial.raw.log -monitor unix:~/s01-scratch/runs/Snautoq/mon.sock\,server\,nowait
+step=Snautoq kind=record shift=auto rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=138751 max_rss_kb=537656
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=2 fail=3 inconclusive=0
+file serial.raw.log bytes=8922556 sha256=cf50a1f442fab578144b4af4098bd04c92725fe53e8d6282c849111a2224a70a
+file serial.log bytes=221673 sha256=d240a8a9f44a2e143b2ad65f81f9f3dcbeb402ab1361e1c62b9dc26b144cc3da
+file ktrace/M5.kev bytes=2244406 sha256=decf8657438b9091145d4b816a453a14d7f4b49f9e863b105dbd11afec7e96fb
+file replay.bin bytes=141775381 sha256=242328dfce1c5d9363555d661f832ffd01cc6e66c3cd2cff95c4c5236469875a
+file overlay.qcow2 bytes=22872064 sha256=f672ee51027223ddc14c2be6ce34242cc85cb51d570b903336f0120be7f9ccf9
+file replay.bin (recording) bytes=141775381
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-21 13:23:19 00:00:00.000          0
+2         init                  0 B 2026-11-21 13:23:19 00:00:00.000          0

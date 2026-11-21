@@ -1,0 +1,39 @@
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: G-Snautoq: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,rr=replay\,rrfile=~/s01-scratch/runs/Snautoq/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/G-Snautoq/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/G-Snautoq/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/G-Snautoq/serial.raw.log -monitor none -gdb stdio -S
+step=G-Snautoq kind=gdb shift=auto rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=487699 max_rss_kb=518716
+end_marker_lines=0 serial_dump_rc=3 image_after=OK
+tests=none
+file serial.raw.log bytes=5072353 sha256=edf730bc8376cd925b8f8c5e6c85d9234bde753ace421e2bbad2541e81c14b61
+file serial.log bytes=10883 sha256=2ffd4c6d456744816d5a35e406030c1ccc91aa22b2956759e541e94dd3ee7088
+file overlay.qcow2 bytes=22872064 sha256=48a9faa9bcaedf76e9cda38f6a5d5c59a0efb429704a339785089bcf4264fcf0
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-21 13:23:19 00:00:00.000          0
+2         init                  0 B 2026-11-21 13:23:19 00:00:00.000          0
+reverse_step=PASS hit1 rip=0x5972ec0880 icount=2903569841; hit2 icount=2904819329; after reverse-continue rip=0x5972ec0880 icount=2903569841; on_tick=0x5972ec0880
+gdb log (the lines that matter):
+warning: No executable has been specified and target does not support
+0x000000000000fff0 in ?? ()
+== connected
+Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 0
+Breakpoint 1 at 0x5972ec0880
+Breakpoint 1, 0x0000005972ec0880 in ?? ()
+== hit 1
+rip            0x5972ec0880        0x5972ec0880
+0x5972ec0880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5972ec0888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 2903569841
+Breakpoint 1, 0x0000005972ec0880 in ?? ()
+== hit 2
+rip            0x5972ec0880        0x5972ec0880
+0x5972ec0880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5972ec0888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 2904819329
+Breakpoint 1, 0x0000005972ec0880 in ?? ()
+== after reverse-continue
+rip            0x5972ec0880        0x5972ec0880
+0x5972ec0880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x5972ec0888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 2903569841
+Remote communication error.  Target disconnected: error while writing: Broken pipe.

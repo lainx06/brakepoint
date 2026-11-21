@@ -1,0 +1,21 @@
+Rn0 rc=0 step_s=132 | step=Rn0 kind=record shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=130522 max_rss_kb=526376
+Pn0 rc=0 step_s=726 | step=Pn0 kind=replay shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=724320 max_rss_kb=526256
+compare-Rn0-Pn0 rc=0 step_s=0 | compare=IDENTICAL Rn0 Pn0
+health-Rn0 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn1 rc=0 step_s=137 | step=Rn1 kind=record shift=1 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=135511 max_rss_kb=528764
+Pn1 rc=0 step_s=672 | step=Pn1 kind=replay shift=1 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=670521 max_rss_kb=528572
+compare-Rn1-Pn1 rc=0 step_s=0 | compare=IDENTICAL Rn1 Pn1
+health-Rn1 rc=0 step_s=0 | health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn2 rc=0 step_s=135 | step=Rn2 kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=132881 max_rss_kb=531224
+Pn2 rc=0 step_s=656 | step=Pn2 kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=654307 max_rss_kb=531104
+compare-Rn2-Pn2 rc=0 step_s=0 | compare=IDENTICAL Rn2 Pn2
+health-Rn2 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+select-1c | candidate=2 limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn2b rc=0 step_s=137 | step=Rn2b kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=135754 max_rss_kb=531400
+Pn2b rc=0 step_s=648 | step=Pn2b kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=646452 max_rss_kb=531080
+compare-Rn2b-Pn2b rc=0 step_s=0 | compare=IDENTICAL Rn2b Pn2b
+health-Rn2b rc=0 step_s=0 | health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn2c rc=0 step_s=135 | step=Rn2c kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=133096 max_rss_kb=533188
+Pn2c rc=0 step_s=651 | step=Pn2c kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=649440 max_rss_kb=533024
+compare-Rn2c-Pn2c rc=0 step_s=0 | compare=IDENTICAL Rn2c Pn2c
+health-Rn2c rc=0 step_s=0 | health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1

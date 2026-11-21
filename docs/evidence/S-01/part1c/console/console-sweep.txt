@@ -1,0 +1,272 @@
+s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+s01-rr-1b: ---- chain step Rn0
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Rn0: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,rr=record\,rrfile=~/s01-scratch/runs/Rn0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn0/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn0/mon.sock\,server\,nowait
+step=Rn0 kind=record shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=130522 max_rss_kb=526376
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15222545 sha256=0f9daa5deb32988bab033d85e16de5f56c407a95d0c15115365774adc3c2e4c5
+file serial.log bytes=269812 sha256=7328a35afd39a8c8e00ed422405d992ec6ecb760beccc9ad580b3bc454302f47
+file ktrace/M5.kev bytes=4244998 sha256=ef69c9fd290a4edb556ce4f6323e21d71b3abb40a084439c81d95c64bf135405
+file replay.bin bytes=294316831 sha256=51e484f3f5bcbbd669ba404331424f52df9b78994e204048a6c7b1016aad8c5c
+file replay.bin (recording) bytes=294316831
+s01-rr-1b: ---- chain step Pn0
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Pn0: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,rr=replay\,rrfile=~/s01-scratch/runs/Rn0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Pn0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Pn0/serial.raw.log -monitor unix:~/s01-scratch/runs/Pn0/mon.sock\,server\,nowait
+step=Pn0 kind=replay shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=724320 max_rss_kb=526256
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15222545 sha256=0f9daa5deb32988bab033d85e16de5f56c407a95d0c15115365774adc3c2e4c5
+file serial.log bytes=269812 sha256=7328a35afd39a8c8e00ed422405d992ec6ecb760beccc9ad580b3bc454302f47
+file ktrace/M5.kev bytes=4244998 sha256=ef69c9fd290a4edb556ce4f6323e21d71b3abb40a084439c81d95c64bf135405
+s01-rr-1b: ---- chain step compare-Rn0-Pn0
+serial.raw.log: IDENTICAL (Rn0 15222545 bytes 0f9daa5deb32988bab033d85e16de5f56c407a95d0c15115365774adc3c2e4c5; Pn0 15222545 bytes 0f9daa5deb32988bab033d85e16de5f56c407a95d0c15115365774adc3c2e4c5)
+serial.log: IDENTICAL (Rn0 269812 bytes 7328a35afd39a8c8e00ed422405d992ec6ecb760beccc9ad580b3bc454302f47; Pn0 269812 bytes 7328a35afd39a8c8e00ed422405d992ec6ecb760beccc9ad580b3bc454302f47)
+ktrace/M5.kev: IDENTICAL (Rn0 4244998 bytes ef69c9fd290a4edb556ce4f6323e21d71b3abb40a084439c81d95c64bf135405; Pn0 4244998 bytes ef69c9fd290a4edb556ce4f6323e21d71b3abb40a084439c81d95c64bf135405)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL Rn0 Pn0
+s01-rr-1b: ---- chain step health-Rn0
+health run=Rn0
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 10443225 ns (M3) <= 5000000; max 10-tick window 111063703 ns (M3) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] PASS max lateness 10443225 ns (M3) <= 38947522; max 10-tick window 111063703 ns (M3) <= 140074139
+H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+H3[select] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=399 first=1 last=399 max_accept_gap_ticks=1 log_writes=1:53 2:56 100:33 200:34 301:34 first_14_byte_log_write_tick=none
+result M2: accepts=699 first=1 last=699 max_accept_gap_ticks=1 log_writes=1:53 2:56 100:33 200:34 301:34 400:34 496:53 500:31 601:31 first_14_byte_log_write_tick=none
+result M3: accepts=248 first=1 last=249 max_accept_gap_ticks=2 log_writes=1:53 2:55 100:33 201:34 first_14_byte_log_write_tick=none
+result M4: accepts=249 first=1 last=249 max_accept_gap_ticks=1 log_writes=1:53 2:55 100:33 200:34 first_14_byte_log_write_tick=none
+result M5: accepts=675 first=9 last=699 max_accept_gap_ticks=9 log_writes=1:53 10:56 116:33 216:34 316:34 416:34 512:53 524:31 624:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=bbcccb0910f5d75b3a31cd46c7a21a2faff0048f7a4d8bb03d14600a0bb00e32 trace_sha256=86f40573dc89763d2c938f7fc1fcb2588335c83729c791c5ed9ad7d92cb9e232
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=f15c3bfe1c9801cf5609fb702d682954d375dcaf16f8868770b6c973ae262c11 trace_sha256=c56c69415955f80445251352aa308fa5f4322b0b654647bf086524efc1066cfc
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=2 controller=signaled:9 runner_section_sha256=db53f3a3e9d4fec3e8730724ea36cbc672fdd5a7f5d843f004677831aeb936a1 trace_sha256=0529d6500fcc5c4c3b4abbcead6c3e54e615a54982260ecbf807a55326293192
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9adda1030c2535f0783f94e96900155138da08b5dbb0c19439570919243bce5a trace_sha256=d3e488af82b0328d329a078812602565dcf8cc6dad55ca1a456534b69bc1903e
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=600 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ba9c8a0d752f97b870f433511788280c0ce57b492c802fd7a0414048159e74e8 trace_sha256=fbe1186e8e988277458ee5bfac5c5b593df9e3f5074949c9eaba987f131fead7
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+s01-rr-1b: ---- chain step Rn1
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Rn1: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,rr=record\,rrfile=~/s01-scratch/runs/Rn1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn1/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn1/mon.sock\,server\,nowait
+step=Rn1 kind=record shift=1 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=135511 max_rss_kb=528764
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15301864 sha256=edd04e2bba4018e5f5ff3dd558360fdbda041d3da776ed5b36dd1f203a681626
+file serial.log bytes=269831 sha256=037fdd2714af76cce166d6a68bce1bc83d568367ef058be16e5d9c3ce7f26806
+file ktrace/M5.kev bytes=4270374 sha256=4f35a1ce64dc56b34a153c548d70d7b63dd2b776ebfa2104b6d7a5232ea3f172
+file replay.bin bytes=258431300 sha256=6ee174bfb6c53bd6e356fdd6565a07de7db4f322836fc4e3d3d87a627a2b54fb
+file replay.bin (recording) bytes=258431300
+s01-rr-1b: ---- chain step Pn1
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Pn1: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,rr=replay\,rrfile=~/s01-scratch/runs/Rn1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Pn1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Pn1/serial.raw.log -monitor unix:~/s01-scratch/runs/Pn1/mon.sock\,server\,nowait
+step=Pn1 kind=replay shift=1 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=670521 max_rss_kb=528572
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15301864 sha256=edd04e2bba4018e5f5ff3dd558360fdbda041d3da776ed5b36dd1f203a681626
+file serial.log bytes=269831 sha256=037fdd2714af76cce166d6a68bce1bc83d568367ef058be16e5d9c3ce7f26806
+file ktrace/M5.kev bytes=4270374 sha256=4f35a1ce64dc56b34a153c548d70d7b63dd2b776ebfa2104b6d7a5232ea3f172
+s01-rr-1b: ---- chain step compare-Rn1-Pn1
+serial.raw.log: IDENTICAL (Rn1 15301864 bytes edd04e2bba4018e5f5ff3dd558360fdbda041d3da776ed5b36dd1f203a681626; Pn1 15301864 bytes edd04e2bba4018e5f5ff3dd558360fdbda041d3da776ed5b36dd1f203a681626)
+serial.log: IDENTICAL (Rn1 269831 bytes 037fdd2714af76cce166d6a68bce1bc83d568367ef058be16e5d9c3ce7f26806; Pn1 269831 bytes 037fdd2714af76cce166d6a68bce1bc83d568367ef058be16e5d9c3ce7f26806)
+ktrace/M5.kev: IDENTICAL (Rn1 4270374 bytes 4f35a1ce64dc56b34a153c548d70d7b63dd2b776ebfa2104b6d7a5232ea3f172; Pn1 4270374 bytes 4f35a1ce64dc56b34a153c548d70d7b63dd2b776ebfa2104b6d7a5232ea3f172)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL Rn1 Pn1
+s01-rr-1b: ---- chain step health-Rn1
+health run=Rn1
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] PASS max lateness 1230758 ns (M3) <= 5000000; max 10-tick window 101386106 ns (M1) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] PASS max lateness 1230758 ns (M3) <= 38947522; max 10-tick window 101386106 ns (M1) <= 140074139
+H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+H3[select] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=399 first=1 last=399 max_accept_gap_ticks=1 log_writes=1:53 2:56 100:33 200:34 301:34 first_14_byte_log_write_tick=none
+result M2: accepts=699 first=1 last=699 max_accept_gap_ticks=1 log_writes=1:53 2:56 100:33 200:34 301:34 400:34 496:53 500:31 600:31 first_14_byte_log_write_tick=none
+result M3: accepts=249 first=1 last=249 max_accept_gap_ticks=1 log_writes=1:53 2:55 100:33 200:34 first_14_byte_log_write_tick=none
+result M4: accepts=249 first=1 last=249 max_accept_gap_ticks=1 log_writes=1:53 2:55 100:33 200:34 first_14_byte_log_write_tick=none
+result M5: accepts=675 first=9 last=699 max_accept_gap_ticks=9 log_writes=1:53 10:56 116:33 216:34 316:34 416:34 512:53 524:31 624:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=bbcccb0910f5d75b3a31cd46c7a21a2faff0048f7a4d8bb03d14600a0bb00e32 trace_sha256=41b9236b1b54dcb0451dba08cda17e06110ea622cce7f8f4622a0b6bf8f514e9
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=f15c3bfe1c9801cf5609fb702d682954d375dcaf16f8868770b6c973ae262c11 trace_sha256=94833ad011d859172e7d3183e6d5aa451aa569be52d2df433b346e1e46c2fa7b
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=c4954706a0b939a0bdcebfa5d0f9faa43473aadf7ee46d5dacbb69f070fbbce1 trace_sha256=fd4d8ea71fd9ec882f511c90645b0f844b488ce49f81398a77dc61f206b94267
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9adda1030c2535f0783f94e96900155138da08b5dbb0c19439570919243bce5a trace_sha256=a4662bbf9bf5af7e01d8d3249f20110af003c3b9d6cdabe8ffc9c7ff48b7f92d
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=600 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ba9c8a0d752f97b870f433511788280c0ce57b492c802fd7a0414048159e74e8 trace_sha256=6b9f70a1973917ce7093e6dc8235c7af4f5be7eecb8455158f897add4cf17a3c
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+s01-rr-1b: ---- chain step Rn2
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Rn2: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn2/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn2/mon.sock\,server\,nowait
+step=Rn2 kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=132881 max_rss_kb=531224
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15398817 sha256=43d4f8b92a4acba75a9bb34eddc1960ac529def2e94d8ca0c66ce90af2a7f6b7
+file serial.log bytes=269784 sha256=9af7da2a24404d95981dd394cc9984751413ee739fadaaef3064d1fd3cc2b55a
+file ktrace/M5.kev bytes=4301414 sha256=5cd5c3ec890bd1f64cac62f546dc1f1e9a55adf69c95b1f456ca3e8648c0fe50
+file replay.bin bytes=241937701 sha256=9179276285d311efc127a1b2ee07f5a9304481b27563c9612bf8ad7a12c5b048
+file replay.bin (recording) bytes=241937701
+s01-rr-1b: ---- chain step Pn2
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Pn2: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Rn2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Pn2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Pn2/serial.raw.log -monitor unix:~/s01-scratch/runs/Pn2/mon.sock\,server\,nowait
+step=Pn2 kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=654307 max_rss_kb=531104
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15398817 sha256=43d4f8b92a4acba75a9bb34eddc1960ac529def2e94d8ca0c66ce90af2a7f6b7
+file serial.log bytes=269784 sha256=9af7da2a24404d95981dd394cc9984751413ee739fadaaef3064d1fd3cc2b55a
+file ktrace/M5.kev bytes=4301414 sha256=5cd5c3ec890bd1f64cac62f546dc1f1e9a55adf69c95b1f456ca3e8648c0fe50
+s01-rr-1b: ---- chain step compare-Rn2-Pn2
+serial.raw.log: IDENTICAL (Rn2 15398817 bytes 43d4f8b92a4acba75a9bb34eddc1960ac529def2e94d8ca0c66ce90af2a7f6b7; Pn2 15398817 bytes 43d4f8b92a4acba75a9bb34eddc1960ac529def2e94d8ca0c66ce90af2a7f6b7)
+serial.log: IDENTICAL (Rn2 269784 bytes 9af7da2a24404d95981dd394cc9984751413ee739fadaaef3064d1fd3cc2b55a; Pn2 269784 bytes 9af7da2a24404d95981dd394cc9984751413ee739fadaaef3064d1fd3cc2b55a)
+ktrace/M5.kev: IDENTICAL (Rn2 4301414 bytes 5cd5c3ec890bd1f64cac62f546dc1f1e9a55adf69c95b1f456ca3e8648c0fe50; Pn2 4301414 bytes 5cd5c3ec890bd1f64cac62f546dc1f1e9a55adf69c95b1f456ca3e8648c0fe50)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL Rn2 Pn2
+s01-rr-1b: ---- chain step health-Rn2
+health run=Rn2
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 14615144 ns (M3) <= 5000000; max 10-tick window 115157192 ns (M3) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] PASS max lateness 14615144 ns (M3) <= 38947522; max 10-tick window 115157192 ns (M3) <= 140074139
+H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+H3[select] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=398 first=2 last=399 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 first_14_byte_log_write_tick=none
+result M2: accepts=698 first=2 last=699 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 401:34 496:53 501:31 602:31 first_14_byte_log_write_tick=none
+result M3: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 202:34 first_14_byte_log_write_tick=none
+result M4: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 202:34 first_14_byte_log_write_tick=none
+result M5: accepts=681 first=11 last=699 max_accept_gap_ticks=9 log_writes=3:56 110:33 210:34 310:34 410:34 505:53 518:31 618:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=cf5bf60ea650de3c6936d43fa25a0ed21379cf09539cf5b33a9b261f9c0624c6
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=fca4778aa32a233a0bb44397b47f1606e9e8c2cb00ee1fcb08c631ebeceb1627
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=acbb7148916b6fbc95a8146484790adec66067cd6c4b65821017e5390c380a53 trace_sha256=3cbb9136b5db254c5f0cecc4e98c7d9eb4b368a144e2a7df0105944906bcba05
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=b49f12ddbcee4875136eb22db484e5fc38dce0a59f79599c5306105b7379fd54 trace_sha256=c26fc192de89a3cfcd28b48954f12842bac914063c22326f7efd402b47fb4fef
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ffcc5702b9851e0a0f0bfad229f047506d84fdacf7e18e13a30086271c7091c6 trace_sha256=487057fa3db48ad73aa54383f4196afbf60cfba354731e88412c139df4121756
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+select shift=0 health_select=PASS compare=IDENTICAL -> eligible
+select shift=1 health_select=PASS compare=IDENTICAL -> eligible
+select shift=2 health_select=PASS compare=IDENTICAL -> eligible
+candidate=2 limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+s01-rr-1b: ---- chain step Rn2b
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Rn2b: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn2b/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn2b/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn2b/mon.sock\,server\,nowait
+step=Rn2b kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=135754 max_rss_kb=531400
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15406115 sha256=72ade76bd085bd919f969745a4b3e3ee9dd933c4adda6d2b79675617ce4422de
+file serial.log bytes=269782 sha256=8de820a2a655c3641380c4e057c3af32a57dc62908881ff64bc3299ba4dfdc9f
+file ktrace/M5.kev bytes=4303750 sha256=9d79cce1b9f6ae82b19ea7b5fdeb230e4077122fda69f70c0fc17505ef02298a
+file replay.bin bytes=242044503 sha256=5f9b9a407363705464af3f1a00310ad51a5dc2e747d0ae57182317ffdc5135f1
+file replay.bin (recording) bytes=242044503
+s01-rr-1b: ---- chain step Pn2b
+s01-rr-1b: free disk under ~/s01-scratch: 920 GiB; memory available: 17 GiB
+s01-rr-1b: Pn2b: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Pn2b/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Pn2b/serial.raw.log -monitor unix:~/s01-scratch/runs/Pn2b/mon.sock\,server\,nowait
+step=Pn2b kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=646452 max_rss_kb=531080
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15406115 sha256=72ade76bd085bd919f969745a4b3e3ee9dd933c4adda6d2b79675617ce4422de
+file serial.log bytes=269782 sha256=8de820a2a655c3641380c4e057c3af32a57dc62908881ff64bc3299ba4dfdc9f
+file ktrace/M5.kev bytes=4303750 sha256=9d79cce1b9f6ae82b19ea7b5fdeb230e4077122fda69f70c0fc17505ef02298a
+s01-rr-1b: ---- chain step compare-Rn2b-Pn2b
+serial.raw.log: IDENTICAL (Rn2b 15406115 bytes 72ade76bd085bd919f969745a4b3e3ee9dd933c4adda6d2b79675617ce4422de; Pn2b 15406115 bytes 72ade76bd085bd919f969745a4b3e3ee9dd933c4adda6d2b79675617ce4422de)
+serial.log: IDENTICAL (Rn2b 269782 bytes 8de820a2a655c3641380c4e057c3af32a57dc62908881ff64bc3299ba4dfdc9f; Pn2b 269782 bytes 8de820a2a655c3641380c4e057c3af32a57dc62908881ff64bc3299ba4dfdc9f)
+ktrace/M5.kev: IDENTICAL (Rn2b 4303750 bytes 9d79cce1b9f6ae82b19ea7b5fdeb230e4077122fda69f70c0fc17505ef02298a; Pn2b 4303750 bytes 9d79cce1b9f6ae82b19ea7b5fdeb230e4077122fda69f70c0fc17505ef02298a)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL Rn2b Pn2b
+s01-rr-1b: ---- chain step health-Rn2b
+health run=Rn2b
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] PASS max lateness 803028 ns (M4) <= 5000000; max 10-tick window 100764185 ns (M4) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] PASS max lateness 803028 ns (M4) <= 38947522; max 10-tick window 100764185 ns (M4) <= 140074139
+H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+H3[select] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=398 first=2 last=399 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 first_14_byte_log_write_tick=none
+result M2: accepts=698 first=2 last=699 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 401:34 496:53 501:31 602:31 first_14_byte_log_write_tick=none
+result M3: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 201:34 first_14_byte_log_write_tick=none
+result M4: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 201:34 first_14_byte_log_write_tick=none
+result M5: accepts=681 first=11 last=699 max_accept_gap_ticks=9 log_writes=3:56 110:33 210:34 310:34 410:34 505:53 518:31 618:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=1015b41ab767a913a5d0e4cc7cb7101bca69e0c8efbb4e177502690e894cfaa5
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=8b3db869ecf2676717a3ee36e98428dd97c5d37fad07bbdeba204e532717587d
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=f26f7ad9a8ee197fb4d6901f6d7f6e5a75a4cfd90ada4fba644d0bd7cebf2f78 trace_sha256=be89cfd9205bcca9c77487754255c38077c001cd973473855db60bce2ad2d234
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=b49f12ddbcee4875136eb22db484e5fc38dce0a59f79599c5306105b7379fd54 trace_sha256=8c39ebc09fceeee38a3f561ce64acc7360424d2209695d201afbbf85790ed002
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ffcc5702b9851e0a0f0bfad229f047506d84fdacf7e18e13a30086271c7091c6 trace_sha256=9b7afeedac5806518b4206c78bdb6fa4d74a6d7aaa7208cab306d26f67a92391
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+s01-rr-1b: ---- chain step Rn2c
+s01-rr-1b: free disk under ~/s01-scratch: 920 GiB; memory available: 17 GiB
+s01-rr-1b: Rn2c: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2c/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn2c/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn2c/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn2c/mon.sock\,server\,nowait
+step=Rn2c kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=133096 max_rss_kb=533188
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15409615 sha256=6148de245431a9ff3ac1e5a532f161190c1df825a7f23bdb30ca2fba337402a8
+file serial.log bytes=269782 sha256=903deb07cc20a52b0ca502e4f7238506755c7e965a648169df2fe1e5a65ffbcd
+file ktrace/M5.kev bytes=4304870 sha256=2ba97a708034ec69de8f72acbb75eeb202285ec4a30a268a4750c37fbdd6f9ba
+file replay.bin bytes=242098461 sha256=ae22932826fb3be9e6e8b2dad5af58b527d2957774454ec769f616c8d47a70ed
+file replay.bin (recording) bytes=242098461
+s01-rr-1b: ---- chain step Pn2c
+s01-rr-1b: free disk under ~/s01-scratch: 920 GiB; memory available: 17 GiB
+s01-rr-1b: Pn2c: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Rn2c/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Pn2c/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Pn2c/serial.raw.log -monitor unix:~/s01-scratch/runs/Pn2c/mon.sock\,server\,nowait
+step=Pn2c kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=649440 max_rss_kb=533024
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15409615 sha256=6148de245431a9ff3ac1e5a532f161190c1df825a7f23bdb30ca2fba337402a8
+file serial.log bytes=269782 sha256=903deb07cc20a52b0ca502e4f7238506755c7e965a648169df2fe1e5a65ffbcd
+file ktrace/M5.kev bytes=4304870 sha256=2ba97a708034ec69de8f72acbb75eeb202285ec4a30a268a4750c37fbdd6f9ba
+s01-rr-1b: ---- chain step compare-Rn2c-Pn2c
+serial.raw.log: IDENTICAL (Rn2c 15409615 bytes 6148de245431a9ff3ac1e5a532f161190c1df825a7f23bdb30ca2fba337402a8; Pn2c 15409615 bytes 6148de245431a9ff3ac1e5a532f161190c1df825a7f23bdb30ca2fba337402a8)
+serial.log: IDENTICAL (Rn2c 269782 bytes 903deb07cc20a52b0ca502e4f7238506755c7e965a648169df2fe1e5a65ffbcd; Pn2c 269782 bytes 903deb07cc20a52b0ca502e4f7238506755c7e965a648169df2fe1e5a65ffbcd)
+ktrace/M5.kev: IDENTICAL (Rn2c 4304870 bytes 2ba97a708034ec69de8f72acbb75eeb202285ec4a30a268a4750c37fbdd6f9ba; Pn2c 4304870 bytes 2ba97a708034ec69de8f72acbb75eeb202285ec4a30a268a4750c37fbdd6f9ba)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL Rn2c Pn2c
+s01-rr-1b: ---- chain step health-Rn2c
+health run=Rn2c
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] PASS max lateness 1495936 ns (M1) <= 5000000; max 10-tick window 101503786 ns (M1) <= 105000000
+H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+H3[frozen] PASS M3 F2 writer close +1, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] PASS max lateness 1495936 ns (M1) <= 38947522; max 10-tick window 101503786 ns (M1) <= 140074139
+H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+H3[select] PASS M3 F2 writer close +1, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=398 first=2 last=399 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 first_14_byte_log_write_tick=none
+result M2: accepts=698 first=2 last=699 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 401:34 496:53 501:31 602:31 first_14_byte_log_write_tick=none
+result M3: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 202:34 first_14_byte_log_write_tick=none
+result M4: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 201:34 first_14_byte_log_write_tick=none
+result M5: accepts=681 first=11 last=699 max_accept_gap_ticks=9 log_writes=3:56 110:33 210:34 310:34 410:34 505:53 518:31 618:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=7d04a0a4e8aa8f7a358528bbdaeee1b5643f930f53dc357d0bfd838444556fa2
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=39e23fe858d0ee363820aea2a9d9834ceeb960ab03eb51b346b006230ee258fb
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=251 stop_tick=351 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=f26f7ad9a8ee197fb4d6901f6d7f6e5a75a4cfd90ada4fba644d0bd7cebf2f78 trace_sha256=2f1ef15607af652d8127b2b35808027ba9c1e4d5dd7ff4c773be52d75f1e5999
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=b49f12ddbcee4875136eb22db484e5fc38dce0a59f79599c5306105b7379fd54 trace_sha256=c7817d50070a5fe7de23b2ce8798c81bf2ddbcd8e26a48030a89ac34d0939e19
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ffcc5702b9851e0a0f0bfad229f047506d84fdacf7e18e13a30086271c7091c6 trace_sha256=76abc7775db5b09afc54a42685f7c4247e58ce8c40cb6587cf8e6269dd216549
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+s01-rr-1b: ==== sweep done in 4029 s; one line per step:
+Rn0 rc=0 step_s=132 | step=Rn0 kind=record shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=130522 max_rss_kb=526376
+Pn0 rc=0 step_s=726 | step=Pn0 kind=replay shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=724320 max_rss_kb=526256
+compare-Rn0-Pn0 rc=0 step_s=0 | compare=IDENTICAL Rn0 Pn0
+health-Rn0 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn1 rc=0 step_s=137 | step=Rn1 kind=record shift=1 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=135511 max_rss_kb=528764
+Pn1 rc=0 step_s=672 | step=Pn1 kind=replay shift=1 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=670521 max_rss_kb=528572
+compare-Rn1-Pn1 rc=0 step_s=0 | compare=IDENTICAL Rn1 Pn1
+health-Rn1 rc=0 step_s=0 | health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn2 rc=0 step_s=135 | step=Rn2 kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=132881 max_rss_kb=531224
+Pn2 rc=0 step_s=656 | step=Pn2 kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=654307 max_rss_kb=531104
+compare-Rn2-Pn2 rc=0 step_s=0 | compare=IDENTICAL Rn2 Pn2
+health-Rn2 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+select-1c | candidate=2 limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn2b rc=0 step_s=137 | step=Rn2b kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=135754 max_rss_kb=531400
+Pn2b rc=0 step_s=648 | step=Pn2b kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=646452 max_rss_kb=531080
+compare-Rn2b-Pn2b rc=0 step_s=0 | compare=IDENTICAL Rn2b Pn2b
+health-Rn2b rc=0 step_s=0 | health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Rn2c rc=0 step_s=135 | step=Rn2c kind=record shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=133096 max_rss_kb=533188
+Pn2c rc=0 step_s=651 | step=Pn2c kind=replay shift=2 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=649440 max_rss_kb=533024
+compare-Rn2c-Pn2c rc=0 step_s=0 | compare=IDENTICAL Rn2c Pn2c
+health-Rn2c rc=0 step_s=0 | health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1;health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1

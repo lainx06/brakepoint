@@ -1,0 +1,12 @@
+step=Qnautoq kind=replay shift=auto rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=436080 max_rss_kb=537188
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=2 fail=3 inconclusive=0
+file serial.raw.log bytes=8922556 sha256=cf50a1f442fab578144b4af4098bd04c92725fe53e8d6282c849111a2224a70a
+file serial.log bytes=221673 sha256=d240a8a9f44a2e143b2ad65f81f9f3dcbeb402ab1361e1c62b9dc26b144cc3da
+file ktrace/M5.kev bytes=2244406 sha256=decf8657438b9091145d4b816a453a14d7f4b49f9e863b105dbd11afec7e96fb
+file overlay.qcow2 bytes=22872064 sha256=dd495c5b35f43971cb8f3e15cc80cc35273d16fe814e5d4f29f8843deaecfe12
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-21 13:23:19 00:00:00.000          0
+2         init                  0 B 2026-11-21 13:23:19 00:00:00.000          0
