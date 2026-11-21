@@ -1,0 +1,173 @@
+# S-01 part 1b finish: the builder's read-out of the stopped chain, and the probe copy's checks (sandbox, 2026-11-21T17:00Z, HEAD 64a121d)
+# Every command below ran in the sandbox; $HOME is written as ~.
+
+## 1. Rs1's serial bytes (all 838), with line ends shown
+$ sha256sum ~/s01-scratch/runs/Rs1/serial.raw.log; cat -A ~/s01-scratch/runs/Rs1/serial.raw.log
+4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22  ~/s01-scratch/runs/Rs1/serial.raw.log
+^M$
+non UEFI or UEFI+CSM boot^M$
+ACPI table not found (0x4746434d)^M$
+System behaves poorly without PCID support.^M$
+overriding mask for controller 2, vector_base 0^M$
+---> Loading security policy^M$
+---> Starting slogger2^M$
+---> Starting PCI Services^M$
+^Q---> Starting fsevmgr^M$
+# ---> Starting devb^M$
+Unable to access /dev/hd0^M$
+---> Mounting file systems^M$
+---> Mounting file systems^M$
+mount: Can't mount /boot (type qnx6) ^M$
+mount: Possible reason: Invalid argument ^M$
+mount: Can't mount /system (type qnx6) ^M$
+mount: Possible reason: Invalid argument ^M$
+mount: Can't mount /data (type qnx6) ^M$
+mount: Possible reason: Invalid argument ^M$
+/proc/boot/mount_fs.sh[54]: /system/bin/cleanup_tmp: cannot execute - No such file or directory^M$
+No system file system, giving up.^M$
+Startup complete^M$
+Unable to start "uname" (2)^M$
+xpt_configure:  No eide interfaces found^M$
+(rc=0)
+
+## 2. Rs0 and Ps0: serial sizes, and the qemu stderr of the three finished QEMU steps
+$ stat -c '%n %s' ~/s01-scratch/runs/Rs0/serial.raw.log ~/s01-scratch/runs/Ps0/serial.raw.log ~/s01-scratch/runs/Rs0/replay.bin ~/s01-scratch/runs/Rs1/replay.bin
+~/s01-scratch/runs/Rs0/serial.raw.log 0
+~/s01-scratch/runs/Ps0/serial.raw.log 0
+~/s01-scratch/runs/Rs0/replay.bin 91647
+~/s01-scratch/runs/Rs1/replay.bin 776756566
+(rc=0)
+
+$ for s in Rs0 Ps0 Rs1; do echo "-- $s/qemu.stderr ($(stat -c %s ~/s01-scratch/runs/$s/qemu.stderr) bytes)"; cat ~/s01-scratch/runs/$s/qemu.stderr; done
+-- Rs0/qemu.stderr (71 bytes)
+qemu-system-x86_64: terminating on signal 15 from pid 294550 (timeout)
+-- Ps0/qemu.stderr (0 bytes)
+-- Rs1/qemu.stderr (71 bytes)
+qemu-system-x86_64: terminating on signal 15 from pid 334727 (timeout)
+(rc=0)
+
+## 3. Wall time against the cap: elapsed, CPU time and the timeout from time.txt
+$ grep -H -E 'Command being timed|User time|System time|Elapsed|Exit status' ~/s01-scratch/runs/Rs0/time.txt ~/s01-scratch/runs/Ps0/time.txt ~/s01-scratch/runs/Rs1/time.txt | sed -E 's/(Command being timed: "timeout --kill-after=30 [0-9]+) .*/\1 .../'
+~/s01-scratch/runs/Rs0/time.txt:	Command being timed: "timeout --kill-after=30 3600 ...
+~/s01-scratch/runs/Rs0/time.txt:	User time (seconds): 3426.55
+~/s01-scratch/runs/Rs0/time.txt:	System time (seconds): 0.23
+~/s01-scratch/runs/Rs0/time.txt:	Elapsed (wall clock) time (h:mm:ss or m:ss): 57:06.59
+~/s01-scratch/runs/Rs0/time.txt:	Exit status: 124
+~/s01-scratch/runs/Ps0/time.txt:	Command being timed: "timeout --kill-after=30 7200 ...
+~/s01-scratch/runs/Ps0/time.txt:	User time (seconds): 3429.93
+~/s01-scratch/runs/Ps0/time.txt:	System time (seconds): 0.29
+~/s01-scratch/runs/Ps0/time.txt:	Elapsed (wall clock) time (h:mm:ss or m:ss): 57:11.95
+~/s01-scratch/runs/Ps0/time.txt:	Exit status: 0
+~/s01-scratch/runs/Rs1/time.txt:	Command being timed: "timeout --kill-after=30 3600 ...
+~/s01-scratch/runs/Rs1/time.txt:	User time (seconds): 2621.54
+~/s01-scratch/runs/Rs1/time.txt:	System time (seconds): 737.47
+~/s01-scratch/runs/Rs1/time.txt:	Elapsed (wall clock) time (h:mm:ss or m:ss): 56:15.11
+~/s01-scratch/runs/Rs1/time.txt:	Exit status: 124
+(rc=0)
+
+$ stat -c '%y %n' ~/s01-scratch/runs/Rs1/command.txt ~/s01-scratch/runs/Rs1/serial.raw.log ~/s01-scratch/runs/Rs1/summary.txt
+2026-11-21 00:08:28.429616441 -0500 ~/s01-scratch/runs/Rs1/command.txt
+2026-11-21 00:48:01.287424057 -0500 ~/s01-scratch/runs/Rs1/serial.raw.log
+2026-11-21 01:04:44.817004131 -0500 ~/s01-scratch/runs/Rs1/summary.txt
+(rc=0)
+
+## 4. The image's startup lines around devb (from the image copy the runs used)
+$ sha256sum ~/s01-scratch/image/ifs.bin; strings -n 6 ~/s01-scratch/image/ifs.bin | grep -n -A7 'Starting devb'
+c1343948464ce069cd1e30244509863d66e2c3c894801df146ea3a03ee403e2b  ~/s01-scratch/image/ifs.bin
+54126:echo "---> Starting devb"
+54127- on -T devb_t devb-eide cam user=20:20 blk cache=64M,auto=partition,vnode=2000,ncache=2000,commit=low 
+54128-waitfor /dev/hd0
+54129-echo "---> Mounting file systems"
+54130-mount_fs.sh
+54131-if [ ! -e /system ]; then
+54132-	echo No system file system, giving up.
+54133-	exit 1
+(rc=0)
+
+## 5. waitfor's default wait (installed QNX 8.0 docs)
+$ python3 -I -c "import re,html,sys; t=html.unescape(re.sub(r'<[^>]+>','',open(sys.argv[1]).read())); [print(l.strip()) for l in t.split('\n') if 'default is 5' in l or l.strip().startswith('waitfor pathname')]" ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/w/waitfor.html
+waitfor pathname [wait_time [poll_ms]]
+The maximum number of seconds to wait for the file to appear. It can include one decimal digit to specify tenths of a second. The default is 5.0 seconds.
+(rc=0)
+
+## 6. Part 1's R1 (shift=auto) at the same point of the boot
+$ tr -d '\r' < ~/s01-scratch/runs/R1/serial.raw.log | grep -n -A3 'Starting devb' | head -5
+10:# ---> Starting devb
+11-Path=0 - Intel 82371SB
+12- target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+13----> Mounting file systems
+(rc=0)
+
+## 7. How s01-rr-1b.sh sets stopped_by (committed script, unchanged)
+$ sha256sum docs/evidence/S-01/scratch-copies/s01-rr-1b.sh; grep -n 'stop_how=' docs/evidence/S-01/scratch-copies/s01-rr-1b.sh
+c3278523fd77c58b8934894628ff3cda0cedde61b9e80a88b8ab3447911982c3  docs/evidence/S-01/scratch-copies/s01-rr-1b.sh
+426:stop_how=''
+465:  stop_how=gdb-batch-ended
+467:  if [[ "$qp" =~ ^[0-9]+$ ]] && kill -0 "$qp" 2>/dev/null; then kill "$qp" 2>/dev/null || true; stop_how="$stop_how; qemu killed by pidfile"; fi
+477:    stop_how=guest
+482:' "$D/mon.sock" </dev/null 2>/dev/null && stop_how=monitor-quit || true
+487:      stop_how=killed-by-pidfile
+(rc=0)
+
+## 8. The probe copy: hash and its whole diff against s01-rr-1b.sh
+$ sha256sum docs/evidence/S-01/scratch-copies/s01-rr-1b-probe.sh; diff docs/evidence/S-01/scratch-copies/s01-rr-1b.sh docs/evidence/S-01/scratch-copies/s01-rr-1b-probe.sh
+a4a59236f0afe9c445b6639fc36f900f96555852697e5a867da33b2301c2570a  docs/evidence/S-01/scratch-copies/s01-rr-1b-probe.sh
+4a5,6
+> # PROBE COPY (S-01 part 1b finish, the lead's ruling 2): s01-rr-1b.sh plus one step, Rs2p = one record at shift 2,
+> # capped at 900 s, never replayed. Nothing else differs; s01-rr-1b.sh stays the committed script for every other step.
+326a329
+>   Rs2p) kind=record; tmo=900 ;;   # the probe (ruling 2): 15 minutes, no replay
+336c339
+<   shift_v=$(sed -E 's/^(G-)?[RPSQ]s(0|1|2|auto)[bc]?$/\2/' <<< "$step")
+---
+>   shift_v=$(sed -E 's/^(G-)?[RPSQ]s(0|1|2|auto)[bcp]?$/\2/' <<< "$step")
+(rc=1)
+
+## 9. Dry runs (S01_DRYRUN=1): the probe step, Rs2 in the copy, and Rs2p in the committed script
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b-probe.sh Rs2p
+== dry run Rs2p (kind=record shift=2 rng=random timeout_s=900)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs2p/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs2p/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs2p/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs2p/mon.sock\,server\,nowait
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b-probe.sh Rs2
+== dry run Rs2 (kind=record shift=2 rng=random timeout_s=3600)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs2/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs2/mon.sock\,server\,nowait
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh Rs2p
+s01-rr-1b: unknown step Rs2p
+(rc=1)
+
+## 10. Dry runs of the six B4 steps with the committed script
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh Ssauto
+== dry run Ssauto (kind=record shift=auto rng=random timeout_s=3600)
+qemu-img: /usr/bin/qemu-img create -f qcow2 -F vmdk -b ~/s01-scratch/image/disk-qemu.vmdk ~/s01-scratch/runs/Ssauto/overlay.qcow2
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Ssauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ssauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ssauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Ssauto/mon.sock\,server\,nowait
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh health Ssauto
+s01-rr-1b: dry run: would judge H0-H3 of Ssauto into ~/s01-scratch/runs/health-Ssauto
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh Qsauto
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ssauto has no recording yet; showing the line with shift auto and rng random
+== dry run Qsauto (kind=replay shift=auto rng=random timeout_s=7200)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ssauto/overlay.qcow2 ~/s01-scratch/runs/Qsauto/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ssauto/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Qsauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qsauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qsauto/serial.raw.log -monitor unix:~/s01-scratch/runs/Qsauto/mon.sock\,server\,nowait
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh compare Ssauto Qsauto
+s01-rr-1b: dry run: would compare Ssauto and Qsauto into ~/s01-scratch/runs/compare-Ssauto-Qsauto
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh decode Ssauto
+s01-rr-1b: dry run: would run traceprinter twice on Ssauto/ktrace/M5.kev into ~/s01-scratch/runs/decode-Ssauto
+(rc=0)
+
+$ S01_DRYRUN=1 bash docs/evidence/S-01/scratch-copies/s01-rr-1b.sh G Ssauto
+s01-rr-1b: dry run: ~/s01-scratch/runs/Ssauto has no recording yet; showing the line with shift auto and rng random
+== dry run G-Ssauto (kind=gdb shift=auto rng=random timeout_s=10800)
+overlay: cp --sparse=always ~/s01-scratch/runs/Ssauto/overlay.qcow2 ~/s01-scratch/runs/G-Ssauto/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Ssauto/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=auto\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Ssauto/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/G-Ssauto/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/G-Ssauto/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/G-Ssauto/serial.raw.log -monitor none -gdb stdio -S
+(rc=0)
+

@@ -1,0 +1,8 @@
+step=Rs0 kind=record shift=0 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=3427180 max_rss_kb=99136
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file serial.raw.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file replay.bin bytes=91647 sha256=fce047a647316f590e23a53a5323ba082655ebd66c9bff3936332685c5618ab8
+file replay.bin (recording) bytes=91647
+qemu stderr (first 20 lines):
+qemu-system-x86_64: terminating on signal 15 from pid 294550 (timeout)

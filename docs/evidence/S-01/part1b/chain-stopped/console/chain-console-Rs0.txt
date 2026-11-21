@@ -1,0 +1,10 @@
+s01-rr-1b: free disk under ~/s01-scratch: 923 GiB; memory available: 17 GiB
+s01-rr-1b: Rs0: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs0/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs0/mon.sock\,server\,nowait
+step=Rs0 kind=record shift=0 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=3427180 max_rss_kb=99136
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file serial.raw.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file replay.bin bytes=91647 sha256=fce047a647316f590e23a53a5323ba082655ebd66c9bff3936332685c5618ab8
+file replay.bin (recording) bytes=91647
+qemu stderr (first 20 lines):
+qemu-system-x86_64: terminating on signal 15 from pid 294550 (timeout)

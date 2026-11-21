@@ -1,0 +1,16 @@
+# S-01 part-1b finish: all four suites, in the sandbox at HEAD 64a121d with the finish files in the tree (part1b-finish.md, part1b/finish-readout.txt, part1b/chain-stopped/, scratch-copies/s01-rr-1b-probe.sh)
+## timeout 1500 make host-test (includes the docs/evidence/*/tools suites); timeout 600 make hero-test; full output in build/s01-1b/suite-finish-{host,hero}.txt
+Ran 1368 tests in 420.398s
+OK
+host-test: PASS (1368 tests, 0 skipped)
+Ran 42 tests in 3.342s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+Ran 7 tests in 1.695s
+OK
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+host exit=0
+Ran 56 tests in 8.234s
+OK
+hero-test: PASS (56 tests, 0 skipped)
+hero exit=0

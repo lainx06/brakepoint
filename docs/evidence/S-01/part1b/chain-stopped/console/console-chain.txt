@@ -1,0 +1,54 @@
+s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+s01-rr-1b: ---- chain step Rs0
+s01-rr-1b: free disk under ~/s01-scratch: 923 GiB; memory available: 17 GiB
+s01-rr-1b: Rs0: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs0/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs0/mon.sock\,server\,nowait
+step=Rs0 kind=record shift=0 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=3427180 max_rss_kb=99136
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file serial.raw.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file replay.bin bytes=91647 sha256=fce047a647316f590e23a53a5323ba082655ebd66c9bff3936332685c5618ab8
+file replay.bin (recording) bytes=91647
+qemu stderr (first 20 lines):
+qemu-system-x86_64: terminating on signal 15 from pid 294550 (timeout)
+s01-rr-1b: ---- chain step Ps0
+s01-rr-1b: free disk under ~/s01-scratch: 923 GiB; memory available: 17 GiB
+s01-rr-1b: Ps0: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps0/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps0/mon.sock\,server\,nowait
+step=Ps0 kind=replay shift=0 rng=random rrsnapshot=none exit=0 stopped_by=guest wall_ms=3432393 max_rss_kb=99360
+end_marker_lines=0 serial_dump_rc=skipped image_after=OK
+tests=none
+file serial.raw.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+s01-rr-1b: ---- chain step compare-Rs0-Ps0
+missing or empty: Rs0/serial.raw.log
+missing or empty: Rs0/serial.log
+missing or empty: Rs0/ktrace/M5.kev
+missing or empty: Ps0/serial.raw.log
+missing or empty: Ps0/serial.log
+missing or empty: Ps0/ktrace/M5.kev
+compare=INCONCLUSIVE Rs0 Ps0
+s01-rr-1b: ---- chain step health-Rs0
+health run=Rs0
+H0[frozen] FAIL no serial.log, or it is empty
+H1[frozen] INCONCLUSIVE the serial log could not be read
+H2[frozen] INCONCLUSIVE the serial log could not be read
+H3[frozen] INCONCLUSIVE the serial log could not be read
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] FAIL no serial.log, or it is empty
+H1[select] INCONCLUSIVE the serial log could not be read
+H2[select] INCONCLUSIVE the serial log could not be read
+H3[select] INCONCLUSIVE the serial log could not be read
+health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+s01-rr-1b: ---- chain step Rs1
+s01-rr-1b: free disk under ~/s01-scratch: 922 GiB; memory available: 17 GiB
+s01-rr-1b: Rs1: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=record\,rrfile=~/s01-scratch/runs/Rs1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rs1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rs1/serial.raw.log -monitor unix:~/s01-scratch/runs/Rs1/mon.sock\,server\,nowait
+step=Rs1 kind=record shift=1 rng=random rrsnapshot=none exit=124 stopped_by=guest wall_ms=3375779 max_rss_kb=184812
+end_marker_lines=0 serial_dump_rc=3 image_after=OK
+tests=none
+file serial.raw.log bytes=838 sha256=4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22
+file serial.log bytes=838 sha256=4feb59dd61bef7b3d2957738ff9f827542dd317fceb4c98f08f940224e6a6b22
+file replay.bin bytes=776756566 sha256=08ff4e94bf2a62e5aa4a84832ad3dc75b029c1cbdf05d807c2a3477702230b7f
+file replay.bin (recording) bytes=776756566
+qemu stderr (first 20 lines):
+qemu-system-x86_64: terminating on signal 15 from pid 334727 (timeout)
+s01-rr-1b: ---- chain step Ps1
+s01-rr-1b: free disk under ~/s01-scratch: 921 GiB; memory available: 17 GiB
+s01-rr-1b: Ps1: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,sleep=off\,rr=replay\,rrfile=~/s01-scratch/runs/Rs1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Ps1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Ps1/serial.raw.log -monitor unix:~/s01-scratch/runs/Ps1/mon.sock\,server\,nowait
