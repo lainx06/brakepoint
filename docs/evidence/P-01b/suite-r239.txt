@@ -1,0 +1,25 @@
+# P-01b R239 commit: the full suite, in the sandbox at HEAD 41a5589 with the R239 fix and its tests in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test
+## sha256 e6e83930bbb15bb3caf2f9fde0b85279f02bd93accfacf493b2e65ef840ac6c5  suite-r239-host.txt
+## sha256 16ea16b12624ad081e7c0ef06828512d331dc0d4a3999e865b0a385b7e1a279f  suite-r239-hero.txt
+suite-r239-hero.txt:hero-test: nodejs v18.19.1
+suite-r239-hero.txt:Ran 56 tests in 7.774s
+suite-r239-hero.txt:OK
+suite-r239-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-r239-hero.txt:make hero-test exit=0
+suite-r239-host.txt:Ran 1368 tests in 377.168s
+suite-r239-host.txt:OK
+suite-r239-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-r239-host.txt:Ran 56 tests in 7.557s
+suite-r239-host.txt:OK
+suite-r239-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-r239-host.txt:Ran 35 tests in 11.505s
+suite-r239-host.txt:OK
+suite-r239-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-r239-host.txt:Ran 42 tests in 3.109s
+suite-r239-host.txt:OK
+suite-r239-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-r239-host.txt:Ran 7 tests in 1.596s
+suite-r239-host.txt:OK
+suite-r239-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-r239-host.txt:make host-test exit=0

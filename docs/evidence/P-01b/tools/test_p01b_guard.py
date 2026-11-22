@@ -7,6 +7,7 @@ start tracing runs nothing (fails closed). T11: handoff.sh's --as and two concur
 """
 
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -14,7 +15,7 @@ import time
 import unittest
 
 from loopkit import wait_for
-from p01bkit import Lab, Scratch
+from p01bkit import Lab, Scratch, sha256
 
 
 class T9LockInputsUnchanged(unittest.TestCase):
@@ -37,6 +38,9 @@ class T10GuardEdges(unittest.TestCase):
     def test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced(self):
         lab = Lab("t10-detach")
         qb, env = lab.standin_elf("/bin/sleep")
+        # R239: only the QEMU pinned in locks/host-tools.lock is detached. So this test pins its stand-in in the scratch
+        # repository's lock (changed with the R239 fix, for that reason; T12 covers a QEMU-named program not pinned).
+        lab.file("locks/host-tools.lock", "qemu-system-x86_64 sha256=%s version=stand-in\n" % sha256(qb))
         body = "\n".join([
             "qemu-system-x86_64 20 & q=$!",
             "sleep 20 & s=$!",
@@ -49,6 +53,37 @@ class T10GuardEdges(unittest.TestCase):
         self.assertIn("qemu_TracerPid:0\n", r.stdout, "T10 detach: the QEMU-named program is traced:\n" + r.stdout)
         self.assertRegex(r.stdout, r"other_TracerPid:[1-9][0-9]*\n", "T10 detach: other programs are not traced "
                          "(no guard ran):\n" + r.stdout)
+
+    def test_t12_only_the_pinned_qemu_runs_untraced(self):
+        """R239: a QEMU-named program whose SHA-256 is not the lock's stays traced by the guard (red on 8801c10)."""
+        lab = Lab("t12-pinned")
+        qb, env = lab.standin_elf("/bin/sleep")
+        body = "\n".join([
+            'echo "guard=$PPID"',
+            "qemu-system-x86_64 20 & q=$!",
+            'for i in $(seq 200); do [ "$(readlink /proc/$q/exe)" = "%s" ] && break; sleep 0.05; done' % qb,
+            "echo \"qemu_$(grep TracerPid /proc/$q/status | tr -d ' \\t')\"",
+            'kill "$q"; wait'])
+
+        def traced_by(name, lock=None):
+            if lock is not None:
+                lab.file("locks/host-tools.lock", lock)
+            r = lab.run(lab.block(body, name=name), env=env)
+            g = re.search(r"guard=(\d+)\n", r.stdout)
+            t = re.search(r"qemu_TracerPid:(\d+)\n", r.stdout)
+            self.assertTrue(g and t, "T12 %s: no guard or TracerPid line:\n%s" % (name, r.stdout + r.stderr))
+            return g.group(1), t.group(1), r.stdout
+
+        guard, tracer, out = traced_by("nolock.sh")
+        self.assertEqual(tracer, guard, "T12 no lock: the QEMU-named stand-in ran untraced (TracerPid %s, guard %s):"
+                         "\n%s" % (tracer, guard, out))
+        guard, tracer, out = traced_by("other.sh", "qemu-system-x86_64 sha256=%s version=x\n" % sha256("/bin/true"))
+        self.assertEqual(tracer, guard, "T12 other pin: the stand-in ran untraced (TracerPid %s, guard %s):\n%s"
+                         % (tracer, guard, out))
+        self.assertIn("QEMU-named programs kept traced (not the pinned binary): 1", out, "T12 other pin: not reported")
+        _guard, tracer, out = traced_by("pinned.sh", "# lock\nqemu-system-x86_64 sha256=%s version=x\n" % sha256(qb))
+        self.assertEqual(tracer, "0", "T12 pinned: the pinned stand-in is still traced:\n" + out)
+        self.assertIn("pinned QEMU programs run untraced (locks/host-tools.lock): 1", out, "T12 pinned: not reported")
 
     def test_t10_the_block_timeout_still_ends_the_block(self):
         lab = Lab("t10-timeout")

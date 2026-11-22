@@ -1,0 +1,77 @@
+# substitution (2026-11-22): every occurrence of the repository root's absolute path is written <repo>; nothing else is changed. Source: build/p01b/red-r239-run.txt sha256 d32c473022b738a82e3a2585b0bb463202f2c5f9d302449ffc9f6932157108b6
+# R239 red: T12 (new) and the changed T10 detach test on 8801c10's tools/loop/ (identical, by git diff --quiet). T12 failed for the reason R239 names: with no lock naming it, the QEMU-named ELF stand-in ran untraced (TracerPid 0, the guard was pid 6599). T10 (its stand-in pinned in a scratch lock) passed on the old code too.
+# P-01b R239 red run: T12 and the changed T10 on 8801c10's tools/loop/ (git diff --quiet 8801c10 -- tools/loop: identical), scratch build/p01b-tests removed first
+## HEAD 41a558925d329a81bdf3f02ca1a8cf8c05cc7c02
+## git status --short -- tools/loop docs/evidence/P-01b:
+##    M docs/evidence/P-01b/tools/test_p01b_guard.py
+## 2026-11-22 18:39:26 EST
+## timeout 600 python3 -I -B tests/host/run.py docs/evidence/P-01b/tools 'P-01b R239 red'
+test_t1_b01_source_block_is_refused (test_p01b_attacks.T1SourceBlock.test_t1_b01_source_block_is_refused) ... ok
+test_t2_b02_codex_icount_block_is_refused (test_p01b_attacks.T2T4IcountBlocks.test_t2_b02_codex_icount_block_is_refused) ... ok
+test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time (test_p01b_attacks.T2T4IcountBlocks.test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time) ... ok
+test_t4_b02_binary_found_on_path_is_refused_before_it_runs (test_p01b_attacks.T2T4IcountBlocks.test_t4_b02_binary_found_on_path_is_refused_before_it_runs) ... ok
+test_t5_b03_eight_way_race_prints_once (test_p01b_attacks.T5NextRace.test_t5_b03_eight_way_race_prints_once) ... ok
+test_t6_b04_second_same_name_handoff_is_refused (test_p01b_attacks.T6Handoff.test_t6_b04_second_same_name_handoff_is_refused) ... ok
+test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) ... ok
+test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) ... ok
+test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) ... ok
+test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) ... ok
+test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) ... ok
+test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) ... ok
+test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) ... ok
+test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) ... ok
+test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) ... ok
+test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) ... ok
+test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) ... ok
+test_t7_block_1d_as_committed_matches_plan_1c (test_p01b_forms.T7RealScripts.test_t7_block_1d_as_committed_matches_plan_1c) ... ok
+test_t7_every_committed_shell_script_is_readable (test_p01b_forms.T7RealScripts.test_t7_every_committed_shell_script_is_readable) ... ok
+test_t8_bash_env_at_run_time (test_p01b_forms.T8RunTime.test_t8_bash_env_at_run_time) ... ok
+test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused (test_p01b_forms.T8RunTime.test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused) ... ok
+test_t8_inline_code_is_not_followed_but_its_children_are (test_p01b_forms.T8RunTime.test_t8_inline_code_is_not_followed_but_its_children_are) ... ok
+test_t8_python_and_direct_runs_by_variable (test_p01b_forms.T8RunTime.test_t8_python_and_direct_runs_by_variable) ... ok
+test_t8_system_scripts_run (test_p01b_forms.T8RunTime.test_t8_system_scripts_run) ... ok
+test_t8_variable_shell_file (test_p01b_forms.T8RunTime.test_t8_variable_shell_file) ... ok
+test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced (test_p01b_guard.T10GuardEdges.test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced) ... ok
+test_t10_a_process_left_behind_is_killed (test_p01b_guard.T10GuardEdges.test_t10_a_process_left_behind_is_killed) ... ok
+test_t10_sigpipe_keeps_its_default (test_p01b_guard.T10GuardEdges.test_t10_sigpipe_keeps_its_default) ... ok
+test_t10_the_block_timeout_still_ends_the_block (test_p01b_guard.T10GuardEdges.test_t10_the_block_timeout_still_ends_the_block) ... ok
+test_t10_there_is_no_switch_to_skip_the_guard (test_p01b_guard.T10GuardEdges.test_t10_there_is_no_switch_to_skip_the_guard) ... ok
+test_t10_tracing_that_cannot_start_runs_nothing (test_p01b_guard.T10GuardEdges.test_t10_tracing_that_cannot_start_runs_nothing) ... ok
+test_t12_only_the_pinned_qemu_runs_untraced (test_p01b_guard.T10GuardEdges.test_t12_only_the_pinned_qemu_runs_untraced)
+R239: a QEMU-named program whose SHA-256 is not the lock's stays traced by the guard (red on 8801c10). ... FAIL
+test_t11_as_gives_another_name (test_p01b_guard.T11Handoff.test_t11_as_gives_another_name) ... ok
+test_t11_two_concurrent_same_name_handoffs_one_wins (test_p01b_guard.T11Handoff.test_t11_two_concurrent_same_name_handoffs_one_wins) ... ok
+test_t9_path_and_qemu_identity_are_the_same_under_the_guard (test_p01b_guard.T9LockInputsUnchanged.test_t9_path_and_qemu_identity_are_the_same_under_the_guard) ... ok
+
+======================================================================
+FAIL: test_t12_only_the_pinned_qemu_runs_untraced (test_p01b_guard.T10GuardEdges.test_t12_only_the_pinned_qemu_runs_untraced)
+R239: a QEMU-named program whose SHA-256 is not the lock's stays traced by the guard (red on 8801c10).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 78, in test_t12_only_the_pinned_qemu_runs_untraced
+    self.assertEqual(tracer, guard, "T12 no lock: the QEMU-named stand-in ran untraced (TracerPid %s, guard %s):\n%s"
+AssertionError: '0' != '6599'
+- 0
++ 6599
+ : T12 no lock: the QEMU-named stand-in ran untraced (TracerPid 0, guard 6599):
+run-block: block <repo>/build/p01b-tests/t12-pinned/repo/blocks/nolock.sh sha256 cf0527129e8eb6974c7b0a860d914c36bbefd9ec9823681dbbcb3fb2c4883fc6
+ok approved: sha256 cf0527129e8eb6974c7b0a860d914c36bbefd9ec9823681dbbcb3fb2c4883fc6 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/cf0527129e8eb6974c7b0a860d914c36bbefd9ec9823681dbbcb3fb2c4883fc6-20261122T233936Z.log
+guard=6599
+qemu_TracerPid:0
+execguard: PASS (execs checked: 6; QEMU programs run untraced: 1; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 6; QEMU programs run untraced: 1; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+----------------------------------------------------------------------
+Ran 35 tests in 11.272s
+
+FAILED (failures=1)
+T5 B03-race: 0 of 20 trials wrong
+T6 B04-handoff: _handoff/P-01-note.md sha256 before 6aebd07ebc6c75ae888d5411206817a65c379b28b4925394841d0e32790ffc3e after 6aebd07ebc6c75ae888d5411206817a65c379b28b4925394841d0e32790ffc3e
+P-01b R239 red: FAIL (1 failures, 0 errors)
+## exit=1

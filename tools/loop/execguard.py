@@ -16,7 +16,9 @@ new program is loaded but has not run one instruction. The guard reads its argv 
   B01 (plan 1b): the program is a shell (bash, sh, dash, ksh, mksh, zsh) or Python with a script operand, or a shell
       with BASH_ENV set, and that file's SHA-256 is neither the block's nor a declared `# uses:` file's, unless the
       file and its folder are neither owned nor writable by the user (a system script).
-A program whose exe is named qemu-system-* and passes is detached before it runs, so QEMU itself runs untraced.
+A program whose exe is named qemu-system-* and passes is detached before it runs, so QEMU itself runs untraced, only
+when its SHA-256 (of the image being run, /proc/<pid>/exe) equals the qemu-system-x86_64 line of locks/host-tools.lock
+in this repository (read, never changed; R239). Any other program of that name stays traced, with its execs checked.
 On a refusal every traced process is killed, and a detached QEMU still running gets SIGTERM by PID (SIGKILL after
 10 s). When the command's own process ends, traced processes it left behind are killed and a detached QEMU still
 running is stopped the same way; both counts are in the verdict.
@@ -207,13 +209,46 @@ def system_file(path):
     return True
 
 
+HOST_TOOLS_LOCK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "locks", "host-tools.lock")
+
+
+def pinned_qemu_sha256(lock=HOST_TOOLS_LOCK):
+    """The SHA-256 on the lock's one `qemu-system-x86_64 sha256=<64 hex> version=<...>` line (the form qemu-run.sh
+    reads), or None when the file is missing or has no such line or more than one: then no program is detached."""
+    try:
+        with open(lock, encoding="utf-8") as f:
+            lines = [l.rstrip("\r\n") for l in f if l.startswith("qemu-system-x86_64 ")]
+    except OSError:
+        return None
+    m = re.fullmatch(r"qemu-system-x86_64 sha256=([0-9a-f]{64}) version=(.+)", lines[0]) if len(lines) == 1 else None
+    return m.group(1) if m else None
+
+
 class Guard:
     def __init__(self, policy):
         self.policy = policy
         self.traced, self.started = set(), set()
         self.detached = {}                            # pid -> start time, QEMU programs let run untraced
         self.refusal = None
-        self.execs = self.n_detached = self.left_killed = self.qemu_stopped = 0
+        self.execs = self.n_detached = self.n_kept = self.left_killed = self.qemu_stopped = 0
+        self.pinned = pinned_qemu_sha256()
+
+    def pinned_qemu(self, pid):
+        """R239: True only for a program named qemu-system-* whose own bytes (read through /proc/<pid>/exe, the image
+        being run) have the SHA-256 of locks/host-tools.lock's qemu-system-x86_64 line. Any other program of that name
+        stays traced, with its execs checked."""
+        try:
+            if not os.path.basename(os.readlink("/proc/%d/exe" % pid)).startswith("qemu-system-"):
+                return False
+            digest = sha256("/proc/%d/exe" % pid)
+        except OSError:
+            return False
+        if self.pinned is not None and digest == self.pinned:
+            return True
+        self.n_kept += 1
+        say("pid %d is named qemu-system-* but its sha256 %s is not the pinned QEMU (locks/host-tools.lock): it stays "
+            "traced" % (pid, digest))
+        return False
 
     # -- the exec check ------------------------------------------------------------------------------------------
     def file_ok(self, what, path, cwd):
@@ -292,7 +327,8 @@ class Guard:
         n = 0
         for p, t0 in self.detached.items():
             try:
-                if starttime(p) != t0 or not os.path.basename(os.readlink("/proc/%d/exe" % p)).startswith("qemu-system-"):
+                exe = os.path.basename(os.readlink("/proc/%d/exe" % p))
+                if starttime(p) != t0 or not exe.startswith("qemu-system-"):
                     continue
             except OSError:
                 continue
@@ -366,11 +402,7 @@ class Guard:
                 if why is not None or self.refusal is not None:
                     self.refuse(pid, why or "a refusal is already in force")
                     continue
-                try:
-                    qemu = os.path.basename(os.readlink("/proc/%d/exe" % pid)).startswith("qemu-system-")
-                except OSError:
-                    qemu = False
-                if qemu:
+                if self.pinned_qemu(pid):
                     t0 = starttime(pid)
                     try:
                         ptrace(PTRACE_DETACH, pid, 0, 0)
@@ -488,8 +520,9 @@ def main(argv):
         return verdict("execguard: REFUSED: guard error (the command's own exit was not seen)", REFUSED_RC)
     rc = os.WEXITSTATUS(st) if os.WIFEXITED(st) else 128 + os.WTERMSIG(st)
     left = "killed %d process%s left by the block" % (g.left_killed, "" if g.left_killed == 1 else "es")
-    return verdict("execguard: PASS (execs checked: %d; QEMU programs run untraced: %d; %s; QEMU still running at "
-                   "the end and stopped: %d; command exit %d)" % (g.execs, g.n_detached, left, g.qemu_stopped, rc), rc)
+    return verdict("execguard: PASS (execs checked: %d; pinned QEMU programs run untraced (locks/host-tools.lock): %d; "
+                   "QEMU-named programs kept traced (not the pinned binary): %d; %s; QEMU still running at the end and "
+                   "stopped: %d; command exit %d)" % (g.execs, g.n_detached, g.n_kept, left, g.qemu_stopped, rc), rc)
 
 
 if __name__ == "__main__":
