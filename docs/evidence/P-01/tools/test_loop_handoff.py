@@ -127,9 +127,11 @@ class HandoffSh(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(" file=committed ", self.header_and_body("P-01-plan.md")[0])
         self.s.write(os.path.join(self.s.repo, "docs/evidence/P-01/plan.md"), "the plan, edited\n")
-        r = self.s.run("handoff.sh", "--no-sync", "docs/evidence/P-01/plan.md")
+        # P-01b item 4 (B04, ruling R237 Q2): handoff.sh now refuses an existing destination, so the second hand-off
+        # of the same file passes another name. The file=changed check is kept.
+        r = self.s.run("handoff.sh", "--no-sync", "--as", "plan-2.md", "docs/evidence/P-01/plan.md")
         self.assertEqual(r.returncode, 0, r.stderr)
-        head, body = self.header_and_body("P-01-plan.md")
+        head, body = self.header_and_body("P-01-plan-2.md")
         self.assertIn(" file=changed ", head)
         self.assertEqual(body, "the plan, edited\n")
 
