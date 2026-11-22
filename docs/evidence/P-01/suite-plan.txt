@@ -1,0 +1,17 @@
+# P-01 plan commit: the full suite, in the sandbox at HEAD 0961dcf with plan.md in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/p01/suite-plan-{host,hero}.txt)
+suite-plan-hero.txt:hero-test: nodejs v18.19.1
+suite-plan-hero.txt:Ran 56 tests in 7.816s
+suite-plan-hero.txt:OK
+suite-plan-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-plan-host.txt:Ran 1368 tests in 400.839s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-plan-host.txt:Ran 42 tests in 3.133s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-plan-host.txt:Ran 7 tests in 1.571s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+host exit=0
+hero exit=0
