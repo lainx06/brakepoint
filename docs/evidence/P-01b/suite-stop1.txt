@@ -1,0 +1,25 @@
+# P-01b stop 1 commit: the full suite, in the sandbox at HEAD 8801c10 with stop-1.md in the tree (untracked)
+## timeout 1500 make host-test; timeout 600 make hero-test
+## sha256 0e948302d731723bb46794a977c5e7d30b5355f73c32b4ab95416126f44efc54  suite-stop1-host.txt
+## sha256 266e82a4713b7476439aea08383b694ef6b1a40f15b6ef063b6c507eec4ed72f  suite-stop1-hero.txt
+suite-stop1-hero.txt:hero-test: nodejs v18.19.1
+suite-stop1-hero.txt:Ran 56 tests in 7.667s
+suite-stop1-hero.txt:OK
+suite-stop1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-stop1-hero.txt:make hero-test exit=0
+suite-stop1-host.txt:Ran 1368 tests in 369.675s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-stop1-host.txt:Ran 56 tests in 7.475s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-stop1-host.txt:Ran 34 tests in 11.024s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/P-01b/tools): PASS (34 tests, 0 skipped)
+suite-stop1-host.txt:Ran 42 tests in 3.072s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-stop1-host.txt:Ran 7 tests in 1.572s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-stop1-host.txt:make host-test exit=0
