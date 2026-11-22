@@ -6,6 +6,9 @@
 #   date: <YYYY-MM-DD>
 # The last number printed is kept in ~/.crashlab-loop-state (`next_last=<N>`); it is recorded before the file is
 # printed, so a NEXT.md can never be printed twice. The owner's "go" means: run this and do what it says.
+# Daily round cap (R218): at most NEXT_DAILY_CAP (12) prints per New York calendar day; each print is logged in the
+# state file as `next_print=<New York date> <N> <UTC time>`. Test-only clock: CRASHLAB_LOOP_NOW (epoch seconds), used
+# only with CRASHLAB_LOOP_TEST=1.
 #
 # Usage: tools/loop/next.sh [--mirror DIR] [--state FILE]
 # Exit: 0 printed; 1 refused (missing or malformed header, a number not greater than the last, state not writable).
@@ -41,11 +44,23 @@ if [ -e "$state" ]; then
 fi
 [ "$n" -gt "$last" ] || loop_die "NEXT.md number $n is not greater than the last one printed ($last): refused"
 
+NEXT_DAILY_CAP=12
+now=$(date +%s)
+[ "${CRASHLAB_LOOP_TEST:-}" != 1 ] || now=${CRASHLAB_LOOP_NOW:-$now}
+[[ $now =~ ^[0-9]+$ ]] || loop_die "the clock override is not a whole number of seconds"
+day=$(TZ=America/New_York date -d "@$now" +%F)
+utc=$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)
+prints=$( { grep -c "^next_print=$day " "$state" 2>/dev/null || true; } | head -n 1)
+[ "${prints:-0}" -lt "$NEXT_DAILY_CAP" ] \
+  || loop_die "$prints NEXT instructions were printed on $day (New York): the daily cap is $NEXT_DAILY_CAP (R218): refused"
+
 sha=$(sha256sum "$f" | cut -d' ' -f1)
 tmp=$state.tmp.$$
-{ printf 'next_last=%s\n' "$n"; printf 'next_sha256=%s\n' "$sha"; } > "$tmp" 2>/dev/null \
+{ printf 'next_last=%s\n' "$n"; printf 'next_sha256=%s\n' "$sha"
+  [ ! -e "$state" ] || grep '^next_print=' "$state" | tail -n 200
+  printf 'next_print=%s %s %s\n' "$day" "$n" "$utc"; } > "$tmp" 2>/dev/null \
   && mv -f -- "$tmp" "$state" 2>/dev/null \
   || { rm -f -- "${tmp:?}" 2>/dev/null; loop_die "cannot write $(loop_show "$state"): refused (nothing printed)"; }
-echo "next.sh: NEXT.md number $n (previous $last), sha256 $sha"
+echo "next.sh: NEXT.md number $n (previous $last), sha256 $sha; print $((${prints:-0} + 1)) of $NEXT_DAILY_CAP on $day (New York)"
 echo "----"
 cat -- "$f"

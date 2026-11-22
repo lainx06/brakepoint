@@ -1,0 +1,43 @@
+# P-01 items 4-9 + report: the full suite, sandbox, with this commit's files in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test (full output build/p01/suite-m2-{host,hero}.txt)
+HEAD=3910163
+## git status --porcelain (sandbox), before the suite:
+ M docs/evidence/P-01/mutants.py
+ M docs/evidence/P-01/tools/loopkit.py
+ M tools/loop/next.sh
+?? docs/evidence/P-01/hashes.txt
+?? docs/evidence/P-01/install.md
+?? docs/evidence/P-01/mutants-m23-m24.txt
+?? docs/evidence/P-01/mutants-run1.txt
+?? docs/evidence/P-01/mutants-run2.txt
+?? docs/evidence/P-01/report.md
+?? docs/evidence/P-01/review-dryrun.txt
+?? docs/evidence/P-01/smoke/
+?? docs/evidence/P-01/tools/test_loop_block.py
+?? docs/evidence/P-01/tools/test_loop_guard.py
+?? docs/evidence/P-01/tools/test_loop_review.py
+?? docs/evidence/P-01/workflow-amendment.md
+?? docs/evidence/S-01/part1d/
+?? tools/loop/agents/
+?? tools/loop/blockcheck.py
+?? tools/loop/hooks/
+?? tools/loop/review.sh
+?? tools/loop/run-block.sh
+suite-m2-hero.txt:hero-test: nodejs v18.19.1
+suite-m2-hero.txt:Ran 56 tests in 7.867s
+suite-m2-hero.txt:OK
+suite-m2-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-m2-host.txt:Ran 1368 tests in 400.762s
+suite-m2-host.txt:OK
+suite-m2-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-m2-host.txt:Ran 56 tests in 6.741s
+suite-m2-host.txt:OK
+suite-m2-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-m2-host.txt:Ran 42 tests in 3.146s
+suite-m2-host.txt:OK
+suite-m2-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-m2-host.txt:Ran 7 tests in 1.596s
+suite-m2-host.txt:OK
+suite-m2-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+host exit=0
+hero exit=0

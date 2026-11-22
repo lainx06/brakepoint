@@ -1,0 +1,16 @@
+review round P-01-smoke at 391016323be3e99083d6042752475c73340b6d43 (codex)
+codex command: codex exec -C ~/breaker/P-01-smoke --sandbox workspace-write --cyber-access-program daybreak_blue --config model_reasoning_effort=\"xhigh\" --ephemeral --json --color never --output-last-message ~/breaker/P-01-smoke/.review-codex-last-message.txt - < ~/dev/crashlab/docs/evidence/P-01/smoke/prompt.txt
+quoted: codex -C: "-C, --cd <DIR>"
+quoted: codex --sandbox: "-s, --sandbox <SANDBOX_MODE>"
+quoted: codex --sandbox workspace-write: "[possible values: read-only, workspace-write, danger-full-access]"
+quoted: codex --cyber-access-program: "--cyber-access-program <PROGRAM>"
+quoted: codex --cyber-access-program daybreak_blue: "[possible values: standard, daybreak_blue, daybreak_red]"
+quoted: codex --config: "-c, --config <key=value>"
+quoted: codex --ephemeral: "--ephemeral"
+quoted: codex --json: "--json"
+quoted: codex --color: "--color <COLOR>"
+quoted: codex --color never: "[possible values: always, never, auto]"
+quoted: codex --output-last-message: "-o, --output-last-message <FILE>"
+quoted: codex -c model_reasoning_effort: the key is in ~/.codex/config.toml (its value there is not used here)
+review: raw outputs in docs/evidence/reviews/raw/P-01-smoke/ (codex exit=0); not committed by this script
+review exit=0

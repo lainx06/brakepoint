@@ -1,0 +1,55 @@
+--- docs/evidence/S-01/scratch-copies/s01-rr-1c.sh	2026-11-21 13:11:23.295001295 -0500
++++ docs/evidence/S-01/part1d/s01-rr-1d.sh	2026-11-21 19:35:40.800691493 -0500
+@@ -22,6 +22,12 @@
+ #                               the candidate (s01-1b.py select), then B3 for it (R214, R216)
+ # Every s-named step (Rs*, Ps*, Ss*, Qs*) and chain are refused here: they are the sleep=off runs' names.
+ #
++# PART 1d COPY (R217 carry-over, run under P-01 item 5): s01-rr-1c.sh plus three steps, nothing else changes:
++#   Sn2q | Qn2q | G Sn2q        the snapshot record at shift 2 on the qcow2 copy, its replay, the reverse step
++#                               (Snautoq / Qnautoq / G Snautoq with the shift 2 instead of auto)
++# compare, health and decode take the new names as they are. G accepts only Sn2q here (G Snautoq ran in part 1c).
++# One message changed: chain's refusal no longer spells the option (run-block.sh refuses that text anywhere).
++#
+ # Usage, from the repository root, in a plain Ubuntu terminal (not the sandbox, not VS Code's terminal):
+ #   bash ~/s01-scratch/bin/s01-rr-1b.sh N1b | N1c        normal, -smp 1: exactly part 1's N1 line (the baseline, B1)
+ #   bash ~/s01-scratch/bin/s01-rr-1b.sh baseline         the selection limits from N1, N1b, N1c (R214 Q1 (b))
+@@ -56,7 +62,7 @@
+ [ -z "$DRY" ] || BIN=${S01_BIN:-$BIN}   # a dry run may name another folder holding the two scripts (the sandbox's trial)
+ TOOL=$BIN/s01-1b.py
+ TOOL_SHA=2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef
+-SELF=$BIN/s01-rr-1c.sh
++SELF=$BIN/s01-rr-1d.sh
+ END_MARKER='=== CRASHLAB DONE'
+ die() { echo "s01-rr-1b: $*" >&2; exit 1; }
+ say() { echo "s01-rr-1b: $*"; }
+@@ -262,7 +268,7 @@
+   sn=${2:?completed needs a step}
+   completed5 "$SCR/runs/$sn"; exit $?
+ fi
+-[ "$step" != chain ] || die "chain belongs to s01-rr-1b.sh (sleep=off, R216): use sweep"
++[ "$step" != chain ] || die "chain belongs to s01-rr-1b.sh (the sleep option, R216): use sweep"
+ 
+ # ---- sweep: F4, the fixed-shift sweep without a sleep option, then B3 (R216) -------------------------------------
+ if [ "$step" = sweep ]; then
+@@ -427,15 +433,18 @@
+   Pn0|Pn1|Pn2|Pn[012]b|Pn[012]c) kind=replay; tmo=7200; rec=$SCR/runs/R${step#P} ;;
+   Snautoq) kind=record; tmo=3600; snap=init ;;                              # F3, on the qcow2 copy (qsetup)
+   Qnautoq) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/Snautoq ;;
+-  G) kind=gdb; tmo=10800; snap=init; rn=${2:?G needs a recording (Snautoq)}; rec=$SCR/runs/$rn
+-     [[ "$rn" =~ ^Snautoq$ ]] || die "G replays the snapshot recording Snautoq"
++  Sn2q) kind=record; tmo=3600; snap=init ;;                                 # part 1d (R217), on the qcow2 copy
++  Qn2q) kind=replay; tmo=7200; snap=init; rec=$SCR/runs/Sn2q ;;
++  G) kind=gdb; tmo=10800; snap=init; rn=${2:?G needs a recording (Sn2q)}; rec=$SCR/runs/$rn
++     [[ "$rn" =~ ^Sn2q$ ]] || die "G replays the snapshot recording Sn2q (part 1d)"
+      step=G-$rn ;;
+   *) die "unknown step $step" ;;
+ esac
+ if [ "$kind" != normal ]; then
+   shift_v=$(sed -E 's/^(G-)?[RPSQ]n(0|1|2|auto)[bcq]?$/\2/' <<< "$step")
+ fi
+-base=vmdk; [[ "$step" != *autoq ]] || base=qcow2   # Snautoq, Qnautoq, G-Snautoq: the overlay sits on qsetup's copy
++base=vmdk
++case $step in *autoq|*n2q) base=qcow2 ;; esac   # Snautoq, Qnautoq, Sn2q, Qn2q, G-Sn2q: the overlay sits on qsetup's copy
+ check_qemu
+ [ -z "$snap" ] || check_qemu_img
+ [ -d "$IMG" ] || die "run part 1's setup first ($IMG is missing)"

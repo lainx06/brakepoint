@@ -1,0 +1,6 @@
+{"type":"thread.started","thread_id":"01a200ae-a7ab-70b0-aad4-ec1c3ed2e862"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"item_0","type":"command_execution","command":"/bin/bash -lc 'git rev-parse HEAD'","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"item_0","type":"command_execution","command":"/bin/bash -lc 'git rev-parse HEAD'","aggregated_output":"391016323be3e99083d6042752475c73340b6d43\n","exit_code":0,"status":"completed"}}
+{"type":"item.completed","item":{"id":"item_1","type":"agent_message","text":"391016323be3e99083d6042752475c73340b6d43"}}
+{"type":"turn.completed","usage":{"input_tokens":37054,"cached_input_tokens":18304,"cache_write_input_tokens":0,"output_tokens":102,"reasoning_output_tokens":23}}

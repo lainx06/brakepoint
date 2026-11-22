@@ -1,0 +1,18 @@
+# P-01 A4: tools/loop/review.sh --dry-run P-01-smoke 3910163 docs/evidence/P-01/smoke/prompt.txt both (sandbox, 2026-11-22T00:35:58Z)
+review round P-01-smoke at 391016323be3e99083d6042752475c73340b6d43 (both)
+codex command: codex exec -C ~/breaker/P-01-smoke --sandbox workspace-write --cyber-access-program daybreak_blue --config model_reasoning_effort=\"xhigh\" --ephemeral --json --color never --output-last-message ~/breaker/P-01-smoke/.review-codex-last-message.txt - < ~/dev/crashlab/docs/evidence/P-01/smoke/prompt.txt
+gemini reads only: README.md
+quoted: codex -C: "-C, --cd <DIR>"
+quoted: codex --sandbox: "-s, --sandbox <SANDBOX_MODE>"
+quoted: codex --sandbox workspace-write: "[possible values: read-only, workspace-write, danger-full-access]"
+quoted: codex --cyber-access-program: "--cyber-access-program <PROGRAM>"
+quoted: codex --cyber-access-program daybreak_blue: "[possible values: standard, daybreak_blue, daybreak_red]"
+quoted: codex --config: "-c, --config <key=value>"
+quoted: codex --ephemeral: "--ephemeral"
+quoted: codex --json: "--json"
+quoted: codex --color: "--color <COLOR>"
+quoted: codex --color never: "[possible values: always, never, auto]"
+quoted: codex --output-last-message: "-o, --output-last-message <FILE>"
+quoted: codex -c model_reasoning_effort: the key is in ~/.codex/config.toml (its value there is not used here)
+OWNER STEP: gemini: not on PATH (owner step: install the Gemini CLI and log in; its flags are then quoted from its --help)
+[exit 0]

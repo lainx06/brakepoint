@@ -88,11 +88,13 @@ class Scratch:
         if mode is not None:
             os.chmod(path, mode)
 
-    def run(self, script, *args, cwd=None, env=None, timeout=120):
-        """Run tools/loop/<script> of the scratch repo with bash; returns CompletedProcess (text)."""
+    def run(self, script, *args, cwd=None, env=None, timeout=120, input=None):
+        """Run tools/loop/<script> of the scratch repo with bash; returns CompletedProcess (text). stdin is
+        /dev/null unless input (text) is given."""
+        extra = {"input": input} if input is not None else {"stdin": subprocess.DEVNULL}
         return subprocess.run(["bash", os.path.join(self.repo, "tools", "loop", script), *args],
-                              cwd=cwd or self.repo, env=env or self.env, stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=timeout)
+                              cwd=cwd or self.repo, env=env or self.env, capture_output=True, text=True,
+                              timeout=timeout, **extra)
 
     def conf(self, mirror):
         self.write(os.path.join(self.home, ".crashlab-loop.conf"), "mirror=%s\n" % mirror)

@@ -76,6 +76,32 @@ if os.path.exists(os.path.join(ROOT, "tools", "loop", "run-block.sh")):
         ("m24-block-stdin-open", "tools/loop/run-block.sh", "bash \"$copy\" </dev/null )", "bash \"$copy\" )",
          "test_a5_runs_a_listed_harmless_block"),
     ]
+if os.path.exists(os.path.join(ROOT, "tools", "loop", "hooks", "time-guard.sh")):
+    M += [
+        ("m25-guard-window-late", "tools/loop/hooks/time-guard.sh", "in_stop = minutes >= 23 * 60 + 40",
+         "in_stop = minutes >= 23 * 60 + 50", "test_a9_blocks_from_2340_to_0600_with_exit_2"),
+        ("m26-guard-utc", "tools/loop/hooks/time-guard.sh", "ny = datetime.fromtimestamp(now, ZoneInfo(\"America/New_York\"))",
+         "ny = datetime.fromtimestamp(now, ZoneInfo(\"UTC\"))", "test_a9_new_york_time_not_utc"),
+        ("m27-guard-handoff-chain", "tools/loop/hooks/time-guard.sh", "(\\s+[A-Za-z0-9_./=+:@%,-]+)*\\s*$",
+         "(\\s+.*)?$", "test_a9_handoff_is_the_one_exception"),
+        ("m28-guard-no-marker", "tools/loop/hooks/time-guard.sh", "if not (in_stop or marker):", "if not in_stop:",
+         "test_a9_stop_marker_blocks_in_daytime"),
+        ("m29-guard-exit-1", "tools/loop/hooks/time-guard.sh", "sys.stderr.write(\"%s (New York time %s). Only tools/loop/handoff.sh may run now.\\n\" % (reason, ny.strftime(\"%H:%M\")))\nsys.exit(2)",
+         "sys.stderr.write(\"%s (New York time %s). Only tools/loop/handoff.sh may run now.\\n\" % (reason, ny.strftime(\"%H:%M\")))\nsys.exit(3)",
+         "test_a9_blocks_from_2340_to_0600_with_exit_2"),
+        ("m30-guard-no-warning", "tools/loop/hooks/time-guard.sh", "    if in_warn:", "    if False:",
+         "test_a9_warning_from_2330"),
+        ("m31-compact-manual-too", "tools/loop/hooks/compact-stop.sh", "if trigger == \"manual\":", "if False:",
+         "test_a9_manual_compaction_writes_nothing"),
+        ("m32-next-no-cap", "tools/loop/next.sh", "NEXT_DAILY_CAP=12", "NEXT_DAILY_CAP=13",
+         "test_a9_twelve_a_day_then_refused_then_a_new_day"),
+        ("m33-next-cap-utc-day", "tools/loop/next.sh", "day=$(TZ=America/New_York date -d \"@$now\" +%F)",
+         "day=$(date -u -d \"@$now\" +%F)", "test_a9_day_is_new_york_not_utc"),
+        ("m34-block-no-deadline", "tools/loop/run-block.sh", "if [ \"$tmo\" -gt \"$left\" ]; then", "if false; then",
+         "test_a9_refuses_a_block_that_would_pass_2340"),
+        ("m35-block-night-ok", "tools/loop/run-block.sh", "if [ \"$hm\" -ge 2340 ] || [ \"$hm\" -lt 0600 ]; then",
+         "if false; then", "test_a9_refuses_inside_the_stop_window"),
+    ]
 
 
 def copy_tree(dst):

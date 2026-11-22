@@ -1,0 +1,87 @@
+## 1. hashes
+b990699cd364979aee8f374864a286a45f3387b8c2f6ca46d45cc85280661f25  docs/evidence/S-01/part1d/s01-rr-1d.sh
+d338fc19d4e4ebf1fdd55c5a2aa302e2372d356453c8f23bc746089e6fab37b4  docs/evidence/S-01/scratch-copies/s01-rr-1c.sh
+2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef  docs/evidence/S-01/scratch-copies/s01-1b.py
+
+## 2. dry runs
+### Sn2q
+== dry run Sn2q (kind=record shift=2 rng=random timeout_s=3600)
+qemu-img: /usr/bin/qemu-img create -f qcow2 -F qcow2 -b ~/s01-scratch/image-q/disk-qemu.qcow2 ~/s01-scratch/runs/Sn2q/overlay.qcow2
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Sn2q/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Sn2q/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Sn2q/serial.raw.log -monitor unix:~/s01-scratch/runs/Sn2q/mon.sock\,server\,nowait
+[exit 0]
+### Qn2q
+s01-rr-1b: dry run: ~/s01-scratch/runs/Sn2q has no recording yet; showing the line with shift 2 and rng random
+== dry run Qn2q (kind=replay shift=2 rng=random timeout_s=7200)
+overlay: cp --sparse=always ~/s01-scratch/runs/Sn2q/overlay.qcow2 ~/s01-scratch/runs/Qn2q/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Sn2q/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Qn2q/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qn2q/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qn2q/serial.raw.log -monitor unix:~/s01-scratch/runs/Qn2q/mon.sock\,server\,nowait
+[exit 0]
+### G Sn2q
+s01-rr-1b: dry run: ~/s01-scratch/runs/Sn2q has no recording yet; showing the line with shift 2 and rng random
+== dry run G-Sn2q (kind=gdb shift=2 rng=random timeout_s=10800)
+overlay: cp --sparse=always ~/s01-scratch/runs/Sn2q/overlay.qcow2 ~/s01-scratch/runs/G-Sn2q/overlay.qcow2 (then its SHA-256 must equal ~/s01-scratch/runs/Sn2q/overlay.sha256)
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/G-Sn2q/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/G-Sn2q/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/G-Sn2q/serial.raw.log -monitor none -gdb stdio -S
+[exit 0]
+### compare Sn2q Qn2q
+s01-rr-1b: dry run: would compare Sn2q and Qn2q into ~/s01-scratch/runs/compare-Sn2q-Qn2q
+[exit 0]
+### decode Sn2q
+s01-rr-1b: dry run: would run traceprinter twice on Sn2q/ktrace/M5.kev into ~/s01-scratch/runs/decode-Sn2q
+[exit 0]
+### health Sn2q
+s01-rr-1b: dry run: would judge H0-H3 of Sn2q into ~/s01-scratch/runs/health-Sn2q
+[exit 0]
+### G Snautoq
+s01-rr-1b: G replays the snapshot recording Sn2q (part 1d)
+[exit 1]
+### Snautoq
+s01-rr-1b: ~/s01-scratch/runs/Snautoq exists already: rename it (mv) to repeat this step
+[exit 1]
+
+## 3. the QEMU lines against part 1c's (Snautoq -> Sn2q, Qnautoq -> Qn2q; only the shift may differ)
+### Sn2q against Snautoq
+11c11
+< shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init
+---
+> shift=auto\,rr=record\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init
+[diff exit 1: 1 with only the shift line differing is the expected result]
+### Qn2q against Qnautoq
+11c11
+< shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init
+---
+> shift=auto\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init
+[diff exit 1: 1 with only the shift line differing is the expected result]
+### G Sn2q against G-Snautoq
+11c11
+< shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init
+---
+> shift=auto\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init
+[diff exit 1: 1 with only the shift line differing is the expected result]
+
+## 4. run-block's check of the owner block (a scratch APPROVED.txt listing it; --check-only runs nothing)
+### block-1d.sh (listed)
+run-block: block ~/dev/crashlab/docs/evidence/S-01/part1d/block-1d.sh sha256 707ec1eaf7feae8de0a3eee7844b1fa623cfe84e7f5b7865eb0003a9221b0f64
+ok approved: sha256 707ec1eaf7feae8de0a3eee7844b1fa623cfe84e7f5b7865eb0003a9221b0f64 is listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-01/part1d/s01-rr-1d.sh sha256 b990699cd364979aee8f374864a286a45f3387b8c2f6ca46d45cc85280661f25
+ok docs/evidence/S-01/part1d/s01-rr-1d.sh line 489: -icount passes $icount through (its assignments are checked)
+ok docs/evidence/S-01/part1d/s01-rr-1d.sh line 490: -icount passes $icount through (its assignments are checked)
+ok docs/evidence/S-01/part1d/s01-rr-1d.sh line 485: icount shift=$shift_v,rr=record,rrfile=$D/replay.bin$rr_opts matches a reference (only shift may differ)
+ok docs/evidence/S-01/part1d/s01-rr-1d.sh line 486: icount shift=$shift_v,rr=replay,rrfile=$rec/replay.bin$rr_opts matches a reference (only shift may differ)
+icount values checked: 2
+blockcheck: PASS
+run-block: check only, nothing was run
+[exit 0]
+### refuse-1b-block.sh (listed)
+run-block: block ~/dev/crashlab/docs/evidence/S-01/part1d/refuse-1b-block.sh sha256 2e3dd7e5e39f693d4ce34acb61dc6c8ccc47ba9460ce4ab4f4013a9d2525a6f9
+ok approved: sha256 2e3dd7e5e39f693d4ce34acb61dc6c8ccc47ba9460ce4ab4f4013a9d2525a6f9 is listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-01/scratch-copies/s01-rr-1b.sh sha256 c3278523fd77c58b8934894628ff3cda0cedde61b9e80a88b8ab3447911982c3
+REFUSED: docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 374: a sleep option (sleep= / nosleep=), refused since R216
+REFUSED: docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 375: a sleep option (sleep= / nosleep=), refused since R216
+REFUSED: docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 417: a sleep option (sleep= / nosleep=), refused since R216
+ok docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 378: -icount passes $icount through (its assignments are checked)
+ok docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 379: -icount passes $icount through (its assignments are checked)
+REFUSED: docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 374: icount value shift=$shift_v,sleep=off,rr=record,rrfile=$D/replay.bin$rr_opts has a sleep item
+REFUSED: docs/evidence/S-01/scratch-copies/s01-rr-1b.sh line 375: icount value shift=$shift_v,sleep=off,rr=replay,rrfile=$rec/replay.bin$rr_opts has a sleep item
+icount values checked: 2
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+[exit 1]
