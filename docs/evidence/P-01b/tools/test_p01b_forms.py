@@ -6,11 +6,14 @@ accepts every one of them. The accepted rows are controls: a check can't pass T7
 blocks (no QEMU): a file named through a variable is checked by its SHA-256 when it starts.
 """
 
+import importlib.util
 import os
 import re
+import subprocess
 import unittest
 
-from p01bkit import Lab, sha256
+from loopkit import clean_env
+from p01bkit import ROOT, Lab, sha256
 
 DEFERRED = re.compile(r"run forms: (\d+) checked, (\d+) deferred to run time")
 
@@ -158,6 +161,44 @@ class T7Forms(unittest.TestCase):
         self.refused("T7 B02 readconfig 2", "qemu-system-x86_64 --readconfig=q.cfg", why="readconfig")
         self.accepted("T7 B02 double dash var only", "qemu-system-x86_64 --icount shift=7 > /dev/null || true",
                       refs=ref, var=var)
+
+
+class T7RealScripts(unittest.TestCase):
+    """Added with item 1 (no red claim): the reader on the repository's own committed shell scripts, read only."""
+
+    @staticmethod
+    def blockcheck():
+        spec = importlib.util.spec_from_file_location("blockcheck_p01b", os.path.join(ROOT, "tools", "loop",
+                                                                                      "blockcheck.py"))
+        bc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bc)
+        return bc
+
+    def test_t7_every_committed_shell_script_is_readable(self):
+        bc = self.blockcheck()
+        out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "--", "*.sh", "tools/loop/post-commit"],
+                             env=clean_env(os.environ.get("HOME", "")), capture_output=True, check=True,
+                             timeout=60).stdout
+        files = [f for f in out.decode().split("\0") if f]
+        self.assertGreaterEqual(len(files), 70, "T7 real scripts: only %d files listed" % len(files))
+        bad = []
+        for f in files:
+            with open(os.path.join(ROOT, f), encoding="utf-8", errors="replace") as fh:
+                try:
+                    bc.ShellText(fh.read()).parse()
+                except bc.Unreadable as e:
+                    bad.append("%s line %d: %s" % (f, e.line, e.what))
+        self.assertEqual(bad, [], "T7 real scripts: the reader can't read committed scripts")
+
+    def test_t7_block_1d_as_committed_matches_plan_1c(self):
+        bc = self.blockcheck()
+        with open(os.path.join(ROOT, "docs/evidence/S-01/part1d/block-1d.sh"), encoding="utf-8") as f:
+            text = f.read()
+        r = bc.Runs("block", {bc.path_key("docs/evidence/S-01/part1d/s01-rr-1d.sh")})
+        r.scan(text)
+        self.assertEqual([l for s, l, _ in r.out if s == "REFUSED"], [38], "T7 block-1d: %r" % r.out)
+        self.assertIn("~/qnx800/qnxsdp-env.sh", [t for s, _, t in r.out if s == "REFUSED"][0])
+        self.assertEqual([l for s, l, _ in r.out if s == "deferred"], [41, 42, 43, 44, 45, 46], "T7 block-1d: %r" % r.out)
 
 
 class T8RunTime(unittest.TestCase):

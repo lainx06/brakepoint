@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""tools/loop/blockcheck.py (P-01 item 5): the checks run-block.sh applies before it runs a QEMU block file.
+"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2): the checks run-block.sh applies before it runs a QEMU
+block file.
 
 Usage: python3 -I tools/loop/blockcheck.py <block copy> <APPROVED.txt> <repo root>
-Prints one "ok ..." or "REFUSED: ..." line per finding; the last line is "blockcheck: PASS" or "blockcheck: REFUSED".
-Exit 0 = every check passed, 1 = refused, 2 = usage.
+Prints one "ok ...", "deferred ..." or "REFUSED: ..." line per finding; the last line is "blockcheck: PASS" or
+"blockcheck: REFUSED". Exit 0 = every check passed, 1 = refused, 2 = usage.
 
 A block file is a bash script whose header comment lines declare:
   # timeout: <seconds>            required, 1..86400: run-block.sh runs the block under this hard timeout
-  # uses: <path> <sha256>         every script the block runs (repo-relative, or ~/...); its SHA-256 must match
+  # uses: <path> <sha256>         every file the block runs (repo-relative, or ~/...); its SHA-256 must match
   # icount-ref: <value>           an -icount value as written (in the source text), e.g. shift=auto,rr=record,...
   # icount-var: <key>             the one key whose value may differ from an icount-ref
 Checks, over the block and every `uses` file, on every line that is not a comment (first non-blank char '#'):
@@ -17,12 +18,22 @@ Checks, over the block and every `uses` file, on every line that is not a commen
   3. every icount value, written as `-icount <value>` or assigned as `icount=<value>`, equals one icount-ref in every
      comma-separated item, except the value of the icount-var key. `-icount "$icount"` passes the assigned variable
      through: it is accepted only when the same file assigns icount= on a checked line.
-Limit (stated in the P-01 report): this reads source text. A value assembled in another variable (for example a
-suffix like $rr_opts) is compared as written, not expanded; the run's own records are the after-the-fact check.
+  4. (P-01b item 1, plan 1a) the files the block and its shell `uses` files run: a source (`.`, `source`), a shell or
+     Python started with a file, or a path run directly, must name a declared `uses` file (an absolute path to a
+     system program, neither it nor its folder the user's, may also be run). Refused: a source named by a variable;
+     inline shell code (`sh -c`); a shell or Python reading its program from a pipe or its input; `python -m`;
+     `eval`; `env -S`; setting BASH_ENV; `shopt -s expand_aliases`; text this check can't read (it fails closed).
+     A shell, Python or command word named by a variable or expansion is "deferred": run-block.sh's run-time check
+     (tools/loop/execguard.py) checks the file by its SHA-256 when it starts.
+Limits (plan 1a): shell text can't be fully known from the text. Not followed: code inside a string argument (trap,
+su -c, ssh), a `cd` before a relative path (paths resolve from the repository root), interpreters other than sh,
+bash, dash and Python, programs that read program files themselves (make, gdb -x, awk -f), what Python code does,
+programs found on PATH. The run's own records stay the after-the-fact check.
 """
 
 import hashlib
 import os
+import posixpath
 import re
 import sys
 
@@ -64,6 +75,798 @@ def differs(value, ref, var):
     return None
 
 
+def read_header(lines):
+    """The block's header lines: {"timeout": [...], "uses": [...], "icount-ref": [...], "icount-var": [...]}.
+    Also used by tools/loop/execguard.py, so both read the same declarations."""
+    head = {"timeout": [], "uses": [], "icount-ref": [], "icount-var": []}
+    for line in lines:
+        m = HEADER.match(line)
+        if m:
+            head[m.group(1)].append(m.group(2))
+    return head
+
+
+# ---- B01 (P-01b item 1, plan 1a): the run forms in a shell file's text --------------------------------------------
+class Unreadable(Exception):
+    def __init__(self, line, what):
+        super().__init__(what)
+        self.line, self.what = line, what
+
+
+class Word:
+    """A shell word: its source text and its parts ("lit", text), ("home",), ("self",) or ("exp",)."""
+
+    def __init__(self, line):
+        self.raw, self.parts, self.line, self.glob, self.assign = "", [], line, False, None
+
+    def add(self, kind, text=""):
+        if kind == "lit" and self.parts and self.parts[-1][0] == "lit":
+            self.parts[-1] = ("lit", self.parts[-1][1] + text)
+        else:
+            self.parts.append((kind, text))
+
+    @property
+    def value(self):
+        """The text if the word is literal (a leading $HOME, ${HOME} or ~ is written ~), else None."""
+        out = []
+        for i, (kind, text) in enumerate(self.parts):
+            if kind == "lit":
+                out.append(text)
+            elif kind == "home" and i == 0:
+                out.append("~")
+            else:
+                return None
+        return "".join(out)
+
+    @property
+    def is_self(self):
+        return len(self.parts) == 1 and self.parts[0][0] == "self"
+
+
+class Cmd:
+    def __init__(self, line, piped=False):
+        self.line, self.words, self.redirs, self.bodies, self.piped, self.data = line, [], [], [], piped, False
+
+
+META = frozenset(" \t\n;&|()<>")
+ASSIGN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(\[[^\]]*\])?\+?")
+OPS = (";;&", ";;", ";&", "&&", "||", "|&", ";", "&", "|")
+REDIRS = ("<<<", "<<-", "<<", "<>", "<&", "<", ">>", ">&", ">|", ">", "&>>", "&>")
+PREFIX = frozenset(("if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"))
+CLOSE = frozenset(("fi", "done", "esac", "}"))
+
+
+class ShellText:
+    """Reads shell text into simple commands (nested ones too: $( ), backticks, <( )). Text it can't read raises
+    Unreadable: unclosed quotes, heredocs, $( ), ${ }, ( ), case."""
+
+    def __init__(self, text, line=1):
+        self.s, self.i, self.n, self.line = text, 0, len(text), line
+        self.cmds, self.heredocs = [], []
+
+    def parse(self):
+        self.parse_list(None)
+        return self.cmds
+
+    def skip_blank(self, newlines=False):
+        while self.i < self.n and (self.s[self.i] in " \t" or (newlines and self.s[self.i] == "\n")):
+            if self.s[self.i] == "\n":
+                self.line += 1
+            self.i += 1
+
+    def parse_list(self, stop):
+        s = self.s
+        cmd = Cmd(self.line)
+        case, depth = [], 0
+
+        def finish(piped=False):
+            nonlocal cmd
+            if (cmd.words or cmd.redirs) and not cmd.data:
+                self.cmds.append(cmd)
+            cmd = Cmd(self.line, piped)
+
+        while True:
+            if self.i >= self.n:
+                if stop is not None:
+                    raise Unreadable(self.line, "a $( or ( is not closed")
+                if self.heredocs:
+                    raise Unreadable(self.line, "a heredoc is not closed")
+                if case or depth:
+                    raise Unreadable(self.line, "a case or ( is not closed")
+                finish()
+                return
+            c = s[self.i]
+            if c in " \t":
+                self.i += 1
+                continue
+            if c == "\\" and s.startswith("\n", self.i + 1):
+                self.i += 2
+                self.line += 1
+                continue
+            if c == "\n":
+                self.i += 1
+                self.line += 1
+                finish()
+                self.read_heredocs()
+                continue
+            if c == "#":
+                j = s.find("\n", self.i)
+                self.i = self.n if j < 0 else j
+                continue
+            if case and case[-1] == "pattern":
+                if c in "(|":
+                    self.i += 1
+                elif c == ")":
+                    self.i += 1
+                    case[-1] = "body"
+                elif c in ";&<>":
+                    raise Unreadable(self.line, "a case pattern")
+                else:
+                    if self.read_word().value == "esac":
+                        case.pop()
+                continue
+            if c == ")":
+                self.i += 1
+                if depth:
+                    depth -= 1
+                    finish()
+                    continue
+                if stop == ")":
+                    finish()
+                    return
+                raise Unreadable(self.line, "a ) with no open (")
+            if c == "(":
+                if not cmd.words and s.startswith("((", self.i):
+                    self.skip_arith()
+                    continue
+                m = re.match(r"\(\s*\)", s[self.i:self.i + 40])
+                if m and len(cmd.words) == 1:             # name() : a function definition
+                    self.i += m.end()
+                    cmd.data = True
+                    finish()
+                    continue
+                if cmd.words:
+                    raise Unreadable(self.line, "a ( inside a command")
+                self.i += 1
+                depth += 1
+                finish()
+                continue
+            if c in "<>" and s.startswith("(", self.i + 1):
+                cmd.words.append(self.read_word())        # process substitution: a word, its commands scanned
+                continue
+            if c in "<>" or s.startswith("&>", self.i):
+                op = next(o for o in REDIRS if s.startswith(o, self.i))
+                self.i += len(op)
+                self.skip_blank()
+                target = self.read_word()
+                if not target.raw:
+                    raise Unreadable(self.line, "a redirection with no target")
+                if op in ("<<", "<<-"):
+                    if any(k != "lit" for k, _ in target.parts):
+                        raise Unreadable(self.line, "a heredoc delimiter")
+                    self.heredocs.append((cmd, op == "<<-", target.value, any(q in target.raw for q in "'\"\\")))
+                cmd.redirs.append((op, target))
+                continue
+            if c in ";&|":
+                op = next(o for o in OPS if s.startswith(o, self.i))
+                self.i += len(op)
+                if op in (";;", ";&", ";;&"):
+                    finish()
+                    if case:
+                        case[-1] = "pattern"
+                    continue
+                finish(piped=op in ("|", "|&"))
+                continue
+            start = self.i
+            w = self.read_word()
+            if self.i == start:
+                raise Unreadable(self.line, "a character the reader does not know (%r)" % c)
+            fd_prefix = w.raw.isdigit() or re.fullmatch(r"\{[A-Za-z_][A-Za-z0-9_]*\}", w.raw)
+            if fd_prefix and s[self.i:self.i + 1] in ("<", ">"):
+                continue                                  # a file-descriptor prefix of the redirection that follows
+            v = w.value
+            if not cmd.words:
+                if v in PREFIX:
+                    if v == "time":
+                        self.skip_blank()
+                        if s.startswith("-p", self.i) and s[self.i + 2:self.i + 3] in ("", " ", "\t", "\n"):
+                            self.i += 2
+                    continue
+                if v in CLOSE:
+                    if v == "esac" and case:
+                        case.pop()
+                    finish()
+                    continue
+                if v == "case":
+                    self.skip_blank(True)
+                    self.read_word()
+                    self.skip_blank(True)
+                    if self.read_word().value != "in":
+                        raise Unreadable(self.line, "a case without in")
+                    case.append("pattern")
+                    continue
+                if v == "function":
+                    self.skip_blank()
+                    self.read_word()
+                    m = re.match(r"[ \t]*\(\s*\)", s[self.i:self.i + 40])
+                    if m:
+                        self.i += m.end()
+                    continue
+                if v in ("for", "select"):
+                    self.skip_blank()
+                    if s.startswith("((", self.i):
+                        self.skip_arith()
+                    cmd.data = True
+                    cmd.words.append(w)
+                    continue
+                if v == "[[":
+                    self.skip_test()
+                    cmd.data = True
+                    cmd.words.append(w)
+                    continue
+            cmd.words.append(w)
+
+    def skip_test(self):
+        """Past the ]] that closes a [[ (its words and operators are data)."""
+        s = self.s
+        while True:
+            self.skip_blank()
+            if self.i >= self.n or s[self.i] == "\n":
+                raise Unreadable(self.line, "a [[ is not closed on its line")
+            if s.startswith("]]", self.i) and (self.i + 2 >= self.n or s[self.i + 2] in META):
+                self.i += 2
+                return
+            if s[self.i] in "()!<>|&;":                  # operators, and a =~ regex's ( | ) (data)
+                self.i += 1
+            else:
+                start = self.i
+                self.read_word()
+                if self.i == start:
+                    raise Unreadable(self.line, "a [[ test")
+
+    def skip_arith(self):
+        """Past (( ... )) or the (( ... )) of $(( ... )): self.i is at the first (."""
+        s, depth = self.s, 0
+        while True:
+            if self.i >= self.n:
+                raise Unreadable(self.line, "a (( is not closed")
+            c = s[self.i]
+            self.i += 1
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth -= 1
+                if depth == 0:
+                    return
+            elif c == "\n":
+                self.line += 1
+
+    def read_heredocs(self):
+        s = self.s
+        for cmd, strip, delim, quoted in self.heredocs:
+            body, first = [], self.line
+            while True:
+                if self.i >= self.n:
+                    raise Unreadable(first, "a heredoc (%s) is not closed" % delim)
+                j = s.find("\n", self.i)
+                text = s[self.i:self.n if j < 0 else j]
+                self.i = self.n if j < 0 else j + 1
+                self.line += 1
+                if (text.lstrip("\t") if strip else text) == delim:
+                    break
+                body.append(text.lstrip("\t") if strip else text)
+            cmd.bodies.append(("\n".join(body) + "\n", first, quoted))
+        self.heredocs = []
+
+    def read_word(self):
+        s, w, start = self.s, Word(self.line), self.i
+        while self.i < self.n:
+            c = s[self.i]
+            if c in "<>" and self.i == start and s.startswith("(", self.i + 1):
+                self.i += 2
+                self.parse_list(")")
+                w.add("exp")
+                continue
+            if c in META:
+                break
+            if c == "\\":
+                nx = s[self.i + 1:self.i + 2]
+                if nx == "\n":
+                    self.i += 2
+                    self.line += 1
+                    continue
+                if not nx:
+                    raise Unreadable(self.line, "a \\ at the end of the text")
+                w.add("lit", nx)
+                self.i += 2
+                continue
+            if c == "'":
+                j = s.find("'", self.i + 1)
+                if j < 0:
+                    raise Unreadable(self.line, "a ' quote is not closed")
+                w.add("lit", s[self.i + 1:j])
+                self.line += s.count("\n", self.i, j)
+                self.i = j + 1
+                continue
+            if c == '"':
+                self.i += 1
+                self.read_dquoted(w)
+                continue
+            if c == "$":
+                self.read_dollar(w)
+                continue
+            if c == "`":
+                self.read_backtick()
+                w.add("exp")
+                continue
+            if c == "~" and self.i == start and (self.i + 1 >= self.n or s[self.i + 1] == "/" or s[self.i + 1] in META):
+                w.add("home")
+                self.i += 1
+                continue
+            if c == "=" and w.assign is None and ASSIGN.fullmatch(s[start:self.i] or "-"):
+                w.assign = ASSIGN.fullmatch(s[start:self.i]).group(1)
+                w.add("lit", "=")
+                self.i += 1
+                if s.startswith("(", self.i):
+                    self.read_array(w)
+                continue
+            if c in "*?[{}":
+                w.glob = True
+            w.add("lit", c)
+            self.i += 1
+        w.raw = s[start:self.i]
+        return w
+
+    def read_array(self, w):
+        s = self.s
+        self.i += 1
+        while True:
+            self.skip_blank(True)
+            if self.i >= self.n:
+                raise Unreadable(self.line, "an array ( is not closed")
+            if s[self.i] == ")":
+                self.i += 1
+                break
+            if s[self.i] == "#":
+                j = s.find("\n", self.i)
+                self.i = self.n if j < 0 else j
+                continue
+            start = self.i
+            self.read_word()
+            if self.i == start:
+                raise Unreadable(self.line, "an array element")
+        w.add("exp")
+
+    def read_dquoted(self, w):
+        s = self.s
+        while True:
+            if self.i >= self.n:
+                raise Unreadable(self.line, 'a " quote is not closed')
+            c = s[self.i]
+            if c == '"':
+                self.i += 1
+                return
+            if c == "\\":
+                nx = s[self.i + 1:self.i + 2]
+                if nx == "\n":
+                    self.i += 2
+                    self.line += 1
+                    continue
+                if nx in ('"', "\\", "$", "`"):
+                    w.add("lit", nx)
+                    self.i += 2
+                    continue
+                w.add("lit", "\\")
+                self.i += 1
+                continue
+            if c == "$":
+                self.read_dollar(w, in_dq=True)
+                continue
+            if c == "`":
+                self.read_backtick()
+                w.add("exp")
+                continue
+            if c == "\n":
+                self.line += 1
+            w.add("lit", c)
+            self.i += 1
+
+    def read_dollar(self, w, in_dq=False):
+        s, i = self.s, self.i
+        nx = s[i + 1:i + 2]
+        if in_dq and nx in ("'", '"'):                    # inside "...", $' and $" are a plain $
+            w.add("lit", "$")
+            self.i = i + 1
+            return
+        if s.startswith("((", i + 1):
+            self.i = i + 1
+            self.skip_arith()
+            w.add("exp")
+            return
+        if nx == "(":
+            self.i = i + 2
+            self.parse_list(")")
+            w.add("exp")
+            return
+        if nx == "{":
+            j, depth = i + 2, 1
+            while depth:
+                if j >= self.n:
+                    raise Unreadable(self.line, "a ${ is not closed")
+                ch = s[j]
+                if ch == "\\":
+                    j += 2
+                elif ch == "'":
+                    k = s.find("'", j + 1)
+                    if k < 0:
+                        raise Unreadable(self.line, "a ' quote is not closed")
+                    j = k + 1
+                elif ch == "$" and s.startswith("(", j + 1):
+                    self.i = j + 2
+                    self.parse_list(")")
+                    j = self.i
+                elif ch == "$" and s.startswith("{", j + 1):
+                    depth += 1
+                    j += 2
+                elif ch == "}":
+                    depth -= 1
+                    j += 1
+                else:
+                    if ch == "\n":
+                        self.line += 1
+                    j += 1
+            inner = s[i + 2:j - 1]
+            self.i = j
+            w.add("home" if inner == "HOME" else "self" if inner in ("0", "BASH_SOURCE", "BASH_SOURCE[0]") else "exp")
+            return
+        if nx == "'":
+            j = i + 2
+            while j < self.n and s[j] != "'":
+                j += 2 if s[j] == "\\" else 1
+            if j >= self.n:
+                raise Unreadable(self.line, "a $' quote is not closed")
+            self.line += s.count("\n", i, j)
+            self.i = j + 1
+            w.add("exp")
+            return
+        if nx == '"':
+            self.i = i + 2
+            self.read_dquoted(w)
+            return
+        m = re.match(r"[A-Za-z_][A-Za-z0-9_]*", s[i + 1:i + 200])
+        if m:
+            self.i = i + 1 + m.end()
+            w.add("home" if m.group() == "HOME" else "exp")
+            return
+        if nx == "0":
+            self.i = i + 2
+            w.add("self")
+            return
+        if nx and nx in "123456789@*#?$!-":
+            self.i = i + 2
+            w.add("exp")
+            return
+        w.add("lit", "$")
+        self.i = i + 1
+
+    def read_backtick(self):
+        s, j, buf = self.s, self.i + 1, []
+        while j < self.n and s[j] != "`":
+            if s[j] == "\\" and s[j + 1:j + 2] in ("`", "\\", "$"):
+                buf.append(s[j + 1])
+                j += 2
+                continue
+            buf.append(s[j])
+            j += 1
+        if j >= self.n:
+            raise Unreadable(self.line, "a ` is not closed")
+        sub = ShellText("".join(buf), self.line)
+        self.cmds.extend(sub.parse())
+        self.line += s.count("\n", self.i, j)
+        self.i = j + 1
+
+
+SHELL_NAMES = frozenset(("bash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
+PYTHON_NAME = re.compile(r"^python[0-9.]*$")
+XARGS_WITH_ARG = frozenset(("-a", "-d", "-E", "-I", "-L", "-n", "-P", "-s", "--arg-file", "--delimiter", "--eof",
+                            "--replace", "--max-lines", "--max-args", "--max-procs", "--max-chars",
+                            "--process-slot-var"))
+
+
+def path_key(v):
+    """A path as the uses lines are compared: ~/x, an absolute path, or repo-relative; None if it leaves the repo."""
+    if v == "~" or v.startswith("~/"):
+        n = posixpath.normpath(v[2:] or ".")
+        return None if n == ".." or n.startswith("../") else "~/" + n
+    if v.startswith("/"):
+        home = os.path.expanduser("~")
+        if home not in ("", "/") and v.startswith(home + "/"):
+            return path_key("~/" + v[len(home) + 1:])
+        return posixpath.normpath(v)
+    n = posixpath.normpath(v)
+    return None if n == ".." or n.startswith("../") else n
+
+
+def system_program(v):
+    """An existing file that, like its folder, the user neither owns nor can write (qemu-run.sh's own tool rule)."""
+    p = os.path.realpath(v)
+    if not os.path.isfile(p):
+        return False
+    uid = os.getuid()
+    for q in (p, os.path.dirname(p) or "/"):
+        if os.stat(q).st_uid == uid or os.access(q, os.W_OK):
+            return False
+    return True
+
+
+class Runs:
+    """B01: the run forms in one shell file's text, judged against the declared uses paths."""
+
+    def __init__(self, name, declared):
+        self.name, self.declared, self.out = name, declared, []
+
+    def add(self, status, line, text):
+        self.out.append((status, line, text))
+
+    def refuse(self, line, text):
+        self.add("REFUSED", line, text)
+
+    def scan(self, text, line=1):
+        try:
+            cmds = ShellText(text, line).parse()
+        except Unreadable as e:
+            self.refuse(e.line, "cannot read the shell text here (%s): refused, the check fails closed" % e.what)
+            return
+        for c in cmds:
+            words = c.words
+            k = 0
+            while k < len(words) and words[k].assign is not None:
+                if words[k].assign == "BASH_ENV":
+                    self.refuse(words[k].line, "sets BASH_ENV (a file every bash then runs): refused")
+                    return
+                k += 1
+            self.words(words[k:], c, False)
+
+    def words(self, words, c, xargs):
+        while words:
+            w = words[0]
+            v = w.value
+            if v is None:
+                if w.is_self:
+                    self.add("ok", w.line, "runs this file itself")
+                else:
+                    self.add("deferred", w.line, "runs %s (a command named by a variable or expansion): checked at "
+                             "run time" % w.raw)
+                return
+            base, rest = v.rsplit("/", 1)[-1], words[1:]
+            if v == "exec":
+                while rest and rest[0].value == "-a":
+                    rest = rest[2:]
+                while rest and rest[0].value in ("-c", "-l", "-cl", "-lc"):
+                    rest = rest[1:]
+            elif v == "command":
+                if rest and rest[0].value in ("-v", "-V"):
+                    return
+                if rest and rest[0].value == "-p":
+                    rest = rest[1:]
+            elif v in ("builtin", "nohup"):
+                pass
+            elif v == "time":
+                if rest and rest[0].value == "-p":
+                    rest = rest[1:]
+            elif base == "env":
+                while rest:
+                    a = rest[0].value
+                    if a is None:
+                        break
+                    if a in ("-S", "--split-string") or a.startswith(("-S", "--split-string=")):
+                        self.refuse(w.line, "env -S splits a string into a command: refused")
+                        return
+                    if a in ("-u", "--unset", "-C", "--chdir"):
+                        rest = rest[2:]
+                    elif a == "--":
+                        rest = rest[1:]
+                        break
+                    elif a.startswith("-"):
+                        rest = rest[1:]
+                    elif re.match(r"[A-Za-z_][A-Za-z0-9_]*=", a):
+                        if a.startswith("BASH_ENV="):
+                            self.refuse(w.line, "sets BASH_ENV (a file every bash then runs): refused")
+                            return
+                        rest = rest[1:]
+                    else:
+                        break
+            elif v == "timeout":
+                while rest and (rest[0].value or "").startswith("-"):
+                    rest = rest[2:] if rest[0].value in ("-s", "-k", "--signal", "--kill-after") else rest[1:]
+                rest = rest[1:]
+            elif v in ("setsid",):
+                while rest and (rest[0].value or "").startswith("-"):
+                    rest = rest[1:]
+            elif v in ("nice", "stdbuf"):
+                while rest and (rest[0].value or "").startswith("-"):
+                    rest = rest[2:] if rest[0].value in ("-n", "--adjustment", "-i", "-o", "-e") else rest[1:]
+            elif v == "xargs":
+                while rest and (rest[0].value or "").startswith("-"):
+                    a = rest[0].value
+                    rest = rest[2:] if a in XARGS_WITH_ARG else rest[1:]
+                    if a == "--":
+                        break
+                xargs = True
+            else:
+                break
+            words = rest
+        if not words:
+            return
+        w = words[0]
+        v, args, line = w.value, words[1:], w.line
+        base = v.rsplit("/", 1)[-1]
+        if v in (".", "source"):
+            self.source(args, line)
+        elif v == "eval":
+            self.refuse(line, "eval runs a string built at run time: refused")
+        elif v == "shopt":
+            if any(a.value == "expand_aliases" for a in args) and any((a.value or "").startswith("-") and
+                                                                      "s" in a.value for a in args):
+                self.refuse(line, "shopt -s expand_aliases (an alias can hide a source): refused")
+        elif v in ("export", "declare", "typeset", "local", "readonly"):
+            for a in args:
+                if a.assign == "BASH_ENV" or (a.value or "").startswith("BASH_ENV=") or \
+                        (v == "export" and a.value == "BASH_ENV"):
+                    self.refuse(line, "sets BASH_ENV (a file every bash then runs): refused")
+                    return
+        elif v == "find":
+            for k, a in enumerate(args):
+                if a.value in ("-exec", "-execdir", "-ok", "-okdir"):
+                    sub = []
+                    for b in args[k + 1:]:
+                        if b.value in (";", "+"):
+                            break
+                        sub.append(b)
+                    self.words(sub, c, False)
+        elif base in SHELL_NAMES:
+            self.shell(args, c, line, xargs)
+        elif PYTHON_NAME.match(base):
+            self.python(args, c, line, xargs)
+        elif "/" in v or v.startswith("~"):
+            self.runfile(w, line, path=True)
+        # anything else is a program found on PATH or a builtin: not followed (plan 1a)
+
+    def source(self, args, line):
+        if not args:
+            self.refuse(line, "a source with no file: refused")
+            return
+        f = args[0]
+        if f.is_self:
+            self.add("ok", line, "sources this file itself")
+            return
+        v = f.value
+        if v is None or f.glob:
+            self.refuse(line, "sources %s, a file named by a variable or expansion (a source is never seen at run "
+                        "time): refused" % f.raw)
+        elif path_key(v) in self.declared:
+            self.add("ok", line, "sources %s, a declared uses file" % v)
+        else:
+            self.refuse(line, "sources %s, which is not a declared uses file" % v)
+
+    def runfile(self, f, line, path=False):
+        if f.is_self:
+            self.add("ok", line, "runs this file itself")
+            return
+        v = f.value
+        if v is None or f.glob:
+            self.add("deferred", line, "runs %s (named by a variable or expansion): checked at run time" % f.raw)
+        elif path_key(v) in self.declared:
+            self.add("ok", line, "runs %s, a declared uses file" % v)
+        elif path and v.startswith("/") and system_program(v):
+            self.add("ok", line, "runs %s, a system program (neither it nor its folder is the user's)" % v)
+        else:
+            self.refuse(line, "runs %s, which is not a declared uses file" % v)
+
+    def stdin_program(self, c, line, xargs, who, code_ok):
+        if xargs:
+            self.add("deferred", line, "%s given its files by xargs: checked at run time" % who)
+            return
+        for op, t in c.redirs:
+            if op == "<<<":
+                if t.value is None:
+                    self.refuse(line, "%s reading code from an expanded here-string: refused" % who)
+                elif code_ok:
+                    self.scan(t.value + "\n", t.line)
+                else:
+                    self.add("ok", line, "%s reading code from a here-string in the approved text" % who)
+                return
+            if op == "<":
+                self.runfile(t, line)
+                return
+        if c.bodies:
+            for text, first, _quoted in c.bodies:
+                if code_ok:
+                    self.scan(text, first)
+                else:
+                    self.add("ok", line, "%s reading a heredoc in the approved text (not followed)" % who)
+            return
+        self.refuse(line, "%s reading its program from a pipe or its input: refused" % who)
+
+    def shell(self, args, c, line, xargs):
+        i = 0
+        while i < len(args):
+            a = args[i].value
+            if args[i].is_self:
+                break                                     # "$0": this file itself is the operand
+            if a is None:
+                self.add("deferred", line, "runs %s (a shell's option or file named by a variable or expansion): "
+                         "checked at run time" % args[i].raw)
+                return
+            if a in ("--", "-"):
+                i += 1
+                break
+            if a.startswith("--"):
+                i += 2 if a in ("--rcfile", "--init-file") else 1
+                continue
+            if len(a) > 1 and a[0] in "-+":
+                if a[0] == "-" and "c" in a[1:]:
+                    self.refuse(line, "inline shell code (-c) is not followed: refused")
+                    return
+                if a[0] == "-" and ("s" in a[1:] or "i" in a[1:]):
+                    self.refuse(line, "a shell reading its commands from its input (-s, -i): refused")
+                    return
+                i += 2 if a[-1] in "oO" else 1
+                continue
+            break
+        if i < len(args):
+            self.runfile(args[i], line)
+        else:
+            self.stdin_program(c, line, xargs, "a shell", True)
+
+    def python(self, args, c, line, xargs):
+        i = 0
+        while i < len(args):
+            a = args[i].value
+            if args[i].is_self:
+                break
+            if a is None:
+                self.add("deferred", line, "runs %s (a Python option or file named by a variable or expansion): "
+                         "checked at run time" % args[i].raw)
+                return
+            if a == "-":
+                self.stdin_program(c, line, xargs, "Python", False)
+                return
+            if a == "--":
+                i += 1
+                break
+            if a.startswith("--"):
+                i += 2 if a == "--check-hash-based-pycs" else 1
+                continue
+            if len(a) > 1 and a[0] == "-":
+                skip = 1
+                for j, ch in enumerate(a[1:], 1):
+                    if ch == "c":
+                        self.add("ok", line, "inline Python (-c): in the approved text, not followed")
+                        return
+                    if ch == "m":
+                        self.refuse(line, "python -m runs a module found on its path, not a declared file: refused")
+                        return
+                    if ch in "WX":
+                        skip = 2 if j == len(a) - 1 else 1
+                        break
+                i += skip
+                continue
+            break
+        if i < len(args):
+            self.runfile(args[i], line)
+        else:
+            self.stdin_program(c, line, xargs, "Python", False)
+
+
+def is_shell_file(full, lines):
+    first = lines[0] if lines else ""
+    if full.endswith(".py") or (first.startswith("#!") and "python" in first):
+        return False
+    with open(full, "rb") as f:
+        return not f.read(4) == b"\x7fELF"
+
+
 def check(block, approved, root):
     out, bad = [], False
 
@@ -89,11 +892,7 @@ def check(block, approved, root):
 
     with open(block, encoding="utf-8", errors="replace") as f:
         block_lines = f.read().split("\n")
-    head = {"timeout": [], "uses": [], "icount-ref": [], "icount-var": []}
-    for line in block_lines:
-        m = HEADER.match(line)
-        if m:
-            head[m.group(1)].append(m.group(2))
+    head = read_header(block_lines)
     if len(head["timeout"]) != 1 or not re.fullmatch(r"[1-9][0-9]{0,4}", head["timeout"][0]) \
             or int(head["timeout"][0]) > 86400:
         refuse("needs exactly one '# timeout: <seconds>' line, 1 to 86400")
@@ -103,6 +902,7 @@ def check(block, approved, root):
     refs = head["icount-ref"]
 
     files = [("block", block, block_lines)]
+    declared = set()
     for u in head["uses"]:
         m = re.fullmatch(r"(\S+)\s+([0-9a-f]{64})", u)
         if not m:
@@ -118,11 +918,13 @@ def check(block, approved, root):
             refuse("uses %s: sha256 %s, the block declares %s" % (p, got, m.group(2)))
             continue
         out.append("ok uses %s sha256 %s" % (p, got))
+        declared.add(path_key(p))
         with open(full, encoding="utf-8", errors="replace") as f:
             files.append((p, full, f.read().split("\n")))
 
     n_checked = 0
-    for name, _full, lines in files:
+    runs_checked = runs_deferred = 0
+    for name, full, lines in files:
         code = [(i, l) for i, l in enumerate(lines, 1) if not l.lstrip().startswith("#")]
         assigns = [(i, unquote(v)) for i, l in code for v in ICOUNT_SET.findall(l)]
         for i, l in code:
@@ -149,6 +951,17 @@ def check(block, approved, root):
             else:
                 refuse("%s line %d: icount %s differs from every icount-ref outside %s: %s"
                        % (name, i, v, var, "; ".join(reasons)))
+        if name == "block" or is_shell_file(full, lines):
+            runs = Runs(name, declared)
+            runs.scan("\n".join(lines))
+            for status, i, text in runs.out:
+                if status == "REFUSED":
+                    refuse("%s line %d: %s" % (name, i, text))
+                else:
+                    out.append("%s %s line %d: %s" % (status, name, i, text))
+                runs_deferred += status == "deferred"
+                runs_checked += status != "deferred"
+    out.append("run forms: %d checked, %d deferred to run time" % (runs_checked, runs_deferred))
     out.append("icount values checked: %d" % n_checked)
     out.append("blockcheck: " + ("REFUSED" if bad else "PASS"))
     return out, bad
