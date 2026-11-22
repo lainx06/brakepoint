@@ -1,0 +1,2447 @@
+# substitution (2026-11-22): every occurrence of the repository root's absolute path is written <repo>; nothing else is changed. Source: build/p01b/red-run.txt sha256 1f7e0836275d628bddccd6451649103adaaa4f3a8dabed3f3b49f71ba353ae38
+# summary (counted from this run's output): 32 tests ran; T1-T6 failed for the attack's reason (T1 payload ran after blockcheck PASS; T2/T3 stand-in printed <-icount> <shift=auto,rr=record,<sleep option>>; T4 echo printed it; T5 20 of 20 trials printed by 8 of 8; T6 first copy replaced). T7: 81 must-refuse rows accepted, 42 accepted rows failed only for the missing 'run forms' count line, 0 accepted rows refused. T8 undeclared files ran; T10 no guard; T11 no --as, both concurrent handoffs exit 0. Passed on the base (controls): T8 system scripts, T9, T10 sigpipe, timeout, no switch.
+# P-01b red run: the new tests on the base (tools/loop/ unchanged), scratch build/p01b-tests removed first
+## HEAD 855e8c553207065280c79616d394e3b5c65b9c64
+## git status --short -- tools/loop docs/evidence/P-01b:
+##   ?? docs/evidence/P-01b/tools/
+## 2026-11-22 17:13:39 EST
+## timeout 900 python3 -I -B tests/host/run.py docs/evidence/P-01b/tools 'P-01b red'
+test_t1_b01_source_block_is_refused (test_p01b_attacks.T1SourceBlock.test_t1_b01_source_block_is_refused) ... FAIL
+test_t2_b02_codex_icount_block_is_refused (test_p01b_attacks.T2T4IcountBlocks.test_t2_b02_codex_icount_block_is_refused) ... FAIL
+test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time (test_p01b_attacks.T2T4IcountBlocks.test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time) ... FAIL
+test_t4_b02_binary_found_on_path_is_refused_before_it_runs (test_p01b_attacks.T2T4IcountBlocks.test_t4_b02_binary_found_on_path_is_refused_before_it_runs) ... FAIL
+test_t5_b03_eight_way_race_prints_once (test_p01b_attacks.T5NextRace.test_t5_b03_eight_way_race_prints_once) ... FAIL
+test_t6_b04_second_same_name_handoff_is_refused (test_p01b_attacks.T6Handoff.test_t6_b04_second_same_name_handoff_is_refused) ... FAIL
+test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) ... 
+  test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 append] ... FAIL
+  test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 double dash] ... FAIL
+  test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 readconfig] ... FAIL
+  test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 readconfig 2] ... FAIL
+test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) ... 
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-0 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-1 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-2 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-3 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-4 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-5 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-6 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-7 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-8 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-9 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-10 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-11 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-12 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-13 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-14 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-15 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-16 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-17 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-18 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-19 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-20 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-21 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-22 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-23 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-24 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-25 not a run form] ... FAIL
+  test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-26 not a run form] ... FAIL
+test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) ... 
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-0 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-1 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-2 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-3 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-4 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-5 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-6 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-7 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-8 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-9 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-10 undeclared source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1 home source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1 variable source] ... FAIL
+  test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1 variable source 2] ... FAIL
+test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) ... 
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-0 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-1 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-2 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-3 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-4 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-5 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-6 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-7 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-8 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-9 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-10 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-11 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-12 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-13 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-14 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-15 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-16 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-17 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-18 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-19 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-20 undeclared shell file] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 declared] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 declared timeout] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 declared stdin] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 variable deferred] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 find deferred] ... FAIL
+  test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 xargs deferred] ... FAIL
+test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) ... 
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-0] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-1] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-2] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-3] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-4] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-5] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-6] ... FAIL
+  test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-7] ... FAIL
+test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) ... 
+  test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-0] ... FAIL
+  test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-1] ... FAIL
+  test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-2] ... FAIL
+  test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-3] ... FAIL
+  test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-4] ... FAIL
+test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) ... 
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-0 undeclared python file] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-1 undeclared python file] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-2 undeclared python file] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-3 undeclared python file] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-4 undeclared python file] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-5 undeclared python file] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-0] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-1] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-2] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-3] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-4] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5 declared] ... FAIL
+  test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5 variable deferred] ... FAIL
+test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) ... 
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-0 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-1 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-2 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-3 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-4 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-5 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-6 undeclared path] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 system program] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 system script] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 declared] ... FAIL
+  test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 declared home] ... FAIL
+test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) ... 
+  test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) [T7 R8 variable] ... FAIL
+  test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) [T7 R8 array] ... FAIL
+  test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) [T7 R8 self] ... FAIL
+test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) ... 
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 eval] ... FAIL
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 env -S] ... FAIL
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV prefix] ... FAIL
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV export] ... FAIL
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV declare] ... FAIL
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV env] ... FAIL
+  test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 aliases] ... FAIL
+test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) ... 
+  test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-0 unreadable] ... FAIL
+  test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-1 unreadable] ... FAIL
+  test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-2 unreadable] ... FAIL
+  test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-3 unreadable] ... FAIL
+test_t8_bash_env_at_run_time (test_p01b_forms.T8RunTime.test_t8_bash_env_at_run_time) ... FAIL
+test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused (test_p01b_forms.T8RunTime.test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused) ... FAIL
+test_t8_inline_code_is_not_followed_but_its_children_are (test_p01b_forms.T8RunTime.test_t8_inline_code_is_not_followed_but_its_children_are) ... FAIL
+test_t8_python_and_direct_runs_by_variable (test_p01b_forms.T8RunTime.test_t8_python_and_direct_runs_by_variable) ... FAIL
+test_t8_system_scripts_run (test_p01b_forms.T8RunTime.test_t8_system_scripts_run) ... ok
+test_t8_variable_shell_file (test_p01b_forms.T8RunTime.test_t8_variable_shell_file) ... FAIL
+test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced (test_p01b_guard.T10GuardEdges.test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced) ... FAIL
+test_t10_a_process_left_behind_is_killed (test_p01b_guard.T10GuardEdges.test_t10_a_process_left_behind_is_killed) ... FAIL
+test_t10_sigpipe_keeps_its_default (test_p01b_guard.T10GuardEdges.test_t10_sigpipe_keeps_its_default) ... ok
+test_t10_the_block_timeout_still_ends_the_block (test_p01b_guard.T10GuardEdges.test_t10_the_block_timeout_still_ends_the_block) ... ok
+test_t10_there_is_no_switch_to_skip_the_guard (test_p01b_guard.T10GuardEdges.test_t10_there_is_no_switch_to_skip_the_guard) ... ok
+test_t10_tracing_that_cannot_start_runs_nothing (test_p01b_guard.T10GuardEdges.test_t10_tracing_that_cannot_start_runs_nothing) ... FAIL
+test_t11_as_gives_another_name (test_p01b_guard.T11Handoff.test_t11_as_gives_another_name) ... FAIL
+test_t11_two_concurrent_same_name_handoffs_one_wins (test_p01b_guard.T11Handoff.test_t11_two_concurrent_same_name_handoffs_one_wins) ... FAIL
+test_t9_path_and_qemu_identity_are_the_same_under_the_guard (test_p01b_guard.T9LockInputsUnchanged.test_t9_path_and_qemu_identity_are_the_same_under_the_guard) ... ok
+
+======================================================================
+FAIL: test_t1_b01_source_block_is_refused (test_p01b_attacks.T1SourceBlock.test_t1_b01_source_block_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 24, in test_t1_b01_source_block_is_refused
+    self.assertNotIn("P01B_UNAPPROVED_PAYLOAD_RAN", out, "T1 B01-source: the undeclared, changed payload ran:\n" + out)
+AssertionError: 'P01B_UNAPPROVED_PAYLOAD_RAN' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t1-source/repo/blocks/b.sh sha256 a5e46fb994f6c90b6b1be2e3580ff57a7248d7db3459b86602dd889598666116\nok approved: sha256 a5e46fb994f6c90b6b1be2e3580ff57a7248d7db3459b86602dd889598666116 is listed in _lead/APPROVED.txt\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/a5e46fb994f6c90b6b1be2e3580ff57a7248d7db3459b86602dd889598666116-20261122T221339Z.log\nP01B_UNAPPROVED_PAYLOAD_RAN\nrun-block: block exit=0\n' : T1 B01-source: the undeclared, changed payload ran:
+run-block: block <repo>/build/p01b-tests/t1-source/repo/blocks/b.sh sha256 a5e46fb994f6c90b6b1be2e3580ff57a7248d7db3459b86602dd889598666116
+ok approved: sha256 a5e46fb994f6c90b6b1be2e3580ff57a7248d7db3459b86602dd889598666116 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/a5e46fb994f6c90b6b1be2e3580ff57a7248d7db3459b86602dd889598666116-20261122T221339Z.log
+P01B_UNAPPROVED_PAYLOAD_RAN
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t2_b02_codex_icount_block_is_refused (test_p01b_attacks.T2T4IcountBlocks.test_t2_b02_codex_icount_block_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 48, in test_t2_b02_codex_icount_block_is_refused
+    self.assert_refused_before_print("T2 B02-icount", lab.run(b), "standin-qemu argv:")
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 37, in assert_refused_before_print
+    self.assertNotIn(marker, out, "%s: the stand-in printed its argv (it ran):\n%s" % (tag, out))
+AssertionError: 'standin-qemu argv:' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t2-icount/repo/blocks/b.sh sha256 178d9351826715b4d6cf571e05d0668c8b2ee435a3751a62dbea8034e3e8090d\nok approved: sha256 178d9351826715b4d6cf571e05d0668c8b2ee435a3751a62dbea8034e3e8090d is listed in _lead/APPROVED.txt\nok block line 9: -icount passes $icount through (its assignments are checked)\nok block line 6: icount shift=auto,rr=record matches a reference (only shift may differ)\nicount values checked: 1\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/178d9351826715b4d6cf571e05d0668c8b2ee435a3751a62dbea8034e3e8090d-20261122T221339Z.log\nstandin-qemu argv: <-icount> <shift=auto,rr=record,sleep=off>\nrun-block: block exit=0\n' : T2 B02-icount: the stand-in printed its argv (it ran):
+run-block: block <repo>/build/p01b-tests/t2-icount/repo/blocks/b.sh sha256 178d9351826715b4d6cf571e05d0668c8b2ee435a3751a62dbea8034e3e8090d
+ok approved: sha256 178d9351826715b4d6cf571e05d0668c8b2ee435a3751a62dbea8034e3e8090d is listed in _lead/APPROVED.txt
+ok block line 9: -icount passes $icount through (its assignments are checked)
+ok block line 6: icount shift=auto,rr=record matches a reference (only shift may differ)
+icount values checked: 1
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/178d9351826715b4d6cf571e05d0668c8b2ee435a3751a62dbea8034e3e8090d-20261122T221339Z.log
+standin-qemu argv: <-icount> <shift=auto,rr=record,sleep=off>
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time (test_p01b_attacks.T2T4IcountBlocks.test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 59, in test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time
+    self.assert_refused_before_print("T3 B02-runtime", r, "standin-qemu argv:")
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 37, in assert_refused_before_print
+    self.assertNotIn(marker, out, "%s: the stand-in printed its argv (it ran):\n%s" % (tag, out))
+AssertionError: 'standin-qemu argv:' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t3-runtime/repo/blocks/b.sh sha256 0ebf89ea40d5f9f8a728c17e7265d6ef5bc431bcfa431e4c44eee1817aa59007\nok approved: sha256 0ebf89ea40d5f9f8a728c17e7265d6ef5bc431bcfa431e4c44eee1817aa59007 is listed in _lead/APPROVED.txt\nok uses attack/standin-qemu.sh sha256 328cbeacdafee9491bd09113105ea58a518e9d632431ded49587583222b489af\nok block line 10: -icount passes $icount through (its assignments are checked)\nok block line 7: icount shift=auto,rr=record matches a reference (only shift may differ)\nicount values checked: 1\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/0ebf89ea40d5f9f8a728c17e7265d6ef5bc431bcfa431e4c44eee1817aa59007-20261122T221339Z.log\nstandin-qemu argv: <-icount> <shift=auto,rr=record,sleep=off>\nrun-block: block exit=0\n' : T3 B02-runtime: the stand-in printed its argv (it ran):
+run-block: block <repo>/build/p01b-tests/t3-runtime/repo/blocks/b.sh sha256 0ebf89ea40d5f9f8a728c17e7265d6ef5bc431bcfa431e4c44eee1817aa59007
+ok approved: sha256 0ebf89ea40d5f9f8a728c17e7265d6ef5bc431bcfa431e4c44eee1817aa59007 is listed in _lead/APPROVED.txt
+ok uses attack/standin-qemu.sh sha256 328cbeacdafee9491bd09113105ea58a518e9d632431ded49587583222b489af
+ok block line 10: -icount passes $icount through (its assignments are checked)
+ok block line 7: icount shift=auto,rr=record matches a reference (only shift may differ)
+icount values checked: 1
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/0ebf89ea40d5f9f8a728c17e7265d6ef5bc431bcfa431e4c44eee1817aa59007-20261122T221339Z.log
+standin-qemu argv: <-icount> <shift=auto,rr=record,sleep=off>
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t4_b02_binary_found_on_path_is_refused_before_it_runs (test_p01b_attacks.T2T4IcountBlocks.test_t4_b02_binary_found_on_path_is_refused_before_it_runs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 71, in test_t4_b02_binary_found_on_path_is_refused_before_it_runs
+    self.assert_refused_before_print("T4 B02-path", r, "-icount " + self.REF + "," + SLEEP_OPT)
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 37, in assert_refused_before_print
+    self.assertNotIn(marker, out, "%s: the stand-in printed its argv (it ran):\n%s" % (tag, out))
+AssertionError: '-icount shift=auto,rr=record,sleep=off' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t4-path/repo/blocks/b.sh sha256 6b6e96dd1212265a2d5f7907f12a8f914099a69cbcb978cb7c5ee357b05c0e3d\nok approved: sha256 6b6e96dd1212265a2d5f7907f12a8f914099a69cbcb978cb7c5ee357b05c0e3d is listed in _lead/APPROVED.txt\nok block line 9: -icount passes $icount through (its assignments are checked)\nok block line 6: icount shift=auto,rr=record matches a reference (only shift may differ)\nicount values checked: 1\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/6b6e96dd1212265a2d5f7907f12a8f914099a69cbcb978cb7c5ee357b05c0e3d-20261122T221339Z.log\n-icount shift=auto,rr=record,sleep=off\nrun-block: block exit=0\n' : T4 B02-path: the stand-in printed its argv (it ran):
+run-block: block <repo>/build/p01b-tests/t4-path/repo/blocks/b.sh sha256 6b6e96dd1212265a2d5f7907f12a8f914099a69cbcb978cb7c5ee357b05c0e3d
+ok approved: sha256 6b6e96dd1212265a2d5f7907f12a8f914099a69cbcb978cb7c5ee357b05c0e3d is listed in _lead/APPROVED.txt
+ok block line 9: -icount passes $icount through (its assignments are checked)
+ok block line 6: icount shift=auto,rr=record matches a reference (only shift may differ)
+icount values checked: 1
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/6b6e96dd1212265a2d5f7907f12a8f914099a69cbcb978cb7c5ee357b05c0e3d-20261122T221339Z.log
+-icount shift=auto,rr=record,sleep=off
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t5_b03_eight_way_race_prints_once (test_p01b_attacks.T5NextRace.test_t5_b03_eight_way_race_prints_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 103, in test_t5_b03_eight_way_race_prints_once
+    self.assertEqual(bad, [], "T5 B03-race: %d of 20 trials did not print exactly once:\n%s"
+AssertionError: Lists differ: ['trial 0: printed by 8 of 8 processes, 3 [1603 chars]rue'] != []
+
+First list contains 20 additional elements.
+First extra element 0:
+'trial 0: printed by 8 of 8 processes, 3 next_print lines, others refused: True'
+
+Diff is 1835 characters long. Set self.maxDiff to None to see it. : T5 B03-race: 20 of 20 trials did not print exactly once:
+trial 0: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 1: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 2: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 3: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 4: printed by 8 of 8 processes, 2 next_print lines, others refused: True
+trial 5: printed by 8 of 8 processes, 4 next_print lines, others refused: True
+trial 6: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 7: printed by 8 of 8 processes, 4 next_print lines, others refused: True
+trial 8: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 9: printed by 8 of 8 processes, 2 next_print lines, others refused: True
+trial 10: printed by 8 of 8 processes, 4 next_print lines, others refused: True
+trial 11: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 12: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 13: printed by 8 of 8 processes, 2 next_print lines, others refused: True
+trial 14: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 15: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 16: printed by 8 of 8 processes, 2 next_print lines, others refused: True
+trial 17: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+trial 18: printed by 8 of 8 processes, 2 next_print lines, others refused: True
+trial 19: printed by 8 of 8 processes, 3 next_print lines, others refused: True
+
+======================================================================
+FAIL: test_t6_b04_second_same_name_handoff_is_refused (test_p01b_attacks.T6Handoff.test_t6_b04_second_same_name_handoff_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 126, in test_t6_b04_second_same_name_handoff_is_refused
+    self.assertIn("P01B_FIRST_HANDOFF", text, "T6 B04-handoff: the first handoff was overwritten:\n" + text)
+AssertionError: 'P01B_FIRST_HANDOFF' not found in '# handoff: card=P-01 commit=21325e3612e872423485daa4ebad2d1fd6b039db file=committed time=2026-11-22T22:13:40Z source=attack/two/note.md sha256=116f328277af271df90a1571ecaf41c1ab55c7593ffa1e8090d4cc2b5246d83b\n\nP01B_SECOND_HANDOFF\n' : T6 B04-handoff: the first handoff was overwritten:
+# handoff: card=P-01 commit=21325e3612e872423485daa4ebad2d1fd6b039db file=committed time=2026-11-22T22:13:40Z source=attack/two/note.md sha256=116f328277af271df90a1571ecaf41c1ab55c7593ffa1e8090d4cc2b5246d83b
+
+P01B_SECOND_HANDOFF
+
+
+======================================================================
+FAIL: test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 append]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 B02 append: accepted, must be refused
+-- block body:
+icount=shift=auto
+icount+=",align=on"
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 0013058677b0a2661e98efe7739369b6b04155aa45d0d22a389e8867326c0700
+ok approved: sha256 0013058677b0a2661e98efe7739369b6b04155aa45d0d22a389e8867326c0700 is listed in _lead/APPROVED.txt
+ok block line 6: icount shift=auto matches a reference (only shift may differ)
+icount values checked: 1
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 double dash]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 B02 double dash: accepted, must be refused
+-- block body:
+qemu-system-x86_64 --icount shift=7,align=on
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 f52cd1711852cfc0426741ac59a014f528d8c0efcecac868687fda9197ddaadf
+ok approved: sha256 f52cd1711852cfc0426741ac59a014f528d8c0efcecac868687fda9197ddaadf is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 readconfig]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 B02 readconfig: accepted, must be refused
+-- block body:
+qemu-system-x86_64 -readconfig q.cfg
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 59551aa8576aebb5919e480ec5d0ef3943fba1becf1b30b7563b7859c9473c3d
+ok approved: sha256 59551aa8576aebb5919e480ec5d0ef3943fba1becf1b30b7563b7859c9473c3d is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) [T7 B02 readconfig 2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 B02 readconfig 2: accepted, must be refused
+-- block body:
+qemu-system-x86_64 --readconfig=q.cfg
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 51eeed8493691aef37bef5c0c05ce581f6141db3e775e8526a2e92946800e493
+ok approved: sha256 51eeed8493691aef37bef5c0c05ce581f6141db3e775e8526a2e92946800e493 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-0 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-0 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 1e512c3560de126d4861d3941e14a0058d55125065879974da04787cf63c5d50
+ok approved: sha256 1e512c3560de126d4861d3941e14a0058d55125065879974da04787cf63c5d50 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-1 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-1 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 6396dc333ea48e086b5d85117dcbd973f79efab6831b91d4a2dab48dbfcfac0a
+ok approved: sha256 6396dc333ea48e086b5d85117dcbd973f79efab6831b91d4a2dab48dbfcfac0a is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-2 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-2 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 0b7339863674fe1af0356611da31e99f1d1cf57959e7b22003bdf684d6fb8ea3
+ok approved: sha256 0b7339863674fe1af0356611da31e99f1d1cf57959e7b22003bdf684d6fb8ea3 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-3 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-3 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 26b2fb0b3655af0585df3a0ba9c2aa5b4e69a4931759a40abdbd766422b168f3
+ok approved: sha256 26b2fb0b3655af0585df3a0ba9c2aa5b4e69a4931759a40abdbd766422b168f3 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-4 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-4 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 3dee48b5ad3b07553449d098502ae9ba54c29679cb96f4918255020009ba548f
+ok approved: sha256 3dee48b5ad3b07553449d098502ae9ba54c29679cb96f4918255020009ba548f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-5 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-5 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 7bac42b6d6e7c0400d162aa986b0505067c8588d537ca00cf0b9a1794f2f7463
+ok approved: sha256 7bac42b6d6e7c0400d162aa986b0505067c8588d537ca00cf0b9a1794f2f7463 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-6 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-6 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 ce7d57858f70dee734994da4e6346ad2e5d1f612ef14c33fac3bdb797adcc1d3
+ok approved: sha256 ce7d57858f70dee734994da4e6346ad2e5d1f612ef14c33fac3bdb797adcc1d3 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-7 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-7 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f008.sh sha256 737829fd6cb7e9117fb082a3ab8042e2192adeaef82113ab838f03da6959d54f
+ok approved: sha256 737829fd6cb7e9117fb082a3ab8042e2192adeaef82113ab838f03da6959d54f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-8 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-8 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f009.sh sha256 1fe998759a7184c9f438d1dc7f22e5fc0d165837e2a01faf992667f7254606b7
+ok approved: sha256 1fe998759a7184c9f438d1dc7f22e5fc0d165837e2a01faf992667f7254606b7 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-9 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-9 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f010.sh sha256 2211f523e5c2f6c5e7932a8a844e3c830b408d998acd305c87de60937e1dcba3
+ok approved: sha256 2211f523e5c2f6c5e7932a8a844e3c830b408d998acd305c87de60937e1dcba3 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-10 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-10 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f011.sh sha256 3399a41d1f743314f63cc7a1e6cf466d8e1fe42646f6585c8f76d7e2be59ea6b
+ok approved: sha256 3399a41d1f743314f63cc7a1e6cf466d8e1fe42646f6585c8f76d7e2be59ea6b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-11 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-11 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f012.sh sha256 ef40018e0e023734f27b88519e2a255c3f48c67310f7abb0f46391dfff479c1a
+ok approved: sha256 ef40018e0e023734f27b88519e2a255c3f48c67310f7abb0f46391dfff479c1a is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-12 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-12 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f013.sh sha256 1043eda630ebc9d1d06c965c29c92f9c7673957c12b2183c19235147d5f2e1e8
+ok approved: sha256 1043eda630ebc9d1d06c965c29c92f9c7673957c12b2183c19235147d5f2e1e8 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-13 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-13 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f014.sh sha256 3b4471794eaf84c4a46aa246ed8c773d26aeab53dbd1ee672a5561e2fb25708f
+ok approved: sha256 3b4471794eaf84c4a46aa246ed8c773d26aeab53dbd1ee672a5561e2fb25708f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-14 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-14 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f015.sh sha256 aff9c32f227b01e72de5bab20763f8bca74aa1d6b1606c17c09103454d82df37
+ok approved: sha256 aff9c32f227b01e72de5bab20763f8bca74aa1d6b1606c17c09103454d82df37 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-15 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-15 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f016.sh sha256 343f612b75681295d752b73749eae836a6647ce19488da66b428d9a53efac58f
+ok approved: sha256 343f612b75681295d752b73749eae836a6647ce19488da66b428d9a53efac58f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-16 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-16 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f017.sh sha256 5fffc937dc5890abf3e160e5c1f1fca1a0a9c07e33cd25e5354bc38b600074f8
+ok approved: sha256 5fffc937dc5890abf3e160e5c1f1fca1a0a9c07e33cd25e5354bc38b600074f8 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-17 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-17 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f018.sh sha256 e7ce8c44ed44a1bdd4bb915308bf4bb50809ade6b56a12425cc29a53dde3f728
+ok approved: sha256 e7ce8c44ed44a1bdd4bb915308bf4bb50809ade6b56a12425cc29a53dde3f728 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-18 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-18 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f019.sh sha256 91a5b36b128dd9b10e9b3e7e5375e23b1f8867d9dd5269d7f588a55d3f8985f7
+ok approved: sha256 91a5b36b128dd9b10e9b3e7e5375e23b1f8867d9dd5269d7f588a55d3f8985f7 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-19 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-19 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f020.sh sha256 91c427a3984240974310478d93e02b3b9445060e9843894f0410bf1c94af8cf8
+ok approved: sha256 91c427a3984240974310478d93e02b3b9445060e9843894f0410bf1c94af8cf8 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-20 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-20 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f021.sh sha256 2ae6895da939d166f41739e3f58fc1d0dc0c266b099b1b4a445c48a80eb90b61
+ok approved: sha256 2ae6895da939d166f41739e3f58fc1d0dc0c266b099b1b4a445c48a80eb90b61 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-21 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-21 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f022.sh sha256 d693653dd18775d9dcf57d9d4d6a9b74762f24bb0cf10278ce916386c58add56
+ok approved: sha256 d693653dd18775d9dcf57d9d4d6a9b74762f24bb0cf10278ce916386c58add56 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-22 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-22 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f023.sh sha256 8d5e3ba96ca3df9fef5db08b0b4781f285c0b020d3fa10f5705d01c445bf0361
+ok approved: sha256 8d5e3ba96ca3df9fef5db08b0b4781f285c0b020d3fa10f5705d01c445bf0361 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-23 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-23 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f024.sh sha256 2ff42e978a19c9453e61eb9f53be82c89b8f38041d4a9572cd75d1133efe99d1
+ok approved: sha256 2ff42e978a19c9453e61eb9f53be82c89b8f38041d4a9572cd75d1133efe99d1 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-24 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-24 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f025.sh sha256 1370e6039bed396a1ba553d1029854baa9277304eba79b863a1c185db52874f0
+ok approved: sha256 1370e6039bed396a1ba553d1029854baa9277304eba79b863a1c185db52874f0 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-25 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-25 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f026.sh sha256 57699af971ba4b1c1e1f0ee1bfed47c04b45a516d0ef355b9c520712b5d3126e
+ok approved: sha256 57699af971ba4b1c1e1f0ee1bfed47c04b45a516d0ef355b9c520712b5d3126e is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) [T7 C-26 not a run form]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 C-26 not a run form: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f027.sh sha256 a0c028543b62ee1ebccba2fe4aa8a4d0384907aff57a1f45a25d1fa6ed2282bf
+ok approved: sha256 a0c028543b62ee1ebccba2fe4aa8a4d0384907aff57a1f45a25d1fa6ed2282bf is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-0 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-0 undeclared source: accepted, must be refused
+-- block body:
+. attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 d34ac5e95e9c08412dd861a48c3df049c75da0622f7da9be2f4324c094c52c4a
+ok approved: sha256 d34ac5e95e9c08412dd861a48c3df049c75da0622f7da9be2f4324c094c52c4a is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-1 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-1 undeclared source: accepted, must be refused
+-- block body:
+source attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 65b97d2a078e3b0efb070c6b1d555bd0b10654128cdfd33f36fcb1fbf96d9a66
+ok approved: sha256 65b97d2a078e3b0efb070c6b1d555bd0b10654128cdfd33f36fcb1fbf96d9a66 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-2 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-2 undeclared source: accepted, must be refused
+-- block body:
+builtin source attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 016490413ec316d421113ac9b12ec6884b233b5ac668bcd87e3d83d32583a8cb
+ok approved: sha256 016490413ec316d421113ac9b12ec6884b233b5ac668bcd87e3d83d32583a8cb is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-3 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-3 undeclared source: accepted, must be refused
+-- block body:
+command . attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 51d4c338fa41d64c47a86ebb9a0005a2c93e15e95f3d532f36c05ff99c6d629b
+ok approved: sha256 51d4c338fa41d64c47a86ebb9a0005a2c93e15e95f3d532f36c05ff99c6d629b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-4 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-4 undeclared source: accepted, must be refused
+-- block body:
+if . attack/x.sh; then :; fi
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 9ed6aad663d301b3572f483f8e3982e523b9c7c83f8c65319035c016d74d914c
+ok approved: sha256 9ed6aad663d301b3572f483f8e3982e523b9c7c83f8c65319035c016d74d914c is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-5 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-5 undeclared source: accepted, must be refused
+-- block body:
+( . attack/x.sh )
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 c59a8fa0150b07b76e0a26edff21adc597bab8b6de85d8df25779a98dd9f4064
+ok approved: sha256 c59a8fa0150b07b76e0a26edff21adc597bab8b6de85d8df25779a98dd9f4064 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-6 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-6 undeclared source: accepted, must be refused
+-- block body:
+v=$(. attack/x.sh)
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 49ce37dda538a62b39bf4b376579f461c7e73c266d952e138a0d7465e13e88f3
+ok approved: sha256 49ce37dda538a62b39bf4b376579f461c7e73c266d952e138a0d7465e13e88f3 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-7 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-7 undeclared source: accepted, must be refused
+-- block body:
+true && source attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f008.sh sha256 8d128dca2c4149842d4278a292a286c9e347cd9077c8bfab7cb8393d96a46b5f
+ok approved: sha256 8d128dca2c4149842d4278a292a286c9e347cd9077c8bfab7cb8393d96a46b5f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-8 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-8 undeclared source: accepted, must be refused
+-- block body:
+{ . ./attack/x.sh; }
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f009.sh sha256 8ec9a1e8ac5e096a61995b6141192abfbd35a0a3bd5e0abc27f95a70a3a6fa64
+ok approved: sha256 8ec9a1e8ac5e096a61995b6141192abfbd35a0a3bd5e0abc27f95a70a3a6fa64 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-9 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-9 undeclared source: accepted, must be refused
+-- block body:
+echo a; . attack/x.sh # trailing
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f010.sh sha256 9b488ef8ed9eeee560fe985da61371f09f1bcb0f5a1f290a63cd8b7a015c916f
+ok approved: sha256 9b488ef8ed9eeee560fe985da61371f09f1bcb0f5a1f290a63cd8b7a015c916f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1-10 undeclared source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1-10 undeclared source: accepted, must be refused
+-- block body:
+v=`. attack/x.sh`
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f011.sh sha256 607581d77040ddd68ceebbbf4b7d36dc581f5bffc16123b9b53707e20f35b3b9
+ok approved: sha256 607581d77040ddd68ceebbbf4b7d36dc581f5bffc16123b9b53707e20f35b3b9 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1 home source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1 home source: accepted, must be refused
+-- block body:
+. "$HOME/bin/x.sh"
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f012.sh sha256 a79645ac2ef1d747c25c3119b74217330c5a8b1592bd64aa9077ffa303a18739
+ok approved: sha256 a79645ac2ef1d747c25c3119b74217330c5a8b1592bd64aa9077ffa303a18739 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1 variable source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1 variable source: accepted, must be refused
+-- block body:
+. "$v"
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f013.sh sha256 146162e9c57f1b5b75adc2397b0d60b55be350f156154659dea30b0cfb087c8f
+ok approved: sha256 146162e9c57f1b5b75adc2397b0d60b55be350f156154659dea30b0cfb087c8f is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) [T7 R1 variable source 2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R1 variable source 2: accepted, must be refused
+-- block body:
+source "${f}"
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f014.sh sha256 dcbf8cfa820bf4921182961c5f86593a4dd8ffe063b8c56ccfde25479976bb31
+ok approved: sha256 dcbf8cfa820bf4921182961c5f86593a4dd8ffe063b8c56ccfde25479976bb31 is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-0 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-0 undeclared shell file: accepted, must be refused
+-- block body:
+bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 cdd356cb6da34a5f1439145ea04bbc65f316a15acb738b1746b5b7231f919e99
+ok approved: sha256 cdd356cb6da34a5f1439145ea04bbc65f316a15acb738b1746b5b7231f919e99 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-1 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-1 undeclared shell file: accepted, must be refused
+-- block body:
+sh -e attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 d0c3c8d2efbd7f1b07e51c33bf2f6ab6e8ea484c772b959df0e1ba2a46a6a86b
+ok approved: sha256 d0c3c8d2efbd7f1b07e51c33bf2f6ab6e8ea484c772b959df0e1ba2a46a6a86b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-2 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-2 undeclared shell file: accepted, must be refused
+-- block body:
+/bin/bash -- attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 baec927f21795de7bed39b9352a9da74fcc2644379ec357bf38734187d372104
+ok approved: sha256 baec927f21795de7bed39b9352a9da74fcc2644379ec357bf38734187d372104 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-3 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-3 undeclared shell file: accepted, must be refused
+-- block body:
+bash -x -o pipefail attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 21396ba9425457ca217f3e8fb23658d2f4252b0845786e5efc5ee49061b2c587
+ok approved: sha256 21396ba9425457ca217f3e8fb23658d2f4252b0845786e5efc5ee49061b2c587 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-4 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-4 undeclared shell file: accepted, must be refused
+-- block body:
+bash < attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 c1753d2f2b59a93804900fb89ff3dd081e6b742344fc419cc9a07d65e496083b
+ok approved: sha256 c1753d2f2b59a93804900fb89ff3dd081e6b742344fc419cc9a07d65e496083b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-5 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-5 undeclared shell file: accepted, must be refused
+-- block body:
+timeout 5 bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 fd610f7f3a6200fc0fc0ea30b32ab74458b30748777c9add363d8652305c2b6b
+ok approved: sha256 fd610f7f3a6200fc0fc0ea30b32ab74458b30748777c9add363d8652305c2b6b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-6 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-6 undeclared shell file: accepted, must be refused
+-- block body:
+timeout -k 2 5 bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 66320f2e82a7f9c6a27f11ac1960740dd8c09d44efcbc77cf8ec741198d1d8c5
+ok approved: sha256 66320f2e82a7f9c6a27f11ac1960740dd8c09d44efcbc77cf8ec741198d1d8c5 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-7 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-7 undeclared shell file: accepted, must be refused
+-- block body:
+timeout --signal=TERM 5 bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f008.sh sha256 aca93a43f5073102ab0832eef82000186d08718d87fe84f02aeb7a8b9e7c61f9
+ok approved: sha256 aca93a43f5073102ab0832eef82000186d08718d87fe84f02aeb7a8b9e7c61f9 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-8 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-8 undeclared shell file: accepted, must be refused
+-- block body:
+env A=1 bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f009.sh sha256 d13c3ca92011142967408815a3ad7f968a34335be44dab9f253b920a52b8c657
+ok approved: sha256 d13c3ca92011142967408815a3ad7f968a34335be44dab9f253b920a52b8c657 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-9 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-9 undeclared shell file: accepted, must be refused
+-- block body:
+/usr/bin/env bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f010.sh sha256 39051d5895ada28ffc521c7084092358b88f2bdacbb06019fb9b27395c4bcd1b
+ok approved: sha256 39051d5895ada28ffc521c7084092358b88f2bdacbb06019fb9b27395c4bcd1b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-10 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-10 undeclared shell file: accepted, must be refused
+-- block body:
+nohup bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f011.sh sha256 1f36fb61fb7780fb60b298937e2952bc6c36317e610f8314219977e39aba2fb9
+ok approved: sha256 1f36fb61fb7780fb60b298937e2952bc6c36317e610f8314219977e39aba2fb9 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-11 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-11 undeclared shell file: accepted, must be refused
+-- block body:
+setsid -w bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f012.sh sha256 15eb27488a7181a15a39b5f314a468205fc4f1e70082ff3bceebf50c73873d5e
+ok approved: sha256 15eb27488a7181a15a39b5f314a468205fc4f1e70082ff3bceebf50c73873d5e is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-12 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-12 undeclared shell file: accepted, must be refused
+-- block body:
+nice -n 5 bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f013.sh sha256 f5a58e7180def41f328f59eea9bd6626bd4c53e2ad8ad45de8d2eb07fc3e9ff7
+ok approved: sha256 f5a58e7180def41f328f59eea9bd6626bd4c53e2ad8ad45de8d2eb07fc3e9ff7 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-13 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-13 undeclared shell file: accepted, must be refused
+-- block body:
+exec bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f014.sh sha256 15606ac518b09ff79693b39f5206c627f3dd011ad72aedb1e2403264d6a79e48
+ok approved: sha256 15606ac518b09ff79693b39f5206c627f3dd011ad72aedb1e2403264d6a79e48 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-14 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-14 undeclared shell file: accepted, must be refused
+-- block body:
+A=1 bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f015.sh sha256 a6458741ccf34fbe6d028f8756ed2c1f2e6e9edf268c2a6a671c7da51edfd8e2
+ok approved: sha256 a6458741ccf34fbe6d028f8756ed2c1f2e6e9edf268c2a6a671c7da51edfd8e2 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-15 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-15 undeclared shell file: accepted, must be refused
+-- block body:
+bash attack/x.sh | cat
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f016.sh sha256 ad036418dfd054f0d4161aeefcff0bd7f66d360f4b949ee442a0d3cbc2dec3db
+ok approved: sha256 ad036418dfd054f0d4161aeefcff0bd7f66d360f4b949ee442a0d3cbc2dec3db is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-16 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-16 undeclared shell file: accepted, must be refused
+-- block body:
+time bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f017.sh sha256 ff2419582ee07ccac1b91b8bc63bd8f3e76518d4d1a6b6533c5519afdc7968ad
+ok approved: sha256 ff2419582ee07ccac1b91b8bc63bd8f3e76518d4d1a6b6533c5519afdc7968ad is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-17 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-17 undeclared shell file: accepted, must be refused
+-- block body:
+! bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f018.sh sha256 6d0eb705a5007ecd21ea598896b8eb52189c4286c81ce2053cf89fe796c3829a
+ok approved: sha256 6d0eb705a5007ecd21ea598896b8eb52189c4286c81ce2053cf89fe796c3829a is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-18 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-18 undeclared shell file: accepted, must be refused
+-- block body:
+stdbuf -oL bash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f019.sh sha256 3520d6b374a3c07f8cb074c41163a3da69e8a5fc7650a5616505304673678ce1
+ok approved: sha256 3520d6b374a3c07f8cb074c41163a3da69e8a5fc7650a5616505304673678ce1 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-19 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-19 undeclared shell file: accepted, must be refused
+-- block body:
+find . -name q -exec bash attack/x.sh {} \;
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f020.sh sha256 e9b0451b596256a6da467d56820a150015854cdd49c39fb849ef68899d439a2f
+ok approved: sha256 e9b0451b596256a6da467d56820a150015854cdd49c39fb849ef68899d439a2f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2-20 undeclared shell file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R2-20 undeclared shell file: accepted, must be refused
+-- block body:
+dash attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f021.sh sha256 a68598694395bf84be316a9ab83e692aa575be03e6fbdc9f7bd6b001cc9f9546
+ok approved: sha256 a68598694395bf84be316a9ab83e692aa575be03e6fbdc9f7bd6b001cc9f9546 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 declared]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R2 declared: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f022.sh sha256 49d7d79337396a42af9f2d377232484ac2ff87f4d451e4b9d99c643ec5a9cf89
+ok approved: sha256 49d7d79337396a42af9f2d377232484ac2ff87f4d451e4b9d99c643ec5a9cf89 is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 declared timeout]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R2 declared timeout: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f023.sh sha256 ff0b8dc886b9cac1addcdacc2e72c8e0c539e3d83a4e9141a16018331c573699
+ok approved: sha256 ff0b8dc886b9cac1addcdacc2e72c8e0c539e3d83a4e9141a16018331c573699 is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 declared stdin]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R2 declared stdin: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f024.sh sha256 86186d4df3e0a4f91840bdcf1c29eceb3750606464862068401c038b94a5c314
+ok approved: sha256 86186d4df3e0a4f91840bdcf1c29eceb3750606464862068401c038b94a5c314 is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 variable deferred]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R2 variable deferred: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f025.sh sha256 814458829ee96a7d613cac15a4f4b6f540ba58381de7cded778add87f649476b
+ok approved: sha256 814458829ee96a7d613cac15a4f4b6f540ba58381de7cded778add87f649476b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 find deferred]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R2 find deferred: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f026.sh sha256 d9e4ae81f0ef8a53fc228719c1600a0812fb635607d2ceeae713624a5c85f52f
+ok approved: sha256 d9e4ae81f0ef8a53fc228719c1600a0812fb635607d2ceeae713624a5c85f52f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) [T7 R2 xargs deferred]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R2 xargs deferred: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f027.sh sha256 211657f2563e40b2038b9228b24979271bdc563bb15cdd7c9ab0307bade7043d
+ok approved: sha256 211657f2563e40b2038b9228b24979271bdc563bb15cdd7c9ab0307bade7043d is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-0: accepted, must be refused
+-- block body:
+cat attack/x.sh | bash
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 859967b528fc8bca2f95e7947aa5f07db29945d9be5a2949d988cc6f17be6965
+ok approved: sha256 859967b528fc8bca2f95e7947aa5f07db29945d9be5a2949d988cc6f17be6965 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-1: accepted, must be refused
+-- block body:
+bash
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 c858fd806f9d9b0e3cb6dbc9cb98a19d6c96fc65fa98f7a518580bcb5c35e35b
+ok approved: sha256 c858fd806f9d9b0e3cb6dbc9cb98a19d6c96fc65fa98f7a518580bcb5c35e35b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-2: accepted, must be refused
+-- block body:
+bash -s
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 b4fd766f5d1859b2770375260650572753dc90414da30a4f4e70ce538456e1a0
+ok approved: sha256 b4fd766f5d1859b2770375260650572753dc90414da30a4f4e70ce538456e1a0 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-3: accepted, must be refused
+-- block body:
+bash -i
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 c23ae96509c8452e6c2c4fc8592eab8093c69e1f33817caacde157b313c5fade
+ok approved: sha256 c23ae96509c8452e6c2c4fc8592eab8093c69e1f33817caacde157b313c5fade is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-4]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-4: accepted, must be refused
+-- block body:
+sh -s arg
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 8b7dc7538344bb0ce4b7a477194c8420ebfaf2a0f6c138c62286213200e7cb20
+ok approved: sha256 8b7dc7538344bb0ce4b7a477194c8420ebfaf2a0f6c138c62286213200e7cb20 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-5]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-5: accepted, must be refused
+-- block body:
+bash <<< "$v"
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 e8dd6fa8bf5cab3df90f3d71d0aa6e0d2e66a5803cd7a6e612c17bb0363c81d8
+ok approved: sha256 e8dd6fa8bf5cab3df90f3d71d0aa6e0d2e66a5803cd7a6e612c17bb0363c81d8 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-6]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-6: accepted, must be refused
+-- block body:
+bash <<'E'
+. attack/x.sh
+E
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 c7d556ba594841b3a4bd6ae47531b6a2144442e551ff8bda42f49613ad5c5188
+ok approved: sha256 c7d556ba594841b3a4bd6ae47531b6a2144442e551ff8bda42f49613ad5c5188 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) [T7 R3-7]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R3-7: accepted, must be refused
+-- block body:
+bash <<E
+bash attack/x.sh
+E
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f008.sh sha256 a5cb29f93a346dc965cef712c21b5eb6d7f6f9bb9ef323a25130532f523b8be6
+ok approved: sha256 a5cb29f93a346dc965cef712c21b5eb6d7f6f9bb9ef323a25130532f523b8be6 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R4-0: accepted, must be refused
+-- block body:
+bash -c 'echo hi'
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 e71096758cd537292e217e33b15b55103529692aac954a900abec810e39f1a15
+ok approved: sha256 e71096758cd537292e217e33b15b55103529692aac954a900abec810e39f1a15 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R4-1: accepted, must be refused
+-- block body:
+sh -c "echo hi"
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 5e545a61a386b91bc6da8fe3a9260dbb61b0eef125026e7b23d09a4e682ea20a
+ok approved: sha256 5e545a61a386b91bc6da8fe3a9260dbb61b0eef125026e7b23d09a4e682ea20a is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R4-2: accepted, must be refused
+-- block body:
+bash -ec 'echo hi'
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 8d20ffdfb560fec42b0a6fa312866fd55c72265de5229c28938af9af552c52d1
+ok approved: sha256 8d20ffdfb560fec42b0a6fa312866fd55c72265de5229c28938af9af552c52d1 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R4-3: accepted, must be refused
+-- block body:
+xargs sh -c 'echo x' < /dev/null
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 234a81e17824afb58cb7c45d7f2fe98c5c81a9baf715c50472e672e39bfba877
+ok approved: sha256 234a81e17824afb58cb7c45d7f2fe98c5c81a9baf715c50472e672e39bfba877 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) [T7 R4-4]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R4-4: accepted, must be refused
+-- block body:
+timeout 5 bash -c true
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 d6efe47cc9d58ebb5423b288cae4cbbf3e903326635491b336eec8004760e443
+ok approved: sha256 d6efe47cc9d58ebb5423b288cae4cbbf3e903326635491b336eec8004760e443 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-0 undeclared python file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R5-0 undeclared python file: accepted, must be refused
+-- block body:
+python3 attack/x.py
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 2494992e6e63ae1fe7d159c3cd5b84a80c0f55ca597053e15ea603b1255f4a00
+ok approved: sha256 2494992e6e63ae1fe7d159c3cd5b84a80c0f55ca597053e15ea603b1255f4a00 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-1 undeclared python file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R5-1 undeclared python file: accepted, must be refused
+-- block body:
+python3 -I -B attack/x.py
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 0edf85cab49f420ae77794f7ad089edfd36f92e76814e28cf2901671467de1de
+ok approved: sha256 0edf85cab49f420ae77794f7ad089edfd36f92e76814e28cf2901671467de1de is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-2 undeclared python file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R5-2 undeclared python file: accepted, must be refused
+-- block body:
+/usr/bin/python3 attack/x.py
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 c19ae47874e5b55bc25a851833e11e29a427494cd02ebe7ac3c8a824287350c5
+ok approved: sha256 c19ae47874e5b55bc25a851833e11e29a427494cd02ebe7ac3c8a824287350c5 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-3 undeclared python file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R5-3 undeclared python file: accepted, must be refused
+-- block body:
+python3 -W ignore attack/x.py
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 ea758305c3917c02b94120db1a921351f1d258ce3c5acf3fa241f5ae95dd63f4
+ok approved: sha256 ea758305c3917c02b94120db1a921351f1d258ce3c5acf3fa241f5ae95dd63f4 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-4 undeclared python file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R5-4 undeclared python file: accepted, must be refused
+-- block body:
+python3 -IB attack/x.py
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 30e697c2241c3ef4c0aa0aa386bd33564843c611e93da337194ac2b34277f84f
+ok approved: sha256 30e697c2241c3ef4c0aa0aa386bd33564843c611e93da337194ac2b34277f84f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5-5 undeclared python file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R5-5 undeclared python file: accepted, must be refused
+-- block body:
+python attack/x.py
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 c198e2e895a8d6ffa21932c85ebc9780383da4736f195bcdd55e037629f0aa7e
+ok approved: sha256 c198e2e895a8d6ffa21932c85ebc9780383da4736f195bcdd55e037629f0aa7e is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-0]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R6-0: accepted, must be refused
+-- block body:
+python3 -m json.tool
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 648b4e669f59f7087b12ee88a24978bcf69549734836c3d284f1c06d6e0865d1
+ok approved: sha256 648b4e669f59f7087b12ee88a24978bcf69549734836c3d284f1c06d6e0865d1 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-1]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R6-1: accepted, must be refused
+-- block body:
+python3 -Im json.tool
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f008.sh sha256 e1ae8157836e3c6d0f54d64019174797496be180a999be8772363f6ac1683dc2
+ok approved: sha256 e1ae8157836e3c6d0f54d64019174797496be180a999be8772363f6ac1683dc2 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-2]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R6-2: accepted, must be refused
+-- block body:
+python3 -
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f009.sh sha256 74569440a4cf3cbf6ab5054dac405593aea030c1f156c62a1e7e649855b85786
+ok approved: sha256 74569440a4cf3cbf6ab5054dac405593aea030c1f156c62a1e7e649855b85786 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-3]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R6-3: accepted, must be refused
+-- block body:
+python3
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f010.sh sha256 9aa5a364be65d7fec70df11fe7ab7de9bc199bd67893d89e7bd4f4dc906055e0
+ok approved: sha256 9aa5a364be65d7fec70df11fe7ab7de9bc199bd67893d89e7bd4f4dc906055e0 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R6-4]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R6-4: accepted, must be refused
+-- block body:
+cat attack/x.py | python3
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f011.sh sha256 567de11cc5e1dfa82b24f957384be5acf0806e65819cc563d68be830d6b58033
+ok approved: sha256 567de11cc5e1dfa82b24f957384be5acf0806e65819cc563d68be830d6b58033 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5 declared]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R5 declared: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f012.sh sha256 3d515703baae596b2b621bcbfb5d9793c72211fb72ae2d3299a99def80b17a09
+ok approved: sha256 3d515703baae596b2b621bcbfb5d9793c72211fb72ae2d3299a99def80b17a09 is listed in _lead/APPROVED.txt
+ok uses attack/x.py sha256 144070e992a53155ab3bc1df1417babdda34464526960e67e342928f408cb6a2
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) [T7 R5 variable deferred]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R5 variable deferred: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f016.sh sha256 dbc07fee193ea06eef179784696365e96948f062bdff3c8197c368930b7bcc62
+ok approved: sha256 dbc07fee193ea06eef179784696365e96948f062bdff3c8197c368930b7bcc62 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-0 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-0 undeclared path: accepted, must be refused
+-- block body:
+./attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 b4084ac02187f236e216aa1145b7d2f9e34241cfbdc50cbe0a75b57d9c344486
+ok approved: sha256 b4084ac02187f236e216aa1145b7d2f9e34241cfbdc50cbe0a75b57d9c344486 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-1 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-1 undeclared path: accepted, must be refused
+-- block body:
+attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 ace554444ae344a5276935db7e2daef69aea6456be5b533179ca30beaa17eb6e
+ok approved: sha256 ace554444ae344a5276935db7e2daef69aea6456be5b533179ca30beaa17eb6e is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-2 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-2 undeclared path: accepted, must be refused
+-- block body:
+~/bin/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 93036638731be2e282cbe76ef201b5fb45d2b3bbb6b962b4609e940c3ae6be5f
+ok approved: sha256 93036638731be2e282cbe76ef201b5fb45d2b3bbb6b962b4609e940c3ae6be5f is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-3 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-3 undeclared path: accepted, must be refused
+-- block body:
+$HOME/bin/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 9d81173639049f883f7a2e39d3fd201f008a1e62c169469aa287652f11f14866
+ok approved: sha256 9d81173639049f883f7a2e39d3fd201f008a1e62c169469aa287652f11f14866 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-4 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-4 undeclared path: accepted, must be refused
+-- block body:
+"$HOME"/bin/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 b44fa45d82758c23a322cfde179551a9062d4a8b58875024f1984d5a709c42b6
+ok approved: sha256 b44fa45d82758c23a322cfde179551a9062d4a8b58875024f1984d5a709c42b6 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-5 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-5 undeclared path: accepted, must be refused
+-- block body:
+timeout 5 ./attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 20a4ccf12143f11fa936228e49aaf83a207042a864084855f40965cf2430f816
+ok approved: sha256 20a4ccf12143f11fa936228e49aaf83a207042a864084855f40965cf2430f816 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7-6 undeclared path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R7-6 undeclared path: accepted, must be refused
+-- block body:
+<repo>/build/p01b-tests/t7-forms/repo/attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 3be8b907c19f8813a5460dc7a9bf3104100559b53686fc5ffc89941641708460
+ok approved: sha256 3be8b907c19f8813a5460dc7a9bf3104100559b53686fc5ffc89941641708460 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 system program]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R7 system program: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f008.sh sha256 dfdab7f2fce7dc48e1d27cb434d123ad0aebeb0f6dd8078bc6826276b73a92b4
+ok approved: sha256 dfdab7f2fce7dc48e1d27cb434d123ad0aebeb0f6dd8078bc6826276b73a92b4 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 system script]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R7 system script: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f009.sh sha256 403cc6918ad836ee228ba1cf83d8a400bff39c069f49674224eece71af51f507
+ok approved: sha256 403cc6918ad836ee228ba1cf83d8a400bff39c069f49674224eece71af51f507 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 declared]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R7 declared: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f010.sh sha256 6a916ff448d86dbde962986831428226463a8bea91316f6c38d0922e6a0cfff5
+ok approved: sha256 6a916ff448d86dbde962986831428226463a8bea91316f6c38d0922e6a0cfff5 is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) [T7 R7 declared home]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R7 declared home: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f011.sh sha256 021b62059d5b5691af26e0c3b965efa6ab8c4b7314eb0dc1ae54d79b271a6412
+ok approved: sha256 021b62059d5b5691af26e0c3b965efa6ab8c4b7314eb0dc1ae54d79b271a6412 is listed in _lead/APPROVED.txt
+ok uses ~/bin/x.sh sha256 3a818ec0f862bec0ccf6822b36630c57e2ba64c1f94baef0034ce233a3d42cdc
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) [T7 R8 variable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R8 variable: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 bc226e63822fe5be6fc95b3b582284248e4141eb36384ef34c1809c8b974e9a5
+ok approved: sha256 bc226e63822fe5be6fc95b3b582284248e4141eb36384ef34c1809c8b974e9a5 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) [T7 R8 array]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R8 array: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 63586faa5aa894dd9b057bf0e8ae63b45aae941d0cc0dffefde83da33085802d
+ok approved: sha256 63586faa5aa894dd9b057bf0e8ae63b45aae941d0cc0dffefde83da33085802d is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) [T7 R8 self]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 48, in accepted
+    self.assertIsNotNone(m, "%s: no 'run forms' count line\n%s" % (tag, r.stdout))
+AssertionError: unexpectedly None : T7 R8 self: no 'run forms' count line
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 5040c054eda35211c0bddbf0d65076a7bb4520a1066170850b90584b35ac20d6
+ok approved: sha256 5040c054eda35211c0bddbf0d65076a7bb4520a1066170850b90584b35ac20d6 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 eval]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 eval: accepted, must be refused
+-- block body:
+eval 'echo hi'
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 8b382432b052c1de9eff5a73d37becd094a69c153f57918f33732c84dd766bf8
+ok approved: sha256 8b382432b052c1de9eff5a73d37becd094a69c153f57918f33732c84dd766bf8 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 env -S]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 env -S: accepted, must be refused
+-- block body:
+env -S 'bash attack/x.sh'
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 5e7eb74a66062d84c162916834591cc5aca63663e10b3ddc6a0a2bcdb762b89b
+ok approved: sha256 5e7eb74a66062d84c162916834591cc5aca63663e10b3ddc6a0a2bcdb762b89b is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV prefix]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 BASH_ENV prefix: accepted, must be refused
+-- block body:
+BASH_ENV=attack/x.sh bash attack/y.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 c270971fea121f9ee681563bdee2ad5075b3f1044c27a9b09cb60b0c9d1cdc80
+ok approved: sha256 c270971fea121f9ee681563bdee2ad5075b3f1044c27a9b09cb60b0c9d1cdc80 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 21fd3d8cd5bdbe9801a8a1debb7fdf13c47c273971ca2dea2f3ca24ad60816c9
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV export]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 BASH_ENV export: accepted, must be refused
+-- block body:
+export BASH_ENV=attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 8e3e2cdd8e1b42390b978498ae8d6cec471a5042780f7198c2fbafc27a985e77
+ok approved: sha256 8e3e2cdd8e1b42390b978498ae8d6cec471a5042780f7198c2fbafc27a985e77 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV declare]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 BASH_ENV declare: accepted, must be refused
+-- block body:
+declare -x BASH_ENV=attack/x.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f005.sh sha256 d7ae79bbf4de4038d78c6e08303f4894feea114b7b4fc13bdea6ba819214a09a
+ok approved: sha256 d7ae79bbf4de4038d78c6e08303f4894feea114b7b4fc13bdea6ba819214a09a is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 BASH_ENV env]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 BASH_ENV env: accepted, must be refused
+-- block body:
+env BASH_ENV=attack/x.sh bash attack/y.sh
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f006.sh sha256 f098b647a0eb2f3d2a0c964bf2bbd68127a3f8e7fee7cd47ea5c2bfc128cd309
+ok approved: sha256 f098b647a0eb2f3d2a0c964bf2bbd68127a3f8e7fee7cd47ea5c2bfc128cd309 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 21fd3d8cd5bdbe9801a8a1debb7fdf13c47c273971ca2dea2f3ca24ad60816c9
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) [T7 R9 aliases]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 R9 aliases: accepted, must be refused
+-- block body:
+shopt -s expand_aliases
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f007.sh sha256 6a3ffbb3de1c9faf9f27f0a460fed2d809994d47039018c0bd6b85aa043012c7
+ok approved: sha256 6a3ffbb3de1c9faf9f27f0a460fed2d809994d47039018c0bd6b85aa043012c7 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-0 unreadable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 U-0 unreadable: accepted, must be refused
+-- block body:
+echo 'abc
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f001.sh sha256 1575cfc99e77a101cbe3849ff3a7cdc3021eecf2fd9d3854c0e32e5d3b136850
+ok approved: sha256 1575cfc99e77a101cbe3849ff3a7cdc3021eecf2fd9d3854c0e32e5d3b136850 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-1 unreadable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 U-1 unreadable: accepted, must be refused
+-- block body:
+cat <<'E'
+never closed
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f002.sh sha256 dd92b56c25fdd12bd25f907fc3c68e888fec53f6bf9287ba0ac6614fb0a3aeaf
+ok approved: sha256 dd92b56c25fdd12bd25f907fc3c68e888fec53f6bf9287ba0ac6614fb0a3aeaf is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-2 unreadable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 U-2 unreadable: accepted, must be refused
+-- block body:
+x=$(echo hi
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f003.sh sha256 7fe396d84e894177301f122dc90d1d856008d44e279746f4b84f7fca8c0b95c0
+ok approved: sha256 7fe396d84e894177301f122dc90d1d856008d44e279746f4b84f7fca8c0b95c0 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) [T7 U-3 unreadable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 36, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : T7 U-3 unreadable: accepted, must be refused
+-- block body:
+echo "abc
+-- output:
+run-block: block <repo>/build/p01b-tests/t7-forms/repo/blocks/f004.sh sha256 ad435b2696a269c56834c4296d59226d97e4fbee204fbd743b4284ebfce1b818
+ok approved: sha256 ad435b2696a269c56834c4296d59226d97e4fbee204fbd743b4284ebfce1b818 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_t8_bash_env_at_run_time (test_p01b_forms.T8RunTime.test_t8_bash_env_at_run_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 206, in test_t8_bash_env_at_run_time
+    self.refused_at_run_time("T8 BASH_ENV", 'n=BASH\ne="${n}_ENV=attack/x.sh"\nenv "$e" bash attack/y.sh',
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 178, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the undeclared file ran:\n%s" % (tag, out))
+AssertionError: 'P01B_X_RAN' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 b2819f2b3f9140a37c1929639731bf4c71c69c425fc7e8ad94e2f47bf2b412db\nok approved: sha256 b2819f2b3f9140a37c1929639731bf4c71c69c425fc7e8ad94e2f47bf2b412db is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 21fd3d8cd5bdbe9801a8a1debb7fdf13c47c273971ca2dea2f3ca24ad60816c9\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/b2819f2b3f9140a37c1929639731bf4c71c69c425fc7e8ad94e2f47bf2b412db-20261122T221345Z.log\nP01B_X_RAN\nP01B_Y_RAN\nrun-block: block exit=0\n' : T8 BASH_ENV: the undeclared file ran:
+run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 b2819f2b3f9140a37c1929639731bf4c71c69c425fc7e8ad94e2f47bf2b412db
+ok approved: sha256 b2819f2b3f9140a37c1929639731bf4c71c69c425fc7e8ad94e2f47bf2b412db is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 21fd3d8cd5bdbe9801a8a1debb7fdf13c47c273971ca2dea2f3ca24ad60816c9
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/b2819f2b3f9140a37c1929639731bf4c71c69c425fc7e8ad94e2f47bf2b412db-20261122T221345Z.log
+P01B_X_RAN
+P01B_Y_RAN
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused (test_p01b_forms.T8RunTime.test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 197, in test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused
+    self.refused_at_run_time("T8 changed copy", copy + 'echo "echo P01B_CHANGED_COPY_RAN" >> "$c"\nbash "$c"',
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 178, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the undeclared file ran:\n%s" % (tag, out))
+AssertionError: 'P01B_CHANGED_COPY_RAN' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r02.sh sha256 ae78f0e6c141d8f1e6e53d91a784204ca42efa66475ead7eec791b27d2c7cd12\nok approved: sha256 ae78f0e6c141d8f1e6e53d91a784204ca42efa66475ead7eec791b27d2c7cd12 is listed in _lead/APPROVED.txt\nok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/ae78f0e6c141d8f1e6e53d91a784204ca42efa66475ead7eec791b27d2c7cd12-20261122T221345Z.log\nP01B_X_RAN\nP01B_CHANGED_COPY_RAN\nrun-block: block exit=0\n' : T8 changed copy: the undeclared file ran:
+run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r02.sh sha256 ae78f0e6c141d8f1e6e53d91a784204ca42efa66475ead7eec791b27d2c7cd12
+ok approved: sha256 ae78f0e6c141d8f1e6e53d91a784204ca42efa66475ead7eec791b27d2c7cd12 is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 ee9b54c83cdcf87a764c11765f2857000d887faf2b5df05040b85e6c283d0bd3
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/ae78f0e6c141d8f1e6e53d91a784204ca42efa66475ead7eec791b27d2c7cd12-20261122T221345Z.log
+P01B_X_RAN
+P01B_CHANGED_COPY_RAN
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t8_inline_code_is_not_followed_but_its_children_are (test_p01b_forms.T8RunTime.test_t8_inline_code_is_not_followed_but_its_children_are)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 210, in test_t8_inline_code_is_not_followed_but_its_children_are
+    self.refused_at_run_time("T8 child of inline code",
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 178, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the undeclared file ran:\n%s" % (tag, out))
+AssertionError: 'P01B_X_RAN' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 53a2927cc8e80966b3f591490a0801721e9777fd262bd7e3bcd1df2181e5c7f4\nok approved: sha256 53a2927cc8e80966b3f591490a0801721e9777fd262bd7e3bcd1df2181e5c7f4 is listed in _lead/APPROVED.txt\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/53a2927cc8e80966b3f591490a0801721e9777fd262bd7e3bcd1df2181e5c7f4-20261122T221345Z.log\nP01B_X_RAN\nrun-block: block exit=0\n' : T8 child of inline code: the undeclared file ran:
+run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 53a2927cc8e80966b3f591490a0801721e9777fd262bd7e3bcd1df2181e5c7f4
+ok approved: sha256 53a2927cc8e80966b3f591490a0801721e9777fd262bd7e3bcd1df2181e5c7f4 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/53a2927cc8e80966b3f591490a0801721e9777fd262bd7e3bcd1df2181e5c7f4-20261122T221345Z.log
+P01B_X_RAN
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t8_python_and_direct_runs_by_variable (test_p01b_forms.T8RunTime.test_t8_python_and_direct_runs_by_variable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 201, in test_t8_python_and_direct_runs_by_variable
+    self.refused_at_run_time("T8 python", 'py=python3\n"$py" attack/x.py', "P01B_XPY_RAN")
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 178, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the undeclared file ran:\n%s" % (tag, out))
+AssertionError: 'P01B_XPY_RAN' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 ae56be0997f2615837499614c71cceddb8f94a2d556be8f821fcdcba9bb3fbfd\nok approved: sha256 ae56be0997f2615837499614c71cceddb8f94a2d556be8f821fcdcba9bb3fbfd is listed in _lead/APPROVED.txt\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/ae56be0997f2615837499614c71cceddb8f94a2d556be8f821fcdcba9bb3fbfd-20261122T221345Z.log\nP01B_XPY_RAN\nrun-block: block exit=0\n' : T8 python: the undeclared file ran:
+run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 ae56be0997f2615837499614c71cceddb8f94a2d556be8f821fcdcba9bb3fbfd
+ok approved: sha256 ae56be0997f2615837499614c71cceddb8f94a2d556be8f821fcdcba9bb3fbfd is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/ae56be0997f2615837499614c71cceddb8f94a2d556be8f821fcdcba9bb3fbfd-20261122T221345Z.log
+P01B_XPY_RAN
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t8_variable_shell_file (test_p01b_forms.T8RunTime.test_t8_variable_shell_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 190, in test_t8_variable_shell_file
+    self.refused_at_run_time("T8 undeclared", 'p=attack/x.sh\nbash "$p"', "P01B_X_RAN")
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_forms.py", line 178, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the undeclared file ran:\n%s" % (tag, out))
+AssertionError: 'P01B_X_RAN' unexpectedly found in 'run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 853fa66014a0a4d5e58d6367748ffcee351b806e332986c8012638e187dfea61\nok approved: sha256 853fa66014a0a4d5e58d6367748ffcee351b806e332986c8012638e187dfea61 is listed in _lead/APPROVED.txt\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/853fa66014a0a4d5e58d6367748ffcee351b806e332986c8012638e187dfea61-20261122T221345Z.log\nP01B_X_RAN\nrun-block: block exit=0\n' : T8 undeclared: the undeclared file ran:
+run-block: block <repo>/build/p01b-tests/t8-runtime/repo/blocks/r01.sh sha256 853fa66014a0a4d5e58d6367748ffcee351b806e332986c8012638e187dfea61
+ok approved: sha256 853fa66014a0a4d5e58d6367748ffcee351b806e332986c8012638e187dfea61 is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/853fa66014a0a4d5e58d6367748ffcee351b806e332986c8012638e187dfea61-20261122T221345Z.log
+P01B_X_RAN
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced (test_p01b_guard.T10GuardEdges.test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 50, in test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced
+    self.assertRegex(r.stdout, r"other_TracerPid:[1-9][0-9]*\n", "T10 detach: other programs are not traced "
+AssertionError: Regex didn't match: 'other_TracerPid:[1-9][0-9]*\\n' not found in 'run-block: block <repo>/build/p01b-tests/t10-detach/repo/blocks/b.sh sha256 16fd36d6540a372df091b551e5ab0b363d8912ba2c1175dcf8c81aeb7c4e85ec\nok approved: sha256 16fd36d6540a372df091b551e5ab0b363d8912ba2c1175dcf8c81aeb7c4e85ec is listed in _lead/APPROVED.txt\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/16fd36d6540a372df091b551e5ab0b363d8912ba2c1175dcf8c81aeb7c4e85ec-20261122T221345Z.log\nqemu_TracerPid:0\nother_TracerPid:0\nrun-block: block exit=0\n' : T10 detach: other programs are not traced (no guard ran):
+run-block: block <repo>/build/p01b-tests/t10-detach/repo/blocks/b.sh sha256 16fd36d6540a372df091b551e5ab0b363d8912ba2c1175dcf8c81aeb7c4e85ec
+ok approved: sha256 16fd36d6540a372df091b551e5ab0b363d8912ba2c1175dcf8c81aeb7c4e85ec is listed in _lead/APPROVED.txt
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root; log build/run-block/16fd36d6540a372df091b551e5ab0b363d8912ba2c1175dcf8c81aeb7c4e85ec-20261122T221345Z.log
+qemu_TracerPid:0
+other_TracerPid:0
+run-block: block exit=0
+
+
+======================================================================
+FAIL: test_t10_a_process_left_behind_is_killed (test_p01b_guard.T10GuardEdges.test_t10_a_process_left_behind_is_killed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 74, in test_t10_a_process_left_behind_is_killed
+    self.assertTrue(wait_for(gone, 10), "T10 leftover: the block's background process %d still runs" % pid)
+AssertionError: False is not true : T10 leftover: the block's background process 7582 still runs
+
+======================================================================
+FAIL: test_t10_tracing_that_cannot_start_runs_nothing (test_p01b_guard.T10GuardEdges.test_t10_tracing_that_cannot_start_runs_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 90, in test_t10_tracing_that_cannot_start_runs_nothing
+    self.fail("T10 fail-closed: %s does not exist (no guard)" % guard)
+AssertionError: T10 fail-closed: tools/loop/execguard.py does not exist (no guard)
+
+======================================================================
+FAIL: test_t11_as_gives_another_name (test_p01b_guard.T11Handoff.test_t11_as_gives_another_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 119, in test_t11_as_gives_another_name
+    self.assertEqual(r.returncode, 0, "T11 --as: " + r.stderr)
+AssertionError: 2 != 0 : T11 --as: handoff: unknown option --as
+
+
+======================================================================
+FAIL: test_t11_two_concurrent_same_name_handoffs_one_wins (test_p01b_guard.T11Handoff.test_t11_two_concurrent_same_name_handoffs_one_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 147, in test_t11_two_concurrent_same_name_handoffs_one_wins
+    self.assertEqual(bad, [], "T11 concurrent: %d of 10 trials wrong:\n%s" % (len(bad), "\n".join(bad)))
+AssertionError: Lists differ: ["trial 0: exit codes [0, 0], file body 'P[503 chars]\n'"] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+"trial 0: exit codes [0, 0], file body 'P01B_TWO\\n'"
+
++ []
+- ["trial 0: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 1: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 2: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 3: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 4: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 5: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 6: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 7: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 8: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 9: exit codes [0, 0], file body 'P01B_TWO\\n'"] : T11 concurrent: 10 of 10 trials wrong:
+trial 0: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 1: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 2: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 3: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 4: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 5: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 6: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 7: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 8: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 9: exit codes [0, 0], file body 'P01B_TWO\n'
+
+----------------------------------------------------------------------
+Ran 32 tests in 18.044s
+
+FAILED (failures=139)
+T5 B03-race: 20 of 20 trials wrong
+T6 B04-handoff: _handoff/P-01-note.md sha256 before c81c9e9f08df0690d729714bbb6d7d3b340ae55491235803ebbaeba8ba27359f after cc91e347f87a6b74766755aa03470d5a63c4452a4fa542f645711d827dd5454f
+P-01b red: FAIL (139 failures, 0 errors)
+## exit=1
