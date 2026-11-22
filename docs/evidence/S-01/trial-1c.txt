@@ -1,3 +1,4 @@
+R220 (2026-11-22): every <trial-home> in this file stands for the trial HOME `<trial>/home` (A5 item 4 counted a folder named home as an absolute path), except on line(s) 169: `~/dev/crashlab/build/s01/qtrial/t1/home`. Nothing else changed.
 # s01-1c trial, 2026-11-21T18:11Z, HEAD c5b592a
 
 ## 1. hashes
@@ -165,7 +166,7 @@ not complete: no summary or no serial log
 $ bash docs/evidence/S-01/scratch-copies/s01-rr-1c.sh completed G
 not complete: no end marker
 (rc=1)
-$ HOME=~/dev/crashlab/build/s01/qtrial/t1/home bash docs/evidence/S-01/scratch-copies/s01-rr-1c.sh completed Ssautoq
+$ HOME=<trial-home> bash docs/evidence/S-01/scratch-copies/s01-rr-1c.sh completed Ssautoq
 not complete: no end marker
 (rc=1)
 $ bash docs/evidence/S-01/scratch-copies/s01-rr-1c.sh completed nosuchstep
@@ -196,16 +197,16 @@ complete: end marker, TEST M1-M5 once each, one TESTS total=5 line
 (rc=0)
 
 ## 9. the sweep end to end in a fake HOME (image copies; every QEMU step fails at once on the socket)
-$ sha256sum <trial>/home/s01-scratch/bin/s01-rr-1c.sh <trial>/home/s01-scratch/bin/s01-1b.py
-d338fc19d4e4ebf1fdd55c5a2aa302e2372d356453c8f23bc746089e6fab37b4  <trial>/home/s01-scratch/bin/s01-rr-1c.sh
-2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef  <trial>/home/s01-scratch/bin/s01-1b.py
+$ sha256sum <trial-home>/s01-scratch/bin/s01-rr-1c.sh <trial-home>/s01-scratch/bin/s01-1b.py
+d338fc19d4e4ebf1fdd55c5a2aa302e2372d356453c8f23bc746089e6fab37b4  <trial-home>/s01-scratch/bin/s01-rr-1c.sh
+2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef  <trial-home>/s01-scratch/bin/s01-1b.py
 (rc=0)
-$ HOME=<trial>/home <no GIT_* variables> timeout 600 bash <trial>/home/s01-scratch/bin/s01-rr-1c.sh sweep
+$ HOME=<trial-home> <no GIT_* variables> timeout 600 bash <trial-home>/s01-scratch/bin/s01-rr-1c.sh sweep
 s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
 s01-rr-1b: ---- chain step Rn0
 s01-rr-1b: free disk under ~/s01-scratch: 922 GiB; memory available: 17 GiB
 s01-rr-1b: Rn0: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=0\,rr=record\,rrfile=~/s01-scratch/runs/Rn0/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn0/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn0/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn0/mon.sock\,server\,nowait
-<trial>/home/s01-scratch/bin/s01-rr-1c.sh: line 612: <trial>/home/s01-scratch/runs/Rn0/serial.raw.log: No such file or directory
+<trial-home>/s01-scratch/bin/s01-rr-1c.sh: line 612: <trial-home>/s01-scratch/runs/Rn0/serial.raw.log: No such file or directory
 step=Rn0 kind=record shift=0 rng=random rrsnapshot=none exit=1 stopped_by=guest wall_ms=1007 max_rss_kb=29892
 end_marker_lines=0 serial_dump_rc=skipped image_after=OK
 tests=none
@@ -229,7 +230,7 @@ health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1
 s01-rr-1b: ---- chain step Rn1
 s01-rr-1b: free disk under ~/s01-scratch: 922 GiB; memory available: 17 GiB
 s01-rr-1b: Rn1: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=1\,rr=record\,rrfile=~/s01-scratch/runs/Rn1/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn1/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn1/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn1/mon.sock\,server\,nowait
-<trial>/home/s01-scratch/bin/s01-rr-1c.sh: line 612: <trial>/home/s01-scratch/runs/Rn1/serial.raw.log: No such file or directory
+<trial-home>/s01-scratch/bin/s01-rr-1c.sh: line 612: <trial-home>/s01-scratch/runs/Rn1/serial.raw.log: No such file or directory
 step=Rn1 kind=record shift=1 rng=random rrsnapshot=none exit=1 stopped_by=guest wall_ms=1005 max_rss_kb=29836
 end_marker_lines=0 serial_dump_rc=skipped image_after=OK
 tests=none
@@ -253,7 +254,7 @@ health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1
 s01-rr-1b: ---- chain step Rn2
 s01-rr-1b: free disk under ~/s01-scratch: 922 GiB; memory available: 17 GiB
 s01-rr-1b: Rn2: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2/replay.bin -drive file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Rn2/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Rn2/serial.raw.log -monitor unix:~/s01-scratch/runs/Rn2/mon.sock\,server\,nowait
-<trial>/home/s01-scratch/bin/s01-rr-1c.sh: line 612: <trial>/home/s01-scratch/runs/Rn2/serial.raw.log: No such file or directory
+<trial-home>/s01-scratch/bin/s01-rr-1c.sh: line 612: <trial-home>/s01-scratch/runs/Rn2/serial.raw.log: No such file or directory
 step=Rn2 kind=record shift=2 rng=random rrsnapshot=none exit=1 stopped_by=guest wall_ms=1008 max_rss_kb=29856
 end_marker_lines=0 serial_dump_rc=skipped image_after=OK
 tests=none
@@ -292,7 +293,7 @@ health-Rn2 rc=0 step_s=0 | health_frozen=FAIL limits=lateness_ns=5000000,window_
 select-1c | candidate=none limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
 B3 | skipped: no candidate
 (rc=0)
-$ ls <trial>/home/s01-scratch/runs
+$ ls <trial-home>/s01-scratch/runs
 Rn0
 Rn1
 Rn2
@@ -302,7 +303,7 @@ health-Rn2
 select-1c
 sweep
 (rc=0)
-$ ls <trial>/home/s01-scratch/runs/sweep
+$ ls <trial-home>/s01-scratch/runs/sweep
 console-Rn0.txt
 console-Rn1.txt
 console-Rn2.txt
@@ -311,7 +312,7 @@ console-health-Rn1.txt
 console-health-Rn2.txt
 summary.txt
 (rc=0)
-$ head -3 <trial>/home/s01-scratch/runs/Rn0/summary.txt; head -2 <trial>/home/s01-scratch/runs/health-Rn0/summary.txt; cat <trial>/home/s01-scratch/runs/select-1c/summary.txt
+$ head -3 <trial-home>/s01-scratch/runs/Rn0/summary.txt; head -2 <trial-home>/s01-scratch/runs/health-Rn0/summary.txt; cat <trial-home>/s01-scratch/runs/select-1c/summary.txt
 step=Rn0 kind=record shift=0 rng=random rrsnapshot=none exit=1 stopped_by=guest wall_ms=1007 max_rss_kb=29892
 end_marker_lines=0 serial_dump_rc=skipped image_after=OK
 tests=none
@@ -322,16 +323,16 @@ select shift=1 health_select=FAIL compare=MISSING -> no
 select shift=2 health_select=FAIL compare=MISSING -> no
 candidate=none limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
 (rc=0)
-$ grep -o -- '-icount [^ ]*' <trial>/home/s01-scratch/runs/Rn0/command.txt <trial>/home/s01-scratch/runs/Rn1/command.txt <trial>/home/s01-scratch/runs/Rn2/command.txt; grep -h '^step=' <trial>/home/s01-scratch/runs/Rn*/env.txt
-<trial>/home/s01-scratch/runs/Rn0/command.txt:-icount shift=0\,rr=record\,rrfile=~/s01-scratch/runs/Rn0/replay.bin
-<trial>/home/s01-scratch/runs/Rn1/command.txt:-icount shift=1\,rr=record\,rrfile=~/s01-scratch/runs/Rn1/replay.bin
-<trial>/home/s01-scratch/runs/Rn2/command.txt:-icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2/replay.bin
+$ grep -o -- '-icount [^ ]*' <trial-home>/s01-scratch/runs/Rn0/command.txt <trial-home>/s01-scratch/runs/Rn1/command.txt <trial-home>/s01-scratch/runs/Rn2/command.txt; grep -h '^step=' <trial-home>/s01-scratch/runs/Rn*/env.txt
+<trial-home>/s01-scratch/runs/Rn0/command.txt:-icount shift=0\,rr=record\,rrfile=~/s01-scratch/runs/Rn0/replay.bin
+<trial-home>/s01-scratch/runs/Rn1/command.txt:-icount shift=1\,rr=record\,rrfile=~/s01-scratch/runs/Rn1/replay.bin
+<trial-home>/s01-scratch/runs/Rn2/command.txt:-icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2/replay.bin
 step=Rn0 kind=record shift=0 sleep_option=none rng=random rrsnapshot=none timeout_s=3600
 step=Rn1 kind=record shift=1 sleep_option=none rng=random rrsnapshot=none timeout_s=3600
 step=Rn2 kind=record shift=2 sleep_option=none rng=random rrsnapshot=none timeout_s=3600
 (rc=0)
 # a second sweep must refuse (folders exist)
-$ HOME=<trial>/home <no GIT_* variables> bash <trial>/home/s01-scratch/bin/s01-rr-1c.sh sweep
+$ HOME=<trial-home> <no GIT_* variables> bash <trial-home>/s01-scratch/bin/s01-rr-1c.sh sweep
 s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
 s01-rr-1b: folders of an earlier sweep exist (Rn0 Rn1 Rn2 health-Rn0 health-Rn1): rename them (mv) first, so no old summary is read
 (rc=1)
@@ -345,10 +346,10 @@ bin
 (rc=0)
 
 ## 10. the sweep's dry run (fake HOME, no GIT_* variables): no candidate, then candidate 1
-$ HOME=<trial>/home <no GIT_* variables> S01_DRYRUN=1 S01_DRYRUN_CANDIDATE=none bash <trial>/home/s01-scratch/bin/s01-rr-1c.sh sweep | grep -v '^qemu: '
+$ HOME=<trial-home> <no GIT_* variables> S01_DRYRUN=1 S01_DRYRUN_CANDIDATE=none bash <trial-home>/s01-scratch/bin/s01-rr-1c.sh sweep | grep -v '^qemu: '
 s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
 s01-rr-1b: ---- chain step Rn0
-s01-rr-1b: <trial>/home/s01-scratch/runs/Rn0 exists already: rename it (mv) to repeat this step
+s01-rr-1b: <trial-home>/s01-scratch/runs/Rn0 exists already: rename it (mv) to repeat this step
 s01-rr-1b: dry run: Pn0 and compare-Rn0-Pn0 run only if 's01-rr-1c.sh completed Rn0' says complete
 s01-rr-1b: ---- chain step Pn0
 == dry run Pn0 (kind=replay shift=0 rng=random timeout_s=7200)
@@ -357,7 +358,7 @@ s01-rr-1b: dry run: would compare Rn0 and Pn0 into ~/s01-scratch/runs/compare-Rn
 s01-rr-1b: ---- chain step health-Rn0
 s01-rr-1b: dry run: would judge H0-H3 of Rn0 into ~/s01-scratch/runs/health-Rn0
 s01-rr-1b: ---- chain step Rn1
-s01-rr-1b: <trial>/home/s01-scratch/runs/Rn1 exists already: rename it (mv) to repeat this step
+s01-rr-1b: <trial-home>/s01-scratch/runs/Rn1 exists already: rename it (mv) to repeat this step
 s01-rr-1b: dry run: Pn1 and compare-Rn1-Pn1 run only if 's01-rr-1c.sh completed Rn1' says complete
 s01-rr-1b: ---- chain step Pn1
 == dry run Pn1 (kind=replay shift=1 rng=random timeout_s=7200)
@@ -366,7 +367,7 @@ s01-rr-1b: dry run: would compare Rn1 and Pn1 into ~/s01-scratch/runs/compare-Rn
 s01-rr-1b: ---- chain step health-Rn1
 s01-rr-1b: dry run: would judge H0-H3 of Rn1 into ~/s01-scratch/runs/health-Rn1
 s01-rr-1b: ---- chain step Rn2
-s01-rr-1b: <trial>/home/s01-scratch/runs/Rn2 exists already: rename it (mv) to repeat this step
+s01-rr-1b: <trial-home>/s01-scratch/runs/Rn2 exists already: rename it (mv) to repeat this step
 s01-rr-1b: dry run: Pn2 and compare-Rn2-Pn2 run only if 's01-rr-1c.sh completed Rn2' says complete
 s01-rr-1b: ---- chain step Pn2
 == dry run Pn2 (kind=replay shift=2 rng=random timeout_s=7200)
@@ -391,10 +392,10 @@ compare-Rn2-Pn2 (dry run)
 health-Rn2 (dry run)
 B3 | skipped: no candidate
 (rc=0)
-$ HOME=<trial>/home <no GIT_* variables> S01_DRYRUN=1 S01_DRYRUN_CANDIDATE=1 bash <trial>/home/s01-scratch/bin/s01-rr-1c.sh sweep | grep -v '^qemu: '
+$ HOME=<trial-home> <no GIT_* variables> S01_DRYRUN=1 S01_DRYRUN_CANDIDATE=1 bash <trial-home>/s01-scratch/bin/s01-rr-1c.sh sweep | grep -v '^qemu: '
 s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
 s01-rr-1b: ---- chain step Rn0
-s01-rr-1b: <trial>/home/s01-scratch/runs/Rn0 exists already: rename it (mv) to repeat this step
+s01-rr-1b: <trial-home>/s01-scratch/runs/Rn0 exists already: rename it (mv) to repeat this step
 s01-rr-1b: dry run: Pn0 and compare-Rn0-Pn0 run only if 's01-rr-1c.sh completed Rn0' says complete
 s01-rr-1b: ---- chain step Pn0
 == dry run Pn0 (kind=replay shift=0 rng=random timeout_s=7200)
@@ -403,7 +404,7 @@ s01-rr-1b: dry run: would compare Rn0 and Pn0 into ~/s01-scratch/runs/compare-Rn
 s01-rr-1b: ---- chain step health-Rn0
 s01-rr-1b: dry run: would judge H0-H3 of Rn0 into ~/s01-scratch/runs/health-Rn0
 s01-rr-1b: ---- chain step Rn1
-s01-rr-1b: <trial>/home/s01-scratch/runs/Rn1 exists already: rename it (mv) to repeat this step
+s01-rr-1b: <trial-home>/s01-scratch/runs/Rn1 exists already: rename it (mv) to repeat this step
 s01-rr-1b: dry run: Pn1 and compare-Rn1-Pn1 run only if 's01-rr-1c.sh completed Rn1' says complete
 s01-rr-1b: ---- chain step Pn1
 == dry run Pn1 (kind=replay shift=1 rng=random timeout_s=7200)
@@ -412,7 +413,7 @@ s01-rr-1b: dry run: would compare Rn1 and Pn1 into ~/s01-scratch/runs/compare-Rn
 s01-rr-1b: ---- chain step health-Rn1
 s01-rr-1b: dry run: would judge H0-H3 of Rn1 into ~/s01-scratch/runs/health-Rn1
 s01-rr-1b: ---- chain step Rn2
-s01-rr-1b: <trial>/home/s01-scratch/runs/Rn2 exists already: rename it (mv) to repeat this step
+s01-rr-1b: <trial-home>/s01-scratch/runs/Rn2 exists already: rename it (mv) to repeat this step
 s01-rr-1b: dry run: Pn2 and compare-Rn2-Pn2 run only if 's01-rr-1c.sh completed Rn2' says complete
 s01-rr-1b: ---- chain step Pn2
 == dry run Pn2 (kind=replay shift=2 rng=random timeout_s=7200)

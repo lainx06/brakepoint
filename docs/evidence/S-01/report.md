@@ -117,7 +117,12 @@ Hashes (SHA-256):
   - `s01-rr-1c.sh` (F3, F4): `d338fc19d4e4ebf1fdd55c5a2aa302e2372d356453c8f23bc746089e6fab37b4`
   - `s01-1b.py`: `2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef`
   - `s01-verdicts.py`: `4ad28d3fec3489232df664133cbaf28972340400074411c9ca91a3bec4363b6a`
-  - `s01-1c-readout.py`: `414d0a03ffaa11cdf2baf70225ba28d8e2ed25ebee69f1079aef4e5974b8f002`
+  - `s01-1c-readout.py`: `c191d24c5c4c19874553b6c7dd309c1562f085779902ba798beda786f08b5fc9` (R220, 2026-11-22: was
+    `414d0a03ffaa11cdf2baf70225ba28d8e2ed25ebee69f1079aef4e5974b8f002`. Its leftover-path check now builds the home
+    folder's parent from HOME at run time instead of spelling it, because A5 item 4 counted the spelled string. The
+    search is the same; only the message changed. Rerun on the same scratch folders from a clone at 8951508:
+    `readout-1c.txt` differs only on line 53, the message, and the rerun's `part1c/` records equal the committed
+    ones. See `docs/evidence/P-01/a5-followup.md` §3.)
   - `plant2d_proto.py`: `5798153c4772a98a3a3d009504806e2810266a4622a305531336a6f8c5d52a21`
 - **Run outputs:** every recording, `.kev` and serial log is hashed in its step's `summary.txt`. Every file in every
   F3/F4 scratch folder is in `part1c/listing.txt`.

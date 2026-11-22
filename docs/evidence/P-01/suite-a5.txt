@@ -1,0 +1,34 @@
+# P-01 R220 follow-up: the full suite, sandbox, with this commit's files in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test (full output build/p01/suite-a5-{host,hero}.txt)
+HEAD=1352700
+## git status --porcelain (sandbox), before the suite:
+ M docs/evidence/S-01/part1b/qtrial/word-diffs.txt
+ M docs/evidence/S-01/readout-1c.txt
+ M docs/evidence/S-01/report.md
+ M docs/evidence/S-01/scratch-copies/s01-1c-readout.py
+ M docs/evidence/S-01/scratch-copies/s01-1c-trial.sh
+ M docs/evidence/S-01/trial-1b.txt
+ M docs/evidence/S-01/trial-1c.txt
+?? docs/evidence/P-01/a5-fix/
+?? docs/evidence/P-01/a5-followup.md
+?? docs/evidence/S-01/part1d/readout-1d.txt
+?? docs/evidence/S-01/part1d/records/
+?? docs/evidence/S-01/part1d/s01-1d-readout.py
+suite-a5-hero.txt:hero-test: nodejs v18.19.1
+suite-a5-hero.txt:Ran 56 tests in 8.178s
+suite-a5-hero.txt:OK
+suite-a5-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-a5-hero.txt:hero rc=0
+suite-a5-host.txt:Ran 1368 tests in 384.962s
+suite-a5-host.txt:OK
+suite-a5-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-a5-host.txt:Ran 56 tests in 7.367s
+suite-a5-host.txt:OK
+suite-a5-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-a5-host.txt:Ran 42 tests in 3.280s
+suite-a5-host.txt:OK
+suite-a5-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-a5-host.txt:Ran 7 tests in 1.664s
+suite-a5-host.txt:OK
+suite-a5-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-a5-host.txt:host rc=0

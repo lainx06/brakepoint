@@ -1,0 +1,266 @@
+# S-01 part 1d readout, HEAD 28050b6
+# made by: python3 -I -B docs/evidence/S-01/part1d/s01-1d-readout.py
+
+## 1. the scripts that ran, against the committed copies
+~/s01-scratch/bin/s01-rr-1d.sh b990699cd364979aee8f374864a286a45f3387b8c2f6ca46d45cc85280661f25; docs/evidence/S-01/part1d/s01-rr-1d.sh b990699cd364979aee8f374864a286a45f3387b8c2f6ca46d45cc85280661f25: EQUAL
+~/s01-scratch/bin/s01-1b.py 2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef; docs/evidence/S-01/scratch-copies/s01-1b.py 2958bd0ace428350d55fce5699273a367e4b19dab226de1c15d88599cbb3b4ef: EQUAL
+docs/evidence/S-01/part1d/block-1d.sh 707ec1eaf7feae8de0a3eee7844b1fa623cfe84e7f5b7865eb0003a9221b0f64: EQUAL to the run-block.sh log's name
+docs/evidence/S-01/scratch-copies/s01-verdicts.py 4ad28d3fec3489232df664133cbaf28972340400074411c9ca91a3bec4363b6a
+
+## 2. the image copies after the run (expected values from ~/s01-scratch/setup.txt)
+image/ifs.bin c1343948464ce069cd1e30244509863d66e2c3c894801df146ea3a03ee403e2b: EQUAL to setup.txt
+image/disk-qemu.vmdk 75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3: EQUAL to setup.txt
+image/disk-qemu cc1cca6cd7e80b412e503357df57623edd68affbd705da5448cbc9c5bff5a559: EQUAL to setup.txt
+image-q/disk-qemu.qcow2 6338a67047443edf80c331d21b9677206fad964b36afa43790b977368fac1bca: EQUAL to disk-qemu.qcow2.sha256
+
+## 3. records copied to docs/evidence/S-01/part1d/records (HOME written as ~; no image, .kev, recording, overlay or serial log copied)
+Sn2q: 21 files listed, 12 copied: command.txt dumps.txt env.txt ktrace.txt overlay.sha256 qemu-img-command.txt qemu-img.txt rng.txt shift.txt snapshots.txt summary.txt time.txt
+health-Sn2q: 1 files listed, 1 copied: summary.txt
+Qn2q: 18 files listed, 10 copied: command.txt dumps.txt env.txt ktrace.txt overlay-source.txt rng.txt shift.txt snapshots.txt summary.txt time.txt
+compare-Sn2q-Qn2q: 1 files listed, 1 copied: summary.txt
+decode-Sn2q: 7 files listed, 3 copied: decode.txt simd-base.txt summary.txt
+G-Sn2q: 18 files listed, 13 copied: cmds.gdb cmds.gdb.txt command.txt dumps.txt env.txt gdb.log ktrace.txt overlay-source.txt rng.txt shift.txt snapshots.txt summary.txt time.txt
+console-block-1d.txt bytes=13168 sha256=5650d8e386e6b49ca9ffe9a129feb22ad56774b59e627c92338f485d74b2421d (before ~)
+console-Sn2q.txt bytes=1824 sha256=77662940941ebc33a8c7d0eecf588e7c30c177c3ddb3151d949c14b93f52e3a2 (before ~)
+console-health-Sn2q.txt bytes=3314 sha256=ce710239d4f2ffc8cbaaca3ab641a66b8233e5e821bea83f98c65efab4a25d26 (before ~)
+console-Qn2q.txt bytes=1676 sha256=9f4dc12f9868a3ff35fc69dd3c34516d534102b6fba5e035186dfb7ada8e8efc (before ~)
+console-compare-Sn2q-Qn2q.txt bytes=662 sha256=686a6e3d2c78685a4306c8f389dabb96d240ab506c25d73e17231480685f3f69 (before ~)
+console-decode-Sn2q.txt bytes=605 sha256=95940dd8d2b94299fba46e1511f18d5a496c1457c95c461e98a1d0cf62f3c60d (before ~)
+console-G-Sn2q.txt bytes=2922 sha256=e2e7fc766ca340a0dab8088f67f1ea8714f8618f83dba465c4f3b84d7c5ead0f (before ~)
+build/run-block/707ec1eaf7feae8de0a3eee7844b1fa623cfe84e7f5b7865eb0003a9221b0f64-20261122T164023Z.log bytes=12003 sha256=c309592499dbfc64780a26255d8f607c92381b781a1d178204d88026cd9425cc (before ~), copied as console/run-block.log
+copied files still naming HOME's parent folder or the user name: 0 
+
+## 4. one line per step (summary.txt lines 1-3)
+Sn2q | step=Sn2q kind=record shift=2 rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=135352 max_rss_kb=528804 | end_marker_lines=1 serial_dump_rc=0 image_after=OK | tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+Qn2q | step=Qn2q kind=replay shift=2 rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=627795 max_rss_kb=528344 | end_marker_lines=1 serial_dump_rc=0 image_after=OK | tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+G-Sn2q | step=G-Sn2q kind=gdb shift=2 rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=419085 max_rss_kb=510908 | end_marker_lines=0 serial_dump_rc=3 image_after=OK | tests=none
+Sn2q recording: replay.bin bytes=241770928 sha256=4cdb77844f2e2bc730442ebb4e4ccdf53facda4587a56e51ba38ef2a8307b143
+Rn2 recording: replay.bin bytes=241937701 sha256=9179276285d311efc127a1b2ee07f5a9304481b27563c9612bf8ad7a12c5b048
+Snautoq recording: replay.bin bytes=141775381 sha256=242328dfce1c5d9363555d661f832ffd01cc6e66c3cd2cff95c4c5236469875a
+compare-Sn2q-Qn2q | serial.raw.log: IDENTICAL (Sn2q 15387435 bytes a9d8fcc9937e5dee80a516346adf30c11a2686aba3c05cbdfd91ec54ba355a64; Qn2q 15387435 bytes a9d8fcc9937e5dee80a516346adf30c11a2686aba3c05cbdfd91ec54ba355a64)
+compare-Sn2q-Qn2q | serial.log: IDENTICAL (Sn2q 269802 bytes 0b9085b43d7639792874b78cf6e993694a071e237f791504be5902c162552ab6; Qn2q 269802 bytes 0b9085b43d7639792874b78cf6e993694a071e237f791504be5902c162552ab6)
+compare-Sn2q-Qn2q | ktrace/M5.kev: IDENTICAL (Sn2q 4297766 bytes 9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81; Qn2q 4297766 bytes 9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81)
+compare-Sn2q-Qn2q | sections: every section IDENTICAL (13 sections)
+compare-Sn2q-Qn2q | compare=IDENTICAL Sn2q Qn2q
+decode-Sn2q | result=ok simd_pid=606230 text_vaddr=0x2ee4f15000 text_len=0x0000000000009a90 on_tick_offset=0x7880 on_tick_vaddr=0x2ee4f1c880 first8_le=0x56415741e5894855
+
+## 5. TEST lines per row (serial.log, CR stripped; the two sha256 fields left out)
+N1: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+N1b: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+N1c: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+Rn2: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+Pn2: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+Snautoq: M1=FAIL M2=FAIL M3=PASS M4=FAIL M5=PASS (row verdicts equal N1's: NO)
+Qnautoq: M1=FAIL M2=FAIL M3=PASS M4=FAIL M5=PASS (row verdicts equal N1's: NO)
+Sn2q: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+Qn2q: M1=PASS M2=PASS M3=PASS M4=PASS M5=FAIL (row verdicts equal N1's: yes)
+  N1 M1 PASS matrix_no_fault_as_C1 cruise_tick=204 max_accept_gap_ticks=1 controller=signaled:9
+  N1 M2 PASS matrix_F1_as_C2 cruise_tick=204 stop_tick=598 gap_mm=120 max_accept_gap_ticks=2 controller=signaled:9
+  N1 M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9
+  N1 M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9
+  N1 M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=595 max_accept_gap_ticks=9 controller=signaled:9
+  Rn2 M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9
+  Rn2 M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9
+  Rn2 M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9
+  Rn2 M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9
+  Rn2 M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9
+  Sn2q M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9
+  Sn2q M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9
+  Sn2q M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9
+  Sn2q M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9
+  Sn2q M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9
+  Qn2q M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9
+  Qn2q M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9
+  Qn2q M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9
+  Qn2q M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9
+  Qn2q M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9
+
+## 6. health: H0-H3 against the frozen and the selection limits (health-*/summary.txt)
+N1 H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+N1 H1[frozen] FAIL max lateness 30515204 ns (M2) <= 5000000; max 10-tick window 131193874 ns (M2) <= 105000000
+N1 H2[frozen] FAIL STALL lines 1 <= 0; largest gap 40515 us <= 0; M2 tick 116 40.515 ms
+N1 H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+N1 health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+N1b H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+N1b H1[frozen] FAIL max lateness 38947522 ns (M5) <= 5000000; max 10-tick window 140074139 ns (M5) <= 105000000
+N1b H2[frozen] FAIL STALL lines 1 <= 0; largest gap 48947 us <= 0; M5 tick 99 48.947 ms
+N1b H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+N1b health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+N1c H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+N1c H1[frozen] PASS max lateness 1310797 ns (M2) <= 5000000; max 10-tick window 101321791 ns (M5) <= 105000000
+N1c H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+N1c H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +1, M4 F3 stopped +0 (each <= 1)
+N1c health_frozen=PASS limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Rn2 H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+Rn2 H1[frozen] FAIL max lateness 14615144 ns (M3) <= 5000000; max 10-tick window 115157192 ns (M3) <= 105000000
+Rn2 H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+Rn2 H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+Rn2 health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Rn2 H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+Rn2 H1[select] PASS max lateness 14615144 ns (M3) <= 38947522; max 10-tick window 115157192 ns (M3) <= 140074139
+Rn2 H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+Rn2 H3[select] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+Rn2 health_select=PASS limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Snautoq H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+Snautoq H1[frozen] FAIL max lateness 13506451 ns (M5) <= 5000000; max 10-tick window 147500662 ns (M5) <= 105000000
+Snautoq H2[frozen] PASS STALL lines 0 <= 0; largest gap 0 us <= 0
+Snautoq H3[frozen] FAIL M3 F2 writer close +57, M3 F2 exit +63, M4 F3 stopped +15 (each <= 1)
+Snautoq health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Snautoq H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+Snautoq H1[select] FAIL max lateness 13506451 ns (M5) <= 38947522; max 10-tick window 147500662 ns (M5) <= 140074139
+Snautoq H2[select] PASS STALL lines 0 <= 1; largest gap 0 us <= 48947
+Snautoq H3[select] FAIL M3 F2 writer close +57, M3 F2 exit +63, M4 F3 stopped +15 (each <= 1)
+Snautoq health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+Sn2q H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+Sn2q H1[frozen] FAIL max lateness 57481026 ns (M3) <= 5000000; max 10-tick window 158513603 ns (M3) <= 105000000
+Sn2q H2[frozen] FAIL STALL lines 2 <= 0; largest gap 67481 us <= 0; M3 tick 471 67.481 ms, M5 tick 448 33.119 ms
+Sn2q H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+Sn2q health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+Sn2q H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+Sn2q H1[select] FAIL max lateness 57481026 ns (M3) <= 38947522; max 10-tick window 158513603 ns (M3) <= 140074139
+Sn2q H2[select] FAIL STALL lines 2 <= 1; largest gap 67481 us <= 48947; M3 tick 471 67.481 ms, M5 tick 448 33.119 ms
+Sn2q H3[select] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+Sn2q health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+
+## 7. cost: wall time and RSS (summary.txt line 1); ratios against the one-CPU normal runs
+one-CPU normal runs: N1 123939 ms, N1b 120091 ms, N1c 119141 ms (range 119141-123939)
+N1        wall_ms= 123939  /N1=1.00  /range=1.00-1.04  max_rss_kb=518092
+N1b       wall_ms= 120091  /N1=0.97  /range=0.97-1.01  max_rss_kb=520232
+N1c       wall_ms= 119141  /N1=0.96  /range=0.96-1.00  max_rss_kb=519916
+Rn2       wall_ms= 132881  /N1=1.07  /range=1.07-1.12  max_rss_kb=531224
+Pn2       wall_ms= 654307  /N1=5.28  /range=5.28-5.49  max_rss_kb=531104
+Snautoq   wall_ms= 138751  /N1=1.12  /range=1.12-1.16  max_rss_kb=537656
+Qnautoq   wall_ms= 436080  /N1=3.52  /range=3.52-3.66  max_rss_kb=537188
+G-Snautoq wall_ms= 487699  /N1=3.93  /range=3.93-4.09  max_rss_kb=518716
+Sn2q      wall_ms= 135352  /N1=1.09  /range=1.09-1.14  max_rss_kb=528804
+Qn2q      wall_ms= 627795  /N1=5.07  /range=5.07-5.27  max_rss_kb=528344
+G-Sn2q    wall_ms= 419085  /N1=3.38  /range=3.38-3.52  max_rss_kb=510908
+
+## 8. the reverse step (G-Sn2q, with part 1c's G-Snautoq), and R213's G pass rule applied to the summary line
+decode-Sn2q on_tick_vaddr=0x2ee4f1c880
+G-Sn2q: step=G-Sn2q kind=gdb shift=2 rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=419085 max_rss_kb=510908
+G-Sn2q: reverse_step=PASS hit1 rip=0x2ee4f1c880 icount=2990552953; hit2 icount=2993052077; after reverse-continue rip=0x2ee4f1c880 icount=2990552953; on_tick=0x2ee4f1c880
+G-Sn2q: hit2 - hit1 = 2499124 instructions
+R213 rule, G-Sn2q: rip after reverse-continue = on_tick (and = decode's on_tick_vaddr): yes; icount after = hit 1's: yes; script's own word: PASS -> PASS
+G-Sn2q: == connected
+G-Sn2q: Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 0
+G-Sn2q: == hit 1
+G-Sn2q: Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+G-Sn2q: == hit 2
+G-Sn2q: Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2993052077
+G-Sn2q: == after reverse-continue
+G-Sn2q: Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+G-Sn2q: Remote communication error.  Target disconnected: error while writing: Broken pipe.
+G-Snautoq: step=G-Snautoq kind=gdb shift=auto rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=487699 max_rss_kb=518716
+G-Snautoq: reverse_step=PASS hit1 rip=0x5972ec0880 icount=2903569841; hit2 icount=2904819329; after reverse-continue rip=0x5972ec0880 icount=2903569841; on_tick=0x5972ec0880
+G-Snautoq: hit2 - hit1 = 1249488 instructions
+G-Snautoq: == connected
+G-Snautoq: Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 0
+G-Snautoq: == hit 1
+G-Snautoq: Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 2903569841
+G-Snautoq: == hit 2
+G-Snautoq: Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 2904819329
+G-Snautoq: == after reverse-continue
+G-Snautoq: Replaying execution '~/s01-scratch/runs/Snautoq/replay.bin': instruction count = 2903569841
+G-Snautoq: Remote communication error.  Target disconnected: error while writing: Broken pipe.
+
+## 9. the R212 driver over an unchanged git archive of checker-v7 (checker-v7 rules, run gate not run)
+git archive checker-v7 | tar -x -C build/s01/1d/readout/checker-v7 -> exit 0 0
+250ceb19955696c7ff1a4d3cc96048ec71127cf9c19594eb81030d9e5222172b  checker/check.py
+ca244893da8a259fbe7c0bc56d43086fbde6a086faa806852981cad8e22993ae  checker/evidence_in.py
+dbdc4784b161ad196754ea5e766578c40d937eae49a9fd9769a824f24c855259  checker/rules.py
+f53bbfd572413a0257cb0ec24036b34b322fca1b08f1448ad9cd498a62798547  checker/report.py
+b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555  host/evidence.py
+d677b9dda39a863aeaa3a1a75b9e5eba5ae4c70515d1f4819cb2d1c3f36ac5f6  checker/thresholds.json
+$ s01-verdicts.py reproduce <archive> docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z
+reproduce run=matrix-logblock-20261119T175705Z matrix.json: BYTE-IDENTICAL (mine 4174 bytes sha256 cd9ac310b989a445c2d1de543d5b08d858e67f327f85a14e7417cce5ed938aa7; committed 4174 bytes sha256 cd9ac310b989a445c2d1de543d5b08d858e67f327f85a14e7417cce5ed938aa7)
+reproduce cells: 25 of 25 equal
+reproduce M1.json rules: equal
+reproduce M2.json rules: equal
+reproduce M3.json rules: equal
+reproduce M4.json rules: equal
+reproduce M5.json rules: equal
+reproduce: PASS
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/N1
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| N1 | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| N1 | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| N1 | M3 | PASS | PASS | PASS | PASS | does not apply |
+| N1 | M4 | PASS | PASS | PASS | PASS | does not apply |
+| N1 | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/Rn2
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| Rn2 | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| Rn2 | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| Rn2 | M3 | PASS | PASS | PASS | PASS | does not apply |
+| Rn2 | M4 | PASS | PASS | PASS | PASS | does not apply |
+| Rn2 | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/Pn2
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| Pn2 | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| Pn2 | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| Pn2 | M3 | PASS | PASS | PASS | PASS | does not apply |
+| Pn2 | M4 | PASS | PASS | PASS | PASS | does not apply |
+| Pn2 | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/Snautoq
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| Snautoq | M1 | does not apply | does not apply | does not apply | FAIL | does not apply |
+| Snautoq | M2 | PASS | PASS | does not apply | FAIL | does not apply |
+| Snautoq | M3 | PASS | PASS | PASS | FAIL | does not apply |
+| Snautoq | M4 | PASS | PASS | PASS | FAIL | does not apply |
+| Snautoq | M5 | PASS | PASS | does not apply | FAIL | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/Qnautoq
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| Qnautoq | M1 | does not apply | does not apply | does not apply | FAIL | does not apply |
+| Qnautoq | M2 | PASS | PASS | does not apply | FAIL | does not apply |
+| Qnautoq | M3 | PASS | PASS | PASS | FAIL | does not apply |
+| Qnautoq | M4 | PASS | PASS | PASS | FAIL | does not apply |
+| Qnautoq | M5 | PASS | PASS | does not apply | FAIL | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/Sn2q
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| Sn2q | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| Sn2q | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| Sn2q | M3 | PASS | PASS | PASS | PASS | does not apply |
+| Sn2q | M4 | PASS | PASS | PASS | PASS | does not apply |
+| Sn2q | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+$ s01-verdicts.py judge <archive> ~/s01-scratch/runs/Qn2q
+# checker-v7 rules, run gate not run
+| run | row | K1 | K2 | K3 | K4 | K5 |
+| Qn2q | M1 | does not apply | does not apply | does not apply | PASS | does not apply |
+| Qn2q | M2 | PASS | PASS | does not apply | PASS | does not apply |
+| Qn2q | M3 | PASS | PASS | PASS | PASS | does not apply |
+| Qn2q | M4 | PASS | PASS | PASS | PASS | does not apply |
+| Qn2q | M5 | FAIL | FAIL | does not apply | PASS | does not apply |
+(checker-v7 rules, run gate not run)
+(exit 0)
+
+# the 25 cells of each judged run against N1's and against Rn2's (checker-v7 rules, run gate not run)
+N1: 25 of 25 cells equal N1's; 25 of 25 equal Rn2's
+Rn2: 25 of 25 cells equal N1's; 25 of 25 equal Rn2's
+Pn2: 25 of 25 cells equal N1's; 25 of 25 equal Rn2's
+Snautoq: 18 of 25 cells equal N1's; 18 of 25 equal Rn2's
+Qnautoq: 18 of 25 cells equal N1's; 18 of 25 equal Rn2's
+Sn2q: 25 of 25 cells equal N1's; 25 of 25 equal Rn2's
+Qn2q: 25 of 25 cells equal N1's; 25 of 25 equal Rn2's
+bytecode written into the archive: 0
+
+# end of readout

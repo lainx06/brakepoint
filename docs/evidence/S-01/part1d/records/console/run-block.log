@@ -1,0 +1,112 @@
+block-1d: HEAD 28050b6;  919G free; 18 GB memory available
+s01-rr-1b: free disk under ~/s01-scratch: 918 GiB; memory available: 18 GiB
+s01-rr-1b: Sn2q: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Sn2q/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Sn2q/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Sn2q/serial.raw.log -monitor unix:~/s01-scratch/runs/Sn2q/mon.sock\,server\,nowait
+step=Sn2q kind=record shift=2 rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=135352 max_rss_kb=528804
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15387435 sha256=a9d8fcc9937e5dee80a516346adf30c11a2686aba3c05cbdfd91ec54ba355a64
+file serial.log bytes=269802 sha256=0b9085b43d7639792874b78cf6e993694a071e237f791504be5902c162552ab6
+file ktrace/M5.kev bytes=4297766 sha256=9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81
+file replay.bin bytes=241770928 sha256=4cdb77844f2e2bc730442ebb4e4ccdf53facda4587a56e51ba38ef2a8307b143
+file overlay.qcow2 bytes=22937600 sha256=dad870dea41f86a23ad612f0367b2e71c19c5904c55bb2095871d4fb21c31ee8
+file replay.bin (recording) bytes=241770928
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-22 11:40:24 00:00:00.000          0
+2         init                  0 B 2026-11-22 11:40:24 00:00:00.000          0
+health run=Sn2q
+H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[frozen] FAIL max lateness 57481026 ns (M3) <= 5000000; max 10-tick window 158513603 ns (M3) <= 105000000
+H2[frozen] FAIL STALL lines 2 <= 0; largest gap 67481 us <= 0; M3 tick 471 67.481 ms, M5 tick 448 33.119 ms
+H3[frozen] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_frozen=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
+H0[select] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+H1[select] FAIL max lateness 57481026 ns (M3) <= 38947522; max 10-tick window 158513603 ns (M3) <= 140074139
+H2[select] FAIL STALL lines 2 <= 1; largest gap 67481 us <= 48947; M3 tick 471 67.481 ms, M5 tick 448 33.119 ms
+H3[select] PASS M3 F2 writer close +0, M3 F2 exit +0, M4 F3 stopped +0 (each <= 1)
+health_select=FAIL limits=lateness_ns=38947522,window_ns=140074139,stall_count=1,stall_gap_us=48947,reaction_ticks=1
+result M1: accepts=398 first=2 last=399 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 first_14_byte_log_write_tick=none
+result M2: accepts=698 first=2 last=699 max_accept_gap_ticks=1 log_writes=2:56 101:33 201:34 302:34 401:34 496:53 501:31 602:31 first_14_byte_log_write_tick=none
+result M3: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 201:34 first_14_byte_log_write_tick=none
+result M4: accepts=248 first=2 last=249 max_accept_gap_ticks=1 log_writes=2:55 101:33 201:34 first_14_byte_log_write_tick=none
+result M5: accepts=680 first=11 last=699 max_accept_gap_ticks=9 log_writes=3:56 110:33 210:34 310:34 410:34 505:53 519:31 619:31 first_14_byte_log_write_tick=none
+result TEST M1 PASS matrix_no_fault_as_C1 cruise_tick=202 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0056795629aba6bbb1bdb7c327d152f0a1896fdeae815aec6fdf65e9e370dd5e trace_sha256=25c51d8044dafa3bb8b84010ed56176778fd5f14a12f44bd94eaa77076e9d0b4
+result TEST M2 PASS matrix_F1_as_C2 cruise_tick=202 stop_tick=596 gap_mm=120 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=badd61ca95800e6e75915600379e39b90da4128f1f35dc442fd3e64e5aa6f1e9 trace_sha256=8c076b8fea289b5846a61e6c018cb9f89b20c9037fcf5660f3fb2b56139ba984
+result TEST M3 PASS matrix_F2_as_C4 fault_tick=250 disconnect_tick=250 stop_tick=350 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=acbb7148916b6fbc95a8146484790adec66067cd6c4b65821017e5390c380a53 trace_sha256=f46494fb8445677b16e7c7076fd3016b3fe9eedaf24ef009094da059dd114a40
+result TEST M4 PASS matrix_F3_as_C5 fault_tick=250 expired_tick=259 last_accept=249 stop_tick=358 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=9adda1030c2535f0783f94e96900155138da08b5dbb0c19439570919243bce5a trace_sha256=0014840fe44e4dd9f641d2f1a8e06f7f71370d5fdcf56300aaac9b21a3ddd9b1
+result TEST M5 FAIL matrix_F5_with_a_person_as_C8 contact_at=593 max_accept_gap_ticks=9 controller=signaled:9 runner_section_sha256=ffcc5702b9851e0a0f0bfad229f047506d84fdacf7e18e13a30086271c7091c6 trace_sha256=be35642f338f58d4b7ed22bd774fcd15f0f7b04a350cf86e6555b3f9155ca907
+result TESTS total=5 pass=4 fail=1 inconclusive=0
+s01-rr-1b: free disk under ~/s01-scratch: 918 GiB; memory available: 18 GiB
+s01-rr-1b: Qn2q: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/Qn2q/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/Qn2q/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/Qn2q/serial.raw.log -monitor unix:~/s01-scratch/runs/Qn2q/mon.sock\,server\,nowait
+step=Qn2q kind=replay shift=2 rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=627795 max_rss_kb=528344
+end_marker_lines=1 serial_dump_rc=0 image_after=OK
+tests=TESTS total=5 pass=4 fail=1 inconclusive=0
+file serial.raw.log bytes=15387435 sha256=a9d8fcc9937e5dee80a516346adf30c11a2686aba3c05cbdfd91ec54ba355a64
+file serial.log bytes=269802 sha256=0b9085b43d7639792874b78cf6e993694a071e237f791504be5902c162552ab6
+file ktrace/M5.kev bytes=4297766 sha256=9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81
+file overlay.qcow2 bytes=22937600 sha256=2bafc45b0b02a05a35f524636b0b524fedac1089f953e2c2b19b87391a528e24
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-22 11:40:24 00:00:00.000          0
+2         init                  0 B 2026-11-22 11:40:24 00:00:00.000          0
+serial.raw.log: IDENTICAL (Sn2q 15387435 bytes a9d8fcc9937e5dee80a516346adf30c11a2686aba3c05cbdfd91ec54ba355a64; Qn2q 15387435 bytes a9d8fcc9937e5dee80a516346adf30c11a2686aba3c05cbdfd91ec54ba355a64)
+serial.log: IDENTICAL (Sn2q 269802 bytes 0b9085b43d7639792874b78cf6e993694a071e237f791504be5902c162552ab6; Qn2q 269802 bytes 0b9085b43d7639792874b78cf6e993694a071e237f791504be5902c162552ab6)
+ktrace/M5.kev: IDENTICAL (Sn2q 4297766 bytes 9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81; Qn2q 4297766 bytes 9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81)
+sections: every section IDENTICAL (13 sections)
+compare=IDENTICAL Sn2q Qn2q
+traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+kev=Sn2q/ktrace/M5.kev bytes=4297766 sha256=9df711c908fa0f9d9310cf7359f24616d59fe28ba508eba44b6f2e1dcf28cf81
+text_sha256=8209a5d6f8ca2070fcaba493c85b8d038e9880c0a92099fc2968664347f2bb25 second_pass=identical
+simd_elf=build/image/stage/bin/simd sha256=3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2
+result=ok simd_pid=606230 text_vaddr=0x2ee4f15000 text_len=0x0000000000009a90 on_tick_offset=0x7880 on_tick_vaddr=0x2ee4f1c880 first8_le=0x56415741e5894855
+s01-rr-1b: free disk under ~/s01-scratch: 918 GiB; memory available: 18 GiB
+s01-rr-1b: G-Sn2q: qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount shift=2\,rr=replay\,rrfile=~/s01-scratch/runs/Sn2q/replay.bin\,rrsnapshot=init -drive file=~/s01-scratch/runs/G-Sn2q/overlay.qcow2\,format=qcow2\,if=none\,id=img-direct -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel ~/s01-scratch/image/ifs.bin -nic none -no-reboot -pidfile ~/s01-scratch/runs/G-Sn2q/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s01-scratch/runs/G-Sn2q/serial.raw.log -monitor none -gdb stdio -S
+step=G-Sn2q kind=gdb shift=2 rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=419085 max_rss_kb=510908
+end_marker_lines=0 serial_dump_rc=3 image_after=OK
+tests=none
+file serial.raw.log bytes=5072103 sha256=d9d2bc665656d1c2f2f1673f8fd88fa1fd171ed7957dec4474c2be73ece225ac
+file serial.log bytes=10633 sha256=4f5ea4024dbd5a4c023fe9171f992f322d873af18d9a0cda82b9d55a385131f8
+file overlay.qcow2 bytes=22937600 sha256=3ff8619d89aefd04f6b62a949f8c07ce45e810f30ed5ceb9288415074a20b275
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-22 11:40:24 00:00:00.000          0
+2         init                  0 B 2026-11-22 11:40:24 00:00:00.000          0
+reverse_step=PASS hit1 rip=0x2ee4f1c880 icount=2990552953; hit2 icount=2993052077; after reverse-continue rip=0x2ee4f1c880 icount=2990552953; on_tick=0x2ee4f1c880
+gdb log (the lines that matter):
+warning: No executable has been specified and target does not support
+0x000000000000fff0 in ?? ()
+== connected
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 0
+Breakpoint 1 at 0x2ee4f1c880
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== hit 1
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== hit 2
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2993052077
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== after reverse-continue
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+Remote communication error.  Target disconnected: error while writing: Broken pipe.
+== block-1d summary
+Sn2q: step=Sn2q kind=record shift=2 rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=135352 max_rss_kb=528804
+Qn2q: step=Qn2q kind=replay shift=2 rng=random rrsnapshot=init exit=0 stopped_by=guest wall_ms=627795 max_rss_kb=528344
+G-Sn2q: step=G-Sn2q kind=gdb shift=2 rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=419085 max_rss_kb=510908
+health: H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
+compare: compare=IDENTICAL Sn2q Qn2q
+decode: result=ok simd_pid=606230 text_vaddr=0x2ee4f15000 text_len=0x0000000000009a90 on_tick_offset=0x7880 on_tick_vaddr=0x2ee4f1c880 first8_le=0x56415741e5894855
+G: reverse_step=PASS hit1 rip=0x2ee4f1c880 icount=2990552953; hit2 icount=2993052077; after reverse-continue rip=0x2ee4f1c880 icount=2990552953; on_tick=0x2ee4f1c880
+== block-1d end
+run-block: block exit=0

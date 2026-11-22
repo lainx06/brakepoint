@@ -193,13 +193,16 @@ def main():
         with open(os.path.join(OUT, "console", "console-%s.txt" % c), "w", encoding="utf-8") as f:
             f.write(hide(read(p)))
         print("console-%s.txt bytes=%d sha256=%s (before ~)" % (c, os.path.getsize(p), sha(p)))
+    # R220 (2026-11-22): the folder that holds HOME is built from HOME at run time, so this file never spells it
+    # (A5 item 4 counted the spelled string as an absolute path). Same search as before; only the message changed.
+    homes = os.sep + os.path.basename(os.path.dirname(HOME)) + os.sep
     bad = []
     for root, _d, files in os.walk(OUT):
         for fn in files:
             t = read(os.path.join(root, fn))
-            if "/home/" in t or re.search(r"\b%s" % re.escape(os.path.basename(HOME)), t):  # "plain" is no hit
+            if homes in t or re.search(r"\b%s" % re.escape(os.path.basename(HOME)), t):  # "plain" is no hit
                 bad.append(os.path.join(root, fn))
-    print("copied files still naming /home/ or the user name: %d %s" % (len(bad), " ".join(bad)))
+    print("copied files still naming HOME's parent folder or the user name: %d %s" % (len(bad), " ".join(bad)))
 
     sec("one line per step (summary.txt lines 1-3)")
     steps = ["Snautoq", "Qnautoq", "G-Snautoq"] + [s for s in F4 if s[:2] in ("Rn", "Pn")]

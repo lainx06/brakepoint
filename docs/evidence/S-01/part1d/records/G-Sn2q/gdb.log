@@ -1,0 +1,28 @@
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0x000000000000fff0 in ?? ()
+== connected
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 0
+Breakpoint 1 at 0x2ee4f1c880
+
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== hit 1
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== hit 2
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2993052077
+
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== after reverse-continue
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+Remote communication error.  Target disconnected: error while writing: Broken pipe.

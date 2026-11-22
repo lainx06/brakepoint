@@ -1,0 +1,35 @@
+== docs/evidence/S-01/trial-1b.txt
+old sha256=cc4da86105b988b8a348e4775c87f1e3a6cd07f965c1d2b5cbbc6ad4d198da53 bytes=85241 lines=770
+new sha256=40020f4c0f1ba2a201f0823c525d14e9ec54c4aed048278231cb65a64523fbc0 bytes=84688 lines=771
+lines changed=20 (+1 substitution line); A5 abs_path lines old=20 new=0; prefixes left=0; original rebuilt from new + recorded lines: EQUAL
+  prefix `~/dev/crashlab/build/s01-1b/trial/home`: on 20 line(s)
+  substitution line: R220 (2026-11-22): every <trial-home> in this file stands for the trial HOME `~/dev/crashlab/build/s01-1b/trial/home` (A5 item 4 counted a folder named home as an absolute path). Nothing else changed.
+  OK
+== docs/evidence/S-01/trial-1c.txt
+old sha256=6370d896c5156367f82fe17da1faed82ed73532b181968d4668bc658bacb8622 bytes=34000 lines=467
+new sha256=1df0cb17eeae9efc8f6aa7bbd75b612640a0185fdf5727f2f0ac35dd7ad60369 bytes=34214 lines=468
+lines changed=24 (+1 substitution line); A5 abs_path lines old=23 new=0; prefixes left=0; original rebuilt from new + recorded lines: EQUAL
+  prefix `<trial>/home`: on 23 line(s)
+  prefix `~/dev/crashlab/build/s01/qtrial/t1/home`: on 1 line(s)
+  substitution line: R220 (2026-11-22): every <trial-home> in this file stands for the trial HOME `<trial>/home` (A5 item 4 counted a folder named home as an absolute path), except on line(s) 169: `~/dev/crashlab/build/s01/qtrial/t1/home`. Nothing else changed.
+  OK
+== docs/evidence/S-01/scratch-copies/s01-1c-trial.sh
+old sha256=b5d2eb5be39e4ace2fb7cd51e5ad01a4d37b97136ec00cbb44f10ccf9d5e6e66 bytes=5917 lines=89
+new sha256=5de5a36df66ebb187529fdd5b082da07c569a0def46132e601f0886c1c304812 bytes=6233 lines=90
+lines changed=9 (+1 substitution line); A5 abs_path lines old=5 new=0; prefixes left=0; original rebuilt from new + recorded lines: EQUAL
+  prefix `<trial>/home`: on 3 line(s)
+  prefix `$W/home`: on 4 line(s)
+  prefix `$PWD/build/s01/qtrial/t1/home`: on 1 line(s)
+  prefix `build/s01/qtrial/t1/home`: on 1 line(s)
+  substitution line: # R220 (2026-11-22): every <trial-home> in this file stands for the trial HOME `<trial>/home` (A5 item 4 counted a folder named home as an absolute path), except on line(s) 64,69,76,86: `$W/home`; 48: `$PWD/build/s01/qtrial/t1/home`; 37: `build/s01/qtrial/t1/home`. Nothing else changed. This copy no longer runs as written.
+  OK
+== docs/evidence/S-01/part1b/qtrial/word-diffs.txt
+old sha256=4476f34f8cb2187b5a9cfb99d07cf617f08b66b47ca639debb792c7f71f0c3d8 bytes=1312 lines=27
+new sha256=859d4fd8e8c8fc26fd98f06150c12dcf3fa43786470e6347366a7238d8c8c030 bytes=1545 lines=28
+lines changed=3 (+1 substitution line); A5 abs_path lines old=3 new=0; prefixes left=0; original rebuilt from new + recorded lines: EQUAL
+  prefix `<qtrial>/home`: on 1 line(s)
+  prefix `<qtrial>/t2/home`: on 1 line(s)
+  prefix `<qtrial>/t1/home`: on 1 line(s)
+  substitution line: R220 (2026-11-22): every <trial-home> in this file stands for the trial HOME `<qtrial>/home` (A5 item 4 counted a folder named home as an absolute path), except on line(s) 16: `<qtrial>/t2/home`; 18: `<qtrial>/t1/home`. Nothing else changed.
+  OK
+written: 4 files

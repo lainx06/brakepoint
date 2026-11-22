@@ -1,3 +1,4 @@
+R220 (2026-11-22): every <trial-home> in this file stands for the trial HOME `~/dev/crashlab/build/s01-1b/trial/home` (A5 item 4 counted a folder named home as an absolute path). Nothing else changed.
 # S-01 part 1b sandbox trial
 git HEAD: ae91fed (+ the uncommitted part-1b files)
 c3278523fd77c58b8934894628ff3cda0cedde61b9e80a88b8ab3447911982c3  docs/evidence/S-01/scratch-copies/s01-rr-1b.sh
@@ -545,14 +546,14 @@ the trial copy differs from the committed script only here:
 ---
 > committed_limits() {   # TRIAL COPY ONLY: the frozen limits stand in for the committed line
 >   echo lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 P1
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh compare R1 P1
 serial.raw.log: IDENTICAL (R1 8819441 bytes ef8f20a5cdaced44cce84ea521dda417eef85f23ae8f2bfa5c8dc1a6d945b03a; P1 8819441 bytes ef8f20a5cdaced44cce84ea521dda417eef85f23ae8f2bfa5c8dc1a6d945b03a)
 serial.log: IDENTICAL (R1 222058 bytes f372914cbe89112eb48480de626b4efa43cc9918e1524d84dc677a09e7ca9523; P1 222058 bytes f372914cbe89112eb48480de626b4efa43cc9918e1524d84dc677a09e7ca9523)
 ktrace/M5.kev: IDENTICAL (R1 2211286 bytes 9969e476e025fbd7776f3af998b326a3283dd3d4cb692adce6c2f1c6bab24f90; P1 2211286 bytes 9969e476e025fbd7776f3af998b326a3283dd3d4cb692adce6c2f1c6bab24f90)
 sections: every section IDENTICAL (13 sections)
 compare=IDENTICAL R1 P1
 (exit 0)
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 R2
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh compare R1 R2
 serial.raw.log: DIFFERENT (R1 8819441 bytes ef8f20a5cdaced44cce84ea521dda417eef85f23ae8f2bfa5c8dc1a6d945b03a; R2 9146047 bytes 3f995de13db08ca47073c7ce0947fea485d050750143b959425cc01fdc97ba76)
 serial.log: DIFFERENT (R1 222058 bytes f372914cbe89112eb48480de626b4efa43cc9918e1524d84dc677a09e7ca9523; R2 222764 bytes 795b3fbf88732a42ab62c42d904e97e2271d551290425e56fff2bacff33e34ac)
 ktrace/M5.kev: DIFFERENT (R1 2211286 bytes 9969e476e025fbd7776f3af998b326a3283dd3d4cb692adce6c2f1c6bab24f90; R2 2315574 bytes fbedb3ea192be8d498c1ddbf8b12b6a7472be154949d9595bad8c3a677d8b7f4)
@@ -587,16 +588,16 @@ sections: DIFFERENT:
 > simd.M5 4527ecfa2935c02e4a60c357d81b6056307ed06f6d9b9cf3479f02fc26a3748c 786
 compare=DIFFERENT R1 R2
 (exit 1)
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 Zz
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh compare R1 Zz
 missing or empty: Zz/serial.raw.log
 missing or empty: Zz/serial.log
 missing or empty: Zz/ktrace/M5.kev
 compare=INCONCLUSIVE R1 Zz
 (exit 1)
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh compare R1 P1
-s01-rr-1b: ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/runs/compare-R1-P1 exists already
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh compare R1 P1
+s01-rr-1b: <trial-home>/s01-scratch/runs/compare-R1-P1 exists already
 (exit 1)
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh health R1
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh health R1
 health run=R1
 H0[frozen] PASS complete: 5 rows, 5 TEST lines, every SUMMARY complete=1 lost=0, summary.txt exit=0 guest end_marker=1 dump=0 image OK
 H1[frozen] FAIL max lateness 29567392 ns (M2) <= 5000000; max 10-tick window 135481453 ns (M2) <= 105000000
@@ -620,21 +621,21 @@ result TEST M4 FAIL matrix_F3_as_C5 expired_tick=250_last_accept=51 fault_tick=2
 result TEST M5 PASS matrix_F5_with_a_person_as_C8 max_accept_gap_ticks=1 controller=signaled:9 runner_section_sha256=0dd15d45cd15c7f42f6e8227f62e67915d3d5c8498a8b0627e39662724d13fe5 trace_sha256=d4930e2e47d4f786cc6f65de503588f069596004280a70410e495435e62c6215
 result TESTS total=5 pass=2 fail=3 inconclusive=0
 (exit 0)
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh baseline
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh baseline
 baseline run=N1 max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
 baseline run=N1b max_lateness_ns=1866079 (M3) max_window_ns=101869402 (M3) stall_lines=0 largest_stall_gap_us=0
 baseline run=N1c max_lateness_ns=30515204 (M2) max_window_ns=131193874 (M2) stall_lines=1 largest_stall_gap_us=40515
 HEALTH-LIMITS lateness_ns=30515204,window_ns=131193874,stall_count=1,stall_gap_us=40515,reaction_ticks=1
 (exit 0)
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh Rs0
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh Rs0
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 (exit 1)
-$ timeout 300 env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh chain
+$ timeout 300 env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh chain
 s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
 s01-rr-1b: ---- chain step Rs0
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step Ps0
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step compare-Rs0-Ps0
 missing or empty: Rs0/serial.raw.log
 missing or empty: Rs0/serial.log
@@ -656,9 +657,9 @@ H2[select] INCONCLUSIVE the serial log could not be read
 H3[select] INCONCLUSIVE the serial log could not be read
 health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
 s01-rr-1b: ---- chain step Rs1
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step Ps1
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step compare-Rs1-Ps1
 missing or empty: Rs1/serial.raw.log
 missing or empty: Rs1/serial.log
@@ -680,9 +681,9 @@ H2[select] INCONCLUSIVE the serial log could not be read
 H3[select] INCONCLUSIVE the serial log could not be read
 health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
 s01-rr-1b: ---- chain step Rs2
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step Ps2
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step compare-Rs2-Ps2
 missing or empty: Rs2/serial.raw.log
 missing or empty: Rs2/serial.log
@@ -710,7 +711,7 @@ candidate=none limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stal
 s01-rr-1b: smp2: not attempted: the installed QEMU 8.2.2 docs (system/replay.html, the man page) do not document -smp 2 under record/replay; the man page's -accel thread= entry says multi-threaded TCG is the default only where 'no incompatible TCG features have been enabled (e.g. icount/replay)'
 s01-rr-1b: B3 skipped: no shift passed (R214)
 s01-rr-1b: ---- chain step Ssauto
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step health-Ssauto
 health run=Ssauto
 H0[frozen] FAIL no serial.log, or it is empty
@@ -724,7 +725,7 @@ H2[select] INCONCLUSIVE the serial log could not be read
 H3[select] INCONCLUSIVE the serial log could not be read
 health_select=FAIL limits=lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
 s01-rr-1b: ---- chain step Qsauto
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ---- chain step compare-Ssauto-Qsauto
 missing or empty: Ssauto/serial.raw.log
 missing or empty: Ssauto/serial.log
@@ -736,7 +737,7 @@ compare=INCONCLUSIVE Ssauto Qsauto
 s01-rr-1b: ---- chain step decode-Ssauto
 s01-rr-1b: Ssauto has no ktrace/M5.kev
 s01-rr-1b: ---- chain step G-Ssauto
-s01-rr-1b: run part 1's setup first (~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/image is missing)
+s01-rr-1b: run part 1's setup first (<trial-home>/s01-scratch/image is missing)
 s01-rr-1b: ==== chain done in 1 s; one line per step:
 Rs0 rc=1 step_s=0 | step=Rs0 refused_or_failed rc=1 (the step wrote no summary; its console follows)
 Ps0 rc=1 step_s=0 | step=Ps0 refused_or_failed rc=1 (the step wrote no summary; its console follows)
@@ -762,7 +763,7 @@ G-Ssauto rc=1 step_s=0 | step=G-Ssauto refused_or_failed rc=1 (the step wrote no
 (exit 0)
 folders the chain left:
 G-Ssauto/ N1/ N1b/ N1c/ P1/ Ps0/ Ps1/ Ps2/ Qsauto/ R1/ R2/ Rs0/ Rs1/ Rs2/ Ssauto/ baseline/ chain/ compare-R1-P1/ compare-R1-R2/ compare-R1-Zz/ compare-Rs0-Ps0/ compare-Rs1-Ps1/ compare-Rs2-Ps2/ compare-Ssauto-Qsauto/ decode-Ssauto/ health-R1/ health-Rs0/ health-Rs1/ health-Rs2/ health-Ssauto/ select/ smp2/ 
-$ env HOME=~/dev/crashlab/build/s01-1b/trial/home QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash ~/dev/crashlab/build/s01-1b/trial/home/s01-scratch/bin/s01-rr-1b.sh chain
+$ env HOME=<trial-home> QNX_HOST=~/dev/crashlab/build/s01-1b/trial/fakeqnx bash <trial-home>/s01-scratch/bin/s01-rr-1b.sh chain
 s01-rr-1b: selection limits (committed in docs/evidence/S-01/prerun-part1b.md): lateness_ns=5000000,window_ns=105000000,stall_count=0,stall_gap_us=0,reaction_ticks=1
 s01-rr-1b: folders of an earlier chain exist (G-Ssauto Ps0 Ps1 Ps2 Qsauto): rename them (mv) first, so no old summary is read
 (exit 1)

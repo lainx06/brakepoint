@@ -1,0 +1,37 @@
+step=G-Sn2q kind=gdb shift=2 rng=random rrsnapshot=init exit=0 stopped_by=gdb-batch-ended wall_ms=419085 max_rss_kb=510908
+end_marker_lines=0 serial_dump_rc=3 image_after=OK
+tests=none
+file serial.raw.log bytes=5072103 sha256=d9d2bc665656d1c2f2f1673f8fd88fa1fd171ed7957dec4474c2be73ece225ac
+file serial.log bytes=10633 sha256=4f5ea4024dbd5a4c023fe9171f992f322d873af18d9a0cda82b9d55a385131f8
+file overlay.qcow2 bytes=22937600 sha256=3ff8619d89aefd04f6b62a949f8c07ce45e810f30ed5ceb9288415074a20b275
+qemu-img snapshot -l overlay.qcow2:
+Snapshot list:
+ID        TAG               VM SIZE                DATE     VM CLOCK     ICOUNT
+1         init               13 MiB 2026-11-22 11:40:24 00:00:00.000          0
+2         init                  0 B 2026-11-22 11:40:24 00:00:00.000          0
+reverse_step=PASS hit1 rip=0x2ee4f1c880 icount=2990552953; hit2 icount=2993052077; after reverse-continue rip=0x2ee4f1c880 icount=2990552953; on_tick=0x2ee4f1c880
+gdb log (the lines that matter):
+warning: No executable has been specified and target does not support
+0x000000000000fff0 in ?? ()
+== connected
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 0
+Breakpoint 1 at 0x2ee4f1c880
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== hit 1
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== hit 2
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2993052077
+Breakpoint 1, 0x0000002ee4f1c880 in ?? ()
+== after reverse-continue
+rip            0x2ee4f1c880        0x2ee4f1c880
+0x2ee4f1c880:	0x55	0x48	0x89	0xe5	0x41	0x57	0x41	0x56
+0x2ee4f1c888:	0x48	0x8d	0x75	0xb0	0x41	0x55	0x41	0x54
+Replaying execution '~/s01-scratch/runs/Sn2q/replay.bin': instruction count = 2990552953
+Remote communication error.  Target disconnected: error while writing: Broken pipe.
