@@ -136,3 +136,28 @@ move-then-quit mutant). G5b is already there. The lead amends `_lead/SP-01.md` o
 | 2. Every confirmed finding has a card, a spec item or a ruling | Proposed: T-04e (A01), P-01b (B01-B04), T-01c (D01-D03), D-01 (G6, G7, G8, G9 doc lines); SP-01 items (A02, G3, G5a); R230 (E01). Waits on the owner's approval |
 | 3. `watch.md` has its first entry | The competitor sweep, Nov 28-29 |
 | 4. The owner commits and pushes | Open |
+
+## R234 The owner's decisions on the proposals (2026-11-22)
+- **Cards:** the owner approved drafting all four. Drafts in `_lead/`: `T-04e.md` (A01), `T-01c.md` (D01-D03),
+  `P-01b.md` (B01-B04) and `T-04f.md`. Each needs the owner's approval and commit before it starts (WORKFLOW loop 1).
+- **D-01 becomes T-04f.** The lock id must match `T-NN[a-z]` (`host/freeze_check.py` 54, `Makefile` 148), and the five
+  spec docs are LAB_PATHS, so a card that edits them must hold the lock.
+- **Deferred:** G8's K5 line in `docs/checker-rules.md` waits for the checker-v8 card (T-12). checker-rules.md is a
+  CHECKER_PATHS file (`host/freeze_check.py` docstring), frozen with checker-v7. The CONTEXT §3 correction (G6) is
+  drafted by the lead for the owner's approval, not by a builder.
+- **SP-01 items (the owner left the choice to the lead): all three go in,** at sections 2, 4 and 5 and in A1's
+  traceability list:
+  - R227's four rows, because they decide whether a late plant can still PASS;
+  - G3, because a grandfathered PASS can't survive R176's inherited-descriptor doubt;
+  - G5a, because move-then-quit is a real false-PASS path in the K2 and K4 text.
+- **Constraints the cards carry:**
+  - T-01c changes `host/src_stamp.py`, a baseline-guarded file (`host/baseline_gate.py` 76-79), so the owner writes a
+    new baseline after it.
+  - P-01b's B02 fix must keep `host/qemu-run.sh`'s PATH hash check (33-36, 132): a wrapper on PATH fails it.
+- **Recommended order (the owner decides):**
+  1. P-01b, since every later card uses the loop;
+  2. SP-01;
+  3. T-04e, the one wrong-verdict finding;
+  4. T-01c, which needs a new baseline;
+  5. T-04f, which documents the others.
+- Gate A condition 2 is met when the owner approves and commits the four cards and SP-01.
