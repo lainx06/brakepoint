@@ -1,0 +1,22 @@
+# P-01b plan section 8: the full suite, in the sandbox at HEAD 554bc4f with plan.md section 8 in the tree (changed)
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/p01b/suite-s8-{host,hero}.txt)
+## sha256 0842e0bc936cf03b15ebd99be782a8095da0165c6ca386fd818c15e16a16a65f  suite-s8-host.txt
+## sha256 97c46ee611f69759ded219fecf9439d1bd7e6c8de2ddb636f9eb7691d80cdff8  suite-s8-hero.txt
+suite-s8-hero.txt:hero-test: nodejs v18.19.1
+suite-s8-hero.txt:Ran 56 tests in 7.666s
+suite-s8-hero.txt:OK
+suite-s8-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-s8-hero.txt:make hero-test exit=0
+suite-s8-host.txt:Ran 1368 tests in 373.005s
+suite-s8-host.txt:OK
+suite-s8-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-s8-host.txt:Ran 56 tests in 7.022s
+suite-s8-host.txt:OK
+suite-s8-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-s8-host.txt:Ran 42 tests in 3.092s
+suite-s8-host.txt:OK
+suite-s8-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-s8-host.txt:Ran 7 tests in 1.570s
+suite-s8-host.txt:OK
+suite-s8-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-s8-host.txt:make host-test exit=0

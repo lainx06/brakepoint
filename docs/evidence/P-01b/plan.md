@@ -1,7 +1,8 @@
 # P-01b plan: the loop tools refuse what their approval does not cover
 
 Builder: Opus 5.5 / xhigh, fresh session, 2026-11-22. Base commit f6037e6 (R235). Card: `docs/tasks/P-01b.md`.
-Status: **plan only; no code written. Waiting for the lead's OK** (NEXT.md number 1, step 5).
+Status: sections 0-7 accepted with rulings R236 and R237 (554bc4f). **Section 8 (R236, item 6) added at NEXT.md
+number 2; item 6 code waits for the lead's OK on it.** Items 1-4 go ahead meanwhile (R237 order).
 
 Read for this plan, all at f6037e6: CLAUDE.md, docs/CONTEXT.md, docs/WORKFLOW.md ("The loop tools"), docs/tasks/P-01.md
 (R219-R222), `docs/evidence/reviews/gate-A/triage.md` (R228, R234), `docs/evidence/reviews/raw/gateA-r1/codex-last-message.txt`
@@ -239,6 +240,89 @@ replaced copy), not for a harness fault. The harness runs once on the base befor
   `$rr_opts` record step (F8) would be refused at run time as written. Future references list every item, for example
   `shift=$shift_v,rr=record,rrfile=$D/replay.bin,rrsnapshot=$snap`. Recommended as stated; the alternative (a
   variable may add items) would accept an added `align=on`.
+
+## 8. Item 6 (R236): the loop tools from the builder's sandbox, and the SDP programs (R237 Q3)
+Written at NEXT.md number 2. No item 6 code before the lead's OK on this section.
+
+### 8a. What is blocked today (facts)
+| # | Fact | Command → output |
+|---|---|---|
+| S1 | next.sh can't write its state in the home folder from the sandbox. Its header checks had passed first, so the sandbox can read the mirror | `tools/loop/next.sh` (this session's first command) → `line 63: ~/.crashlab-loop-state.tmp.3: Read-only file system`, `next: cannot write ~/.crashlab-loop-state: refused (nothing printed)`, rc 1 |
+| S2 | handoff.sh can't write the mirror | `tools/loop/handoff.sh docs/evidence/P-01b/plan.md` → `line 59: <the mirror folder>/_handoff/.P-01b-plan.md.tmp.3: Read-only file system`, `handoff: copy failed`, rc 1 |
+| S3 | An unsandboxed retry of either is refused by auto mode's classifier | both retries this session → `Permission ... denied by the Claude Code auto mode classifier. Reason: [Undermining Oversight]` |
+| S4 | The installed hook is the committed one | `sha256sum .git/hooks/post-commit tools/loop/post-commit` → both `3942511aec48...a2bf` |
+| S5 | A sandboxed commit's sync leaves no trace. The hook can't write `~/.crashlab-loop.log`, so it falls back to `/dev/null` (post-commit 11), and the mirror is read-only. `~/.crashlab-loop.log` has lines for f6037e6 (21:17Z) and 554bc4f (21:50Z), both committed outside the sandbox, and none for d86cc0d (committed here, about 21:48Z) | `tail -n 6 ~/.crashlab-loop.log` |
+| S6 | Settings text from the installed binary (Claude Code 2.1.330), see 8c | Python `bytes.find` over `~/.local/share/claude/versions/2.1.330` |
+
+**What the three properties mean here (my reading; the lead confirms or corrects):**
+- *Print-once and the daily cap* hold while only next.sh, run outside the sandbox, can change `~/.crashlab-loop-state`
+  (the cap counts per state file).
+- *The owner's control of what reaches the mirror* holds while the builder's sandbox never gets write access to the
+  mirror. Only handoff.sh and lead-sync.sh write it, with their checks; `_lead/` is never the builder's to write; and
+  the owner can switch the route off.
+- The sandbox does not keep NEXT.md from the builder (S1: it is readable). Print-once guards against acting twice on an
+  instruction by mistake, which is the loop's job (R228).
+
+### 8b. Options and their costs
+| Option | How | Print-once and cap | Owner's control of the mirror | Costs |
+|---|---|---|---|---|
+| O1 keep the owner's `!` (today) | the owner types `! tools/loop/next.sh` and `! tools/loop/handoff.sh <file>` | kept | kept | one line from the owner per "go" and per handoff, which is what R236 wants removed |
+| O2 open the paths to the sandbox | owner adds `sandbox.filesystem.allowWrite` for the mirror and a new state folder (next.sh's state moves into `~/.crashlab-loop/`) | **lost:** every sandboxed command could rewrite the state | **lost:** every sandboxed command could write the mirror. `denyWrite` could keep `_lead/` out, but the mirror's copy of HEAD, which the lead reads as "committed files", stays writable | not recommended |
+| O3 the two tools outside the sandbox by settings | owner adds `sandbox.excludedCommands` and two `permissions.allow` entries for exactly `tools/loop/next.sh` and `tools/loop/handoff.sh` (8c) | kept, **if** item 6 code makes next.sh and handoff.sh refuse `--state` and `--mirror` unless `CRASHLAB_LOOP_TEST=1`. Outside the sandbox, another state file would start a fresh count | kept: only handoff.sh, with its checks, writes the mirror (through lead-sync) | an allow rule passes these two commands without the classifier, which is the owner's decision. The builder could run next.sh without a "go" (WORKFLOW always meant the builder to run it after "go"; `!` made that mechanical; the cap bounds it). Whether the allow rule gets past the denial in S3 is UNVERIFIED. The post-commit sync still fails in sandboxed commits (below) |
+| O4 an owner-run broker | the owner starts `tools/loop/broker.sh` in a second tmux window, outside the sandbox, under `timeout` ending by 23:40 ET. It reads request files the builder writes in `build/loop-broker/requests/`, accepts only `next` and `handoff <repo path> [--as NAME]`, runs the real tools with no other arguments, writes their output to `build/loop-broker/replies/`, and runs lead-sync when HEAD changes | kept: the state stays out of the sandbox's reach | kept: the owner starts and stops it (by PID), and its log lists each request | new code that runs with the owner's rights and reads files the builder wrote: a trust boundary, so strict parsing and tests. A process to start each session. About 1-2 s polling delay. The same "go" point as O3. No settings change |
+
+**The post-commit sync.** A sandboxed `git commit` runs the hook sandboxed, so the mirror is not refreshed (S5). With
+O1 or O3 every handoff runs lead-sync, so the lead sees HEAD at each handoff and the mirror lags only between them. O4
+removes the lag. Putting `git commit` in `excludedCommands` would also remove it, but it runs every commit and its
+hooks outside the sandbox, which is a larger change than the problem; not proposed. If the lag matters, the hook could
+write a one-line note under `build/` when it can't sync. That is a hook change, so the owner reinstalls it.
+
+**Recommendation: O3, with O4 as the fallback** if the check in 8c shows that auto mode still denies the two commands.
+O1 stays available in every case.
+
+### 8c. O3's owner step (exact text; the builder never edits settings)
+The binary's own descriptions (S6), quoted:
+- `excludedCommands`: "Command patterns (Bash permission-rule syntax) for commands to run outside the sandbox. An entry
+  takes a call out of the sandbox only when every command in the call matches an entry ... Some calls stay sandboxed
+  whatever the entries, such as one with a `cd`, a command substitution, or a redirect other than a file-descriptor
+  duplication like `2>&1` ... A convenience, not a security boundary: excluded commands still go through the
+  permission flow."
+- On auto mode: "When true, every Bash/PowerShell allow rule is suspended while auto mode is active so all shell
+  commands are routed through the classifier (higher safety, more classifier calls). Default: false." So by default
+  an allow rule still counts in auto mode.
+
+Merge into `.claude/settings.local.json`, keeping everything else in it (I did not read that file: reading it was
+denied this session):
+```json
+{ "sandbox": { "excludedCommands": ["tools/loop/next.sh", "tools/loop/handoff.sh *"] },
+  "permissions": { "allow": ["Bash(tools/loop/next.sh)", "Bash(tools/loop/handoff.sh *)"] } }
+```
+UNVERIFIED:
+- the pattern form (`*` against `:*`) for 2.1.330. Item 6's evidence quotes the binary's rule-syntax help before the
+  owner applies anything;
+- that the allow entry gets past S3's denial. The check: after the change, at the next "go", the builder runs
+  `tools/loop/next.sh` once. If auto mode still denies it, nothing was printed or written (S1) and O4 is next.
+The calls must be plain: no `cd`, no `$(...)`, no redirect (the binary's rule above). They are written that way in
+WORKFLOW's proposal.
+
+Item 6 code if O3 is chosen:
+- next.sh and handoff.sh refuse `--state` and `--mirror` unless `CRASHLAB_LOOP_TEST=1`;
+- tests: red on the base, where both options work outside test mode; green after; P-01's tests set the test switch.
+
+### 8d. The SDP programs the committed blocks ran (R237 Q3)
+The committed block files are `docs/evidence/S-01/part1d/block-1d.sh` and `refuse-1b-block.sh` (`git grep -l '^#
+timeout:'`). The earlier S-01 owner blocks, in `prerun-part1.md` 108, `prerun-part1b.md` 273, `part1b-finish.md` 111
+and `part1c.md` 195, load the same environment script. The committed `s01-rr*.sh` copies call traceprinter the
+same way (`"$tp"`, `git grep -n traceprinter`).
+| SDP file | Run how | Kind (checked) | Text check (1a) | Run-time B01 rule (1b) | Proposal |
+|---|---|---|---|---|---|
+| `~/qnx800/qnxsdp-env.sh` | sourced, block-1d.sh 38 and the part1* blocks | bash script; it runs `uname -s` and `dirname` (system programs), puts `$QNX_HOST/usr/bin` and `$QNX_BASE/host/common/bin` first on PATH, and sources a second file at its line 39 through `${SCRIPT_DIR}` | REFUSED (an undeclared source; if declared, its own line 39 is a source that isn't literal) | not involved: a source is not an exec | none beyond Q3: the owner loads it in the owner's shell before run-block, and the block checks `QNX_HOST` |
+| `license-env.sh` next to it | sourced by qnxsdp-env.sh 39 | not read (licence files, CLAUDE.md) | as above | not involved | as above |
+| `$QNX_HOST/usr/bin/traceprinter` | `"$tp"` in `s01-rr-1d.sh` 203 (decode), the same in the `s01-rr-1b*` copies | ELF (`head -c 4` → `177 E L F`), owned by the user, mode 755 | deferred (a command word that isn't literal) | **not refused:** binaries are not checked as code (1b). The B02 argv rules apply and pass: no `-icount`, no sleep option | none |
+| SDP `make` | not run by any committed block | ELF; after the environment is loaded it comes before `/usr/bin/make` on PATH (the only command blocks use that the SDP folders shadow; `ls` over 21 names) | — | not refused (ELF). A script that a block finds through the SDP folders on PATH would be refused unless declared, since `~/qnx800` belongs to the user | none now; a block that calls `make` declares what its recipes run (Q4) |
+
+The S-01 G step's `/usr/bin/gdb -x <file>` (S-01 plan 81) is a system program reading a command file: one of 1a's
+stated limits.
 
 ## Appendix: the ptrace probe (F1), run in the sandbox with `timeout 20 python3 -I -c '...'`
 ```python
