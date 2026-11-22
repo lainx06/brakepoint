@@ -30,7 +30,9 @@
 - Stop jobs by PID, never `pkill -f`. Shut QEMU down cleanly at the end of every run.
 - Check free disk and memory before heavy steps; stay under 20 GB of new scratch and 20 GB of memory (QEMU included).
 - If QEMU can't start inside the sandbox (for example no access to /dev/kvm), stop and give the owner the exact
-  command to run outside it.
+  command to run outside it. A block the lead has listed in `_lead/APPROVED.txt` may instead be run as one
+  unsandboxed `tools/loop/run-block.sh <block>` command through the permission prompt (R219); nothing else runs
+  unsandboxed that way.
 
 ## Evidence
 - Evidence goes in docs/evidence/<card>/, never only /tmp.
@@ -97,3 +99,11 @@
 - Owner steps run in the Ubuntu terminal app, not VS Code's terminal: VS Code sets GIT_* variables, which the lab's guards refuse (R43).
 - QNX System Profiler's timeline only opens trace files inside a workspace project; copy the .kev into a project first.
 - Before reading values from a trace in the IDE, check the open file's name and SHA-256: an old trace with the same name was read by mistake once.
+
+## Lessons from S-01 and P-01
+- Change one variable per experiment. A QEMU option believed to be the default is still a variable: part 1b added `sleep=off` and every run it touched was confounded (R216). run-block.sh now refuses it mechanically.
+- A check that searches text for a forbidden pattern must not spell the pattern itself; build it from the guard's own source or at run time (P-01, R220).
+- In bash, take `rc=$?` on the line right after the command; a later `$(...)` resets `$?` (P-01 hook).
+- A text guard over scripts also sees messages and format strings: try it on the real files before the block is committed (P-01 trial).
+- A summary prints the verdict line, never a grep's first match: `grep -m1` showed `H0 PASS` and hid the H1/H2 FAILs (R220).
+- Never rewrite a path in evidence into something it wasn't: a trial's HOME is `<trial-home>`, not `~` (R220).
