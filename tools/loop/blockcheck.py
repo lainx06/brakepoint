@@ -15,9 +15,12 @@ Checks, over the block and every `uses` file, on every line that is not a commen
   1. the block's SHA-256 is listed in APPROVED.txt (`<sha256>  <name>` lines, as sha256sum prints them);
   2. no QEMU sleep option: refused on `sleep=` / `nosleep=` anywhere, or a `sleep` / `nosleep` item in an icount
      value (R216: a sleep option stopped the image finding its disk);
-  3. every icount value, written as `-icount <value>` or assigned as `icount=<value>`, equals one icount-ref in every
-     comma-separated item, except the value of the icount-var key. `-icount "$icount"` passes the assigned variable
-     through: it is accepted only when the same file assigns icount= on a checked line.
+  3. every icount value, written as `-icount <value>` or `--icount <value>` or assigned as `icount=<value>`, equals
+     one icount-ref in every comma-separated item, except the value of the icount-var key. `-icount "$icount"` passes
+     the assigned variable through: it is accepted only when the same file assigns icount= on a checked line.
+     Refused too (P-01b item 2, R237 Q4): an append `icount+=`, and a QEMU `-readconfig` option (options from a file).
+     The text check is the first pass; run-block.sh's run-time check (tools/loop/execguard.py) reads the argv each
+     program actually receives.
   4. (P-01b item 1, plan 1a) the files the block and its shell `uses` files run: a source (`.`, `source`), a shell or
      Python started with a file, or a path run directly, must name a declared `uses` file (an absolute path to a
      system program, neither it nor its folder the user's, may also be run). Refused: a source named by a variable;
@@ -39,9 +42,11 @@ import sys
 
 HEADER = re.compile(r"^#\s*(timeout|uses|icount-ref|icount-var):\s*(.*?)\s*$")
 SLEEP = re.compile(r"(?<![A-Za-z0-9_])(no)?sleep=")
-# -icount followed by a value (quoted or bare), or a shell assignment icount=<value>
-ICOUNT_OPT = re.compile(r"(?<![A-Za-z0-9_-])-icount(?:\s+|=)(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
+# -icount (or --icount, as QEMU accepts) followed by a value (quoted or bare), or a shell assignment icount=<value>
+ICOUNT_OPT = re.compile(r"(?<![A-Za-z0-9_-])--?icount(?:\s+|=)(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
 ICOUNT_SET = re.compile(r"(?<![A-Za-z0-9_$-])icount=(\"[^\"]*\"|'[^']*'|[^\s;|&]+)")
+ICOUNT_APPEND = re.compile(r"(?<![A-Za-z0-9_$-])icount\+=")
+READCONFIG = re.compile(r"(?<![A-Za-z0-9_-])--?readconfig(?![A-Za-z0-9_-])")
 PASS_THROUGH = re.compile(r"^\$(\{icount\}|icount)$")
 
 
@@ -930,6 +935,12 @@ def check(block, approved, root):
         for i, l in code:
             if SLEEP.search(l):
                 refuse("%s line %d: a sleep option (sleep= / nosleep=), refused since R216" % (name, i))
+            if ICOUNT_APPEND.search(l):
+                refuse("%s line %d: appends to icount (icount+=): an icount value is written whole (R237 Q4)"
+                       % (name, i))
+            if READCONFIG.search(l):
+                refuse("%s line %d: a QEMU -readconfig option (options from a file this check can't read; R237 Q4)"
+                       % (name, i))
         values = [(i, unquote(v)) for i, l in code for v in ICOUNT_OPT.findall(l)]
         for i, v in values + assigns:
             if PASS_THROUGH.match(v):

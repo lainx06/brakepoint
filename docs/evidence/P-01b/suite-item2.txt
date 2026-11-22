@@ -1,0 +1,27 @@
+# P-01b item 2 commit: the full suite, in the sandbox at HEAD f8d41dd with item 2 in the tree
+## timeout 1500 make host-test; T-04b and T-04d run directly (the loop stops at P-01b, still red for items 3-4); timeout 600 make hero-test
+## sha256 6d0efe71fee1feba1132371d42c3329dc98335ab242be63a52997c12d4ee0386  suite-item2-host.txt
+## sha256 1aa54ee5092c13dc8f5e10a69d8285a8686df7f19142c1d69bffe4d0f31930b6  suite-item2-hero.txt
+## sha256 9712871072709723a3181d340181271834efdb534873a3a593b922a76d73c737  suite-item2-T-04b.txt
+## sha256 2c198cd5f7a5713437fc4b0f4b184036635836b3d869167bfd61669a50db5ce0  suite-item2-T-04d.txt
+suite-item2-hero.txt:hero-test: nodejs v18.19.1
+suite-item2-hero.txt:Ran 56 tests in 7.751s
+suite-item2-hero.txt:OK
+suite-item2-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-item2-hero.txt:make hero-test exit=0
+suite-item2-T-04d.txt:Ran 7 tests in 1.564s
+suite-item2-T-04d.txt:OK
+suite-item2-T-04d.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-item2-T-04b.txt:Ran 42 tests in 3.097s
+suite-item2-T-04b.txt:OK
+suite-item2-T-04b.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-item2-host.txt:Ran 1368 tests in 369.493s
+suite-item2-host.txt:OK
+suite-item2-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-item2-host.txt:Ran 56 tests in 7.402s
+suite-item2-host.txt:OK
+suite-item2-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-item2-host.txt:Ran 34 tests in 9.753s
+suite-item2-host.txt:FAILED (failures=4)
+suite-item2-host.txt:host-test (docs/evidence/P-01b/tools): FAIL (4 failures, 0 errors)
+suite-item2-host.txt:make host-test exit=2

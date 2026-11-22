@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""tools/loop/execguard.py (P-01b items 1 and 2; plan sections 1b and 2; R237 Q1): runs a command under a ptrace exec
+guard. run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
+
+Usage: python3 -I tools/loop/execguard.py --block <block file> [--verdict FILE] -- <command> [args...]
+
+How: the guard forks. The child asks to be traced (PTRACE_TRACEME) and stops itself; the guard sets TRACEFORK,
+TRACEVFORK, TRACECLONE, TRACEEXEC and EXITKILL and lets it exec the command. Every process the command starts is then
+traced from birth, and stops only at fork, clone and exec events, never at every system call. At an exec event the
+new program is loaded but has not run one instruction. The guard reads its argv (/proc/<pid>/cmdline), program
+(/proc/<pid>/exe), working folder and environment, and refuses it, killing it with SIGKILL before it runs, when:
+  B02 (plan 2): an argument holds a QEMU sleep option (blockcheck's own pattern); an argument is -readconfig or
+      --readconfig; an -icount/--icount value has a sleep item, or differs from every `# icount-ref:` of the block in
+      anything but the `# icount-var:` key's value (in a reference, $name and ${name} stand for any text inside one
+      comma item, so a variable can't add an item); -icount with no value, or written -icount=..., is refused;
+  B01 (plan 1b): the program is a shell (bash, sh, dash, ksh, mksh, zsh) or Python with a script operand, or a shell
+      with BASH_ENV set, and that file's SHA-256 is neither the block's nor a declared `# uses:` file's, unless the
+      file and its folder are neither owned nor writable by the user (a system script).
+A program whose exe is named qemu-system-* and passes is detached before it runs, so QEMU itself runs untraced.
+On a refusal every traced process is killed, and a detached QEMU still running gets SIGTERM by PID (SIGKILL after
+10 s). When the command's own process ends, traced processes it left behind are killed and a detached QEMU still
+running is stopped the same way; both counts are in the verdict.
+Fails closed (R237 Q1): if tracing can't start, the command does not run. There is no switch to run without it.
+Signals: the guard ignores SIGTERM, SIGINT and SIGHUP for itself (a timeout's group signal reaches the block's own
+processes, and the guard passes every signal on); a SIGKILL of the guard kills every traced process (EXITKILL). The
+child gets SIGPIPE and SIGXFSZ back at their defaults (Python ignores SIGPIPE), as when bash starts a block.
+Output: `execguard: ...` lines on stderr. The verdict, the last line and also the whole --verdict file, is
+`execguard: PASS (...)` or `execguard: REFUSED ...`. Exit: on PASS the command's own status (128+N if killed by
+signal N); 125 on a refusal, a guard error or tracing that could not start; 2 usage.
+Limits (plan 1b, 2): code a program reads itself (`sh -c`, a pipe, `python -m`, `source` in any script) is not
+followed, only the programs it starts; binaries are not checked as code; a program started outside the traced tree is
+not seen; job-control stops of traced host programs are not kept; setuid programs run without their privileges
+(ptrace); a ptrace-based tool can't run inside a block; a file can change between its hash and the interpreter's read
+(the loop guards against mistakes, R228).
+"""
+
+import ctypes
+import hashlib
+import importlib.util
+import os
+import re
+import signal
+import stat
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("blockcheck", os.path.join(HERE, "blockcheck.py"))
+bc = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bc)
+
+PTRACE_TRACEME, PTRACE_CONT, PTRACE_DETACH = 0, 7, 17
+PTRACE_SETOPTIONS, PTRACE_GETEVENTMSG, PTRACE_GETSIGINFO = 0x4200, 0x4201, 0x4202
+O_TRACEFORK, O_TRACEVFORK, O_TRACECLONE, O_TRACEEXEC, O_EXITKILL = 0x2, 0x4, 0x8, 0x10, 0x100000
+EV_FORK, EV_VFORK, EV_CLONE, EV_EXEC = 1, 2, 3, 4
+WALL = 0x40000000
+REFUSED_RC = 125
+SHELLS = frozenset(("bash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
+PYTHON = re.compile(r"^python[0-9.]*$")
+REF_VAR = re.compile(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?")
+
+libc = ctypes.CDLL(None, use_errno=True)
+libc.ptrace.restype = ctypes.c_long
+libc.ptrace.argtypes = [ctypes.c_long, ctypes.c_long, ctypes.c_void_p, ctypes.c_void_p]
+
+
+def ptrace(req, pid, addr=0, data=0):
+    ctypes.set_errno(0)
+    r = libc.ptrace(req, pid, ctypes.c_void_p(addr), ctypes.c_void_p(data))
+    if r == -1:
+        e = ctypes.get_errno()
+        if e:
+            raise OSError(e, os.strerror(e))
+    return r
+
+
+def say(msg):
+    try:
+        os.write(2, ("execguard: %s\n" % msg).encode("utf-8", "replace"))
+    except OSError:
+        pass
+
+
+def show(path):
+    home = os.path.expanduser("~")
+    return "~" + path[len(home):] if home not in ("", "/") and (path == home or path.startswith(home + "/")) else path
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def proc_text(pid, name):
+    with open("/proc/%d/%s" % (pid, name), "rb") as f:
+        return f.read()
+
+
+def starttime(pid):
+    try:
+        return proc_text(pid, "stat").rsplit(b") ", 1)[1].split()[19]
+    except (OSError, IndexError):
+        return None
+
+
+def alive(pid):
+    try:
+        return proc_text(pid, "stat").rsplit(b") ", 1)[1][:1] != b"Z"
+    except (OSError, IndexError):
+        return False
+
+
+class Policy:
+    """What the block declares: its own hash, its uses hashes, its icount references and variable."""
+
+    def __init__(self, block):
+        with open(block, encoding="utf-8", errors="replace") as f:
+            head = bc.read_header(f.read().split("\n"))
+        self.hashes = {sha256(block)}
+        for u in head["uses"]:
+            m = re.fullmatch(r"(\S+)\s+([0-9a-f]{64})", u)
+            if m:
+                self.hashes.add(m.group(2))
+        self.refs = head["icount-ref"]
+        self.var = head["icount-var"][0] if len(head["icount-var"]) == 1 else None
+
+    def icount(self, value):
+        """None if value matches a reference (only the variable's value free), else a reason."""
+        got = bc.items(value)
+        bad = [k for k, _ in got if k in ("sleep", "nosleep")]
+        if bad:
+            return "the -icount value %s has a %s item (R216)" % (value, bad[0])
+        if not self.refs:
+            return "-icount %s, but the block declares no icount-ref" % value
+        for ref in self.refs:
+            want = bc.items(ref)
+            if [k for k, _ in want] != [k for k, _ in got]:
+                continue
+            if all(k == self.var or item_matches(rv, gv) for (k, rv), (_, gv) in zip(want, got)):
+                return None
+        return "-icount %s differs from every icount-ref outside %s" % (value, self.var)
+
+
+def item_matches(ref_value, value):
+    if ref_value is None or value is None:
+        return ref_value is None and value is None
+    pieces = REF_VAR.split(ref_value)
+    if any("$" in p or "`" in p for p in pieces):
+        return False                                  # a reference this check can't read never matches
+    return re.fullmatch(".*".join(re.escape(p) for p in pieces), value) is not None
+
+
+def shell_script(argv):
+    i = 1
+    while i < len(argv):
+        a = argv[i]
+        if a in ("--", "-"):
+            i += 1
+            break
+        if a.startswith("--"):
+            i += 2 if a in ("--rcfile", "--init-file") else 1
+            continue
+        if len(a) > 1 and a[0] in "-+":
+            if a[0] == "-" and ("c" in a[1:] or "s" in a[1:]):
+                return None                           # inline code or stdin: not followed here (plan 1b)
+            i += 2 if a[-1] in "oO" else 1
+            continue
+        break
+    return argv[i] if i < len(argv) else None
+
+
+def python_script(argv):
+    i = 1
+    while i < len(argv):
+        a = argv[i]
+        if a == "-":
+            return None
+        if a == "--":
+            i += 1
+            break
+        if a.startswith("--"):
+            i += 2 if a == "--check-hash-based-pycs" else 1
+            continue
+        if len(a) > 1 and a[0] == "-":
+            skip = 1
+            for j, ch in enumerate(a[1:], 1):
+                if ch in "cm":
+                    return None                       # inline code or a module: not followed here (plan 1b)
+                if ch in "WX":
+                    skip = 2 if j == len(a) - 1 else 1
+                    break
+            i += skip
+            continue
+        break
+    return argv[i] if i < len(argv) else None
+
+
+def system_file(path):
+    uid = os.getuid()
+    for p in (path, os.path.dirname(path) or "/"):
+        st = os.stat(p)
+        if st.st_uid == uid or os.access(p, os.W_OK):
+            return False
+    return True
+
+
+class Guard:
+    def __init__(self, policy):
+        self.policy = policy
+        self.traced, self.started = set(), set()
+        self.detached = {}                            # pid -> start time, QEMU programs let run untraced
+        self.refusal = None
+        self.execs = self.n_detached = self.left_killed = self.qemu_stopped = 0
+
+    # -- the exec check ------------------------------------------------------------------------------------------
+    def file_ok(self, what, path, cwd):
+        full = os.path.realpath(path if os.path.isabs(path) else os.path.join(cwd, path))
+        try:
+            if not stat.S_ISREG(os.stat(full).st_mode):
+                return "%s %s is not a regular file" % (what, show(path))
+            digest = sha256(full)
+            if digest in self.policy.hashes or system_file(full):
+                return None
+        except OSError as e:
+            return "%s %s can't be read (%s)" % (what, show(path), e.strerror)
+        return "%s %s (sha256 %s) is not the block or a declared uses file" % (what, show(path), digest)
+
+    def check(self, pid):
+        argv = [a.decode("utf-8", "surrogateescape") for a in proc_text(pid, "cmdline").split(b"\0")[:-1]]
+        exe = os.readlink("/proc/%d/exe" % pid)
+        cwd = os.readlink("/proc/%d/cwd" % pid)
+        for i, a in enumerate(argv[1:], 1):
+            if bc.SLEEP.search(a):
+                return "argument %d holds a QEMU sleep option (R216)" % i
+            if a in ("-readconfig", "--readconfig") or a.startswith(("-readconfig=", "--readconfig=")):
+                return "argument %d is a QEMU -readconfig option (R237 Q4)" % i
+            if a in ("-icount", "--icount"):
+                if i + 1 >= len(argv):
+                    return "-icount with no value"
+                why = self.policy.icount(argv[i + 1])
+                if why:
+                    return why
+            elif a.startswith(("-icount=", "--icount=")):
+                return "argument %d: -icount written as %s" % (i, a)
+        base = os.path.basename(exe)
+        script = shell_script(argv) if base in SHELLS else python_script(argv) if PYTHON.match(base) else None
+        if script is not None:
+            why = self.file_ok("script", script, cwd)
+            if why:
+                return why
+        if base in SHELLS:
+            env = dict(e.split(b"=", 1) for e in proc_text(pid, "environ").split(b"\0") if b"=" in e)
+            be = env.get(b"BASH_ENV", b"").decode("utf-8", "surrogateescape")
+            if be:
+                why = self.file_ok("BASH_ENV file", be, cwd)
+                if why:
+                    return why
+        return None
+
+    # -- process handling ----------------------------------------------------------------------------------------
+    def cont(self, pid, sig=0):
+        try:
+            ptrace(PTRACE_CONT, pid, 0, sig)
+        except OSError:
+            pass                                      # it died meanwhile; its exit is reported by waitpid
+
+    def kill_traced(self):
+        """SIGKILL every process this guard still traces (checked by TracerPid, so a reused pid is never hit);
+        returns how many processes (thread groups) that was."""
+        me, groups = str(os.getpid()), set()
+        for p in list(self.traced):
+            try:
+                fields = dict(l.split(":", 1) for l in proc_text(p, "status").decode("utf-8", "replace").splitlines()
+                              if ":" in l)
+            except OSError:
+                continue
+            if fields.get("TracerPid", "").strip() == me:
+                groups.add(int(fields.get("Tgid", str(p)).strip()))
+        n = 0
+        for g in groups:
+            try:
+                os.kill(g, signal.SIGKILL)
+                n += 1
+            except OSError:
+                pass
+        return n
+
+    def stop_detached(self):
+        n = 0
+        for p, t0 in self.detached.items():
+            try:
+                if starttime(p) != t0 or not os.path.basename(os.readlink("/proc/%d/exe" % p)).startswith("qemu-system-"):
+                    continue
+            except OSError:
+                continue
+            if not alive(p):
+                continue
+            n += 1
+            say("stopping QEMU pid %d, still running (SIGTERM)" % p)
+            os.kill(p, signal.SIGTERM)
+            end = time.monotonic() + 10
+            while alive(p) and time.monotonic() < end:
+                time.sleep(0.1)
+            if alive(p) and starttime(p) == t0:
+                os.kill(p, signal.SIGKILL)
+        return n
+
+    def refuse(self, pid, why):
+        try:
+            argv = proc_text(pid, "cmdline").split(b"\0")[:-1]
+            what = "pid %d exe %s argv %s" % (pid, show(os.readlink("/proc/%d/exe" % pid)),
+                                              [a.decode("utf-8", "replace") for a in argv])
+        except OSError:
+            what = "pid %d" % pid
+        if self.refusal is None:
+            self.refusal = "%s: %s" % (what, why)     # the verdict line prints it
+        else:
+            say("also refused at run time: %s: %s" % (what, why))
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+        self.kill_traced()
+        self.qemu_stopped += self.stop_detached()
+
+    def run(self, top):
+        top_status = None
+        while True:
+            try:
+                pid, st = os.waitpid(-1, WALL)
+            except ChildProcessError:
+                break
+            if os.WIFEXITED(st) or os.WIFSIGNALED(st):
+                self.traced.discard(pid)
+                if pid == top:
+                    top_status = st
+                    if self.refusal is None:
+                        self.left_killed = self.kill_traced()
+                continue
+            if not os.WIFSTOPPED(st):
+                continue
+            sig, event = os.WSTOPSIG(st), (st >> 16) & 0xFF
+            if pid not in self.traced:                # a new process's first stop, before its parent's fork event
+                self.traced.add(pid)
+                self.started.add(pid)
+                self.cont(pid, 0 if sig == signal.SIGSTOP else sig)
+                continue
+            if sig == signal.SIGTRAP and event in (EV_FORK, EV_VFORK, EV_CLONE):
+                msg = ctypes.c_ulong(0)
+                try:
+                    ptrace(PTRACE_GETEVENTMSG, pid, 0, ctypes.addressof(msg))
+                    self.traced.add(msg.value)
+                except OSError:
+                    pass
+                self.cont(pid)
+                continue
+            if sig == signal.SIGTRAP and event == EV_EXEC:
+                self.execs += 1
+                try:
+                    why = self.check(pid)
+                except OSError as e:
+                    why = "the new program could not be read (%s)" % e.strerror   # fail closed
+                if why is not None or self.refusal is not None:
+                    self.refuse(pid, why or "a refusal is already in force")
+                    continue
+                try:
+                    qemu = os.path.basename(os.readlink("/proc/%d/exe" % pid)).startswith("qemu-system-")
+                except OSError:
+                    qemu = False
+                if qemu:
+                    t0 = starttime(pid)
+                    try:
+                        ptrace(PTRACE_DETACH, pid, 0, 0)
+                        self.traced.discard(pid)
+                        self.detached[pid] = t0
+                        self.n_detached += 1
+                    except OSError:
+                        self.cont(pid)
+                else:
+                    self.cont(pid)
+                continue
+            if sig == signal.SIGSTOP and pid not in self.started:
+                self.started.add(pid)                 # the automatic first stop of a traced new process
+                self.cont(pid)
+                continue
+            if sig in (signal.SIGSTOP, signal.SIGTSTP, signal.SIGTTIN, signal.SIGTTOU):
+                info = ctypes.create_string_buffer(128)
+                try:
+                    ptrace(PTRACE_GETSIGINFO, pid, 0, ctypes.addressof(info))
+                except OSError:
+                    self.cont(pid)                    # a group stop: resumed (a stated limit)
+                    continue
+            self.cont(pid, sig)                       # pass the signal on
+        if self.refusal is None:
+            self.qemu_stopped += self.stop_detached()
+        return top_status
+
+
+def main(argv):
+    if len(argv) < 5 or argv[1] != "--block" or "--" not in argv:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    block = argv[2]
+    rest = argv[3:]
+    verdict_file = None
+    if rest[0] == "--verdict":
+        verdict_file, rest = rest[1], rest[2:]
+    if not rest or rest[0] != "--" or len(rest) < 2:
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    cmd = rest[1:]
+
+    def verdict(line, rc):
+        say(line[len("execguard: "):])
+        if verdict_file:
+            with open(verdict_file, "w", encoding="utf-8") as f:
+                f.write(line + "\n")
+        return rc
+
+    try:
+        policy = Policy(block)
+    except (OSError, ValueError) as e:
+        return verdict("execguard: REFUSED, nothing was run: the block can't be read (%s)" % e, REFUSED_RC)
+    for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(s, lambda *_: None)
+
+    r_fd, w_fd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        try:
+            os.close(r_fd)
+            for s in (signal.SIGPIPE, signal.SIGXFSZ, signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                signal.signal(s, signal.SIG_DFL)
+            if libc.ptrace(PTRACE_TRACEME, 0, None, None) != 0:
+                os.write(w_fd, b"PTRACE_TRACEME: " + os.strerror(ctypes.get_errno()).encode())
+                os._exit(REFUSED_RC)
+            os.write(w_fd, b"ok")
+            os.close(w_fd)
+            os.kill(os.getpid(), signal.SIGSTOP)
+            os.execvp(cmd[0], cmd)
+        except BaseException as e:                    # pylint: disable=broad-except
+            try:
+                os.write(2, ("execguard: the command could not start: %s\n" % e).encode())
+            except OSError:
+                pass
+        os._exit(127)
+
+    os.close(w_fd)
+    with os.fdopen(r_fd, "rb") as f:
+        hello = f.read(200)
+    if hello != b"ok":
+        try:
+            os.waitpid(pid, 0)
+        except ChildProcessError:
+            pass
+        why = hello.decode("utf-8", "replace") or "the child ended before it was traced"
+        return verdict("execguard: REFUSED, nothing was run: tracing could not start (%s)" % why, REFUSED_RC)
+    g = Guard(policy)
+    try:
+        _, st = os.waitpid(pid, WALL)
+        if not (os.WIFSTOPPED(st) and os.WSTOPSIG(st) == signal.SIGSTOP):
+            raise OSError(0, "the child did not stop before its exec (status %d)" % st)
+        ptrace(PTRACE_SETOPTIONS, pid, 0, O_TRACEFORK | O_TRACEVFORK | O_TRACECLONE | O_TRACEEXEC | O_EXITKILL)
+    except OSError as e:
+        try:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+        except OSError:
+            pass
+        return verdict("execguard: REFUSED, nothing was run: tracing could not start (%s)" % (e.strerror or e),
+                       REFUSED_RC)
+    g.traced.add(pid)
+    g.started.add(pid)
+    g.cont(pid)
+    try:
+        st = g.run(pid)
+    except BaseException as e:                        # pylint: disable=broad-except
+        g.kill_traced()
+        g.stop_detached()
+        return verdict("execguard: REFUSED: guard error (%s: %s); every traced process was killed"
+                       % (type(e).__name__, e), REFUSED_RC)
+    if g.refusal is not None:
+        return verdict("execguard: REFUSED at run time: " + g.refusal, REFUSED_RC)
+    if st is None:
+        return verdict("execguard: REFUSED: guard error (the command's own exit was not seen)", REFUSED_RC)
+    rc = os.WEXITSTATUS(st) if os.WIFEXITED(st) else 128 + os.WTERMSIG(st)
+    left = "killed %d process%s left by the block" % (g.left_killed, "" if g.left_killed == 1 else "es")
+    return verdict("execguard: PASS (execs checked: %d; QEMU programs run untraced: %d; %s; QEMU still running at "
+                   "the end and stopped: %d; command exit %d)" % (g.execs, g.n_detached, left, g.qemu_stopped, rc), rc)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

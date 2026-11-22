@@ -89,8 +89,14 @@ class T10GuardEdges(unittest.TestCase):
         if not os.path.isfile(lab.path(guard)):
             self.fail("T10 fail-closed: %s does not exist (no guard)" % guard)
         # A traced process can't be traced a second time, so the inner guard's tracing fails: it must refuse.
-        body = 'python3 -I %s --block "$0" -- bash -c "echo P01B_INNER_RAN"' % guard
-        r = lab.run(lab.block(body, uses=(guard,)))
+        # The outer guard is run directly, not through run-block.sh: declared as a block's uses file, the guard's own
+        # source is refused by the text check, which also reads its messages (they spell -icount; the P-01 lesson of
+        # R220). Changed with item 2 for that reason; the two assertions are the ones committed in the red commit.
+        b = lab.path(lab.block("true", uses=(guard,)))
+        cmd = ["python3", "-I", lab.path(guard), "--block", b, "--",
+               "python3", "-I", lab.path(guard), "--block", b, "--", "bash", "-c", "echo P01B_INNER_RAN"]
+        r = subprocess.run(cmd, cwd=lab.s.repo, env=lab.s.env, stdin=subprocess.DEVNULL, capture_output=True,
+                           text=True, timeout=120)
         out = r.stdout + r.stderr
         self.assertNotIn("P01B_INNER_RAN", out, "T10 fail-closed: the inner command ran without tracing:\n" + out)
         self.assertIn("tracing could not start", out, "T10 fail-closed: no refusal from the inner guard:\n" + out)
