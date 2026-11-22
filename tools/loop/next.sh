@@ -9,9 +9,14 @@
 # Daily round cap (R218): at most NEXT_DAILY_CAP (12) prints per New York calendar day; each print is logged in the
 # state file as `next_print=<New York date> <N> <UTC time>`. Test-only clock: CRASHLAB_LOOP_NOW (epoch seconds), used
 # only with CRASHLAB_LOOP_TEST=1.
+# One at a time (P-01b item 3, B03): the read of NEXT.md, the number check, the daily cap, the state write and the
+# print all run under one lock, `flock -w 30` on <state>.lock (by default ~/.crashlab-loop-state.lock). The lock is a
+# file of its own because the state file is replaced with mv, and a lock on a replaced file protects nothing. A
+# second call waits, then refuses the number already printed; after 30 s it refuses. Nothing is printed either way.
 #
 # Usage: tools/loop/next.sh [--mirror DIR] [--state FILE]
-# Exit: 0 printed; 1 refused (missing or malformed header, a number not greater than the last, state not writable).
+# Exit: 0 printed; 1 refused (missing or malformed header, a number not greater than the last, state not writable,
+# the lock not taken within 30 s).
 set -euo pipefail
 LOOP_NAME=next
 LOOP_RC=1
@@ -26,6 +31,12 @@ while [ $# -gt 0 ]; do
     *) loop_die "usage: tools/loop/next.sh [--mirror DIR] [--state FILE]" ;;
   esac
 done
+lock=$state.lock
+[ ! -L "$lock" ] || loop_die "$(loop_show "$lock") is a symlink: refused (nothing printed)"
+if ! { exec 9>>"$lock"; } 2>/dev/null; then
+  loop_die "cannot open the lock $(loop_show "$lock"): refused (nothing printed)"
+fi
+flock -w 30 9 || loop_die "another next.sh holds $(loop_show "$lock") (waited 30 s): refused (nothing printed)"
 M=$(loop_mirror "$arg_mirror")
 f=$M/_lead/NEXT.md
 [ -f "$f" ] && [ ! -L "$f" ] || loop_die "no _lead/NEXT.md in the mirror (a regular file)"

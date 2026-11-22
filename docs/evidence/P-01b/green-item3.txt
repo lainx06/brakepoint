@@ -1,0 +1,106 @@
+# substitution (2026-11-22): every occurrence of the repository root's absolute path is written <repo>; nothing else is changed. Source: build/p01b/green-item3-run.txt sha256 293000deab8ef3bc8a65c20b3174dad3f77484b991a0228a2f6f670a726c4039
+# item 3 (B03: next.sh under flock on <state>.lock): green: T5 (0 of 20 trials wrong: each trial printed once, the 7 others refused, one next_print line). Still red, for item 4: T6, T11 (2).
+# P-01b green run, item 3 (tools/loop/next.sh: flock on <state>.lock around read, check, cap, write and print), scratch build/p01b-tests removed first
+## HEAD 23c63abed95c233182fd1a108485db657a5e4fc2
+## git status --short -- tools/loop docs/evidence/P-01b:
+##    M tools/loop/next.sh
+## 2026-11-22 17:46:15 EST
+## timeout 600 python3 -I -B tests/host/run.py docs/evidence/P-01b/tools 'P-01b green item 3'
+test_t1_b01_source_block_is_refused (test_p01b_attacks.T1SourceBlock.test_t1_b01_source_block_is_refused) ... ok
+test_t2_b02_codex_icount_block_is_refused (test_p01b_attacks.T2T4IcountBlocks.test_t2_b02_codex_icount_block_is_refused) ... ok
+test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time (test_p01b_attacks.T2T4IcountBlocks.test_t3_b02_value_the_text_check_cannot_see_is_refused_at_run_time) ... ok
+test_t4_b02_binary_found_on_path_is_refused_before_it_runs (test_p01b_attacks.T2T4IcountBlocks.test_t4_b02_binary_found_on_path_is_refused_before_it_runs) ... ok
+test_t5_b03_eight_way_race_prints_once (test_p01b_attacks.T5NextRace.test_t5_b03_eight_way_race_prints_once) ... ok
+test_t6_b04_second_same_name_handoff_is_refused (test_p01b_attacks.T6Handoff.test_t6_b04_second_same_name_handoff_is_refused) ... FAIL
+test_t7_b02_stricter_text_checks (test_p01b_forms.T7Forms.test_t7_b02_stricter_text_checks) ... ok
+test_t7_not_run_forms_are_accepted (test_p01b_forms.T7Forms.test_t7_not_run_forms_are_accepted) ... ok
+test_t7_r1_source (test_p01b_forms.T7Forms.test_t7_r1_source) ... ok
+test_t7_r2_shell_with_a_file (test_p01b_forms.T7Forms.test_t7_r2_shell_with_a_file) ... ok
+test_t7_r3_shell_with_no_file (test_p01b_forms.T7Forms.test_t7_r3_shell_with_no_file) ... ok
+test_t7_r4_inline_shell_code (test_p01b_forms.T7Forms.test_t7_r4_inline_shell_code) ... ok
+test_t7_r5_r6_python (test_p01b_forms.T7Forms.test_t7_r5_r6_python) ... ok
+test_t7_r7_paths_run_directly (test_p01b_forms.T7Forms.test_t7_r7_paths_run_directly) ... ok
+test_t7_r8_command_word_not_literal (test_p01b_forms.T7Forms.test_t7_r8_command_word_not_literal) ... ok
+test_t7_r9_run_time_code (test_p01b_forms.T7Forms.test_t7_r9_run_time_code) ... ok
+test_t7_unreadable_text_is_refused (test_p01b_forms.T7Forms.test_t7_unreadable_text_is_refused) ... ok
+test_t7_block_1d_as_committed_matches_plan_1c (test_p01b_forms.T7RealScripts.test_t7_block_1d_as_committed_matches_plan_1c) ... ok
+test_t7_every_committed_shell_script_is_readable (test_p01b_forms.T7RealScripts.test_t7_every_committed_shell_script_is_readable) ... ok
+test_t8_bash_env_at_run_time (test_p01b_forms.T8RunTime.test_t8_bash_env_at_run_time) ... ok
+test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused (test_p01b_forms.T8RunTime.test_t8_hash_checked_copy_runs_and_a_changed_copy_is_refused) ... ok
+test_t8_inline_code_is_not_followed_but_its_children_are (test_p01b_forms.T8RunTime.test_t8_inline_code_is_not_followed_but_its_children_are) ... ok
+test_t8_python_and_direct_runs_by_variable (test_p01b_forms.T8RunTime.test_t8_python_and_direct_runs_by_variable) ... ok
+test_t8_system_scripts_run (test_p01b_forms.T8RunTime.test_t8_system_scripts_run) ... ok
+test_t8_variable_shell_file (test_p01b_forms.T8RunTime.test_t8_variable_shell_file) ... ok
+test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced (test_p01b_guard.T10GuardEdges.test_t10_a_passing_qemu_runs_untraced_and_other_programs_stay_traced) ... ok
+test_t10_a_process_left_behind_is_killed (test_p01b_guard.T10GuardEdges.test_t10_a_process_left_behind_is_killed) ... ok
+test_t10_sigpipe_keeps_its_default (test_p01b_guard.T10GuardEdges.test_t10_sigpipe_keeps_its_default) ... ok
+test_t10_the_block_timeout_still_ends_the_block (test_p01b_guard.T10GuardEdges.test_t10_the_block_timeout_still_ends_the_block) ... ok
+test_t10_there_is_no_switch_to_skip_the_guard (test_p01b_guard.T10GuardEdges.test_t10_there_is_no_switch_to_skip_the_guard) ... ok
+test_t10_tracing_that_cannot_start_runs_nothing (test_p01b_guard.T10GuardEdges.test_t10_tracing_that_cannot_start_runs_nothing) ... ok
+test_t11_as_gives_another_name (test_p01b_guard.T11Handoff.test_t11_as_gives_another_name) ... FAIL
+test_t11_two_concurrent_same_name_handoffs_one_wins (test_p01b_guard.T11Handoff.test_t11_two_concurrent_same_name_handoffs_one_wins) ... FAIL
+test_t9_path_and_qemu_identity_are_the_same_under_the_guard (test_p01b_guard.T9LockInputsUnchanged.test_t9_path_and_qemu_identity_are_the_same_under_the_guard) ... ok
+
+======================================================================
+FAIL: test_t6_b04_second_same_name_handoff_is_refused (test_p01b_attacks.T6Handoff.test_t6_b04_second_same_name_handoff_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_attacks.py", line 126, in test_t6_b04_second_same_name_handoff_is_refused
+    self.assertIn("P01B_FIRST_HANDOFF", text, "T6 B04-handoff: the first handoff was overwritten:\n" + text)
+AssertionError: 'P01B_FIRST_HANDOFF' not found in '# handoff: card=P-01 commit=3374c9439597f6a017db880303f7bc43ac4a4d52 file=committed time=2026-11-22T22:46:17Z source=attack/two/note.md sha256=116f328277af271df90a1571ecaf41c1ab55c7593ffa1e8090d4cc2b5246d83b\n\nP01B_SECOND_HANDOFF\n' : T6 B04-handoff: the first handoff was overwritten:
+# handoff: card=P-01 commit=3374c9439597f6a017db880303f7bc43ac4a4d52 file=committed time=2026-11-22T22:46:17Z source=attack/two/note.md sha256=116f328277af271df90a1571ecaf41c1ab55c7593ffa1e8090d4cc2b5246d83b
+
+P01B_SECOND_HANDOFF
+
+
+======================================================================
+FAIL: test_t11_as_gives_another_name (test_p01b_guard.T11Handoff.test_t11_as_gives_another_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 125, in test_t11_as_gives_another_name
+    self.assertEqual(r.returncode, 0, "T11 --as: " + r.stderr)
+AssertionError: 2 != 0 : T11 --as: handoff: unknown option --as
+
+
+======================================================================
+FAIL: test_t11_two_concurrent_same_name_handoffs_one_wins (test_p01b_guard.T11Handoff.test_t11_two_concurrent_same_name_handoffs_one_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/docs/evidence/P-01b/tools/test_p01b_guard.py", line 153, in test_t11_two_concurrent_same_name_handoffs_one_wins
+    self.assertEqual(bad, [], "T11 concurrent: %d of 10 trials wrong:\n%s" % (len(bad), "\n".join(bad)))
+AssertionError: Lists differ: ["trial 0: exit codes [0, 0], file body 'P[503 chars]\n'"] != []
+
+First list contains 10 additional elements.
+First extra element 0:
+"trial 0: exit codes [0, 0], file body 'P01B_TWO\\n'"
+
++ []
+- ["trial 0: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 1: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 2: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 3: exit codes [0, 0], file body 'P01B_ONE\\n'",
+-  "trial 4: exit codes [0, 0], file body 'P01B_ONE\\n'",
+-  "trial 5: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 6: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 7: exit codes [0, 0], file body 'P01B_TWO\\n'",
+-  "trial 8: exit codes [0, 0], file body 'P01B_ONE\\n'",
+-  "trial 9: exit codes [0, 0], file body 'P01B_TWO\\n'"] : T11 concurrent: 10 of 10 trials wrong:
+trial 0: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 1: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 2: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 3: exit codes [0, 0], file body 'P01B_ONE\n'
+trial 4: exit codes [0, 0], file body 'P01B_ONE\n'
+trial 5: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 6: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 7: exit codes [0, 0], file body 'P01B_TWO\n'
+trial 8: exit codes [0, 0], file body 'P01B_ONE\n'
+trial 9: exit codes [0, 0], file body 'P01B_TWO\n'
+
+----------------------------------------------------------------------
+Ran 34 tests in 10.941s
+
+FAILED (failures=3)
+T5 B03-race: 0 of 20 trials wrong
+T6 B04-handoff: _handoff/P-01-note.md sha256 before 54a660300a5fac58f53a1547f346be9c8e2c1a39cd75901b4bf118f450063baf after 7682169c72a45a55ffb653c68c5f970f3f7a1e4b8605aa8d0f02cf7fe32c870c
+P-01b green item 3: FAIL (3 failures, 0 errors)
+## exit=1
