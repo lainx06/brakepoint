@@ -10,7 +10,8 @@ docs/tasks/S-01.md (R213-R217), docs/tasks/P-01.md.
   host/src_stamp.py's `tree` compares the prefix its caller names (the Makefile's compiled tree). host/a5-check.sh
   covers every tracked file (clean status, blobs, no absolute paths / login / e-mail). So `tools/loop/` is covered by
   A5's whole-repo items only, like every other tracked file. The full check is item 2's first step.
-- F2. **A5 item 4 refuses `/Users/` in any tracked file.** The mirror path the card names contains it, so no committed
+- F2. **A5 item 4 refuses the Windows profile path form in any tracked file** (its pattern list in host/a5-check.sh,
+  `counts abs_path`). The mirror path the card names has that form, so no committed
   script, test, plan or report may spell it. The scripts read the mirror path from `~/.crashlab-loop.conf`
   (`mirror=<path>`, outside the repo) or from `--mirror DIR` (tests). Creating that one-line file is an owner step
   (S2), given in chat, not in a committed file. (Observation for the lead: at HEAD the card itself and several S-01
@@ -93,3 +94,33 @@ the sandbox's placeholder files (stated as such), and the owner's outside-sandbo
 ## Don't (kept)
 No lab, checker, scenario, image, contract, controller, tests/baseline, CLAUDE.md, .claude/ or locks/ edit. No hook
 install, no settings change, no login, no push, no real review round. No folder under ~/s01-scratch/ deleted.
+
+## Items 7-9 (R218 amendment, 0284be9; same approval, stop points and Don't list)
+Until the hook is installed, the builder checks `TZ=America/New_York date` before each step: at 23:30 it finishes the
+step and writes the handoff; at 23:40 it stops.
+7. **Hard stop.**
+   - `tools/loop/hooks/time-guard.sh`, a PreToolUse hook. The installed Claude Code 2.1.330's hook help text says:
+     "Before tool execution ... Input to command is JSON of tool call arguments. Exit code 0 - stdout/stderr not
+     shown. Exit code 2 - show stderr to model and block tool call." So the hook exits 2 with "Hard stop 23:40 ET
+     (owner rule)" on stderr, from 23:40 to 06:00 New York time. The one exception is a Bash call that runs only
+     `tools/loop/handoff.sh` (the command is parsed from the hook's JSON input, and nothing chained is allowed).
+   - From 23:30 it exits 0 with the warning as JSON `systemMessage` ("Warning message shown to the user") and
+     `hookSpecificOutput.additionalContext` (for the model). Both field names are read from the same binary.
+   - Test-only clock: `CRASHLAB_LOOP_NOW` (seconds since the epoch). It is honoured only if
+     `CRASHLAB_LOOP_TEST=1`, so a real session can't move its own clock by accident.
+   - run-block.sh gets two more checks: it refuses a block whose `# timeout:` would pass the next 23:40 ET, and it
+     caps the timeout at the seconds left until then.
+   - Tests at fixed times.
+8. **Usage guards.**
+   - `tools/loop/hooks/compact-stop.sh` (PreCompact; "Exit code 0 - stdout appended as custom compact instructions";
+     "Exit code 2 - block compaction"). On an `auto` compaction it writes the stop marker `~/.crashlab-loop-stop` and
+     exits 0. time-guard.sh then blocks every tool call except the handoff until the owner removes the marker.
+   - next.sh refuses a 13th NEXT on one New York calendar day (`NEXT_DAILY_CAP=12`; each print is logged in the
+     state file).
+   - Tests for both.
+9. **Escalation.**
+   - The handoff's "ESCALATE:" line goes in the report template note and in the workflow amendment.
+   - The agent definition schema in the binary has `effort` ("Thinking effort: `low`, `medium`, `high`, `max`, or
+     an integer"). So `tools/loop/agents/xhigh-fixer.md` is drafted with `model: opus` and `effort: xhigh`, xhigh
+     being UNVERIFIED because the schema text doesn't list it. The owner installs it with one command.
+- Each hook gets an install line for the owner (a `settings.json` hooks entry, shown, never written by the builder).

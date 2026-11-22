@@ -1,0 +1,15 @@
+# P-01 mutants of items 2-3: python3 -I -B docs/evidence/P-01/mutants.py (sandbox, 2026-11-22T00:18:45Z); copies in build/p01-mut/
+m01-sync-wipes-handoff: CAUGHT (exit 1; named test test_a2_keeps_lead_and_handoff_and_writes_head failed; failing: test_a2_keeps_lead_and_handoff_and_writes_head, test_a3_copies_with_header_and_syncs)
+m02-sync-no-commit-file: CAUGHT (exit 1; named test test_a2_keeps_lead_and_handoff_and_writes_head failed; failing: test_a2_conf_file_names_the_mirror, test_a2_git_variables_do_not_redirect_it, test_a2_hook_syncs_after_a_commit, test_a2_keeps_lead_and_handoff_and_writes_head, test_a3_copies_with_header_and_syncs)
+m03-no-mirror-guard: CAUGHT (exit 1; named test test_a2_refuses_a_folder_that_is_not_a_mirror failed; failing: test_a2_refuses_a_folder_that_is_not_a_mirror)
+m04-git-vars-kept: CAUGHT (exit 1; named test test_a2_git_variables_do_not_redirect_it failed; failing: test_a2_git_variables_do_not_redirect_it)
+m05-hook-fails: CAUGHT (exit 1; named test test_a2_hook_exits_0_when_the_mirror_is_missing failed; failing: test_a2_hook_exits_0_when_the_mirror_is_missing)
+m06-hook-no-sync: CAUGHT (exit 1; named test test_a2_hook_syncs_after_a_commit failed; failing: test_a2_hook_exits_0_when_the_mirror_is_missing, test_a2_hook_syncs_after_a_commit)
+m07-next-accepts-repeat: CAUGHT (exit 1; named test test_a3_prints_a_new_next_and_refuses_repeat_and_lower failed; failing: test_a3_prints_a_new_next_and_refuses_repeat_and_lower)
+m08-next-string-compare: CAUGHT (exit 1; named test test_a3_numbers_compare_as_numbers failed; failing: test_a3_numbers_compare_as_numbers)
+m09-next-prints-before-record: CAUGHT (exit 1; named test test_a3_refuses_when_state_cannot_be_written failed; failing: test_a3_refuses_when_state_cannot_be_written)
+m10-handoff-no-header: CAUGHT (exit 1; named test test_a3_copies_with_header_and_syncs failed; failing: test_a3_copies_with_header_and_syncs, test_a3_file_state_committed_and_changed)
+m11-handoff-home-ok: CAUGHT (exit 1; named test test_a3_refuses_a_file_with_the_home_path failed; failing: test_a3_refuses_a_file_with_the_home_path)
+m12-handoff-no-sync: CAUGHT (exit 1; named test test_a3_copies_with_header_and_syncs failed; failing: test_a3_copies_with_header_and_syncs)
+mutants: 12, caught: 12, not caught: 0
+

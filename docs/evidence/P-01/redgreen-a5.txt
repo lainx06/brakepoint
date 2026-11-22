@@ -1,0 +1,10 @@
+# P-01: test_loop_a5 red (a18aa3f's plan.md, scratch copy build/p01/red-a5) then green (the fixed tree)
+## cd build/p01/red-a5 && python3 -I -B ../../../tests/host/run.py docs/evidence/P-01/tools red
+test_p01_files_have_no_absolute_path_home_login_or_email (test_loop_a5.A5OnP01Files.test_p01_files_have_no_absolute_path_home_login_or_email) ... FAIL
+    self.assertEqual(hits, [], "P01-A5: A5 item 4 would fail on: %s" % hits)
++ [] : P01-A5: A5 item 4 would fail on: ['docs/evidence/P-01/plan.md: abs_path on 1 line(s)']
+red: FAIL (1 failures, 0 errors)
+## python3 -I -B tests/host/run.py docs/evidence/P-01/tools green
+test_p01_files_have_no_absolute_path_home_login_or_email (test_loop_a5.A5OnP01Files.test_p01_files_have_no_absolute_path_home_login_or_email) ... ok
+test_the_search_sees_a_seeded_hit (test_loop_a5.A5OnP01Files.test_the_search_sees_a_seeded_hit) ... ok
+green: PASS (25 tests, 0 skipped)

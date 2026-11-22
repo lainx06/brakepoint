@@ -1,0 +1,32 @@
+# P-01 items 2-3 tests (with the A5 scan of P-01 files): python3 -I -B tests/host/run.py docs/evidence/P-01/tools loop-tests, sandbox
+test_p01_files_have_no_absolute_path_home_login_or_email (test_loop_a5.A5OnP01Files.test_p01_files_have_no_absolute_path_home_login_or_email) ... ok
+test_the_search_sees_a_seeded_hit (test_loop_a5.A5OnP01Files.test_the_search_sees_a_seeded_hit) ... ok
+test_a3_card_option_and_refusals (test_loop_handoff.HandoffSh.test_a3_card_option_and_refusals) ... ok
+test_a3_copies_with_header_and_syncs (test_loop_handoff.HandoffSh.test_a3_copies_with_header_and_syncs) ... ok
+test_a3_file_state_committed_and_changed (test_loop_handoff.HandoffSh.test_a3_file_state_committed_and_changed) ... ok
+test_a3_refuses_a_file_with_the_home_path (test_loop_handoff.HandoffSh.test_a3_refuses_a_file_with_the_home_path) ... ok
+test_a3_refuses_without_a_mirror (test_loop_handoff.HandoffSh.test_a3_refuses_without_a_mirror) ... ok
+test_a3_crlf_header_is_read (test_loop_handoff.NextSh.test_a3_crlf_header_is_read) ... ok
+test_a3_numbers_compare_as_numbers (test_loop_handoff.NextSh.test_a3_numbers_compare_as_numbers) ... ok
+test_a3_prints_a_new_next_and_refuses_repeat_and_lower (test_loop_handoff.NextSh.test_a3_prints_a_new_next_and_refuses_repeat_and_lower) ... ok
+test_a3_refuses_malformed_headers (test_loop_handoff.NextSh.test_a3_refuses_malformed_headers) ... ok
+test_a3_refuses_missing_next_and_bad_state (test_loop_handoff.NextSh.test_a3_refuses_missing_next_and_bad_state) ... ok
+test_a3_refuses_when_state_cannot_be_written (test_loop_handoff.NextSh.test_a3_refuses_when_state_cannot_be_written) ... ok
+test_a2_conf_file_names_the_mirror (test_loop_mirror.LeadSync.test_a2_conf_file_names_the_mirror) ... ok
+test_a2_empty_folder_is_a_first_mirror (test_loop_mirror.LeadSync.test_a2_empty_folder_is_a_first_mirror) ... ok
+test_a2_git_variables_do_not_redirect_it (test_loop_mirror.LeadSync.test_a2_git_variables_do_not_redirect_it) ... ok
+test_a2_keeps_lead_and_handoff_and_writes_head (test_loop_mirror.LeadSync.test_a2_keeps_lead_and_handoff_and_writes_head) ... ok
+test_a2_refuses_a_folder_that_is_not_a_mirror (test_loop_mirror.LeadSync.test_a2_refuses_a_folder_that_is_not_a_mirror) ... ok
+test_a2_refuses_head_with_a_lead_folder (test_loop_mirror.LeadSync.test_a2_refuses_head_with_a_lead_folder) ... ok
+test_a2_refuses_missing_mirror (test_loop_mirror.LeadSync.test_a2_refuses_missing_mirror) ... ok
+test_a2_refuses_no_conf (test_loop_mirror.LeadSync.test_a2_refuses_no_conf) ... ok
+test_a2_refuses_relative_and_root (test_loop_mirror.LeadSync.test_a2_refuses_relative_and_root) ... ok
+test_a2_hook_exits_0_when_the_log_cannot_be_written (test_loop_mirror.PostCommitHook.test_a2_hook_exits_0_when_the_log_cannot_be_written) ... ok
+test_a2_hook_exits_0_when_the_mirror_is_missing (test_loop_mirror.PostCommitHook.test_a2_hook_exits_0_when_the_mirror_is_missing) ... ok
+test_a2_hook_syncs_after_a_commit (test_loop_mirror.PostCommitHook.test_a2_hook_syncs_after_a_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 1.615s
+
+OK
+loop-tests: PASS (25 tests, 0 skipped)

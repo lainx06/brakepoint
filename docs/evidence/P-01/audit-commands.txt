@@ -1,0 +1,270 @@
+# P-01 setup audit commands, 2026-11-22T00:14:31Z, HEAD a18aa3f
+
+## Sandbox and permission settings (read, never edited)
+$ cat .claude/settings.json
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(~/.ssh/**)",
+      "Edit(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.qnx/**)",
+      "Edit(./.claude/**)",
+      "Edit(./CLAUDE.md)",
+      "Edit(./tests/baseline/**)",
+      "Bash(git push:*)",
+      "Bash(sudo:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(pkill:*)",
+      "Bash(qnxsoftwarecenter_clt:*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1000,250)\""}]}
+    ],
+    "Notification": [
+      {"hooks": [{"type": "command", "command": "powershell.exe -NoProfile -Command \"[console]::beep(1600,250)\""}]}
+    ]
+  }
+}[exit 0]
+
+$ cat .claude/settings.local.json
+{
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false
+  }
+}
+[exit 0]
+
+$ cat ~/.claude/settings.json
+{
+  "model": "opus",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -c '[console]::beep(1200,200); [console]::beep(1600,300)' >/dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -c '[console]::beep(700,400)' >/dev/null 2>&1 || true"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "clangd-lsp@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "pr-review-toolkit@anthropic-plugin-directory": true,
+    "superpowers@anthropic-plugin-directory": true,
+    "claude-security@anthropic-plugin-directory": true
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-1": {
+      "effortLevel": "high"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "high"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "high"
+    },
+    "claude-opus-4-8": {
+      "effortLevel": "xhigh"
+    }
+  },
+  "theme": "dark",
+  "switchModelsOnFlag": false,
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  }
+}[exit 0]
+
+$ ls -a ~/.claude/ | grep -c "^settings" ; ls ~/.claude/settings*.json
+2
+~/.claude/settings.json
+[exit 0]
+
+$ claude --version
+2.1.330 (Claude Code)
+[exit 0]
+
+## Unix socket and write probes (inside the sandbox)
+$ python3 -c 'import socket; s=socket.socket(socket.AF_UNIX); print("AF_UNIX ok")'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+[exit 1]
+
+$ python3 -c 'import socket,os; s=socket.socket(socket.AF_UNIX); s.bind(os.environ["TMPDIR"]+"/p01.sock")'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+[exit 1]
+
+$ : > '<windows-profile>/crashlab-mirror/.p01-probe' && echo created && rm -f -- '<windows-profile>/crashlab-mirror/.p01-probe'
+build/p01/audit.sh: line 7: <windows-profile>/crashlab-mirror/.p01-probe: Read-only file system
+[exit 1]
+
+$ : > '~/.crashlab-loop-probe' && echo created && rm -f -- '~/.crashlab-loop-probe'
+build/p01/audit.sh: line 7: ~/.crashlab-loop-probe: Read-only file system
+[exit 1]
+
+$ : > '~/s01-scratch/.p01-probe' && echo created && rm -f -- '~/s01-scratch/.p01-probe'
+build/p01/audit.sh: line 7: ~/s01-scratch/.p01-probe: Read-only file system
+[exit 1]
+
+$ : > '~/breaker/.p01-probe' && echo created && rm -f -- '~/breaker/.p01-probe'
+build/p01/audit.sh: line 7: ~/breaker/.p01-probe: Read-only file system
+[exit 1]
+
+$ : > 'build/p01/.probe' && echo created && rm -f -- 'build/p01/.probe'
+created
+[exit 0]
+
+$ ls -l /dev/kvm
+ls: cannot access '/dev/kvm': No such file or directory
+[exit 2]
+
+$ nproc; free -g | head -2; df -h --output=avail . | tail -1
+10
+               total        used        free      shared  buff/cache   available
+Mem:              19           1          15           0           2          17
+ 920G
+[exit 0]
+
+## Review CLIs
+$ command -v codex; codex --version
+~/.nvm/versions/node/v22.23.5/bin/codex
+WARNING: proceeding, even though we could not create PATH aliases: Read-only file system (os error 30)
+codex-cli 0.169.0
+[exit 0]
+
+$ codex login status
+WARNING: proceeding, even though we could not create PATH aliases: Read-only file system (os error 30)
+Logged in using ChatGPT
+[exit 0]
+
+$ command -v gemini || echo "gemini: not on PATH"; ls -d ~/.gemini
+gemini: not on PATH
+ls: cannot access '~/.gemini': No such file or directory
+[exit 2]
+
+$ grep -E '^(model|model_reasoning_effort|daybreak) *=' ~/.codex/config.toml
+model = "gpt-6-sol"
+model_reasoning_effort = "xhigh"
+daybreak = true
+[exit 0]
+
+$ grep -c '^\[projects\.' ~/.codex/config.toml
+9
+[exit 0]
+
+## Item 2 path check: does any freeze, A5 or src-stamp check cover tools/loop/?
+$ sed -n 46,49p host/freeze_check.py
+LAB_PATHS = ("Makefile", "checker", "host", "target", "tests/host", "tests/hero", "tests/baseline", "locks",
+             "docs/device-contract.md", "docs/controller-guide.md", "docs/checker-rules.md", "docs/scenario-format.md",
+             "docs/trace-format.md", "docs/isolation.md")
+CHECKER_PATHS = ("checker", "docs/checker-rules.md", "host/evidence.py", "host/a6_check.py")
+[exit 0]
+
+$ grep -n 'src_stamp.py tree\|stamp tree' Makefile host/*.sh | head
+Makefile:153:# T-01b scope 1: the stamp records the git blob of every file under the compiled tree (src_stamp.py tree), taken
+[exit 0]
+
+$ grep -rn 'tools/' host/*.py host/*.sh checker/*.py Makefile verify.sh | grep -v 'host-tools\|evidence/<card>/tools\|evidence/\*/tools'
+[exit 1]
+
+$ sed -n 60,61p host/a5-check.sh
+
+# 4. no absolute paths, login name or e-mail (this script's own pattern list is excluded)
+[exit 0]
+
+$ git ls-tree --name-only HEAD | tr '\n' ' '
+.claude .gitignore CLAUDE.md LICENSE Makefile README.md checker docs host locks target tests verify.sh [exit 0]
+
+## A5 item 4's absolute-path pattern at HEAD (counts only)
+$ git ls-files -z | xargs -0 /usr/bin/grep -c -IE -e "$PAT" -- | /usr/bin/grep -v ":0\$"
+docs/evidence/S-01/part1b/qtrial/word-diffs.txt:3
+docs/evidence/S-01/readout-1c.txt:1
+docs/evidence/S-01/scratch-copies/s01-1c-readout.py:2
+docs/evidence/S-01/scratch-copies/s01-1c-trial.sh:5
+docs/evidence/S-01/trial-1b.txt:20
+docs/evidence/S-01/trial-1c.txt:23
+docs/evidence/T-04b/ai-patch-2/notes.md:1
+docs/evidence/T-04b/ai-patch-3/notes.md:1
+docs/evidence/T-04b/contract-only-1/notes.md:1
+docs/tasks/P-01.md:1
+host/a5-check.sh:1
+[exit 0]
+
+## Who ran QEMU (committed evidence)
+$ sed -n 93p docs/evidence/T-04b/plan.md
+`make matrix CTRL=<repo-relative path of one .c file> NAME=<id>`. It runs outside the sandbox, one approved prompt per
+[exit 0]
+
+$ sed -n 96,97p docs/evidence/T-04b/report.md
+Each matrix run's command was `make matrix CTRL=<the committed .c> NAME=<attempt>` under `timeout --kill-after=30
+1500`, outside the sandbox. Its build line is `qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
+[exit 0]
+
+$ sed -n 113p docs/evidence/T-04b/report.md
+owner ran: Codex, with the models in the attempt table (R111; the builder never ran it).
+[exit 0]
+
+$ sed -n 3p docs/evidence/T-04c/lab-sim-prerun.md
+Written and committed before the runs. The owner runs them outside the sandbox (QEMU cannot start inside it), once
+[exit 0]
+
+$ sed -n 4,5p docs/evidence/T-04c/report.md
+committed evidence again without QNX. Rulings R147-R157. Builder: Opus 5.5. Nothing is pushed. The owner ran
+traceprinter (the decodes) and `make lab` / `make sim` outside the sandbox; the builder ran no QEMU.
+[exit 0]
+
+$ sed -n 7p docs/evidence/T-04d/prerun-scope2.md; sed -n 12,14p docs/evidence/T-04d/report.md
+This record is written and committed before the runs. The owner runs them outside the sandbox (QEMU cannot start inside
+Builder: Opus 5.5. Nothing is pushed. The owner did everything outside the sandbox: the checker-v7 baseline and tag,
+LAB_FREEZE 3, every QEMU run (`make lab`, `make sim`, `make matrix`), the traceprinter decodes and the System Profiler
+look. The builder ran no QEMU and changed nothing under the frozen paths after LAB_FREEZE 3
+[exit 0]
+
+$ sed -n 613,615p docs/evidence/T-05/plan.md; sed -n 7,8p docs/evidence/T-05/stop-u1.md; sed -n 117p docs/evidence/T-05/report.md
+## 11. Exact unsandboxed commands
+One approved prompt each. Before each: `df -h --output=avail . | tail -1; free -g | sed -n 2p` (sandbox). Each
+runs in the background under `timeout`; its console file is copied into the evidence folder with the home folder
+## What ran
+`timeout --kill-after=30 1500 make lab > build/console/t05-lab-1.txt 2>&1` (outside the sandbox, one approved
+- Runs: `timeout --kill-after=30 1500 make lab` (trials 1 and 2, outside the sandbox, one approved command each;
+[exit 0]
+
+$ sed -n 625p docs/evidence/T-05/plan.md
+report. Owner only: the System Profiler step; `make a5-check` outside the sandbox; the baseline gate at close.
+[exit 0]
+
+$ grep -rln 'dangerouslyDisableSandbox' docs/ || echo 'no file names it'
+no file names it
+[exit 0]
+

@@ -1,0 +1,22 @@
+#!/bin/bash
+# tools/loop/post-commit (P-01 item 2): a git post-commit hook that refreshes the lead's mirror after every commit.
+# Installed by the owner as a copy: install -m 755 tools/loop/post-commit .git/hooks/post-commit
+#
+# It never fails or holds up a commit: lead-sync.sh (a 515 MB archive at the time of writing) runs detached in the
+# background under a hard timeout, its output is appended to ~/.crashlab-loop.log, and this hook exits 0 whatever
+# happens, including a missing mirror, a missing script or a log it can't write.
+# Git runs a hook from the top of the working tree, so the script is found relative to the current directory.
+s=$PWD/tools/loop/lead-sync.sh
+log=$HOME/.crashlab-loop.log
+( : >> "$log" ) 2>/dev/null || log=/dev/null
+if [ -f "$s" ]; then
+  setsid bash -c '
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) post-commit: lead-sync.sh started"
+    timeout --kill-after=30 900 bash "$1" </dev/null
+    rc=$?
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) post-commit: lead-sync.sh exit=$rc"
+  ' post-commit "$s" </dev/null >>"$log" 2>&1 &
+else
+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) post-commit: no tools/loop/lead-sync.sh here, nothing done" >>"$log" 2>/dev/null
+fi
+exit 0
