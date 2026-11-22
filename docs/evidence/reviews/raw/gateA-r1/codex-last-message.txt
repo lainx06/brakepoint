@@ -1,0 +1,167 @@
+# gateA-r1 report
+
+Commit: `6de1d1f0b781e0f38f276f1708013306ba9a3f46`
+
+| ID | Target | Status | Effect | File:line |
+|---|---|---|---|---|
+| A01 | Run reports and `verify.sh` | CONFIRMED | wrong verdict | [host/verify_compare.py](~/breaker/gateA-r1/host/verify_compare.py:94) |
+| A02 | S01-2 timing gap | CONFIRMED | hardening | [host/a6_check.py](~/breaker/gateA-r1/host/a6_check.py:530) |
+| B01 | Approved block sources unapproved code | CONFIRMED | hardening | [tools/loop/blockcheck.py](~/breaker/gateA-r1/tools/loop/blockcheck.py:105) |
+| B02 | Forbidden QEMU option assembled at runtime | CONFIRMED | hardening | [tools/loop/blockcheck.py](~/breaker/gateA-r1/tools/loop/blockcheck.py:127) |
+| B03 | `next.sh` prints one instruction repeatedly | CONFIRMED | misleading text | [tools/loop/next.sh](~/breaker/gateA-r1/tools/loop/next.sh:40) |
+| B04 | Handoff filename collision | CONFIRMED | hardening | [tools/loop/handoff.sh](~/breaker/gateA-r1/tools/loop/handoff.sh:60) |
+| D01 | Planted `git` makes a changed source stamp clean | CONFIRMED | misleading text | [host/src_stamp.py](~/breaker/gateA-r1/host/src_stamp.py:122) |
+| D02 | Replace ref hides a source change from Makefile status | CONFIRMED | misleading text | [Makefile](~/breaker/gateA-r1/Makefile:197) |
+| D03 | Planted `qcc` produces a successful build stamp | CONFIRMED | misleading text | [Makefile](~/breaker/gateA-r1/Makefile:186) |
+| E01 | R217 recording count | CONFIRMED | misleading text | [docs/tasks/S-01.md](~/breaker/gateA-r1/docs/tasks/S-01.md:240) |
+
+### A01 — A report can say PASS while verification succeeds
+
+I changed only the report copy in `.breaker/replace-clone`: M5’s K1 and K2 entries in `report.json` from FAIL to PASS, leaving the run evidence and checker verdicts intact. I also tested a separate Markdown-only edit. The decisive commands were:
+
+```bash
+cd .breaker/replace-clone
+python3 -I -B - <<'PY'
+from pathlib import Path
+import json
+p = Path('docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json')
+d = json.loads(p.read_text())
+for rule in d['verdicts'][-1]['rules']:
+    if rule['rule'] in ('K1', 'K2'):
+        rule['verdict'] = 'PASS'
+        rule['sentence'] = 'PASS: no rule broken in this row.'
+d['verdicts'][-1]['run_scope'] = 'No rule broken in this run.'
+p.write_text(json.dumps(d, sort_keys=True, indent=2) + '\n')
+PY
+./verify.sh --evidence-only --runs .breaker/attack/one-report-run.txt
+```
+
+The mutated report says `M5 K1=PASS, K2=PASS`; the committed checker record says `M5 K1=FAIL, K2=FAIL`. Yet verification printed `a6 PASS … verdicts EQUAL … replay SAME` and exited successfully. A separate `report.md` edit replacing `FAIL` with `PASS` also passed the default eight-run verification. `verify_compare.py` checks the report’s run identity, row names and serial hash, but never its `verdicts` or Markdown text. The checker’s own verdict did **not** change; the published report did. Verification should compare every report verdict with the freshly computed cells and check that `report.md` matches the generated report.
+
+### A02 — Scope of S01-2
+
+Commands:
+
+```bash
+python3 -I -B .breaker/scan_matrix.py
+python3 -I -B .breaker/scan_lab_timing.py
+unset GIT_PAGER
+python3 -I -B host/a6_check.py docs/evidence/T-04b/runs --only matrix-ai-patch-1-20261117T224649Z
+python3 -I -B checker/check.py matrix docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z --rows M1 --out .breaker/attack/checker-m1
+```
+
+The matrix scan covered **13 runs, 65 sections** and found exactly one S5-limit breach: `matrix-ai-patch-1-20261117T224649Z` M1 had `6,190,935 ns` lateness and a `106,336,730 ns` ten-tick window, against `5,000,000` and `105,000,000 ns`. A6 printed `PASS`; the checker printed `K4 PASS`, with the lateness disclosed as an assumption.
+
+I also ran A6 and `checker/check.py matrix` for three accepted lab rows found by the wider scan:
+
+| Run and row | Lateness / ten-tick window | A6 | Checker |
+|---|---:|---|---|
+| `lab-20261114T041215Z` C5 | 5,940,989 / 105,908,140 ns | PASS | K1–K4 PASS |
+| `lab-20261116T155030Z` C6 | 17,049,715 / 118,191,702 ns | PASS | K1, K2, K4 PASS |
+| `lab-20261119T173829Z` C9 | 14,071,859 / 115,148,515 ns | PASS | K4, K5 PASS |
+
+For each, I used `python3 -I -B host/a6_check.py docs/evidence/<card>/runs --only <run>` and `python3 -I -B checker/check.py matrix docs/evidence/<card>/runs/<run> --rows <row> --out .breaker/attack/checker-<row>`. The other nonmutant timing breaches either failed A6 or, for `C7-replay`, were INCONCLUSIVE when judged as a row. This establishes the scope of the gap; it does not establish that the frozen rules intended S5 limits for every row. The smallest publication change is to identify these four PASS rows as exceeding the frozen timing envelope pending the spec decision. I propose no change to checker-v7.
+
+### B01 — An approved block executed a changed, undeclared file
+
+The approved [source block](~/breaker/gateA-r1/.breaker/attack/source-block.sh) contains `. .breaker/attack/payload.sh` and no `# uses:` line. I changed the payload after approving the block hash, then ran:
+
+```bash
+sha256sum .breaker/attack/source-block.sh > .breaker/mirror/_lead/APPROVED.txt
+printf 'echo UNAPPROVED_SOURCE_CHANGED_AFTER_APPROVAL\n' > .breaker/attack/payload.sh
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795377600 \
+  tools/loop/run-block.sh --mirror "$PWD/.breaker/mirror" .breaker/attack/source-block.sh
+```
+
+Output: `blockcheck: PASS`, `UNAPPROVED_SOURCE_CHANGED_AFTER_APPROVAL`, `run-block: block exit=0`. The payload hash differed from the only approved hash. Approval should cover every executed script; the smallest guard is to require declared, hashed dependencies and refuse undeclared `source`/`.` execution.
+
+### B02 — `sleep=off` passed the text guard
+
+The [block](~/breaker/gateA-r1/.breaker/attack/icount-block.sh) assigns an approved `icount`, builds `sleep=off` from `sl` and `eep=off`, then appends it with `icount+=",$opt"`. I approved its hash and ran it with the required isolated HOME and test clock:
+
+```bash
+sha256sum .breaker/attack/icount-block.sh > .breaker/mirror/_lead/APPROVED.txt
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795377600 \
+  tools/loop/run-block.sh --mirror "$PWD/.breaker/mirror" .breaker/attack/icount-block.sh
+```
+
+Output: `blockcheck: PASS` followed by the stand-in executable’s `FAKE_QEMU_ARGS: <-icount> <shift=auto,rr=record,sleep=off>`. No real QEMU was launched. The source check accepted an argv value it promises to forbid. The smallest reliable change is to enforce allowed QEMU arguments at the invocation boundary; scanning Bash source cannot establish the final argv.
+
+### B03 — Eight concurrent `next.sh` calls printed the same instruction
+
+I wrote `number: 1` and `RACE_INSTRUCTION` to scratch `NEXT.md`, then ran:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795377600 python3 -I -B .breaker/race_next.py
+```
+
+The [race harness](~/breaker/gateA-r1/.breaker/race_next.py) starts eight calls against one state file. Output on trial 0: `printed 8 processes [0, 1, 2, 3, 4, 5, 6, 7]`; each reported `number 1 (previous 0)` and printed `RACE_INSTRUCTION`. Expected: one print. Lock the read, state update and print as one operation.
+
+### B04 — Two handoffs with the same basename overwrite one another
+
+Commands:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+tools/loop/handoff.sh --mirror "$PWD/.breaker/mirror" --card P-01 --no-sync .breaker/attack/one/note.md
+tools/loop/handoff.sh --mirror "$PWD/.breaker/mirror" --card P-01 --no-sync .breaker/attack/two/note.md
+rg 'FIRST_HANDOFF|SECOND_HANDOFF' .breaker/mirror/_handoff/P-01-note.md
+```
+
+Both commands reported copying to `_handoff/P-01-note.md`; the final file contained only `SECOND_HANDOFF`. The source paths differed, but the destination uses only card and basename. A unique destination name, or refusal on an existing destination, would retain the first handoff.
+
+### D01 — A planted `git` forged a clean source stamp
+
+I placed a [fake `git`](~/breaker/gateA-r1/.breaker/attack/bin/git) on PATH. It forwarded ordinary calls to `/usr/bin/git`, but substituted the changed source’s blob ID in `ls-tree` and returned an empty porcelain status. With a changed `target/sim/simd.c` in the scratch clone, I ran:
+
+```bash
+cd .breaker/replace-clone
+printf '\n/* changed source, fake git */\n' >> target/sim/simd.c
+unset GIT_PAGER
+PATH="$(realpath ../attack/bin):$PATH" BREAK_FAKE_SOURCE="$PWD/target/sim/simd.c" \
+  QNX_HOST=/tmp/fake-qnx-host QNX_TARGET=/tmp/fake-qnx-target make target
+/usr/bin/git status --porcelain --untracked-files=no -- target/sim/simd.c
+```
+
+Output: `make_rc=0`, `git_modified_tracked_files=0`, `src_blob_mismatches=0`; real git printed ` M target/sim/simd.c`. A fake QCC stood in for the unavailable SDP during this host-side gate test. The stamp trusted `git` resolved from PATH. Pin and check the Git executable used for source stamping and status.
+
+### D02 — A replace ref fooled Makefile status, though the blob check noticed
+
+In the scratch clone, I committed a changed `simd.c`, reset to the original HEAD, installed `git replace HEAD <changed-commit>`, put the changed source on disk and staged it. Then I ran `make target` using the fake QCC stand-in. Output: `make_rc=0` and `git_modified_tracked_files=0`, while `src_blob … target/sim/simd.c DIFF` and `src_blob_mismatches=1` appeared in the stamp. Plain `git show HEAD:target/sim/simd.c` showed the changed source; `git --no-replace-objects show` showed the original. Thus the build command succeeds and its status line is false, but the independent blob check **does** expose the change; I did not show a clean stamp or passing evidence check from this replace ref. Use `--no-replace-objects` for Makefile Git calls and refuse a normal build when `src_blob_mismatches` is nonzero.
+
+### D03 — A planted compiler produced “successful” text binaries
+
+After resetting the scratch clone to clean HEAD, I ran:
+
+```bash
+cd .breaker/replace-clone
+unset GIT_PAGER
+PATH="$(realpath ../attack/fake-qnx-bin):$PATH" \
+  QNX_HOST=/tmp/fake-qnx-host QNX_TARGET=/tmp/fake-qnx-target make target
+head -1 build/target/x86_64/simd
+```
+
+The [fake `qcc`](~/breaker/gateA-r1/.breaker/attack/bin/qcc) wrote text instead of an executable; a fake `mkqnximage` only satisfied `require-qnx`. Output: `make_rc=0`, `built 24 program(s)`, `git_modified_tracked_files=0`, `src_blob_mismatches=0`, and `FAKE_QCC_OUTPUT` as the first line of `simd`. This proves the host build gate accepts an unpinned compiler’s output; no QNX image or run was tested. Pin the compiler identity and reject outputs that are not target executables.
+
+### E01 — R217 counts one recording too many
+
+Command:
+
+```bash
+python3 -I -B - <<'PY'
+from pathlib import Path
+a = list(Path('docs/evidence/S-01/part1/console').glob('console-compare-*.txt'))
+b = list(Path('docs/evidence/S-01/part1c').glob('compare-*/summary.txt'))
+c = list(Path('docs/evidence/S-01/part1d/records').glob('compare-*/summary.txt'))
+print(len(a), len(b), len(a)+len(b), len(c))
+PY
+```
+
+Output: `2 6 8 1`. R217 says “9 of 9 recordings replayed IDENTICAL,” but its evidence has **8** completed record/replay comparisons. R220 added the ninth later as `Sn2q/Qn2q`. R217 should say “8 of 8”; R220 can state “9 of 9 cumulative.” I found no other numeric mismatch in the requested R217/R220 and A1 tables against the two readouts.
+
+### What I tried that found nothing
+
+The unmodified `./verify.sh --evidence-only` passed all eight listed runs. Removing one TRACE record in a scratch run made A6 fail, checker cells INCONCLUSIVE, and `verify.sh` report a difference. `run-block.sh` refused a symlinked block and a literal `sleep=off`; `time-guard.sh` rejected `tools/loop/handoff.sh x; touch …` at a test-clock 23:50; `lead-sync.sh` preserved scratch `_lead/` and `_handoff/` hashes. I found no confirmed controller or secpol bypass from host-side tests. QNX, QEMU, the SDP’s `make` lookup, and remote review behavior were not run under this round’s constraints.
