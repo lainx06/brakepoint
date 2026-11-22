@@ -107,3 +107,5 @@
 - A text guard over scripts also sees messages and format strings: try it on the real files before the block is committed (P-01 trial).
 - A summary prints the verdict line, never a grep's first match: `grep -m1` showed `H0 PASS` and hid the H1/H2 FAILs (R220).
 - Never rewrite a path in evidence into something it wasn't: a trial's HOME is `<trial-home>`, not `~` (R220).
+- Before a repeat run with one variable changed, show the word diff of the two command lines (`git diff --no-index --word-diff a.txt b.txt`) and check it changes only that variable (S-01 report, R223).
+- Before proposing a trial in the builder's sandbox, check its known limits: no AF_UNIX sockets (QEMU's `-monitor unix:` needs them) and no SDP licence check. Those runs go to the owner or to run-block.sh (S-01 report, R223).
