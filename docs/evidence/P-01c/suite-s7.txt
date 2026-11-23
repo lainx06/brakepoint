@@ -1,0 +1,15 @@
+# P-01c s7 commit: the full suite, in the sandbox at HEAD 0d81d34 with this item's changes in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/p01c/suite-s7-{host,hero}.txt)
+## sha256 3c9b2cc60dd4f85c777f1fcf22d65f951c273c0cf65160e9dca17044af250852  suite-s7-host.txt
+## sha256 6b4d814d6ebb12ae7ab7edf105df433c857c78b87065c617960c1a538d3065d4  suite-s7-hero.txt
+suite-s7-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-s7-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-s7-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-s7-host.txt:host-test (docs/evidence/P-01c/tools): PASS (4 tests, 0 skipped)
+suite-s7-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-s7-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-s7-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-s7-host.txt:make host-test exit=0
+suite-s7-hero.txt:hero-test: nodejs v18.19.1
+suite-s7-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-s7-hero.txt:make hero-test exit=0

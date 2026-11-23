@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2): the checks run-block.sh applies before it runs a QEMU
-block file.
+"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scope 7): the checks run-block.sh applies before
+it runs a QEMU block file.
 
 Usage: python3 -I tools/loop/blockcheck.py <block copy> <APPROVED.txt> <repo root>
 Prints one "ok ...", "deferred ..." or "REFUSED: ..." line per finding; the last line is "blockcheck: PASS" or
@@ -312,12 +312,22 @@ class ShellText:
             cmd.words.append(w)
 
     def skip_test(self):
-        """Past the ]] that closes a [[ (its words and operators are data)."""
-        s = self.s
+        """Past the ]] that closes a [[ (its words and operators are data). P-01c scope 7 (R248): read across lines,
+        counting them; a # that starts a word is a comment to the end of its line, as bash reads it; the end of the
+        text before the ]] is refused."""
+        s, first = self.s, self.line
         while True:
-            self.skip_blank()
-            if self.i >= self.n or s[self.i] == "\n":
-                raise Unreadable(self.line, "a [[ is not closed on its line")
+            self.skip_blank(True)
+            if self.i >= self.n:
+                raise Unreadable(first, "a [[ is not closed")
+            if s.startswith("\\\n", self.i):
+                self.i += 2
+                self.line += 1
+                continue
+            if s[self.i] == "#":
+                j = s.find("\n", self.i)
+                self.i = self.n if j < 0 else j
+                continue
             if s.startswith("]]", self.i) and (self.i + 2 >= self.n or s[self.i + 2] in META):
                 self.i += 2
                 return

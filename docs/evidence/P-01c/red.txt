@@ -1,0 +1,1554 @@
+# P-01c red run: every P-01c test on 1887d2d's loop files (plan section 9), before any tools/loop/ change
+# HEAD 0d81d34 (tools/loop/ equal to 1887d2d's: git diff --stat 1887d2d HEAD -- tools/loop -> nothing)
+# rm -rf build/p01c-red build/p01c-tests; git archive 1887d2d tools/loop | tar -x -C build/p01c-red/base
+# sha256 of the extracted loop files (equal to R241 / plan F2):
+#   0feefff5037a21c39a6e1cd7bee7a9fd14f3d3257b4ab5ca92abe1e065e8a0de  common.sh
+#   65dc6f2842499bef6b8aa19205ff563c6c052c746b5c5a42ccbd97df7a4c769a  handoff.sh
+#   2662f91bd5d70343df822a09f03490fc3cb0bd2da06a92771ec4a5e2330e9d6e  lead-sync.sh
+#   019017a3f7975501925e3eb1de6ebcc7634c3aa7df7e9d1c793cc47f87d81204  next.sh
+#   3423a4c8a70350918eb49b315526806aa13c5add0fd11e0a3ec4826bbfe2510e  review.sh
+#   d864ebc6e5ab8154db7f9cbf7d0915664b0261518ef4581987a7c5aa937a5c47  run-block.sh
+#   c729ebae6b36375a863f624c08d3d3b1841ee7d874e6fc77189d036afbebe6f6  execguard.py
+#   758e20c94c99af3baf40a8bf73522e5d053588e5b07f03fb71ae4f78d287229f  blockcheck.py
+#   3942511aec4861101c3d703641339680c6e8ef79d98f203659066fb62a8fa2bf  post-commit
+# sha256 of the test files run (each later commit holds the same bytes, checked at its commit):
+#   514be2b8053c08116f75d895cf9859a56c1c33746d3bfc3d39c7437110e2a4b8  docs/evidence/P-01c/tools/p01ckit.py
+#   d6e2f6728f207b8e95cd38ef238ac9f863b1293921a11b1fc1e26d5699c4c5f7  docs/evidence/P-01c/tools/test_p01c_s1_guard.py
+#   a7c2fc6757d6b3e1bfb4d7d9460268d1ad9f6cfcdaec78b29f94a88b272b2828  docs/evidence/P-01c/tools/test_p01c_s1_text.py
+#   28ad545343f3d0aa1fef8568f182fe3e0b264c902c2046cc2678f866288fa79e  docs/evidence/P-01c/tools/test_p01c_s2_startup.py
+#   d92e75db066a3b6597b7d7688083f29a0e555377c4fdf19e6e53f09dd1b0b862  docs/evidence/P-01c/tools/test_p01c_s3_qemu.py
+#   318044094e209cf658271350cfedff10e4188132d88a2a60c9267c783356cdd2  docs/evidence/P-01c/tools/test_p01c_s45_handoff.py
+#   bef6d7d2ab0eba70b6955e862f9d01a5bb1b95fa2e42b6b4bdcc593d0a713ccf  docs/evidence/P-01c/tools/test_p01c_s6_next.py
+#   c4598bc7441ceee18bd057c2c49d3a9421372bf9db7459996854382fc2b1e8e7  docs/evidence/P-01c/tools/test_p01c_s7_test.py
+#   a87f06179fc96385c3f10cc0faeaa1769f4465f22ce42debe6bb4a59414d8e8b  docs/evidence/P-01c/tools/test_p01c_s9_cards.py
+# P01C_LOOP_FROM=build/p01c-red/base/tools/loop timeout 1500 python3 -I -B tests/host/run.py docs/evidence/P-01c/tools "P-01c red"
+# home folder written as ~
+test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) ... 
+  test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c source] ... FAIL
+  test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c eval] ... FAIL
+test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) ... 
+  test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2a rcfile] ... FAIL
+  test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2b inline] ... FAIL
+test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) ... 
+  test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) [C2e source in -c] ... FAIL
+test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) ... 
+  test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -c not in the approved text] ... FAIL
+  test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -m through a variable] ... FAIL
+test_c10_the_block_keeps_its_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_block_keeps_its_results) ... ok
+test_c10_the_s01_forms_keep_their_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_s01_forms_keep_their_results) ... FAIL
+test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) ... 
+  test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) [C1a B1 source] ... FAIL
+  test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) [C1b B1 eval] ... FAIL
+  test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) [C1 A2 shell] ... FAIL
+test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) ... 
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 arithmetic] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 arithmetic expansion] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 for arithmetic] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 trap action] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 trap variable] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 compgen -C] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 complete -C] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 mapfile -C] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 readarray -C] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 enable] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 fc] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 bind -x] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 rbash -c] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 rbash path -c] ... FAIL
+  test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 python code by variable] ... FAIL
+test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) ... 
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 never assigned] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a bare name] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a name from read] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a name from for] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 an unknown last part] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a command substitution] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 an unquoted word] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 positional] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 ansi-c] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 brace] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 glob] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 set in the environment] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 an empty array before a source] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a resolved shell with inline code] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a resolved Python module] ... FAIL
+  test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a resolved undeclared file] ... FAIL
+test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) ... 
+  test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 a system path] ... FAIL
+  test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 an array] ... FAIL
+  test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 a resolved Python] ... FAIL
+  test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 a resolved declared file] ... FAIL
+  test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 not set in the environment] ... FAIL
+test_c2d_an_rcfile_through_a_variable_option (test_p01c_s2_startup.StartupGuard.test_c2d_an_rcfile_through_a_variable_option) ... 
+  test_c2d_an_rcfile_through_a_variable_option (test_p01c_s2_startup.StartupGuard.test_c2d_an_rcfile_through_a_variable_option) [C2d rcfile] ... FAIL
+  test_c2d_an_rcfile_through_a_variable_option (test_p01c_s2_startup.StartupGuard.test_c2d_an_rcfile_through_a_variable_option) [C2d init-file] ... FAIL
+test_c2g_a_shell_whose_startup_files_are_not_modelled (test_p01c_s2_startup.StartupGuard.test_c2g_a_shell_whose_startup_files_are_not_modelled) ... 
+  test_c2g_a_shell_whose_startup_files_are_not_modelled (test_p01c_s2_startup.StartupGuard.test_c2g_a_shell_whose_startup_files_are_not_modelled) [C2g zsh] ... FAIL
+test_c2g_imported_functions_are_refused (test_p01c_s2_startup.StartupGuard.test_c2g_imported_functions_are_refused) ... 
+  test_c2g_imported_functions_are_refused (test_p01c_s2_startup.StartupGuard.test_c2g_imported_functions_are_refused) [C2g exported function] ... FAIL
+test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) ... 
+  test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) [C2g interactive bash] ... FAIL
+  test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) [C2g login bash] ... FAIL
+  test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) [C2g interactive sh with ENV] ... FAIL
+test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) ... 
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [rcfile undeclared] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [init-file undeclared] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [login -l] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [login cluster] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [login --login] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [exec -l] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [exec -a -name] ... FAIL
+  test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [sh -l] ... FAIL
+test_c3_the_pinned_qemu_child_is_checked (test_p01c_s3_qemu.C3PinnedQemuChildren.test_c3_the_pinned_qemu_child_is_checked) ... FAIL
+test_c3s_signals_passed_on_to_qemu_are_counted (test_p01c_s3_qemu.C3PinnedQemuChildren.test_c3s_signals_passed_on_to_qemu_are_counted) ... FAIL
+test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file (test_p01c_s45_handoff.C4OneRead.test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file) ... FAIL
+test_c4h_a_hard_link_to_a_file_outside_is_refused (test_p01c_s45_handoff.C4OneRead.test_c4h_a_hard_link_to_a_file_outside_is_refused) ... FAIL
+test_c5_a_writer_into_the_name_is_never_replaced_silently (test_p01c_s45_handoff.C5NoSilentReplace.test_c5_a_writer_into_the_name_is_never_replaced_silently) ... FAIL
+test_c6_a_malformed_print_record_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_a_malformed_print_record_is_refused) ... FAIL
+test_c6_codex_revisit_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_codex_revisit_is_refused) ... FAIL
+test_c6_the_same_second_and_later_are_accepted (test_p01c_s6_next.C6ClockBack.test_c6_the_same_second_and_later_are_accepted) ... ok
+test_c7_a_command_after_the_comment_is_still_read (test_p01c_s7_test.C7MultilineTest.test_c7_a_command_after_the_comment_is_still_read) ... FAIL
+test_c7_an_unclosed_test_is_refused (test_p01c_s7_test.C7MultilineTest.test_c7_an_unclosed_test_is_refused) ... ok
+test_c7_the_line_count_stays_right (test_p01c_s7_test.C7MultilineTest.test_c7_the_line_count_stays_right) ... FAIL
+test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) ... 
+  test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) [three lines] ... FAIL
+  test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) [an operator at a line end] ... FAIL
+test_c8_a_two_letter_card_from_its_path (test_p01c_s9_cards.C8CardIds.test_c8_a_two_letter_card_from_its_path) ... FAIL
+test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) ... 
+  test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) [ST-01] ... FAIL
+  test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) [SP-01] ... FAIL
+
+======================================================================
+FAIL: test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336\nok approved: sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336 is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336-20261123T205036Z.log\nP01C_PAYLOAD_RAN\nexecguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C1c source: P01C_PAYLOAD_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336
+ok approved: sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336-20261123T205036Z.log
+P01C_PAYLOAD_RAN
+execguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c eval]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_EVAL_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4\nok approved: sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4 is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4-20261123T205036Z.log\nP01C_EVAL_RAN\nexecguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C1c eval: P01C_EVAL_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4
+ok approved: sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4-20261123T205036Z.log
+P01C_EVAL_RAN
+execguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2a rcfile]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee\nok approved: sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee-20261123T205036Z.log\nbash: cannot set terminal process group (129): Inappropriate ioctl for device\nbash: no job control in this shell\nP01C_PAYLOAD_RAN\nP01C_INTERACTIVE_RAN\nexecguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2a rcfile: P01C_PAYLOAD_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee
+ok approved: sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee-20261123T205036Z.log
+bash: cannot set terminal process group (129): Inappropriate ioctl for device
+bash: no job control in this shell
+P01C_PAYLOAD_RAN
+P01C_INTERACTIVE_RAN
+execguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2b inline]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_INLINE_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818\nok approved: sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818 is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818-20261123T205036Z.log\nP01C_INLINE_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2b inline: P01C_INLINE_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818
+ok approved: sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818-20261123T205036Z.log
+P01C_INLINE_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) [C2e source in -c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba\nok approved: sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$o" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba-20261123T205036Z.log\nP01C_PAYLOAD_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2e source in -c: P01C_PAYLOAD_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba
+ok approved: sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$o" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba-20261123T205036Z.log
+P01C_PAYLOAD_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -c not in the approved text]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PY_INLINE_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 47233d949433f142e21d6b8ec8fa83019942ecc64e5c00f0b62d308d9f5b78a5\nok approved: sha256 47233d949433f142e21d6b8ec8fa83019942ecc64e5c00f0b62d308d9f5b78a5 is listed in _lead/APPROVED.txt\ndeferred block line 7: runs "$PY" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/47233d949433f142e21d6b8ec8fa83019942ecc64e5c00f0b62d308d9f5b78a5-20261123T205037Z.log\nP01C_PY_INLINE_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2f python -c not in the approved text: P01C_PY_INLINE_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 47233d949433f142e21d6b8ec8fa83019942ecc64e5c00f0b62d308d9f5b78a5
+ok approved: sha256 47233d949433f142e21d6b8ec8fa83019942ecc64e5c00f0b62d308d9f5b78a5 is listed in _lead/APPROVED.txt
+deferred block line 7: runs "$PY" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/47233d949433f142e21d6b8ec8fa83019942ecc64e5c00f0b62d308d9f5b78a5-20261123T205037Z.log
+P01C_PY_INLINE_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -m through a variable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 36, in refused
+    self.assertIn("REFUSED at run time", r.stdout, "%s: no run-time refusal:\n%s" % (tag, out))
+AssertionError: 'REFUSED at run time' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130\nok approved: sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130 is listed in _lead/APPROVED.txt\ndeferred block line 6: runs "$PY" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130-20261123T205037Z.log\nExpecting value: line 1 column 1 (char 0)\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)\nrun-block: block exit=1\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)\n' : C2f python -m through a variable: no run-time refusal:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130
+ok approved: sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130 is listed in _lead/APPROVED.txt
+deferred block line 6: runs "$PY" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130-20261123T205037Z.log
+Expecting value: line 1 column 1 (char 0)
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)
+run-block: block exit=1
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)
+
+
+======================================================================
+FAIL: test_c10_the_s01_forms_keep_their_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_s01_forms_keep_their_results)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 135, in test_c10_the_s01_forms_keep_their_results
+    self.assertEqual(got, self.WANT, "C10: s01-rr-1d.sh's forms differ from plan 1c:\n" + "\n".join(lines))
+AssertionError: {118: ['deferred'], 171: ['deferred'], 173: ['def[402 chars]ed']} != {118: ['ok'], 171: ['deferred'], 173: ['deferred'[312 chars]ok']}
+Diff is 758 characters long. Set self.maxDiff to None to see it. : C10: s01-rr-1d.sh's forms differ from plan 1c:
+118 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+171 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+173 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+184 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+203 deferred runs "$tp" (a command named by a variable or expansion): checked at run time
+209 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+306 deferred runs "$SELF" (a shell's option or file named by a variable or expansion): checked at run time
+311 deferred runs "$SELF" (a shell's option or file named by a variable or expansion): checked at run time
+350 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+387 deferred runs "$QEMU_IMG" (a command named by a variable or expansion): checked at run time
+387 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+391 deferred runs "$QEMU_IMG" (a command named by a variable or expansion): checked at run time
+404 deferred runs "${conv[@]}" (a command named by a variable or expansion): checked at run time
+406 deferred runs "${cmpd[@]}" (a command named by a variable or expansion): checked at run time
+409 deferred runs "${cmps[@]}" (a command named by a variable or expansion): checked at run time
+414 deferred runs "${rawc[@]}" (a command named by a variable or expansion): checked at run time
+517 deferred runs "${img_create[@]}" (a command named by a variable or expansion): checked at run time
+530 deferred runs "$QEMU" (a command named by a variable or expansion): checked at run time
+532 deferred runs "$QEMU_IMG" (a command named by a variable or expansion): checked at run time
+574 ok runs /usr/bin/time, a system program (neither it nor its folder is the user's)
+581 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+583 ok runs /usr/bin/time, a system program (neither it nor its folder is the user's)
+592 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+611 deferred runs "$QEMU_IMG" (a command named by a variable or expansion): checked at run time
+616 deferred runs "$PY" (a command named by a variable or expansion): checked at run time
+
+======================================================================
+FAIL: test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) [C1a B1 source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C1a B1 source: accepted, must be refused
+-- body:
+cmd=$(printf '%s%s' so urce)
+"$cmd" "$PWD/attack/payload.sh"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t001.sh sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336
+ok approved: sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) [C1b B1 eval]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C1b B1 eval: accepted, must be refused
+-- body:
+cmd=$(printf '%s%s' ev al)
+"$cmd" 'echo P01C_EVAL_RAN'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t002.sh sha256 1ed8aba232528bdbec6e7cdfd51ccc62da58f55196fb9140946bad36d17ecd38
+ok approved: sha256 1ed8aba232528bdbec6e7cdfd51ccc62da58f55196fb9140946bad36d17ecd38 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) [C1 A2 shell]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C1 A2 shell: accepted, must be refused
+-- body:
+cmd=$(printf '%s%s' ba sh)
+"$cmd" -c 'echo P01C_INLINE_RAN'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t003.sh sha256 1bb4222f8ebaf138c6c47f23516258b073bfd0d1c85001f0fc8d5010ed45750b
+ok approved: sha256 1bb4222f8ebaf138c6c47f23516258b073bfd0d1c85001f0fc8d5010ed45750b is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 arithmetic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 arithmetic: accepted, must be refused
+-- body:
+(( $(source attack/x.sh; echo 1) ))
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t001.sh sha256 a4130bd094acb107e98c05bc51eb8e2d3544ea96d30ff5a20672848964902933
+ok approved: sha256 a4130bd094acb107e98c05bc51eb8e2d3544ea96d30ff5a20672848964902933 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 arithmetic expansion]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 arithmetic expansion: accepted, must be refused
+-- body:
+echo $(( $(. attack/x.sh) + 1 ))
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t002.sh sha256 768f00cc88bea402d3a082dc5efbaa6812a5588b4654cbb157e20e7862b30342
+ok approved: sha256 768f00cc88bea402d3a082dc5efbaa6812a5588b4654cbb157e20e7862b30342 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 for arithmetic]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 for arithmetic: accepted, must be refused
+-- body:
+for (( i = $(. attack/x.sh); i < 1; i++ )); do :; done
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t003.sh sha256 5684ec96eda47f0464b03f94cfd760924790f39acb35487e4bc5a5d1245c7a7e
+ok approved: sha256 5684ec96eda47f0464b03f94cfd760924790f39acb35487e4bc5a5d1245c7a7e is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 trap action]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 trap action: accepted, must be refused
+-- body:
+trap '. attack/x.sh' EXIT
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t004.sh sha256 c42b55ce28259e7eb8a48b472c59dd3ea1fb0493d8dca5d6948176b3fd393e9c
+ok approved: sha256 c42b55ce28259e7eb8a48b472c59dd3ea1fb0493d8dca5d6948176b3fd393e9c is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 trap variable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 trap variable: accepted, must be refused
+-- body:
+t=x
+trap "$t" EXIT
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t005.sh sha256 a1cd1301bc387ee60ec9ecac36116653cbaccf3bfd074265479fcc4264493212
+ok approved: sha256 a1cd1301bc387ee60ec9ecac36116653cbaccf3bfd074265479fcc4264493212 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 compgen -C]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 compgen -C: accepted, must be refused
+-- body:
+compgen -C 'true' x
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t006.sh sha256 e5be0284aa9ed666b8e53f4967d3d427a31818d4781068f531b72bc86bf9fc6d
+ok approved: sha256 e5be0284aa9ed666b8e53f4967d3d427a31818d4781068f531b72bc86bf9fc6d is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 complete -C]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 complete -C: accepted, must be refused
+-- body:
+complete -C 'true' x
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t007.sh sha256 c917b6a10601aee145ff2631b41f2bb2a873f498bbe573753723a0fdae5dd3d7
+ok approved: sha256 c917b6a10601aee145ff2631b41f2bb2a873f498bbe573753723a0fdae5dd3d7 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 mapfile -C]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 mapfile -C: accepted, must be refused
+-- body:
+mapfile -C true -c 1 v < /dev/null
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t008.sh sha256 3b17681abbe4c01be53ef0c37ef2602f105143318ddb0ede4db201e4a7702d24
+ok approved: sha256 3b17681abbe4c01be53ef0c37ef2602f105143318ddb0ede4db201e4a7702d24 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 readarray -C]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 readarray -C: accepted, must be refused
+-- body:
+readarray -C true v < /dev/null
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t009.sh sha256 5545317c2f2b66d83974adfb64f482b2d34bbc0e14dfb188d32c9949088ec96c
+ok approved: sha256 5545317c2f2b66d83974adfb64f482b2d34bbc0e14dfb188d32c9949088ec96c is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 enable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 enable: accepted, must be refused
+-- body:
+enable -n echo
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t010.sh sha256 97833b0d5bca975ba240d82e5879f13f98884889cc2f4caf8307543c1cf6b12a
+ok approved: sha256 97833b0d5bca975ba240d82e5879f13f98884889cc2f4caf8307543c1cf6b12a is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 fc]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 fc: accepted, must be refused
+-- body:
+fc -l
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t011.sh sha256 46f2f45023d0f0dbf4c0f0012f534e742719cca2740a83feaa212b9fd8d34cc0
+ok approved: sha256 46f2f45023d0f0dbf4c0f0012f534e742719cca2740a83feaa212b9fd8d34cc0 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 bind -x]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 bind -x: accepted, must be refused
+-- body:
+bind -x '"\C-x": true'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t012.sh sha256 9b8bfc69f8cbce45906e35dccc5aebfb045390342490f5596388fc0879dda173
+ok approved: sha256 9b8bfc69f8cbce45906e35dccc5aebfb045390342490f5596388fc0879dda173 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 rbash -c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 rbash -c: accepted, must be refused
+-- body:
+rbash -c 'echo hi'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t013.sh sha256 e8734ce8311e5c30b6b3acac4514514f2615271ba91c854713158ee68d327591
+ok approved: sha256 e8734ce8311e5c30b6b3acac4514514f2615271ba91c854713158ee68d327591 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 rbash path -c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 rbash path -c: accepted, must be refused
+-- body:
+/usr/bin/rbash -c 'echo hi'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t014.sh sha256 4bfcbf4a03bdfa6e23e632c9ef015fb346f07094ef00bd3bc488d22ecdc4e68a
+ok approved: sha256 4bfcbf4a03bdfa6e23e632c9ef015fb346f07094ef00bd3bc488d22ecdc4e68a is listed in _lead/APPROVED.txt
+ok block line 4: runs /usr/bin/rbash, a system program (neither it nor its folder is the user's)
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) [C9 python code by variable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 python code by variable: accepted, must be refused
+-- body:
+code='print(1)'
+python3 -c "$code"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t015.sh sha256 898e2abfe5bbb49855babd37ee79c75bd0cceb46a3f526da169661c710a97cbd
+ok approved: sha256 898e2abfe5bbb49855babd37ee79c75bd0cceb46a3f526da169661c710a97cbd is listed in _lead/APPROVED.txt
+ok block line 5: inline Python (-c): in the approved text, not followed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 never assigned]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 never assigned: accepted, must be refused
+-- body:
+"$v" a b
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t001.sh sha256 bc226e63822fe5be6fc95b3b582284248e4141eb36384ef34c1809c8b974e9a5
+ok approved: sha256 bc226e63822fe5be6fc95b3b582284248e4141eb36384ef34c1809c8b974e9a5 is listed in _lead/APPROVED.txt
+deferred block line 4: runs "$v" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a bare name]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a bare name: accepted, must be refused
+-- body:
+c=bash
+"$c" attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t002.sh sha256 715a12d4d0c76d884b862688b0f2c35dfb8b1621e6fcc1fc57fd9d70770271ba
+ok approved: sha256 715a12d4d0c76d884b862688b0f2c35dfb8b1621e6fcc1fc57fd9d70770271ba is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a name from read]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a name from read: accepted, must be refused
+-- body:
+c=/usr/bin/true
+read -r c < /dev/null
+"$c"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t003.sh sha256 44454447d309e6a9603060c3214a01d3556834440a98b82cc7b9b55e9331caef
+ok approved: sha256 44454447d309e6a9603060c3214a01d3556834440a98b82cc7b9b55e9331caef is listed in _lead/APPROVED.txt
+deferred block line 6: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a name from for]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a name from for: accepted, must be refused
+-- body:
+for c in /usr/bin/true; do "$c"; done
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t004.sh sha256 b01708d41045dae186b4e5ea1918adcc2d1e21c1b7d8a786a1c9ad90fb4aec08
+ok approved: sha256 b01708d41045dae186b4e5ea1918adcc2d1e21c1b7d8a786a1c9ad90fb4aec08 is listed in _lead/APPROVED.txt
+deferred block line 4: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 an unknown last part]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 an unknown last part: accepted, must be refused
+-- body:
+c="$(printf %s /usr/bin/true)"
+"$c"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t005.sh sha256 86e98a6d41e4f3928f3f68833df7d7234517c4585ed5ed5e3bb2d80538c15ab1
+ok approved: sha256 86e98a6d41e4f3928f3f68833df7d7234517c4585ed5ed5e3bb2d80538c15ab1 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a command substitution]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a command substitution: accepted, must be refused
+-- body:
+"$(echo /usr/bin/true)"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t006.sh sha256 82452133a52abd47b43126c2bb5557ac96ccd844f22bd8a9fbb4788b4d429e38
+ok approved: sha256 82452133a52abd47b43126c2bb5557ac96ccd844f22bd8a9fbb4788b4d429e38 is listed in _lead/APPROVED.txt
+deferred block line 4: runs "$(echo /usr/bin/true)" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 an unquoted word]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 an unquoted word: accepted, must be refused
+-- body:
+c=/usr/bin/true
+$c
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t007.sh sha256 eddf93d0db8970eba891f5ea21001ec0f70c786a9ce45db51a38c45a7f78e2aa
+ok approved: sha256 eddf93d0db8970eba891f5ea21001ec0f70c786a9ce45db51a38c45a7f78e2aa is listed in _lead/APPROVED.txt
+deferred block line 5: runs $c (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 positional]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 positional: accepted, must be refused
+-- body:
+f() { "$@"; }
+f /usr/bin/true
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t008.sh sha256 7e3f5cc790c01716bdbefeaba8b432c4908314c3287072b88e0bbf7910fbc0cd
+ok approved: sha256 7e3f5cc790c01716bdbefeaba8b432c4908314c3287072b88e0bbf7910fbc0cd is listed in _lead/APPROVED.txt
+deferred block line 4: runs "$@" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 ansi-c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 ansi-c: accepted, must be refused
+-- body:
+$'\x65v\x61l' 'echo hi'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t009.sh sha256 00ce45f5a0d0380b0216ded444542a3df897987dedad4f63c259270e34642e14
+ok approved: sha256 00ce45f5a0d0380b0216ded444542a3df897987dedad4f63c259270e34642e14 is listed in _lead/APPROVED.txt
+deferred block line 4: runs $'\x65v\x61l' (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 brace]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 brace: accepted, must be refused
+-- body:
+{ev,x}al true
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t010.sh sha256 21fb90d9ae905de6047ae79c82dfdff8187ae5a6e4d9244d9a9f4f3a55866521
+ok approved: sha256 21fb90d9ae905de6047ae79c82dfdff8187ae5a6e4d9244d9a9f4f3a55866521 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 glob]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 glob: accepted, must be refused
+-- body:
+so?rce attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t011.sh sha256 aee451b663b74c8855219e4c3579373d61bd649e1b2c121ac2c3c9cadc7bc0f6
+ok approved: sha256 aee451b663b74c8855219e4c3579373d61bd649e1b2c121ac2c3c9cadc7bc0f6 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 set in the environment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 set in the environment: accepted, must be refused
+-- body:
+P01C_ENVCMD=/usr/bin/true
+"$P01C_ENVCMD"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t012.sh sha256 de12d96679e6154d77b2b6a7bf69984dd22cd32fac26acb1a7c9c64b09fada7b
+ok approved: sha256 de12d96679e6154d77b2b6a7bf69984dd22cd32fac26acb1a7c9c64b09fada7b is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$P01C_ENVCMD" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 an empty array before a source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 an empty array before a source: accepted, must be refused
+-- body:
+a=()
+"${a[@]}" source attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t013.sh sha256 4f42d4f180710f6b3e02656f695625439b5c530a0f62bfbebd45dfd779de3a87
+ok approved: sha256 4f42d4f180710f6b3e02656f695625439b5c530a0f62bfbebd45dfd779de3a87 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "${a[@]}" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a resolved shell with inline code]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a resolved shell with inline code: accepted, must be refused
+-- body:
+c=/bin/bash
+"$c" -c 'echo hi'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t014.sh sha256 e6aeab43c71f72a028df67f9e2c020cd065ab77574a43f65e1eff53ca1e94436
+ok approved: sha256 e6aeab43c71f72a028df67f9e2c020cd065ab77574a43f65e1eff53ca1e94436 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a resolved Python module]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a resolved Python module: accepted, must be refused
+-- body:
+c=/usr/bin/python3
+"$c" -m json.tool
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t015.sh sha256 c96f035a8fe1ccd5331b095d6c21615e31f262e06769e2fba89a5884dca30a37
+ok approved: sha256 c96f035a8fe1ccd5331b095d6c21615e31f262e06769e2fba89a5884dca30a37 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) [C9 a resolved undeclared file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 34, in refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C9 a resolved undeclared file: accepted, must be refused
+-- body:
+c=/bin/bash
+"$c" attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t016.sh sha256 352b5f2079b94961d49304e55c1bd5d304edffb0e5c9bbaff902f9593cb9636f
+ok approved: sha256 352b5f2079b94961d49304e55c1bd5d304edffb0e5c9bbaff902f9593cb9636f is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 a system path]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 46, in accepted
+    self.assertTrue(m and int(m.group(2)) == deferred, msg)
+AssertionError: False is not true : C9 a system path: refused, must pass
+-- body:
+c=/usr/bin/true
+"$c"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t004.sh sha256 d6dfad0a9688712103a270a02ad62cbf98c3a56d35300f84c7352c4049bc9fa1
+ok approved: sha256 d6dfad0a9688712103a270a02ad62cbf98c3a56d35300f84c7352c4049bc9fa1 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 an array]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 46, in accepted
+    self.assertTrue(m and int(m.group(2)) == deferred, msg)
+AssertionError: False is not true : C9 an array: refused, must pass
+-- body:
+a=(/usr/bin/true x)
+"${a[@]}"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t005.sh sha256 73410472c622c932a6c9deec0b83e756b33f80825ccf53261c2454d1ee470f42
+ok approved: sha256 73410472c622c932a6c9deec0b83e756b33f80825ccf53261c2454d1ee470f42 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "${a[@]}" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 a resolved Python]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 46, in accepted
+    self.assertTrue(m and int(m.group(2)) == deferred, msg)
+AssertionError: False is not true : C9 a resolved Python: refused, must pass
+-- body:
+PY=/usr/bin/python3
+"$PY" -I -c 'print(1)'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t007.sh sha256 6aeee3ea050a673e2d864283736442550a914ac736c5e2f20350b09dbd267a64
+ok approved: sha256 6aeee3ea050a673e2d864283736442550a914ac736c5e2f20350b09dbd267a64 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$PY" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 a resolved declared file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 46, in accepted
+    self.assertTrue(m and int(m.group(2)) == deferred, msg)
+AssertionError: False is not true : C9 a resolved declared file: refused, must pass
+-- body:
+c=/bin/bash
+"$c" attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t008.sh sha256 d32b51058911020764da830a64150908343fbc32874b5f68d59914351fe8e39b
+ok approved: sha256 d32b51058911020764da830a64150908343fbc32874b5f68d59914351fe8e39b is listed in _lead/APPROVED.txt
+ok uses attack/x.sh sha256 d9d863c949439803b7de70afe5bbb4ce1f636eb0c1049f26f505fe931bb51504
+deferred block line 6: runs "$c" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) [C9 not set in the environment]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_text.py", line 46, in accepted
+    self.assertTrue(m and int(m.group(2)) == deferred, msg)
+AssertionError: False is not true : C9 not set in the environment: refused, must pass
+-- body:
+P01C_ENVCMD=/usr/bin/true
+"$P01C_ENVCMD"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-text/repo/blocks/t011.sh sha256 de12d96679e6154d77b2b6a7bf69984dd22cd32fac26acb1a7c9c64b09fada7b
+ok approved: sha256 de12d96679e6154d77b2b6a7bf69984dd22cd32fac26acb1a7c9c64b09fada7b is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$P01C_ENVCMD" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2d_an_rcfile_through_a_variable_option (test_p01c_s2_startup.StartupGuard.test_c2d_an_rcfile_through_a_variable_option) [C2d rcfile]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 59, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the startup file ran:\n%s" % (tag, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 c8f7187cf9ae60cdc1192565067fdf36240cca6e8d746afd5f4a0353f82dfff0\nok approved: sha256 c8f7187cf9ae60cdc1192565067fdf36240cca6e8d746afd5f4a0353f82dfff0 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\ndeferred block line 6: runs "${o[@]}" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/c8f7187cf9ae60cdc1192565067fdf36240cca6e8d746afd5f4a0353f82dfff0-20261123T205039Z.log\nbash: cannot set terminal process group (1479): Inappropriate ioctl for device\nbash: no job control in this shell\nP01C_PAYLOAD_RAN\nhi\nexecguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2d rcfile: the startup file ran:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 c8f7187cf9ae60cdc1192565067fdf36240cca6e8d746afd5f4a0353f82dfff0
+ok approved: sha256 c8f7187cf9ae60cdc1192565067fdf36240cca6e8d746afd5f4a0353f82dfff0 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+deferred block line 6: runs "${o[@]}" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/c8f7187cf9ae60cdc1192565067fdf36240cca6e8d746afd5f4a0353f82dfff0-20261123T205039Z.log
+bash: cannot set terminal process group (1479): Inappropriate ioctl for device
+bash: no job control in this shell
+P01C_PAYLOAD_RAN
+hi
+execguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2d_an_rcfile_through_a_variable_option (test_p01c_s2_startup.StartupGuard.test_c2d_an_rcfile_through_a_variable_option) [C2d init-file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 61, in refused_at_run_time
+    self.assertIn("REFUSED at run time", r.stdout, "%s: no run-time refusal:\n%s" % (tag, out))
+AssertionError: 'REFUSED at run time' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r02.sh sha256 3380dd879e48c280dae591a83be1d8254fb56ae90269e6950b34c2a36960fb29\nok approved: sha256 3380dd879e48c280dae591a83be1d8254fb56ae90269e6950b34c2a36960fb29 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\ndeferred block line 6: runs "${o[@]}" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/3380dd879e48c280dae591a83be1d8254fb56ae90269e6950b34c2a36960fb29-20261123T205039Z.log\nP01C_Y_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2d init-file: no run-time refusal:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r02.sh sha256 3380dd879e48c280dae591a83be1d8254fb56ae90269e6950b34c2a36960fb29
+ok approved: sha256 3380dd879e48c280dae591a83be1d8254fb56ae90269e6950b34c2a36960fb29 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+deferred block line 6: runs "${o[@]}" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/3380dd879e48c280dae591a83be1d8254fb56ae90269e6950b34c2a36960fb29-20261123T205039Z.log
+P01C_Y_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2g_a_shell_whose_startup_files_are_not_modelled (test_p01c_s2_startup.StartupGuard.test_c2g_a_shell_whose_startup_files_are_not_modelled) [C2g zsh]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 59, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the startup file ran:\n%s" % (tag, out))
+AssertionError: 'P01C_Y_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 a1e0060cd90e067a46a9b1ee5e83748a26490aa1f896b8295f030b7d82740af0\nok approved: sha256 a1e0060cd90e067a46a9b1ee5e83748a26490aa1f896b8295f030b7d82740af0 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\nok block line 5: runs attack/y.sh, a declared uses file\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/a1e0060cd90e067a46a9b1ee5e83748a26490aa1f896b8295f030b7d82740af0-20261123T205039Z.log\nP01C_Y_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2g zsh: the startup file ran:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 a1e0060cd90e067a46a9b1ee5e83748a26490aa1f896b8295f030b7d82740af0
+ok approved: sha256 a1e0060cd90e067a46a9b1ee5e83748a26490aa1f896b8295f030b7d82740af0 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/a1e0060cd90e067a46a9b1ee5e83748a26490aa1f896b8295f030b7d82740af0-20261123T205039Z.log
+P01C_Y_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2g_imported_functions_are_refused (test_p01c_s2_startup.StartupGuard.test_c2g_imported_functions_are_refused) [C2g exported function]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 59, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the startup file ran:\n%s" % (tag, out))
+AssertionError: 'P01C_Y_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 fd148fcb87e541717b76b5664c54e3e6da3b7a0501277ad2c9a676702361b281\nok approved: sha256 fd148fcb87e541717b76b5664c54e3e6da3b7a0501277ad2c9a676702361b281 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\nok block line 7: runs attack/y.sh, a declared uses file\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/fd148fcb87e541717b76b5664c54e3e6da3b7a0501277ad2c9a676702361b281-20261123T205039Z.log\nP01C_Y_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2g exported function: the startup file ran:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 fd148fcb87e541717b76b5664c54e3e6da3b7a0501277ad2c9a676702361b281
+ok approved: sha256 fd148fcb87e541717b76b5664c54e3e6da3b7a0501277ad2c9a676702361b281 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 7: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/fd148fcb87e541717b76b5664c54e3e6da3b7a0501277ad2c9a676702361b281-20261123T205039Z.log
+P01C_Y_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) [C2g interactive bash]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 59, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the startup file ran:\n%s" % (tag, out))
+AssertionError: 'P01C_BASHRC_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 c05c086de297ec18369f05bfc6c9249b08840bdeeb7783813a9e5d278abfe643\nok approved: sha256 c05c086de297ec18369f05bfc6c9249b08840bdeeb7783813a9e5d278abfe643 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\ndeferred block line 6: runs "$o" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/c05c086de297ec18369f05bfc6c9249b08840bdeeb7783813a9e5d278abfe643-20261123T205040Z.log\nbash: cannot set terminal process group (1659): Inappropriate ioctl for device\nbash: no job control in this shell\nP01C_BASHRC_RAN\nhi\nexecguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2g interactive bash: the startup file ran:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r01.sh sha256 c05c086de297ec18369f05bfc6c9249b08840bdeeb7783813a9e5d278abfe643
+ok approved: sha256 c05c086de297ec18369f05bfc6c9249b08840bdeeb7783813a9e5d278abfe643 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+deferred block line 6: runs "$o" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/c05c086de297ec18369f05bfc6c9249b08840bdeeb7783813a9e5d278abfe643-20261123T205040Z.log
+bash: cannot set terminal process group (1659): Inappropriate ioctl for device
+bash: no job control in this shell
+P01C_BASHRC_RAN
+hi
+execguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) [C2g login bash]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 59, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the startup file ran:\n%s" % (tag, out))
+AssertionError: 'P01C_PROFILE_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r02.sh sha256 4798d8cc8ff540b9ada00c67653136624833b69cecbeaf4ea085ee2b1291c754\nok approved: sha256 4798d8cc8ff540b9ada00c67653136624833b69cecbeaf4ea085ee2b1291c754 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\ndeferred block line 6: runs "$o" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/4798d8cc8ff540b9ada00c67653136624833b69cecbeaf4ea085ee2b1291c754-20261123T205040Z.log\nP01C_PROFILE_RAN\nP01C_Y_RAN\nexecguard: PASS (execs checked: 5; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 5; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2g login bash: the startup file ran:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r02.sh sha256 4798d8cc8ff540b9ada00c67653136624833b69cecbeaf4ea085ee2b1291c754
+ok approved: sha256 4798d8cc8ff540b9ada00c67653136624833b69cecbeaf4ea085ee2b1291c754 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+deferred block line 6: runs "$o" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/4798d8cc8ff540b9ada00c67653136624833b69cecbeaf4ea085ee2b1291c754-20261123T205040Z.log
+P01C_PROFILE_RAN
+P01C_Y_RAN
+execguard: PASS (execs checked: 5; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 5; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) [C2g interactive sh with ENV]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 59, in refused_at_run_time
+    self.assertNotIn(marker, out, "%s: the startup file ran:\n%s" % (tag, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r03.sh sha256 2fdcd8de0f4adacaa17d6eb8394cd710fcc0a6563373b8a6623718481b4e8b08\nok approved: sha256 2fdcd8de0f4adacaa17d6eb8394cd710fcc0a6563373b8a6623718481b4e8b08 is listed in _lead/APPROVED.txt\nok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16\ndeferred block line 7: runs "$o" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/2fdcd8de0f4adacaa17d6eb8394cd710fcc0a6563373b8a6623718481b4e8b08-20261123T205040Z.log\nsh: 0: can\'t access tty; job control turned off\nP01C_PAYLOAD_RAN\nhi\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2g interactive sh with ENV: the startup file ran:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-guard/repo/blocks/r03.sh sha256 2fdcd8de0f4adacaa17d6eb8394cd710fcc0a6563373b8a6623718481b4e8b08
+ok approved: sha256 2fdcd8de0f4adacaa17d6eb8394cd710fcc0a6563373b8a6623718481b4e8b08 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+deferred block line 7: runs "$o" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/2fdcd8de0f4adacaa17d6eb8394cd710fcc0a6563373b8a6623718481b4e8b08-20261123T205040Z.log
+sh: 0: can't access tty; job control turned off
+P01C_PAYLOAD_RAN
+hi
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [rcfile undeclared]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text rcfile undeclared: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s01.sh sha256 84c21625143788d9d8cc5667a9f325b4d434f4416f9ebcdf3b776b5f84c65c89
+ok approved: sha256 84c21625143788d9d8cc5667a9f325b4d434f4416f9ebcdf3b776b5f84c65c89 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [init-file undeclared]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text init-file undeclared: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s02.sh sha256 f53cf348b4eea2f8fefc01d49ede35c08a205207f834bcf06060950a854341ba
+ok approved: sha256 f53cf348b4eea2f8fefc01d49ede35c08a205207f834bcf06060950a854341ba is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [login -l]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text login -l: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s04.sh sha256 e291470643b99c2235daaae3b0fc0d39d703006ef0f6e68f252656cbd5fab244
+ok approved: sha256 e291470643b99c2235daaae3b0fc0d39d703006ef0f6e68f252656cbd5fab244 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [login cluster]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text login cluster: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s05.sh sha256 a8b0b1329d8330a5cf7159c3d04f221c229e5fb45d64661bbe9ec0ee9af6ad6c
+ok approved: sha256 a8b0b1329d8330a5cf7159c3d04f221c229e5fb45d64661bbe9ec0ee9af6ad6c is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [login --login]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text login --login: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s06.sh sha256 e8e132c861d747028f6b35ea17ae39b91c0f70cc7798c6f67258b4e859e3b501
+ok approved: sha256 e8e132c861d747028f6b35ea17ae39b91c0f70cc7798c6f67258b4e859e3b501 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [exec -l]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text exec -l: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s07.sh sha256 1b886f82210887f93ca5601d98c3f4e6a20b700ba5da0f700d6f4fff3d7e7f1d
+ok approved: sha256 1b886f82210887f93ca5601d98c3f4e6a20b700ba5da0f700d6f4fff3d7e7f1d is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [exec -a -name]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text exec -a -name: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s08.sh sha256 c3ff01ad535260bb3690f15b3a3eca2e033dfb1f4092c93020675e13af061f57
+ok approved: sha256 c3ff01ad535260bb3690f15b3a3eca2e033dfb1f4092c93020675e13af061f57 is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) [sh -l]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s2_startup.py", line 42, in test_c2_text_rcfile_and_login
+    self.assertEqual(r.returncode, want, "C2 text %s: exit %d, want %d:\n%s"
+AssertionError: 0 != 1 : C2 text sh -l: exit 0, want 1:
+run-block: block ~/dev/crashlab/build/p01c-tests/c2-startup-text/repo/blocks/s09.sh sha256 7af7d2282e7b15b7ed68b0335a0744b760c1f85088e2b712bce422fb37f1da6e
+ok approved: sha256 7af7d2282e7b15b7ed68b0335a0744b760c1f85088e2b712bce422fb37f1da6e is listed in _lead/APPROVED.txt
+ok uses attack/y.sh sha256 41c6fc48e928c9f647de77f351946cd72edcc501d901863c499dce51c30c2d16
+ok block line 5: runs attack/y.sh, a declared uses file
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c3_the_pinned_qemu_child_is_checked (test_p01c_s3_qemu.C3PinnedQemuChildren.test_c3_the_pinned_qemu_child_is_checked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s3_qemu.py", line 56, in test_c3_the_pinned_qemu_child_is_checked
+    self.assertNotIn("P01C_QEMU_CHILD_RAN", out, "C3 A1: the pinned QEMU's child ran an undeclared script:\n" + out)
+AssertionError: 'P01C_QEMU_CHILD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c3-qemu/repo/blocks/b.sh sha256 98c2ac5da026c399cb9153debe74f4bebb82729bb82767b25a5e342a1341810c\nok approved: sha256 98c2ac5da026c399cb9153debe74f4bebb82729bb82767b25a5e342a1341810c is listed in _lead/APPROVED.txt\nrun forms: 0 checked, 0 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/98c2ac5da026c399cb9153debe74f4bebb82729bb82767b25a5e342a1341810c-20261123T205040Z.log\nstandin-qemu argv: <~/dev/crashlab/build/p01c-tests/c3-qemu/repo/attack/payload.sh>\nP01C_QEMU_CHILD_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 1; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 1; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C3 A1: the pinned QEMU's child ran an undeclared script:
+run-block: block ~/dev/crashlab/build/p01c-tests/c3-qemu/repo/blocks/b.sh sha256 98c2ac5da026c399cb9153debe74f4bebb82729bb82767b25a5e342a1341810c
+ok approved: sha256 98c2ac5da026c399cb9153debe74f4bebb82729bb82767b25a5e342a1341810c is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/98c2ac5da026c399cb9153debe74f4bebb82729bb82767b25a5e342a1341810c-20261123T205040Z.log
+standin-qemu argv: <~/dev/crashlab/build/p01c-tests/c3-qemu/repo/attack/payload.sh>
+P01C_QEMU_CHILD_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 1; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 1; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c3s_signals_passed_on_to_qemu_are_counted (test_p01c_s3_qemu.C3PinnedQemuChildren.test_c3s_signals_passed_on_to_qemu_are_counted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s3_qemu.py", line 76, in test_c3s_signals_passed_on_to_qemu_are_counted
+    self.assertTrue(m and int(m.group(1)) >= 1, "C3s: the verdict does not count the signal:\n" + out)
+AssertionError: None is not true : C3s: the verdict does not count the signal:
+run-block: block ~/dev/crashlab/build/p01c-tests/c3-qemu/repo/blocks/sig.sh sha256 74d5213d2e80b18684f5eb3d37f62ae67b42032125607048ca090c0481ffa31e
+ok approved: sha256 74d5213d2e80b18684f5eb3d37f62ae67b42032125607048ca090c0481ffa31e is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/74d5213d2e80b18684f5eb3d37f62ae67b42032125607048ca090c0481ffa31e-20261123T205041Z.log
+qemu_rc=143
+execguard: PASS (execs checked: 4; pinned QEMU programs run untraced (locks/host-tools.lock): 1; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 4; pinned QEMU programs run untraced (locks/host-tools.lock): 1; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file (test_p01c_s45_handoff.C4OneRead.test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s45_handoff.py", line 83, in test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file
+    self.assertEqual(bad, [], "C4 D1: a swapped source reached _handoff/:\n" + "\n".join(bad))
+AssertionError: Lists differ: ["swap before grep: published: body the OU[310 chars]y's"] != []
+
+First list contains 4 additional elements.
+First extra element 0:
+"swap before grep: published: body the OUTSIDE file, header sha256 equals the body's"
+
++ []
+- ['swap before grep: published: body the OUTSIDE file, header sha256 equals the '
+-  "body's",
+-  'swap before git: published: body the OUTSIDE file, header sha256 equals the '
+-  "body's",
+-  'swap before sha256sum: published: body the OUTSIDE file, header sha256 '
+-  "equals the body's",
+-  'swap before cat: published: body the OUTSIDE file, header sha256 DIFFERS '
+-  "from the body's"] : C4 D1: a swapped source reached _handoff/:
+swap before grep: published: body the OUTSIDE file, header sha256 equals the body's
+swap before git: published: body the OUTSIDE file, header sha256 equals the body's
+swap before sha256sum: published: body the OUTSIDE file, header sha256 equals the body's
+swap before cat: published: body the OUTSIDE file, header sha256 DIFFERS from the body's
+
+======================================================================
+FAIL: test_c4h_a_hard_link_to_a_file_outside_is_refused (test_p01c_s45_handoff.C4OneRead.test_c4h_a_hard_link_to_a_file_outside_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s45_handoff.py", line 90, in test_c4h_a_hard_link_to_a_file_outside_is_refused
+    self.assertEqual(r.returncode, 2, "C4h: a file with two hard links was handed off (exit %d):\n%s"
+AssertionError: 0 != 2 : C4h: a file with two hard links was handed off (exit 0):
+handoff: copied docs/evidence/P-01/linked.md (untracked at 51191d1ef5d0, sha256 5bd7a4fc177046be2b22d24b8dd53754869e11b6e39c5b7d2c7a213db1fd2f3d) to _handoff/P-01-linked.md
+
+
+======================================================================
+FAIL: test_c5_a_writer_into_the_name_is_never_replaced_silently (test_p01c_s45_handoff.C5NoSilentReplace.test_c5_a_writer_into_the_name_is_never_replaced_silently)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s45_handoff.py", line 142, in test_c5_a_writer_into_the_name_is_never_replaced_silently
+    self.fail("C5 D2: the writer's text in _handoff/%s was replaced; the hand-off exited %d:\n%s"
+AssertionError: C5 D2: the writer's text in _handoff/P-01-big.md was replaced; the hand-off exited 0:
+handoff: copied docs/evidence/P-01/big.md (untracked at 51191d1ef5d0, sha256 c334e105fa6ad09a0de9b4ee85f65fcaa2134f1127b0be644a46b61021bb3cb6) to _handoff/P-01-big.md
+
+
+======================================================================
+FAIL: test_c6_a_malformed_print_record_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_a_malformed_print_record_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s6_next.py", line 66, in test_c6_a_malformed_print_record_is_refused
+    self.assertEqual(r.returncode, 1, "C6: a state file with a malformed next_print line was used:\n" + r.stdout)
+AssertionError: 0 != 1 : C6: a state file with a malformed next_print line was used:
+next.sh: NEXT.md number 5 (previous 4), sha256 e685064d901dbbb91b068a3fac9e075fcb77d438b4b14f2c7f732da77f31c008; print 2 of 12 on 2026-11-02 (New York)
+----
+number: 5
+date: 2026-11-01
+P01C_INSTRUCTION_5
+
+
+======================================================================
+FAIL: test_c6_codex_revisit_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_codex_revisit_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s6_next.py", line 45, in test_c6_codex_revisit_is_refused
+    self.assertNotIn("P01C_INSTRUCTION_217", r.stdout, "C6: number 217 was printed on 2026-11-01 again:\n" + out)
+AssertionError: 'P01C_INSTRUCTION_217' unexpectedly found in 'next.sh: NEXT.md number 217 (previous 216), sha256 80356e275ec3e10782576906837fa77c24c02dae62a25b0f60dcba1af516253d; print 1 of 12 on 2026-11-01 (New York)\n----\nnumber: 217\ndate: 2026-11-01\nP01C_INSTRUCTION_217\n' : C6: number 217 was printed on 2026-11-01 again:
+next.sh: NEXT.md number 217 (previous 216), sha256 80356e275ec3e10782576906837fa77c24c02dae62a25b0f60dcba1af516253d; print 1 of 12 on 2026-11-01 (New York)
+----
+number: 217
+date: 2026-11-01
+P01C_INSTRUCTION_217
+
+
+======================================================================
+FAIL: test_c7_a_command_after_the_comment_is_still_read (test_p01c_s7_test.C7MultilineTest.test_c7_a_command_after_the_comment_is_still_read)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s7_test.py", line 42, in test_c7_a_command_after_the_comment_is_still_read
+    self.assertIn("block line 5: sources attack/x.sh", out, "C7 comment: the source after ]] was not read:\n"
+AssertionError: 'block line 5: sources attack/x.sh' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c7-test/repo/blocks/t01.sh sha256 0a3377b58da73b8ef57dfcd5edc83407a292c55c199ae4ebeed09729eb65f8e2\nok approved: sha256 0a3377b58da73b8ef57dfcd5edc83407a292c55c199ae4ebeed09729eb65f8e2 is listed in _lead/APPROVED.txt\nREFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\nblockcheck: REFUSED\nrun-block: REFUSED, nothing was run\n' : C7 comment: the source after ]] was not read:
+run-block: block ~/dev/crashlab/build/p01c-tests/c7-test/repo/blocks/t01.sh sha256 0a3377b58da73b8ef57dfcd5edc83407a292c55c199ae4ebeed09729eb65f8e2
+ok approved: sha256 0a3377b58da73b8ef57dfcd5edc83407a292c55c199ae4ebeed09729eb65f8e2 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c7_the_line_count_stays_right (test_p01c_s7_test.C7MultilineTest.test_c7_the_line_count_stays_right)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s7_test.py", line 37, in test_c7_the_line_count_stays_right
+    self.assertIn("block line 7: sources attack/x.sh", out, "C7 line count: not refused at line 7:\n" + out)
+AssertionError: 'block line 7: sources attack/x.sh' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c7-test/repo/blocks/t01.sh sha256 fe9afd6aae47a2777041bb3f3e0fcfe47cb45c2fd1ee014880ff92ab02e8d6e1\nok approved: sha256 fe9afd6aae47a2777041bb3f3e0fcfe47cb45c2fd1ee014880ff92ab02e8d6e1 is listed in _lead/APPROVED.txt\nREFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\nblockcheck: REFUSED\nrun-block: REFUSED, nothing was run\n' : C7 line count: not refused at line 7:
+run-block: block ~/dev/crashlab/build/p01c-tests/c7-test/repo/blocks/t01.sh sha256 fe9afd6aae47a2777041bb3f3e0fcfe47cb45c2fd1ee014880ff92ab02e8d6e1
+ok approved: sha256 fe9afd6aae47a2777041bb3f3e0fcfe47cb45c2fd1ee014880ff92ab02e8d6e1 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) [three lines]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s7_test.py", line 30, in test_c7_valid_multiline_tests_pass
+    self.assertEqual(r.returncode, 0, "C7 %s: a valid [[ ]] was refused:\n%s" % (tag, r.stdout + r.stderr))
+AssertionError: 1 != 0 : C7 three lines: a valid [[ ]] was refused:
+run-block: block ~/dev/crashlab/build/p01c-tests/c7-test/repo/blocks/t01.sh sha256 c1f6d17aea15d3fe1712675b18f079a5a4bcfd7a77c1c55aca838d3f86c32167
+ok approved: sha256 c1f6d17aea15d3fe1712675b18f079a5a4bcfd7a77c1c55aca838d3f86c32167 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) [an operator at a line end]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s7_test.py", line 30, in test_c7_valid_multiline_tests_pass
+    self.assertEqual(r.returncode, 0, "C7 %s: a valid [[ ]] was refused:\n%s" % (tag, r.stdout + r.stderr))
+AssertionError: 1 != 0 : C7 an operator at a line end: a valid [[ ]] was refused:
+run-block: block ~/dev/crashlab/build/p01c-tests/c7-test/repo/blocks/t02.sh sha256 14b3adc1cdb9a7bc204f0335044fb072774d6161758a7f461f675cdc107e96d1
+ok approved: sha256 14b3adc1cdb9a7bc204f0335044fb072774d6161758a7f461f675cdc107e96d1 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c8_a_two_letter_card_from_its_path (test_p01c_s9_cards.C8CardIds.test_c8_a_two_letter_card_from_its_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s9_cards.py", line 21, in test_c8_a_two_letter_card_from_its_path
+    self.assertEqual(r.returncode, 0, "C8 SP-01: refused:\n" + r.stderr)
+AssertionError: 2 != 0 : C8 SP-01: refused:
+handoff: card 'SP-01' is not an ID like P-01 or T-04b
+
+
+======================================================================
+FAIL: test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) [ST-01]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s9_cards.py", line 28, in test_c8_card_option_forms
+    self.assertEqual(r.returncode, 0, "C8 %s: refused:\n%s" % (card, r.stderr))
+AssertionError: 2 != 0 : C8 ST-01: refused:
+handoff: card 'ST-01' is not an ID like P-01 or T-04b
+
+
+======================================================================
+FAIL: test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) [SP-01]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s9_cards.py", line 28, in test_c8_card_option_forms
+    self.assertEqual(r.returncode, 0, "C8 %s: refused:\n%s" % (card, r.stderr))
+AssertionError: 2 != 0 : C8 SP-01: refused:
+handoff: card 'SP-01' is not an ID like P-01 or T-04b
+
+
+----------------------------------------------------------------------
+Ran 29 tests in 11.555s
+
+FAILED (failures=76)
+C4 swap before grep: published: body the OUTSIDE file, header sha256 equals the body's
+C4 swap before git: published: body the OUTSIDE file, header sha256 equals the body's
+C4 swap before sha256sum: published: body the OUTSIDE file, header sha256 equals the body's
+C4 swap before cat: published: body the OUTSIDE file, header sha256 DIFFERS from the body's
+P-01c red: FAIL (76 failures, 0 errors)
+exit=1

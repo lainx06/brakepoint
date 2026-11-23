@@ -1,0 +1,14 @@
+# P-01c scope 7 green: the scope 7 tests on the changed checkout (tools/loop/blockcheck.py sha256 5eb861173efc265ae0a8311d9c05caae22c6d3a3f4e126219c857415aedaf792)
+# test files: c4598bc7441ceee18bd057c2c49d3a9421372bf9db7459996854382fc2b1e8e7 docs/evidence/P-01c/tools/test_p01c_s7_test.py;514be2b8053c08116f75d895cf9859a56c1c33746d3bfc3d39c7437110e2a4b8 docs/evidence/P-01c/tools/p01ckit.py;
+# rm -rf build/p01c-tests; timeout 600 python3 -I -B tests/host/run.py docs/evidence/P-01c/tools "P-01c s7"
+test_c7_a_command_after_the_comment_is_still_read (test_p01c_s7_test.C7MultilineTest.test_c7_a_command_after_the_comment_is_still_read) ... ok
+test_c7_an_unclosed_test_is_refused (test_p01c_s7_test.C7MultilineTest.test_c7_an_unclosed_test_is_refused) ... ok
+test_c7_the_line_count_stays_right (test_p01c_s7_test.C7MultilineTest.test_c7_the_line_count_stays_right) ... ok
+test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.473s
+
+OK
+P-01c s7: PASS (4 tests, 0 skipped)
+exit=0
