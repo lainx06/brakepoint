@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tools/loop/execguard.py (P-01b items 1 and 2; plan sections 1b and 2; R237 Q1): runs a command under a ptrace exec
-guard. run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
+"""tools/loop/execguard.py (P-01b items 1 and 2; plan sections 1b and 2; R237 Q1; P-01c scope 1): runs a command under a
+ptrace exec guard. run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
 
 Usage: python3 -I tools/loop/execguard.py --block <block file> [--verdict FILE] -- <command> [args...]
 
@@ -15,7 +15,11 @@ new program is loaded but has not run one instruction. The guard reads its argv 
       comma item, so a variable can't add an item); -icount with no value, or written -icount=..., is refused;
   B01 (plan 1b): the program is a shell (bash, sh, dash, ksh, mksh, zsh) or Python with a script operand, or a shell
       with BASH_ENV set, and that file's SHA-256 is neither the block's nor a declared `# uses:` file's, unless the
-      file and its folder are neither owned nor writable by the user (a system script).
+      file and its folder are neither owned nor writable by the user (a system script);
+  inline code (P-01c scope 1, R243): a shell started with -c has its command string read by blockcheck's reader,
+      with the same rules as the approved text but run-time decisions (a file passes by its SHA-256, as above);
+      anything that reader refuses, or text it can't read, is refused. Python started with -c is refused unless its
+      code occurs byte for byte in the block or a declared uses file; Python -m is refused.
 A program whose exe is named qemu-system-* and passes is detached before it runs, so QEMU itself runs untraced, only
 when its SHA-256 (of the image being run, /proc/<pid>/exe) equals the qemu-system-x86_64 line of locks/host-tools.lock
 in this repository (read, never changed; R239). Any other program of that name stays traced, with its execs checked.
@@ -29,8 +33,8 @@ child gets SIGPIPE and SIGXFSZ back at their defaults (Python ignores SIGPIPE), 
 Output: `execguard: ...` lines on stderr. The verdict, the last line and also the whole --verdict file, is
 `execguard: PASS (...)` or `execguard: REFUSED ...`. Exit: on PASS the command's own status (128+N if killed by
 signal N); 125 on a refusal, a guard error or tracing that could not start; 2 usage.
-Limits (plan 1b, 2): code a program reads itself (`sh -c`, a pipe, `python -m`, `source` in any script) is not
-followed, only the programs it starts; binaries are not checked as code; a program started outside the traced tree is
+Limits (plan 1b, 2; P-01c plan 1b): code a program reads itself (a shell or Python reading a pipe or its input,
+`source` in a script, what Python code does) is not followed, only the programs it starts; binaries are not checked as code; a program started outside the traced tree is
 not seen; job-control stops of traced host programs are not kept; setuid programs run without their privileges
 (ptrace); a ptrace-based tool can't run inside a block; a file can change between its hash and the interpreter's read
 (the loop guards against mistakes, R228).
@@ -57,7 +61,7 @@ O_TRACEFORK, O_TRACEVFORK, O_TRACECLONE, O_TRACEEXEC, O_EXITKILL = 0x2, 0x4, 0x8
 EV_FORK, EV_VFORK, EV_CLONE, EV_EXEC = 1, 2, 3, 4
 WALL = 0x40000000
 REFUSED_RC = 125
-SHELLS = frozenset(("bash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
+SHELLS = frozenset(("bash", "rbash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
 PYTHON = re.compile(r"^python[0-9.]*$")
 REF_VAR = re.compile(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?")
 
@@ -116,16 +120,29 @@ def alive(pid):
 
 
 class Policy:
-    """What the block declares: its own hash, its uses hashes, its icount references and variable."""
+    """What the block declares: its own hash, its uses hashes, its icount references and variable; and the approved
+    texts (the block and each declared uses file whose bytes have the declared hash), for inline Python."""
 
     def __init__(self, block):
-        with open(block, encoding="utf-8", errors="replace") as f:
-            head = bc.read_header(f.read().split("\n"))
-        self.hashes = {sha256(block)}
+        with open(block, "rb") as f:
+            raw = f.read()
+        head = bc.read_header(raw.decode("utf-8", "replace").split("\n"))
+        self.hashes = {hashlib.sha256(raw).hexdigest()}
+        self.texts = [raw]
+        root = os.path.dirname(os.path.dirname(HERE))
         for u in head["uses"]:
             m = re.fullmatch(r"(\S+)\s+([0-9a-f]{64})", u)
             if m:
                 self.hashes.add(m.group(2))
+                p = m.group(1)
+                full = os.path.join(os.path.expanduser("~"), p[2:]) if p.startswith("~/") else os.path.join(root, p)
+                try:
+                    with open(full, "rb") as f:
+                        data = f.read()
+                except OSError:
+                    continue
+                if hashlib.sha256(data).hexdigest() == m.group(2):
+                    self.texts.append(data)
         self.refs = head["icount-ref"]
         self.var = head["icount-var"][0] if len(head["icount-var"]) == 1 else None
 
@@ -155,7 +172,11 @@ def item_matches(ref_value, value):
     return re.fullmatch(".*".join(re.escape(p) for p in pieces), value) is not None
 
 
-def shell_script(argv):
+def shell_argv(argv):
+    """What a shell's argv asks for: its script operand, its -c command string, and the flags its startup files
+    depend on (bash(1) INVOCATION, dash(1) Invocation)."""
+    r = {"operand": None, "command": None, "c": False, "i": False, "s": False, "l": argv[0].startswith("-"),
+         "posix": False, "norc": False, "noprofile": False, "rcfile": None}
     i = 1
     while i < len(argv):
         a = argv[i]
@@ -163,23 +184,42 @@ def shell_script(argv):
             i += 1
             break
         if a.startswith("--"):
-            i += 2 if a in ("--rcfile", "--init-file") else 1
+            if a in ("--rcfile", "--init-file"):
+                r["rcfile"] = argv[i + 1] if i + 1 < len(argv) else ""
+                i += 2
+                continue
+            r.update({"--login": {"l": True}, "--posix": {"posix": True}, "--norc": {"norc": True},
+                      "--noprofile": {"noprofile": True}}.get(a, {}))
+            i += 1
             continue
         if len(a) > 1 and a[0] in "-+":
-            if a[0] == "-" and ("c" in a[1:] or "s" in a[1:]):
-                return None                           # inline code or stdin: not followed here (plan 1b)
-            i += 2 if a[-1] in "oO" else 1
+            if a[0] == "-":
+                for ch in a[1:]:
+                    if ch in "cils":
+                        r[ch] = True
+            if a[-1] in "oO":
+                if a[0] == "-" and a[-1] == "o" and i + 1 < len(argv) and argv[i + 1] == "posix":
+                    r["posix"] = True
+                i += 2
+            else:
+                i += 1
             continue
         break
-    return argv[i] if i < len(argv) else None
+    rest = argv[i:]
+    if r["c"]:
+        r["command"] = rest[0] if rest else None
+    elif not r["s"] and rest:
+        r["operand"] = rest[0]
+    return r
 
 
-def python_script(argv):
+def python_argv(argv):
+    """("script", path), ("code", text), ("module", name) or (None, None) for Python reading its input."""
     i = 1
     while i < len(argv):
         a = argv[i]
         if a == "-":
-            return None
+            return None, None
         if a == "--":
             i += 1
             break
@@ -190,14 +230,42 @@ def python_script(argv):
             skip = 1
             for j, ch in enumerate(a[1:], 1):
                 if ch in "cm":
-                    return None                       # inline code or a module: not followed here (plan 1b)
+                    val = a[j + 1:] if j < len(a) - 1 else (argv[i + 1] if i + 1 < len(argv) else "")
+                    return ("code" if ch == "c" else "module"), val
                 if ch in "WX":
                     skip = 2 if j == len(a) - 1 else 1
                     break
             i += skip
             continue
         break
-    return argv[i] if i < len(argv) else None
+    return ("script", argv[i]) if i < len(argv) else (None, None)
+
+
+class RunTimeRuns(bc.Runs):
+    """blockcheck's reader over the code a shell got with -c, deciding by what is on disk at run time: a file passes
+    when its SHA-256 is the block's or a declared uses file's (or, for a program run by path, a system file)."""
+
+    def __init__(self, policy, cwd, env):
+        super().__init__("the -c code", set(), env=env)
+        self.policy, self.cwd, self.home = policy, cwd, env.get("HOME", "")
+
+    def full(self, v):
+        if self.home and (v == "~" or v.startswith("~/")):
+            v = self.home + v[1:]
+        return os.path.realpath(v if os.path.isabs(v) else os.path.join(self.cwd, v))
+
+    def declared_file(self, v):
+        try:
+            return sha256(self.full(v)) in self.policy.hashes
+        except OSError:
+            return False
+
+    def system_prog(self, v):
+        p = self.full(v)
+        try:
+            return os.path.isfile(p) and system_file(p)
+        except OSError:
+            return False
 
 
 def system_file(path):
@@ -281,18 +349,43 @@ class Guard:
             elif a.startswith(("-icount=", "--icount=")):
                 return "argument %d: -icount written as %s" % (i, a)
         base = os.path.basename(exe)
-        script = shell_script(argv) if base in SHELLS else python_script(argv) if PYTHON.match(base) else None
-        if script is not None:
-            why = self.file_ok("script", script, cwd)
+        if base in SHELLS:
+            return self.check_shell(pid, argv, cwd)
+        if PYTHON.match(base):
+            return self.check_python(argv, cwd)
+        return None
+
+    def environ(self, pid):
+        return {k.decode("utf-8", "surrogateescape"): v.decode("utf-8", "surrogateescape") for k, v in
+                (e.split(b"=", 1) for e in proc_text(pid, "environ").split(b"\0") if b"=" in e)}
+
+    def check_shell(self, pid, argv, cwd):
+        a = shell_argv(argv)
+        env = self.environ(pid)
+        if a["operand"] is not None:
+            why = self.file_ok("script", a["operand"], cwd)
             if why:
                 return why
-        if base in SHELLS:
-            env = dict(e.split(b"=", 1) for e in proc_text(pid, "environ").split(b"\0") if b"=" in e)
-            be = env.get(b"BASH_ENV", b"").decode("utf-8", "surrogateescape")
-            if be:
-                why = self.file_ok("BASH_ENV file", be, cwd)
-                if why:
-                    return why
+        if a["command"] is not None:
+            r = RunTimeRuns(self.policy, cwd, env)
+            r.scan(a["command"] + "\n")
+            bad = [x for s, _, x in r.out if s == "REFUSED"]
+            if bad:
+                return "the shell's -c code %r: %s" % (a["command"][:300], bad[0])
+        if env.get("BASH_ENV"):
+            why = self.file_ok("BASH_ENV file", env["BASH_ENV"], cwd)
+            if why:
+                return why
+        return None
+
+    def check_python(self, argv, cwd):
+        kind, val = python_argv(argv)
+        if kind == "script":
+            return self.file_ok("script", val, cwd)
+        if kind == "module":
+            return "python -m %s runs a module found on its path, not a declared file" % val
+        if kind == "code" and not any(val.encode("utf-8", "surrogateescape") in t for t in self.policy.texts):
+            return "inline Python (-c) whose code is not in the block or a declared uses file: %r" % val[:300]
         return None
 
     # -- process handling ----------------------------------------------------------------------------------------

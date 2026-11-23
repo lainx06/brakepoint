@@ -118,8 +118,13 @@ class T7Forms(unittest.TestCase):
         self.accepted("T7 R7 declared home", "~/bin/x.sh", uses=("~/bin/x.sh",), deferred=0)
 
     def test_t7_r8_command_word_not_literal(self):
-        self.accepted("T7 R8 variable", '"$v" a b', deferred=1)
-        self.accepted("T7 R8 array", 'c=(bash attack/x.sh); "${c[@]}"', deferred=1)
+        # P-01c scope 1 (R258 Q1): a command word never assigned in the file, or one that resolves to a name and not a
+        # path, could be a builtin the run-time check can't see (B1): both rows moved from accepted to refused, and two
+        # accepted rows replace them.
+        self.refused("T7 R8 variable", '"$v" a b')
+        self.refused("T7 R8 array", 'c=(bash attack/x.sh); "${c[@]}"')
+        self.accepted("T7 R8 variable, a path", 'v=/usr/bin/true; "$v" a b', deferred=0)
+        self.accepted("T7 R8 variable, a path with an unknown start", 'v="$PWD/attack/x.sh"; "$v"', deferred=1)
         self.accepted("T7 R8 self", 'bash "$0" again', deferred=0)
 
     def test_t7_r9_run_time_code(self):
@@ -239,9 +244,12 @@ class T8RunTime(unittest.TestCase):
                                  "P01B_CHANGED_COPY_RAN", uses=("attack/x.sh",))
 
     def test_t8_python_and_direct_runs_by_variable(self):
-        self.refused_at_run_time("T8 python", 'py=python3\n"$py" attack/x.py', "P01B_XPY_RAN")
-        self.refused_at_run_time("T8 direct", 's=./attack/x.sh\n"$s"', "P01B_X_RAN")
-        self.runs("T8 python declared", 'py=python3\n"$py" attack/x.py', "P01B_XPY_RAN", uses=("attack/x.py",))
+        # P-01c scope 1 (R258 Q1): a command word must resolve to a path, and a resolved literal operand is checked in
+        # the text; the bodies changed so the text check still defers and these run-time checks are reached. The
+        # assertions are unchanged.
+        self.refused_at_run_time("T8 python", 'py=/usr/bin/python3\np=attack/x.py\n"$py" "$p"', "P01B_XPY_RAN")
+        self.refused_at_run_time("T8 direct", 's="$PWD/attack/x.sh"\n"$s"', "P01B_X_RAN")
+        self.runs("T8 python declared", 'py=/usr/bin/python3\n"$py" attack/x.py', "P01B_XPY_RAN", uses=("attack/x.py",))
 
     def test_t8_bash_env_at_run_time(self):
         self.refused_at_run_time("T8 BASH_ENV", 'n=BASH\ne="${n}_ENV=attack/x.sh"\nenv "$e" bash attack/y.sh',

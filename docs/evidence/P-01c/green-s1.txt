@@ -1,0 +1,44 @@
+# P-01c s1 green: the P-01c tests in the tree, on the changed checkout (HEAD 58cbb46 plus this item)
+# changed loop files:
+#   af2a1d401e4378b7d806968d5043e6088655fd1876643de27d6855c058288c45  tools/loop/blockcheck.py
+#   c67b2b8cf179a61737df14259907fde477ee09aded0c381aa59d596c52928805  tools/loop/execguard.py
+# this item's test files (sha256 equal to the red run's, build/p01c-red/tests-sha256.txt):
+#   a7c2fc6757d6b3e1bfb4d7d9460268d1ad9f6cfcdaec78b29f94a88b272b2828  docs/evidence/P-01c/tools/test_p01c_s1_text.py
+#   ef8278f61be8fd03bbd3ca172c25171d2808ef09da54919e513b0cba775bab52  docs/evidence/P-01c/tools/test_p01c_s1_guard.py
+#   docs/evidence/P-01c/tools/test_p01c_s1_text.py: EQUAL to the red run's
+#   docs/evidence/P-01c/tools/test_p01c_s1_guard.py: DIFFERS from the red run's
+# rm -rf build/p01c-tests; timeout 900 python3 -I -B tests/host/run.py docs/evidence/P-01c/tools "P-01c s1"
+test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) ... ok
+test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) ... ok
+test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) ... ok
+test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) ... ok
+test_c10_the_block_keeps_its_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_block_keeps_its_results) ... ok
+test_c10_the_s01_forms_keep_their_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_s01_forms_keep_their_results) ... ok
+test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) ... ok
+test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) ... ok
+test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) ... ok
+test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) ... ok
+test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file (test_p01c_s45_handoff.C4OneRead.test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file) ... ok
+test_c4h_a_hard_link_to_a_file_outside_is_refused (test_p01c_s45_handoff.C4OneRead.test_c4h_a_hard_link_to_a_file_outside_is_refused) ... ok
+test_c5_a_writer_into_the_name_is_never_replaced_silently (test_p01c_s45_handoff.C5NoSilentReplace.test_c5_a_writer_into_the_name_is_never_replaced_silently) ... ok
+test_c6_a_malformed_print_record_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_a_malformed_print_record_is_refused) ... ok
+test_c6_codex_revisit_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_codex_revisit_is_refused) ... ok
+test_c6_the_same_second_and_later_are_accepted (test_p01c_s6_next.C6ClockBack.test_c6_the_same_second_and_later_are_accepted) ... ok
+test_c7_a_command_after_the_comment_is_still_read (test_p01c_s7_test.C7MultilineTest.test_c7_a_command_after_the_comment_is_still_read) ... ok
+test_c7_an_unclosed_test_is_refused (test_p01c_s7_test.C7MultilineTest.test_c7_an_unclosed_test_is_refused) ... ok
+test_c7_the_line_count_stays_right (test_p01c_s7_test.C7MultilineTest.test_c7_the_line_count_stays_right) ... ok
+test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) ... ok
+test_c8_a_two_letter_card_from_its_path (test_p01c_s9_cards.C8CardIds.test_c8_a_two_letter_card_from_its_path) ... ok
+test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 11.862s
+
+OK
+C4 swap before grep: published: body the ORIGINAL, header sha256 equals the body's
+C4 swap before git: published: body the ORIGINAL, header sha256 equals the body's
+C4 swap before sha256sum: published: body the ORIGINAL, header sha256 equals the body's
+C4 swap before cat: published: body the ORIGINAL, header sha256 equals the body's
+C5: trial 0: refused (exit 2), the writer's text kept, sha256 ba78f7b7f8c5b5921d5b5c0faf5c81241c74202be0dd24544daff8c4cb7345d6
+P-01c s1: PASS (22 tests, 0 skipped)
+exit=0

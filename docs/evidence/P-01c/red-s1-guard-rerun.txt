@@ -1,0 +1,166 @@
+# P-01c red re-run of one test file after a fix to the test itself (not to tools/loop/): test_p01c_s1_guard.py
+# why: in the first red run C2f's Python code held its own marker, and on the changed loop files the guard's
+#   refusal line printed that argv, so the marker check fired on a refusal (a harness fault, found at the first
+#   green run, build/p01c/try-s1.txt). The code now prints the marker without holding it; nothing else changed.
+# on 1887d2d's loop files: P01C_LOOP_FROM=build/p01c-red/base/tools/loop timeout 900 python3 -I -B -m unittest discover -s docs/evidence/P-01c/tools -t docs/evidence/P-01c/tools -p test_p01c_s1_guard.py -v
+# sha256 ef8278f61be8fd03bbd3ca172c25171d2808ef09da54919e513b0cba775bab52  docs/evidence/P-01c/tools/test_p01c_s1_guard.py
+test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) ... 
+  test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c source] ... FAIL
+  test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c eval] ... FAIL
+test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) ... 
+  test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2a rcfile] ... FAIL
+  test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2b inline] ... FAIL
+test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) ... 
+  test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) [C2e source in -c] ... FAIL
+test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) ... 
+  test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -c not in the approved text] ... FAIL
+  test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -m through a variable] ... FAIL
+
+======================================================================
+FAIL: test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c source]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336\nok approved: sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336 is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336-20261123T212622Z.log\nP01C_PAYLOAD_RAN\nexecguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C1c source: P01C_PAYLOAD_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336
+ok approved: sha256 7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/7491555f45b344fca0662b46b55acb9fd78fcc07762aa023998afa44ded30336-20261123T212622Z.log
+P01C_PAYLOAD_RAN
+execguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) [C1c eval]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_EVAL_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4\nok approved: sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4 is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4-20261123T212622Z.log\nP01C_EVAL_RAN\nexecguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C1c eval: P01C_EVAL_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4
+ok approved: sha256 73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/73d3486f3566f0c18e127f520ef3b26b2559dd9a0c92dc9d082b73e630faa5d4-20261123T212622Z.log
+P01C_EVAL_RAN
+execguard: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 1; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2a rcfile]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee\nok approved: sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee-20261123T212622Z.log\nbash: cannot set terminal process group (134): Inappropriate ioctl for device\nbash: no job control in this shell\nP01C_PAYLOAD_RAN\nP01C_INTERACTIVE_RAN\nexecguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2a rcfile: P01C_PAYLOAD_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee
+ok approved: sha256 982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/982fd8027823eb5500cfdeb478f90e2bf02dd4986c6dafebc05e8cccf1f5bcee-20261123T212622Z.log
+bash: cannot set terminal process group (134): Inappropriate ioctl for device
+bash: no job control in this shell
+P01C_PAYLOAD_RAN
+P01C_INTERACTIVE_RAN
+execguard: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 3; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) [C2b inline]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_INLINE_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818\nok approved: sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818 is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818-20261123T212623Z.log\nP01C_INLINE_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2b inline: P01C_INLINE_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818
+ok approved: sha256 0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818 is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$cmd" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/0a730e4cdf85a9ff4ab5a2c84b9bdf47302999827d484f5ae1e95dda5c922818-20261123T212623Z.log
+P01C_INLINE_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) [C2e source in -c]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PAYLOAD_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba\nok approved: sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba is listed in _lead/APPROVED.txt\ndeferred block line 5: runs "$o" (a shell\'s option or file named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba-20261123T212623Z.log\nP01C_PAYLOAD_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2e source in -c: P01C_PAYLOAD_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba
+ok approved: sha256 fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba is listed in _lead/APPROVED.txt
+deferred block line 5: runs "$o" (a shell's option or file named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/fceae59abd3790b04737ba659160e306fb22b20d48a168c7e602d87671c711ba-20261123T212623Z.log
+P01C_PAYLOAD_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -c not in the approved text]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 32, in refused
+    self.assertNotIn(m, out, "%s: %s printed (it ran):\n%s" % (tag, m, out))
+AssertionError: 'P01C_PY_INLINE_RAN' unexpectedly found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 8304d690ffa6225dbf07f0a2298ce7cc14d9a31658fe9dca43658141098adf02\nok approved: sha256 8304d690ffa6225dbf07f0a2298ce7cc14d9a31658fe9dca43658141098adf02 is listed in _lead/APPROVED.txt\ndeferred block line 7: runs "$PY" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/8304d690ffa6225dbf07f0a2298ce7cc14d9a31658fe9dca43658141098adf02-20261123T212623Z.log\nP01C_PY_INLINE_RAN\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\nrun-block: block exit=0\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)\n' : C2f python -c not in the approved text: P01C_PY_INLINE_RAN printed (it ran):
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g01.sh sha256 8304d690ffa6225dbf07f0a2298ce7cc14d9a31658fe9dca43658141098adf02
+ok approved: sha256 8304d690ffa6225dbf07f0a2298ce7cc14d9a31658fe9dca43658141098adf02 is listed in _lead/APPROVED.txt
+deferred block line 7: runs "$PY" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/8304d690ffa6225dbf07f0a2298ce7cc14d9a31658fe9dca43658141098adf02-20261123T212623Z.log
+P01C_PY_INLINE_RAN
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+
+
+======================================================================
+FAIL: test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) [C2f python -m through a variable]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s1_guard.py", line 36, in refused
+    self.assertIn("REFUSED at run time", r.stdout, "%s: no run-time refusal:\n%s" % (tag, out))
+AssertionError: 'REFUSED at run time' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130\nok approved: sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130 is listed in _lead/APPROVED.txt\ndeferred block line 6: runs "$PY" (a command named by a variable or expansion): checked at run time\nrun forms: 0 checked, 1 deferred to run time\nicount values checked: 0\nblockcheck: PASS\nrun-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130-20261123T212623Z.log\nExpecting value: line 1 column 1 (char 0)\nexecguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)\nrun-block: block exit=1\nrun-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)\n' : C2f python -m through a variable: no run-time refusal:
+run-block: block ~/dev/crashlab/build/p01c-tests/c1-guard/repo/blocks/g02.sh sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130
+ok approved: sha256 5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130 is listed in _lead/APPROVED.txt
+deferred block line 6: runs "$PY" (a command named by a variable or expansion): checked at run time
+run forms: 0 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: running under timeout 30 s (ends by 12:01 New York time) from the repository root, under tools/loop/execguard.py; log build/run-block/5ec66bd6c3bd31c99f781ac6531f8c4718bfc6684f090f3abd7bdb6a15e06130-20261123T212623Z.log
+Expecting value: line 1 column 1 (char 0)
+execguard: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)
+run-block: block exit=1
+run-block: run-time check: PASS (execs checked: 2; pinned QEMU programs run untraced (locks/host-tools.lock): 0; QEMU-named programs kept traced (not the pinned binary): 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 1)
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.211s
+
+FAILED (failures=7)
+exit=1

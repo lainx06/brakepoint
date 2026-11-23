@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scope 7): the checks run-block.sh applies before
-it runs a QEMU block file.
+"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scopes 1 and 7): the checks run-block.sh applies
+before it runs a QEMU block file.
 
 Usage: python3 -I tools/loop/blockcheck.py <block copy> <APPROVED.txt> <repo root>
 Prints one "ok ...", "deferred ..." or "REFUSED: ..." line per finding; the last line is "blockcheck: PASS" or
@@ -26,14 +26,31 @@ Checks, over the block and every `uses` file, on every line that is not a commen
      system program, neither it nor its folder the user's, may also be run). Refused: a source named by a variable;
      inline shell code (`sh -c`); a shell or Python reading its program from a pipe or its input; `python -m`;
      `eval`; `env -S`; setting BASH_ENV; `shopt -s expand_aliases`; text this check can't read (it fails closed).
-     A shell, Python or command word named by a variable or expansion is "deferred": run-block.sh's run-time check
+     A shell's or Python's file named by a variable or expansion is "deferred": run-block.sh's run-time check
      (tools/loop/execguard.py) checks the file by its SHA-256 when it starts.
-Limits (plan 1a): shell text can't be fully known from the text. Not followed: code inside a string argument (trap,
-su -c, ssh), a `cd` before a relative path (paths resolve from the repository root), interpreters other than sh,
-bash, dash and Python, programs that read program files themselves (make, gdb -x, awk -f), what Python code does,
-programs found on PATH. The run's own records stay the after-the-fact check.
+  5. (P-01c scope 1, plan 1a and 1b, R242, R258) a command word that is not literal (R8) passes only as "$N", "${N}"
+     or "${N[@]}" of a variable assigned in the same file and set no other way there (read, for, printf -v, mapfile,
+     getopts, unset, +=, an element, a nameref, a source of another file) nor in the environment this check runs in.
+     Every value it can take (an array: its first element) must be a path, a literal / with literal text after the
+     last one: bash never looks a name with a slash up as a function or a builtin (bash(1), COMMAND EXECUTION), so
+     no value reaches source, eval or another builtin that runs code with no exec. Each value is then checked as that
+     command would be, with the array's other elements and the words after it; after an array, the words after it are
+     also checked as a command (an empty array vanishes). Refused too: a command word with an unquoted pattern or
+     brace (it can expand to other words); trap's action named by a variable (a literal one is read as shell text);
+     enable, fc, bind -x and the -C callbacks of compgen, complete, mapfile and readarray (they run code no exec
+     shows); inline Python (-c) whose code is not literal; a shell's or Python's option named by a variable when its
+     input is a pipe or a file (the option could make it read that input as code). A $( ) or backtick inside (( ))
+     or $(( )) is read as commands (they run). rbash is a shell, and a literal absolute path is also named by the last
+     part of its realpath.
+Limits (plan 1a, P-01c plan 1a): shell text can't be fully known from the text. Not followed: code inside a string
+argument (su -c, ssh, let), a variable's value evaluated as arithmetic or as PS4, a `cd` before a relative path (paths
+resolve from the repository root), interpreters other than sh, bash, dash and Python, programs that read program
+files themselves (make, gdb -x, awk -f), what Python code does, programs found on PATH. R8 counts every assignment in
+the file, in any branch; it does not follow the order of the code. The run's own records stay the after-the-fact
+check.
 """
 
+import copy
 import hashlib
 import os
 import posixpath
@@ -103,6 +120,7 @@ class Word:
 
     def __init__(self, line):
         self.raw, self.parts, self.line, self.glob, self.assign = "", [], line, False, None
+        self.assign_kind = self.elements = None        # "set" | "append" | "element"; an array's element words
 
     def add(self, kind, text=""):
         if kind == "lit" and self.parts and self.parts[-1][0] == "lit":
@@ -127,6 +145,14 @@ class Word:
     def is_self(self):
         return len(self.parts) == 1 and self.parts[0][0] == "self"
 
+    def value_parts(self):
+        """The parts after NAME= of an assignment word (unknown text if they can't be told apart)."""
+        lead = self.assign + "="
+        if self.parts and self.parts[0][0] == "lit" and self.parts[0][1].startswith(lead):
+            rest = self.parts[0][1][len(lead):]
+            return ([("lit", rest)] if rest else []) + self.parts[1:]
+        return [("exp", "")]
+
 
 class Cmd:
     def __init__(self, line, piped=False):
@@ -137,6 +163,8 @@ META = frozenset(" \t\n;&|()<>")
 ASSIGN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(\[[^\]]*\])?\+?")
 OPS = (";;&", ";;", ";&", "&&", "||", "|&", ";", "&", "|")
 REDIRS = ("<<<", "<<-", "<<", "<>", "<&", "<", ">>", ">&", ">|", ">", "&>>", "&>")
+VAR_FORM = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(?:\[(@)\])?")
+NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 PREFIX = frozenset(("if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"))
 CLOSE = frozenset(("fi", "done", "esac", "}"))
 
@@ -147,7 +175,7 @@ class ShellText:
 
     def __init__(self, text, line=1):
         self.s, self.i, self.n, self.line = text, 0, len(text), line
-        self.cmds, self.heredocs = [], []
+        self.cmds, self.heredocs, self.loopvars = [], [], set()
 
     def parse(self):
         self.parse_list(None)
@@ -166,6 +194,8 @@ class ShellText:
 
         def finish(piped=False):
             nonlocal cmd
+            if cmd.data and len(cmd.words) > 1 and cmd.words[0].value in ("for", "select"):
+                self.loopvars.add(cmd.words[1].value or "")     # a variable a loop sets (P-01c R8)
             if (cmd.words or cmd.redirs) and not cmd.data:
                 self.cmds.append(cmd)
             cmd = Cmd(self.line, piped)
@@ -340,12 +370,27 @@ class ShellText:
                     raise Unreadable(self.line, "a [[ test")
 
     def skip_arith(self):
-        """Past (( ... )) or the (( ... )) of $(( ... )): self.i is at the first (."""
+        """Past (( ... )) or the (( ... )) of $(( ... )): self.i is at the first (. P-01c (plan 1a): a $( ), a backtick
+        or a "..." inside is read, so the commands they run are seen (bash expands them in the expression)."""
         s, depth = self.s, 0
         while True:
             if self.i >= self.n:
                 raise Unreadable(self.line, "a (( is not closed")
             c = s[self.i]
+            if c == "$" and s.startswith("(", self.i + 1) and not s.startswith("((", self.i + 1):
+                self.i += 2
+                self.parse_list(")")
+                continue
+            if c == "$" and s.startswith("{", self.i + 1):
+                self.read_dollar(Word(self.line))
+                continue
+            if c == "`":
+                self.read_backtick()
+                continue
+            if c == '"':
+                self.i += 1
+                self.read_dquoted(Word(self.line))
+                continue
             self.i += 1
             if c == "(":
                 depth += 1
@@ -419,7 +464,9 @@ class ShellText:
                 self.i += 1
                 continue
             if c == "=" and w.assign is None and ASSIGN.fullmatch(s[start:self.i] or "-"):
-                w.assign = ASSIGN.fullmatch(s[start:self.i]).group(1)
+                prefix = s[start:self.i]
+                w.assign = ASSIGN.fullmatch(prefix).group(1)
+                w.assign_kind = "append" if prefix.endswith("+") else "element" if "[" in prefix else "set"
                 w.add("lit", "=")
                 self.i += 1
                 if s.startswith("(", self.i):
@@ -435,6 +482,7 @@ class ShellText:
     def read_array(self, w):
         s = self.s
         self.i += 1
+        w.elements = []
         while True:
             self.skip_blank(True)
             if self.i >= self.n:
@@ -447,7 +495,7 @@ class ShellText:
                 self.i = self.n if j < 0 else j
                 continue
             start = self.i
-            self.read_word()
+            w.elements.append(self.read_word())
             if self.i == start:
                 raise Unreadable(self.line, "an array element")
         w.add("exp")
@@ -532,7 +580,15 @@ class ShellText:
                     j += 1
             inner = s[i + 2:j - 1]
             self.i = j
-            w.add("home" if inner == "HOME" else "self" if inner in ("0", "BASH_SOURCE", "BASH_SOURCE[0]") else "exp")
+            m = VAR_FORM.fullmatch(inner)
+            if inner == "HOME":
+                w.add("home")
+            elif inner in ("0", "BASH_SOURCE", "BASH_SOURCE[0]"):
+                w.add("self")
+            elif m:
+                w.add("var", (m.group(1), m.group(2), in_dq))     # ${N} or ${N[@]} (P-01c R8 resolves them)
+            else:
+                w.add("exp")
             return
         if nx == "'":
             j = i + 2
@@ -551,7 +607,10 @@ class ShellText:
         m = re.match(r"[A-Za-z_][A-Za-z0-9_]*", s[i + 1:i + 200])
         if m:
             self.i = i + 1 + m.end()
-            w.add("home" if m.group() == "HOME" else "exp")
+            if m.group() == "HOME":
+                w.add("home")
+            else:
+                w.add("var", (m.group(), None, in_dq))
             return
         if nx == "0":
             self.i = i + 2
@@ -577,11 +636,15 @@ class ShellText:
             raise Unreadable(self.line, "a ` is not closed")
         sub = ShellText("".join(buf), self.line)
         self.cmds.extend(sub.parse())
+        self.loopvars |= sub.loopvars
         self.line += s.count("\n", self.i, j)
         self.i = j + 1
 
 
-SHELL_NAMES = frozenset(("bash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
+SHELL_NAMES = frozenset(("bash", "rbash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
+DECLARERS = frozenset(("declare", "typeset", "local", "readonly", "export"))
+SETTERS = {"read": ("REPLY",), "mapfile": ("MAPFILE",), "readarray": ("MAPFILE",), "getopts": (), "unset": ()}
+CALLBACKS = frozenset(("compgen", "complete", "mapfile", "readarray"))
 PYTHON_NAME = re.compile(r"^python[0-9.]*$")
 XARGS_WITH_ARG = frozenset(("-a", "-d", "-E", "-I", "-L", "-n", "-P", "-s", "--arg-file", "--delimiter", "--eof",
                             "--replace", "--max-lines", "--max-args", "--max-procs", "--max-chars",
@@ -614,11 +677,55 @@ def system_program(v):
     return True
 
 
+class FileInfo:
+    """What one file's text does to its variables (P-01c R8): assigned values, other setters, namerefs, sources."""
+
+    def __init__(self):
+        self.values, self.other, self.namerefs, self.sources = {}, {}, set(), []
+
+
+def as_path(template):
+    """(the text if all of it is literal, else None; the last part after the last /) when a value is a path, else
+    None. A path is a literal / with literal text after the last one."""
+    segs = []
+    for kind, text in template:
+        if kind == "lit" and segs and segs[-1][0] == "lit":
+            segs[-1] = ("lit", segs[-1][1] + text)
+        else:
+            segs.append((kind, text))
+    if all(k == "lit" for k, _ in segs):
+        text = "".join(x for _, x in segs)
+        return (text, text.rsplit("/", 1)[-1]) if "/" in text and not text.endswith("/") else None
+    last = segs[-1] if segs else ("unk", "")
+    if last[0] != "lit" or "/" not in last[1] or last[1].endswith("/"):
+        return None
+    return None, last[1].rsplit("/", 1)[-1]
+
+
+def show_template(template):
+    text = "".join(x if k == "lit" else "<unknown>" for k, x in template)
+    return repr(text) if text else "empty"
+
+
 class Runs:
     """B01: the run forms in one shell file's text, judged against the declared uses paths."""
 
-    def __init__(self, name, declared):
+    def __init__(self, name, declared, env=None):
         self.name, self.declared, self.out = name, declared, []
+        self.env = os.environ if env is None else env
+        self.info = None
+
+    def child(self):
+        """A collector with this one's file, declarations and decisions (R8's checks of a resolved value)."""
+        r = copy.copy(self)
+        r.out = []
+        return r
+
+    def declared_file(self, v):
+        return path_key(v) in self.declared
+
+    def system_prog(self, v):
+        return system_program(v)
 
     def add(self, status, line, text):
         self.out.append((status, line, text))
@@ -627,11 +734,15 @@ class Runs:
         self.add("REFUSED", line, text)
 
     def scan(self, text, line=1):
+        st = ShellText(text, line)
         try:
-            cmds = ShellText(text, line).parse()
+            cmds = st.parse()
         except Unreadable as e:
             self.refuse(e.line, "cannot read the shell text here (%s): refused, the check fails closed" % e.what)
             return
+        if self.info is None:
+            self.info = FileInfo()
+        self.collect(st)                                 # every assignment first: R8 does not follow the code's order
         for c in cmds:
             words = c.words
             k = 0
@@ -642,7 +753,207 @@ class Runs:
                 k += 1
             self.words(words[k:], c, False)
 
-    def words(self, words, c, xargs):
+    # -- P-01c R8: what a file does to its variables, and the values a command word can take --------------------
+    def collect(self, st):
+        info = self.info
+        for name in st.loopvars:
+            info.other.setdefault(name, "set by a for or select loop")
+        for c in st.cmds:
+            ws, k = c.words, 0
+            while k < len(ws) and ws[k].assign is not None:
+                self.note_assign(ws[k])
+                k += 1
+            while k < len(ws) and ws[k].value in ("builtin", "command"):
+                k += 1
+            if k >= len(ws):
+                continue
+            v, args = ws[k].value, ws[k + 1:]
+            if v in DECLARERS:
+                nameref = v != "export" and any(a.assign is None and (a.value or "").startswith("-") and "n" in a.value[1:]
+                                                for a in args)
+                for a in args:
+                    if a.assign is not None:
+                        if nameref:
+                            info.namerefs.add(a.assign)
+                        else:
+                            self.note_assign(a)
+                    elif nameref and a.value and NAME_RE.fullmatch(a.value):
+                        info.namerefs.add(a.value)
+            elif v in SETTERS:
+                for n in [a.value for a in args if a.value and NAME_RE.fullmatch(a.value)] + list(SETTERS[v]):
+                    info.other.setdefault(n, "set by %s" % v)
+            elif v == "printf":
+                for x, a in enumerate(args):
+                    if a.value == "-v" and x + 1 < len(args):
+                        info.other.setdefault(args[x + 1].value or "?", "set by printf -v")
+                    elif (a.value or "").startswith("-v") and len(a.value) > 2:
+                        info.other.setdefault(a.value[2:], "set by printf -v")
+            elif v in (".", "source") and args and not args[0].is_self:
+                info.sources.append(args[0].raw)
+
+    def note_assign(self, w):
+        info = self.info
+        if w.assign_kind != "set":
+            info.other.setdefault(w.assign, "set with %s" % ("+=" if w.assign_kind == "append" else "an element"))
+        elif w.elements is not None:
+            info.values.setdefault(w.assign, []).append(("array", w.elements))
+        else:
+            info.values.setdefault(w.assign, []).append(("scalar", w.value_parts()))
+
+    def unresolvable(self, name):
+        info = self.info
+        if name in self.env:
+            return "%s is also set in the environment this check runs in (a run that skips this file's assignment " \
+                   "would use it)" % name
+        if any(n in info.values or n in info.other for n in info.namerefs):
+            return "a nameref of this file is assigned, so any variable may be set through it"
+        if info.sources:
+            return "this file sources %s, which may set %s" % (info.sources[0], name)
+        if name in info.other:
+            return "%s is %s" % (name, info.other[name])
+        if name not in info.values:
+            return "%s is never assigned in this file (its value would come from the environment)" % name
+        return None
+
+    def templates(self, parts, depth=0, seen=frozenset()):
+        """The texts a word's parts can stand for: lists of ("lit", text) and ("unk", "")."""
+        out = [[]]
+        for i, (kind, text) in enumerate(parts):
+            if kind == "lit":
+                alts = [[("lit", text)]]
+            elif kind == "home" and i == 0:
+                alts = [[("lit", "~")]]
+            elif kind == "var" and text[2]:
+                alts = self.var_templates(text[0], text[1], depth, seen)
+            else:
+                alts = [[("unk", "")]]
+            out = [a + b for a in out for b in alts]
+            if len(out) > 64:
+                return [[("unk", "")]]
+        return out
+
+    def var_templates(self, name, sub, depth, seen):
+        if sub or depth >= 8 or name in seen or self.unresolvable(name):
+            return [[("unk", "")]]
+        res = []
+        for kind, val in self.info.values[name]:
+            if kind == "array":
+                res += self.templates(val[0].parts, depth + 1, seen | {name}) if val else [[]]
+            else:
+                res += self.templates(val, depth + 1, seen | {name})
+        return res or [[("unk", "")]]
+
+    def deferred_word(self, words, c, xargs, execd=False):
+        """R8 (P-01c scope 1): a command word that is not literal. bash looks a command name without a slash up as a
+        function or a builtin first (bash(1), COMMAND EXECUTION), and a builtin runs with no exec for the run-time
+        check to see (B1); so every value the word can take must be a path, and is then checked as that command.
+        execd: the word follows a program or `exec` that execs it as a file (env, timeout, nohup, setsid, nice,
+        stdbuf, xargs, find -exec, exec), so it can't be a builtin: a value that resolves is checked as that command,
+        and one that does not is deferred to the run-time check (its exec is seen)."""
+        w = words[0]
+        line = w.line
+
+        def cannot(why):
+            if execd:
+                self.add("deferred", line, "runs %s, exec'ed by the program before it (%s): checked at run time"
+                         % (w.raw, why))
+            else:
+                self.refuse(line, "runs %s: %s (R8): refused" % (w.raw, why))
+
+        form = w.parts[0][1] if len(w.parts) == 1 and w.parts[0][0] == "var" else None
+        if form is None or not form[2] or form[1] not in (None, "@"):
+            cannot("a command word this check can't resolve (only \"$N\", \"${N}\" or \"${N[@]}\" of a variable "
+                   "assigned in this file)")
+            return
+        name, sub, _quoted = form
+        why = self.unresolvable(name)
+        if why:
+            cannot(why)
+            return
+        sub_runs, shown, may_vanish = self.child(), set(), sub == "@"
+        for kind, val in self.info.values[name]:
+            if kind == "array":
+                if not val:
+                    may_vanish = True
+                    continue
+                first, more = val[0], list(val[1:])
+                ts = self.templates(first.parts) if not (len(first.parts) == 1 and first.parts[0][0] == "var"
+                                                         and not first.parts[0][1][2]) else [[("unk", "")]]
+            else:
+                ts, more = self.templates(val), []
+            for tpl in ts:
+                p = as_path(tpl)
+                literal = all(k == "lit" for k, _ in tpl)
+                if p is None and not (execd and literal and "".join(x for _, x in tpl)):
+                    cannot("%s can be %s, not a path (bash looks a name without a / up as a function or a builtin "
+                           "first)" % (name, show_template(tpl)))
+                    return
+                if p is None:
+                    p = ("".join(x for _, x in tpl), "".join(x for _, x in tpl))   # a name an exec finds on PATH
+                text, base = p
+                shown.add(text if text is not None else "<unknown>/" + base)
+                rest = more + list(words[1:])
+                if text is not None:
+                    syn = Word(line)
+                    syn.raw = text
+                    syn.add("lit", text)
+                    sub_runs.words([syn] + rest, c, xargs)
+                    continue
+                sub_runs.add("deferred", line, "a path ending in /%s" % base)
+                if base in SHELL_NAMES:
+                    sub_runs.shell(rest, c, line, xargs)
+                elif PYTHON_NAME.match(base):
+                    sub_runs.python(rest, c, line, xargs)
+        if may_vanish and len(words) > 1:
+            sub_runs.words(list(words[1:]), c, xargs)    # an empty array vanishes and the next word is the command
+        what = "runs %s (resolved to %s; R8)" % (w.raw, ", ".join(sorted(shown)) or "nothing")
+        refused = [(l, x) for s, l, x in sub_runs.out if s == "REFUSED"]
+        for l, x in refused:
+            self.refuse(l, "%s: %s" % (what, x))
+        if not refused:
+            if any(s == "deferred" for s, _, _ in sub_runs.out):
+                self.add("deferred", line, what + ": checked at run time")
+            else:
+                self.add("ok", line, what)
+
+    def trap(self, args, line):
+        """trap's action runs as code when the signal comes (bash(1)): a literal one is read as shell text."""
+        i = 0
+        while i < len(args) and args[i].value in ("-l", "-p", "-lp", "-pl", "--"):
+            i += 1
+        if i >= len(args):
+            return
+        a = args[i]
+        if a.value is None:
+            self.refuse(line, "trap's action %s is named by a variable or expansion (it runs as code): refused" % a.raw)
+        elif len(args) - i > 1 and a.value != "-":
+            self.scan(a.value + "\n", a.line)
+
+    def option_word(self, w, c, line, xargs, who, code_ok):
+        """A shell's or Python's option or file named by a variable or expansion: deferred to run time, unless the
+        command's input could then be read as code (the word could be -s or -): a pipe or a file is refused; a heredoc
+        or here-string for a shell is read as shell text."""
+        if not xargs:
+            if c.piped:
+                self.refuse(line, "%s whose option or file is named by a variable (%s) reads a pipe: refused" % (who, w.raw))
+                return
+            for op, t in c.redirs:
+                if op in ("<", "<>", "<&") and t.value != "/dev/null":
+                    self.refuse(line, "%s whose option or file is named by a variable (%s) reads %s: refused"
+                                % (who, w.raw, t.raw))
+                    return
+                if op == "<<<" and code_ok:
+                    if t.value is None:
+                        self.refuse(line, "%s reading code from an expanded here-string: refused" % who)
+                        return
+                    self.scan(t.value + "\n", t.line)
+            if code_ok:
+                for text, first, _quoted in c.bodies:
+                    self.scan(text, first)
+        self.add("deferred", line, "runs %s (%s's option or file named by a variable or expansion): checked at run "
+                 "time" % (w.raw, who))
+
+    def words(self, words, c, xargs, execd=False):
         while words:
             w = words[0]
             v = w.value
@@ -650,10 +961,14 @@ class Runs:
                 if w.is_self:
                     self.add("ok", w.line, "runs this file itself")
                 else:
-                    self.add("deferred", w.line, "runs %s (a command named by a variable or expansion): checked at "
-                             "run time" % w.raw)
+                    self.deferred_word(words, c, xargs, execd)
+                return
+            if w.glob and v != "[":
+                self.refuse(w.line, "runs %s, a command word with an unquoted pattern or brace (it can expand to other "
+                            "words, bash(1) EXPANSION): refused" % w.raw)
                 return
             base, rest = v.rsplit("/", 1)[-1], words[1:]
+            wraps_exec = v in ("exec", "timeout", "setsid", "nice", "stdbuf", "xargs", "nohup") or base == "env"
             if v == "exec":
                 while rest and rest[0].value == "-a":
                     rest = rest[2:]
@@ -672,8 +987,10 @@ class Runs:
             elif base == "env":
                 while rest:
                     a = rest[0].value
-                    if a is None:
-                        break
+                    if a is None:                         # NAME=VALUE or the command: env decides at run time
+                        self.add("deferred", w.line, "runs %s after env (an assignment or a command named by a "
+                                 "variable): checked at run time" % rest[0].raw)
+                        return
                     if a in ("-S", "--split-string") or a.startswith(("-S", "--split-string=")):
                         self.refuse(w.line, "env -S splits a string into a command: refused")
                         return
@@ -711,15 +1028,29 @@ class Runs:
             else:
                 break
             words = rest
+            execd = execd or wraps_exec
         if not words:
             return
         w = words[0]
         v, args, line = w.value, words[1:], w.line
         base = v.rsplit("/", 1)[-1]
+        if v.startswith("/") and os.path.exists(v):
+            rb = os.path.basename(os.path.realpath(v))   # a shell or Python under another name (rbash, python3)
+            if rb in SHELL_NAMES or PYTHON_NAME.match(rb):
+                base = rb
         if v in (".", "source"):
             self.source(args, line)
         elif v == "eval":
             self.refuse(line, "eval runs a string built at run time: refused")
+        elif v == "trap":
+            self.trap(args, line)
+        elif v in ("enable", "fc"):
+            self.refuse(line, "%s can load or re-run code this check can't read (bash(1), SHELL BUILTIN COMMANDS): "
+                        "refused" % v)
+        elif v == "bind" and any(a.value is None or (a.value.startswith("-") and "x" in a.value[1:]) for a in args):
+            self.refuse(line, "bind -x runs a string as a command: refused")
+        elif v in CALLBACKS and any(a.value is None or (a.value.startswith("-") and "C" in a.value[1:]) for a in args):
+            self.refuse(line, "%s -C runs a string as a command (or an option is named by a variable): refused" % v)
         elif v == "shopt":
             if any(a.value == "expand_aliases" for a in args) and any((a.value or "").startswith("-") and
                                                                       "s" in a.value for a in args):
@@ -738,7 +1069,7 @@ class Runs:
                         if b.value in (";", "+"):
                             break
                         sub.append(b)
-                    self.words(sub, c, False)
+                    self.words(sub, c, False, True)
         elif base in SHELL_NAMES:
             self.shell(args, c, line, xargs)
         elif PYTHON_NAME.match(base):
@@ -759,7 +1090,7 @@ class Runs:
         if v is None or f.glob:
             self.refuse(line, "sources %s, a file named by a variable or expansion (a source is never seen at run "
                         "time): refused" % f.raw)
-        elif path_key(v) in self.declared:
+        elif self.declared_file(v):
             self.add("ok", line, "sources %s, a declared uses file" % v)
         else:
             self.refuse(line, "sources %s, which is not a declared uses file" % v)
@@ -771,9 +1102,9 @@ class Runs:
         v = f.value
         if v is None or f.glob:
             self.add("deferred", line, "runs %s (named by a variable or expansion): checked at run time" % f.raw)
-        elif path_key(v) in self.declared:
+        elif self.declared_file(v):
             self.add("ok", line, "runs %s, a declared uses file" % v)
-        elif path and v.startswith("/") and system_program(v):
+        elif path and v.startswith("/") and self.system_prog(v):
             self.add("ok", line, "runs %s, a system program (neither it nor its folder is the user's)" % v)
         else:
             self.refuse(line, "runs %s, which is not a declared uses file" % v)
@@ -810,8 +1141,7 @@ class Runs:
             if args[i].is_self:
                 break                                     # "$0": this file itself is the operand
             if a is None:
-                self.add("deferred", line, "runs %s (a shell's option or file named by a variable or expansion): "
-                         "checked at run time" % args[i].raw)
+                self.option_word(args[i], c, line, xargs, "a shell", True)
                 return
             if a in ("--", "-"):
                 i += 1
@@ -841,8 +1171,7 @@ class Runs:
             if args[i].is_self:
                 break
             if a is None:
-                self.add("deferred", line, "runs %s (a Python option or file named by a variable or expansion): "
-                         "checked at run time" % args[i].raw)
+                self.option_word(args[i], c, line, xargs, "Python", False)
                 return
             if a == "-":
                 self.stdin_program(c, line, xargs, "Python", False)
@@ -857,6 +1186,11 @@ class Runs:
                 skip = 1
                 for j, ch in enumerate(a[1:], 1):
                     if ch == "c":
+                        code = args[i + 1] if j == len(a) - 1 and i + 1 < len(args) else None
+                        if code is not None and code.value is None:
+                            self.refuse(line, "inline Python (-c) whose code %s is named by a variable or expansion "
+                                        "(not in the approved text): refused" % code.raw)
+                            return
                         self.add("ok", line, "inline Python (-c): in the approved text, not followed")
                         return
                     if ch == "m":
