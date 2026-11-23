@@ -50,7 +50,10 @@ class T10GuardEdges(unittest.TestCase):
             "echo \"other_$(grep TracerPid /proc/$s/status | tr -d ' \\t')\"",
             'kill "$q" "$s"; wait'])
         r = lab.run(lab.block(body), env=env)
-        self.assertIn("qemu_TracerPid:0\n", r.stdout, "T10 detach: the QEMU-named program is traced:\n" + r.stdout)
+        # P-01c scope 3, option (a) (R244, R258 Q2): the pinned QEMU is no longer detached; it is traced like every
+        # program, so its own children are checked. Changed from TracerPid 0 for that reason.
+        self.assertRegex(r.stdout, r"qemu_TracerPid:[1-9][0-9]*\n", "T10 (P-01c (a)): the pinned QEMU-named program "
+                         "is not traced:\n" + r.stdout)
         self.assertRegex(r.stdout, r"other_TracerPid:[1-9][0-9]*\n", "T10 detach: other programs are not traced "
                          "(no guard ran):\n" + r.stdout)
 
@@ -81,9 +84,12 @@ class T10GuardEdges(unittest.TestCase):
         self.assertEqual(tracer, guard, "T12 other pin: the stand-in ran untraced (TracerPid %s, guard %s):\n%s"
                          % (tracer, guard, out))
         self.assertIn("QEMU-named programs kept traced (not the pinned binary): 1", out, "T12 other pin: not reported")
-        _guard, tracer, out = traced_by("pinned.sh", "# lock\nqemu-system-x86_64 sha256=%s version=x\n" % sha256(qb))
-        self.assertEqual(tracer, "0", "T12 pinned: the pinned stand-in is still traced:\n" + out)
-        self.assertIn("pinned QEMU programs run untraced (locks/host-tools.lock): 1", out, "T12 pinned: not reported")
+        # P-01c scope 3, option (a) (R244, R258 Q2): the pinned stand-in is traced by the guard too, and the verdict
+        # counts it as the pinned QEMU traced. Changed from TracerPid 0 and "run untraced" for that reason.
+        guard, tracer, out = traced_by("pinned.sh", "# lock\nqemu-system-x86_64 sha256=%s version=x\n" % sha256(qb))
+        self.assertEqual(tracer, guard, "T12 pinned (P-01c (a)): the pinned stand-in is not traced by the guard "
+                         "(TracerPid %s, guard %s):\n%s" % (tracer, guard, out))
+        self.assertIn("pinned QEMU programs traced (locks/host-tools.lock): 1", out, "T12 pinned: not reported")
 
     def test_t10_the_block_timeout_still_ends_the_block(self):
         lab = Lab("t10-timeout")

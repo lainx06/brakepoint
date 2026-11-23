@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/loop/execguard.py (P-01b items 1 and 2; plan sections 1b and 2; R237 Q1; P-01c scope 1): runs a command under a
-ptrace exec guard (P-01c scope 2: the startup files of each shell it starts). run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
+ptrace exec guard (P-01c scope 2: the startup files of each shell it starts; scope 3: QEMU stays traced). run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
 
 Usage: python3 -I tools/loop/execguard.py --block <block file> [--verdict FILE] -- <command> [args...]
 
@@ -29,12 +29,14 @@ new program is loaded but has not run one instruction. The guard reads its argv 
       value with $ or ` (the shell expands it) is refused. zsh, ksh, ksh93 and mksh are refused (their startup files
       are not modelled). A shell whose environment imports a function (BASH_FUNC_...; R258 Q7) is refused: an
       imported function runs with no exec.
-A program whose exe is named qemu-system-* and passes is detached before it runs, so QEMU itself runs untraced, only
-when its SHA-256 (of the image being run, /proc/<pid>/exe) equals the qemu-system-x86_64 line of locks/host-tools.lock
-in this repository (read, never changed; R239). Any other program of that name stays traced, with its execs checked.
-On a refusal every traced process is killed, and a detached QEMU still running gets SIGTERM by PID (SIGKILL after
-10 s). When the command's own process ends, traced processes it left behind are killed and a detached QEMU still
-running is stopped the same way; both counts are in the verdict.
+QEMU (P-01c scope 3, R244, R258 Q2 option (a)): no program is detached. QEMU is traced like every other program, so
+every program it starts (its own children) is checked at that program's exec, before it runs. It is stopped only at
+its fork, vfork, clone and exec events and at signal delivery (which ptrace can't turn off; each signal is passed on
+at once), never at a system call. The verdict counts the QEMU programs traced, telling the one pinned in this
+repository's locks/host-tools.lock (read for that count only, never changed) from others of that name, and the
+signals passed on to QEMU programs. Whether tracing QEMU changes S-01's results is the owner's trial (T1, T2).
+On a refusal every traced process is killed. When the command's own process ends, traced processes it left behind are
+killed (SIGKILL); a QEMU among them gets SIGTERM first and SIGKILL after 10 s; both counts are in the verdict.
 Fails closed (R237 Q1): if tracing can't start, the command does not run. There is no switch to run without it.
 Signals: the guard ignores SIGTERM, SIGINT and SIGHUP for itself (a timeout's group signal reaches the block's own
 processes, and the guard passes every signal on); a SIGKILL of the guard kills every traced process (EXITKILL). The
@@ -290,9 +292,16 @@ def system_file(path):
 HOST_TOOLS_LOCK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "locks", "host-tools.lock")
 
 
+def is_qemu(pid):
+    try:
+        return os.path.basename(os.readlink("/proc/%d/exe" % pid)).startswith("qemu-system-")
+    except OSError:
+        return False
+
+
 def pinned_qemu_sha256(lock=HOST_TOOLS_LOCK):
     """The SHA-256 on the lock's one `qemu-system-x86_64 sha256=<64 hex> version=<...>` line (the form qemu-run.sh
-    reads), or None when the file is missing or has no such line or more than one: then no program is detached."""
+    reads), or None when the file is missing or has no such line or more than one (only the verdict's count uses it)."""
     try:
         with open(lock, encoding="utf-8") as f:
             lines = [l.rstrip("\r\n") for l in f if l.startswith("qemu-system-x86_64 ")]
@@ -306,27 +315,25 @@ class Guard:
     def __init__(self, policy):
         self.policy = policy
         self.traced, self.started = set(), set()
-        self.detached = {}                            # pid -> start time, QEMU programs let run untraced
         self.refusal = None
-        self.execs = self.n_detached = self.n_kept = self.left_killed = self.qemu_stopped = 0
+        self.execs = self.n_pinned = self.n_kept = self.left_killed = self.qemu_stopped = self.qemu_signals = 0
         self.pinned = pinned_qemu_sha256()
 
-    def pinned_qemu(self, pid):
-        """R239: True only for a program named qemu-system-* whose own bytes (read through /proc/<pid>/exe, the image
-        being run) have the SHA-256 of locks/host-tools.lock's qemu-system-x86_64 line. Any other program of that name
-        stays traced, with its execs checked."""
+    def count_qemu(self, pid):
+        """For the verdict only (P-01c option (a): every program stays traced): a QEMU-named program is the pinned one
+        (its image, /proc/<pid>/exe, has the lock's SHA-256) or another one of that name."""
+        if not is_qemu(pid):
+            return
         try:
-            if not os.path.basename(os.readlink("/proc/%d/exe" % pid)).startswith("qemu-system-"):
-                return False
             digest = sha256("/proc/%d/exe" % pid)
         except OSError:
-            return False
+            digest = None
         if self.pinned is not None and digest == self.pinned:
-            return True
-        self.n_kept += 1
-        say("pid %d is named qemu-system-* but its sha256 %s is not the pinned QEMU (locks/host-tools.lock): it stays "
-            "traced" % (pid, digest))
-        return False
+            self.n_pinned += 1
+        else:
+            self.n_kept += 1
+            say("pid %d is named qemu-system-* but its sha256 %s is not the pinned QEMU (locks/host-tools.lock): it is "
+                "traced, as every program is" % (pid, digest))
 
     # -- the exec check ------------------------------------------------------------------------------------------
     def file_ok(self, what, path, cwd):
@@ -463,9 +470,10 @@ class Guard:
         except OSError:
             pass                                      # it died meanwhile; its exit is reported by waitpid
 
-    def kill_traced(self):
+    def kill_traced(self, qemu_term=False):
         """SIGKILL every process this guard still traces (checked by TracerPid, so a reused pid is never hit);
-        returns how many processes (thread groups) that was."""
+        returns how many processes (thread groups) that was. qemu_term: a QEMU gets SIGTERM instead, and the
+        return is (others killed, QEMU programs sent SIGTERM)."""
         me, groups = str(os.getpid()), set()
         for p in list(self.traced):
             try:
@@ -475,35 +483,19 @@ class Guard:
                 continue
             if fields.get("TracerPid", "").strip() == me:
                 groups.add(int(fields.get("Tgid", str(p)).strip()))
-        n = 0
+        n = q = 0
         for g in groups:
             try:
-                os.kill(g, signal.SIGKILL)
-                n += 1
+                if qemu_term and is_qemu(g):
+                    say("stopping QEMU pid %d, still running (SIGTERM; SIGKILL after 10 s)" % g)
+                    os.kill(g, signal.SIGTERM)
+                    q += 1
+                else:
+                    os.kill(g, signal.SIGKILL)
+                    n += 1
             except OSError:
                 pass
-        return n
-
-    def stop_detached(self):
-        n = 0
-        for p, t0 in self.detached.items():
-            try:
-                exe = os.path.basename(os.readlink("/proc/%d/exe" % p))
-                if starttime(p) != t0 or not exe.startswith("qemu-system-"):
-                    continue
-            except OSError:
-                continue
-            if not alive(p):
-                continue
-            n += 1
-            say("stopping QEMU pid %d, still running (SIGTERM)" % p)
-            os.kill(p, signal.SIGTERM)
-            end = time.monotonic() + 10
-            while alive(p) and time.monotonic() < end:
-                time.sleep(0.1)
-            if alive(p) and starttime(p) == t0:
-                os.kill(p, signal.SIGKILL)
-        return n
+        return (n, q) if qemu_term else n
 
     def refuse(self, pid, why):
         try:
@@ -521,21 +513,29 @@ class Guard:
         except OSError:
             pass
         self.kill_traced()
-        self.qemu_stopped += self.stop_detached()
 
     def run(self, top):
-        top_status = None
+        top_status, deadline = None, None
         while True:
             try:
-                pid, st = os.waitpid(-1, WALL)
+                pid, st = os.waitpid(-1, WALL | (os.WNOHANG if deadline is not None else 0))
             except ChildProcessError:
                 break
+            if pid == 0:                              # a QEMU was sent SIGTERM at the end: SIGKILL after 10 s
+                if time.monotonic() >= deadline:
+                    self.kill_traced()
+                    deadline = None
+                else:
+                    time.sleep(0.05)
+                continue
             if os.WIFEXITED(st) or os.WIFSIGNALED(st):
                 self.traced.discard(pid)
                 if pid == top:
                     top_status = st
                     if self.refusal is None:
-                        self.left_killed = self.kill_traced()
+                        self.left_killed, self.qemu_stopped = self.kill_traced(qemu_term=True)
+                        if self.qemu_stopped:
+                            deadline = time.monotonic() + 10
                 continue
             if not os.WIFSTOPPED(st):
                 continue
@@ -563,17 +563,8 @@ class Guard:
                 if why is not None or self.refusal is not None:
                     self.refuse(pid, why or "a refusal is already in force")
                     continue
-                if self.pinned_qemu(pid):
-                    t0 = starttime(pid)
-                    try:
-                        ptrace(PTRACE_DETACH, pid, 0, 0)
-                        self.traced.discard(pid)
-                        self.detached[pid] = t0
-                        self.n_detached += 1
-                    except OSError:
-                        self.cont(pid)
-                else:
-                    self.cont(pid)
+                self.count_qemu(pid)
+                self.cont(pid)
                 continue
             if sig == signal.SIGSTOP and pid not in self.started:
                 self.started.add(pid)                 # the automatic first stop of a traced new process
@@ -586,9 +577,9 @@ class Guard:
                 except OSError:
                     self.cont(pid)                    # a group stop: resumed (a stated limit)
                     continue
+            if is_qemu(pid):
+                self.qemu_signals += 1                # R258: the verdict counts the signals passed on to QEMU
             self.cont(pid, sig)                       # pass the signal on
-        if self.refusal is None:
-            self.qemu_stopped += self.stop_detached()
         return top_status
 
 
@@ -672,7 +663,6 @@ def main(argv):
         st = g.run(pid)
     except BaseException as e:                        # pylint: disable=broad-except
         g.kill_traced()
-        g.stop_detached()
         return verdict("execguard: REFUSED: guard error (%s: %s); every traced process was killed"
                        % (type(e).__name__, e), REFUSED_RC)
     if g.refusal is not None:
@@ -681,9 +671,10 @@ def main(argv):
         return verdict("execguard: REFUSED: guard error (the command's own exit was not seen)", REFUSED_RC)
     rc = os.WEXITSTATUS(st) if os.WIFEXITED(st) else 128 + os.WTERMSIG(st)
     left = "killed %d process%s left by the block" % (g.left_killed, "" if g.left_killed == 1 else "es")
-    return verdict("execguard: PASS (execs checked: %d; pinned QEMU programs run untraced (locks/host-tools.lock): %d; "
-                   "QEMU-named programs kept traced (not the pinned binary): %d; %s; QEMU still running at the end and "
-                   "stopped: %d; command exit %d)" % (g.execs, g.n_detached, g.n_kept, left, g.qemu_stopped, rc), rc)
+    return verdict("execguard: PASS (execs checked: %d; pinned QEMU programs traced (locks/host-tools.lock): %d; "
+                   "QEMU-named programs kept traced (not the pinned binary): %d; signals passed on to QEMU programs: %d; "
+                   "%s; QEMU still running at the end and stopped: %d; command exit %d)"
+                   % (g.execs, g.n_pinned, g.n_kept, g.qemu_signals, left, g.qemu_stopped, rc), rc)
 
 
 if __name__ == "__main__":
