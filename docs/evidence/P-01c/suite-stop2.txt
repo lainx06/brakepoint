@@ -1,0 +1,15 @@
+# P-01c stop2 commit: the full suite, in the sandbox at HEAD 38c7053 with this item's changes in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/p01c/suite-stop2-{host,hero}.txt)
+## sha256 eafd19be3c858220452d89188ce156d672767a6d5895357e4ffd73955a1b7358  suite-stop2-host.txt
+## sha256 6a709212ea1f0232a7cfe10b5b098dd1949c4a1ba514e5c2297f05fc12c653aa  suite-stop2-hero.txt
+suite-stop2-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-stop2-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-stop2-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-stop2-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-stop2-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-stop2-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-stop2-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-stop2-host.txt:make host-test exit=0
+suite-stop2-hero.txt:hero-test: nodejs v18.19.1
+suite-stop2-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-stop2-hero.txt:make hero-test exit=0
