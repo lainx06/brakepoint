@@ -1,0 +1,32 @@
+# SP-01 stop 3: bash docs/evidence/SP-01/scripts/ruling_redgreen.sh HEAD (repository root, HEAD 19158a1, with stop 3's docs/spec-v1.md on disk)
+ruling_redgreen: rev=HEAD spec sha256=738bbf56f89559ed1768dccbf432a251d6a568e04ebab2ffbc600e050c60e1fe script sha256=2e233b20f901c2f14587636bba514bdf9d26aa145cd06c32a26230724ee9022c
+ruling_redgreen: build/sp01/ruling-redgreen/red-ruling.md differs from the spec in 1 line(s)
+ruling_redgreen: build/sp01/ruling-redgreen/red-amend.md differs from the spec in 1 line(s)
+
+== green: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R255 HEAD docs/spec-v1.md
+ruling_diff: ruling=R255 rev=HEAD spec=docs/spec-v1.md table rows=29 inserts=1; sections 1-8: 1770 lines at REV, 1771 on disk
+ruling_diff: R255 lines equal to the table: 29 (D2.1 D2.2 D2.3 D2.4 D2.5 D2.6 D2.7 D2.8 D2.9 D2.10 D2.11 D3.1 D3.2 D3.3 D3.4 D3.5 D4.1 D4.2 D4.3 D4.4 D4.5 D4.6 D4.7 D4.8 D4.9 D5.1 D5.2 D5.3 D5.4)
+ruling_diff: inserted after D8.5's Ruling line, as the ruling says: Amended by R255 (D3.4): the REJECT line also carries pid=<n> after the tick.
+ruling_diff: problems=0
+== green: exit=0 (expected 0)
+
+== red-ruling: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R255 HEAD build/sp01/ruling-redgreen/red-ruling.md
+ruling_diff: ruling=R255 rev=HEAD spec=build/sp01/ruling-redgreen/red-ruling.md table rows=29 inserts=1; sections 1-8: 1770 lines at REV, 1771 on disk
+ruling_diff: R255 lines equal to the table: 28 (D2.2 D2.3 D2.4 D2.5 D2.6 D2.7 D2.8 D2.9 D2.10 D2.11 D3.1 D3.2 D3.3 D3.4 D3.5 D4.1 D4.2 D4.3 D4.4 D4.5 D4.6 D4.7 D4.8 D4.9 D5.1 D5.2 D5.3 D5.4)
+ruling_diff: inserted after D8.5's Ruling line, as the ruling says: Amended by R255 (D3.4): the REJECT line also carries pid=<n> after the tick.
+PROBLEM changed line in D2.1:
+    was: Ruling: pending
+    now: Ruling: R255: (a) as proposed.
+PROBLEM table decisions with no ruling line: D2.1
+ruling_diff: problems=2
+== red-ruling: exit=1 (expected 1)
+
+== red-amend: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R255 HEAD build/sp01/ruling-redgreen/red-amend.md
+ruling_diff: ruling=R255 rev=HEAD spec=build/sp01/ruling-redgreen/red-amend.md table rows=29 inserts=1; sections 1-8: 1770 lines at REV, 1771 on disk
+ruling_diff: R255 lines equal to the table: 29 (D2.1 D2.2 D2.3 D2.4 D2.5 D2.6 D2.7 D2.8 D2.9 D2.10 D2.11 D3.1 D3.2 D3.3 D3.4 D3.5 D4.1 D4.2 D4.3 D4.4 D4.5 D4.6 D4.7 D4.8 D4.9 D5.1 D5.2 D5.3 D5.4)
+PROBLEM inserted line in D8.5: Amended by R255 (D3.4): the REJECT line carries pid=<n>.
+ruling_diff: problems=1
+== red-amend: exit=1 (expected 1)
+
+ruling_redgreen: PASS (green exit 0; both planted copies exit 1)
+# exit=0

@@ -1,0 +1,75 @@
+# SP-01 stop 3: spec_check on the draft, with A1's red/green (bash docs/evidence/SP-01/redgreen.sh), at HEAD 19158a1 with the stop-3 files in the tree (uncommitted)
+redgreen: spec=docs/spec-v1.md sha256=738bbf56f89559ed1768dccbf432a251d6a568e04ebab2ffbc600e050c60e1fe bytes=156366
+redgreen: check=docs/evidence/SP-01/spec_check.py sha256=934f9068d5234ca9207d371c4d98d60ccecfc4dc6612e578f259268f3dd4efb4
+redgreen: red-heading.md drops 1 line: 1 removed, 0 added
+redgreen: red-path.md changes 1 line: 1 removed, 1 added
+
+== green: python3 -I -B docs/evidence/SP-01/spec_check.py docs/spec-v1.md
+spec_check: spec=docs/spec-v1.md sha256=738bbf56f89559ed1768dccbf432a251d6a568e04ebab2ffbc600e050c60e1fe bytes=156366
+spec_check: rev=19158a18b853b9595c1192b32869079d3cf79cde spec_at_rev=differs
+CHECK INPUT PASS blobs=4 allowances=21 ids=45 guard=7 words=7
+CHECK TRACE-TABLE PASS rows=66
+CHECK TRACE-HEADING PASS rows=66
+CHECK TRACE-IDS PASS required=45 rows=66 extra=21
+CHECK HEADING-UNIQUE PASS headings=123 decisions=82
+CHECK S01-2-ROWS PASS pairs=4 section line 1049
+CHECK PATH PASS paths=414 placeholders=51
+CHECK PATH-LINE PASS ranges=397
+CHECK PATH-NEW PASS new=1
+CHECK PATH-BARE PASS bare=0
+CHECK PATH-STALE PASS ranges=397 read_at=19158a18b853b9595c1192b32869079d3cf79cde
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+CHECK BLOCK PASS decisions=82 pending=16
+CHECK WORDS PASS words=7 allowed=0
+CHECK FINAL SKIP not requested
+spec_check: PASS
+== green: exit=0 (expected 0)
+
+== red-heading: python3 -I -B docs/evidence/SP-01/spec_check.py build/sp01/redgreen/red-heading.md
+spec_check: spec=build/sp01/redgreen/red-heading.md sha256=d3e6b0f64485b4dbcb447a8f4f887897f77e249a5b60f02fe253ce15696f751d bytes=156312
+spec_check: rev=19158a18b853b9595c1192b32869079d3cf79cde spec_at_rev=absent
+CHECK INPUT PASS blobs=4 allowances=21 ids=45 guard=7 words=7
+CHECK TRACE-TABLE PASS rows=66
+CHECK TRACE-HEADING FAIL rows=66 (1 failures)
+  line 81: Section "Requirement 1.A Today's aisle replays identically" is the text of 0 headings, expected 1
+CHECK TRACE-IDS PASS required=45 rows=66 extra=21
+CHECK HEADING-UNIQUE PASS headings=122 decisions=82
+CHECK S01-2-ROWS PASS pairs=4 section line 1048
+CHECK PATH PASS paths=414 placeholders=51
+CHECK PATH-LINE PASS ranges=397
+CHECK PATH-NEW PASS new=1
+CHECK PATH-BARE PASS bare=0
+CHECK PATH-STALE PASS ranges=397 read_at=19158a18b853b9595c1192b32869079d3cf79cde
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+CHECK BLOCK PASS decisions=82 pending=16
+CHECK WORDS PASS words=7 allowed=0
+CHECK FINAL SKIP not requested
+spec_check: FAIL (1 checks: TRACE-HEADING)
+== red-heading: exit=1 (expected 1)
+== red-heading: other checks FAILing: 0
+
+== red-path: python3 -I -B docs/evidence/SP-01/spec_check.py build/sp01/redgreen/red-path.md
+spec_check: spec=build/sp01/redgreen/red-path.md sha256=d46c0d37dec85b7bc9d9c73c8d30f51a085ff5c8a370f26d262e9ff8bcc82e8c bytes=156371
+spec_check: rev=19158a18b853b9595c1192b32869079d3cf79cde spec_at_rev=absent
+CHECK INPUT PASS blobs=4 allowances=21 ids=45 guard=7 words=7
+CHECK TRACE-TABLE PASS rows=66
+CHECK TRACE-HEADING PASS rows=66
+CHECK TRACE-IDS PASS required=45 rows=66 extra=21
+CHECK HEADING-UNIQUE PASS headings=123 decisions=82
+CHECK S01-2-ROWS PASS pairs=4 section line 1049
+CHECK PATH FAIL paths=414 placeholders=51 (1 failures)
+  line 25: docs/evidence/SP-01/plan-none.md does not exist at REV
+CHECK PATH-LINE PASS ranges=397
+CHECK PATH-NEW PASS new=1
+CHECK PATH-BARE PASS bare=0
+CHECK PATH-STALE PASS ranges=397 read_at=19158a18b853b9595c1192b32869079d3cf79cde
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+CHECK BLOCK PASS decisions=82 pending=16
+CHECK WORDS PASS words=7 allowed=0
+CHECK FINAL SKIP not requested
+spec_check: FAIL (1 checks: PATH)
+== red-path: exit=1 (expected 1)
+== red-path: other checks FAILing: 0
+
+redgreen: PASS (green exit 0; both planted copies FAIL on their own check only)
+# redgreen exit=0

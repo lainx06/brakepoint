@@ -1,0 +1,34 @@
+# SP-01 stop 3 commit: the full suite, in the sandbox at HEAD 19158a1 with the stop-3 files in the tree (uncommitted)
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/sp01/suite-stop3-{host,hero}.txt)
+## the stop-3 files' SHA-256 were the same before and after the run (sha256sum -c of build/sp01/pre-suite3-hashes.txt):
+##   738bbf56f89559ed1768dccbf432a251d6a568e04ebab2ffbc600e050c60e1fe  docs/spec-v1.md
+##   350ee6144b24edfb909da8540a0918dc6e449b6c026b4643bcaa3b5e1499c99e  docs/evidence/SP-01/stop-3.md
+##   40ae43aff60e772e12fdead9542aecaf9464bdf1fb19fc89c7a35fa130f7e005  docs/evidence/SP-01/ruling-diff-stop3.txt
+##   d2fd733ad5b43ba0711c6ffee3cf86203601125e30135dc6859219b456f1e25b  docs/evidence/SP-01/spec_check-stop3.txt
+##   2e233b20f901c2f14587636bba514bdf9d26aa145cd06c32a26230724ee9022c  docs/evidence/SP-01/scripts/ruling_diff.py
+##   671bf70baec21a911cfc7aaf7ef11e398d340a0b470263c4a3c42183a2ae2d25  docs/evidence/SP-01/scripts/ruling_redgreen.sh
+## sha256 abb47fc53ae1a4cbf9d655c16649f5efcc99850fe12a3046a309e76c6fa7fbcb  suite-stop3-host.txt
+## sha256 be272ee2070d65728aab84212b66251003b548015ebec6f3b4f55f43e5e5a6aa  suite-stop3-hero.txt
+suite-stop3-hero.txt:Ran 56 tests in 8.357s
+suite-stop3-hero.txt:OK
+suite-stop3-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-stop3-hero.txt:make hero-test exit=0
+suite-stop3-host.txt:Ran 1368 tests in 393.068s
+suite-stop3-host.txt:OK
+suite-stop3-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-stop3-host.txt:Ran 56 tests in 7.986s
+suite-stop3-host.txt:OK
+suite-stop3-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-stop3-host.txt:Ran 35 tests in 12.194s
+suite-stop3-host.txt:OK
+suite-stop3-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-stop3-host.txt:Ran 62 tests in 3.736s
+suite-stop3-host.txt:OK
+suite-stop3-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-stop3-host.txt:Ran 42 tests in 3.421s
+suite-stop3-host.txt:OK
+suite-stop3-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-stop3-host.txt:Ran 7 tests in 1.788s
+suite-stop3-host.txt:OK
+suite-stop3-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-stop3-host.txt:make host-test exit=0

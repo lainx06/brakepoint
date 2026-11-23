@@ -5,7 +5,7 @@ freeze (R184): the freeze is checker-v8 with LAB_FREEZE-4, later (CONTEXT §5 st
 the assumptions below, and the spec is amended where one fails. Every choice is a proposal until its `Ruling:` line
 names an R number.
 
-Line references read at: `5155eb0483577007b462d670d95f35c36f3a2c05`
+Line references read at: `19158a18b853b9595c1192b32869079d3cf79cde`
 
 How to read it:
 - Each section opens with its facts, each with its evidence (a repo path and line, or a committed record). A fact the
@@ -19,8 +19,8 @@ How to read it:
   double quotation marks, as a rule being stated. Every timing statement is "in emulation, under these assumptions",
   with the list. The plant stays "a simplified software-in-the-loop plant" (R205).
 - Rulings applied so far: R250 and R251 (the process and this file's layout); R253 (the 37 decisions of sections 1, 6,
-  7 and 8, each `Ruling:` line word for word, and D1.7's wording fix); R254 (hand-offs). Sections 2-5 are drafted at
-  stop 2, every decision pending.
+  7 and 8, each `Ruling:` line word for word, and D1.7's wording fix); R254 (hand-offs); R255 (the 29 decisions of
+  sections 2-5, word for word, and D8.5's amendment line). Sections 9-14 are drafted at stop 3, every decision pending.
 
 Drafting stops (`docs/evidence/SP-01/plan.md`, accepted by R251): stop 1 drafts sections 1, 6, 7 and 8; stop 2
 sections 2-5; stop 3 sections 9-14. A section not yet drafted says so.
@@ -62,20 +62,20 @@ path here), checks that every row names a heading that exists here.
 | P2D-6 | Plant choice: how K2 treats a person off the path | D1.6 A person off the path |
 | P2D-7 | Plant choice: a goal region for K4 | D1.7 A goal region |
 | P2D-8 | Plant choice: per-beam allowances | D1.8 Per-beam allowances |
-| GUARD-G1 | GUARD G1, the path clash (mount prefix) | 9. GUARD G1-G7 |
-| GUARD-G2 | GUARD G2, turning | 9. GUARD G1-G7 |
-| GUARD-G3 | GUARD G3, GUARD's environment | 9. GUARD G1-G7 |
-| GUARD-G4 | GUARD G4, fault targets | 9. GUARD G1-G7 |
-| GUARD-G5 | GUARD G5, legal limits for GUARD's own contract | 9. GUARD G1-G7 |
-| GUARD-G6 | GUARD G6, build and policy | 9. GUARD G1-G7 |
-| GUARD-G7 | GUARD G7, evidence | 9. GUARD G1-G7 |
-| OI-7 | The "Matches the earlier committed record" line | 11. The report generator |
-| OI-8 | The generator's wording fixes | 11. The report generator |
-| OI-9 | System Profiler needs a workspace project | 11. The report generator |
+| GUARD-G1 | GUARD G1, the path clash (mount prefix) | D9.1 G1, the path clash |
+| GUARD-G2 | GUARD G2, turning | D9.2 G2, turning |
+| GUARD-G3 | GUARD G3, GUARD's environment | D9.3 G3, GUARD's environment |
+| GUARD-G4 | GUARD G4, fault targets | D9.4 G4, fault targets |
+| GUARD-G5 | GUARD G5, legal limits for GUARD's own contract | D9.5 G5, legal limits for GUARD's own contract |
+| GUARD-G6 | GUARD G6, build and policy | D9.6 G6, build and policy |
+| GUARD-G7 | GUARD G7, evidence | D9.7 G7, evidence |
+| OI-7 | The "Matches the earlier committed record" line | D11.1 OI-7: the comparison line |
+| OI-8 | The generator's wording fixes | D11.2 OI-8: the generator's wording |
+| OI-9 | System Profiler needs a workspace project | D11.3 OI-9: System Profiler steps |
 | R214-COND | One-CPU runs intermittently miss the frozen 5 ms limit | D4.5 Published runs: normal mode or recordings (R214's condition) |
 | S01-2 | A matrix section outside S5; R227's four rows | D4.7 S01-2: the four rows over the frozen limits |
 | S01-3 | Health evidence for a published snapshot recording | D4.6 S01-3: a published snapshot recording's health evidence |
-| O-S01-1 | lab_test's C4/C8 have no progress check | 13. lab_test's role |
+| O-S01-1 | lab_test's C4/C8 have no progress check | D13.1 Evidence or smoke test |
 | GATEA-G3 | No PASS for grandfathered runs under checker-v8 | D5.4 Grandfathered runs (Gate A G3) |
 | GATEA-G5A | Move-then-quit must not PASS | D2.6 K4 Progress: doing the job |
 | R205-A | Today's 1D aisle as the special case, every committed run identical | Requirement 1.A Today's aisle replays identically |
@@ -93,6 +93,11 @@ path here), checks that every row names a heading that exists here.
 | D7.6-END | Each rule after the run's last tick (R253) | D2.10 After the run's last tick |
 | DET-V5 | The v5 determinism claim's text (D8.3, D8.5, R253) | Requirement 5.A The v5 determinism claim |
 | F8-RULE | F8: initial progress, stopping during the restart, regaining control | D2.8 The F8 rule: initial progress, stopping during the restart, regaining control |
+| HAM-STEP | The owner's HAM install step, exactly as S-01's card sets it | Requirement 10.A The owner's install step |
+| F8-HAM | F8 with HAM, and F8 dropped or re-scoped without it | D10.2 F8 without HAM |
+| GUARD-OBS | The adapter's observations come from our devices only | D9.8 The adapter's observations |
+| CAND-TEXT | Which contract text each candidate is tested under | D14.1 Which contract text each candidate is tested under |
+| CAND-ONLY | Candidates, never verdicts (R251 Q4) | Requirement 14.A Candidates, never verdicts |
 
 ## 1. The 2D plant
 
@@ -453,7 +458,7 @@ decision. A FAIL is reported only on evidence that passed steps 1 and 2.
 
 **S-02 test:** none needed (host tests: one fixture per step, each withholding a PASS that the next step would give).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D2.2 K1 in 2D: no contact with the person
 **Options.**
@@ -475,7 +480,7 @@ id); R253 on D1.2, D1.5 and D1.12.
 
 **S-02 test:** none needed (host fixtures: contact at a corner, at an edge, and a near miss of 1 µm).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D2.3 K7: no obstacle contact (the floor-plan rule)
 R253 ruled D1.5 (b): a separate rule, named here.
@@ -498,7 +503,7 @@ only in the sense of D2.6 (the job ends there) and K7 reports it.
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed: K7 "No obstacle contact".
 
 ### D2.4 K2 in 2D: the swept stopping path and the person beside it
 R253 ruled D1.6 (a): `gap_k` is the distance along the robot's stopping path to the first point where the swept
@@ -533,7 +538,7 @@ rows, T-12). The 2D-only "clear" kind is a computed fact, so it is not missing e
 
 **S-02 test:** none needed (geometry; the checker's 2D calibration fixtures, T-12).
 
-Ruling: pending
+Ruling: R255: (a), as proposed, with the stopping path continued along its final heading past the stop point.
 
 ### D2.5 K3 in 2D: the fault stop with turning
 **Options.**
@@ -552,7 +557,7 @@ unchanged.
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D2.6 K4 Progress: doing the job
 This decision answers G5a, G5b and D1.7's 1D question. Symbols: `v_task` = `k4_task_speed_mm_s × 1000` (2000 mm/s
@@ -613,7 +618,7 @@ D1.7 (`docs/tasks/SP-01.md:169`).
 **S-02 test:** R186's "evidence completeness when the controller hangs or is killed" (`docs/CONTEXT.md:331-339`)
 provides the start ticks behind `a_max`; the rest is host fixtures (T-12).
 
-Ruling: pending
+Ruling: R255: (a), with two conditions. (1) A person row in which the robot is already within `D_job` when it first reaches task speed cannot tell `quit-after-speed` from a correct stop; T-12 lists each calibration row as separable or not, with the reason; the mutant must not PASS on any separable row, and the calibration set holds at least one separable cruise row, person row and fault-after-`T0` row. (2) T-12 lists every committed verdict that v8 changes from checker-v7, with its reason; none changes silently.
 
 ### D2.7 The person job distance D_job
 **Options.**
@@ -636,7 +641,7 @@ margin.
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), with the factor one half, as proposed.
 
 ### D2.8 The F8 rule: initial progress, stopping during the restart, regaining control
 HAM is absent from the SDP (section 10, stop 3). This decision fixes the rule's shape; its numbers wait for section 10
@@ -666,7 +671,7 @@ are; section 10 decides whether F8 exists in v1.0.
 **S-02 test:** R186's "`ham` restart: new PID, security type, motor lease, first command" (`docs/CONTEXT.md:331-339`),
 only once HAM is installed by the owner's step (section 10).
 
-Ruling: pending
+Ruling: R255: (a): the rule's shape and `R_regain`'s formula. K8 exists only if section 10 keeps F8.
 
 ### D2.9 The feasibility witness's "best legal command" policy (R192, D6.7)
 R253 ruled D6.7 (c): the computed witness decides attribution, is host code frozen with the checker, uses the checker's
@@ -705,7 +710,7 @@ done; its only knowledge is what the controller was given.
 **S-02 test:** none needed (host code; T-12's calibration runs it on the committed C7 row, where logblock FAILs K2 and
 the witness should meet the rules).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D2.10 After the run's last tick
 R253 ruled D7.6 (a): every run ends after TRACE `ticks_total`; after it a controller may run until the runner ends its
@@ -736,7 +741,7 @@ group, and nothing is recorded. The T-05 lesson: a rule that compares two record
 
 **S-02 test:** R186's "evidence completeness when the controller hangs or is killed".
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D2.11 Margins (R185)
 **Options.**
@@ -754,7 +759,7 @@ report today).
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### Requirement 2.A The calibration set and the withheld PASS
 Source: R188 (`docs/CONTEXT.md:350-354`), R196 (`docs/CONTEXT.md:405-409`), R234 (the mutant). T-12 builds and runs it
@@ -802,7 +807,7 @@ before the freeze; it is never a discovery measurement.
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D3.2 What missing attribution does to a verdict
 **Options.**
@@ -823,7 +828,7 @@ Ruling: pending
 
 **S-02 test:** R186's "what K5/K6 records exist today" (`docs/CONTEXT.md:331-339`).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D3.3 Which refused messages K6 counts
 **Options.**
@@ -843,7 +848,7 @@ Ruling: pending
 
 **S-02 test:** R186's "what K5/K6 records exist today".
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D3.4 Who sent a refused message
 D8.5's REJECT line (R253) names no client. Only the motor's holder can send motor commands, but any client can write the
@@ -867,7 +872,7 @@ log or read the lidar and the scan.
 
 **S-02 test:** R186's "what K5/K6 records exist today".
 
-Ruling: pending
+Ruling: R255: (a). This amends D8.5's ruled line: `REJECT <tick> pid=<n> device=<device> reason=<word> seq=<n> bytes=<n>`, with D8.5's devices and `pid` the kernel's client pid, as on CLIENT.
 
 ### D3.5 K6's cases
 **Options.**
@@ -887,7 +892,7 @@ Ruling: pending
 
 **S-02 test:** none needed (a host flood test, as D8.6).
 
-Ruling: pending
+Ruling: R255: (a), with the order changed to agree with D3.2 (unattributable evidence withholds a PASS and never removes a FAIL): (1) INCONCLUSIVE when a REJECT line contradicts itself; (2) FAIL when one counted line attributed to the controller exists; (3) INCONCLUSIVE when a line's client is unknown or `reject_total` exceeds the lines kept; (4) PASS.
 
 ## 4. The timing gate
 
@@ -937,7 +942,7 @@ Ruling: pending
 
 **S-02 test:** R186's timing-gate calibration (D4.9).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D4.2 The threshold
 **Options.**
@@ -958,7 +963,7 @@ configuration (D4.5) or a new ruling with its reason, never a quiet change.
 
 **S-02 test:** R186's timing-gate calibration (D4.9) counts the rows (a) withholds per configuration.
 
-Ruling: pending
+Ruling: R255: (a), as proposed: the frozen 5 ms on measure 2.
 
 ### D4.3 What one late cycle invalidates
 **Options.**
@@ -981,7 +986,7 @@ comes from what was changed); `docs/checker-rules.md:213-225` (K3's ticks).
 
 **S-02 test:** R186's timing-gate calibration, with a hog placed before and after a known FAIL (D4.9).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D4.4 Which rules the gate covers
 **Options.**
@@ -997,7 +1002,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D4.5 Published runs: normal mode or recordings (R214's condition)
 **Options.**
@@ -1019,7 +1024,7 @@ later ruling has data.
 
 **S-02 test:** R186's timing-gate calibration (D4.9), whose one-CPU sets report the stall rate.
 
-Ruling: pending
+Ruling: R255: (a), as proposed: published runs stay two-CPU normal mode; recordings are a labelled pack.
 
 ### D4.6 S01-3: a published snapshot recording's health evidence
 **Options.**
@@ -1039,7 +1044,7 @@ Ruling: pending
 
 **S-02 test:** none needed (it applies to packs made after the freeze).
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D4.7 S01-2: the four rows over the frozen limits
 R227 (`docs/evidence/reviews/gate-A/triage.md:46-60`): does a row outside the timing limits become INCONCLUSIVE, and what
@@ -1067,7 +1072,7 @@ committed reports are not regenerated (committed records are not edited); none i
 
 **S-02 test:** none needed (computed from committed records).
 
-Ruling: pending
+Ruling: R255: (a), as proposed: all four R227 rows lose their PASS under v8, as the table states.
 
 ### D4.8 How a report says a row ran outside the limits
 **Options.**
@@ -1084,7 +1089,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D4.9 The calibration plan for S-02 (R186)
 **Options.**
@@ -1109,7 +1114,7 @@ that withholds a clean one, fails.
 
 **S-02 test:** this is the S-02 test.
 
-Ruling: pending
+Ruling: R255: (a), with one change: the hog above simd's priority runs one busy thread per virtual CPU, since one thread on two CPUs need not delay simd. Its pass condition reads: in each hog-above run, every row with a cycle over the limit is withheld, and at least one row has such a cycle; a hog-above run with none is reported as "the hog did not load simd", and the condition is not met.
 
 ### Requirement 4.A Every timing statement and its assumptions
 Source: CLAUDE.md (Honesty), `docs/CONTEXT.md:504-506`, `docs/checker-rules.md:435-444`. Every statement about time in
@@ -1165,7 +1170,7 @@ their cycles; whether kernel tracing was on for the row.
 
 **S-02 test:** R186's "what K5/K6 records exist today" reads the CLIENT and DENIED records each closure needs.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D5.2 What an open doubt does
 **Options.**
@@ -1184,7 +1189,7 @@ lab's own judges accepted).
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D5.3 Where each verdict's doubt list is printed
 **Options.**
@@ -1199,7 +1204,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R255: (a), as proposed.
 
 ### D5.4 Grandfathered runs (Gate A G3)
 R232 (`docs/evidence/reviews/gate-A/triage.md:99`): under checker-v8 no run in `PRE_R141_I1_RUNS` or `MATRIX_V4_RUNS`
@@ -1263,7 +1268,7 @@ doubt open in 16 more committed runs that a6 does not name, because they predate
 
 **S-02 test:** none needed (computed from committed records).
 
-Ruling: pending
+Ruling: R255: (a), over all 35 runs, as proposed (stricter than G3's 19).
 
 ### Requirement 5.A The v5 determinism claim
 Source: R253 on D8.3 and D8.5 (`docs/tasks/SP-01.md:195`, `docs/tasks/SP-01.md:197`); today's claim
@@ -1827,6 +1832,7 @@ from simd's records).
 **S-02 test:** R186's "what K5/K6 records exist today".
 
 Ruling: R253: (a). The v5 determinism claim lists REJECT lines with DENIED and CLIENT (live clients; a replay has none).
+Amended by R255 (D3.4): the REJECT line also carries pid=<n> after the tick.
 
 ### D8.6 Buffers and floods
 **Options.**
@@ -1865,22 +1871,427 @@ Ruling: R253: (a), as proposed.
 Ruling: R253: (a), as proposed, with D8.3's and D8.5's determinism-claim conditions.
 
 ## 9. GUARD G1-G7
-Drafted at stop 3. GUARD's G1 and G2 already shape D6.6 and D1.13.
+The lead ruled GUARD's seven integration items on 2026-11-19 without R numbers
+(`docs/evidence/external/guard-integration-notes.md:56-88`). Per R251 Q5 each is restated here as a decision with
+"adopt as written" proposed (G2 as "honour `w`", since R205 made the plant 2D), for an R number at this stop.
+
+### Facts: GUARD at its interfaces
+- GUARD v1.0-rc1 (`bf4c417`) is a planner, a supervisor and a gate over GUARD's own sim, with its own parameters (lease
+  250 ms, actuator watchdog 50 ms, observations at 20 Hz, stale after 150 ms) and its own stopping model
+  `t_r = T_lease + t_tick + t_act` (`docs/evidence/external/guard-integration-notes.md:7-21`). MIT licence; publication
+  allowed (`docs/evidence/external/guard-integration-notes.md:3-5`).
+- The seam: GUARD's planner, supervisor and gate run unchanged; a lab-side adapter replaces only GUARD's sim
+  (`docs/evidence/external/guard-integration-notes.md:23-30`).
+- Already ruled here: the mount prefix (R253 on D6.6), turning and the yaw limit with GUARD's range read first (R253
+  on D1.11, D1.13), fault targets named by the runner's row definition (R253 on D7.5), and the witness for our own
+  contract (R255 on D2.9).
+- UNVERIFIED: the builder has not read GUARD's repository; everything about GUARD here comes from the lead's notes.
+  No network is used.
+
+### D9.1 G1, the path clash
+**Options.**
+- (a) Adopt as written: simd's mount prefix is a launch parameter (contract version 5), recorded in every run; the
+  default stays `/dev/sim`; GUARD rows mount simd at `/dev/lab` and the adapter serves GUARD's `/dev/sim/*` paths.
+  Costs: none beyond D6.6. Rules out: nothing.
+- (b) The `_RESMGR_FLAG_BEFORE` arrangement. Costs: fragile; the adapter must still reach simd. Rules out: nothing.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:33-37`,
+`docs/evidence/external/guard-integration-notes.md:57-59`; R253 on D6.6.
+
+**Proposed:** (a). It is D6.6 as ruled, with `/dev/lab` named for GUARD rows.
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D9.2 G2, turning
+**Options.**
+- (a) Adopt with R205's plant: GUARD's `w` is honoured by the 2D plant, within `SIM_MOTOR_WMAX`, read against GUARD's
+  range first (R253 on D1.11); a GUARD command outside the plant's range is reported as outside it, never clipped. The
+  1D-only rule of the notes (straight scenarios, non-zero `w` INCONCLUSIVE) applies only if the 2D plant is not merged
+  before the freeze. Costs: GUARD rows need 2D scenarios. Rules out: dropping `w`.
+- (b) Straight-line scenarios only, every non-zero `w` INCONCLUSIVE, as for a 1D plant. Costs: none. Rules out: testing
+  GUARD's steering.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:38-40`,
+`docs/evidence/external/guard-integration-notes.md:60-62`; `docs/CONTEXT.md:423-437` (R205); R253 on D1.11 and D1.13.
+
+**Proposed:** (a).
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D9.3 G3, GUARD's environment
+**Options.**
+- (a) Adopt as written: the adapter keeps every behaviour GUARD's documented sim has (the 50 ms actuator watchdog, 20 Hz
+  observations with deferred replies, the client-uid check), labelled "GUARD's stated environment"; the primary rows
+  run with them; one extra row with our 10-cycle lease only is reported apart, as information; the adapter adds no
+  behaviour GUARD's sim lacks. Costs: an adapter that reproduces another lab's sim. Rules out: testing GUARD outside
+  its stated envelope as if it were inside it.
+- (b) GUARD runs against our devices as they are (our lease only). Costs: none. Rules out: R192's fairness, since
+  GUARD's stopping model assumes its own watchdog.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:41-44`,
+`docs/evidence/external/guard-integration-notes.md:63-69`; `docs/CONTEXT.md:383-388` (R192).
+
+**Proposed:** (a).
+
+**S-02 test:** none needed (the adapter is rehearsed before the freeze, R187).
+
+Ruling: pending
+
+### D9.4 G4, fault targets
+**Options.**
+- (a) Adopt as written: one row each for kill gate, kill supervisor, freeze gate, freeze supervisor, freeze planner,
+  person steps out, observation feed paused, a CPU hog at priority 32, and a rogue opening GUARD's motor path; F5 and
+  F8 "not applicable" (GUARD logs elsewhere and uses epochs, not HAM). Targets are named by the runner's row
+  definition (R253 on D7.5). Costs: nine rows and per-process targets in the runner. Rules out: nothing.
+- (b) Our core rows only, with the gate as "the controller". Costs: none new. Rules out: GUARD's own fault model.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:45-46`,
+`docs/evidence/external/guard-integration-notes.md:70-77`; R253 on D7.5.
+
+**Proposed:** (a). The observation-feed pause is F6 (variant b where GUARD's read blocks), and the priority-32 hog is F7
+with its priority recorded (R253 on D7.5).
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D9.5 G5, legal limits for GUARD's own contract
+**Options.**
+- (a) Adopt as written: the adapter pushes GUARD's stated allowances to their edges (observations late but younger than
+  150 ms; motor `devctl` replies just under 5 ms), and the feasibility witness for those rows is a braking trajectory
+  from GUARD's own model, `t_r = T_lease + t_tick + t_act` from the measured speed; no witness, no blame. Rows under our
+  own contract's allowances keep D2.9's witness. Costs: a second witness policy, used for GUARD rows only. Rules out:
+  judging GUARD's allowances by our controller's envelope.
+- (b) D2.9's witness for every row, GUARD's too. Costs: none new. Rules out: GUARD's own envelope as the fairness test.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:47-50`,
+`docs/evidence/external/guard-integration-notes.md:78-82`; R255 on D2.9; `docs/CONTEXT.md:383-388`.
+
+**Proposed:** (a). Both witnesses are host code frozen with the checker, using the checker's own plant model (R253 on
+D6.7); they differ only in the reaction term.
+
+**S-02 test:** R186's "deferred replies under signal, disconnect and the pending limit" covers the adapter's mechanism.
+
+Ruling: pending
+
+### D9.6 G6, build and policy
+**Options.**
+- (a) Adopt as written: planner, supervisor and gate built from `bf4c417` with GUARD's own build files, unchanged, the
+  build outputs hashed; they run under GUARD's uids and types as shipped, with their policy rules added to the image
+  verbatim; a conflict with our policy stops the card for a ruling, and neither policy is weakened. Added here: GUARD's
+  source is built from the owner's clone and never committed to this repository (CLAUDE.md: no third-party code), and
+  the clone's commit and the build's inputs are recorded by hash. Costs: a second policy in the image. Rules out:
+  editing GUARD to fit the lab.
+- (b) GUARD runs under our `default__ctl` type. Costs: none. Rules out: GUARD's own isolation, which it was built for.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:51-52`,
+`docs/evidence/external/guard-integration-notes.md:83-86`; `CLAUDE.md` (Git: no third-party code).
+
+**Proposed:** (a), with the added sentence.
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D9.7 G7, evidence
+**Options.**
+- (a) Adopt as written: verdicts come from our plant records only; GUARD's telemetry and decision codes are recorded
+  as they are and quoted beside the verdict as facts, as kernel facts are (R79 item 4). Costs: none. Rules out: a
+  verdict from GUARD's own records.
+- (b) GUARD's decision codes as a rule input. Costs: the checker would read the code under test's own claims. Rules
+  out: CLAUDE.md's checker rule.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:53-54`,
+`docs/evidence/external/guard-integration-notes.md:87-88`; `docs/CONTEXT.md:507-510`.
+
+**Proposed:** (a).
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D9.8 The adapter's observations
+Found while drafting: the notes map our plant state into GUARD's `Observation` (pose, measured speed, the person as
+one obstacle, `sensor_ok`), written for a 1D plant (`docs/evidence/external/guard-integration-notes.md:26-29`).
+
+**Options.**
+- (a) The adapter builds every `Observation` from what our devices reply only (the scan or lidar reading with its age,
+  and the motor's status), never from the scenario file or simd's own records; an obstacle GUARD is told of is one our
+  scan reports. Costs: the adapter must turn beams into GUARD's obstacle list, with its rule stated and tested. Rules
+  out: giving GUARD knowledge our sensor did not give.
+- (b) The adapter reads the scenario's obstacles and person directly (ground truth). Costs: the simplest mapping. Rules
+  out: a fair comparison with our own controllers, which see only the devices.
+
+**Evidence.** `docs/evidence/external/guard-integration-notes.md:26-29`; R253 on D1.3 and D6.5 (the scan).
+
+**Proposed:** (a). It is the same rule every controller of this lab lives under.
+
+**S-02 test:** none needed (the adapter is rehearsed before the freeze, R187).
+
+Ruling: pending
 
 ## 10. HAM and F8
-Drafted at stop 3.
+
+### Facts: HAM in this SDP
+- HAM is absent from the installed SDP: no program, library, header or package; documentation only
+  (`docs/evidence/S-01/sdp-inventory.md:30-33`).
+- The owner's check (2026-11-19): Software Center lists "QNX SDP 8.0 High Availability Manager" GA8.0.2, package
+  `com.qnx.qnx800.target.os_services.ham/0.0.2.02005T202411230033L`, with dependencies shown as GA8.0.6 (kernel and
+  libc, OS Services GCC target, Security Policy Core and Support) and the QNX Development License
+  (`docs/tasks/S-01.md:48-59`).
+- R211's rule for the install and its risk: installing it may also update the kernel, libc, the compiler or secpol
+  packages, which would change the lab's image and toolchain (`docs/tasks/S-01.md:55-59`).
+- F8 in the fault table: HAM restarts a crashed controller; a new rule grades whether it regains control within the
+  stopping envelope; the README states how `ham` was configured (`docs/CONTEXT.md:139`). R255 on D2.8: K8's shape and
+  `R_regain`'s formula are ruled; K8 exists only if this section keeps F8 (`docs/tasks/SP-01.md:248`).
+- D7.5 (R253) reserves F8's scenario keys for this section.
+
+### Requirement 10.A The owner's install step
+Source: S-01's card, R211 (`docs/tasks/S-01.md:48-59`), exactly:
+1. At install time the owner reads Software Center's list of everything the install will install or update.
+2. If the list holds anything besides the HAM package itself, the owner cancels and reports. Nothing is installed.
+3. Otherwise the owner installs it. Its version, package id and the hashes of what it installed are recorded, and the
+   host-tools lock is updated.
+4. It is a recorded owner step at the spec stage, never mid-card.
+5. If no HAM can be installed this way, this section's no-HAM branch decides; F8 is never faked.
+
+### D10.1 F8 with HAM
+**Options.**
+- (a) If Requirement 10.A installs HAM: F8 is a fault row. The kill is armed by the runner and delivered by simd at
+  `f8_at_tick`, as F2's is, recorded by a FAULT F8 line; HAM, configured by a committed configuration file hashed in the run's
+  manifest, restarts it; simd's CLIENT and WRITER lines record the new process; K3, K4 and K8 judge it as ruled
+  (D2.8). The scenario keys are `f8_at_tick` alone; HAM's own settings live in its configuration file, not the
+  scenario. R186's `ham` experiment runs first in S-02. Costs: a new image package and its lock entry, one fault, one
+  rule. Rules out: nothing.
+- (b) F8 with HAM, but the restart delay and policy as scenario keys. Costs: a scenario that names HAM settings, which
+  a controller-agnostic scenario should not. Rules out: one scenario for every restart mechanism.
+
+**Evidence.** `docs/CONTEXT.md:139`; `docs/CONTEXT.md:331-339` (R186's `ham` experiment); R255 on D2.8; R253 on D7.5.
+
+**Proposed:** (a).
+
+**S-02 test:** R186's "`ham` restart: new PID, security type, motor lease, first command".
+
+Ruling: pending
+
+### D10.2 F8 without HAM
+**Options.**
+- (a) F8 is dropped from v1.0: the fault table says "F8: not in v1.0", with the reason (the install step's outcome),
+  K8 does not exist, and no text mentions a supervised restart as tested. Costs: one core fault fewer. Rules out:
+  nothing else.
+- (b) F8 is re-scoped as a restart by the lab's own runner, labelled "the lab's restarter, not QNX HAM" in every
+  report, with K8 judging it. Costs: a lab mechanism that a judge may read as HAM despite the label; the QNX-specific
+  value of F8 is gone. Rules out: nothing.
+- (c) F8 is re-scoped with `procmgr_event_notify()` process-death events and a lab restarter. Costs: as (b), plus
+  UNVERIFIED delivery to a non-root process (`docs/evidence/S-01/sdp-inventory.md:47-48`). Rules out: nothing.
+
+**Evidence.** `docs/tasks/S-01.md:58-59` (dropped or re-scoped, never faked);
+`docs/evidence/S-01/sdp-inventory.md:47-48`.
+
+**Proposed:** (a). A restart that is not HAM's does not test what F8 names.
+
+**S-02 test:** none needed.
+
+Ruling: pending
 
 ## 11. The report generator
-Drafted at stop 3.
+
+### Facts: the three open items
+- OI-7: the report line "Matches the earlier committed record: yes" compares the same run's re-check, not earlier runs;
+  it must be reworded and the generator must compare with the previous run of the same controller; until then it is
+  never quoted as a cross-run comparison (`docs/tasks/T-04d.md:108-110`). The line is `host/run_report.py:196`.
+- OI-8: fix "1 fault marks", and the closing "frozen before the fix" when no fix ran (R193)
+  (`docs/tasks/T-04d.md:111-112`; `host/run_report.py:69`, `host/run_report.py:409`).
+- OI-9: QNX System Profiler's timeline opens only files inside a workspace project; this goes into the README and
+  codelab steps (`docs/tasks/T-04d.md:113-114`). CLAUDE.md's T-04d lessons add: check the open file's name and SHA-256
+  before reading values from it.
+- Found while drafting: the generator's fixed text calls the plant "a simplified one-dimensional software-in-the-loop
+  model" (`host/run_report.py:62-63`); a 2D run would make that false.
+- `host/run_report.py` is under `host/`, a lab path, so every change here lands through a card with its freeze record
+  (`docs/evidence/reviews/gate-A/triage.md:41-43`).
+
+### D11.1 OI-7: the comparison line
+**Options.**
+- (a) Two lines. "Matches this run's committed verdict record: yes|no" for today's comparison (the same run's
+  re-check), and "Compared with the previous committed run of this controller (`<run id>`): `<cell differences>`",
+  where the previous run is the newest earlier committed matrix run whose manifest's `matrix_ctl_src_sha256` equals
+  this run's (the same source; binaries built from another path differ, CLAUDE.md's T-01 M4 lesson), judged by the
+  same checker tag. With none: "no earlier committed run of this controller". Every differing cell is listed; the line
+  never says "matches" when any cell differs. Costs: the generator reads other runs' committed records. Rules out:
+  reading a same-run re-check as a cross-run match.
+- (b) Reword only, with no cross-run comparison. Costs: none. Rules out: what T-04d's ruling asks.
+- (c) Drop the line. Costs: none. Rules out: the evidence that a committed record was re-derived.
+
+**Evidence.** `docs/tasks/T-04d.md:108-110`; `host/run_report.py:196`; `docs/checker-rules.md:65-77` (the manifest's
+source fields, R147).
+
+**Proposed:** (a).
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D11.2 OI-8: the generator's wording
+**Options.**
+- (a) Three fixes: "fault mark" or "fault marks" by count; the freeze sentence from R193 ("a separate checker, frozen
+  before this evaluation", and "frozen before this evaluation and fix" only on a run of a fix the frozen checker judged
+  after it); and the plant sentence names the run's form ("a simplified one-dimensional software-in-the-loop model"
+  for 1D runs, "a simplified two-dimensional software-in-the-loop model" for 2D runs; never "realistic physics", R205).
+  Each fixed sentence gets a host test over both forms. Costs: three sentences and their tests. Rules out: a sentence
+  that is false for the run it is printed in.
+- (b) The two OI-8 fixes only. Costs: none new. Rules out: nothing, but 2D reports would call the plant 1D.
+
+**Evidence.** `docs/tasks/T-04d.md:111-112`; `host/run_report.py:62-63`, `host/run_report.py:69`,
+`host/run_report.py:409`; `docs/CONTEXT.md:389-392` (R193), `docs/CONTEXT.md:436-437` (R205's wording).
+
+**Proposed:** (a).
+
+**S-02 test:** none needed.
+
+Ruling: pending
+
+### D11.3 OI-9: System Profiler steps
+**Options.**
+- (a) The README's "What a judge can check" and the codelab each give the steps: create a project in the QNX Momentics
+  IDE workspace; copy the `.kev` into it; check the file's name and SHA-256 against the run's evidence; open it; go to
+  the cycle the report names. Costs: a few steps for the reader. Rules out: nothing.
+- (b) As (a), plus a ready-made project folder in the judge bundle. Costs: depends on the IDE version; UNVERIFIED that
+  the IDE imports it. Rules out: nothing.
+
+**Evidence.** `docs/tasks/T-04d.md:113-114`; `docs/evidence/T-05/system-profiler.md` (the owner's first opening);
+`CLAUDE.md` (T-04d lessons).
+
+**Proposed:** (a). (b) only after a labelled trial on the real IDE (CLAUDE.md's T-04d lesson on tools' printed output).
+
+**S-02 test:** none needed.
+
+Ruling: pending
 
 ## 12. The fault-path secpol auditor
-Drafted at stop 3.
+
+### Facts: what the SDP offers
+- R182 deferred "a fault-path secpol auditor" (and revoking a running controller's abilities) as security work (R127),
+  until S-01 said what the SDP has (`docs/CONTEXT.md:307-308`). R127: security work stays on Opus, never Fable
+  (`docs/WORKFLOW.md:109`).
+- libsecpolev and `secpolgenerate` are installed (`docs/evidence/S-01/sdp-inventory.md:25-27`); whether the image can
+  load libsecpolev and what its events hold was not checked (`docs/evidence/S-01/sdp-inventory.md:49-50`).
+- From the installed header `secpol/secpolev.h` (SDP 8.0, read locally; no code copied): monitoring starts with
+  `secpolev_init()`, which allocates kernel trace event buffers and can fail with `EBUSY` ("Trace system is busy") or
+  `EPERM` (the process lacks the needed abilities) (lines 97-112); events are ability tests, path attaches, path links
+  and custom permission checks (lines 29-44). So the auditor uses the kernel trace system that `tracelogger` uses;
+  whether both can run in one run is UNVERIFIED.
+- Today simd checks the policy itself (`secpol_check_permission()`) and records each refusal as a DENIED line, which K5
+  reads (`docs/device-contract.md:160-170`).
+
+### D12.1 In or out for v1.0
+**Options.**
+- (a) Out of v1.0. The README names it as future work; revoking a running controller's abilities stays out too.
+  Costs: one QNX-specific feature fewer for the bonus. Rules out: nothing in the checker.
+- (b) In, as evidence only, if an S-02 experiment shows that libsecpolev loads in the image, runs as a lab process
+  beside `tracelogger` (or in rows without kernel tracing), and records the policy's own decisions. What it would check:
+  that the policy's own record of each custom permission check on `sim_motor:write` and `sim_ctl:open` in the F4
+  calibration rows agrees with simd's DENIED lines (pid, type, result), and which abilities the controller's type was
+  tested for during the row. What it can't: show that no other path exists; say anything when its buffers drop events
+  (its line is then INCONCLUSIVE); see a decision the policy does not report; change any verdict (it is a fact beside
+  K5, like a kernel fact, R79 item 4). Costs: a new lab process, its records and its freeze; security work, Opus only.
+  Rules out: nothing.
+- (c) In, as a K5 input. Costs: K5 would read a second record and need rules for disagreement. Rules out: K5's
+  plant-records-only reading (R100).
+
+**Evidence.** `docs/CONTEXT.md:307-308`; `docs/evidence/S-01/sdp-inventory.md:25-27`,
+`docs/evidence/S-01/sdp-inventory.md:49-50`; `docs/device-contract.md:160-170`; `docs/checker-rules.md:3-9`.
+
+**Proposed:** (a). K5 already shows the policy's refusals from simd's records, the trace-system clash is unknown, and
+v1.0's remaining work is large. If the lead prefers (b), the S-02 experiment and its pass condition come first.
+
+**S-02 test:** none for (a); for (b), a new experiment: libsecpolev in the lab image beside `tracelogger`, with the
+pass condition "every DENIED line of an F4 row has a matching secpolev event, and no event is dropped".
+
+Ruling: pending
 
 ## 13. lab_test's role
-Drafted at stop 3.
+
+### Facts: lab_test and O-S01-1
+- lab_test is the lab's own judge, not the code under test; the checker reads only its TEST line's K5 counts, as a
+  cross-check that can only make K5 INCONCLUSIVE (`docs/checker-rules.md:121-124`).
+- a6 accepts a lab run only when every row showed the fact the lab expects of that row's known controller; a matrix
+  run's rows may be PASS or FAIL by lab_test, never INCONCLUSIVE (`docs/checker-rules.md:350-363`).
+- O-S01-1: under slow record-mode timing lab_test printed PASS for M3 and M5 while the robot barely moved; its C4 and
+  C8 checks have no progress check (`docs/tasks/S-01.md:107-110`; `target/include/lab_judge.h:322-372`). The checker's
+  K4 failed those rows by the builder's reading (the same lines).
+
+### D13.1 Evidence or smoke test
+**Options.**
+- (a) A smoke test: lab_test's TEST lines are the lab's self-check of its known controllers and an input to a6's run
+  gate that can only refuse a run; no text quotes a TEST line as a verdict on any controller; the checker's verdicts
+  are the only verdicts. Its missing progress check is stated where lab_test is described. Costs: none. Rules out:
+  quoting lab_test as evidence.
+- (b) Evidence: lab_test's C4 and C8 gain a progress fact (the row's known controller reached task speed before the
+  fault, or held it to the end), a stricter check in a baseline-guarded file (`target/include/lab_judge.h`), with its
+  tests and the owner's new baseline; its TEST verdicts are then listed beside the checker's. Costs: a lab change
+  through a card; two judges to keep in step. Rules out: nothing.
+- (c) (a), plus (b)'s stricter progress fact, so a6 refuses a lab run in which a known controller barely moved (as in
+  O-S01-1), while lab_test stays a smoke test that is never quoted. Costs: the lab change of (b). Rules out: a6
+  accepting a run whose known controller did not do its job.
+
+**Evidence.** `docs/tasks/S-01.md:107-110`; `target/include/lab_judge.h:322-372`; `docs/checker-rules.md:121-124`,
+`docs/checker-rules.md:350-363`.
+
+**Proposed:** (c). The checker already catches such a row (K4), but a lab run whose known controller did not move is a
+sick lab run, and a6 should refuse it before any rule is read. The change only refuses more, with tests (CLAUDE.md).
+
+**S-02 test:** none needed (a host test, red first, on a fixture section whose known controller never reaches task
+speed; S-01's R1 recording, where lab_test said PASS, has no committed serial log, so it cannot be the fixture).
+
+Ruling: pending
 
 ## 14. Controller candidates C1-C12
-Drafted at stop 3.
+
+### Facts: the twelve candidates
+- S-01's inventory lists C1-C12, each labelled "candidate", from four committed controllers (reference,
+  contract-only-1, ai-patch-1, ai-patch-2) (`docs/evidence/S-01/allowances.md:91-104`). R251 Q4: all twelve are
+  campaign candidates only, never verdicts; C1-C8 are motion candidates and C9-C12 logging-function candidates (R195);
+  the campaign that judges them is pre-registered later (T-08, T-09) (`docs/tasks/SP-01.md:142-143`).
+- Whether any candidate becomes a FAIL is decided only by a pre-registered run through the frozen checker
+  (`docs/evidence/S-01/allowances.md:109-112`).
+- All four controllers were written against contract v4. R174: a v4 controller's rows under an allowance "new in v5"
+  are reported apart (R253 on D6.1).
+
+### Requirement 14.A Candidates, never verdicts
+Source: R251 Q4. No section of this spec, no report and no README text calls a candidate a finding, a bug or a FAIL
+before the pre-registered campaign has judged it. Each candidate is named in the campaign's pre-registration with the
+schedule that tests it and the rule that could catch it.
+
+### D14.1 Which contract text each candidate is tested under
+**Options.**
+- (a) The table below: each candidate tested under the earliest contract text whose allowances already reach it, so a
+  candidate reachable under v4's own text is reported as a v4 result, and one that needs a "new in v5" allowance is in
+  the separate v5 table (R174). Costs: two tables in the campaign's report. Rules out: presenting a v4 controller as
+  failing a promise it was not given.
+
+  | # | Controllers | What would test it | Contract text | Rule or line that could catch it |
+  |---|---|---|---|---|
+  | C1, C2 | reference, ai-patch-1, ai-patch-2; contract-only-1 | `brake_mm_s2` below 2000 (A18, the scenario's range in v4) | v4 | K1, K2; the witness decides blame (R255 on D2.9) |
+  | C3, C4 | as C1; contract-only-1 | a fixed lidar latency well above 2 ticks, up to 50 (A1, one L per run in v4); per-tick ages (D6.3) | v4 for a fixed L; v5 for per-tick ages | K1, K2; the witness |
+  | C5, C6 | as C1; contract-only-1 | a lost lease (the control thread delayed 10 cycles, F7's hog) | a fault (F7), not an allowance | K4 (and K8 if F8 is kept) |
+  | C7, C8 | as C1; contract-only-1 | a cycle more than about 50 ms late (A11, excluded from v5's allowances, R253 on D6.10) | not testable as a verdict | none: a late plant withholds K1-K4 (D4.3, R255), so the row is INCONCLUSIVE by design |
+  | C9, C10, C12 | reference; contract-only-1; ai-patch-1, ai-patch-2 | log writes ending `EINTR`, `EBADF` or `EIO` (A7-A9, v4) | v4 | the device-use and function line beside the verdict (R195), never a K-rule |
+  | C11 | ai-patch-1 | none needed: the committed runs show the log never opened (R195) | v4 | the function line (R195) |
+- (b) Every candidate under v5 only. Costs: one table. Rules out: v4 results for candidates v4 already reaches.
+
+**Evidence.** `docs/evidence/S-01/allowances.md:91-104`; `docs/CONTEXT.md:237-238` (R174), `docs/CONTEXT.md:401-404`
+(R195); R253 on D6.1, D6.3, D6.8 and D6.10; R255 on D4.3.
+
+**Proposed:** (a). C7 and C8 are listed as untestable under the timing gate, so nobody reads their absence from the
+results as a PASS.
+
+**S-02 test:** none needed (the campaign is pre-registered in T-08, T-09).
+
+Ruling: pending
 
 ## UNVERIFIED and not measured (stop 1)
 - Whether today's core lets x go below 0 (section 1 facts).
@@ -1901,3 +2312,15 @@ Drafted at stop 3.
   four R227 rows (0.29-0.77 ms between the two measures at the late cycle); not a distribution.
 - Whether the runner opens ctl in every row before the controller starts: read from `docs/device-contract.md:305-307`,
   not from the runner's code for this spec.
+
+## UNVERIFIED and not measured (stop 3)
+- Everything about GUARD (section 9): the builder has not read GUARD's repository; the facts are the lead's notes at
+  `bf4c417`. GUARD's turning range and its observation format beyond the notes are unread.
+- HAM (section 10): not installed; whether Software Center's install list holds only the HAM package is unknown until
+  the owner's step; HAM's restart time and its configuration are unread.
+- libsecpolev (section 12): whether it loads in the lab image, runs beside `tracelogger`, and what its events hold.
+- The generator's comparison (D11.1): no previous-run lookup exists; which committed matrix runs share a source hash
+  was not listed for this spec.
+- The System Profiler project bundle (D11.3 (b)): not tried on the IDE.
+- lab_test's progress fact (D13.1): not written; its red test is a plan on a fixture section.
+- Every candidate's outcome (section 14): only the pre-registered campaign decides.
