@@ -116,3 +116,10 @@
 - `make host-test` stops at the first failing evidence folder; during a red phase, run the later folders directly so the suite record covers them (P-01b).
 - A Python program that starts others passes down an ignored SIGPIPE: reset SIGPIPE and SIGXFSZ to their defaults before exec (P-01b T10).
 - `next.sh` and `handoff.sh` can't run inside the builder's sandbox: ask the owner to type `! tools/loop/next.sh` or `! tools/loop/handoff.sh <file>`, and never work around the print-once rule or the mirror (R238).
+
+## Lessons from SP-01
+- A hand-off says whether an automatic compaction happened; the lead can't see the stop marker (SP-01 R254).
+- A check that a file must equal its committed copy (`--final`'s `spec_at_rev=same`) can pass only after the commit: plan the close as two commits, with the suite before each (SP-01 close).
+- A ruling applied "word for word" is copied by script from the committed file and checked by a diff that allows only the ruled lines, shown red on a planted copy (SP-01 stops 2, 3 and the close).
+- A listing of committed records reads git's tree and blobs, never the working tree: an untracked folder sat under a `runs` folder (SP-01 stop 2).
+- Before planning a test on a committed record, list that the record is committed (SP-01 stop 3: S-01's R1 serial log is not).

@@ -1,6 +1,6 @@
-# Crash-Test Lab v1.0 spec (draft)
+# Crash-Test Lab v1.0 spec
 
-Status: every decision ruled (R253, R255, R256), for the owner's approval; card SP-01 (`docs/tasks/SP-01.md`). This
+Status: every decision ruled (R253, R255, R256); approved by the owner on 2026-11-23 (R257); card SP-01 (`docs/tasks/SP-01.md`). This
 file is R184's spec. It is not the freeze (R184): the freeze is checker-v8 with LAB_FREEZE-4, later (CONTEXT §5 step
 7). S-02's experiments (R186) test the assumptions below, and the spec is amended where one fails. Every choice is a
 proposal until its `Ruling:` line names an R number.
