@@ -1,0 +1,37 @@
+# SP-01 stop 1 commit: the full suite, in the sandbox at HEAD a8af9bf with the stop-1 files in the tree (untracked)
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/sp01/suite-stop1-{host,hero}.txt)
+## the stop-1 files' SHA-256 were the same before and after the run (sha256sum -c of build/sp01/pre-suite-hashes.txt):
+##   00181fcaac3b94c6d901cebfa7a17404940cb564ca685eada27d0617550b4fc6  docs/spec-v1.md
+##   15c41967f623a8c55585e2ec96572643d992ad5117d5c136b470059c31b12343  docs/evidence/SP-01/plan.md
+##   361c619ba7a9f97d4f0016325121378298eba3635ce1ce509e5b6992a3237848  docs/evidence/SP-01/stop-1.md
+##   934f9068d5234ca9207d371c4d98d60ccecfc4dc6612e578f259268f3dd4efb4  docs/evidence/SP-01/spec_check.py
+##   c36ba855d1a6d0d319636e9861e087ebe7dc01d114a3878b5a9624e61cf62b6d  docs/evidence/SP-01/redgreen.sh
+##   b9697bf1befecc7f58071223af4347e8cb0bdb006626cd7ce7aa5d3d1955e23a  docs/evidence/SP-01/spec_check-stop1.txt
+##   07eba9e73f822d67ac9c958ab1a9ea72ce60780a0ea2cced2fc969ad2432efa5  docs/evidence/SP-01/suite-plan.txt
+##   077949c905a8f9a090fcb97b1d428268c5f10116f1178fb11f4ad3c9ba35af7a  docs/evidence/SP-01/tools/test_spec_check.py
+## sha256 247cc3bdab9f5bddacf7388ef6552bb2888a8e5564c7f57134095afeb5b1924c  suite-stop1-host.txt
+## sha256 4a0995c612428a978f033fe5516209a91ee9e1ba1546830503bc01a660f44786  suite-stop1-hero.txt
+suite-stop1-hero.txt:hero-test: nodejs v18.19.1
+suite-stop1-hero.txt:Ran 56 tests in 7.945s
+suite-stop1-hero.txt:OK
+suite-stop1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-stop1-hero.txt:make hero-test exit=0
+suite-stop1-host.txt:Ran 1368 tests in 378.672s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-stop1-host.txt:Ran 56 tests in 7.649s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-stop1-host.txt:Ran 35 tests in 11.544s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-stop1-host.txt:Ran 62 tests in 3.483s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-stop1-host.txt:Ran 42 tests in 3.151s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-stop1-host.txt:Ran 7 tests in 1.692s
+suite-stop1-host.txt:OK
+suite-stop1-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-stop1-host.txt:make host-test exit=0
