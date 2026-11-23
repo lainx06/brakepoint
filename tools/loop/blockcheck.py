@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scopes 1 and 7): the checks run-block.sh applies
-before it runs a QEMU block file.
+"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scopes 1, 2 and 7): the checks run-block.sh
+applies before it runs a QEMU block file.
 
 Usage: python3 -I tools/loop/blockcheck.py <block copy> <APPROVED.txt> <repo root>
 Prints one "ok ...", "deferred ..." or "REFUSED: ..." line per finding; the last line is "blockcheck: PASS" or
@@ -42,6 +42,9 @@ Checks, over the block and every `uses` file, on every line that is not a commen
      input is a pipe or a file (the option could make it read that input as code). A $( ) or backtick inside (( ))
      or $(( )) is read as commands (they run). rbash is a shell, and a literal absolute path is also named by the last
      part of its realpath.
+  6. (P-01c scope 2, R243) a shell's --rcfile / --init-file file (a startup file it runs) must be a declared uses
+     file when it is literal, and is checked at run time when it is not; a login shell (-l, --login, exec -l,
+     exec -a -NAME), which reads profile files, is refused.
 Limits (plan 1a, P-01c plan 1a): shell text can't be fully known from the text. Not followed: code inside a string
 argument (su -c, ssh, let), a variable's value evaluated as arithmetic or as PS4, a `cd` before a relative path (paths
 resolve from the repository root), interpreters other than sh, bash, dash and Python, programs that read program
@@ -970,10 +973,17 @@ class Runs:
             base, rest = v.rsplit("/", 1)[-1], words[1:]
             wraps_exec = v in ("exec", "timeout", "setsid", "nice", "stdbuf", "xargs", "nohup") or base == "env"
             if v == "exec":
+                login = False
                 while rest and rest[0].value == "-a":
+                    login = login or len(rest) < 2 or (rest[1].value or "-").startswith("-")
                     rest = rest[2:]
                 while rest and rest[0].value in ("-c", "-l", "-cl", "-lc"):
+                    login = login or "l" in rest[0].value
                     rest = rest[1:]
+                if login and rest and (rest[0].value is None or rest[0].value.rsplit("/", 1)[-1] in SHELL_NAMES):
+                    self.refuse(w.line, "exec -l or exec -a -NAME starts %s as a login shell, which reads profile "
+                                "files (P-01c scope 2): refused" % rest[0].raw)
+                    return
             elif v == "command":
                 if rest and rest[0].value in ("-v", "-V"):
                     return
@@ -1147,7 +1157,26 @@ class Runs:
                 i += 1
                 break
             if a.startswith("--"):
-                i += 2 if a in ("--rcfile", "--init-file") else 1
+                if a in ("--rcfile", "--init-file"):
+                    f = args[i + 1] if i + 1 < len(args) else None
+                    if f is None:
+                        self.refuse(line, "a shell's %s with no file: refused" % a)
+                        return
+                    if f.value is None or f.glob:
+                        self.add("deferred", line, "a shell's %s %s (a startup file named by a variable or "
+                                 "expansion): checked at run time" % (a, f.raw))
+                    elif self.declared_file(f.value):
+                        self.add("ok", line, "a shell's %s %s, a declared uses file" % (a, f.value))
+                    else:
+                        self.refuse(line, "a shell's %s %s is not a declared uses file (a startup file it runs; P-01c "
+                                    "scope 2): refused" % (a, f.value))
+                        return
+                    i += 2
+                    continue
+                if a == "--login":
+                    self.refuse(line, "a login shell (--login) reads profile files (P-01c scope 2): refused")
+                    return
+                i += 1
                 continue
             if len(a) > 1 and a[0] in "-+":
                 if a[0] == "-" and "c" in a[1:]:
@@ -1155,6 +1184,9 @@ class Runs:
                     return
                 if a[0] == "-" and ("s" in a[1:] or "i" in a[1:]):
                     self.refuse(line, "a shell reading its commands from its input (-s, -i): refused")
+                    return
+                if a[0] == "-" and "l" in a[1:]:
+                    self.refuse(line, "a login shell (-l) reads profile files (P-01c scope 2): refused")
                     return
                 i += 2 if a[-1] in "oO" else 1
                 continue

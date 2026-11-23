@@ -1,0 +1,47 @@
+# P-01c s2 green: the P-01c tests in the tree, on the changed checkout (HEAD 7e319cf plus this item)
+# changed loop files:
+#   64d10a7e9cf59791e1e9932ecb90fd66989982d211535137e537fbc4d3fa7850  tools/loop/blockcheck.py
+#   b729833481baad134e478bac4bed276a4421db283cee762f1be23da634af9bf6  tools/loop/execguard.py
+# this item's test files (sha256 equal to the red run's, build/p01c-red/tests-sha256.txt):
+#   28ad545343f3d0aa1fef8568f182fe3e0b264c902c2046cc2678f866288fa79e  docs/evidence/P-01c/tools/test_p01c_s2_startup.py
+#   docs/evidence/P-01c/tools/test_p01c_s2_startup.py: EQUAL to the red run's
+# rm -rf build/p01c-tests; timeout 900 python3 -I -B tests/host/run.py docs/evidence/P-01c/tools "P-01c s2"
+test_c1c_codex_b1_blocks_in_full (test_p01c_s1_guard.GuardRuns.test_c1c_codex_b1_blocks_in_full) ... ok
+test_c2abc_a2_blocks_through_a_computed_shell (test_p01c_s1_guard.GuardRuns.test_c2abc_a2_blocks_through_a_computed_shell) ... ok
+test_c2e_inline_shell_code_through_a_variable_option (test_p01c_s1_guard.GuardRuns.test_c2e_inline_shell_code_through_a_variable_option) ... ok
+test_c2f_inline_python_code_through_a_variable (test_p01c_s1_guard.GuardRuns.test_c2f_inline_python_code_through_a_variable) ... ok
+test_c10_the_block_keeps_its_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_block_keeps_its_results) ... ok
+test_c10_the_s01_forms_keep_their_results (test_p01c_s1_text.C10DeferredForms.test_c10_the_s01_forms_keep_their_results) ... ok
+test_c1a_c1b_codex_computed_command_words_are_refused (test_p01c_s1_text.C1C9Text.test_c1a_c1b_codex_computed_command_words_are_refused) ... ok
+test_c9_builtins_and_forms_that_run_text_are_refused (test_p01c_s1_text.C1C9Text.test_c9_builtins_and_forms_that_run_text_are_refused) ... ok
+test_c9_command_words_that_could_be_a_builtin_are_refused (test_p01c_s1_text.C1C9Text.test_c9_command_words_that_could_be_a_builtin_are_refused) ... ok
+test_c9_controls_still_pass (test_p01c_s1_text.C1C9Text.test_c9_controls_still_pass) ... ok
+test_c2d_an_rcfile_through_a_variable_option (test_p01c_s2_startup.StartupGuard.test_c2d_an_rcfile_through_a_variable_option) ... ok
+test_c2g_a_shell_whose_startup_files_are_not_modelled (test_p01c_s2_startup.StartupGuard.test_c2g_a_shell_whose_startup_files_are_not_modelled) ... ok
+test_c2g_imported_functions_are_refused (test_p01c_s2_startup.StartupGuard.test_c2g_imported_functions_are_refused) ... ok
+test_c2g_startup_files_of_interactive_and_login_shells (test_p01c_s2_startup.StartupGuard.test_c2g_startup_files_of_interactive_and_login_shells) ... ok
+test_c2_text_rcfile_and_login (test_p01c_s2_startup.StartupText.test_c2_text_rcfile_and_login) ... ok
+test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file (test_p01c_s45_handoff.C4OneRead.test_c4_a_source_swapped_after_any_read_is_never_published_as_the_outside_file) ... ok
+test_c4h_a_hard_link_to_a_file_outside_is_refused (test_p01c_s45_handoff.C4OneRead.test_c4h_a_hard_link_to_a_file_outside_is_refused) ... ok
+test_c5_a_writer_into_the_name_is_never_replaced_silently (test_p01c_s45_handoff.C5NoSilentReplace.test_c5_a_writer_into_the_name_is_never_replaced_silently) ... ok
+test_c6_a_malformed_print_record_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_a_malformed_print_record_is_refused) ... ok
+test_c6_codex_revisit_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_codex_revisit_is_refused) ... ok
+test_c6_the_same_second_and_later_are_accepted (test_p01c_s6_next.C6ClockBack.test_c6_the_same_second_and_later_are_accepted) ... ok
+test_c7_a_command_after_the_comment_is_still_read (test_p01c_s7_test.C7MultilineTest.test_c7_a_command_after_the_comment_is_still_read) ... ok
+test_c7_an_unclosed_test_is_refused (test_p01c_s7_test.C7MultilineTest.test_c7_an_unclosed_test_is_refused) ... ok
+test_c7_the_line_count_stays_right (test_p01c_s7_test.C7MultilineTest.test_c7_the_line_count_stays_right) ... ok
+test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) ... ok
+test_c8_a_two_letter_card_from_its_path (test_p01c_s9_cards.C8CardIds.test_c8_a_two_letter_card_from_its_path) ... ok
+test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 13.132s
+
+OK
+C4 swap before grep: published: body the ORIGINAL, header sha256 equals the body's
+C4 swap before git: published: body the ORIGINAL, header sha256 equals the body's
+C4 swap before sha256sum: published: body the ORIGINAL, header sha256 equals the body's
+C4 swap before cat: published: body the ORIGINAL, header sha256 equals the body's
+C5: trial 0: refused (exit 2), the writer's text kept, sha256 ba78f7b7f8c5b5921d5b5c0faf5c81241c74202be0dd24544daff8c4cb7345d6
+P-01c s2: PASS (27 tests, 0 skipped)
+exit=0

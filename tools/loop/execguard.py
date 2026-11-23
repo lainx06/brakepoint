@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tools/loop/execguard.py (P-01b items 1 and 2; plan sections 1b and 2; R237 Q1; P-01c scope 1): runs a command under a
-ptrace exec guard. run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
+ptrace exec guard (P-01c scope 2: the startup files of each shell it starts). run-block.sh runs every approved block as `execguard.py --block <checked copy> --verdict <file> -- bash <copy>`.
 
 Usage: python3 -I tools/loop/execguard.py --block <block file> [--verdict FILE] -- <command> [args...]
 
@@ -20,6 +20,15 @@ new program is loaded but has not run one instruction. The guard reads its argv 
       with the same rules as the approved text but run-time decisions (a file passes by its SHA-256, as above);
       anything that reader refuses, or text it can't read, is refused. Python started with -c is refused unless its
       code occurs byte for byte in the block or a declared uses file; Python -m is refused.
+  startup files (P-01c scope 2, R243; plan 2b, from bash(1) INVOCATION and dash(1) Invocation): each file a new
+      shell reads as it starts gets the script check: a --rcfile / --init-file file (always); for an interactive
+      bash (-i, or no -c, no script and terminals on fds 0 and 2) /etc/bash.bashrc and ~/.bashrc unless --norc; for
+      a login bash (argv[0] starting with -, -l, --login) /etc/profile, the first of ~/.bash_profile, ~/.bash_login,
+      ~/.profile, and ~/.bash_logout, unless --noprofile; ENV for an interactive sh or posix-mode bash; ~/.bashrc
+      for a bash started with SSH_CLIENT or SSH2_CLIENT set and SHLVL below 1; BASH_ENV as above. An ENV or BASH_ENV
+      value with $ or ` (the shell expands it) is refused. zsh, ksh, ksh93 and mksh are refused (their startup files
+      are not modelled). A shell whose environment imports a function (BASH_FUNC_...; R258 Q7) is refused: an
+      imported function runs with no exec.
 A program whose exe is named qemu-system-* and passes is detached before it runs, so QEMU itself runs untraced, only
 when its SHA-256 (of the image being run, /proc/<pid>/exe) equals the qemu-system-x86_64 line of locks/host-tools.lock
 in this repository (read, never changed; R239). Any other program of that name stays traced, with its execs checked.
@@ -62,6 +71,7 @@ EV_FORK, EV_VFORK, EV_CLONE, EV_EXEC = 1, 2, 3, 4
 WALL = 0x40000000
 REFUSED_RC = 125
 SHELLS = frozenset(("bash", "rbash", "sh", "dash", "ksh", "ksh93", "mksh", "zsh"))
+UNMODELLED = frozenset(("ksh", "ksh93", "mksh", "zsh"))
 PYTHON = re.compile(r"^python[0-9.]*$")
 REF_VAR = re.compile(r"\$\{?[A-Za-z_][A-Za-z0-9_]*\}?")
 
@@ -350,7 +360,7 @@ class Guard:
                 return "argument %d: -icount written as %s" % (i, a)
         base = os.path.basename(exe)
         if base in SHELLS:
-            return self.check_shell(pid, argv, cwd)
+            return self.check_shell(pid, base, argv, cwd)
         if PYTHON.match(base):
             return self.check_python(argv, cwd)
         return None
@@ -359,9 +369,65 @@ class Guard:
         return {k.decode("utf-8", "surrogateescape"): v.decode("utf-8", "surrogateescape") for k, v in
                 (e.split(b"=", 1) for e in proc_text(pid, "environ").split(b"\0") if b"=" in e)}
 
-    def check_shell(self, pid, argv, cwd):
+    @staticmethod
+    def is_tty(pid, fd):
+        try:
+            t = os.readlink("/proc/%d/fd/%d" % (pid, fd))
+        except OSError:
+            return False
+        return t.startswith(("/dev/pts/", "/dev/tty")) or t == "/dev/console"
+
+    @staticmethod
+    def startup_files(base, a, env, interactive):
+        """(what, path) for each file the new shell reads as it starts (plan 2b)."""
+        home = env.get("HOME", "")
+
+        def h(name):
+            return os.path.join(home, name) if home else None
+        out = []
+        if a["rcfile"] is not None:
+            out.append(("rcfile", a["rcfile"]))
+        if base in ("bash", "rbash"):
+            posix = a["posix"] or "POSIXLY_CORRECT" in env
+            if a["l"] and not a["noprofile"]:
+                out.append(("login profile", "/etc/profile"))
+                names = (".profile",) if posix else (".bash_profile", ".bash_login", ".profile")
+                first = next((h(n) for n in names if h(n) and os.path.lexists(h(n))), None)
+                if first:
+                    out.append(("login profile", first))
+                out.append(("login logout file", h(".bash_logout")))
+            if interactive and posix and env.get("ENV"):
+                out.append(("ENV file", env["ENV"]))
+            elif interactive and not a["l"] and not a["norc"] and a["rcfile"] is None:
+                out += [("rc file", "/etc/bash.bashrc"), ("rc file", h(".bashrc"))]
+            shlvl = env.get("SHLVL", "")
+            if (not interactive and (env.get("SSH_CLIENT") or env.get("SSH2_CLIENT")) and not a["norc"]
+                    and a["rcfile"] is None and not (shlvl.isdigit() and int(shlvl) >= 1)):
+                out += [("rc file (ssh)", "/etc/bash.bashrc"), ("rc file (ssh)", h(".bashrc"))]
+        else:
+            if a["l"]:
+                out += [("login profile", "/etc/profile"), ("login profile", h(".profile"))]
+            if interactive and env.get("ENV"):
+                out.append(("ENV file", env["ENV"]))
+        return [(what, p) for what, p in out if p]
+
+    def check_shell(self, pid, base, argv, cwd):
         a = shell_argv(argv)
         env = self.environ(pid)
+        if base in UNMODELLED:
+            return "%s's startup files are not modelled by this guard (P-01c scope 2): refused" % base
+        funcs = sorted(k for k in env if k.startswith("BASH_FUNC_"))
+        if funcs:
+            return "the shell's environment imports a function (%s): it would run with no exec (R258 Q7)" % funcs[0]
+        interactive = a["i"] or (not a["c"] and a["operand"] is None and self.is_tty(pid, 0) and self.is_tty(pid, 2))
+        for what, p in self.startup_files(base, a, env, interactive):
+            if what == "ENV file" and ("$" in p or "`" in p):
+                return "ENV %r is expanded by the shell (not modelled): refused" % p
+            full = p if os.path.isabs(p) else os.path.join(cwd, p)
+            if what == "rcfile" or os.path.lexists(full):
+                why = self.file_ok("the shell's %s" % what, p, cwd)
+                if why:
+                    return why
         if a["operand"] is not None:
             why = self.file_ok("script", a["operand"], cwd)
             if why:
@@ -373,6 +439,8 @@ class Guard:
             if bad:
                 return "the shell's -c code %r: %s" % (a["command"][:300], bad[0])
         if env.get("BASH_ENV"):
+            if "$" in env["BASH_ENV"] or "`" in env["BASH_ENV"]:
+                return "BASH_ENV %r is expanded by the shell (not modelled): refused" % env["BASH_ENV"]
             why = self.file_ok("BASH_ENV file", env["BASH_ENV"], cwd)
             if why:
                 return why
