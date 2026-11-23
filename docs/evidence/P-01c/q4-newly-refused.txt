@@ -1,0 +1,93 @@
+# R258 Q4: committed shell scripts the P-01c text check refuses where 1887d2d's accepted (history; none is re-run)
+# python3 -I -B build/notes/q4_scan.py build/p01c-red/base/tools/loop/blockcheck.py tools/loop/blockcheck.py (each script read alone, only itself declared), at HEAD b721cd2
+scripts read: 82
+docs/evidence/S-01/part1b/qtrial/scripts/s01-rr-1b-q-trial120-nosleep.sh: 1 newly refused
+   line 580: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/part1b/qtrial/scripts/s01-rr-1b-q-trial120.sh: 1 newly refused
+   line 580: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/part1b/qtrial/scripts/s01-rr-1b-trial120.sh: 1 newly refused
+   line 501: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/part1d/s01-rr-1d.sh: 1 newly refused
+   line 616: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/scratch-copies/s01-1b-gitcheck.sh: 1 newly refused
+   line 19: runs "$@": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/S-01/scratch-copies/s01-1b-trial.sh: 1 newly refused
+   line 17: runs "$@": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/S-01/scratch-copies/s01-1c-trial.sh: 2 newly refused
+   line 69: a shell whose option or file is named by a variable ("$H/bin/s01-rr-1c.sh") reads trial-home: refused
+   line 76: a shell whose option or file is named by a variable ("$H/bin/s01-rr-1c.sh") reads trial-home: refused
+docs/evidence/S-01/scratch-copies/s01-rr-1b-probe.sh: 1 newly refused
+   line 504: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/scratch-copies/s01-rr-1b-q.sh: 1 newly refused
+   line 580: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/scratch-copies/s01-rr-1b.sh: 1 newly refused
+   line 501: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/S-01/scratch-copies/s01-rr-1c.sh: 1 newly refused
+   line 607: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
+docs/evidence/SP-01/acceptance.sh: 8 newly refused
+   line 18: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 42: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 56: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 61: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 62: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 65: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 66: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 74: runs $git: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/T-01b/acceptance-checks.sh: 1 newly refused
+   line 9: runs "$@": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/T-01b/compile-check.sh: 2 newly refused
+   line 13: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+   line 17: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+docs/evidence/T-02/compile-check.sh: 2 newly refused
+   line 14: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+   line 18: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+docs/evidence/T-02/s5-plant-check.sh: 1 newly refused
+   line 73: runs "$b/sim_host": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/T-03a/compile-check.sh: 2 newly refused
+   line 16: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+   line 20: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+docs/evidence/T-03b/acceptance-checks.sh: 1 newly refused
+   line 182: inline Python (-c) whose code "
+import sys; sys.path.insert(0, 'tests/host')
+import test_checker_recorded_t03b as t
+g = t.k5_of('$FINAL'); f = g['facts']
+print(g['verdict
+docs/evidence/T-03c/compile-check.sh: 2 newly refused
+   line 18: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+   line 22: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+docs/evidence/T-04c/acceptance-checks.sh: 5 newly refused
+   line 90: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 100: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 104: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 128: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 131: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/T-04c/qnx-path-check.sh: 2 newly refused
+   line 26: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+   line 59: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+docs/evidence/T-04d/acceptance-checks.sh: 2 newly refused
+   line 50: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 86: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+docs/evidence/T-05/acceptance-checks.sh: 1 newly refused
+   line 68: runs "$node": node can be '<unknown>', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+docs/evidence/T-05/compile-check.sh: 2 newly refused
+   line 19: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+   line 23: runs "$cc": cc can be 'ntox86_64-gcc', not a path (bash looks a name without a / up as a function or a builtin first) (R8): refused
+host/qemu-run.sh: 1 newly refused
+   line 146: runs "$qemu_bin": this file sources /etc/os-release, which may set qemu_bin (R8): refused
+target/image/autorun.sh: 7 newly refused
+   line 54: runs "$D/bin/hello": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 62: runs "$D/bin/$p": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 72: runs "$D/bin/fc_secpol": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 87: runs "$D/bin/fc_trace": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 94: runs "$D/bin/sim_test": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 128: runs "$D/bin/lab_test": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 170: runs "$D/bin/lab_test": a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+tools/loop/handoff.sh: 1 newly refused
+   line 102: inline Python (-c) whose code "$snapshot_py" is named by a variable or expansion (not in the approved text): refused
+tools/loop/review.sh: 1 newly refused
+   line 130: runs "${codex_cmd[@]}": this file sources "$(dirname "$0")/common.sh", which may set codex_cmd (R8): refused
+verify.sh: 4 newly refused
+   line 99: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 102: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 105: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+   line 112: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
