@@ -1,0 +1,15 @@
+# P-01c s6 commit: the full suite, in the sandbox at HEAD ba858f9 with this item's changes in the tree
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/p01c/suite-s6-{host,hero}.txt)
+## sha256 b892380f689014ae6ad217061b7f7edbfebb660563f8c4ed6123cdfead0cd903  suite-s6-host.txt
+## sha256 e7a45426cc9ac17c35f34d1767c5c86c1dbe4303b68db57e43e0d8a37ba91ef1  suite-s6-hero.txt
+suite-s6-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-s6-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-s6-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-s6-host.txt:host-test (docs/evidence/P-01c/tools): PASS (7 tests, 0 skipped)
+suite-s6-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-s6-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-s6-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-s6-host.txt:make host-test exit=0
+suite-s6-hero.txt:hero-test: nodejs v18.19.1
+suite-s6-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-s6-hero.txt:make hero-test exit=0

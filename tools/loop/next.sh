@@ -13,10 +13,14 @@
 # print all run under one lock, `flock -w 30` on <state>.lock (by default ~/.crashlab-loop-state.lock). The lock is a
 # file of its own because the state file is replaced with mv, and a lock on a replaced file protects nothing. A
 # second call waits, then refuses the number already printed; after 30 s it refuses. Nothing is printed either way.
+# The clock (P-01c scope 6, C1, R247): a print whose time is earlier than the latest recorded print is refused,
+# naming both; every next_print record must have its fixed form. So records are added in time order, and the last
+# 200 kept always hold every record of any day that can still be accepted (at most 12 a day): the state file stays
+# under 203 lines, about 13 KB.
 #
 # Usage: tools/loop/next.sh [--mirror DIR] [--state FILE]
 # Exit: 0 printed; 1 refused (missing or malformed header, a number not greater than the last, state not writable,
-# the lock not taken within 30 s).
+# the lock not taken within 30 s, a clock earlier than the latest print, a malformed print record).
 set -euo pipefail
 LOOP_NAME=next
 LOOP_RC=1
@@ -61,6 +65,19 @@ now=$(date +%s)
 [[ $now =~ ^[0-9]+$ ]] || loop_die "the clock override is not a whole number of seconds"
 day=$(TZ=America/New_York date -d "@$now" +%F)
 utc=$(date -u -d "@$now" +%Y-%m-%dT%H:%M:%SZ)
+# P-01c scope 6 (C1, R247): a print whose time is earlier than the latest recorded print is refused, so records are
+# added in time order and the last 200 always hold every record of any day that can still be accepted (12 at most).
+if [ -e "$state" ]; then
+  rec='^next_print=[0-9]{4}-[0-9]{2}-[0-9]{2} [1-9][0-9]{0,8} [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
+  bad=$( { grep '^next_print=' "$state" || true; } | { grep -cvE "$rec" || true; } )
+  [ "${bad:-0}" = 0 ] || loop_die "$(loop_show "$state") holds $bad next_print line(s) not of the form '<day> <N> <UTC time>': refused (nothing printed)"
+  latest=$(sed -n 's/^next_print=[^ ]* \([^ ]*\) \(.*\)$/\2 \1/p' "$state" | LC_ALL=C sort | tail -n 1)
+  if [ -n "$latest" ]; then
+    latest_s=$(date -u -d "${latest%% *}" +%s) || loop_die "the latest print's time ${latest%% *} can't be read: refused (nothing printed)"
+    [ "$now" -ge "$latest_s" ] \
+      || loop_die "the clock ($utc) is earlier than the latest print (${latest%% *}, number ${latest#* }): refused (nothing printed)"
+  fi
+fi
 prints=$( { grep -c "^next_print=$day " "$state" 2>/dev/null || true; } | head -n 1)
 [ "${prints:-0}" -lt "$NEXT_DAILY_CAP" ] \
   || loop_die "$prints NEXT instructions were printed on $day (New York): the daily cap is $NEXT_DAILY_CAP (R218): refused"
