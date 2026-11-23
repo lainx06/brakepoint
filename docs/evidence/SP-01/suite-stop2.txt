@@ -1,0 +1,35 @@
+# SP-01 stop 2 commit: the full suite, in the sandbox at HEAD 5155eb0 with the stop-2 files in the tree (uncommitted)
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/sp01/suite-stop2-{host,hero}.txt)
+## the stop-2 files' SHA-256 were the same before and after the run (sha256sum -c of build/sp01/pre-suite2-hashes.txt):
+##   c059d04c20aeab0f5a0b5613e4add1261766c2adb73a74ea3a07ff52b8f4b187  docs/spec-v1.md
+##   ca0d0d67a39dea00de033a90e6045f78c92dfc004ecbba76eb17a4e24f585b5b  docs/evidence/SP-01/stop-2.md
+##   262d49311778bd61699ae46885ab83947be012020335f2b4379d3458e6f149f6  docs/evidence/SP-01/runs-doubts.txt
+##   91e96d9e0d08474a41a62db3641be960b91be87b480e7063b8cc2347a82fd5ca  docs/evidence/SP-01/ruled-diff-stop2.txt
+##   be3bfff4ba7ad4c48ebbd6fa3f0d874d00a04964c89ef546b6fa601963925b5f  docs/evidence/SP-01/spec_check-stop2.txt
+##   b69d82e3f07eacc38b73546a66809d181784cd01bbfbafb51333d7df489ffeea  docs/evidence/SP-01/scripts/runs_doubts.py
+##   17086bc075155dd3337c903458a31bba99eb46906279bf6e832dffb0beda1f6f  docs/evidence/SP-01/scripts/ruled_diff.py
+## sha256 726bf03ce351a5140f1fc0739f48c56332704ec086f8ceb572b6b4186f07e019  suite-stop2-host.txt
+## sha256 e3d21e397995cdf3d16025e01109bfb724977b5b4874657ba8d60e3ede94b879  suite-stop2-hero.txt
+suite-stop2-host.txt:Ran 1368 tests in 387.442s
+suite-stop2-host.txt:OK
+suite-stop2-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-stop2-host.txt:Ran 56 tests in 7.730s
+suite-stop2-host.txt:OK
+suite-stop2-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-stop2-host.txt:Ran 35 tests in 11.729s
+suite-stop2-host.txt:OK
+suite-stop2-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-stop2-host.txt:Ran 62 tests in 3.608s
+suite-stop2-host.txt:OK
+suite-stop2-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-stop2-host.txt:Ran 42 tests in 3.224s
+suite-stop2-host.txt:OK
+suite-stop2-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-stop2-host.txt:Ran 7 tests in 1.714s
+suite-stop2-host.txt:OK
+suite-stop2-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-stop2-host.txt:make host-test exit=0
+suite-stop2-hero.txt:Ran 56 tests in 8.100s
+suite-stop2-hero.txt:OK
+suite-stop2-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-stop2-hero.txt:make hero-test exit=0

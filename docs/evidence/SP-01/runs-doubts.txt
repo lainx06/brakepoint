@@ -1,0 +1,182 @@
+# SP-01 stop 2: python3 -I -B docs/evidence/SP-01/scripts/runs_doubts.py (repository root, HEAD 5155eb0, reads HEAD's blobs only)
+# script sha256 b69d82e3f07eacc38b73546a66809d181784cd01bbfbafb51333d7df489ffeea
+runs_doubts: HEAD=5155eb0483577007b462d670d95f35c36f3a2c05 fix_uid=e61bfbd fix_fd=d5aceed
+runs_doubts: PRE_R141_I1_RUNS=15 MATRIX_V4_RUNS=4 (host/a6_check.py at HEAD)
+runs_doubts: run folders=133
+
+card run kind status commit uid_fix fd_fix a6_list sections over5_m1 over5_m2 overwin stall_lines max_m1_ms max_m2_ms max_win_ms
+T-01 boot-test-20261110T002106Z boot INCONCLUSIVE 9bf5d79 no no - 0 0 0 0 0 - - -
+T-01 boot-test-20261110T004151Z boot COMPLETE be58aae no no - 0 0 0 0 0 - - -
+T-01 features-20261110T005951Z features COMPLETE 1d9964f no no - 0 0 0 0 0 - - -
+T-01 features-20261110T010410Z features COMPLETE e42eb27 no no - 0 0 0 0 0 - - -
+T-01 secpol-20261110T022950Z secpol COMPLETE e3f091d no no - 0 0 0 0 0 - - -
+T-01 secpol-20261110T023227Z secpol COMPLETE 482842c no no - 0 0 0 0 0 - - -
+T-01 secpol-20261110T023520Z secpol COMPLETE 934729b no no - 0 0 0 0 0 - - -
+T-01 secpol-20261110T023754Z secpol COMPLETE 438f918 no no - 0 0 0 0 0 - - -
+T-01 target-test-20261110T020917Z target COMPLETE d692f4e no no - 0 0 0 0 0 - - -
+T-01 target-test-m1-20261110T021124Z target COMPLETE 7f9801d no no - 0 0 0 0 0 - - -
+T-01 target-test-m2-20261110T021228Z target COMPLETE 7f9801d no no - 0 0 0 0 0 - - -
+T-01 target-test-m3-20261110T021324Z target COMPLETE 7f9801d no no - 0 0 0 0 0 - - -
+T-01 target-test-m4-20261110T021417Z target COMPLETE 7f9801d no no - 0 0 0 0 0 - - -
+T-01 target-test-m5-20261110T021509Z target COMPLETE 7f9801d no no - 0 0 0 0 0 - - -
+T-01 trace-20261110T023936Z trace COMPLETE 84ce00e no no - 0 0 0 0 0 - - -
+T-01 trace-20261110T033210Z trace COMPLETE 34f6115 no no - 0 0 0 0 0 - - -
+T-01b boot-test-20261110T201154Z boot COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b features-20261110T200839Z features COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b secpol-20261110T200947Z secpol COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-20261110T200738Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-20261110T211922Z target COMPLETE 187a1bb no no - 0 0 0 0 0 - - -
+T-01b target-test-m1-20261110T195952Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-m2-20261110T200108Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-m3-20261110T200216Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-m4-20261110T200319Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-m5-20261110T200426Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-m6-20261110T195352Z target COMPLETE 2ad70ac no no - 0 0 0 0 0 - - -
+T-01b target-test-m6-20261110T200529Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b target-test-m7-20261110T195510Z target COMPLETE 2ad70ac no no - 0 0 0 0 0 - - -
+T-01b target-test-m7-20261110T200631Z target COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-01b trace-20261110T201045Z trace COMPLETE a49a0b6 no no - 0 0 0 0 0 - - -
+T-02 boot-test-20261112T153808Z boot COMPLETE 2eaa949 no no - 0 0 0 0 0 - - -
+T-02 features-20261112T153435Z features COMPLETE 2eaa949 no no - 0 0 0 0 0 - - -
+T-02 secpol-20261112T153549Z secpol COMPLETE 2eaa949 no no - 0 0 0 0 0 - - -
+T-02 sim-20261112T153241Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 251.863 253.279 353.672
+T-02 sim-20261112T162255Z sim COMPLETE 7f579c5 no no - 9 1 1 1 1 242.731 243.831 344.303
+T-02 sim-20261112T184819Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 249.615 250.763 350.484
+T-02 sim-20261113T002053Z sim COMPLETE 301eb1e no no - 10 1 1 1 1 246.254 246.728 347.072
+T-02 sim-m1-20261112T150937Z sim COMPLETE 2eaa949 no no - 8 1 1 1 1 248.510 249.577 349.239
+T-02 sim-m1-20261112T185009Z sim COMPLETE 41c8e3d no no - 9 1 1 1 1 245.489 246.497 346.121
+T-02 sim-m10-20261112T152532Z sim COMPLETE 2eaa949 no no - 9 2 2 2 1 248.769 250.479 350.564
+T-02 sim-m10-20261112T190643Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 247.749 248.864 349.236
+T-02 sim-m11-20261112T152718Z sim COMPLETE 2eaa949 no no - 9 2 2 2 1 249.680 250.745 350.158
+T-02 sim-m11-20261112T190840Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 250.421 251.438 351.516
+T-02 sim-m12-20261112T152906Z sim COMPLETE 2eaa949 no no - 9 1 1 1 0 250.170 251.268 351.544
+T-02 sim-m12-20261112T191031Z sim COMPLETE 41c8e3d no no - 10 1 1 1 0 248.029 249.627 349.318
+T-02 sim-m13-20261112T153052Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 248.050 249.025 349.219
+T-02 sim-m13-20261112T165222Z sim COMPLETE d3d1539 no no - 9 2 2 2 2 250.140 251.345 351.065
+T-02 sim-m13-20261112T191222Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 246.925 248.395 348.512
+T-02 sim-m14-20261112T161128Z sim COMPLETE 1091bea no no - 9 2 2 2 1 252.569 253.229 353.324
+T-02 sim-m14-20261112T162108Z sim COMPLETE 7f579c5 no no - 9 1 1 1 1 245.231 246.191 346.525
+T-02 sim-m14-20261112T191411Z sim COMPLETE 41c8e3d no no - 10 2 2 2 1 247.749 248.967 349.411
+T-02 sim-m15-20261112T183956Z sim COMPLETE d7e6795 no no - 9 1 1 1 1 246.222 247.460 347.293
+T-02 sim-m15-20261112T184609Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 246.414 247.383 348.464
+T-02 sim-m2-20261112T151145Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 252.889 253.855 354.248
+T-02 sim-m2-20261112T185223Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 244.284 245.165 346.555
+T-02 sim-m3-20261112T151327Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 248.649 249.655 350.531
+T-02 sim-m3-20261112T185406Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 246.645 247.799 348.252
+T-02 sim-m4-20261112T151509Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 247.998 249.025 349.468
+T-02 sim-m4-20261112T185552Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 246.939 248.222 348.467
+T-02 sim-m5-20261112T151652Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 252.439 253.318 353.406
+T-02 sim-m5-20261112T185737Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 249.340 250.366 350.497
+T-02 sim-m6-20261112T151839Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 245.093 246.549 347.296
+T-02 sim-m6-20261112T185922Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 246.096 246.960 347.271
+T-02 sim-m7-20261112T152020Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 246.481 247.833 348.701
+T-02 sim-m7-20261112T190109Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 249.062 250.508 350.508
+T-02 sim-m8-20261112T152200Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 248.852 250.188 350.505
+T-02 sim-m8-20261112T190254Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 250.216 251.409 351.304
+T-02 sim-m9-20261112T152344Z sim COMPLETE 2eaa949 no no - 9 1 1 1 1 246.104 246.593 347.581
+T-02 sim-m9-20261112T190445Z sim COMPLETE 41c8e3d no no - 10 1 1 1 1 249.031 250.217 350.169
+T-02 trace-20261112T153655Z trace COMPLETE 2eaa949 no no - 0 0 0 0 0 - - -
+T-03a boot-test-20261113T160059Z boot COMPLETE 5d95174 no no - 0 0 0 0 0 - - -
+T-03a features-20261113T155935Z features COMPLETE 5d95174 no no - 0 0 0 0 0 - - -
+T-03a lab-20261113T155416Z lab COMPLETE 5d95174 no no - 12 0 0 0 0 2.000 3.050 102.044
+T-03a lab-m1-20261113T155135Z lab COMPLETE 5d95174 no no - 12 1 1 1 0 5.314 6.412 105.183
+T-03a lab-m16-20261113T150254Z lab COMPLETE 3e17842 no no - 4 0 0 0 0 0.936 1.366 100.895
+T-03a lab-m16-20261113T152925Z lab COMPLETE 5d95174 no no - 12 0 0 0 0 1.903 2.097 101.635
+T-03a lab-m16-20261113T153311Z lab COMPLETE 5d95174 no no - 12 1 1 1 0 13.943 14.909 115.331
+T-03a lab-m17-20261113T153600Z lab COMPLETE 5d95174 no no - 12 1 1 1 0 15.467 16.218 116.119
+T-03a lab-m18-20261113T153842Z lab COMPLETE 5d95174 no no - 12 0 1 0 0 4.606 5.771 104.265
+T-03a lab-m19-20261113T154202Z lab COMPLETE 5d95174 no no - 12 2 2 1 0 8.893 9.555 108.895
+T-03a lab-m20-20261113T154454Z lab COMPLETE 5d95174 no no - 12 1 1 0 0 5.099 5.360 104.817
+T-03a lab-m21-20261113T154734Z lab COMPLETE 5d95174 no no - 12 5 5 5 278 498.182 498.866 5011.133
+T-03a secpol-20261113T160229Z secpol COMPLETE 5d95174 no no - 0 0 0 0 0 - - -
+T-03a sim-20261113T155731Z sim COMPLETE 5d95174 no no - 10 1 1 1 1 247.193 247.842 348.091
+T-03a trace-20261113T160349Z trace COMPLETE 5d95174 no no - 0 0 0 0 0 - - -
+T-03b lab-20261115T163055Z lab COMPLETE a1ed607 no no - 14 0 0 0 0 1.510 2.065 101.531
+T-03b lab-20261115T170509Z lab COMPLETE 300e0a1 no no PRE_R141_I1 14 0 0 0 0 2.438 2.987 102.298
+T-03b lab-20261115T183132Z lab COMPLETE 2e214bb no no - 14 1 2 1 0 12.155 12.894 113.296
+T-03b lab-20261115T195145Z lab COMPLETE 3f316c6 no no - 13 0 1 0 0 4.724 5.751 104.781
+T-03b lab-20261115T202902Z lab COMPLETE e61bfbd yes no - 14 0 0 0 0 1.137 1.685 101.143
+T-03b lab-20261115T211523Z lab COMPLETE 0f2ff67 yes no PRE_R141_I1 15 0 0 0 0 1.157 1.333 101.031
+T-03b lab-20261116T021919Z lab COMPLETE 000e00c yes no PRE_R141_I1 15 0 0 0 0 1.682 1.826 101.319
+T-03b lab-20261116T034948Z lab COMPLETE 0305812 yes no PRE_R141_I1 15 1 2 1 0 10.277 10.910 111.207
+T-03b lab-20261116T155030Z lab COMPLETE 6c16955 yes no PRE_R141_I1 15 1 1 1 0 17.050 17.424 118.192
+T-03b lab-m22-20261115T213402Z lab COMPLETE 643e814 yes no PRE_R141_I1 15 0 0 0 0 1.387 1.392 101.067
+T-03b lab-m22-20261116T040632Z lab COMPLETE dbf6858 yes no PRE_R141_I1 15 2 2 2 0 7.238 7.645 107.194
+T-03b lab-m23-20261115T214900Z lab COMPLETE 7d1a60c yes no PRE_R141_I1 14 0 0 0 0 1.355 1.886 101.286
+T-03b lab-m24-20261115T220356Z lab COMPLETE bbf44ec yes no PRE_R141_I1 15 0 0 0 0 1.594 1.594 101.089
+T-03b sim-20261115T221834Z sim COMPLETE 7289147 yes no - 9 1 1 1 1 244.289 244.937 345.228
+T-03b sim-20261116T024419Z sim COMPLETE d18a945 yes no - 10 1 1 1 1 245.728 247.080 347.017
+T-03b sim-20261116T160550Z sim COMPLETE fd5551e yes no - 10 1 1 1 1 246.497 247.356 348.340
+T-03c lab-20261116T212748Z lab COMPLETE 98463ac yes no PRE_R141_I1 15 0 0 0 0 1.267 1.303 101.012
+T-03c lab-20261116T222413Z lab COMPLETE 6fc3d7f yes no PRE_R141_I1 15 0 0 0 0 2.185 2.616 102.211
+T-03c lab-m22-20261116T230230Z lab COMPLETE 128dff7 yes no PRE_R141_I1 15 1 1 1 0 17.889 18.831 119.230
+T-03c lab-m23-20261116T232547Z lab COMPLETE e26cf40 yes no PRE_R141_I1 14 0 0 0 0 1.813 2.179 101.783
+T-03c lab-m24-20261116T234710Z lab COMPLETE c98e4c1 yes no PRE_R141_I1 15 0 0 0 0 1.722 2.812 101.800
+T-03c sim-20261116T224747Z sim COMPLETE 1302f25 yes no - 10 1 1 1 1 244.077 245.046 345.060
+T-04b lab-20261117T151749Z lab COMPLETE 395298b yes no PRE_R141_I1 15 0 0 0 0 1.464 1.940 101.530
+T-04b lab-20261117T221738Z lab COMPLETE 5bc4b5e yes yes - 15 0 0 0 0 2.364 2.988 101.838
+T-04b matrix-ai-patch-1-20261117T165358Z matrix COMPLETE e098f1d yes no MATRIX_V4 5 0 0 0 0 1.002 1.434 100.876
+T-04b matrix-ai-patch-1-20261117T224649Z matrix COMPLETE 5bc4b5e yes yes - 5 1 1 1 0 6.191 6.845 106.337
+T-04b matrix-ai-patch-2-20261117T225154Z matrix COMPLETE 5bc4b5e yes yes - 5 0 0 0 0 3.311 3.939 103.525
+T-04b matrix-ai-patch-3-20261118T032550Z matrix COMPLETE a77cd22 yes yes - 5 0 0 0 0 1.622 1.719 101.252
+T-04b matrix-contract-only-1-20261118T044640Z matrix COMPLETE e11389c yes yes - 5 0 0 0 0 1.116 1.485 101.144
+T-04b matrix-logblock-20261117T045803Z matrix COMPLETE 3c5a45f yes no MATRIX_V4 5 0 0 0 0 2.064 2.064 100.926
+T-04b matrix-logblock-20261117T223608Z matrix COMPLETE 5bc4b5e yes yes - 5 0 0 0 0 1.040 1.260 100.694
+T-04b matrix-plain-20261117T050323Z matrix COMPLETE 3c5a45f yes no MATRIX_V4 5 0 0 0 0 1.198 1.710 100.916
+T-04b matrix-plain-20261117T224144Z matrix COMPLETE 5bc4b5e yes yes - 5 0 0 0 0 1.030 1.705 101.173
+T-04b matrix-reference-20261117T045233Z matrix COMPLETE 3c5a45f yes no MATRIX_V4 5 0 0 0 0 1.931 3.022 101.816
+T-04b matrix-reference-20261117T223046Z matrix COMPLETE 5bc4b5e yes yes - 5 0 0 0 0 1.943 2.765 101.963
+T-04b sim-20261117T152814Z sim COMPLETE 395298b yes no - 10 1 1 1 1 249.283 251.558 351.734
+T-04b sim-20261117T222852Z sim COMPLETE 5bc4b5e yes yes - 10 1 1 1 1 241.048 242.089 342.236
+T-04c lab-20261118T222336Z lab COMPLETE 111841e yes yes - 15 0 0 0 0 1.930 3.205 102.087
+T-04c sim-20261118T223525Z sim COMPLETE 111841e yes yes - 10 1 1 1 1 246.091 246.523 347.285
+T-04d lab-20261119T153608Z lab COMPLETE 840c7ea yes yes - 15 0 0 0 0 3.186 4.187 103.110
+T-04d lab-20261119T173829Z lab COMPLETE 644b86e yes yes - 15 1 1 1 0 14.072 14.365 115.149
+T-04d matrix-logblock-20261119T175705Z matrix COMPLETE 644b86e yes yes - 5 0 0 0 0 2.920 3.258 103.059
+T-04d matrix-reference-20261119T175128Z matrix COMPLETE 644b86e yes yes - 5 0 0 0 0 4.468 4.650 104.447
+T-04d sim-20261119T174932Z sim COMPLETE 644b86e yes yes - 10 1 1 1 1 246.377 247.097 347.236
+T-05 lab-20261114T041215Z lab COMPLETE 8cd5b7a no no - 12 2 2 2 0 13.517 14.706 115.375
+T-05 lab-20261114T043339Z lab COMPLETE fa2b6bb no no - 12 0 0 0 0 1.892 2.515 101.715
+T-05 sim-20261114T054220Z sim COMPLETE 67df149 no no - 10 1 1 1 1 249.269 250.325 350.485
+
+== totals by kind, uid_fix, fd_fix: folders, simd sections, sections over 5 ms (m1), over 5 ms (m2)
+boot uid_fix=no fd_fix=no folders=5 sections=0 over5_m1=0 over5_m2=0
+features uid_fix=no fd_fix=no folders=5 sections=0 over5_m1=0 over5_m2=0
+lab uid_fix=no fd_fix=no folders=16 sections=191 over5_m1=14 over5_m2=17
+lab uid_fix=yes fd_fix=no folders=15 sections=222 over5_m1=5 over5_m2=6
+lab uid_fix=yes fd_fix=yes folders=4 sections=60 over5_m1=1 over5_m2=1
+matrix uid_fix=yes fd_fix=no folders=4 sections=20 over5_m1=0 over5_m2=0
+matrix uid_fix=yes fd_fix=yes folders=9 sections=45 over5_m1=1 over5_m2=1
+secpol uid_fix=no fd_fix=no folders=7 sections=0 over5_m1=0 over5_m2=0
+sim uid_fix=no fd_fix=no folders=38 sections=359 over5_m1=43 over5_m2=43
+sim uid_fix=yes fd_fix=no folders=5 sections=49 over5_m1=5 over5_m2=5
+sim uid_fix=yes fd_fix=yes folders=3 sections=30 over5_m1=3 over5_m2=3
+target uid_fix=no fd_fix=no folders=17 sections=0 over5_m1=0 over5_m2=0
+trace uid_fix=no fd_fix=no folders=5 sections=0 over5_m1=0 over5_m2=0
+
+== R227's four rows
+matrix-ai-patch-1-20261117T224649Z M1: ticks_total=400 runner_fault=none stall_lines=0 K2_r=None K4_first_task_speed=204
+  FAULT lines: none; CONTACT lines: 0
+  m1 over 5 ms: 1 cycle(s): 317:6.191
+  m2 over 5 ms: 1 cycle(s): 317:6.845
+  10-cycle windows over 105 ms: 1, starting at cycles 307:106.337
+  largest m1 6.191 ms at cycle 317; largest m2 6.845 ms at cycle 317; largest window 106.337 ms
+lab-20261114T041215Z C5: ticks_total=700 runner_fault=F3 stall_lines=0 K2_r=2 K4_first_task_speed=204
+  FAULT lines: FAULT 250 F3 signal=SIGSTOP pgid=729110 sent=1; CONTACT lines: 0
+  m1 over 5 ms: 1 cycle(s): 136:5.941
+  m2 over 5 ms: 1 cycle(s): 136:6.706
+  10-cycle windows over 105 ms: 1, starting at cycles 126:105.908
+  largest m1 5.941 ms at cycle 136; largest m2 6.706 ms at cycle 136; largest window 105.908 ms
+lab-20261116T155030Z C6: ticks_total=700 runner_fault=none stall_lines=0 K2_r=302 K4_first_task_speed=205
+  FAULT lines: FAULT 300 F1 person_x_mm=9000; CONTACT lines: 0
+  m1 over 5 ms: 1 cycle(s): 598:17.050
+  m2 over 5 ms: 1 cycle(s): 598:17.424
+  10-cycle windows over 105 ms: 10, starting at cycles 588:117.081 589:117.893 590:118.192 591:117.659 592:118.169 593:117.887 594:117.957 595:118.056 596:118.091 597:117.946
+  largest m1 17.050 ms at cycle 598; largest m2 17.424 ms at cycle 598; largest window 118.192 ms
+lab-20261119T173829Z C9: ticks_total=400 runner_fault=F4 stall_lines=0 K2_r=None K4_first_task_speed=217
+  FAULT lines: FAULT 40 F4 at_tick=40; CONTACT lines: 0
+  m1 over 5 ms: 1 cycle(s): 327:14.072
+  m2 over 5 ms: 1 cycle(s): 327:14.365
+  10-cycle windows over 105 ms: 10, starting at cycles 317:114.120 318:114.921 319:115.048 320:114.990 321:114.863 322:114.726 323:114.892 324:115.070 325:115.149 326:114.993
+  largest m1 14.072 ms at cycle 327; largest m2 14.365 ms at cycle 327; largest window 115.149 ms
+# exit=0

@@ -1,0 +1,12 @@
+# SP-01 stop 2: python3 -I -B docs/evidence/SP-01/scripts/ruled_diff.py HEAD (repository root, HEAD 5155eb0, with stop 2's docs/spec-v1.md on disk, sha256 c059d04c20aeab0f5a0b5613e4add1261766c2adb73a74ea3a07ff52b8f4b187)
+# script sha256 17086bc075155dd3337c903458a31bba99eb46906279bf6e832dffb0beda1f6f
+ruled_diff: rev=HEAD R253 rows=37
+section 1: lines=312 changed=14 rulings=13 other=1
+  other, in D1.7:
+    was: - (a) An optional key `goal=<x1>,<y1>,<x2>,<y2>`, an axis-aligned rectangle with x1 < x2 and y1 < y2. The robot has
+    now: - (a) A key `goal=<x1>,<y1>,<x2>,<y2>`, an axis-aligned rectangle with x1 < x2 and y1 < y2. The robot has
+section 6: lines=275 changed=10 rulings=10 other=0
+section 7: lines=154 changed=7 rulings=7 other=0
+section 8: lines=161 changed=7 rulings=7 other=0
+ruled_diff: changed=38 rulings=37 (each equal to R253's text: yes) problems=0
+# exit=0
