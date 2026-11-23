@@ -49,16 +49,31 @@ CONTEXT.md wins on scope; this file wins on process.
   background, logs to `~/.crashlab-loop.log`, and never fails a commit.
 - **Lead to builder: `_lead/NEXT.md`.** Line 1 `number: <N>`, line 2 `date: YYYY-MM-DD`, then the instruction.
   `tools/loop/next.sh` prints it once and refuses a number not greater than the last one printed. The instruction
-  is the lead's; the owner's "go" in the builder's window is the approval.
+  is the lead's; the owner's "go" in the builder's window is the approval. The builder's sandbox can't write
+  next.sh's state file, so the owner types `! tools/loop/next.sh` in the builder's window, and that is the "go"
+  (R238). next.sh holds a lock (`<state>.lock`) from reading NEXT.md until it has printed it, so two calls never
+  print one number twice (P-01b).
 - **Builder to lead: `_handoff/`.** `tools/loop/handoff.sh <file>` copies a plan, report or stop note there with a
   header (card, HEAD, committed or not, time, SHA-256). The lead rules on committed files only; an uncommitted
-  handoff is a preview, and the triage names the commit it read.
+  handoff is a preview, and the triage names the commit it read. The sandbox can't write the mirror, so the owner
+  types `! tools/loop/handoff.sh <file>` in the builder's window before each "check" (R238). handoff.sh never
+  overwrites: an existing `_handoff/<card>-<name>` is refused, and a repeat hand-off of a file uses
+  `--as <new name>` (P-01b). A commit made inside the sandbox does not refresh the mirror; each hand-off does.
+  Until P-02 (finding P01b-L1), a builder commit that changes `tools/loop/` is read by the lead before the owner's
+  next commit or `!`, because both run the repository's `tools/loop/lead-sync.sh` with the owner's rights.
 - **QEMU blocks: `_lead/APPROVED.txt`.** The lead lists the SHA-256 of each block it approves (sha256sum form).
   `tools/loop/run-block.sh <block>` runs only a listed block. It refuses any `sleep=` option, and any `-icount` value
   that differs from the block's `# icount-ref:` in anything but its `# icount-var:` (R216). It runs under the
-  block's `# timeout:` from the repository root, stdin from /dev/null. Its check reads source text; the run's own
-  records stay the after-the-fact check. A block's end summary prints verdict lines (`health_frozen=`,
-  `health_select=`, `compare=`, `reverse_step=`), never a grep's first match (R220).
+  block's `# timeout:` from the repository root, stdin from /dev/null. Its text check also refuses any file the
+  block or a shell `uses` file runs that is not a declared `# uses:` file (sources, shells and Python with a file,
+  paths run directly; a system program may run), and `sh -c`, a shell reading a pipe, `python -m`, `eval`,
+  `env -S`, BASH_ENV, `icount+=`, `--icount`, `-readconfig`, and text it can't read (P-01b). Every block runs
+  under `tools/loop/execguard.py`, which checks each program at its exec, before it runs: the final argv (no sleep
+  option, `-icount` within the reference, no `-readconfig`) and each script's SHA-256. Only the QEMU pinned in
+  `locks/host-tools.lock` runs untraced (R239). The guard fails closed, and its verdict decides. Its limits are in
+  `docs/evidence/P-01b/plan.md` 1a, 1b and 2. A block that needs the SDP is an owner block, with the environment
+  loaded in the owner's shell first; it checks `QNX_HOST` (R237 Q3). A block's end summary prints verdict lines
+  (`health_frozen=`, `health_select=`, `compare=`, `reverse_step=`), never a grep's first match (R220).
 - **Who runs a block (R219).** The builder's sandbox refuses Unix sockets and the SDP's license check, so blocks run
   outside it: the owner runs `tools/loop/run-block.sh <block>` in the Ubuntu terminal app, or the builder runs that
   one command unsandboxed through the permission prompt, which is the owner's approval. CLAUDE.md's rule is updated

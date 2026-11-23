@@ -109,3 +109,10 @@
 - Never rewrite a path in evidence into something it wasn't: a trial's HOME is `<trial-home>`, not `~` (R220).
 - Before a repeat run with one variable changed, show the word diff of the two command lines (`git diff --no-index --word-diff a.txt b.txt`) and check it changes only that variable (S-01 report, R223).
 - Before proposing a trial in the builder's sandbox, check its known limits: no AF_UNIX sockets (QEMU's `-monitor unix:` needs them) and no SDP licence check. Those runs go to the owner or to run-block.sh (S-01 report, R223).
+
+## Lessons from P-01b
+- A guard that lets a program run unchecked recognises it by its hash, never by its name: a name-only rule let a QEMU-named stand-in run untraced (R239).
+- Before a shell-text reader is trusted, run it over every committed script: two reader faults were found that way (P-01b).
+- `make host-test` stops at the first failing evidence folder; during a red phase, run the later folders directly so the suite record covers them (P-01b).
+- A Python program that starts others passes down an ignored SIGPIPE: reset SIGPIPE and SIGXFSZ to their defaults before exec (P-01b T10).
+- `next.sh` and `handoff.sh` can't run inside the builder's sandbox: ask the owner to type `! tools/loop/next.sh` or `! tools/loop/handoff.sh <file>`, and never work around the print-once rule or the mirror (R238).
