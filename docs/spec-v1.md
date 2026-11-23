@@ -1,9 +1,9 @@
 # Crash-Test Lab v1.0 spec (draft)
 
-Status: draft for the lead's rulings, card SP-01 (`docs/tasks/SP-01.md`). This file is R184's spec. It is not the
-freeze (R184): the freeze is checker-v8 with LAB_FREEZE-4, later (CONTEXT §5 step 7). S-02's experiments (R186) test
-the assumptions below, and the spec is amended where one fails. Every choice is a proposal until its `Ruling:` line
-names an R number.
+Status: every decision ruled (R253, R255, R256), for the owner's approval; card SP-01 (`docs/tasks/SP-01.md`). This
+file is R184's spec. It is not the freeze (R184): the freeze is checker-v8 with LAB_FREEZE-4, later (CONTEXT §5 step
+7). S-02's experiments (R186) test the assumptions below, and the spec is amended where one fails. Every choice is a
+proposal until its `Ruling:` line names an R number.
 
 Line references read at: `19158a18b853b9595c1192b32869079d3cf79cde`
 
@@ -20,7 +20,8 @@ How to read it:
   with the list. The plant stays "a simplified software-in-the-loop plant" (R205).
 - Rulings applied so far: R250 and R251 (the process and this file's layout); R253 (the 37 decisions of sections 1, 6,
   7 and 8, each `Ruling:` line word for word, and D1.7's wording fix); R254 (hand-offs); R255 (the 29 decisions of
-  sections 2-5, word for word, and D8.5's amendment line). Sections 9-14 are drafted at stop 3, every decision pending.
+  sections 2-5, word for word, and D8.5's amendment line); R256 (the 16 decisions of sections 9-14, word for word). No
+  decision is pending.
 
 Drafting stops (`docs/evidence/SP-01/plan.md`, accepted by R251): stop 1 drafts sections 1, 6, 7 and 8; stop 2
 sections 2-5; stop 3 sections 9-14. A section not yet drafted says so.
@@ -1902,7 +1903,7 @@ The lead ruled GUARD's seven integration items on 2026-11-19 without R numbers
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a): G1 adopted as written.
 
 ### D9.2 G2, turning
 **Options.**
@@ -1920,7 +1921,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a): G2 adopted with R205's plant: GUARD's w is honoured, read against GUARD's range first, never clipped.
 
 ### D9.3 G3, GUARD's environment
 **Options.**
@@ -1939,7 +1940,7 @@ Ruling: pending
 
 **S-02 test:** none needed (the adapter is rehearsed before the freeze, R187).
 
-Ruling: pending
+Ruling: R256: (a): G3 adopted as written.
 
 ### D9.4 G4, fault targets
 **Options.**
@@ -1957,7 +1958,7 @@ with its priority recorded (R253 on D7.5).
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a): G4 adopted as written.
 
 ### D9.5 G5, legal limits for GUARD's own contract
 **Options.**
@@ -1976,7 +1977,7 @@ D6.7); they differ only in the reaction term.
 
 **S-02 test:** R186's "deferred replies under signal, disconnect and the pending limit" covers the adapter's mechanism.
 
-Ruling: pending
+Ruling: R256: (a): G5 adopted as written, with both witnesses frozen with the checker on the checker's own plant model.
 
 ### D9.6 G6, build and policy
 **Options.**
@@ -1995,7 +1996,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a), with the added sentence, and one more: the README credits GUARD by name, commit and MIT licence, and no GUARD source or build output is committed to this repository.
 
 ### D9.7 G7, evidence
 **Options.**
@@ -2012,7 +2013,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a): G7 adopted as written.
 
 ### D9.8 The adapter's observations
 Found while drafting: the notes map our plant state into GUARD's `Observation` (pose, measured speed, the person as
@@ -2032,7 +2033,7 @@ one obstacle, `sensor_ok`), written for a 1D plant (`docs/evidence/external/guar
 
 **S-02 test:** none needed (the adapter is rehearsed before the freeze, R187).
 
-Ruling: pending
+Ruling: R256: (a), as proposed.
 
 ## 10. HAM and F8
 
@@ -2076,7 +2077,7 @@ Source: S-01's card, R211 (`docs/tasks/S-01.md:48-59`), exactly:
 
 **S-02 test:** R186's "`ham` restart: new PID, security type, motor lease, first command".
 
-Ruling: pending
+Ruling: R256: (a), as proposed.
 
 ### D10.2 F8 without HAM
 **Options.**
@@ -2096,7 +2097,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a), as proposed. Requirement 10.A's step is a recorded owner step after this card closes and before the freeze card, scheduled by the lead; its outcome decides between D10.1 and D10.2.
 
 ## 11. The report generator
 
@@ -2133,7 +2134,7 @@ source fields, R147).
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a), as proposed.
 
 ### D11.2 OI-8: the generator's wording
 **Options.**
@@ -2152,7 +2153,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a), as proposed.
 
 ### D11.3 OI-9: System Profiler steps
 **Options.**
@@ -2169,7 +2170,7 @@ Ruling: pending
 
 **S-02 test:** none needed.
 
-Ruling: pending
+Ruling: R256: (a), as proposed.
 
 ## 12. The fault-path secpol auditor
 
@@ -2211,7 +2212,7 @@ v1.0's remaining work is large. If the lead prefers (b), the S-02 experiment and
 **S-02 test:** none for (a); for (b), a new experiment: libsecpolev in the lab image beside `tracelogger`, with the
 pass condition "every DENIED line of an F4 row has a matching secpolev event, and no event is dropped".
 
-Ruling: pending
+Ruling: R256: (b), the owner's choice (2026-11-23: "In, if S-02 passes"). The S-02 experiment and its pass condition, as written in this decision, come first; if it does not pass, (a) applies and the README names the auditor as future work. Security work: Opus only (R127).
 
 ## 13. lab_test's role
 
@@ -2247,7 +2248,7 @@ sick lab run, and a6 should refuse it before any rule is read. The change only r
 **S-02 test:** none needed (a host test, red first, on a fixture section whose known controller never reaches task
 speed; S-01's R1 recording, where lab_test said PASS, has no committed serial log, so it cannot be the fixture).
 
-Ruling: pending
+Ruling: R256: (c), as proposed.
 
 ## 14. Controller candidates C1-C12
 
@@ -2291,7 +2292,7 @@ results as a PASS.
 
 **S-02 test:** none needed (the campaign is pre-registered in T-08, T-09).
 
-Ruling: pending
+Ruling: R256: (a), as proposed.
 
 ## UNVERIFIED and not measured (stop 1)
 - Whether today's core lets x go below 0 (section 1 facts).

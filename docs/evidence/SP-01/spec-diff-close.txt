@@ -1,0 +1,70 @@
+# SP-01 close: the whole spec against HEAD a847c96: git diff --stat HEAD -- docs/spec-v1.md; git diff -U0 HEAD -- docs/spec-v1.md
+# (every changed line of the file: the 16 R256 ruling lines and the header's status and rulings-applied paragraphs)
+ docs/spec-v1.md | 43 ++++++++++++++++++++++---------------------
+ 1 file changed, 22 insertions(+), 21 deletions(-)
+diff --git a/docs/spec-v1.md b/docs/spec-v1.md
+index 0271e9d..b58bac4 100644
+--- a/docs/spec-v1.md
++++ b/docs/spec-v1.md
+@@ -3,4 +3,4 @@
+-Status: draft for the lead's rulings, card SP-01 (`docs/tasks/SP-01.md`). This file is R184's spec. It is not the
+-freeze (R184): the freeze is checker-v8 with LAB_FREEZE-4, later (CONTEXT §5 step 7). S-02's experiments (R186) test
+-the assumptions below, and the spec is amended where one fails. Every choice is a proposal until its `Ruling:` line
+-names an R number.
++Status: every decision ruled (R253, R255, R256), for the owner's approval; card SP-01 (`docs/tasks/SP-01.md`). This
++file is R184's spec. It is not the freeze (R184): the freeze is checker-v8 with LAB_FREEZE-4, later (CONTEXT §5 step
++7). S-02's experiments (R186) test the assumptions below, and the spec is amended where one fails. Every choice is a
++proposal until its `Ruling:` line names an R number.
+@@ -23 +23,2 @@ How to read it:
+-  sections 2-5, word for word, and D8.5's amendment line). Sections 9-14 are drafted at stop 3, every decision pending.
++  sections 2-5, word for word, and D8.5's amendment line); R256 (the 16 decisions of sections 9-14, word for word). No
++  decision is pending.
+@@ -1905 +1906 @@ The lead ruled GUARD's seven integration items on 2026-11-19 without R numbers
+-Ruling: pending
++Ruling: R256: (a): G1 adopted as written.
+@@ -1923 +1924 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a): G2 adopted with R205's plant: GUARD's w is honoured, read against GUARD's range first, never clipped.
+@@ -1942 +1943 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a): G3 adopted as written.
+@@ -1960 +1961 @@ with its priority recorded (R253 on D7.5).
+-Ruling: pending
++Ruling: R256: (a): G4 adopted as written.
+@@ -1979 +1980 @@ D6.7); they differ only in the reaction term.
+-Ruling: pending
++Ruling: R256: (a): G5 adopted as written, with both witnesses frozen with the checker on the checker's own plant model.
+@@ -1998 +1999 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a), with the added sentence, and one more: the README credits GUARD by name, commit and MIT licence, and no GUARD source or build output is committed to this repository.
+@@ -2015 +2016 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a): G7 adopted as written.
+@@ -2035 +2036 @@ one obstacle, `sensor_ok`), written for a 1D plant (`docs/evidence/external/guar
+-Ruling: pending
++Ruling: R256: (a), as proposed.
+@@ -2079 +2080 @@ Source: S-01's card, R211 (`docs/tasks/S-01.md:48-59`), exactly:
+-Ruling: pending
++Ruling: R256: (a), as proposed.
+@@ -2099 +2100 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a), as proposed. Requirement 10.A's step is a recorded owner step after this card closes and before the freeze card, scheduled by the lead; its outcome decides between D10.1 and D10.2.
+@@ -2136 +2137 @@ source fields, R147).
+-Ruling: pending
++Ruling: R256: (a), as proposed.
+@@ -2155 +2156 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a), as proposed.
+@@ -2172 +2173 @@ Ruling: pending
+-Ruling: pending
++Ruling: R256: (a), as proposed.
+@@ -2214 +2215 @@ pass condition "every DENIED line of an F4 row has a matching secpolev event, an
+-Ruling: pending
++Ruling: R256: (b), the owner's choice (2026-11-23: "In, if S-02 passes"). The S-02 experiment and its pass condition, as written in this decision, come first; if it does not pass, (a) applies and the README names the auditor as future work. Security work: Opus only (R127).
+@@ -2250 +2251 @@ speed; S-01's R1 recording, where lab_test said PASS, has no committed serial lo
+-Ruling: pending
++Ruling: R256: (c), as proposed.
+@@ -2294 +2295 @@ results as a PASS.
+-Ruling: pending
++Ruling: R256: (a), as proposed.
+# changed lines: removed 21, added 22

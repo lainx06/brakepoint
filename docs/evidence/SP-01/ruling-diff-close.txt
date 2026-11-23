@@ -1,0 +1,32 @@
+# SP-01 close: bash docs/evidence/SP-01/scripts/ruling_redgreen_close.sh HEAD (repository root, HEAD a847c96, with the close's docs/spec-v1.md on disk)
+ruling_redgreen_close: rev=HEAD spec sha256=b1e904feb6c109d331231c387f96eb6bb2dd50ab632fed1f87f7c7e8f3ad3f9d script sha256=4081e3e10c5264b99d0f142e1978b72900a3d060eb80dc5c34303fc211b883f3
+ruling_redgreen_close: build/sp01/ruling-close/red-ruling.md differs from the spec in 1 line(s)
+ruling_redgreen_close: build/sp01/ruling-close/red-text.md differs from the spec in 1 line(s)
+
+== green: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R256 HEAD docs/spec-v1.md 14
+ruling_diff: ruling=R256 rev=HEAD spec=docs/spec-v1.md table rows=16 inserts=0; sections 1-14: 2194 lines at REV, 2194 on disk
+ruling_diff: R256 lines equal to the table: 16 (D9.1 D9.2 D9.3 D9.4 D9.5 D9.6 D9.7 D9.8 D10.1 D10.2 D11.1 D11.2 D11.3 D12.1 D13.1 D14.1)
+ruling_diff: problems=0
+== green: exit=0 (expected 0)
+
+== red-ruling: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R256 HEAD build/sp01/ruling-close/red-ruling.md 14
+ruling_diff: ruling=R256 rev=HEAD spec=build/sp01/ruling-close/red-ruling.md table rows=16 inserts=0; sections 1-14: 2194 lines at REV, 2194 on disk
+ruling_diff: R256 lines equal to the table: 15 (D9.2 D9.3 D9.4 D9.5 D9.6 D9.7 D9.8 D10.1 D10.2 D11.1 D11.2 D11.3 D12.1 D13.1 D14.1)
+PROBLEM changed line in D9.1:
+    was: Ruling: pending
+    now: Ruling: R256: (a): G1 adopted.
+PROBLEM table decisions with no ruling line: D9.1
+ruling_diff: problems=2
+== red-ruling: exit=1 (expected 1)
+
+== red-text: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R256 HEAD build/sp01/ruling-close/red-text.md 14
+ruling_diff: ruling=R256 rev=HEAD spec=build/sp01/ruling-close/red-text.md table rows=16 inserts=0; sections 1-14: 2194 lines at REV, 2194 on disk
+ruling_diff: R256 lines equal to the table: 16 (D9.1 D9.2 D9.3 D9.4 D9.5 D9.6 D9.7 D9.8 D10.1 D10.2 D11.1 D11.2 D11.3 D12.1 D13.1 D14.1)
+PROBLEM changed line in D12.1:
+    was: - (a) Out of v1.0. The README names it as future work; revoking a running controller's abilities stays out too.
+    now: - (a) Out of v1.0. The README names it as future work.
+ruling_diff: problems=1
+== red-text: exit=1 (expected 1)
+
+ruling_redgreen_close: PASS (green exit 0; both planted copies exit 1)
+# exit=0

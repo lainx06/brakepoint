@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""SP-01 stop 3, read only: sections 1-8 of docs/spec-v1.md at a commit against the file on disk, for one ruling.
+"""SP-01 stop 3 and close, read only: sections 1-LAST of docs/spec-v1.md at a commit against the file on disk, for one
+ruling (LAST default 8, as at stop 3; the close uses 14).
 
-Usage (repository root): python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py RULING [REV [SPEC]]
-(REV default HEAD; SPEC, the file on disk to compare, default docs/spec-v1.md)
-Example: python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py R255 HEAD
+Usage (repository root): python3 -I -B docs/evidence/SP-01/scripts/ruling_diff.py RULING [REV [SPEC [LAST]]]
+(REV default HEAD; SPEC, the file on disk to compare, default docs/spec-v1.md; LAST, the last section compared,
+default 8)
+Examples: ruling_diff.py R255 HEAD (stop 3); ruling_diff.py R256 HEAD docs/spec-v1.md 14 (the close)
 
 The ruling's table ("**<RULING> The <n> decisions.**" in docs/tasks/SP-01.md at REV) gives each decision's text. A
-change in sections 1-8 is allowed only when it is one of:
+change in sections 1-LAST is allowed only when it is one of:
 - a line "Ruling: pending" of decision D<s>.<m> replaced by "Ruling: <RULING>: <that decision's text>", word for word;
 - an inserted line equal to a backticked line the ruling's "Also ruled" list says to add (R255: D8.5's amendment),
   placed right after a "Ruling:" line of the decision the list names (found as "Under D<s>.<m>").
-Anything else in sections 1-8 is printed in full and counted as a problem. Sections 9 on are not compared. Writes
+Anything else in sections 1-LAST is printed in full and counted as a problem. Later sections are not compared. Writes
 nothing; stdlib only; git by its absolute path with GIT_* removed. Exit 0 when there is no problem, else 1.
 """
 import difflib
@@ -30,8 +32,8 @@ def show(rev, path):
     return p.stdout.decode("utf-8")
 
 
-def sections_1_8(text):
-    """[(line, decision id or None)] of sections 1-8, in file order."""
+def sections_upto(text, last):
+    """[(line, decision id or None)] of sections 1-last, in file order."""
     out, cur, dec = [], None, None
     for line in text.split("\n"):
         m = re.match(r"^## (\d+)\. ", line)
@@ -42,7 +44,7 @@ def sections_1_8(text):
         d = re.match(r"^### (D\d+\.\d+) ", line)
         if d:
             dec = d.group(1)
-        if cur is not None and 1 <= cur <= 8:
+        if cur is not None and 1 <= cur <= last:
             out.append((line, dec))
     return out
 
@@ -53,6 +55,7 @@ def main(argv):
         return 2
     ruling, rev = argv[0], (argv[1] if len(argv) > 1 else "HEAD")
     spec = argv[2] if len(argv) > 2 else "docs/spec-v1.md"
+    last = int(argv[3]) if len(argv) > 3 else 8
     card = show(rev, "docs/tasks/SP-01.md")
     start = card.index("**%s The " % ruling)
     part = card[start:]
@@ -68,10 +71,10 @@ def main(argv):
         spans = re.findall(r"`([^`]+)`", text)
         if m and spans:
             inserts[spans[-1]] = m.group(1)          # the line to add is the bullet's last backticked span
-    old = sections_1_8(show(rev, "docs/spec-v1.md"))
-    new = sections_1_8(open(spec, encoding="utf-8").read())
-    print("ruling_diff: ruling=%s rev=%s spec=%s table rows=%d inserts=%d; sections 1-8: %d lines at REV, %d on disk" % (
-        ruling, rev, spec, len(texts), len(inserts), len(old), len(new)))
+    old = sections_upto(show(rev, "docs/spec-v1.md"), last)
+    new = sections_upto(open(spec, encoding="utf-8").read(), last)
+    print("ruling_diff: ruling=%s rev=%s spec=%s table rows=%d inserts=%d; sections 1-%d: %d lines at REV, %d on disk" % (
+        ruling, rev, spec, len(texts), len(inserts), last, len(old), len(new)))
     a, b = [l for l, _ in old], [l for l, _ in new]
     rulings, added, problems = [], [], []
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
