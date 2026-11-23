@@ -1,0 +1,176 @@
+# p01b-r1 report
+
+Commit: `1887d2d8a584634d0f2db5cdfabb0198c15dbac4`
+
+**Guard testing limit:** `PTRACE_TRACEME` returned `errno=1` (`Operation not permitted`) here. `run-block.sh` failed closed with `tracing could not start`; no guard-dependent attack below is marked CONFIRMED. All writes were inside this clone. The mirror, home, stand-in program, and stand-in lock were under `.breaker/`; no real QEMU ran.
+
+| ID | Target | Status (CONFIRMED / SUSPICION) | Effect (wrong pass / runs unapproved code / hardening) | File:line |
+|---|---|---|---|---|
+| B1 | `blockcheck.py` | CONFIRMED | wrong pass | [blockcheck.py:639](~/breaker/p01b-r1/tools/loop/blockcheck.py:639) |
+| B2 | `blockcheck.py` | CONFIRMED | hardening | [blockcheck.py:319](~/breaker/p01b-r1/tools/loop/blockcheck.py:319) |
+| C1 | `next.sh` | CONFIRMED | wrong pass | [next.sh:71](~/breaker/p01b-r1/tools/loop/next.sh:71) |
+| D1 | `handoff.sh` | CONFIRMED | hardening | [handoff.sh:74](~/breaker/p01b-r1/tools/loop/handoff.sh:74) |
+| D2 | `handoff.sh` | CONFIRMED | hardening | [handoff.sh:79](~/breaker/p01b-r1/tools/loop/handoff.sh:79) |
+| A1 | `execguard.py` | SUSPICION | runs unapproved code | [execguard.py:408](~/breaker/p01b-r1/tools/loop/execguard.py:408) |
+| A2 | `execguard.py` | SUSPICION | runs unapproved code | [execguard.py:165](~/breaker/p01b-r1/tools/loop/execguard.py:165) |
+
+For block probes I copied `tools/loop/` unchanged to `.breaker/lab/tools/loop/`, used `.breaker/mirror`, and added each block’s `sha256sum` line to `.breaker/mirror/_lead/APPROVED.txt`. Each command testing a loop script began with `export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"`. The test clock was `CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795280400`.
+
+### B1 — A dynamic command word can become `source` or `eval`
+
+I approved a block whose operative lines were:
+
+```bash
+cmd=$(printf '%s%s' so urce)
+"$cmd" "$PWD/payload.sh"
+```
+
+The payload contained `echo P01B_RCFILE_RAN`. I ran:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+cd .breaker/lab
+CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795280400 bash tools/loop/run-block.sh --mirror "$HOME/../.breaker/mirror" --check-only dynamic-source.sh
+bash dynamic-source.sh
+```
+
+Output:
+
+```text
+deferred block line 4: runs "$cmd" ... checked at run time
+blockcheck: PASS
+run-block: check only, nothing was run
+P01B_RCFILE_RAN
+```
+
+The same probe with `cmd=$(printf '%s%s' ev al)` passed the text check, then printed `P01B_EVAL_RAN` under plain Bash. This is wider than plan 1a’s deferred-command rule says: these are builtins, so the promised run-time exec check cannot observe them. The text check should refuse a dynamic command word that could resolve to an unobservable builtin. The smallest fail-closed change is to require a literal executable command for this deferred form.
+
+### B2 — A valid multiline `[[ ]]` test is refused
+
+I approved a block containing only this shell test:
+
+```bash
+[[
+  1 == 1
+]]
+```
+
+I ran:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+cd .breaker/lab
+CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795280400 bash tools/loop/run-block.sh --mirror "$HOME/../.breaker/mirror" --check-only multiline-test.sh
+check_rc=$?
+bash multiline-test.sh
+plain_rc=$?
+printf 'check_rc=%s plain_rc=%s\n' "$check_rc" "$plain_rc"
+```
+
+Output:
+
+```text
+REFUSED: block line 3: cannot read the shell text here (a [[ is not closed on its line)
+check_rc=1 plain_rc=0
+```
+
+The block starts no program and Bash accepts it. Plan 1a says the lexer tracks `[[ ]]`; this valid form should pass. Let `skip_test()` advance over newlines while tracking the line number, stopping at `]]`.
+
+### C1 — Retaining only 200 print records defeats the daily cap after a clock revisit
+
+I ran `python3 -I .breaker/probe_next_cap.py` with the scratch home. The script called the original `next.sh --mirror .breaker/next-mirror --state .breaker/next-state`, using `CRASHLAB_LOOP_TEST=1`. It printed numbers 1–12 on November 1, 2026, confirmed number 13 was refused that day, printed 12 numbers on each of the next 17 days, then set `CRASHLAB_LOOP_NOW` back to November 1 and requested number 217.
+
+Output:
+
+```text
+initial_day_13th_rc= 1 reason= next: 12 NEXT instructions were printed on 2026-11-01 ... refused
+revisit_number= 217 rc= 0
+revisit_header= next.sh: NEXT.md number 217 (previous 216) ... print 1 of 12 on 2026-11-01
+day0_successful_prints= 13
+```
+
+All 217 successful calls went through `next.sh`; the script did not edit its state file. `tail -n 200` had discarded the first day’s records. The 13th print on that New York calendar day should have been refused. The smallest change is to retain all `next_print` records, or retain a permanent per-day count independent of the rolling log.
+
+### D1 — A source swap copies a file from outside the repository
+
+I started `.breaker/race_handoff.py` under `timeout 10`. Its inotify watch counted read-close events on `.breaker/race-source-2.md`; after the second close, it renamed that file and put a symlink to `/etc/hostname` at the same path. I then ran:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+timeout 10 python3 -I .breaker/race_handoff.py "$PWD/.breaker/race-source-2.md" "$PWD/.breaker/race-2.ready" > .breaker/race-2.log 2>&1 & watcher=$!
+bash tools/loop/handoff.sh --mirror "$PWD/.breaker/mirror" --card P-01 --as race-2.md --no-sync .breaker/race-source-2.md
+wait "$watcher"
+sed '1,2d' .breaker/mirror/_handoff/P-01-race-2.md
+cat /etc/hostname
+```
+
+Output:
+
+```text
+handoff: copied .breaker/race-source-2.md ... to _handoff/P-01-race-2.md
+close_event 1
+close_event 2
+swapped_source_to /etc/hostname
+copied_body=DESKTOP-HN15N9T
+outside_body=DESKTOP-HN15N9T
+```
+
+The handoff should have copied the checked repository file or refused the changed source. Open the source once, verify the opened file is a regular repository file, and use a snapshot of that descriptor for both hashing and copying.
+
+### D2 — A concurrent writer’s destination is overwritten after reservation
+
+An inotify watcher in `.breaker/race_overwrite.py` waited for `_handoff/P-01-race-overwrite-3.md` to be created, then wrote `EXISTING_CONTENT` into that reservation. I handed off a 4 MiB scratch file to leave time for the watcher:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+timeout 10 python3 -I .breaker/race_overwrite.py "$PWD/.breaker/mirror/_handoff" P-01-race-overwrite-3.md "$PWD/.breaker/overwrite-3.ready" > .breaker/overwrite-3.log 2>&1 & watcher=$!
+bash tools/loop/handoff.sh --mirror "$PWD/.breaker/mirror" --card P-01 --as race-overwrite-3.md --no-sync .breaker/large-source-3.md
+wait "$watcher"
+cat .breaker/overwrite-3.log
+grep -ac 'EXISTING_CONTENT' .breaker/mirror/_handoff/P-01-race-overwrite-3.md
+```
+
+Output:
+
+```text
+handoff: copied ... to _handoff/P-01-race-overwrite-3.md
+wrote_existing P-01-race-overwrite-3.md
+existing_text_count=0
+```
+
+The existing content was replaced by the final `mv -f`. The reservation prevents another handoff’s exclusive create, but does not protect the name against a concurrent writer. Publish the finished temporary file with an atomic no-replace operation, such as linking it to a destination that must not already exist; fail closed if that operation is unavailable.
+
+### A1 — A pinned, detached stand-in could start an untraced child
+
+In the scratch lab I compiled a C stand-in named `qemu-system-x86_64`. It printed its arguments, forked, and had its child execute `/bin/bash` on the undeclared `payload.sh`; the parent waited. I pinned **that stand-in’s** hash in the scratch `locks/host-tools.lock`, approved `pinned-child.sh`, and ran these commands:
+
+```bash
+export HOME="$PWD/.breaker-home"; mkdir -p "$HOME"
+gcc -O2 -o .breaker/lab/qbin/qemu-system-x86_64 .breaker/lab/standin.c
+printf 'qemu-system-x86_64 sha256=%s version=standin\n' "$(sha256sum .breaker/lab/qbin/qemu-system-x86_64 | cut -d' ' -f1)" > .breaker/lab/locks/host-tools.lock
+cd .breaker/lab
+PATH="$PWD/qbin:$PATH" timeout 10 qemu-system-x86_64 "$PWD/payload.sh"
+PATH="$PWD/qbin:$PATH" CRASHLAB_LOOP_TEST=1 CRASHLAB_LOOP_NOW=1795280400 bash tools/loop/run-block.sh --mirror "$HOME/../.breaker/mirror" pinned-child.sh
+```
+
+The direct stand-in run printed its argv and `P01B_RCFILE_RAN`. The approved block passed `blockcheck`, but the guarded run ended with `PTRACE_TRACEME: Operation not permitted`, before the stand-in ran. **SUSPICION:** on a host with ptrace, detaching the pinned process at its exec stop appears to leave its later fork and exec outside the traced tree, wider than plan section 2’s “every program started anywhere” claim. Re-run the exact scratch block where ptrace works; the expected failure evidence would be the payload marker together with a guard PASS. To stop it, keep the pinned process traced until its descendants can be monitored, or refuse a pinned process that can start children while detached.
+
+### A2 — `--rcfile` is skipped as a shell option
+
+I approved `rcfile-block.sh`, whose operative lines were:
+
+```bash
+cmd=$(printf '%s%s' ba sh)
+"$cmd" --rcfile "$PWD/payload.sh" -ic 'echo P01B_INTERACTIVE_RAN' </dev/null
+```
+
+The `run-block.sh` command with the same scratch mirror and clock passed `blockcheck`, then refused because tracing could not start. Plain `bash rcfile-block.sh` printed:
+
+```text
+P01B_RCFILE_RAN
+P01B_INTERACTIVE_RAN
+```
+
+**SUSPICION:** when ptrace works, `shell_script()` skips the `--rcfile` operand, and `check()` checks `BASH_ENV` but not that startup file. The unapproved code is in the rcfile, outside the plan’s stated inline-code limit. Re-run the approved block where ptrace works and look for its rcfile marker and a guard PASS. Hash-check `--rcfile` and `--init-file` operands as script files, and have the text checker require their declaration.
+
+**Tried without a finding:** an approved scratch block with a direct changed `-icount` item, `-readconfig`, and a sleep item was refused by `blockcheck` on all three grounds. Eight concurrent calls for one `NEXT.md` number yielded one print and seven refusals; a lower subsequent number was refused. An already existing handoff name was refused without changing its content; `--as ../escape` and `/etc/hostname` as a direct source were also refused.
