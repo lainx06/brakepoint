@@ -1,0 +1,112 @@
+# SP-01 close: bash docs/evidence/SP-01/acceptance.sh (repository root, HEAD 8a98038 = close part A; this file and acceptance.sh untracked)
+# script sha256 cfe9e70a86deaf1df8b298769651259af35a39d868c748eb1a725839f9a73efe
+acceptance: HEAD=8a98038c7a534a64e8585cf617c2aa1863b0d6cc spec sha256=b1e904feb6c109d331231c387f96eb6bb2dd50ab632fed1f87f7c7e8f3ad3f9d
+
+== A1: python3 -I -B docs/evidence/SP-01/spec_check.py docs/spec-v1.md
+spec_check: spec=docs/spec-v1.md sha256=b1e904feb6c109d331231c387f96eb6bb2dd50ab632fed1f87f7c7e8f3ad3f9d bytes=157461
+spec_check: rev=8a98038c7a534a64e8585cf617c2aa1863b0d6cc spec_at_rev=same
+CHECK INPUT PASS blobs=4 allowances=21 ids=45 guard=7 words=7
+CHECK TRACE-TABLE PASS rows=66
+CHECK TRACE-HEADING PASS rows=66
+CHECK TRACE-IDS PASS required=45 rows=66 extra=21
+CHECK HEADING-UNIQUE PASS headings=123 decisions=82
+CHECK S01-2-ROWS PASS pairs=4 section line 1050
+CHECK PATH PASS paths=414 placeholders=51
+CHECK PATH-LINE PASS ranges=397
+CHECK PATH-NEW PASS new=1
+CHECK PATH-BARE PASS bare=0
+CHECK PATH-STALE PASS ranges=397 read_at=19158a18b853b9595c1192b32869079d3cf79cde
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+CHECK BLOCK PASS decisions=82 pending=0
+CHECK WORDS PASS words=7 allowed=0
+CHECK FINAL SKIP not requested
+spec_check: PASS
+== A1: exit=0
+
+== A1: bash docs/evidence/SP-01/redgreen.sh
+redgreen: spec=docs/spec-v1.md sha256=b1e904feb6c109d331231c387f96eb6bb2dd50ab632fed1f87f7c7e8f3ad3f9d bytes=157461
+redgreen: check=docs/evidence/SP-01/spec_check.py sha256=934f9068d5234ca9207d371c4d98d60ccecfc4dc6612e578f259268f3dd4efb4
+redgreen: red-heading.md drops 1 line: 1 removed, 0 added
+redgreen: red-path.md changes 1 line: 1 removed, 1 added
+== green: python3 -I -B docs/evidence/SP-01/spec_check.py docs/spec-v1.md
+== green: exit=0 (expected 0)
+== red-heading: python3 -I -B docs/evidence/SP-01/spec_check.py build/sp01/redgreen/red-heading.md
+== red-heading: exit=1 (expected 1)
+== red-heading: other checks FAILing: 0
+== red-path: python3 -I -B docs/evidence/SP-01/spec_check.py build/sp01/redgreen/red-path.md
+== red-path: exit=1 (expected 1)
+== red-path: other checks FAILing: 0
+redgreen: PASS (green exit 0; both planted copies FAIL on their own check only)
+== A1 red/green: exit=0
+
+== A2: grep -c 'Ruling: pending' docs/spec-v1.md
+0
+== A2: grep '^Ruling:' docs/spec-v1.md | grep -vc '^Ruling: R[0-9][0-9]*: '
+0 (of 82 Ruling lines)
+== A2: Ruling lines by R number
+     37 Ruling: R253
+     29 Ruling: R255
+     16 Ruling: R256
+== A2: python3 -I -B docs/evidence/SP-01/spec_check.py docs/spec-v1.md --final
+spec_check: spec=docs/spec-v1.md sha256=b1e904feb6c109d331231c387f96eb6bb2dd50ab632fed1f87f7c7e8f3ad3f9d bytes=157461
+spec_check: rev=8a98038c7a534a64e8585cf617c2aa1863b0d6cc spec_at_rev=same
+CHECK BLOCK PASS decisions=82 pending=0
+CHECK FINAL PASS spec_at_rev=same
+spec_check: PASS
+== A2 --final: exit=0
+== A2 red: --final on stop 3's committed spec (4740b3e, 16 rulings pending) must FAIL
+CHECK FINAL FAIL spec_at_rev=absent (17 failures)
+== A2 red: exit=1 (expected 1)
+
+== A3: spec_check's ALLOW line (from A1's run)
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+
+== A4: git status --short
+?? docs/evidence/SP-01/acceptance-close.txt
+?? docs/evidence/SP-01/acceptance.sh
+== A4: builder commits from 66e1d33 to HEAD (every commit whose subject does not start with 'lead:')
+-- 66e1d33 SP-01: plan (spec layout, spec_check.py, the three stops, missing facts, Q1-Q7)
+   docs/evidence/SP-01/plan.md
+   docs/evidence/SP-01/suite-plan.txt
+-- 15833d0 SP-01 stop 1: spec skeleton and sections 1, 6, 7, 8; spec_check.py with tests; red/green
+   docs/evidence/SP-01/redgreen.sh
+   docs/evidence/SP-01/spec_check-stop1.txt
+   docs/evidence/SP-01/spec_check.py
+   docs/evidence/SP-01/stop-1.md
+   docs/evidence/SP-01/suite-stop1.txt
+   docs/evidence/SP-01/tools/test_spec_check.py
+   docs/spec-v1.md
+-- 5534cca SP-01 stop 2: R253 applied verbatim (37 rulings, D1.7 wording); sections 2-5 drafted (29 decisions pending); listing and red/green
+   docs/evidence/SP-01/ruled-diff-stop2.txt
+   docs/evidence/SP-01/runs-doubts.txt
+   docs/evidence/SP-01/scripts/ruled_diff.py
+   docs/evidence/SP-01/scripts/runs_doubts.py
+   docs/evidence/SP-01/spec_check-stop2.txt
+   docs/evidence/SP-01/stop-2.md
+   docs/evidence/SP-01/suite-stop2.txt
+   docs/spec-v1.md
+-- 4740b3e SP-01 stop 3: R255 applied verbatim (29 rulings, D8.5 amendment line); sections 9-14 drafted (16 decisions pending); traceability completed
+   docs/evidence/SP-01/ruling-diff-stop3.txt
+   docs/evidence/SP-01/scripts/ruling_diff.py
+   docs/evidence/SP-01/scripts/ruling_redgreen.sh
+   docs/evidence/SP-01/spec_check-stop3.txt
+   docs/evidence/SP-01/stop-3.md
+   docs/evidence/SP-01/suite-stop3.txt
+   docs/spec-v1.md
+-- 8a98038 SP-01 close, part A: R256 applied verbatim (16 rulings); no ruling pending; ruling diff over sections 1-14 with red/green
+   docs/evidence/SP-01/ruling-diff-close.txt
+   docs/evidence/SP-01/scripts/ruling_diff.py
+   docs/evidence/SP-01/scripts/ruling_redgreen_close.sh
+   docs/evidence/SP-01/spec-diff-close.txt
+   docs/evidence/SP-01/suite-closeA.txt
+   docs/spec-v1.md
+== A4: builder commits=5, status paths outside=0, commits with a problem=0
+== A4 red: the same path filter on the lead's commit a847c96 must find 1 path outside (docs/tasks/SP-01.md)
+docs/tasks/SP-01.md
+
+A1 PASS
+A2 PASS
+A3 PASS
+A4 PASS
+acceptance: PASS (A1-A4; A5 is the suite record)
+# exit=0

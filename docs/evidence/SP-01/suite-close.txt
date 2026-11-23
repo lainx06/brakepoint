@@ -1,0 +1,32 @@
+# SP-01 close, commit B (acceptance and report): the full suite, in the sandbox at HEAD 8a98038 with commit B's files in the tree (uncommitted)
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/sp01/suite-close-{host,hero}.txt)
+## commit B's files' SHA-256 (and the spec's) were the same before and after the run (sha256sum -c of build/sp01/pre-suite-close-hashes.txt):
+##   28ba649764137aa26bced0580827ef65ce239aa32dec01004a25fbb571c99d59  docs/evidence/SP-01/report.md
+##   cfe9e70a86deaf1df8b298769651259af35a39d868c748eb1a725839f9a73efe  docs/evidence/SP-01/acceptance.sh
+##   09deb3300c23eb9990e8261d5cd18fa8a345ceda231152030e794349763b1a9d  docs/evidence/SP-01/acceptance-close.txt
+##   b1e904feb6c109d331231c387f96eb6bb2dd50ab632fed1f87f7c7e8f3ad3f9d  docs/spec-v1.md
+## sha256 38c2992e6776b70cebddd4b6bc295f8d426ab59f2e6bfd7bed6b88b977f697ab  suite-close-host.txt
+## sha256 4c9f3d4ecca25cc1e7d83ee96deb98106357f8a9cd84be93ee3a2d9ac8a415c1  suite-close-hero.txt
+suite-close-hero.txt:Ran 56 tests in 8.324s
+suite-close-hero.txt:OK
+suite-close-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-close-hero.txt:make hero-test exit=0
+suite-close-host.txt:Ran 1368 tests in 383.474s
+suite-close-host.txt:OK
+suite-close-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-close-host.txt:Ran 56 tests in 7.730s
+suite-close-host.txt:OK
+suite-close-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-close-host.txt:Ran 35 tests in 11.872s
+suite-close-host.txt:OK
+suite-close-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-close-host.txt:Ran 62 tests in 3.555s
+suite-close-host.txt:OK
+suite-close-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-close-host.txt:Ran 42 tests in 3.177s
+suite-close-host.txt:OK
+suite-close-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-close-host.txt:Ran 7 tests in 1.702s
+suite-close-host.txt:OK
+suite-close-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-close-host.txt:make host-test exit=0
