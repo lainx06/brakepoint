@@ -1,0 +1,28 @@
+# P-01c plan commit: the full suite, in the sandbox at HEAD 80e01e5 with plan.md in the tree (untracked)
+## timeout 1500 make host-test; timeout 600 make hero-test (full output in build/p01c/suite-plan-{host,hero}.txt)
+## sha256 b2b58de6ab4fb3b46b135e83afbcd0ae8fe3cd473668aae4f0274ffe0e7ed951  suite-plan-host.txt
+## sha256 9d14c7ea5cdd04fb97de3cf6039bfa0764ff03230c5ee428450bb7f985956b4a  suite-plan-hero.txt
+suite-plan-hero.txt:hero-test: nodejs v18.19.1
+suite-plan-hero.txt:Ran 56 tests in 8.519s
+suite-plan-hero.txt:OK
+suite-plan-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-plan-hero.txt:make hero-test exit=0
+suite-plan-host.txt:Ran 1368 tests in 397.321s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-plan-host.txt:Ran 56 tests in 7.151s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-plan-host.txt:Ran 35 tests in 10.523s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-plan-host.txt:Ran 62 tests in 3.418s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-plan-host.txt:Ran 42 tests in 3.366s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-plan-host.txt:Ran 7 tests in 1.789s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-plan-host.txt:make host-test exit=0
