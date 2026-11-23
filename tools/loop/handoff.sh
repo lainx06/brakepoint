@@ -12,7 +12,9 @@
 # name, one is refused. To hand a file over again, give it another name: --as NAME (the header keeps the source path).
 #
 # Usage: tools/loop/handoff.sh [--mirror DIR] [--card ID] [--as NAME] [--no-sync] <file>
-#   the card comes from a docs/evidence/<ID>/ path, else from --card; --no-sync skips lead-sync.sh;
+#   the card comes from a docs/evidence/<ID>/ path, else from --card; ID is one or two capital letters, a dash, two
+#   digits, then lower-case letters or digits (P-01, SP-01, ST-01, S-02, T-04b; P-01c scope 9, R250); --no-sync skips
+#   lead-sync.sh;
 #   NAME is [A-Za-z0-9][A-Za-z0-9._-]{0,80} (no slash), and the copy is `_handoff/<card>-<NAME>`.
 # Exit: 0 copied (and synced); 2 refused; 1 the copy or the sync failed.
 set -euo pipefail
@@ -42,7 +44,7 @@ rel=${abs#"$LOOP_ROOT"/}
 case $rel in build/*) loop_die "$rel is under build/ (not the repository's files): refused" ;; esac
 if [ -z "$card" ] && [[ $rel =~ ^docs/evidence/([^/]+)/ ]]; then card=${BASH_REMATCH[1]}; fi
 [ -n "$card" ] || loop_die "no card: give --card ID for a file outside docs/evidence/<ID>/"
-[[ $card =~ ^[A-Z]-[0-9]{2}[a-z0-9]*$ ]] || loop_die "card '$card' is not an ID like P-01 or T-04b"
+[[ $card =~ ^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$ ]] || loop_die "card '$card' is not an ID like P-01, SP-01 or T-04b"
 if grep -qF -- "$HOME" "$abs"; then
   loop_die "$rel holds the home folder's path: refused (write it as ~)"
 fi

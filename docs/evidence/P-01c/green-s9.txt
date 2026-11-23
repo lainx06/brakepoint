@@ -1,0 +1,23 @@
+# P-01c s9 green: the P-01c tests in the tree, on the changed checkout (HEAD dbd91e9 plus this item)
+# changed loop files:
+#   64c2804697f36701a90279ec33755d75a27bbda9c30bff9392c7403ff04f78f1  tools/loop/handoff.sh
+# this item's test files (sha256 equal to the red run's, build/p01c-red/tests-sha256.txt):
+#   a87f06179fc96385c3f10cc0faeaa1769f4465f22ce42debe6bb4a59414d8e8b  docs/evidence/P-01c/tools/test_p01c_s9_cards.py
+#   docs/evidence/P-01c/tools/test_p01c_s9_cards.py: EQUAL to the red run's
+# rm -rf build/p01c-tests; timeout 900 python3 -I -B tests/host/run.py docs/evidence/P-01c/tools "P-01c s9"
+test_c6_a_malformed_print_record_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_a_malformed_print_record_is_refused) ... ok
+test_c6_codex_revisit_is_refused (test_p01c_s6_next.C6ClockBack.test_c6_codex_revisit_is_refused) ... ok
+test_c6_the_same_second_and_later_are_accepted (test_p01c_s6_next.C6ClockBack.test_c6_the_same_second_and_later_are_accepted) ... ok
+test_c7_a_command_after_the_comment_is_still_read (test_p01c_s7_test.C7MultilineTest.test_c7_a_command_after_the_comment_is_still_read) ... ok
+test_c7_an_unclosed_test_is_refused (test_p01c_s7_test.C7MultilineTest.test_c7_an_unclosed_test_is_refused) ... ok
+test_c7_the_line_count_stays_right (test_p01c_s7_test.C7MultilineTest.test_c7_the_line_count_stays_right) ... ok
+test_c7_valid_multiline_tests_pass (test_p01c_s7_test.C7MultilineTest.test_c7_valid_multiline_tests_pass) ... ok
+test_c8_a_two_letter_card_from_its_path (test_p01c_s9_cards.C8CardIds.test_c8_a_two_letter_card_from_its_path) ... ok
+test_c8_card_option_forms (test_p01c_s9_cards.C8CardIds.test_c8_card_option_forms) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 7.987s
+
+OK
+P-01c s9: PASS (9 tests, 0 skipped)
+exit=0
