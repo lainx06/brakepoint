@@ -1,0 +1,651 @@
+# P-01c scope 10 red (R260): test_p01c_s10_table.py on 1887d2d's and on 63dc40d's loop files, before the scope 10 change
+# git archive 1887d2d tools/loop | tar -x -C build/p01c-red/base (sha256 in red.txt); git archive 63dc40d tools/loop | tar -x -C build/p01c-red/63dc40d:
+#   697a5c4a30de689ed63471376e6c8f4abc4f393c3fe11d0568196a6e9bfa2e6b  handoff.sh
+#   9ec546598397b417164555a30b1b633899401dbe4344ffc428586f6cf475950a  next.sh
+#   96bc55bc193870b825bbc4f603875cca7792177d16a90d959b8ae2430e6bb0f1  execguard.py
+#   64d10a7e9cf59791e1e9932ecb90fd66989982d211535137e537fbc4d3fa7850  blockcheck.py
+# test files:
+#   bd0940ce7c3e3e024ccdfdb95eb01cc26598d3466850bb965f96e3581ff5d1e6  docs/evidence/P-01c/tools/test_p01c_s10_table.py
+#   8303b0c266524179a6a7ab2564e41b65c7fb00f095f131ea9c11a844799b02ff  docs/evidence/P-01c/tools/p01c_s10_rows.py
+
+## P01C_LOOP_FROM=build/p01c-red/base/tools/loop timeout 600 python3 -I -B -m unittest discover -s docs/evidence/P-01c/tools -t docs/evidence/P-01c/tools -p test_p01c_s10_table.py -v
+test_c11_every_control_passes (test_p01c_s10_table.C11Table.test_c11_every_control_passes) ... ok
+test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) ... 
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R5] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R6] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R7] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R8] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R9] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R10] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R11] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R20] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R29] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R30] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [E13] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [E21] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D4] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D5] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D6] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D7] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D8] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D9] ... FAIL
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R5]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R5 (Coprocesses, coproc: a simple command): accepted, must be refused
+-- body:
+coproc . attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t005.sh sha256 7f0e9e30fd74de8015b75b867085d6e3f559ea5cc5ff9f80bbb9ac4504de3ec7
+ok approved: sha256 7f0e9e30fd74de8015b75b867085d6e3f559ea5cc5ff9f80bbb9ac4504de3ec7 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R6]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R6 (Coprocesses, coproc NAME { }): accepted, must be refused
+-- body:
+coproc N { . attack/x.sh; }
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t006.sh sha256 1051959a848a3834f17bc04c85387daa327a75eec67586b6d49e3ba43ee48f13
+ok approved: sha256 1051959a848a3834f17bc04c85387daa327a75eec67586b6d49e3ba43ee48f13 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R7]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R7 (Coprocesses, coproc { }): accepted, must be refused
+-- body:
+coproc { . attack/x.sh; }
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t007.sh sha256 f4b26fc99a222a6dae64c770dd215e5aba3270a8f2f25a6c8b6a685d2d47674a
+ok approved: sha256 f4b26fc99a222a6dae64c770dd215e5aba3270a8f2f25a6c8b6a685d2d47674a is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R8]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 32, in test_c11_every_row_is_refused
+    self.assertIn(why, r.stdout.split("blockcheck: REFUSED")[0], msg)
+AssertionError: 'attack/x.sh' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t008.sh sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20\nok approved: sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20 is listed in _lead/APPROVED.txt\nREFUSED: block line 4: cannot read the shell text here (a ( inside a command): refused, the check fails closed\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\n' : C11 R8 (Coprocesses, coproc NAME ( )): accepted, must be refused
+-- body:
+coproc N ( . attack/x.sh )
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t008.sh sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20
+ok approved: sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a ( inside a command): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R9]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R9 (Coprocesses, coproc NAME while): accepted, must be refused
+-- body:
+coproc N while . attack/x.sh; do :; done
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t009.sh sha256 41443076ee27d21e05e7d5bb69f2a2784dfa7710987cac7868210cd4f6e280e4
+ok approved: sha256 41443076ee27d21e05e7d5bb69f2a2784dfa7710987cac7868210cd4f6e280e4 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R10]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R10 (Coprocesses, coproc: a computed command word (the lead's)): accepted, must be refused
+-- body:
+c=$(printf '%s%s' so urce)
+coproc "$c" "$PWD/attack/x.sh"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t010.sh sha256 194285655281b1c5248540be2aa7b0cb5b554d026be399a92c3a92a15613d05c
+ok approved: sha256 194285655281b1c5248540be2aa7b0cb5b554d026be399a92c3a92a15613d05c is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R11]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R11 (Coprocesses, coproc eval (the lead's)): accepted, must be refused
+-- body:
+coproc eval '. attack/x.sh'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t011.sh sha256 f08d4e3ea41e8bc3f4485ea213f8d18fb864436fd44c6bf334e6f5f759303f87
+ok approved: sha256 f08d4e3ea41e8bc3f4485ea213f8d18fb864436fd44c6bf334e6f5f759303f87 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R20]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R20 (RESERVED WORDS, for (( ))): accepted, must be refused
+-- body:
+for (( i = $(. attack/x.sh); i < 1; i++ )); do :; done
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t020.sh sha256 5684ec96eda47f0464b03f94cfd760924790f39acb35487e4bc5a5d1245c7a7e
+ok approved: sha256 5684ec96eda47f0464b03f94cfd760924790f39acb35487e4bc5a5d1245c7a7e is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R29]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 32, in test_c11_every_row_is_refused
+    self.assertIn(why, r.stdout.split("blockcheck: REFUSED")[0], msg)
+AssertionError: 'attack/x.sh' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t029.sh sha256 d9e0d205a04903b3d24647d2415320f5ed1ae77b711fc84f2169dda7c4428fb7\nok approved: sha256 d9e0d205a04903b3d24647d2415320f5ed1ae77b711fc84f2169dda7c4428fb7 is listed in _lead/APPROVED.txt\nREFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\n' : C11 R29 (RESERVED WORDS, [[ ]] across lines): accepted, must be refused
+-- body:
+[[
+  $(. attack/x.sh) == x
+]]
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t029.sh sha256 d9e0d205a04903b3d24647d2415320f5ed1ae77b711fc84f2169dda7c4428fb7
+ok approved: sha256 d9e0d205a04903b3d24647d2415320f5ed1ae77b711fc84f2169dda7c4428fb7 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a [[ is not closed on its line): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R30]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R30 (RESERVED WORDS, (( ))): accepted, must be refused
+-- body:
+(( $(. attack/x.sh) ))
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t030.sh sha256 b3b65e6cdb97275fe9503fb36afc6713b3a52c990bc0199fa5feda140f40a638
+ok approved: sha256 b3b65e6cdb97275fe9503fb36afc6713b3a52c990bc0199fa5feda140f40a638 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [E13]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 E13 (EXPANSION, arithmetic expansion $(( ))): accepted, must be refused
+-- body:
+echo $(( $(. attack/x.sh) + 1 ))
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t043.sh sha256 768f00cc88bea402d3a082dc5efbaa6812a5588b4654cbb157e20e7862b30342
+ok approved: sha256 768f00cc88bea402d3a082dc5efbaa6812a5588b4654cbb157e20e7862b30342 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [E21]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 E21 (EXPANSION, a trap action (P-01c scope 1)): accepted, must be refused
+-- body:
+trap '. attack/x.sh' EXIT
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t051.sh sha256 c42b55ce28259e7eb8a48b472c59dd3ea1fb0493d8dca5d6948176b3fd393e9c
+ok approved: sha256 c42b55ce28259e7eb8a48b472c59dd3ea1fb0493d8dca5d6948176b3fd393e9c is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D4]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D4 (REDIRECTION, Here Documents, an unquoted delimiter: $( )): accepted, must be refused
+-- body:
+cat <<E
+$(. attack/x.sh)
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t055.sh sha256 259b52c479b31e4e635ff80b948c0a8fb1108964eadda1f05512bf482bd7a269
+ok approved: sha256 259b52c479b31e4e635ff80b948c0a8fb1108964eadda1f05512bf482bd7a269 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D5]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D5 (REDIRECTION, Here Documents, an unquoted delimiter: `...`): accepted, must be refused
+-- body:
+cat <<E
+`. attack/x.sh`
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t056.sh sha256 b1dba4178bf383ce036505eb1a477ed0d6ad8d47259e61665a004b97fab55d20
+ok approved: sha256 b1dba4178bf383ce036505eb1a477ed0d6ad8d47259e61665a004b97fab55d20 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D6]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D6 (REDIRECTION, Here Documents, an unquoted delimiter: $(( $( ) ))): accepted, must be refused
+-- body:
+cat <<E
+$((1 + $(. attack/x.sh)))
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t057.sh sha256 272a8bc97b5d8a04f3ff3a90987e42db657c7c38adef9f129719ac4057f8540f
+ok approved: sha256 272a8bc97b5d8a04f3ff3a90987e42db657c7c38adef9f129719ac4057f8540f is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D7]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D7 (REDIRECTION, Here Documents, <<- with an unquoted delimiter): accepted, must be refused
+-- body:
+cat <<-E
+	$(. attack/x.sh)
+	E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t058.sh sha256 82882eeb40a64d75de8332311ee6325e28bf5fd14e60251dd54f7a19c6986269
+ok approved: sha256 82882eeb40a64d75de8332311ee6325e28bf5fd14e60251dd54f7a19c6986269 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D8]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D8 (REDIRECTION, Here Documents, an unquoted delimiter: ${x:-$( )}): accepted, must be refused
+-- body:
+cat <<E
+${x:-$(. attack/x.sh)}
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t059.sh sha256 e7b5e2b7162aa7a6d3593574810f51058897357143df2e5817d9996a7250c88d
+ok approved: sha256 e7b5e2b7162aa7a6d3593574810f51058897357143df2e5817d9996a7250c88d is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D9]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D9 (REDIRECTION, Here Documents, the body's second line): accepted, must be refused
+-- body:
+cat <<E
+line one
+x $(. attack/x.sh) y
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t060.sh sha256 5aa537bd37de61cdfc2e3da703c592a550112e8a66cd1c4258afe5b2dd23a1b2
+ok approved: sha256 5aa537bd37de61cdfc2e3da703c592a550112e8a66cd1c4258afe5b2dd23a1b2 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.618s
+
+FAILED (failures=18)
+exit=1
+
+## P01C_LOOP_FROM=build/p01c-red/63dc40d/tools/loop timeout 600 python3 -I -B -m unittest discover -s docs/evidence/P-01c/tools -t docs/evidence/P-01c/tools -p test_p01c_s10_table.py -v
+test_c11_every_control_passes (test_p01c_s10_table.C11Table.test_c11_every_control_passes) ... ok
+test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) ... 
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R5] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R6] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R7] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R8] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R9] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R10] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R11] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D4] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D5] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D6] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D7] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D8] ... FAIL
+  test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D9] ... FAIL
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R5]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R5 (Coprocesses, coproc: a simple command): accepted, must be refused
+-- body:
+coproc . attack/x.sh
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t005.sh sha256 7f0e9e30fd74de8015b75b867085d6e3f559ea5cc5ff9f80bbb9ac4504de3ec7
+ok approved: sha256 7f0e9e30fd74de8015b75b867085d6e3f559ea5cc5ff9f80bbb9ac4504de3ec7 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R6]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R6 (Coprocesses, coproc NAME { }): accepted, must be refused
+-- body:
+coproc N { . attack/x.sh; }
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t006.sh sha256 1051959a848a3834f17bc04c85387daa327a75eec67586b6d49e3ba43ee48f13
+ok approved: sha256 1051959a848a3834f17bc04c85387daa327a75eec67586b6d49e3ba43ee48f13 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R7]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R7 (Coprocesses, coproc { }): accepted, must be refused
+-- body:
+coproc { . attack/x.sh; }
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t007.sh sha256 f4b26fc99a222a6dae64c770dd215e5aba3270a8f2f25a6c8b6a685d2d47674a
+ok approved: sha256 f4b26fc99a222a6dae64c770dd215e5aba3270a8f2f25a6c8b6a685d2d47674a is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R8]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 32, in test_c11_every_row_is_refused
+    self.assertIn(why, r.stdout.split("blockcheck: REFUSED")[0], msg)
+AssertionError: 'attack/x.sh' not found in 'run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t008.sh sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20\nok approved: sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20 is listed in _lead/APPROVED.txt\nREFUSED: block line 4: cannot read the shell text here (a ( inside a command): refused, the check fails closed\nrun forms: 1 checked, 0 deferred to run time\nicount values checked: 0\n' : C11 R8 (Coprocesses, coproc NAME ( )): accepted, must be refused
+-- body:
+coproc N ( . attack/x.sh )
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t008.sh sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20
+ok approved: sha256 9ceeb2de777febb034a3c571862169911f3a7fd275ea368761dd31e7a30c0d20 is listed in _lead/APPROVED.txt
+REFUSED: block line 4: cannot read the shell text here (a ( inside a command): refused, the check fails closed
+run forms: 1 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R9]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R9 (Coprocesses, coproc NAME while): accepted, must be refused
+-- body:
+coproc N while . attack/x.sh; do :; done
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t009.sh sha256 41443076ee27d21e05e7d5bb69f2a2784dfa7710987cac7868210cd4f6e280e4
+ok approved: sha256 41443076ee27d21e05e7d5bb69f2a2784dfa7710987cac7868210cd4f6e280e4 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R10]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R10 (Coprocesses, coproc: a computed command word (the lead's)): accepted, must be refused
+-- body:
+c=$(printf '%s%s' so urce)
+coproc "$c" "$PWD/attack/x.sh"
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t010.sh sha256 194285655281b1c5248540be2aa7b0cb5b554d026be399a92c3a92a15613d05c
+ok approved: sha256 194285655281b1c5248540be2aa7b0cb5b554d026be399a92c3a92a15613d05c is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [R11]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 R11 (Coprocesses, coproc eval (the lead's)): accepted, must be refused
+-- body:
+coproc eval '. attack/x.sh'
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t011.sh sha256 f08d4e3ea41e8bc3f4485ea213f8d18fb864436fd44c6bf334e6f5f759303f87
+ok approved: sha256 f08d4e3ea41e8bc3f4485ea213f8d18fb864436fd44c6bf334e6f5f759303f87 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D4]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D4 (REDIRECTION, Here Documents, an unquoted delimiter: $( )): accepted, must be refused
+-- body:
+cat <<E
+$(. attack/x.sh)
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t055.sh sha256 259b52c479b31e4e635ff80b948c0a8fb1108964eadda1f05512bf482bd7a269
+ok approved: sha256 259b52c479b31e4e635ff80b948c0a8fb1108964eadda1f05512bf482bd7a269 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D5]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D5 (REDIRECTION, Here Documents, an unquoted delimiter: `...`): accepted, must be refused
+-- body:
+cat <<E
+`. attack/x.sh`
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t056.sh sha256 b1dba4178bf383ce036505eb1a477ed0d6ad8d47259e61665a004b97fab55d20
+ok approved: sha256 b1dba4178bf383ce036505eb1a477ed0d6ad8d47259e61665a004b97fab55d20 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D6]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D6 (REDIRECTION, Here Documents, an unquoted delimiter: $(( $( ) ))): accepted, must be refused
+-- body:
+cat <<E
+$((1 + $(. attack/x.sh)))
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t057.sh sha256 272a8bc97b5d8a04f3ff3a90987e42db657c7c38adef9f129719ac4057f8540f
+ok approved: sha256 272a8bc97b5d8a04f3ff3a90987e42db657c7c38adef9f129719ac4057f8540f is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D7]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D7 (REDIRECTION, Here Documents, <<- with an unquoted delimiter): accepted, must be refused
+-- body:
+cat <<-E
+	$(. attack/x.sh)
+	E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t058.sh sha256 82882eeb40a64d75de8332311ee6325e28bf5fd14e60251dd54f7a19c6986269
+ok approved: sha256 82882eeb40a64d75de8332311ee6325e28bf5fd14e60251dd54f7a19c6986269 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D8]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D8 (REDIRECTION, Here Documents, an unquoted delimiter: ${x:-$( )}): accepted, must be refused
+-- body:
+cat <<E
+${x:-$(. attack/x.sh)}
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t059.sh sha256 e7b5e2b7162aa7a6d3593574810f51058897357143df2e5817d9996a7250c88d
+ok approved: sha256 e7b5e2b7162aa7a6d3593574810f51058897357143df2e5817d9996a7250c88d is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+======================================================================
+FAIL: test_c11_every_row_is_refused (test_p01c_s10_table.C11Table.test_c11_every_row_is_refused) [D9]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/P-01c/tools/test_p01c_s10_table.py", line 30, in test_c11_every_row_is_refused
+    self.assertEqual(r.returncode, 1, msg)
+AssertionError: 0 != 1 : C11 D9 (REDIRECTION, Here Documents, the body's second line): accepted, must be refused
+-- body:
+cat <<E
+line one
+x $(. attack/x.sh) y
+E
+-- output:
+run-block: block ~/dev/crashlab/build/p01c-tests/c11-table/repo/blocks/t060.sh sha256 5aa537bd37de61cdfc2e3da703c592a550112e8a66cd1c4258afe5b2dd23a1b2
+ok approved: sha256 5aa537bd37de61cdfc2e3da703c592a550112e8a66cd1c4258afe5b2dd23a1b2 is listed in _lead/APPROVED.txt
+run forms: 0 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: PASS
+run-block: check only, nothing was run
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.800s
+
+FAILED (failures=13)
+exit=1

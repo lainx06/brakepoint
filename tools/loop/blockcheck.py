@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scopes 1, 2 and 7): the checks run-block.sh
+"""tools/loop/blockcheck.py (P-01 item 5; P-01b items 1 and 2; P-01c scopes 1, 2, 7 and 10): the checks run-block.sh
 applies before it runs a QEMU block file.
 
 Usage: python3 -I tools/loop/blockcheck.py <block copy> <APPROVED.txt> <repo root>
@@ -45,6 +45,9 @@ Checks, over the block and every `uses` file, on every line that is not a commen
   6. (P-01c scope 2, R243) a shell's --rcfile / --init-file file (a startup file it runs) must be a declared uses
      file when it is literal, and is checked at run time when it is not; a login shell (-l, --login, exec -l,
      exec -a -NAME), which reads profile files, is refused.
+  7. (P-01c scope 10, R260) the command after `coproc` (with or without a NAME, simple or compound) is read as a
+     command; the body of a here-document whose delimiter is unquoted is read for $( ), backticks and $(( )), which
+     bash expands there; a quoted delimiter's body stays data.
 Limits (plan 1a, P-01c plan 1a): shell text can't be fully known from the text. Not followed: code inside a string
 argument (su -c, ssh, let), a variable's value evaluated as arithmetic or as PS4, a `cd` before a relative path (paths
 resolve from the repository root), interpreters other than sh, bash, dash and Python, programs that read program
@@ -168,7 +171,10 @@ OPS = (";;&", ";;", ";&", "&&", "||", "|&", ";", "&", "|")
 REDIRS = ("<<<", "<<-", "<<", "<>", "<&", "<", ">>", ">&", ">|", ">", "&>>", "&>")
 VAR_FORM = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)(?:\[(@)\])?")
 NAME_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-PREFIX = frozenset(("if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"))
+PREFIX = frozenset(("if", "then", "else", "elif", "do", "while", "until", "!", "{", "time", "coproc"))
+# P-01c scope 10 (P01c-L1): `coproc [NAME] command`: a NAME is given only before a compound command (bash(1) Coprocesses)
+COPROC_NAME = re.compile(r"[ \t]*([A-Za-z_][A-Za-z0-9_]*)(?=[ \t]*(?:\{|\(|\[\[|(?:while|until|if|for|select|case)"
+                         r"(?![A-Za-z0-9_])))")
 CLOSE = frozenset(("fi", "done", "esac", "}"))
 
 
@@ -309,6 +315,10 @@ class ShellText:
                         self.skip_blank()
                         if s.startswith("-p", self.i) and s[self.i + 2:self.i + 3] in ("", " ", "\t", "\n"):
                             self.i += 2
+                    elif v == "coproc":                       # the command after it is read as a command
+                        m = COPROC_NAME.match(s, self.i)
+                        if m:
+                            self.i = m.end(1)
                     continue
                 if v in CLOSE:
                     if v == "esac" and case:
@@ -419,7 +429,31 @@ class ShellText:
                     break
                 body.append(text.lstrip("\t") if strip else text)
             cmd.bodies.append(("\n".join(body) + "\n", first, quoted))
+            if not quoted:
+                self.read_expansions("\n".join(body) + "\n", first)
         self.heredocs = []
+
+    def read_expansions(self, text, line):
+        """P-01c scope 10 (P01c-L2): bash expands the body of a here-document whose delimiter is unquoted (bash(1)
+        REDIRECTION, Here Documents: parameter expansion, command substitution and arithmetic expansion), as in a
+        double-quoted string, so the commands its $( ), backticks and $(( )) run are read here."""
+        sub = ShellText(text, line)
+        while sub.i < sub.n:
+            c = sub.s[sub.i]
+            if c == "\\":
+                if sub.s.startswith("\n", sub.i + 1):
+                    sub.line += 1
+                sub.i += 2
+            elif c == "$":
+                sub.read_dollar(Word(sub.line), in_dq=True)
+            elif c == "`":
+                sub.read_backtick()
+            else:
+                if c == "\n":
+                    sub.line += 1
+                sub.i += 1
+        self.cmds.extend(sub.cmds)
+        self.loopvars |= sub.loopvars
 
     def read_word(self):
         s, w, start = self.s, Word(self.line), self.i

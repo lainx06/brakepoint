@@ -1,5 +1,5 @@
 # R258 Q4: committed shell scripts the P-01c text check refuses where 1887d2d's accepted (history; none is re-run)
-# python3 -I -B build/notes/q4_scan.py build/p01c-red/base/tools/loop/blockcheck.py tools/loop/blockcheck.py (each script read alone, only itself declared), at HEAD b721cd2
+# python3 -I -B docs/evidence/P-01c/scripts/q4_scan.py build/p01c-red/base/tools/loop/blockcheck.py tools/loop/blockcheck.py (each script read alone, only itself declared), at HEAD b721cd2
 scripts read: 82
 docs/evidence/S-01/part1b/qtrial/scripts/s01-rr-1b-q-trial120-nosleep.sh: 1 newly refused
    line 580: runs "$PY" (resolved to /usr/bin/python3; R8): runs host/serial_dump.py, which is not a declared uses file
@@ -91,3 +91,6 @@ verify.sh: 4 newly refused
    line 102: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
    line 105: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
    line 112: runs $PY: a command word this check can't resolve (only "$N", "${N}" or "${N[@]}" of a variable assigned in this file) (R8): refused
+
+# Scope 10 (R260), at its commit: python3 -I -B docs/evidence/P-01c/scripts/q4_scan.py build/p01c-red/63dc40d/tools/loop/blockcheck.py tools/loop/blockcheck.py
+# scripts read: 84; committed shell scripts newly refused by scope 10 (coproc, unquoted here-document bodies): 0
