@@ -1,0 +1,54 @@
+T-04g redgreen green-7d44737: date_utc=2026-11-24T21:22:25Z commit=7d4473712019ba4c476dfade209b1afb8084cdfb
+tools: git version 2.43.0; Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+test file tests/host/test_t04g_verify.py: sha256 fbcf1e090eca6dfeb2f400f2c970bc8fbb6a7b21d556193a6dc60bce53e9e60b, as committed at 7d44737
+test file tests/host/test_t04e_verify_reports.py: sha256 c122123c29f831f68f1dcfc901ef9a77f65ea9e36b02d7b31267bb2e98ea11a4, as committed at 7d44737
+test file tests/host/test_verify_sh.py: sha256 76ca03706af3a34633568360fdb98cb9e46dc6f2db32ef97859e2d417e4b809f, as committed at 7d44737
+the clone's git status --porcelain (only copied-in test files may show):
+test_a_committed_run_gives_same_and_exit_0                 ok
+test_bad_arguments                                         ok
+test_g10_r4_a_crlf_run_list                                ok
+test_g11_r2_the_limit_in_help_and_header                   ok
+test_g12_control_the_unmodified_run_list                   ok
+test_g13_r4_the_guards_on_helper_lines                     ok
+test_g1_r1_codex_no_final_newline                          ok
+test_g2_r1_a_command_that_reads_its_input                  ok
+test_g3_r1_a_nul_byte                                      ok
+test_g4_r3_codex_a_placed_clone                            ok
+test_g5_r3_a_changed_tracked_file_in_the_clone             ok
+test_g6_r3_an_untracked_file_in_the_clone                  ok
+test_g7_r3_the_folder_made                                 ok
+test_g8_r4_codex_newlines_in_run_folder                    ok
+test_g9_r4_the_other_values                                ok
+test_red_one_changed_plant_trace_byte_gives_different_and_a_nonzero_exit ok
+test_t10a_a_line_without_the_report_columns                ok
+test_t10b_a_short_generator                                ok
+test_t10c_a_generator_that_is_no_commit                    ok
+test_t10d_a_generator_off_the_history                      ok
+test_t10e_a_timeline_that_is_not_a_folder                  ok
+test_t10f_subjects_that_are_not_a_file                     ok
+test_t1_codex_report_json_mutation                         ok
+test_t2_codex_report_md_fail_to_pass                       ok
+test_t3_one_changed_scope_sentence                         ok
+test_t4_the_unmodified_run_list_passes                     ok
+test_t5_an_opening_line                                    ok
+test_t6a_a_missing_rule                                    ok
+test_t6b_a_missing_row                                     ok
+test_t7_a_changed_record                                   ok
+test_t8_the_generator_column_decides                       ok
+test_t9_a_generator_that_refuses                           ok
+test_the_full_mode_is_not_built                            ok
+test_the_summary_words                                     ok
+test_the_unchanged_copy_gives_same                         ok
+test_without_a_qnx_environment_no_flag_is_the_evidence_only_mode ok
+test_writes_nothing                                        ok
+Ran 13 tests in 67.943s
+OK
+== tests/host/test_t04g_verify.py: unittest exit 0
+Ran 16 tests in 71.326s
+OK
+== tests/host/test_t04e_verify_reports.py: unittest exit 0
+Ran 8 tests in 30.749s
+OK
+== tests/host/test_verify_sh.py: unittest exit 0
+tmp files left: 0
+redgreen exit=0

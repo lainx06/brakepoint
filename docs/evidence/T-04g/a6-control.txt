@@ -1,0 +1,33 @@
+== 2d1e7d0 2026-11-18: T-04c R157 (recorded verbatim, plan.md section 12): the run report's own words; the eight reports re...
+  docs/evidence/T-04c/plan.md
+  docs/evidence/T-04c/r150_mutants.py
+  docs/evidence/T-04c/redgreen_r157.py
+  docs/evidence/T-04c/reports/lab-20261114T043339Z/report.json
+  docs/evidence/T-04c/reports/lab-20261114T043339Z/report.md
+  docs/evidence/T-04c/reports/lab-20261116T222413Z/report.json
+  docs/evidence/T-04c/reports/lab-20261116T222413Z/report.md
+  docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.json
+  docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.md
+  docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.json
+  docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.md
+  docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json
+  docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md
+  docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.json
+  docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.md
+  docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json
+  docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.md
+  docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.json
+  docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.md
+  docs/evidence/T-04c/subjects.json
+  host/run_report.py
+  tests/host/test_t04c_r157.py
+  tests/host/test_t04c_report.py
+A6 FAIL 2d1e7d0: docs/evidence/T-04c/reports/lab-20261114T043339Z/report.json docs/evidence/T-04c/reports/lab-20261114T043339Z/report.md docs/evidence/T-04c/reports/lab-20261116T222413Z/report.json docs/evidence/T-04c/reports/lab-20261116T222413Z/report.md docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.json docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.md docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.json docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.md docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.json docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.md docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.md docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.json docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.md host/run_report.py 
+== 9486ffa 2026-11-18: T-04c: an INCONCLUSIVE cell is shown and counted as INCONCLUSIVE, never as "does not apply" (plan.md...
+  docs/evidence/T-04c/plan.md
+  docs/evidence/T-04c/redgreen_cells.py
+  docs/evidence/T-04c/verify-red-case.sh
+  host/run_report.py
+  host/verify_compare.py
+  tests/host/test_t04c_inconclusive_cells.py
+A6 FAIL 9486ffa: host/run_report.py 

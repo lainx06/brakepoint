@@ -1,0 +1,33 @@
+== 535ce43 2026-11-24: T-04g plan (NEXT 20): R1 refuse a run list without a final newline or with a NUL byte, read it whole...
+  docs/evidence/T-04g/facts.sh
+  docs/evidence/T-04g/facts.txt
+  docs/evidence/T-04g/freeze-check-plan.txt
+  docs/evidence/T-04g/measure_clone.py
+  docs/evidence/T-04g/plan.md
+  docs/evidence/T-04g/suite-plan-hero.txt
+  docs/evidence/T-04g/suite-plan-host.txt
+  docs/evidence/T-04g/suite-plan.txt
+  docs/evidence/T-04g/verify-base.txt
+A6 PASS 535ce43: 9 files, none a CHECKER_PATHS file, host/run_report.py, under tests/baseline/, or a committed run, verdict record, report or timeline
+== abbaeb2 2026-11-24: T-04g step 2, red (NEXT 21, R272): locks/card = T-04g (Q1); tests/host/test_t04g_verify.py, G1-G13 (...
+  docs/evidence/T-04g/red-8b44c09-run.txt
+  docs/evidence/T-04g/red-8b44c09.txt
+  docs/evidence/T-04g/red-head-run.txt
+  docs/evidence/T-04g/red-head.txt
+  docs/evidence/T-04g/red.txt
+  docs/evidence/T-04g/redgreen.sh
+  docs/evidence/T-04g/suite-red-hero.txt
+  docs/evidence/T-04g/suite-red-host.txt
+  docs/evidence/T-04g/suite-red-tools.txt
+  docs/evidence/T-04g/suite-red.txt
+  locks/card
+  tests/host/test_t04g_verify.py
+A6 PASS abbaeb2: 12 files, none a CHECKER_PATHS file, host/run_report.py, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 7d44737 2026-11-24: T-04g step 3, the fixes (NEXT 21, R272). R1: verify.sh refuses a run list whose last byte is not a n...
+  docs/evidence/T-04g/suite-fix-hero.txt
+  docs/evidence/T-04g/suite-fix-host.txt
+  docs/evidence/T-04g/suite-fix.txt
+  host/verify_compare.py
+  host/verify_report.py
+  verify.sh
+A6 PASS 7d44737: 6 files, none a CHECKER_PATHS file, host/run_report.py, under tests/baseline/, or a committed run, verdict record, report or timeline

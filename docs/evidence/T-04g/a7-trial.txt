@@ -1,0 +1,6 @@
+# T-04g: the builder's trial of the owner's A7 command in the sandbox (WORKFLOW 'Baseline gate', baseline 6af950b, R271, R272), at HEAD 7d44737 with this folder's new files untracked. A7 is the owner's run; this is not it.
+# B=6af950bed8f6586dfcaf6abcdf6383069aeb43d7; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"; rm -rf -- "${D:?}"
+baseline gate: the baseline of commit 6af950bed8f6586dfcaf6abcdf6383069aeb43d7
+baseline gate: HEAD 7d4473712019ba4c476dfade209b1afb8084cdfb, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
