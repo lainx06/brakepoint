@@ -879,8 +879,10 @@ class TestCardLocks(unittest.TestCase):
     def test_host_tools_lock_format(self):
         with open(os.path.join(REPO, LOCK), encoding="utf-8") as f:
             data = [l for l in f.read().splitlines() if l and not l.startswith("#")]
-        self.assertEqual(len(data), 1, data)
+        # T-01c (R268, the stated reason for the changed expectation): the lock also pins git, one line after QEMU's
+        self.assertEqual(len(data), 2, data)
         self.assertRegex(data[0], r"^qemu-system-x86_64 sha256=[0-9a-f]{64} version=QEMU emulator version \S.*$")
+        self.assertRegex(data[1], r"^git path=/\S+ sha256=[0-9a-f]{64} version=git version \S.*$")
 
 
 class TestCardAccelerator(unittest.TestCase):

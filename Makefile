@@ -57,7 +57,16 @@ override ACCEL := tcg
 FIXTURES  := target/tests/fixtures
 
 GROUPS    := hello features sim tests
-QCC       := qcc
+# T-01c (scope 3, R268): the QNX tools come from $QNX_HOST, never from PATH, and a command-line value cannot replace
+# them; host/build_tools.py sdp-tool checks each against the SDP's own package descriptors (plan 1.3). The *_RECORD
+# forms are what the stamp and the manifest say (no home path there: T-02 plan F7). mkqnximage finds mkifs,
+# mkqnx6fsimg, diskimage, mkfatfsimg and secpolcompile on its PATH, so it runs with MKQNXIMAGE_PATH.
+override QCC        := $(QNX_HOST)/usr/bin/qcc
+QCC_RECORD          := <QNX_HOST>/usr/bin/qcc
+override MKQNXIMAGE := $(QNX_HOST)/../../common/bin/mkqnximage
+MKQNXIMAGE_RECORD   := <QNX_HOST>/../../common/bin/mkqnximage
+override MKQNXIMAGE_PATH := $(QNX_HOST)/usr/bin:/usr/bin:/bin
+MKQNXIMAGE_PATH_RECORD   := <QNX_HOST>/usr/bin:/usr/bin:/bin
 QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
 # L2 (T-02 scope 9): the checkout's absolute path must not reach the binaries, so that a second clone in another folder
 # builds identical ones (the second-clone check). -ffile-prefix-map maps it to "." in the debug info and __FILE__.
@@ -97,7 +106,7 @@ RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 
 # T-01b scope 1 (E-02): every git call names this repository explicitly, and only after host/src_stamp.py
 # check-caller-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
-GIT      := git -C "$(CURDIR)"
+# (T-01c: $(GIT) is defined below, after STAMP_ENV.)
 # R42/R43 (Codex round 2): src_stamp.py runs git only with every GIT_* variable removed (it refuses otherwise, and runs
 # its own git calls with --no-replace-objects and no system or global config). git-guard first checks this make's
 # real environment (src_stamp.py check-caller-env, T-01b scope 1) and prints the names; every src_stamp.py call then
@@ -106,6 +115,17 @@ STAMP_GIT_NAMES := $(sort $(foreach v,$(filter GIT_%,$(.VARIABLES)),\
                      $(if $(filter environment command,$(firstword $(origin $(v)))),$(v))))
 STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
 STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
+# T-01c (scopes 1 and 2, E2; R268): the Makefile's git is src_stamp.py's pinned git (locks/host-tools.lock): each recipe
+# that uses $(GIT) starts with $(GIT_PIN), which refuses unless the lock's git checks out. It runs with
+# --no-replace-objects, every GIT_* variable removed and no system or global config, as src_stamp.py's own git does.
+# A command-line GIT= cannot replace it.
+override GIT := $(STAMP_ENV) GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$$git" --no-replace-objects -C "$(CURDIR)"
+GIT_PIN  := git=$$($(STAMP_PY) git-path "$(CURDIR)")
+BUILD_PY := $(STAMP_ENV) python3 -I host/build_tools.py
+# T-01c E1 (R268): the build recipes look tools up in the system folders only, never in a folder the caller put first
+# on PATH (plan F1). The run targets (sim, lab, matrix, ...) keep the caller's PATH for host/qemu-run.sh and $(MAKE).
+override BUILD_PATH := /usr/bin:/bin
+target image matrix-ctl require-qnx git-guard: override export PATH := $(BUILD_PATH)
 
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
         secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
@@ -135,13 +155,14 @@ check-prereqs:
 
 require-qnx:
 	@[ -n "$${QNX_HOST:-}" ] && [ -n "$${QNX_TARGET:-}" ] || { echo "Source qnxsdp-env.sh first (QNX_HOST/QNX_TARGET unset)"; exit 1; }
-	command -v $(QCC) >/dev/null || { echo "qcc not on PATH"; exit 1; }
-	command -v mkqnximage >/dev/null || { echo "mkqnximage not on PATH"; exit 1; }
+	# T-01c (scope 3): qcc, mkqnximage and mkifs from $$QNX_HOST, each the file its SDP package descriptor lists
+	$(BUILD_PY) sdp-tool qcc mkqnximage mkifs > /dev/null
 
 # T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
 git-guard:
 	@python3 -I host/src_stamp.py check-caller-env
 	@$(STAMP_PY) check-env "$(CURDIR)"
+	@$(STAMP_PY) git-pin "$(CURDIR)" > /dev/null
 
 # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
 card-check:
@@ -155,8 +176,16 @@ card-check:
 # target/ before the patch, and the patch file must equal HEAD's blob.
 target: require-qnx git-guard
 	@src=target
+	$(GIT_PIN)
 	rm -rf $(BUILD)/target $(BUILD)/mutants
 	mkdir -p $(BIN)
+	# T-01c (scopes 1, 3, 4): the tools of this build, checked before anything is compiled
+	{
+	  $(BUILD_PY) make-id "$$PPID" "$(MAKE_VERSION)"
+	  $(STAMP_PY) git-pin "$(CURDIR)"
+	  $(BUILD_PY) qnx-host
+	  $(BUILD_PY) sdp-tool qcc
+	} > $(BUILD)/target/tools.txt
 	patch_blob=none
 	if [ -n "$(MUTANT)" ]; then
 	  case " $(MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "MUTANT must be one of: $(MUTANTS)"; exit 1;; esac
@@ -177,6 +206,12 @@ target: require-qnx git-guard
 	  src=$(BUILD)/mutants/$(MUTANT)/target
 	fi
 	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-before.txt
+	# T-01c (scope 2): a normal build refuses a tree whose files under target/ are not HEAD's blobs, before compiling
+	if [ -z "$(MUTANT)" ] && ! grep -qx 'src_blob_mismatches=0' $(BUILD)/target/src-before.txt; then
+	  echo "refusing: $$(sed -n 's/^src_blob_mismatches=//p' $(BUILD)/target/src-before.txt) file(s) under target/ differ from HEAD's blobs (T-01c scope 2; $(BUILD)/target/src-before.txt):"
+	  awk '$$1 == "src_blob" && $$4 != "ok" {print "  " $$3 " " $$4}' $(BUILD)/target/src-before.txt | head -20
+	  exit 1
+	fi
 	n=0
 	for g in $(GROUPS); do
 	  for c in "$$src/$$g"/*.c; do
@@ -188,6 +223,8 @@ target: require-qnx git-guard
 	  done
 	done
 	[ "$$n" -gt 0 ] || { echo "no target sources found under $$src"; exit 1; }
+	# T-01c (scope 3): every program built must be a QNX x86_64 executable (host/build_tools.py elf-check)
+	$(BUILD_PY) elf-check $(BIN)/* > $(BUILD)/target/elf-check.txt || { cat $(BUILD)/target/elf-check.txt; exit 1; }
 	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-after.txt
 	cmp -s $(BUILD)/target/src-before.txt $(BUILD)/target/src-after.txt \
 	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
@@ -205,6 +242,7 @@ target: require-qnx git-guard
 	  else
 	    cat $(BUILD)/target/src-before.txt
 	  fi
+	  cat $(BUILD)/target/tools.txt $(BUILD)/target/elf-check.txt
 	} > $(STAMP)
 	echo "built $$n program(s) from $$src; stamp:"
 	grep -v '^src_blob .* ok$$' $(STAMP)
@@ -214,6 +252,7 @@ target: require-qnx git-guard
 # compared with HEAD's blobs (stage_blob lines and stage_blob_mismatches in the manifest).
 image: require-qnx git-guard
 	@case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
+	$(GIT_PIN)
 	ls $(BIN)/* >/dev/null 2>&1 || { echo "no binaries in $(BIN); run make target first"; exit 1; }
 	[ -s $(STAMP) ] || { echo "missing $(STAMP); run make target first (R20)"; exit 1; }
 	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
@@ -312,7 +351,13 @@ image: require-qnx git-guard
 	    echo '[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl'
 	  fi
 	} > $(IMAGE_DIR)/local/snippets/data_files.custom
-	( cd $(IMAGE_DIR) && mkqnximage $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
+	# T-01c (scope 3): mkqnximage and the tools it runs, checked before it runs (host/build_tools.py sdp-tool)
+	{
+	  $(BUILD_PY) sdp-tool mkqnximage mkifs
+	  $(BUILD_PY) sdp-tool --optional mkqnx6fsimg diskimage mkfatfsimg secpolcompile
+	  echo "mkqnximage_tool_path=$(MKQNXIMAGE_PATH_RECORD)"
+	} > $(BUILD)/image-tools.txt
+	( cd $(IMAGE_DIR) && PATH="$(MKQNXIMAGE_PATH)" "$(MKQNXIMAGE)" $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
 	  [ -s "$$f" ] || { echo "image build produced no $$f"; exit 1; }
 	done
@@ -331,7 +376,8 @@ image: require-qnx git-guard
 	  echo "profile=$(PROFILE)"
 	  cat $(STAMP)
 	  echo "qcc_flags=$(QCCFLAGS) $(PATHMAP_RECORD)"
-	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && mkqnximage $(strip $(MKQNXIMAGE_ARGS))"
+	  echo "mkqnximage_cmd=cd $(IMAGE_DIR) && PATH=$(MKQNXIMAGE_PATH_RECORD) $(MKQNXIMAGE_RECORD) $(strip $(MKQNXIMAGE_ARGS))"
+	  cat $(BUILD)/image-tools.txt
 	  echo "# git blobs of the files staged from the repo (paths relative to $(IMAGE_DIR)/), compared with HEAD"
 	  cat $(BUILD)/stage-blobs.txt
 	  if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
@@ -408,6 +454,7 @@ matrix: git-guard
 # the build stamp go into the manifest (matrix_ctl_*, the freeze check's), where the evidence check reads them.
 matrix-ctl: require-qnx git-guard
 	@[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
+	$(GIT_PIN)
 	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
 	  || { echo "binaries were built at a different commit than HEAD; run make matrix again (R20)"; exit 1; }
 	! grep -q '^matrix_ctl_' $(STAMP) || { echo "$(STAMP) already names a matrix controller; make matrix builds from clean"; exit 1; }
@@ -425,11 +472,15 @@ matrix-ctl: require-qnx git-guard
 	echo "QCC $$CTRL -> $(BIN)/$$NAME"
 	$(QCC) $(QCCFLAGS) $(PATHMAP) -I"target/include" -o "$(BIN)/$$NAME" "$$CTRL"
 	[ "$$(sha256sum "$$CTRL" | cut -d' ' -f1)" = "$$before" ] || { echo "refusing: $$CTRL changed during the build"; exit 1; }
+	# T-01c (scope 3): the controller must be a QNX x86_64 executable too
+	$(BUILD_PY) elf-check "$(BIN)/$$NAME" > $(BUILD)/target/matrix-elf-check.txt \
+	  || { cat $(BUILD)/target/matrix-elf-check.txt; exit 1; }
 	{
 	  cat $(BUILD)/target/matrix-input.txt
 	  echo "matrix_ctl_src_blob=$$blob"
 	  echo "matrix_ctl_bin_sha256=$$(sha256sum "$(BIN)/$$NAME" | cut -d' ' -f1)"
-	  echo "matrix_ctl_cmd=$(QCC) $(QCCFLAGS) $(PATHMAP_RECORD) -Itarget/include -o $(BIN)/$$NAME $$CTRL"
+	  echo "matrix_ctl_cmd=$(QCC_RECORD) $(QCCFLAGS) $(PATHMAP_RECORD) -Itarget/include -o $(BIN)/$$NAME $$CTRL"
+	  echo "matrix_ctl_elf_check=ok"
 	  cat $(BUILD)/target/freeze-check.txt
 	} >> $(STAMP)
 	echo "built the matrix controller $$NAME from $$CTRL; its stamp lines:"
@@ -472,13 +523,14 @@ RUN ?=
 RUN_DIR ?=
 ktrace-decode: require-qnx git-guard card-check
 	@run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
+	$(GIT_PIN)
 	# T-04c (plan.md 2.2): RUN_DIR=docs/evidence/<card>/runs/<lab-... or matrix-...> decodes a committed run of any
 	# card (every file of its ktrace/ folder tracked); RUN= keeps its meaning (a lab run of the current card)
 	if [ -n "$(RUN_DIR)" ]; then
 	  [ "$(origin RUN)" != "command line" ] || { echo "give RUN or RUN_DIR, not both"; exit 1; }
 	  dir_re='^docs/evidence/T-[0-9]{2}[a-z]?/runs/(lab|matrix-[a-z][a-z0-9-]{0,23})-[0-9]{8}T[0-9]{6}Z$$'
 	  [[ "$(RUN_DIR)" =~ $$dir_re ]] || { echo "RUN_DIR must be docs/evidence/<card>/runs/<lab- or matrix- run id>"; exit 1; }
-	  git ls-files --error-unmatch -- "$(RUN_DIR)/ktrace.txt" > /dev/null 2>&1 || { echo "$(RUN_DIR)/ktrace.txt is not a committed file"; exit 1; }
+	  $(GIT) ls-files --error-unmatch -- "$(RUN_DIR)/ktrace.txt" > /dev/null 2>&1 || { echo "$(RUN_DIR)/ktrace.txt is not a committed file"; exit 1; }
 	  run=$(RUN_DIR)
 	else
 	  [[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a lab run id of the current card, like RUN=lab-20261114T120000Z"; exit 1; }
@@ -503,7 +555,7 @@ ktrace-decode: require-qnx git-guard card-check
 	for r in $$rows; do
 	  kev="$$run/ktrace/$$r.kev"
 	  [ -s "$$kev" ] || { echo "missing or empty $$kev"; exit 1; }
-	  [ -z "$(RUN_DIR)" ] || git ls-files --error-unmatch -- "$$kev" > /dev/null 2>&1 || { echo "$$kev is not a committed file"; exit 1; }
+	  [ -z "$(RUN_DIR)" ] || $(GIT) ls-files --error-unmatch -- "$$kev" > /dev/null 2>&1 || { echo "$$kev is not a committed file"; exit 1; }
 	  want=$$(sed -n "s/^row=$$r .* dump_bytes=\([0-9]*\) dump_sha256=\([0-9a-f]*\) .*/\1 \2/p" "$$run/ktrace.txt")
 	  got="$$(wc -c < "$$kev" | tr -d ' ') $$(sha256sum "$$kev" | cut -d' ' -f1)"
 	  [ "$$got" = "$$want" ] || { echo "$$kev ($$got) is not the file ktrace.txt records ($$want)"; exit 1; }

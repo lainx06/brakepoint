@@ -3,4 +3,9 @@
 # qemu-run.sh refuses to start unless the QEMU found on PATH matches; the hash is checked before QEMU is run.
 # Changing this file needs the lead's OK. Values read 2026-11-10 with sha256sum and --version (T-01b plan, fact F4);
 # the same hash is recorded in all 16 T-01 env.txt files.
+# T-01c (R268): the one git of the build chain (host/src_stamp.py's git(), so host/freeze_check.py and
+# host/matrix_input.py too, and the Makefile's git calls), by its absolute path:
+#   git path=<absolute path> sha256=<SHA-256 of that file> version=<first line of `<path> --version`>
+# src_stamp.py refuses unless the file at that path has that hash (checked before it runs) and version.
 qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+git path=/usr/bin/git sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201 version=git version 2.43.0

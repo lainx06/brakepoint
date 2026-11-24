@@ -278,7 +278,11 @@ class T14Honest(Case):
                          ("2", "0", "0"), "T14: " + stamp)
         for p in ("hello", "simd"):
             self.assertIn("elf_check %s ok" % p, stamp.split("\n"), "T14: " + stamp)
-        self.assertNotIn(self._t.name, stamp, "T14: the stamp holds the scratch folder's absolute path")
+        # (changed after the red run, with this reason: plan 1.3 records qnx_host as $QNX_HOST with the home folder
+        # as ~, and the scratch SDP is outside the home folder, so its path is right on that one line; no other stamp
+        # line may hold it)
+        self.assertEqual([l for l in stamp.split("\n") if self._t.name in l], ["qnx_host=" + self.r.qnx_host],
+                         "T14: the scratch folder's absolute path is on a stamp line other than qnx_host")
         rc, out = self.r.make("image", "PROFILE=hello")
         self.assertEqual(rc, 0, "T14: make image failed\n" + out)
         man = kv(self.r.manifest())

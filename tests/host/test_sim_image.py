@@ -64,18 +64,28 @@ class SimImageTest(unittest.TestCase):
         self.assertIn("[uid=0 gid=0 perms=444] crashlab/fixtures/b.accept = stage/fixtures/b.accept\n", data)
 
     def test_a_hidden_fixture_change_is_a_mismatch(self):
+        # T-01c (scope 2, the stated reason for the changed setup and expectation): the fixtures are under target/,
+        # so `make target` now refuses a hidden fixture change itself (test_t01c_build_chain T6). The change is made
+        # after `make target`, so this still shows `make image`'s staged-file check: the stamp, taken before the change,
+        # has src_blob_mismatches=0, and the staged copy is a mismatch.
+        rc, out = self.r.make("target")
+        self.assertEqual(rc, 0, out)
         self.r.git("update-index", "--assume-unchanged", "target/tests/fixtures/a.scn")
         self.r.append("target/tests/fixtures/a.scn", "ticks_total=1\n")
         self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "")   # git sees nothing
-        rc, out = self.build("sim")
+        rc, out = self.r.make("image", "PROFILE=sim")
         self.assertEqual(rc, 0, out)   # recorded, not refused; the evidence checkers refuse such a build
         man = self.r.manifest()
-        self.assertEqual((kv(man)["src_blob_mismatches"], kv(man)["stage_blob_mismatches"]), ("1", "1"))
+        self.assertEqual((kv(man)["src_blob_mismatches"], kv(man)["stage_blob_mismatches"]), ("0", "1"))
         self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/tests/fixtures/a\.scn stage/fixtures/a\.scn DIFF$")
 
     def test_a_symlinked_fixture_is_refused(self):
+        # T-01c (scope 2): a link under target/ now stops `make target` (SYMLINK); it is made after it, so this still
+        # shows `make image`'s own refusal
+        rc, out = self.r.make("target")
+        self.assertEqual(rc, 0, out)
         os.symlink("a.scn", self.r.path("target/tests/fixtures/c.scn"))
-        rc, out = self.build("sim")
+        rc, out = self.r.make("image", "PROFILE=sim")
         self.assertNotEqual(rc, 0, out)
         self.assertIn("target/tests/fixtures/c.scn is not a plain file", out)
 

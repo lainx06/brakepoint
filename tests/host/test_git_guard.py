@@ -349,8 +349,15 @@ class TestMakeImage(RepoCase):
         self.assertEqual(kv(man)["src_blob_mismatches"], "0")    # the stamp is copied in (R20)
 
     def test_hidden_edit_of_a_staged_file_is_counted(self):
+        # T-01c (scope 2, the stated reason for the changed setup): autorun.sh is under target/, so `make target` now
+        # refuses the hidden edit itself (src_blob_mismatches=1, the file named; test_t01c_build_chain T6). The edit is
+        # made after `make target`, so this still shows what it is for: `make image`'s staged-file check counts it.
+        rc, out = self.r.make("target")
+        self.assertEqual(rc, 0, out)
         self.assume_unchanged_edit("target/image/autorun.sh", "echo hidden\n")
-        man = self.build()
+        rc, out = self.r.make("image", "PROFILE=hello")
+        self.assertEqual(rc, 0, out)
+        man = self.r.manifest()
         self.assertEqual(kv(man)["stage_blob_mismatches"], "1")
         self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/image/autorun.sh stage/autorun.sh DIFF$")
 

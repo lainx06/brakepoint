@@ -10,6 +10,14 @@ Makefile and host/a5-check.sh, remove them all first and print their names), and
 `git --no-replace-objects -C ROOT` with GIT_CONFIG_NOSYSTEM=1 and GIT_CONFIG_GLOBAL=/dev/null set here, so a
 replace ref (refs/replace/) can't stand another tree in for HEAD's, and no system or global config applies.
 
+T-01c (scope 1, R268): git() runs one pinned git: the path on the one `git path=... sha256=... version=...` line of
+locks/host-tools.lock beside this script (never the ROOT argument's, so a clone or scratch folder is held to this
+repository's lock), refused unless that regular file has the line's SHA-256 (checked before it is run) and its
+`--version` first line is the line's version. The lock is read when git() first runs, never at import (host/a6_check.py
+imports this module for git_env_names() and git_run_env() only). path_git() is the git found on PATH, as git() was
+before T-01c, for the judge path only (host/verify_report.py, run by verify.sh on machines this lock does not name;
+R268 Q1; tests/host/test_t01c_build_chain.py T19 holds it to that one caller).
+
 Subcommands (ROOT is the repository's top folder):
 
   check-caller-env
@@ -23,6 +31,9 @@ Subcommands (ROOT is the repository's top folder):
   check-env ROOT
       Exit 1 if any GIT_* variable is set (naming them, never a value), or if `git rev-parse --show-toplevel` fails
       or is not ROOT (compared as physical paths). Exit 0 and print nothing otherwise.
+
+  git-pin ROOT / git-path ROOT
+      T-01c: check-env, then print the pinned git (git_path=, git_sha256=, git_version=) or its path only.
 
   tree ROOT PREFIX [--dir DIR]
       Compare every file on disk under DIR (default ROOT/PREFIX; DIR stands in for PREFIX, e.g. a copy of target/)
@@ -47,6 +58,7 @@ refuses (any GIT_* variable set included), git fails, HEAD has no file under PRE
 
 import hashlib
 import os
+import re
 import shlex
 import stat
 import subprocess
@@ -114,16 +126,71 @@ def git_run_env():
     return dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
 
 
-def git(root, *args):
+LOCK = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "locks", "host-tools.lock")
+LOCK_NAME = "locks/host-tools.lock"
+GIT_LINE_RE = re.compile(r"^git path=(/[^ ]+) sha256=([0-9a-f]{64}) version=(.+)$")
+_pinned = []
+
+
+def pinned_git():
+    """T-01c: (path, sha256, version) of the lock's one git line, after checking the file (see the docstring)."""
+    if _pinned:
+        return _pinned[0]
+    try:
+        with open(LOCK, "rb") as f:
+            text = f.read().decode("utf-8", "replace")
+    except OSError as e:
+        raise Refused("%s cannot be read (%s); it pins git (T-01c)" % (LOCK_NAME, e.strerror))
+    lines = [l for l in text.split("\n") if l.startswith("git ")]
+    if len(lines) != 1:
+        raise Refused("%s needs exactly one git line (found %d) (T-01c)" % (LOCK_NAME, len(lines)))
+    m = GIT_LINE_RE.match(lines[0].rstrip("\r"))
+    if m is None:
+        raise Refused("%s: malformed git line (git path=<absolute path> sha256=<64 hex> version=<...>)" % LOCK_NAME)
+    path, sha, version = m.groups()
+    try:
+        st = os.lstat(path)
+    except OSError:
+        raise Refused("%s: the pinned git %s does not exist" % (LOCK_NAME, path))
+    if not stat.S_ISREG(st.st_mode):
+        raise Refused("%s: the pinned git %s is not a regular file" % (LOCK_NAME, path))
+    with open(path, "rb") as f:
+        got = hashlib.sha256(f.read()).hexdigest()
+    if got != sha:
+        raise Refused("%s: the git at %s has sha256 %s, which does not match the lock's %s" % (LOCK_NAME, path, got, sha))
+    p = subprocess.run([path, "--version"], capture_output=True, env=git_run_env(), timeout=60)
+    first = p.stdout.decode("utf-8", "replace").split("\n")[0].strip()
+    if p.returncode != 0 or first != version:
+        raise Refused("%s: the git at %s says version %r, which differs from the lock's %r" % (LOCK_NAME, path, first,
+                                                                                                version))
+    _pinned.append((path, sha, version))
+    return _pinned[0]
+
+
+def _run_git(binary, root, args):
     names = git_env_names(os.environ)
     if names:
         raise Refused("GIT_* variables are set (%s); the caller runs this with every GIT_* variable removed (R43)"
                       % " ".join(names))
-    p = subprocess.run(["git", "--no-replace-objects", "-C", root] + list(args), capture_output=True,
+    p = subprocess.run([binary, "--no-replace-objects", "-C", root] + list(args), capture_output=True,
                        env=git_run_env())
     if p.returncode != 0:
         raise Refused("git %s failed: %s" % (" ".join(args), p.stderr.decode("utf-8", "replace").strip()))
     return p.stdout
+
+
+def git(root, *args):
+    """git with no replacement objects and no system or global config (R42/R43), run as the pinned git (T-01c)."""
+    names = git_env_names(os.environ)
+    if names:   # refused before the lock is read, as before T-01c
+        raise Refused("GIT_* variables are set (%s); the caller runs this with every GIT_* variable removed (R43)"
+                      % " ".join(names))
+    return _run_git(pinned_git()[0], root, args)
+
+
+def path_git(root, *args):
+    """git() as it was before T-01c: the git found on PATH. Only for the judge path (host/verify_report.py, R268 Q1)."""
+    return _run_git("git", root, args)
 
 
 def check_caller_env():
@@ -261,6 +328,12 @@ def main(argv):
         check_env(root)
         if cmd == "check-env" and len(rest) == 1:
             return 0
+        if cmd in ("git-pin", "git-path") and len(rest) == 1:
+            path, sha, version = pinned_git()
+            out = ["git_path=%s" % path, "git_sha256=%s" % sha, "git_version=%s" % version] if cmd == "git-pin" \
+                else [path]
+            sys.stdout.write("\n".join(out) + "\n")
+            return 0
         if cmd == "tree" and len(rest) in (2, 4):
             disk_dir = os.path.join(root, rest[1])
             if len(rest) == 4:
@@ -273,7 +346,8 @@ def main(argv):
         elif cmd == "tracked" and len(rest) == 1:
             out = cmd_tracked(root)
         else:
-            raise Refused("usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | "
+            raise Refused("usage: src_stamp.py check-caller-env | check-env ROOT | git-pin ROOT | git-path ROOT | "
+                          "tree ROOT PREFIX [--dir DIR] | "
                           "staged ROOT STAGED=REPO_PATH ... | tracked ROOT")
     except (Refused, OSError) as e:
         print("src_stamp: refusing: %s" % e, file=sys.stderr)

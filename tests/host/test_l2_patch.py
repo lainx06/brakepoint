@@ -31,9 +31,19 @@ class TestPatchState(unittest.TestCase):
         with open(PATCH, encoding="utf-8") as f:
             self.assertEqual(re.findall(r"(?m)^\+\+\+ (\S+)", f.read()), ["b/Makefile"])
         forward = subprocess.run(["git", "-C", REPO, "apply", "--check", PATCH], capture_output=True, text=True)
-        reverse = subprocess.run(["git", "-C", REPO, "apply", "--check", "-R", PATCH], capture_output=True, text=True)
-        self.assertEqual(sorted([forward.returncode == 0, reverse.returncode == 0]), [False, True],
-                         forward.stderr + reverse.stderr)
+        self.assertNotEqual(forward.returncode, 0, "the L2 patch applies forward: it is not in the Makefile")
+        # T-01c (the stated reason for the changed check): T-01c rewrote the patch's context line `QCC := qcc` (scope
+        # 3), so `git apply --check -R` no longer matches although every L2 line is in the Makefile. The check is now
+        # the patch's own lines: each line it adds is a line of the Makefile, and each line it removes is not.
+        with open(PATCH, encoding="utf-8") as f:
+            body = [l for l in f.read().split("\n") if not l.startswith(("+++", "---"))]
+        with open(os.path.join(REPO, "Makefile"), encoding="utf-8") as f:
+            makefile = f.read().split("\n")
+        added = [l[1:] for l in body if l.startswith("+")]
+        removed = [l[1:] for l in body if l.startswith("-")]
+        self.assertTrue(added and removed)
+        self.assertEqual([l for l in added if l not in makefile], [], "L2 lines missing from the Makefile")
+        self.assertEqual([l for l in removed if l in makefile], [], "lines the L2 patch removed are back")
 
 
 class TestPatchedMakefile(unittest.TestCase):
@@ -68,7 +78,9 @@ class TestPatchedMakefile(unittest.TestCase):
         self.assertTrue(kv(man)["qcc_flags"].endswith(" -ffile-prefix-map=<repo>=."), kv(man)["qcc_flags"])
         self.assertNotIn(self.r.repo, man)
         self.assertNotIn(root, man)
-        self.assertNotIn(self._t.name, man)
+        # T-01c (the stated reason for the changed check): the manifest's qnx_host line names $QNX_HOST (plan 1.3),
+        # and the scratch SDP sits beside the checkout under the same temporary root; no other line may hold that root
+        self.assertEqual([l for l in man.split("\n") if self._t.name in l], ["qnx_host=" + self.r.qnx_host])
 
 
 if __name__ == "__main__":

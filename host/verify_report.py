@@ -120,16 +120,16 @@ def record_diffs(clone, gen, paths):
 def make_clone(work, gen):
     dst = os.path.join(work, gen, "repo")
     if os.path.isdir(os.path.join(dst, ".git")):
-        head = src_stamp.git(dst, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+        head = src_stamp.path_git(dst, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
         if head != gen:
             raise src_stamp.Refused("the clone in %s is at %s" % (name(dst), head))
         return dst
     if os.path.exists(dst):
         shutil.rmtree(dst)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    src_stamp.git(REPO, "clone", "--quiet", "--shared", "--no-checkout", "--", REPO, dst)
-    src_stamp.git(dst, "-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", gen)
-    head = src_stamp.git(dst, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+    src_stamp.path_git(REPO, "clone", "--quiet", "--shared", "--no-checkout", "--", REPO, dst)
+    src_stamp.path_git(dst, "-c", "advice.detachedHead=false", "checkout", "--quiet", "--detach", gen)
+    head = src_stamp.path_git(dst, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
     if head != gen:
         raise src_stamp.Refused("the clone checked out %s, not %s" % (head, gen))
     return dst
