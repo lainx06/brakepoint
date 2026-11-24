@@ -1,0 +1,13 @@
+# T-01d facts (plan section 0): HEAD bb0ef3181c2255ddde6f02ae9e3a1193cfd0d024, Makefile sha256 61531ee7953d3718bb1521e1f2d5d91b56abc4d3d3c8c442dfdef396ba82b0ce, make on PATH: GNU Make 4.3, bash 5.2.21(1)-release
+L1 make target QCCFLAGS='-Vgcc_ntox86_64 -DINJECTED_BY_CALLER', then make image PROFILE=hello: make exit 0, 0; qcc calls with the caller's flag: 2 of 2; the manifest's ['qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.']
+L3 make lab RUN=<scratch>/tools/evil-runner (a fake host/qemu-run.sh in the scratch repository): make exit 0; evil-runner ran 1 time(s) ['evil --suite lab --timeout 1200']; the fake runner ran 0 time(s)
+P1 GIT_DIR=<scratch>/elsewhere in the environment: make target, then make target -o git-guard -o require-qnx: make exit 2, 0; the first refused naming GIT_DIR: True; the second wrote a stamp: True
+P2 make target --eval='$(info ...)' --eval='evilpre: ; @echo ...' --eval='target: evilpre': make exit 0; parse-time text ran: True; the added prerequisite's recipe ran: True; stamp written: True
+P3a make -n boot-test (fake runner): make exit 0; the runner ran: ['runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite boot-test --timeout 600 make_cmd=make boot-test']; a build stamp exists: False
+P3b make target; then a change to target/hello/hello.c; then make -i boot-test: make exit 0, 0; the build refused: True; the runner then ran: ['runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite boot-test --timeout 600 make_cmd=make boot-test']
+P4a make image 'PROFILE=$(shell touch <marker>)' (make text in an input): make exit 2; marker made: True
+P4b make target 'MUTANT=$$(touch <marker>)' (shell text pasted into the recipe): make exit 0; marker made: True
+P4c make ktrace-decode 'RUN=$$(touch <marker>)' (shell text pasted into the recipe): make exit 2; marker made: True
+P5 MAKE=<scratch>/tools/fake-make in the environment: make deploy: make exit 0; the fake make ran 2 time(s) ['make target', 'make image PROFILE=none']; a build stamp exists: False; origin of MAKE: environment
+P6a exported bash functions grep and mkifs (BASH_FUNC_*%%, set from Python); mkqnximage a bash script as the SDP's: make target, then make image PROFILE=hello: make exit 0, 0; grep calls in the recipes that went to the function: 2; ifs.bin holds 'IFS_FROM_A_FUNCTION\n'
+P6b SHELLOPTS=xtrace and PS4='$(echo ... >> <log>)' in the environment: make target: make exit 0; the PS4 command ran 73 time(s)

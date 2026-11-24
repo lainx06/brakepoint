@@ -1,0 +1,199 @@
+=== GNU Make 4.3 (/usr/bin/make)
+--- M1 origins: X=cmd Y=cmd on the command line; then X=env Y=env from the environment with MAKEFLAGS=-e
+parse: command-line names=[Y X]
+recipe: X=cmd (command line) Y=file (override) MAKE origin=default CURDIR origin=file MAKE_VERSION=4.3 (default)
+parse: command-line names=[]
+recipe: X=env (environment override) Y=file (override) MAKE origin=default CURDIR origin=file MAKE_VERSION=4.3 (default)
+--- M2 how each option shows in MAKEFLAGS (parse time, then in a recipe); jobserver values written as X
+-B                           parse MAKEFLAGS=[Bs] recipe MAKEFLAGS=[Bs] MAKEFILE_LIST=[flags.mk] 
+-d                           parse MAKEFLAGS=[ds] recipe MAKEFLAGS=[ds] MAKEFILE_LIST=[flags.mk] 
+--debug=b                    parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s --debug=b] MAKEFILE_LIST=[flags.mk] 
+-e                           parse MAKEFLAGS=[es] recipe MAKEFLAGS=[es] MAKEFILE_LIST=[flags.mk] 
+-i                           parse MAKEFLAGS=[is] recipe MAKEFLAGS=[is] MAKEFILE_LIST=[flags.mk] 
+-I /tmp                      parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s -I/tmp] MAKEFILE_LIST=[flags.mk] 
+-j2                          parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s -j2 --jobserver-auth=X MAKEFILE_LIST=[flags.mk] 
+-k                           parse MAKEFLAGS=[ks] recipe MAKEFLAGS=[ks] MAKEFILE_LIST=[flags.mk] 
+-l 4                         parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s -l4] MAKEFILE_LIST=[flags.mk] 
+-L                           parse MAKEFLAGS=[Ls] recipe MAKEFLAGS=[Ls] MAKEFILE_LIST=[flags.mk] 
+-n                           parse MAKEFLAGS=[ns] recipe MAKEFLAGS=[ns] MAKEFILE_LIST=[flags.mk] 
+-p                           parse MAKEFLAGS=[ps] recipe MAKEFLAGS=[ps] MAKEFILE_LIST=[flags.mk] 
+-q                           parse MAKEFLAGS=[qs] recipe MAKEFLAGS=[qs] MAKEFILE_LIST=[flags.mk] 
+-r                           parse MAKEFLAGS=[rs] recipe MAKEFLAGS=[rs] MAKEFILE_LIST=[flags.mk] 
+-R                           parse MAKEFLAGS=[rRs] recipe MAKEFLAGS=[rRs] MAKEFILE_LIST=[flags.mk] 
+-s                           parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s] MAKEFILE_LIST=[flags.mk] 
+-S                           parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s] MAKEFILE_LIST=[flags.mk] 
+-t                           parse MAKEFLAGS=[st] recipe MAKEFLAGS=[st] MAKEFILE_LIST=[flags.mk] 
+--trace                      parse MAKEFLAGS=[s --trace] recipe MAKEFLAGS=[s --trace] MAKEFILE_LIST=[flags.mk] 
+-w                           parse MAKEFLAGS=[sw] recipe MAKEFLAGS=[sw] MAKEFILE_LIST=[flags.mk] 
+--no-print-directory         parse MAKEFLAGS=[s --no-print-directory] recipe MAKEFLAGS=[s --no-print-directory] MAKEFILE_LIST=[flags.mk] 
+--warn-undefined-variables   parse MAKEFLAGS=[s --warn-undefined-variables] recipe MAKEFLAGS=[s --warn-undefined-variables] MAKEFILE_LIST=[flags.mk] 
+--no-silent                  parse MAKEFLAGS=[] recipe MAKEFLAGS=[] MAKEFILE_LIST=[flags.mk] 
+-Oline                       
+--shuffle                    
+-E (eval)                    EVAL_RAN parse MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)] recipe MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)] MAKEFILE_LIST=[flags.mk] 
+--- M3 -o pre and -W pre skip a phony prerequisite's recipe (and -o is not in MAKEFLAGS)
+parse: command-line names=[]
+main ran
+parse: command-line names=[]
+main ran
+--- M4 MAKEFILES (from the environment) and a second -f file: read, and in MAKEFILE_LIST
+extra.mk read
+parse MAKEFLAGS=[s]
+recipe MAKEFLAGS=[s] MAKEFILE_LIST=[extra.mk flags.mk]
+parse MAKEFLAGS=[s]
+extra.mk read
+recipe MAKEFLAGS=[s] MAKEFILE_LIST=[flags.mk extra.mk]
+--- M5 --eval: run at parse time, and kept in MAKEFLAGS
+EVAL_RAN
+parse MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)]
+recipe MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)] MAKEFILE_LIST=[flags.mk]
+--- M6 make's own variables: MAKE from the environment; CURDIR and MAKE_VERSION on the command line
+parse: command-line names=[]
+recipe: X=file (file) Y=file (override) MAKE origin=environment CURDIR origin=file MAKE_VERSION=4.3 (default)
+parse: command-line names=[CURDIR MAKE_VERSION]
+recipe: X=file (file) Y=file (override) MAKE origin=default CURDIR origin=command line MAKE_VERSION=9 (command line)
+--- M7 make text in an input's value: with the $(value) guard, then without it; Q from the environment
+recipe: P=[] inputs holding make text=[P] Q in the recipe's environment=[$(shell touch marker-q)]
+markers made with the guard: []
+markers made without the guard: [marker-p ]
+--- M8 bash startup: an exported function, SHELLOPTS=xtrace with a PS4 command, CDPATH, GLOBIGNORE, BASH_ENV
+  recipe shell flags [none], without the unexport line
+    1 <repo>/build/t01d/make-probe/d1/sub
+    4 HOOK_RAN
+    17 PS4_RAN
+    1 child bash: hookfn=[function] BASH_ENV=[<repo>/build/t01d/make-probe/hook.sh]
+    1 parse: the $(shell) bash's flags=[ehuxBc] hookfn=[function]
+    1 recipe: cd sub went to d1/sub
+    1 recipe: flags=[ehuxBc] hookfn=[function]
+    1 recipe: glob d1/* = d1/sub
+  recipe shell flags [none], with unexport BASH_ENV ENV SHELLOPTS BASHOPTS CDPATH GLOBIGNORE $(filter BASH_FUNC_%,$(.VARIABLES)) the unexport line
+    2 HOOK_RAN
+    4 PS4_RAN
+    1 child bash: hookfn=[none] BASH_ENV=[unset]
+    1 parse: the $(shell) bash's flags=[ehuxBc] hookfn=[function]
+    1 recipe: cd sub: CDPATH not used
+    1 recipe: flags=[ehuBc] hookfn=[none]
+    1 recipe: glob d1/* = d1/sub
+  recipe shell flags [-p], without the unexport line
+    1 child bash: hookfn=[function] BASH_ENV=[<repo>/build/t01d/make-probe/hook.sh]
+    1 parse: the $(shell) bash's flags=[ehpuBc] hookfn=[none]
+    1 recipe: cd sub: CDPATH not used
+    1 recipe: flags=[ehpuBc] hookfn=[none]
+    1 recipe: glob d1/* = d1/sub
+  recipe shell flags [-p], with unexport BASH_ENV ENV SHELLOPTS BASHOPTS CDPATH GLOBIGNORE $(filter BASH_FUNC_%,$(.VARIABLES)) the unexport line
+    1 child bash: hookfn=[none] BASH_ENV=[unset]
+    1 parse: the $(shell) bash's flags=[ehpuBc] hookfn=[none]
+    1 recipe: cd sub: CDPATH not used
+    1 recipe: flags=[ehpuBc] hookfn=[none]
+    1 recipe: glob d1/* = d1/sub
+--- M8b a $(shell) child after unexport BASH_ENV ENV
+parse: a $(shell) child sees BASH_ENV=[/dev/null]
+--- M9 override on .DEFAULT_GOAL, MAKEFLAGS += and export
+g ran (the default goal); MAKEFLAGS=[s --no-builtin-rules --no-print-directory] EXPORTED in the environment=[yes]
+--- M11 a GIT_* name holding shell text, pasted as the Makefile's STAMP_ENV pastes them (env -u NAME)
+GIT_* names pasted: []
+make: *** No rule to make target 'GIT_a;touch marker-g1;b=1'.  Stop.
+GIT_* names pasted: []
+GIT_* names pasted: []
+markers made: []
+=== GNU Make 4.4.1 (~/qnx800/host/linux/x86_64/usr/bin/make)
+--- M1 origins: X=cmd Y=cmd on the command line; then X=env Y=env from the environment with MAKEFLAGS=-e
+parse: command-line names=[Y X]
+recipe: X=cmd (command line) Y=file (override) MAKE origin=default CURDIR origin=file MAKE_VERSION=4.4.1 (default)
+parse: command-line names=[]
+recipe: X=env (environment override) Y=file (override) MAKE origin=default CURDIR origin=file MAKE_VERSION=4.4.1 (default)
+--- M2 how each option shows in MAKEFLAGS (parse time, then in a recipe); jobserver values written as X
+-B                           parse MAKEFLAGS=[Bs] recipe MAKEFLAGS=[Bs] MAKEFILE_LIST=[flags.mk] 
+-d                           parse MAKEFLAGS=[ds] recipe MAKEFLAGS=[ds] MAKEFILE_LIST=[flags.mk] 
+--debug=b                    parse MAKEFLAGS=[s --debug=b] recipe MAKEFLAGS=[s --debug=b] MAKEFILE_LIST=[flags.mk] 
+-e                           parse MAKEFLAGS=[es] recipe MAKEFLAGS=[es] MAKEFILE_LIST=[flags.mk] 
+-i                           parse MAKEFLAGS=[is] recipe MAKEFLAGS=[is] MAKEFILE_LIST=[flags.mk] 
+-I /tmp                      parse MAKEFLAGS=[s -I/tmp] recipe MAKEFLAGS=[s -I/tmp] MAKEFILE_LIST=[flags.mk] 
+-j2                          parse MAKEFLAGS=[s -j2] recipe MAKEFLAGS=[s -j2 --jobserver-auth=X MAKEFILE_LIST=[flags.mk] 
+-k                           parse MAKEFLAGS=[ks] recipe MAKEFLAGS=[ks] MAKEFILE_LIST=[flags.mk] 
+-l 4                         parse MAKEFLAGS=[s -l4] recipe MAKEFLAGS=[s -l4] MAKEFILE_LIST=[flags.mk] 
+-L                           parse MAKEFLAGS=[Ls] recipe MAKEFLAGS=[Ls] MAKEFILE_LIST=[flags.mk] 
+-n                           parse MAKEFLAGS=[ns] recipe MAKEFLAGS=[ns] MAKEFILE_LIST=[flags.mk] 
+-p                           parse MAKEFLAGS=[ps] recipe MAKEFLAGS=[ps] MAKEFILE_LIST=[flags.mk] 
+-q                           parse MAKEFLAGS=[qs] recipe MAKEFLAGS=[qs] MAKEFILE_LIST=[flags.mk] 
+-r                           parse MAKEFLAGS=[rs] recipe MAKEFLAGS=[rs] MAKEFILE_LIST=[flags.mk] 
+-R                           parse MAKEFLAGS=[rRs] recipe MAKEFLAGS=[rRs] MAKEFILE_LIST=[flags.mk] 
+-s                           parse MAKEFLAGS=[s] recipe MAKEFLAGS=[s] MAKEFILE_LIST=[flags.mk] 
+-S                           parse MAKEFLAGS=[sS] recipe MAKEFLAGS=[sS] MAKEFILE_LIST=[flags.mk] 
+-t                           parse MAKEFLAGS=[st] recipe MAKEFLAGS=[st] MAKEFILE_LIST=[flags.mk] 
+--trace                      parse MAKEFLAGS=[s --trace] recipe MAKEFLAGS=[s --trace] MAKEFILE_LIST=[flags.mk] 
+-w                           parse MAKEFLAGS=[sw] recipe MAKEFLAGS=[sw] MAKEFILE_LIST=[flags.mk] 
+--no-print-directory         parse MAKEFLAGS=[s --no-print-directory] recipe MAKEFLAGS=[s --no-print-directory] MAKEFILE_LIST=[flags.mk] 
+--warn-undefined-variables   parse MAKEFLAGS=[s --warn-undefined-variables] recipe MAKEFLAGS=[s --warn-undefined-variables] MAKEFILE_LIST=[flags.mk] 
+--no-silent                  parse MAKEFLAGS=[ --no-silent] recipe MAKEFLAGS=[ --no-silent] MAKEFILE_LIST=[flags.mk] 
+-Oline                       parse MAKEFLAGS=[s -Oline] recipe MAKEFLAGS=[s -Oline] MAKEFILE_LIST=[flags.mk] 
+--shuffle                    parse MAKEFLAGS=[s --shuffle=N] recipe MAKEFLAGS=[s --shuffle=N] MAKEFILE_LIST=[flags.mk] 
+-E (eval)                    EVAL_RAN parse MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)] recipe MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)] MAKEFILE_LIST=[flags.mk] 
+--- M3 -o pre and -W pre skip a phony prerequisite's recipe (and -o is not in MAKEFLAGS)
+parse: command-line names=[]
+main ran
+parse: command-line names=[]
+main ran
+--- M4 MAKEFILES (from the environment) and a second -f file: read, and in MAKEFILE_LIST
+extra.mk read
+parse MAKEFLAGS=[s]
+recipe MAKEFLAGS=[s] MAKEFILE_LIST=[extra.mk flags.mk]
+parse MAKEFLAGS=[s]
+extra.mk read
+recipe MAKEFLAGS=[s] MAKEFILE_LIST=[flags.mk extra.mk]
+--- M5 --eval: run at parse time, and kept in MAKEFLAGS
+EVAL_RAN
+parse MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)]
+recipe MAKEFLAGS=[s --eval=$$(info\ EVAL_RAN)] MAKEFILE_LIST=[flags.mk]
+--- M6 make's own variables: MAKE from the environment; CURDIR and MAKE_VERSION on the command line
+parse: command-line names=[]
+recipe: X=file (file) Y=file (override) MAKE origin=environment CURDIR origin=file MAKE_VERSION=4.4.1 (default)
+parse: command-line names=[CURDIR MAKE_VERSION]
+recipe: X=file (file) Y=file (override) MAKE origin=default CURDIR origin=command line MAKE_VERSION=9 (command line)
+--- M7 make text in an input's value: with the $(value) guard, then without it; Q from the environment
+recipe: P=[] inputs holding make text=[P] Q in the recipe's environment=[$(shell touch marker-q)]
+markers made with the guard: []
+markers made without the guard: [marker-p ]
+--- M8 bash startup: an exported function, SHELLOPTS=xtrace with a PS4 command, CDPATH, GLOBIGNORE, BASH_ENV
+  recipe shell flags [none], without the unexport line
+    1 <repo>/build/t01d/make-probe/d1/sub
+    4 HOOK_RAN
+    17 PS4_RAN
+    1 child bash: hookfn=[function] BASH_ENV=[<repo>/build/t01d/make-probe/hook.sh]
+    1 parse: the $(shell) bash's flags=[ehuxBc] hookfn=[function]
+    1 recipe: cd sub went to d1/sub
+    1 recipe: flags=[ehuxBc] hookfn=[function]
+    1 recipe: glob d1/* = d1/sub
+  recipe shell flags [none], with unexport BASH_ENV ENV SHELLOPTS BASHOPTS CDPATH GLOBIGNORE $(filter BASH_FUNC_%,$(.VARIABLES)) the unexport line
+    1 child bash: hookfn=[none] BASH_ENV=[unset]
+    1 parse: the $(shell) bash's flags=[ehuBc] hookfn=[none]
+    1 recipe: cd sub: CDPATH not used
+    1 recipe: flags=[ehuBc] hookfn=[none]
+    1 recipe: glob d1/* = d1/sub
+  recipe shell flags [-p], without the unexport line
+    1 child bash: hookfn=[function] BASH_ENV=[<repo>/build/t01d/make-probe/hook.sh]
+    1 parse: the $(shell) bash's flags=[ehpuBc] hookfn=[none]
+    1 recipe: cd sub: CDPATH not used
+    1 recipe: flags=[ehpuBc] hookfn=[none]
+    1 recipe: glob d1/* = d1/sub
+  recipe shell flags [-p], with unexport BASH_ENV ENV SHELLOPTS BASHOPTS CDPATH GLOBIGNORE $(filter BASH_FUNC_%,$(.VARIABLES)) the unexport line
+    1 child bash: hookfn=[none] BASH_ENV=[unset]
+    1 parse: the $(shell) bash's flags=[ehpuBc] hookfn=[none]
+    1 recipe: cd sub: CDPATH not used
+    1 recipe: flags=[ehpuBc] hookfn=[none]
+    1 recipe: glob d1/* = d1/sub
+--- M8b a $(shell) child after unexport BASH_ENV ENV
+parse: a $(shell) child sees BASH_ENV=[unset]
+--- M9 override on .DEFAULT_GOAL, MAKEFLAGS += and export
+g ran (the default goal); MAKEFLAGS=[s --no-builtin-rules --no-print-directory] EXPORTED in the environment=[yes]
+--- M11 a GIT_* name holding shell text, pasted as the Makefile's STAMP_ENV pastes them (env -u NAME)
+GIT_* names pasted: []
+make: *** No rule to make target 'GIT_a;touch marker-g1;b=1'.  Stop.
+GIT_* names pasted: []
+GIT_* names pasted: []
+markers made: []
+=== M10 GNU patch and a git-style diff that adds a symlink
+GNU patch 2.7.6
+patching symbolic link target/hello/x.c
+patch exit 0
+target/hello/x.c: symbolic link -> ../../../rogue/evil.c
