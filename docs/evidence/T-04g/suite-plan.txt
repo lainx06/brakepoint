@@ -1,0 +1,24 @@
+# T-04g plan commit: the full suite, once, in the builder's sandbox (NEXT 20 step 3), written after it ran
+## T-04g plan suite, in the builder's sandbox: HEAD dd03d228b030ddc6f4b07aba5ca7269105f44e9d, with docs/evidence/T-04g/ untracked in the tree
+## plan.md sha256 7764c0d9a1bda6bd3555e69de0cb3a7bbf851d246ad2c2589e346f2bb152914a (the same before the suite and after it)
+## commands: timeout 1500 make host-test; timeout 600 make hero-test (make is /usr/bin/make, QNX_HOST unset)
+## limits before: 2026-11-24T20:06:36Z free_mem_avail_mb=18793 swap_used_mb=0 tmpdir_avail=905G
+## limits after-host: 2026-11-24T20:15:04Z free_mem_avail_mb=18849 swap_used_mb=0 tmpdir_avail=905G
+## limits after-hero: 2026-11-24T20:15:24Z free_mem_avail_mb=18549 swap_used_mb=0 tmpdir_avail=905G
+## full outputs (copied from build/T-04g/):
+## sha256 8d4ae0495d83a561bd3bbeecc2a75a866785eba218f1c3c3c8703394b6d5b8fe  docs/evidence/T-04g/suite-plan-host.txt
+## sha256 d5485d98bc93dbec2c85c0b6b8a5bb719bc7231df0bcee983a8955763e8b256d  docs/evidence/T-04g/suite-plan-hero.txt
+## summary lines (grep -E '^(host-test|hero-test|make )' of each):
+suite-plan-hero.txt:hero-test: nodejs v18.19.1
+suite-plan-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-plan-hero.txt:make hero-test exit=0
+suite-plan-host.txt:host-test: PASS (1411 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-plan-host.txt:make host-test exit=0
+## FAIL/ERROR lines in the host output: 0
+## P01c-W1 (the gate's snapshot clone fault): not seen in this run (no 'did not receive expected object' line: 0 matches)

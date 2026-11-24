@@ -1,0 +1,42 @@
+T-04g facts: date_utc=2026-11-24T20:04:24Z HEAD=dd03d228b030ddc6f4b07aba5ca7269105f44e9d
+tools: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); Python 3.12.3; git version 2.43.0
+== F6 bash read and mapfile on run lists (verify.sh 105-172 reads with while read -r ... done < file)
+while read, 3 lines, no final newline: 2 lines read
+while read, a NUL in line 2: [a] [1]
+while read, a NUL in line 2: [bx] [2]
+while read, a NUL in line 2: [#c] []
+mapfile, 3 lines, no final newline: 3 elements
+mapfile, a NUL in line 2: 3 elements; line 2 is [b]
+tail -c 1 | wc -l on nofinal.txt: 0
+tail -c 1 | wc -l on docs/verify-runs.txt: 1
+tail -c 1 | wc -l on empty.txt: 0
+docs/verify-runs.txt: 16 lines, 8 run lines, 0 NUL bytes
+run lines holding a byte other than A-Z a-z 0-9 _ . , / = + - and the space: 0
+run lines with other than 7 space-separated fields: 0
+== F7 python3 -I -B imports a stale __pycache__ file (same size and mtime as the changed source)
+the source says X = "source two" ; imported X = source one
+== F8 git clone --shared --no-checkout into a folder made just before (empty)
+clone exit 0
+checkout exit 0; HEAD 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e
+fatal: destination path 'build/T-04g/facts/full' already exists and is not an empty directory.
+clone into a non-empty folder: exit 128
+== F9 a fresh generator clone per run: cost, and the content check (3 tries)
+try 1
+clone+checkout 1.11 s
+ls-tree 0.01 s: 2622 entries, modes ['100644', '100755']
+check, fresh clone 0.34 s: 2622 files, 397826230 bytes, 0 differences []
+check, three seeded changes 0.27 s: 4 differences ['changed docs/evidence/T-04c/subjects.json', 'extra host/__pycache__', 'extra host/planted.txt', 'extra host/__pycache__/x.cpython-312.pyc']
+remove 0.06 s
+try 2
+clone+checkout 0.95 s
+ls-tree 0.01 s: 2622 entries, modes ['100644', '100755']
+check, fresh clone 0.35 s: 2622 files, 397826230 bytes, 0 differences []
+check, three seeded changes 0.27 s: 4 differences ['changed docs/evidence/T-04c/subjects.json', 'extra host/__pycache__', 'extra host/planted.txt', 'extra host/__pycache__/x.cpython-312.pyc']
+remove 0.06 s
+try 3
+clone+checkout 1.03 s
+ls-tree 0.01 s: 2622 entries, modes ['100644', '100755']
+check, fresh clone 0.37 s: 2622 files, 397826230 bytes, 0 differences []
+check, three seeded changes 0.29 s: 4 differences ['changed docs/evidence/T-04c/subjects.json', 'extra host/__pycache__', 'extra host/planted.txt', 'extra host/__pycache__/x.cpython-312.pyc']
+remove 0.06 s
+scratch removed: yes
