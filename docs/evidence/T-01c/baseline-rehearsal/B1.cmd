@@ -1,0 +1,1 @@
+B=d416d11eb5cc2b6a2f17625928207ded5acaa909; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"; rm -rf -- "${D:?}"

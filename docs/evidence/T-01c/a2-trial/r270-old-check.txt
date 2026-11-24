@@ -1,0 +1,29 @@
+# T-01c R270 red: python3 -I -B docs/evidence/T-01c/a2_trial.py docs/evidence/T-01c/a2-trial/tools.txt --check <b07d8ae's a2_check.py, sha256 e7256c4e5ee8b4733b3b338c449290dd202b8ca079e3c912043bbe4b70074163> --out build/t01c/a2-trial-r270-old (a2_trial.py b0a7192d9bbf8bed0978a8f0df7a7ce9a3f0bdce89c3752af6a917a655a8e019)
+base                         as expected  exit=0 failed=none expected=none  a2=PASS
+make_target_rc               as expected  exit=1 failed=make_target expected=make_target  a2=FAIL (make_target)
+git_sha256_changed           as expected  exit=1 failed=git_pin expected=git_pin  a2=FAIL (git_pin)
+git_path_twice               as expected  exit=1 failed=git_pin expected=git_pin  a2=FAIL (git_pin)
+qnx_host_missing             as expected  exit=1 failed=qnx_host expected=qnx_host  a2=FAIL (qnx_host)
+qcc_from_path                as expected  exit=1 failed=qcc expected=qcc  a2=FAIL (qcc)
+qcc_sha256_short             as expected  exit=1 failed=qcc expected=qcc  a2=FAIL (qcc)
+make_source_other            as expected  exit=1 failed=make_id expected=make_id  a2=FAIL (make_id)
+make_path_relative           as expected  exit=1 failed=make_id expected=make_id  a2=FAIL (make_id)
+sdp_make                     NOT AS EXPECTED  exit=1 failed=make_id expected=none  a2=FAIL (make_id)
+pair_system_path_sdp_source  NOT AS EXPECTED  exit=0 failed=none expected=make_id  a2=PASS
+pair_sdp_path_system_source  as expected  exit=1 failed=make_id expected=make_id  a2=FAIL (make_id)
+make_path_other_absolute     NOT AS EXPECTED  exit=0 failed=none expected=make_id  a2=PASS
+src_blob_mismatch            as expected  exit=1 failed=src_blobs expected=src_blobs  a2=FAIL (src_blobs)
+elf_failures_1               as expected  exit=1 failed=elf_check expected=elf_check  a2=FAIL (elf_check)
+elf_programs_short           as expected  exit=1 failed=elf_check expected=elf_check  a2=FAIL (elf_check)
+elf_ok_line_missing          as expected  exit=1 failed=elf_check expected=elf_check  a2=FAIL (elf_check)
+make_image_rc                as expected  exit=1 failed=make_image expected=make_image  a2=FAIL (make_image)
+mkifs_from_path              as expected  exit=1 failed=image_tools expected=image_tools  a2=FAIL (image_tools)
+mkqnximage_package_empty     as expected  exit=1 failed=image_tools expected=image_tools  a2=FAIL (image_tools)
+profile_lab                  as expected  exit=1 failed=image_tools expected=image_tools  a2=FAIL (image_tools)
+manifest_lacks_a_stamp_line  as expected  exit=1 failed=image_stamp expected=image_stamp  a2=FAIL (image_stamp)
+no_stamp_file                as expected  exit=1 failed=elf_check,git_pin,image_stamp,make_id,qcc,qnx_host,src_blobs expected=elf_check,git_pin,image_stamp,make_id,qcc,qnx_host,src_blobs  a2=FAIL (git_pin qnx_host qcc make_id src_blobs elf_check image_stamp)
+no_manifest_file             as expected  exit=1 failed=image_stamp,image_tools expected=image_stamp,image_tools  a2=FAIL (image_tools image_stamp)
+sections_same_program        as expected  simd simd:.text=EQUAL(27174/27174 bytes) .rodata=EQUAL(4448/4448 bytes) .data=EQUAL(8/8 bytes)
+sections_two_programs        as expected  hello simd:.text=DIFF(465/27174 bytes) .rodata=DIFF(47/4448 bytes) .data=DIFF(8/8 bytes)
+trial: 26 cases, 23 as expected
+trial_exit=1

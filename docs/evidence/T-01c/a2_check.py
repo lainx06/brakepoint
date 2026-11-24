@@ -15,8 +15,10 @@ src_blob_mismatches=0, and the executable check passing for every program. A2b (
   git_pin      exactly one git_path, git_sha256 and git_version line, equal to the lock's one `git` line
   qnx_host     exactly one qnx_host line, not empty
   qcc          exactly one qcc_path=<QNX_HOST>/usr/bin/qcc, one 64-hex qcc_sha256, one non-empty qcc_package
-  make_id      exactly one make_path (absolute), make_sha256 (64 hex), make_version (not empty) and make_source
-               (`system` or `sdp <package> <version>`)
+  make_id      exactly one make_path, make_sha256 (64 hex), make_version (not empty) and make_source, and the pair
+               (make_path, make_source) is (`/usr/bin/make`, `system`) or (`<QNX_HOST>/usr/bin/make`,
+               `sdp <package> <version>`), nothing else (R270: build_tools.py make-id prints the SDP's make with the
+               <QNX_HOST> placeholder, as for qcc_path)
   src_blobs    exactly one src_blob_mismatches line, and it is 0
   elf_check    exactly one elf_check_failures=0 and one elf_check_programs=<n>, n the number of files in DIR (at least
                one), and an `elf_check <name> ok` line for every file in DIR
@@ -79,8 +81,9 @@ def main(argv):
     cond("qcc", q[0] == "<QNX_HOST>/usr/bin/qcc" and q[1] is not None and HEX64.match(q[1]) and bool(q[2]),
          "qcc_path=%s qcc_sha256=%s qcc_package=%s" % q)
     mk = (one(s, "make_path"), one(s, "make_sha256"), one(s, "make_version"), one(s, "make_source"))
-    cond("make_id", mk[0] is not None and mk[0].startswith("/") and mk[1] is not None and HEX64.match(mk[1])
-         and bool(mk[2]) and mk[3] is not None and (mk[3] == "system" or re.match(r"^sdp \S+ \S+$", mk[3])),
+    pair = (mk[0] == "/usr/bin/make" and mk[3] == "system") or (
+        mk[0] == "<QNX_HOST>/usr/bin/make" and mk[3] is not None and re.match(r"^sdp \S+ \S+$", mk[3]))
+    cond("make_id", pair and mk[1] is not None and HEX64.match(mk[1]) and bool(mk[2]),
          "make_path=%s make_sha256=%s make_version=%s make_source=%s" % mk)
     cond("src_blobs", one(s, "src_blob_mismatches") == "0", "src_blob_mismatches=%s" % s.get("src_blob_mismatches"))
     try:

@@ -1,0 +1,1 @@
+python3 -I checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py --guard target/include/lab_judge.h --guard host/freeze_check.py | diff - docs/evidence/T-01c/proposed-baseline.json && echo SAME

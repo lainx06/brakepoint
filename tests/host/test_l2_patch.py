@@ -1,5 +1,7 @@
 """T-02 L2: docs/evidence/T-02/l2-prefix-map.patch (the reviewed Makefile change, applied after the red second-clone
-build). Before it is applied it applies to the Makefile; after, it reverses; exactly one holds. Applied to a scratch
+build). It is in the Makefile: it no longer applies forward, each line it adds is a Makefile line, in the patch's order
+(R269), and no line it removes is back. (Until T-01c the check was that it reverses; T-01c's scope 3 rewrote its
+context line `QCC := qcc`, so the context lines are not checked.) Applied to a scratch
 repository's Makefile (tests/host/scratch_repo.py, fake qcc), it passes -ffile-prefix-map=<checkout>=. to every compile
 and records the flag in the manifest with the placeholder <repo>, so no absolute path reaches the manifest (plan fact
 F7)."""
@@ -44,6 +46,16 @@ class TestPatchState(unittest.TestCase):
         self.assertTrue(added and removed)
         self.assertEqual([l for l in added if l not in makefile], [], "L2 lines missing from the Makefile")
         self.assertEqual([l for l in removed if l in makefile], [], "lines the L2 patch removed are back")
+        # R269 (the stated reason for the stricter check): the lines the patch adds must also stand in the Makefile in
+        # the patch's order, as an ordered subsequence of the Makefile's lines. The context lines stay unchecked, since
+        # T-01c's scope 3 rewrote the context line `QCC := qcc`.
+        at, out_of_order = 0, []
+        for line in added:
+            try:
+                at = makefile.index(line, at) + 1
+            except ValueError:
+                out_of_order.append(line)
+        self.assertEqual(out_of_order, [], "R269: L2 lines not in the patch's order in the Makefile")
 
 
 class TestPatchedMakefile(unittest.TestCase):

@@ -1,0 +1,18 @@
+# T-01c R270 (NEXT 19 step 3): the fixed a2_check.py on the owner's A2 records, files only (nothing built or re-run), 2026-11-24T19:15:52Z; the original output, a2-check.txt (a2_check.py e7256c4e…), is unchanged
+## a2_check.py sha256 b320165a590d9ea62a580a0408b44c15bdf8e3e5dfff1c57da084ad31606303e
+## inputs: a2/build-stamp.txt 35f805010cfa11580c9479b1c766f144a92f0d9193980bdef00021bf8e9ed305, a2/deploy-manifest.txt db53c5cb050a6db1b907a083116bd1d83be1f70bd80d30907b9640f2869af2b8, locks/host-tools.lock 0b9653747bf1942f1bb09f3cedf2db9cad9cb019e7684913e5ea9b7e28ca5b94
+## --bin build/target/x86_64: the owner's build (its stamp == a2/build-stamp.txt: yes; its 24 SHA-256 == a2/new-bin.txt: yes)
+## the exit statuses, from a2/a2.txt: ## make target: exit 0 (make-target.txt) ## make image PROFILE=sim: exit 0 (make-image.txt) 
+## command: python3 -I -B docs/evidence/T-01c/a2_check.py --lock locks/host-tools.lock --stamp docs/evidence/T-01c/a2/build-stamp.txt --bin build/target/x86_64 --make-target-rc 0 --manifest docs/evidence/T-01c/a2/deploy-manifest.txt --make-image-rc 0
+a2_make_target=PASS (exit 0)
+a2_git_pin=PASS (stamp ('/usr/bin/git', 'eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201', 'git version 2.43.0'); lock ('/usr/bin/git', 'eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201', 'git version 2.43.0'))
+a2_qnx_host=PASS (qnx_host=~/qnx800/host/linux/x86_64)
+a2_qcc=PASS (qcc_path=<QNX_HOST>/usr/bin/qcc qcc_sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33 qcc_package=com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L)
+a2_make_id=PASS (make_path=<QNX_HOST>/usr/bin/make make_sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e make_version=4.4.1 make_source=sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L)
+a2_src_blobs=PASS (src_blob_mismatches=['0'])
+a2_elf_check=PASS (elf_check_programs=['24'] elf_check_failures=['0']; 24 files in the program folder; without an ok line: none)
+a2_make_image=PASS (exit 0)
+a2_image_tools=PASS (profile=['sim']; mkqnximage and mkifs path, sha256, package present)
+a2_image_stamp=PASS (0 stamp lines not in the manifest)
+a2=PASS
+exit=0

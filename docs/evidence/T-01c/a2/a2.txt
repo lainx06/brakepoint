@@ -1,0 +1,24 @@
+# T-01c A2 (plan 4), 2026-11-24T19:10:11Z: HEAD aabf04585803e7ec2aef33a603f7ca1d210d0200, git status --porcelain lines 0
+## scripts (sha256): a2.sh 73332ff0f9bd28175fee0a0fda6c2896faba1b67a07556a3e6cdeadaecd5664a  a2_check.py e7256c4e5ee8b4733b3b338c449290dd202b8ca079e3c912043bbe4b70074163  a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: ~/qnx800/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx
+## SDP base package: 8.0.0.00141T202311271501L
+## SDP gcc package: buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+## before: the build in build/target/ (its stamp's git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599): 24 programs copied to before-bin/
+## make target: exit 0 (make-target.txt)
+## readelf -h -l: 24 programs; exit 0: 24; machine X86-64: 24; interpreter /usr/lib/ldqnx-64.so.2: 24 (readelf.txt)
+a2_vs_t04d equal=24 differ=0 missing=0 extra=0 (evidence beside A2, R268 Q5; vs-t04d-result.txt)
+## make image PROFILE=sim: exit 0 (make-image.txt)
+## lines holding the home folder: build-stamp.txt 0, deploy-manifest.txt 0
+a2_make_target=PASS (exit 0)
+a2_git_pin=PASS (stamp ('/usr/bin/git', 'eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201', 'git version 2.43.0'); lock ('/usr/bin/git', 'eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201', 'git version 2.43.0'))
+a2_qnx_host=PASS (qnx_host=~/qnx800/host/linux/x86_64)
+a2_qcc=PASS (qcc_path=<QNX_HOST>/usr/bin/qcc qcc_sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33 qcc_package=com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L)
+a2_make_id=FAIL (make_path=<QNX_HOST>/usr/bin/make make_sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e make_version=4.4.1 make_source=sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L)
+a2_src_blobs=PASS (src_blob_mismatches=['0'])
+a2_elf_check=PASS (elf_check_programs=['24'] elf_check_failures=['0']; 24 files in the program folder; without an ok line: none)
+a2_make_image=PASS (exit 0)
+a2_image_tools=PASS (profile=['sim']; mkqnximage and mkifs path, sha256, package present)
+a2_image_stamp=PASS (0 stamp lines not in the manifest)
+a2=FAIL (make_id)

@@ -1,0 +1,77 @@
+# T-01c report commit: the full suite, in the builder's sandbox, written after it ran
+## HEAD 64c3c7eab73260f9dbca883c206ec94cfa6edb4d with this commit's changes in the tree (67 paths, listed below: one test file, tests/host/test_l2_patch.py (R269), and files under docs/evidence/T-01c/); this file, suite-report-host.txt and suite-report-hero.txt were written after the run and are committed with them
+## commands, from the repository root: timeout 1500 make host-test; timeout 600 make hero-test
+## limits before: 2026-11-24T19:26:02Z free_mem_avail_mb=18730 file_nr=1438 visible_procs=6
+## limits after: 2026-11-24T19:34:45Z free_mem_avail_mb=18684 file_nr=1412 visible_procs=6
+## host: host-test: PASS (1411 tests, 0 skipped); tools: P-01 56 P-01b 35 P-01c 31 SP-01 62 T-04b 42 T-04d 7 (each PASS, 0 skipped); make host-test exit=0
+## hero: hero-test: PASS (56 tests, 0 skipped); make hero-test exit=0
+## R269's check ran: test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied) ... ok
+## P01c-W1 watch: lines with 'did not receive expected object' or 'invalid index-pack': 0
+## git status --porcelain --untracked-files=all before this record was written:
+##    M docs/evidence/T-01c/a2_check.py
+##    M docs/evidence/T-01c/a2_trial.py
+##    M tests/host/test_l2_patch.py
+##   ?? docs/evidence/T-01c/a2-trial/r270-fixed-check.txt
+##   ?? docs/evidence/T-01c/a2-trial/r270-old-check.txt
+##   ?? docs/evidence/T-01c/a2/a2-check-r270.txt
+##   ?? docs/evidence/T-01c/a2/a2-check.txt
+##   ?? docs/evidence/T-01c/a2/a2.txt
+##   ?? docs/evidence/T-01c/a2/before-bin.sha256
+##   ?? docs/evidence/T-01c/a2/build-stamp.txt
+##   ?? docs/evidence/T-01c/a2/deploy-manifest.txt
+##   ?? docs/evidence/T-01c/a2/make-image.txt
+##   ?? docs/evidence/T-01c/a2/make-target.txt
+##   ?? docs/evidence/T-01c/a2/new-bin.txt
+##   ?? docs/evidence/T-01c/a2/new-keys.txt
+##   ?? docs/evidence/T-01c/a2/readelf.txt
+##   ?? docs/evidence/T-01c/a2/t04d-bin.txt
+##   ?? docs/evidence/T-01c/a2/vs-t04d-result.txt
+##   ?? docs/evidence/T-01c/a2/vs-t04d.txt
+##   ?? docs/evidence/T-01c/a6-b07d8ae.txt
+##   ?? docs/evidence/T-01c/baseline-rehearsal/B1.cmd
+##   ?? docs/evidence/T-01c/baseline-rehearsal/B2.cmd
+##   ?? docs/evidence/T-01c/baseline-rehearsal/B3.cmd
+##   ?? docs/evidence/T-01c/baseline-rehearsal/B4.cmd
+##   ?? docs/evidence/T-01c/baseline-rehearsal/rehearsal.txt
+##   ?? docs/evidence/T-01c/baseline-rehearsal/run1-harness-fault.txt
+##   ?? docs/evidence/T-01c/baseline_rehearsal.sh
+##   ?? docs/evidence/T-01c/l2order.sh
+##   ?? docs/evidence/T-01c/l2order/l2order.txt
+##   ?? docs/evidence/T-01c/l2order/restored-r269.txt
+##   ?? docs/evidence/T-01c/l2order/swapped-head.txt
+##   ?? docs/evidence/T-01c/l2order/swapped-r269.txt
+##   ?? docs/evidence/T-01c/owner-copy.txt
+##   ?? docs/evidence/T-01c/proposal-diff.txt
+##   ?? docs/evidence/T-01c/proposed-baseline.json
+##   ?? docs/evidence/T-01c/report.md
+##   ?? docs/evidence/T-01c/w1/owner/iter-01.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-02.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-03.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-04.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-05.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-06.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-07.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-08.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-09.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-10.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-11.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-12.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-13.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-14.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-15.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-16.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-17.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-18.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-19.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-20.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-21.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-22.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-23.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-24.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-25.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-26.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-27.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-28.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-29.txt
+##   ?? docs/evidence/T-01c/w1/owner/iter-30.txt
+##   ?? docs/evidence/T-01c/w1/owner/loop.txt

@@ -1,0 +1,21 @@
+# (run 1, kept as a record of a harness fault: each step's command was read with a path relative to the repository after cd into the clone, so bash -c ran an empty string; nothing was rehearsed. baseline_rehearsal.sh was then fixed to read the command before the cd and refuse an empty one; run 2 is rehearsal.txt.)
+# T-01c: the owner's baseline steps B1-B4 rehearsed in a throwaway clone, 2026-11-24T19:22:29Z
+## baseline_rehearsal.sh sha256 c95faf492ac36530917f48dc79fe67b1e3c454dd8892c0c0c288a6e1a053a896; report.md (working tree) sha256 a4a15e54e80e1bd82b4eed11e2434a5246f0ab853b05b655605f9a58de972590
+## B1.cmd sha256 2ee4187aaf56a5b08af28ba7d0dc122f40721d86ee472ebc0305f300e9bb9e9f
+## B2.cmd sha256 1c615a82f968438c6e54bf8e024f56de3b148e6511ac4998ead1dd9577ee6c4c
+## B3.cmd sha256 5c17b137bbf43112a8aca9ed5a8c26597a450a1f72f49d969285f3cf5321ed59
+## B4.cmd sha256 efdb3daa374ce26ea7cd7b9660b88cd53c5e44fda8170d93cde70ee1f4b716ae
+## clone: HEAD af39eb912dc3fe3300c4973c8b5caa9d7e93cc99 (parent 64c3c7eab73260f9dbca883c206ec94cfa6edb4d), git status --porcelain lines: 0
+## B1: B=d416d11eb5cc2b6a2f17625928207ded5acaa909; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo …
+cat: build/t01c/baseline-rehearsal/B1.cmd: No such file or directory
+## B1 bash exit status: 0
+## B2: python3 -I checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tes …
+cat: build/t01c/baseline-rehearsal/B2.cmd: No such file or directory
+## B2 bash exit status: 0
+## B3: cp docs/evidence/T-01c/proposed-baseline.json tests/baseline/verdicts.json && git add tests/baseline/verdicts.json && git commit -m "owner: T-01c verdict baseli …
+cat: build/t01c/baseline-rehearsal/B3.cmd: No such file or directory
+## B3 bash exit status: 0
+## B4: B=$(git rev-parse HEAD); D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commi …
+cat: build/t01c/baseline-rehearsal/B4.cmd: No such file or directory
+## B4 bash exit status: 0
+## after B4: clone git status --porcelain lines: 0; log: af39eb9 rehearsal: the report commit's proposal (scratch clo;64c3c7e lead: T-01c A2 ruling (R270);aabf045 lead: T-01c stop-3 ruling (R269);

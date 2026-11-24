@@ -2,9 +2,15 @@
 """T-01c: a2_check.py and a2_sections.sh tried once in the builder's sandbox before the owner's A2 (CLAUDE.md: try an
 acceptance script once before committing it; every condition a check claims shown failing once).
 
-Usage, from the repository root: python3 -I -B docs/evidence/T-01c/a2_trial.py TOOLS_TXT
+Usage, from the repository root:
+  python3 -I -B docs/evidence/T-01c/a2_trial.py TOOLS_TXT [--check A2_CHECK] [--out DIR]
 TOOLS_TXT is a real build/target/tools.txt (the make-id, git-pin, qnx-host and sdp-tool qcc lines a `make target` in
-this sandbox wrote; NEXT 18 used the A3 re-run's). Writes only under build/t01c/a2-trial/ (refused if it exists).
+this sandbox wrote; NEXT 18 used the A3 re-run's, committed as a2-trial/tools.txt). --check names the a2_check.py to
+try (default: the one beside this file; R270 tries the old one too). Writes only under DIR (default
+build/t01c/a2-trial; refused if it exists).
+
+R270 (NEXT 19) added the SDP-make case (the owner's stamp's four make lines: `<QNX_HOST>/usr/bin/make` with
+`make_source=sdp <package> <version>`, which must PASS), the two mismatched pairs, and another absolute make path.
 
 The trial stamp is TOOLS_TXT's lines, `src_blob_mismatches=0`, and `host/build_tools.py elf-check` over the programs
 in build/target/x86_64/ (the build that matches T-04d's committed sim manifest); the trial manifest is `profile=sim`,
@@ -15,13 +21,13 @@ two different programs must DIFF in .text. Prints one line per case and `trial: 
 only when every case is as expected.
 """
 
+import argparse
 import os
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-OUT = os.path.join(ROOT, "build", "t01c", "a2-trial")
 BIN = os.path.join(ROOT, "build", "target", "x86_64")
 LOCK = os.path.join(ROOT, "locks", "host-tools.lock")
 QNX_HOST = os.path.join(os.environ["HOME"], "qnx800", "host", "linux", "x86_64")
@@ -47,13 +53,16 @@ def swap(lines, key, value):
 
 
 def main(argv):
-    if len(argv) != 1:
-        print(__doc__)
-        return 2
+    ap = argparse.ArgumentParser(description="T-01c: try a2_check.py and a2_sections.sh", allow_abbrev=False)
+    ap.add_argument("tools")
+    ap.add_argument("--check", default=os.path.join(HERE, "a2_check.py"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "build", "t01c", "a2-trial"))
+    a = ap.parse_args(argv)
+    OUT, CHECK = os.path.abspath(a.out), os.path.abspath(a.check)
     if os.path.exists(OUT):
-        print("trial: refusing: build/t01c/a2-trial exists")
+        print("trial: refusing: --out exists")
         return 2
-    with open(argv[0], encoding="utf-8") as f:
+    with open(a.tools, encoding="utf-8") as f:
         tools = f.read().rstrip("\n").split("\n")
     progs = sorted(os.listdir(BIN))
     elf = tool("elf-check", *[os.path.join(BIN, p) for p in progs])
@@ -77,6 +86,16 @@ def main(argv):
     cases.append(("qcc_sha256_short", swap(stamp, "qcc_sha256", "abc"), None, "0", "0", ["qcc"]))
     cases.append(("make_source_other", swap(stamp, "make_source", "planted"), None, "0", "0", ["make_id"]))
     cases.append(("make_path_relative", swap(stamp, "make_path", "make"), None, "0", "0", ["make_id"]))
+    # R270: the SDP's make as build_tools.py make-id prints it (the owner's stamp, docs/evidence/T-01c/a2/)
+    sdp = swap(swap(swap(swap(stamp, "make_path", "<QNX_HOST>/usr/bin/make"), "make_sha256",
+                          "d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e"), "make_version", "4.4.1"),
+               "make_source", "sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L")
+    cases.append(("sdp_make", sdp, None, "0", "0", []))
+    cases.append(("pair_system_path_sdp_source", swap(sdp, "make_path", "/usr/bin/make"), None, "0", "0",
+                  ["make_id"]))
+    cases.append(("pair_sdp_path_system_source", swap(sdp, "make_source", "system"), None, "0", "0", ["make_id"]))
+    cases.append(("make_path_other_absolute", swap(stamp, "make_path", "/usr/local/bin/make"), None, "0", "0",
+                  ["make_id"]))
     cases.append(("src_blob_mismatch", swap(stamp, "src_blob_mismatches", "1"), None, "0", "0", ["src_blobs"]))
     cases.append(("elf_failures_1", swap(stamp, "elf_check_failures", "1"), None, "0", "0", ["elf_check"]))
     cases.append(("elf_programs_short", swap(stamp, "elf_check_programs", str(len(progs) - 1)), None, "0", "0",
@@ -105,7 +124,7 @@ def main(argv):
         if m is not False:
             with open(mp, "w", encoding="utf-8") as f:
                 f.write("\n".join(m if m is not None else manifest_of(s)) + "\n")
-        p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "a2_check.py"), "--lock", LOCK,
+        p = subprocess.run([sys.executable, "-I", "-B", CHECK, "--lock", LOCK,
                             "--stamp", sp, "--bin", BIN, "--make-target-rc", rc_t, "--manifest", mp,
                             "--make-image-rc", rc_i], capture_output=True, text=True)
         with open(os.path.join(d, "a2-check.txt"), "w", encoding="utf-8") as f:

@@ -1,0 +1,21 @@
+test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied) ... FAIL
+
+======================================================================
+FAIL: test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t01c/l2order/clone/tests/host/test_l2_patch.py", line 58, in test_applies_forward_or_is_applied
+    self.assertEqual(out_of_order, [], "R269: L2 lines not in the patch's order in the Makefile")
+AssertionError: Lists differ: ['PATHMAP_RECORD := -ffile-prefix-map=<repo>=.'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'PATHMAP_RECORD := -ffile-prefix-map=<repo>=.'
+
+- ['PATHMAP_RECORD := -ffile-prefix-map=<repo>=.']
++ [] : R269: L2 lines not in the patch's order in the Makefile
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)

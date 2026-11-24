@@ -1,0 +1,7 @@
+# T-01c: docs/evidence/T-01c/proposed-baseline.json against tests/baseline/verdicts.json (the owner's d416d11), 2026-11-24T19:20:06Z
+## written by: python3 -I -B checker/check.py baseline docs/evidence/T-03c/runs/lab-20261116T222413Z --rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2 --guard host/src_stamp.py --guard tests/host/sim_replay.c --guard host/baseline_gate.py --guard target/include/lab_judge.h --guard host/freeze_check.py (GIT_* removed; at HEAD 64c3c7e, locks/card T-01c)
+## proposal: 18716 bytes, sha256 d9a76f4e549dc8657f2254a3150239ac905d82437c0d3618a67a41983b085c63; verdicts.json: 18716 bytes, sha256 3c26d9f731946dfc4d3b84168032fbe276e30589f16de37a4bb740039c6b29ff
+## guarded files changed d416d11..HEAD (the 19 the baseline guards): host/src_stamp.py 
+## git diff --no-index --word-diff tests/baseline/verdicts.json docs/evidence/T-01c/proposed-baseline.json:
+[-"T-04d",-]{+"T-01c",+}
+[-"746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434",-]{+"6fe4766ca63eedad3afcfa028efbd90d99027b69d7ec8bca771365214c523bf1",+}

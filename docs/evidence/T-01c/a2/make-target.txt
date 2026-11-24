@@ -1,0 +1,70 @@
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/features/fc_disconnect.c -> build/target/x86_64/fc_disconnect
+QCC target/features/fc_msgpass.c -> build/target/x86_64/fc_msgpass
+QCC target/features/fc_prio.c -> build/target/x86_64/fc_prio
+QCC target/features/fc_procdeath.c -> build/target/x86_64/fc_procdeath
+QCC target/features/fc_resmgr.c -> build/target/x86_64/fc_resmgr
+QCC target/features/fc_secpol.c -> build/target/x86_64/fc_secpol
+QCC target/features/fc_sigstop.c -> build/target/x86_64/fc_sigstop
+QCC target/features/fc_timer.c -> build/target/x86_64/fc_timer
+QCC target/features/fc_trace.c -> build/target/x86_64/fc_trace
+QCC target/sim/simd.c -> build/target/x86_64/simd
+QCC target/tests/lab_test.c -> build/target/x86_64/lab_test
+QCC target/tests/log_client.c -> build/target/x86_64/log_client
+QCC target/tests/prio_break.c -> build/target/x86_64/prio_break
+QCC target/tests/sim_client.c -> build/target/x86_64/sim_client
+QCC target/tests/sim_test.c -> build/target/x86_64/sim_test
+QCC target/runner/runner.c -> build/target/x86_64/runner
+QCC target/controllers/boundary_probe.c -> build/target/x86_64/boundary_probe
+QCC target/controllers/buggy-fast.c -> build/target/x86_64/buggy-fast
+QCC target/controllers/forking_controller.c -> build/target/x86_64/forking_controller
+QCC target/controllers/logblock.c -> build/target/x86_64/logblock
+QCC target/controllers/plain.c -> build/target/x86_64/plain
+QCC target/controllers/reference.c -> build/target/x86_64/reference
+QCC target/controllers/unapproved_client.c -> build/target/x86_64/unapproved_client
+built 24 program(s) from target; stamp:
+mutant=none
+git_commit=aabf04585803e7ec2aef33a603f7ca1d210d0200
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=67
+src_blob_mismatches=0
+make_path=<QNX_HOST>/usr/bin/make
+make_sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e
+make_version=4.4.1
+make_source=sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/qnx800/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+qcc_package=com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L
+elf_check boundary_probe ok
+elf_check buggy-fast ok
+elf_check fc_disconnect ok
+elf_check fc_msgpass ok
+elf_check fc_prio ok
+elf_check fc_procdeath ok
+elf_check fc_resmgr ok
+elf_check fc_secpol ok
+elf_check fc_sigstop ok
+elf_check fc_timer ok
+elf_check fc_trace ok
+elf_check forking_controller ok
+elf_check hello ok
+elf_check lab_test ok
+elf_check log_client ok
+elf_check logblock ok
+elf_check plain ok
+elf_check prio_break ok
+elf_check reference ok
+elf_check runner ok
+elf_check sim_client ok
+elf_check sim_test ok
+elf_check simd ok
+elf_check unapproved_client ok
+elf_check_programs=24
+elf_check_failures=0

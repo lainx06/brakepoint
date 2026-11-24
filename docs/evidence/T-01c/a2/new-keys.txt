@@ -1,0 +1,7 @@
+# T-01c item 5 (plan F11) on the owner real manifest: keys in a2/deploy-manifest.txt that T-04d committed sim manifest (built at 644b86e) does not have, checked against the keys and prefixes the frozen readers take
+## new keys (32): diskimage_package diskimage_path diskimage_sha256 elf_check_failures elf_check_programs git_path git_sha256 git_version make_path make_sha256 make_source make_version mkfatfsimg_package mkfatfsimg_path mkfatfsimg_sha256 mkifs_package mkifs_path mkifs_sha256 mkqnx6fsimg_package mkqnx6fsimg_path mkqnx6fsimg_sha256 mkqnximage_package mkqnximage_path mkqnximage_sha256 mkqnximage_tool_path qcc_package qcc_path qcc_sha256 qnx_host secpolcompile_package secpolcompile_path secpolcompile_sha256
+## new keys starting with a frozen reader key or prefix (mutant git_modified_tracked_files git_untracked_target_files src_blob_mismatches stage_blob_mismatches src_blob_files git_commit matrix_ctl_ lab_freeze checker_v): 0 
+## elf_check lines (no = sign, so evidence.kv skips them): 24
+## hash-form lines (<64 hex>  stage/bin/ or output/) not in T-04d manifest: 2 (the same 24 programs; output/ files are rebuilt images)
+##   output/ifs.bin
+##   output/disk-qemu

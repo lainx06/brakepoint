@@ -1,0 +1,12 @@
+# T-01c R269: test_l2_patch's order check on a swapped scratch Makefile, 2026-11-24T19:17:23Z
+## l2order.sh sha256 e2b3c6ae990f8f45fdef03ecf04f2b08d668fc55fab93c0a757e8d29606f32e9; python3: Python 3.12.3
+## clone HEAD 64c3c7eab73260f9dbca883c206ec94cfa6edb4d, git status --porcelain lines: 0
+## test_l2_patch.py: HEAD's 75c0d85aa446c3e6c7186a0a892e587230acb5ab3284fe68599fc8063044543e, the R269 form f074116d8b19d9ce4cee01f4e732402f904b249fa2b925d61de624ef461a3976
+## the swap (git diff -U0 -- Makefile in the clone):
+##   -PATHMAP        := -ffile-prefix-map=$(CURDIR)=.
+##   +PATHMAP        := -ffile-prefix-map=$(CURDIR)=.
+## swapped-r269: exit=1 (expected 1); Ran 1 test in 0.002s; FAILED (failures=1); R269: L2 lines not in the patch's order in the Makefile")
+## swapped-head: exit=0 (expected 0); Ran 1 test in 0.002s; OK; 
+## the Makefile restored: git status --porcelain in the clone:  M tests/host/test_l2_patch.py 
+## restored-r269: exit=0 (expected 0); Ran 1 test in 0.002s; OK; 
+l2order: 3 runs, each as expected
