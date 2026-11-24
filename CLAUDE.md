@@ -135,3 +135,10 @@
 - A script that reads step commands from files reads them before changing directory and refuses an empty command: `bash -c ""` exits 0 and looks like a passed step (T-01c baseline rehearsal, run 1).
 - A text scan for the login name matches whole words: a substring scan flags `porcelain` (T-01c stop 3).
 - Owner steps that change the repository are one command each; a `cp && git add && git commit` chain is split (R271).
+
+## Lessons from T-04g
+- bash's `read` drops a NUL byte without a message and `mapfile` cuts the line at it: a list read by either is refused when it holds one (T-04g F3).
+- A test that must win a race against the code under test can be made deterministic with a program the test puts first on PATH, where that code finds the program there (T-04g G2, G4-G7).
+- Never point `TMPDIR` into the repository for a test try: a test that looks for its scratch path in a record fails for that reason alone (T-04g, T-01c T14).
+- A listing made for evidence prints no git author: the author is the login name (T-04g).
+- In bash, `GROUPS=x make` changes nothing, because bash's own `GROUPS` array ignores the assignment: set such a variable for a test from Python or with `env` (t01c-r1 triage, R273).
