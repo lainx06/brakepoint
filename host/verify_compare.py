@@ -12,11 +12,14 @@ committed checker-v6 record, and its check that the run's records name each othe
 - The report must name this run folder and these rows, and state this run's serial.log SHA-256 (the trace hash).
 
 It prints one line, `<fields> ... RESULT EQUAL|DIFFERENT`, with each difference named, and exits 0 only when
-everything above holds, 1 when anything differs, 2 for bad arguments or unreadable inputs. It writes nothing."""
+everything above holds, 1 when anything differs, 2 for bad arguments or unreadable inputs. It writes nothing.
+T-04g (R266 R4): every value taken from a file is printed through name() (a JSON string unless plain) and every
+verdict word through shown(), so no newline or other control character from evidence reaches the output."""
 
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -25,6 +28,21 @@ import src_stamp  # noqa: E402  (git with no replacement objects and no system o
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), ".."))
 RULES = ("K1", "K2", "K3", "K4", "K5")
+PLAIN_RE = re.compile(r"^[A-Za-z0-9_.,/=+-]{1,200}$")
+WORDS = ("PASS", "FAIL", "INCONCLUSIVE", "does not apply")
+
+
+def name(s):
+    """A value taken from a file (a row, rule, key, path or file name), as printed: as it is when plain, else a JSON
+    string, ASCII only, so no newline or other control character gets out (T-04e; T-04g R4 moved it here from
+    verify_report.py, which imports it: one definition)."""
+    s = str(s)
+    return s if PLAIN_RE.match(s) else json.dumps(s, ensure_ascii=True)
+
+
+def shown(w):
+    """A verdict word as printed: one of the checker's four words as it is, anything else through name()."""
+    return w if w in WORDS else name(w)
 
 
 def load(path):
@@ -67,33 +85,34 @@ def main(argv):
         with open(os.path.join(vdir, "matrix.json"), "rb") as f:
             old_bytes = f.read()
     except (OSError, ValueError) as e:
-        print("verify: cannot read the inputs (%s)" % e)
+        print("verify: cannot read the inputs (%s)" % name(e))
         return 2
     why = []
     run_id = os.path.basename(os.path.normpath(run_dir))
-    for name, d in (("the verdicts made here", new), ("the committed verdicts", old)):
+    for who, d in (("the verdicts made here", new), ("the committed verdicts", old)):
         if d.get("run") != run_id:
-            why.append("%s are for run %s" % (name, d.get("run")))
+            why.append("%s are for run %s" % (who, name(d.get("run"))))
         if [r["row"] for r in d.get("rows", [])] != rows:
-            why.append("%s have rows %s, not the listed %s" % (name, ",".join(r["row"] for r in d.get("rows", [])),
-                                                               ",".join(rows)))
+            why.append("%s have rows %s, not the listed %s" % (who, ",".join(name(r["row"]) for r in d.get("rows", [])),
+                                                               ",".join(name(r) for r in rows)))
     nc, oc = cells(new), cells(old)
-    diff = ["%s %s: committed %s, here %s" % (r, k, word(oc[(r, k)]) if (r, k) in oc else "none",
-                                               word(nc[(r, k)]) if (r, k) in nc else "none")
+    diff = ["%s %s: committed %s, here %s" % (name(r), k, shown(word(oc[(r, k)])) if (r, k) in oc else "none",
+                                               shown(word(nc[(r, k)])) if (r, k) in nc else "none")
             for r in rows for k in RULES if nc.get((r, k)) != oc.get((r, k))]
     why += diff
     if new.get("checker_sha256") != old.get("checker_sha256"):
         why.append("the checker files here are not the committed record's (%s)" % ", ".join(
-            p for p in sorted(set(new.get("checker_sha256", {})) | set(old.get("checker_sha256", {})))
+            name(p) for p in sorted(set(new.get("checker_sha256", {})) | set(old.get("checker_sha256", {})))
             if new.get("checker_sha256", {}).get(p) != old.get("checker_sha256", {}).get(p)))
     not_tag = [p for p, h in sorted(old.get("checker_sha256", {}).items()) if tag_blob_sha(tag, p) != h]
     if not old.get("checker_sha256") or not_tag:
-        why.append("the committed record's checker files are not %s's (%s)" % (tag, ", ".join(not_tag) or "none named"))
+        why.append("the committed record's checker files are not %s's (%s)" % (tag, ", ".join(name(p) for p in not_tag)
+                                                                                 or "none named"))
     if new.get("thresholds_sha256") != old.get("thresholds_sha256"):
         why.append("the thresholds file here is not the committed record's")
     rr = rep.get("run", {})
     if os.path.normpath(rr.get("folder", "")) != os.path.normpath(os.path.relpath(os.path.realpath(run_dir), REPO)):
-        why.append("the report names run folder %s" % rr.get("folder"))
+        why.append("the report names run folder %s" % name(rr.get("folder")))
     if [p.get("row") for p in rep.get("replay", {}).get("rows", [])] != rows:
         why.append("the report's rows are not the listed rows")
     if rep.get("evidence", {}).get("serial_log_sha256") != trace:

@@ -1,0 +1,22 @@
+# T-04g fix commit: the full suite in the builder's sandbox (NEXT 21 step 2), written after it ran
+## tree: HEAD abbaeb2705a037d922ecc9c50a6d41940666ca22 (the red commit) plus the fix in verify.sh, host/verify_compare.py, host/verify_report.py; their sha256 before the suite, the same after it:
+##   e8e67589376bca6e9e88ef09e45e94a837eb9be2c0dab5ae5911ae72206cd588  verify.sh
+##   f245595c3ea0ad0eb09a49e38084a3abb34226666090af9242431bf1406b9849  host/verify_compare.py
+##   40c6f968cdcbdb9f56399b4e87be9032394a535a47a0a22485cf554a752a8c4f  host/verify_report.py
+## commands: timeout 1800 make host-test; timeout 600 make hero-test
+## sha256 eb695733b281b21e8fb994bf75b3d26545cce475fe2ae70da218048a61b926d7  suite-fix-host.txt
+## sha256 a8588cefa08421b72dad77e11af6f15407d24e0fa5dfd4d84ba691d40afa54da  suite-fix-hero.txt
+## summary lines:
+suite-fix-hero.txt:hero-test: nodejs v18.19.1
+suite-fix-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-fix-hero.txt:make hero-test exit=0
+suite-fix-host.txt:host-test: PASS (1424 tests, 0 skipped)
+suite-fix-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-fix-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-fix-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-fix-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-fix-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-fix-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-fix-host.txt:make host-test exit=0
+## FAIL/ERROR lines in the host output: 0
+## P01c-W1 (the gate's snapshot clone fault): not seen (0 matches)
