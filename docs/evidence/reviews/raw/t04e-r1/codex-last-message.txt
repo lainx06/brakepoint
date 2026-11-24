@@ -1,0 +1,94 @@
+# t04e-r1 report
+
+Commit: `8b44c093307d87892d889c8a5959dc5c7e8aebd7`
+
+All attacks ran in scratch clones under `.breaker/`. No tracked file in the supplied clone was changed.
+
+| ID | Target | Status | Effect | File:line |
+|---|---|---|---|---|
+| R1 | A — run list | CONFIRMED | wrong pass | [verify.sh](~/breaker/t04e-r1/verify.sh:105), [docs/verify-runs.txt](~/breaker/t04e-r1/docs/verify-runs.txt:16) |
+| R2 | A — report read | CONFIRMED | wrong pass | [host/verify_report.py](~/breaker/t04e-r1/host/verify_report.py:283) |
+| R3 | A — generator clone | CONFIRMED | wrong pass | [host/verify_report.py](~/breaker/t04e-r1/host/verify_report.py:120) |
+| R4 | B — printed output | CONFIRMED | misleading output | [host/verify_compare.py](~/breaker/t04e-r1/host/verify_compare.py:96) |
+
+### R1 — The final run disappears when the run list has no final LF
+
+I cloned into `.breaker/no_newline`, removed only the final newline from `docs/verify-runs.txt`, and changed the final run’s report to say `**Counted: valid.**` and JSON status `counted`. The run-list line’s visible text remained byte-identical; `git diff` shows only `\ No newline at end of file`.
+
+```sh
+git clone --quiet --shared . .breaker/no_newline
+cd .breaker/no_newline
+python3 -c 'from pathlib import Path; p=Path("docs/verify-runs.txt"); b=p.read_bytes(); assert b.endswith(b"\n"); p.write_bytes(b[:-1])'
+python3 -c 'from pathlib import Path; p=Path("docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md"); p.write_bytes(b"\n".join(b"**Counted: valid.**" if l.startswith(b"**Not counted: invalid") else l for l in p.read_bytes().split(b"\n")))'
+python3 -c 'import json; from pathlib import Path; p=Path("docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json"); d=json.loads(p.read_text()); d["run"]["status"]="counted"; d["first_lines"][0]="**Counted: valid.**"; p.write_text(json.dumps(d,indent=1,sort_keys=True,ensure_ascii=False)+"\n")'
+./verify.sh --evidence-only > no-newline.out 2>&1
+```
+
+Output: `verify.sh, evidence-only: 7 committed run(s) were checked again`, followed by `Every run's records passed...`; **exit 0**. The last run never appeared in output. Its original report says `Not counted: invalid, R145`; the altered report says `Counted: valid.`
+
+The final line should have been checked and the altered report marked DIFFERENT. The smallest fix is to process an unterminated final line, for example `while read -r ... || [ -n "$run" ]; do`.
+
+### R2 — A report can change after the helper reads it
+
+In `.breaker/work`, [watch_opening.py](~/breaker/t04e-r1/.breaker/work/watch_opening.py) watched for the first generator clone directory. At that point `verify_report.py` had already read the first report. The watcher replaced `FAIL in 4 of 11:` with `PASS in all 11:` in that report’s opening line.
+
+```sh
+cd .breaker/work
+mkdir -p tmproot3
+timeout 60 python3 -u watch_opening.py "$PWD/tmproot3" "$PWD/docs/evidence/T-04c/reports/lab-20261116T222413Z/report.md" 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e > watch-opening.out 2>&1 &
+watcher_pid=$!
+TMPDIR="$PWD/tmproot3" ./verify.sh --evidence-only > full-race.out 2>&1
+rc=$?
+wait "$watcher_pid"
+```
+
+Output: `watcher changed the first report opening line`; all eight report lines said `report verdicts EQUAL  report text EQUAL`; the file on disk said `PASS in all 11:`; **`verify_exit=0`**. The checker’s report says `FAIL in 4 of 11:`.
+
+The changed bytes should have produced DIFFERENT. Re-read both report files after regeneration and compare those bytes with the generated files before reporting EQUAL. Protecting the entire check against concurrent same-user writes would require a trusted immutable snapshot.
+
+### R3 — A pre-positioned clone can stand in for the generator commit
+
+The helper reuses a temporary clone when `.git` exists and HEAD matches the generator commit. It does not check that clone’s working files against the commit. I changed `subjects.json` so the invalid `ai-patch-3` run became `counted`, generated matching report files in a prepared clone at the correct HEAD, and used [watch.py](~/breaker/t04e-r1/.breaker/work/watch.py) to move that clone into `TMPDIR/.../gen/<commit>/repo` after `verify.sh` created `gen`.
+
+The effective commands in `.breaker/work` were:
+
+```sh
+git clone --quiet --shared --no-checkout . prebuilt2
+git -C prebuilt2 checkout --quiet --detach 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e
+sed -i 's/Not counted: invalid, R145 (the attempt listed the names of earlier attempts.*folders)./counted/' docs/evidence/T-04c/subjects.json prebuilt2/docs/evidence/T-04c/subjects.json
+cd prebuilt2
+env -u GIT_PAGER python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z --verdicts docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z
+cd ..
+cp prebuilt2/docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md
+cp prebuilt2/docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json
+mkdir -p tmproot4
+timeout 60 python3 -u watch.py "$PWD/tmproot4" "$PWD/prebuilt2" 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e > watch-full-clone.out 2>&1 &
+watcher_pid=$!
+TMPDIR="$PWD/tmproot4" ./verify.sh --evidence-only > full-clone.out 2>&1
+rc=$?
+wait "$watcher_pid"
+```
+
+The watcher’s decisive operation was `os.rename(prepared, temp/"gen"/commit/"repo")`. Output showed it installed the clone; all eight reports said `report verdicts EQUAL  report text EQUAL`; **`verify_exit=0`**. The altered report omitted the original `Not counted: invalid` warning and opened with `PASS in all 5`. Without the watcher, the same altered inputs produced exit 1 and `input docs/evidence/T-04c/subjects.json: not 2d1e7d0's`.
+
+The helper should have compared the inputs with the generator commit’s blobs and returned DIFFERENT. The smallest fix for this route is to refuse or recreate a pre-existing clone and verify its working files against the commit, rather than treating a matching HEAD as sufficient.
+
+### R4 — A report string prints forged output lines
+
+I inserted newlines into `report.json`’s `run.folder` in `.breaker/readonly`, then ran the default command:
+
+```sh
+python3 -c 'import json; from pathlib import Path; p=Path("docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json"); d=json.loads(p.read_text()); d["run"]["folder"] += "\nFAKE: verdicts EQUAL  replay SAME\nverify.sh, evidence-only: 8 committed run(s) were checked again on this computer, without QNX."; p.write_text(json.dumps(d,indent=1,sort_keys=True,ensure_ascii=False)+"\n")'
+./verify.sh --evidence-only > o1-full.out 2>&1
+```
+
+Output included standalone lines `FAKE: verdicts EQUAL  replay SAME` and `verify.sh, evidence-only: 8 committed run(s) were checked again...`. The genuine summary still said `1 of 8 run(s) differ`; **exit 1**. This confirms T04e-O1 as misleading output, not a wrong pass.
+
+The folder value should have stayed on one escaped diagnostic line. Apply JSON-style escaping to `rr["folder"]` before formatting it in `verify_compare.py`.
+
+### What I tried that found nothing
+
+- Same-value JSON with different bytes, a duplicate JSON key, CRLF Markdown, and a symlink to false Markdown each exited 1 with `report text DIFFERENT`.
+- Single-byte changes in the run folder, verdict folder, timeline folder, and earlier committed record each exited 1 and named the changed input.
+- A local Git `init.templateDir` hook was not copied into the generator clone; the altered subjects file was detected.
+- A read-only scratch checkout passed. Injected `GIT_PAGER`, `GIT_DIR`, and `GIT_CONFIG_*` variables did not redirect the check. A 1 KiB per-file size limit failed closed with exit 1. The tested temporary directories were empty after verification.
