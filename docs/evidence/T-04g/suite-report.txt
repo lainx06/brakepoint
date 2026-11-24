@@ -1,0 +1,20 @@
+# T-04g report commit: the full suite in the builder's sandbox (NEXT 21 step 2), written after it ran
+## tree: HEAD b9aa828028efb78ac6dea29c6bac143266defc3c (the evidence commit) plus report.md and a6-listing-report.txt, untracked while it ran
+## report.md sha256 bc1431ea8cded5438c0530010084bf240843fffee2ad2b6a2e7b46cc999398a5 (the same before the suite and after it)
+## commands: timeout 1800 make host-test; timeout 600 make hero-test
+## sha256 8e65643972956d28a17809bffee86ce00813f9fecffa7c6f8f095bcc71b97b50  suite-report-host.txt
+## sha256 5ca4c7f4f1841a35389538df6ae6e803c09bbe7b3059d55777db0f52c315550d  suite-report-hero.txt
+## summary lines:
+suite-report-hero.txt:hero-test: nodejs v18.19.1
+suite-report-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-report-hero.txt:make hero-test exit=0
+suite-report-host.txt:host-test: PASS (1424 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-report-host.txt:make host-test exit=0
+## FAIL/ERROR lines in the host output: 0
+## P01c-W1 (the gate's snapshot clone fault): not seen (0 matches)
