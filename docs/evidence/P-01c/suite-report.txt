@@ -1,0 +1,46 @@
+# P-01c report commit: the full suite three times, in the sandbox at HEAD 35a6b9e with this commit's files in the tree; every run kept
+## each run: timeout 1500 make host-test; timeout 600 make hero-test
+
+## run 1 (report.md before its A5 text): one failure outside P-01c's files
+## sha256 91078675a860daa9ebc017c2e0cfa3b8bc39d07daf7e673c34326df06e9e5771  run1-host
+## sha256 5610d005de3899a5662799a301c1c3fbc5b9c634817a12976cdeea51a8709832  run1-hero
+run1-host:FAILED (failures=1)
+run1-host:host-test: FAIL (1 failures, 0 errors)
+run1-host:make host-test exit=2
+run1-hero:hero-test: nodejs v18.19.1
+run1-hero:hero-test: PASS (56 tests, 0 skipped)
+run1-hero:make hero-test exit=0
+## run 1's failure (build/p01c/suite-report-host-run1-FAIL.txt):
+FAIL: test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+GATE FAIL: HEAD could not be copied into a snapshot (git clone failed: fatal: did not receive expected object 8ceea1fc8b2d98d842576e9c319efc69caad160a', 'fatal: fetch-pack: invalid index-pack output)
+## then: python3 -I -B -m unittest discover -s tests/host -t tests/host -p test_checker_baseline_gate.py -> Ran 63 tests in 98.519s, OK
+
+## run 2
+## sha256 20cf2cc2c05683382f556c58f65a664a2afef65469154d3de932c1ad0546f569  suite-report-host-run2.txt
+## sha256 e1c2d19718da7155de6a4115bcc9dd21770b0e885aa4c3369603569a7bce4b8d  suite-report-hero-run2.txt
+suite-report-host-run2.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-report-host-run2.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-report-host-run2.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-report-host-run2.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-report-host-run2.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-report-host-run2.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-report-host-run2.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-report-host-run2.txt:make host-test exit=0
+suite-report-hero-run2.txt:hero-test: nodejs v18.19.1
+suite-report-hero-run2.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-report-hero-run2.txt:make hero-test exit=0
+
+## run 3 (after the report's A5 text): the run this commit stands on
+## sha256 9c19745e313b471d6e03d42a34925fb2ba7242b41001af57e4fb51ad3b73f010  suite-report-host.txt
+## sha256 5610d005de3899a5662799a301c1c3fbc5b9c634817a12976cdeea51a8709832  suite-report-hero.txt
+suite-report-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-report-host.txt:make host-test exit=0
+suite-report-hero.txt:hero-test: nodejs v18.19.1
+suite-report-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-report-hero.txt:make hero-test exit=0

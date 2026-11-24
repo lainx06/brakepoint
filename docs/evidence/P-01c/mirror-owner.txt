@@ -1,0 +1,20 @@
+O2: 2026-11-23T23:10:47Z HEAD 35a6b9e handoff.sh sha256 697a5c4a30de689ed63471376e6c8f4abc4f393c3fe11d0568196a6e9bfa2e6b
+O2: file system of <trial>: 9p; kernel 6.18.58.1-microsoft-standard-WSL2
+handoff: copied docs/evidence/P-01c/plan.md (committed at 35a6b9e3edfe, sha256 0be8f38ac1f3df0cd400f9fd0b8af12146f949b73aada1c7ef12efd3a1576ef3) to _handoff/P-01c-o2-first.md
+O2-1: PASS (exit 0, the copy is there)
+handoff: _handoff/P-01c-o2-first.md exists: refused (pass another name: --as NAME)
+O2-2: PASS (exit 2, sha256 before 70943685cf7f85e120687f36bb1923c7a94ef1fc62d41db170f86f5242d781ea after 70943685cf7f85e120687f36bb1923c7a94ef1fc62d41db170f86f5242d781ea)
+O2-3 trial 1: exit codes 0 2 
+O2-3 trial 2: exit codes 0 2 
+O2-3 trial 3: exit codes 0 2 
+O2-3 trial 4: exit codes 0 2 
+O2-3 trial 5: exit codes 0 2 
+O2-3: PASS (5 of 5 trials: one copy, one refusal)
+O2-4 trial 1: writer: wrote; hand-off exit 2; the name holds the writer's text: yes
+O2-4 trial 2: writer: wrote; hand-off exit 2; the name holds the writer's text: yes
+O2-4 trial 3: writer: wrote; hand-off exit 2; the name holds the writer's text: yes
+O2-4 trial 4: writer: wrote; hand-off exit 2; the name holds the writer's text: yes
+O2-4 trial 5: writer: wrote; hand-off exit 2; the name holds the writer's text: yes
+O2-4: PASS (5 refused with the writer's text kept, 0 inconclusive, 0 replaced)
+O2: <mirror>-p01c-trial removed
+O2: 4 PASS, 0 FAIL
