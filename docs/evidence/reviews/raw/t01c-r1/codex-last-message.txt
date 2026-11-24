@@ -1,0 +1,122 @@
+# t01c-r1 report
+
+Commit: `dd03d228b030ddc6f4b07aba5ca7269105f44e9d`
+
+All attacks ran in scratch repositories under `.breaker/` using `tests/host/scratch_repo.py` and its fake SDP. The reproducible driver is [.breaker/probes.py](~/breaker/t01c-r1/.breaker/probes.py). No QEMU or real QNX tool ran. Every build or reader result below was observed; no claim depends on a target run.
+
+| ID | Target | Status | Effect | File:line |
+|---|---|---|---|---|
+| A1 | Pinned git | CONFIRMED | false stamp | [Makefile](~/breaker/t01c-r1/Makefile:123) |
+| B1 | Source selection | CONFIRMED | wrong build | [Makefile](~/breaker/t01c-r1/Makefile:216) |
+| B2 | Source mismatch count | CONFIRMED | false stamp | [host/src_stamp.py](~/breaker/t01c-r1/host/src_stamp.py:266), [Makefile](~/breaker/t01c-r1/Makefile:210) |
+| C1 | QNX tool and ELF gates | CONFIRMED | wrong build | [Makefile](~/breaker/t01c-r1/Makefile:124) |
+| D1 | ELF check | CONFIRMED | wrong build | [host/build_tools.py](~/breaker/t01c-r1/host/build_tools.py:178) |
+| D2 | Image program identity | CONFIRMED | wrong build | [Makefile](~/breaker/t01c-r1/Makefile:275) |
+| E1 | Manifest hash reader | CONFIRMED | false stamp | [host/src_stamp.py](~/breaker/t01c-r1/host/src_stamp.py:266), [host/a6_check.py](~/breaker/t01c-r1/host/a6_check.py:982) |
+| F1 | Recipe shell override | CONFIRMED | hardening | [Makefile](~/breaker/t01c-r1/Makefile:17) |
+| F2 | Bash startup hook | CONFIRMED | hardening | [Makefile](~/breaker/t01c-r1/Makefile:128) |
+
+### A1 — a command-line variable replaces the git used by recipes
+
+Ran `python3 -I -B .breaker/probes.py git_pin_forge`. The driver invoked `make target GIT_PIN=git=<scratch>/tools/alternate-git`, then `make image PROFILE=none` with the same assignment. That git returned forty zeroes for `rev-parse HEAD`. Both builds exited 0:
+
+```text
+git_commit=0000000000000000000000000000000000000000
+git_path=/usr/bin/git
+actual_HEAD=029918282dba306272db341c03a144679792acee
+manifest_git_commit=['git_commit=0000000000000000000000000000000000000000']
+alternate_git_calls=4
+```
+
+I also ran `python3 -I -B .breaker/probes.py stamp_py`: overriding the unprotected `STAMP_PY` made `git-path` return an alternate git. The build exited 0, logged three alternate-git calls, and still stamped `git_path=/usr/bin/git`. Recipe git should have been the locked binary, and the commit should have been HEAD. **Smallest fix:** protect both `GIT_PIN` and `STAMP_PY` from command-line replacement, or have the recipes invoke the pinned git without accepting a shell-supplied path.
+
+### B1 — `GROUPS` compiles outside the checked tree
+
+Ran `python3 -I -B .breaker/probes.py source_groups`. It created `rogue/evil.c` and invoked `make target 'GROUPS=hello ../rogue'`:
+
+```text
+source-groups: exit=0
+QCC target/../rogue/evil.c -> build/target/x86_64/evil
+src_blob_mismatches=0
+rogue_binary_contains_marker= True
+stamp_rogue_source_named= False
+```
+
+`python3 -I -B .breaker/probes.py makeflags_env` reproduced it with environment `GROUPS='hello ../rogue'` and `MAKEFLAGS=-e`. A normal build should compile only checked `target/` sources. **Smallest fix:** make `GROUPS` non-overridable and reject compile paths whose resolved location is outside `target/`.
+
+### B2 — a filename forges the source gate’s zero count
+
+Ran `python3 -I -B .breaker/probes.py newline_stamp`. The driver committed a filename containing a newline followed by `src_blob_mismatches=0`, changed `target/hello/hello.c`, marked that change assume-unchanged, and ran `make target`. I then ran `make image PROFILE=none` in that scratch repo; it exited 0.
+
+```text
+newline-stamp: exit=0
+src_blob ... target/hello/hello.c DIFF
+stamp_mismatch_lines= ['src_blob_mismatches=0', 'src_blob_mismatches=1', 'src_blob_mismatches=0']
+compiled_changed_source= True
+frozen_reader_mismatches= 0
+```
+
+The real count was 1. The gate accepted the injected zero line, and `host/evidence.py` read that first zero; the stamp also recorded `git_modified_tracked_files=0`. The build should have stopped before compilation. **Smallest fix:** reject newline and carriage-return characters in stamped paths, and require exactly one generated mismatch-count line.
+
+### C1 — `BUILD_PY` disables descriptor and executable checks
+
+Ran `python3 -I -B .breaker/probes.py build_py`. The scratch qcc was **absent** from its SDP descriptor and wrote `NOT_AN_ELF`. An ordinary build refused it; `make target BUILD_PY=/usr/bin/true` exited 0:
+
+```text
+control: exit=2
+qcc ... its SHA-512 is not listed in any SDP package descriptor
+attack: exit=0
+binary_bytes= b'NOT_AN_ELF\n'
+stamp_elf_check_lines= []
+```
+
+Ran `python3 -I -B .breaker/probes.py build_py_image` as well. An unlisted `mkqnximage` was refused normally, but `make image PROFILE=none BUILD_PY=/usr/bin/true` exited 0 and printed `UNLISTED_MKQNXIMAGE_RAN`; its manifest had no `mkqnximage_package` line. These unlisted tools are outside the stated fake-SDP-with-self-listing limit. Both builds should have refused. **Smallest fix:** make `BUILD_PY` non-overridable.
+
+### D1 — malformed load segment passes `elf-check`
+
+Ran `python3 -I -B .breaker/probes.py elf_header` and `python3 -I -B .breaker/probes.py elf_build`. The specimen’s executable `PT_LOAD` declares 4096 file bytes, beyond its 199-byte header and the 268-byte built program. Direct checking and a full scratch `make target` both passed:
+
+```text
+elf_check header-only ok
+elf-build: exit=0
+elf_check hello ok
+elf_check_failures=0
+readelf: Error: the segment's file size is larger than its memory size
+```
+
+The ELF check should reject a segment that cannot be loaded from the file. **Smallest fix:** validate every `PT_LOAD` file range and require `p_filesz <= p_memsz`.
+
+### D2 — image accepts programs changed after the target check
+
+Ran `python3 -I -B .breaker/probes.py image_swap`: after a passing `make target`, the driver replaced `build/target/x86_64/hello` with text and ran `make image PROFILE=none`. It exited 0, staged that text, and copied the stale `elf_check hello ok` into the manifest:
+
+```text
+image-swap image: exit=0
+staged_hello_bytes= b'SWAPPED_AFTER_TARGET\n'
+manifest_elf_check_hello= ['elf_check hello ok']
+```
+
+`python3 -I -B .breaker/probes.py image_bin` also passed by setting `BIN=<scratch>/rogue-bin` on `make image`; it staged `ROGUE_NOT_QNX` under the same stale check. The image should contain the programs that passed `make target`. **Smallest fix:** record each built program’s hash in the target stamp and compare staged program hashes before writing the manifest; also protect `BIN` from override.
+
+### E1 — a filename forges a manifest hash for `a6_check`
+
+Ran `python3 -I -B .breaker/probes.py hash_line`. A committed source filename contained a newline and a zero hash line for `stage/bin/hello`. `make target` and `make image PROFILE=none` both exited 0. The actual hash appeared later, but `a6_check.manifest_sha()` took the injected first occurrence:
+
+```text
+0000…0000  stage/bin/hello
+69a3…20ac8  stage/bin/hello
+a6_reader_hash= 0000…0000
+actual_hash= 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8
+```
+
+This confirms the reader returned a value other than the staged program’s hash; I did not run a full a6 run check. **Smallest fix:** reject line breaks in paths before emitting stamp lines. The reader should also refuse duplicate hashes for one program.
+
+### F1 and F2 — fixed PATH still executes caller code
+
+Ran `python3 -I -B .breaker/probes.py shell_path`. The driver invoked `make target SHELL=<scratch>/tools/bash`; the build exited 0 and the caller’s shell wrapper logged four executions. `SHELL := /bin/bash` did not defeat the command-line assignment. **Smallest fix for F1:** use `override SHELL := /bin/bash`.
+
+Ran `python3 -I -B .breaker/probes.py bash_env` with `BASH_ENV=<scratch>/tools/hook.sh`. The build exited 0; the hook ran three times while the recipe’s PATH was `/usr/bin:/bin`. **Smallest fix for F2:** remove `BASH_ENV` from the environment given to recipe shells, including before parse-time shell calls.
+
+### What I tried that found nothing
+
+`python3 -I -B .breaker/probes.py controls` planted failing `git` and `qcc` earlier on PATH; the honest build exited 0 and neither plant ran. An assume-unchanged source edit **without** the newline attack was refused with `target/hello/hello.c DIFF`. An injected `GIT_CONFIG_COUNT` key for `core.fsmonitor` was refused. I also tried `MAKEFLAGS=-f <scratch>/other.mk`; in that run make used the repository Makefile and produced the ordinary stamp.
