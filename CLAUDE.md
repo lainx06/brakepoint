@@ -129,3 +129,9 @@
 - In a sandboxed command, `a && b && ( c ) &` backgrounds the whole chain and the sandbox kills it when the command returns: start long runs with the tool's background option, never with `&` after a chain (P-01c stop 1).
 - A check that a test file is the one a red run used compares it with the red run that held that file, not an older one (P-01c stop 2).
 - A text check over a language is listed from the manual's grammar (every reserved word and expansion place), not from attacks: two holes (coproc, here-document bodies) were past seven review findings and a 20-form probe (P-01c R260).
+
+## Lessons from T-01c
+- A trial of an owner script covers each branch the owner's run takes: the owner builds with the SDP's make, the sandbox has only the system's (R270).
+- A script that reads step commands from files reads them before changing directory and refuses an empty command: `bash -c ""` exits 0 and looks like a passed step (T-01c baseline rehearsal, run 1).
+- A text scan for the login name matches whole words: a substring scan flags `porcelain` (T-01c stop 3).
+- Owner steps that change the repository are one command each; a `cp && git add && git commit` chain is split (R271).
