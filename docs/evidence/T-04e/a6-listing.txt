@@ -1,0 +1,58 @@
+$ docs/evidence/T-04e/a6_listing.sh b089936 0d09ab8 e5cb4c6 86f957e   (at 86f957e)
+== b089936 2026-11-23: T-04e plan: scope item 1's measurement (today's run_report.py remakes 0 of 8 committed reports; 2d1e...
+  docs/evidence/T-04e/first_diff.py
+  docs/evidence/T-04e/here-vs-committed-run1.txt
+  docs/evidence/T-04e/here-vs-committed.txt
+  docs/evidence/T-04e/here_vs_committed-run1.sh
+  docs/evidence/T-04e/here_vs_committed.sh
+  docs/evidence/T-04e/measure-2d1e7d0-run1.txt
+  docs/evidence/T-04e/measure-2d1e7d0.txt
+  docs/evidence/T-04e/measure-9486ffa-run1.txt
+  docs/evidence/T-04e/measure-9486ffa.txt
+  docs/evidence/T-04e/measure-run1.sh
+  docs/evidence/T-04e/measure-today-run1.txt
+  docs/evidence/T-04e/measure-today-run2.txt
+  docs/evidence/T-04e/measure-today.txt
+  docs/evidence/T-04e/measure.sh
+  docs/evidence/T-04e/plan.md
+  docs/evidence/T-04e/suite-plan-hero.txt
+  docs/evidence/T-04e/suite-plan-host.txt
+  docs/evidence/T-04e/suite-plan-run1-hero.txt
+  docs/evidence/T-04e/suite-plan-run1-host.txt
+  docs/evidence/T-04e/suite-plan.txt
+  docs/evidence/T-04e/verify-base.txt
+A6 PASS b089936: 21 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 0d09ab8 2026-11-23: T-04e step 2: the new tests (tests/host/test_t04e_verify_reports.py, T1-T10: Codex's report.json and...
+  docs/evidence/T-04e/red-run.txt
+  docs/evidence/T-04e/red-run1.txt
+  docs/evidence/T-04e/red.txt
+  docs/evidence/T-04e/redgreen.sh
+  docs/evidence/T-04e/suite-red-hero.txt
+  docs/evidence/T-04e/suite-red-host.txt
+  docs/evidence/T-04e/suite-red-tools.txt
+  docs/evidence/T-04e/suite-red.txt
+  locks/card
+  tests/host/test_t04e_verify_reports.py
+A6 PASS 0d09ab8: 10 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== e5cb4c6 2026-11-23: T-04e step 3, the fix (R226, R263): verify.sh step 4, host/verify_report.py: every verdict report.js...
+  docs/evidence/T-04e/suite-fix-hero.txt
+  docs/evidence/T-04e/suite-fix-host.txt
+  docs/evidence/T-04e/suite-fix.txt
+  docs/verify-runs.txt
+  host/verify_report.py
+  tests/host/test_verify_sh.py
+  verify.sh
+A6 PASS e5cb4c6: 7 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 86f957e 2026-11-23: T-04e step 3 evidence: green on a clean clone of e5cb4c6 (24 of 24); A2 ./verify.sh --evidence-only ...
+  docs/evidence/T-04e/a3.py
+  docs/evidence/T-04e/a3.txt
+  docs/evidence/T-04e/freeze-check.txt
+  docs/evidence/T-04e/green-run.txt
+  docs/evidence/T-04e/green.txt
+  docs/evidence/T-04e/suite-ev-hero.txt
+  docs/evidence/T-04e/suite-ev-host.txt
+  docs/evidence/T-04e/suite-ev.txt
+  docs/evidence/T-04e/verify-clean-clone.txt
+  docs/evidence/T-04e/verify.txt
+A6 PASS 86f957e: 10 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+exit=0
