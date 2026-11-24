@@ -1,0 +1,37 @@
+FFFF
+======================================================================
+FAIL: test_t17a_evidence_and_execguard_read_the_same_qemu_line (test_t01c_frozen_readers.T17aLockReaders.test_t17a_evidence_and_execguard_read_the_same_qemu_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_frozen_readers.py", line 63, in setUp
+    self.assertEqual(len(git_lines()), 1, "T17: the committed locks/host-tools.lock has no single git line")
+AssertionError: 0 != 1 : T17: the committed locks/host-tools.lock has no single git line
+
+======================================================================
+FAIL: test_t17a_qemu_run_accepts_a_lock_with_the_git_line (test_t01c_frozen_readers.T17aLockReaders.test_t17a_qemu_run_accepts_a_lock_with_the_git_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_frozen_readers.py", line 63, in setUp
+    self.assertEqual(len(git_lines()), 1, "T17: the committed locks/host-tools.lock has no single git line")
+AssertionError: 0 != 1 : T17: the committed locks/host-tools.lock has no single git line
+
+======================================================================
+FAIL: test_t17b_run_problems_with_the_new_lock (test_t01c_frozen_readers.T17bRunProblems.test_t17b_run_problems_with_the_new_lock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_frozen_readers.py", line 63, in setUp
+    self.assertEqual(len(git_lines()), 1, "T17: the committed locks/host-tools.lock has no single git line")
+AssertionError: 0 != 1 : T17: the committed locks/host-tools.lock has no single git line
+
+======================================================================
+FAIL: test_t17c_the_frozen_readers_accept_the_new_stamp_lines (test_t01c_frozen_readers.T17cStampLines.test_t17c_the_frozen_readers_accept_the_new_stamp_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_frozen_readers.py", line 171, in test_t17c_the_frozen_readers_accept_the_new_stamp_lines
+    self.assertIn(k, keys, "T17c: the scratch build wrote no %s line" % k)
+AssertionError: 'git_path' not found in set() : T17c: the scratch build wrote no git_path line
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.278s
+
+FAILED (failures=4)

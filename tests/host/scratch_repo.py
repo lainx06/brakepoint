@@ -2,12 +2,24 @@
 target/ tree, and fake qcc / mkqnximage, so `make target`, `make image` and host/a5-check.sh run without QNX.
 
 Used by test_git_guard.py and test_a5_check.py (T-01b scopes 1 and 7). Nothing here touches the real repository.
+
+T-01c (plan 2.2): the fakes sit in an SDP layout, as qnxsdp-env.sh makes it: qcc and mkifs in
+sdp/host/linux/x86_64/usr/bin ($QNX_HOST/usr/bin), mkqnximage in sdp/host/common/bin, and a package descriptor
+(sdp/.packages/metadata/<package>/<version>/AssetDescriptor.json) listing each fake's SHA-512, as the SDP's own do.
+PATH is <planted>:<QNX_HOST>/usr/bin:<sdp>/host/common/bin:<the caller's PATH>. tool() writes the SDP's copy (what an
+honest build uses) and rewrites the descriptor; plant() writes the folder in front of PATH. The fake qcc writes a
+QNX-form ELF header (qnx_elf_header()) followed by the source; the fake mkqnximage calls mkifs by name, as the real
+one does. The scratch lock is the committed lock's QEMU line and a git line computed from /usr/bin/git.
 """
 
+import base64
 import difflib
+import hashlib
+import json
 import os
 import shutil
 import stat
+import struct
 import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -30,25 +42,70 @@ FILES = {
     "docs/evidence/T-02/plan.md": "scratch card folder\n",
 }
 COPIED = ("Makefile", "LICENSE", "host/src_stamp.py", "host/vmdk_extents.py", "host/a5-check.sh")
+COPIED_IF_PRESENT = ("host/build_tools.py",)   # T-01c: absent on the base commit, so the helper works there too
+SYSTEM_GIT = "/usr/bin/git"
+FAKE_PACKAGE = os.path.join(".packages", "metadata", "com.example.scratch.sdp", "1.0.0")
+QNX_INTERP = b"/usr/lib/ldqnx-64.so.2"
+
+
+def qnx_elf_header(interp=QNX_INTERP, machine=62, etype=3, elf_class=2):
+    """T-01c: the header of a QNX x86_64 program (plan F8): ELF64, little-endian, version 1, ET_DYN, x86-64, the
+    interpreter string at offset 64, then two program headers (PT_INTERP, and PT_LOAD with read and execute). Every
+    byte is below 0x80, so a test that reads an output as text still can."""
+    path = interp + b"\0"
+    phoff = 64 + len(path)
+    ident = b"\x7fELF" + bytes([elf_class, 1, 1, 0]) + b"\0" * 8
+    eh = ident + struct.pack("<HHIQQQIHHHHHH", etype, machine, 1, 0, phoff, 0, 0, 64, 56, 2, 64, 0, 0)
+    ph_interp = struct.pack("<IIQQQQQQ", 3, 4, 64, 64, 64, len(path), len(path), 1)
+    ph_load = struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, 64, 64, 0x1000)
+    return eh + path + ph_interp + ph_load
+
 
 FAKE_QCC = r'''#!/bin/sh
-# fake qcc: copy the source (last argument) to the -o output. FAKE_QCC_TOUCH=<file>: append to that file while
-# compiling (a source that changes during the build).
+# fake qcc: write a QNX-form ELF header (@ELF@), then the source (last argument), to the -o output.
+# FAKE_QCC_TOUCH=<file>: append to that file while compiling (a source that changes during the build).
 out='' src=''
 while [ $# -gt 0 ]; do
   case "$1" in -o) out=$2; shift 2; continue ;; esac
   src=$1; shift
 done
 [ -n "${FAKE_QCC_TOUCH:-}" ] && echo '/* changed */' >> "$FAKE_QCC_TOUCH"
-cp "$src" "$out"
+cat "@ELF@" "$src" > "$out"
 '''
 FAKE_MKQNXIMAGE = r'''#!/bin/sh
-# fake mkqnximage: write output/ifs.bin, a flat VMDK descriptor and its data file in the current folder.
+# fake mkqnximage: write output/ifs.bin (through mkifs, found on PATH as the real mkqnximage finds it), a flat VMDK
+# descriptor and its data file in the current folder.
 mkdir -p output
-printf 'fake ifs\n' > output/ifs.bin
+mkifs output/ifs.bin
 printf '# Disk DescriptorFile\nversion=1\ncreateType="monolithicFlat"\n\n# Extent description\nRW 2 FLAT "disk-qemu" 0\n' > output/disk-qemu.vmdk
 head -c 1024 /dev/zero > output/disk-qemu
 '''
+FAKE_MKIFS = r'''#!/bin/sh
+# fake mkifs: write "fake ifs" to the last argument
+for a in "$@"; do out=$a; done
+printf 'fake ifs\n' > "$out"
+'''
+
+
+def planted(name, log):
+    """T-01c: a tool planted first on PATH: it appends its name and arguments to log, then runs the system's copy
+    (/usr/bin/<name>), so a build that runs it still works and the log shows it ran."""
+    return '#!/bin/sh\necho "%s $*" >> "%s"\nexec /usr/bin/%s "$@"\n' % (name, log, name)
+
+
+def git_lock_line(git=SYSTEM_GIT):
+    """T-01c: the lock's git line for this machine's git (path, SHA-256, first line of --version)."""
+    with open(git, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    version = subprocess.run([git, "--version"], capture_output=True, text=True, timeout=60).stdout.split("\n")[0]
+    return "git path=%s sha256=%s version=%s" % (git, digest, version)
+
+
+def scratch_lock(git_line=None):
+    """T-01c: the scratch repository's locks/host-tools.lock: the committed lock's QEMU line, and a git line."""
+    with open(os.path.join(REPO, "locks", "host-tools.lock"), encoding="utf-8") as f:
+        qemu = [l for l in f.read().split("\n") if l.startswith("qemu-system-x86_64 ")]
+    return "# scratch lock (tests/host/scratch_repo.py)\n%s\n%s\n" % ("\n".join(qemu), git_line or git_lock_line())
 
 
 def mutant_patch(old, new, path, title):
@@ -61,20 +118,30 @@ class ScratchRepo:
     def __init__(self, root):
         self.root = root
         self.repo = os.path.join(root, "repo")
-        self.tools = os.path.join(root, "tools")
+        self.tools = os.path.join(root, "tools")    # T-01c: the planted folder, first on PATH (plant())
         self.sdp = os.path.join(root, "sdp")
+        self.qnx_host = os.path.join(self.sdp, "host", "linux", "x86_64")
+        self.sdp_bin = os.path.join(self.qnx_host, "usr", "bin")
+        self.sdp_common_bin = os.path.join(self.sdp, "host", "common", "bin")
+        self.elf = os.path.join(self.sdp, "fake-qnx-elf.bin")
         for rel in COPIED:
             self.copy_in(rel)
+        for rel in COPIED_IF_PRESENT:
+            if os.path.exists(os.path.join(REPO, rel)):
+                self.copy_in(rel)
         for rel, text in FILES.items():
             self.write(rel, text)
+        self.write("locks/host-tools.lock", scratch_lock())
         self.write("docs/evidence/T-02/mutants/m1.patch",
                    mutant_patch(HELLO, HELLO.replace("return X;", "return X + 9;"), "target/hello/hello.c",
                                 "m1: test mutant"))
-        os.makedirs(os.path.join(self.sdp, "host", "linux", "x86_64"))
-        os.makedirs(os.path.join(self.sdp, "target", "qnx8"))
-        os.makedirs(self.tools)
+        for d in (self.sdp_bin, self.sdp_common_bin, os.path.join(self.sdp, "target", "qnx8"), self.tools):
+            os.makedirs(d)
+        with open(self.elf, "wb") as f:
+            f.write(qnx_elf_header())
         self.tool("qcc", FAKE_QCC)
         self.tool("mkqnximage", FAKE_MKQNXIMAGE)
+        self.tool("mkifs", FAKE_MKIFS)
         self.git("init", "-q")
         self.git("add", "-A")
         self.commit("init")
@@ -100,17 +167,48 @@ class ScratchRepo:
         with open(self.path(rel), encoding="utf-8") as f:
             return f.read()
 
-    def tool(self, name, text):
+    def sdp_path(self, name):
+        """T-01c: where the SDP keeps a tool: mkqnximage in host/common/bin, the others in $QNX_HOST/usr/bin."""
+        return os.path.join(self.sdp_common_bin if name == "mkqnximage" else self.sdp_bin, name)
+
+    def tool(self, name, text, listed=True):
+        """The SDP's copy of a tool (what an honest build uses), then the descriptor rewritten; listed=False leaves
+        it out of the descriptor (a tool the SDP did not install). @ELF@ in text names the QNX-form ELF header."""
+        p = self.sdp_path(name)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text.replace("@ELF@", self.elf))
+        os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR)
+        self.write_descriptor(skip=() if listed else (name,))
+
+    def plant(self, name, text):
+        """T-01c: a tool in the folder first on PATH (the planting place of plan F1); no descriptor lists it."""
         p = os.path.join(self.tools, name)
         with open(p, "w", encoding="utf-8") as f:
             f.write(text)
         os.chmod(p, os.stat(p).st_mode | stat.S_IXUSR)
+        return p
+
+    def write_descriptor(self, skip=()):
+        """T-01c: the fake SDP's package descriptor, as the SDP's own (plan F7): each file of $QNX_HOST/usr/bin and
+        host/common/bin with its SHA-512 (base64), named relative to the SDP's top folder."""
+        assets = []
+        for d in (self.sdp_bin, self.sdp_common_bin):
+            for n in sorted(os.listdir(d)):
+                p = os.path.join(d, n)
+                if n in skip or not os.path.isfile(p):
+                    continue
+                with open(p, "rb") as f:
+                    digest = base64.b64encode(hashlib.sha512(f.read()).digest()).decode()
+                assets.append({"name": os.path.relpath(p, self.sdp).replace(os.sep, "/"), "digestSHA512": digest})
+        folder = os.path.join(self.sdp, FAKE_PACKAGE)
+        os.makedirs(folder, exist_ok=True)
+        with open(os.path.join(folder, "AssetDescriptor.json"), "w", encoding="utf-8") as f:
+            json.dump({"assets": assets}, f)
 
     # --- processes ---
     def env(self, extra=None):
-        env = dict(os.environ, PATH=self.tools + os.pathsep + os.environ["PATH"],
-                   QNX_HOST=os.path.join(self.sdp, "host", "linux", "x86_64"),
-                   QNX_TARGET=os.path.join(self.sdp, "target", "qnx8"))
+        path = os.pathsep.join((self.tools, self.sdp_bin, self.sdp_common_bin, os.environ["PATH"]))
+        env = dict(os.environ, PATH=path, QNX_HOST=self.qnx_host, QNX_TARGET=os.path.join(self.sdp, "target", "qnx8"))
         env.pop("MAKEFLAGS", None)
         env.pop("MAKELEVEL", None)
         for k, v in (extra or {}).items():   # a value of None removes an inherited variable

@@ -278,21 +278,28 @@ class TestMakeTarget(RepoCase):
         self.assertFalse(os.path.exists(self.r.path("build/target/build-stamp.txt")))
         self.assertFalse(os.path.exists(self.r.path("build/target/x86_64/hello")))
 
+    # T-01c (scope 2, R268; plan 2.3, the stated reason for the changed expectations): a normal build now refuses when
+    # src_blob_mismatches is not 0, naming the file, so these two builds stop before compiling and write no stamp.
+    # What each test shows stays: git is fooled, the blob stamp (build/target/src-before.txt) is not.
     def test_assume_unchanged_edit_is_counted(self):
         self.assume_unchanged_edit("target/hello/hello.c")
+        self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "")   # git status is fooled ...
         rc, out = self.r.make("target")
-        self.assertEqual(rc, 0, out)
-        k = kv(self.r.stamp())
-        self.assertEqual(k["git_modified_tracked_files"], "0")      # git status is fooled ...
-        self.assertEqual(k["src_blob_mismatches"], "1")             # ... the blob stamp is not
-        self.assertRegex(self.r.stamp(), r"(?m)^src_blob [0-9a-f]{40} target/hello/hello.c DIFF$")
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("target/hello/hello.c DIFF", out)                                    # ... the blob stamp is not
+        before = self.r.read("build/target/src-before.txt")
+        self.assertEqual(kv(before)["src_blob_mismatches"], "1")
+        self.assertRegex(before, r"(?m)^src_blob [0-9a-f]{40} target/hello/hello.c DIFF$")
+        self.assertFalse(os.path.exists(self.r.path("build/target/build-stamp.txt")))
 
     def test_ignored_extra_source_is_counted(self):
         self.r.write("target/hello/extra.ignored.c", "int e;\n")
+        self.assertEqual(self.r.git("ls-files", "--others", "--exclude-standard", "--", "target/"), "")
         rc, out = self.r.make("target")
-        self.assertEqual(rc, 0, out)
-        k = kv(self.r.stamp())
-        self.assertEqual((k["git_untracked_target_files"], k["src_blob_mismatches"]), ("0", "1"))
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("target/hello/extra.ignored.c EXTRA", out)
+        self.assertEqual(kv(self.r.read("build/target/src-before.txt"))["src_blob_mismatches"], "1")
+        self.assertFalse(os.path.exists(self.r.path("build/target/build-stamp.txt")))
 
     def test_source_changed_during_the_build_is_refused(self):
         rc, out = self.r.make("target", extra_env={"FAKE_QCC_TOUCH": self.r.path("target/include/x.h")})

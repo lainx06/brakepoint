@@ -1,0 +1,46 @@
+.....................F..F.....
+======================================================================
+FAIL: test_assume_unchanged_edit_is_counted (test_git_guard.TestMakeTarget.test_assume_unchanged_edit_is_counted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_git_guard.py", line 288, in test_assume_unchanged_edit_is_counted
+    self.assertNotEqual(rc, 0, out)
+AssertionError: 0 == 0 : git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=a8213b94a7dd3a4c32154888e140216eb5a577ca
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob d160fe98f633e65aeb00352a3274b626d983fd88 target/hello/hello.c DIFF
+src_blob_files=7
+src_blob_mismatches=1
+
+
+======================================================================
+FAIL: test_ignored_extra_source_is_counted (test_git_guard.TestMakeTarget.test_ignored_extra_source_is_counted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_git_guard.py", line 299, in test_ignored_extra_source_is_counted
+    self.assertNotEqual(rc, 0, out)
+AssertionError: 0 == 0 : git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/extra.ignored.c -> build/target/x86_64/extra.ignored
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 3 program(s) from target; stamp:
+mutant=none
+git_commit=a8213b94a7dd3a4c32154888e140216eb5a577ca
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob d46138fabe1acc5893dff9ef2b9562e784c39ed1 target/hello/extra.ignored.c EXTRA
+src_blob_files=7
+src_blob_mismatches=1
+
+
+----------------------------------------------------------------------
+Ran 30 tests in 4.530s
+
+FAILED (failures=2)

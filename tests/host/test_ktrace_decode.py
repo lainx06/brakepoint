@@ -56,7 +56,7 @@ class KtraceDecodeTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.r = ScratchRepo(self._tmp.name)
         self.tp = os.path.join(self.r.sdp, "host", "linux", "x86_64", "usr", "bin", "traceprinter")
-        os.makedirs(os.path.dirname(self.tp))
+        os.makedirs(os.path.dirname(self.tp), exist_ok=True)   # T-01c: the helper's SDP layout makes usr/bin
         with open(self.tp, "w", encoding="utf-8") as f:
             f.write(FAKE_TRACEPRINTER)
         os.chmod(self.tp, 0o755)

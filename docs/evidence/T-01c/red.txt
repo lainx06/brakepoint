@@ -1,0 +1,96 @@
+# T-01c red (plan 3 step 2, R268): the base 115dde5 in a clean clone (git clone --no-local of this repository into build/t01c/red-clone, then checkout 115dde5), with only these test files copied in from the working tree:
+## (in this file and in red/*.txt the repository root is written <repo>; the outputs are the unittest outputs, each red/<test file>.txt)
+## 3c51217b2f04748a79512d20886e28e527427242e11010f2f33a4efc83eb0cb4  scratch_repo.py
+## 4fec6c4ab6d2457495636757b3f895ab4233363de5f6d9dd4dc09062967e2e9e  test_t01c_build_chain.py
+## bce4a0f094b00325665ab51651cf595882f62d2c253f242848c7fa92fa25cafa  test_t01c_frozen_readers.py
+## e5c6c537e2ae9210b74f4b4ca0843d11d743954f21b9fc6e44728333354f7666  test_ktrace_decode.py
+## 59ed5aadc123ce1d6c14214bf97d8c495d221e31bba6baca1444d8574d4af4b2  test_l2_patch.py
+## 06677e018e00c93c81596ea1d96802d02441661f4f125b14f8f8960734f012f5  test_git_guard.py
+## clone HEAD 115dde56e7b0a1faa5f09d5c9a41f0761a9dc48e; git status --porcelain of the clone:
+##  M tests/host/scratch_repo.py
+##  M tests/host/test_git_guard.py
+##  M tests/host/test_ktrace_decode.py
+##  M tests/host/test_l2_patch.py
+## ?? tests/host/test_t01c_build_chain.py
+## ?? tests/host/test_t01c_frozen_readers.py
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_t01c_build_chain.py
+## test_t01c_build_chain exit=1 Ran 23 tests in 3.433s FAILED (failures=29) 
+      1 FAIL: test_t10_command_line_tool_values_are_not_used
+      1 FAIL: test_t11_a_qcc_no_descriptor_lists_is_refused
+      1 FAIL: test_t12_a_planted_mkqnximage_is_never_run
+      1 FAIL: test_t13_a_planted_mkifs_is_never_run
+      1 FAIL: test_t14_an_honest_build_passes_and_names_its_tools
+      1 FAIL: test_t15_another_make_is_refused
+      1 FAIL: test_t15_the_system_make_is_recorded
+      1 FAIL: test_t16_planted_python3_env_and_grep_are_never_run
+      1 FAIL: test_t18_freeze_check_and_matrix_input_never_run_a_planted_git
+      1 FAIL: test_t19_path_git_has_one_caller
+      1 FAIL: test_t1_a_forging_git_first_on_path_is_never_run
+      1 FAIL: test_t20_the_committed_git_line_is_this_machines_git
+      1 FAIL: test_t2_a_bad_lock_stops_the_build
+      7 FAIL: test_t2_each_bad_lock_is_refused_with_its_reason
+      1 FAIL: test_t2_the_pinned_git_is_printed
+      1 FAIL: test_t3_the_stamp_names_the_pinned_git
+      1 FAIL: test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build
+      1 FAIL: test_t5_the_makefiles_git_does_not_follow_a_replace_ref
+      1 FAIL: test_t6_a_staged_change_to_a_tracked_source_is_refused
+      1 FAIL: test_t6_an_untracked_source_is_refused
+      1 FAIL: test_t7_a_qcc_writing_text_is_refused
+      1 FAIL: test_t8_a_qcc_writing_a_host_program_is_refused
+      1 FAIL: test_t9_a_planted_qcc_is_never_run
+   first line:       1 AssertionError: 'git_path' not found in {'mutant': 'none', 'git_commit': '6e48ff2a33d0fe0794b759490d34d0d1c46b8c7e', 'git_modified_tracked_files': '0'
+   first line:       7 AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [-
+   first line:       1 AssertionError: 'target/ has uncommitted changes' not found in 'git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETE
+   first line:       1 AssertionError: 0 == 0 : T11: the build passed with a qcc the SDP did not install
+   first line:       1 AssertionError: 0 == 0 : T15: a make that is neither the system's nor the SDP's ran the build
+   first line:       1 AssertionError: 0 == 0 : T1: the build passed with a changed source and a forging git first on PATH
+   first line:       1 AssertionError: 0 == 0 : T2: the build passed with no git line in the lock
+   first line:       1 AssertionError: 0 == 0 : T4: the build passed under a replace ref with a changed source
+   first line:       1 AssertionError: 0 == 0 : T6: the build passed with a staged change
+   first line:       1 AssertionError: 0 == 0 : T6: the build passed with an untracked source
+   first line:       1 AssertionError: 0 == 0 : T7: the build passed with text programs
+   first line:       1 AssertionError: 0 == 0 : T8: the build passed with host programs
+   first line:       1 AssertionError: 1 != 0 : T2: git-pin refused the scratch lock
+   first line:       1 AssertionError: Items in the second set but not the first:
+   first line:       1 AssertionError: Lists differ: [] != ['git path=/usr/bin/git sha256=eb54b535467[77 chars]3.0']
+   first line:       1 AssertionError: True is not false : T10: QCC= from the command line ran
+   first line:       1 AssertionError: True is not false : T12: the planted mkqnximage ran
+   first line:       1 AssertionError: True is not false : T13: the planted mkifs ran
+   first line:       1 AssertionError: True is not false : T16: the planted python3 ran in a build recipe
+   first line:       1 AssertionError: True is not false : T18: freeze_check.py ran the planted git
+   first line:       1 AssertionError: True is not false : T9: the planted qcc ran
+   first line:       1 AssertionError: Tuples differ: (None, None, None) != ('/usr/bin/git', 'eb54b535467e0975c1284d4c[59 chars]3.0')
+   first line:       1 AssertionError: Tuples differ: (None, None, None) != ('/usr/bin/make', 'system', '4.3')
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_t01c_frozen_readers.py
+## test_t01c_frozen_readers exit=1 Ran 4 tests in 0.278s FAILED (failures=4) 
+      1 FAIL: test_t17a_evidence_and_execguard_read_the_same_qemu_line
+      1 FAIL: test_t17a_qemu_run_accepts_a_lock_with_the_git_line
+      1 FAIL: test_t17b_run_problems_with_the_new_lock
+      1 FAIL: test_t17c_the_frozen_readers_accept_the_new_stamp_lines
+   first line:       1 AssertionError: 'git_path' not found in set() : T17c: the scratch build wrote no git_path line
+   first line:       3 AssertionError: 0 != 1 : T17: the committed locks/host-tools.lock has no single git line
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_git_guard.py
+## test_git_guard exit=1 Ran 30 tests in 4.530s FAILED (failures=2) 
+      1 FAIL: test_assume_unchanged_edit_is_counted
+      1 FAIL: test_ignored_extra_source_is_counted
+   first line:       2 AssertionError: 0 == 0 : git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_a5_check.py
+## test_a5_check exit=0 Ran 7 tests in 3.004s OK 
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_matrix_target.py
+## test_matrix_target exit=0 Ran 22 tests in 5.880s OK 
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_ktrace_decode.py
+## test_ktrace_decode exit=0 Ran 13 tests in 2.476s OK 
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_l2_patch.py
+## test_l2_patch exit=0 Ran 2 tests in 0.275s OK 
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_mutants.py
+## test_mutants exit=0 Ran 11 tests in 12.898s OK 
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_sim_image.py
+## test_sim_image exit=0 Ran 16 tests in 6.525s OK 
+## command: timeout 900 python3 -I -B -m unittest discover -s <clone>/tests/host -t <clone>/tests/host -p test_t04c_r147.py
+## test_t04c_r147 exit=0 Ran 53 tests in 6.208s OK 
+## the T17c harness trial on the same clone (red/t17_harness_trial.py: no lines inserted, only the rehash):
+## evidence committed: []
+## evidence control:   []
+## evidence changed:   []
+## a6 control rc 0 changed rc 0 equal True
+## a6 control last lines: ['A6 PASS run=matrix-logblock-20261119T175705Z (acceptance)', '  rule 9: replay driver tests/host/sim_replay.c at HEAD, blob db6c86f78714

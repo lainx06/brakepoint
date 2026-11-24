@@ -1,0 +1,487 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+======================================================================
+FAIL: test_t1_a_forging_git_first_on_path_is_never_run (test_t01c_build_chain.T01GitOnPath.test_t1_a_forging_git_first_on_path_is_never_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 90, in test_t1_a_forging_git_first_on_path_is_never_run
+    self.assertNotEqual(rc, 0, "T1: the build passed with a changed source and a forging git first on PATH\n" + out)
+AssertionError: 0 == 0 : T1: the build passed with a changed source and a forging git first on PATH
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=dc854a9f9c0e6dfdc38d93ace57161e22badcc40
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t2_a_bad_lock_stops_the_build (test_t01c_build_chain.T02Lock.test_t2_a_bad_lock_stops_the_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 139, in test_t2_a_bad_lock_stops_the_build
+    self.assertNotEqual(rc, 0, "T2: the build passed with no git line in the lock\n" + out)
+AssertionError: 0 == 0 : T2: the build passed with no git line in the lock
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=d5529c1851aa00f985cbe59cff3786f412b85799
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='none')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 none: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='two')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 two: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='malformed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 malformed: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='relative')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 relative: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='link')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 link: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='sha')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 sha: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) (case='version')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 131, in test_t2_each_bad_lock_is_refused_with_its_reason
+    self.assertIn("locks/host-tools.lock", out, "T2 %s: the refusal does not name the lock\n%s" % (name, out))
+AssertionError: 'locks/host-tools.lock' not found in 'src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT\n' : T2 version: the refusal does not name the lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t2_the_pinned_git_is_printed (test_t01c_build_chain.T02Lock.test_t2_the_pinned_git_is_printed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 106, in test_t2_the_pinned_git_is_printed
+    self.assertEqual(rc, 0, "T2: git-pin refused the scratch lock\n" + out)
+AssertionError: 1 != 0 : T2: git-pin refused the scratch lock
+src_stamp: refusing: usage: src_stamp.py check-caller-env | check-env ROOT | tree ROOT PREFIX [--dir DIR] | staged ROOT STAGED=REPO_PATH ... | tracked ROOT
+
+
+======================================================================
+FAIL: test_t3_the_stamp_names_the_pinned_git (test_t01c_build_chain.T03Stamp.test_t3_the_stamp_names_the_pinned_git)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 149, in test_t3_the_stamp_names_the_pinned_git
+    self.assertEqual((k.get("git_path"), k.get("git_sha256"), k.get("git_version")), (path, sha, version),
+AssertionError: Tuples differ: (None, None, None) != ('/usr/bin/git', 'eb54b535467e0975c1284d4c[59 chars]3.0')
+
+First differing element 0:
+None
+'/usr/bin/git'
+
+- (None, None, None)
++ ('/usr/bin/git',
++  'eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201',
++  'git version 2.43.0') : T3: the stamp's git lines
+mutant=none
+git_commit=dc854a9f9c0e6dfdc38d93ace57161e22badcc40
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok
+src_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok
+src_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok
+src_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok
+src_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok
+src_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok
+src_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build (test_t01c_build_chain.T04ReplaceRef.test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 168, in test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build
+    self.assertNotEqual(rc, 0, "T4: the build passed under a replace ref with a changed source\n" + out)
+AssertionError: 0 == 0 : T4: the build passed under a replace ref with a changed source
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=a7f413c30fda8928bd146cfe7e30ccb177506adb
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob ea59b277772f420875360729c2714752e1597c3d target/sim/simd.c DIFF
+src_blob_files=7
+src_blob_mismatches=1
+
+
+======================================================================
+FAIL: test_t5_the_makefiles_git_does_not_follow_a_replace_ref (test_t01c_build_chain.T04ReplaceRef.test_t5_the_makefiles_git_does_not_follow_a_replace_ref)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 175, in test_t5_the_makefiles_git_does_not_follow_a_replace_ref
+    self.assertIn("target/ has uncommitted changes", out,
+AssertionError: 'target/ has uncommitted changes' not found in 'git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND\nthe copy of target/ differs from HEAD before the patch (see build/target/src-prepatch.txt)\nmake: *** [Makefile:157: target] Error 1\n' : T5: the Makefile's git diff followed the replace ref (refused only later)
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+the copy of target/ differs from HEAD before the patch (see build/target/src-prepatch.txt)
+make: *** [Makefile:157: target] Error 1
+
+
+======================================================================
+FAIL: test_t6_a_staged_change_to_a_tracked_source_is_refused (test_t01c_build_chain.T06Mismatch.test_t6_a_staged_change_to_a_tracked_source_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 184, in test_t6_a_staged_change_to_a_tracked_source_is_refused
+    self.assertNotEqual(rc, 0, "T6: the build passed with a staged change\n" + out)
+AssertionError: 0 == 0 : T6: the build passed with a staged change
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=a7f413c30fda8928bd146cfe7e30ccb177506adb
+git_modified_tracked_files=1
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob 987f02e02b39e5b7c110bfaec4f6ad66524c0675 target/sim/simd.c DIFF
+src_blob_files=7
+src_blob_mismatches=1
+
+
+======================================================================
+FAIL: test_t6_an_untracked_source_is_refused (test_t01c_build_chain.T06Mismatch.test_t6_an_untracked_source_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 191, in test_t6_an_untracked_source_is_refused
+    self.assertNotEqual(rc, 0, "T6: the build passed with an untracked source\n" + out)
+AssertionError: 0 == 0 : T6: the build passed with an untracked source
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/extra.c -> build/target/x86_64/extra
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 3 program(s) from target; stamp:
+mutant=none
+git_commit=a7f413c30fda8928bd146cfe7e30ccb177506adb
+git_modified_tracked_files=0
+git_untracked_target_files=1
+mutant_patch_blob=none
+src_blob 78f2de106c92b0d60772bd5aa6c1e6da7bf71005 target/sim/extra.c EXTRA
+src_blob_files=7
+src_blob_mismatches=1
+
+
+======================================================================
+FAIL: test_t7_a_qcc_writing_text_is_refused (test_t01c_build_chain.T07Executables.test_t7_a_qcc_writing_text_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 199, in test_t7_a_qcc_writing_text_is_refused
+    self.assertNotEqual(rc, 0, "T7: the build passed with text programs\n" + out)
+AssertionError: 0 == 0 : T7: the build passed with text programs
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=a7f413c30fda8928bd146cfe7e30ccb177506adb
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t8_a_qcc_writing_a_host_program_is_refused (test_t01c_build_chain.T07Executables.test_t8_a_qcc_writing_a_host_program_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 207, in test_t8_a_qcc_writing_a_host_program_is_refused
+    self.assertNotEqual(rc, 0, "T8: the build passed with host programs\n" + out)
+AssertionError: 0 == 0 : T8: the build passed with host programs
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=a7f413c30fda8928bd146cfe7e30ccb177506adb
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t10_command_line_tool_values_are_not_used (test_t01c_build_chain.T09Qcc.test_t10_command_line_tool_values_are_not_used)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 229, in test_t10_command_line_tool_values_are_not_used
+    self.assertFalse(self.ran("qcc"), "T10: QCC= from the command line ran\n" + out)
+AssertionError: True is not false : T10: QCC= from the command line ran
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=e98327e4a155e0580610fca4dcb2b9948f8d469b
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t11_a_qcc_no_descriptor_lists_is_refused (test_t01c_build_chain.T09Qcc.test_t11_a_qcc_no_descriptor_lists_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 235, in test_t11_a_qcc_no_descriptor_lists_is_refused
+    self.assertNotEqual(rc, 0, "T11: the build passed with a qcc the SDP did not install\n" + out)
+AssertionError: 0 == 0 : T11: the build passed with a qcc the SDP did not install
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=e98327e4a155e0580610fca4dcb2b9948f8d469b
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t9_a_planted_qcc_is_never_run (test_t01c_build_chain.T09Qcc.test_t9_a_planted_qcc_is_never_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 217, in test_t9_a_planted_qcc_is_never_run
+    self.assertFalse(self.ran("qcc"), "T9: the planted qcc ran\n" + out)
+AssertionError: True is not false : T9: the planted qcc ran
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=e98327e4a155e0580610fca4dcb2b9948f8d469b
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t12_a_planted_mkqnximage_is_never_run (test_t01c_build_chain.T12Image.test_t12_a_planted_mkqnximage_is_never_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 252, in test_t12_a_planted_mkqnximage_is_never_run
+    self.assertFalse(self.ran("mkqnximage"), "T12: the planted mkqnximage ran\n" + out)
+AssertionError: True is not false : T12: the planted mkqnximage ran
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_t13_a_planted_mkifs_is_never_run (test_t01c_build_chain.T12Image.test_t13_a_planted_mkifs_is_never_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 262, in test_t13_a_planted_mkifs_is_never_run
+    self.assertFalse(self.ran("mkifs"), "T13: the planted mkifs ran\n" + out)
+AssertionError: True is not false : T13: the planted mkifs ran
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_t14_an_honest_build_passes_and_names_its_tools (test_t01c_build_chain.T14Honest.test_t14_an_honest_build_passes_and_names_its_tools)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 276, in test_t14_an_honest_build_passes_and_names_its_tools
+    self.assertIn(key, k, "T14: the stamp has no %s line\n%s" % (key, stamp))
+AssertionError: 'git_path' not found in {'mutant': 'none', 'git_commit': '6e48ff2a33d0fe0794b759490d34d0d1c46b8c7e', 'git_modified_tracked_files': '0', 'git_untracked_target_files': '0', 'mutant_patch_blob': 'none', 'src_blob_files': '7', 'src_blob_mismatches': '0'} : T14: the stamp has no git_path line
+mutant=none
+git_commit=6e48ff2a33d0fe0794b759490d34d0d1c46b8c7e
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok
+src_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok
+src_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok
+src_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok
+src_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok
+src_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok
+src_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t15_another_make_is_refused (test_t01c_build_chain.T15Make.test_t15_another_make_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 305, in test_t15_another_make_is_refused
+    self.assertNotEqual(rc, 0, "T15: a make that is neither the system's nor the SDP's ran the build\n" + out)
+AssertionError: 0 == 0 : T15: a make that is neither the system's nor the SDP's ran the build
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=6e48ff2a33d0fe0794b759490d34d0d1c46b8c7e
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t15_the_system_make_is_recorded (test_t01c_build_chain.T15Make.test_t15_the_system_make_is_recorded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 297, in test_t15_the_system_make_is_recorded
+    self.assertEqual((k.get("make_path"), k.get("make_source"), k.get("make_version")),
+AssertionError: Tuples differ: (None, None, None) != ('/usr/bin/make', 'system', '4.3')
+
+First differing element 0:
+None
+'/usr/bin/make'
+
+- (None, None, None)
++ ('/usr/bin/make', 'system', '4.3') : T15: mutant=none
+git_commit=6e48ff2a33d0fe0794b759490d34d0d1c46b8c7e
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok
+src_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok
+src_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok
+src_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok
+src_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok
+src_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok
+src_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t16_planted_python3_env_and_grep_are_never_run (test_t01c_build_chain.T16FixedPath.test_t16_planted_python3_env_and_grep_are_never_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 315, in test_t16_planted_python3_env_and_grep_are_never_run
+    self.assertFalse(self.ran(n), "T16: the planted %s ran in a build recipe\n%s" % (n, out))
+AssertionError: True is not false : T16: the planted python3 ran in a build recipe
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=6e48ff2a33d0fe0794b759490d34d0d1c46b8c7e
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=7
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_t18_freeze_check_and_matrix_input_never_run_a_planted_git (test_t01c_build_chain.T18Scripts.test_t18_freeze_check_and_matrix_input_never_run_a_planted_git)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 330, in test_t18_freeze_check_and_matrix_input_never_run_a_planted_git
+    self.assertFalse(self.ran("git"), "T18: freeze_check.py ran the planted git\n" + out)
+AssertionError: True is not false : T18: freeze_check.py ran the planted git
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none
+
+
+======================================================================
+FAIL: test_t19_path_git_has_one_caller (test_t01c_build_chain.T19PathGit.test_t19_path_git_has_one_caller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 351, in test_t19_path_git_has_one_caller
+    self.assertEqual(callers, {"host/src_stamp.py", "host/verify_report.py"},
+AssertionError: Items in the second set but not the first:
+'host/src_stamp.py'
+'host/verify_report.py' : T19: the unpinned git is used by []
+
+======================================================================
+FAIL: test_t20_the_committed_git_line_is_this_machines_git (test_t01c_build_chain.T20CommittedLock.test_t20_the_committed_git_line_is_this_machines_git)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01c/red-clone/tests/host/test_t01c_build_chain.py", line 359, in test_t20_the_committed_git_line_is_this_machines_git
+    self.assertEqual(lines, [git_lock_line()],
+AssertionError: Lists differ: [] != ['git path=/usr/bin/git sha256=eb54b535467[77 chars]3.0']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'git path=/usr/bin/git sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201 version=git version 2.43.0'
+
+- []
++ ['git path=/usr/bin/git '
++  'sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201 '
++  'version=git version 2.43.0'] : T20: locks/host-tools.lock's git line is not this machine's /usr/bin/git (a new git needs the lead's OK for a new line)
+
+----------------------------------------------------------------------
+Ran 23 tests in 3.433s
+
+FAILED (failures=29)

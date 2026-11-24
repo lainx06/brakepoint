@@ -14,14 +14,15 @@ from scratch_repo import REPO, ScratchRepo, kv
 
 PATCH = os.path.join(REPO, "docs", "evidence", "T-02", "l2-prefix-map.patch")
 LOGGING_QCC = r'''#!/bin/sh
-# fake qcc that logs its arguments, then copies the source (last argument) to the -o output
+# fake qcc that logs its arguments, then writes the helper's QNX-form ELF header (T-01c) and the source (last
+# argument) to the -o output
 echo "$@" >> "$QCC_ARGS_LOG"
 out='' src=''
 while [ $# -gt 0 ]; do
   case "$1" in -o) out=$2; shift 2; continue ;; esac
   src=$1; shift
 done
-cp "$src" "$out"
+cat "@ELF@" "$src" > "$out"
 '''
 
 

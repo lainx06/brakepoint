@@ -1,0 +1,68 @@
+# T-01c red commit: the full suite, in the builder's sandbox, written after it ran (repository root written <repo> in the outputs)
+## T-01c red-commit suite, in the builder's sandbox: HEAD 115dde56e7b0a1faa5f09d5c9a41f0761a9dc48e with the red commit's files in the tree (git status --porcelain below)
+##    M locks/card
+##    M tests/host/scratch_repo.py
+##    M tests/host/test_git_guard.py
+##    M tests/host/test_ktrace_decode.py
+##    M tests/host/test_l2_patch.py
+##   ?? docs/evidence/T-01c/red.txt
+##   ?? docs/evidence/T-01c/red/
+##   ?? tests/host/test_t01c_build_chain.py
+##   ?? tests/host/test_t01c_frozen_readers.py
+## commands: timeout 1500 make host-test; then each docs/evidence/*/tools folder with python3 -I tests/host/run.py (make host-test stops at its first failing step); timeout 600 make hero-test
+## limits before: 2026-11-24T03:36:23Z free_mem_avail_mb=18740 file_nr=1504 visible_procs=5 tmpdir_avail=912G
+## limits after-host: 2026-11-24T03:44:30Z free_mem_avail_mb=18809 file_nr=1428 visible_procs=5 tmpdir_avail=912G
+## limits after-hero: 2026-11-24T03:44:38Z free_mem_avail_mb=18717 file_nr=1428 visible_procs=5 tmpdir_avail=912G
+## outputs:
+## sha256 362f47e867d82883236789bfb93e2dc0081371cb0a4d232b5a5aaab4b8a1996d  docs/evidence/T-01c/suite-red-host.txt
+## sha256 01ac41017d2c1e5415bc186606b5cb3ce8509620368cb4902207e642444ca1d0  docs/evidence/T-01c/suite-red-tools.txt
+## sha256 4c76f18c535444068a743412aa46cee96e0d8d47b5eabe81bad4cbffad80ac12  docs/evidence/T-01c/suite-red-hero.txt
+## summary lines:
+suite-red-hero.txt:hero-test: nodejs v18.19.1
+suite-red-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-red-hero.txt:make hero-test exit=0
+suite-red-tools.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-red-tools.txt:tools docs/evidence/P-01/tools exit=0
+suite-red-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-red-tools.txt:tools docs/evidence/P-01b/tools exit=0
+suite-red-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-red-tools.txt:tools docs/evidence/P-01c/tools exit=0
+suite-red-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-red-tools.txt:tools docs/evidence/SP-01/tools exit=0
+suite-red-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-red-tools.txt:tools docs/evidence/T-04b/tools exit=0
+suite-red-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-red-tools.txt:tools docs/evidence/T-04d/tools exit=0
+suite-red-host.txt:host-test: FAIL (35 failures, 0 errors)
+suite-red-host.txt:make host-test exit=2
+## failures in host-test (expected: the red set of red.txt, 29 + 4 + 2 = 35), by test:
+      1 FAIL test_git_guard.test_assume_unchanged_edit_is_counted
+      1 FAIL test_git_guard.test_ignored_extra_source_is_counted
+      1 FAIL test_t01c_build_chain.test_t10_command_line_tool_values_are_not_used
+      1 FAIL test_t01c_build_chain.test_t11_a_qcc_no_descriptor_lists_is_refused
+      1 FAIL test_t01c_build_chain.test_t12_a_planted_mkqnximage_is_never_run
+      1 FAIL test_t01c_build_chain.test_t13_a_planted_mkifs_is_never_run
+      1 FAIL test_t01c_build_chain.test_t14_an_honest_build_passes_and_names_its_tools
+      1 FAIL test_t01c_build_chain.test_t15_another_make_is_refused
+      1 FAIL test_t01c_build_chain.test_t15_the_system_make_is_recorded
+      1 FAIL test_t01c_build_chain.test_t16_planted_python3_env_and_grep_are_never_run
+      1 FAIL test_t01c_build_chain.test_t18_freeze_check_and_matrix_input_never_run_a_planted_git
+      1 FAIL test_t01c_build_chain.test_t19_path_git_has_one_caller
+      1 FAIL test_t01c_build_chain.test_t1_a_forging_git_first_on_path_is_never_run
+      1 FAIL test_t01c_build_chain.test_t20_the_committed_git_line_is_this_machines_git
+      1 FAIL test_t01c_build_chain.test_t2_a_bad_lock_stops_the_build
+      7 FAIL test_t01c_build_chain.test_t2_each_bad_lock_is_refused_with_its_reason
+      1 FAIL test_t01c_build_chain.test_t2_the_pinned_git_is_printed
+      1 FAIL test_t01c_build_chain.test_t3_the_stamp_names_the_pinned_git
+      1 FAIL test_t01c_build_chain.test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build
+      1 FAIL test_t01c_build_chain.test_t5_the_makefiles_git_does_not_follow_a_replace_ref
+      1 FAIL test_t01c_build_chain.test_t6_a_staged_change_to_a_tracked_source_is_refused
+      1 FAIL test_t01c_build_chain.test_t6_an_untracked_source_is_refused
+      1 FAIL test_t01c_build_chain.test_t7_a_qcc_writing_text_is_refused
+      1 FAIL test_t01c_build_chain.test_t8_a_qcc_writing_a_host_program_is_refused
+      1 FAIL test_t01c_build_chain.test_t9_a_planted_qcc_is_never_run
+      1 FAIL test_t01c_frozen_readers.test_t17a_evidence_and_execguard_read_the_same_qemu_line
+      1 FAIL test_t01c_frozen_readers.test_t17a_qemu_run_accepts_a_lock_with_the_git_line
+      1 FAIL test_t01c_frozen_readers.test_t17b_run_problems_with_the_new_lock
+      1 FAIL test_t01c_frozen_readers.test_t17c_the_frozen_readers_accept_the_new_stamp_lines
+## P01c-W1 (did not receive expected object): 0 matches
