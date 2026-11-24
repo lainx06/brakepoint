@@ -1,0 +1,22 @@
+# T-01c: the red commit's test files on the green commit's code, 2026-11-24T18:23:54Z
+## red fcb7ac72b11e7018a835edc60b5a497d4b16acaa, green 218ea91a40b2a3e33ae22e38456f0ebee181f067; oldtests.sh sha256 f780773281c6462b49f4bd6a1d46b44d1edc1e58539e5a283bc4e7a7965f24bc
+## python3: Python 3.12.3; git: git version 2.43.0
+## test files that differ between red and green: tests/host/test_git_guard.py tests/host/test_l2_patch.py tests/host/test_qemu_run.py tests/host/test_sim_image.py tests/host/test_t01c_build_chain.py
+## in the clone: HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067; git status --porcelain: M  tests/host/test_git_guard.py M  tests/host/test_l2_patch.py M  tests/host/test_qemu_run.py M  tests/host/test_sim_image.py M  tests/host/test_t01c_build_chain.py 
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_git_guard.py
+## test_git_guard exit=1 Ran 30 tests in 6.484s FAILED (failures=1)
+   FAIL: test_hidden_edit_of_a_staged_file_is_counted (test_git_guard.TestMakeImage.test_hidden_edit_of_a_staged_file_is_counted)
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_l2_patch.py
+## test_l2_patch exit=1 Ran 2 tests in 0.602s FAILED (failures=2)
+   FAIL: test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied)
+   FAIL: test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder (test_l2_patch.TestPatchedMakefile.test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder)
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_qemu_run.py
+## test_qemu_run exit=1 Ran 80 tests in 91.239s FAILED (failures=1)
+   FAIL: test_host_tools_lock_format (test_qemu_run.TestCardLocks.test_host_tools_lock_format)
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_sim_image.py
+## test_sim_image exit=1 Ran 16 tests in 14.119s FAILED (failures=2)
+   FAIL: test_a_hidden_fixture_change_is_a_mismatch (test_sim_image.SimImageTest.test_a_hidden_fixture_change_is_a_mismatch)
+   FAIL: test_a_symlinked_fixture_is_refused (test_sim_image.SimImageTest.test_a_symlinked_fixture_is_refused)
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_t01c_build_chain.py
+## test_t01c_build_chain exit=1 Ran 23 tests in 6.161s FAILED (failures=1)
+   FAIL: test_t14_an_honest_build_passes_and_names_its_tools (test_t01c_build_chain.T14Honest.test_t14_an_honest_build_passes_and_names_its_tools)

@@ -1,0 +1,36 @@
+test_t17a_evidence_and_execguard_read_the_same_qemu_line (test_t01c_frozen_readers.T17aLockReaders.test_t17a_evidence_and_execguard_read_the_same_qemu_line) ... ok
+test_t17a_qemu_run_accepts_a_lock_with_the_git_line (test_t01c_frozen_readers.T17aLockReaders.test_t17a_qemu_run_accepts_a_lock_with_the_git_line) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp_04zfrj0/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp_04zfrj0/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp_04zfrj0/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:68: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/fakeqemu.py' mode='r' encoding='UTF-8'>
+  self.install_tool("qemu-system-x86_64", open(os.path.join(HERE, "fakeqemu.py")).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp_04zfrj0/repo/docs/evidence/T-02/runs/boot-test-20261124T180602Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphf3klxtj/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphf3klxtj/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphf3klxtj/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmphf3klxtj/repo/docs/evidence/T-02/runs/boot-test-20261124T180602Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_t17b_run_problems_with_the_new_lock (test_t01c_frozen_readers.T17bRunProblems.test_t17b_run_problems_with_the_new_lock) ... ok
+test_t17c_the_frozen_readers_accept_the_new_stamp_lines (test_t01c_frozen_readers.T17cStampLines.test_t17c_the_frozen_readers_accept_the_new_stamp_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.336s
+
+OK

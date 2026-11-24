@@ -1,0 +1,95 @@
+# T-01c stop 3: the full suite, in the builder's sandbox, written after it ran
+## HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067 with this stop's 83 new files in the tree (listed below, all under docs/evidence/T-01c/, none tracked before); this file, suite-stop3-host.txt and suite-stop3-hero.txt were written after the run and are committed with them
+## commands, from the repository root: timeout 1500 make host-test; timeout 600 make hero-test
+## limits before: 2026-11-24T18:39:29Z free_mem_avail_mb=18808 file_nr=1506 visible_procs=6
+## limits after: 2026-11-24T18:48:00Z free_mem_avail_mb=18870 file_nr=1393 visible_procs=6
+## host: host-test: PASS (1411 tests, 0 skipped); tools: P-01 56 P-01b 35 P-01c 31 SP-01 62 T-04b 42 T-04d 7 (each PASS, 0 skipped); make host-test exit=0
+## hero: hero-test: nodejs v18.19.1
+hero-test: PASS (56 tests, 0 skipped); make hero-test exit=0
+## P01c-W1 watch: lines with 'did not receive expected object' or 'invalid index-pack': 0
+## an earlier run on the same code, 2026-11-24T18:30:10Z to 2026-11-24T18:38:34Z, before two evidence edits (stop-3.md section 5: a case count corrected from 19 to 17, and the readelf line; readelf-patterns.txt added): host-test: PASS (1411 tests, 0 skipped), the same six tools folders PASS, make host-test exit=0; hero-test: nodejs v18.19.1
+hero-test: PASS (56 tests, 0 skipped), make hero-test exit=0; P01c-W1 lines 0 (records under build/t01c/, not committed)
+## git status --porcelain --untracked-files=all before this record was written:
+##   ?? docs/evidence/T-01c/a2-trial/a2sh-flow-first.txt
+##   ?? docs/evidence/T-01c/a2-trial/a2sh-flow-make-target.txt
+##   ?? docs/evidence/T-01c/a2-trial/a2sh-flow.txt
+##   ?? docs/evidence/T-01c/a2-trial/a2sh-refusal.txt
+##   ?? docs/evidence/T-01c/a2-trial/base-build-stamp.txt
+##   ?? docs/evidence/T-01c/a2-trial/base-deploy-manifest.txt
+##   ?? docs/evidence/T-01c/a2-trial/readelf-patterns.txt
+##   ?? docs/evidence/T-01c/a2-trial/tools.txt
+##   ?? docs/evidence/T-01c/a2-trial/trial.txt
+##   ?? docs/evidence/T-01c/a2.sh
+##   ?? docs/evidence/T-01c/a2_check.py
+##   ?? docs/evidence/T-01c/a2_sections.sh
+##   ?? docs/evidence/T-01c/a2_trial.py
+##   ?? docs/evidence/T-01c/a3.txt
+##   ?? docs/evidence/T-01c/a4.txt
+##   ?? docs/evidence/T-01c/a6.txt
+##   ?? docs/evidence/T-01c/build-target-vs-t04d.txt
+##   ?? docs/evidence/T-01c/green.txt
+##   ?? docs/evidence/T-01c/green/test_a5_check.txt
+##   ?? docs/evidence/T-01c/green/test_git_guard.txt
+##   ?? docs/evidence/T-01c/green/test_ktrace_decode.txt
+##   ?? docs/evidence/T-01c/green/test_l2_patch.txt
+##   ?? docs/evidence/T-01c/green/test_matrix_target.txt
+##   ?? docs/evidence/T-01c/green/test_mutants.txt
+##   ?? docs/evidence/T-01c/green/test_qemu_run.txt
+##   ?? docs/evidence/T-01c/green/test_sim_image.txt
+##   ?? docs/evidence/T-01c/green/test_t01c_build_chain.txt
+##   ?? docs/evidence/T-01c/green/test_t01c_frozen_readers.txt
+##   ?? docs/evidence/T-01c/green/test_t04c_r147.txt
+##   ?? docs/evidence/T-01c/green/test_t04e_verify_reports.txt
+##   ?? docs/evidence/T-01c/oldtests.sh
+##   ?? docs/evidence/T-01c/oldtests.txt
+##   ?? docs/evidence/T-01c/oldtests/test_git_guard.txt
+##   ?? docs/evidence/T-01c/oldtests/test_l2_patch.txt
+##   ?? docs/evidence/T-01c/oldtests/test_qemu_run.txt
+##   ?? docs/evidence/T-01c/oldtests/test_sim_image.txt
+##   ?? docs/evidence/T-01c/oldtests/test_t01c_build_chain.txt
+##   ?? docs/evidence/T-01c/rerun.sh
+##   ?? docs/evidence/T-01c/stop-3.md
+##   ?? docs/evidence/T-01c/suite-green-hero.txt
+##   ?? docs/evidence/T-01c/suite-green-host.txt
+##   ?? docs/evidence/T-01c/suite-green-meta.txt
+##   ?? docs/evidence/T-01c/w1/gate_keep.py
+##   ?? docs/evidence/T-01c/w1/loop.sh
+##   ?? docs/evidence/T-01c/w1/one.py
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-01.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-02.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-03.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-04.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-05.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-06.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-07.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-08.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-09.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-10.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-11.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-12.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-13.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-14.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-15.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-16.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-17.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-18.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-19.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-20.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-21.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-22.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-23.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-24.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-25.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-26.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-27.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-28.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-29.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/iter-30.txt
+##   ?? docs/evidence/T-01c/w1/sandbox/loop.txt
+##   ?? docs/evidence/T-01c/w1/trial-planted/planted.diff
+##   ?? docs/evidence/T-01c/w1/trial-planted/run1-failure.txt
+##   ?? docs/evidence/T-01c/w1/trial-planted/run1-out.txt
+##   ?? docs/evidence/T-01c/w1/trial-planted/run2-failure.txt
+##   ?? docs/evidence/T-01c/w1/trial-planted/run2-out.txt
+##   ?? docs/evidence/T-01c/w1/trial/iter-01.txt
+##   ?? docs/evidence/T-01c/w1/trial/loop.txt

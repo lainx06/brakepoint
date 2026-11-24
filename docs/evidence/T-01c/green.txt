@@ -1,0 +1,31 @@
+# T-01c re-run (NEXT 18 step 3) of 218ea91a40b2a3e33ae22e38456f0ebee181f067 (tree 391e4eb167a43cda64a6d563430aff7216e21d93), 2026-11-24T18:05:51Z
+## git: /usr/bin/git sha256 eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201, git version 2.43.0; GIT_* removed: -u GIT_CONFIG_PARAMETERS -u GIT_SSH_COMMAND -u GIT_CONFIG_VALUE_1 -u GIT_CONFIG_VALUE_0 -u GIT_EDITOR -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_KEY_0 
+## python3: Python 3.12.3 at /usr/bin/python3; host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+## rerun.sh sha256 8949d7176bcac3413c696a9086c5451a53fbee4f7509a03d2cb36c4036d6ea9f
+# green (plan 3 step 2, R268): git clone -q --no-local . build/t01c/rerun/green-clone; git checkout -q --detach 218ea91a40b2a3e33ae22e38456f0ebee181f067; nothing copied in
+## clone HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067, tree 391e4eb167a43cda64a6d563430aff7216e21d93, git status --porcelain lines: 0
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_t01c_build_chain.py
+## test_t01c_build_chain exit=0 Ran 23 tests in 6.400s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_t01c_frozen_readers.py
+## test_t01c_frozen_readers exit=0 Ran 4 tests in 4.336s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_git_guard.py
+## test_git_guard exit=0 Ran 30 tests in 6.608s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_a5_check.py
+## test_a5_check exit=0 Ran 7 tests in 3.149s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_matrix_target.py
+## test_matrix_target exit=0 Ran 22 tests in 10.061s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_ktrace_decode.py
+## test_ktrace_decode exit=0 Ran 13 tests in 4.636s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_l2_patch.py
+## test_l2_patch exit=0 Ran 2 tests in 0.586s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_mutants.py
+## test_mutants exit=0 Ran 11 tests in 11.830s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_sim_image.py
+## test_sim_image exit=0 Ran 16 tests in 14.692s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_t04c_r147.py
+## test_t04c_r147 exit=0 Ran 53 tests in 6.335s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_qemu_run.py
+## test_qemu_run exit=0 Ran 80 tests in 88.211s OK
+## command (in the clone): timeout 900 python3 -I -B -m unittest discover -v -s tests/host -t tests/host -p test_t04e_verify_reports.py
+## test_t04e_verify_reports exit=0 Ran 16 tests in 58.675s OK
+## after the runs: git status --porcelain lines in the clone: 0

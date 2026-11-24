@@ -1,0 +1,17 @@
+# T-01c re-run (NEXT 18 step 3) of 218ea91a40b2a3e33ae22e38456f0ebee181f067 (tree 391e4eb167a43cda64a6d563430aff7216e21d93), 2026-11-24T18:05:51Z
+## git: /usr/bin/git sha256 eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201, git version 2.43.0; GIT_* removed: -u GIT_CONFIG_PARAMETERS -u GIT_SSH_COMMAND -u GIT_CONFIG_VALUE_1 -u GIT_CONFIG_VALUE_0 -u GIT_EDITOR -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_KEY_0 
+## python3: Python 3.12.3 at /usr/bin/python3; host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+## rerun.sh sha256 8949d7176bcac3413c696a9086c5451a53fbee4f7509a03d2cb36c4036d6ea9f
+# A4: env <GIT_* removed> python3 -I -B host/freeze_check.py . T-01c
+## in the repository: HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067; git status --porcelain: ?? docs/evidence/T-01c/rerun.sh 
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0
+exit=0
+## in the green clone (build/t01c/rerun/green-clone): HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067; git status --porcelain lines: 0
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0
+exit=0

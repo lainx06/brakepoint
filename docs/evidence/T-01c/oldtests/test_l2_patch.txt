@@ -1,0 +1,34 @@
+test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied) ... FAIL
+test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder (test_l2_patch.TestPatchedMakefile.test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder) ... FAIL
+
+======================================================================
+FAIL: test_applies_forward_or_is_applied (test_l2_patch.TestPatchState.test_applies_forward_or_is_applied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_l2_patch.py", line 35, in test_applies_forward_or_is_applied
+    self.assertEqual(sorted([forward.returncode == 0, reverse.returncode == 0]), [False, True],
+AssertionError: Lists differ: [False, False] != [False, True]
+
+First differing element 1:
+False
+True
+
+- [False, False]
++ [False, True] : error: patch failed: Makefile:50
+error: Makefile: patch does not apply
+error: patch failed: Makefile:50
+error: Makefile: patch does not apply
+
+
+======================================================================
+FAIL: test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder (test_l2_patch.TestPatchedMakefile.test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_l2_patch.py", line 71, in test_every_compile_gets_the_path_map_and_the_manifest_only_the_placeholder
+    self.assertNotIn(self._t.name, man)
+AssertionError: '<TMPDIR>/tmpx71h6ys_' unexpectedly found in 'profile=hello\nmutant=none\ngit_commit=11b0ae9652d805f4013c558c6de275fb11e276a3\ngit_modified_tracked_files=0\ngit_untracked_target_files=0\nmutant_patch_blob=none\nsrc_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok\nsrc_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok\nsrc_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok\nsrc_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok\nsrc_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok\nsrc_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok\nsrc_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok\nsrc_blob_files=7\nsrc_blob_mismatches=0\nmake_path=/usr/bin/make\nmake_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965\nmake_version=4.3\nmake_source=system\ngit_path=/usr/bin/git\ngit_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201\ngit_version=git version 2.43.0\nqnx_host=<TMPDIR>/tmpx71h6ys_/sdp/host/linux/x86_64\nqcc_path=<QNX_HOST>/usr/bin/qcc\nqcc_sha256=f0b48919b761287fadfe65c9664f0f0a9da5b370700e77e1de6a60888e5e0459\nqcc_package=com.example.scratch.sdp 1.0.0\nelf_check hello ok\nelf_check simd ok\nelf_check_programs=2\nelf_check_failures=0\nqcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.\nmkqnximage_cmd=cd build/image && PATH=<QNX_HOST>/usr/bin:/usr/bin:/bin <QNX_HOST>/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none\nmkqnximage_path=<QNX_HOST>/../../common/bin/mkqnximage\nmkqnximage_sha256=83d30bdea9b7d30c125bba883ab7ad9eb7769b37e4e37d3716463b860789dc73\nmkqnximage_package=com.example.scratch.sdp 1.0.0\nmkifs_path=<QNX_HOST>/usr/bin/mkifs\nmkifs_sha256=11510d068539cbd5aecf02fe9c9e99bdc51014b46c6043446ce278126cbcedb5\nmkifs_package=com.example.scratch.sdp 1.0.0\nmkqnx6fsimg_path=none\ndiskimage_path=none\nmkfatfsimg_path=none\nsecpolcompile_path=none\nmkqnximage_tool_path=<QNX_HOST>/usr/bin:/usr/bin:/bin\n# git blobs of the files staged from the repo (paths relative to build/image/), compared with HEAD\nstage_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh stage/autorun.sh ok\nstage_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom local/snippets/post_start.custom ok\nstage_blob_mismatches=0\n# sha256, paths relative to build/image/\n69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8  stage/bin/hello\n376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424  stage/bin/simd\na216b3a4af324b4ca370ef980b005e1bc5aa0bf6f9ea7e6e94fec76f5e109d05  stage/autorun.sh\n5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03  stage/profile\n9df41ed06478dc3c3f070b80de108a7f5ca22fe8b93a81b1a09c497620e0fafe  local/snippets/data_files.custom\ndc8c49d994b96ca0f367a71d892c5af4833cf112723200d03ae965f8d3164a66  local/snippets/post_start.custom\n3d883c99ba784c5feecef7b140bffd7fdf0b98843b35fea696cdeeabc37ab9e3  output/ifs.bin\n1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8  output/disk-qemu.vmdk\n5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef  output/disk-qemu\n'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.602s
+
+FAILED (failures=2)

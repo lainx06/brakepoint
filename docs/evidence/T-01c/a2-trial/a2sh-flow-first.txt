@@ -1,0 +1,24 @@
+# T-01c A2 (plan 4), 2026-11-24T18:24:45Z: HEAD 969dff4d78090a412de024c07a2af95a29ffefb9, git status --porcelain lines 0
+## scripts (sha256): a2.sh 06c08b9cdf26158e0e810ada009acc044ec5317e3b404de1094eca0884097814  a2_check.py e7256c4e5ee8b4733b3b338c449290dd202b8ca079e3c912043bbe4b70074163  a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: ~/qnx800/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx
+## SDP base package: 8.0.0.00141T202311271501L
+## SDP gcc package: buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+## before: the build in build/target/ (its stamp's git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599): 24 programs copied to before-bin/
+## make target: exit 2 (make-target.txt)
+## readelf -h -l: 0 programs; exit 0: 0; machine X86-64: 0; interpreter /usr/lib/ldqnx-64.so.2: 0 (readelf.txt)
+a2_vs_t04d equal=0 differ=0 missing=24 extra=0 (evidence beside A2, R268 Q5; vs-t04d-result.txt)
+## make image PROFILE=sim: exit not-run (make-image.txt)
+## lines holding the home folder: build-stamp.txt , deploy-manifest.txt 
+a2_make_target=FAIL (exit 2)
+a2_git_pin=FAIL (stamp (None, None, None); lock ('/usr/bin/git', 'eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201', 'git version 2.43.0'))
+a2_qnx_host=FAIL (qnx_host=None)
+a2_qcc=FAIL (qcc_path=None qcc_sha256=None qcc_package=None)
+a2_make_id=FAIL (make_path=None make_sha256=None make_version=None make_source=None)
+a2_src_blobs=FAIL (src_blob_mismatches=None)
+a2_elf_check=FAIL (elf_check_programs=None elf_check_failures=None; 0 files in the program folder; without an ok line: none)
+a2_make_image=FAIL (exit not-run)
+a2_image_tools=FAIL (profile=None; mkqnximage (None, None, None); mkifs (None, None, None))
+a2_image_stamp=FAIL (stamp or manifest missing)
+a2=FAIL (make_target git_pin qnx_host qcc make_id src_blobs elf_check make_image image_tools image_stamp)

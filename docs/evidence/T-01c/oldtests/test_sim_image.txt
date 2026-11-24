@@ -1,0 +1,52 @@
+test_bad_cards (test_sim_image.CardCheckTest.test_bad_cards) ... ok
+test_good_card (test_sim_image.CardCheckTest.test_good_card) ... ok
+test_run_targets_need_the_card_check (test_sim_image.CardCheckTest.test_run_targets_need_the_card_check) ... ok
+test_a_hidden_change_of_the_rows_is_a_mismatch (test_sim_image.KtraceRowsImageTest.test_a_hidden_change_of_the_rows_is_a_mismatch) ... ok
+test_a_missing_or_symlinked_file_is_refused (test_sim_image.KtraceRowsImageTest.test_a_missing_or_symlinked_file_is_refused) ... ok
+test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) ... ok
+test_none_stages_the_file_and_needs_no_tracelogger (test_sim_image.KtraceRowsImageTest.test_none_stages_the_file_and_needs_no_tracelogger) ... ok
+test_other_profiles_stage_no_rows (test_sim_image.KtraceRowsImageTest.test_other_profiles_stage_no_rows) ... ok
+test_rows_are_staged_named_and_the_sdp_tracelogger_hashed (test_sim_image.KtraceRowsImageTest.test_rows_are_staged_named_and_the_sdp_tracelogger_hashed) ... ok
+test_rows_without_the_sdp_tracelogger_are_refused (test_sim_image.KtraceRowsImageTest.test_rows_without_the_sdp_tracelogger_are_refused) ... ok
+test_the_real_lock_names_the_cards_rows (test_sim_image.KtraceRowsImageTest.test_the_real_lock_names_the_cards_rows) ... ok
+test_a_hidden_fixture_change_is_a_mismatch (test_sim_image.SimImageTest.test_a_hidden_fixture_change_is_a_mismatch) ... FAIL
+test_a_symlinked_fixture_is_refused (test_sim_image.SimImageTest.test_a_symlinked_fixture_is_refused) ... FAIL
+test_fixtures_are_staged_hashed_and_blob_checked (test_sim_image.SimImageTest.test_fixtures_are_staged_hashed_and_blob_checked) ... ok
+test_lab_profile_stages_the_same_fixtures_and_folders (test_sim_image.SimImageTest.test_lab_profile_stages_the_same_fixtures_and_folders)
+T-03a: the lab profile stages the fixtures and makes /data/crashlab/out exactly as the sim profile does. ... ok
+test_other_profiles_stage_no_fixtures (test_sim_image.SimImageTest.test_other_profiles_stage_no_fixtures) ... ok
+
+======================================================================
+FAIL: test_a_hidden_fixture_change_is_a_mismatch (test_sim_image.SimImageTest.test_a_hidden_fixture_change_is_a_mismatch)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_sim_image.py", line 70, in test_a_hidden_fixture_change_is_a_mismatch
+    rc, out = self.build("sim")
+              ^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_sim_image.py", line 35, in build
+    self.assertEqual(rc, 0, out)
+AssertionError: 2 != 0 : git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+refusing: 1 file(s) under target/ differ from HEAD's blobs (T-01c scope 2; build/target/src-before.txt):
+  target/tests/fixtures/a.scn DIFF
+make: *** [Makefile:178: target] Error 1
+
+
+======================================================================
+FAIL: test_a_symlinked_fixture_is_refused (test_sim_image.SimImageTest.test_a_symlinked_fixture_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_sim_image.py", line 78, in test_a_symlinked_fixture_is_refused
+    rc, out = self.build("sim")
+              ^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_sim_image.py", line 35, in build
+    self.assertEqual(rc, 0, out)
+AssertionError: 2 != 0 : git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND
+refusing: 1 file(s) under target/ differ from HEAD's blobs (T-01c scope 2; build/target/src-before.txt):
+  target/tests/fixtures/c.scn SYMLINK
+make: *** [Makefile:178: target] Error 1
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 14.119s
+
+FAILED (failures=2)

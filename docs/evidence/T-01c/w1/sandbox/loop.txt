@@ -1,0 +1,38 @@
+# T-01c W1 loop (R265, plan 5): label sandbox, commit 218ea91a40b2a3e33ae22e38456f0ebee181f067, 30 runs, started 2026-11-24T18:14:22Z
+## scripts (sha256): one.py ca7b48a6d82646856ce384e70b6ad265c20ecc3ef42e15d556f94f6a8f70aabb  gate_keep.py 005962b63c7bbbae66d8e5109a07aa55e5759cf4979225fa64234c3b53b79931  loop.sh c29ba1bf7b24ad40eb21fe0fa8a13fc4307fe3f4b75a62c4a816f66508fdec13  
+## git: /usr/bin/git git version 2.43.0; git on PATH: /usr/bin/git; python3: /usr/bin/python3, Python 3.12.3
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; nproc 10; GIT_* names in this environment (removed for the loop's own git): -u GIT_CONFIG_PARAMETERS -u GIT_SSH_COMMAND -u GIT_CONFIG_VALUE_1 -u GIT_CONFIG_VALUE_0 -u GIT_EDITOR -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_KEY_0 
+## clone <base>/repo: HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067, tree 391e4eb167a43cda64a6d563430aff7216e21d93, status lines 0, 639008 KiB
+iter=01 start=2026-11-24T18:14:27Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18676 file_nr=1430 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=02 start=2026-11-24T18:14:45Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18382 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=03 start=2026-11-24T18:15:04Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18360 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=04 start=2026-11-24T18:15:22Z seconds=20 result=PASS exit=0 before: mem_avail_mb=18483 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=05 start=2026-11-24T18:15:42Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18410 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=06 start=2026-11-24T18:16:00Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18594 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=07 start=2026-11-24T18:16:18Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18486 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=08 start=2026-11-24T18:16:37Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18275 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=09 start=2026-11-24T18:16:55Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18391 file_nr=1428 visible_procs=7 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=10 start=2026-11-24T18:17:15Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18556 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=11 start=2026-11-24T18:17:32Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18542 file_nr=1429 visible_procs=7 nofile=1048576 nproc=79975 disk_avail_mb=926284
+iter=12 start=2026-11-24T18:17:49Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18544 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=13 start=2026-11-24T18:18:08Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18340 file_nr=1467 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=14 start=2026-11-24T18:18:25Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18535 file_nr=1430 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=15 start=2026-11-24T18:18:44Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18335 file_nr=1430 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=16 start=2026-11-24T18:19:01Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18208 file_nr=1430 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=17 start=2026-11-24T18:19:18Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18485 file_nr=1430 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=18 start=2026-11-24T18:19:38Z seconds=16 result=PASS exit=0 before: mem_avail_mb=18418 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=19 start=2026-11-24T18:19:54Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18421 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=20 start=2026-11-24T18:20:13Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18467 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=21 start=2026-11-24T18:20:31Z seconds=17 result=PASS exit=0 before: mem_avail_mb=18553 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=22 start=2026-11-24T18:20:48Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18229 file_nr=1429 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=23 start=2026-11-24T18:21:08Z seconds=16 result=PASS exit=0 before: mem_avail_mb=18481 file_nr=1439 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=24 start=2026-11-24T18:21:24Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18520 file_nr=1439 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=25 start=2026-11-24T18:21:43Z seconds=16 result=PASS exit=0 before: mem_avail_mb=18620 file_nr=1439 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=26 start=2026-11-24T18:21:59Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18337 file_nr=1439 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=27 start=2026-11-24T18:22:19Z seconds=16 result=PASS exit=0 before: mem_avail_mb=18514 file_nr=1438 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=28 start=2026-11-24T18:22:36Z seconds=16 result=PASS exit=0 before: mem_avail_mb=18410 file_nr=1438 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=29 start=2026-11-24T18:22:52Z seconds=19 result=PASS exit=0 before: mem_avail_mb=18534 file_nr=1438 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+iter=30 start=2026-11-24T18:23:12Z seconds=16 result=PASS exit=0 before: mem_avail_mb=18516 file_nr=1437 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=926283
+## after the loop: mem_avail_mb=18378 file_nr=1459 visible_procs=11 nofile=1048576 nproc=79975 disk_avail_mb=926283
+## scripts at the end (sha256): one.py ca7b48a6d82646856ce384e70b6ad265c20ecc3ef42e15d556f94f6a8f70aabb  gate_keep.py 005962b63c7bbbae66d8e5109a07aa55e5759cf4979225fa64234c3b53b79931  loop.sh c29ba1bf7b24ad40eb21fe0fa8a13fc4307fe3f4b75a62c4a816f66508fdec13  
+w1 label=sandbox commit=218ea91a40b2a3e33ae22e38456f0ebee181f067 runs=30 passed=30 failed=0 other=0 kept=0

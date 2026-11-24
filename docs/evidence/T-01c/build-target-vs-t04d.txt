@@ -1,0 +1,29 @@
+# T-01c stop 3: the programs now in build/target/x86_64/ against T-04d's committed sim manifest, 2026-11-24T18:29:55Z
+## build/target/build-stamp.txt: git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599, mutant=none
+## command: (cd build/target/x86_64 && sha256sum *) | sort -k2  vs  awk '$2 ~ /^stage\/bin\// {sub("stage/bin/","",$2); print $1"  "$2}' docs/evidence/T-04d/runs/sim-20261119T174932Z/deploy-manifest.txt | sort -k2; then diff
+## lines: build/target 24, T-04d manifest 24
+diff_exit=0
+7e8b8a40c3f8f3d93eaf1f249c24f2e86d5c57063d90011a02f6bebf4252fc7d  boundary_probe
+d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8  buggy-fast
+6767f28fcd9c64f1ae1697f7d039198990c1f318bb629b6907f1c367fe204da4  fc_disconnect
+6f85190dbda0e0aa9f9732904a5732f6d979e60bdd471867e2efced3fc3747c9  fc_msgpass
+3fc7cbddc0a37ee3e6dc67e3bc01b312dba9db3415e36dc4dba39a38b17545e1  fc_prio
+e49a7fff5ccea24c6d90a7b09fa8556a8da61ed6d0eb0b84f99e085dc4672d69  fc_procdeath
+340a63a300219aaa0b881bc47e1ecda04b4797706bba88814aa7af7451c4d8e1  fc_resmgr
+ed35086edc5fd60d4c4e8e81c00bb0caccc35bc835e3fa184d6a2c20536b5b96  fc_secpol
+80473421c43e9517f77635c4ede06eaa8efa86faed86a94a3671e8678e36aa4f  fc_sigstop
+e2eb695c59c8ad4acfa2b00dcc0517b84b79b4c2c7544879fc84d552015217a3  fc_timer
+aeb3701dace71eab31803b301b7e83ad8be354df85afae19041908cf86a1debc  fc_trace
+cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da  forking_controller
+69acb4522b21c0feb6baeae0ca1729393a0177667d4edc27d12bcbd7271a5450  hello
+2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812  lab_test
+a9fcfb6199236aebfaaade310fedf9f8460745bd8ed45b271b266ca7b227884b  log_client
+a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644  logblock
+789fc835d0a33a20602cf9e60aced9e94afefc9375aec145131c3ca14ac2489c  plain
+c1d2b573c2472c6b0d89190cc1d99c608fe0bfb7d9b84f30693ca6580814a0df  prio_break
+58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2  reference
+62c1f295c28e4a4900baaa1756a96eba819dde230ad333812ec635431dc58d97  runner
+f0881e90945e6ea0e5a81f59363605872d947d26d4370ea11aa142c5c7ff8ef7  sim_client
+a5f106c6c441c0800d66cc023a4d73007c4887fffdb1fbe0654b74906b9ed4bd  sim_test
+3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2  simd
+9edcd60b1501a04456ff41f621a99f3312b2063af17478e82b6cb86d8cda2d23  unapproved_client

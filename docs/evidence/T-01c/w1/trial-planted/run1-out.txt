@@ -1,0 +1,16 @@
+test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded) ... FAIL
+
+======================================================================
+FAIL: test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<trial>/repo-planted/tests/host/test_checker_baseline_gate.py", line 1045, in test_a_file_in_a_run_subfolder_is_hashed_and_guarded
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ['baseline gate: the baseline of commit 9d030968bd7f209aea3e691411ceddac778bb8c2', "GATE FAIL: HEAD could not be copied into a snapshot (git clone failed: fatal: repository '<trial>/fail/tmp/tmp9qg32u1x/tree-missing' does not exist)", 'baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)']
+
+----------------------------------------------------------------------
+Ran 1 test in 10.112s
+
+FAILED (failures=1)
+one: seconds=8.3 tests_run=1 failures=1 errors=0 gate_calls_via_keep=1
+one: FAIL (failure.txt written; the folder is kept)

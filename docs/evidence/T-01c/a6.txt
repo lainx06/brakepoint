@@ -1,0 +1,12 @@
+# T-01c re-run (NEXT 18 step 3) of 218ea91a40b2a3e33ae22e38456f0ebee181f067 (tree 391e4eb167a43cda64a6d563430aff7216e21d93), 2026-11-24T18:05:51Z
+## git: /usr/bin/git sha256 eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201, git version 2.43.0; GIT_* removed: -u GIT_CONFIG_PARAMETERS -u GIT_SSH_COMMAND -u GIT_CONFIG_VALUE_1 -u GIT_CONFIG_VALUE_0 -u GIT_EDITOR -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_KEY_0 
+## python3: Python 3.12.3 at /usr/bin/python3; host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+## rerun.sh sha256 8949d7176bcac3413c696a9086c5451a53fbee4f7509a03d2cb36c4036d6ea9f
+# A6: git show --name-only --format= <commit>, each path checked against host/freeze_check.py's CHECKER_PATHS and tests/baseline/
+## CHECKER_PATHS (host/freeze_check.py): checker docs/checker-rules.md host/evidence.py host/a6_check.py; plus tests/baseline/
+## builder 5ddd71a (T-01c plan: pinned git (lock line, src_s...): 4 files, CHECKER_PATHS or tests/baseline files: 0 
+## builder fcb7ac7 (T-01c step 2, red: locks/card = T-01c (R...): 23 files, CHECKER_PATHS or tests/baseline files: 0 
+## builder 218ea91 (T-01c step 2, green: items 1-5 with E1 a...): 10 files, CHECKER_PATHS or tests/baseline files: 0 
+## control f35a3bc (T-03c R132 #4 code: the baseline record'...): 4 files, CHECKER_PATHS or tests/baseline files: 2 checker/check.py checker/report.py
+## control d416d11 (owner: T-04d checker-v7 verdict baseline...): 1 files, CHECKER_PATHS or tests/baseline files: 1 tests/baseline/verdicts.json
+exit=0

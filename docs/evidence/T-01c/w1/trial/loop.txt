@@ -1,0 +1,9 @@
+# T-01c W1 loop (R265, plan 5): label trial, commit 218ea91a40b2a3e33ae22e38456f0ebee181f067, 1 runs, started 2026-11-24T18:12:56Z
+## scripts (sha256): one.py ca7b48a6d82646856ce384e70b6ad265c20ecc3ef42e15d556f94f6a8f70aabb  gate_keep.py 005962b63c7bbbae66d8e5109a07aa55e5759cf4979225fa64234c3b53b79931  loop.sh c29ba1bf7b24ad40eb21fe0fa8a13fc4307fe3f4b75a62c4a816f66508fdec13  
+## git: /usr/bin/git git version 2.43.0; git on PATH: /usr/bin/git; python3: /usr/bin/python3, Python 3.12.3
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; nproc 10; GIT_* names in this environment (removed for the loop's own git): -u GIT_CONFIG_PARAMETERS -u GIT_SSH_COMMAND -u GIT_CONFIG_VALUE_1 -u GIT_CONFIG_VALUE_0 -u GIT_EDITOR -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_KEY_0 
+## clone <base>/repo: HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067, tree 391e4eb167a43cda64a6d563430aff7216e21d93, status lines 0, 639008 KiB
+iter=01 start=2026-11-24T18:13:01Z seconds=18 result=PASS exit=0 before: mem_avail_mb=18760 file_nr=1430 visible_procs=8 nofile=1048576 nproc=79975 disk_avail_mb=928039
+## after the loop: mem_avail_mb=18247 file_nr=1453 visible_procs=11 nofile=1048576 nproc=79975 disk_avail_mb=928039
+## scripts at the end (sha256): one.py ca7b48a6d82646856ce384e70b6ad265c20ecc3ef42e15d556f94f6a8f70aabb  gate_keep.py 005962b63c7bbbae66d8e5109a07aa55e5759cf4979225fa64234c3b53b79931  loop.sh c29ba1bf7b24ad40eb21fe0fa8a13fc4307fe3f4b75a62c4a816f66508fdec13  
+w1 label=trial commit=218ea91a40b2a3e33ae22e38456f0ebee181f067 runs=1 passed=1 failed=0 other=0 kept=0

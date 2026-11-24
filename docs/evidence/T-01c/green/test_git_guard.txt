@@ -1,0 +1,35 @@
+test_codex_e02_a5_with_git_work_tree_is_refused (test_git_guard.TestA5Refuses.test_codex_e02_a5_with_git_work_tree_is_refused) ... ok
+test_blob_hash_is_gits (test_git_guard.TestBlobs.test_blob_hash_is_gits) ... ok
+test_clean_tree (test_git_guard.TestBlobs.test_clean_tree) ... ok
+test_dir_stands_in_for_the_prefix (test_git_guard.TestBlobs.test_dir_stands_in_for_the_prefix) ... ok
+test_kinds_of_mismatch (test_git_guard.TestBlobs.test_kinds_of_mismatch) ... ok
+test_prefix_missing_in_head_is_an_error (test_git_guard.TestBlobs.test_prefix_missing_in_head_is_an_error) ... ok
+test_staged_and_tracked (test_git_guard.TestBlobs.test_staged_and_tracked) ... ok
+test_every_src_stamp_call_goes_through_the_clean_env (test_git_guard.TestCallersRemoveGitEnv.test_every_src_stamp_call_goes_through_the_clean_env) ... ok
+test_make_git_guard_removes_and_names_them (test_git_guard.TestCallersRemoveGitEnv.test_make_git_guard_removes_and_names_them) ... ok
+test_make_still_refuses_a_redirect_on_the_command_line (test_git_guard.TestCallersRemoveGitEnv.test_make_still_refuses_a_redirect_on_the_command_line) ... ok
+test_allowed_injected_keys_pass_the_caller_check_only (test_git_guard.TestCheckEnv.test_allowed_injected_keys_pass_the_caller_check_only) ... ok
+test_clean_environment_passes (test_git_guard.TestCheckEnv.test_clean_environment_passes) ... ok
+test_each_redirecting_variable_is_refused_by_name_only (test_git_guard.TestCheckEnv.test_each_redirecting_variable_is_refused_by_name_only) ... ok
+test_injected_config_outside_the_allowed_sections_is_refused (test_git_guard.TestCheckEnv.test_injected_config_outside_the_allowed_sections_is_refused) ... ok
+test_malformed_injection_is_refused (test_git_guard.TestCheckEnv.test_malformed_injection_is_refused) ... ok
+test_other_subcommands_also_refuse (test_git_guard.TestCheckEnv.test_other_subcommands_also_refuse) ... ok
+test_probe_injected_config_quiets_git_status (test_git_guard.TestCheckEnv.test_probe_injected_config_quiets_git_status) ... ok
+test_subdirectory_as_root_is_refused (test_git_guard.TestCheckEnv.test_subdirectory_as_root_is_refused) ... ok
+test_hidden_edit_of_a_staged_file_is_counted (test_git_guard.TestMakeImage.test_hidden_edit_of_a_staged_file_is_counted) ... ok
+test_image_refuses_a_redirected_git (test_git_guard.TestMakeImage.test_image_refuses_a_redirected_git) ... ok
+test_staged_files_match_head (test_git_guard.TestMakeImage.test_staged_files_match_head) ... ok
+test_assume_unchanged_edit_is_counted (test_git_guard.TestMakeTarget.test_assume_unchanged_edit_is_counted) ... ok
+test_clean_build_stamp (test_git_guard.TestMakeTarget.test_clean_build_stamp) ... ok
+test_codex_e02_git_work_tree_is_refused (test_git_guard.TestMakeTarget.test_codex_e02_git_work_tree_is_refused) ... ok
+test_ignored_extra_source_is_counted (test_git_guard.TestMakeTarget.test_ignored_extra_source_is_counted) ... ok
+test_mutant_build_records_the_patch (test_git_guard.TestMakeTarget.test_mutant_build_records_the_patch) ... ok
+test_mutant_on_a_hidden_dirty_tree_is_refused (test_git_guard.TestMakeTarget.test_mutant_on_a_hidden_dirty_tree_is_refused) ... ok
+test_mutant_with_an_uncommitted_patch_is_refused (test_git_guard.TestMakeTarget.test_mutant_with_an_uncommitted_patch_is_refused) ... ok
+test_source_changed_during_the_build_is_refused (test_git_guard.TestMakeTarget.test_source_changed_during_the_build_is_refused) ... ok
+test_tree_tracked_and_staged_see_the_edit (test_git_guard.TestReplaceRefs.test_tree_tracked_and_staged_see_the_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 6.608s
+
+OK

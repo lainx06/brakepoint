@@ -1,0 +1,60 @@
+# T-01c W1 failure record (one.py), 2026-11-24T18:11:16Z
+## test test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded; seconds 8.3; tests_run 1; failures 1; errors 0; gate calls through gate_keep 1
+## git on PATH: /usr/bin/git
+## FAIL test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_checker_baseline_gate.py", line 1045, in test_a_file_in_a_run_subfolder_is_hashed_and_guarded
+    self.assertEqual(rc, 0, out)
+AssertionError: 1 != 0 : ['baseline gate: the baseline of commit 9d030968bd7f209aea3e691411ceddac778bb8c2', "GATE FAIL: HEAD could not be copied into a snapshot (git clone failed: fatal: repository '<dir>/tmp/tmp9qg32u1x/tree-missing' does not exist)", 'baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)']
+## git processes now
+(none)
+## limits now
+mem_avail_mb=18385 swap_free_mb=8192
+rlimit_nofile=(1048576, 1048576) rlimit_nproc=(79975, 79975)
+file_nr=1443 0 9223372036854775807
+visible_procs=4
+own_open_fds=4
+disk_avail_mb=928663
+## scratch tree: <dir>/tmp/tmp9qg32u1x/tree
+## git fsck --full: exit 0, 0 lines (first 100)
+## git count-objects -v: exit 0
+count: 24
+size: 252
+in-pack: 7627
+packs: 1
+size-pack: 121221
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+## gc.pid absent
+## gc.log absent
+## .git/objects/pack:
+  f pack-f7356e4f03e4a7d92e885bbd59191356023706d1.idx 214628
+  f pack-f7356e4f03e4a7d92e885bbd59191356023706d1.pack 123916653
+  f pack-f7356e4f03e4a7d92e885bbd59191356023706d1.rev 30560
+## object 9d030968bd7f209aea3e691411ceddac778bb8c2 named in the failure text: type commit, size 242, path 
+## the gate's clone re-run 1 on the kept tree: git --no-replace-objects -C <tree> clone -q --bare --no-local <tree> <dir>/reclone-1: exit 0
+stderr: 
+  (passed; removed)
+## the gate's clone re-run 2 on the kept tree: git --no-replace-objects -C <tree> clone -q --bare --no-local <tree> <dir>/reclone-2: exit 0
+stderr: 
+  (passed; removed)
+## the gate's clone re-run 3 on the kept tree: git --no-replace-objects -C <tree> clone -q --bare --no-local <tree> <dir>/reclone-3: exit 0
+stderr: 
+  (passed; removed)
+## cleanups recorded instead of run (2)
+gate rmtree <dir>/tmp/baseline-gate-r5lvrtmi
+test rmtree <dir>/tmp/tmp9qg32u1x
+## kept gate folder <dir>/tmp/baseline-gate-r5lvrtmi: 506257 KiB
+  d snapshot 4096
+  snapshot/.git:
+<dir>/tmp/baseline-gate-r5lvrtmi/snapshot/.git: not listable (FileNotFoundError)
+  snapshot/.git/objects/pack:
+<dir>/tmp/baseline-gate-r5lvrtmi/snapshot/.git/objects/pack: not listable (FileNotFoundError)
+## limits at the end of this record
+mem_avail_mb=18474 swap_free_mb=8192
+rlimit_nofile=(1048576, 1048576) rlimit_nproc=(79975, 79975)
+file_nr=1414 0 9223372036854775807
+visible_procs=4
+own_open_fds=4
+disk_avail_mb=928663

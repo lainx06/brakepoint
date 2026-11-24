@@ -1,0 +1,943 @@
+test_codex_e04_image_changed_before_launch_is_inconclusive (test_qemu_run.TestBootTheCopies.test_codex_e04_image_changed_before_launch_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmproq2fem7/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmproq2fem7/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmproq2fem7/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:68: ResourceWarning: unclosed file <_io.TextIOWrapper name='~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/fakeqemu.py' mode='r' encoding='UTF-8'>
+  self.install_tool("qemu-system-x86_64", open(os.path.join(HERE, "fakeqemu.py")).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmproq2fem7/repo/docs/evidence/T-02/runs/boot-test-20261124T180702Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:730: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmproq2fem7/repo/docs/evidence/T-02/runs/boot-test-20261124T180702Z/image-check.txt' mode='r' encoding='UTF-8'>
+  self.assertIn("before launch:", open(os.path.join(ev, "image-check.txt")).read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/1/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/2/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/4/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/5/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/14344/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/14345/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/14346/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:163: ResourceWarning: unclosed file <_io.BufferedReader name='/proc/14347/cmdline'>
+  cmdline = open("/proc/%s/cmdline" % d, "rb").read().decode("utf-8", "replace")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_copied_descriptor_naming_other_files_is_inconclusive (test_qemu_run.TestBootTheCopies.test_copied_descriptor_naming_other_files_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6n61hh3r/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6n61hh3r/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6n61hh3r/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp6n61hh3r/repo/docs/evidence/T-02/runs/boot-test-20261124T180702Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_kernel_changed_during_the_run_is_inconclusive (test_qemu_run.TestBootTheCopies.test_kernel_changed_during_the_run_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxizyu56f/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxizyu56f/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxizyu56f/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpxizyu56f/repo/docs/evidence/T-02/runs/boot-test-20261124T180702Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:741: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxizyu56f/repo/build/image/output/ifs.bin'>
+  self.assertEqual(sha256(open(os.path.join(self.s.repo, "build", "image", "output", "ifs.bin"), "rb").read()),
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:714: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpxizyu56f/repo/build/deploy-manifest.txt' mode='r' encoding='utf-8'>
+  for line in open(os.path.join(self.s.repo, "build", "deploy-manifest.txt"), encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_qemu_is_given_only_checked_copies (test_qemu_run.TestBootTheCopies.test_qemu_is_given_only_checked_copies) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpgmjkzm7v/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpgmjkzm7v/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpgmjkzm7v/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:749: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpgmjkzm7v/seen' mode='r' encoding='UTF-8'>
+  got = {l.split()[0]: l.split()[1:] for l in open(seen).read().splitlines()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:714: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpgmjkzm7v/repo/build/deploy-manifest.txt' mode='r' encoding='utf-8'>
+  for line in open(os.path.join(self.s.repo, "build", "deploy-manifest.txt"), encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpgmjkzm7v/repo/docs/evidence/T-02/runs/boot-test-20261124T180703Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:756: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpgmjkzm7v/repo/docs/evidence/T-02/runs/boot-test-20261124T180703Z/image-check.txt' mode='r' encoding='utf-8'>
+  check = open(os.path.join(ev, "image-check.txt"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_card_file_names_one_card_with_a_folder (test_qemu_run.TestCardAccelerator.test_card_file_names_one_card_with_a_folder) ... ok
+test_lock_file_says_tcg (test_qemu_run.TestCardAccelerator.test_lock_file_says_tcg) ... ok
+test_makefile_pins_tcg (test_qemu_run.TestCardAccelerator.test_makefile_pins_tcg) ... ok
+test_old_lock_paths_are_gone (test_qemu_run.TestCardAccelerator.test_old_lock_paths_are_gone) ... ok
+test_host_tools_lock_format (test_qemu_run.TestCardLocks.test_host_tools_lock_format) ... ok
+test_binary_descriptor_is_refused (test_qemu_run.TestDiskExtents.test_binary_descriptor_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpwqct1btv/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpwqct1btv/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpwqct1btv/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_changed_disk_data_is_refused (test_qemu_run.TestDiskExtents.test_changed_disk_data_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8zwi93jm/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8zwi93jm/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8zwi93jm/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_descriptor_without_extents_is_refused (test_qemu_run.TestDiskExtents.test_descriptor_without_extents_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpw8s1sipb/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpw8s1sipb/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpw8s1sipb/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_intact_image_runs (test_qemu_run.TestDiskExtents.test_intact_image_runs) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6b_925ne/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6b_925ne/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6b_925ne/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:545: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp6b_925ne/repo/docs/evidence/T-02/runs/boot-test-20261124T180704Z/deploy-manifest.txt' mode='r' encoding='utf-8'>
+  man = open(os.path.join(ev, "deploy-manifest.txt"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_manifest_without_descriptor_line_is_refused (test_qemu_run.TestDiskExtents.test_manifest_without_descriptor_line_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpyuibspk1/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpyuibspk1/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpyuibspk1/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_manifest_without_disk_data_line_is_refused (test_qemu_run.TestDiskExtents.test_manifest_without_disk_data_line_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmph5oz0b64/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmph5oz0b64/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmph5oz0b64/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_disk_data_is_refused (test_qemu_run.TestDiskExtents.test_missing_disk_data_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp4vxibp7u/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp4vxibp7u/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp4vxibp7u/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_short_disk_data_is_refused (test_qemu_run.TestDiskExtents.test_short_disk_data_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp2mmiycrj/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp2mmiycrj/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp2mmiycrj/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_serial_log_reports_dump_check_skipped (test_qemu_run.TestDumpSkipped.test_no_serial_log_reports_dump_check_skipped) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp7gep2qn7/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp7gep2qn7/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp7gep2qn7/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp7gep2qn7/repo/docs/evidence/T-02/runs/boot-test-20261124T180707Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_committed_log_is_condensed_and_raw_hash_recorded (test_qemu_run.TestDumps.test_committed_log_is_condensed_and_raw_hash_recorded) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg73lm4xm/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg73lm4xm/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg73lm4xm/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:254: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpg73lm4xm/repo/docs/evidence/T-02/runs/boot-test-20261124T180708Z/serial.log' mode='r' encoding='latin-1'>
+  log = open(os.path.join(ev, "serial.log"), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:260: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg73lm4xm/repo/build/run/boot-test-20261124T180708Z/serial.log'>
+  raw = open(os.path.join(self.s.repo, "build", "run", run_id, "serial.log"), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:262: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpg73lm4xm/repo/docs/evidence/T-02/runs/boot-test-20261124T180708Z/serial-raw.sha256' mode='r' encoding='utf-8'>
+  recorded = open(os.path.join(ev, "serial-raw.sha256"), encoding="utf-8").read().split()[0]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_mismatched_dump_is_inconclusive (test_qemu_run.TestDumps.test_mismatched_dump_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphwtigwf6/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphwtigwf6/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphwtigwf6/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmphwtigwf6/repo/docs/evidence/T-02/runs/boot-test-20261124T180710Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:271: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmphwtigwf6/repo/docs/evidence/T-02/runs/boot-test-20261124T180710Z/serial.log' mode='r' encoding='latin-1'>
+  self.assertIn("matches manifest: no", open(os.path.join(ev, "serial.log"), encoding="latin-1").read())
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_dump_is_inconclusive (test_qemu_run.TestDumps.test_missing_dump_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp5qoyplyb/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp5qoyplyb/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp5qoyplyb/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp5qoyplyb/repo/docs/evidence/T-02/runs/boot-test-20261124T180712Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_home_path_in_any_evidence_file (test_qemu_run.TestEnv.test_no_home_path_in_any_evidence_file) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpq6qg0cpn/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpq6qg0cpn/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpq6qg0cpn/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/deploy-manifest.txt' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/serial.log' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/dumps.txt' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/qemu.stdout' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/deploy-manifest.sha256' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/commands.txt' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/serial-raw.sha256' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/env.txt' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/result.txt' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:300: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpq6qg0cpn/repo/docs/evidence/T-02/runs/boot-test-20261124T180714Z/image-check.txt' mode='r' encoding='latin-1'>
+  text = open(os.path.join(ev, f), encoding="latin-1").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_three_sdp_version_records_with_tilde_paths (test_qemu_run.TestEnv.test_three_sdp_version_records_with_tilde_paths) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpal76dp3i/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpal76dp3i/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpal76dp3i/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpal76dp3i/repo/docs/evidence/T-02/runs/boot-test-20261124T180717Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_capture_that_is_not_ok_leaves_the_run_complete_without_a_trace (test_qemu_run.TestKernelTraces.test_a_capture_that_is_not_ok_leaves_the_run_complete_without_a_trace) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpiypkdjaq/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpiypkdjaq/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpiypkdjaq/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpiypkdjaq/repo/docs/evidence/T-02/runs/lab-20261124T180718Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_good_trace_is_extracted_reported_and_condensed (test_qemu_run.TestKernelTraces.test_a_good_trace_is_extracted_reported_and_condensed) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpkhdw4nym/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpkhdw4nym/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpkhdw4nym/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpkhdw4nym/repo/docs/evidence/T-02/runs/lab-20261124T180720Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:823: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpkhdw4nym/repo/build/run/lab-20261124T180720Z/serial.log'>
+  raw = open(os.path.join(self.s.repo, "build", "run", os.path.basename(ev), "serial.log"), "rb").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_row_the_guest_did_not_report_is_inconclusive (test_qemu_run.TestKernelTraces.test_a_row_the_guest_did_not_report_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpbsby0t9l/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpbsby0t9l/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpbsby0t9l/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_run_whose_manifest_names_no_row_gets_no_trace_files (test_qemu_run.TestKernelTraces.test_a_run_whose_manifest_names_no_row_gets_no_trace_files) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmbww2act/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmbww2act/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmbww2act/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_truncated_trace_dump_is_inconclusive (test_qemu_run.TestKernelTraces.test_a_truncated_trace_dump_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpx_lv_f6s/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpx_lv_f6s/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpx_lv_f6s/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpx_lv_f6s/repo/docs/evidence/T-02/runs/lab-20261124T180726Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_home_path_in_the_trace_report (test_qemu_run.TestKernelTraces.test_no_home_path_in_the_trace_report) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpugccted6/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpugccted6/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpugccted6/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_dump_must_be_the_file_the_guest_hashed (test_qemu_run.TestKernelTraces.test_the_dump_must_be_the_file_the_guest_hashed) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphgtz5gbp/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphgtz5gbp/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmphgtz5gbp/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmphgtz5gbp/repo/docs/evidence/T-02/runs/lab-20261124T180729Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_proc_files_are_refused (test_qemu_run.TestKvmUsable.test_missing_proc_files_are_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmijz0m40/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmijz0m40/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmijz0m40/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_kvm_in_misc_is_refused (test_qemu_run.TestKvmUsable.test_no_kvm_in_misc_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8_j6g1m0/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8_j6g1m0/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8_j6g1m0/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_svm_or_vmx_flag_is_refused (test_qemu_run.TestKvmUsable.test_no_svm_or_vmx_flag_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp0awdkfq4/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp0awdkfq4/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp0awdkfq4/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_tcg_does_not_look_at_proc (test_qemu_run.TestKvmUsable.test_tcg_does_not_look_at_proc) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpz4u4bdbl/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpz4u4bdbl/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpz4u4bdbl/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_usable_kvm_passes_these_checks (test_qemu_run.TestKvmUsable.test_usable_kvm_passes_these_checks) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg4mkgxs7/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg4mkgxs7/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpg4mkgxs7/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_bad_lock_is_refused (test_qemu_run.TestQemuPin.test_bad_lock_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpserxphx0/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpserxphx0/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpserxphx0/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_codex_e01_fake_qemu_not_in_the_lock_is_refused_and_never_run (test_qemu_run.TestQemuPin.test_codex_e01_fake_qemu_not_in_the_lock_is_refused_and_never_run) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprcq_02uh/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprcq_02uh/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprcq_02uh/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_pinned_qemu_is_recorded_and_run_by_its_path (test_qemu_run.TestQemuPin.test_pinned_qemu_is_recorded_and_run_by_its_path) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmplz8yw1dc/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmplz8yw1dc/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmplz8yw1dc/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmplz8yw1dc/repo/docs/evidence/T-02/runs/boot-test-20261124T180733Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:661: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmplz8yw1dc/repo/docs/evidence/T-02/runs/boot-test-20261124T180733Z/commands.txt' mode='r' encoding='utf-8'>
+  cmds = open(os.path.join(ev, "commands.txt"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmplz8yw1dc/repo/docs/evidence/T-02/runs/boot-test-20261124T180733Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_qemu_binary_changed_during_the_run_is_inconclusive (test_qemu_run.TestQemuPin.test_qemu_binary_changed_during_the_run_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp83_fbpee/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp83_fbpee/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp83_fbpee/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp83_fbpee/repo/docs/evidence/T-02/runs/boot-test-20261124T180734Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_qemu_shadowed_by_a_shell_function_is_refused (test_qemu_run.TestQemuPin.test_qemu_shadowed_by_a_shell_function_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxos999dn/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxos999dn/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxos999dn/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_version_mismatch_is_refused (test_qemu_run.TestQemuPin.test_version_mismatch_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpilowv9h2/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpilowv9h2/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpilowv9h2/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_accelerator_differs_from_lock (test_qemu_run.TestRefusals.test_accelerator_differs_from_lock) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxk1nu7x/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxk1nu7x/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxk1nu7x/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_card_lock_missing_or_malformed_is_refused (test_qemu_run.TestRefusals.test_card_lock_missing_or_malformed_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpn31wfjj0/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpn31wfjj0/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpn31wfjj0/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_evidence_lands_in_the_runs_dir (test_qemu_run.TestRefusals.test_evidence_lands_in_the_runs_dir) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpojkstreb/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpojkstreb/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpojkstreb/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:402: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpojkstreb/repo/docs/evidence/T-02/runs/boot-test-20261124T180736Z/commands.txt' mode='r' encoding='utf-8'>
+  cmds = open(os.path.join(ev, "commands.txt"), encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_image_changed_after_manifest (test_qemu_run.TestRefusals.test_image_changed_after_manifest) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpbngneunr/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpbngneunr/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpbngneunr/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_interactive_mode_is_only_for_qemu (test_qemu_run.TestRefusals.test_interactive_mode_is_only_for_qemu) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpd5nj1h20/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpd5nj1h20/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpd5nj1h20/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_matching_mutant_runs (test_qemu_run.TestRefusals.test_matching_mutant_runs) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpzav226cj/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpzav226cj/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpzav226cj/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpzav226cj/repo/docs/evidence/T-02/runs/sim-m1-20261124T180738Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpzav226cj/repo/docs/evidence/T-02/runs/sim-m10-20261124T180740Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpzav226cj/repo/docs/evidence/T-02/runs/sim-m13-20261124T180743Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpzav226cj/repo/docs/evidence/T-02/runs/sim-m14-20261124T180744Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpzav226cj/repo/docs/evidence/T-02/runs/sim-m15-20261124T180746Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_missing_mutant_line_is_refused (test_qemu_run.TestRefusals.test_missing_mutant_line_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp4g8yiux3/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp4g8yiux3/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp4g8yiux3/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_other_suites_refuse_a_mutant_image (test_qemu_run.TestRefusals.test_other_suites_refuse_a_mutant_image) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpthacl9pj/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpthacl9pj/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpthacl9pj/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_post_marker_wait_cannot_be_lengthened (test_qemu_run.TestRefusals.test_post_marker_wait_cannot_be_lengthened) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxdrfk94/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxdrfk94/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxdrfk94/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_profile_does_not_fit_suite (test_qemu_run.TestRefusals.test_profile_does_not_fit_suite) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpb2a_n08g/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpb2a_n08g/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpb2a_n08g/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_qemu_suite_is_interactive_only (test_qemu_run.TestRefusals.test_qemu_suite_is_interactive_only) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpcs0bf7n8/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpcs0bf7n8/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpcs0bf7n8/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_retired_target_test_suite_is_refused (test_qemu_run.TestRefusals.test_retired_target_test_suite_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpcn11boss/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpcn11boss/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpcn11boss/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_runs_dir_card_folder_must_exist (test_qemu_run.TestRefusals.test_runs_dir_card_folder_must_exist) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp5kmueh_m/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp5kmueh_m/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp5kmueh_m/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_runs_dir_is_required (test_qemu_run.TestRefusals.test_runs_dir_is_required) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpz_z521r1/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpz_z521r1/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpz_z521r1/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_runs_dir_must_be_the_current_cards (test_qemu_run.TestRefusals.test_runs_dir_must_be_the_current_cards) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpc7z7zfjl/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpc7z7zfjl/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpc7z7zfjl/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_runs_dir_must_have_the_fixed_form (test_qemu_run.TestRefusals.test_runs_dir_must_have_the_fixed_form) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp55bo0tr9/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp55bo0tr9/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp55bo0tr9/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_runs_follow_the_card_file (test_qemu_run.TestRefusals.test_runs_follow_the_card_file) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpzw70o210/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpzw70o210/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpzw70o210/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_sim_mN_refuses_a_different_mutant (test_qemu_run.TestRefusals.test_sim_mN_refuses_a_different_mutant) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpld7zrmv4/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpld7zrmv4/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpld7zrmv4/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_sim_mN_refuses_an_unmutated_image (test_qemu_run.TestRefusals.test_sim_mN_refuses_an_unmutated_image) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8g7zunab/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8g7zunab/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp8g7zunab/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_sim_refuses_a_mutant_image (test_qemu_run.TestRefusals.test_sim_refuses_a_mutant_image) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp58j_jhnh/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp58j_jhnh/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp58j_jhnh/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_timeout_too_short (test_qemu_run.TestRefusals.test_timeout_too_short) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6nv8bwdn/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6nv8bwdn/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6nv8bwdn/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_argument (test_qemu_run.TestRefusals.test_unknown_argument) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp864cij05/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp864cij05/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp864cij05/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_headless_suite_is_refused (test_qemu_run.TestRefusals.test_unknown_headless_suite_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpfl_062sz/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpfl_062sz/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpfl_062sz/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_unknown_mutant_suite_is_refused (test_qemu_run.TestRefusals.test_unknown_mutant_suite_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmptzoht9_k/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmptzoht9_k/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmptzoht9_k/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_clean_shutdown_is_complete (test_qemu_run.TestStopLogic.test_clean_shutdown_is_complete) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp0po4vj3m/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp0po4vj3m/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp0po4vj3m/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp0po4vj3m/repo/docs/evidence/T-02/runs/boot-test-20261124T180752Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_crash_after_marker_is_inconclusive (test_qemu_run.TestStopLogic.test_crash_after_marker_is_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxf701e4d/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxf701e4d/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpxf701e4d/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpxf701e4d/repo/docs/evidence/T-02/runs/boot-test-20261124T180754Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_hang_after_marker_falls_back_to_kill_by_pidfile (test_qemu_run.TestStopLogic.test_hang_after_marker_falls_back_to_kill_by_pidfile) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpi22uzaaa/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpi22uzaaa/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpi22uzaaa/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpi22uzaaa/repo/docs/evidence/T-02/runs/boot-test-20261124T180756Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_no_marker_times_out (test_qemu_run.TestStopLogic.test_no_marker_times_out) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpiejh51l1/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpiejh51l1/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpiejh51l1/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpiejh51l1/repo/docs/evidence/T-02/runs/boot-test-20261124T180759Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_regression_bug1_fast_exit_after_marker_is_complete (test_qemu_run.TestStopLogic.test_regression_bug1_fast_exit_after_marker_is_complete) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp42bfrwqu/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp42bfrwqu/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp42bfrwqu/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmp42bfrwqu/repo/docs/evidence/T-02/runs/boot-test-20261124T180808Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_regression_bug2_timeout_during_post_marker_wait_is_not_guest (test_qemu_run.TestStopLogic.test_regression_bug2_timeout_during_post_marker_wait_is_not_guest) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpv_zi1333/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpv_zi1333/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpv_zi1333/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpv_zi1333/repo/docs/evidence/T-02/runs/boot-test-20261124T180809Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_two_done_lines_are_inconclusive (test_qemu_run.TestStopLogic.test_two_done_lines_are_inconclusive) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmwgx7sip/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmwgx7sip/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpmwgx7sip/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpmwgx7sip/repo/docs/evidence/T-02/runs/boot-test-20261124T180820Z/result.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_lab_image_is_not_a_matrix_image (test_qemu_run.TestT04bMatrixSuite.test_a_lab_image_is_not_a_matrix_image) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp29jotk9w/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp29jotk9w/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp29jotk9w/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_malformed_name (test_qemu_run.TestT04bMatrixSuite.test_a_malformed_name) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp2dr4bhyc/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp2dr4bhyc/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp2dr4bhyc/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_a_matrix_run (test_qemu_run.TestT04bMatrixSuite.test_a_matrix_run) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpvlnvue6h/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpvlnvue6h/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpvlnvue6h/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:150: ResourceWarning: unclosed file <_io.TextIOWrapper name='<TMPDIR>/tmpvlnvue6h/repo/docs/evidence/T-02/runs/matrix-ctl-x-20261124T180822Z/env.txt' mode='r' encoding='utf-8'>
+  for line in open(path, encoding="utf-8"):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_the_manifest_must_name_the_controller (test_qemu_run.TestT04bMatrixSuite.test_the_manifest_must_name_the_controller) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp63k0d366/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp63k0d366/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp63k0d366/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_script_runs_under_bin_bash (test_qemu_run.TestToolProvenance.test_script_runs_under_bin_bash) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpjxmt1btc/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpjxmt1btc/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmpjxmt1btc/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_tool_shadowed_by_a_shell_function_is_refused (test_qemu_run.TestToolProvenance.test_tool_shadowed_by_a_shell_function_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp00do2wu5/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp00do2wu5/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp00do2wu5/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_tools_in_the_users_home_are_named_with_a_tilde (test_qemu_run.TestToolProvenance.test_tools_in_the_users_home_are_named_with_a_tilde) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6ykds4uw/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6ykds4uw/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmp6ykds4uw/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_user_owned_tool_on_path_is_refused (test_qemu_run.TestToolProvenance.test_user_owned_tool_on_path_is_refused) ... ~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxehl2dw/repo/build/image/output/ifs.bin'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxehl2dw/repo/build/image/output/disk-qemu.vmdk'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+~/dev/crashlab/build/t01c/rerun/green-clone/tests/host/test_qemu_run.py:129: ResourceWarning: unclosed file <_io.BufferedReader name='<TMPDIR>/tmprxehl2dw/repo/build/image/output/disk-qemu'>
+  lines.append("%s  output/%s" % (sha256(open(os.path.join(img, f), "rb").read()), f))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 80 tests in 88.211s
+
+OK

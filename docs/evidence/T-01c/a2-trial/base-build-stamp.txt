@@ -1,0 +1,39 @@
+mutant=none
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/qnx800/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+qcc_package=com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L
+elf_check boundary_probe ok
+elf_check buggy-fast ok
+elf_check fc_disconnect ok
+elf_check fc_msgpass ok
+elf_check fc_prio ok
+elf_check fc_procdeath ok
+elf_check fc_resmgr ok
+elf_check fc_secpol ok
+elf_check fc_sigstop ok
+elf_check fc_timer ok
+elf_check fc_trace ok
+elf_check forking_controller ok
+elf_check hello ok
+elf_check lab_test ok
+elf_check log_client ok
+elf_check logblock ok
+elf_check plain ok
+elf_check prio_break ok
+elf_check reference ok
+elf_check runner ok
+elf_check sim_client ok
+elf_check sim_test ok
+elf_check simd ok
+elf_check unapproved_client ok
+elf_check_programs=24
+elf_check_failures=0

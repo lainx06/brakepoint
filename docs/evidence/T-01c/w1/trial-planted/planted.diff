@@ -1,0 +1,13 @@
+diff --git a/host/baseline_gate.py b/host/baseline_gate.py
+index 7a2a202..b36e2ff 100644
+--- a/host/baseline_gate.py
++++ b/host/baseline_gate.py
+@@ -244,7 +244,7 @@ def take_snapshot(tree, head, snap):
+     os.makedirs(snap)
+     with tarfile.open(fileobj=io.BytesIO(git(tree, "archive", "--format=tar", head)), mode="r:") as archive:
+         archive.extractall(snap, filter="data")
+-    git(tree, "clone", "-q", "--bare", "--no-local", tree, os.path.join(snap, ".git"))
++    git(tree, "clone", "-q", "--bare", "--no-local", tree + "-missing", os.path.join(snap, ".git"))
+     git(snap, "update-ref", "--no-deref", "HEAD", head)
+ 
+ 

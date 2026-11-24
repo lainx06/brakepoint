@@ -1,0 +1,36 @@
+test_t1_a_forging_git_first_on_path_is_never_run (test_t01c_build_chain.T01GitOnPath.test_t1_a_forging_git_first_on_path_is_never_run) ... ok
+test_t2_a_bad_lock_stops_the_build (test_t01c_build_chain.T02Lock.test_t2_a_bad_lock_stops_the_build) ... ok
+test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) ... ok
+test_t2_the_pinned_git_is_printed (test_t01c_build_chain.T02Lock.test_t2_the_pinned_git_is_printed) ... ok
+test_t3_the_stamp_names_the_pinned_git (test_t01c_build_chain.T03Stamp.test_t3_the_stamp_names_the_pinned_git) ... ok
+test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build (test_t01c_build_chain.T04ReplaceRef.test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build) ... ok
+test_t5_the_makefiles_git_does_not_follow_a_replace_ref (test_t01c_build_chain.T04ReplaceRef.test_t5_the_makefiles_git_does_not_follow_a_replace_ref) ... ok
+test_t6_a_staged_change_to_a_tracked_source_is_refused (test_t01c_build_chain.T06Mismatch.test_t6_a_staged_change_to_a_tracked_source_is_refused) ... ok
+test_t6_an_untracked_source_is_refused (test_t01c_build_chain.T06Mismatch.test_t6_an_untracked_source_is_refused) ... ok
+test_t7_a_qcc_writing_text_is_refused (test_t01c_build_chain.T07Executables.test_t7_a_qcc_writing_text_is_refused) ... ok
+test_t8_a_qcc_writing_a_host_program_is_refused (test_t01c_build_chain.T07Executables.test_t8_a_qcc_writing_a_host_program_is_refused) ... ok
+test_t10_command_line_tool_values_are_not_used (test_t01c_build_chain.T09Qcc.test_t10_command_line_tool_values_are_not_used) ... ok
+test_t11_a_qcc_no_descriptor_lists_is_refused (test_t01c_build_chain.T09Qcc.test_t11_a_qcc_no_descriptor_lists_is_refused) ... ok
+test_t9_a_planted_qcc_is_never_run (test_t01c_build_chain.T09Qcc.test_t9_a_planted_qcc_is_never_run) ... ok
+test_t12_a_planted_mkqnximage_is_never_run (test_t01c_build_chain.T12Image.test_t12_a_planted_mkqnximage_is_never_run) ... ok
+test_t13_a_planted_mkifs_is_never_run (test_t01c_build_chain.T12Image.test_t13_a_planted_mkifs_is_never_run) ... ok
+test_t14_an_honest_build_passes_and_names_its_tools (test_t01c_build_chain.T14Honest.test_t14_an_honest_build_passes_and_names_its_tools) ... FAIL
+test_t15_another_make_is_refused (test_t01c_build_chain.T15Make.test_t15_another_make_is_refused) ... ok
+test_t15_the_system_make_is_recorded (test_t01c_build_chain.T15Make.test_t15_the_system_make_is_recorded) ... ok
+test_t16_planted_python3_env_and_grep_are_never_run (test_t01c_build_chain.T16FixedPath.test_t16_planted_python3_env_and_grep_are_never_run) ... ok
+test_t18_freeze_check_and_matrix_input_never_run_a_planted_git (test_t01c_build_chain.T18Scripts.test_t18_freeze_check_and_matrix_input_never_run_a_planted_git) ... ok
+test_t19_path_git_has_one_caller (test_t01c_build_chain.T19PathGit.test_t19_path_git_has_one_caller) ... ok
+test_t20_the_committed_git_line_is_this_machines_git (test_t01c_build_chain.T20CommittedLock.test_t20_the_committed_git_line_is_this_machines_git) ... ok
+
+======================================================================
+FAIL: test_t14_an_honest_build_passes_and_names_its_tools (test_t01c_build_chain.T14Honest.test_t14_an_honest_build_passes_and_names_its_tools)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t01c/oldtests/clone/tests/host/test_t01c_build_chain.py", line 281, in test_t14_an_honest_build_passes_and_names_its_tools
+    self.assertNotIn(self._t.name, stamp, "T14: the stamp holds the scratch folder's absolute path")
+AssertionError: '<TMPDIR>/tmp2tt5z7p_' unexpectedly found in 'mutant=none\ngit_commit=27cfcc50f6b93eee21a4e977e36a62e9a8d3e147\ngit_modified_tracked_files=0\ngit_untracked_target_files=0\nmutant_patch_blob=none\nsrc_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok\nsrc_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok\nsrc_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok\nsrc_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok\nsrc_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok\nsrc_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok\nsrc_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok\nsrc_blob_files=7\nsrc_blob_mismatches=0\nmake_path=/usr/bin/make\nmake_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965\nmake_version=4.3\nmake_source=system\ngit_path=/usr/bin/git\ngit_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201\ngit_version=git version 2.43.0\nqnx_host=<TMPDIR>/tmp2tt5z7p_/sdp/host/linux/x86_64\nqcc_path=<QNX_HOST>/usr/bin/qcc\nqcc_sha256=3a6e99cb27b90698867a7604a432dd74691510e80a35296a6b2627aa013f3ed8\nqcc_package=com.example.scratch.sdp 1.0.0\nelf_check hello ok\nelf_check simd ok\nelf_check_programs=2\nelf_check_failures=0\n' : T14: the stamp holds the scratch folder's absolute path
+
+----------------------------------------------------------------------
+Ran 23 tests in 6.161s
+
+FAILED (failures=1)

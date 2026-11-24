@@ -1,0 +1,27 @@
+# T-01c re-run (NEXT 18 step 3) of 218ea91a40b2a3e33ae22e38456f0ebee181f067 (tree 391e4eb167a43cda64a6d563430aff7216e21d93), 2026-11-24T18:05:51Z
+## git: /usr/bin/git sha256 eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201, git version 2.43.0; GIT_* removed: -u GIT_CONFIG_PARAMETERS -u GIT_SSH_COMMAND -u GIT_CONFIG_VALUE_1 -u GIT_CONFIG_VALUE_0 -u GIT_EDITOR -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_KEY_0 
+## python3: Python 3.12.3 at /usr/bin/python3; host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+## rerun.sh sha256 8949d7176bcac3413c696a9086c5451a53fbee4f7509a03d2cb36c4036d6ea9f
+# A3: git clone -q --no-local . build/t01c/rerun/a3-clone; checkout 218ea91a40b2a3e33ae22e38456f0ebee181f067; one line appended to target/sim/simd.c; git add target/sim/simd.c;
+# then, in the clone: env <GIT_* removed> QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx make target
+## clone HEAD 218ea91a40b2a3e33ae22e38456f0ebee181f067
+## git status --porcelain: M  target/sim/simd.c 
+## make: /usr/bin/make, GNU Make 4.3
+git_env_removed=none
+refusing: 1 file(s) under target/ differ from HEAD's blobs (T-01c scope 2; build/target/src-before.txt):
+  target/sim/simd.c DIFF
+make: *** [Makefile:178: target] Error 1
+make_rc=2
+## programs built: 0; stamp written: no; QCC lines in make's output: 0
+## the tool checks that ran before the refusal (build/target/tools.txt in the clone):
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/qnx800/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+qcc_package=com.qnx.qnx800.host.linux.x86_64.qcc 8.0.0.00121T202510081309L
