@@ -48,7 +48,8 @@ CONTEXT.md wins on scope; this file wins on process.
   `tools/loop/post-commit`, installed by the owner as a copy in `.git/hooks/`, runs it after every commit in the
   background, logs to `~/.crashlab-loop.log`, and never fails a commit.
 - **Lead to builder: `_lead/NEXT.md`.** Line 1 `number: <N>`, line 2 `date: YYYY-MM-DD`, then the instruction.
-  `tools/loop/next.sh` prints it once and refuses a number not greater than the last one printed. The instruction
+  `tools/loop/next.sh` prints it once and refuses a number not greater than the last one printed, and a print whose
+  time is earlier than the latest recorded print, naming both (P-01c, R247). The instruction
   is the lead's; the owner's "go" in the builder's window is the approval. The builder's sandbox can't write
   next.sh's state file, so the owner types `! tools/loop/next.sh` in the builder's window, and that is the "go"
   (R238). next.sh holds a lock (`<state>.lock`) from reading NEXT.md until it has printed it, so two calls never
@@ -56,9 +57,11 @@ CONTEXT.md wins on scope; this file wins on process.
 - **Builder to lead: `_handoff/`.** `tools/loop/handoff.sh <file>` copies a plan, report or stop note there with a
   header (card, HEAD, committed or not, time, SHA-256). The lead rules on committed files only; an uncommitted
   handoff is a preview, and the triage names the commit it read. The sandbox can't write the mirror, so the owner
-  types `! tools/loop/handoff.sh <file>` in the builder's window before each "check" (R238). handoff.sh never
-  overwrites: an existing `_handoff/<card>-<name>` is refused, and a repeat hand-off of a file uses
-  `--as <new name>` (P-01b). A commit made inside the sandbox does not refresh the mirror; each hand-off does.
+  types `! tools/loop/handoff.sh <file>` in the builder's window before each "check" (R238). handoff.sh reads
+  its source once and checks the opened file (a regular file with one link, inside the repository), takes every check
+  and the copy from that one read, and publishes with link(2), so a name that holds anything is never replaced; a
+  repeat hand-off of a file uses `--as <new name>` (P-01b, P-01c). Card ids have one or two capital letters (SP-01,
+  R250). Every hand-off line ends with `compaction: none` or `compaction: auto at <step>` (R254). A commit made inside the sandbox does not refresh the mirror; each hand-off does.
   Until P-02 (finding P01b-L1), a builder commit that changes `tools/loop/` is read by the lead before the owner's
   next commit or `!`, because both run the repository's `tools/loop/lead-sync.sh` with the owner's rights.
 - **QEMU blocks: `_lead/APPROVED.txt`.** The lead lists the SHA-256 of each block it approves (sha256sum form).
@@ -67,11 +70,18 @@ CONTEXT.md wins on scope; this file wins on process.
   block's `# timeout:` from the repository root, stdin from /dev/null. Its text check also refuses any file the
   block or a shell `uses` file runs that is not a declared `# uses:` file (sources, shells and Python with a file,
   paths run directly; a system program may run), and `sh -c`, a shell reading a pipe, `python -m`, `eval`,
-  `env -S`, BASH_ENV, `icount+=`, `--icount`, `-readconfig`, and text it can't read (P-01b). Every block runs
+  `env -S`, BASH_ENV, `icount+=`, `--icount`, `-readconfig`, and text it can't read (P-01b). A command word that is not literal must be `"$N"`, `"${N}"` or `"${N[@]}"`
+  of a variable assigned in the same file, and every value it can take must be a path, then checked as that command;
+  after a program that execs its argument it may stay deferred (P-01c R8). The command after `coproc`, an unquoted
+  here-document's body, arithmetic and trap actions are read too (P-01c). Every block runs
   under `tools/loop/execguard.py`, which checks each program at its exec, before it runs: the final argv (no sleep
-  option, `-icount` within the reference, no `-readconfig`) and each script's SHA-256. Only the QEMU pinned in
-  `locks/host-tools.lock` runs untraced (R239). The guard fails closed, and its verdict decides. Its limits are in
-  `docs/evidence/P-01b/plan.md` 1a, 1b and 2. A block that needs the SDP is an owner block, with the environment
+  option, `-icount` within the reference, no `-readconfig`) and each script's SHA-256. QEMU is traced like every
+  program, so the programs it starts are checked too; the verdict counts the pinned QEMU and the signals passed on to
+  QEMU (P-01c, R258 Q2 option (a)). At run time a shell's `-c` code is read with the text check's reader, Python `-c`
+  code must occur byte for byte in the block or a declared uses file, Python `-m` is refused, each shell's startup
+  files (`--rcfile`, `~/.bashrc`, profiles, `ENV`) get the script check, and a shell whose environment imports a
+  function is refused (P-01c). Until P01c-F7 is ruled, a block that runs `s01-1b.py` can't pass run-block.sh. The guard fails closed, and its verdict decides. Its limits are in
+  `docs/evidence/P-01b/plan.md` 1a, 1b and 2, as changed by `docs/evidence/P-01c/plan.md`. A block that needs the SDP is an owner block, with the environment
   loaded in the owner's shell first; it checks `QNX_HOST` (R237 Q3). A block's end summary prints verdict lines
   (`health_frozen=`, `health_select=`, `compare=`, `reverse_step=`), never a grep's first match (R220).
 - **Who runs a block (R219).** The builder's sandbox refuses Unix sockets and the SDP's license check, so blocks run

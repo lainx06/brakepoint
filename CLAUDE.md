@@ -123,3 +123,9 @@
 - A ruling applied "word for word" is copied by script from the committed file and checked by a diff that allows only the ruled lines, shown red on a planted copy (SP-01 stops 2, 3 and the close).
 - A listing of committed records reads git's tree and blobs, never the working tree: an untracked folder sat under a `runs` folder (SP-01 stop 2).
 - Before planning a test on a committed record, list that the record is committed (SP-01 stop 3: S-01's R1 serial log is not).
+
+## Lessons from P-01c
+- A marker a guard test checks for must not appear in the attack's own text: a refusal that prints the argv shows it (P-01c stop 1).
+- In a sandboxed command, `a && b && ( c ) &` backgrounds the whole chain and the sandbox kills it when the command returns: start long runs with the tool's background option, never with `&` after a chain (P-01c stop 1).
+- A check that a test file is the one a red run used compares it with the red run that held that file, not an older one (P-01c stop 2).
+- A text check over a language is listed from the manual's grammar (every reserved word and expansion place), not from attacks: two holes (coproc, here-document bodies) were past seven review findings and a 20-form probe (P-01c R260).
