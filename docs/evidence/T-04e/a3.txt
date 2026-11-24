@@ -1,0 +1,87 @@
+====================================================================================================
+commit 0b35958160b11accb4db3bc48d66585cd1a09923 (before the fix: exit 0 is the A01 hole): clean clone; the run list's line, from the clone's docs/verify-runs.txt:
+  docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z
+----------------------------------------------------------------------------------------------------
+T1 Codex's report.json mutation (M5 K1, K2, run_scope): changed in the clone: M docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json
+$ (in the clone) env -i PATH=/usr/bin:/bin HOME=<a3>/home TMPDIR=<a3>/tmp bash ./verify.sh --evidence-only --runs <a3>/runs.txt
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed record, and every
+replay gave the SAME plant trace. The checker's verdicts, as recorded: PASS 13, FAIL 2, INCONCLUSIVE 0
+(does not apply 10).
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list <repo>/build/T-04e/a3/runs.txt (sha256 1827c47f981a6d36b1d396700a42792c6f5cbdcd90e853aebec9442a28f62c02)
+verify.sh exit 0 (want 0); TMPDIR files left: 0
+----------------------------------------------------------------------------------------------------
+T2 Codex's report.md FAIL-to-PASS edit: changed in the clone: M docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.md
+$ (in the clone) env -i PATH=/usr/bin:/bin HOME=<a3>/home TMPDIR=<a3>/tmp bash ./verify.sh --evidence-only --runs <a3>/runs.txt
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed record, and every
+replay gave the SAME plant trace. The checker's verdicts, as recorded: PASS 13, FAIL 2, INCONCLUSIVE 0
+(does not apply 10).
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list <repo>/build/T-04e/a3/runs.txt (sha256 1827c47f981a6d36b1d396700a42792c6f5cbdcd90e853aebec9442a28f62c02)
+verify.sh exit 0 (want 0); TMPDIR files left: 0
+----------------------------------------------------------------------------------------------------
+T3 one changed scope sentence (M5's run_scope): changed in the clone: M docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json
+$ (in the clone) env -i PATH=/usr/bin:/bin HOME=<a3>/home TMPDIR=<a3>/tmp bash ./verify.sh --evidence-only --runs <a3>/runs.txt
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+Every run's records passed the evidence check, every verdict equals its committed record, and every
+replay gave the SAME plant trace. The checker's verdicts, as recorded: PASS 13, FAIL 2, INCONCLUSIVE 0
+(does not apply 10).
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list <repo>/build/T-04e/a3/runs.txt (sha256 1827c47f981a6d36b1d396700a42792c6f5cbdcd90e853aebec9442a28f62c02)
+verify.sh exit 0 (want 0); TMPDIR files left: 0
+====================================================================================================
+commit e5cb4c608011c40de07471e6685288eb18872af9 (the fix: each mutation must give exit 1): clean clone; the run list's line, from the clone's docs/verify-runs.txt:
+  docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z docs/evidence/T-04c/subjects.json docs/evidence/T-04c/timeline/matrix-logblock-20261117T223608Z 2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e
+----------------------------------------------------------------------------------------------------
+T1 Codex's report.json mutation (M5 K1, K2, run_scope): changed in the clone: M docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json
+$ (in the clone) env -i PATH=/usr/bin:/bin HOME=<a3>/home TMPDIR=<a3>/tmp bash ./verify.sh --evidence-only --runs <a3>/runs.txt
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts DIFFERENT  report text DIFFERENT  (made again by run_report.py of 2d1e7d0) [M5 K1: report.json says PASS, here FAIL] [M5 K2: report.json says PASS, here FAIL] [M5 run scope: report.json says "No rule broken in this run.", made again "No run-scope statement: K1 FAIL, K2 FAIL."] [report.json: verdicts[4].rules[0].sentence, verdicts[4].rules[0].verdict, verdicts[4].rules[1].sentence, verdicts[4].rules[1].verdict, verdicts[4].run_scope]
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+1 of 1 run(s) differ from the committed evidence:
+- matrix-logblock-20261117T223608Z; its report states verdicts or scope sentences that are not the checker's here; its report files are not what run_report.py of 2d1e7d0 makes from the committed records
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list <repo>/build/T-04e/a3/runs.txt (sha256 2e87b9a172b749cac83b89360bfc484189a42bfe2b497cfd1254d6d210c74156)
+verify.sh exit 1 (want 1); TMPDIR files left: 0
+----------------------------------------------------------------------------------------------------
+T2 Codex's report.md FAIL-to-PASS edit: changed in the clone: M docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.md
+$ (in the clone) env -i PATH=/usr/bin:/bin HOME=<a3>/home TMPDIR=<a3>/tmp bash ./verify.sh --evidence-only --runs <a3>/runs.txt
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts EQUAL  report text DIFFERENT  (made again by run_report.py of 2d1e7d0) [report.md: line 84, under M5]
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+1 of 1 run(s) differ from the committed evidence:
+- matrix-logblock-20261117T223608Z; its report files are not what run_report.py of 2d1e7d0 makes from the committed records
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list <repo>/build/T-04e/a3/runs.txt (sha256 2e87b9a172b749cac83b89360bfc484189a42bfe2b497cfd1254d6d210c74156)
+verify.sh exit 1 (want 1); TMPDIR files left: 0
+----------------------------------------------------------------------------------------------------
+T3 one changed scope sentence (M5's run_scope): changed in the clone: M docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json
+$ (in the clone) env -i PATH=/usr/bin:/bin HOME=<a3>/home TMPDIR=<a3>/tmp bash ./verify.sh --evidence-only --runs <a3>/runs.txt
+matrix-logblock-20261117T223608Z  a6 PASS  rows 5  PASS 13  FAIL 2  INCONCLUSIVE 0  (does not apply 10)  trace sha256 5f419a87fe3cfa28d61e961a4877d5700c12b98a1f9e9224fb2bfd898455c155  matrix.json bytes same  verdicts EQUAL  replay SAME
+  report verdicts DIFFERENT  report text DIFFERENT  (made again by run_report.py of 2d1e7d0) [M5 run scope: report.json says "No rule broken in this run: this scenario, these faults, these assumptions.", made again "No run-scope statement: K1 FAIL, K2 FAIL."] [report.json: verdicts[4].run_scope]
+
+verify.sh, evidence-only: 1 committed run(s) were checked again on this computer, without QNX.
+1 of 1 run(s) differ from the committed evidence:
+- matrix-logblock-20261117T223608Z; its report states verdicts or scope sentences that are not the checker's here; its report files are not what run_report.py of 2d1e7d0 makes from the committed records
+These are the recorded runs, in emulation, under the assumptions in each run's report; nothing was run on
+QNX here.
+checker: checker-v6 (dac28f42c4ca66beab24bb98112224a8344bcd0a); run list <repo>/build/T-04e/a3/runs.txt (sha256 2e87b9a172b749cac83b89360bfc484189a42bfe2b497cfd1254d6d210c74156)
+verify.sh exit 1 (want 1); TMPDIR files left: 0
+====================================================================================================
+a3: every run gave the exit it should
+a3.py: exit 0

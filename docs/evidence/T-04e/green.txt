@@ -1,0 +1,37 @@
+T-04e redgreen green: date_utc=2026-11-24T01:26:10Z commit=e5cb4c608011c40de07471e6685288eb18872af9
+tools: git version 2.43.0; Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+test file tests/host/test_t04e_verify_reports.py: sha256 c122123c29f831f68f1dcfc901ef9a77f65ea9e36b02d7b31267bb2e98ea11a4, as committed at e5cb4c6
+test file tests/host/test_verify_sh.py: sha256 76ca03706af3a34633568360fdb98cb9e46dc6f2db32ef97859e2d417e4b809f, as committed at e5cb4c6
+the clone's git status --porcelain (only copied-in test files may show):
+test_a_committed_run_gives_same_and_exit_0                 ok
+test_bad_arguments                                         ok
+test_red_one_changed_plant_trace_byte_gives_different_and_a_nonzero_exit ok
+test_t10a_a_line_without_the_report_columns                ok
+test_t10b_a_short_generator                                ok
+test_t10c_a_generator_that_is_no_commit                    ok
+test_t10d_a_generator_off_the_history                      ok
+test_t10e_a_timeline_that_is_not_a_folder                  ok
+test_t10f_subjects_that_are_not_a_file                     ok
+test_t1_codex_report_json_mutation                         ok
+test_t2_codex_report_md_fail_to_pass                       ok
+test_t3_one_changed_scope_sentence                         ok
+test_t4_the_unmodified_run_list_passes                     ok
+test_t5_an_opening_line                                    ok
+test_t6a_a_missing_rule                                    ok
+test_t6b_a_missing_row                                     ok
+test_t7_a_changed_record                                   ok
+test_t8_the_generator_column_decides                       ok
+test_t9_a_generator_that_refuses                           ok
+test_the_full_mode_is_not_built                            ok
+test_the_summary_words                                     ok
+test_the_unchanged_copy_gives_same                         ok
+test_without_a_qnx_environment_no_flag_is_the_evidence_only_mode ok
+test_writes_nothing                                        ok
+Ran 16 tests in 56.444s
+OK
+== tests/host/test_t04e_verify_reports.py: unittest exit 0
+Ran 8 tests in 27.056s
+OK
+== tests/host/test_verify_sh.py: unittest exit 0
+tmp files left: 0
+redgreen.sh green: exit 0

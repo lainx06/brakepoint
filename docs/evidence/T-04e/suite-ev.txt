@@ -1,0 +1,32 @@
+# T-04e step 3 evidence commit: the full suite, in the sandbox at HEAD e5cb4c6 with this commit's files in the tree
+## (green, A2, A3, A4 records; their SHA-256 the same before and after). timeout 1800 make host-test; timeout 600 make hero-test
+## sha256 125ae2af12408ab929f83d9f3969fe41263e9384666b4e107f566b49c5961d3b  suite-ev-host.txt
+## sha256 750e2fcd4b3c5bddf53b0c479274a8167415223e2cdadeeea22d9cbb9a5a576a  suite-ev-hero.txt
+suite-ev-hero.txt:hero-test: nodejs v18.19.1
+suite-ev-hero.txt:Ran 56 tests in 8.050s
+suite-ev-hero.txt:OK
+suite-ev-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-ev-hero.txt:make hero-test exit=0
+suite-ev-host.txt:Ran 1384 tests in 453.469s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test: PASS (1384 tests, 0 skipped)
+suite-ev-host.txt:Ran 56 tests in 8.132s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-ev-host.txt:Ran 35 tests in 12.683s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-ev-host.txt:Ran 31 tests in 16.006s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-ev-host.txt:Ran 62 tests in 3.580s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-ev-host.txt:Ran 42 tests in 3.195s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-ev-host.txt:Ran 7 tests in 1.722s
+suite-ev-host.txt:OK
+suite-ev-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-ev-host.txt:make host-test exit=0
+## failures: 0
