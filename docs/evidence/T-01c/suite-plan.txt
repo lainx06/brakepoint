@@ -1,0 +1,24 @@
+# T-01c plan commit: the full suite, once, in the builder's sandbox (NEXT 16 step 3), written after it ran
+## T-01c plan suite, in the builder's sandbox: HEAD 9fcfc828b90b0437f4515dc785fa84f6a28c8f2f, with docs/evidence/T-01c/plan.md untracked in the tree
+## plan.md sha256 de5b05c1a5c9591ca83ca324c6d7e9c169cde5da0025dd634b08614a1b1d26e6
+## commands: timeout 1500 make host-test; timeout 600 make hero-test
+## limits before: 2026-11-24T03:10:11Z free_mem_avail_mb=18826 swap_used_mb=0 file_nr=1522 0 9223372036854775807 visible_procs=5 ulimit_n=1048576 ulimit_u=79974 tmpdir_avail=913G
+## limits after-host: 2026-11-24T03:18:24Z free_mem_avail_mb=18885 swap_used_mb=0 file_nr=1447 0 9223372036854775807 visible_procs=5 ulimit_n=1048576 ulimit_u=79974 tmpdir_avail=913G
+## limits after-hero: 2026-11-24T03:18:32Z free_mem_avail_mb=18675 swap_used_mb=0 file_nr=1447 0 9223372036854775807 visible_procs=5 ulimit_n=1048576 ulimit_u=79974 tmpdir_avail=913G
+## full outputs (copied from build/t01c/):
+## sha256 b9d97651e463469c6f951746d526b8226417059e126bfd21496ba876a305498f  docs/evidence/T-01c/suite-plan-host.txt
+## sha256 e43c476ed1e3c0c0dcaad55f78e86edfec79b5924db72087bebc28f31d6061d5  docs/evidence/T-01c/suite-plan-hero.txt
+## summary lines (grep -E '^(host-test|hero-test|make )' of each):
+suite-plan-hero.txt:hero-test: nodejs v18.19.1
+suite-plan-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-plan-hero.txt:make hero-test exit=0
+suite-plan-host.txt:host-test: PASS (1384 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-plan-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-plan-host.txt:make host-test exit=0
+## FAIL/ERROR lines in the host output: 0
+## P01c-W1 (the gate's snapshot clone fault): not seen in this run (no 'did not receive expected object' line: 0 matches)
