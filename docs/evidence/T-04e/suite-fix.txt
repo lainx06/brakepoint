@@ -1,0 +1,33 @@
+# T-04e step 3 (the fix) commit: the full suite, in the sandbox at HEAD 0d09ab8 with the fix in the tree (verify.sh,
+## host/verify_report.py, docs/verify-runs.txt, tests/host/test_verify_sh.py); their SHA-256 the same before and after.
+## timeout 1800 make host-test; timeout 600 make hero-test
+## sha256 28e381094e9f8ae4218ee446a89a506a3b4144da634ee1a541a4b4cecc9bdc32  suite-fix-host.txt
+## sha256 5fe74dc16d900a8f8eced7098100d0ddd3d64a36d5d1bd2a363e140e74462bf9  suite-fix-hero.txt
+suite-fix-hero.txt:hero-test: nodejs v18.19.1
+suite-fix-hero.txt:Ran 56 tests in 7.960s
+suite-fix-hero.txt:OK
+suite-fix-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-fix-hero.txt:make hero-test exit=0
+suite-fix-host.txt:Ran 1384 tests in 457.404s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test: PASS (1384 tests, 0 skipped)
+suite-fix-host.txt:Ran 56 tests in 8.047s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-fix-host.txt:Ran 35 tests in 12.627s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-fix-host.txt:Ran 31 tests in 15.928s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-fix-host.txt:Ran 62 tests in 3.598s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-fix-host.txt:Ran 42 tests in 3.217s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-fix-host.txt:Ran 7 tests in 1.697s
+suite-fix-host.txt:OK
+suite-fix-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-fix-host.txt:make host-test exit=0
+## failures: 0

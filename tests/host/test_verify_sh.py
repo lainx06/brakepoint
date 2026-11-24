@@ -4,12 +4,15 @@
 Each case runs verify.sh as a plain shell would, with a cleared environment (PATH=/usr/bin:/bin, a test HOME and a
 test TMPDIR, no QNX variable), on a one-line run list naming T-05's two-row run (the fastest listed run):
 - the committed run: one line with a6 PASS, verdicts EQUAL, replay SAME; exit 0; the plain-English summary;
-- the red case (card A5): a copy of that run with one plant-trace byte changed (a velocity digit of C7's TRACE line
-  of cycle 400), and a copy of its report naming the copy: replay DIFFERENT, exit 1; the unchanged copy: replay SAME;
+- the red case (card A5): that run with one plant-trace byte changed (a velocity digit of C7's TRACE line of cycle
+  400), in place in a scratch clone, its report's serial.log hash changed with it: replay DIFFERENT, exit 1; the
+  unchanged scratch clone: every check passes, the report check included (T-04e R263 Q5), exit 0;
 - the full-mode case: a QNX environment and no flag gives exit 2 and the message; with --evidence-only it runs;
 - writes nothing: in a scratch clone, every file (.git included) has the same bytes before and after, and the test
   TMPDIR is empty after;
 - bad arguments exit 2; the summary has no claim word and no "tick".
+T-04e (R263): the run list's lines have seven fields (the report's subjects file, timeline folder and generator
+commit), and verify.sh prints a report check line under each run's line.
 Scratch folders live under build/verify-test/ and are removed after each test."""
 
 import hashlib
@@ -26,11 +29,13 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "build", "verify-test")
 RUN = "docs/evidence/T-05/runs/lab-20261114T043339Z"
 ID = "lab-20261114T043339Z"
-LINE = "%s C6,C7 docs/evidence/T-04c/verdicts/%s docs/evidence/T-04c/reports/%s" % (RUN, ID, ID)
+RDIR = "docs/evidence/T-04c/reports/" + ID
+LINE = "%s C6,C7 docs/evidence/T-04c/verdicts/%s %s docs/evidence/T-04c/subjects.json docs/evidence/T-05/timeline/%s " \
+       "2d1e7d0544f8d21e44c388bc6be3bab9e8e84b4e" % (RUN, ID, RDIR, ID)   # T-04e: seven fields (R263 Q2)
 # CLAUDE.md "Honesty" and CONTEXT section 4 (the same list as test_t04c_report.py)
 CLAIM_WORDS = ("safe", "safely", "safety", "secure", "securely", "guaranteed", "guarantee", "certified", "certify",
                "real-time", "realtime", "proven", "verified", "compliant", "tamper-proof", "signed")
-NEW_FILES = ("verify.sh", "host/verify_compare.py", "docs/verify-runs.txt")
+NEW_FILES = ("verify.sh", "host/verify_compare.py", "host/verify_report.py", "docs/verify-runs.txt")
 
 
 def fresh(name):
@@ -86,14 +91,21 @@ class VerifySh(unittest.TestCase):
         self.assert_tmp_empty()
 
     def copied(self, change):
-        """A copy of the T-05 run under build/verify-test/red/runs/, and a copy of its report naming the copy."""
-        base = fresh("red")
-        run = os.path.join(base, "runs", ID)
-        shutil.copytree(os.path.join(REPO, RUN), run)
+        """T-04e R263 Q5: a scratch clone of the repository (git clone --shared, this tree's verify files copied in),
+        in which T-05's run is changed in place when asked (one plant-trace byte), and its report's serial.log hash
+        with it, so the replay is what tells them apart. Returns the clone's root; LINE's paths are its own."""
+        root = os.path.join(fresh("red"), "repo")
+        genv = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run(["git", "clone", "--quiet", "--shared", REPO, root], check=True, env=genv, capture_output=True,
+                       timeout=600)
+        for rel in NEW_FILES:
+            shutil.copy2(os.path.join(REPO, rel), os.path.join(root, rel))
         if change:
-            p = os.path.join(run, "serial.log")
+            p = os.path.join(root, RUN, "serial.log")
             with open(p, "rb") as f:
-                text = f.read().decode("latin-1")
+                data = f.read()
+            old_sha = hashlib.sha256(data).hexdigest()
+            text = data.decode("latin-1")
             i = re.search(r"=== CRASHLAB BEGIN simd\.C7\r?\n", text).start()   # not simd.C7-replay (a CRLF log)
             m = re.compile(r"\nTRACE 400 (-?\d+) (-?\d+) ").search(text, i)
             x = m.start(2)
@@ -101,20 +113,17 @@ class VerifySh(unittest.TestCase):
             text = text[:x] + ("1" if text[x] != "1" else "2") + text[x + 1:]
             with open(p, "wb") as f:
                 f.write(text.encode("latin-1"))
-        rdir = os.path.join(base, "report")
-        os.makedirs(rdir)
-        with open(os.path.join(REPO, "docs/evidence/T-04c/reports", ID, "report.json"), encoding="utf-8") as f:
-            rep = json.load(f)
-        rep["run"]["folder"] = os.path.relpath(run, REPO)
-        if change:
-            with open(os.path.join(run, "serial.log"), "rb") as f:
-                rep["evidence"]["serial_log_sha256"] = hashlib.sha256(f.read()).hexdigest()
-        write(os.path.join(rdir, "report.json"), json.dumps(rep))
-        return "%s C6,C7 docs/evidence/T-04c/verdicts/%s %s" % (os.path.relpath(run, REPO), ID,
-                                                              os.path.relpath(rdir, REPO))
+            new_sha = hashlib.sha256(text.encode("latin-1")).hexdigest()
+            rj = os.path.join(root, RDIR, "report.json")
+            with open(rj, "rb") as f:
+                rep = f.read()
+            self.assertEqual(rep.count(old_sha.encode()), 1, "the report states serial.log's hash once")
+            with open(rj, "wb") as f:
+                f.write(rep.replace(old_sha.encode(), new_sha.encode()))
+        return root
 
     def test_red_one_changed_plant_trace_byte_gives_different_and_a_nonzero_exit(self):
-        rc, out = self.verify(["--evidence-only", "--runs", self.runs(self.copied(change=True))])
+        rc, out = self.verify(["--evidence-only", "--runs", self.runs(LINE)], root=self.copied(change=True))
         self.assertNotEqual(rc, 0, out)
         self.assertEqual(rc, 1, out)
         line = [l for l in out.splitlines() if l.startswith(ID + "  ")]
@@ -125,11 +134,14 @@ class VerifySh(unittest.TestCase):
         self.assert_tmp_empty()
 
     def test_the_unchanged_copy_gives_same(self):
-        rc, out = self.verify(["--evidence-only", "--runs", self.runs(self.copied(change=False))])
-        line = [l for l in out.splitlines() if l.startswith(ID + "  ")]
+        rc, out = self.verify(["--evidence-only", "--runs", self.runs(LINE)], root=self.copied(change=False))
+        lines = out.splitlines()
+        line = [l for l in lines if l.startswith(ID + "  ")]
         self.assertEqual(len(line), 1, out)
         self.assertTrue(line[0].endswith("  replay SAME"), line[0])
         self.assertIn("  verdicts EQUAL  ", line[0])
+        self.assertEqual(lines[lines.index(line[0]) + 1],
+                         "  report verdicts EQUAL  report text EQUAL  (made again by run_report.py of 2d1e7d0)", out)
         self.assertEqual(rc, 0, out)
 
     def test_the_full_mode_is_not_built(self):
