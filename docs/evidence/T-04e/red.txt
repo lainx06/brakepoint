@@ -1,0 +1,37 @@
+T-04e redgreen red: date_utc=2026-11-24T01:05:24Z commit=0b35958160b11accb4db3bc48d66585cd1a09923
+tools: git version 2.43.0; Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+test file tests/host/test_t04e_verify_reports.py: sha256 c122123c29f831f68f1dcfc901ef9a77f65ea9e36b02d7b31267bb2e98ea11a4, copied in from this checkout (not in 0b35958)
+the clone's git status --porcelain (only copied-in test files may show):
+  ?? tests/host/test_t04e_verify_reports.py
+test_t10a_a_line_without_the_report_columns                FAIL  | AssertionError: T10a (4 fields): verify.sh exit 0, not 2
+test_t10b_a_short_generator                                FAIL  | AssertionError: T10b (generator 2d1e7d0): the refusal does not say 'is not 40 lowercase hex'
+test_t10c_a_generator_that_is_no_commit                    FAIL  | AssertionError: T10c (generator 0*40): the refusal does not say 'is not a commit of this clone'
+test_t10d_a_generator_off_the_history                      FAIL  | AssertionError: T10d (a commit that is not an ancestor of HEAD): the refusal does not say 'is not an ancestor of HEAD'
+test_t10e_a_timeline_that_is_not_a_folder                  FAIL  | AssertionError: T10e (timeline = a file): the refusal does not say 'the timeline is neither - nor a folder'
+test_t10f_subjects_that_are_not_a_file                     FAIL  | AssertionError: T10f (subjects = a folder): the refusal does not say 'no subjects file'
+test_t1_codex_report_json_mutation                         FAIL  | AssertionError: T1 (A01, Codex's report.json mutation: M5 K1, K2 PASS where the checker says FAIL): verify.sh exit 0, not 1
+test_t2_codex_report_md_fail_to_pass                       FAIL  | AssertionError: T2 (A01, Codex's report.md FAIL-to-PASS edit, line 84): verify.sh exit 0, not 1
+test_t3_one_changed_scope_sentence                         FAIL  | AssertionError: T3 (one changed scope sentence: M5's run_scope): verify.sh exit 0, not 1
+test_t4_the_unmodified_run_list_passes                     FAIL  | AssertionError: T4 (the unmodified run list): no report check line for run lab-20261116T222413Z
+test_t5_an_opening_line                                    FAIL  | AssertionError: T5 (the run's scope sentence among the opening lines): verify.sh exit 0, not 1
+test_t6a_a_missing_rule                                    FAIL  | AssertionError: T6a (M5's K5 missing from report.json): verify.sh exit 0, not 1
+test_t6b_a_missing_row                                     FAIL  | AssertionError: T6b (the M5 row missing from report.json's verdicts): verify.sh exit 0, not 1
+test_t7_a_changed_record                                   FAIL  | AssertionError: T7 (R263 Q4: a sentence of the verdict record the report is made from, changed here only): verify.sh exit 0, not 1
+test_t8_the_generator_column_decides                       FAIL  | AssertionError: T8 (the generator column: HEAD's run_report.py makes a newer report): verify.sh exit 2, not 1
+test_t9_a_generator_that_refuses                           FAIL  | AssertionError: T9 (no --timeline: the generator refuses, which is never EQUAL): verify.sh exit 2, not 1
+Ran 16 tests in 32.190s
+FAILED (failures=16)
+== tests/host/test_t04e_verify_reports.py: unittest exit 1
+tmp files left: 0
+redgreen.sh red: exit 1
+
+## Added after the run (the builder's reading of the lines above; R263):
+## red for the reason each test names (on the base, verify.sh exits 0 and prints no report line):
+##   T1 (Codex's report.json mutation), T2 (Codex's report.md edit), T3 (a scope sentence), T4 (no report check line
+##   on the unmodified list), T5 (an opening line), T6a (a missing rule), T6b (a missing row), T7 (a changed record),
+##   T10a (a 4-field line is accepted: exit 0).
+## red for the missing feature (R263: accepted, labelled so): T8, T9, T10b, T10c, T10d, T10e, T10f. The base has no
+##   report columns, so it refuses their 7-field lines as "bad line" (exit 2) without the reason each test asserts.
+## Run 1 (red-run1.txt, the same script) failed the same 16 tests for the same reasons; its T4 and T10b-f messages
+## began with unittest's own text, not the tag (the T-04c lesson), so the test file got `longMessage = False` and
+## red ran again (this file; red-run.txt is its full output).

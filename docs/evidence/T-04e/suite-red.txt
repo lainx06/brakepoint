@@ -1,0 +1,63 @@
+# T-04e step 2 (the red tests) commit: the full suite, in the sandbox at HEAD 0b35958 with this commit's files in the tree
+## timeout 1800 make host-test; then each docs/evidence/*/tools folder directly (make host-test stops at tests/host's failure,
+## the P-01b lesson); timeout 600 make hero-test. The tree's SHA-256 was the same before and after. $HOME is written ~.
+## sha256 82c9ff6a35e7dac789c05e7e51ccc44da7e97ac857dbdebe0988c5f21d20c97e  suite-red-host.txt
+## sha256 f1461198b73b78feb55b9157f1b5f1b6fc90ad58925d12f840a0c08be0b9a076  suite-red-tools.txt
+## sha256 e9b0613afde351f0363843be8226e72f0db65d0bb8b0a1bea78943d49854b05d  suite-red-hero.txt
+suite-red-hero.txt:hero-test: nodejs v18.19.1
+suite-red-hero.txt:Ran 56 tests in 8.298s
+suite-red-hero.txt:OK
+suite-red-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-red-hero.txt:make hero-test exit=0
+suite-red-tools.txt:Ran 56 tests in 8.107s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-red-tools.txt:tools folder docs/evidence/P-01/tools: exit=0
+suite-red-tools.txt:Ran 35 tests in 12.850s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-red-tools.txt:tools folder docs/evidence/P-01b/tools: exit=0
+suite-red-tools.txt:Ran 31 tests in 16.049s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-red-tools.txt:tools folder docs/evidence/P-01c/tools: exit=0
+suite-red-tools.txt:Ran 62 tests in 3.581s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-red-tools.txt:tools folder docs/evidence/SP-01/tools: exit=0
+suite-red-tools.txt:Ran 42 tests in 3.192s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-red-tools.txt:tools folder docs/evidence/T-04b/tools: exit=0
+suite-red-tools.txt:Ran 7 tests in 1.718s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-red-tools.txt:tools folder docs/evidence/T-04d/tools: exit=0
+suite-red-host.txt:Ran 1384 tests in 414.193s
+suite-red-host.txt:FAILED (failures=17)
+suite-red-host.txt:host-test: FAIL (17 failures, 0 errors)
+suite-red-host.txt:make host-test exit=2
+## the failures in tests/host (17):
+##   FAIL: test_a_file_in_a_run_subfolder_is_hashed_and_guarded (test_checker_baseline_gate.RealTree.test_a_file_in_a_run_subfolder_is_hashed_and_guarded)
+##   FAIL: test_t1_codex_report_json_mutation (test_t04e_verify_reports.CardTests.test_t1_codex_report_json_mutation)
+##   FAIL: test_t2_codex_report_md_fail_to_pass (test_t04e_verify_reports.CardTests.test_t2_codex_report_md_fail_to_pass)
+##   FAIL: test_t3_one_changed_scope_sentence (test_t04e_verify_reports.CardTests.test_t3_one_changed_scope_sentence)
+##   FAIL: test_t4_the_unmodified_run_list_passes (test_t04e_verify_reports.CardTests.test_t4_the_unmodified_run_list_passes)
+##   FAIL: test_t10a_a_line_without_the_report_columns (test_t04e_verify_reports.ConditionTests.test_t10a_a_line_without_the_report_columns)
+##   FAIL: test_t10b_a_short_generator (test_t04e_verify_reports.ConditionTests.test_t10b_a_short_generator)
+##   FAIL: test_t10c_a_generator_that_is_no_commit (test_t04e_verify_reports.ConditionTests.test_t10c_a_generator_that_is_no_commit)
+##   FAIL: test_t10d_a_generator_off_the_history (test_t04e_verify_reports.ConditionTests.test_t10d_a_generator_off_the_history)
+##   FAIL: test_t10e_a_timeline_that_is_not_a_folder (test_t04e_verify_reports.ConditionTests.test_t10e_a_timeline_that_is_not_a_folder)
+##   FAIL: test_t10f_subjects_that_are_not_a_file (test_t04e_verify_reports.ConditionTests.test_t10f_subjects_that_are_not_a_file)
+##   FAIL: test_t5_an_opening_line (test_t04e_verify_reports.ConditionTests.test_t5_an_opening_line)
+##   FAIL: test_t6a_a_missing_rule (test_t04e_verify_reports.ConditionTests.test_t6a_a_missing_rule)
+##   FAIL: test_t6b_a_missing_row (test_t04e_verify_reports.ConditionTests.test_t6b_a_missing_row)
+##   FAIL: test_t7_a_changed_record (test_t04e_verify_reports.ConditionTests.test_t7_a_changed_record)
+##   FAIL: test_t8_the_generator_column_decides (test_t04e_verify_reports.ConditionTests.test_t8_the_generator_column_decides)
+##   FAIL: test_t9_a_generator_that_refuses (test_t04e_verify_reports.ConditionTests.test_t9_a_generator_that_refuses)
+## Reading (the builder's): 16 are the new tests of tests/host/test_t04e_verify_reports.py, failing as red.txt shows
+## (the fix is not in this commit). The 17th, test_checker_baseline_gate RealTree
+## test_a_file_in_a_run_subfolder_is_hashed_and_guarded, is the gate's snapshot clone failing with "git clone failed:
+## fatal: did not receive expected object 7c24fc51... fetch-pack: invalid index-pack output": P01c-W1 again (R262),
+## recorded here and in the report, not re-run away. Its cause: UNVERIFIED. It ran before the new tests (the runner
+## takes the files in name order).

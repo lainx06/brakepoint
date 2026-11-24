@@ -1,0 +1,26 @@
+T-04e redgreen red: date_utc=2026-11-24T01:04:34Z commit=0b35958160b11accb4db3bc48d66585cd1a09923
+tools: git version 2.43.0; Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+test file tests/host/test_t04e_verify_reports.py: sha256 e986d463c7034a3ab6db52ad8cb42e5c439cf71f69d27a43ae9de06b316bf32d, copied in from this checkout (not in 0b35958)
+the clone's git status --porcelain (only copied-in test files may show):
+  ?? tests/host/test_t04e_verify_reports.py
+test_t10a_a_line_without_the_report_columns                FAIL  | AssertionError: 0 != 2 : T10a (4 fields): verify.sh exit 0, not 2
+test_t10b_a_short_generator                                FAIL  | AssertionError: 'is not 40 lowercase hex' not found in 'verify.sh: bad line in <repo>/build/T-04e/red/repo/build/verify-test-t04e/list/runs.txt: docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/evidence/T-04c/
+test_t10c_a_generator_that_is_no_commit                    FAIL  | AssertionError: 'is not a commit of this clone' not found in 'verify.sh: bad line in <repo>/build/T-04e/red/repo/build/verify-test-t04e/list/runs.txt: docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/evidence/
+test_t10d_a_generator_off_the_history                      FAIL  | AssertionError: 'is not an ancestor of HEAD' not found in 'verify.sh: bad line in <repo>/build/T-04e/red/repo/build/verify-test-t04e/list/runs.txt: docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/evidence/T-0
+test_t10e_a_timeline_that_is_not_a_folder                  FAIL  | AssertionError: 'the timeline is neither - nor a folder' not found in 'verify.sh: bad line in <repo>/build/T-04e/red/repo/build/verify-test-t04e/list/runs.txt: docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/
+test_t10f_subjects_that_are_not_a_file                     FAIL  | AssertionError: 'no subjects file' not found in 'verify.sh: bad line in <repo>/build/T-04e/red/repo/build/verify-test-t04e/list/runs.txt: docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z M1,M2,M3,M4,M5 docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z docs/evidence/T-04c/reports
+test_t1_codex_report_json_mutation                         FAIL  | AssertionError: 0 != 1 : T1 (A01, Codex's report.json mutation: M5 K1, K2 PASS where the checker says FAIL): verify.sh exit 0, not 1
+test_t2_codex_report_md_fail_to_pass                       FAIL  | AssertionError: 0 != 1 : T2 (A01, Codex's report.md FAIL-to-PASS edit, line 84): verify.sh exit 0, not 1
+test_t3_one_changed_scope_sentence                         FAIL  | AssertionError: 0 != 1 : T3 (one changed scope sentence: M5's run_scope): verify.sh exit 0, not 1
+test_t4_the_unmodified_run_list_passes                     FAIL  | AssertionError: Regex didn't match: '^  report verdicts (EQUAL|DIFFERENT)  report text (EQUAL|DIFFERENT)  \\(made again by run_report\\.py of ([0-9a-f]{7})\\)' not found in 'lab-20261114T043339Z  a6 PASS  rows 2  PASS 4  FAIL 2  INCONCLUSIVE 0  (does not apply 4)  trace sha256 0796bd9d6fb0c94ce187bc
+test_t5_an_opening_line                                    FAIL  | AssertionError: 0 != 1 : T5 (the run's scope sentence among the opening lines): verify.sh exit 0, not 1
+test_t6a_a_missing_rule                                    FAIL  | AssertionError: 0 != 1 : T6a (M5's K5 missing from report.json): verify.sh exit 0, not 1
+test_t6b_a_missing_row                                     FAIL  | AssertionError: 0 != 1 : T6b (the M5 row missing from report.json's verdicts): verify.sh exit 0, not 1
+test_t7_a_changed_record                                   FAIL  | AssertionError: 0 != 1 : T7 (R263 Q4: a sentence of the verdict record the report is made from, changed here only): verify.sh exit 0, not 1
+test_t8_the_generator_column_decides                       FAIL  | AssertionError: 2 != 1 : T8 (the generator column: HEAD's run_report.py makes a newer report): verify.sh exit 2, not 1
+test_t9_a_generator_that_refuses                           FAIL  | AssertionError: 2 != 1 : T9 (no --timeline: the generator refuses, which is never EQUAL): verify.sh exit 2, not 1
+Ran 16 tests in 32.242s
+FAILED (failures=16)
+== tests/host/test_t04e_verify_reports.py: unittest exit 1
+tmp files left: 0
+redgreen.sh red: exit 1
