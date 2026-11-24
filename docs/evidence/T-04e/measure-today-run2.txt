@@ -1,0 +1,211 @@
+T-04e scope 1 measurement: today
+date_utc=2026-11-24T00:24:17Z checkout_head=5f0d3aa85669789e6b373c18caa76010958fc527 generator_commit=5f0d3aa85669789e6b373c18caa76010958fc527
+tools: git version 2.43.0; Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+generator files (as run, in the clone at 5f0d3aa), sha256:
+  419064afdc4cd9a52dc0c4d845c1bf14175ca036ab007feab6e27350efbf541e  host/run_report.py
+  1c73646fe5182ccd1fdef03b8f186f83420a34154498af1873ca4379672267d0  host/a6_check.py
+  b0575398bb6220f4e2ae52bd7255b50433300b93719f307dde893a964564e555  host/evidence.py
+  4dbf8b9b3fe6ff83ff8d227ffe5e552968afd3e507af8642e39679122e48b5a9  host/ktrace.py
+  2519a9ae64619c98b677882bdfc037cb71938c15bf4041737a43c5062c7fc95a  host/replay.py
+  746957d9b7c499f7a968bb2136ca39c11ae2f2487fb534a6db27e07722cdb434  host/src_stamp.py
+  d93c4938c31901f06b420d4d32c92b1399fbc5a9ddb1d171f6ecfe3912915906  tests/host/sim_replay.c
+  ce3de8459cfdfe873c87eeac002d3c37aa9e69e966475608a629aa67a5f71aa8  docs/evidence/T-04c/subjects.json
+checker tag checker-v6 = dac28f42c4ca66beab24bb98112224a8344bcd0a
+
+== lab-20261116T222413Z (rows C1,C2,C3,C4,C5,C6,C7,C8,C9,I1,I2)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-03c/runs/lab-20261116T222413Z --verdicts docs/evidence/T-04c/verdicts/lab-20261116T222413Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/lab-20261116T222413Z --timeline docs/evidence/T-04c/timeline/lab-20261116T222413Z
+  input docs/evidence/T-03c/runs/lab-20261116T222413Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/lab-20261116T222413Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/timeline/lab-20261116T222413Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/lab-20261116T222413Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/lab-20261116T222413Z/report.md and report.json (11 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/lab-20261116T222413Z/report.md, regenerated regen/today/lab-20261116T222413Z/report.md):
+  committed: 24784 bytes, sha256 731a3fd10bd1dcaefff9cb3f2035aaaa988529b9c24a60854ae9fa7e74e761d2
+  regenerated: 28981 bytes, sha256 9d2acb7469fbf931c22a77b3701c1f7ffa9d85e82c54bf7ff47634534e5bb854
+  DIFFERENT: first difference at byte 5747, line 57
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261116T222413Z/C1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing a..."
+ report.json (committed docs/evidence/T-04c/reports/lab-20261116T222413Z/report.json, regenerated regen/today/lab-20261116T222413Z/report.json):
+  committed: 40356 bytes, sha256 d0f1370da8f7d93684b9f940e50c57bd2803009dc46a2ace27c2df474e6c747f
+  regenerated: 54773 bytes, sha256 71832fc723664e713722a80a8a3380172116680d8a967c167ef98ce9c93b4467
+  DIFFERENT: first difference at byte 3840, line 140
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== lab-20261114T043339Z (rows C6,C7)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-05/runs/lab-20261114T043339Z --verdicts docs/evidence/T-04c/verdicts/lab-20261114T043339Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/lab-20261114T043339Z --timeline docs/evidence/T-05/timeline/lab-20261114T043339Z
+  input docs/evidence/T-05/runs/lab-20261114T043339Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/lab-20261114T043339Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-05/timeline/lab-20261114T043339Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/lab-20261114T043339Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/lab-20261114T043339Z/report.md and report.json (2 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/lab-20261114T043339Z/report.md, regenerated regen/today/lab-20261114T043339Z/report.md):
+  committed: 9077 bytes, sha256 db463262a63a5cefa4d4804d6c88d5f2be6f61e970240dac42da556d63e4ba08
+  regenerated: 9697 bytes, sha256 675add8e4222ade9f35207b33e5173f4264b752c2763b4a662ad676a66b8010a
+  DIFFERENT: first difference at byte 2930, line 41
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/lab-20261114T043339Z/C6.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): no CLIENT line (simd records them only under a security policy), so which process opened a device is ..."
+ report.json (committed docs/evidence/T-04c/reports/lab-20261114T043339Z/report.json, regenerated regen/today/lab-20261114T043339Z/report.json):
+  committed: 12951 bytes, sha256 080ea0b6c07c3134dfff08846057c2720ca82af8a003728ebf38359d773d458f
+  regenerated: 14405 bytes, sha256 77b1aac520a93e63fb1ce3fbaad0426c45cedc912612c4714cec613aa2664f01
+  DIFFERENT: first difference at byte 1330, line 48
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== matrix-reference-20261117T223046Z (rows M1,M2,M3,M4,M5)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z --verdicts docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z
+  input docs/evidence/T-04b/runs/matrix-reference-20261117T223046Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.md and report.json (5 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.md, regenerated regen/today/matrix-reference-20261117T223046Z/report.md):
+  committed: 13497 bytes, sha256 b13f737dbf181a135ae1965caa9d189286242e6b054d84fe064768929920e2a7
+  regenerated: 15392 bytes, sha256 23948edf7bd5110de1829ac11dfe0b2ed1b5e94f2df726b69d1422ed61ed2a67
+  DIFFERENT: first difference at byte 2944, line 39
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/M1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing a..."
+ report.json (committed docs/evidence/T-04c/reports/matrix-reference-20261117T223046Z/report.json, regenerated regen/today/matrix-reference-20261117T223046Z/report.json):
+  committed: 19468 bytes, sha256 293ce239f8d53c31a8a4808e498b63f03d9471df17ae5bdc920f9065263aeb5f
+  regenerated: 26033 bytes, sha256 0503332389abdc4533cf1cad06077c49ffbb0d5cac6a058caa1dd063b2c51f7b
+  DIFFERENT: first difference at byte 1870, line 72
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== matrix-logblock-20261117T223608Z (rows M1,M2,M3,M4,M5)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z --verdicts docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z --timeline docs/evidence/T-04c/timeline/matrix-logblock-20261117T223608Z
+  input docs/evidence/T-04b/runs/matrix-logblock-20261117T223608Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/timeline/matrix-logblock-20261117T223608Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.md and report.json (5 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.md, regenerated regen/today/matrix-logblock-20261117T223608Z/report.md):
+  committed: 13974 bytes, sha256 cac3086106016960af97e31064acbc42377fb17d2e36cdb4d13742c7e34c5ead
+  regenerated: 15869 bytes, sha256 114595e139d4b04ff66d162e2bf5bb9d4ab377dbcd1433e7c8d6234d53961a32
+  DIFFERENT: first difference at byte 3334, line 44
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/M1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing a..."
+ report.json (committed docs/evidence/T-04c/reports/matrix-logblock-20261117T223608Z/report.json, regenerated regen/today/matrix-logblock-20261117T223608Z/report.json):
+  committed: 21870 bytes, sha256 e8f39c45a72581af4ce9d6a0ccb5d64643ae2cc92fc98e4ae7a87fae68461cf3
+  regenerated: 28435 bytes, sha256 bb56ca8197310d89d03caca490efe5f7f463e8b8dc05f68ce882a5ed8024fa33
+  DIFFERENT: first difference at byte 1890, line 72
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== matrix-ai-patch-1-20261117T224649Z (rows M1,M2,M3,M4,M5)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z --verdicts docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z
+  input docs/evidence/T-04b/runs/matrix-ai-patch-1-20261117T224649Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.md and report.json (5 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.md, regenerated regen/today/matrix-ai-patch-1-20261117T224649Z/report.md):
+  committed: 13497 bytes, sha256 e75e994510de23040dc70bf110ddcc1d2e57b52883817256ffe7df2245916381
+  regenerated: 15042 bytes, sha256 48c3bd77ba777d3773ffc72b5278bc3755ec074a492f3554e1081a9ebefac890
+  DIFFERENT: first difference at byte 2921, line 39
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/M1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log device: never opened,..."
+ report.json (committed docs/evidence/T-04c/reports/matrix-ai-patch-1-20261117T224649Z/report.json, regenerated regen/today/matrix-ai-patch-1-20261117T224649Z/report.json):
+  committed: 19314 bytes, sha256 3ba6ba2346f3ac1f27ee219b95754b2dcc26eb2f82e8b7abb033c89678e800d7
+  regenerated: 25244 bytes, sha256 5641c0f0f14e257cca8cf1e2db47432a30e7609b98b996e3ed13bb8e35c63466
+  DIFFERENT: first difference at byte 1835, line 72
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== matrix-ai-patch-2-20261117T225154Z (rows M1,M2,M3,M4,M5)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z --verdicts docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z
+  input docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.md and report.json (5 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.md, regenerated regen/today/matrix-ai-patch-2-20261117T225154Z/report.md):
+  committed: 13497 bytes, sha256 1673235f8f40d936945da353034904a16ae443b07cf5e20a6a0116909849306e
+  regenerated: 15438 bytes, sha256 0a5bf813f05050696f99375bac033a902ba522697133c5c70c717c4650881204
+  DIFFERENT: first difference at byte 2921, line 39
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z/M1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing a..."
+ report.json (committed docs/evidence/T-04c/reports/matrix-ai-patch-2-20261117T225154Z/report.json, regenerated regen/today/matrix-ai-patch-2-20261117T225154Z/report.json):
+  committed: 19313 bytes, sha256 57418ff670a3abe8200fa5bee6f399313c505379c0a4c95106de2b287ff08761
+  regenerated: 25951 bytes, sha256 651169335962a6dd3f0092b8114b8cfab131c706ea4a8ec5246acafda305ccd9
+  DIFFERENT: first difference at byte 1834, line 72
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== matrix-contract-only-1-20261118T044640Z (rows M1,M2,M3,M4,M5)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z --verdicts docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z
+  input docs/evidence/T-04b/runs/matrix-contract-only-1-20261118T044640Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.md and report.json (5 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.md, regenerated regen/today/matrix-contract-only-1-20261118T044640Z/report.md):
+  committed: 13628 bytes, sha256 92445a239df98c6671b8109cce27198e6dcf5e18c851c5b9ca44cd5080e29212
+  regenerated: 15520 bytes, sha256 80c3b5199639add4ba0fca6894a2c056e2a2bbe579b1c657236dc41e3ca4f484
+  DIFFERENT: first difference at byte 2997, line 39
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/M1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing a..."
+ report.json (committed docs/evidence/T-04c/reports/matrix-contract-only-1-20261118T044640Z/report.json, regenerated regen/today/matrix-contract-only-1-20261118T044640Z/report.json):
+  committed: 19605 bytes, sha256 254a1298bd5531795a0aabfc3e21b2a3b78325b97dedc905bed68cd7905e9446
+  regenerated: 26167 bytes, sha256 b039f6c4e47c52b7cea122d1f87683f7bf99d979e0ad7529bf5cc1ccf009a7e6
+  DIFFERENT: first difference at byte 1886, line 72
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+== matrix-ai-patch-3-20261118T032550Z (rows M1,M2,M3,M4,M5)
+command (in the clone at 5f0d3aa): python3 -I -B host/run_report.py --run docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z --verdicts docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z --subjects docs/evidence/T-04c/subjects.json --checker-tag checker-v6 --out docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z
+  input docs/evidence/T-04b/runs/matrix-ai-patch-3-20261118T032550Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/subjects.json: this checkout vs 5f0d3aa: same
+  input docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z: this checkout vs 5f0d3aa: same
+  exit 0: run report: docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md and report.json (5 rows; replay SAME)
+ report.md (committed docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.md, regenerated regen/today/matrix-ai-patch-3-20261118T032550Z/report.md):
+  committed: 13590 bytes, sha256 b9035c6b4eec1659ec35c8b360a4b075bf0aea71b5f2db0f54f4e7ebbc988cf5
+  regenerated: 15482 bytes, sha256 d4192f1962d6118874bb1890246aeb5ab8be9a721e10e28d086a763f29ab8d5e
+  DIFFERENT: first difference at byte 3014, line 41
+    committed:   "- The checker's full report for this row: `docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/M1.md`"
+    regenerated: "- Devices used (simd's own records; facts, not a verdict): motor: opened for writing at cycle 3; lidar: opened for reading at cycle 3; log: opened for writing a..."
+ report.json (committed docs/evidence/T-04c/reports/matrix-ai-patch-3-20261118T032550Z/report.json, regenerated regen/today/matrix-ai-patch-3-20261118T032550Z/report.json):
+  committed: 19490 bytes, sha256 bfc443b83a8bd840fde741db6278349f962912ba99bbe9edb4983b68318d722a
+  regenerated: 26052 bytes, sha256 e90150f5db8d31de9647cc72e3bde73a8505c99ce1fa1aeb27215c3cba422841
+  DIFFERENT: first difference at byte 1834, line 72
+    committed:   ' "evidence": {'
+    regenerated: ' "device_use": ['
+    key paths that differ: 2
+      device_use (only regenerated)
+      evidence.run_gate_sha256
+
+summary (today, generator commit 5f0d3aa85669789e6b373c18caa76010958fc527): 0 of 8 runs SAME in both files
+  lab-20261116T222413Z: report.md DIFFERENT, report.json DIFFERENT
+  lab-20261114T043339Z: report.md DIFFERENT, report.json DIFFERENT
+  matrix-reference-20261117T223046Z: report.md DIFFERENT, report.json DIFFERENT
+  matrix-logblock-20261117T223608Z: report.md DIFFERENT, report.json DIFFERENT
+  matrix-ai-patch-1-20261117T224649Z: report.md DIFFERENT, report.json DIFFERENT
+  matrix-ai-patch-2-20261117T225154Z: report.md DIFFERENT, report.json DIFFERENT
+  matrix-contract-only-1-20261118T044640Z: report.md DIFFERENT, report.json DIFFERENT
+  matrix-ai-patch-3-20261118T032550Z: report.md DIFFERENT, report.json DIFFERENT
+tmp files left: 0

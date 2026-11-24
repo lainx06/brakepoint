@@ -1,0 +1,33 @@
+# T-04e plan commit: the full suite, in the sandbox at HEAD 5f0d3aa with docs/evidence/T-04e/ in the tree (untracked)
+## timeout 1500 make host-test; timeout 600 make hero-test (run 2, on this commit's final tree: every file of this folder but this
+## summary and the two run-2 outputs had the SHA-256 recorded before the run, and the same after it)
+## sha256 2e34a7f15be737ad875d9521a1f259c4b853b4d7522570ec407ab2803dc0136d  suite-plan-host.txt
+## sha256 f583374b00ac9cbb97a0cff56b0b9c420a076b3c6c019ff9b81273958ee6be42  suite-plan-hero.txt
+## run 1 (before the plan's last edits and F11's files): suite-plan-run1-host.txt, suite-plan-run1-hero.txt; the same counts, exit 0 and 0
+suite-plan-host.txt:Ran 1368 tests in 384.318s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test: PASS (1368 tests, 0 skipped)
+suite-plan-host.txt:Ran 56 tests in 8.084s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-plan-host.txt:Ran 35 tests in 12.672s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-plan-host.txt:Ran 31 tests in 16.042s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-plan-host.txt:Ran 62 tests in 3.590s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-plan-host.txt:Ran 42 tests in 3.233s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-plan-host.txt:Ran 7 tests in 1.728s
+suite-plan-host.txt:OK
+suite-plan-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-plan-host.txt:make host-test exit=0
+suite-plan-hero.txt:hero-test: nodejs v18.19.1
+suite-plan-hero.txt:Ran 56 tests in 7.980s
+suite-plan-hero.txt:OK
+suite-plan-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-plan-hero.txt:make hero-test exit=0
