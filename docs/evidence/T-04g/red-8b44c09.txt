@@ -1,0 +1,23 @@
+T-04g redgreen red-8b44c09: date_utc=2026-11-24T20:52:43Z commit=8b44c093307d87892d889c8a5959dc5c7e8aebd7
+tools: git version 2.43.0; Python 3.12.3; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+test file tests/host/test_t04g_verify.py: sha256 fbcf1e090eca6dfeb2f400f2c970bc8fbb6a7b21d556193a6dc60bce53e9e60b, copied in from this checkout (not in 8b44c09)
+the clone's git status --porcelain (only copied-in test files may show):
+  ?? tests/host/test_t04g_verify.py
+test_g10_r4_a_crlf_run_list                                FAIL  | AssertionError: G10 (R4: a run list with CRLF line ends): the output holds a control character other than the line feed ('\r' at 175)
+test_g11_r2_the_limit_in_help_and_header                   FAIL  | AssertionError: G11 (R2's limit in --help and verify.sh's header comment): --help lacks the sentence
+test_g12_control_the_unmodified_run_list                   ok
+test_g13_r4_the_guards_on_helper_lines                     FAIL  | AssertionError: G13 (R4: helper copies that print a second line or a CR, caught by verify.sh): lines beginning with text taken from evidence: [('FAKE-0', 1)]
+test_g1_r1_codex_no_final_newline                          FAIL  | AssertionError: G1 (R1, Codex: the run list's final newline removed, the last run's report altered): verify.sh exit 0, not 2
+test_g2_r1_a_command_that_reads_its_input                  FAIL  | AssertionError: G2 (R1: a git in the loop that reads its input to the end; every line still checked): not both run lines were checked
+test_g3_r1_a_nul_byte                                      FAIL  | AssertionError: G3 (R1: a NUL byte inside a run line's rows field): verify.sh exit 0, not 2
+test_g4_r3_codex_a_placed_clone                            FAIL  | AssertionError: G4 (R3, Codex: a prepared clone placed in the generator folder, by a hook): verify.sh exit 0, not 1
+test_g5_r3_a_changed_tracked_file_in_the_clone             FAIL  | AssertionError: G5 (R3: a tracked file of the generator clone changed after its checkout, by a hook): verify.sh exit 0, not 1
+test_g6_r3_an_untracked_file_in_the_clone                  FAIL  | AssertionError: G6 (R3: an untracked file added to the generator clone after its checkout, by a hook): verify.sh exit 0, not 1
+test_g7_r3_the_folder_made                                 FAIL  | AssertionError: G7 (R3: the generator clone's folder replaced by a new one of the same name, by a hook): verify.sh exit 0, not 1
+test_g8_r4_codex_newlines_in_run_folder                    FAIL  | AssertionError: G8 (R4, Codex: newlines in report.json's run.folder): lines beginning with text taken from evidence: [('FAKE: verdicts EQUAL  replay SAME', 1), ('verify.sh, evidence-only: 8 committed run(s) were checked again on this computer, without QNX.', 1)]
+test_g9_r4_the_other_values                                FAIL  | AssertionError: G9 (R4: the verdict record's run, row, verdict and checker path; the report's replay row): lines beginning with text taken from evidence: [('FAKE-', 5)]
+Ran 13 tests in 74.356s
+FAILED (failures=12)
+== tests/host/test_t04g_verify.py: unittest exit 1
+tmp files left: 0
+redgreen exit=1

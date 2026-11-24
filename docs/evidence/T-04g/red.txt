@@ -1,0 +1,38 @@
+# T-04g A1 (plan.md 2.3, R272): the new tests, red, each on a clean clone (docs/evidence/T-04g/redgreen.sh)
+## command: bash docs/evidence/T-04g/redgreen.sh <label> <commit> tests/host/test_t04g_verify.py
+## test file sha256 fbcf1e090eca6dfeb2f400f2c970bc8fbb6a7b21d556193a6dc60bce53e9e60b (copied in; neither commit holds it)
+## 8b44c09: commit 8b44c093307d87892d889c8a5959dc5c7e8aebd7
+  test_g10_r4_a_crlf_run_list FAIL
+  test_g11_r2_the_limit_in_help_and_header FAIL
+  test_g12_control_the_unmodified_run_list ok
+  test_g13_r4_the_guards_on_helper_lines FAIL
+  test_g1_r1_codex_no_final_newline FAIL
+  test_g2_r1_a_command_that_reads_its_input FAIL
+  test_g3_r1_a_nul_byte FAIL
+  test_g4_r3_codex_a_placed_clone FAIL
+  test_g5_r3_a_changed_tracked_file_in_the_clone FAIL
+  test_g6_r3_an_untracked_file_in_the_clone FAIL
+  test_g7_r3_the_folder_made FAIL
+  test_g8_r4_codex_newlines_in_run_folder FAIL
+  test_g9_r4_the_other_values FAIL
+  Ran 13 tests in 74.356s
+  FAILED (failures=12)
+## head: commit 5169b6a6040fcec9add772a0469f46f94ed29050
+  test_g10_r4_a_crlf_run_list FAIL
+  test_g11_r2_the_limit_in_help_and_header FAIL
+  test_g12_control_the_unmodified_run_list ok
+  test_g13_r4_the_guards_on_helper_lines FAIL
+  test_g1_r1_codex_no_final_newline FAIL
+  test_g2_r1_a_command_that_reads_its_input FAIL
+  test_g3_r1_a_nul_byte FAIL
+  test_g4_r3_codex_a_placed_clone FAIL
+  test_g5_r3_a_changed_tracked_file_in_the_clone FAIL
+  test_g6_r3_an_untracked_file_in_the_clone FAIL
+  test_g7_r3_the_folder_made FAIL
+  test_g8_r4_codex_newlines_in_run_folder FAIL
+  test_g9_r4_the_other_values FAIL
+  Ran 13 tests in 73.555s
+  FAILED (failures=12)
+## Expected (plan.md 2.1, 5): G1-G11 and G13 fail, each with its tag and named reason (red-*-run.txt holds every message); G12, the control, passes on both.
+## G6 and G7 are red for the missing check (unmodified evidence passes on the base). 8b44c09 and 5169b6a differ in the verify files only in host/verify_report.py's git (218ea91, F13).
+## The red run labelled head names 5169b6a; HEAD was already cd398d7 when it ran (15:54 ET). cd398d7 changes only docs/evidence/T-01c/triage-t01c-r1.md and docs/tasks/T-01d.md (git diff --name-only 5169b6a cd398d7), so the code it ran is the same.
