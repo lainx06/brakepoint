@@ -1,0 +1,114 @@
+== F1 qnxsdp-env.sh lines 10-24 (the QNX_HOST / QNX_TARGET relation)
+
+HOST_OS=$(uname -s)
+SCRIPT_DIR=$(dirname "${SCRIPT_SOURCE}")
+QNX_BASE=$(cd "${SCRIPT_DIR}"; pwd)
+case "$HOST_OS" in
+	Linux)
+    QNX_HOST=$QNX_BASE/host/linux/x86_64
+		;;
+	*)
+    QNX_HOST=$QNX_BASE/host/win64/x86_64
+		;;
+esac
+
+QNX_TARGET=$QNX_BASE/target/qnx
+QNX_CONFIGURATION_EXCLUSIVE=$HOME/.qnx
+== F2 the target traceprinter: type, size, mode; sha256; SHA-512 (base64, the descriptors' form)
+regular file 177832 755
+b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6  ~/qnx800/target/qnx/x86_64/usr/bin/traceprinter
+kp81TRUTHdhaaYOmtLzafG2CRxNfhHFckncl0+a3rF+wxdbRsbyP0lFax5xSza5YnMla83Jkr9s8vD2ggEnJng==
+== F3 the package descriptors that list target/qnx/x86_64/usr/bin/traceprinter (path relative to ~/qnx800; digest compared, not printed)
+.packages/metadata/com.qnx.qnx800.target.microkernel.tools/0.1.0.00132T202605281115L/AssetDescriptor.json digest_equal=True {'name': 'target/qnx/x86_64/usr/bin/traceprinter', 'arch': 'x86_64', 'runtime': 'true', 'size': '177832', 'mimeType': 'Qnx/Elf', 'buildID': 'e8d4fbeffefb3eee3535c72691d11af7', 'hasSymbols': 'true'}
+descriptors_listing_it=1
+== F4 its ELF headers (readelf), host/build_tools.py elf-check at HEAD, and the entry rule planned for E2
+  Type:                              DYN (Position-Independent Executable file)
+  Entry point address:               0xb0a0
+  INTERP         0x000200 0x0000000000000200 0x0000000000000200 0x000017 0x000017 R   0x1
+      [Requesting program interpreter: /usr/lib/ldqnx-64.so.2]
+  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x024080 0x024080 R E 0x1000
+  LOAD           0x024718 0x0000000000025718 0x0000000000025718 0x000900 0x006188 RW  0x1000
+elf_check traceprinter ok
+program_sha256 b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6 traceprinter
+elf_check_programs=1
+elf_check_failures=0
+elf-check exit=0
+files=1 entry_ok=1 entry_bad=0 not_elf=0
+== F5 the same entry rule over every QNX program earlier builds left under build/ (any */target/x86_64/*)
+files=140 entry_ok=140 entry_bad=0 not_elf=0
+== F6 card ids: docs/tasks/*.md and docs/evidence/* folder names, against tools/loop/handoff.sh line 54's pattern
+[[ $card =~ ^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$ ]] || loop_die "card '$card' is not an ID like P-01, SP-01 or T-04b"
+P-01 accepted
+P-01b accepted
+P-01c accepted
+S-01 accepted
+SP-01 accepted
+T-01 accepted
+T-01b accepted
+T-01c accepted
+T-01d accepted
+T-01e accepted
+T-02 accepted
+T-03a accepted
+T-03b accepted
+T-03c accepted
+T-04a accepted
+T-04b accepted
+T-04c accepted
+T-04d accepted
+T-04e accepted
+T-04f accepted
+T-04g accepted
+T-05 accepted
+T-06 accepted
+external not an id
+reviews not an id
+== F7 every card-id pattern in the repository's scripts and the Makefile
+Makefile:213:	@[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
+Makefile:637:	  dir_re='^docs/evidence/T-[0-9]{2}[a-z]?/runs/(lab|matrix-[a-z][a-z0-9-]{0,23})-[0-9]{8}T[0-9]{6}Z$$'
+host/freeze_check.py:54:CARD_RE = re.compile(r"^T-[0-9]{2}[a-z]?$")
+host/a5-check.sh:55:kev_ok='^docs/evidence/T-[0-9]{2}[a-z]?/runs/[a-z0-9-]+-[0-9]{8}T[0-9]{6}Z/ktrace/[A-Za-z0-9-]{1,24}\.kev$'
+host/qemu-run.sh:104:[[ "$runs_dir" =~ ^docs/evidence/T-[0-9]{2}[a-z]?/runs$ ]] || die "--runs-dir must be docs/evidence/T-<NN>[x]/runs"
+host/qemu-run.sh:109:[[ "$card" =~ ^T-[0-9]{2}[a-z]?$ ]] || die "$CARD_LOCK must hold exactly one card id like T-02"
+checker/check.py:129:CARD_RE = re.compile(r"T-[0-9]{2}[a-z]?\n?")   # locks/card's form, as the Makefile checks it (T-02 scope 9)
+tools/loop/handoff.sh:54:[[ $card =~ ^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$ ]] || loop_die "card '$card' is not an ID like P-01, SP-01 or T-04b"
+tests/host/test_qemu_run.py:898:        self.assertRegex(text, r"^T-[0-9]{2}[a-z]?\n$")
+== F8 locks/card's values in git history (count, value)
+      2 T-04d
+      2 T-04a
+      2 T-03a
+      1 T-06
+      1 T-05
+      1 T-04g
+      1 T-04e
+      1 T-04c
+      1 T-04b
+      1 T-03c
+      1 T-03b
+      1 T-02
+      1 T-01d
+      1 T-01c
+      1 S-01
+== F9 the files the owner's baseline guards (tests/baseline/verdicts.json, key guarded)
+checker/check.py
+checker/evidence_in.py
+checker/report.py
+checker/rules.py
+checker/thresholds.json
+docs/checker-rules.md
+host/a6_check.py
+host/baseline_gate.py
+host/evidence.py
+host/freeze_check.py
+host/src_stamp.py
+target/include/lab_judge.h
+target/tests/fixtures/f0.scn
+target/tests/fixtures/f1.scn
+target/tests/fixtures/f2.scn
+target/tests/fixtures/f3.scn
+target/tests/fixtures/f4.scn
+target/tests/fixtures/f5.scn
+tests/host/sim_replay.c
+== F10 tracked files: count and size (what make image would hash for B2)
+4062
+509M	total

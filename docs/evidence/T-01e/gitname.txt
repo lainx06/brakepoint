@@ -1,0 +1,7 @@
+make target rc=2
+marker made: True
+stamp exists: False
+git_env_removed=GIT_CONFIG_COUNT,GIT_CONFIG_KEY_0,GIT_CONFIG_KEY_1,GIT_CONFIG_PARAMETERS,GIT_CONFIG_VALUE_0,GIT_CONFIG_VALUE_1,GIT_EDITOR,GIT_SSH_COMMAND,GIT_X$(touch${IFS}gitname-marker)
+src_stamp: refusing: GIT_* variables are set (GIT_X$(touch${IFS}gitname-marker)); the caller runs this with every GIT_* variable removed (R43)
+make: *** [Makefile:223: target] Error 1
+
