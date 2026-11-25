@@ -1,0 +1,97 @@
+# t01d-r1 report
+
+Commit: `1c4db42deaa06db9d169c79fd816bb06f3b8790e`
+
+All attacks used `/usr/bin/make` (GNU Make 4.3). Each ran in a fresh `.breaker/` scratch repository made by `tests/host/scratch_repo.py`, with its fake SDP and package descriptor. No QEMU, network, or real QNX tool ran. The probe command for each ID is exact; the setup and make commands it executed are stated below.
+
+| ID | Target | Status | Effect | File:line |
+|---|---|---|---|---|
+| B1 | `make deploy` child make | CONFIRMED | wrong build | [Makefile:488](~/breaker/t01d-r1/Makefile:488) |
+| B2 | `make target image -o target` | CONFIRMED | false stamp | [Makefile:330](~/breaker/t01d-r1/Makefile:330) |
+| C1 | `boot-test` card check | CONFIRMED | caller code ran | [Makefile:213](~/breaker/t01d-r1/Makefile:213) |
+| D1 | repository path in `make target` | CONFIRMED | caller code ran | [Makefile:172](~/breaker/t01d-r1/Makefile:172) |
+| E1 | `make image PROFILE=trace` | CONFIRMED | wrong build | [Makefile:359](~/breaker/t01d-r1/Makefile:359) |
+| E2 | ELF check and image | CONFIRMED | wrong build | [build_tools.py:202](~/breaker/t01d-r1/host/build_tools.py:202) |
+
+### B1 — A planted *child* make passes `deploy`
+
+Command: `python3 -I -B .breaker/probes.py childmake`. The probe planted a `make` on PATH that printed `FAKE_CHILD_MAKE` and exited 0. It started the genuine parent with `subprocess.run(["make", "--no-print-directory", "deploy", "PROFILE=none"], executable="/usr/bin/make", env=s.env())`. Thus the repository Makefile and its first `make-caller` check ran in the genuine parent; `$(MAKE)` subsequently resolved through PATH.
+
+```text
+exit: 0 stamp_exists: False
+FAKE_CHILD_MAKE target
+FAKE_CHILD_MAKE image PROFILE=none
+```
+
+`deploy` should have built and staged the programs or refused. This extends the stated planted-make limit: the planted executable ran **after** the real Makefile was read. Resolve recursive make calls to the checked parent make executable, rather than looking up `$(MAKE)` on caller PATH.
+
+### B2 — `-o target` permits an obsolete clean-source manifest
+
+Commands: `python3 -I -B .breaker/probes.py oldbuild` and `python3 -I -B .breaker/probes.py oldtarget`. The first probe ran `make --no-print-directory target`, appended `/* CURRENT_SOURCE_IS_DIFFERENT */` to `target/hello/hello.c`, then ran `make --no-print-directory -o target target image PROFILE=none`.
+
+```text
+initial_target_exit: 0 second_exit: 0
+current_source_changed: True
+make: Nothing to be done for 'target'.
+wrote build/deploy-manifest.txt
+manifest claims: ['git_modified_tracked_files=0', 'src_blob_mismatches=0']
+```
+
+The separate `oldtarget` probe showed `make -o target target` exiting 0 with no stamp at all. The manifest above should have refused the changed current source. Have `image` check the current `target/` tree against HEAD before copying the earlier stamp. A Makefile cannot reject `-o target` when make skips its entire recipe; preventing that false-success command itself needs a check outside the skipped recipe.
+
+### C1 — Committed `locks/card` text executes in `card-check`
+
+Command: `python3 -I -B .breaker/probes.py card`. In the scratch repository, the probe committed `locks/card` containing `T-02$(touch card-marker)`, installed an exiting fake runner at `host/qemu-run.sh`, then ran `make --no-print-directory boot-test`.
+
+```text
+exit: 0 marker: True
+stamp git_modified_tracked_files: ['git_modified_tracked_files=0']
+FAKE_RUNNER_CALLED --mode headless ... --suite boot-test
+```
+
+The shell executed `touch` while evaluating the card check, leaving the valid-looking `T-02`; the build and fake run then passed. Invalid card bytes should have been refused before any recipe interpolation. Validate the raw file against the card-ID pattern before assigning or pasting `CARD`.
+
+### D1 — A repository pathname executes inside a checked recipe
+
+Command: `python3 -I -B .breaker/probes.py curdir`. The probe renamed the scratch repository to `repo$(touch curdir-marker)`, left a `repo` symlink pointing to it so the shell-expanded path still resolved, and ran `make --no-print-directory target` from the renamed directory.
+
+```text
+exit: 0 marker: True
+stamp: ['git_commit=bda9d29ad2228a8afc2ae24c6379c99687b9ccf4',
+        'src_blob_mismatches=0']
+```
+
+`CURDIR` was make’s own value, so the command-line-name check did not reject it. Its `$(touch …)` bytes reached a recipe through `$(CURDIR)` and ran in bash. The build should have refused that path before using it as shell text. The smallest guard is to validate the actual working-directory path in `make-caller` before any recipe expands `CURDIR` into a command.
+
+### E1 — An independent `QNX_TARGET` supplies an unchecked program
+
+Command: `python3 -I -B .breaker/probes.py traceextra`. After `make --no-print-directory target`, the probe wrote a shell script saying `CALLER_TRACEPRINTER` under `.breaker/traceextra/alternate-qnx-target/x86_64/usr/bin/traceprinter` and ran `make --no-print-directory image PROFILE=trace` with `QNX_TARGET` set to that alternate root.
+
+```text
+target_exit: 0 image_exit: 0
+traceprinter_staged_equals_caller_file: True
+traceprinter_in_stamp: False
+35dabbb8...  stage/bin/traceprinter
+wrote build/deploy-manifest.txt
+```
+
+The documented traceprinter exception in `manifest-check` accepts this independently chosen file. `make target` neither checked nor hashed it, and `image` checked only that it was nonempty before staging it. Bind `QNX_TARGET` to the selected SDP and verify traceprinter’s regular-file type, descriptor digest, and ELF before staging it.
+
+### E2 — A zero-length executable segment passes the ELF check
+
+Commands: `python3 -I -B .breaker/probes.py elf`; then `readelf -W -l .breaker/elf/repo/build/target/x86_64/hello`. The probe changed the fake qcc’s QNX-form ELF header to have entry address `0xdeadbeef` and its only executable `PT_LOAD` have `p_filesz=p_memsz=0`, then ran `make --no-print-directory target` and `make --no-print-directory image PROFILE=none`.
+
+```text
+exit: 0
+elf_check hello ok
+elf_check_failures=0
+image_exit: 0 bad_binary_staged: True
+readelf: Entry point 0xdeadbeef
+readelf: LOAD ... FileSiz 0x000000 MemSiz 0x000000 R E
+```
+
+The stamp calls a file with no executable bytes mapped at its entry an acceptable program, and the image stages it. Require a nonempty executable load segment containing the entry address; this rejects the demonstrated header without running QEMU.
+
+### Tried without another finding
+
+`MAKEFLAGS=QCCFLAGS=-DINJECT` was refused as a non-input variable; `MAKEFLAGS=-e` and `GNUMAKEFLAGS=-e` were refused by name. `MAKEOVERRIDES=QCCFLAGS=-DINJECT` did not change the compiled flags in the tested `target` or `deploy` runs. A `BASH_ENV` startup file made no marker during `make target`. Adding an extra file to `build/target/x86_64/` made `image` refuse it.
