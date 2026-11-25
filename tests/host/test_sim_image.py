@@ -74,10 +74,11 @@ class SimImageTest(unittest.TestCase):
         self.r.append("target/tests/fixtures/a.scn", "ticks_total=1\n")
         self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "")   # git sees nothing
         rc, out = self.r.make("image", "PROFILE=sim")
-        self.assertEqual(rc, 0, out)   # recorded, not refused; the evidence checkers refuse such a build
-        man = self.r.manifest()
-        self.assertEqual((kv(man)["src_blob_mismatches"], kv(man)["stage_blob_mismatches"]), ("0", "1"))
-        self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/tests/fixtures/a\.scn stage/fixtures/a\.scn DIFF$")
+        # T-01e (scope 2, B2, the stated reason): make image now refuses the hidden change before anything is staged
+        # (src_stamp.py tracked ignores the assume-unchanged flag); no manifest is written
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("target/tests/fixtures/a.scn DIFF", out)
+        self.assertFalse(os.path.exists(self.r.path("build/deploy-manifest.txt")), out)
 
     def test_a_symlinked_fixture_is_refused(self):
         # T-01c (scope 2): a link under target/ now stops `make target` (SYMLINK); it is made after it, so this still
@@ -170,15 +171,17 @@ class KtraceRowsImageTest(unittest.TestCase):
         self.assertIn("locks/ktrace names a row twice", out)
 
     def test_a_missing_or_symlinked_file_is_refused(self):
+        # T-01e (scope 2, B2, the stated reason): locks/ktrace is a tracked file, so make image now refuses it missing
+        # or a link before anything is staged, naming it as src_stamp.py tracked does (MISSING, SYMLINK)
         os.remove(self.r.path("locks/ktrace"))
         rc, out = self.build()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("missing locks/ktrace (the rows lab_test traces)", out)
+        self.assertIn("locks/ktrace MISSING", out)
         self.r.write("locks/real", "C7\n")
         os.symlink("real", self.r.path("locks/ktrace"))
         rc, out = self.build()
         self.assertNotEqual(rc, 0, out)
-        self.assertIn("missing locks/ktrace (the rows lab_test traces)", out)
+        self.assertIn("locks/ktrace SYMLINK", out)
 
     def test_a_hidden_change_of_the_rows_is_a_mismatch(self):
         self.rows("C7\n")
@@ -187,10 +190,11 @@ class KtraceRowsImageTest(unittest.TestCase):
             f.write("C6 C7\n")
         self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "")   # git sees nothing
         rc, out = self.build()
-        self.assertEqual(rc, 0, out)   # recorded, not refused; the evidence check refuses such a build
-        man = self.r.manifest()
-        self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} locks/ktrace stage/ktrace-rows DIFF$")
-        self.assertEqual(kv(man)["stage_blob_mismatches"], "1")
+        # T-01e (scope 2, B2, the stated reason): make image now refuses the hidden change before anything is staged
+        # (src_stamp.py tracked ignores the assume-unchanged flag); no manifest is written
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("locks/ktrace DIFF", out)
+        self.assertFalse(os.path.exists(self.r.path("build/deploy-manifest.txt")), out)
 
     def test_other_profiles_stage_no_rows(self):
         self.rows("C6 C7\n")

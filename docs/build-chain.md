@@ -52,6 +52,29 @@ From card T-01d (rulings R273, R276), after the review round t01c-r1:
   with those hashes, checks the staged copies again after copying, and checks the manifest's hash lines against the
   list; the matrix image does the same for its four programs.
 
+From card T-01e (rulings R280, R281, R282, R283), after the review round t01d-r1:
+- **The child make (scope 1).** Every `$(MAKE)` line runs the file the parent make runs (`/proc/<pid>/exe`), never a
+  `make` found on the caller's PATH, and each sub-make's first check refuses a make that is not the file, by real path
+  and SHA-256, that its parent checked.
+- **The tree at image time (scope 2).** `make image` refuses, before anything is staged, when any tracked file differs
+  from HEAD; every file of HEAD's tree is hashed on disk, so an assume-unchanged flag hides nothing. An edit made
+  before `make image` is now refused there first; the staged-file count (`stage_blob_mismatches`) stays as a second
+  check, on the copies after staging (R283 Q1).
+- **The card text (scope 3).** `locks/card` is read by `host/build_tools.py card-id`, which accepts only one card id
+  and a newline (the loop's pattern), so no other text of the file reaches a recipe; every target that uses the card
+  refuses a file that fails.
+- **Pasted values (scope 4).** A build refuses a checkout folder whose path holds anything but letters, digits and
+  `_ . / + -`, and an environment variable whose name starts with `GIT_` and holds anything but letters, digits and
+  `_`; `ktrace-decode` checks its caller first, its host traceprinter against the package descriptors, and writes the
+  home folder as `~` without making it program text.
+- **The SDP's target tree (scope 5).** `QNX_TARGET` must be the target tree of the SDP that `QNX_HOST` names (real
+  paths compared), and the trace image stages the SDP's traceprinter only as a regular file that a package descriptor
+  lists and that passes the ELF checks, with its hash checked again in the staged copy and the manifest.
+- **The entry point (scope 6).** A program's entry point must lie in the bytes an executable segment maps from the
+  file.
+- **Startup files (R283 Q3).** Recipes run as `bash --norc -p -euo pipefail -c`, so a recipe's bash reads no startup
+  file, even when it thinks rshd or sshd started it (stdin a socket, or `SSH_CLIENT` set).
+
 ## Stated limits (what these checks do not cover)
 
 Kept from T-01c (its plan, `docs/evidence/T-01c/plan.md` section 6):
@@ -84,3 +107,11 @@ Added by T-01d:
 - `make -o` or `-W` on targets that are not builds (`ktrace-decode`, `matrix`'s own `git-guard`): those recipes check
   again, or build through `make target`.
 - The readers' rule that the first of two repeated lines counts (card T-12 changes the readers).
+
+Added by T-01e:
+- A planted *parent* make is still the limit kept from T-01c: sub-makes run the parent's file, but nothing new binds the
+  parent itself. `/proc/<pid>/exe` needs Linux's /proc.
+- tracelogger is hashed from the checked target tree but not checked against a descriptor, and the SDP files mkqnximage
+  puts into the image from `QNX_TARGET` are not checked one by one.
+- `make -o target target` skips the build and records nothing; an untracked file outside `target/` does not stop an
+  image; run folders of cards whose id does not start with `T-` are not accepted by the run targets.

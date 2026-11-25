@@ -12,6 +12,7 @@ variables only, R282 condition 3), and its parent make is /usr/bin/make started 
   C1   a committed locks/card holding $(...); make boot-test    C1b  the backtick form; make sim
   C1o  make -o card-check lab with the $(...) card               C1t  each other target that uses the card
   C1w  control: a loop card id (SP-01): help prints it; boot-test refused by card-check's T rule
+  NR   R283 Q3: a home .bashrc that leaves a marker; make target with stdin a socket, then with SSH_CLIENT set
 Red on the start commit f3b2e38 for the named reason (the first failure line of each test), green after; C1w passes
 on both. Every failure message starts with its tag."""
 
@@ -19,6 +20,8 @@ import hashlib
 import os
 import re
 import shutil
+import socket
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -299,6 +302,43 @@ class C1Matrix(Case):
                          "exit %d)" % rc)
         self.refused("C1t", rc, out, "make matrix-ctl with a card holding shell code", "locks/card")
         self.assertFalse("matrix_ctl_name=" in self.r.stamp(), "C1t: matrix-ctl added its lines to the stamp")
+
+
+# --- NR: a recipe's bash reads no startup file (R283 Q3) ---
+class NR(Case):
+    """bash runs /etc/bash.bashrc (Debian's SYS_BASHRC), then ~/.bashrc, for a -c command when it thinks rshd or sshd
+    started it: SHLVL unset or 0, and stdin a socket or SSH_CLIENT set (T-01e norc-probe.txt). HOME here holds a
+    .bashrc that leaves a marker; on this machine /etc/bash.bashrc stops first (line 7 under -u) with an error line that
+    names it. Either one is a startup file run by a recipe's (or the parse-time $(shell)'s) bash."""
+
+    def build_with(self, stdin, env=None):
+        marker = self.marker("home-bashrc")
+        if os.path.lexists(marker):
+            os.remove(marker)
+        with open(os.path.join(self.r.home, ".bashrc"), "w", encoding="utf-8") as f:
+            f.write('touch "%s"\necho NR_HOME_BASHRC_RAN >&2\n' % marker)
+        p = subprocess.run(["make", "--no-print-directory", "target"], executable=SYSTEM_MAKE, cwd=self.r.repo,
+                           env=self.r.env(env), stdin=stdin, capture_output=True, text=True, timeout=300)
+        out = p.stdout + p.stderr
+        startup = [l for l in out.splitlines() if "bashrc" in l or "NR_HOME_BASHRC_RAN" in l]
+        return p.returncode, startup, os.path.lexists(marker), out
+
+    def test_nr_a_recipe_reads_no_startup_file(self):
+        a, b = socket.socketpair()
+        try:
+            for why, stdin, env in (("stdin a socket", a, None),
+                                    ("SSH_CLIENT set, stdin /dev/null", subprocess.DEVNULL,
+                                     {"SSH_CLIENT": "192.0.2.1 22 22"})):
+                with self.subTest(case=why):
+                    rc, startup, marked, out = self.build_with(stdin, env)
+                    self.assertEqual((rc, startup[:1], marked), (0, [], False),
+                                     "NR: %s: make target exit %d; a recipe's bash ran a startup file: %d line(s) "
+                                     "naming one, the first %r; the home .bashrc's marker %s\n%s"
+                                     % (why, rc, len(startup), startup[:1], "made" if marked else "not made",
+                                        out[-3000:]))
+        finally:
+            a.close()
+            b.close()
 
 
 if __name__ == "__main__":

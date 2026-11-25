@@ -25,12 +25,21 @@ override export CRASHLAB_MK_MAKE_TEXT := $(foreach v,$(CRASHLAB_MK_INPUTS) QNX_H
 $(foreach v,$(CRASHLAB_MK_MAKE_TEXT),$(eval override $(v) :=))
 override export CRASHLAB_MK_ORIGINS := MAKE=$(origin MAKE) MAKE_COMMAND=$(origin MAKE_COMMAND) MAKE_VERSION=$(origin MAKE_VERSION)
 override export CRASHLAB_MK_LIST = $(MAKEFILE_LIST)
+# T-01e (scope 1, plan 1.1, R282): every $(MAKE) runs the file the parent make runs, /proc/<pid>/exe of the make whose
+# recipe shell runs the line ($$PPID), never a name looked up on the caller's PATH (plan fact G1). MAKE's origin is read
+# above, first. The recipes keep the text $(MAKE), so make still treats those lines as sub-makes.
+override MAKE := /proc/$$PPID/exe
+# T-01e (plan 1.4 row 1): make's CURDIR, for make-caller's check (through the environment, never pasted)
+override export CRASHLAB_MK_CURDIR := $(CURDIR)
 
 override SHELL       := /bin/bash
 # T-01d (scope 2, plan 1.4): -p, bash's privileged mode, reads neither BASH_ENV nor ENV, imports no function and ignores
 # SHELLOPTS, BASHOPTS, CDPATH and GLOBIGNORE (plan fact M8), in every recipe and in the $(shell) call below. The
 # unexport line keeps them out of every recipe's children too (a bash script such as the SDP's mkqnximage).
-override .SHELLFLAGS := -p -euo pipefail -c
+# T-01e (R283 Q3): --norc, because bash runs /etc/bash.bashrc and ~/.bashrc for a -c command when it thinks rshd or
+# sshd started it (SHLVL unset or 0, and stdin a socket or SSH_CLIENT set; -p does not stop that). bash accepts a long
+# option only before the single-letter ones (`-p --norc` is refused: T-01e norc-probe.txt).
+override .SHELLFLAGS := --norc -p -euo pipefail -c
 unexport BASH_ENV ENV SHELLOPTS BASHOPTS CDPATH GLOBIGNORE $(filter BASH_FUNC_%,$(.VARIABLES))
 .ONESHELL:
 .DELETE_ON_ERROR:
@@ -50,7 +59,9 @@ override MANIFEST  := $(BUILD)/deploy-manifest.txt
 override LOCKS     := locks
 # (T-01d: GNU make 4.3 hands BASH_ENV to a $(shell) child even after unexport, plan fact M8b, so env removes it here)
 # (and env, at its full path, gives cat the system folders as PATH: parse time has the caller's PATH, T-01c T16)
-override CARD := $(shell /usr/bin/env -u BASH_ENV -u ENV PATH=/usr/bin:/bin cat $(LOCKS)/card 2>/dev/null)
+# T-01e (scope 3, plan 1.3): CARD is the card id host/build_tools.py card-id read from locks/card, or empty; no other
+# byte of the file ever becomes a make value
+override CARD := $(shell /usr/bin/env -u BASH_ENV -u ENV PATH=/usr/bin:/bin python3 -I host/build_tools.py card-id $(LOCKS)/card 2>/dev/null)
 override RUNS_DIR := docs/evidence/$(CARD)/runs
 
 override PROFILES  := none hello features sim lab trace secpol matrix
@@ -158,7 +169,21 @@ target image matrix-ctl require-qnx git-guard: override export PATH := $(BUILD_P
 
 # T-01d (plan 1.3, R276): the caller check, the first command of every build and run recipe (host/build_tools.py
 # make-caller). It runs with the system folders as PATH also where a run recipe keeps the caller's PATH.
-override CALLER_CHECK := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py make-caller
+override CALLER_CHECK := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py make-caller "$$PPID"
+# T-01e: host/build_tools.py with the system folders as PATH and no pasted GIT_* name (STAMP_ENV)
+override BUILD_TOOL := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py
+# T-01e (scope 1, plan 1.1.3): a recipe that holds $(MAKE) exports the identity of the make running it (make-id's check),
+# so each sub-make's make-caller refuses a make that is not that file. The plain assignment first: bash -e stops on it
+# when make-parent refuses, and would not on export X=$$(...) (plan fact G4).
+override define MAKE_PARENT
+parent=$$($(BUILD_TOOL) make-parent "$$PPID")
+export CRASHLAB_MK_PARENT_MAKE="$$parent"
+endef
+# T-01e (scope 3, plan 1.3.2): in every recipe that uses CARD or RUNS_DIR, in its own text (a prerequisite can be skipped)
+override define CARD_CHECK
+$(BUILD_TOOL) card-id $(LOCKS)/card > /dev/null || { echo "refusing: $(LOCKS)/card must hold one card id (T-01e scope 3)"; exit 1; }
+[ -n "$(CARD)" ] || { echo "refusing: $(LOCKS)/card held no card id when make read the Makefile (T-01e scope 3)"; exit 1; }
+endef
 # T-01d (P1): require-qnx's and git-guard's checks, run inside target, image and matrix-ctl rather than as their
 # prerequisites, which `make -o NAME` or `-W NAME` would skip (plan fact M3). `make require-qnx` and `make git-guard`
 # run the same text.
@@ -166,6 +191,8 @@ override define REQUIRE_QNX
 [ -n "$${QNX_HOST:-}" ] && [ -n "$${QNX_TARGET:-}" ] || { echo "Source qnxsdp-env.sh first (QNX_HOST/QNX_TARGET unset)"; exit 1; }
 # T-01c (scope 3): qcc, mkqnximage and mkifs from $$QNX_HOST, each the file its SDP package descriptor lists
 $(BUILD_PY) sdp-tool qcc mkqnximage mkifs > /dev/null
+# T-01e (scope 5): QNX_TARGET is the target tree of the SDP of QNX_HOST (real paths compared)
+$(BUILD_PY) sdp-target
 endef
 override define GIT_GUARD
 python3 -I host/src_stamp.py check-caller-env
@@ -186,6 +213,7 @@ help:
 	echo "                          matrix CTRL=<committed file.c> NAME=<id>   (T-04b: the controller matrix, rows M1-M5)"
 	echo "Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean"
 	echo "                          matrix-judge RUN=matrix-<NAME>-<UTC>   (checker/check.py on a matrix run, into build/matrix/)"
+	$(CARD_CHECK)
 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
 
 # Print-only prerequisite checks. Installs nothing, changes nothing.
@@ -202,15 +230,18 @@ check-prereqs:
 	free -g | head -2
 
 require-qnx:
-	@$(REQUIRE_QNX)
+	@$(CALLER_CHECK)
+	$(REQUIRE_QNX)
 
 # T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
 git-guard:
-	@$(GIT_GUARD)
+	@$(CALLER_CHECK)
+	$(GIT_GUARD)
 
 # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
 card-check:
-	@[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
+	@$(CARD_CHECK)
+	[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
 	[ -d "docs/evidence/$(CARD)" ] || { echo "no folder docs/evidence/$(CARD) for the card in $(LOCKS)/card"; exit 1; }
 
 # Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
@@ -332,6 +363,20 @@ image:
 	# T-01d (scope 6, check a): the programs in $(BIN) are exactly the stamp's program_sha256 list with those hashes,
 	# before anything is removed or staged
 	$(BUILD_PY) programs $(STAMP) $(BIN) > /dev/null
+	# T-01e (scope 2, B2): no tracked file differs from HEAD now (src_stamp.py tracked hashes every file of HEAD's tree on
+	# disk: neither the index nor an assume-unchanged or skip-worktree flag hides a change), before anything is staged
+	$(STAMP_PY) tracked "$(CURDIR)" > $(BUILD)/image-tracked.txt
+	if ! { $(call one_zero,tracked_blob_mismatches,$(BUILD)/image-tracked.txt); }; then
+	  echo "refusing: $$(sed -n 's/^tracked_blob_mismatches=//p' $(BUILD)/image-tracked.txt) tracked file(s) differ from HEAD (T-01e scope 2; $(BUILD)/image-tracked.txt):"
+	  awk '$$1 == "tracked_blob" {print "  " $$2 " " $$3}' $(BUILD)/image-tracked.txt | head -20
+	  exit 1
+	fi
+	# T-01e (scope 5): the SDP's traceprinter, checked before anything is staged (a regular file listed in a package
+	# descriptor, passing elf-check's rules)
+	rm -f $(BUILD)/image-traceprinter.txt
+	if [ "$(PROFILE)" = trace ]; then
+	  $(BUILD_PY) sdp-target traceprinter > $(BUILD)/image-traceprinter.txt
+	fi
 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
 	rm -rf $(IMAGE_DIR) $(MANIFEST) $(MANIFEST).new $(MANIFEST).refused
 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
@@ -358,6 +403,10 @@ image:
 	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
 	  [ -s "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" ] || { echo "missing traceprinter in the SDP target tree"; exit 1; }
 	  cp -p "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" $(STAGE)/bin/traceprinter
+	  # T-01e (scope 5): the staged copy is the file sdp-target checked
+	  tp_sha=$$(sed -n 's/^traceprinter_sha256=//p' $(BUILD)/image-traceprinter.txt)
+	  [ "$$(sha256sum $(STAGE)/bin/traceprinter | cut -d' ' -f1)" = "$$tp_sha" ] \
+	    || { echo "refusing: the staged traceprinter is not the file sdp-target checked (T-01e scope 5)"; exit 1; }
 	fi
 	cp -p target/image/autorun.sh $(STAGE)/autorun.sh
 	printf '%s\n' "$(PROFILE)" > $(STAGE)/profile
@@ -435,6 +484,7 @@ image:
 	  $(BUILD_PY) sdp-tool mkqnximage mkifs
 	  $(BUILD_PY) sdp-tool --optional mkqnx6fsimg diskimage mkfatfsimg secpolcompile
 	  echo "mkqnximage_tool_path=$(MKQNXIMAGE_PATH_RECORD)"
+	  if [ "$(PROFILE)" = trace ]; then cat $(BUILD)/image-traceprinter.txt; fi   # T-01e: into the manifest
 	} > $(BUILD)/image-tools.txt
 	( cd $(IMAGE_DIR) && PATH="$(MKQNXIMAGE_PATH)" "$(MKQNXIMAGE)" $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
@@ -474,7 +524,7 @@ image:
 	# T-01d (scope 4 and scope 6 check c; R276 Q5): the manifest is checked under a temporary name (no key twice, no two
 	# hash lines for one path, each staged program's hash line the stamp's) and moved into place only when it passes,
 	# so a refused manifest never reaches host/qemu-run.sh, which writes the run's deploy-manifest.sha256
-	if ! $(BUILD_PY) manifest-check $(MANIFEST).new $(STAMP) $(if $(filter trace,$(PROFILE)),--extra traceprinter) \
+	if ! $(BUILD_PY) manifest-check $(MANIFEST).new $(STAMP) $(if $(filter trace,$(PROFILE)),--extra "traceprinter=$$tp_sha") \
 	     $$staged_programs > /dev/null; then
 	  mv -f -- $(MANIFEST).new $(MANIFEST).refused
 	  echo "refusing: the manifest failed its check (T-01d scope 4); kept as $(MANIFEST).refused"
@@ -485,6 +535,7 @@ image:
 
 deploy:
 	@$(CALLER_CHECK)
+	$(MAKE_PARENT)
 	$(MAKE) target
 	$(MAKE) image PROFILE=$(PROFILE)
 
@@ -494,12 +545,16 @@ boot-test features sim lab trace secpol qemu matrix matrix-judge: card-check
 
 boot-test:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=hello
 	CRASHLAB_MAKE_CMD="make boot-test" $(QEMU_RUNNER) --suite boot-test --timeout 600
 
 features:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=features
 	CRASHLAB_MAKE_CMD="make features" $(QEMU_RUNNER) --suite features --timeout 1200
@@ -507,6 +562,8 @@ features:
 # T-02: sim_test (T00-T14, S1-S6) on simd; MUTANT=mN builds simd from a clean copy with mN's patch (R16).
 sim:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	suite=sim$(if $(MUTANT),-$(MUTANT))
 	[ -z "$(MUTANT)" ] || case " $(SIM_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "sim takes MUTANT=<$(SIM_MUTANTS)>"; exit 1;; esac
 	$(MAKE) deploy PROFILE=sim MUTANT=$(MUTANT)
@@ -516,6 +573,8 @@ sim:
 # mN's patch (R16), mN in LAB_MUTANTS.
 lab:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	suite=lab$(if $(MUTANT),-$(MUTANT))
 	[ -z "$(MUTANT)" ] || case " $(LAB_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "lab takes MUTANT=<$(LAB_MUTANTS)>"; exit 1;; esac
 	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
@@ -533,6 +592,8 @@ NAME ?=
 export CTRL NAME
 matrix: git-guard
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	[ -z "$(MUTANT)" ] || { echo "MUTANT is not for the matrix: CTRL names the controller's own source"; exit 1; }
 	[ "$(SECPOL_MODE)" = secure ] || { echo "the matrix runs under the enforcing lab policy only (SECPOL_MODE=secure)"; exit 1; }
 	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > /dev/null \
@@ -549,6 +610,7 @@ matrix: git-guard
 # the build stamp go into the manifest (matrix_ctl_*, the freeze check's), where the evidence check reads them.
 matrix-ctl:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
 	$(REQUIRE_QNX)
 	$(GIT_GUARD)
 	[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
@@ -588,7 +650,8 @@ matrix-ctl:
 
 # T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
 matrix-judge:
-	@run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
+	@$(CARD_CHECK)
+	run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
 	# T-01d (P4): RUN is read as a quoted shell variable (exported), never pasted into this text
 	[[ "$$RUN" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
 	[ -d "$(RUNS_DIR)/$$RUN" ] || { echo "no run folder $(RUNS_DIR)/$$RUN"; exit 1; }
@@ -600,12 +663,16 @@ matrix-judge:
 
 trace:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=trace
 	CRASHLAB_MAKE_CMD="make trace" $(QEMU_RUNNER) --suite trace --timeout 1200
 
 secpol:
 	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	$(MAKE_PARENT)
 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=secpol
 	CRASHLAB_MAKE_CMD="make secpol" $(QEMU_RUNNER) --suite secpol --timeout 1200
@@ -613,7 +680,8 @@ secpol:
 # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
 # Leave the console with Ctrl-a x.
 qemu:
-	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
+	@$(CARD_CHECK)
+	CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
 
 # T-05 (rulings R66, R70): decode the kernel traces of one traced lab run of the current card with the SDP's host
 # traceprinter. It needs the QNX license, so this runs outside the sandbox. For every row of the run's ktrace.txt
@@ -627,7 +695,9 @@ RUN_DIR ?=
 # T-01d (P4): read by ktrace-decode and matrix-judge as quoted shell variables, as CTRL and NAME are
 export RUN RUN_DIR
 ktrace-decode: require-qnx git-guard card-check
-	@run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
+	@$(CALLER_CHECK)
+	$(CARD_CHECK)
+	run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
 	$(GIT_PIN)
 	# T-04c (plan.md 2.2): RUN_DIR=docs/evidence/<card>/runs/<lab-... or matrix-...> decodes a committed run of any
 	# card (every file of its ktrace/ folder tracked); RUN= keeps its meaning (a lab run of the current card)
@@ -649,6 +719,8 @@ ktrace-decode: require-qnx git-guard card-check
 	grep -qx 'status=COMPLETE' "$$run/result.txt" || { echo "$$run is not a COMPLETE run"; exit 1; }
 	tp="$(QNX_HOST)/usr/bin/traceprinter"
 	[ -f "$$tp" ] && [ -x "$$tp" ] || { echo "no traceprinter in the SDP host tree"; exit 1; }
+	# T-01e (R282 Q8): the host traceprinter is the file an SDP package descriptor lists, as the build's tools are
+	$(BUILD_PY) sdp-tool traceprinter > /dev/null
 	rows=$$(sed -n 's/^row=\([A-Za-z0-9-]*\) .* match=yes .*$$/\1/p' "$$run/ktrace.txt")
 	[ -n "$$rows" ] || { echo "$$run/ktrace.txt has no row with match=yes"; exit 1; }
 	rm -rf -- "$${out:?}"
@@ -683,7 +755,8 @@ ktrace-decode: require-qnx git-guard card-check
 	    echo "console_bytes=$$(cat "$$out/$$r.pass1.console" "$$out/$$r.pass2.console" | wc -c | tr -d ' ')"
 	  } >> "$$out/decode.txt"
 	done
-	sed -i -e "s#$${HOME}#~#g" "$$out/decode.txt"
+	# T-01e (R282 Q5): the home folder written as ~ by a step that reads HOME as data, never as program text
+	$(BUILD_TOOL) tilde-file "$$out/decode.txt"
 	cat "$$out/decode.txt"
 	echo "decoded rows: $$(echo $$rows); record: $$out/decode.txt"
 
@@ -719,7 +792,8 @@ a5-check:
 	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
 
 a6-check:
-	@mkdir -p $(BUILD)/a6
+	@$(CARD_CHECK)
+	mkdir -p $(BUILD)/a6
 	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
 	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
 

@@ -182,7 +182,9 @@ class TestCallersRemoveGitEnv(RepoCase):
     def test_make_still_refuses_a_redirect_on_the_command_line(self):
         rc, out = self.r.make("git-guard", "GIT_DIR=" + SECRET)
         self.assertEqual(rc, 2, out)
-        self.assertIn("src_stamp: refusing: GIT_DIR is set", out)
+        # T-01e (plan 1.4, the stated reason): git-guard now runs make-caller first, which refuses a command-line
+        # variable that is not an input (T-01d) before src_stamp.py's own refusal is reached; the value is not printed
+        self.assertIn("the variable GIT_DIR is set on the command line and is not an input", out)
         self.assertNotIn(SECRET, out)
 
     def test_every_src_stamp_call_goes_through_the_clean_env(self):
@@ -359,10 +361,13 @@ class TestMakeImage(RepoCase):
         self.assertEqual(rc, 0, out)
         self.assume_unchanged_edit("target/image/autorun.sh", "echo hidden\n")
         rc, out = self.r.make("image", "PROFILE=hello")
-        self.assertEqual(rc, 0, out)
-        man = self.r.manifest()
-        self.assertEqual(kv(man)["stage_blob_mismatches"], "1")
-        self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/image/autorun.sh stage/autorun.sh DIFF$")
+        # T-01e (scope 2, B2, the stated reason): make image now refuses a tracked file that differs from HEAD before
+        # anything is staged (src_stamp.py tracked ignores the assume-unchanged flag), so the edit is named there and
+        # no manifest is written; the staged-file count stays as a second check, which an edit made before make image
+        # no longer reaches
+        self.assertNotEqual(rc, 0, out)
+        self.assertIn("target/image/autorun.sh DIFF", out)
+        self.assertFalse(os.path.exists(self.r.path("build/deploy-manifest.txt")), out)
 
     def test_image_refuses_a_redirected_git(self):
         rc, out = self.r.make("target")

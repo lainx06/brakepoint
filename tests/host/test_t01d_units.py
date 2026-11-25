@@ -43,6 +43,12 @@ def no_git_env(extra=None):
 def need(case, tag, name):
     case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
                     % (tag, name))
+    if name == "make_caller_problems":   # T-01e (plan section 2): the Makefile now exports CRASHLAB_MK_CURDIR too
+        def mcp(env, cwd=".", **kw):
+            env = dict(env)
+            env.setdefault("CRASHLAB_MK_CURDIR", os.path.realpath(cwd))
+            return build_tools.make_caller_problems(env, cwd, **kw)
+        return mcp
     return getattr(build_tools, name)
 
 
@@ -153,12 +159,14 @@ class MC(T):
 
     def test_mc_the_command(self):
         need(self, "MC", "make_caller_problems")
-        ok = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller"], cwd=self._t.name,
-                            env=honest(PATH=os.environ["PATH"]), capture_output=True, text=True, timeout=60)
+        # T-01e (plan section 2): make-caller takes the pid of the make running the recipe, and CRASHLAB_MK_CURDIR
+        here = dict(PATH=os.environ["PATH"], CRASHLAB_MK_CURDIR=os.path.realpath(self._t.name))
+        ok = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller", str(os.getpid())],
+                            cwd=self._t.name, env=honest(**here), capture_output=True, text=True, timeout=60)
         self.assertEqual((ok.returncode, ok.stdout, ok.stderr), (0, "", ""), "MC: the honest make-caller: %r"
                          % ((ok.returncode, ok.stdout, ok.stderr),))
-        bad = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller"], cwd=self._t.name,
-                             env=honest(PATH=os.environ["PATH"], MAKEFLAGS="is"), capture_output=True, text=True,
+        bad = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller", str(os.getpid())],
+                             cwd=self._t.name, env=honest(MAKEFLAGS="is", **here), capture_output=True, text=True,
                              timeout=60)
         self.assertEqual(bad.returncode, 1, "MC: make-caller with -i: " + bad.stdout + bad.stderr)
         self.assertIn("build_tools: refusing: the caller's make (T-01d)", bad.stderr, "MC: " + bad.stderr)

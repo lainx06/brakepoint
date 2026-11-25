@@ -20,12 +20,30 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
       Each FILE must be ELF, ELFCLASS64, little-endian, ELF version 1, machine 62 (x86-64), type ET_EXEC or ET_DYN, its
       program-header table inside the file, exactly one PT_INTERP naming /usr/lib/ldqnx-64.so.2, and at least one
       PT_LOAD with the execute flag. T-01d (scope 5): every PT_LOAD and the PT_INTERP lie inside the file, and no
-      PT_LOAD has p_filesz > p_memsz. Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
+      PT_LOAD has p_filesz > p_memsz. T-01e (scope 6): the entry point lies in the file bytes of an executable PT_LOAD
+      (p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz). Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
       (T-01d scope 6) `program_sha256 <sha256> <name>` for each file that passed, hashed from the bytes it checked, then
       elf_check_programs=<n> and elf_check_failures=<m>. A file whose name is not a plain program name
       ([a-z0-9][a-z0-9_-]*) is refused. It reads headers only: it does not show that a program runs on QNX or that qcc
       made it.
-  make-caller
+  make-parent PID
+      T-01e (scope 1, plan 1.1): make-id's check of the make PID runs (/proc/PID/exe: /usr/bin/make, or the SDP's make
+      listed in a descriptor; the bytes read through /proc/PID/exe equal those of the file at its real path). Prints
+      one line `<sha256> <real path>`: the recipes that hold $(MAKE) export it as CRASHLAB_MK_PARENT_MAKE.
+  card-id FILE
+      T-01e (scope 3, plan 1.3): FILE (not followed if a link; a regular file) must hold exactly `<id>\n`, the id
+      matching ^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$ (the loop's pattern, tools/loop/handoff.sh). Prints the id; otherwise
+      prints nothing on stdout and the reason on stderr. No other byte of the file is ever printed.
+  sdp-target [traceprinter]
+      T-01e (scope 5, plan 1.5): $QNX_TARGET's real path must be that of $QNX_BASE/target/qnx (qnxsdp-env.sh sets both
+      from one QNX_BASE). With traceprinter: $QNX_BASE/target/qnx/x86_64/usr/bin/traceprinter must be a regular file
+      (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, and
+      pass elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
+      and traceprinter_package=<package> <version>.
+  tilde-file FILE
+      T-01e (R282 Q5): rewrites FILE with every occurrence of $HOME written as ~. HOME is read as data, never as
+      program text (ktrace-decode's records).
+  make-caller PID
       T-01d (scopes 1 and 2, plan 1.3, R276): the Makefile's first command in every build and run recipe. It reads
       only its environment (the CRASHLAB_MK_* values the Makefile exports, MAKEFLAGS, MAKEFILES, QNX_HOST, QNX_TARGET
       and the loader's LD_PRELOAD, LD_AUDIT, LD_LIBRARY_PATH) and refuses, one reason per line: a variable set on the
@@ -34,15 +52,20 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
       -; make's own MAKE, MAKE_COMMAND or MAKE_VERSION not set by make itself; MAKEFILES set, or any makefile
       read besides this repository's Makefile; a make flag outside ALLOWED_LETTERS / ALLOWED_WORDS (plan 1.4's table);
       a loader variable set. A name or flag is printed as it is when plain, else as a JSON string; no value is printed.
+      T-01e (plan 1.1.4, 1.4): PID is the make running the recipe. Also refused: make's CURDIR (CRASHLAB_MK_CURDIR) with
+      a character other than letters, digits and _ . / + -, or not this folder; a variable whose name starts with GIT_
+      and holds a character other than A-Z a-z 0-9 _; and, when CRASHLAB_MK_PARENT_MAKE is set (by the recipe that
+      started this make), a make that is not that file (its real path and SHA-256, read through /proc/PID/exe).
   programs STAMP DIR [NAME ...]
       T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
       DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
       whose SHA-256 is its line's.
-  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+  manifest-check MANIFEST STAMP [--extra NAME[=SHA256]] [NAME ...]
       T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
       key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
       for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
-      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's. T-01e (scope 5): with
+      --extra NAME=SHA256, exactly one stage/bin/NAME line, with that hash.
 
 Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
 bad arguments.
@@ -61,7 +84,8 @@ import sys
 QNX_HOST_SUFFIX = os.path.join("host", "linux", "x86_64")
 TOOLS = {"qcc": "usr/bin/qcc", "mkifs": "usr/bin/mkifs", "mkqnx6fsimg": "usr/bin/mkqnx6fsimg",
          "diskimage": "usr/bin/diskimage", "mkfatfsimg": "usr/bin/mkfatfsimg", "secpolcompile": "usr/bin/secpolcompile",
-         "make": "usr/bin/make", "mkqnximage": "../../common/bin/mkqnximage"}
+         "make": "usr/bin/make", "mkqnximage": "../../common/bin/mkqnximage",
+         "traceprinter": "usr/bin/traceprinter"}   # T-01e (R282 Q8): ktrace-decode's host traceprinter
 SYSTEM_MAKE = "/usr/bin/make"
 QNX_INTERP = b"/usr/lib/ldqnx-64.so.2"
 PT_LOAD, PT_INTERP, PF_X = 1, 3, 1
@@ -146,26 +170,136 @@ def cmd_sdp_tool(args):
     return out
 
 
-def cmd_make_id(pid, version):
+def make_check(exe_path, exe_bytes):
+    """T-01e (scope 1): (sha256, real path, the make-id lines but make_version) of the make whose bytes, read through
+    /proc/PID/exe, are exe_bytes and whose path is exe_path; Refused unless the real path is /usr/bin/make or the SDP's
+    make passing sdp-tool's check, and the bytes equal those of the file at that real path now."""
+    real = os.path.realpath(exe_path)
+    sha256 = hashlib.sha256(exe_bytes).hexdigest()
+    if real == SYSTEM_MAKE:
+        lines = ["make_path=%s" % SYSTEM_MAKE, "make_sha256=%s" % sha256, "make_source=system"]
+    else:
+        lines = None
+        if os.environ.get("QNX_HOST"):
+            host, base = qnx_paths()
+            if real == os.path.realpath(os.path.join(host, TOOLS["make"])):
+                tool = check_tool("make", host, base, descriptors(base))
+                lines = [tool[0], tool[1], "make_source=sdp %s" % tool[2].split("=", 1)[1]]
+        if lines is None:
+            raise Refused("the make running this Makefile is %s, neither /usr/bin/make nor the SDP's make "
+                          "(<QNX_HOST>/usr/bin/make); run the build with one of them (T-01c)" % tilde(real))
+    if file_digests(real)[0] != sha256:
+        raise Refused("the make running this Makefile is not the file now at %s (its bytes, read through /proc, "
+                      "differ: T-01e)" % tilde(real))
+    return sha256, real, lines
+
+
+def make_identity(exe_path, exe_bytes):
+    """T-01e (scope 1): (sha256, real path) of a checked make (make_check)."""
+    sha256, real, _ = make_check(exe_path, exe_bytes)
+    return sha256, real
+
+
+def running_make(pid):
+    """(exe_path, exe_bytes) of process PID, both read through /proc/PID/exe."""
     if not pid.isdigit():
-        raise Refused("make-id: the pid %r is not a number" % pid)
+        raise Refused("the pid %s is not a number" % name_of(pid))
     try:
         exe = os.readlink("/proc/%s/exe" % pid)
+        with open("/proc/%s/exe" % pid, "rb") as f:
+            data = f.read()
     except OSError as e:
         raise Refused("the make running this Makefile cannot be read from /proc/%s/exe (%s)" % (pid, e.strerror))
-    if exe == SYSTEM_MAKE:
-        return ["make_path=%s" % SYSTEM_MAKE, "make_sha256=%s" % file_digests(SYSTEM_MAKE)[0],
-                "make_version=%s" % version, "make_source=system"]
-    sdp_make = None
-    if os.environ.get("QNX_HOST"):
-        host, base = qnx_paths()
-        sdp_make = os.path.normpath(os.path.join(host, TOOLS["make"]))
-        if os.path.realpath(exe) == os.path.realpath(sdp_make):
-            lines = check_tool("make", host, base, descriptors(base))
-            package = lines[2].split("=", 1)[1]
-            return [lines[0], lines[1], "make_version=%s" % version, "make_source=sdp %s" % package]
-    raise Refused("the make running this Makefile is %s, neither /usr/bin/make nor the SDP's make "
-                  "(<QNX_HOST>/usr/bin/make); run the build with one of them (T-01c)" % tilde(exe))
+    return exe, data
+
+
+def cmd_make_id(pid, version):
+    sha256, real, lines = make_check(*running_make(pid))
+    return lines[:2] + ["make_version=%s" % version] + lines[2:]
+
+
+def cmd_make_parent(args):
+    if len(args) != 1:
+        raise Refused("make-parent takes PID")
+    sha256, real = make_identity(*running_make(args[0]))
+    return ["%s %s" % (sha256, real)]
+
+
+# --- T-01e: the card text (scope 3) ---
+CARD_ID_RE = re.compile(rb"\A([A-Z]{1,2}-[0-9]{2}[a-z0-9]*)\n\Z")
+
+
+def cmd_card_id(args):
+    if len(args) != 1:
+        raise Refused("card-id takes FILE")
+    try:
+        fd = os.open(args[0], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError as e:
+        raise Refused("%s cannot be opened as a file that is not a link (%s)" % (name_of(args[0]), e.strerror))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise Refused("%s is not a regular file" % name_of(args[0]))
+        data = os.read(fd, 65)
+    finally:
+        os.close(fd)
+    m = CARD_ID_RE.match(data)
+    if not m:
+        raise Refused("%s must hold one card id and a newline, the id like T-02, T-04b or SP-01 "
+                      "(^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$); its text is not shown" % name_of(args[0]))
+    return [m.group(1).decode("ascii")]
+
+
+# --- T-01e: the SDP's target tree and its traceprinter (scope 5) ---
+TRACEPRINTER_REL = "target/qnx/x86_64/usr/bin/traceprinter"
+
+
+def cmd_sdp_target(args):
+    if any(a != "traceprinter" for a in args) or len(args) > 1:
+        raise Refused("sdp-target takes no name or traceprinter")
+    host, base = qnx_paths()
+    target = os.environ.get("QNX_TARGET", "")
+    if not target or not os.path.isabs(target):
+        raise Refused("QNX_TARGET is not set to an absolute path (source qnxsdp-env.sh first)")
+    want = os.path.join(base, "target", "qnx")
+    if os.path.realpath(target) != os.path.realpath(want):
+        raise Refused("QNX_TARGET (%s) is not the target tree of the SDP of QNX_HOST (%s/target/qnx, both compared "
+                      "by their real paths; qnxsdp-env.sh sets both from one QNX_BASE)" % (tilde(target), tilde(base)))
+    if not args:
+        return []
+    full = os.path.join(base, *TRACEPRINTER_REL.split("/"))
+    shown = "<QNX_TARGET>/x86_64/usr/bin/traceprinter"
+    try:
+        st = os.lstat(full)
+    except FileNotFoundError:
+        raise Refused("traceprinter (%s) is not there" % shown)
+    if not stat.S_ISREG(st.st_mode):
+        raise Refused("traceprinter (%s) is not a regular file" % shown)
+    with open(full, "rb") as f:
+        data = f.read()
+    sha256 = hashlib.sha256(data).hexdigest()
+    sha512 = base64.b64encode(hashlib.sha512(data).digest()).decode()
+    found = [(p, v) for p, v, d in descriptors(base).get(TRACEPRINTER_REL, []) if d == sha512]
+    if len(found) != 1:
+        raise Refused("traceprinter (%s): its SHA-512 is not listed in any SDP package descriptor for %s%s" % (
+            shown, TRACEPRINTER_REL, "" if not found else " (listed by %d packages)" % len(found)))
+    why = elf_problem(data)
+    if why:
+        raise Refused("traceprinter (%s) is not a QNX x86_64 executable: %s" % (shown, why))
+    return ["traceprinter_path=%s" % shown, "traceprinter_sha256=%s" % sha256,
+            "traceprinter_package=%s %s" % found[0]]
+
+
+def cmd_tilde_file(args):
+    """T-01e (R282 Q5): HOME is data here; the file is rewritten in place only when it changes."""
+    if len(args) != 1:
+        raise Refused("tilde-file takes FILE")
+    home = os.environ.get("HOME", "").rstrip("/")
+    with open(args[0], "r", encoding="utf-8", errors="surrogateescape") as f:
+        text = f.read()
+    if home and os.path.isabs(home) and home in text:
+        with open(args[0], "w", encoding="utf-8", errors="surrogateescape") as f:
+            f.write(text.replace(home, "~"))
+    return []
 
 
 def elf_problem(data):
@@ -185,13 +319,13 @@ def elf_problem(data):
         return "machine %d is not x86-64 (62)" % e_machine
     if e_type not in (2, 3):
         return "type %d is not ET_EXEC or ET_DYN" % e_type
-    e_phoff, = struct.unpack_from("<Q", data, 32)
+    e_entry, e_phoff = struct.unpack_from("<QQ", data, 24)
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 54)
     if e_phentsize != 56 or e_phnum == 0 or e_phoff + 56 * e_phnum > len(data):
         return "program headers missing or outside the file"
-    interps, exec_load = [], False
+    interps, exec_load, entry_in = [], False, False
     for i in range(e_phnum):
-        p_type, p_flags, p_offset = struct.unpack_from("<IIQ", data, e_phoff + 56 * i)
+        p_type, p_flags, p_offset, p_vaddr = struct.unpack_from("<IIQQ", data, e_phoff + 56 * i)
         p_filesz, p_memsz = struct.unpack_from("<QQ", data, e_phoff + 56 * i + 32)
         # T-01d (scope 5): the comparison is written so it cannot wrap (offset first, then the size left after it)
         inside = p_offset <= len(data) and p_filesz <= len(data) - p_offset
@@ -207,12 +341,17 @@ def elf_problem(data):
                     i, p_offset, p_filesz, len(data))
             if p_flags & PF_X:
                 exec_load = True
+                # T-01e (scope 6): the entry in this load's file bytes; written without an addition, so nothing wraps
+                if p_filesz >= 1 and p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz:
+                    entry_in = True
     if len(interps) != 1:
         return "%d PT_INTERP headers (1 needed)" % len(interps)
     if interps[0] != QNX_INTERP:
         return "interpreter %s is not %s" % (interps[0].decode("ascii", "replace"), QNX_INTERP.decode())
     if not exec_load:
         return "no PT_LOAD with the execute flag"
+    if not entry_in:
+        return "the entry point 0x%x is not in the file bytes of an executable PT_LOAD" % e_entry
     return None
 
 
@@ -351,9 +490,13 @@ def manifest_line_problems(text):
 
 
 def cmd_manifest_check(args):
-    extra = None
+    extra, extra_sha = None, None
     if len(args) >= 4 and args[2] == "--extra":
         extra, args = args[3], args[:2] + args[4:]
+        if "=" in extra:   # T-01e (scope 5): NAME=SHA256, exactly one line with that hash
+            extra, extra_sha = extra.split("=", 1)
+            if not re.match(r"^[0-9a-f]{64}$", extra_sha) or not PROGRAM_NAME_RE.match(extra):
+                raise Refused("manifest-check: --extra takes NAME or NAME=<sha256>")
     if len(args) < 2:
         raise Refused("manifest-check takes MANIFEST STAMP [--extra NAME] [NAME ...]")
     text = read_text(args[0], "the manifest")
@@ -367,6 +510,13 @@ def cmd_manifest_check(args):
     for n in sorted(staged):
         if n not in want and n != extra:
             problems.append("stage/bin/%s is in the manifest but is not a program of this image" % name_of(n))
+    if extra_sha is not None:
+        got = staged.get(extra, [])
+        if len(got) != 1:
+            problems.append("%d SHA-256 lines for stage/bin/%s (1 needed)" % (len(got), extra))
+        elif got[0] != extra_sha:
+            problems.append("stage/bin/%s has sha256 %s in the manifest, not the --extra's %s" % (extra, got[0],
+                                                                                                  extra_sha))
     for n in sorted(want):
         got = staged.get(n, [])
         if len(got) != 1:
@@ -397,7 +547,10 @@ EXPECTED_ORIGINS = "MAKE=default MAKE_COMMAND=default MAKE_VERSION=default"
 LOADER_VARS = ("LD_PRELOAD", "LD_AUDIT", "LD_LIBRARY_PATH")
 MK_NEEDED = ("CRASHLAB_MK_CALLER", "CRASHLAB_MK_INPUTS", "CRASHLAB_MK_MAKE_TEXT", "CRASHLAB_MK_ORIGINS",
              "CRASHLAB_MK_LIST", "CRASHLAB_MK_PROFILE", "CRASHLAB_MK_PROFILES", "CRASHLAB_MK_MUTANT",
-             "CRASHLAB_MK_MUTANTS", "CRASHLAB_MK_SECPOL_MODE", "CRASHLAB_MK_SECPOL_MODES")
+             "CRASHLAB_MK_MUTANTS", "CRASHLAB_MK_SECPOL_MODE", "CRASHLAB_MK_SECPOL_MODES", "CRASHLAB_MK_CURDIR")
+CURDIR_RE = re.compile(r"^/[A-Za-z0-9_./+-]*$")
+GIT_NAME_RE = re.compile(r"^GIT_[A-Za-z0-9_]+$")
+PARENT_PROBLEM = "this make is not the file its parent make checked"
 
 
 def make_words(value):
@@ -442,11 +595,27 @@ def flag_problems(makeflags):
     return problems
 
 
-def make_caller_problems(env, cwd="."):
+def make_caller_problems(env, cwd=".", make=None):
     missing = [k for k in MK_NEEDED if k not in env]
     if missing:
         return ["%s is not set: make-caller runs as the first command of a Makefile recipe" % ", ".join(missing)]
     problems = []
+    # T-01e (plan 1.4 row 1, R282 condition 1): CURDIR is pasted into recipes as shell text
+    cur = env["CRASHLAB_MK_CURDIR"]
+    if not CURDIR_RE.match(cur):
+        problems.append("the checkout folder's path (make's CURDIR) may hold only letters, digits and _ . / + -: "
+                        "clone the repository into a folder whose path holds only those")
+    elif os.path.realpath(cur) != os.path.realpath(cwd):
+        problems.append("make's CURDIR is not the folder this recipe runs in")
+    # T-01e (plan 1.4 row 4, D1g): the GIT_* names are pasted into env -u ... as shell text
+    for n in sorted(k for k in env if k.startswith("GIT_")):
+        if not GIT_NAME_RE.match(n):
+            problems.append("the environment holds a variable named %s: a GIT_ name may hold only A-Z a-z 0-9 _" %
+                            json.dumps(n))
+    # T-01e (plan 1.1.4): a sub-make is the file its parent make checked
+    parent = env.get("CRASHLAB_MK_PARENT_MAKE")
+    if parent is not None and (make is None or parent != "%s %s" % tuple(make)):
+        problems.append("%s (CRASHLAB_MK_PARENT_MAKE): run the build with one make, from the top" % PARENT_PROBLEM)
     inputs = env["CRASHLAB_MK_INPUTS"].split()
     for n in env["CRASHLAB_MK_CALLER"].split():
         if n not in inputs:
@@ -485,9 +654,15 @@ def make_caller_problems(env, cwd="."):
 
 
 def cmd_make_caller(args):
-    if args:
-        raise Refused("make-caller takes no argument")
-    problems = make_caller_problems(os.environ)
+    if len(args) != 1:
+        raise Refused("make-caller takes PID (the make running the recipe)")
+    make = None
+    if "CRASHLAB_MK_PARENT_MAKE" in os.environ:
+        try:
+            make = make_identity(*running_make(args[0]))
+        except Refused as e:
+            raise Refused("the caller's make (T-01e): %s: %s" % (PARENT_PROBLEM, e))
+    problems = make_caller_problems(os.environ, make=make)
     if problems:
         raise Refused("the caller's make (T-01d):\n  " + "\n  ".join(problems))
     return []
@@ -507,6 +682,14 @@ def main(argv):
             out = cmd_make_id(args[0], args[1])
         elif cmd == "make-caller":
             out = cmd_make_caller(args)
+        elif cmd == "make-parent":
+            out = cmd_make_parent(args)
+        elif cmd == "card-id":
+            out = cmd_card_id(args)
+        elif cmd == "sdp-target":
+            out = cmd_sdp_target(args)
+        elif cmd == "tilde-file":
+            out = cmd_tilde_file(args)
         elif cmd == "programs":
             out = cmd_programs(args)
         elif cmd == "manifest-check":

@@ -60,6 +60,9 @@ class KtraceDecodeTest(unittest.TestCase):
         with open(self.tp, "w", encoding="utf-8") as f:
             f.write(FAKE_TRACEPRINTER)
         os.chmod(self.tp, 0o755)
+        # T-01e (R282 Q8, the stated reason): ktrace-decode checks its host traceprinter against the SDP's package
+        # descriptors, so the fake SDP lists it, as the real SDP's descriptor lists its own (T-01e host-tp-fact.txt)
+        self.r.write_descriptor()
         self.out = "build/ktrace/" + RUN
 
     def tearDown(self):

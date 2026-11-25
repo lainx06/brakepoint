@@ -5,6 +5,9 @@ data, without the Makefile.
   C1i  card-id (scope 3): the card text checked against the loop's card-id pattern
   E1m  manifest-check's --extra traceprinter=<sha256> (scope 5)
   E2u  elf_problem()'s entry-point rule (scope 6)
+  B2s  R283 Q1's condition: src_stamp.py staged still counts a staged copy changed after staging (DIFF, count 1)
+       while src_stamp.py tracked sees no change; a control (src_stamp.py is unchanged), shown failing on a mutant of
+       src_stamp.py's count in a scratch clone
 
 The interface these tests set for the fix:
   build_tools.py make-parent PID
@@ -28,13 +31,14 @@ The interface these tests set for the fix:
       also refuses, with a reason holding "the entry point", unless some PT_LOAD with PF_X and p_filesz >= 1 has
       p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz (no arithmetic that wraps).
 
-Red on the start commit f3b2e38 (none of this code is there), green after; test_e2u_the_entry_inside_passes is a
-control (passes on both). Every failure message starts with its tag. Each process here runs with an environment built
+Red on the start commit f3b2e38 (none of this code is there), green after; test_e2u_the_entry_inside_passes and
+test_b2s_staged_counts_a_changed_copy are controls (pass on both). Every failure message starts with its tag. Each process here runs with an environment built
 for the test (R282 condition 3), never the caller's. Nothing here touches the real repository."""
 
 import hashlib
 import inspect
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -47,7 +51,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "host"))
 sys.path.insert(0, HERE)
 import build_tools  # noqa: E402
-from scratch_repo import QNX_INTERP, qnx_elf_header  # noqa: E402
+from scratch_repo import QNX_INTERP, ScratchRepo, qnx_elf_header  # noqa: E402
 
 BUILD_TOOLS = os.path.join(REPO, "host", "build_tools.py")
 SYSTEM_MAKE = "/usr/bin/make"
@@ -283,6 +287,51 @@ class E2u(T):
             with self.subTest(case=why):
                 got = build_tools.elf_problem(data)
                 self.assertIsNone(got, "E2u: elf_problem refused %s: %r" % (why, got))
+
+
+def git_blob_sha1(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+class B2s(T):
+    """R283 Q1's condition: src_stamp.py staged still counts a changed staged copy (DIFF, stage_blob_mismatches=1).
+    make image now refuses a changed tracked file before staging (B2), so the rows of test_git_guard and test_sim_image
+    that showed this count through make image no longer reach it. Here src_stamp.py staged runs as make image runs it
+    (the scratch repository's copy, from the image folder, STAGED=REPO_PATH pairs), on a copy changed after staging
+    while the repository's file stays unchanged, which src_stamp.py tracked (B2's check) does not see."""
+
+    def stamp(self, r, cwd, *args):
+        p = subprocess.run([sys.executable, "-I", "-B", r.path("host/src_stamp.py")] + list(args), cwd=cwd,
+                           env=r.base_env(), capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+        return p.returncode, p.stdout.splitlines(), p.stderr
+
+    def test_b2s_staged_counts_a_changed_copy(self):
+        r = ScratchRepo(os.path.join(self.t, "s"), minimal_env=True)
+        img = r.path("build/image")
+        os.makedirs(os.path.join(img, "stage"))
+        files = (("stage/autorun.sh", "target/image/autorun.sh"), ("stage/hello.c", "target/hello/hello.c"))
+        for staged, rel in files:
+            shutil.copyfile(r.path(rel), os.path.join(img, staged))
+        pairs = ["%s=%s" % f for f in files]
+
+        def lines(*verdicts):
+            out = []
+            for (staged, rel), verdict in zip(files, verdicts):
+                with open(os.path.join(img, staged), "rb") as f:
+                    out.append("stage_blob %s %s %s %s" % (git_blob_sha1(f.read()), rel, staged, verdict))
+            return out + ["stage_blob_mismatches=%d" % sum(v != "ok" for v in verdicts)]
+
+        got = self.stamp(r, img, "staged", r.repo, *pairs)
+        self.assertEqual(got, (0, lines("ok", "ok"), ""), "B2s: the unchanged copies are not both ok: %r" % (got,))
+        with open(os.path.join(img, "stage/autorun.sh"), "a", encoding="utf-8") as f:
+            f.write("echo hidden\n")   # the edit test_git_guard's hidden-edit row made, here to the staged copy
+        got = self.stamp(r, img, "staged", r.repo, *pairs)
+        self.assertEqual(got, (0, lines("DIFF", "ok"), ""),
+                         "B2s: src_stamp.py staged did not count the changed copy once: %r" % (got,))
+        rc, out, err = self.stamp(r, r.repo, "tracked", r.repo)
+        self.assertEqual((rc, out[-1:], err), (0, ["tracked_blob_mismatches=0"], ""),
+                         "B2s: the repository's files are not unchanged, so B2's check would see this edit: %r"
+                         % ((rc, out, err),))
 
 
 if __name__ == "__main__":
