@@ -324,7 +324,7 @@ class MatrixImage(MatrixScratch):
 
     def setUp(self):
         super().setUp()
-        tl = os.path.join(self.r.sdp, "target", "qnx8", "x86_64", "usr", "sbin", "tracelogger")
+        tl = os.path.join(self.r.qnx_target, "x86_64", "usr", "sbin", "tracelogger")
         os.makedirs(os.path.dirname(tl))
         with open(tl, "w", encoding="ascii") as f:   # a traced row needs the SDP's tracelogger (hashed in the manifest)
             f.write("fake tracelogger\n")

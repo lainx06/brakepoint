@@ -305,7 +305,7 @@ class D2Matrix(MatrixScratch):
     longMessage = False
 
     def tracelogger(self):
-        tl = os.path.join(self.r.sdp, "target", "qnx8", "x86_64", "usr", "sbin", "tracelogger")
+        tl = os.path.join(self.r.qnx_target, "x86_64", "usr", "sbin", "tracelogger")
         os.makedirs(os.path.dirname(tl), exist_ok=True)
         with open(tl, "w", encoding="ascii") as f:   # the scratch matrix traces M5: the image needs the SDP's tracelogger
             f.write("fake tracelogger\n")
@@ -461,7 +461,7 @@ class P(Case):
                  ("SECPOL_MODE", ("image", "PROFILE=secpol", "SECPOL_MODE=$$(touch %s)" % self.marker("secpol")),
                   None, "secpol"),
                  ("QNX_TARGET", ("image", "PROFILE=trace"),
-                  {"QNX_TARGET": os.path.join(self.r.sdp, "target", "qnx8") + "$$(touch %s)" % self.marker("qnx")},
+                  {"QNX_TARGET": self.r.qnx_target + "$$(touch %s)" % self.marker("qnx")},
                   "qnx")]
         for name, args, env, m in cases:
             with self.subTest(input=name):

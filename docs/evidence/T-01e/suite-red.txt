@@ -1,0 +1,22 @@
+# T-01e red commit: the full suite, once, in a clone of 1182bf4 holding the red tree's test, helper and lock files (copied, then compared below), before the commit
+## commands (in the clone, R282 condition 3): env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<tmp> timeout 2400 make host-test; then each docs/evidence/*/tools folder directly (P-01b: host-test stops at the first failing folder) with tests/host/run.py; then timeout 900 make hero-test (make is /usr/bin/make, QNX_HOST unset)
+## times (UTC): start 03:29:04Z end 03:39:33Z 
+## host-test: Ran 1525 tests in 602.974s FAILED (failures=93) make host-test exit=2
+## tools folders: docs/evidence/P-01/tools exit=0 docs/evidence/P-01b/tools exit=0 docs/evidence/P-01c/tools exit=0 docs/evidence/SP-01/tools exit=0 docs/evidence/T-04b/tools exit=0 docs/evidence/T-04d/tools exit=0 
+## tools totals: 56 35 31 62 42 7 
+## hero-test: Ran 56 tests in 8.085s OK make hero-test exit=0
+## the failing tests against red_check.py's red set (computed from suite-red-host.txt's FAIL/ERROR blocks):
+##   failure blocks: 93, kinds: FAIL only, modules: test_t01e_build_chain test_t01e_paste_sdp test_t01e_units; failing tests 35 = the red set 35 (equal); none else
+## files of the clone compared with this checkout (cmp):
+##   same locks/card c335d5a0a5f5586f
+##   same tests/host/scratch_repo.py e6811e1648e13085
+##   same tests/host/test_matrix_target.py 8ee0a3a9b4af022d
+##   same tests/host/test_sim_image.py 2f3b64c7ea0bebfb
+##   same tests/host/test_t01d_build_inputs.py f89973fd44ebffb6
+##   same tests/host/test_t01e_units.py 7033c2386832ed99
+##   same tests/host/test_t01e_build_chain.py 124c84d0a1077bbc
+##   same tests/host/test_t01e_paste_sdp.py c23a901ecc544713
+##   same docs/evidence/T-01e/redgreen.sh 60f83d0addd47664
+##   same docs/evidence/T-01e/red_check.py 4a6af14f2ffb2ff2
+##   same docs/evidence/T-01e/space_probe.py 6479756e41e9d9cb
+## in suite-red-{host,tools,hero}.txt the clone's path is written <clone>, the tests' scratch folders <tmp>, the sandbox's TMPDIR <tmpdir>, this checkout's path <repo> and the home folder ~ (rewritten after the run, by a python3 -I step that takes the paths as data)

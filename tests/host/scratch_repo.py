@@ -10,6 +10,13 @@ PATH is <planted>:<QNX_HOST>/usr/bin:<sdp>/host/common/bin:<the caller's PATH>. 
 honest build uses) and rewrites the descriptor; plant() writes the folder in front of PATH. The fake qcc writes a
 QNX-form ELF header (qnx_elf_header()) followed by the source; the fake mkqnximage calls mkifs by name, as the real
 one does. The scratch lock is the committed lock's QEMU line and a git line computed from /usr/bin/git.
+
+T-01e (plan 1.5.4, R282 Q11): the target tree is sdp/target/qnx ($QNX_BASE/target/qnx, as qnxsdp-env.sh makes it;
+`qnx_target`), holding a fake traceprinter (the QNX-form ELF header) at x86_64/usr/bin/traceprinter, which the
+descriptor lists as the SDP's own descriptor lists the real one. T-01e (R282 condition 3): `ScratchRepo(root,
+minimal_env=True)` runs make, git and every tool with an environment built for the test (PATH, HOME = a scratch home
+folder, LC_ALL=C, TMPDIR when set, QNX_HOST, QNX_TARGET, and the test's own variables), never the caller's, and starts
+make as /usr/bin/make (argv[0] `make`), never by a PATH lookup.
 """
 
 import base64
@@ -121,8 +128,10 @@ def mutant_patch(old, new, path, title):
 
 
 class ScratchRepo:
-    def __init__(self, root):
+    def __init__(self, root, minimal_env=False):
         self.root = root
+        self.minimal_env = minimal_env   # T-01e (R282 condition 3)
+        self.home = os.path.join(root, "home")
         self.repo = os.path.join(root, "repo")
         self.tools = os.path.join(root, "tools")    # T-01c: the planted folder, first on PATH (plant())
         self.sdp = os.path.join(root, "sdp")
@@ -130,6 +139,8 @@ class ScratchRepo:
         self.sdp_bin = os.path.join(self.qnx_host, "usr", "bin")
         self.sdp_common_bin = os.path.join(self.sdp, "host", "common", "bin")
         self.elf = os.path.join(self.sdp, "fake-qnx-elf.bin")
+        self.qnx_target = os.path.join(self.sdp, "target", "qnx")   # T-01e (plan 1.5.4)
+        self.traceprinter = os.path.join(self.qnx_target, "x86_64", "usr", "bin", "traceprinter")
         for rel in COPIED:
             self.copy_in(rel)
         for rel in COPIED_IF_PRESENT:
@@ -141,10 +152,13 @@ class ScratchRepo:
         self.write("docs/evidence/T-02/mutants/m1.patch",
                    mutant_patch(HELLO, HELLO.replace("return X;", "return X + 9;"), "target/hello/hello.c",
                                 "m1: test mutant"))
-        for d in (self.sdp_bin, self.sdp_common_bin, os.path.join(self.sdp, "target", "qnx8"), self.tools):
+        for d in (self.sdp_bin, self.sdp_common_bin, os.path.dirname(self.traceprinter), self.tools, self.home):
             os.makedirs(d)
         with open(self.elf, "wb") as f:
             f.write(qnx_elf_header())
+        with open(self.traceprinter, "wb") as f:   # T-01e: the SDP's traceprinter, a QNX-form program
+            f.write(qnx_elf_header() + b"fake traceprinter\n")
+        os.chmod(self.traceprinter, 0o755)
         self.tool("qcc", FAKE_QCC)
         self.tool("mkqnximage", FAKE_MKQNXIMAGE)
         self.tool("mkifs", FAKE_MKIFS)
@@ -206,15 +220,34 @@ class ScratchRepo:
                 with open(p, "rb") as f:
                     digest = base64.b64encode(hashlib.sha512(f.read()).digest()).decode()
                 assets.append({"name": os.path.relpath(p, self.sdp).replace(os.sep, "/"), "digestSHA512": digest})
+        # T-01e (plan 1.5.4): the target tree's traceprinter, listed as the real SDP's descriptor lists it (F3); a test
+        # that replaces the file calls write_descriptor() again, or not, to list it or leave the old digest
+        tp = self.traceprinter
+        if "traceprinter" not in skip and os.path.isfile(tp) and not os.path.islink(tp):
+            with open(tp, "rb") as f:
+                digest = base64.b64encode(hashlib.sha512(f.read()).digest()).decode()
+            assets.append({"name": os.path.relpath(tp, self.sdp).replace(os.sep, "/"), "digestSHA512": digest})
         folder = os.path.join(self.sdp, FAKE_PACKAGE)
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, "AssetDescriptor.json"), "w", encoding="utf-8") as f:
             json.dump({"assets": assets}, f)
 
     # --- processes ---
+    def base_env(self):
+        """T-01e (R282 condition 3): the environment a minimal_env repository's processes start from: named
+        variables only, nothing of the caller's environment but TMPDIR (where the sandbox lets a test write)."""
+        env = {"PATH": "/usr/bin:/bin", "HOME": self.home, "LC_ALL": "C"}
+        if os.environ.get("TMPDIR"):
+            env["TMPDIR"] = os.environ["TMPDIR"]
+        return env
+
     def env(self, extra=None):
-        path = os.pathsep.join((self.tools, self.sdp_bin, self.sdp_common_bin, os.environ["PATH"]))
-        env = dict(os.environ, PATH=path, QNX_HOST=self.qnx_host, QNX_TARGET=os.path.join(self.sdp, "target", "qnx8"))
+        if self.minimal_env:
+            path = os.pathsep.join((self.tools, self.sdp_bin, self.sdp_common_bin, "/usr/bin:/bin"))
+            env = dict(self.base_env(), PATH=path, QNX_HOST=self.qnx_host, QNX_TARGET=self.qnx_target)
+        else:
+            path = os.pathsep.join((self.tools, self.sdp_bin, self.sdp_common_bin, os.environ["PATH"]))
+            env = dict(os.environ, PATH=path, QNX_HOST=self.qnx_host, QNX_TARGET=self.qnx_target)
         env.pop("MAKEFLAGS", None)
         env.pop("MAKELEVEL", None)
         for k, v in (extra or {}).items():   # a value of None removes an inherited variable
@@ -224,23 +257,34 @@ class ScratchRepo:
                 env[k] = v
         return env
 
+    def git_env(self):
+        """None (the caller's environment) unless minimal_env: then the base environment and no git config."""
+        if not self.minimal_env:
+            return None
+        return dict(self.base_env(), GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
+
     def git(self, *args):
-        p = subprocess.run(["git", "-C", self.repo] + list(args), capture_output=True, text=True, timeout=60)
+        p = subprocess.run([SYSTEM_GIT if self.minimal_env else "git", "-C", self.repo] + list(args),
+                           capture_output=True, text=True, timeout=60, env=self.git_env())
         if p.returncode != 0:
             raise RuntimeError("git %s: %s" % (" ".join(args), p.stderr))
         return p.stdout
 
     def commit(self, msg):
-        subprocess.run(["git", "-C", self.repo, "-c", "user.name=test", "-c", "user.email=test@example.invalid",
-                        "commit", "-q", "--allow-empty", "-m", msg], check=True, capture_output=True, timeout=60)
+        subprocess.run([SYSTEM_GIT if self.minimal_env else "git", "-C", self.repo, "-c", "user.name=test", "-c",
+                        "user.email=test@example.invalid", "commit", "-q", "--allow-empty", "-m", msg], check=True,
+                       capture_output=True, timeout=60, env=self.git_env())
 
-    def run(self, cmd, extra_env=None, cwd=None):
+    def run(self, cmd, extra_env=None, cwd=None, executable=None):
         p = subprocess.run(cmd, cwd=cwd or self.repo, env=self.env(extra_env), capture_output=True, text=True,
-                           timeout=300)
+                           timeout=300, executable=executable)
         return p.returncode, p.stdout + p.stderr
 
-    def make(self, *targets, extra_env=None):
-        return self.run(["make", "--no-print-directory"] + list(targets), extra_env)
+    def make(self, *targets, extra_env=None, cwd=None):
+        # T-01e (plan section 2): with minimal_env, the parent make is /usr/bin/make started with argv[0] `make`
+        # (never a PATH lookup, which would find a make planted first on PATH)
+        return self.run(["make", "--no-print-directory"] + list(targets), extra_env, cwd=cwd,
+                        executable="/usr/bin/make" if self.minimal_env else None)
 
     def stamp(self):
         return self.read("build/target/build-stamp.txt")

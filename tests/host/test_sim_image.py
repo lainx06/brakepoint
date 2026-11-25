@@ -107,7 +107,7 @@ class KtraceRowsImageTest(unittest.TestCase):
         self.r.write("target/tests/fixtures/a.scn", "name=a\n")
         self.r.git("add", "target/tests/fixtures")
         self.r.commit("fixture")
-        self.logger = os.path.join(self.r.sdp, "target", "qnx8", "x86_64", "usr", "sbin", "tracelogger")
+        self.logger = os.path.join(self.r.qnx_target, "x86_64", "usr", "sbin", "tracelogger")
 
     def tearDown(self):
         self._tmp.cleanup()

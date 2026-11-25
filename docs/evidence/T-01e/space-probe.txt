@@ -1,0 +1,14 @@
+copied files Makefile LICENSE host/src_stamp.py host/vmdk_extents.py host/a5-check.sh host/build_tools.py equal at f3b2e38 and in this checkout: True
+checkout path: <tmp>/s/with space (make runs there); QNX_HOST: <tmp>/s/sdp/host/linux/x86_64
+== make target: exit 0; last lines:
+   | qcc_sha256=78531f9c8c72e4044a4d37d3df50e2f204e3539a7489fec036f793e273aec171
+   | qcc_package=com.example.scratch.sdp 1.0.0
+   | elf_check hello ok
+   | elf_check simd ok
+   | program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+   | program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+   | elf_check_programs=2
+   | elf_check_failures=0
+== make image PROFILE=none: exit 0; last lines:
+   | git_env_removed=none
+   | wrote build/deploy-manifest.txt
