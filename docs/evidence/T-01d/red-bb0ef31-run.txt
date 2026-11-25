@@ -1,0 +1,1599 @@
+== tests/host/test_t01d_units.py
+test_d1_the_control_passes (test_t01d_units.D1.test_d1_the_control_passes) ... ok
+test_d1a_a_pt_load_beyond_the_file (test_t01d_units.D1.test_d1a_a_pt_load_beyond_the_file) ... FAIL
+test_d1c_p_filesz_larger_than_p_memsz (test_t01d_units.D1.test_d1c_p_filesz_larger_than_p_memsz) ... FAIL
+test_d1d_an_offset_that_would_wrap (test_t01d_units.D1.test_d1d_an_offset_that_would_wrap) ... FAIL
+test_ld_each_loader_variable_is_refused (test_t01d_units.LD.test_ld_each_loader_variable_is_refused) ... FAIL
+test_mc_a_value_is_never_printed (test_t01d_units.MC.test_mc_a_value_is_never_printed) ... FAIL
+test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) ... 
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'QCCFLAGS'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'PROFILE GIT_PIN'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'CURDIR'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'A"B'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_MAKE_TEXT': 'PROFILE'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_PROFILE': 'bogus'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_PROFILE': ''}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_MUTANT': 'm9'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_MUTANT': 'm1 m2'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_SECPOL_MODE': 'x'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'QNX_HOST': '/a b/host/linux/x86_64'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'QNX_TARGET': '/a/$(touch m)'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_ORIGINS': 'MAKE=environment MAKE_COMMAND=default MAKE_VERSION=default'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_ORIGINS': 'MAKE=default MAKE_COMMAND=default MAKE_VERSION=command line'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'MAKEFILES': 'extra.mk'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': 'extra.mk Makefile'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': 'Makefile other.mk'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': '/elsewhere/Makefile'}) ... FAIL
+  test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': ''}) ... FAIL
+test_mc_the_command (test_t01d_units.MC.test_mc_the_command) ... FAIL
+test_mc_the_honest_environment_passes (test_t01d_units.MC.test_mc_the_honest_environment_passes) ... FAIL
+test_mc_without_the_makefiles_values_it_refuses (test_t01d_units.MC.test_mc_without_the_makefiles_values_it_refuses) ... FAIL
+test_mf_each_refused_flag_is_refused_by_name (test_t01d_units.MF.test_mf_each_refused_flag_is_refused_by_name) ... FAIL
+test_mf_every_allowed_form_passes (test_t01d_units.MF.test_mf_every_allowed_form_passes) ... FAIL
+test_mk_each_rule (test_t01d_units.MK.test_mk_each_rule) ... FAIL
+test_mk_the_control_passes (test_t01d_units.MK.test_mk_the_control_passes) ... FAIL
+test_pg_each_rule (test_t01d_units.PG.test_pg_each_rule) ... FAIL
+test_pg_the_control_passes (test_t01d_units.PG.test_pg_the_control_passes) ... FAIL
+test_s6u_program_lines_from_the_checked_bytes (test_t01d_units.S6u.test_s6u_program_lines_from_the_checked_bytes) ... FAIL
+test_u_staged_and_tracked_refuse (test_t01d_units.U.test_u_staged_and_tracked_refuse) ... FAIL
+test_u_the_control_passes (test_t01d_units.U.test_u_the_control_passes) ... ok
+test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) ... 
+  test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='newline') ... FAIL
+  test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='carriage return') ... FAIL
+  test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='tab') ... FAIL
+  test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='DEL') ... FAIL
+  test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='not UTF-8') ... FAIL
+
+======================================================================
+FAIL: test_d1a_a_pt_load_beyond_the_file (test_t01d_units.D1.test_d1a_a_pt_load_beyond_the_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 200, in test_d1a_a_pt_load_beyond_the_file
+    self.assertIsNotNone(why, "D1a: elf_problem accepted a PT_LOAD of 4096 file bytes in a %d-byte file" % len(data))
+AssertionError: D1a: elf_problem accepted a PT_LOAD of 4096 file bytes in a 263-byte file
+
+======================================================================
+FAIL: test_d1c_p_filesz_larger_than_p_memsz (test_t01d_units.D1.test_d1c_p_filesz_larger_than_p_memsz)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 205, in test_d1c_p_filesz_larger_than_p_memsz
+    self.assertIsNotNone(why, "D1c: elf_problem accepted a PT_LOAD with p_filesz 64 > p_memsz 32")
+AssertionError: D1c: elf_problem accepted a PT_LOAD with p_filesz 64 > p_memsz 32
+
+======================================================================
+FAIL: test_d1d_an_offset_that_would_wrap (test_t01d_units.D1.test_d1d_an_offset_that_would_wrap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 210, in test_d1d_an_offset_that_would_wrap
+    self.assertIsNotNone(why, "D1d: elf_problem accepted a PT_LOAD at offset 2**64-8 (it wraps to 8 in 64-bit)")
+AssertionError: D1d: elf_problem accepted a PT_LOAD at offset 2**64-8 (it wraps to 8 in 64-bit)
+
+======================================================================
+FAIL: test_ld_each_loader_variable_is_refused (test_t01d_units.LD.test_ld_each_loader_variable_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 169, in test_ld_each_loader_variable_is_refused
+    mcp = need(self, "LD", "make_caller_problems")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: LD: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_a_value_is_never_printed (test_t01d_units.MC.test_mc_a_value_is_never_printed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 143, in test_mc_a_value_is_never_printed
+    p = self.problems(CRASHLAB_MK_PROFILE="SECRET-VALUE", QNX_HOST="/x/SECRET-PATH y")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'QCCFLAGS'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'PROFILE GIT_PIN'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'CURDIR'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_CALLER': 'A"B'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_MAKE_TEXT': 'PROFILE'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_PROFILE': 'bogus'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_PROFILE': ''})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_MUTANT': 'm9'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_MUTANT': 'm1 m2'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_SECPOL_MODE': 'x'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'QNX_HOST': '/a b/host/linux/x86_64'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'QNX_TARGET': '/a/$(touch m)'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_ORIGINS': 'MAKE=environment MAKE_COMMAND=default MAKE_VERSION=default'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_ORIGINS': 'MAKE=default MAKE_COMMAND=default MAKE_VERSION=command line'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'MAKEFILES': 'extra.mk'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': 'extra.mk Makefile'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': 'Makefile other.mk'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': '/elsewhere/Makefile'})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) (kw={'CRASHLAB_MK_LIST': ''})
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 139, in test_mc_each_rule
+    p = self.problems(**kw)
+        ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_the_command (test_t01d_units.MC.test_mc_the_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 155, in test_mc_the_command
+    need(self, "MC", "make_caller_problems")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_the_honest_environment_passes (test_t01d_units.MC.test_mc_the_honest_environment_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 110, in test_mc_the_honest_environment_passes
+    self.assertEqual(self.problems(), [], "MC: the honest environment was refused")
+                     ^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 107, in problems
+    return need(self, "MC", "make_caller_problems")(honest(**kw), self._t.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mc_without_the_makefiles_values_it_refuses (test_t01d_units.MC.test_mc_without_the_makefiles_values_it_refuses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 148, in test_mc_without_the_makefiles_values_it_refuses
+    mcp = need(self, "MC", "make_caller_problems")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mf_each_refused_flag_is_refused_by_name (test_t01d_units.MF.test_mf_each_refused_flag_is_refused_by_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 89, in test_mf_each_refused_flag_is_refused_by_name
+    mcp = need(self, "MF", "make_caller_problems")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MF: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mf_every_allowed_form_passes (test_t01d_units.MF.test_mf_every_allowed_form_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 81, in test_mf_every_allowed_form_passes
+    mcp = need(self, "MF", "make_caller_problems")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MF: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mk_each_rule (test_t01d_units.MK.test_mk_each_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 324, in test_mk_each_rule
+    need(self, "MK", "cmd_manifest_check")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MK: host/build_tools.py has no cmd_manifest_check (the T-01d check is not there)
+
+======================================================================
+FAIL: test_mk_the_control_passes (test_t01d_units.MK.test_mk_the_control_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 316, in test_mk_the_control_passes
+    need(self, "MK", "cmd_manifest_check")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: MK: host/build_tools.py has no cmd_manifest_check (the T-01d check is not there)
+
+======================================================================
+FAIL: test_pg_each_rule (test_t01d_units.PG.test_pg_each_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 272, in test_pg_each_rule
+    need(self, "PG", "cmd_programs")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: PG: host/build_tools.py has no cmd_programs (the T-01d check is not there)
+
+======================================================================
+FAIL: test_pg_the_control_passes (test_t01d_units.PG.test_pg_the_control_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 265, in test_pg_the_control_passes
+    need(self, "PG", "cmd_programs")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 44, in need
+    case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+AssertionError: PG: host/build_tools.py has no cmd_programs (the T-01d check is not there)
+
+======================================================================
+FAIL: test_s6u_program_lines_from_the_checked_bytes (test_t01d_units.S6u.test_s6u_program_lines_from_the_checked_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 225, in test_s6u_program_lines_from_the_checked_bytes
+    self.assertIn(want + " hello", p.stdout.split("\n"), "S6u: no program_sha256 line for hello\n" + p.stdout)
+AssertionError: S6u: no program_sha256 line for hello
+elf_check buggy-fast ok
+elf_check hello ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_u_staged_and_tracked_refuse (test_t01d_units.U.test_u_staged_and_tracked_refuse)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 393, in test_u_staged_and_tracked_refuse
+    self.assertNotEqual(rc, 0, "U: tracked printed a path with a newline instead of refusing\n" + out)
+AssertionError: U: tracked printed a path with a newline instead of refusing
+tracked_blob_files=2
+tracked_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='newline')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 383, in test_u_tree_refuses_each_kind
+    self.assertNotEqual(rc, 0, "U: tree printed a path with a %s instead of refusing\n%s" % (label, out))
+AssertionError: U: tree printed a path with a newline instead of refusing
+src_blob 31092243f2eb4edf8c6c7e661f24b5ce4bf651ad target/ok.c ok
+src_blob 6d1a0d47b7f73eacb962f3711df06b21ed11f7ca target/x
+src_blob_mismatches=0 ok
+src_blob_files=2
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='carriage return')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 383, in test_u_tree_refuses_each_kind
+    self.assertNotEqual(rc, 0, "U: tree printed a path with a %s instead of refusing\n%s" % (label, out))
+AssertionError: U: tree printed a path with a carriage return instead of refusing
+src_blob 6d1a0d47b7f73eacb962f3711df06b21ed11f7ca target/bc.c ok
+src_blob 31092243f2eb4edf8c6c7e661f24b5ce4bf651ad target/ok.c ok
+src_blob_files=2
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='tab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 383, in test_u_tree_refuses_each_kind
+    self.assertNotEqual(rc, 0, "U: tree printed a path with a %s instead of refusing\n%s" % (label, out))
+AssertionError: U: tree printed a path with a tab instead of refusing
+src_blob 31092243f2eb4edf8c6c7e661f24b5ce4bf651ad target/ok.c ok
+src_blob 6d1a0d47b7f73eacb962f3711df06b21ed11f7ca target/t	x.c ok
+src_blob_files=2
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='DEL')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 383, in test_u_tree_refuses_each_kind
+    self.assertNotEqual(rc, 0, "U: tree printed a path with a %s instead of refusing\n%s" % (label, out))
+AssertionError: U: tree printed a path with a DEL instead of refusing
+src_blob 6d1a0d47b7f73eacb962f3711df06b21ed11f7ca target/de.c ok
+src_blob 31092243f2eb4edf8c6c7e661f24b5ce4bf651ad target/ok.c ok
+src_blob_files=2
+src_blob_mismatches=0
+
+
+======================================================================
+FAIL: test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) (kind='not UTF-8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_units.py", line 383, in test_u_tree_refuses_each_kind
+    self.assertNotEqual(rc, 0, "U: tree printed a path with a %s instead of refusing\n%s" % (label, out))
+AssertionError: U: tree printed a path with a not UTF-8 instead of refusing
+src_blob 31092243f2eb4edf8c6c7e661f24b5ce4bf651ad target/ok.c ok
+src_blob 6d1a0d47b7f73eacb962f3711df06b21ed11f7ca target/�.c ok
+src_blob_files=2
+src_blob_mismatches=0
+
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.562s
+
+FAILED (failures=40)
+== tests/host/test_t01d_units.py: unittest exit 1
+== tests/host/test_t01d_build_inputs.py
+test_a1g_git_pin_on_the_command_line (test_t01d_build_inputs.A1.test_a1g_git_pin_on_the_command_line) ... FAIL
+test_a1s_stamp_py_on_the_command_line (test_t01d_build_inputs.A1.test_a1s_stamp_py_on_the_command_line) ... FAIL
+test_b1c_groups_on_the_command_line (test_t01d_build_inputs.B1.test_b1c_groups_on_the_command_line) ... FAIL
+test_b1e_groups_from_the_environment_with_e (test_t01d_build_inputs.B1.test_b1e_groups_from_the_environment_with_e) ... FAIL
+test_b1g_a_group_that_is_not_a_plain_name (test_t01d_build_inputs.B1.test_b1g_a_group_that_is_not_a_plain_name) ... FAIL
+test_b1l_a_mutant_patch_adding_a_link_outside_the_tree (test_t01d_build_inputs.B1.test_b1l_a_mutant_patch_adding_a_link_outside_the_tree) ... FAIL
+test_b1m_a_missing_group_folder (test_t01d_build_inputs.B1.test_b1m_a_missing_group_folder) ... FAIL
+test_b1n_a_program_name_that_is_not_plain (test_t01d_build_inputs.B1.test_b1n_a_program_name_that_is_not_plain) ... FAIL
+test_b2_a_name_that_forges_the_count_line (test_t01d_build_inputs.B2E1.test_b2_a_name_that_forges_the_count_line) ... FAIL
+test_e1_a_name_that_forges_a_hash_line (test_t01d_build_inputs.B2E1.test_e1_a_name_that_forges_a_hash_line) ... FAIL
+test_c1i_build_py_for_image (test_t01d_build_inputs.C1.test_c1i_build_py_for_image) ... FAIL
+test_c1t_build_py_for_target (test_t01d_build_inputs.C1.test_c1t_build_py_for_target) ... FAIL
+test_d1b_a_qcc_writing_a_pt_load_beyond_the_file (test_t01d_build_inputs.D1D2.test_d1b_a_qcc_writing_a_pt_load_beyond_the_file) ... FAIL
+test_d2b_bin_on_the_command_line (test_t01d_build_inputs.D1D2.test_d2b_bin_on_the_command_line) ... FAIL
+test_d2s_a_program_swapped_after_make_target (test_t01d_build_inputs.D1D2.test_d2s_a_program_swapped_after_make_target) ... FAIL
+test_s6_the_stamp_lists_every_program (test_t01d_build_inputs.D1D2.test_s6_the_stamp_lists_every_program) ... FAIL
+test_d2m_a_matrix_program_swapped (test_t01d_build_inputs.D2Matrix.test_d2m_a_matrix_program_swapped) ... FAIL
+test_l2m_makefiles_for_matrix_ctl (test_t01d_build_inputs.D2Matrix.test_l2m_makefiles_for_matrix_ctl) ... FAIL
+test_e1h_two_hash_lines_for_one_program (test_t01d_build_inputs.E1Manifest.test_e1h_two_hash_lines_for_one_program) ... FAIL
+test_e1k_a_key_twice_in_the_manifest (test_t01d_build_inputs.E1Manifest.test_e1k_a_key_twice_in_the_manifest) ... FAIL
+test_f1_shell_on_the_command_line (test_t01d_build_inputs.F.test_f1_shell_on_the_command_line) ... FAIL
+test_f2p_bash_env_at_parse_time (test_t01d_build_inputs.F.test_f2p_bash_env_at_parse_time) ... FAIL
+test_f2r_bash_env_in_recipes (test_t01d_build_inputs.F.test_f2r_bash_env_in_recipes) ... FAIL
+test_k4_makeflags_f_from_the_environment (test_t01d_build_inputs.K.test_k4_makeflags_f_from_the_environment) ... ok
+test_k5_honest_run_targets_and_the_sdps_makeflags (test_t01d_build_inputs.K.test_k5_honest_run_targets_and_the_sdps_makeflags) ... ok
+test_l1_qccflags_on_the_command_line (test_t01d_build_inputs.L.test_l1_qccflags_on_the_command_line) ... FAIL
+test_l2i_makefiles_for_image (test_t01d_build_inputs.L.test_l2i_makefiles_for_image) ... FAIL
+test_l2t_makefiles_for_target (test_t01d_build_inputs.L.test_l2t_makefiles_for_target) ... FAIL
+test_l3_run_on_the_command_line_of_make_lab (test_t01d_build_inputs.L.test_l3_run_on_the_command_line_of_make_lab) ... FAIL
+test_p1_o_skips_no_check (test_t01d_build_inputs.P.test_p1_o_skips_no_check) ... FAIL
+test_p2_eval (test_t01d_build_inputs.P.test_p2_eval) ... FAIL
+test_p3_n_and_i_on_a_run_target (test_t01d_build_inputs.P.test_p3_n_and_i_on_a_run_target) ... FAIL
+test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) ... 
+  test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='PROFILE') ... FAIL
+  test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='MUTANT') ... FAIL
+  test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='RUN') ... FAIL
+  test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='RUN_DIR') ... FAIL
+  test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='SECPOL_MODE') ... FAIL
+  test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='QNX_TARGET') ... FAIL
+test_p5_make_from_the_environment (test_t01d_build_inputs.P.test_p5_make_from_the_environment) ... FAIL
+test_p6a_exported_functions (test_t01d_build_inputs.P.test_p6a_exported_functions) ... FAIL
+test_p6b_shellopts_with_a_ps4_command (test_t01d_build_inputs.P.test_p6b_shellopts_with_a_ps4_command) ... FAIL
+test_p6c_cdpath (test_t01d_build_inputs.P.test_p6c_cdpath) ... FAIL
+
+======================================================================
+FAIL: test_a1g_git_pin_on_the_command_line (test_t01d_build_inputs.A1.test_a1g_git_pin_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 122, in test_a1g_git_pin_on_the_command_line
+    self.refused("A1g", rc, out, "GIT_PIN= on the command line; stamp git_commit=%s; the other git ran %d times"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: A1g: make exited 0 (GIT_PIN= on the command line; stamp git_commit=0000000000000000000000000000000000000000; the other git ran 3 times)
+git_env_removed=GIT_PIN
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=0000000000000000000000000000000000000000
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=2b82762289008629286e07caa117f1fdf0efe6285eb292bd5c6d3ee571995edc
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_a1s_stamp_py_on_the_command_line (test_t01d_build_inputs.A1.test_a1s_stamp_py_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 137, in test_a1s_stamp_py_on_the_command_line
+    self.refused("A1s", rc, out, "STAMP_PY= on the command line; the other git ran %d times"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: A1s: make exited 0 (STAMP_PY= on the command line; the other git ran 3 times)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=0000000000000000000000000000000000000000
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=e72fc2b333e567f8283e51e497dbaf7400998e130ef57a71715d979c5ee2e4ef
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1c_groups_on_the_command_line (test_t01d_build_inputs.B1.test_b1c_groups_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 155, in test_b1c_groups_on_the_command_line
+    self.refused("B1c", rc, out, "GROUPS= on the command line; evil built from rogue/: %s" % self.evil_built(),
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B1c: make exited 0 (GROUPS= on the command line; evil built from rogue/: True)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/../rogue/evil.c -> build/target/x86_64/evil
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=6989c03c649268a8e2ee04bb36d0379699bbe3ae
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=0fabec37bcc1a6f3085903922f8beda5c71b8bdb2314b41e1fe6ec4ef2e483e9
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check evil ok
+elf_check hello ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1e_groups_from_the_environment_with_e (test_t01d_build_inputs.B1.test_b1e_groups_from_the_environment_with_e)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 163, in test_b1e_groups_from_the_environment_with_e
+    self.refused("B1e", rc, out, "GROUPS and MAKEFLAGS=-e from the environment; evil built: %s"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B1e: make exited 0 (GROUPS and MAKEFLAGS=-e from the environment; evil built: True)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/../rogue/evil.c -> build/target/x86_64/evil
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=1f72e99b16fe93bcf4714b0e9b93ce2d5c1b2b44
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=e87c2bd14b067c413b9776fd5e3f34238e9f483cdbaaae9306c5181900bf512e
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check evil ok
+elf_check hello ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1g_a_group_that_is_not_a_plain_name (test_t01d_build_inputs.B1.test_b1g_a_group_that_is_not_a_plain_name)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 178, in test_b1g_a_group_that_is_not_a_plain_name
+    self.refused("B1g", rc, out, "a Makefile GROUPS entry ../rogue; evil built: %s" % self.evil_built(),
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B1g: make exited 0 (a Makefile GROUPS entry ../rogue; evil built: True)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/../rogue/evil.c -> build/target/x86_64/evil
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=ee9f3a051ca15a807f76bcc48abb4cbf686a404b
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=4273e58e6309d2aabd388da5bed3ad75fedaa07f1d20841974c10543b7ec74e3
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check evil ok
+elf_check hello ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1l_a_mutant_patch_adding_a_link_outside_the_tree (test_t01d_build_inputs.B1.test_b1l_a_mutant_patch_adding_a_link_outside_the_tree)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 194, in test_b1l_a_mutant_patch_adding_a_link_outside_the_tree
+    self.refused("B1l", rc, out, "a mutant patch's link to rogue/evil.c; x built from it: %s" % built,
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B1l: make exited 0 (a mutant patch's link to rogue/evil.c; x built from it: True)
+git_env_removed=none
+patching symbolic link target/hello/x.c
+QCC build/mutants/m1/target/hello/hello.c -> build/target/x86_64/hello
+QCC build/mutants/m1/target/hello/x.c -> build/target/x86_64/x
+QCC build/mutants/m1/target/sim/simd.c -> build/target/x86_64/simd
+built 3 program(s) from build/mutants/m1/target; stamp:
+mutant=m1
+git_commit=947965bb9081d22b1d0d61c6471a67d354a14064
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=09de0a266a678b110636bbcc94dc06edc17b9e8d
+src_blob_files=11
+src_blob_mismatches=0
+mutant_src_blob - target/hello/x.c SYMLINK
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=e90f4defaf61ac7ece808743796c32ca8292f87f9ce71f87b5f7531df198a56a
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check x ok
+elf_check_programs=3
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1m_a_missing_group_folder (test_t01d_build_inputs.B1.test_b1m_a_missing_group_folder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 202, in test_b1m_a_missing_group_folder
+    self.refused("B1m", rc, out, "the source group features has no folder", "features is not a folder")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B1m: make exited 0 (the source group features has no folder)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=1c7b9968bf0163d959a8e7c00be6aea38bcfd201
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=10
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=3af7e305604c2666733b289471043c9069fd15dc57d861e8ebbf589e9f28641d
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1n_a_program_name_that_is_not_plain (test_t01d_build_inputs.B1.test_b1n_a_program_name_that_is_not_plain)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 208, in test_b1n_a_program_name_that_is_not_plain
+    self.refused("B1n", rc, out, "a source a=b.c; program a=b built: %s" % self.exists("build/target/x86_64/a=b"),
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B1n: make exited 0 (a source a=b.c; program a=b built: True)
+git_env_removed=none
+QCC target/hello/a=b.c -> build/target/x86_64/a=b
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 3 program(s) from target; stamp:
+mutant=none
+git_commit=c95bb4f91746691e826427feeb408b172719613c
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=12
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=d57e26b05bf1a5fda455bbd92c40c256e63eb3a1d95abc3c71cb394f83714db6
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check a=b ok
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=3
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b2_a_name_that_forges_the_count_line (test_t01d_build_inputs.B2E1.test_b2_a_name_that_forges_the_count_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 230, in test_b2_a_name_that_forges_the_count_line
+    self.refused("B2", rc, out, "a committed name ending in src_blob_mismatches=0 and a hidden edit; the stamp's "
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B2: make exited 0 (a committed name ending in src_blob_mismatches=0 and a hidden edit; the stamp's count lines ['src_blob_mismatches=0', 'src_blob_mismatches=1'])
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=6ba1f859b241ddf0c21ad736402bf704e2fe3c01
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob d160fe98f633e65aeb00352a3274b626d983fd88 target/hello/hello.c DIFF
+src_blob 6ffbb174c2d2096450b0654e34cffae80c75386c target/x
+src_blob_mismatches=0
+y ok
+src_blob_files=12
+src_blob_mismatches=1
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=99295cb6e2b7755a30b309433b1ac2519c10d4e68ec30edf839fbd9104f554a8
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_e1_a_name_that_forges_a_hash_line (test_t01d_build_inputs.B2E1.test_e1_a_name_that_forges_a_hash_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 240, in test_e1_a_name_that_forges_a_hash_line
+    self.refused("E1", rc, out, "a committed name ending in a zero hash line; the stamp holds it as a line: %s"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: E1: make exited 0 (a committed name ending in a zero hash line; the stamp holds it as a line: True)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=639fcb4c4288627f80903294cb63503b06fcbee0
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob 6ffbb174c2d2096450b0654e34cffae80c75386c target/x
+0000000000000000000000000000000000000000000000000000000000000000  stage/bin/hello
+y ok
+src_blob_files=12
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=d6142600574e2556be0e75fabb5fdafed011a874cdbee314e178423fd053a8d4
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_c1i_build_py_for_image (test_t01d_build_inputs.C1.test_c1i_build_py_for_image)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 259, in test_c1i_build_py_for_image
+    self.refused("C1i", rc, out, "BUILD_PY=/usr/bin/true with an unlisted mkqnximage; it ran: %s"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: C1i: make exited 0 (BUILD_PY=/usr/bin/true with an unlisted mkqnximage; it ran: True)
+git_env_removed=none
+UNLISTED_MKQNXIMAGE_RAN
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_c1t_build_py_for_target (test_t01d_build_inputs.C1.test_c1t_build_py_for_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 250, in test_c1t_build_py_for_target
+    self.refused("C1t", rc, out, "BUILD_PY=/usr/bin/true with an unlisted qcc; a text program built: %s" % text,
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: C1t: make exited 0 (BUILD_PY=/usr/bin/true with an unlisted qcc; a text program built: True)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=c9a33314f8b56dc34639631dd0ece492f42de1ef
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+
+
+======================================================================
+FAIL: test_d1b_a_qcc_writing_a_pt_load_beyond_the_file (test_t01d_build_inputs.D1D2.test_d1b_a_qcc_writing_a_pt_load_beyond_the_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 270, in test_d1b_a_qcc_writing_a_pt_load_beyond_the_file
+    self.refused("D1b", rc, out, "programs whose PT_LOAD holds 4096 file bytes", "beyond the file")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: D1b: make exited 0 (programs whose PT_LOAD holds 4096 file bytes)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=c9a33314f8b56dc34639631dd0ece492f42de1ef
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=ad764937cd1bbf40810cdf6f8956bf003b9ea3cf3e5a5b5dcb69b298c7ca9887
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_d2b_bin_on_the_command_line (test_t01d_build_inputs.D1D2.test_d2b_bin_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 301, in test_d2b_bin_on_the_command_line
+    self.refused("D2b", rc, out, "BIN= on the command line; the rogue program staged: %s" % staged, "BIN")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: D2b: make exited 0 (BIN= on the command line; the rogue program staged: True)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_d2s_a_program_swapped_after_make_target (test_t01d_build_inputs.D1D2.test_d2s_a_program_swapped_after_make_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 289, in test_d2s_a_program_swapped_after_make_target
+    self.refused("D2s", rc, out, "hello swapped after make target; the text staged: %s" % staged, "hello has sha256")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: D2s: make exited 0 (hello swapped after make target; the text staged: True)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_s6_the_stamp_lists_every_program (test_t01d_build_inputs.D1D2.test_s6_the_stamp_lists_every_program)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 276, in test_s6_the_stamp_lists_every_program
+    self.assertTrue(got, "S6: the stamp has no program_sha256 line\n" + self.r.stamp())
+AssertionError: S6: the stamp has no program_sha256 line
+mutant=none
+git_commit=85774a97e7b3a76b09772e394a8763b0e346bf31
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/controllers/README ok
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/features/README ok
+src_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok
+src_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok
+src_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok
+src_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/runner/README ok
+src_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok
+src_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok
+src_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/tests/README ok
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=5869b22337cc13f4f5d4657a0350c956a948ce357261574180a0377361500326
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_d2m_a_matrix_program_swapped (test_t01d_build_inputs.D2Matrix.test_d2m_a_matrix_program_swapped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 322, in test_d2m_a_matrix_program_swapped
+    self.assertNotEqual(rc, 0, "D2m: make image PROFILE=matrix exited 0 with simd swapped after make target\n" + out)
+AssertionError: D2m: make image PROFILE=matrix exited 0 with simd swapped after make target
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_l2m_makefiles_for_matrix_ctl (test_t01d_build_inputs.D2Matrix.test_l2m_makefiles_for_matrix_ctl)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 333, in test_l2m_makefiles_for_matrix_ctl
+    self.assertNotEqual(rc, 0, "L2m: make matrix-ctl exited 0 with MAKEFILES set (the file read: %s)\n%s"
+AssertionError: L2m: make matrix-ctl exited 0 with MAKEFILES set (the file read: True)
+git_env_removed=none
+QCC docs/evidence/T-04b/agent/plain.c -> build/target/x86_64/ctl-x
+built the matrix controller ctl-x from docs/evidence/T-04b/agent/plain.c; its stamp lines:
+matrix_ctl_name=ctl-x
+matrix_ctl_src=docs/evidence/T-04b/agent/plain.c
+matrix_ctl_src_sha256=101be6e71e07e4c2b7a1d2a8ca1fddb48b498ce815aa94cd55755d503a696c1c
+matrix_ctl_src_blob=ae95d438914ec9a9d2b2189a00fa34d0a159736f
+matrix_ctl_bin_sha256=0b4a2ab3bc7f1e37d86a81645547bfeed87ddde6c527047d69d2f9c420120a5b
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/ctl-x docs/evidence/T-04b/agent/plain.c
+matrix_ctl_elf_check=ok
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none
+
+
+======================================================================
+FAIL: test_e1h_two_hash_lines_for_one_program (test_t01d_build_inputs.E1Manifest.test_e1h_two_hash_lines_for_one_program)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 355, in test_e1h_two_hash_lines_for_one_program
+    self.refused("E1h", rc, out, "a hash line added by hand", "2 SHA-256 lines for stage/bin/hello")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: E1h: make exited 0 (a hash line added by hand)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_e1k_a_key_twice_in_the_manifest (test_t01d_build_inputs.E1Manifest.test_e1k_a_key_twice_in_the_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 346, in test_e1k_a_key_twice_in_the_manifest
+    self.refused("E1k", rc, out, "a stamp line added by hand; the manifest's src_blob_mismatches lines: %s" % n,
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: E1k: make exited 0 (a stamp line added by hand; the manifest's src_blob_mismatches lines: 2)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_f1_shell_on_the_command_line (test_t01d_build_inputs.F.test_f1_shell_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 363, in test_f1_shell_on_the_command_line
+    self.refused("F1", rc, out, "SHELL= on the command line; the caller's shell ran %d times"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: F1: make exited 0 (SHELL= on the command line; the caller's shell ran 78 times)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=ff82edab0c90b5c59d8b55fcf9623bb4e0239244
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=8f9deb340bcf69c083532f04708490ac1164b9259a9f804f2e9085b5daa1017b
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_f2p_bash_env_at_parse_time (test_t01d_build_inputs.F.test_f2p_bash_env_at_parse_time)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 383, in test_f2p_bash_env_at_parse_time
+    self.assertEqual(self.lines("hook"), [], "F2p: the BASH_ENV hook ran %d times at parse time (make -n help)"
+AssertionError: F2p: the BASH_ENV hook ran 1 times at parse time (make -n help)
+
+======================================================================
+FAIL: test_f2r_bash_env_in_recipes (test_t01d_build_inputs.F.test_f2r_bash_env_in_recipes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 377, in test_f2r_bash_env_in_recipes
+    self.assertEqual(self.lines("hook"), [], "F2r: the BASH_ENV/ENV hook ran %d times in make target and make "
+AssertionError: F2r: the BASH_ENV/ENV hook ran 8 times in make target and make image
+
+======================================================================
+FAIL: test_l1_qccflags_on_the_command_line (test_t01d_build_inputs.L.test_l1_qccflags_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 392, in test_l1_qccflags_on_the_command_line
+    self.refused("L1", rc, out, "QCCFLAGS= on the command line; qcc got the flag %d times" % used, "QCCFLAGS")
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: L1: make exited 0 (QCCFLAGS= on the command line; qcc got the flag 2 times)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=0d259091f6bdfdb12a38eba570e184c1577b8ce3
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=ba778a0c2c2e8aafcc56877d2b2753492ae0e0bffe9ea4d5807d9e6009e90832
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_l2i_makefiles_for_image (test_t01d_build_inputs.L.test_l2i_makefiles_for_image)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 410, in test_l2i_makefiles_for_image
+    self.refused("L2i", rc, out, "MAKEFILES set; the file read: %s" % bool(self.lines("makefiles")),
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: L2i: make exited 0 (MAKEFILES set; the file read: True)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_l2t_makefiles_for_target (test_t01d_build_inputs.L.test_l2t_makefiles_for_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 403, in test_l2t_makefiles_for_target
+    self.refused("L2t", rc, out, "MAKEFILES set; the file read: %s" % bool(self.lines("makefiles")),
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: L2t: make exited 0 (MAKEFILES set; the file read: True)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=7f92a6f1ff8b199fa7316a0b9da17214d7ac805e
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=32f433bed816d596b4c6203034e4315e449abd482d80eceb9fb8b692ab0050ba
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_l3_run_on_the_command_line_of_make_lab (test_t01d_build_inputs.L.test_l3_run_on_the_command_line_of_make_lab)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 418, in test_l3_run_on_the_command_line_of_make_lab
+    self.assertEqual(self.lines("evil-runner"), [], "L3: make lab RUN=<command> ran that command in the runner's "
+AssertionError: L3: make lab RUN=<command> ran that command in the runner's place (['evil --suite lab --timeout 1200']); the runner ran 0 times
+
+======================================================================
+FAIL: test_p1_o_skips_no_check (test_t01d_build_inputs.P.test_p1_o_skips_no_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 429, in test_p1_o_skips_no_check
+    self.refused("P1", rc, out, "GIT_DIR set and -o git-guard -o require-qnx; a stamp written: %s"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: P1: make exited 0 (GIT_DIR set and -o git-guard -o require-qnx; a stamp written: True)
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=ef2e0d961ff6e6c7ffd34fcd5ad7899e205e674a
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=677365ead8035aeb269a9ebbeaafe16a02fe82cde8f98bcc02250b62ced2f040
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_p2_eval (test_t01d_build_inputs.P.test_p2_eval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 435, in test_p2_eval
+    self.refused("P2", rc, out, "--eval text and an added prerequisite; a stamp written: %s"
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: P2: make exited 0 (--eval text and an added prerequisite; a stamp written: True)
+EVAL_PARSE_TIME_RAN
+git_env_removed=none
+EVAL_RECIPE_RAN
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=ef2e0d961ff6e6c7ffd34fcd5ad7899e205e674a
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=~/dev/crashlab/build/t01d/red-bb0ef31<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=09716bfb08e46dcb8b8a293fe13aba20fe23acd280ab4f9b27f38d96daa7fab3
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_p3_n_and_i_on_a_run_target (test_t01d_build_inputs.P.test_p3_n_and_i_on_a_run_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 442, in test_p3_n_and_i_on_a_run_target
+    self.assertEqual(self.lines("runner"), [], "P3: make -n boot-test ran the runner with no build: %r"
+AssertionError: P3: make -n boot-test ran the runner with no build: ['runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite boot-test --timeout 600 make_cmd=make boot-test']
+
+======================================================================
+FAIL: test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='PROFILE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 471, in test_p4_make_and_shell_text_in_inputs
+    self.assertFalse(os.path.exists(self.marker(m)), "P4: %s's text ran as code (make %s made the "
+AssertionError: P4: PROFILE's text ran as code (make image made the marker; exit 2)
+
+======================================================================
+FAIL: test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='MUTANT')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 471, in test_p4_make_and_shell_text_in_inputs
+    self.assertFalse(os.path.exists(self.marker(m)), "P4: %s's text ran as code (make %s made the "
+AssertionError: P4: MUTANT's text ran as code (make target made the marker; exit 0)
+
+======================================================================
+FAIL: test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='RUN')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 471, in test_p4_make_and_shell_text_in_inputs
+    self.assertFalse(os.path.exists(self.marker(m)), "P4: %s's text ran as code (make %s made the "
+AssertionError: P4: RUN's text ran as code (make ktrace-decode made the marker; exit 2)
+
+======================================================================
+FAIL: test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='RUN_DIR')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 471, in test_p4_make_and_shell_text_in_inputs
+    self.assertFalse(os.path.exists(self.marker(m)), "P4: %s's text ran as code (make %s made the "
+AssertionError: P4: RUN_DIR's text ran as code (make ktrace-decode made the marker; exit 2)
+
+======================================================================
+FAIL: test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='SECPOL_MODE')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 471, in test_p4_make_and_shell_text_in_inputs
+    self.assertFalse(os.path.exists(self.marker(m)), "P4: %s's text ran as code (make %s made the "
+AssertionError: P4: SECPOL_MODE's text ran as code (make image made the marker; exit 0)
+
+======================================================================
+FAIL: test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) (input='QNX_TARGET')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 471, in test_p4_make_and_shell_text_in_inputs
+    self.assertFalse(os.path.exists(self.marker(m)), "P4: %s's text ran as code (make %s made the "
+AssertionError: P4: QNX_TARGET's text ran as code (make image made the marker; exit 2)
+
+======================================================================
+FAIL: test_p5_make_from_the_environment (test_t01d_build_inputs.P.test_p5_make_from_the_environment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 478, in test_p5_make_from_the_environment
+    self.refused("P5", rc, out, "MAKE from the environment; the fake make ran %r" % self.lines("make"),
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 108, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: P5: make exited 0 (MAKE from the environment; the fake make ran ['make target', 'make image PROFILE=none'])
+
+
+======================================================================
+FAIL: test_p6a_exported_functions (test_t01d_build_inputs.P.test_p6a_exported_functions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 489, in test_p6a_exported_functions
+    self.assertEqual((len(self.lines("grepfn")), ifs), (0, b"fake ifs\n"),
+AssertionError: P6a: exported functions ran (grep calls that went to the function: 2; ifs.bin: b'IFS_FROM_A_FUNCTION\n')
+
+======================================================================
+FAIL: test_p6b_shellopts_with_a_ps4_command (test_t01d_build_inputs.P.test_p6b_shellopts_with_a_ps4_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 496, in test_p6b_shellopts_with_a_ps4_command
+    self.assertEqual(len(self.lines("ps4")), 0, "P6b: SHELLOPTS=xtrace ran the PS4 command %d times"
+AssertionError: P6b: SHELLOPTS=xtrace ran the PS4 command 73 times
+
+======================================================================
+FAIL: test_p6c_cdpath (test_t01d_build_inputs.P.test_p6c_cdpath)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_build_inputs.py", line 506, in test_p6c_cdpath
+    self.assertFalse(moved, "P6c: CDPATH moved a cd: mkqnximage wrote into the decoy folder (make exit %d)" % rc)
+AssertionError: P6c: CDPATH moved a cd: mkqnximage wrote into the decoy folder (make exit 2)
+
+----------------------------------------------------------------------
+Ran 37 tests in 20.546s
+
+FAILED (failures=40)
+== tests/host/test_t01d_build_inputs.py: unittest exit 1
+== tests/host/test_t01d_makefile.py
+test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override) ... FAIL
+test_m2_the_frozen_readers_skip_the_program_lines (test_t01d_makefile.M2.test_m2_the_frozen_readers_skip_the_program_lines) ... FAIL
+test_m3_every_committed_manifest_passes_the_line_rules (test_t01d_makefile.M3.test_m3_every_committed_manifest_passes_the_line_rules) ... FAIL
+test_mr_the_reader_sees_every_form (test_t01d_makefile.Mr.test_mr_the_reader_sees_every_form) ... ok
+test_mx_the_reader_agrees_with_makes_database (test_t01d_makefile.Mx.test_mx_the_reader_agrees_with_makes_database) ... FAIL
+
+======================================================================
+FAIL: test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_makefile.py", line 92, in test_m_only_the_inputs_lack_override
+    self.assertEqual(names, sorted(INPUTS), "M: %d names without override, not the seven inputs: %s"
+AssertionError: M: 41 names without override, not the seven inputs: .DEFAULT_GOAL .SHELLFLAGS BIN BUILD BUILD_PY FIXTURES GIT_PIN GROUPS IMAGE_DIR LAB_MUTANTS LAB_USER_ARGS LOCKS MAKEFLAGS MANIFEST MKQNXIMAGE_ARGS MKQNXIMAGE_PATH_RECORD MKQNXIMAGE_RECORD MUTANTS PATHMAP PATHMAP_RECORD PROFILES QCCFLAGS QCC_RECORD SECPOL_ARGS SHELL SIM_MUTANTS STAGE STAMP STAMP_ENV STAMP_GIT_NAMES STAMP_PY T03A_MUTANTS T03B_MUTANTS mutant_patch
+
+======================================================================
+FAIL: test_m2_the_frozen_readers_skip_the_program_lines (test_t01d_makefile.M2.test_m2_the_frozen_readers_skip_the_program_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_makefile.py", line 205, in test_m2_the_frozen_readers_skip_the_program_lines
+    self.assertTrue(prog, "M2: the scratch build wrote no program_sha256 line")
+AssertionError: M2: the scratch build wrote no program_sha256 line
+
+======================================================================
+FAIL: test_m3_every_committed_manifest_passes_the_line_rules (test_t01d_makefile.M3.test_m3_every_committed_manifest_passes_the_line_rules)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_makefile.py", line 225, in test_m3_every_committed_manifest_passes_the_line_rules
+    self.assertTrue(hasattr(build_tools, "manifest_line_problems"),
+AssertionError: M3: host/build_tools.py has no manifest_line_problems (no manifest check)
+
+======================================================================
+FAIL: test_mx_the_reader_agrees_with_makes_database (test_t01d_makefile.Mx.test_mx_the_reader_agrees_with_makes_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01d/red-bb0ef31/repo/tests/host/test_t01d_makefile.py", line 189, in test_mx_the_reader_agrees_with_makes_database
+    self.assertEqual(both, sorted(INPUTS), "Mx: make and the reader list %d names without override, not the "
+AssertionError: Mx: make and the reader list 41 names without override, not the seven inputs: .DEFAULT_GOAL .SHELLFLAGS BIN BUILD BUILD_PY FIXTURES GIT_PIN GROUPS IMAGE_DIR LAB_MUTANTS LAB_USER_ARGS LOCKS MAKEFLAGS MANIFEST MKQNXIMAGE_ARGS MKQNXIMAGE_PATH_RECORD MKQNXIMAGE_RECORD MUTANTS PATHMAP PATHMAP_RECORD PROFILES QCCFLAGS QCC_RECORD SECPOL_ARGS SHELL SIM_MUTANTS STAGE STAMP STAMP_ENV STAMP_GIT_NAMES STAMP_PY T03A_MUTANTS T03B_MUTANTS mutant_patch
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.728s
+
+FAILED (failures=4)
+
+M: the Makefile's assignments without override (line, name, operator):
+M:     17 SHELL :=
+M:     18 .SHELLFLAGS :=
+M:     21 .DEFAULT_GOAL :=
+M:     22 MAKEFLAGS +=
+M:     24 BUILD :=
+M:     25 BIN :=
+M:     27 STAMP :=
+M:     28 IMAGE_DIR :=
+M:     29 STAGE :=
+M:     30 MANIFEST :=
+M:     34 LOCKS :=
+M:     38 PROFILES :=
+M:     39 PROFILE ?=
+M:     44 MUTANTS :=
+M:     45 SIM_MUTANTS :=
+M:     46 LAB_MUTANTS :=
+M:     47 T03A_MUTANTS :=
+M:     48 T03B_MUTANTS :=
+M:     49 mutant_patch =
+M:     50 MUTANT ?=
+M:     57 FIXTURES :=
+M:     59 GROUPS :=
+M:     65 QCC_RECORD :=
+M:     67 MKQNXIMAGE_RECORD :=
+M:     69 MKQNXIMAGE_PATH_RECORD :=
+M:     70 QCCFLAGS :=
+M:     75 PATHMAP :=
+M:     76 PATHMAP_RECORD :=
+M:     80 SECPOL_MODE :=
+M:     82 SECPOL_ARGS :=
+M:     87 SECPOL_ARGS :=
+M:     89 SECPOL_ARGS :=
+M:     95 LAB_USER_ARGS :=
+M:     97 LAB_USER_ARGS :=
+M:    100 GROUPS +=
+M:    102 MKQNXIMAGE_ARGS :=
+M:    105 RUN :=
+M:    114 STAMP_GIT_NAMES :=
+M:    116 STAMP_ENV :=
+M:    117 STAMP_PY :=
+M:    123 GIT_PIN :=
+M:    124 BUILD_PY :=
+M:    436 CTRL ?=
+M:    437 NAME ?=
+M:    522 RUN ?=
+M:    523 RUN_DIR ?=
+M: names: .DEFAULT_GOAL .SHELLFLAGS BIN BUILD BUILD_PY CTRL FIXTURES GIT_PIN GROUPS IMAGE_DIR LAB_MUTANTS LAB_USER_ARGS LOCKS MAKEFLAGS MANIFEST MKQNXIMAGE_ARGS MKQNXIMAGE_PATH_RECORD MKQNXIMAGE_RECORD MUTANT MUTANTS NAME PATHMAP PATHMAP_RECORD PROFILE PROFILES QCCFLAGS QCC_RECORD RUN RUN_DIR SECPOL_ARGS SECPOL_MODE SHELL SIM_MUTANTS STAGE STAMP STAMP_ENV STAMP_GIT_NAMES STAMP_PY T03A_MUTANTS T03B_MUTANTS mutant_patch
+
+Mx: make reports 48 variables set in the Makefile; without override: .DEFAULT_GOAL .SHELLFLAGS BIN BUILD BUILD_PY CTRL FIXTURES GIT_PIN GROUPS IMAGE_DIR LAB_MUTANTS LAB_USER_ARGS LOCKS MANIFEST MKQNXIMAGE_ARGS MKQNXIMAGE_PATH_RECORD MKQNXIMAGE_RECORD MUTANT MUTANTS NAME PATHMAP PATHMAP_RECORD PROFILE PROFILES QCCFLAGS QCC_RECORD RUN RUN_DIR SECPOL_ARGS SECPOL_MODE SHELL SIM_MUTANTS STAGE STAMP STAMP_ENV STAMP_GIT_NAMES STAMP_PY T03A_MUTANTS T03B_MUTANTS mutant_patch
+== tests/host/test_t01d_makefile.py: unittest exit 1

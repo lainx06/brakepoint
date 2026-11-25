@@ -32,6 +32,12 @@ FILES = {
     "target/include/x.h": "#define X 0\n",
     "target/hello/hello.c": HELLO,
     "target/sim/simd.c": SIMD,
+    # T-01d (scope 3, R276 Q3): `make target` refuses a source group that is not a folder under target/, so the scratch
+    # tree holds every group the Makefile names (a placeholder file each; no .c, so nothing more is compiled)
+    "target/features/README": "placeholder: a source group folder (T-01d)\n",
+    "target/tests/README": "placeholder: a source group folder (T-01d)\n",
+    "target/runner/README": "placeholder: a source group folder (T-01d)\n",
+    "target/controllers/README": "placeholder: a source group folder (T-01d)\n",
     "target/image/autorun.sh": "#!/bin/sh\necho autorun\n",
     "target/image/post_start.custom": "/data/crashlab/autorun.sh\n",
     "target/secpol/policy.txt": "type x_t;\n",
