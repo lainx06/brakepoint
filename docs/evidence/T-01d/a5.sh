@@ -1,0 +1,95 @@
+#!/bin/bash
+# T-01d A5 (card A5; plan.md section 5; R276 Q10): the owner's real build with the SDP loaded, in the Ubuntu terminal
+# app (VS Code's terminal sets GIT_* variables, R43). Usage, from the repository root, at the evidence commit:
+#   . ~/qnx800/qnxsdp-env.sh
+#   bash docs/evidence/T-01d/a5.sh <fix commit>
+# Refuses unless QNX_HOST and QNX_TARGET are set, no GIT_* variable is set, the tree is clean, <fix commit> names a
+# commit, and build/t01d/a5/ does not exist. Then, every output under build/t01d/a5/ (the builder copies it into
+# docs/evidence/T-01d/a5/):
+#  1. two clean clones of this repository: start/ at the card's start commit bb0ef31, green/ at <fix commit>;
+#  2. make target in start/ (the make on PATH, as the owner runs it);
+#  3. make target, then make image PROFILE=none, in green/ (no QEMU);
+#  4. the SHA-256 of every program each build made (start-bin.sha256, green-bin.sha256) and byte copies of the two
+#     stamps and green's manifest;
+#  5. for each program, its .text, .rodata and .data in both builds, compared by docs/evidence/T-01c/a2_sections.sh
+#     with the SDP's ntox86_64-objcopy (CLAUDE.md, T-01 M4: whole files differ between builds made in two folders);
+#  6. a5_check.py: one line per A5 condition and a5=PASS or a5=FAIL. The exit status is a5_check.py's (0 for PASS).
+# It runs no QEMU, uses no network and writes no tracked file. The home folder is written as ~ in every record it writes
+# except the byte copies (start-stamp.txt, green-stamp.txt, green-manifest.txt).
+set -u
+START=bb0ef3181c2255ddde6f02ae9e3a1193cfd0d024
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../../.." && pwd)
+cd "$root" || exit 2
+out=build/t01d/a5
+refuse() { echo "a5: refusing: $*"; exit 2; }
+[ -n "${QNX_HOST:-}" ] && [ -n "${QNX_TARGET:-}" ] || refuse "QNX_HOST/QNX_TARGET are not set; first: . ~/qnx800/qnxsdp-env.sh"
+names=$(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')
+[ -z "$names" ] || refuse "GIT_* variables are set ($names); run in the Ubuntu terminal app, not VS Code's terminal (R43)"
+gitc() { GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null /usr/bin/git "$@"; }
+[ $# -eq 1 ] || refuse "usage: bash docs/evidence/T-01d/a5.sh <fix commit>"
+FIX=$(gitc rev-parse --verify -q "$1^{commit}") || refuse "no commit $1"
+[ -z "$(gitc status --porcelain)" ] || refuse "the tree is not clean (git status --porcelain prints lines)"
+[ ! -e "$out" ] || refuse "$out exists (an earlier run's output); move it away first"
+objcopy=$QNX_HOST/usr/bin/ntox86_64-objcopy
+[ -x "$objcopy" ] || refuse "no ntox86_64-objcopy in \$QNX_HOST/usr/bin"
+sections=docs/evidence/T-01c/a2_sections.sh
+[ -f "$sections" ] || refuse "missing $sections"
+home() { sed -e "s#$HOME#~#g"; }
+mkdir -p "$out/work" || exit 2
+sdp=${QNX_HOST%/host/linux/x86_64}
+{
+  echo "# T-01d A5 (plan section 5), $(date -u +%Y-%m-%dT%H:%M:%SZ): HEAD $(gitc rev-parse HEAD), start $START, fix $FIX"
+  echo "## scripts (sha256): $(sha256sum docs/evidence/T-01d/a5.sh docs/evidence/T-01d/a5_check.py "$sections" | awk '{printf "%s %s  ", $2, $1}')"
+  echo "## host: $(uname -srm); make on PATH: $(command -v make), $(make --version | head -n 1); $(bash --version | head -n 1); python3: $(command -v python3), $(python3 --version 2>&1)"
+  echo "## QNX_HOST=$QNX_HOST QNX_TARGET=$QNX_TARGET MAKEFLAGS=${MAKEFLAGS:-}"
+  echo "## loader variables set: $(env | sed -n 's/^\(LD_[A-Z_]*\)=.*/\1/p' | tr '\n' ' ')"
+  echo "## SDP base package: $(ls -d "$sdp"/.packages/metadata/com.qnx.qnx800/*/ 2>/dev/null | head -n 1 | xargs -r basename)"
+  echo "## SDP gcc package: $(grep -ho 'buildversion: [^"]*' "$sdp"/.packages/metadata/com.qnx.qnx800.host.linux.x86_64.gcc/*/ResourceDescriptor.afd 2>/dev/null | head -n 1)"
+  echo "## compiler: $("$QNX_HOST/usr/bin/x86_64-pc-nto-qnx8.0.0-gcc" --version 2>&1 | head -n 1)"
+} | home > "$out/a5.txt"
+
+# 1. the two clones
+for c in start green; do
+  rev=$START; [ "$c" = green ] && rev=$FIX
+  gitc clone -q --no-hardlinks -- . "$out/$c" || refuse "git clone into $out/$c failed"
+  gitc -C "$out/$c" -c advice.detachedHead=false checkout -q "$rev" || refuse "checkout of $rev in $out/$c failed"
+  echo "clone_${c}_head=$(gitc -C "$out/$c" rev-parse HEAD) clone_${c}_status_lines=$(gitc -C "$out/$c" status --porcelain | wc -l)" >> "$out/a5.txt"
+done
+
+# 2-3. the builds (the make on PATH, from this shell's environment)
+run() {   # run LABEL DIR ARGS...: make -C DIR ARGS, console kept, exit status recorded
+  local label=$1 dir=$2; shift 2
+  echo "## command: make -C $dir $*" | home >> "$out/a5.txt"
+  make -C "$dir" "$@" < /dev/null > "$out/$label.raw" 2>&1
+  local rc=$?
+  home < "$out/$label.raw" > "$out/$label.txt"; rm -f -- "${out:?}/$label.raw"
+  echo "${label//-/_}_exit=$rc" >> "$out/a5.txt"
+  return $rc
+}
+run start-target "$out/start" target
+run green-target "$out/green" target && run green-image "$out/green" image PROFILE=none
+
+# 4. the programs, the stamps, the manifest
+for c in start green; do
+  ( cd "$out/$c/build/target/x86_64" 2>/dev/null && sha256sum -- * ) > "$out/$c-bin.sha256" 2>/dev/null
+  cp -p "$out/$c/build/target/build-stamp.txt" "$out/$c-stamp.txt" 2>/dev/null
+done
+cp -p "$out/green/build/deploy-manifest.txt" "$out/green-manifest.txt" 2>/dev/null
+
+# 5. the sections of each program, start against green
+: > "$out/sections.txt"
+for f in "$out"/green/build/target/x86_64/*; do
+  [ -f "$f" ] || continue
+  p=$(basename "$f")
+  if [ -f "$out/start/build/target/x86_64/$p" ]; then
+    echo "section $p:$(bash "$sections" "$objcopy" "$out/start/build/target/x86_64/$p" "$f" "$out/work")" >> "$out/sections.txt"
+  else
+    echo "section $p: MISSING in start" >> "$out/sections.txt"
+  fi
+done
+rm -rf -- "${out:?}/work"
+
+# 6. the conditions
+python3 -I -B "$here/a5_check.py" "$out" | tee -a "$out/a5.txt"
+exit "${PIPESTATUS[0]}"

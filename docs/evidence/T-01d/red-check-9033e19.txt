@@ -1,0 +1,64 @@
+RED-OK     test_a1g_git_pin_on_the_command_line                       1 failure block(s), each: A1g ... make exited 0 (GIT_PIN= on the command line; stamp git_commit=0000
+RED-OK     test_a1s_stamp_py_on_the_command_line                      1 failure block(s), each: A1s ... make exited 0 (STAMP_PY= on the command line; the other git ran
+RED-OK     test_b1c_groups_on_the_command_line                        1 failure block(s), each: B1c ... evil built from rogue/: True
+RED-OK     test_b1e_groups_from_the_environment_with_e                1 failure block(s), each: B1e ... evil built: True
+RED-OK     test_b1g_a_group_that_is_not_a_plain_name                  1 failure block(s), each: B1g ... evil built: True
+RED-OK     test_b1l_a_mutant_patch_adding_a_link_outside_the_tree     1 failure block(s), each: B1l ... x built from it: True
+RED-OK     test_b1m_a_missing_group_folder                            1 failure block(s), each: B1m ... make exited 0 (the source group features has no folder)
+RED-OK     test_b1n_a_program_name_that_is_not_plain                  1 failure block(s), each: B1n ... program a=b built: True
+RED-OK     test_b2_a_name_that_forges_the_count_line                  1 failure block(s), each: B2 ... count lines ['src_blob_mismatches=0', 'src_blob_mismatches=1']
+RED-OK     test_c1i_build_py_for_image                                1 failure block(s), each: C1i ... it ran: True
+RED-OK     test_c1t_build_py_for_target                               1 failure block(s), each: C1t ... a text program built: True
+CONTROL-OK test_d1_the_control_passes                                 passed
+RED-OK     test_d1a_a_pt_load_beyond_the_file                         1 failure block(s), each: D1a ... elf_problem accepted a PT_LOAD of 4096 file bytes
+RED-OK     test_d1b_a_qcc_writing_a_pt_load_beyond_the_file           1 failure block(s), each: D1b ... make exited 0 (programs whose PT_LOAD holds 4096
+RED-OK     test_d1c_p_filesz_larger_than_p_memsz                      1 failure block(s), each: D1c ... elf_problem accepted a PT_LOAD with p_filesz 64 > p_memsz 32
+RED-OK     test_d1d_an_offset_that_would_wrap                         1 failure block(s), each: D1d ... elf_problem accepted a PT_LOAD at offset 2**64-8
+RED-OK     test_d2b_bin_on_the_command_line                           1 failure block(s), each: D2b ... the rogue program staged: True
+RED-OK     test_d2m_a_matrix_program_swapped                          1 failure block(s), each: D2m ... exited 0 with simd swapped after make target
+RED-OK     test_d2s_a_program_swapped_after_make_target               1 failure block(s), each: D2s ... the text staged: True
+RED-OK     test_e1_a_name_that_forges_a_hash_line                     1 failure block(s), each: E1 ... the stamp holds it as a line: True
+RED-OK     test_e1h_two_hash_lines_for_one_program                    1 failure block(s), each: E1h ... make exited 0 (a hash line added by hand)
+RED-OK     test_e1k_a_key_twice_in_the_manifest                       1 failure block(s), each: E1k ... the manifest's src_blob_mismatches lines: 2
+RED-OK     test_f1_shell_on_the_command_line                          1 failure block(s), each: F1 ... make exited 0 (SHELL= on the command line; the caller's shell ran
+RED-OK     test_f2p_bash_env_at_parse_time                            1 failure block(s), each: F2p ... the BASH_ENV hook ran 1 times at parse time
+RED-OK     test_f2r_bash_env_in_recipes                               1 failure block(s), each: F2r ... the BASH_ENV/ENV hook ran
+CONTROL-OK test_k4_makeflags_f_from_the_environment                   passed
+CONTROL-OK test_k5_honest_run_targets_and_the_sdps_makeflags          passed
+RED-OK     test_l1_qccflags_on_the_command_line                       1 failure block(s), each: L1 ... qcc got the flag 2 times
+RED-OK     test_l2i_makefiles_for_image                               1 failure block(s), each: L2i ... the file read: True
+RED-OK     test_l2m_makefiles_for_matrix_ctl                          1 failure block(s), each: L2m ... exited 0 with MAKEFILES set (the file read: True)
+RED-OK     test_l2t_makefiles_for_target                              1 failure block(s), each: L2t ... the file read: True
+RED-OK     test_l3_run_on_the_command_line_of_make_lab                1 failure block(s), each: L3 ... ran that command in the runner's place
+RED-OK     test_ld_each_loader_variable_is_refused                    1 failure block(s), each: LD ... has no make_caller_problems
+RED-OK     test_m2_the_frozen_readers_skip_the_program_lines          1 failure block(s), each: M2 ... the scratch build wrote no program_sha256 line
+RED-OK     test_m3_every_committed_manifest_passes_the_line_rules     1 failure block(s), each: M3 ... has no manifest_line_problems
+RED-OK     test_m_only_the_inputs_lack_override                       1 failure block(s), each: M ... 41 names without override, not the seven inputs
+RED-OK     test_mc_a_value_is_never_printed                           1 failure block(s), each: MC ... has no make_caller_problems
+RED-OK     test_mc_each_rule                                          19 failure block(s), each: MC ... has no make_caller_problems
+RED-OK     test_mc_the_command                                        1 failure block(s), each: MC ... has no make_caller_problems
+RED-OK     test_mc_the_honest_environment_passes                      1 failure block(s), each: MC ... has no make_caller_problems
+RED-OK     test_mc_without_the_makefiles_values_it_refuses            1 failure block(s), each: MC ... has no make_caller_problems
+RED-OK     test_mf_each_refused_flag_is_refused_by_name               1 failure block(s), each: MF ... has no make_caller_problems
+RED-OK     test_mf_every_allowed_form_passes                          1 failure block(s), each: MF ... has no make_caller_problems
+RED-OK     test_mk_each_rule                                          1 failure block(s), each: MK ... has no cmd_manifest_check
+RED-OK     test_mk_the_control_passes                                 1 failure block(s), each: MK ... has no cmd_manifest_check
+CONTROL-OK test_mr_the_reader_sees_every_form                         passed
+RED-OK     test_mx_the_reader_agrees_with_makes_database              1 failure block(s), each: Mx ... 41 names without override, not the seven inputs
+RED-OK     test_p1_o_skips_no_check                                   1 failure block(s), each: P1 ... -o git-guard -o require-qnx; a stamp written: True
+RED-OK     test_p2_eval                                               1 failure block(s), each: P2 ... a stamp written: True
+RED-OK     test_p3_n_and_i_on_a_run_target                            1 failure block(s), each: P3 ... make -n boot-test ran the runner with no build
+RED-OK     test_p4_make_and_shell_text_in_inputs                      6 failure block(s), each: P4 ... text ran as code
+RED-OK     test_p5_make_from_the_environment                          1 failure block(s), each: P5 ... the fake make ran ['make target', 'make image PROFILE=none']
+RED-OK     test_p6a_exported_functions                                1 failure block(s), each: P6a ... exported functions ran (grep calls that went to the function: 2
+RED-OK     test_p6b_shellopts_with_a_ps4_command                      1 failure block(s), each: P6b ... ran the PS4 command 73 times
+RED-OK     test_p6c_cdpath                                            1 failure block(s), each: P6c ... CDPATH moved a cd
+RED-OK     test_pg_each_rule                                          1 failure block(s), each: PG ... has no cmd_programs
+RED-OK     test_pg_the_control_passes                                 1 failure block(s), each: PG ... has no cmd_programs
+RED-OK     test_s6_the_stamp_lists_every_program                      1 failure block(s), each: S6 ... the stamp has no program_sha256 line
+RED-OK     test_s6u_program_lines_from_the_checked_bytes              1 failure block(s), each: S6u ... no program_sha256 line for hello
+RED-OK     test_u_staged_and_tracked_refuse                           1 failure block(s), each: U ... tracked printed a path with a newline instead of refusing
+CONTROL-OK test_u_the_control_passes                                  passed
+RED-OK     test_u_tree_refuses_each_kind                              5 failure block(s), each: U ... tree printed a path with a
+tests in EXPECT: 62; tests the run printed: 62; unittest's Ran totals: 62
+red_check: 0 wrong

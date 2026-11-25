@@ -1,0 +1,8 @@
+# T-01d: the builder's trial of the owner's A7 command in the sandbox (WORKFLOW 'Baseline gate', baseline 6af950b), at HEAD a69177d with this folder's new files untracked
+# B=6af950bed8f6586dfcaf6abcdf6383069aeb43d7; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"; rm -rf -- "${D:?}"
+baseline gate: the baseline of commit 6af950bed8f6586dfcaf6abcdf6383069aeb43d7
+baseline gate: HEAD a69177d478194fbf979c1c433a266caa6c9d0e0c, run in a snapshot
+GATE FAIL: guarded file host/src_stamp.py changed or is gone in HEAD's snapshot (baseline 6fe4766ca63e, now d79581a552c5)
+GATE FAIL: guarded file host/src_stamp.py changed or is gone in the working copy (baseline 6fe4766ca63e, now d79581a552c5)
+baseline gate: FAIL (2 finding(s); the owner regenerates the baseline after review)
+exit=1

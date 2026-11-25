@@ -1,0 +1,35 @@
+overlay: this checkout's a5.sh and a5_check.py, as a scratch commit on a69177d
+TRIAL PASS a GIT_* variable set: exit 2 (want 2), 'GIT_* variables are set' found
+TRIAL PASS QNX_HOST unset: exit 2 (want 2), 'QNX_HOST/QNX_TARGET are not set' found
+TRIAL PASS no argument: exit 2 (want 2), 'usage: bash docs/evidence/T-01d/a5.sh <fix commit>' found
+TRIAL PASS an unknown commit: exit 2 (want 2), 'no commit' found
+TRIAL PASS a tree that is not clean: exit 2 (want 2), 'the tree is not clean' found
+TRIAL PASS an output folder that exists: exit 2 (want 2), "exists (an earlier run's output)" found
+TRIAL PASS K4 under the SDP's make: MAKEFLAGS=-f <other.mk> from the environment reads only other.mk: exit 0 (want 0), 'OTHER_MK_READ' found
+TRIAL PASS K4 under the SDP's make: no build stamp written: True
+TRIAL PASS the full run (the SDP's make, the SDP's MAKEFLAGS): exit 0 (want 0), 'a5=PASS' found
+--- the full run's a5.txt (the home folder as ~, the trial folder as <trial>):
+# T-01d A5 (plan section 5), 2026-11-25T00:33:38Z: HEAD 69261c7ccea8b303e9cb8ab52883cf9351df222d, start bb0ef3181c2255ddde6f02ae9e3a1193cfd0d024, fix a69177d478194fbf979c1c433a266caa6c9d0e0c
+## scripts (sha256): docs/evidence/T-01d/a5.sh 707e20679048d231591dfcc34c88b7096dba66042935b50a106ad7e36eb6b5b9  docs/evidence/T-01d/a5_check.py 631383a29146af453b92cca3a49c3065897043cdf3f25929b40c2cb8436ee0a6  docs/evidence/T-01c/a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: <trial>/fake/sdp/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=<trial>/fake/sdp/host/linux/x86_64 QNX_TARGET=<trial>/fake/sdp/target/qnx MAKEFLAGS=-I<trial>/fake/sdp/target/qnx/usr/include
+## loader variables set: 
+## SDP base package: 
+## SDP gcc package: 
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (fake, the A5 trial) 12.2.0
+clone_start_head=bb0ef3181c2255ddde6f02ae9e3a1193cfd0d024 clone_start_status_lines=0
+clone_green_head=a69177d478194fbf979c1c433a266caa6c9d0e0c clone_green_status_lines=0
+## command: make -C build/t01d/a5/start target
+start_target_exit=0
+## command: make -C build/t01d/a5/green target
+green_target_exit=0
+## command: make -C build/t01d/a5/green image PROFILE=none
+green_image_exit=0
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 12846 bytes
+A5.4 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.5 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+a5=PASS
+--- the green stamp's make lines: make_path=<QNX_HOST>/usr/bin/make | make_sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e | make_version=4.4.1 | make_source=sdp com.example.scratch.sdp 1.0.0
+trial: 9 of 9 PASS

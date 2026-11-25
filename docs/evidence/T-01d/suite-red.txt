@@ -1,0 +1,22 @@
+# T-01d red commit 9033e19: the full suite, once, in a clone holding its tree (built before the commit; tree ids equal), written after it ran
+## T-01d red commit suite, in a clone holding the red tree: HEAD 8a1807b720d529f88a8f6a5d0e7d74c40c3df897 (a scratch commit on 03f78ea), tree 7786c839000c0c4cadef74a464b2ba7a76511c61
+## commands: timeout 1500 make host-test; timeout 600 make hero-test (make is /usr/bin/make, QNX_HOST unset)
+## limits before: 2026-11-25T00:06:41Z free_mem_avail_mb=18647 swap_used_mb=0
+## limits after: 2026-11-25T00:17:30Z free_mem_avail_mb=18774
+## full outputs: suite-red-host.txt (make host-test, which stops at the first failing folder), suite-red-tools.txt (the docs/evidence/*/tools folders run directly, P-01b lesson), suite-red-hero.txt
+## summary lines:
+suite-red-hero.txt:hero-test: nodejs v18.19.1
+suite-red-hero.txt:Ran 56 tests in 7.948s
+suite-red-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-red-hero.txt:make hero-test exit=0
+suite-red-host.txt:Ran 1486 tests in 596.724s
+suite-red-host.txt:FAILED (failures=84)
+suite-red-host.txt:host-test: FAIL (84 failures, 0 errors)
+suite-red-host.txt:make host-test exit=2
+host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+## the host-test failures, by test name (sort -u of the FAIL/ERROR lines): 57 tests; equal to the red set of red_check.py's EXPECT (the 57 that are not controls): yes

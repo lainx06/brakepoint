@@ -1,0 +1,163 @@
+T-01d redgreen red-9033e19: date_utc=2026-11-25T00:18:15Z commit=9033e19fead340ac51c8a30b3988787916ac6e96
+tools: git version 2.43.0; Python 3.12.3; GNU Make 4.3; bash 5.2.21(1)-release
+file tests/host/scratch_repo.py: sha256 6790c6ea1e26df5e83f6afaa49c71bb333db010960649dc5daeca2604909b7d2, as committed at 9033e19
+file tests/host/test_t01d_units.py: sha256 a6994650f7bfedcf3b8ada7bf0ef9e9f30e1691bb0399f98312d3243e816df05, as committed at 9033e19
+file tests/host/test_t01d_build_inputs.py: sha256 dbe454e2f0dffcb5a28e2bdc053021789461ca3008c5aa7577b46a620a68ef7f, as committed at 9033e19
+file tests/host/test_t01d_makefile.py: sha256 4f9bff97d8c3e77c3de4ef1bcfb5052d2f1ca475ecb31b464a89633fc9bc2b43, as committed at 9033e19
+the clone's git status --porcelain (only copied-in files may show):
+test_a1g_git_pin_on_the_command_line                       FAIL
+    | AssertionError: A1g: make exited 0 (GIT_PIN= on the command line; stamp git_commit=0000000000000000000000000000000000000000; the other git ran 3 times)
+test_a1s_stamp_py_on_the_command_line                      FAIL
+    | AssertionError: A1s: make exited 0 (STAMP_PY= on the command line; the other git ran 3 times)
+test_b1c_groups_on_the_command_line                        FAIL
+    | AssertionError: B1c: make exited 0 (GROUPS= on the command line; evil built from rogue/: True)
+test_b1e_groups_from_the_environment_with_e                FAIL
+    | AssertionError: B1e: make exited 0 (GROUPS and MAKEFLAGS=-e from the environment; evil built: True)
+test_b1g_a_group_that_is_not_a_plain_name                  FAIL
+    | AssertionError: B1g: make exited 0 (a Makefile GROUPS entry ../rogue; evil built: True)
+test_b1l_a_mutant_patch_adding_a_link_outside_the_tree     FAIL
+    | AssertionError: B1l: make exited 0 (a mutant patch's link to rogue/evil.c; x built from it: True)
+test_b1m_a_missing_group_folder                            FAIL
+    | AssertionError: B1m: make exited 0 (the source group features has no folder)
+test_b1n_a_program_name_that_is_not_plain                  FAIL
+    | AssertionError: B1n: make exited 0 (a source a=b.c; program a=b built: True)
+test_b2_a_name_that_forges_the_count_line                  FAIL
+    | AssertionError: B2: make exited 0 (a committed name ending in src_blob_mismatches=0 and a hidden edit; the stamp's count lines ['src_blob_mismatches=0', 'src_blob_mismatches=1'])
+test_c1i_build_py_for_image                                FAIL
+    | AssertionError: C1i: make exited 0 (BUILD_PY=/usr/bin/true with an unlisted mkqnximage; it ran: True)
+test_c1t_build_py_for_target                               FAIL
+    | AssertionError: C1t: make exited 0 (BUILD_PY=/usr/bin/true with an unlisted qcc; a text program built: True)
+test_d1_the_control_passes                                 ok
+test_d1a_a_pt_load_beyond_the_file                         FAIL
+    | AssertionError: D1a: elf_problem accepted a PT_LOAD of 4096 file bytes in a 263-byte file
+test_d1b_a_qcc_writing_a_pt_load_beyond_the_file           FAIL
+    | AssertionError: D1b: make exited 0 (programs whose PT_LOAD holds 4096 file bytes)
+test_d1c_p_filesz_larger_than_p_memsz                      FAIL
+    | AssertionError: D1c: elf_problem accepted a PT_LOAD with p_filesz 64 > p_memsz 32
+test_d1d_an_offset_that_would_wrap                         FAIL
+    | AssertionError: D1d: elf_problem accepted a PT_LOAD at offset 2**64-8 (it wraps to 8 in 64-bit)
+test_d2b_bin_on_the_command_line                           FAIL
+    | AssertionError: D2b: make exited 0 (BIN= on the command line; the rogue program staged: True)
+test_d2m_a_matrix_program_swapped                          FAIL
+    | AssertionError: D2m: make image PROFILE=matrix exited 0 with simd swapped after make target
+test_d2s_a_program_swapped_after_make_target               FAIL
+    | AssertionError: D2s: make exited 0 (hello swapped after make target; the text staged: True)
+test_e1_a_name_that_forges_a_hash_line                     FAIL
+    | AssertionError: E1: make exited 0 (a committed name ending in a zero hash line; the stamp holds it as a line: True)
+test_e1h_two_hash_lines_for_one_program                    FAIL
+    | AssertionError: E1h: make exited 0 (a hash line added by hand)
+test_e1k_a_key_twice_in_the_manifest                       FAIL
+    | AssertionError: E1k: make exited 0 (a stamp line added by hand; the manifest's src_blob_mismatches lines: 2)
+test_f1_shell_on_the_command_line                          FAIL
+    | AssertionError: F1: make exited 0 (SHELL= on the command line; the caller's shell ran 78 times)
+test_f2p_bash_env_at_parse_time                            FAIL
+    | AssertionError: F2p: the BASH_ENV hook ran 1 times at parse time (make -n help)
+test_f2r_bash_env_in_recipes                               FAIL
+    | AssertionError: F2r: the BASH_ENV/ENV hook ran 8 times in make target and make image
+test_k4_makeflags_f_from_the_environment                   ok
+test_k5_honest_run_targets_and_the_sdps_makeflags          ok
+test_l1_qccflags_on_the_command_line                       FAIL
+    | AssertionError: L1: make exited 0 (QCCFLAGS= on the command line; qcc got the flag 2 times)
+test_l2i_makefiles_for_image                               FAIL
+    | AssertionError: L2i: make exited 0 (MAKEFILES set; the file read: True)
+test_l2m_makefiles_for_matrix_ctl                          FAIL
+    | AssertionError: L2m: make matrix-ctl exited 0 with MAKEFILES set (the file read: True)
+test_l2t_makefiles_for_target                              FAIL
+    | AssertionError: L2t: make exited 0 (MAKEFILES set; the file read: True)
+test_l3_run_on_the_command_line_of_make_lab                FAIL
+    | AssertionError: L3: make lab RUN=<command> ran that command in the runner's place (['evil --suite lab --timeout 1200']); the runner ran 0 times
+test_ld_each_loader_variable_is_refused                    FAIL
+    | AssertionError: LD: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_m2_the_frozen_readers_skip_the_program_lines          FAIL
+    | AssertionError: M2: the scratch build wrote no program_sha256 line
+test_m3_every_committed_manifest_passes_the_line_rules     FAIL
+    | AssertionError: M3: host/build_tools.py has no manifest_line_problems (no manifest check)
+test_m_only_the_inputs_lack_override                       FAIL
+    | AssertionError: M: 41 names without override, not the seven inputs: .DEFAULT_GOAL .SHELLFLAGS BIN BUILD BUILD_PY FIXTURES GIT_PIN GROUPS IMAGE_DIR LAB_MUTANTS LAB_USER_ARGS LOCKS MAKEFLAGS MANIFEST MKQNXIMAGE_ARGS MKQNXIMAGE_PATH_RECORD MKQNXIMAGE_RECORD MUTANTS PATHMAP PATHMAP_RECORD PROFILES QCCFL
+test_mc_a_value_is_never_printed                           FAIL
+    | AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mc_each_rule                                          FAIL
+    | (kw={'CRASHLAB_MK_CALLER': 'QCCFLAGS'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_CALLER': 'PROFILE GIT_PIN'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_CALLER': 'CURDIR'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_CALLER': 'A"B'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_MAKE_TEXT': 'PROFILE'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_PROFILE': 'bogus'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_PROFILE': ''}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_MUTANT': 'm9'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_MUTANT': 'm1 m2'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_SECPOL_MODE': 'x'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'QNX_HOST': '/a b/host/linux/x86_64'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'QNX_TARGET': '/a/$(touch m)'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_ORIGINS': 'MAKE=environment MAKE_COMMAND=default MAKE_VERSION=default'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_ORIGINS': 'MAKE=default MAKE_COMMAND=default MAKE_VERSION=command line'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'MAKEFILES': 'extra.mk'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_LIST': 'extra.mk Makefile'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_LIST': 'Makefile other.mk'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_LIST': '/elsewhere/Makefile'}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+    | (kw={'CRASHLAB_MK_LIST': ''}) AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mc_the_command                                        FAIL
+    | AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mc_the_honest_environment_passes                      FAIL
+    | AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mc_without_the_makefiles_values_it_refuses            FAIL
+    | AssertionError: MC: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mf_each_refused_flag_is_refused_by_name               FAIL
+    | AssertionError: MF: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mf_every_allowed_form_passes                          FAIL
+    | AssertionError: MF: host/build_tools.py has no make_caller_problems (the T-01d check is not there)
+test_mk_each_rule                                          FAIL
+    | AssertionError: MK: host/build_tools.py has no cmd_manifest_check (the T-01d check is not there)
+test_mk_the_control_passes                                 FAIL
+    | AssertionError: MK: host/build_tools.py has no cmd_manifest_check (the T-01d check is not there)
+test_mr_the_reader_sees_every_form                         ok
+test_mx_the_reader_agrees_with_makes_database              FAIL
+    | AssertionError: Mx: make and the reader list 41 names without override, not the seven inputs: .DEFAULT_GOAL .SHELLFLAGS BIN BUILD BUILD_PY FIXTURES GIT_PIN GROUPS IMAGE_DIR LAB_MUTANTS LAB_USER_ARGS LOCKS MAKEFLAGS MANIFEST MKQNXIMAGE_ARGS MKQNXIMAGE_PATH_RECORD MKQNXIMAGE_RECORD MUTANTS PATHMAP PAT
+test_p1_o_skips_no_check                                   FAIL
+    | AssertionError: P1: make exited 0 (GIT_DIR set and -o git-guard -o require-qnx; a stamp written: True)
+test_p2_eval                                               FAIL
+    | AssertionError: P2: make exited 0 (--eval text and an added prerequisite; a stamp written: True)
+test_p3_n_and_i_on_a_run_target                            FAIL
+    | AssertionError: P3: make -n boot-test ran the runner with no build: ['runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite boot-test --timeout 600 make_cmd=make boot-test']
+test_p4_make_and_shell_text_in_inputs                      FAIL
+    | (input='PROFILE') AssertionError: P4: PROFILE's text ran as code (make image made the marker; exit 2)
+    | (input='MUTANT') AssertionError: P4: MUTANT's text ran as code (make target made the marker; exit 0)
+    | (input='RUN') AssertionError: P4: RUN's text ran as code (make ktrace-decode made the marker; exit 2)
+    | (input='RUN_DIR') AssertionError: P4: RUN_DIR's text ran as code (make ktrace-decode made the marker; exit 2)
+    | (input='SECPOL_MODE') AssertionError: P4: SECPOL_MODE's text ran as code (make image made the marker; exit 0)
+    | (input='QNX_TARGET') AssertionError: P4: QNX_TARGET's text ran as code (make image made the marker; exit 2)
+test_p5_make_from_the_environment                          FAIL
+    | AssertionError: P5: make exited 0 (MAKE from the environment; the fake make ran ['make target', 'make image PROFILE=none'])
+test_p6a_exported_functions                                FAIL
+    | AssertionError: P6a: exported functions ran (grep calls that went to the function: 2; ifs.bin: b'IFS_FROM_A_FUNCTION\n')
+test_p6b_shellopts_with_a_ps4_command                      FAIL
+    | AssertionError: P6b: SHELLOPTS=xtrace ran the PS4 command 73 times
+test_p6c_cdpath                                            FAIL
+    | AssertionError: P6c: CDPATH moved a cd: mkqnximage wrote into the decoy folder (make exit 2)
+test_pg_each_rule                                          FAIL
+    | AssertionError: PG: host/build_tools.py has no cmd_programs (the T-01d check is not there)
+test_pg_the_control_passes                                 FAIL
+    | AssertionError: PG: host/build_tools.py has no cmd_programs (the T-01d check is not there)
+test_s6_the_stamp_lists_every_program                      FAIL
+    | AssertionError: S6: the stamp has no program_sha256 line
+test_s6u_program_lines_from_the_checked_bytes              FAIL
+    | AssertionError: S6u: no program_sha256 line for hello
+test_u_staged_and_tracked_refuse                           FAIL
+    | AssertionError: U: tracked printed a path with a newline instead of refusing
+test_u_the_control_passes                                  ok
+test_u_tree_refuses_each_kind                              FAIL
+    | (kind='newline') AssertionError: U: tree printed a path with a newline instead of refusing
+    | (kind='carriage return') AssertionError: U: tree printed a path with a carriage return instead of refusing
+    | (kind='tab') AssertionError: U: tree printed a path with a tab instead of refusing
+    | (kind='DEL') AssertionError: U: tree printed a path with a DEL instead of refusing
+    | (kind='not UTF-8') AssertionError: U: tree printed a path with a not UTF-8 instead of refusing
+Ran 20 tests in 0.368s
+FAILED (failures=40)
+== tests/host/test_t01d_units.py: unittest exit 1
+Ran 37 tests in 17.327s
+FAILED (failures=40)
+== tests/host/test_t01d_build_inputs.py: unittest exit 1
+Ran 5 tests in 0.642s
+FAILED (failures=4)
+== tests/host/test_t01d_makefile.py: unittest exit 1
+tmp files left: 0

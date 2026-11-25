@@ -1,0 +1,79 @@
+T-01d redgreen green-a69177d: date_utc=2026-11-25T00:30:24Z commit=a69177d478194fbf979c1c433a266caa6c9d0e0c
+tools: git version 2.43.0; Python 3.12.3; GNU Make 4.3; bash 5.2.21(1)-release
+file tests/host/scratch_repo.py: sha256 6790c6ea1e26df5e83f6afaa49c71bb333db010960649dc5daeca2604909b7d2, as committed at a69177d
+file tests/host/test_t01d_units.py: sha256 a6994650f7bfedcf3b8ada7bf0ef9e9f30e1691bb0399f98312d3243e816df05, as committed at a69177d
+file tests/host/test_t01d_build_inputs.py: sha256 dbe454e2f0dffcb5a28e2bdc053021789461ca3008c5aa7577b46a620a68ef7f, as committed at a69177d
+file tests/host/test_t01d_makefile.py: sha256 4f9bff97d8c3e77c3de4ef1bcfb5052d2f1ca475ecb31b464a89633fc9bc2b43, as committed at a69177d
+the clone's git status --porcelain (only copied-in files may show):
+test_a1g_git_pin_on_the_command_line                       ok
+test_a1s_stamp_py_on_the_command_line                      ok
+test_b1c_groups_on_the_command_line                        ok
+test_b1e_groups_from_the_environment_with_e                ok
+test_b1g_a_group_that_is_not_a_plain_name                  ok
+test_b1l_a_mutant_patch_adding_a_link_outside_the_tree     ok
+test_b1m_a_missing_group_folder                            ok
+test_b1n_a_program_name_that_is_not_plain                  ok
+test_b2_a_name_that_forges_the_count_line                  ok
+test_c1i_build_py_for_image                                ok
+test_c1t_build_py_for_target                               ok
+test_d1_the_control_passes                                 ok
+test_d1a_a_pt_load_beyond_the_file                         ok
+test_d1b_a_qcc_writing_a_pt_load_beyond_the_file           ok
+test_d1c_p_filesz_larger_than_p_memsz                      ok
+test_d1d_an_offset_that_would_wrap                         ok
+test_d2b_bin_on_the_command_line                           ok
+test_d2m_a_matrix_program_swapped                          ok
+test_d2s_a_program_swapped_after_make_target               ok
+test_e1_a_name_that_forges_a_hash_line                     ok
+test_e1h_two_hash_lines_for_one_program                    ok
+test_e1k_a_key_twice_in_the_manifest                       ok
+test_f1_shell_on_the_command_line                          ok
+test_f2p_bash_env_at_parse_time                            ok
+test_f2r_bash_env_in_recipes                               ok
+test_k4_makeflags_f_from_the_environment                   ok
+test_k5_honest_run_targets_and_the_sdps_makeflags          ok
+test_l1_qccflags_on_the_command_line                       ok
+test_l2i_makefiles_for_image                               ok
+test_l2m_makefiles_for_matrix_ctl                          ok
+test_l2t_makefiles_for_target                              ok
+test_l3_run_on_the_command_line_of_make_lab                ok
+test_ld_each_loader_variable_is_refused                    ok
+test_m2_the_frozen_readers_skip_the_program_lines          ok
+test_m3_every_committed_manifest_passes_the_line_rules     ok
+test_m_only_the_inputs_lack_override                       ok
+test_mc_a_value_is_never_printed                           ok
+test_mc_each_rule                                          ok
+test_mc_the_command                                        ok
+test_mc_the_honest_environment_passes                      ok
+test_mc_without_the_makefiles_values_it_refuses            ok
+test_mf_each_refused_flag_is_refused_by_name               ok
+test_mf_every_allowed_form_passes                          ok
+test_mk_each_rule                                          ok
+test_mk_the_control_passes                                 ok
+test_mr_the_reader_sees_every_form                         ok
+test_mx_the_reader_agrees_with_makes_database              ok
+test_p1_o_skips_no_check                                   ok
+test_p2_eval                                               ok
+test_p3_n_and_i_on_a_run_target                            ok
+test_p4_make_and_shell_text_in_inputs                      ok
+test_p5_make_from_the_environment                          ok
+test_p6a_exported_functions                                ok
+test_p6b_shellopts_with_a_ps4_command                      ok
+test_p6c_cdpath                                            ok
+test_pg_each_rule                                          ok
+test_pg_the_control_passes                                 ok
+test_s6_the_stamp_lists_every_program                      ok
+test_s6u_program_lines_from_the_checked_bytes              ok
+test_u_staged_and_tracked_refuse                           ok
+test_u_the_control_passes                                  ok
+test_u_tree_refuses_each_kind                              ok
+Ran 20 tests in 0.892s
+OK
+== tests/host/test_t01d_units.py: unittest exit 0
+Ran 37 tests in 15.853s
+OK
+== tests/host/test_t01d_build_inputs.py: unittest exit 0
+Ran 5 tests in 1.996s
+OK
+== tests/host/test_t01d_makefile.py: unittest exit 0
+tmp files left: 0

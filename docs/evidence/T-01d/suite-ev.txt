@@ -1,0 +1,17 @@
+# T-01d evidence commit: the full suite, once, in a clone holding this commit's tree less these three suite-ev records (tree 5f8af4d), written after it ran
+## T-01d evidence commit suite, in a clone holding its tree: HEAD c83ff190277ce6ae0562e0b18df36eca3b39be55 (a scratch commit on a69177d), tree 5f8af4dc8b8226518a8e4ef3456e6d584cde377e
+## commands: timeout 1500 make host-test; timeout 600 make hero-test (make is /usr/bin/make, QNX_HOST unset)
+## limits before: 2026-11-25T00:37:40Z free_mem_avail_mb=18668 swap_used_mb=0
+## limits after: 2026-11-25T00:48:16Z free_mem_avail_mb=18589
+## summary lines:
+suite-ev-hero.txt:hero-test: nodejs v18.19.1
+suite-ev-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-ev-hero.txt:make hero-test exit=0
+suite-ev-host.txt:host-test: PASS (1486 tests, 0 skipped)
+suite-ev-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-ev-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-ev-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-ev-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-ev-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-ev-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-ev-host.txt:make host-test exit=0

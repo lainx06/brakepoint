@@ -76,6 +76,9 @@ Added by T-01d:
   Makefile, a planted make, or a library the dynamic loader puts into make itself. Each runs before any check and,
   written to hide itself, could undo the checks. The build refuses the plain forms (the variables and flags above);
   a prerequisite such code adds has already run by the time the build refuses.
+- Under GNU make 4.4 (the SDP's make), a makefile named with `-f` in a MAKEFLAGS given in the environment is read
+  instead of the repository's `Makefile` (GNU make 4.3 ignores it). The repository's Makefile and its checks then
+  never run, and nothing it would build or stamp is made: it is the case of a stamp written outside `make`.
 - An input given in the environment (through `?=`) still takes effect, as before, and is checked as a command-line
   one is. The environment's value of any other Makefile name has no effect and is not refused.
 - `make -o` or `-W` on targets that are not builds (`ktrace-decode`, `matrix`'s own `git-guard`): those recipes check
