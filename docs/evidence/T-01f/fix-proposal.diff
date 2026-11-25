@@ -1,0 +1,398 @@
+# T-01f stop-fix: the uncommitted fixes and the one proposed test change, as diffs against the red commit a5b893a.
+# host/a5-check.sh is shown by GNU diff -U0 (no context lines, no hunk heading), so this file never quotes its home-path
+# pattern line (plan section 3).
+diff --git a/Makefile b/Makefile
+index d899a21..9ed6447 100644
+--- a/Makefile
++++ b/Makefile
+@@ -14,6 +14,31 @@
+ # No recipe reads ~/.qnx (qcc reads its own license; nothing here touches that folder).
+ # Every build is a clean build: build/target/ and build/image/ are removed first.
+ 
++# T-01f (scope 1, ruling R286 A1): the make flags make-caller refuses are refused here as well, while make reads this
++# Makefile and before any other line of it runs, with make's own error, so make stops with exit 2 whatever -i, -k, -n,
++# -q or -t would do with a refused recipe (plan facts P1-P6). MAKEFLAGS is read unexpanded and before this Makefile adds
++# its own words to it (P7); neither make shows a command-line variable's text in it here (P5). The letters and reasons
++# are host/build_tools.py's REFUSED_LETTERS (test FA1l); make-caller keeps its own check.
++override CRASHLAB_MK_FLAGS := $(value MAKEFLAGS)
++ifeq ($(origin MAKEFLAGS),command line)
++  $(error refusing: MAKEFLAGS is set on make's command line; make stopped while reading the Makefile (T-01f scope 1))
++endif
++override CRASHLAB_MK_WHY_e := lets the environment replace the Makefile's assignments
++override CRASHLAB_MK_WHY_i := passes over a refused step and goes on
++override CRASHLAB_MK_WHY_n := runs the recipes that hold $$(MAKE) without the build
++override CRASHLAB_MK_WHY_q := runs the recipes that hold $$(MAKE) without the build
++override CRASHLAB_MK_WHY_t := runs the recipes that hold $$(MAKE) without the build
++override CRASHLAB_MK_WHY_p := prints every variable's value, the environment's included
++override CRASHLAB_MK_LETTERS := $(patsubst -%,%,$(firstword -$(CRASHLAB_MK_FLAGS)))
++override CRASHLAB_MK_REFUSED := $(strip $(foreach c,e i n q t p,$(if $(findstring $(c),$(CRASHLAB_MK_LETTERS)),$(c))))
++ifneq ($(CRASHLAB_MK_REFUSED),)
++  $(error refusing: $(foreach c,$(CRASHLAB_MK_REFUSED),the make flag -$(c) is refused: it $(CRASHLAB_MK_WHY_$(c));) make stopped while reading the Makefile (T-01f scope 1))
++endif
++ifneq ($(findstring -*-eval-flags-*-,$(CRASHLAB_MK_FLAGS)),)
++  $(error refusing: the make flag --eval is refused: its text is the caller's make code; make stopped while reading the Makefile (T-01f scope 1))
++endif
++# (end of T-01f's parse-time block)
++
+ # T-01d (scope 1, plan 1.2; R276): what the caller set, read before any assignment. A command-line value's origin is
+ # "command line" only until an override assigns the name, and a value holding $ is make text that runs when it is first
+ # expanded (plan facts M1, M7). So the command-line names are listed here, and an input (or QNX_HOST / QNX_TARGET)
+@@ -205,8 +230,10 @@ override one_zero = [ "$$(grep -c '^$(1)=' $(2))" = 1 ] && grep -qx '$(1)=0' $(2
+ .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
+         secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
+ 
++# T-01f (scope 2, R286 A2, R288 Q3): make-caller is the first command of every recipe (test FA2s)
+ help:
+-	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
++	@$(CALLER_CHECK)
++	echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
+ 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
+ 	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
+ 	echo "                          ktrace-decode RUN_DIR=docs/evidence/<card>/runs/<run>   (a committed lab or matrix run)"
+@@ -218,7 +245,8 @@ help:
+ 
+ # Print-only prerequisite checks. Installs nothing, changes nothing.
+ check-prereqs:
+-	@for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do
++	@$(CALLER_CHECK)
++	for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do
+ 	  printf '%-20s %s\n' "$$t" "$$(command -v $$t >/dev/null && echo found || echo MISSING)"
+ 	done
+ 	echo "QNX_HOST set:        $${QNX_HOST:+yes}"
+@@ -240,7 +268,8 @@ git-guard:
+ 
+ # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
+ card-check:
+-	@$(CARD_CHECK)
++	@$(CALLER_CHECK)
++	$(CARD_CHECK)
+ 	[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
+ 	[ -d "docs/evidence/$(CARD)" ] || { echo "no folder docs/evidence/$(CARD) for the card in $(LOCKS)/card"; exit 1; }
+ 
+@@ -650,7 +679,8 @@ matrix-ctl:
+ 
+ # T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
+ matrix-judge:
+-	@$(CARD_CHECK)
++	@$(CALLER_CHECK)
++	$(CARD_CHECK)
+ 	run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
+ 	# T-01d (P4): RUN is read as a quoted shell variable (exported), never pasted into this text
+ 	[[ "$$RUN" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
+@@ -680,7 +710,8 @@ secpol:
+ # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
+ # Leave the console with Ctrl-a x.
+ qemu:
+-	@$(CARD_CHECK)
++	@$(CALLER_CHECK)
++	$(CARD_CHECK)
+ 	CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
+ 
+ # T-05 (rulings R66, R70): decode the kernel traces of one traced lab run of the current card with the SDP's host
+@@ -762,7 +793,8 @@ ktrace-decode: require-qnx git-guard card-check
+ 
+ # Host-only tests (inside the sandbox). Never runs QNX code.
+ host-test:
+-	@mkdir -p $(BUILD)/host
++	@$(CALLER_CHECK)
++	mkdir -p $(BUILD)/host
+ 	if [ -e tests/host/contract_layout.c ]; then
+ 	  gcc -std=c11 -Wall -Wextra -Werror -Itarget/include -o $(BUILD)/host/contract_layout tests/host/contract_layout.c
+ 	  $(BUILD)/host/contract_layout
+@@ -778,7 +810,8 @@ host-test:
+ # T-05 (ruling R78, Q78-4): the hero page's own script, run under nodejs by tests/hero. Not part of host-test, which
+ # stays Python-only. A missing nodejs is a FAIL here, never a skip: the page's script was not run.
+ hero-test:
+-	@node=$$(command -v nodejs || command -v node || true)
++	@$(CALLER_CHECK)
++	node=$$(command -v nodejs || command -v node || true)
+ 	if [ -z "$$node" ]; then echo "hero-test: FAIL, nodejs not found (the page's script was not run)"; exit 1; fi
+ 	echo "hero-test: nodejs $$("$$node" --version)"
+ 	HERO_NODE="$$node" python3 -I tests/host/run.py tests/hero hero-test
+@@ -787,15 +820,18 @@ hero-test:
+ # running a check can't change what A5 checks. The owner copies an outside-sandbox result into the card's evidence
+ # folder by hand.
+ a5-check:
+-	@mkdir -p $(BUILD)/a5
++	@$(CALLER_CHECK)
++	mkdir -p $(BUILD)/a5
+ 	echo "report: $(BUILD)/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)"
+ 	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
+ 
+ a6-check:
+-	@$(CARD_CHECK)
++	@$(CALLER_CHECK)
++	$(CARD_CHECK)
+ 	mkdir -p $(BUILD)/a6
+ 	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
+ 	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
+ 
+ clean:
++	@$(CALLER_CHECK)
+ 	rm -rf $(BUILD)
+diff --git a/docs/build-chain.md b/docs/build-chain.md
+index cf1b2f4..e235721 100644
+--- a/docs/build-chain.md
++++ b/docs/build-chain.md
+@@ -75,6 +75,24 @@ From card T-01e (rulings R280, R281, R282, R283), after the review round t01d-r1
+ - **Startup files (R283 Q3).** Recipes run as `bash --norc -p -euo pipefail -c`, so a recipe's bash reads no startup
+   file, even when it thinks rshd or sshd started it (stdin a socket, or `SSH_CLIENT` set).
+ 
++From card T-01f (rulings R286, R287, R288), after the review round t01e-r1:
++- **Make flags while the Makefile is read (scope 1).** The make flags make-caller refuses (`-e`, `-i`, `-n`, `-q`,
++  `-t`, `-p` and `--eval`, and a `MAKEFLAGS` set on make's command line) are refused while make reads the Makefile,
++  before any other line of it, with make's own error, so make stops with exit 2 even under `-i` or `-k`. Never run
++  `make -p` in this repository: make prints its database, the environment's values included, before it stops.
++- **The caller check in every recipe (scope 2).** Every recipe's first command is make-caller, `make qemu` and the
++  targets that run inside the sandbox (`help`, `host-test`, `hero-test`, `a5-check`, `a6-check`, `clean` ...) included.
++- **The home folder as data (scope 3).** The run script (`host/qemu-run.sh`), the A5 check (`host/a5-check.sh`) and
++  the loop's review round and path printing (`tools/loop/review.sh`, `tools/loop/common.sh`) write the home folder as
++  `~` by a step that reads HOME as data, never as sed program text; the A5 check writes the login name as `<login>`
++  the same way and searches for it as a fixed string; `verify.sh` writes the path of the python3 it found into its
++  wrapper as quoted shell data.
++- **SDP paths (scope 4).** Each SDP file the build checks (qcc, mkqnximage, mkifs, make and the optional image tools,
++  and both traceprinters) must have as its real path the SDP folder's real path followed by the path its package
++  descriptor names: a link inside the SDP folder is refused, while a whole SDP reached through a link passes.
++- **Address ranges (scope 5).** `elf-check` refuses a loadable segment whose address plus memory size passes the end of
++  the 64-bit address space.
++
+ ## Stated limits (what these checks do not cover)
+ 
+ Kept from T-01c (its plan, `docs/evidence/T-01c/plan.md` section 6):
+@@ -115,3 +133,13 @@ Added by T-01e:
+   puts into the image from `QNX_TARGET` are not checked one by one.
+ - `make -o target target` skips the build and records nothing; an untracked file outside `target/` does not stop an
+   image; run folders of cards whose id does not start with `T-` are not accepted by the run targets.
++
++Added by T-01f (R286):
++- A second process that writes the SDP or `build/` while a build runs, between a check and the read it speaks for
++  (t01e-r1's C1 and D1): each check speaks only about the bytes it read, and the build is run on a checkout and an SDP
++  that no other process is writing.
++- The SDP's headers and libraries that qcc reads are not checked against the package descriptors (C3); changing them
++  changes the SDP itself.
++- With `-p`, make prints its database, the environment's values included, before the Makefile's refusal stops it. A
++  future make that records `--eval` in MAKEFLAGS under another name, or adds an option letter, passes the parse-time
++  refusal; make-caller still refuses such a flag in the recipe.
+diff --git a/host/build_tools.py b/host/build_tools.py
+index f9bd092..ba9ff82 100644
+--- a/host/build_tools.py
++++ b/host/build_tools.py
+@@ -8,7 +8,9 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
+       digestSHA512 that exactly one of the SDP's package descriptors ($QNX_BASE/.packages/metadata/<package>/<version>/
+       AssetDescriptor.json) lists for its path. $QNX_BASE is $QNX_HOST without /host/linux/x86_64. Prints
+       NAME_path=<QNX_HOST>/..., NAME_sha256= and NAME_package=<package> <version>; with --optional, a tool that is not
+-      there prints NAME_path=none instead.
++      there prints NAME_path=none instead. T-01f (scope 4, R288 Q4): its real path must be $QNX_BASE's real path
++      followed by its descriptor path, so no link below the SDP folder leads elsewhere; an SDP reached as a whole
++      through a link passes.
+   qnx-host
+       Prints qnx_host=<$QNX_HOST, the home folder written as ~>.
+   make-id PID MAKE_VERSION
+@@ -21,7 +23,8 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
+       program-header table inside the file, exactly one PT_INTERP naming /usr/lib/ldqnx-64.so.2, and at least one
+       PT_LOAD with the execute flag. T-01d (scope 5): every PT_LOAD and the PT_INTERP lie inside the file, and no
+       PT_LOAD has p_filesz > p_memsz. T-01e (scope 6): the entry point lies in the file bytes of an executable PT_LOAD
+-      (p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz). Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
++      (p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz). T-01f (scope 5): no PT_LOAD's p_vaddr + p_memsz passes
++      2^64. Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
+       (T-01d scope 6) `program_sha256 <sha256> <name>` for each file that passed, hashed from the bytes it checked, then
+       elf_check_programs=<n> and elf_check_failures=<m>. A file whose name is not a plain program name
+       ([a-z0-9][a-z0-9_-]*) is refused. It reads headers only: it does not show that a program runs on QNX or that qcc
+@@ -37,8 +40,8 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
+   sdp-target [traceprinter]
+       T-01e (scope 5, plan 1.5): $QNX_TARGET's real path must be that of $QNX_BASE/target/qnx (qnxsdp-env.sh sets both
+       from one QNX_BASE). With traceprinter: $QNX_BASE/target/qnx/x86_64/usr/bin/traceprinter must be a regular file
+-      (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, and
+-      pass elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
++      (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, whose
++      real path is $QNX_BASE's real path followed by that path (T-01f scope 4), and which passes elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
+       and traceprinter_package=<package> <version>.
+   tilde-file FILE
+       T-01e (R282 Q5): rewrites FILE with every occurrence of $HOME written as ~. HOME is read as data, never as
+@@ -135,6 +138,18 @@ def file_digests(path):
+     return hashlib.sha256(data).hexdigest(), base64.b64encode(hashlib.sha512(data).digest()).decode()
+ 
+ 
++def real_path_problem(name, shown, full, base):
++    """T-01f (scope 4, R286 C2, R288 Q4): None when FULL's real path is BASE's real path followed by FULL's path below
++    BASE (no link below the SDP folder on the way to the file), else the reason. An SDP reached as a whole through a
++    link (BASE itself, or a folder above it) passes."""
++    rel = os.path.relpath(full, base)
++    want = os.path.join(os.path.realpath(base), rel)
++    if os.path.realpath(full) != want:
++        return "%s (%s): its real path is not %s/%s: a link inside the SDP leads elsewhere (T-01f scope 4)" % (
++            name, shown, tilde(os.path.realpath(base)), rel.replace(os.sep, "/"))
++    return None
++
++
+ def check_tool(name, host, base, desc, optional=False):
+     rel_host = TOOLS[name]
+     full = os.path.normpath(os.path.join(host, rel_host))
+@@ -147,6 +162,9 @@ def check_tool(name, host, base, desc, optional=False):
+         raise Refused("%s (%s) is not there" % (name, shown))
+     if not stat.S_ISREG(st.st_mode) or not st.st_mode & stat.S_IXUSR:
+         raise Refused("%s (%s) is not a regular executable file" % (name, shown))
++    why = real_path_problem(name, shown, full, base)
++    if why:
++        raise Refused(why)
+     sha256, sha512 = file_digests(full)
+     rel = os.path.relpath(full, base).replace(os.sep, "/")
+     found = [(p, v) for p, v, d in desc.get(rel, []) if d == sha512]
+@@ -274,6 +292,9 @@ def cmd_sdp_target(args):
+         raise Refused("traceprinter (%s) is not there" % shown)
+     if not stat.S_ISREG(st.st_mode):
+         raise Refused("traceprinter (%s) is not a regular file" % shown)
++    why = real_path_problem("traceprinter", shown, full, base)   # T-01f (scope 4)
++    if why:
++        raise Refused(why)
+     with open(full, "rb") as f:
+         data = f.read()
+     sha256 = hashlib.sha256(data).hexdigest()
+@@ -339,6 +360,10 @@ def elf_problem(data):
+             if not inside:
+                 return "PT_LOAD %d reaches beyond the file (offset %d, file size %d, the file %d bytes)" % (
+                     i, p_offset, p_filesz, len(data))
++            # T-01f (scope 5, R286 E1): the address range ends at 2^64 at most; written so nothing wraps
++            if p_memsz > 2 ** 64 - p_vaddr:
++                return "PT_LOAD %d: p_vaddr 0x%x + p_memsz %d passes the end of the 64-bit address space" % (
++                    i, p_vaddr, p_memsz)
+             if p_flags & PF_X:
+                 exec_load = True
+                 # T-01e (scope 6): the entry in this load's file bytes; written without an addition, so nothing wraps
+diff --git a/host/qemu-run.sh b/host/qemu-run.sh
+index 36c114e..51e7e5d 100755
+--- a/host/qemu-run.sh
++++ b/host/qemu-run.sh
+@@ -81,7 +81,16 @@ ACTIVE=build/run/active.pid
+ END_MARKER='=== CRASHLAB DONE'
+ 
+ die() { echo "qemu-run: $*" >&2; exit 1; }
+-scrub() { sed -e "s#${HOME}#~#g"; }
++# T-01f (scope 3, R286 B1): the home folder becomes ~ as data: python3 reads HOME from its environment (without a final
++# /, only when absolute) and replaces it in the bytes; HOME is never sed program text
++scrub() {
++  python3 -I -c '
++import os, sys
++home = os.environ.get("HOME", "").rstrip("/")
++data = sys.stdin.buffer.read()
++sys.stdout.buffer.write(data.replace(os.fsencode(home), b"~") if home.startswith("/") else data)
++'
++}
+ tilde() { local p=$1; [ -n "${HOME:-}" ] && p=${p/#"$HOME"/\~}; printf '%s' "$p"; }   # bash only, no sed
+ 
+ mode='' accel='' suite='' timeout_s='' runs_dir=''
+diff --git a/tools/loop/common.sh b/tools/loop/common.sh
+index 83f5c78..b926dc1 100644
+--- a/tools/loop/common.sh
++++ b/tools/loop/common.sh
+@@ -38,5 +38,11 @@ loop_mirror() {
+   printf '%s\n' "$m"
+ }
+ 
+-# A path as printed: the home folder shown as ~ (output may be copied into evidence).
+-loop_show() { printf '%s' "$1" | sed -e "s#^${HOME}#~#"; }
++# A path as printed: the home folder shown as ~ (output may be copied into evidence). T-01f (R286 B1): HOME is compared
++# and cut as data (quoted patterns are literal in bash), never made into sed program text; only the home folder itself
++# or a path below it is shown with ~.
++loop_show() {
++  local p=$1 h=${HOME%/}
++  if [ -n "$h" ] && { [ "$p" = "$h" ] || [[ $p == "$h"/* ]]; }; then p="~${p#"$h"}"; fi
++  printf '%s' "$p"
++}
+diff --git a/tools/loop/review.sh b/tools/loop/review.sh
+index d3a7a40..bc047a6 100755
+--- a/tools/loop/review.sh
++++ b/tools/loop/review.sh
+@@ -132,10 +132,20 @@ if [ ${#codex_cmd[@]} -gt 0 ]; then
+   [ ! -f "$clone/.review-codex-last-message.txt" ] || cp -- "$clone/.review-codex-last-message.txt" "$raw/codex-last-message.txt"
+ fi
+ # A5 refuses the home folder in a tracked file: it becomes ~ in every raw file. Each file's hash before that is kept.
++# T-01f (R286 B1): python3 reads HOME from its environment and replaces it as data, never as sed program text.
+ for f in "$raw"/*; do
+   [ -f "$f" ] && [ "$(basename "$f")" != scrub.txt ] || continue
+   echo "$(sha256sum -- "$f" | cut -d' ' -f1)  $(basename "$f") (before the home folder became ~)" >> "$raw/scrub.txt"
+-  sed -i -e "s#${HOME}#~#g" -- "$f"
++  python3 -I -c '
++import os, sys
++home = os.environ.get("HOME", "").rstrip("/")
++with open(sys.argv[1], "rb") as fh:
++    data = fh.read()
++new = data.replace(os.fsencode(home), b"~") if home.startswith("/") else data
++if new != data:
++    with open(sys.argv[1], "wb") as fh:
++        fh.write(new)
++' "$f"
+ done
+ loop_say "raw outputs in docs/evidence/reviews/raw/$round/ (codex exit=$rc); not committed by this script"
+ exit "$rc"
+diff --git a/verify.sh b/verify.sh
+index 4213620..d95fd08 100755
+--- a/verify.sh
++++ b/verify.sh
+@@ -114,7 +114,8 @@ export TMPDIR="$T"
+ # which would write host/__pycache__ into the checkout. The interpreter here is a two-line wrapper in $T that adds -B;
+ # exec -a keeps its own path as sys.executable, so the checker's child gets -B as well.
+ mkdir -- "$T/bin" "$T/gen" || exit 2
+-printf '#!/bin/bash\nexec -a "$0" %s -B "$@"\n' "$(command -v python3)" > "$T/bin/python3" || exit 2
++# T-01f (R288 Q6): the path of python3 goes into the wrapper as quoted shell data (%q), never as shell text
++printf '#!/bin/bash\nexec -a "$0" %q -B "$@"\n' "$(command -v python3)" > "$T/bin/python3" || exit 2
+ chmod +x -- "$T/bin/python3" || exit 2
+ PY="$T/bin/python3 -I -B"
+ 
+--- a/host/a5-check.sh
++++ b/host/a5-check.sh
+@@ -32 +32,11 @@
+-scrub() { sed -e "s#${HOME}#~#g"; }
++# T-01f (scope 3, R286 B1): the home folder becomes ~ as data (python3 reads HOME from its environment), never as sed
++# program text; unlogin() writes the login name as <login> with bash's own replacement (a quoted pattern is literal)
++scrub() {
++  python3 -I -c '
++import os, sys
++home = os.environ.get("HOME", "").rstrip("/")
++data = sys.stdin.buffer.read()
++sys.stdout.buffer.write(data.replace(os.fsencode(home), b"~") if home.startswith("/") else data)
++'
++}
++unlogin() { local t=$1; printf '%s' "${t//"$login"/<login>}"; }
+@@ -139 +149 @@
+-        counts login -Iw -e "$login"; [ -z "$email" ] || counts email -IF -e "$email"; } | exempt 4); f4_rc=$?
++        counts login -IwF -e "$login"; [ -z "$email" ] || counts email -IF -e "$email"; } | exempt 4); f4_rc=$?
+@@ -141 +151 @@
+-    "$(printf '%s\n' "$f4" | grep . | head -20 | scrub | sed "s/$login/<login>/g")"
++    "$(unlogin "$(printf '%s\n' "$f4" | grep . | head -20 | scrub)")"
+@@ -146 +156 @@
+-    n_login=$(grep -a -c -w -- "$login" "$f" 2>/dev/null || true)
++    n_login=$(grep -a -c -w -F -- "$login" "$f" 2>/dev/null || true)   # T-01f (R288 Q5): the login as a fixed string
+@@ -152 +162 @@
+-    "$(printf '%s\n' "$f4b" | grep . | head -20 | scrub | sed "s/$login/<login>/g")"
++    "$(unlogin "$(printf '%s\n' "$f4b" | grep . | head -20 | scrub)")"
+diff --git a/tests/host/test_t01e_units.py b/tests/host/test_t01e_units.py
+index 971ea36..5f534fc 100644
+--- a/tests/host/test_t01e_units.py
++++ b/tests/host/test_t01e_units.py
+@@ -108,8 +108,13 @@ REFUSED_ENTRIES = [
+     ("an entry inside a non-exec PT_LOAD only", elf(0x10, [(R, 0, 0, 64, 64), (RX, 0, 0x10000, 64, 64)])),
+     ("an entry in the memory-only tail", elf(0x100, [(RX, 0, 0, 64, 0x1000)])),
+     ("an entry at p_vaddr + p_filesz", elf(0x1040, [(RX, 0, 0x1000, 64, 0x1000)])),
+-    ("an entry that is inside only if e_entry - p_vaddr wraps", elf(2, [(RX, 0, 2 ** 64 - 4, 8, 8)])),
+ ]
++# T-01f (R286 E1; T-01f stop-fix.md): this case's PT_LOAD passes 2^64, so elf_problem() now refuses it by E1's rule,
++# before the entry rule. With E1 in place no header can make e_entry - p_vaddr wrap into a PT_LOAD's file bytes (an
++# entry below p_vaddr gives at least 2^64 - p_vaddr, which is p_memsz or more), so the case now expects E1's line; the
++# entry rule's lower bound stays exercised by "an entry inside a non-exec PT_LOAD only" (T-01f e2u_mutant.py)
++WRAP_CASE = ("an entry that is inside only if e_entry - p_vaddr wraps", elf(2, [(RX, 0, 2 ** 64 - 4, 8, 8)]))
++WRAP_LINE = "PT_LOAD 1: p_vaddr 0xfffffffffffffffc + p_memsz 8 passes the end of the 64-bit address space"
+ ACCEPTED_ENTRIES = [
+     ("the honest header (entry 0, its exec PT_LOAD at 0 with 64 file bytes)", qnx_elf_header()),
+     ("an entry at the last file byte", elf(0x103f, [(RX, 0, 0x1000, 64, 64)])),
+@@ -282,6 +287,10 @@ class E2u(T):
+                 self.assertTrue(got is not None and "the entry point" in got,
+                                 "E2u: elf_problem did not refuse the entry point of %s (it said %r)" % (why, got))
+ 
++    def test_e2u_the_wrap_case_meets_e1s_rule(self):
++        got = build_tools.elf_problem(WRAP_CASE[1])
++        self.assertEqual(got, WRAP_LINE, "E2u: elf_problem gave %r for %s (E1's line expected)" % (got, WRAP_CASE[0]))
++
+     def test_e2u_the_entry_inside_passes(self):
+         for why, data in ACCEPTED_ENTRIES:
+             with self.subTest(case=why):

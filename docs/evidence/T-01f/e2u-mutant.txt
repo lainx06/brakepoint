@@ -1,0 +1,12 @@
+mutant: 'if p_filesz >= 1 and p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz:' -> 'if p_filesz >= 1 and e_entry - p_vaddr < p_filesz:' (1 place)
+refused  an entry outside the only exec PT_LOAD                         clean: the entry point 0x2000 is not in the file bytes of an executable PT_LOAD | mutant: the entry point 0x2000 is not in the file bytes of an executable PT_LOAD
+refused  the only exec PT_LOAD with p_filesz 0                          clean: the entry point 0x0 is not in the file bytes of an executable PT_LOAD | mutant: the entry point 0x0 is not in the file bytes of an executable PT_LOAD
+refused  an entry inside a non-exec PT_LOAD only                        clean: the entry point 0x10 is not in the file bytes of an executable PT_LOAD | mutant: None
+refused  an entry in the memory-only tail                               clean: the entry point 0x100 is not in the file bytes of an executable PT_LOAD | mutant: the entry point 0x100 is not in the file bytes of an executable PT_LOAD
+refused  an entry at p_vaddr + p_filesz                                 clean: the entry point 0x1040 is not in the file bytes of an executable PT_LOAD | mutant: the entry point 0x1040 is not in the file bytes of an executable PT_LOAD
+refused  an entry that is inside only if e_entry - p_vaddr wraps        clean: PT_LOAD 1: p_vaddr 0xfffffffffffffffc + p_memsz 8 passes the end of the 64-bit address space | mutant: PT_LOAD 1: p_vaddr 0xfffffffffffffffc + p_memsz 8 passes the end of the 64-bit address space
+accepted the honest header (entry 0, its exec PT_LOAD at 0 with 64 file bytes) clean: None | mutant: None
+accepted an entry at the last file byte                                 clean: None | mutant: None
+accepted an entry in the second exec PT_LOAD                            clean: None | mutant: None
+accepted an entry near 2**64 inside its PT_LOAD                         clean: None | mutant: None
+e2u_mutant: PASS (the clean code refuses the case below p_vaddr, the mutant passes it)

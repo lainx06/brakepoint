@@ -1,0 +1,32 @@
+# T-01f stop-fix: the full suite on the fixed tree (a5b893a's tree with the nine fixed files except the E2u change), real tree, sandbox, 2026-11-25 (New York)
+# commands: timeout --kill-after=60 3000 make host-test (it stops at tests/host's failure); each docs/evidence/*/tools folder then run directly (suite-fix-tools.txt); timeout --kill-after=30 600 make hero-test. The home folder written as ~ (python3, as data).
+suite-fix-host.txt:Ran 1559 tests in 645.553s
+suite-fix-host.txt:FAILED (failures=1)
+suite-fix-host.txt:host-test: FAIL (1 failures, 0 errors)
+suite-fix-host.txt:host-test exit=2
+suite-fix-tools.txt:Ran 56 tests in 7.683s
+suite-fix-tools.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/P-01/tools exit=0
+suite-fix-tools.txt:Ran 35 tests in 11.983s
+suite-fix-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/P-01b/tools exit=0
+suite-fix-tools.txt:Ran 31 tests in 15.107s
+suite-fix-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/P-01c/tools exit=0
+suite-fix-tools.txt:Ran 62 tests in 3.389s
+suite-fix-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/SP-01/tools exit=0
+suite-fix-tools.txt:Ran 3 tests in 0.218s
+suite-fix-tools.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/T-01f/tools exit=0
+suite-fix-tools.txt:Ran 42 tests in 3.064s
+suite-fix-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/T-04b/tools exit=0
+suite-fix-tools.txt:Ran 7 tests in 1.661s
+suite-fix-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-fix-tools.txt:== docs/evidence/T-04d/tools exit=0
+suite-fix-hero.txt:Ran 56 tests in 7.775s
+suite-fix-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-fix-hero.txt:hero-test exit=0
+# the failing tests of suite-fix-host.txt:
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry that is inside only if e_entry - p_vaddr wraps')

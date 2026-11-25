@@ -1,0 +1,13 @@
+# T-01f scope 2: the ten recipes that gain make-caller, each run once by an honest caller (scratch
+# repository, fake SDP, a fake host/qemu-run.sh and tests/host/run.py that log; this checkout's Makefile)
+make help           exit 0; reached its work: True; make-caller refused: False; logged: -
+make check-prereqs  exit 0; reached its work: True; make-caller refused: False; logged: -
+make card-check     exit 0; reached its work: True; make-caller refused: False; logged: -
+make qemu           exit 0; reached its work: True; make-caller refused: False; logged: runner --mode interactive --accel tcg --runs-dir docs/evidence/T-02/runs --suite qemu --timeout 3600 make_cmd=make qemu
+make matrix-judge   exit 2; reached its work: True; make-caller refused: False; logged: -
+make host-test      exit 0; reached its work: True; make-caller refused: False; logged: run.py tests/host
+make hero-test      exit 0; reached its work: True; make-caller refused: False; logged: run.py tests/hero hero-test
+make a5-check       exit 0; reached its work: True; make-caller refused: False; logged: -
+make a6-check       exit 2; reached its work: True; make-caller refused: False; logged: -
+make clean          exit 0; reached its work: True; make-caller refused: False; logged: -
+honest_recipes: PASS

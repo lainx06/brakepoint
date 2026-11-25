@@ -1,0 +1,1281 @@
+== tests/host/test_t01f_build_chain.py
+test_fa1_ignore_errors (test_t01f_build_chain.FA1.test_fa1_ignore_errors) ... FAIL
+test_fa1c_makeflags_on_the_command_line (test_t01f_build_chain.FA1.test_fa1c_makeflags_on_the_command_line) ... FAIL
+test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) ... 
+  test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) (form='--eval') ... FAIL
+  test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) (form='-E') ... FAIL
+  test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) (form='MAKEFLAGS=--eval') ... FAIL
+test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) ... 
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-e on the command line') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-e') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=e') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-e') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-i on the command line') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-i') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=i') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-i') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-n on the command line') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-n') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=n') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-n') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-q on the command line') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-q') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=q') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-q') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-t on the command line') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-t') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=t') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-t') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-p on the command line') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-p') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=p') ... FAIL
+  test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-p') ... FAIL
+test_fa1k_honest_flags_pass (test_t01f_build_chain.FA1.test_fa1k_honest_flags_pass) ... ok
+test_fa1m_three_refused_letters (test_t01f_build_chain.FA1.test_fa1m_three_refused_letters) ... FAIL
+test_fa1p_p_on_help (test_t01f_build_chain.FA1.test_fa1p_p_on_help) ... FAIL
+test_fa2_no_caller_qemu (test_t01f_build_chain.FA2.test_fa2_no_caller_qemu) ... FAIL
+test_fa2c_qemus_own_recipe (test_t01f_build_chain.FA2.test_fa2c_qemus_own_recipe) ... FAIL
+test_fa2i_ignore_errors_qemu (test_t01f_build_chain.FA2.test_fa2i_ignore_errors_qemu) ... FAIL
+test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) ... 
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='help') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='check-prereqs') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='card-check') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='matrix-judge') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='host-test') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='hero-test') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='a5-check') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='a6-check') ... FAIL
+  test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='clean') ... FAIL
+test_fc2_traceprinter_link (test_t01f_build_chain.FC2.test_fc2_traceprinter_link) ... FAIL
+test_fc2m_common_bin_a_link_out (test_t01f_build_chain.FC2.test_fc2m_common_bin_a_link_out) ... FAIL
+test_fc2q_qnx_host_usr_bin_a_link_out (test_t01f_build_chain.FC2.test_fc2q_qnx_host_usr_bin_a_link_out) ... FAIL
+test_fe1m_make_target_with_codexs_header (test_t01f_build_chain.FE1.test_fe1m_make_target_with_codexs_header) ... FAIL
+
+======================================================================
+FAIL: test_fa1_ignore_errors (test_t01f_build_chain.FA1.test_fa1_ignore_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 145, in test_fa1_ignore_errors
+    self.assertEqual(rc, 2, "FA1: make target with MAKEFLAGS=-i exited %d, not 2 (make-caller's refusal "
+AssertionError: FA1: make target with MAKEFLAGS=-i exited 0, not 2 (make-caller's refusal ignored: True; a stamp: False)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -i is refused: it passes over a refused step and goes on
+make: [Makefile:254: target] Error 1 (ignored)
+
+
+======================================================================
+FAIL: test_fa1c_makeflags_on_the_command_line (test_t01f_build_chain.FA1.test_fa1c_makeflags_on_the_command_line)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 178, in test_fa1c_makeflags_on_the_command_line
+    self.assertEqual(rc, 2, "FA1c: make target MAKEFLAGS=-i exited %d, not 2\n%s" % (rc, out[-3000:]))
+AssertionError: FA1c: make target MAKEFLAGS=-i exited 0, not 2
+build_tools: refusing: the caller's make (T-01d):
+  the variable MAKEFLAGS is set on the command line and is not an input (the inputs: PROFILE MUTANT SECPOL_MODE CTRL NAME RUN RUN_DIR)
+  the make flag -i is not known here: refused
+make: [Makefile:254: target] Error 1 (ignored)
+
+
+======================================================================
+FAIL: test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) (form='--eval')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 188, in test_fa1e_eval_in_three_forms
+    self.assertTrue(make_error(out, EVAL_TEXT), "FA1e: no parse-time --eval line with %s (the refusal "
+AssertionError: FA1e: no parse-time --eval line with --eval (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag --eval is refused: its text is the caller's make code
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) (form='-E')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 188, in test_fa1e_eval_in_three_forms
+    self.assertTrue(make_error(out, EVAL_TEXT), "FA1e: no parse-time --eval line with %s (the refusal "
+AssertionError: FA1e: no parse-time --eval line with -E (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag --eval is refused: its text is the caller's make code
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1e_eval_in_three_forms (test_t01f_build_chain.FA1.test_fa1e_eval_in_three_forms) (form='MAKEFLAGS=--eval')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 188, in test_fa1e_eval_in_three_forms
+    self.assertTrue(make_error(out, EVAL_TEXT), "FA1e: no parse-time --eval line with %s (the refusal "
+AssertionError: FA1e: no parse-time --eval line with MAKEFLAGS=--eval (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag --eval is refused: its text is the caller's make code
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-e on the command line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -e line with -e on the command line (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -e is refused: it lets the environment replace the Makefile's assignments
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-e')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -e line with MAKEFLAGS=-e (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -e is refused: it lets the environment replace the Makefile's assignments
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=e')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -e line with MAKEFLAGS=e (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -e is refused: it lets the environment replace the Makefile's assignments
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-e')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -e line with GNUMAKEFLAGS=-e (the refusal came from a recipe: True)
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -e is refused: it lets the environment replace the Makefile's assignments
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-i on the command line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with -i on the command line exited 0, not 2
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -i is refused: it passes over a refused step and goes on
+make: [Makefile:254: target] Error 1 (ignored)
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-i')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=-i exited 0, not 2
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -i is refused: it passes over a refused step and goes on
+make: [Makefile:254: target] Error 1 (ignored)
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=i')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=i exited 0, not 2
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -i is refused: it passes over a refused step and goes on
+make: [Makefile:254: target] Error 1 (ignored)
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-i')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with GNUMAKEFLAGS=-i exited 0, not 2
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -i is refused: it passes over a refused step and goes on
+make: [Makefile:254: target] Error 1 (ignored)
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-n on the command line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with -n on the command line exited 0, not 2
+le-prefix-map=<tmp>/s/repo=. -I"$src/include" -o "build/target/x86_64/$p" "$c"
+n=$((n + 1))
+done
+done
+[ "$n" -gt 0 ] || { echo "no target sources found under $src"; exit 1; }
+# T-01c (scope 3): every program built must be a QNX x86_64 executable (host/build_tools.py elf-check)
+env  python3 -I host/build_tools.py elf-check build/target/x86_64/* > build/target/elf-check.txt || { cat build/target/elf-check.txt; exit 1; }
+env  python3 -I host/src_stamp.py tree "<tmp>/s/repo" target/ --dir "$src" > build/target/src-after.txt
+cmp -s build/target/src-before.txt build/target/src-after.txt \
+  || { echo "refusing: $src changed during the build (compare build/target/src-before.txt and src-after.txt)"; exit 1; }
+{
+echo "mutant=none"
+echo "git_commit=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" rev-parse HEAD)"
+echo "git_modified_tracked_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" status --porcelain --untracked-files=no | wc -l)"
+echo "git_untracked_target_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" ls-files --others --exclude-standard -- target/ | wc -l)"
+echo "mutant_patch_blob=$patch_blob"
+if [ -n "" ]; then
+# src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+# files the patch changed.
+cat build/target/src-prepatch.txt
+awk '$1 == "src_blob" && $4 != "ok" {print "mutant_" $0}' build/target/src-before.txt
+else
+cat build/target/src-before.txt
+fi
+cat build/target/tools.txt build/target/elf-check.txt
+} > build/target/build-stamp.txt
+echo "built $n program(s) from $src; stamp:"
+grep -v '^src_blob .* ok$' build/target/build-stamp.txt
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=-n exited 0, not 2
+le-prefix-map=<tmp>/s/repo=. -I"$src/include" -o "build/target/x86_64/$p" "$c"
+n=$((n + 1))
+done
+done
+[ "$n" -gt 0 ] || { echo "no target sources found under $src"; exit 1; }
+# T-01c (scope 3): every program built must be a QNX x86_64 executable (host/build_tools.py elf-check)
+env  python3 -I host/build_tools.py elf-check build/target/x86_64/* > build/target/elf-check.txt || { cat build/target/elf-check.txt; exit 1; }
+env  python3 -I host/src_stamp.py tree "<tmp>/s/repo" target/ --dir "$src" > build/target/src-after.txt
+cmp -s build/target/src-before.txt build/target/src-after.txt \
+  || { echo "refusing: $src changed during the build (compare build/target/src-before.txt and src-after.txt)"; exit 1; }
+{
+echo "mutant=none"
+echo "git_commit=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" rev-parse HEAD)"
+echo "git_modified_tracked_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" status --porcelain --untracked-files=no | wc -l)"
+echo "git_untracked_target_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" ls-files --others --exclude-standard -- target/ | wc -l)"
+echo "mutant_patch_blob=$patch_blob"
+if [ -n "" ]; then
+# src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+# files the patch changed.
+cat build/target/src-prepatch.txt
+awk '$1 == "src_blob" && $4 != "ok" {print "mutant_" $0}' build/target/src-before.txt
+else
+cat build/target/src-before.txt
+fi
+cat build/target/tools.txt build/target/elf-check.txt
+} > build/target/build-stamp.txt
+echo "built $n program(s) from $src; stamp:"
+grep -v '^src_blob .* ok$' build/target/build-stamp.txt
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=n exited 0, not 2
+le-prefix-map=<tmp>/s/repo=. -I"$src/include" -o "build/target/x86_64/$p" "$c"
+n=$((n + 1))
+done
+done
+[ "$n" -gt 0 ] || { echo "no target sources found under $src"; exit 1; }
+# T-01c (scope 3): every program built must be a QNX x86_64 executable (host/build_tools.py elf-check)
+env  python3 -I host/build_tools.py elf-check build/target/x86_64/* > build/target/elf-check.txt || { cat build/target/elf-check.txt; exit 1; }
+env  python3 -I host/src_stamp.py tree "<tmp>/s/repo" target/ --dir "$src" > build/target/src-after.txt
+cmp -s build/target/src-before.txt build/target/src-after.txt \
+  || { echo "refusing: $src changed during the build (compare build/target/src-before.txt and src-after.txt)"; exit 1; }
+{
+echo "mutant=none"
+echo "git_commit=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" rev-parse HEAD)"
+echo "git_modified_tracked_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" status --porcelain --untracked-files=no | wc -l)"
+echo "git_untracked_target_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" ls-files --others --exclude-standard -- target/ | wc -l)"
+echo "mutant_patch_blob=$patch_blob"
+if [ -n "" ]; then
+# src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+# files the patch changed.
+cat build/target/src-prepatch.txt
+awk '$1 == "src_blob" && $4 != "ok" {print "mutant_" $0}' build/target/src-before.txt
+else
+cat build/target/src-before.txt
+fi
+cat build/target/tools.txt build/target/elf-check.txt
+} > build/target/build-stamp.txt
+echo "built $n program(s) from $src; stamp:"
+grep -v '^src_blob .* ok$' build/target/build-stamp.txt
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with GNUMAKEFLAGS=-n exited 0, not 2
+le-prefix-map=<tmp>/s/repo=. -I"$src/include" -o "build/target/x86_64/$p" "$c"
+n=$((n + 1))
+done
+done
+[ "$n" -gt 0 ] || { echo "no target sources found under $src"; exit 1; }
+# T-01c (scope 3): every program built must be a QNX x86_64 executable (host/build_tools.py elf-check)
+env  python3 -I host/build_tools.py elf-check build/target/x86_64/* > build/target/elf-check.txt || { cat build/target/elf-check.txt; exit 1; }
+env  python3 -I host/src_stamp.py tree "<tmp>/s/repo" target/ --dir "$src" > build/target/src-after.txt
+cmp -s build/target/src-before.txt build/target/src-after.txt \
+  || { echo "refusing: $src changed during the build (compare build/target/src-before.txt and src-after.txt)"; exit 1; }
+{
+echo "mutant=none"
+echo "git_commit=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" rev-parse HEAD)"
+echo "git_modified_tracked_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" status --porcelain --untracked-files=no | wc -l)"
+echo "git_untracked_target_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" ls-files --others --exclude-standard -- target/ | wc -l)"
+echo "mutant_patch_blob=$patch_blob"
+if [ -n "" ]; then
+# src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+# files the patch changed.
+cat build/target/src-prepatch.txt
+awk '$1 == "src_blob" && $4 != "ok" {print "mutant_" $0}' build/target/src-before.txt
+else
+cat build/target/src-before.txt
+fi
+cat build/target/tools.txt build/target/elf-check.txt
+} > build/target/build-stamp.txt
+echo "built $n program(s) from $src; stamp:"
+grep -v '^src_blob .* ok$' build/target/build-stamp.txt
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-q on the command line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with -q on the command line exited 1, not 2
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-q')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=-q exited 1, not 2
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=q')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=q exited 1, not 2
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-q')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with GNUMAKEFLAGS=-q exited 1, not 2
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-t on the command line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with -t on the command line exited 0, not 2
+make: Nothing to be done for 'target'.
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-t')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=-t exited 0, not 2
+make: Nothing to be done for 'target'.
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=t')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with MAKEFLAGS=t exited 0, not 2
+make: Nothing to be done for 'target'.
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-t')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 163, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertEqual(rc, 2, "FA1f: make target with %s exited %d, not 2\n%s" % (form, rc, out[-2000:]))
+AssertionError: FA1f: make target with GNUMAKEFLAGS=-t exited 0, not 2
+make: Nothing to be done for 'target'.
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='-p on the command line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -p line with -p on the command line (the refusal came from a recipe: True)
+txt \
+	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
+	{
+	  echo "mutant=$(or $(MUTANT),none)"
+	  echo "git_commit=$$($(GIT) rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$($(GIT) status --porcelain --untracked-files=no | wc -l)"
+	  echo "git_untracked_target_files=$$($(GIT) ls-files --others --exclude-standard -- target/ | wc -l)"
+	  echo "mutant_patch_blob=$$patch_blob"
+	  if [ -n "$(MUTANT)" ]; then
+	    # src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+	    # files the patch changed.
+	    cat $(BUILD)/target/src-prepatch.txt
+	    awk '$$1 == "src_blob" && $$4 != "ok" {print "mutant_" $$0}' $(BUILD)/target/src-before.txt
+	  else
+	    cat $(BUILD)/target/src-before.txt
+	  fi
+	  cat $(BUILD)/target/tools.txt $(BUILD)/target/elf-check.txt
+	} > $(STAMP)
+	echo "built $$n program(s) from $$src; stamp:"
+	grep -v '^src_blob .* ok$$' $(STAMP)
+
+.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+
+# files hash-table stats:
+# Load=100/1024=10%, Rehash=0, Collisions=10/228=4%
+# VPATH Search Paths
+
+# No 'vpath' search paths.
+
+# No general ('VPATH' variable) search path.
+
+# strcache buffers: 1 (0) / strings = 111 / storage = 743 B / avg = 6 B
+# current buf: size = 8162 B / used = 743 B / count = 111 / avg = 6 B
+
+# strcache performance: lookups = 215 / hit rate = 48%
+# hash-table stats:
+# Load=111/8192=1%, Rehash=0, Collisions=1/215=0%
+# Finished Make data base on Wed Nov 25 15:31:03 2026
+
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -p is refused: it prints every variable's value, the environment's included
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=-p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -p line with MAKEFLAGS=-p (the refusal came from a recipe: True)
+txt \
+	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
+	{
+	  echo "mutant=$(or $(MUTANT),none)"
+	  echo "git_commit=$$($(GIT) rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$($(GIT) status --porcelain --untracked-files=no | wc -l)"
+	  echo "git_untracked_target_files=$$($(GIT) ls-files --others --exclude-standard -- target/ | wc -l)"
+	  echo "mutant_patch_blob=$$patch_blob"
+	  if [ -n "$(MUTANT)" ]; then
+	    # src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+	    # files the patch changed.
+	    cat $(BUILD)/target/src-prepatch.txt
+	    awk '$$1 == "src_blob" && $$4 != "ok" {print "mutant_" $$0}' $(BUILD)/target/src-before.txt
+	  else
+	    cat $(BUILD)/target/src-before.txt
+	  fi
+	  cat $(BUILD)/target/tools.txt $(BUILD)/target/elf-check.txt
+	} > $(STAMP)
+	echo "built $$n program(s) from $$src; stamp:"
+	grep -v '^src_blob .* ok$$' $(STAMP)
+
+.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+
+# files hash-table stats:
+# Load=100/1024=10%, Rehash=0, Collisions=10/228=4%
+# VPATH Search Paths
+
+# No 'vpath' search paths.
+
+# No general ('VPATH' variable) search path.
+
+# strcache buffers: 1 (0) / strings = 111 / storage = 743 B / avg = 6 B
+# current buf: size = 8162 B / used = 743 B / count = 111 / avg = 6 B
+
+# strcache performance: lookups = 215 / hit rate = 48%
+# hash-table stats:
+# Load=111/8192=1%, Rehash=0, Collisions=1/215=0%
+# Finished Make data base on Wed Nov 25 15:31:03 2026
+
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -p is refused: it prints every variable's value, the environment's included
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='MAKEFLAGS=p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -p line with MAKEFLAGS=p (the refusal came from a recipe: True)
+txt \
+	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
+	{
+	  echo "mutant=$(or $(MUTANT),none)"
+	  echo "git_commit=$$($(GIT) rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$($(GIT) status --porcelain --untracked-files=no | wc -l)"
+	  echo "git_untracked_target_files=$$($(GIT) ls-files --others --exclude-standard -- target/ | wc -l)"
+	  echo "mutant_patch_blob=$$patch_blob"
+	  if [ -n "$(MUTANT)" ]; then
+	    # src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+	    # files the patch changed.
+	    cat $(BUILD)/target/src-prepatch.txt
+	    awk '$$1 == "src_blob" && $$4 != "ok" {print "mutant_" $$0}' $(BUILD)/target/src-before.txt
+	  else
+	    cat $(BUILD)/target/src-before.txt
+	  fi
+	  cat $(BUILD)/target/tools.txt $(BUILD)/target/elf-check.txt
+	} > $(STAMP)
+	echo "built $$n program(s) from $$src; stamp:"
+	grep -v '^src_blob .* ok$$' $(STAMP)
+
+.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+
+# files hash-table stats:
+# Load=100/1024=10%, Rehash=0, Collisions=10/228=4%
+# VPATH Search Paths
+
+# No 'vpath' search paths.
+
+# No general ('VPATH' variable) search path.
+
+# strcache buffers: 1 (0) / strings = 111 / storage = 743 B / avg = 6 B
+# current buf: size = 8162 B / used = 743 B / count = 111 / avg = 6 B
+
+# strcache performance: lookups = 215 / hit rate = 48%
+# hash-table stats:
+# Load=111/8192=1%, Rehash=0, Collisions=1/215=0%
+# Finished Make data base on Wed Nov 25 15:31:03 2026
+
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -p is refused: it prints every variable's value, the environment's included
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1f_each_refused_letter_in_four_forms (test_t01f_build_chain.FA1.test_fa1f_each_refused_letter_in_four_forms) (form='GNUMAKEFLAGS=-p')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 164, in test_fa1f_each_refused_letter_in_four_forms
+    self.assertTrue(make_error(out, letters_text(c)),
+AssertionError: FA1f: no parse-time -p line with GNUMAKEFLAGS=-p (the refusal came from a recipe: True)
+txt \
+	  || { echo "refusing: $$src changed during the build (compare $(BUILD)/target/src-before.txt and src-after.txt)"; exit 1; }
+	{
+	  echo "mutant=$(or $(MUTANT),none)"
+	  echo "git_commit=$$($(GIT) rev-parse HEAD)"
+	  echo "git_modified_tracked_files=$$($(GIT) status --porcelain --untracked-files=no | wc -l)"
+	  echo "git_untracked_target_files=$$($(GIT) ls-files --others --exclude-standard -- target/ | wc -l)"
+	  echo "mutant_patch_blob=$$patch_blob"
+	  if [ -n "$(MUTANT)" ]; then
+	    # src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+	    # files the patch changed.
+	    cat $(BUILD)/target/src-prepatch.txt
+	    awk '$$1 == "src_blob" && $$4 != "ok" {print "mutant_" $$0}' $(BUILD)/target/src-before.txt
+	  else
+	    cat $(BUILD)/target/src-before.txt
+	  fi
+	  cat $(BUILD)/target/tools.txt $(BUILD)/target/elf-check.txt
+	} > $(STAMP)
+	echo "built $$n program(s) from $$src; stamp:"
+	grep -v '^src_blob .* ok$$' $(STAMP)
+
+.PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
+#  Implicit rule search has not been done.
+#  Modification time never checked.
+#  File has not been updated.
+
+# files hash-table stats:
+# Load=100/1024=10%, Rehash=0, Collisions=10/228=4%
+# VPATH Search Paths
+
+# No 'vpath' search paths.
+
+# No general ('VPATH' variable) search path.
+
+# strcache buffers: 1 (0) / strings = 111 / storage = 743 B / avg = 6 B
+# current buf: size = 8162 B / used = 743 B / count = 111 / avg = 6 B
+
+# strcache performance: lookups = 215 / hit rate = 48%
+# hash-table stats:
+# Load=111/8192=1%, Rehash=0, Collisions=1/215=0%
+# Finished Make data base on Wed Nov 25 15:31:03 2026
+
+build_tools: refusing: the caller's make (T-01d):
+  the make flag -p is refused: it prints every variable's value, the environment's included
+make: *** [Makefile:254: target] Error 1
+
+
+======================================================================
+FAIL: test_fa1m_three_refused_letters (test_t01f_build_chain.FA1.test_fa1m_three_refused_letters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 172, in test_fa1m_three_refused_letters
+    self.assertEqual(rc, 2, "FA1m: make -e -i -n target exited %d, not 2\n%s" % (rc, out[-3000:]))
+AssertionError: FA1m: make -e -i -n target exited 0, not 2
+d scope 3)"; exit 1; }
+[ -d "$src/$g" ] && [ ! -L "$src/$g" ] \
+    || { echo "refusing: the source group $g is not a folder directly under $src (T-01d scope 3)"; exit 1; }
+for c in "$src/$g"/*.c; do
+[ -e "$c" ] || [ -L "$c" ] || continue
+r=$(realpath -e -- "$c" 2>/dev/null) && [[ "$r" == "$top"/* ]] \
+      || { echo "refusing: $c resolves outside $src (T-01d scope 3)"; exit 1; }
+p=$(basename "$c" .c)
+[[ "$p" =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
+      || { echo "refusing: $c: its program name is not [a-z0-9][a-z0-9_-]* (T-01d scope 3)"; exit 1; }
+case "$progs" in *" $p "*) echo "refusing: two sources make the program $p (T-01d scope 3)"; exit 1;; esac
+progs="$progs$p "
+done
+done
+n=0
+for g in hello features sim tests runner controllers; do
+for c in "$src/$g"/*.c; do
+[ -e "$c" ] || continue
+p=$(basename "$c" .c)
+echo "QCC $c -> build/target/x86_64/$p"
+<tmp>/s/sdp/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<tmp>/s/repo=. -I"$src/include" -o "build/target/x86_64/$p" "$c"
+n=$((n + 1))
+done
+done
+[ "$n" -gt 0 ] || { echo "no target sources found under $src"; exit 1; }
+# T-01c (scope 3): every program built must be a QNX x86_64 executable (host/build_tools.py elf-check)
+env  python3 -I host/build_tools.py elf-check build/target/x86_64/* > build/target/elf-check.txt || { cat build/target/elf-check.txt; exit 1; }
+env  python3 -I host/src_stamp.py tree "<tmp>/s/repo" target/ --dir "$src" > build/target/src-after.txt
+cmp -s build/target/src-before.txt build/target/src-after.txt \
+  || { echo "refusing: $src changed during the build (compare build/target/src-before.txt and src-after.txt)"; exit 1; }
+{
+echo "mutant=none"
+echo "git_commit=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" rev-parse HEAD)"
+echo "git_modified_tracked_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" status --porcelain --untracked-files=no | wc -l)"
+echo "git_untracked_target_files=$(env  GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$git" --no-replace-objects -C "<tmp>/s/repo" ls-files --others --exclude-standard -- target/ | wc -l)"
+echo "mutant_patch_blob=$patch_blob"
+if [ -n "" ]; then
+# src_blob_* describe the copy before the patch (0 mismatches, checked above); mutant_src_blob lines name the
+# files the patch changed.
+cat build/target/src-prepatch.txt
+awk '$1 == "src_blob" && $4 != "ok" {print "mutant_" $0}' build/target/src-before.txt
+else
+cat build/target/src-before.txt
+fi
+cat build/target/tools.txt build/target/elf-check.txt
+} > build/target/build-stamp.txt
+echo "built $n program(s) from $src; stamp:"
+grep -v '^src_blob .* ok$' build/target/build-stamp.txt
+
+
+======================================================================
+FAIL: test_fa1p_p_on_help (test_t01f_build_chain.FA1.test_fa1p_p_on_help)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 194, in test_fa1p_p_on_help
+    self.assertEqual(rc, 2, "FA1p: make -p help exited %d, not 2 (help's lines printed: %s)"
+AssertionError: FA1p: make -p help exited 0, not 2 (help's lines printed: True)
+
+======================================================================
+FAIL: test_fa2_no_caller_qemu (test_t01f_build_chain.FA2.test_fa2_no_caller_qemu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 215, in test_fa2_no_caller_qemu
+    self.assertEqual(self.lines("runner"), [], "FA2: make qemu with MAKEFLAGS=-e started the runner (exit %d)"
+AssertionError: FA2: make qemu with MAKEFLAGS=-e started the runner (exit 0)
+
+======================================================================
+FAIL: test_fa2c_qemus_own_recipe (test_t01f_build_chain.FA2.test_fa2c_qemus_own_recipe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 230, in test_fa2c_qemus_own_recipe
+    self.assertEqual(self.lines("runner"), [], "FA2c: make -o card-check qemu QCCFLAGS=-DX started the runner "
+AssertionError: FA2c: make -o card-check qemu QCCFLAGS=-DX started the runner (exit 0; qemu's recipe has no make-caller)
+
+======================================================================
+FAIL: test_fa2i_ignore_errors_qemu (test_t01f_build_chain.FA2.test_fa2i_ignore_errors_qemu)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 223, in test_fa2i_ignore_errors_qemu
+    self.assertEqual(rc, 2, "FA2i: make qemu with MAKEFLAGS=-i exited %d, not 2 (the runner, which exits 7, ran "
+AssertionError: FA2i: make qemu with MAKEFLAGS=-i exited 0, not 2 (the runner, which exits 7, ran 1 times)
+make: [Makefile:683: qemu] Error 7 (ignored)
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='help')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make help QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+Outside the sandbox (R1): target image deploy PROFILE=<none hello features sim lab trace secpol matrix> boot-test features sim lab
+                          trace secpol qemu      (sim takes MUTANT=<m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15>; lab takes <m1 m16 m17 m18 m19 m20 m21 m22 m23 m24>)
+                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)
+                          ktrace-decode RUN_DIR=docs/evidence/<card>/runs/<run>   (a committed lab or matrix run)
+                          matrix CTRL=<committed file.c> NAME=<id>   (T-04b: the controller matrix, rows M1-M5)
+Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean
+                          matrix-judge RUN=matrix-<NAME>-<UTC>   (checker/check.py on a matrix run, into build/matrix/)
+Current card (locks/card): T-02; runs go to docs/evidence/T-02/runs
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='check-prereqs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make check-prereqs QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+qcc                  found
+mkqnximage           found
+mkifs                found
+qemu-system-x86_64   found
+python3              found
+gcc                  found
+sha256sum            found
+QNX_HOST set:        yes
+QNX_TARGET set:      yes
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+<tmp>/s/sdp/host/linux/x86_64/usr/bin/qcc: 10: cannot create : Directory nonexistent
+ls: cannot access '/dev/kvm': No such file or directory
+/dev/sdd       1007G   68G  889G   8% /tmp/claude-1000
+               total        used        free      shared  buff/cache   available
+Mem:              19           1          16           0           2          18
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='card-check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make card-check QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='matrix-judge')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make matrix-judge QCCFLAGS=-DX ran its recipe (exit 2; no make-caller first)
+no run folder docs/evidence/T-02/runs/matrix-x-20261120T120000Z
+make: *** [Makefile:653: matrix-judge] Error 1
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='host-test')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make host-test QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='hero-test')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make hero-test QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+hero-test: nodejs v18.19.1
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='a5-check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make a5-check QCCFLAGS=-DX ran its recipe (exit 2; no make-caller first)
+report: build/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)
+git_env_removed=none
+FAIL  git status --porcelain is empty
+      ?? tests/
+PASS  every tracked file's content equals HEAD's blob (not via git status)
+      tracked_blob_files=24
+PASS  LICENSE is MIT with a 2026 copyright holder line
+      first line: MIT License; holder lines: 1
+PASS  build/ is ignored, no image file is tracked, and a trace file only in a run's ktrace folder
+PASS  no absolute paths, login name or git e-mail in tracked files
+PASS  no home folder or login name in tracked trace files (read as bytes)
+PASS  no tracked file is identical to an SDP file (sizes >= 64 B)
+PASS  no license or key file names tracked (name check only)
+A5 FAIL
+make: *** [Makefile:790: a5-check] Error 1
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='a6-check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make a6-check QCCFLAGS=-DX ran its recipe (exit 2; no make-caller first)
+report: build/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)
+python3: can't open file '<tmp>/s/repo/host/a6_check.py': [Errno 2] No such file or directory
+make: *** [Makefile:795: a6-check] Error 2
+
+
+======================================================================
+FAIL: test_fa2r_the_other_recipes (test_t01f_build_chain.FA2.test_fa2r_the_other_recipes) (target='clean')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 272, in test_fa2r_the_other_recipes
+    self.assertFalse(effect(target, rc, out), "FA2r: make %s QCCFLAGS=-DX ran its recipe (exit %d; no "
+AssertionError: FA2r: make clean QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+rm -rf build
+
+
+======================================================================
+FAIL: test_fc2_traceprinter_link (test_t01f_build_chain.FC2.test_fc2_traceprinter_link)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 291, in test_fc2_traceprinter_link
+    self.assertNotEqual(rc, 0, "FC2: make image PROFILE=trace exited 0 with the target tree's usr/bin a link out "
+AssertionError: FC2: make image PROFILE=trace exited 0 with the target tree's usr/bin a link out of QNX_TARGET (traceprinter staged: True)
+
+======================================================================
+FAIL: test_fc2m_common_bin_a_link_out (test_t01f_build_chain.FC2.test_fc2m_common_bin_a_link_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 312, in test_fc2m_common_bin_a_link_out
+    self.assertNotEqual(rc, 0, "FC2m: make image PROFILE=none exited 0 with host/common/bin a link out of the SDP")
+AssertionError: FC2m: make image PROFILE=none exited 0 with host/common/bin a link out of the SDP
+
+======================================================================
+FAIL: test_fc2q_qnx_host_usr_bin_a_link_out (test_t01f_build_chain.FC2.test_fc2q_qnx_host_usr_bin_a_link_out)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 302, in test_fc2q_qnx_host_usr_bin_a_link_out
+    self.assertNotEqual(rc, 0, "FC2q: make target exited 0 with $QNX_HOST/usr/bin a link out of the SDP (qcc ran "
+AssertionError: FC2q: make target exited 0 with $QNX_HOST/usr/bin a link out of the SDP (qcc ran 2 times)
+
+======================================================================
+FAIL: test_fe1m_make_target_with_codexs_header (test_t01f_build_chain.FE1.test_fe1m_make_target_with_codexs_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_build_chain.py", line 325, in test_fe1m_make_target_with_codexs_header
+    self.assertNotEqual(rc, 0, "FE1m: make target exited 0 with Codex's header (vaddr and entry "
+AssertionError: FE1m: make target exited 0 with Codex's header (vaddr and entry 0xffffffffffffffff, 64 bytes; a stamp: True)
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.720s
+
+FAILED (failures=47)
+== tests/host/test_t01f_build_chain.py: unittest exit 1
+== tests/host/test_t01f_units.py
+test_fa1l_the_blocks_letters_and_reasons_are_make_callers (test_t01f_units.FA1l.test_fa1l_the_blocks_letters_and_reasons_are_make_callers) ... FAIL
+test_fa2s_every_recipe_starts_with_make_caller (test_t01f_units.FA2s.test_fa2s_every_recipe_starts_with_make_caller) ... FAIL
+test_fc2i_a_link_that_stays_inside_the_sdp (test_t01f_units.FC2i.test_fc2i_a_link_that_stays_inside_the_sdp) ... FAIL
+test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) ... 
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='qcc') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='mkifs') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='make') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='traceprinter') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='mkqnx6fsimg') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='diskimage') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='mkfatfsimg') ... FAIL
+  test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='secpolcompile') ... FAIL
+test_fc2u_make_ids_check_of_the_sdps_make (test_t01f_units.FC2u.test_fc2u_make_ids_check_of_the_sdps_make) ... FAIL
+test_fc2u_mkqnximage_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_mkqnximage_through_a_linked_folder) ... FAIL
+test_fc2u_the_target_traceprinter_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_the_target_traceprinter_through_a_linked_folder) ... FAIL
+test_fc2w_the_whole_sdp_behind_a_link (test_t01f_units.FC2w.test_fc2w_the_whole_sdp_behind_a_link) ... ok
+test_fe1_elf_overflow (test_t01f_units.FE1.test_fe1_elf_overflow) ... FAIL
+test_fe1b_the_edge_of_the_address_space (test_t01f_units.FE1.test_fe1b_the_edge_of_the_address_space) ... 
+  test_fe1b_the_edge_of_the_address_space (test_t01f_units.FE1.test_fe1b_the_edge_of_the_address_space) (vaddr='0xffffffffffffffc1', memsz=64) ... FAIL
+  test_fe1b_the_edge_of_the_address_space (test_t01f_units.FE1.test_fe1b_the_edge_of_the_address_space) (vaddr='0x2', memsz=18446744073709551615) ... FAIL
+
+======================================================================
+FAIL: test_fa1l_the_blocks_letters_and_reasons_are_make_callers (test_t01f_units.FA1l.test_fa1l_the_blocks_letters_and_reasons_are_make_callers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 61, in test_fa1l_the_blocks_letters_and_reasons_are_make_callers
+    self.assertTrue(why, "FA1l: the Makefile has no parse-time letter reasons (CRASHLAB_MK_WHY_*)")
+AssertionError: FA1l: the Makefile has no parse-time letter reasons (CRASHLAB_MK_WHY_*)
+
+======================================================================
+FAIL: test_fa2s_every_recipe_starts_with_make_caller (test_t01f_units.FA2s.test_fa2s_every_recipe_starts_with_make_caller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 81, in test_fa2s_every_recipe_starts_with_make_caller
+    self.assertEqual(bad, [], "FA2s: %d recipe(s) do not start with @$(CALLER_CHECK): %s" % (len(bad),
+AssertionError: FA2s: 10 recipe(s) do not start with @$(CALLER_CHECK): help (line 208: @echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"); check-prereqs (line 220: @for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do); card-check (line 242: @$(CARD_CHECK)); matrix-judge (line 652: @$(CARD_CHECK)); qemu (line 682: @$(CARD_CHECK)); host-test (line 764: @mkdir -p $(BUILD)/host); hero-test (line 780: @node=$$(command -v nodejs || command -v node || true)); a5-check (line 789: @mkdir -p $(BUILD)/a5); a6-check (line 794: @$(CARD_CHECK)); clean (line 800: rm -rf $(BUILD))
+
+======================================================================
+FAIL: test_fc2i_a_link_that_stays_inside_the_sdp (test_t01f_units.FC2i.test_fc2i_a_link_that_stays_inside_the_sdp)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 171, in test_fc2i_a_link_that_stays_inside_the_sdp
+    self.assertEqual(rc, 1, "FC2i: sdp-tool qcc passed with $QNX_HOST/usr/bin a link to another folder of the "
+AssertionError: FC2i: sdp-tool qcc passed with $QNX_HOST/usr/bin a link to another folder of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='qcc')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool qcc passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='mkifs')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool mkifs passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='make')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool make passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='traceprinter')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool traceprinter passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='mkqnx6fsimg')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool mkqnx6fsimg passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='diskimage')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool diskimage passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='mkfatfsimg')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool mkfatfsimg passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_each_usr_bin_tool_through_a_linked_folder) (tool='secpolcompile')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 130, in test_fc2u_each_usr_bin_tool_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool %s passed with $QNX_HOST/usr/bin a link out of the SDP "
+AssertionError: FC2u: sdp-tool secpolcompile passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+
+======================================================================
+FAIL: test_fc2u_make_ids_check_of_the_sdps_make (test_t01f_units.FC2u.test_fc2u_make_ids_check_of_the_sdps_make)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 161, in test_fc2u_make_ids_check_of_the_sdps_make
+    self.assertEqual(p.stdout.strip(), want, "FC2u: make_check of the SDP's make through a linked folder: %r"
+AssertionError: FC2u: make_check of the SDP's make through a linked folder: 'PASSED\n'
+
+======================================================================
+FAIL: test_fc2u_mkqnximage_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_mkqnximage_through_a_linked_folder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 138, in test_fc2u_mkqnximage_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-tool mkqnximage passed with host/common/bin a link out (exit %d)" % rc)
+AssertionError: FC2u: sdp-tool mkqnximage passed with host/common/bin a link out (exit 0)
+
+======================================================================
+FAIL: test_fc2u_the_target_traceprinter_through_a_linked_folder (test_t01f_units.FC2u.test_fc2u_the_target_traceprinter_through_a_linked_folder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 145, in test_fc2u_the_target_traceprinter_through_a_linked_folder
+    self.assertEqual(rc, 1, "FC2u: sdp-target traceprinter passed with its folder a link out (exit %d)" % rc)
+AssertionError: FC2u: sdp-target traceprinter passed with its folder a link out (exit 0)
+
+======================================================================
+FAIL: test_fe1_elf_overflow (test_t01f_units.FE1.test_fe1_elf_overflow)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 203, in test_fe1_elf_overflow
+    self.assertEqual(r.stdout.split("\n")[0], want, "FE1: elf-check on Codex's header printed %r (exit %d)"
+AssertionError: FE1: elf-check on Codex's header printed 'elf_check prog ok' (exit 0)
+
+======================================================================
+FAIL: test_fe1b_the_edge_of_the_address_space (test_t01f_units.FE1.test_fe1b_the_edge_of_the_address_space) (vaddr='0xffffffffffffffc1', memsz=64)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 217, in test_fe1b_the_edge_of_the_address_space
+    self.assertEqual(got, want, "FE1b: elf_problem with p_vaddr %#x and p_memsz %d gave %r" % (vaddr, memsz,
+AssertionError: FE1b: elf_problem with p_vaddr 0xffffffffffffffc1 and p_memsz 64 gave None
+
+======================================================================
+FAIL: test_fe1b_the_edge_of_the_address_space (test_t01f_units.FE1.test_fe1b_the_edge_of_the_address_space) (vaddr='0x2', memsz=18446744073709551615)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_units.py", line 217, in test_fe1b_the_edge_of_the_address_space
+    self.assertEqual(got, want, "FE1b: elf_problem with p_vaddr %#x and p_memsz %d gave %r" % (vaddr, memsz,
+AssertionError: FE1b: elf_problem with p_vaddr 0x2 and p_memsz 18446744073709551615 gave None
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.656s
+
+FAILED (failures=17)
+== tests/host/test_t01f_units.py: unittest exit 1
+== tests/host/test_t01f_scrub.py
+test_fb1_qemu_home_sed (test_t01f_scrub.FB1.test_fb1_qemu_home_sed) ... FAIL
+test_fb1c_a_plain_home_is_written_as_tilde (test_t01f_scrub.FB1.test_fb1c_a_plain_home_is_written_as_tilde) ... ok
+test_fb1a_home_holding_a_sed_command (test_t01f_scrub.FB1A5.test_fb1a_home_holding_a_sed_command) ... FAIL
+test_fb1l_a_login_holding_a_sed_command (test_t01f_scrub.FB1A5.test_fb1l_a_login_holding_a_sed_command) ... FAIL
+test_fb1lc_a_plain_login_is_shown_as_login (test_t01f_scrub.FB1A5.test_fb1lc_a_plain_login_is_shown_as_login) ... ok
+test_fb1w_the_login_is_a_fixed_string (test_t01f_scrub.FB1A5.test_fb1w_the_login_is_a_fixed_string) ... FAIL
+test_fb1v_python3_in_a_folder_holding_shell_code (test_t01f_scrub.FB1V.test_fb1v_python3_in_a_folder_holding_shell_code) ... FAIL
+
+======================================================================
+FAIL: test_fb1_qemu_home_sed (test_t01f_scrub.FB1.test_fb1_qemu_home_sed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_scrub.py", line 82, in test_fb1_qemu_home_sed
+    self.assertFalse(os.path.exists(m), "FB1: HOME's text ran as code in qemu-run.sh (marker made; exit %d)" % rc)
+AssertionError: FB1: HOME's text ran as code in qemu-run.sh (marker made; exit 0)
+
+======================================================================
+FAIL: test_fb1a_home_holding_a_sed_command (test_t01f_scrub.FB1A5.test_fb1a_home_holding_a_sed_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_scrub.py", line 127, in test_fb1a_home_holding_a_sed_command
+    self.assertFalse(os.path.exists(m), "FB1a: HOME's text ran as code in a5-check.sh (marker made; exit %d)" % rc)
+AssertionError: FB1a: HOME's text ran as code in a5-check.sh (marker made; exit 1)
+
+======================================================================
+FAIL: test_fb1l_a_login_holding_a_sed_command (test_t01f_scrub.FB1A5.test_fb1l_a_login_holding_a_sed_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_scrub.py", line 136, in test_fb1l_a_login_holding_a_sed_command
+    self.assertFalse(os.path.exists(m), "FB1l: the login name ran as code in a5-check.sh (marker made; exit %d)"
+AssertionError: FB1l: the login name ran as code in a5-check.sh (marker made; exit 1)
+
+======================================================================
+FAIL: test_fb1w_the_login_is_a_fixed_string (test_t01f_scrub.FB1A5.test_fb1w_the_login_is_a_fixed_string)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_scrub.py", line 154, in test_fb1w_the_login_is_a_fixed_string
+    self.assertNotIn("      docs/w.txt: login on 1 line(s)", lines, "FB1w: the login a.c was read as a pattern: "
+AssertionError: FB1w: the login a.c was read as a pattern: docs/w.txt's word abc counted as the login (item 4)
+
+======================================================================
+FAIL: test_fb1v_python3_in_a_folder_holding_shell_code (test_t01f_scrub.FB1V.test_fb1v_python3_in_a_folder_holding_shell_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01f_scrub.py", line 180, in test_fb1v_python3_in_a_folder_holding_shell_code
+    self.assertFalse(os.path.exists(m), "FB1v: the python3 folder's name ran as code in verify.sh's wrapper "
+AssertionError: FB1v: the python3 folder's name ran as code in verify.sh's wrapper (marker made; exit 2)
+
+----------------------------------------------------------------------
+Ran 7 tests in 5.535s
+
+FAILED (failures=5)
+== tests/host/test_t01f_scrub.py: unittest exit 1
+== docs/evidence/T-01f/tools/test_t01f_loop.py
+test_fb1r_review_with_a_home_holding_a_sed_command (test_t01f_loop.FB1r.test_fb1r_review_with_a_home_holding_a_sed_command) ... FAIL
+test_fb1s_loop_show_with_a_home_holding_a_sed_command (test_t01f_loop.FB1s.test_fb1s_loop_show_with_a_home_holding_a_sed_command) ... FAIL
+test_fb1sb_loop_show_cuts_only_the_home_folder (test_t01f_loop.FB1s.test_fb1sb_loop_show_cuts_only_the_home_folder) ... FAIL
+
+======================================================================
+FAIL: test_fb1r_review_with_a_home_holding_a_sed_command (test_t01f_loop.FB1r.test_fb1r_review_with_a_home_holding_a_sed_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/docs/evidence/T-01f/tools/test_t01f_loop.py", line 84, in test_fb1r_review_with_a_home_holding_a_sed_command
+    self.assertFalse(os.path.exists(m), "FB1r: HOME's text ran as code in review.sh (marker made; exit %d)"
+AssertionError: FB1r: HOME's text ran as code in review.sh (marker made; exit 0)
+
+======================================================================
+FAIL: test_fb1s_loop_show_with_a_home_holding_a_sed_command (test_t01f_loop.FB1s.test_fb1s_loop_show_with_a_home_holding_a_sed_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/docs/evidence/T-01f/tools/test_t01f_loop.py", line 111, in test_fb1s_loop_show_with_a_home_holding_a_sed_command
+    self.assertFalse(os.path.exists(m), "FB1s: HOME's text ran as code in loop_show (marker made)")
+AssertionError: FB1s: HOME's text ran as code in loop_show (marker made)
+
+======================================================================
+FAIL: test_fb1sb_loop_show_cuts_only_the_home_folder (test_t01f_loop.FB1s.test_fb1sb_loop_show_cuts_only_the_home_folder)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/docs/evidence/T-01f/tools/test_t01f_loop.py", line 116, in test_fb1sb_loop_show_cuts_only_the_home_folder
+    self.assertEqual(out, ["/a/bc", "~", "~/c", "/elsewhere"], "FB1sb: loop_show with HOME=/a/b printed %r (%s)"
+AssertionError: FB1sb: loop_show with HOME=/a/b printed ['~c', '~', '~/c', '/elsewhere'] ()
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.256s
+
+FAILED (failures=3)
+== docs/evidence/T-01f/tools/test_t01f_loop.py: unittest exit 1
+== tests/host/test_t01d_makefile.py
+test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override) ... ok
+test_m2_the_frozen_readers_skip_the_program_lines (test_t01d_makefile.M2.test_m2_the_frozen_readers_skip_the_program_lines) ... ok
+test_m3_every_committed_manifest_passes_the_line_rules (test_t01d_makefile.M3.test_m3_every_committed_manifest_passes_the_line_rules) ... ok
+test_mr_the_reader_sees_every_form (test_t01d_makefile.Mr.test_mr_the_reader_sees_every_form) ... ok
+test_mx_the_reader_agrees_with_makes_database (test_t01d_makefile.Mx.test_mx_the_reader_agrees_with_makes_database) ... FAIL
+
+======================================================================
+FAIL: test_mx_the_reader_agrees_with_makes_database (test_t01d_makefile.Mx.test_mx_the_reader_agrees_with_makes_database)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01d_makefile.py", line 197, in test_mx_the_reader_agrees_with_makes_database
+    db = make_database(os.path.join(t, "s"))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01d_makefile.py", line 164, in make_database
+    f.write(without_block(text))
+            ^^^^^^^^^^^^^^^^^^^
+  File "<repo>/build/t01f/red-a5b893a/repo/tests/host/test_t01d_makefile.py", line 151, in without_block
+    raise AssertionError("Mx: the Makefile has no T-01f block (its first and last lines once each, in order)")
+AssertionError: Mx: the Makefile has no T-01f block (its first and last lines once each, in order)
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.074s
+
+FAILED (failures=1)
+
+M: the Makefile's assignments without override (line, name, operator):
+M:     68 PROFILE ?=
+M:     79 MUTANT ?=
+M:    109 SECPOL_MODE :=
+M:    589 CTRL ?=
+M:    590 NAME ?=
+M:    693 RUN ?=
+M:    694 RUN_DIR ?=
+M: names: CTRL MUTANT NAME PROFILE RUN RUN_DIR SECPOL_MODE
+
+M3: 134 committed deploy-manifest.txt files (git ls-tree HEAD)
+== tests/host/test_t01d_makefile.py: unittest exit 1
+== tests/host/test_t01d_build_inputs.py
+test_a1g_git_pin_on_the_command_line (test_t01d_build_inputs.A1.test_a1g_git_pin_on_the_command_line) ... ok
+test_a1s_stamp_py_on_the_command_line (test_t01d_build_inputs.A1.test_a1s_stamp_py_on_the_command_line) ... ok
+test_b1c_groups_on_the_command_line (test_t01d_build_inputs.B1.test_b1c_groups_on_the_command_line) ... ok
+test_b1e_groups_from_the_environment_with_e (test_t01d_build_inputs.B1.test_b1e_groups_from_the_environment_with_e) ... ok
+test_b1g_a_group_that_is_not_a_plain_name (test_t01d_build_inputs.B1.test_b1g_a_group_that_is_not_a_plain_name) ... ok
+test_b1l_a_mutant_patch_adding_a_link_outside_the_tree (test_t01d_build_inputs.B1.test_b1l_a_mutant_patch_adding_a_link_outside_the_tree) ... ok
+test_b1m_a_missing_group_folder (test_t01d_build_inputs.B1.test_b1m_a_missing_group_folder) ... ok
+test_b1n_a_program_name_that_is_not_plain (test_t01d_build_inputs.B1.test_b1n_a_program_name_that_is_not_plain) ... ok
+test_b2_a_name_that_forges_the_count_line (test_t01d_build_inputs.B2E1.test_b2_a_name_that_forges_the_count_line) ... ok
+test_e1_a_name_that_forges_a_hash_line (test_t01d_build_inputs.B2E1.test_e1_a_name_that_forges_a_hash_line) ... ok
+test_c1i_build_py_for_image (test_t01d_build_inputs.C1.test_c1i_build_py_for_image) ... ok
+test_c1t_build_py_for_target (test_t01d_build_inputs.C1.test_c1t_build_py_for_target) ... ok
+test_d1b_a_qcc_writing_a_pt_load_beyond_the_file (test_t01d_build_inputs.D1D2.test_d1b_a_qcc_writing_a_pt_load_beyond_the_file) ... ok
+test_d2b_bin_on_the_command_line (test_t01d_build_inputs.D1D2.test_d2b_bin_on_the_command_line) ... ok
+test_d2s_a_program_swapped_after_make_target (test_t01d_build_inputs.D1D2.test_d2s_a_program_swapped_after_make_target) ... ok
+test_s6_the_stamp_lists_every_program (test_t01d_build_inputs.D1D2.test_s6_the_stamp_lists_every_program) ... ok
+test_d2m_a_matrix_program_swapped (test_t01d_build_inputs.D2Matrix.test_d2m_a_matrix_program_swapped) ... ok
+test_l2m_makefiles_for_matrix_ctl (test_t01d_build_inputs.D2Matrix.test_l2m_makefiles_for_matrix_ctl) ... ok
+test_e1h_two_hash_lines_for_one_program (test_t01d_build_inputs.E1Manifest.test_e1h_two_hash_lines_for_one_program) ... ok
+test_e1k_a_key_twice_in_the_manifest (test_t01d_build_inputs.E1Manifest.test_e1k_a_key_twice_in_the_manifest) ... ok
+test_f1_shell_on_the_command_line (test_t01d_build_inputs.F.test_f1_shell_on_the_command_line) ... ok
+test_f2p_bash_env_at_parse_time (test_t01d_build_inputs.F.test_f2p_bash_env_at_parse_time) ... ok
+test_f2r_bash_env_in_recipes (test_t01d_build_inputs.F.test_f2r_bash_env_in_recipes) ... ok
+test_k4_makeflags_f_from_the_environment (test_t01d_build_inputs.K.test_k4_makeflags_f_from_the_environment) ... ok
+test_k5_honest_run_targets_and_the_sdps_makeflags (test_t01d_build_inputs.K.test_k5_honest_run_targets_and_the_sdps_makeflags) ... ok
+test_l1_qccflags_on_the_command_line (test_t01d_build_inputs.L.test_l1_qccflags_on_the_command_line) ... ok
+test_l2i_makefiles_for_image (test_t01d_build_inputs.L.test_l2i_makefiles_for_image) ... ok
+test_l2t_makefiles_for_target (test_t01d_build_inputs.L.test_l2t_makefiles_for_target) ... ok
+test_l3_run_on_the_command_line_of_make_lab (test_t01d_build_inputs.L.test_l3_run_on_the_command_line_of_make_lab) ... ok
+test_p1_o_skips_no_check (test_t01d_build_inputs.P.test_p1_o_skips_no_check) ... ok
+test_p2_eval (test_t01d_build_inputs.P.test_p2_eval) ... ok
+test_p3_n_and_i_on_a_run_target (test_t01d_build_inputs.P.test_p3_n_and_i_on_a_run_target) ... ok
+test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) ... ok
+test_p5_make_from_the_environment (test_t01d_build_inputs.P.test_p5_make_from_the_environment) ... ok
+test_p6a_exported_functions (test_t01d_build_inputs.P.test_p6a_exported_functions) ... ok
+test_p6b_shellopts_with_a_ps4_command (test_t01d_build_inputs.P.test_p6b_shellopts_with_a_ps4_command) ... ok
+test_p6c_cdpath (test_t01d_build_inputs.P.test_p6c_cdpath) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 20.347s
+
+OK
+== tests/host/test_t01d_build_inputs.py: unittest exit 0
+== tests/host/test_t01e_build_chain.py
+test_b1_a_make_planted_first_on_path (test_t01e_build_chain.B1.test_b1_a_make_planted_first_on_path) ... ok
+test_b1p_a_parent_identity_that_is_not_this_make (test_t01e_build_chain.B1.test_b1p_a_parent_identity_that_is_not_this_make) ... ok
+test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) ... ok
+test_b1s_the_sdps_make_first_on_path (test_t01e_build_chain.B1.test_b1s_the_sdps_make_first_on_path) ... ok
+test_b2_a_source_changed_after_make_target (test_t01e_build_chain.B2.test_b2_a_source_changed_after_make_target) ... ok
+test_b2a_a_change_marked_assume_unchanged (test_t01e_build_chain.B2.test_b2a_a_change_marked_assume_unchanged) ... ok
+test_b2d_a_file_outside_target_changed (test_t01e_build_chain.B2.test_b2d_a_file_outside_target_changed) ... ok
+test_c1_a_card_holding_shell_code (test_t01e_build_chain.C1.test_c1_a_card_holding_shell_code) ... ok
+test_c1b_the_backtick_form (test_t01e_build_chain.C1.test_c1b_the_backtick_form) ... ok
+test_c1o_o_card_check (test_t01e_build_chain.C1.test_c1o_o_card_check) ... ok
+test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) ... ok
+test_c1w_a_loop_card_id (test_t01e_build_chain.C1.test_c1w_a_loop_card_id) ... ok
+test_c1t_matrix_ctl_after_an_honest_target (test_t01e_build_chain.C1Matrix.test_c1t_matrix_ctl_after_an_honest_target) ... ok
+test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.858s
+
+OK
+== tests/host/test_t01e_build_chain.py: unittest exit 0
+== tests/host/test_t01e_paste_sdp.py
+test_d1_curdir_holding_a_command_substitution (test_t01e_paste_sdp.PastedValues.test_d1_curdir_holding_a_command_substitution) ... ok
+test_d1b_curdir_holding_backticks (test_t01e_paste_sdp.PastedValues.test_d1b_curdir_holding_backticks) ... ok
+test_d1g_a_git_variable_name_holding_code (test_t01e_paste_sdp.PastedValues.test_d1g_a_git_variable_name_holding_code) ... ok
+test_d1h_home_holding_a_sed_command (test_t01e_paste_sdp.PastedValues.test_d1h_home_holding_a_sed_command) ... ok
+test_d1m_curdir_in_a_prerequisite (test_t01e_paste_sdp.PastedValues.test_d1m_curdir_in_a_prerequisite) ... ok
+test_d1q_qnx_host_holding_a_backtick (test_t01e_paste_sdp.PastedValues.test_d1q_qnx_host_holding_a_backtick) ... ok
+test_kt_an_unlisted_host_traceprinter (test_t01e_paste_sdp.PastedValues.test_kt_an_unlisted_host_traceprinter) ... ok
+test_e1_a_qnx_target_of_another_tree (test_t01e_paste_sdp.SdpTarget.test_e1_a_qnx_target_of_another_tree) ... ok
+test_e1c_the_honest_trace_image (test_t01e_paste_sdp.SdpTarget.test_e1c_the_honest_trace_image) ... ok
+test_e1l_traceprinter_a_link_to_a_listed_copy (test_t01e_paste_sdp.SdpTarget.test_e1l_traceprinter_a_link_to_a_listed_copy) ... ok
+test_e1r_the_manifest_names_traceprinter (test_t01e_paste_sdp.SdpTarget.test_e1r_the_manifest_names_traceprinter) ... ok
+test_e1s_the_sdp_through_a_link (test_t01e_paste_sdp.SdpTarget.test_e1s_the_sdp_through_a_link) ... ok
+test_e1t_a_qnx_target_of_another_tree_for_make_target (test_t01e_paste_sdp.SdpTarget.test_e1t_a_qnx_target_of_another_tree_for_make_target) ... ok
+test_e1u_an_unlisted_traceprinter (test_t01e_paste_sdp.SdpTarget.test_e1u_an_unlisted_traceprinter) ... ok
+test_e1x_a_listed_traceprinter_that_is_not_elf (test_t01e_paste_sdp.SdpTarget.test_e1x_a_listed_traceprinter_that_is_not_elf) ... ok
+test_e2_an_entry_point_in_no_file_byte (test_t01e_paste_sdp.SdpTarget.test_e2_an_entry_point_in_no_file_byte) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 10.046s
+
+OK
+== tests/host/test_t01e_paste_sdp.py: unittest exit 0
