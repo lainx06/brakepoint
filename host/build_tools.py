@@ -19,9 +19,30 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
   elf-check FILE ...
       Each FILE must be ELF, ELFCLASS64, little-endian, ELF version 1, machine 62 (x86-64), type ET_EXEC or ET_DYN, its
       program-header table inside the file, exactly one PT_INTERP naming /usr/lib/ldqnx-64.so.2, and at least one
-      PT_LOAD with the execute flag. Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
-      elf_check_programs=<n> and elf_check_failures=<m>. It reads headers only: it does not show that a program runs on
-      QNX or that qcc made it.
+      PT_LOAD with the execute flag. T-01d (scope 5): every PT_LOAD and the PT_INTERP lie inside the file, and no
+      PT_LOAD has p_filesz > p_memsz. Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
+      (T-01d scope 6) `program_sha256 <sha256> <name>` for each file that passed, hashed from the bytes it checked, then
+      elf_check_programs=<n> and elf_check_failures=<m>. A file whose name is not a plain program name
+      ([a-z0-9][a-z0-9_-]*) is refused. It reads headers only: it does not show that a program runs on QNX or that qcc
+      made it.
+  make-caller
+      T-01d (scopes 1 and 2, plan 1.3, R276): the Makefile's first command in every build and run recipe. It reads
+      only its environment (the CRASHLAB_MK_* values the Makefile exports, MAKEFLAGS, MAKEFILES, QNX_HOST, QNX_TARGET
+      and the loader's LD_PRELOAD, LD_AUDIT, LD_LIBRARY_PATH) and refuses, one reason per line: a variable set on the
+      command line that is not one of the Makefile's inputs; an input (or QNX_HOST / QNX_TARGET) whose value held make
+      text; PROFILE, MUTANT or SECPOL_MODE outside its list; a QNX path with a character other than A-Z a-z 0-9 _ . / +
+      -; make's own MAKE, MAKE_COMMAND or MAKE_VERSION not set by make itself; MAKEFILES set, or any makefile
+      read besides this repository's Makefile; a make flag outside ALLOWED_LETTERS / ALLOWED_WORDS (plan 1.4's table);
+      a loader variable set. A name or flag is printed as it is when plain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
 
 Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
 bad arguments.
@@ -32,6 +53,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import stat
 import struct
 import sys
@@ -170,13 +192,21 @@ def elf_problem(data):
     interps, exec_load = [], False
     for i in range(e_phnum):
         p_type, p_flags, p_offset = struct.unpack_from("<IIQ", data, e_phoff + 56 * i)
-        p_filesz, = struct.unpack_from("<Q", data, e_phoff + 56 * i + 32)
+        p_filesz, p_memsz = struct.unpack_from("<QQ", data, e_phoff + 56 * i + 32)
+        # T-01d (scope 5): the comparison is written so it cannot wrap (offset first, then the size left after it)
+        inside = p_offset <= len(data) and p_filesz <= len(data) - p_offset
         if p_type == PT_INTERP:
-            if p_offset + p_filesz > len(data):
+            if not inside:
                 return "the interpreter string is outside the file"
             interps.append(data[p_offset:p_offset + p_filesz].rstrip(b"\0"))
-        elif p_type == PT_LOAD and p_flags & PF_X:
-            exec_load = True
+        elif p_type == PT_LOAD:
+            if p_filesz > p_memsz:
+                return "PT_LOAD %d: p_filesz %d is larger than p_memsz %d" % (i, p_filesz, p_memsz)
+            if not inside:
+                return "PT_LOAD %d reaches beyond the file (offset %d, file size %d, the file %d bytes)" % (
+                    i, p_offset, p_filesz, len(data))
+            if p_flags & PF_X:
+                exec_load = True
     if len(interps) != 1:
         return "%d PT_INTERP headers (1 needed)" % len(interps)
     if interps[0] != QNX_INTERP:
@@ -189,19 +219,278 @@ def elf_problem(data):
 def cmd_elf_check(files):
     if not files:
         raise Refused("elf-check takes one or more files")
-    out, bad = [], []
-    for f in files:
-        name = os.path.basename(f)
+    names = [os.path.basename(f) for f in files]
+    odd = [n for n in names if not PROGRAM_NAME_RE.match(n)]
+    if odd:   # T-01d (scope 6): the program lines need plain names
+        raise Refused("elf-check: not a plain program name ([a-z0-9][a-z0-9_-]*): %s" % ", ".join(map(name_of, odd)))
+    out, bad, hashes = [], [], []
+    for f, name in zip(files, names):
         try:
             with open(f, "rb") as fh:
-                why = elf_problem(fh.read())
+                data = fh.read()
+            why = elf_problem(data)
         except OSError as e:
             why = "cannot be read (%s)" % e.strerror
         out.append("elf_check %s %s" % (name, why or "ok"))
         if why:
             bad.append("%s (%s)" % (name, why))
-    out += ["elf_check_programs=%d" % len(files), "elf_check_failures=%d" % len(bad)]
+        else:
+            hashes.append("program_sha256 %s %s" % (hashlib.sha256(data).hexdigest(), name))
+    out += hashes + ["elf_check_programs=%d" % len(files), "elf_check_failures=%d" % len(bad)]
     return out, bad
+
+
+# --- T-01d: the programs tied to the image (scope 6) and the manifest check (scope 4) ---
+PROGRAM_NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+PROGRAM_LINE_RE = re.compile(r"^program_sha256 ([0-9a-f]{64}) ([a-z0-9][a-z0-9_-]*)$")
+HASH_LINE_RE = re.compile(r"^\\?([0-9a-f]{64})  (.+)$")
+PLAIN_RE = re.compile(r"^[A-Za-z0-9_.,/=+:@%-]+$")
+
+
+def name_of(s):
+    """A name or flag as printed: as it is when plain, else a JSON string (ASCII only), so no control character or
+    newline gets out (the form of host/verify_compare.py name())."""
+    s = str(s)
+    return s if PLAIN_RE.match(s) else json.dumps(s, ensure_ascii=True)
+
+
+def lines_of(text):
+    """Split on "\\n" only and drop one trailing "\\r" per line (host/evidence.py lines_of()'s rule)."""
+    parts = text.split("\n")
+    if parts and parts[-1] == "":
+        parts.pop()
+    return [p[:-1] if p.endswith("\r") else p for p in parts]
+
+
+def read_text(path, what):
+    try:
+        with open(path, "rb") as f:
+            return f.read().decode("utf-8", "surrogateescape")
+    except OSError as e:
+        raise Refused("%s %s cannot be read (%s)" % (what, name_of(path), e.strerror))
+
+
+def stamp_programs(stamp_text):
+    """{name: sha256} from a stamp's program lines, or Refused (none, a malformed one, a name twice)."""
+    out = {}
+    for line in lines_of(stamp_text):
+        if not line.startswith("program_sha256"):
+            continue
+        m = PROGRAM_LINE_RE.match(line)
+        if m is None:
+            raise Refused("the stamp has a malformed program line: %s" % name_of(line))
+        sha, name = m.groups()
+        if name in out:
+            raise Refused("the stamp names the program %s twice" % name)
+        out[name] = sha
+    if not out:
+        raise Refused("the stamp has no program_sha256 line (run make target again)")
+    return out
+
+
+def wanted_programs(progs, names):
+    if not names:
+        return dict(progs)
+    out = {}
+    for n in names:
+        if n not in progs:
+            raise Refused("the program %s is not in the stamp" % name_of(n))
+        if n in out:
+            raise Refused("the program %s is named twice" % name_of(n))
+        out[n] = progs[n]
+    return out
+
+
+def cmd_programs(args):
+    if len(args) < 2:
+        raise Refused("programs takes STAMP DIR [NAME ...]")
+    stamp, folder, names = args[0], args[1], args[2:]
+    want = wanted_programs(stamp_programs(read_text(stamp, "the stamp")), names)
+    try:
+        found = sorted(os.listdir(folder))
+    except OSError as e:
+        raise Refused("the folder %s cannot be listed (%s)" % (name_of(folder), e.strerror))
+    problems = []
+    for n in found:
+        if n not in want:
+            problems.append("%s holds %s, which the stamp's program list for it does not name" % (name_of(folder),
+                                                                                                name_of(n)))
+    for n in sorted(want):
+        p = os.path.join(folder, n)
+        try:
+            st = os.lstat(p)
+        except FileNotFoundError:
+            problems.append("%s has no %s" % (name_of(folder), n))
+            continue
+        if not stat.S_ISREG(st.st_mode):
+            problems.append("%s/%s is not a regular file" % (name_of(folder), n))
+            continue
+        got = file_digests(p)[0]
+        if got != want[n]:
+            problems.append("%s/%s has sha256 %s, not the stamp's %s (changed after make target)" % (
+                name_of(folder), n, got, want[n]))
+    if problems:
+        raise Refused("; ".join(problems))
+    return ["programs_checked=%d" % len(want)]
+
+
+def manifest_line_problems(text):
+    """The manifest's line rules (scope 4): no key twice under kv()'s rule, no two SHA-256 lines for one path."""
+    problems, keys, paths = [], set(), {}
+    for line in lines_of(text):
+        if "=" in line and not line.startswith(("#", " ")):
+            k = line.split("=", 1)[0]
+            if k in keys:
+                problems.append("the key %s is there twice" % name_of(k))
+            keys.add(k)
+        m = HASH_LINE_RE.match(line)
+        if m:
+            paths[m.group(2)] = paths.get(m.group(2), 0) + 1
+    problems += ["%d SHA-256 lines for %s" % (n, name_of(p)) for p, n in sorted(paths.items()) if n > 1]
+    return problems
+
+
+def cmd_manifest_check(args):
+    extra = None
+    if len(args) >= 4 and args[2] == "--extra":
+        extra, args = args[3], args[:2] + args[4:]
+    if len(args) < 2:
+        raise Refused("manifest-check takes MANIFEST STAMP [--extra NAME] [NAME ...]")
+    text = read_text(args[0], "the manifest")
+    want = wanted_programs(stamp_programs(read_text(args[1], "the stamp")), args[2:])
+    problems = manifest_line_problems(text)
+    staged = {}
+    for line in lines_of(text):
+        m = HASH_LINE_RE.match(line)
+        if m and m.group(2).startswith("stage/bin/"):
+            staged.setdefault(m.group(2)[len("stage/bin/"):], []).append(m.group(1))
+    for n in sorted(staged):
+        if n not in want and n != extra:
+            problems.append("stage/bin/%s is in the manifest but is not a program of this image" % name_of(n))
+    for n in sorted(want):
+        got = staged.get(n, [])
+        if len(got) != 1:
+            problems.append("%d SHA-256 lines for stage/bin/%s (1 needed)" % (len(got), n))
+        elif got[0] != want[n]:
+            problems.append("stage/bin/%s has sha256 %s in the manifest, not the stamp's %s" % (n, got[0], want[n]))
+    if problems:
+        raise Refused("the manifest %s: %s" % (name_of(args[0]), "; ".join(problems)))
+    return ["manifest_check=ok"]
+
+
+# --- T-01d: make-caller (scopes 1 and 2, plan 1.3 and 1.4) ---
+# Make's own flags as make writes them into a recipe's MAKEFLAGS (plan M2): single letters in the first word, then
+# words. Allowed: they change output, rule lookup or parallelism only. Everything else is refused, with a reason for
+# the ones the plan names.
+ALLOWED_LETTERS = "BdkLrRsSw"
+REFUSED_LETTERS = {"e": "lets the environment replace the Makefile's assignments",
+                   "i": "passes over a refused step and goes on",
+                   "n": "runs the recipes that hold $(MAKE) without the build",
+                   "q": "runs the recipes that hold $(MAKE) without the build",
+                   "t": "runs the recipes that hold $(MAKE) without the build",
+                   "p": "prints every variable's value, the environment's included"}
+ALLOWED_WORDS = ("--no-print-directory", "--print-directory", "--no-builtin-rules", "--no-builtin-variables",
+                 "--no-silent", "--trace", "--warn-undefined-variables")
+ALLOWED_PREFIXES = ("-I", "-j", "-l", "-O", "--jobserver-auth=", "--jobserver-style=", "--shuffle", "--debug")
+QNX_PATH_RE = re.compile(r"^[A-Za-z0-9_./+-]+$")
+EXPECTED_ORIGINS = "MAKE=default MAKE_COMMAND=default MAKE_VERSION=default"
+LOADER_VARS = ("LD_PRELOAD", "LD_AUDIT", "LD_LIBRARY_PATH")
+MK_NEEDED = ("CRASHLAB_MK_CALLER", "CRASHLAB_MK_INPUTS", "CRASHLAB_MK_MAKE_TEXT", "CRASHLAB_MK_ORIGINS",
+             "CRASHLAB_MK_LIST", "CRASHLAB_MK_PROFILE", "CRASHLAB_MK_PROFILES", "CRASHLAB_MK_MUTANT",
+             "CRASHLAB_MK_MUTANTS", "CRASHLAB_MK_SECPOL_MODE", "CRASHLAB_MK_SECPOL_MODES")
+
+
+def make_words(value):
+    """MAKEFLAGS split on spaces that are not escaped with a backslash (make's own form)."""
+    words, cur, i = [], "", 0
+    while i < len(value):
+        c = value[i]
+        if c == "\\" and i + 1 < len(value):
+            cur += value[i:i + 2]
+            i += 2
+            continue
+        if c == " ":
+            if cur:
+                words.append(cur)
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    if cur:
+        words.append(cur)
+    return words
+
+
+def flag_problems(makeflags):
+    problems = []
+    words = make_words(makeflags)
+    if words and not words[0].startswith("-"):
+        for ch in words.pop(0):
+            if ch in REFUSED_LETTERS:
+                problems.append("the make flag -%s is refused: it %s" % (ch, REFUSED_LETTERS[ch]))
+            elif ch not in ALLOWED_LETTERS:
+                problems.append("the make flag %s is not known here: refused" % name_of("-" + ch))
+    for w in words:
+        if w == "--":
+            break   # command-line variables follow; CRASHLAB_MK_CALLER names them
+        if w.startswith(("--eval", "-E")):
+            problems.append("the make flag --eval is refused: its text is the caller's make code")
+        elif w in ALLOWED_WORDS or w.startswith(ALLOWED_PREFIXES):
+            continue
+        else:
+            problems.append("the make flag %s is not known here: refused" % name_of(w))
+    return problems
+
+
+def make_caller_problems(env, cwd="."):
+    missing = [k for k in MK_NEEDED if k not in env]
+    if missing:
+        return ["%s is not set: make-caller runs as the first command of a Makefile recipe" % ", ".join(missing)]
+    problems = []
+    inputs = env["CRASHLAB_MK_INPUTS"].split()
+    for n in env["CRASHLAB_MK_CALLER"].split():
+        if n not in inputs:
+            problems.append("the variable %s is set on the command line and is not an input (the inputs: %s)" % (
+                name_of(n), " ".join(inputs)))
+    for n in env["CRASHLAB_MK_MAKE_TEXT"].split():
+        problems.append("the value of %s holds make text ($): refused, and emptied before anything used it" %
+                        name_of(n))
+    # the lists are the Makefile's own text, printed as the recipes' own checks print them; the value is not printed
+    if env["CRASHLAB_MK_PROFILE"] not in env["CRASHLAB_MK_PROFILES"].split():
+        problems.append("PROFILE must be one of: %s" % env["CRASHLAB_MK_PROFILES"])
+    m = env["CRASHLAB_MK_MUTANT"]
+    if m and m not in env["CRASHLAB_MK_MUTANTS"].split():
+        problems.append("MUTANT must be one of: %s" % env["CRASHLAB_MK_MUTANTS"])
+    if env["CRASHLAB_MK_SECPOL_MODE"] not in env["CRASHLAB_MK_SECPOL_MODES"].split():
+        problems.append("SECPOL_MODE is not one of the Makefile's SECPOL_MODES")
+    for k in ("QNX_HOST", "QNX_TARGET"):
+        v = env.get(k, "")
+        if v and not QNX_PATH_RE.match(v):
+            problems.append("%s holds a character other than A-Z a-z 0-9 _ . / + -" % k)
+    if env["CRASHLAB_MK_ORIGINS"] != EXPECTED_ORIGINS:
+        problems.append("make's own variables are not make's (%s; %s expected): one was set from outside" % (
+            name_of(env["CRASHLAB_MK_ORIGINS"]), EXPECTED_ORIGINS))
+    if env.get("MAKEFILES", ""):
+        problems.append("MAKEFILES is set: make read another makefile before this one")
+    lst = env["CRASHLAB_MK_LIST"].split()
+    ours = os.path.realpath(os.path.join(cwd, "Makefile"))
+    if len(lst) != 1 or os.path.realpath(os.path.join(cwd, lst[0])) != ours:
+        problems.append("make read makefiles other than this repository's Makefile alone: %s" % " ".join(
+            map(name_of, lst)))
+    problems += flag_problems(env.get("MAKEFLAGS", ""))
+    for k in LOADER_VARS:
+        if env.get(k, ""):
+            problems.append("%s is set: the dynamic loader would put the caller's library into every program" % k)
+    return problems
+
+
+def cmd_make_caller(args):
+    if args:
+        raise Refused("make-caller takes no argument")
+    problems = make_caller_problems(os.environ)
+    if problems:
+        raise Refused("the caller's make (T-01d):\n  " + "\n  ".join(problems))
+    return []
 
 
 def main(argv):
@@ -216,6 +505,12 @@ def main(argv):
             out = ["qnx_host=%s" % tilde(qnx_paths()[0])]
         elif cmd == "make-id" and len(args) == 2:
             out = cmd_make_id(args[0], args[1])
+        elif cmd == "make-caller":
+            out = cmd_make_caller(args)
+        elif cmd == "programs":
+            out = cmd_programs(args)
+        elif cmd == "manifest-check":
+            out = cmd_manifest_check(args)
         elif cmd == "elf-check":
             out, bad = cmd_elf_check(args)
             sys.stdout.write("\n".join(out) + "\n")
@@ -230,7 +525,8 @@ def main(argv):
     except (Refused, OSError) as e:
         print("build_tools: refusing: %s" % e, file=sys.stderr)
         return 1
-    sys.stdout.write("\n".join(out) + "\n")
+    if out:   # make-caller prints nothing when it passes
+        sys.stdout.write("\n".join(out) + "\n")
     return 0
 
 

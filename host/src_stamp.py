@@ -52,11 +52,17 @@ Subcommands (ROOT is the repository's top folder):
       Compare every file in HEAD's tree with the file on disk (A5's content item). Prints only the paths that differ
       (tracked_blob <path> DIFF|MISSING|SYMLINK), then tracked_blob_files=N and tracked_blob_mismatches=M.
 
+T-01d (scope 4, Q8, Q9; R276): tree, staged and tracked refuse, before printing any line, a path that holds a character
+below 0x20 or 0x7f, or bytes that are not UTF-8, naming it as a JSON string: such a name could write lines of its own
+choosing into the stamp (t01c-r1 B2, E1).
+
 Exit status for tree / staged / tracked: 0 when the comparison ran (the counts say what it found); 1 when check-env
-refuses (any GIT_* variable set included), git fails, HEAD has no file under PREFIX, or a file can't be read.
+refuses (any GIT_* variable set included), git fails, HEAD has no file under PREFIX, a file can't be read, or a path is
+refused (T-01d).
 """
 
 import hashlib
+import json
 import os
 import re
 import shlex
@@ -207,6 +213,20 @@ def check_env(root):
         raise Refused("%s is not the top folder of its git repository" % root)
 
 
+def path_problem(p):
+    """T-01d: True when a path holds a control character (below 0x20, or 0x7f) or bytes that are not UTF-8 (decoded
+    here with surrogateescape, so they are lone surrogates)."""
+    return any(ord(c) < 0x20 or ord(c) == 0x7f or 0xdc80 <= ord(c) <= 0xdcff for c in p)
+
+
+def refuse_odd_paths(paths, where):
+    bad = sorted(p for p in paths if path_problem(p))
+    if bad:
+        shown = ", ".join(json.dumps(p, ensure_ascii=True) for p in bad[:10])
+        raise Refused("%d path(s) %s hold a control character or bytes that are not UTF-8 (T-01d): %s%s" % (
+            len(bad), where, shown, " ..." if len(bad) > 10 else ""))
+
+
 def blob_sha1(data):
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
@@ -248,6 +268,7 @@ def cmd_tree(root, prefix, disk_dir):
         for n in files + [x for x in dirs if os.path.islink(os.path.join(d, x))]:
             rel = os.path.relpath(os.path.join(d, n), disk_dir)
             on_disk.add(prefix + rel.replace(os.sep, "/"))
+    refuse_odd_paths(set(head) | on_disk, "under %s (HEAD's or on disk)" % prefix)
     lines, bad = [], 0
     for path in sorted(set(head) | on_disk):
         kind, sha = disk_state(os.path.join(disk_dir, path[len(prefix):]))
@@ -269,6 +290,7 @@ def cmd_tree(root, prefix, disk_dir):
 
 
 def cmd_staged(root, pairs):
+    refuse_odd_paths([side for pair in pairs for side in pair.partition("=")[::2]], "named to staged")
     head = head_tree(root)
     lines, bad = [], 0
     for pair in pairs:
@@ -293,6 +315,7 @@ def cmd_staged(root, pairs):
 
 def cmd_tracked(root):
     head = head_tree(root)
+    refuse_odd_paths(head, "in HEAD")
     lines, bad = [], 0
     for path in sorted(head):
         mode, hsha, kind_in_head = head[path]

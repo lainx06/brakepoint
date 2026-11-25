@@ -225,7 +225,12 @@ class T09Qcc(Case):
         self.plant_logging("git")
         rc, out = self.r.make("target", "QCC=%s" % os.path.join(self.r.tools, "qcc"),
                               "GIT=%s -C %s" % (os.path.join(self.r.tools, "git"), self.r.repo))
-        self.assertEqual(rc, 0, "T10: the build failed\n" + out)
+        # (changed in T-01d, with this reason, R276 Q2: make-caller now refuses every command-line variable that is not
+        # one of the Makefile's inputs, before anything runs; T10 expected exit 0, the values being ignored. It now
+        # expects that refusal, naming both, and still that neither command-line tool ran)
+        self.assertNotEqual(rc, 0, "T10: the build passed with QCC= and GIT= on the command line\n" + out)
+        for n in ("variable QCC is set on the command line", "variable GIT is set on the command line"):
+            self.assertIn(n, out, "T10: the refusal does not name it: %s\n%s" % (n, out))
         self.assertFalse(self.ran("qcc"), "T10: QCC= from the command line ran\n" + out)
         self.assertFalse(self.ran("git"), "T10: GIT= from the command line ran\n" + out)
 

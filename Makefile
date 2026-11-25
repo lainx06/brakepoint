@@ -14,39 +14,57 @@
 # No recipe reads ~/.qnx (qcc reads its own license; nothing here touches that folder).
 # Every build is a clean build: build/target/ and build/image/ are removed first.
 
-SHELL       := /bin/bash
-.SHELLFLAGS := -euo pipefail -c
+# T-01d (scope 1, plan 1.2; R276): what the caller set, read before any assignment. A command-line value's origin is
+# "command line" only until an override assigns the name, and a value holding $ is make text that runs when it is first
+# expanded (plan facts M1, M7). So the command-line names are listed here, and an input (or QNX_HOST / QNX_TARGET)
+# whose text holds $ is emptied here, unexpanded. host/build_tools.py make-caller, the first command of every build and
+# run recipe, refuses both; every other assignment below is an override, except the inputs.
+override export CRASHLAB_MK_CALLER := $(sort $(foreach v,$(.VARIABLES),$(if $(filter command line,$(origin $(v))),$(v))))
+override export CRASHLAB_MK_INPUTS := PROFILE MUTANT SECPOL_MODE CTRL NAME RUN RUN_DIR
+override export CRASHLAB_MK_MAKE_TEXT := $(foreach v,$(CRASHLAB_MK_INPUTS) QNX_HOST QNX_TARGET,$(if $(findstring $$,$(value $(v))),$(v)))
+$(foreach v,$(CRASHLAB_MK_MAKE_TEXT),$(eval override $(v) :=))
+override export CRASHLAB_MK_ORIGINS := MAKE=$(origin MAKE) MAKE_COMMAND=$(origin MAKE_COMMAND) MAKE_VERSION=$(origin MAKE_VERSION)
+override export CRASHLAB_MK_LIST = $(MAKEFILE_LIST)
+
+override SHELL       := /bin/bash
+# T-01d (scope 2, plan 1.4): -p, bash's privileged mode, reads neither BASH_ENV nor ENV, imports no function and ignores
+# SHELLOPTS, BASHOPTS, CDPATH and GLOBIGNORE (plan fact M8), in every recipe and in the $(shell) call below. The
+# unexport line keeps them out of every recipe's children too (a bash script such as the SDP's mkqnximage).
+override .SHELLFLAGS := -p -euo pipefail -c
+unexport BASH_ENV ENV SHELLOPTS BASHOPTS CDPATH GLOBIGNORE $(filter BASH_FUNC_%,$(.VARIABLES))
 .ONESHELL:
 .DELETE_ON_ERROR:
-.DEFAULT_GOAL := help
-MAKEFLAGS   += --no-builtin-rules --no-print-directory
+override .DEFAULT_GOAL := help
+override MAKEFLAGS   += --no-builtin-rules --no-print-directory
 
-BUILD     := build
-BIN       := $(BUILD)/target/x86_64
+override BUILD     := build
+override BIN       := $(BUILD)/target/x86_64
 # R20: written by `make target` beside (not inside) the binaries; `make image` copies it into the manifest.
-STAMP     := $(BUILD)/target/build-stamp.txt
-IMAGE_DIR := $(BUILD)/image
-STAGE     := $(IMAGE_DIR)/stage
-MANIFEST  := $(BUILD)/deploy-manifest.txt
+override STAMP     := $(BUILD)/target/build-stamp.txt
+override IMAGE_DIR := $(BUILD)/image
+override STAGE     := $(IMAGE_DIR)/stage
+override MANIFEST  := $(BUILD)/deploy-manifest.txt
 # T-02 (card scope 9, R32 Q8/Q9): the lab's locks live in locks/, independent of any card. locks/card names the
 # current card (the lead changes it in each card commit); new run evidence goes to that card's folder. Neither is
 # settable from the command line; host/qemu-run.sh checks both again.
-LOCKS     := locks
-override CARD := $(shell cat $(LOCKS)/card 2>/dev/null)
+override LOCKS     := locks
+# (T-01d: GNU make 4.3 hands BASH_ENV to a $(shell) child even after unexport, plan fact M8b, so env removes it here)
+# (and env, at its full path, gives cat the system folders as PATH: parse time has the caller's PATH, T-01c T16)
+override CARD := $(shell /usr/bin/env -u BASH_ENV -u ENV PATH=/usr/bin:/bin cat $(LOCKS)/card 2>/dev/null)
 override RUNS_DIR := docs/evidence/$(CARD)/runs
 
-PROFILES  := none hello features sim lab trace secpol matrix
+override PROFILES  := none hello features sim lab trace secpol matrix
 PROFILE   ?= none
 # Mutants (R13, R16; T-02 scope 8; m14 from R36, m15 from R39): m1-m15, each docs/evidence/T-02/mutants/mN.patch
 # against simd's sources. The T-01/T-01b patches (against target/motor/sim_motor.c, no longer built) stand at their
 # commits. T-03a (card scope 7): the lab mutants m16-m21, each docs/evidence/T-03a/mutants/mN.patch against simd's
 # sources or the runner. `make sim` takes m1-m15; `make lab` takes m1 (R35: the lab notices a broken lease) and m16-m21.
-MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24
-SIM_MUTANTS := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
-LAB_MUTANTS := m1 m16 m17 m18 m19 m20 m21 m22 m23 m24
-T03A_MUTANTS := m16 m17 m18 m19 m20 m21
-T03B_MUTANTS := m22 m23 m24   # T-03b calibration: m22 policy-skip (C9), m23 controller-as-root (I1), m24 group-only cleanup (I2)
-mutant_patch  = docs/evidence/$(if $(filter $(T03B_MUTANTS),$(1)),T-03b,$(if $(filter $(T03A_MUTANTS),$(1)),T-03a,T-02))/mutants/$(1).patch
+override MUTANTS   := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24
+override SIM_MUTANTS := m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15
+override LAB_MUTANTS := m1 m16 m17 m18 m19 m20 m21 m22 m23 m24
+override T03A_MUTANTS := m16 m17 m18 m19 m20 m21
+override T03B_MUTANTS := m22 m23 m24   # T-03b calibration: m22 policy-skip (C9), m23 controller-as-root (I1), m24 group-only cleanup (I2)
+override mutant_patch  = docs/evidence/$(if $(filter $(T03B_MUTANTS),$(1)),T-03b,$(if $(filter $(T03A_MUTANTS),$(1)),T-03a,T-02))/mutants/$(1).patch
 MUTANT    ?=
 # R24 (replaces R2's KVM): KVM is not available on this machine, so every run uses TCG.
 # Not overridable from the command line; host/qemu-run.sh also checks the lock file locks/accel.
@@ -54,55 +72,66 @@ override ACCEL := tcg
 
 # The sim and lab profiles' fixtures (scenarios, accept logs, expected values): staged into the image, hashed in the
 # manifest and blob-checked against HEAD like autorun.sh.
-FIXTURES  := target/tests/fixtures
+override FIXTURES  := target/tests/fixtures
 
-GROUPS    := hello features sim tests
+override GROUPS    := hello features sim tests
 # T-01c (scope 3, R268): the QNX tools come from $QNX_HOST, never from PATH, and a command-line value cannot replace
 # them; host/build_tools.py sdp-tool checks each against the SDP's own package descriptors (plan 1.3). The *_RECORD
 # forms are what the stamp and the manifest say (no home path there: T-02 plan F7). mkqnximage finds mkifs,
 # mkqnx6fsimg, diskimage, mkfatfsimg and secpolcompile on its PATH, so it runs with MKQNXIMAGE_PATH.
 override QCC        := $(QNX_HOST)/usr/bin/qcc
-QCC_RECORD          := <QNX_HOST>/usr/bin/qcc
+override QCC_RECORD          := <QNX_HOST>/usr/bin/qcc
 override MKQNXIMAGE := $(QNX_HOST)/../../common/bin/mkqnximage
-MKQNXIMAGE_RECORD   := <QNX_HOST>/../../common/bin/mkqnximage
+override MKQNXIMAGE_RECORD   := <QNX_HOST>/../../common/bin/mkqnximage
 override MKQNXIMAGE_PATH := $(QNX_HOST)/usr/bin:/usr/bin:/bin
-MKQNXIMAGE_PATH_RECORD   := <QNX_HOST>/usr/bin:/usr/bin:/bin
-QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
+override MKQNXIMAGE_PATH_RECORD   := <QNX_HOST>/usr/bin:/usr/bin:/bin
+override QCCFLAGS  := -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror
 # L2 (T-02 scope 9): the checkout's absolute path must not reach the binaries, so that a second clone in another folder
 # builds identical ones (the second-clone check). -ffile-prefix-map maps it to "." in the debug info and __FILE__.
 # The manifest records the flag with the placeholder <repo>: an absolute path there would break the manifest's hash
 # cross-check after the $HOME scrub (plan fact F7) and fail A5.
-PATHMAP        := -ffile-prefix-map=$(CURDIR)=.
-PATHMAP_RECORD := -ffile-prefix-map=<repo>=.
+override PATHMAP        := -ffile-prefix-map=$(CURDIR)=.
+override PATHMAP_RECORD := -ffile-prefix-map=<repo>=.
 
 # R8: security policies only in the secpol profile image. M5 pass 1: open (policy generation); later passes: the
 # enforcing mode. The value below is QNX's literal mkqnximage option value, kept as-is.
 SECPOL_MODE := secure
 ifeq ($(PROFILE),secpol)
-  SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
+  override SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
 else ifneq ($(filter $(PROFILE),lab matrix),)
   # T-03b (R85/R86): the lab image enforces the F4/isolation policy (target/secpol/lab-policy.txt). Pass 1 generates
   # the record -- `make lab SECPOL_MODE=open` -- and the default secure mode builds the enforcing image from it.
   # T-04b (R135): the matrix image is the lab's, with the same policy and user; `make matrix` refuses SECPOL_MODE=open.
-  SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
+  override SECPOL_ARGS := --secpol=$(SECPOL_MODE) --policy=stage/policy.txt
 else
-  SECPOL_ARGS := --secpol=no --policy=none
+  override SECPOL_ARGS := --secpol=no --policy=none
 endif
 # T-03b (R86): the lab's controller under test runs as a dedicated non-root user (uid 1000). mkqnximage --users makes
 # it (its passwd/group/shadow entry and a data home dir); the runner's getpwnam("ctl_user") resolves it, then spawns
 # the controller with POSIX_SPAWN_SETCRED to that uid/gid so it cannot write the root-owned fixtures, out/ or records.
 ifneq ($(filter $(PROFILE),lab matrix),)
-  LAB_USER_ARGS := --users=ctl_user   # mkqnximage parses --opt=value (one token, split on '='); a space form is ignored
+  override LAB_USER_ARGS := --users=ctl_user   # mkqnximage parses --opt=value (one token, split on '='); a space form is ignored
 else
-  LAB_USER_ARGS :=
+  override LAB_USER_ARGS :=
 endif
 # T-03a: the lab's runner and controllers (target/runner/, target/controllers/)
-GROUPS    += runner controllers
+override GROUPS    += runner controllers
 
-MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
+override MKQNXIMAGE_ARGS := --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G \
                    $(SECPOL_ARGS) $(LAB_USER_ARGS)
 
-RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
+# T-01d (scope 1, plan 1.2; R276 Q1): the inputs make-caller checks, handed to it through the environment, never pasted
+# into recipe text before it has checked them. SECPOL_MODE's two values are QNX's literal mkqnximage option values.
+override SECPOL_MODES := secure open
+override export CRASHLAB_MK_PROFILE := $(PROFILE)
+override export CRASHLAB_MK_PROFILES := $(PROFILES)
+override export CRASHLAB_MK_MUTANT := $(MUTANT)
+override export CRASHLAB_MK_MUTANTS := $(MUTANTS)
+override export CRASHLAB_MK_SECPOL_MODE := $(SECPOL_MODE)
+override export CRASHLAB_MK_SECPOL_MODES := $(SECPOL_MODES)
+
+# T-01d (L3, R276): the QEMU runner command has its own name, so RUN= is only ever a run id (ktrace-decode, matrix-judge)
+override QEMU_RUNNER := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 
 # T-01b scope 1 (E-02): every git call names this repository explicitly, and only after host/src_stamp.py
 # check-caller-env has refused any variable that redirects git (GIT_DIR, GIT_WORK_TREE, ...; see the script).
@@ -111,21 +140,40 @@ RUN := host/qemu-run.sh --mode headless --accel $(ACCEL) --runs-dir $(RUNS_DIR)
 # its own git calls with --no-replace-objects and no system or global config). git-guard first checks this make's
 # real environment (src_stamp.py check-caller-env, T-01b scope 1) and prints the names; every src_stamp.py call then
 # runs without them: the GIT_* variables from the environment or the command line.
-STAMP_GIT_NAMES := $(sort $(foreach v,$(filter GIT_%,$(.VARIABLES)),\
+override STAMP_GIT_NAMES := $(sort $(foreach v,$(filter GIT_%,$(.VARIABLES)),\
                      $(if $(filter environment command,$(firstword $(origin $(v)))),$(v))))
-STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
-STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
+override STAMP_ENV := env $(foreach v,$(STAMP_GIT_NAMES),-u $(v))
+override STAMP_PY := $(STAMP_ENV) python3 -I host/src_stamp.py
 # T-01c (scopes 1 and 2, E2; R268): the Makefile's git is src_stamp.py's pinned git (locks/host-tools.lock): each recipe
 # that uses $(GIT) starts with $(GIT_PIN), which refuses unless the lock's git checks out. It runs with
 # --no-replace-objects, every GIT_* variable removed and no system or global config, as src_stamp.py's own git does.
 # A command-line GIT= cannot replace it.
 override GIT := $(STAMP_ENV) GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null "$$git" --no-replace-objects -C "$(CURDIR)"
-GIT_PIN  := git=$$($(STAMP_PY) git-path "$(CURDIR)")
-BUILD_PY := $(STAMP_ENV) python3 -I host/build_tools.py
+override GIT_PIN  := git=$$($(STAMP_PY) git-path "$(CURDIR)")
+override BUILD_PY := $(STAMP_ENV) python3 -I host/build_tools.py
 # T-01c E1 (R268): the build recipes look tools up in the system folders only, never in a folder the caller put first
 # on PATH (plan F1). The run targets (sim, lab, matrix, ...) keep the caller's PATH for host/qemu-run.sh and $(MAKE).
 override BUILD_PATH := /usr/bin:/bin
 target image matrix-ctl require-qnx git-guard: override export PATH := $(BUILD_PATH)
+
+# T-01d (plan 1.3, R276): the caller check, the first command of every build and run recipe (host/build_tools.py
+# make-caller). It runs with the system folders as PATH also where a run recipe keeps the caller's PATH.
+override CALLER_CHECK := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py make-caller
+# T-01d (P1): require-qnx's and git-guard's checks, run inside target, image and matrix-ctl rather than as their
+# prerequisites, which `make -o NAME` or `-W NAME` would skip (plan fact M3). `make require-qnx` and `make git-guard`
+# run the same text.
+override define REQUIRE_QNX
+[ -n "$${QNX_HOST:-}" ] && [ -n "$${QNX_TARGET:-}" ] || { echo "Source qnxsdp-env.sh first (QNX_HOST/QNX_TARGET unset)"; exit 1; }
+# T-01c (scope 3): qcc, mkqnximage and mkifs from $$QNX_HOST, each the file its SDP package descriptor lists
+$(BUILD_PY) sdp-tool qcc mkqnximage mkifs > /dev/null
+endef
+override define GIT_GUARD
+python3 -I host/src_stamp.py check-caller-env
+$(STAMP_PY) check-env "$(CURDIR)"
+$(STAMP_PY) git-pin "$(CURDIR)" > /dev/null
+endef
+# T-01d (scope 4): a count line is there exactly once, and it is 0 ($(1) the key, $(2) the file)
+override one_zero = [ "$$(grep -c '^$(1)=' $(2))" = 1 ] && grep -qx '$(1)=0' $(2)
 
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
         secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
@@ -154,15 +202,11 @@ check-prereqs:
 	free -g | head -2
 
 require-qnx:
-	@[ -n "$${QNX_HOST:-}" ] && [ -n "$${QNX_TARGET:-}" ] || { echo "Source qnxsdp-env.sh first (QNX_HOST/QNX_TARGET unset)"; exit 1; }
-	# T-01c (scope 3): qcc, mkqnximage and mkifs from $$QNX_HOST, each the file its SDP package descriptor lists
-	$(BUILD_PY) sdp-tool qcc mkqnximage mkifs > /dev/null
+	@$(REQUIRE_QNX)
 
 # T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
 git-guard:
-	@python3 -I host/src_stamp.py check-caller-env
-	@$(STAMP_PY) check-env "$(CURDIR)"
-	@$(STAMP_PY) git-pin "$(CURDIR)" > /dev/null
+	@$(GIT_GUARD)
 
 # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
 card-check:
@@ -174,8 +218,12 @@ card-check:
 # T-01b scope 1: the stamp records the git blob of every file under the compiled tree (src_stamp.py tree), taken
 # before and after compiling; the build is refused if the two differ. For a mutant, the copy must equal HEAD's
 # target/ before the patch, and the patch file must equal HEAD's blob.
-target: require-qnx git-guard
-	@src=target
+# T-01d: make-caller first, then require-qnx's and git-guard's checks (P1: in the recipe, not as prerequisites).
+target:
+	@$(CALLER_CHECK)
+	$(REQUIRE_QNX)
+	$(GIT_GUARD)
+	src=target
 	$(GIT_PIN)
 	rm -rf $(BUILD)/target $(BUILD)/mutants
 	mkdir -p $(BIN)
@@ -194,24 +242,45 @@ target: require-qnx git-guard
 	  $(GIT) diff --quiet HEAD -- target/ || { echo "target/ has uncommitted changes; mutants need a clean tree (R16)"; exit 1; }
 	  [ -z "$$($(GIT) ls-files --others --exclude-standard -- target/)" ] || { echo "untracked files in target/ (R16)"; exit 1; }
 	  $(STAMP_PY) staged "$(CURDIR)" "$$patch_file=$$patch_file" > $(BUILD)/target/patch-blob.txt
-	  grep -qx 'stage_blob_mismatches=0' $(BUILD)/target/patch-blob.txt \
+	  $(call one_zero,stage_blob_mismatches,$(BUILD)/target/patch-blob.txt) \
 	    || { echo "$$patch_file differs from HEAD's blob; commit it first (R16)"; exit 1; }
 	  patch_blob=$$(awk '$$1 == "stage_blob" {print $$2}' $(BUILD)/target/patch-blob.txt)
 	  mkdir -p $(BUILD)/mutants/$(MUTANT)
 	  cp -a target $(BUILD)/mutants/$(MUTANT)/target
 	  $(STAMP_PY) tree "$(CURDIR)" target/ --dir $(BUILD)/mutants/$(MUTANT)/target > $(BUILD)/target/src-prepatch.txt
-	  grep -qx 'src_blob_mismatches=0' $(BUILD)/target/src-prepatch.txt \
+	  $(call one_zero,src_blob_mismatches,$(BUILD)/target/src-prepatch.txt) \
 	    || { echo "the copy of target/ differs from HEAD before the patch (see $(BUILD)/target/src-prepatch.txt)"; exit 1; }
 	  patch -p1 --batch --forward -d $(BUILD)/mutants/$(MUTANT) < "$$patch_file"
 	  src=$(BUILD)/mutants/$(MUTANT)/target
 	fi
 	$(STAMP_PY) tree "$(CURDIR)" target/ --dir "$$src" > $(BUILD)/target/src-before.txt
 	# T-01c (scope 2): a normal build refuses a tree whose files under target/ are not HEAD's blobs, before compiling
-	if [ -z "$(MUTANT)" ] && ! grep -qx 'src_blob_mismatches=0' $(BUILD)/target/src-before.txt; then
+	# T-01d (scope 4): exactly one count line, and it is 0
+	if [ -z "$(MUTANT)" ] && ! { $(call one_zero,src_blob_mismatches,$(BUILD)/target/src-before.txt); }; then
 	  echo "refusing: $$(sed -n 's/^src_blob_mismatches=//p' $(BUILD)/target/src-before.txt) file(s) under target/ differ from HEAD's blobs (T-01c scope 2; $(BUILD)/target/src-before.txt):"
 	  awk '$$1 == "src_blob" && $$4 != "ok" {print "  " $$3 " " $$4}' $(BUILD)/target/src-before.txt | head -20
 	  exit 1
 	fi
+	# T-01d (scope 3): each source group is a plain name and a folder directly under the tree being built; each .c found
+	# resolves inside that tree (a mutant patch can add a link, plan fact M10); each program name is plain and comes
+	# from one source only. Checked before the first qcc.
+	top=$$(realpath -e -- "$$src")
+	progs=" "
+	for g in $(GROUPS); do
+	  [[ "$$g" =~ ^[a-z0-9_]+$$ ]] || { echo "refusing: the source group '$$g' is not a plain name (T-01d scope 3)"; exit 1; }
+	  [ -d "$$src/$$g" ] && [ ! -L "$$src/$$g" ] \
+	    || { echo "refusing: the source group $$g is not a folder directly under $$src (T-01d scope 3)"; exit 1; }
+	  for c in "$$src/$$g"/*.c; do
+	    [ -e "$$c" ] || [ -L "$$c" ] || continue
+	    r=$$(realpath -e -- "$$c" 2>/dev/null) && [[ "$$r" == "$$top"/* ]] \
+	      || { echo "refusing: $$c resolves outside $$src (T-01d scope 3)"; exit 1; }
+	    p=$$(basename "$$c" .c)
+	    [[ "$$p" =~ ^[a-z0-9][a-z0-9_-]*$$ ]] \
+	      || { echo "refusing: $$c: its program name is not [a-z0-9][a-z0-9_-]* (T-01d scope 3)"; exit 1; }
+	    case "$$progs" in *" $$p "*) echo "refusing: two sources make the program $$p (T-01d scope 3)"; exit 1;; esac
+	    progs="$$progs$$p "
+	  done
+	done
 	n=0
 	for g in $(GROUPS); do
 	  for c in "$$src/$$g"/*.c; do
@@ -250,16 +319,23 @@ target: require-qnx git-guard
 # Rebuild the QNX image from an empty build/image/ for one PROFILE, then write the deploy manifest.
 # T-01b scope 1: the files staged from the repo (autorun.sh, post_start.custom, policy.txt) are hashed as staged and
 # compared with HEAD's blobs (stage_blob lines and stage_blob_mismatches in the manifest).
-image: require-qnx git-guard
-	@case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
+image:
+	@$(CALLER_CHECK)
+	$(REQUIRE_QNX)
+	$(GIT_GUARD)
+	case " $(PROFILES) " in *" $(PROFILE) "*) ;; *) echo "PROFILE must be one of: $(PROFILES)"; exit 1;; esac
 	$(GIT_PIN)
 	ls $(BIN)/* >/dev/null 2>&1 || { echo "no binaries in $(BIN); run make target first"; exit 1; }
 	[ -s $(STAMP) ] || { echo "missing $(STAMP); run make target first (R20)"; exit 1; }
 	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
 	  || { echo "binaries were built at a different commit than HEAD; run make target again (R20)"; exit 1; }
+	# T-01d (scope 6, check a): the programs in $(BIN) are exactly the stamp's program_sha256 list with those hashes,
+	# before anything is removed or staged
+	$(BUILD_PY) programs $(STAMP) $(BIN) > /dev/null
 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
-	rm -rf $(IMAGE_DIR) $(MANIFEST)
+	rm -rf $(IMAGE_DIR) $(MANIFEST) $(MANIFEST).new $(MANIFEST).refused
 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
+	staged_programs=""
 	if [ "$(PROFILE)" = matrix ]; then
 	  # T-04b (R135): the matrix image holds only the lab programs a matrix row runs and the controller under test,
 	  # named by the build stamp (`make matrix-ctl` wrote it there), never by this command line (as R20's mutant id)
@@ -271,9 +347,12 @@ image: require-qnx git-guard
 	    cp -p "$(BIN)/$$b" $(STAGE)/bin/
 	  done
 	  printf '%s\n' "$$ctl" > $(STAGE)/matrix-ctl
+	  staged_programs="simd runner lab_test $$ctl"
 	else
 	  cp -p $(BIN)/* $(STAGE)/bin/
 	fi
+	# T-01d (scope 6, check b): the staged copies, right after the copy (before traceprinter is added)
+	$(BUILD_PY) programs $(STAMP) $(STAGE)/bin $$staged_programs > /dev/null
 	if [ "$(PROFILE)" = trace ]; then
 	  # R27: the SDP's traceprinter, staged like our binaries (hashed in the manifest, dump-checked on the target).
 	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
@@ -391,11 +470,22 @@ image: require-qnx git-guard
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
 	      $$(ls stage/ktrace-rows 2>/dev/null) $$(ls stage/matrix-ctl 2>/dev/null) \
 	      $$(ls stage/fixtures/* 2>/dev/null) local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
-	} > $(MANIFEST)
+	} > $(MANIFEST).new
+	# T-01d (scope 4 and scope 6 check c; R276 Q5): the manifest is checked under a temporary name (no key twice, no two
+	# hash lines for one path, each staged program's hash line the stamp's) and moved into place only when it passes,
+	# so a refused manifest never reaches host/qemu-run.sh, which writes the run's deploy-manifest.sha256
+	if ! $(BUILD_PY) manifest-check $(MANIFEST).new $(STAMP) $(if $(filter trace,$(PROFILE)),--extra traceprinter) \
+	     $$staged_programs > /dev/null; then
+	  mv -f -- $(MANIFEST).new $(MANIFEST).refused
+	  echo "refusing: the manifest failed its check (T-01d scope 4); kept as $(MANIFEST).refused"
+	  exit 1
+	fi
+	mv -f -- $(MANIFEST).new $(MANIFEST)
 	echo "wrote $(MANIFEST)"
 
 deploy:
-	@$(MAKE) target
+	@$(CALLER_CHECK)
+	$(MAKE) target
 	$(MAKE) image PROFILE=$(PROFILE)
 
 # Headless runs: each deploys its own profile from a clean build, then boots once.
@@ -403,29 +493,33 @@ deploy:
 boot-test features sim lab trace secpol qemu matrix matrix-judge: card-check
 
 boot-test:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+	@$(CALLER_CHECK)
+	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=hello
-	CRASHLAB_MAKE_CMD="make boot-test" $(RUN) --suite boot-test --timeout 600
+	CRASHLAB_MAKE_CMD="make boot-test" $(QEMU_RUNNER) --suite boot-test --timeout 600
 
 features:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+	@$(CALLER_CHECK)
+	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=features
-	CRASHLAB_MAKE_CMD="make features" $(RUN) --suite features --timeout 1200
+	CRASHLAB_MAKE_CMD="make features" $(QEMU_RUNNER) --suite features --timeout 1200
 
 # T-02: sim_test (T00-T14, S1-S6) on simd; MUTANT=mN builds simd from a clean copy with mN's patch (R16).
 sim:
-	@suite=sim$(if $(MUTANT),-$(MUTANT))
+	@$(CALLER_CHECK)
+	suite=sim$(if $(MUTANT),-$(MUTANT))
 	[ -z "$(MUTANT)" ] || case " $(SIM_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "sim takes MUTANT=<$(SIM_MUTANTS)>"; exit 1;; esac
 	$(MAKE) deploy PROFILE=sim MUTANT=$(MUTANT)
-	CRASHLAB_MAKE_CMD="make sim$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+	CRASHLAB_MAKE_CMD="make sim$(if $(MUTANT), MUTANT=$(MUTANT))" $(QEMU_RUNNER) --suite "$$suite" --timeout 1200
 
 # T-03a: lab_test (C1-C8, L1-L3, D1) runs the runner, simd and the controllers; MUTANT=mN builds from a clean copy with
 # mN's patch (R16), mN in LAB_MUTANTS.
 lab:
-	@suite=lab$(if $(MUTANT),-$(MUTANT))
+	@$(CALLER_CHECK)
+	suite=lab$(if $(MUTANT),-$(MUTANT))
 	[ -z "$(MUTANT)" ] || case " $(LAB_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "lab takes MUTANT=<$(LAB_MUTANTS)>"; exit 1;; esac
 	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
-	CRASHLAB_MAKE_CMD="make lab$(if $(MUTANT), MUTANT=$(MUTANT))" $(RUN) --suite "$$suite" --timeout 1200
+	CRASHLAB_MAKE_CMD="make lab$(if $(MUTANT), MUTANT=$(MUTANT))" $(QEMU_RUNNER) --suite "$$suite" --timeout 1200
 
 # T-04b (R135): the controller matrix. CTRL, one committed .c file of this repository, is built as one binary NAME with
 # the lab's flags and run through lab_test's rows M1-M5 (lab_test --matrix) under the enforcing lab policy, as
@@ -438,7 +532,8 @@ NAME ?=
 # never pasted into a recipe's shell text: the recipes read them as quoted shell variables, checked first
 export CTRL NAME
 matrix: git-guard
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is not for the matrix: CTRL names the controller's own source"; exit 1; }
+	@$(CALLER_CHECK)
+	[ -z "$(MUTANT)" ] || { echo "MUTANT is not for the matrix: CTRL names the controller's own source"; exit 1; }
 	[ "$(SECPOL_MODE)" = secure ] || { echo "the matrix runs under the enforcing lab policy only (SECPOL_MODE=secure)"; exit 1; }
 	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > /dev/null \
 	  || { $(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME"; exit 1; }
@@ -446,14 +541,17 @@ matrix: git-guard
 	$(MAKE) target
 	$(MAKE) matrix-ctl CTRL="$$CTRL" NAME="$$NAME"
 	$(MAKE) image PROFILE=matrix
-	CRASHLAB_MAKE_CMD="make matrix CTRL=$$CTRL NAME=$$NAME" $(RUN) --suite "matrix-$$NAME" --timeout 1200
+	CRASHLAB_MAKE_CMD="make matrix CTRL=$$CTRL NAME=$$NAME" $(QEMU_RUNNER) --suite "matrix-$$NAME" --timeout 1200
 
 # T-04b: the matrix controller's build, after `make target` (a step of `make matrix`, not run alone). The same compile
 # command the lab's own programs get, on CTRL only, with the lab's headers only (R135 Q7). CTRL must be HEAD's blob
 # (src_stamp.py staged, R16's rule for mutant patches) and must not change during the build. The lines it appends to
 # the build stamp go into the manifest (matrix_ctl_*, the freeze check's), where the evidence check reads them.
-matrix-ctl: require-qnx git-guard
-	@[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
+matrix-ctl:
+	@$(CALLER_CHECK)
+	$(REQUIRE_QNX)
+	$(GIT_GUARD)
+	[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
 	$(GIT_PIN)
 	[ "$$(sed -n 's/^git_commit=//p' $(STAMP))" = "$$($(GIT) rev-parse HEAD)" ] \
 	  || { echo "binaries were built at a different commit than HEAD; run make matrix again (R20)"; exit 1; }
@@ -461,7 +559,7 @@ matrix-ctl: require-qnx git-guard
 	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > $(BUILD)/target/matrix-input.txt \
 	  || { cat $(BUILD)/target/matrix-input.txt; exit 1; }
 	$(STAMP_PY) staged "$(CURDIR)" "$$CTRL=$$CTRL" > $(BUILD)/target/matrix-blob.txt
-	grep -qx 'stage_blob_mismatches=0' $(BUILD)/target/matrix-blob.txt \
+	$(call one_zero,stage_blob_mismatches,$(BUILD)/target/matrix-blob.txt) \
 	  || { echo "$$CTRL is not HEAD's blob; commit it first (R16; T-04b)"; exit 1; }
 	blob=$$(awk '$$1 == "stage_blob" {print $$2}' $(BUILD)/target/matrix-blob.txt)
 	$(STAMP_ENV) python3 -I host/freeze_check.py "$(CURDIR)" "$(CARD)" > $(BUILD)/target/freeze-check.txt \
@@ -481,6 +579,8 @@ matrix-ctl: require-qnx git-guard
 	  echo "matrix_ctl_bin_sha256=$$(sha256sum "$(BIN)/$$NAME" | cut -d' ' -f1)"
 	  echo "matrix_ctl_cmd=$(QCC_RECORD) $(QCCFLAGS) $(PATHMAP_RECORD) -Itarget/include -o $(BIN)/$$NAME $$CTRL"
 	  echo "matrix_ctl_elf_check=ok"
+	  # T-01d (scope 6): the controller's program line, from the elf-check that checked it, so make image ties it too
+	  grep '^program_sha256 ' $(BUILD)/target/matrix-elf-check.txt
 	  cat $(BUILD)/target/freeze-check.txt
 	} >> $(STAMP)
 	echo "built the matrix controller $$NAME from $$CTRL; its stamp lines:"
@@ -489,23 +589,26 @@ matrix-ctl: require-qnx git-guard
 # T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
 matrix-judge:
 	@run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
-	[[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
-	[ -d "$(RUNS_DIR)/$(RUN)" ] || { echo "no run folder $(RUNS_DIR)/$(RUN)"; exit 1; }
-	out=$(BUILD)/matrix/$(RUN)
+	# T-01d (P4): RUN is read as a quoted shell variable (exported), never pasted into this text
+	[[ "$$RUN" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
+	[ -d "$(RUNS_DIR)/$$RUN" ] || { echo "no run folder $(RUNS_DIR)/$$RUN"; exit 1; }
+	out=$(BUILD)/matrix/$$RUN
 	rm -rf -- "$${out:?}"
 	mkdir -p "$$out"
-	python3 -I checker/check.py matrix "$(RUNS_DIR)/$(RUN)" --rows M1,M2,M3,M4,M5 --out "$$out" | tee "$$out/console.txt"
+	python3 -I checker/check.py matrix "$(RUNS_DIR)/$$RUN" --rows M1,M2,M3,M4,M5 --out "$$out" | tee "$$out/console.txt"
 	echo "verdicts: $$out (not tracked; the builder copies them into the card's evidence folder)"
 
 trace:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+	@$(CALLER_CHECK)
+	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=trace
-	CRASHLAB_MAKE_CMD="make trace" $(RUN) --suite trace --timeout 1200
+	CRASHLAB_MAKE_CMD="make trace" $(QEMU_RUNNER) --suite trace --timeout 1200
 
 secpol:
-	@[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+	@$(CALLER_CHECK)
+	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
 	$(MAKE) deploy PROFILE=secpol
-	CRASHLAB_MAKE_CMD="make secpol" $(RUN) --suite secpol --timeout 1200
+	CRASHLAB_MAKE_CMD="make secpol" $(QEMU_RUNNER) --suite secpol --timeout 1200
 
 # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
 # Leave the console with Ctrl-a x.
@@ -521,20 +624,23 @@ qemu:
 # written: the builder copies what the card commits.
 RUN ?=
 RUN_DIR ?=
+# T-01d (P4): read by ktrace-decode and matrix-judge as quoted shell variables, as CTRL and NAME are
+export RUN RUN_DIR
 ktrace-decode: require-qnx git-guard card-check
 	@run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
 	$(GIT_PIN)
 	# T-04c (plan.md 2.2): RUN_DIR=docs/evidence/<card>/runs/<lab-... or matrix-...> decodes a committed run of any
 	# card (every file of its ktrace/ folder tracked); RUN= keeps its meaning (a lab run of the current card)
-	if [ -n "$(RUN_DIR)" ]; then
+	# T-01d (P4): RUN and RUN_DIR are read as quoted shell variables (exported), never pasted into this text
+	if [ -n "$$RUN_DIR" ]; then
 	  [ "$(origin RUN)" != "command line" ] || { echo "give RUN or RUN_DIR, not both"; exit 1; }
 	  dir_re='^docs/evidence/T-[0-9]{2}[a-z]?/runs/(lab|matrix-[a-z][a-z0-9-]{0,23})-[0-9]{8}T[0-9]{6}Z$$'
-	  [[ "$(RUN_DIR)" =~ $$dir_re ]] || { echo "RUN_DIR must be docs/evidence/<card>/runs/<lab- or matrix- run id>"; exit 1; }
-	  $(GIT) ls-files --error-unmatch -- "$(RUN_DIR)/ktrace.txt" > /dev/null 2>&1 || { echo "$(RUN_DIR)/ktrace.txt is not a committed file"; exit 1; }
-	  run=$(RUN_DIR)
+	  [[ "$$RUN_DIR" =~ $$dir_re ]] || { echo "RUN_DIR must be docs/evidence/<card>/runs/<lab- or matrix- run id>"; exit 1; }
+	  $(GIT) ls-files --error-unmatch -- "$$RUN_DIR/ktrace.txt" > /dev/null 2>&1 || { echo "$$RUN_DIR/ktrace.txt is not a committed file"; exit 1; }
+	  run=$$RUN_DIR
 	else
-	  [[ "$(RUN)" =~ $$run_re ]] || { echo "RUN must be a lab run id of the current card, like RUN=lab-20261114T120000Z"; exit 1; }
-	  run=$(RUNS_DIR)/$(RUN)
+	  [[ "$$RUN" =~ $$run_re ]] || { echo "RUN must be a lab run id of the current card, like RUN=lab-20261114T120000Z"; exit 1; }
+	  run=$(RUNS_DIR)/$$RUN
 	fi
 	id=$${run##*/}
 	out=$(BUILD)/ktrace/$$id
@@ -555,7 +661,7 @@ ktrace-decode: require-qnx git-guard card-check
 	for r in $$rows; do
 	  kev="$$run/ktrace/$$r.kev"
 	  [ -s "$$kev" ] || { echo "missing or empty $$kev"; exit 1; }
-	  [ -z "$(RUN_DIR)" ] || $(GIT) ls-files --error-unmatch -- "$$kev" > /dev/null 2>&1 || { echo "$$kev is not a committed file"; exit 1; }
+	  [ -z "$$RUN_DIR" ] || $(GIT) ls-files --error-unmatch -- "$$kev" > /dev/null 2>&1 || { echo "$$kev is not a committed file"; exit 1; }
 	  want=$$(sed -n "s/^row=$$r .* dump_bytes=\([0-9]*\) dump_sha256=\([0-9a-f]*\) .*/\1 \2/p" "$$run/ktrace.txt")
 	  got="$$(wc -c < "$$kev" | tr -d ' ') $$(sha256sum "$$kev" | cut -d' ' -f1)"
 	  [ "$$got" = "$$want" ] || { echo "$$kev ($$got) is not the file ktrace.txt records ($$want)"; exit 1; }

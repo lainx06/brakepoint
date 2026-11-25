@@ -38,7 +38,8 @@ def folder(m):
 def makefile_mutants():
     with open(os.path.join(REPO, "Makefile"), encoding="utf-8") as f:
         text = f.read()
-    return re.search(r"(?m)^MUTANTS\s*:=\s*(.*)$", text).group(1).split()
+    # (T-01d scope 1, the stated reason for "(override )?": every Makefile assignment but the inputs is an override)
+    return re.search(r"(?m)^(?:override )?MUTANTS\s*:=\s*(.*)$", text).group(1).split()
 
 
 class TestMutantFiles(unittest.TestCase):

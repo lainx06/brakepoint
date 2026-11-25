@@ -44,6 +44,12 @@ class TestPatchState(unittest.TestCase):
         added = [l[1:] for l in body if l.startswith("+")]
         removed = [l[1:] for l in body if l.startswith("-")]
         self.assertTrue(added and removed)
+        # T-01d (scope 1, R276; the stated reason for the changed check): every Makefile assignment but the inputs is an
+        # override, so the patch's two assignment lines (PATHMAP, PATHMAP_RECORD) stand in the Makefile with
+        # `override ` before them. An added line that is an assignment must be there with that prefix (stricter);
+        # every other added line is compared word for word, as before.
+        assign = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\s*(:=|\?=|\+=|=)")
+        added = ["override " + l if assign.match(l) else l for l in added]
         self.assertEqual([l for l in added if l not in makefile], [], "L2 lines missing from the Makefile")
         self.assertEqual([l for l in removed if l in makefile], [], "lines the L2 patch removed are back")
         # R269 (the stated reason for the stricter check): the lines the patch adds must also stand in the Makefile in
