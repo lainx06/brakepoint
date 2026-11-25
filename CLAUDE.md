@@ -151,3 +151,11 @@
 - Before planning a change to a file, check whether the owner's baseline guards it; if it does, the plan includes the owner's baseline steps (T-01d A7).
 - With Python 3.12, `unittest -v` prints a test with subTests as a bare line and the subTests under it, and an assert's message follows unittest's own text unless `longMessage = False`: parsers read both, and tests set it so the tag comes first (T-01d).
 - A ruling that a NEXT cites is committed before that NEXT is printed: the builder reads the repository, not the mirror's drafts (R278).
+
+## Lessons from T-01e
+- Every probe and test that runs make, env or a tool runs with an environment built for it (`env -i` plus the named variables it needs), never the session's own; no command is used whose output can include the environment's values (list names with `compgen -e`). `env` given options but no command prints the whole environment: a probe that pastes text into a command keeps the command whole (T-01e plan section 10, R282 condition 3).
+- An environment variable's *name* is text too: make's `$(.VARIABLES)` lists a name holding `$(...)`, and a recipe that pastes names runs it. Check names against a plain pattern before any line pastes them (T-01e D1g).
+- A value substituted into a program's text (`sed "s#$HOME#~#g"`) is program text for that program: replace it as data (`python3 -I`, `str.replace`) (T-01e D1h, R282 Q5).
+- bash runs `/etc/bash.bashrc` and `~/.bashrc` for a `-c` command when SHLVL is unset or 0 and stdin is a socket, or when SSH_CLIENT is set; `-p` does not stop it. Recipes use `--norc`, and bash takes long options only before the single-letter ones (T-01e R283 Q3).
+- A fact measured at two values is stated as those values, not as a range between them (T-01e, stop-fix.md's SHLVL).
+- When a new check refuses earlier than an old test's step, the old test stops reaching the later check: keep that check exercised by a test of its own, and show the test failing on a mutant (T-01e R283 Q1, B2s).
