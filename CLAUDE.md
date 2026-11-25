@@ -142,3 +142,12 @@
 - Never point `TMPDIR` into the repository for a test try: a test that looks for its scratch path in a record fails for that reason alone (T-04g, T-01c T14).
 - A listing made for evidence prints no git author: the author is the login name (T-04g).
 - In bash, `GROUPS=x make` changes nothing, because bash's own `GROUPS` array ignores the assignment: set such a variable for a test from Python or with `env` (t01c-r1 triage, R273).
+
+## Lessons from T-01d
+- A make variable given on the command line is make text: it runs when first expanded. Fix every assignment with `override` and read an input with `$(value NAME)` before using it; a variable's origin is readable only before the Makefile's own assignment (T-01d M1, M7).
+- A check in a prerequisite can be skipped with `make -o NAME` or `-W NAME`, and neither shows in MAKEFLAGS: a check that must hold runs inside the recipe (T-01d P1).
+- A parse-time `$(shell ...)` has the caller's PATH even when the recipes have a fixed one: name its programs by full path (T-01d, T-01c T16).
+- Try a make behaviour on both makes, the system's 4.3 and the SDP's 4.4.1, before relying on it: 4.4.1 reads a MAKEFLAGS `-f` file from the environment instead of the Makefile (T-01d A5 trial).
+- Before planning a change to a file, check whether the owner's baseline guards it; if it does, the plan includes the owner's baseline steps (T-01d A7).
+- With Python 3.12, `unittest -v` prints a test with subTests as a bare line and the subTests under it, and an assert's message follows unittest's own text unless `longMessage = False`: parsers read both, and tests set it so the tag comes first (T-01d).
+- A ruling that a NEXT cites is committed before that NEXT is printed: the builder reads the repository, not the mirror's drafts (R278).
