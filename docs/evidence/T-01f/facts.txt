@@ -1,0 +1,29 @@
+S0 sdp=~/qnx800 is_link=False home_is_link=False
+S1 host/linux/x86_64/usr/bin/qcc exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S2 host/linux/x86_64/usr/bin/mkifs exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S3 host/linux/x86_64/usr/bin/make exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S4 host/linux/x86_64/usr/bin/traceprinter exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S5 host/linux/x86_64/usr/bin/mkqnx6fsimg exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S6 host/linux/x86_64/usr/bin/diskimage exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S7 host/linux/x86_64/usr/bin/mkfatfsimg exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S8 host/linux/x86_64/usr/bin/secpolcompile exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S9 host/common/bin/mkqnximage exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S10 target/qnx/x86_64/usr/bin/traceprinter exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+S11 target/qnx/x86_64/usr/sbin/tracelogger exists=True links_below_the_sdp_folder=none real_path_is_sdp_real_path_plus_rel=True
+E1 ELF files under build/: 1082; accepted by elf_problem(): 451; also accepted by the planned rule: 451; refused by it: none
+E1 host/linux/x86_64/usr/bin/traceprinter elf_problem=interpreter /lib64/ld-linux-x86-64.so.2 is not /usr/lib/ldqnx-64.so.2 planned_rule=ok
+E1 target/qnx/x86_64/usr/bin/traceprinter elf_problem=ok planned_rule=ok
+H0 HEAD=214db3ded221499f4e90706f5594dbb87210487d
+H1 Makefile sha256=cbc27c6284dee6064d0572adf8eb00b04431be7012e556f16f25cc8cb5ad5e44 bytes=49622
+H1 host/build_tools.py sha256=1937717a5074f1c549472686272e2a2d3a53e399983950668b78e055ad1b3924 bytes=35370
+H1 host/qemu-run.sh sha256=802467d3514e4e658d82e97d6380136833285448584bf863ebc245c7325fbd32 bytes=26933
+H1 host/a5-check.sh sha256=d56557d8df2a640a5e95eedbbb932aac750ceae0a66914e3a7c9bbc432ee77b0 bytes=10469
+H1 tools/loop/review.sh sha256=3423a4c8a70350918eb49b315526806aa13c5add0fd11e0a3ec4826bbfe2510e bytes=8561
+H1 tools/loop/common.sh sha256=0feefff5037a21c39a6e1cd7bee7a9fd14f3d3257b4ab5ca92abe1e065e8a0de bytes=2009
+H1 verify.sh sha256=e8e67589376bca6e9e88ef09e45e94a837eb9be2c0dab5ae5911ae72206cd588 bytes=13338
+H1 docs/build-chain.md sha256=900c19bfda6a1bf6eaa8ea348d617cf2ef3fa4337c53706def8f4b0d2290e574 bytes=9783
+H1 tests/host/test_t01d_makefile.py sha256=4f9bff97d8c3e77c3de4ef1bcfb5052d2f1ca475ecb31b464a89633fc9bc2b43 bytes=11364
+H1 tests/host/test_t01d_build_inputs.py sha256=f89973fd44ebffb69a2ec24e0f2df92e7f4981f03cd819a4aae18c124f07fb36 bytes=29729
+H1 tests/host/test_t01e_build_chain.py sha256=e00a4a92f66f217c52ac03fe52af42a441068bceea41e4557bac209ce661f60d bytes=17398
+H1 tests/host/test_t01e_paste_sdp.py sha256=c23a901ecc544713353588b38e5fce55c6a6a169396ac5630f48d5eb09745fb2 bytes=18773
+H1 locks/card sha256=c335d5a0a5f5586f93dda798ced3790562364a29e5326d77788bbadffbc0e212 bytes=6

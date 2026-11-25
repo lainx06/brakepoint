@@ -1,0 +1,40 @@
+--- a/tools/loop/common.sh
++++ b/tools/loop/common.sh
+@@ -38,5 +38,11 @@
+   printf '%s\n' "$m"
+ }
+ 
+-# A path as printed: the home folder shown as ~ (output may be copied into evidence).
+-loop_show() { printf '%s' "$1" | sed -e "s#^${HOME}#~#"; }
++# A path as printed: the home folder shown as ~ (output may be copied into evidence). T-01f (R286 B1): HOME is compared
++# and cut as data (quoted patterns are literal in bash), never made into sed program text; only the home folder itself
++# or a path below it is shown with ~.
++loop_show() {
++  local p=$1 h=${HOME%/}
++  if [ -n "$h" ] && { [ "$p" = "$h" ] || [[ $p == "$h"/* ]]; }; then p="~${p#"$h"}"; fi
++  printf '%s' "$p"
++}
+--- a/tools/loop/review.sh
++++ b/tools/loop/review.sh
+@@ -132,10 +132,20 @@
+   [ ! -f "$clone/.review-codex-last-message.txt" ] || cp -- "$clone/.review-codex-last-message.txt" "$raw/codex-last-message.txt"
+ fi
+ # A5 refuses the home folder in a tracked file: it becomes ~ in every raw file. Each file's hash before that is kept.
++# T-01f (R286 B1): python3 reads HOME from its environment and replaces it as data, never as sed program text.
+ for f in "$raw"/*; do
+   [ -f "$f" ] && [ "$(basename "$f")" != scrub.txt ] || continue
+   echo "$(sha256sum -- "$f" | cut -d' ' -f1)  $(basename "$f") (before the home folder became ~)" >> "$raw/scrub.txt"
+-  sed -i -e "s#${HOME}#~#g" -- "$f"
++  python3 -I -c '
++import os, sys
++home = os.environ.get("HOME", "").rstrip("/")
++with open(sys.argv[1], "rb") as fh:
++    data = fh.read()
++new = data.replace(os.fsencode(home), b"~") if home.startswith("/") else data
++if new != data:
++    with open(sys.argv[1], "wb") as fh:
++        fh.write(new)
++' "$f"
+ done
+ loop_say "raw outputs in docs/evidence/reviews/raw/$round/ (codex exit=$rc); not committed by this script"
+ exit "$rc"
