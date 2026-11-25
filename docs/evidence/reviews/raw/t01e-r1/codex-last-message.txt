@@ -1,0 +1,157 @@
+# t01e-r1 report
+
+Commit: `29e317b64a5ddfb3703a6aef9d83a8eae4bf9880`
+
+All scratch repositories were created under `.breaker/` with the fake SDP layout and package descriptor from `tests/host/scratch_repo.py`. Every probe used a minimal `env -i`. Every make attack used `/usr/bin/make`, **GNU Make 4.3**. E1 invoked the checker directly. The run probes used a fake QEMU; no real QEMU ran.
+
+| ID | Target | Status | Effect | File:line |
+|---|---|---|---|---|
+| A1 | `make target`, `MAKEFLAGS=-i` | CONFIRMED | hardening | [Makefile:253](~/breaker/t01e-r1/Makefile:253) |
+| A2 | `make qemu`, `MAKEFLAGS=-e` | CONFIRMED | hardening | [Makefile:682](~/breaker/t01e-r1/Makefile:682) |
+| B1 | `make boot-test`, caller `HOME` | CONFIRMED | caller code ran | [host/qemu-run.sh:84](~/breaker/t01e-r1/host/qemu-run.sh:84) |
+| C1 | `make target`, qcc directory swap | CONFIRMED | false stamp | [host/build_tools.py:138](~/breaker/t01e-r1/host/build_tools.py:138) |
+| C2 | `make image PROFILE=trace`, linked directory | CONFIRMED | false stamp | [host/build_tools.py:269](~/breaker/t01e-r1/host/build_tools.py:269) |
+| C3 | `make target`, external SDP header | CONFIRMED | wrong build | [host/build_tools.py:263](~/breaker/t01e-r1/host/build_tools.py:263) |
+| D1 | `make image`, staged program race | CONFIRMED | wrong build | [Makefile:399](~/breaker/t01e-r1/Makefile:399) |
+| E1 | `elf-check`, overflowing load address | CONFIRMED | hardening | [host/build_tools.py:343](~/breaker/t01e-r1/host/build_tools.py:343) |
+
+The exact probe entry points below are in the untracked scratch script [`.breaker/probes.py`](~/breaker/t01e-r1/.breaker/probes.py).
+
+### A1 — `-i` turns a refusal into success
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py ignore_errors
+```
+
+The probe ran `make target` with `MAKEFLAGS=-i`. `make-caller` refused the flag, but GNU make ignored the recipe error and returned success:
+
+```text
+ignore_errors_target: rc=0 caller_refused=True stamp_exists=False ignored=True
+```
+
+`make target` should have exited nonzero. Reject `-i` with a parse-time make error; a recipe refusal cannot overcome make’s ignore-errors flag.
+
+### A2 — `qemu` reaches its runner without `make-caller`
+
+The same command ran `make qemu` with `MAKEFLAGS=-e` and a successful fake runner:
+
+```text
+no_caller_qemu: rc=0 runner_ran=True caller_refused=False
+```
+
+As a second check, `MAKEFLAGS=-i` made `make qemu` exit 0 even though a fake runner exited 7:
+
+```text
+ignore_errors_qemu: rc=0 runner_failed=True ignored=True caller_refused=False
+```
+
+The run target should check the caller before starting its runner. Add `CALLER_CHECK` to `qemu`; A1’s parse-time fix is also needed for `-i`.
+
+### B1 — `HOME` becomes a sed command in the run script
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py qemu_home_sed
+```
+
+The scratch `HOME` contained a `#`-terminated sed substitution followed by sed’s `e` command to create a marker. The probe pinned `tests/host/fakeqemu.py`, then ran `make boot-test`:
+
+```text
+boot_home_sed: rc=0 marker=True complete=True
+boot_home_sed: qemu-run: COMPLETE (end marker seen; guest shut QEMU down; all dumps match the manifest)
+```
+
+`HOME` should have been treated only as replacement data. Replace `scrub()`’s constructed sed program with a data replacement, as `build_tools.py tilde-file` does.
+
+### C1 — checked qcc and executed qcc differ
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py race_qcc
+```
+
+The probe made an intermediate `usr` directory a link. After `tools.txt` recorded the descriptor-checked qcc, a watcher switched that link to an unlisted qcc. The replacement wrote a marker and compiled:
+
+```text
+race_qcc: rc=0
+race_qcc: swapped=True marker=True stamped_good=True executed_bad=True
+```
+
+The stamp should identify the qcc that ran. Bind the descriptor check and execution to the same opened file, or execute a verified private copy.
+
+### C2 — traceprinter comes from outside the target tree
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py traceprinter_link
+```
+
+The final `traceprinter` was regular and descriptor-listed, but its parent `bin` directory linked outside `QNX_TARGET`. The trace image accepted and staged the external file:
+
+```text
+traceprinter_link: rc=0
+traceprinter_link: outside_target=True stage_external=True manifest_claims_sdp=True
+```
+
+The path check should constrain every component of the file path. Resolve the opened file beneath the checked SDP target tree without following an escaping link.
+
+### C3 — qcc reads a header outside `QNX_TARGET`
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py header_link
+```
+
+In the scratch repository, a committed source included an SDP header. The descriptor-listed fake qcc read that header through a link to a file outside the SDP. The binary contained its marker while the source stamp was clean:
+
+```text
+header_link: rc=0
+header_link: header_outside=True binary_uses_external=True stamp_sources_clean=True stamp_qcc_listed=True
+```
+
+The build should either reject escaping header and library links or record and check the resolved dependencies qcc consumed. This result uses a fake compiler configured to read the header; the real QNX compiler was unavailable.
+
+### D1 — final image contains bytes absent from the checked stage
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py image_stage_race
+```
+
+An instrumented, descriptor-listed fake `mkqnximage` paused before reading `stage/bin/hello`. A watcher changed that file for the read and restored it before manifest hashing. The fake tool packaged the bytes it read into `ifs.bin`:
+
+```text
+image_stage_race: rc=0
+image_stage_race: raced=True image_has_evil=True stage_is_checked=True manifest_stage_good=True stamp_good=True
+```
+
+The accepted image should contain the checked program. Check program bytes in the final image against the stamp before publishing the manifest, or make the image tool consume an immutable checked snapshot.
+
+### E1 — overflowing `PT_LOAD` passes `elf-check`
+
+Command:
+
+```sh
+env -i PATH=/usr/bin:/bin HOME=/tmp LC_ALL=C /usr/bin/python3 -I -B .breaker/probes.py elf_overflow
+```
+
+The probe set both the entry and executable segment address to `0xffffffffffffffff`, with a 64-byte segment. That address range cannot fit in 64-bit virtual space, yet the checker accepted it:
+
+```text
+elf_overflow: rc=0 entry=0xffffffffffffffff load_vaddr=0xffffffffffffffff filesz=64 memsz=64
+elf_overflow: elf_check overflow ok
+elf_overflow: elf_check_failures=0
+```
+
+`elf-check` should refuse a `PT_LOAD` whose virtual address plus memory size overflows the address space.
+
+### What I tried that found nothing
+
+A forged `CRASHLAB_MK_PARENT_MAKE` was refused. A parallel `make -j2 deploy` completed using GNU Make 4.3. Shell text in `RUN` and `locks/card` was refused without creating its marker; a foreign `QNX_TARGET` root was refused. A fake bash runner with `SSH_CLIENT` set did not read the caller’s `.bashrc`. No claim here covers the real SDP or attacks not run in these scratch probes.
