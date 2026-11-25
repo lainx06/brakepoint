@@ -1,0 +1,8 @@
+# T-01d R276 condition 3: recipes the suite does not run, run once with -p in .SHELLFLAGS (scratch
+# repository, fake SDP, a fake host/qemu-run.sh that logs; this checkout's Makefile; make on PATH)
+make require-qnx  exit 0; runner: -
+make features     exit 0; runner: runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite features --timeout 1200 make_cmd=make features
+make trace        exit 0; runner: runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite trace --timeout 1200 make_cmd=make trace
+make secpol       exit 0; runner: runner --mode headless --accel tcg --runs-dir docs/evidence/T-02/runs --suite secpol --timeout 1200 make_cmd=make secpol
+cond3: PASS
+cond3_runs exit=0

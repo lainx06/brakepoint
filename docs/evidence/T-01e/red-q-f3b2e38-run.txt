@@ -1,0 +1,1555 @@
+== tests/host/test_t01e_units.py
+test_b1u_make_caller_checks_the_parent_make (test_t01e_units.B1u.test_b1u_make_caller_checks_the_parent_make) ... FAIL
+test_b1u_make_identity_checks_the_running_bytes (test_t01e_units.B1u.test_b1u_make_identity_checks_the_running_bytes) ... FAIL
+test_b1u_make_parent_names_the_make_of_the_recipe (test_t01e_units.B1u.test_b1u_make_parent_names_the_make_of_the_recipe) ... FAIL
+test_b1u_make_parent_refuses_a_pid_that_is_not_a_make (test_t01e_units.B1u.test_b1u_make_parent_refuses_a_pid_that_is_not_a_make) ... FAIL
+test_b2s_staged_counts_a_changed_copy (test_t01e_units.B2s.test_b2s_staged_counts_a_changed_copy) ... ok
+test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) ... 
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='AB-12abc9') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='P-01') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='P-01b') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='P-01c') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='S-01') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='S-02') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='SP-01') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='ST-01') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01b') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01c') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01d') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01e') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-02') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-03a') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-03b') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-03c') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04a') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04b') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04c') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04d') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04e') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04f') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04g') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-05') ... FAIL
+  test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-06') ... FAIL
+test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) ... 
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='lower case') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='one digit') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='three letters') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a trailing dash') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a capital suffix') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='CRLF') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='no final newline') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='two lines') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a trailing space') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a NUL byte') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='an empty file') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a newline only') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='an empty second line') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='bytes that are not UTF-8') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case="a $(...) command (Codex's card probe)") ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a backtick command') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a link to a good card file') ... FAIL
+  test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a missing file') ... FAIL
+test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) ... 
+  test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) (case='another hash') ... FAIL
+  test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) (case='no line') ... FAIL
+test_e1m_the_equal_traceprinter_line_passes (test_t01e_units.E1m.test_e1m_the_equal_traceprinter_line_passes) ... FAIL
+test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) ... 
+  test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry outside the only exec PT_LOAD') ... FAIL
+  test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='the only exec PT_LOAD with p_filesz 0') ... FAIL
+  test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry inside a non-exec PT_LOAD only') ... FAIL
+  test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry in the memory-only tail') ... FAIL
+  test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry at p_vaddr + p_filesz') ... FAIL
+  test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry that is inside only if e_entry - p_vaddr wraps') ... FAIL
+test_e2u_the_entry_inside_passes (test_t01e_units.E2u.test_e2u_the_entry_inside_passes) ... ok
+
+======================================================================
+FAIL: test_b1u_make_caller_checks_the_parent_make (test_t01e_units.B1u.test_b1u_make_caller_checks_the_parent_make)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 189, in test_b1u_make_caller_checks_the_parent_make
+    self.fail("B1u: make_caller_problems takes no make identity")
+AssertionError: B1u: make_caller_problems takes no make identity
+
+======================================================================
+FAIL: test_b1u_make_identity_checks_the_running_bytes (test_t01e_units.B1u.test_b1u_make_identity_checks_the_running_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 170, in test_b1u_make_identity_checks_the_running_bytes
+    self.fail("B1u: build_tools has no make_identity")
+AssertionError: B1u: build_tools has no make_identity
+
+======================================================================
+FAIL: test_b1u_make_parent_names_the_make_of_the_recipe (test_t01e_units.B1u.test_b1u_make_parent_names_the_make_of_the_recipe)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 164, in test_b1u_make_parent_names_the_make_of_the_recipe
+    self.assertTrue(p.returncode == 0 and p.stdout == want,
+AssertionError: B1u: make-parent under /usr/bin/make did not print its sha256 and real path (exit 2; wanted 'd78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965 /usr/bin/make\n')
+e-caller
+      T-01d (scopes 1 and 2, plan 1.3, R276): the Makefile's first command in every build and run recipe. It reads
+      only its environment (the CRASHLAB_MK_* values the Makefile exports, MAKEFLAGS, MAKEFILES, QNX_HOST, QNX_TARGET
+      and the loader's LD_PRELOAD, LD_AUDIT, LD_LIBRARY_PATH) and refuses, one reason per line: a variable set on the
+      command line that is not one of the Makefile's inputs; an input (or QNX_HOST / QNX_TARGET) whose value held make
+      text; PROFILE, MUTANT or SECPOL_MODE outside its list; a QNX path with a character other than A-Z a-z 0-9 _ . / +
+      -; make's own MAKE, MAKE_COMMAND or MAKE_VERSION not set by make itself; MAKEFILES set, or any makefile
+      read besides this repository's Makefile; a make flag outside ALLOWED_LETTERS / ALLOWED_WORDS (plan 1.4's table);
+      a loader variable set. A name or flag is printed as it is when plain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+make: *** [<repo>/build/t01e/red-q-f3b2e38<tmp>/probe.mk:2: all] Error 2
+
+
+======================================================================
+FAIL: test_b1u_make_parent_refuses_a_pid_that_is_not_a_make (test_t01e_units.B1u.test_b1u_make_parent_refuses_a_pid_that_is_not_a_make)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 154, in test_b1u_make_parent_refuses_a_pid_that_is_not_a_make
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: B1u: make-parent did not refuse a pid that is not a make (this test's python; exit 2)
+. It reads headers only: it does not show that a program runs on QNX or that qcc
+      made it.
+  make-caller
+      T-01d (scopes 1 and 2, plan 1.3, R276): the Makefile's first command in every build and run recipe. It reads
+      only its environment (the CRASHLAB_MK_* values the Makefile exports, MAKEFLAGS, MAKEFILES, QNX_HOST, QNX_TARGET
+      and the loader's LD_PRELOAD, LD_AUDIT, LD_LIBRARY_PATH) and refuses, one reason per line: a variable set on the
+      command line that is not one of the Makefile's inputs; an input (or QNX_HOST / QNX_TARGET) whose value held make
+      text; PROFILE, MUTANT or SECPOL_MODE outside its list; a QNX path with a character other than A-Z a-z 0-9 _ . / +
+      -; make's own MAKE, MAKE_COMMAND or MAKE_VERSION not set by make itself; MAKEFILES set, or any makefile
+      read besides this repository's Makefile; a make flag outside ALLOWED_LETTERS / ALLOWED_WORDS (plan 1.4's table);
+      a loader variable set. A name or flag is printed as it is when plain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='AB-12abc9')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id AB-12abc9 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='P-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id P-01 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='P-01b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id P-01b (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='P-01c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id P-01c (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='S-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id S-01 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='S-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id S-02 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='SP-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id SP-01 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='ST-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id ST-01 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-01 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-01b (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-01c (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01d')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-01d (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-01e')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-01e (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-02 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-03a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-03a (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-03b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-03b (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-03c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-03c (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04a (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04b (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04c (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04d')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04d (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04e')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04e (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04f')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04f (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-04g')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-04g (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-05 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) (card='T-06')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 214, in test_c1i_card_id_accepts_every_loop_id
+    self.assertTrue(rc == 0 and out == cid + "\n",
+AssertionError: C1i: card-id refused the loop id T-06 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='lower case')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse lower case (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='one digit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse one digit (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='three letters')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse three letters (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a trailing dash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a trailing dash (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a capital suffix')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a capital suffix (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='CRLF')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse CRLF (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='no final newline')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse no final newline (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='two lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse two lines (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a trailing space')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a trailing space (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a NUL byte')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a NUL byte (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='an empty file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse an empty file (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a newline only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a newline only (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='an empty second line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse an empty second line (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='bytes that are not UTF-8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse bytes that are not UTF-8 (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case="a $(...) command (Codex's card probe)")
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a $(...) command (Codex's card probe) (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a backtick command')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a backtick command (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a link to a good card file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a link to a good card file (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) (case='a missing file')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 234, in test_c1i_card_id_refuses_each_bad_text
+    self.assertTrue(rc == 1 and out == "" and err.strip(),
+AssertionError: C1i: card-id did not refuse a missing file (exit 2, stdout '')
+ain, else as a JSON string; no value is printed.
+  programs STAMP DIR [NAME ...]
+      T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+      DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+      whose SHA-256 is its line's.
+  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
+      T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+      key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+      for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
+
+Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+bad arguments.
+
+
+
+======================================================================
+FAIL: test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) (case='another hash')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 272, in test_e1m_each_wrong_traceprinter_line_is_refused
+    self.assertTrue(rc == 1 and needle in err,
+AssertionError: E1m: --extra traceprinter=<sha256> did not refuse another hash for its reason (exit 1, wanted "not the --extra's")
+build_tools: refusing: the manifest <repo>/build/t01e/red-q-f3b2e38<tmp>/manifest: stage/bin/traceprinter is in the manifest but is not a program of this image
+
+
+======================================================================
+FAIL: test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) (case='no line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 272, in test_e1m_each_wrong_traceprinter_line_is_refused
+    self.assertTrue(rc == 1 and needle in err,
+AssertionError: E1m: --extra traceprinter=<sha256> did not refuse no line for its reason (exit 0, wanted '0 SHA-256 lines for stage/bin/traceprinter')
+manifest_check=ok
+
+
+======================================================================
+FAIL: test_e1m_the_equal_traceprinter_line_passes (test_t01e_units.E1m.test_e1m_the_equal_traceprinter_line_passes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 262, in test_e1m_the_equal_traceprinter_line_passes
+    self.assertEqual(rc, 0, "E1m: --extra traceprinter=<sha256> refused a manifest whose one traceprinter line "
+AssertionError: E1m: --extra traceprinter=<sha256> refused a manifest whose one traceprinter line has that hash (exit 1)
+build_tools: refusing: the manifest <repo>/build/t01e/red-q-f3b2e38<tmp>/manifest: stage/bin/traceprinter is in the manifest but is not a program of this image
+
+
+======================================================================
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry outside the only exec PT_LOAD')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 282, in test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused
+    self.assertTrue(got is not None and "the entry point" in got,
+AssertionError: E2u: elf_problem did not refuse the entry point of an entry outside the only exec PT_LOAD (it said None)
+
+======================================================================
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='the only exec PT_LOAD with p_filesz 0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 282, in test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused
+    self.assertTrue(got is not None and "the entry point" in got,
+AssertionError: E2u: elf_problem did not refuse the entry point of the only exec PT_LOAD with p_filesz 0 (it said None)
+
+======================================================================
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry inside a non-exec PT_LOAD only')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 282, in test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused
+    self.assertTrue(got is not None and "the entry point" in got,
+AssertionError: E2u: elf_problem did not refuse the entry point of an entry inside a non-exec PT_LOAD only (it said None)
+
+======================================================================
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry in the memory-only tail')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 282, in test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused
+    self.assertTrue(got is not None and "the entry point" in got,
+AssertionError: E2u: elf_problem did not refuse the entry point of an entry in the memory-only tail (it said None)
+
+======================================================================
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry at p_vaddr + p_filesz')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 282, in test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused
+    self.assertTrue(got is not None and "the entry point" in got,
+AssertionError: E2u: elf_problem did not refuse the entry point of an entry at p_vaddr + p_filesz (it said None)
+
+======================================================================
+FAIL: test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) (case='an entry that is inside only if e_entry - p_vaddr wraps')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_units.py", line 282, in test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused
+    self.assertTrue(got is not None and "the entry point" in got,
+AssertionError: E2u: elf_problem did not refuse the entry point of an entry that is inside only if e_entry - p_vaddr wraps (it said None)
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.202s
+
+FAILED (failures=57)
+== tests/host/test_t01e_units.py: unittest exit 1
+== tests/host/test_t01e_build_chain.py
+test_b1_a_make_planted_first_on_path (test_t01e_build_chain.B1.test_b1_a_make_planted_first_on_path) ... FAIL
+test_b1p_a_parent_identity_that_is_not_this_make (test_t01e_build_chain.B1.test_b1p_a_parent_identity_that_is_not_this_make) ... FAIL
+test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) ... 
+  test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) (target='boot-test') ... FAIL
+  test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) (target='sim') ... FAIL
+  test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) (target='lab') ... FAIL
+test_b1s_the_sdps_make_first_on_path (test_t01e_build_chain.B1.test_b1s_the_sdps_make_first_on_path) ... FAIL
+test_b2_a_source_changed_after_make_target (test_t01e_build_chain.B2.test_b2_a_source_changed_after_make_target) ... FAIL
+test_b2a_a_change_marked_assume_unchanged (test_t01e_build_chain.B2.test_b2a_a_change_marked_assume_unchanged) ... FAIL
+test_b2d_a_file_outside_target_changed (test_t01e_build_chain.B2.test_b2d_a_file_outside_target_changed) ... FAIL
+test_c1_a_card_holding_shell_code (test_t01e_build_chain.C1.test_c1_a_card_holding_shell_code) ... FAIL
+test_c1b_the_backtick_form (test_t01e_build_chain.C1.test_c1b_the_backtick_form) ... FAIL
+test_c1o_o_card_check (test_t01e_build_chain.C1.test_c1o_o_card_check) ... FAIL
+test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) ... 
+  test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='help') ... FAIL
+  test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='a6-check') ... FAIL
+  test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='matrix-judge') ... FAIL
+  test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='ktrace-decode') ... FAIL
+  test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='qemu') ... FAIL
+test_c1w_a_loop_card_id (test_t01e_build_chain.C1.test_c1w_a_loop_card_id) ... ok
+test_c1t_matrix_ctl_after_an_honest_target (test_t01e_build_chain.C1Matrix.test_c1t_matrix_ctl_after_an_honest_target) ... FAIL
+test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) ... 
+  test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) (case='stdin a socket') ... FAIL
+  test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) (case='SSH_CLIENT set, stdin /dev/null') ... FAIL
+
+======================================================================
+FAIL: test_b1_a_make_planted_first_on_path (test_t01e_build_chain.B1.test_b1_a_make_planted_first_on_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 129, in test_b1_a_make_planted_first_on_path
+    self.assertEqual(ran, [], "B1: the planted make ran %d times (make deploy's sub-makes looked make up on "
+AssertionError: B1: the planted make ran 2 times (make deploy's sub-makes looked make up on PATH): ['make target', 'make image PROFILE=none']
+
+======================================================================
+FAIL: test_b1p_a_parent_identity_that_is_not_this_make (test_t01e_build_chain.B1.test_b1p_a_parent_identity_that_is_not_this_make)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 166, in test_b1p_a_parent_identity_that_is_not_this_make
+    self.assertNotEqual(rc, 0, "B1p: make exited 0 (CRASHLAB_MK_PARENT_MAKE names a make that is not this one; "
+AssertionError: B1p: make exited 0 (CRASHLAB_MK_PARENT_MAKE names a make that is not this one; nothing reads it)
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=5dd02016135f7b885ae5b1406c0fd287c743a43c
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=<repo>/build/t01e/red-q-f3b2e38<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=0c3068f7741ea70250991f01cf81edb9043c2ecf9e0afa039e740366d54b6a87
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+elf_check_programs=2
+elf_check_failures=0
+
+
+======================================================================
+FAIL: test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) (target='boot-test')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 143, in test_b1r_the_run_targets_with_a_planted_make
+    self.assertEqual(ran, [], "B1r: make %s: the planted make ran %d times: %r" % (target, len(ran), ran))
+AssertionError: B1r: make boot-test: the planted make ran 1 times: ['make deploy PROFILE=hello']
+
+======================================================================
+FAIL: test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) (target='sim')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 143, in test_b1r_the_run_targets_with_a_planted_make
+    self.assertEqual(ran, [], "B1r: make %s: the planted make ran %d times: %r" % (target, len(ran), ran))
+AssertionError: B1r: make sim: the planted make ran 1 times: ['make deploy PROFILE=sim MUTANT=']
+
+======================================================================
+FAIL: test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) (target='lab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 143, in test_b1r_the_run_targets_with_a_planted_make
+    self.assertEqual(ran, [], "B1r: make %s: the planted make ran %d times: %r" % (target, len(ran), ran))
+AssertionError: B1r: make lab: the planted make ran 1 times: ['make deploy PROFILE=lab MUTANT=']
+
+======================================================================
+FAIL: test_b1s_the_sdps_make_first_on_path (test_t01e_build_chain.B1.test_b1s_the_sdps_make_first_on_path)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 158, in test_b1s_the_sdps_make_first_on_path
+    self.assertEqual(s.get("make_source"), "system", "B1s: the stamp says make_source=%s (make target ran the "
+AssertionError: B1s: the stamp says make_source=sdp com.example.scratch.sdp 1.0.0 (make target ran the make found on PATH, not the parent's /usr/bin/make)
+
+======================================================================
+FAIL: test_b2_a_source_changed_after_make_target (test_t01e_build_chain.B2.test_b2_a_source_changed_after_make_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 190, in test_b2_a_source_changed_after_make_target
+    self.refused("B2", rc, out, "target/hello/hello.c changed after make target; the manifest says "
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 104, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B2: make exited 0 (target/hello/hello.c changed after make target; the manifest says git_modified_tracked_files=0)
+make: Nothing to be done for 'target'.
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_b2a_a_change_marked_assume_unchanged (test_t01e_build_chain.B2.test_b2a_a_change_marked_assume_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 199, in test_b2a_a_change_marked_assume_unchanged
+    self.refused("B2a", rc, out, "target/hello/hello.c changed after make target and marked assume-unchanged",
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 104, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B2a: make exited 0 (target/hello/hello.c changed after make target and marked assume-unchanged)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_b2d_a_file_outside_target_changed (test_t01e_build_chain.B2.test_b2d_a_file_outside_target_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 207, in test_b2d_a_file_outside_target_changed
+    self.refused("B2d", rc, out, "README changed after make target")
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 104, in refused
+    self.assertNotEqual(rc, 0, "%s: make exited 0 (%s)\n%s" % (tag, why, out[-4000:]))
+AssertionError: B2d: make exited 0 (README changed after make target)
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_c1_a_card_holding_shell_code (test_t01e_build_chain.C1.test_c1_a_card_holding_shell_code)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 229, in test_c1_a_card_holding_shell_code
+    self.card_refused("C1", "boot-test", rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1: make boot-test: the card's text ran as code (marker made; exit 0)
+
+======================================================================
+FAIL: test_c1b_the_backtick_form (test_t01e_build_chain.C1.test_c1b_the_backtick_form)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 238, in test_c1b_the_backtick_form
+    self.card_refused("C1b", "sim", rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1b: make sim: the card's text ran as code (marker made; exit 0)
+
+======================================================================
+FAIL: test_c1o_o_card_check (test_t01e_build_chain.C1.test_c1o_o_card_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 247, in test_c1o_o_card_check
+    self.card_refused("C1o", "-o card-check lab", rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1o: make -o card-check lab: the card's text ran as code (marker made; exit 0)
+
+======================================================================
+FAIL: test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='help')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 262, in test_c1t_each_target_that_uses_the_card
+    self.card_refused("C1t", args[0], rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1t: make help: the card's text ran as code (marker made; exit 0)
+
+======================================================================
+FAIL: test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='a6-check')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 262, in test_c1t_each_target_that_uses_the_card
+    self.card_refused("C1t", args[0], rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1t: make a6-check: the card's text ran as code (marker made; exit 2)
+
+======================================================================
+FAIL: test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='matrix-judge')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 262, in test_c1t_each_target_that_uses_the_card
+    self.card_refused("C1t", args[0], rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1t: make matrix-judge: the card's text ran as code (marker made; exit 2)
+
+======================================================================
+FAIL: test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='ktrace-decode')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 262, in test_c1t_each_target_that_uses_the_card
+    self.card_refused("C1t", args[0], rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1t: make ktrace-decode: the card's text ran as code (marker made; exit 2)
+
+======================================================================
+FAIL: test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) (target='qemu')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 262, in test_c1t_each_target_that_uses_the_card
+    self.card_refused("C1t", args[0], rc, out, m)
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 220, in card_refused
+    self.assertFalse(os.path.lexists(m), "%s: make %s: the card's text ran as code (marker made; exit %d)" % (
+AssertionError: C1t: make qemu: the card's text ran as code (marker made; exit 0)
+
+======================================================================
+FAIL: test_c1t_matrix_ctl_after_an_honest_target (test_t01e_build_chain.C1Matrix.test_c1t_matrix_ctl_after_an_honest_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 301, in test_c1t_matrix_ctl_after_an_honest_target
+    self.assertFalse(os.path.lexists(self.m), "C1t: make matrix-ctl: the card's text ran as code (marker made; "
+AssertionError: C1t: make matrix-ctl: the card's text ran as code (marker made; exit 0)
+
+======================================================================
+FAIL: test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) (case='stdin a socket')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 334, in test_nr_a_recipe_reads_no_startup_file
+    self.assertEqual((rc, startup[:1], marked), (0, [], False),
+AssertionError: NR: stdin a socket: make target exit 0; a recipe's bash ran a startup file: 2 line(s) naming one, the first ['/etc/bash.bashrc: line 7: PS1: unbound variable']; the home .bashrc's marker not made
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=067de85b3786085ea494389ae4169e4e53b70bbb
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=<repo>/build/t01e/red-q-f3b2e38<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=e2d0e92c26996c54607df431b28a0efa2af037f5a0122a356699c1e582a54f25
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+elf_check_programs=2
+elf_check_failures=0
+/etc/bash.bashrc: line 7: PS1: unbound variable
+/etc/bash.bashrc: line 7: PS1: unbound variable
+
+
+======================================================================
+FAIL: test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) (case='SSH_CLIENT set, stdin /dev/null')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01e/red-q-f3b2e38/repo/tests/host/test_t01e_build_chain.py", line 334, in test_nr_a_recipe_reads_no_startup_file
+    self.assertEqual((rc, startup[:1], marked), (0, [], False),
+AssertionError: NR: SSH_CLIENT set, stdin /dev/null: make target exit 0; a recipe's bash ran a startup file: 2 line(s) naming one, the first ['/etc/bash.bashrc: line 7: PS1: unbound variable']; the home .bashrc's marker not made
+git_env_removed=none
+QCC target/hello/hello.c -> build/target/x86_64/hello
+QCC target/sim/simd.c -> build/target/x86_64/simd
+built 2 program(s) from target; stamp:
+mutant=none
+git_commit=067de85b3786085ea494389ae4169e4e53b70bbb
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob_files=11
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=<repo>/build/t01e/red-q-f3b2e38<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=e2d0e92c26996c54607df431b28a0efa2af037f5a0122a356699c1e582a54f25
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check simd ok
+program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+elf_check_programs=2
+elf_check_failures=0
+/etc/bash.bashrc: line 7: PS1: unbound variable
+/etc/bash.bashrc: line 7: PS1: unbound variable
+
+
+----------------------------------------------------------------------
+Ran 14 tests in 10.604s
+
+FAILED (failures=20)
+== tests/host/test_t01e_build_chain.py: unittest exit 1

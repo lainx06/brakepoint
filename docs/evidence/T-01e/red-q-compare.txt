@@ -1,0 +1,6 @@
+# env -i PATH=/usr/bin:/bin LC_ALL=C python3 -I -B docs/evidence/T-01e/red_compare.py docs/evidence/T-01e/red-f3b2e38.txt docs/evidence/T-01e/red-q-f3b2e38.txt
+tests in docs/evidence/T-01e/red-f3b2e38.txt: 39; in docs/evidence/T-01e/red-q-f3b2e38.txt: 25; in both: 23
+only in docs/evidence/T-01e/red-f3b2e38.txt: ['test_d1_curdir_holding_a_command_substitution', 'test_d1b_curdir_holding_backticks', 'test_d1g_a_git_variable_name_holding_code', 'test_d1h_home_holding_a_sed_command', 'test_d1m_curdir_in_a_prerequisite', 'test_d1q_qnx_host_holding_a_backtick', 'test_e1_a_qnx_target_of_another_tree', 'test_e1c_the_honest_trace_image', 'test_e1l_traceprinter_a_link_to_a_listed_copy', 'test_e1r_the_manifest_names_traceprinter', 'test_e1s_the_sdp_through_a_link', 'test_e1t_a_qnx_target_of_another_tree_for_make_target', 'test_e1u_an_unlisted_traceprinter', 'test_e1x_a_listed_traceprinter_that_is_not_elf', 'test_e2_an_entry_point_in_no_file_byte', 'test_kt_an_unlisted_host_traceprinter']
+only in docs/evidence/T-01e/red-q-f3b2e38.txt: ['test_b2s_staged_counts_a_changed_copy', 'test_nr_a_recipe_reads_no_startup_file']
+same result and failure lines: 23 of 23
+exit=0

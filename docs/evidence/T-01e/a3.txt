@@ -1,0 +1,48 @@
+T-01e A3: date_utc=2026-11-25T16:13:24Z commit=58579bd54536879c2c884ef17326ebe78f30c392; Makefile sha256 cbc27c6284dee6064d0572adf8eb00b04431be7012e556f16f25cc8cb5ad5e44
+== 1. the M test on the Makefile as committed
+test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+M: the Makefile's assignments without override (line, name, operator):
+M:     68 PROFILE ?=
+M:     79 MUTANT ?=
+M:    109 SECPOL_MODE :=
+M:    589 CTRL ?=
+M:    590 NAME ?=
+M:    693 RUN ?=
+M:    694 RUN_DIR ?=
+M: names: CTRL MUTANT NAME PROFILE RUN RUN_DIR SECPOL_MODE
+== 1: unittest exit 0
+== 2. the same test with one plain := appended to the clone's Makefile: SEEDED := x
+test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override) ... FAIL
+
+======================================================================
+FAIL: test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<clone>/tests/host/test_t01d_makefile.py", line 92, in test_m_only_the_inputs_lack_override
+    self.assertEqual(names, sorted(INPUTS), "M: %d names without override, not the seven inputs: %s"
+AssertionError: M: 8 names without override, not the seven inputs: SEEDED
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+M: the Makefile's assignments without override (line, name, operator):
+M:     68 PROFILE ?=
+M:     79 MUTANT ?=
+M:    109 SECPOL_MODE :=
+M:    589 CTRL ?=
+M:    590 NAME ?=
+M:    693 RUN ?=
+M:    694 RUN_DIR ?=
+M:    802 SEEDED :=
+M: names: CTRL MUTANT NAME PROFILE RUN RUN_DIR SECPOL_MODE SEEDED
+== 2: unittest exit 1
+A3 PASS: the list is the seven inputs, and the seeded plain := made the test fail naming SEEDED
+a3 exit=0

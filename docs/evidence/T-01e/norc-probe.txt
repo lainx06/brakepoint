@@ -1,0 +1,54 @@
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); /etc/bash.bashrc line 7: [ -z "$PS1" ] && return
+== f3b2e38 flags, stdin a socket, SHLVL unset
+/etc/bash.bashrc: line 7: PS1: unbound variable
+recipe
+exit=0
+== f3b2e38 flags, stdin a socket, SHLVL=0
+/etc/bash.bashrc: line 7: PS1: unbound variable
+recipe
+exit=0
+== f3b2e38 flags, stdin a socket, SHLVL=1
+recipe
+exit=0
+== f3b2e38 flags, stdin /dev/null, SSH_CLIENT set
+/etc/bash.bashrc: line 7: PS1: unbound variable
+recipe
+exit=0
+== f3b2e38 flags, stdin /dev/null, SSH2_CLIENT set
+/etc/bash.bashrc: line 7: PS1: unbound variable
+recipe
+exit=0
+== new flags, stdin a socket, SHLVL unset
+recipe
+exit=0
+== new flags, stdin /dev/null, SSH_CLIENT set
+recipe
+exit=0
+== order: -p --norc -euo pipefail -c, stdin a socket
+/bin/bash: --: invalid option
+Usage:	/bin/bash [GNU long option] [option] ...
+	/bin/bash [GNU long option] [option] script-file ...
+GNU long options:
+	--debug
+	--debugger
+	--dump-po-strings
+	--dump-strings
+	--help
+	--init-file
+	--login
+	--noediting
+	--noprofile
+	--norc
+	--posix
+	--pretty-print
+	--rcfile
+	--restricted
+	--verbose
+	--version
+Shell options:
+	-ilrsD or -c command or -O shopt_option		(invocation only)
+	-abefhkmnptuvxBCEHPT or -o option
+exit=2
+== order: -p -euo pipefail --norc -c, stdin a socket
+/bin/bash: --: invalid option
+exit=1

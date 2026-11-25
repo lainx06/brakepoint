@@ -1,0 +1,29 @@
+T-01e B2s mutants: date_utc=2026-11-25T16:13:09Z commit=58579bd54536879c2c884ef17326ebe78f30c392
+host/src_stamp.py as committed: sha256 d79581a552c5497fe83c733c2456fba04d8d0f775d2f855dfce07d3d0cf10592
+tests/host/test_t01e_units.py as committed: sha256 5409585b72a7bd060c7c2dea21e8ac313acbf7f6c5204c3ed641c3bbce8fe408
+== as committed
+test_b2s_staged_counts_a_changed_copy (test_t01e_units.B2s.test_b2s_staged_counts_a_changed_copy) ... ok
+Ran 1 test in 0.133s
+OK
+unittest exit 0
+== mutant m1: host/src_stamp.py sha256 c91b35e7997cfa5dcd6c9b139d5edc0d4cfbc8cf63b1cff2e34aeaa58fc4ac50; the diff:
+-        elif entry[1] != sha:
++        elif False:
+test_b2s_staged_counts_a_changed_copy (test_t01e_units.B2s.test_b2s_staged_counts_a_changed_copy) ... FAIL
+AssertionError: B2s: src_stamp.py staged did not count the changed copy once: (0, ['stage_blob f6d9367e7d727eeb4c51d3402e466569dd572535 target/image/autorun.sh stage/autorun.sh ok', 'stage_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 targe
+Ran 1 test in 0.105s
+FAILED (failures=1)
+unittest exit 1
+mutant m1: caught (the test ran and failed with its tag)
+== mutant m2: host/src_stamp.py sha256 074025d861d9aa5db83db7601dc99305196c6d50f71a0ffea9e7e0b2ed96e921; the diff:
+-        bad += verdict != "ok"
++        bad += verdict not in ("ok", "DIFF")
+test_b2s_staged_counts_a_changed_copy (test_t01e_units.B2s.test_b2s_staged_counts_a_changed_copy) ... FAIL
+AssertionError: B2s: src_stamp.py staged did not count the changed copy once: (0, ['stage_blob f6d9367e7d727eeb4c51d3402e466569dd572535 target/image/autorun.sh stage/autorun.sh DIFF', 'stage_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 tar
+Ran 1 test in 0.105s
+FAILED (failures=1)
+unittest exit 1
+mutant m2: caught (the test ran and failed with its tag)
+tmp files left: 0
+B2s mutants: PASS (passes as committed, fails on m1 and m2)
+b2s_mutant exit=0

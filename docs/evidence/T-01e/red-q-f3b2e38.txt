@@ -1,0 +1,119 @@
+T-01e redgreen red-q-f3b2e38: date_utc=2026-11-25T16:00:19Z commit=f3b2e38d68068e2edbaeb9290a20dea4c269ff61
+tools: git version 2.43.0; Python 3.12.3; GNU Make 4.3; bash 5.2.21(1)-release
+file tests/host/scratch_repo.py: sha256 e6811e1648e13085bf27aa46221595ad26917cda7743ed83db5c19b5af93cc24, copied in from this checkout (f3b2e38 holds another version)
+file tests/host/test_t01e_units.py: sha256 5409585b72a7bd060c7c2dea21e8ac313acbf7f6c5204c3ed641c3bbce8fe408, copied in from this checkout (f3b2e38 lacks it)
+file tests/host/test_t01e_build_chain.py: sha256 e00a4a92f66f217c52ac03fe52af42a441068bceea41e4557bac209ce661f60d, copied in from this checkout (f3b2e38 lacks it)
+the clone's git status --porcelain (only copied-in files may show):
+   M tests/host/scratch_repo.py
+  ?? tests/host/test_t01e_build_chain.py
+  ?? tests/host/test_t01e_units.py
+test_b1_a_make_planted_first_on_path                       FAIL
+    | AssertionError: B1: the planted make ran 2 times (make deploy's sub-makes looked make up on PATH): ['make target', 'make image PROFILE=none']
+test_b1p_a_parent_identity_that_is_not_this_make           FAIL
+    | AssertionError: B1p: make exited 0 (CRASHLAB_MK_PARENT_MAKE names a make that is not this one; nothing reads it)
+test_b1r_the_run_targets_with_a_planted_make               FAIL
+    | (target='boot-test') AssertionError: B1r: make boot-test: the planted make ran 1 times: ['make deploy PROFILE=hello']
+    | (target='sim') AssertionError: B1r: make sim: the planted make ran 1 times: ['make deploy PROFILE=sim MUTANT=']
+    | (target='lab') AssertionError: B1r: make lab: the planted make ran 1 times: ['make deploy PROFILE=lab MUTANT=']
+test_b1s_the_sdps_make_first_on_path                       FAIL
+    | AssertionError: B1s: the stamp says make_source=sdp com.example.scratch.sdp 1.0.0 (make target ran the make found on PATH, not the parent's /usr/bin/make)
+test_b1u_make_caller_checks_the_parent_make                FAIL
+    | AssertionError: B1u: make_caller_problems takes no make identity
+test_b1u_make_identity_checks_the_running_bytes            FAIL
+    | AssertionError: B1u: build_tools has no make_identity
+test_b1u_make_parent_names_the_make_of_the_recipe          FAIL
+    | AssertionError: B1u: make-parent under /usr/bin/make did not print its sha256 and real path (exit 2; wanted 'd78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965 /usr/bin/make\n')
+test_b1u_make_parent_refuses_a_pid_that_is_not_a_make      FAIL
+    | AssertionError: B1u: make-parent did not refuse a pid that is not a make (this test's python; exit 2)
+test_b2_a_source_changed_after_make_target                 FAIL
+    | AssertionError: B2: make exited 0 (target/hello/hello.c changed after make target; the manifest says git_modified_tracked_files=0)
+test_b2a_a_change_marked_assume_unchanged                  FAIL
+    | AssertionError: B2a: make exited 0 (target/hello/hello.c changed after make target and marked assume-unchanged)
+test_b2d_a_file_outside_target_changed                     FAIL
+    | AssertionError: B2d: make exited 0 (README changed after make target)
+test_b2s_staged_counts_a_changed_copy                      ok
+test_c1_a_card_holding_shell_code                          FAIL
+    | AssertionError: C1: make boot-test: the card's text ran as code (marker made; exit 0)
+test_c1b_the_backtick_form                                 FAIL
+    | AssertionError: C1b: make sim: the card's text ran as code (marker made; exit 0)
+test_c1i_card_id_accepts_every_loop_id                     FAIL
+    | (card='AB-12abc9') AssertionError: C1i: card-id refused the loop id AB-12abc9 (exit 2, stdout '')
+    | (card='P-01') AssertionError: C1i: card-id refused the loop id P-01 (exit 2, stdout '')
+    | (card='P-01b') AssertionError: C1i: card-id refused the loop id P-01b (exit 2, stdout '')
+    | (card='P-01c') AssertionError: C1i: card-id refused the loop id P-01c (exit 2, stdout '')
+    | (card='S-01') AssertionError: C1i: card-id refused the loop id S-01 (exit 2, stdout '')
+    | (card='S-02') AssertionError: C1i: card-id refused the loop id S-02 (exit 2, stdout '')
+    | (card='SP-01') AssertionError: C1i: card-id refused the loop id SP-01 (exit 2, stdout '')
+    | (card='ST-01') AssertionError: C1i: card-id refused the loop id ST-01 (exit 2, stdout '')
+    | (card='T-01') AssertionError: C1i: card-id refused the loop id T-01 (exit 2, stdout '')
+    | (card='T-01b') AssertionError: C1i: card-id refused the loop id T-01b (exit 2, stdout '')
+    | (card='T-01c') AssertionError: C1i: card-id refused the loop id T-01c (exit 2, stdout '')
+    | (card='T-01d') AssertionError: C1i: card-id refused the loop id T-01d (exit 2, stdout '')
+    | (card='T-01e') AssertionError: C1i: card-id refused the loop id T-01e (exit 2, stdout '')
+    | (card='T-02') AssertionError: C1i: card-id refused the loop id T-02 (exit 2, stdout '')
+    | (card='T-03a') AssertionError: C1i: card-id refused the loop id T-03a (exit 2, stdout '')
+    | (card='T-03b') AssertionError: C1i: card-id refused the loop id T-03b (exit 2, stdout '')
+    | (card='T-03c') AssertionError: C1i: card-id refused the loop id T-03c (exit 2, stdout '')
+    | (card='T-04a') AssertionError: C1i: card-id refused the loop id T-04a (exit 2, stdout '')
+    | (card='T-04b') AssertionError: C1i: card-id refused the loop id T-04b (exit 2, stdout '')
+    | (card='T-04c') AssertionError: C1i: card-id refused the loop id T-04c (exit 2, stdout '')
+    | (card='T-04d') AssertionError: C1i: card-id refused the loop id T-04d (exit 2, stdout '')
+    | (card='T-04e') AssertionError: C1i: card-id refused the loop id T-04e (exit 2, stdout '')
+    | (card='T-04f') AssertionError: C1i: card-id refused the loop id T-04f (exit 2, stdout '')
+    | (card='T-04g') AssertionError: C1i: card-id refused the loop id T-04g (exit 2, stdout '')
+    | (card='T-05') AssertionError: C1i: card-id refused the loop id T-05 (exit 2, stdout '')
+    | (card='T-06') AssertionError: C1i: card-id refused the loop id T-06 (exit 2, stdout '')
+test_c1i_card_id_refuses_each_bad_text                     FAIL
+    | (case='lower case') AssertionError: C1i: card-id did not refuse lower case (exit 2, stdout '')
+    | (case='one digit') AssertionError: C1i: card-id did not refuse one digit (exit 2, stdout '')
+    | (case='three letters') AssertionError: C1i: card-id did not refuse three letters (exit 2, stdout '')
+    | (case='a trailing dash') AssertionError: C1i: card-id did not refuse a trailing dash (exit 2, stdout '')
+    | (case='a capital suffix') AssertionError: C1i: card-id did not refuse a capital suffix (exit 2, stdout '')
+    | (case='CRLF') AssertionError: C1i: card-id did not refuse CRLF (exit 2, stdout '')
+    | (case='no final newline') AssertionError: C1i: card-id did not refuse no final newline (exit 2, stdout '')
+    | (case='two lines') AssertionError: C1i: card-id did not refuse two lines (exit 2, stdout '')
+    | (case='a trailing space') AssertionError: C1i: card-id did not refuse a trailing space (exit 2, stdout '')
+    | (case='a NUL byte') AssertionError: C1i: card-id did not refuse a NUL byte (exit 2, stdout '')
+    | (case='an empty file') AssertionError: C1i: card-id did not refuse an empty file (exit 2, stdout '')
+    | (case='a newline only') AssertionError: C1i: card-id did not refuse a newline only (exit 2, stdout '')
+    | (case='an empty second line') AssertionError: C1i: card-id did not refuse an empty second line (exit 2, stdout '')
+    | (case='bytes that are not UTF-8') AssertionError: C1i: card-id did not refuse bytes that are not UTF-8 (exit 2, stdout '')
+    | (case="a $(...) command (Codex's card probe)") AssertionError: C1i: card-id did not refuse a $(...) command (Codex's card probe) (exit 2, stdout '')
+    | (case='a backtick command') AssertionError: C1i: card-id did not refuse a backtick command (exit 2, stdout '')
+    | (case='a link to a good card file') AssertionError: C1i: card-id did not refuse a link to a good card file (exit 2, stdout '')
+    | (case='a missing file') AssertionError: C1i: card-id did not refuse a missing file (exit 2, stdout '')
+test_c1o_o_card_check                                      FAIL
+    | AssertionError: C1o: make -o card-check lab: the card's text ran as code (marker made; exit 0)
+test_c1t_each_target_that_uses_the_card                    FAIL
+    | (target='help') AssertionError: C1t: make help: the card's text ran as code (marker made; exit 0)
+    | (target='a6-check') AssertionError: C1t: make a6-check: the card's text ran as code (marker made; exit 2)
+    | (target='matrix-judge') AssertionError: C1t: make matrix-judge: the card's text ran as code (marker made; exit 2)
+    | (target='ktrace-decode') AssertionError: C1t: make ktrace-decode: the card's text ran as code (marker made; exit 2)
+    | (target='qemu') AssertionError: C1t: make qemu: the card's text ran as code (marker made; exit 0)
+test_c1t_matrix_ctl_after_an_honest_target                 FAIL
+    | AssertionError: C1t: make matrix-ctl: the card's text ran as code (marker made; exit 0)
+test_c1w_a_loop_card_id                                    ok
+test_e1m_each_wrong_traceprinter_line_is_refused           FAIL
+    | (case='another hash') AssertionError: E1m: --extra traceprinter=<sha256> did not refuse another hash for its reason (exit 1, wanted "not the --extra's")
+    | (case='no line') AssertionError: E1m: --extra traceprinter=<sha256> did not refuse no line for its reason (exit 0, wanted '0 SHA-256 lines for stage/bin/traceprinter')
+test_e1m_the_equal_traceprinter_line_passes                FAIL
+    | AssertionError: E1m: --extra traceprinter=<sha256> refused a manifest whose one traceprinter line has that hash (exit 1)
+test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused FAIL
+    | (case='an entry outside the only exec PT_LOAD') AssertionError: E2u: elf_problem did not refuse the entry point of an entry outside the only exec PT_LOAD (it said None)
+    | (case='the only exec PT_LOAD with p_filesz 0') AssertionError: E2u: elf_problem did not refuse the entry point of the only exec PT_LOAD with p_filesz 0 (it said None)
+    | (case='an entry inside a non-exec PT_LOAD only') AssertionError: E2u: elf_problem did not refuse the entry point of an entry inside a non-exec PT_LOAD only (it said None)
+    | (case='an entry in the memory-only tail') AssertionError: E2u: elf_problem did not refuse the entry point of an entry in the memory-only tail (it said None)
+    | (case='an entry at p_vaddr + p_filesz') AssertionError: E2u: elf_problem did not refuse the entry point of an entry at p_vaddr + p_filesz (it said None)
+    | (case='an entry that is inside only if e_entry - p_vaddr wraps') AssertionError: E2u: elf_problem did not refuse the entry point of an entry that is inside only if e_entry - p_vaddr wraps (it said None)
+test_e2u_the_entry_inside_passes                           ok
+test_nr_a_recipe_reads_no_startup_file                     FAIL
+    | (case='stdin a socket') AssertionError: NR: stdin a socket: make target exit 0; a recipe's bash ran a startup file: 2 line(s) naming one, the first ['/etc/bash.bashrc: line 7: PS1: unbound variable']; the home .bashrc's marker not made
+    | (case='SSH_CLIENT set, stdin /dev/null') AssertionError: NR: SSH_CLIENT set, stdin /dev/null: make target exit 0; a recipe's bash ran a startup file: 2 line(s) naming one, the first ['/etc/bash.bashrc: line 7: PS1: unbound variable']; the home .bashrc's marker not made
+Ran 11 tests in 1.202s
+FAILED (failures=57)
+== tests/host/test_t01e_units.py: unittest exit 1
+Ran 14 tests in 10.604s
+FAILED (failures=20)
+== tests/host/test_t01e_build_chain.py: unittest exit 1
+tmp files left: 0
+redgreen exit=1

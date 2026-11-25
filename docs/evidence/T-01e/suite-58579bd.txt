@@ -1,0 +1,10 @@
+# T-01e fix commit 58579bd: the full suite once, in a clone of 7d53f5a holding the fix commit's 9 files (build/t01e/fixcommit-files.txt's list) as one scratch commit 322be4c (tree 848a4498115186b9139b61a506e680cf60e2f37a = 58579bd^{tree} 848a4498115186b9139b61a506e680cf60e2f37a), before the commit; this file is written after it ran
+## commands: bash build/t01e/suite.sh <clone> <out> (env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<tmp>; timeout 2400 make host-test; the tools folders directly when host-test fails; timeout 900 make hero-test)
+## times: start 2026-11-25T16:01:42Z free_mem_avail_mb=18629 end 2026-11-25T16:12:01Z free_mem_avail_mb=18735 suite.sh exit=0 
+## host-test: Ran 1527 tests in 611.453s OK make host-test exit=0
+## failure blocks: 0
+## tools folders (run by host-test): host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped) host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped) host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped) host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped) host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped) host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped) 
+## tools folders run directly: none (host-test passed; suite-58579bd-tools would be empty)
+## hero-test: Ran 56 tests in 8.285s OK make hero-test exit=0
+## P01c-W1 (the git clone fault in test_checker_baseline_gate): 63 lines name the module; failure blocks naming it: 0
+## paths: none of this checkout's, the home folder's or the sandbox's TMPDIR appear in the two logs (grep -c: 0 each)

@@ -1,0 +1,170 @@
+== tests/host/test_t01e_units.py
+test_b1u_make_caller_checks_the_parent_make (test_t01e_units.B1u.test_b1u_make_caller_checks_the_parent_make) ... ok
+test_b1u_make_identity_checks_the_running_bytes (test_t01e_units.B1u.test_b1u_make_identity_checks_the_running_bytes) ... ok
+test_b1u_make_parent_names_the_make_of_the_recipe (test_t01e_units.B1u.test_b1u_make_parent_names_the_make_of_the_recipe) ... ok
+test_b1u_make_parent_refuses_a_pid_that_is_not_a_make (test_t01e_units.B1u.test_b1u_make_parent_refuses_a_pid_that_is_not_a_make) ... ok
+test_b2s_staged_counts_a_changed_copy (test_t01e_units.B2s.test_b2s_staged_counts_a_changed_copy) ... ok
+test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) ... ok
+test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) ... ok
+test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) ... ok
+test_e1m_the_equal_traceprinter_line_passes (test_t01e_units.E1m.test_e1m_the_equal_traceprinter_line_passes) ... ok
+test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) ... ok
+test_e2u_the_entry_inside_passes (test_t01e_units.E2u.test_e2u_the_entry_inside_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.251s
+
+OK
+== tests/host/test_t01e_units.py: unittest exit 0
+== tests/host/test_t01e_build_chain.py
+test_b1_a_make_planted_first_on_path (test_t01e_build_chain.B1.test_b1_a_make_planted_first_on_path) ... ok
+test_b1p_a_parent_identity_that_is_not_this_make (test_t01e_build_chain.B1.test_b1p_a_parent_identity_that_is_not_this_make) ... ok
+test_b1r_the_run_targets_with_a_planted_make (test_t01e_build_chain.B1.test_b1r_the_run_targets_with_a_planted_make) ... ok
+test_b1s_the_sdps_make_first_on_path (test_t01e_build_chain.B1.test_b1s_the_sdps_make_first_on_path) ... ok
+test_b2_a_source_changed_after_make_target (test_t01e_build_chain.B2.test_b2_a_source_changed_after_make_target) ... ok
+test_b2a_a_change_marked_assume_unchanged (test_t01e_build_chain.B2.test_b2a_a_change_marked_assume_unchanged) ... ok
+test_b2d_a_file_outside_target_changed (test_t01e_build_chain.B2.test_b2d_a_file_outside_target_changed) ... ok
+test_c1_a_card_holding_shell_code (test_t01e_build_chain.C1.test_c1_a_card_holding_shell_code) ... ok
+test_c1b_the_backtick_form (test_t01e_build_chain.C1.test_c1b_the_backtick_form) ... ok
+test_c1o_o_card_check (test_t01e_build_chain.C1.test_c1o_o_card_check) ... ok
+test_c1t_each_target_that_uses_the_card (test_t01e_build_chain.C1.test_c1t_each_target_that_uses_the_card) ... ok
+test_c1w_a_loop_card_id (test_t01e_build_chain.C1.test_c1w_a_loop_card_id) ... ok
+test_c1t_matrix_ctl_after_an_honest_target (test_t01e_build_chain.C1Matrix.test_c1t_matrix_ctl_after_an_honest_target) ... ok
+test_nr_a_recipe_reads_no_startup_file (test_t01e_build_chain.NR.test_nr_a_recipe_reads_no_startup_file) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 9.460s
+
+OK
+== tests/host/test_t01e_build_chain.py: unittest exit 0
+== tests/host/test_t01e_paste_sdp.py
+test_d1_curdir_holding_a_command_substitution (test_t01e_paste_sdp.PastedValues.test_d1_curdir_holding_a_command_substitution) ... ok
+test_d1b_curdir_holding_backticks (test_t01e_paste_sdp.PastedValues.test_d1b_curdir_holding_backticks) ... ok
+test_d1g_a_git_variable_name_holding_code (test_t01e_paste_sdp.PastedValues.test_d1g_a_git_variable_name_holding_code) ... ok
+test_d1h_home_holding_a_sed_command (test_t01e_paste_sdp.PastedValues.test_d1h_home_holding_a_sed_command) ... ok
+test_d1m_curdir_in_a_prerequisite (test_t01e_paste_sdp.PastedValues.test_d1m_curdir_in_a_prerequisite) ... ok
+test_d1q_qnx_host_holding_a_backtick (test_t01e_paste_sdp.PastedValues.test_d1q_qnx_host_holding_a_backtick) ... ok
+test_kt_an_unlisted_host_traceprinter (test_t01e_paste_sdp.PastedValues.test_kt_an_unlisted_host_traceprinter) ... ok
+test_e1_a_qnx_target_of_another_tree (test_t01e_paste_sdp.SdpTarget.test_e1_a_qnx_target_of_another_tree) ... ok
+test_e1c_the_honest_trace_image (test_t01e_paste_sdp.SdpTarget.test_e1c_the_honest_trace_image) ... ok
+test_e1l_traceprinter_a_link_to_a_listed_copy (test_t01e_paste_sdp.SdpTarget.test_e1l_traceprinter_a_link_to_a_listed_copy) ... ok
+test_e1r_the_manifest_names_traceprinter (test_t01e_paste_sdp.SdpTarget.test_e1r_the_manifest_names_traceprinter) ... ok
+test_e1s_the_sdp_through_a_link (test_t01e_paste_sdp.SdpTarget.test_e1s_the_sdp_through_a_link) ... ok
+test_e1t_a_qnx_target_of_another_tree_for_make_target (test_t01e_paste_sdp.SdpTarget.test_e1t_a_qnx_target_of_another_tree_for_make_target) ... ok
+test_e1u_an_unlisted_traceprinter (test_t01e_paste_sdp.SdpTarget.test_e1u_an_unlisted_traceprinter) ... ok
+test_e1x_a_listed_traceprinter_that_is_not_elf (test_t01e_paste_sdp.SdpTarget.test_e1x_a_listed_traceprinter_that_is_not_elf) ... ok
+test_e2_an_entry_point_in_no_file_byte (test_t01e_paste_sdp.SdpTarget.test_e2_an_entry_point_in_no_file_byte) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 9.525s
+
+OK
+== tests/host/test_t01e_paste_sdp.py: unittest exit 0
+== tests/host/test_git_guard.py
+test_codex_e02_a5_with_git_work_tree_is_refused (test_git_guard.TestA5Refuses.test_codex_e02_a5_with_git_work_tree_is_refused) ... ok
+test_blob_hash_is_gits (test_git_guard.TestBlobs.test_blob_hash_is_gits) ... ok
+test_clean_tree (test_git_guard.TestBlobs.test_clean_tree) ... ok
+test_dir_stands_in_for_the_prefix (test_git_guard.TestBlobs.test_dir_stands_in_for_the_prefix) ... ok
+test_kinds_of_mismatch (test_git_guard.TestBlobs.test_kinds_of_mismatch) ... ok
+test_prefix_missing_in_head_is_an_error (test_git_guard.TestBlobs.test_prefix_missing_in_head_is_an_error) ... ok
+test_staged_and_tracked (test_git_guard.TestBlobs.test_staged_and_tracked) ... ok
+test_every_src_stamp_call_goes_through_the_clean_env (test_git_guard.TestCallersRemoveGitEnv.test_every_src_stamp_call_goes_through_the_clean_env) ... ok
+test_make_git_guard_removes_and_names_them (test_git_guard.TestCallersRemoveGitEnv.test_make_git_guard_removes_and_names_them) ... ok
+test_make_still_refuses_a_redirect_on_the_command_line (test_git_guard.TestCallersRemoveGitEnv.test_make_still_refuses_a_redirect_on_the_command_line) ... ok
+test_allowed_injected_keys_pass_the_caller_check_only (test_git_guard.TestCheckEnv.test_allowed_injected_keys_pass_the_caller_check_only) ... ok
+test_clean_environment_passes (test_git_guard.TestCheckEnv.test_clean_environment_passes) ... ok
+test_each_redirecting_variable_is_refused_by_name_only (test_git_guard.TestCheckEnv.test_each_redirecting_variable_is_refused_by_name_only) ... ok
+test_injected_config_outside_the_allowed_sections_is_refused (test_git_guard.TestCheckEnv.test_injected_config_outside_the_allowed_sections_is_refused) ... ok
+test_malformed_injection_is_refused (test_git_guard.TestCheckEnv.test_malformed_injection_is_refused) ... ok
+test_other_subcommands_also_refuse (test_git_guard.TestCheckEnv.test_other_subcommands_also_refuse) ... ok
+test_probe_injected_config_quiets_git_status (test_git_guard.TestCheckEnv.test_probe_injected_config_quiets_git_status) ... ok
+test_subdirectory_as_root_is_refused (test_git_guard.TestCheckEnv.test_subdirectory_as_root_is_refused) ... ok
+test_hidden_edit_of_a_staged_file_is_counted (test_git_guard.TestMakeImage.test_hidden_edit_of_a_staged_file_is_counted) ... ok
+test_image_refuses_a_redirected_git (test_git_guard.TestMakeImage.test_image_refuses_a_redirected_git) ... ok
+test_staged_files_match_head (test_git_guard.TestMakeImage.test_staged_files_match_head) ... ok
+test_assume_unchanged_edit_is_counted (test_git_guard.TestMakeTarget.test_assume_unchanged_edit_is_counted) ... ok
+test_clean_build_stamp (test_git_guard.TestMakeTarget.test_clean_build_stamp) ... ok
+test_codex_e02_git_work_tree_is_refused (test_git_guard.TestMakeTarget.test_codex_e02_git_work_tree_is_refused) ... ok
+test_ignored_extra_source_is_counted (test_git_guard.TestMakeTarget.test_ignored_extra_source_is_counted) ... ok
+test_mutant_build_records_the_patch (test_git_guard.TestMakeTarget.test_mutant_build_records_the_patch) ... ok
+test_mutant_on_a_hidden_dirty_tree_is_refused (test_git_guard.TestMakeTarget.test_mutant_on_a_hidden_dirty_tree_is_refused) ... ok
+test_mutant_with_an_uncommitted_patch_is_refused (test_git_guard.TestMakeTarget.test_mutant_with_an_uncommitted_patch_is_refused) ... ok
+test_source_changed_during_the_build_is_refused (test_git_guard.TestMakeTarget.test_source_changed_during_the_build_is_refused) ... ok
+test_tree_tracked_and_staged_see_the_edit (test_git_guard.TestReplaceRefs.test_tree_tracked_and_staged_see_the_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 8.294s
+
+OK
+== tests/host/test_git_guard.py: unittest exit 0
+== tests/host/test_ktrace_decode.py
+test_a_committed_matrix_run_of_another_card (test_ktrace_decode.KtraceDecodeRunDir.test_a_committed_matrix_run_of_another_card) ... ok
+test_red_an_uncommitted_run_or_trace_is_refused (test_ktrace_decode.KtraceDecodeRunDir.test_red_an_uncommitted_run_or_trace_is_refused) ... ok
+test_red_an_untracked_trace_file_is_refused (test_ktrace_decode.KtraceDecodeRunDir.test_red_an_untracked_trace_file_is_refused) ... ok
+test_red_bad_arguments (test_ktrace_decode.KtraceDecodeRunDir.test_red_bad_arguments) ... ok
+test_a_failing_or_silent_decoder_is_refused (test_ktrace_decode.KtraceDecodeTest.test_a_failing_or_silent_decoder_is_refused) ... ok
+test_a_row_whose_dump_is_not_the_guests_file_is_not_decoded (test_ktrace_decode.KtraceDecodeTest.test_a_row_whose_dump_is_not_the_guests_file_is_not_decoded) ... ok
+test_a_stale_result_is_removed_first (test_ktrace_decode.KtraceDecodeTest.test_a_stale_result_is_removed_first) ... ok
+test_both_rows_are_decoded_twice_and_recorded (test_ktrace_decode.KtraceDecodeTest.test_both_rows_are_decoded_twice_and_recorded) ... ok
+test_no_traceprinter_is_refused (test_ktrace_decode.KtraceDecodeTest.test_no_traceprinter_is_refused) ... ok
+test_run_names (test_ktrace_decode.KtraceDecodeTest.test_run_names) ... ok
+test_runs_that_are_not_evidence_are_refused (test_ktrace_decode.KtraceDecodeTest.test_runs_that_are_not_evidence_are_refused) ... ok
+test_the_trace_file_must_be_the_one_the_report_records (test_ktrace_decode.KtraceDecodeTest.test_the_trace_file_must_be_the_one_the_report_records) ... ok
+test_two_passes_that_differ_are_refused (test_ktrace_decode.KtraceDecodeTest.test_two_passes_that_differ_are_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 9.605s
+
+OK
+== tests/host/test_ktrace_decode.py: unittest exit 0
+== tests/host/test_sim_image.py
+test_bad_cards (test_sim_image.CardCheckTest.test_bad_cards) ... ok
+test_good_card (test_sim_image.CardCheckTest.test_good_card) ... ok
+test_run_targets_need_the_card_check (test_sim_image.CardCheckTest.test_run_targets_need_the_card_check) ... ok
+test_a_hidden_change_of_the_rows_is_a_mismatch (test_sim_image.KtraceRowsImageTest.test_a_hidden_change_of_the_rows_is_a_mismatch) ... ok
+test_a_missing_or_symlinked_file_is_refused (test_sim_image.KtraceRowsImageTest.test_a_missing_or_symlinked_file_is_refused) ... ok
+test_malformed_files_are_refused (test_sim_image.KtraceRowsImageTest.test_malformed_files_are_refused) ... ok
+test_none_stages_the_file_and_needs_no_tracelogger (test_sim_image.KtraceRowsImageTest.test_none_stages_the_file_and_needs_no_tracelogger) ... ok
+test_other_profiles_stage_no_rows (test_sim_image.KtraceRowsImageTest.test_other_profiles_stage_no_rows) ... ok
+test_rows_are_staged_named_and_the_sdp_tracelogger_hashed (test_sim_image.KtraceRowsImageTest.test_rows_are_staged_named_and_the_sdp_tracelogger_hashed) ... ok
+test_rows_without_the_sdp_tracelogger_are_refused (test_sim_image.KtraceRowsImageTest.test_rows_without_the_sdp_tracelogger_are_refused) ... ok
+test_the_real_lock_names_the_cards_rows (test_sim_image.KtraceRowsImageTest.test_the_real_lock_names_the_cards_rows) ... ok
+test_a_hidden_fixture_change_is_a_mismatch (test_sim_image.SimImageTest.test_a_hidden_fixture_change_is_a_mismatch) ... ok
+test_a_symlinked_fixture_is_refused (test_sim_image.SimImageTest.test_a_symlinked_fixture_is_refused) ... ok
+test_fixtures_are_staged_hashed_and_blob_checked (test_sim_image.SimImageTest.test_fixtures_are_staged_hashed_and_blob_checked) ... ok
+test_lab_profile_stages_the_same_fixtures_and_folders (test_sim_image.SimImageTest.test_lab_profile_stages_the_same_fixtures_and_folders)
+T-03a: the lab profile stages the fixtures and makes /data/crashlab/out exactly as the sim profile does. ... ok
+test_other_profiles_stage_no_fixtures (test_sim_image.SimImageTest.test_other_profiles_stage_no_fixtures) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 21.495s
+
+OK
+== tests/host/test_sim_image.py: unittest exit 0
+== tests/host/test_t01d_units.py
+test_d1_the_control_passes (test_t01d_units.D1.test_d1_the_control_passes) ... ok
+test_d1a_a_pt_load_beyond_the_file (test_t01d_units.D1.test_d1a_a_pt_load_beyond_the_file) ... ok
+test_d1c_p_filesz_larger_than_p_memsz (test_t01d_units.D1.test_d1c_p_filesz_larger_than_p_memsz) ... ok
+test_d1d_an_offset_that_would_wrap (test_t01d_units.D1.test_d1d_an_offset_that_would_wrap) ... ok
+test_ld_each_loader_variable_is_refused (test_t01d_units.LD.test_ld_each_loader_variable_is_refused) ... ok
+test_mc_a_value_is_never_printed (test_t01d_units.MC.test_mc_a_value_is_never_printed) ... ok
+test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) ... ok
+test_mc_the_command (test_t01d_units.MC.test_mc_the_command) ... ok
+test_mc_the_honest_environment_passes (test_t01d_units.MC.test_mc_the_honest_environment_passes) ... ok
+test_mc_without_the_makefiles_values_it_refuses (test_t01d_units.MC.test_mc_without_the_makefiles_values_it_refuses) ... ok
+test_mf_each_refused_flag_is_refused_by_name (test_t01d_units.MF.test_mf_each_refused_flag_is_refused_by_name) ... ok
+test_mf_every_allowed_form_passes (test_t01d_units.MF.test_mf_every_allowed_form_passes) ... ok
+test_mk_each_rule (test_t01d_units.MK.test_mk_each_rule) ... ok
+test_mk_the_control_passes (test_t01d_units.MK.test_mk_the_control_passes) ... ok
+test_pg_each_rule (test_t01d_units.PG.test_pg_each_rule) ... ok
+test_pg_the_control_passes (test_t01d_units.PG.test_pg_the_control_passes) ... ok
+test_s6u_program_lines_from_the_checked_bytes (test_t01d_units.S6u.test_s6u_program_lines_from_the_checked_bytes) ... ok
+test_u_staged_and_tracked_refuse (test_t01d_units.U.test_u_staged_and_tracked_refuse) ... ok
+test_u_the_control_passes (test_t01d_units.U.test_u_the_control_passes) ... ok
+test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.938s
+
+OK
+== tests/host/test_t01d_units.py: unittest exit 0

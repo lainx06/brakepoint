@@ -1,0 +1,24 @@
+# T-01e: the fix commit's files against the proposal clone build/t01e/proposal-tree (c65cd5b = d9c30b7 with docs/evidence/T-01e/fix-proposal.diff applied)
+# for each f: cmp <(git show 58579bd:f) build/t01e/proposal-tree/f; for the two that differ: diff -U0 (the --- +++ and @@ lines left out)
+Makefile: differs
+docs/build-chain.md: differs
+host/build_tools.py: equal
+tests/host/test_t01d_units.py: equal
+tests/host/test_git_guard.py: equal
+tests/host/test_ktrace_decode.py: equal
+tests/host/test_sim_image.py: equal
+== Makefile: proposal -> 58579bd
+-override .SHELLFLAGS := -p -euo pipefail -c
++# T-01e (R283 Q3): --norc, because bash runs /etc/bash.bashrc and ~/.bashrc for a -c command when it thinks rshd or
++# sshd started it (SHLVL unset or 0, and stdin a socket or SSH_CLIENT set; -p does not stop that). bash accepts a long
++# option only before the single-letter ones (`-p --norc` is refused: T-01e norc-probe.txt).
++override .SHELLFLAGS := --norc -p -euo pipefail -c
+== docs/build-chain.md: proposal -> 58579bd
+-From card T-01e (rulings R280, R281, R282), after the review round t01d-r1:
++From card T-01e (rulings R280, R281, R282, R283), after the review round t01d-r1:
+-  from HEAD; every file of HEAD's tree is hashed on disk, so an assume-unchanged flag hides nothing.
++  from HEAD; every file of HEAD's tree is hashed on disk, so an assume-unchanged flag hides nothing. An edit made
++  before `make image` is now refused there first; the staged-file count (`stage_blob_mismatches`) stays as a second
++  check, on the copies after staging (R283 Q1).
++- **Startup files (R283 Q3).** Recipes run as `bash --norc -p -euo pipefail -c`, so a recipe's bash reads no startup
++  file, even when it thinks rshd or sshd started it (stdin a socket, or `SSH_CLIENT` set).

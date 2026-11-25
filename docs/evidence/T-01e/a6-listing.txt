@@ -1,0 +1,71 @@
+== f836571 2026-11-24: T-01e plan (NEXT 25): docs/evidence/T-01e/plan.md for the t01d-r1 fixes (B1 child make via /proc/$PP...
+  docs/evidence/T-01e/facts.sh
+  docs/evidence/T-01e/facts.txt
+  docs/evidence/T-01e/gitname.py
+  docs/evidence/T-01e/gitname.txt
+  docs/evidence/T-01e/make-probe.Makefile
+  docs/evidence/T-01e/make-probe.fake-make
+  docs/evidence/T-01e/make-probe.txt
+  docs/evidence/T-01e/make_probe.py
+  docs/evidence/T-01e/plan.md
+  docs/evidence/T-01e/suite-plan-hero.txt
+  docs/evidence/T-01e/suite-plan-host.txt
+  docs/evidence/T-01e/suite-plan.txt
+A6 PASS f836571: 12 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== d9c30b7 2026-11-24: T-01e red (NEXT 26, R282): locks/card = T-01e; 39 tests, red on f3b2e38...
+  docs/evidence/T-01e/red-check-f3b2e38.txt
+  docs/evidence/T-01e/red-f3b2e38-run.txt
+  docs/evidence/T-01e/red-f3b2e38.txt
+  docs/evidence/T-01e/red_check.py
+  docs/evidence/T-01e/redgreen.sh
+  docs/evidence/T-01e/space-probe.txt
+  docs/evidence/T-01e/space_probe.py
+  docs/evidence/T-01e/suite-red-hero.txt
+  docs/evidence/T-01e/suite-red-host.txt
+  docs/evidence/T-01e/suite-red-tools.txt
+  docs/evidence/T-01e/suite-red.txt
+  locks/card
+  tests/host/scratch_repo.py
+  tests/host/test_matrix_target.py
+  tests/host/test_sim_image.py
+  tests/host/test_t01d_build_inputs.py
+  tests/host/test_t01e_build_chain.py
+  tests/host/test_t01e_paste_sdp.py
+  tests/host/test_t01e_units.py
+A6 PASS d9c30b7: 19 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== dc868b1 2026-11-24: T-01e stop (NEXT 26): fixes not committed; 14 existing tests named for the lead (plan section 2's st...
+  docs/evidence/T-01e/a4.txt
+  docs/evidence/T-01e/a6-red.txt
+  docs/evidence/T-01e/bashrc-probe.txt
+  docs/evidence/T-01e/bashrc_probe.sh
+  docs/evidence/T-01e/fix-proposal.diff
+  docs/evidence/T-01e/host-tp-fact.txt
+  docs/evidence/T-01e/host_tp_fact.py
+  docs/evidence/T-01e/red-check-d9c30b7.txt
+  docs/evidence/T-01e/red-d9c30b7-run.txt
+  docs/evidence/T-01e/red-d9c30b7.txt
+  docs/evidence/T-01e/stop-fix.md
+  docs/evidence/T-01e/suite-ev-hero.txt
+  docs/evidence/T-01e/suite-ev-host.txt
+  docs/evidence/T-01e/suite-ev-tools.txt
+  docs/evidence/T-01e/suite-ev.txt
+  docs/evidence/T-01e/suite-fix-hero.txt
+  docs/evidence/T-01e/suite-fix-host.txt
+  docs/evidence/T-01e/suite-fix-tools.txt
+  docs/evidence/T-01e/suite-fix.txt
+  docs/evidence/T-01e/suite-proposal-hero.txt
+  docs/evidence/T-01e/suite-proposal-host.txt
+  docs/evidence/T-01e/suite-proposal.txt
+A6 PASS dc868b1: 22 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 58579bd 2026-11-25: T-01e fixes (NEXT 27, R283): B1 B2 C1 D1 E1 E2 as plan 1.1-1.7; --norc (Q3); the 14 accepted test ch...
+  Makefile
+  docs/build-chain.md
+  host/build_tools.py
+  tests/host/test_git_guard.py
+  tests/host/test_ktrace_decode.py
+  tests/host/test_sim_image.py
+  tests/host/test_t01d_units.py
+  tests/host/test_t01e_build_chain.py
+  tests/host/test_t01e_units.py
+A6 PASS 58579bd: 9 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+a6_listing exit=0
