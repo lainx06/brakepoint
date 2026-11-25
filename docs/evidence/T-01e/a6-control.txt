@@ -1,0 +1,22 @@
+== be94658 2026-11-16: T-04b R135 the controller matrix (scope 1), checker-v4's run gate:...
+  Makefile
+  docs/checker-rules.md
+  docs/trace-format.md
+  host/a6_check.py
+  host/evidence.py
+  host/freeze_check.py
+  host/matrix_compare.py
+  host/matrix_input.py
+  host/qemu-run.sh
+  locks/ktrace-matrix
+  target/image/autorun.sh
+  target/tests/lab_test.c
+  tests/host/test_a6_check.py
+  tests/host/test_a6_matrix.py
+  tests/host/test_lab_ktrace.py
+  tests/host/test_matrix_compare.py
+  tests/host/test_matrix_target.py
+  tests/host/test_qemu_run.py
+  tests/host/test_t04b_matrix_source.py
+A6 FAIL be94658: docs/checker-rules.md host/a6_check.py host/evidence.py 
+a6_listing exit=1

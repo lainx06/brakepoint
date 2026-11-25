@@ -1,0 +1,26 @@
+# T-01e A5: the owner's build/t01e/a5/ (NEXT 28, R284), copied by the builder with a5_copy.py; the clone folders start/ and green/ are not copied (full clones)
+## the home folder written as ~ in every file (HOME read as data, bytes.replace); per file: lines holding the home folder before the copy, size and SHA-256 before and after (byte copies marked)
+##   a5.txt                     home_lines=0 bytes 3071 -> 3071 sha256 7bd4ee08d5e7628c7fd517c3943f20f53bbd7de7c733382eab2f53c916e4275f -> 7bd4ee08d5e7628c7fd517c3943f20f53bbd7de7c733382eab2f53c916e4275f SAME
+##   green-bin.sha256           home_lines=0 bytes 1836 -> 1836 sha256 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff -> 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff SAME
+##   green-deploy-stamp.txt     home_lines=0 bytes 9001 -> 9001 sha256 96a9e260ffe7a6bd7a7e971021ca1778c2f4617af95d873cb5c68591f1b600e8 -> 96a9e260ffe7a6bd7a7e971021ca1778c2f4617af95d873cb5c68591f1b600e8 SAME (byte copy)
+##   green-deploy.txt           home_lines=0 bytes 5998 -> 5998 sha256 b32a0b27146490d69c2383ad3a8bc4c8d1d2bb5ac686c9e7637ecece87e1509a -> b32a0b27146490d69c2383ad3a8bc4c8d1d2bb5ac686c9e7637ecece87e1509a SAME
+##   green-image-none.txt       home_lines=0 bytes 823 -> 823 sha256 c078219eb8e8c8478d3d47c5971e542d7facfebc924b71efffff2eda390bfe9a -> c078219eb8e8c8478d3d47c5971e542d7facfebc924b71efffff2eda390bfe9a SAME
+##   green-image-trace.txt      home_lines=0 bytes 823 -> 823 sha256 c078219eb8e8c8478d3d47c5971e542d7facfebc924b71efffff2eda390bfe9a -> c078219eb8e8c8478d3d47c5971e542d7facfebc924b71efffff2eda390bfe9a SAME
+##   green-manifest-none.txt    home_lines=0 bytes 14125 -> 14125 sha256 456aa7830b45478e6ec79ebb6bcc672efebbd85a0126586568077e834aa6d80a -> 456aa7830b45478e6ec79ebb6bcc672efebbd85a0126586568077e834aa6d80a SAME (byte copy)
+##   green-manifest-trace.txt   home_lines=0 bytes 14446 -> 14446 sha256 2771affa8f326a7c3dbc06a84220970700e79e60e617b77de0d533b940669162 -> 2771affa8f326a7c3dbc06a84220970700e79e60e617b77de0d533b940669162 SAME (byte copy)
+##   green-stamp.txt            home_lines=0 bytes 9001 -> 9001 sha256 96a9e260ffe7a6bd7a7e971021ca1778c2f4617af95d873cb5c68591f1b600e8 -> 96a9e260ffe7a6bd7a7e971021ca1778c2f4617af95d873cb5c68591f1b600e8 SAME (byte copy)
+##   green-target.txt           home_lines=0 bytes 5175 -> 5175 sha256 9a07376e2cc16d9c0f90b52d96f16a104dc6643cc3037e14e4789be81fd4593d -> 9a07376e2cc16d9c0f90b52d96f16a104dc6643cc3037e14e4789be81fd4593d SAME
+##   sections.txt               home_lines=0 bytes 2448 -> 2448 sha256 43a7e426e15ec4e7056350a0986668e5b12858de1c5e226a73434f25a572ec16 -> 43a7e426e15ec4e7056350a0986668e5b12858de1c5e226a73434f25a572ec16 SAME
+##   start-bin.sha256           home_lines=0 bytes 1836 -> 1836 sha256 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff -> 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff SAME
+##   start-stamp.txt            home_lines=0 bytes 9001 -> 9001 sha256 f0b4d0c22e361b6933dd3590d551573abaa8d7bca305a56c123aaf9c7e95523d -> f0b4d0c22e361b6933dd3590d551573abaa8d7bca305a56c123aaf9c7e95523d SAME (byte copy)
+##   start-target.txt           home_lines=0 bytes 5175 -> 5175 sha256 b2e526b9daeb1e4c1a30622bbb821e99e7d1978307f8864e535cc237d57f62c5 -> b2e526b9daeb1e4c1a30622bbb821e99e7d1978307f8864e535cc237d57f62c5 SAME
+## a5_check.py on the copy (python3 -I -B docs/evidence/T-01e/a5_check.py docs/evidence/T-01e/a5):
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 14125 bytes
+A5.4 PASS make image PROFILE=trace at the fix commit: exit 0, manifest 14446 bytes; traceprinter_package ['com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L'], traceprinter_sha256 ['b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6'], stage/bin/traceprinter lines ['b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6'] (want 'com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L' and b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6 once each)
+A5.5 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.6 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+A5.7 PASS make deploy PROFILE=none at the fix commit: exit 0, its stamp there; make_source ['sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L'], make_sha256 ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'] (green's make target stamp: ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'])
+a5=PASS
+## exit 0; 8 lines, the owner's a5.txt 8 lines: SAME

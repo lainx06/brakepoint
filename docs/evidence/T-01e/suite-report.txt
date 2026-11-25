@@ -1,0 +1,10 @@
+# T-01e report commit: the full suite once, in a clone of 1a3cbb6 holding this commit's 20 other files (build/t01e/report-files.txt's list) as one scratch commit 5915eab (tree 7ca3e2dad1d3fe07bdce88b1f0defb4099fc1c88), before the commit; this file and suite-report-*.txt are written after it ran
+## commands: bash build/t01e/suite.sh <clone> <out> (env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<tmp>; timeout 2400 make host-test; the tools folders directly when host-test fails; timeout 900 make hero-test)
+## times: start 2026-11-25T16:57:17Z free_mem_avail_mb=18704 end 2026-11-25T17:07:35Z free_mem_avail_mb=18758 suite.sh exit=0 
+## host-test: Ran 1527 tests in 623.733s OK make host-test exit=0
+## failure blocks: 0
+## tools folders (run by host-test): host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped) host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped) host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped) host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped) host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped) host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped) 
+## tools folders run directly: none (host-test passed)
+## hero-test: Ran 56 tests in 8.480s OK make hero-test exit=0
+## P01c-W1 (the git clone fault in test_checker_baseline_gate): failure blocks naming it: 0
+## paths: none of this checkout's, the home folder's or the sandbox's TMPDIR appear in the two logs (grep -c: 0 each)

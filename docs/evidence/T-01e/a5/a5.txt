@@ -1,0 +1,29 @@
+# T-01e A5 (plan section 5), 2026-11-25T16:47:08Z: HEAD 1a3cbb65c63b58e618f396d8e7c5294bfb6fe21b, start f3b2e38d68068e2edbaeb9290a20dea4c269ff61, fix 58579bd54536879c2c884ef17326ebe78f30c392
+## scripts (sha256): docs/evidence/T-01e/a5.sh cc1c4d45acb48ede4e6ecdd61cca4d5ba3373727a5093fda8669a739560db95b  docs/evidence/T-01e/a5_check.py a8b0385d096dc08565e6b482ee2d4d26e1d28ad777af1c717c92bf51f3ae41f8  docs/evidence/T-01c/a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: ~/qnx800/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx MAKEFLAGS=-I~/qnx800/target/qnx/usr/include
+## loader variables set: 
+## SDP base package: 8.0.0.00141T202311271501L
+## SDP gcc package: buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+## traceprinter: b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6  ~/qnx800/target/qnx/x86_64/usr/bin/traceprinter
+clone_start_head=f3b2e38d68068e2edbaeb9290a20dea4c269ff61 clone_start_status_lines=0
+clone_green_head=58579bd54536879c2c884ef17326ebe78f30c392 clone_green_status_lines=0
+## command: make -C build/t01e/a5/start target
+start_target_exit=0
+## command: make -C build/t01e/a5/green target
+green_target_exit=0
+## command: make -C build/t01e/a5/green image PROFILE=none
+green_image_none_exit=0
+## command: make -C build/t01e/a5/green image PROFILE=trace
+green_image_trace_exit=0
+## command: make -C build/t01e/a5/green deploy PROFILE=none
+green_deploy_exit=0
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 14125 bytes
+A5.4 PASS make image PROFILE=trace at the fix commit: exit 0, manifest 14446 bytes; traceprinter_package ['com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L'], traceprinter_sha256 ['b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6'], stage/bin/traceprinter lines ['b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6'] (want 'com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L' and b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6 once each)
+A5.5 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.6 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+A5.7 PASS make deploy PROFILE=none at the fix commit: exit 0, its stamp there; make_source ['sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L'], make_sha256 ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'] (green's make target stamp: ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'])
+a5=PASS
