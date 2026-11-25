@@ -1,0 +1,18 @@
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); /etc/bash.bashrc line 7: [ -z "$PS1" ] && return
+== stdin /dev/null
+recipe
+exit=0
+== stdin a socket
+/etc/bash.bashrc: line 7: PS1: unbound variable
+recipe
+exit=0
+== stdin a socket, SHLVL=2
+recipe
+exit=0
+== stdin a socket, PS1 set
+/etc/bash.bashrc: line 7: PS1: unbound variable
+recipe
+exit=0
+== stdin a socket, bash --norc
+recipe
+exit=0

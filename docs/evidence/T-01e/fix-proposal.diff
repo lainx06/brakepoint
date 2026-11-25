@@ -1,0 +1,818 @@
+diff --git a/Makefile b/Makefile
+index faad1f3..7008050 100644
+--- a/Makefile
++++ b/Makefile
+@@ -25,6 +25,12 @@ override export CRASHLAB_MK_MAKE_TEXT := $(foreach v,$(CRASHLAB_MK_INPUTS) QNX_H
+ $(foreach v,$(CRASHLAB_MK_MAKE_TEXT),$(eval override $(v) :=))
+ override export CRASHLAB_MK_ORIGINS := MAKE=$(origin MAKE) MAKE_COMMAND=$(origin MAKE_COMMAND) MAKE_VERSION=$(origin MAKE_VERSION)
+ override export CRASHLAB_MK_LIST = $(MAKEFILE_LIST)
++# T-01e (scope 1, plan 1.1, R282): every $(MAKE) runs the file the parent make runs, /proc/<pid>/exe of the make whose
++# recipe shell runs the line ($$PPID), never a name looked up on the caller's PATH (plan fact G1). MAKE's origin is read
++# above, first. The recipes keep the text $(MAKE), so make still treats those lines as sub-makes.
++override MAKE := /proc/$$PPID/exe
++# T-01e (plan 1.4 row 1): make's CURDIR, for make-caller's check (through the environment, never pasted)
++override export CRASHLAB_MK_CURDIR := $(CURDIR)
+ 
+ override SHELL       := /bin/bash
+ # T-01d (scope 2, plan 1.4): -p, bash's privileged mode, reads neither BASH_ENV nor ENV, imports no function and ignores
+@@ -50,7 +56,9 @@ override MANIFEST  := $(BUILD)/deploy-manifest.txt
+ override LOCKS     := locks
+ # (T-01d: GNU make 4.3 hands BASH_ENV to a $(shell) child even after unexport, plan fact M8b, so env removes it here)
+ # (and env, at its full path, gives cat the system folders as PATH: parse time has the caller's PATH, T-01c T16)
+-override CARD := $(shell /usr/bin/env -u BASH_ENV -u ENV PATH=/usr/bin:/bin cat $(LOCKS)/card 2>/dev/null)
++# T-01e (scope 3, plan 1.3): CARD is the card id host/build_tools.py card-id read from locks/card, or empty; no other
++# byte of the file ever becomes a make value
++override CARD := $(shell /usr/bin/env -u BASH_ENV -u ENV PATH=/usr/bin:/bin python3 -I host/build_tools.py card-id $(LOCKS)/card 2>/dev/null)
+ override RUNS_DIR := docs/evidence/$(CARD)/runs
+ 
+ override PROFILES  := none hello features sim lab trace secpol matrix
+@@ -158,7 +166,21 @@ target image matrix-ctl require-qnx git-guard: override export PATH := $(BUILD_P
+ 
+ # T-01d (plan 1.3, R276): the caller check, the first command of every build and run recipe (host/build_tools.py
+ # make-caller). It runs with the system folders as PATH also where a run recipe keeps the caller's PATH.
+-override CALLER_CHECK := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py make-caller
++override CALLER_CHECK := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py make-caller "$$PPID"
++# T-01e: host/build_tools.py with the system folders as PATH and no pasted GIT_* name (STAMP_ENV)
++override BUILD_TOOL := /usr/bin/env PATH=$(BUILD_PATH) python3 -I host/build_tools.py
++# T-01e (scope 1, plan 1.1.3): a recipe that holds $(MAKE) exports the identity of the make running it (make-id's check),
++# so each sub-make's make-caller refuses a make that is not that file. The plain assignment first: bash -e stops on it
++# when make-parent refuses, and would not on export X=$$(...) (plan fact G4).
++override define MAKE_PARENT
++parent=$$($(BUILD_TOOL) make-parent "$$PPID")
++export CRASHLAB_MK_PARENT_MAKE="$$parent"
++endef
++# T-01e (scope 3, plan 1.3.2): in every recipe that uses CARD or RUNS_DIR, in its own text (a prerequisite can be skipped)
++override define CARD_CHECK
++$(BUILD_TOOL) card-id $(LOCKS)/card > /dev/null || { echo "refusing: $(LOCKS)/card must hold one card id (T-01e scope 3)"; exit 1; }
++[ -n "$(CARD)" ] || { echo "refusing: $(LOCKS)/card held no card id when make read the Makefile (T-01e scope 3)"; exit 1; }
++endef
+ # T-01d (P1): require-qnx's and git-guard's checks, run inside target, image and matrix-ctl rather than as their
+ # prerequisites, which `make -o NAME` or `-W NAME` would skip (plan fact M3). `make require-qnx` and `make git-guard`
+ # run the same text.
+@@ -166,6 +188,8 @@ override define REQUIRE_QNX
+ [ -n "$${QNX_HOST:-}" ] && [ -n "$${QNX_TARGET:-}" ] || { echo "Source qnxsdp-env.sh first (QNX_HOST/QNX_TARGET unset)"; exit 1; }
+ # T-01c (scope 3): qcc, mkqnximage and mkifs from $$QNX_HOST, each the file its SDP package descriptor lists
+ $(BUILD_PY) sdp-tool qcc mkqnximage mkifs > /dev/null
++# T-01e (scope 5): QNX_TARGET is the target tree of the SDP of QNX_HOST (real paths compared)
++$(BUILD_PY) sdp-target
+ endef
+ override define GIT_GUARD
+ python3 -I host/src_stamp.py check-caller-env
+@@ -186,6 +210,7 @@ help:
+ 	echo "                          matrix CTRL=<committed file.c> NAME=<id>   (T-04b: the controller matrix, rows M1-M5)"
+ 	echo "Inside the sandbox:        check-prereqs host-test hero-test a5-check a6-check clean"
+ 	echo "                          matrix-judge RUN=matrix-<NAME>-<UTC>   (checker/check.py on a matrix run, into build/matrix/)"
++	$(CARD_CHECK)
+ 	echo "Current card (locks/card): $(CARD); runs go to $(RUNS_DIR)"
+ 
+ # Print-only prerequisite checks. Installs nothing, changes nothing.
+@@ -202,15 +227,18 @@ check-prereqs:
+ 	free -g | head -2
+ 
+ require-qnx:
+-	@$(REQUIRE_QNX)
++	@$(CALLER_CHECK)
++	$(REQUIRE_QNX)
+ 
+ # T-01b scope 1: refuse git-redirecting variables before any recipe asks git anything.
+ git-guard:
+-	@$(GIT_GUARD)
++	@$(CALLER_CHECK)
++	$(GIT_GUARD)
+ 
+ # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
+ card-check:
+-	@[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
++	@$(CARD_CHECK)
++	[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
+ 	[ -d "docs/evidence/$(CARD)" ] || { echo "no folder docs/evidence/$(CARD) for the card in $(LOCKS)/card"; exit 1; }
+ 
+ # Clean build of every target/<group>/<prog>.c into build/target/x86_64/<prog>.
+@@ -332,6 +360,20 @@ image:
+ 	# T-01d (scope 6, check a): the programs in $(BIN) are exactly the stamp's program_sha256 list with those hashes,
+ 	# before anything is removed or staged
+ 	$(BUILD_PY) programs $(STAMP) $(BIN) > /dev/null
++	# T-01e (scope 2, B2): no tracked file differs from HEAD now (src_stamp.py tracked hashes every file of HEAD's tree on
++	# disk: neither the index nor an assume-unchanged or skip-worktree flag hides a change), before anything is staged
++	$(STAMP_PY) tracked "$(CURDIR)" > $(BUILD)/image-tracked.txt
++	if ! { $(call one_zero,tracked_blob_mismatches,$(BUILD)/image-tracked.txt); }; then
++	  echo "refusing: $$(sed -n 's/^tracked_blob_mismatches=//p' $(BUILD)/image-tracked.txt) tracked file(s) differ from HEAD (T-01e scope 2; $(BUILD)/image-tracked.txt):"
++	  awk '$$1 == "tracked_blob" {print "  " $$2 " " $$3}' $(BUILD)/image-tracked.txt | head -20
++	  exit 1
++	fi
++	# T-01e (scope 5): the SDP's traceprinter, checked before anything is staged (a regular file listed in a package
++	# descriptor, passing elf-check's rules)
++	rm -f $(BUILD)/image-traceprinter.txt
++	if [ "$(PROFILE)" = trace ]; then
++	  $(BUILD_PY) sdp-target traceprinter > $(BUILD)/image-traceprinter.txt
++	fi
+ 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
+ 	rm -rf $(IMAGE_DIR) $(MANIFEST) $(MANIFEST).new $(MANIFEST).refused
+ 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
+@@ -358,6 +400,10 @@ image:
+ 	  # It needs only libc.so.6 and libgcc_s.so.1, which the image already has.
+ 	  [ -s "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" ] || { echo "missing traceprinter in the SDP target tree"; exit 1; }
+ 	  cp -p "$(QNX_TARGET)/x86_64/usr/bin/traceprinter" $(STAGE)/bin/traceprinter
++	  # T-01e (scope 5): the staged copy is the file sdp-target checked
++	  tp_sha=$$(sed -n 's/^traceprinter_sha256=//p' $(BUILD)/image-traceprinter.txt)
++	  [ "$$(sha256sum $(STAGE)/bin/traceprinter | cut -d' ' -f1)" = "$$tp_sha" ] \
++	    || { echo "refusing: the staged traceprinter is not the file sdp-target checked (T-01e scope 5)"; exit 1; }
+ 	fi
+ 	cp -p target/image/autorun.sh $(STAGE)/autorun.sh
+ 	printf '%s\n' "$(PROFILE)" > $(STAGE)/profile
+@@ -435,6 +481,7 @@ image:
+ 	  $(BUILD_PY) sdp-tool mkqnximage mkifs
+ 	  $(BUILD_PY) sdp-tool --optional mkqnx6fsimg diskimage mkfatfsimg secpolcompile
+ 	  echo "mkqnximage_tool_path=$(MKQNXIMAGE_PATH_RECORD)"
++	  if [ "$(PROFILE)" = trace ]; then cat $(BUILD)/image-traceprinter.txt; fi   # T-01e: into the manifest
+ 	} > $(BUILD)/image-tools.txt
+ 	( cd $(IMAGE_DIR) && PATH="$(MKQNXIMAGE_PATH)" "$(MKQNXIMAGE)" $(MKQNXIMAGE_ARGS) ) 2>&1 | tee $(BUILD)/mkqnximage.log
+ 	for f in $(IMAGE_DIR)/output/ifs.bin $(IMAGE_DIR)/output/disk-qemu.vmdk; do
+@@ -474,7 +521,7 @@ image:
+ 	# T-01d (scope 4 and scope 6 check c; R276 Q5): the manifest is checked under a temporary name (no key twice, no two
+ 	# hash lines for one path, each staged program's hash line the stamp's) and moved into place only when it passes,
+ 	# so a refused manifest never reaches host/qemu-run.sh, which writes the run's deploy-manifest.sha256
+-	if ! $(BUILD_PY) manifest-check $(MANIFEST).new $(STAMP) $(if $(filter trace,$(PROFILE)),--extra traceprinter) \
++	if ! $(BUILD_PY) manifest-check $(MANIFEST).new $(STAMP) $(if $(filter trace,$(PROFILE)),--extra "traceprinter=$$tp_sha") \
+ 	     $$staged_programs > /dev/null; then
+ 	  mv -f -- $(MANIFEST).new $(MANIFEST).refused
+ 	  echo "refusing: the manifest failed its check (T-01d scope 4); kept as $(MANIFEST).refused"
+@@ -485,6 +532,7 @@ image:
+ 
+ deploy:
+ 	@$(CALLER_CHECK)
++	$(MAKE_PARENT)
+ 	$(MAKE) target
+ 	$(MAKE) image PROFILE=$(PROFILE)
+ 
+@@ -494,12 +542,16 @@ boot-test features sim lab trace secpol qemu matrix matrix-judge: card-check
+ 
+ boot-test:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=hello
+ 	CRASHLAB_MAKE_CMD="make boot-test" $(QEMU_RUNNER) --suite boot-test --timeout 600
+ 
+ features:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=features
+ 	CRASHLAB_MAKE_CMD="make features" $(QEMU_RUNNER) --suite features --timeout 1200
+@@ -507,6 +559,8 @@ features:
+ # T-02: sim_test (T00-T14, S1-S6) on simd; MUTANT=mN builds simd from a clean copy with mN's patch (R16).
+ sim:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	suite=sim$(if $(MUTANT),-$(MUTANT))
+ 	[ -z "$(MUTANT)" ] || case " $(SIM_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "sim takes MUTANT=<$(SIM_MUTANTS)>"; exit 1;; esac
+ 	$(MAKE) deploy PROFILE=sim MUTANT=$(MUTANT)
+@@ -516,6 +570,8 @@ sim:
+ # mN's patch (R16), mN in LAB_MUTANTS.
+ lab:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	suite=lab$(if $(MUTANT),-$(MUTANT))
+ 	[ -z "$(MUTANT)" ] || case " $(LAB_MUTANTS) " in *" $(MUTANT) "*) ;; *) echo "lab takes MUTANT=<$(LAB_MUTANTS)>"; exit 1;; esac
+ 	$(MAKE) deploy PROFILE=lab MUTANT=$(MUTANT)
+@@ -533,6 +589,8 @@ NAME ?=
+ export CTRL NAME
+ matrix: git-guard
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	[ -z "$(MUTANT)" ] || { echo "MUTANT is not for the matrix: CTRL names the controller's own source"; exit 1; }
+ 	[ "$(SECPOL_MODE)" = secure ] || { echo "the matrix runs under the enforcing lab policy only (SECPOL_MODE=secure)"; exit 1; }
+ 	$(STAMP_ENV) python3 -I host/matrix_input.py "$(CURDIR)" "$$CTRL" "$$NAME" > /dev/null \
+@@ -549,6 +607,7 @@ matrix: git-guard
+ # the build stamp go into the manifest (matrix_ctl_*, the freeze check's), where the evidence check reads them.
+ matrix-ctl:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
+ 	$(REQUIRE_QNX)
+ 	$(GIT_GUARD)
+ 	[ -s $(STAMP) ] || { echo "missing $(STAMP); make matrix runs make target first"; exit 1; }
+@@ -588,7 +647,8 @@ matrix-ctl:
+ 
+ # T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
+ matrix-judge:
+-	@run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
++	@$(CARD_CHECK)
++	run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
+ 	# T-01d (P4): RUN is read as a quoted shell variable (exported), never pasted into this text
+ 	[[ "$$RUN" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
+ 	[ -d "$(RUNS_DIR)/$$RUN" ] || { echo "no run folder $(RUNS_DIR)/$$RUN"; exit 1; }
+@@ -600,12 +660,16 @@ matrix-judge:
+ 
+ trace:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=trace
+ 	CRASHLAB_MAKE_CMD="make trace" $(QEMU_RUNNER) --suite trace --timeout 1200
+ 
+ secpol:
+ 	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	$(MAKE_PARENT)
+ 	[ -z "$(MUTANT)" ] || { echo "MUTANT is only for sim and lab"; exit 1; }
+ 	$(MAKE) deploy PROFILE=secpol
+ 	CRASHLAB_MAKE_CMD="make secpol" $(QEMU_RUNNER) --suite secpol --timeout 1200
+@@ -613,7 +677,8 @@ secpol:
+ # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
+ # Leave the console with Ctrl-a x.
+ qemu:
+-	@CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
++	@$(CARD_CHECK)
++	CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
+ 
+ # T-05 (rulings R66, R70): decode the kernel traces of one traced lab run of the current card with the SDP's host
+ # traceprinter. It needs the QNX license, so this runs outside the sandbox. For every row of the run's ktrace.txt
+@@ -627,7 +692,9 @@ RUN_DIR ?=
+ # T-01d (P4): read by ktrace-decode and matrix-judge as quoted shell variables, as CTRL and NAME are
+ export RUN RUN_DIR
+ ktrace-decode: require-qnx git-guard card-check
+-	@run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
++	@$(CALLER_CHECK)
++	$(CARD_CHECK)
++	run_re='^lab-[0-9]{8}T[0-9]{6}Z$$'
+ 	$(GIT_PIN)
+ 	# T-04c (plan.md 2.2): RUN_DIR=docs/evidence/<card>/runs/<lab-... or matrix-...> decodes a committed run of any
+ 	# card (every file of its ktrace/ folder tracked); RUN= keeps its meaning (a lab run of the current card)
+@@ -649,6 +716,8 @@ ktrace-decode: require-qnx git-guard card-check
+ 	grep -qx 'status=COMPLETE' "$$run/result.txt" || { echo "$$run is not a COMPLETE run"; exit 1; }
+ 	tp="$(QNX_HOST)/usr/bin/traceprinter"
+ 	[ -f "$$tp" ] && [ -x "$$tp" ] || { echo "no traceprinter in the SDP host tree"; exit 1; }
++	# T-01e (R282 Q8): the host traceprinter is the file an SDP package descriptor lists, as the build's tools are
++	$(BUILD_PY) sdp-tool traceprinter > /dev/null
+ 	rows=$$(sed -n 's/^row=\([A-Za-z0-9-]*\) .* match=yes .*$$/\1/p' "$$run/ktrace.txt")
+ 	[ -n "$$rows" ] || { echo "$$run/ktrace.txt has no row with match=yes"; exit 1; }
+ 	rm -rf -- "$${out:?}"
+@@ -683,7 +752,8 @@ ktrace-decode: require-qnx git-guard card-check
+ 	    echo "console_bytes=$$(cat "$$out/$$r.pass1.console" "$$out/$$r.pass2.console" | wc -c | tr -d ' ')"
+ 	  } >> "$$out/decode.txt"
+ 	done
+-	sed -i -e "s#$${HOME}#~#g" "$$out/decode.txt"
++	# T-01e (R282 Q5): the home folder written as ~ by a step that reads HOME as data, never as program text
++	$(BUILD_TOOL) tilde-file "$$out/decode.txt"
+ 	cat "$$out/decode.txt"
+ 	echo "decoded rows: $$(echo $$rows); record: $$out/decode.txt"
+ 
+@@ -719,7 +789,8 @@ a5-check:
+ 	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
+ 
+ a6-check:
+-	@mkdir -p $(BUILD)/a6
++	@$(CARD_CHECK)
++	mkdir -p $(BUILD)/a6
+ 	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
+ 	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
+ 
+diff --git a/docs/build-chain.md b/docs/build-chain.md
+index 9895c04..dfc3c7b 100644
+--- a/docs/build-chain.md
++++ b/docs/build-chain.md
+@@ -52,6 +52,25 @@ From card T-01d (rulings R273, R276), after the review round t01c-r1:
+   with those hashes, checks the staged copies again after copying, and checks the manifest's hash lines against the
+   list; the matrix image does the same for its four programs.
+ 
++From card T-01e (rulings R280, R281, R282), after the review round t01d-r1:
++- **The child make (scope 1).** Every `$(MAKE)` line runs the file the parent make runs (`/proc/<pid>/exe`), never a
++  `make` found on the caller's PATH, and each sub-make's first check refuses a make that is not the file, by real path
++  and SHA-256, that its parent checked.
++- **The tree at image time (scope 2).** `make image` refuses, before anything is staged, when any tracked file differs
++  from HEAD; every file of HEAD's tree is hashed on disk, so an assume-unchanged flag hides nothing.
++- **The card text (scope 3).** `locks/card` is read by `host/build_tools.py card-id`, which accepts only one card id
++  and a newline (the loop's pattern), so no other text of the file reaches a recipe; every target that uses the card
++  refuses a file that fails.
++- **Pasted values (scope 4).** A build refuses a checkout folder whose path holds anything but letters, digits and
++  `_ . / + -`, and an environment variable whose name starts with `GIT_` and holds anything but letters, digits and
++  `_`; `ktrace-decode` checks its caller first, its host traceprinter against the package descriptors, and writes the
++  home folder as `~` without making it program text.
++- **The SDP's target tree (scope 5).** `QNX_TARGET` must be the target tree of the SDP that `QNX_HOST` names (real
++  paths compared), and the trace image stages the SDP's traceprinter only as a regular file that a package descriptor
++  lists and that passes the ELF checks, with its hash checked again in the staged copy and the manifest.
++- **The entry point (scope 6).** A program's entry point must lie in the bytes an executable segment maps from the
++  file.
++
+ ## Stated limits (what these checks do not cover)
+ 
+ Kept from T-01c (its plan, `docs/evidence/T-01c/plan.md` section 6):
+@@ -84,3 +103,11 @@ Added by T-01d:
+ - `make -o` or `-W` on targets that are not builds (`ktrace-decode`, `matrix`'s own `git-guard`): those recipes check
+   again, or build through `make target`.
+ - The readers' rule that the first of two repeated lines counts (card T-12 changes the readers).
++
++Added by T-01e:
++- A planted *parent* make is still the limit kept from T-01c: sub-makes run the parent's file, but nothing new binds the
++  parent itself. `/proc/<pid>/exe` needs Linux's /proc.
++- tracelogger is hashed from the checked target tree but not checked against a descriptor, and the SDP files mkqnximage
++  puts into the image from `QNX_TARGET` are not checked one by one.
++- `make -o target target` skips the build and records nothing; an untracked file outside `target/` does not stop an
++  image; run folders of cards whose id does not start with `T-` are not accepted by the run targets.
+diff --git a/host/build_tools.py b/host/build_tools.py
+index d3395d0..f9bd092 100644
+--- a/host/build_tools.py
++++ b/host/build_tools.py
+@@ -20,12 +20,30 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
+       Each FILE must be ELF, ELFCLASS64, little-endian, ELF version 1, machine 62 (x86-64), type ET_EXEC or ET_DYN, its
+       program-header table inside the file, exactly one PT_INTERP naming /usr/lib/ldqnx-64.so.2, and at least one
+       PT_LOAD with the execute flag. T-01d (scope 5): every PT_LOAD and the PT_INTERP lie inside the file, and no
+-      PT_LOAD has p_filesz > p_memsz. Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
++      PT_LOAD has p_filesz > p_memsz. T-01e (scope 6): the entry point lies in the file bytes of an executable PT_LOAD
++      (p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz). Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
+       (T-01d scope 6) `program_sha256 <sha256> <name>` for each file that passed, hashed from the bytes it checked, then
+       elf_check_programs=<n> and elf_check_failures=<m>. A file whose name is not a plain program name
+       ([a-z0-9][a-z0-9_-]*) is refused. It reads headers only: it does not show that a program runs on QNX or that qcc
+       made it.
+-  make-caller
++  make-parent PID
++      T-01e (scope 1, plan 1.1): make-id's check of the make PID runs (/proc/PID/exe: /usr/bin/make, or the SDP's make
++      listed in a descriptor; the bytes read through /proc/PID/exe equal those of the file at its real path). Prints
++      one line `<sha256> <real path>`: the recipes that hold $(MAKE) export it as CRASHLAB_MK_PARENT_MAKE.
++  card-id FILE
++      T-01e (scope 3, plan 1.3): FILE (not followed if a link; a regular file) must hold exactly `<id>\n`, the id
++      matching ^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$ (the loop's pattern, tools/loop/handoff.sh). Prints the id; otherwise
++      prints nothing on stdout and the reason on stderr. No other byte of the file is ever printed.
++  sdp-target [traceprinter]
++      T-01e (scope 5, plan 1.5): $QNX_TARGET's real path must be that of $QNX_BASE/target/qnx (qnxsdp-env.sh sets both
++      from one QNX_BASE). With traceprinter: $QNX_BASE/target/qnx/x86_64/usr/bin/traceprinter must be a regular file
++      (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, and
++      pass elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
++      and traceprinter_package=<package> <version>.
++  tilde-file FILE
++      T-01e (R282 Q5): rewrites FILE with every occurrence of $HOME written as ~. HOME is read as data, never as
++      program text (ktrace-decode's records).
++  make-caller PID
+       T-01d (scopes 1 and 2, plan 1.3, R276): the Makefile's first command in every build and run recipe. It reads
+       only its environment (the CRASHLAB_MK_* values the Makefile exports, MAKEFLAGS, MAKEFILES, QNX_HOST, QNX_TARGET
+       and the loader's LD_PRELOAD, LD_AUDIT, LD_LIBRARY_PATH) and refuses, one reason per line: a variable set on the
+@@ -34,15 +52,20 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
+       -; make's own MAKE, MAKE_COMMAND or MAKE_VERSION not set by make itself; MAKEFILES set, or any makefile
+       read besides this repository's Makefile; a make flag outside ALLOWED_LETTERS / ALLOWED_WORDS (plan 1.4's table);
+       a loader variable set. A name or flag is printed as it is when plain, else as a JSON string; no value is printed.
++      T-01e (plan 1.1.4, 1.4): PID is the make running the recipe. Also refused: make's CURDIR (CRASHLAB_MK_CURDIR) with
++      a character other than letters, digits and _ . / + -, or not this folder; a variable whose name starts with GIT_
++      and holds a character other than A-Z a-z 0-9 _; and, when CRASHLAB_MK_PARENT_MAKE is set (by the recipe that
++      started this make), a make that is not that file (its real path and SHA-256, read through /proc/PID/exe).
+   programs STAMP DIR [NAME ...]
+       T-01d (scope 6): STAMP's `program_sha256 <sha256> <name>` lines are well formed, at least one, with no name twice;
+       DIR holds exactly the programs NAME ... (all of STAMP's when none is given), each a regular file (not a link)
+       whose SHA-256 is its line's.
+-  manifest-check MANIFEST STAMP [--extra NAME] [NAME ...]
++  manifest-check MANIFEST STAMP [--extra NAME[=SHA256]] [NAME ...]
+       T-01d (scope 4, Q5): MANIFEST has no key twice (a line holding `=` that starts with neither `#` nor a space; the
+       key is the text before the first `=`, host/evidence.py kv()'s rule) and no two SHA-256 lines (sha256sum's form)
+       for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
+-      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's.
++      <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's. T-01e (scope 5): with
++      --extra NAME=SHA256, exactly one stage/bin/NAME line, with that hash.
+ 
+ Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
+ bad arguments.
+@@ -61,7 +84,8 @@ import sys
+ QNX_HOST_SUFFIX = os.path.join("host", "linux", "x86_64")
+ TOOLS = {"qcc": "usr/bin/qcc", "mkifs": "usr/bin/mkifs", "mkqnx6fsimg": "usr/bin/mkqnx6fsimg",
+          "diskimage": "usr/bin/diskimage", "mkfatfsimg": "usr/bin/mkfatfsimg", "secpolcompile": "usr/bin/secpolcompile",
+-         "make": "usr/bin/make", "mkqnximage": "../../common/bin/mkqnximage"}
++         "make": "usr/bin/make", "mkqnximage": "../../common/bin/mkqnximage",
++         "traceprinter": "usr/bin/traceprinter"}   # T-01e (R282 Q8): ktrace-decode's host traceprinter
+ SYSTEM_MAKE = "/usr/bin/make"
+ QNX_INTERP = b"/usr/lib/ldqnx-64.so.2"
+ PT_LOAD, PT_INTERP, PF_X = 1, 3, 1
+@@ -146,26 +170,136 @@ def cmd_sdp_tool(args):
+     return out
+ 
+ 
+-def cmd_make_id(pid, version):
++def make_check(exe_path, exe_bytes):
++    """T-01e (scope 1): (sha256, real path, the make-id lines but make_version) of the make whose bytes, read through
++    /proc/PID/exe, are exe_bytes and whose path is exe_path; Refused unless the real path is /usr/bin/make or the SDP's
++    make passing sdp-tool's check, and the bytes equal those of the file at that real path now."""
++    real = os.path.realpath(exe_path)
++    sha256 = hashlib.sha256(exe_bytes).hexdigest()
++    if real == SYSTEM_MAKE:
++        lines = ["make_path=%s" % SYSTEM_MAKE, "make_sha256=%s" % sha256, "make_source=system"]
++    else:
++        lines = None
++        if os.environ.get("QNX_HOST"):
++            host, base = qnx_paths()
++            if real == os.path.realpath(os.path.join(host, TOOLS["make"])):
++                tool = check_tool("make", host, base, descriptors(base))
++                lines = [tool[0], tool[1], "make_source=sdp %s" % tool[2].split("=", 1)[1]]
++        if lines is None:
++            raise Refused("the make running this Makefile is %s, neither /usr/bin/make nor the SDP's make "
++                          "(<QNX_HOST>/usr/bin/make); run the build with one of them (T-01c)" % tilde(real))
++    if file_digests(real)[0] != sha256:
++        raise Refused("the make running this Makefile is not the file now at %s (its bytes, read through /proc, "
++                      "differ: T-01e)" % tilde(real))
++    return sha256, real, lines
++
++
++def make_identity(exe_path, exe_bytes):
++    """T-01e (scope 1): (sha256, real path) of a checked make (make_check)."""
++    sha256, real, _ = make_check(exe_path, exe_bytes)
++    return sha256, real
++
++
++def running_make(pid):
++    """(exe_path, exe_bytes) of process PID, both read through /proc/PID/exe."""
+     if not pid.isdigit():
+-        raise Refused("make-id: the pid %r is not a number" % pid)
++        raise Refused("the pid %s is not a number" % name_of(pid))
+     try:
+         exe = os.readlink("/proc/%s/exe" % pid)
++        with open("/proc/%s/exe" % pid, "rb") as f:
++            data = f.read()
+     except OSError as e:
+         raise Refused("the make running this Makefile cannot be read from /proc/%s/exe (%s)" % (pid, e.strerror))
+-    if exe == SYSTEM_MAKE:
+-        return ["make_path=%s" % SYSTEM_MAKE, "make_sha256=%s" % file_digests(SYSTEM_MAKE)[0],
+-                "make_version=%s" % version, "make_source=system"]
+-    sdp_make = None
+-    if os.environ.get("QNX_HOST"):
+-        host, base = qnx_paths()
+-        sdp_make = os.path.normpath(os.path.join(host, TOOLS["make"]))
+-        if os.path.realpath(exe) == os.path.realpath(sdp_make):
+-            lines = check_tool("make", host, base, descriptors(base))
+-            package = lines[2].split("=", 1)[1]
+-            return [lines[0], lines[1], "make_version=%s" % version, "make_source=sdp %s" % package]
+-    raise Refused("the make running this Makefile is %s, neither /usr/bin/make nor the SDP's make "
+-                  "(<QNX_HOST>/usr/bin/make); run the build with one of them (T-01c)" % tilde(exe))
++    return exe, data
++
++
++def cmd_make_id(pid, version):
++    sha256, real, lines = make_check(*running_make(pid))
++    return lines[:2] + ["make_version=%s" % version] + lines[2:]
++
++
++def cmd_make_parent(args):
++    if len(args) != 1:
++        raise Refused("make-parent takes PID")
++    sha256, real = make_identity(*running_make(args[0]))
++    return ["%s %s" % (sha256, real)]
++
++
++# --- T-01e: the card text (scope 3) ---
++CARD_ID_RE = re.compile(rb"\A([A-Z]{1,2}-[0-9]{2}[a-z0-9]*)\n\Z")
++
++
++def cmd_card_id(args):
++    if len(args) != 1:
++        raise Refused("card-id takes FILE")
++    try:
++        fd = os.open(args[0], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++    except OSError as e:
++        raise Refused("%s cannot be opened as a file that is not a link (%s)" % (name_of(args[0]), e.strerror))
++    try:
++        if not stat.S_ISREG(os.fstat(fd).st_mode):
++            raise Refused("%s is not a regular file" % name_of(args[0]))
++        data = os.read(fd, 65)
++    finally:
++        os.close(fd)
++    m = CARD_ID_RE.match(data)
++    if not m:
++        raise Refused("%s must hold one card id and a newline, the id like T-02, T-04b or SP-01 "
++                      "(^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$); its text is not shown" % name_of(args[0]))
++    return [m.group(1).decode("ascii")]
++
++
++# --- T-01e: the SDP's target tree and its traceprinter (scope 5) ---
++TRACEPRINTER_REL = "target/qnx/x86_64/usr/bin/traceprinter"
++
++
++def cmd_sdp_target(args):
++    if any(a != "traceprinter" for a in args) or len(args) > 1:
++        raise Refused("sdp-target takes no name or traceprinter")
++    host, base = qnx_paths()
++    target = os.environ.get("QNX_TARGET", "")
++    if not target or not os.path.isabs(target):
++        raise Refused("QNX_TARGET is not set to an absolute path (source qnxsdp-env.sh first)")
++    want = os.path.join(base, "target", "qnx")
++    if os.path.realpath(target) != os.path.realpath(want):
++        raise Refused("QNX_TARGET (%s) is not the target tree of the SDP of QNX_HOST (%s/target/qnx, both compared "
++                      "by their real paths; qnxsdp-env.sh sets both from one QNX_BASE)" % (tilde(target), tilde(base)))
++    if not args:
++        return []
++    full = os.path.join(base, *TRACEPRINTER_REL.split("/"))
++    shown = "<QNX_TARGET>/x86_64/usr/bin/traceprinter"
++    try:
++        st = os.lstat(full)
++    except FileNotFoundError:
++        raise Refused("traceprinter (%s) is not there" % shown)
++    if not stat.S_ISREG(st.st_mode):
++        raise Refused("traceprinter (%s) is not a regular file" % shown)
++    with open(full, "rb") as f:
++        data = f.read()
++    sha256 = hashlib.sha256(data).hexdigest()
++    sha512 = base64.b64encode(hashlib.sha512(data).digest()).decode()
++    found = [(p, v) for p, v, d in descriptors(base).get(TRACEPRINTER_REL, []) if d == sha512]
++    if len(found) != 1:
++        raise Refused("traceprinter (%s): its SHA-512 is not listed in any SDP package descriptor for %s%s" % (
++            shown, TRACEPRINTER_REL, "" if not found else " (listed by %d packages)" % len(found)))
++    why = elf_problem(data)
++    if why:
++        raise Refused("traceprinter (%s) is not a QNX x86_64 executable: %s" % (shown, why))
++    return ["traceprinter_path=%s" % shown, "traceprinter_sha256=%s" % sha256,
++            "traceprinter_package=%s %s" % found[0]]
++
++
++def cmd_tilde_file(args):
++    """T-01e (R282 Q5): HOME is data here; the file is rewritten in place only when it changes."""
++    if len(args) != 1:
++        raise Refused("tilde-file takes FILE")
++    home = os.environ.get("HOME", "").rstrip("/")
++    with open(args[0], "r", encoding="utf-8", errors="surrogateescape") as f:
++        text = f.read()
++    if home and os.path.isabs(home) and home in text:
++        with open(args[0], "w", encoding="utf-8", errors="surrogateescape") as f:
++            f.write(text.replace(home, "~"))
++    return []
+ 
+ 
+ def elf_problem(data):
+@@ -185,13 +319,13 @@ def elf_problem(data):
+         return "machine %d is not x86-64 (62)" % e_machine
+     if e_type not in (2, 3):
+         return "type %d is not ET_EXEC or ET_DYN" % e_type
+-    e_phoff, = struct.unpack_from("<Q", data, 32)
++    e_entry, e_phoff = struct.unpack_from("<QQ", data, 24)
+     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 54)
+     if e_phentsize != 56 or e_phnum == 0 or e_phoff + 56 * e_phnum > len(data):
+         return "program headers missing or outside the file"
+-    interps, exec_load = [], False
++    interps, exec_load, entry_in = [], False, False
+     for i in range(e_phnum):
+-        p_type, p_flags, p_offset = struct.unpack_from("<IIQ", data, e_phoff + 56 * i)
++        p_type, p_flags, p_offset, p_vaddr = struct.unpack_from("<IIQQ", data, e_phoff + 56 * i)
+         p_filesz, p_memsz = struct.unpack_from("<QQ", data, e_phoff + 56 * i + 32)
+         # T-01d (scope 5): the comparison is written so it cannot wrap (offset first, then the size left after it)
+         inside = p_offset <= len(data) and p_filesz <= len(data) - p_offset
+@@ -207,12 +341,17 @@ def elf_problem(data):
+                     i, p_offset, p_filesz, len(data))
+             if p_flags & PF_X:
+                 exec_load = True
++                # T-01e (scope 6): the entry in this load's file bytes; written without an addition, so nothing wraps
++                if p_filesz >= 1 and p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz:
++                    entry_in = True
+     if len(interps) != 1:
+         return "%d PT_INTERP headers (1 needed)" % len(interps)
+     if interps[0] != QNX_INTERP:
+         return "interpreter %s is not %s" % (interps[0].decode("ascii", "replace"), QNX_INTERP.decode())
+     if not exec_load:
+         return "no PT_LOAD with the execute flag"
++    if not entry_in:
++        return "the entry point 0x%x is not in the file bytes of an executable PT_LOAD" % e_entry
+     return None
+ 
+ 
+@@ -351,9 +490,13 @@ def manifest_line_problems(text):
+ 
+ 
+ def cmd_manifest_check(args):
+-    extra = None
++    extra, extra_sha = None, None
+     if len(args) >= 4 and args[2] == "--extra":
+         extra, args = args[3], args[:2] + args[4:]
++        if "=" in extra:   # T-01e (scope 5): NAME=SHA256, exactly one line with that hash
++            extra, extra_sha = extra.split("=", 1)
++            if not re.match(r"^[0-9a-f]{64}$", extra_sha) or not PROGRAM_NAME_RE.match(extra):
++                raise Refused("manifest-check: --extra takes NAME or NAME=<sha256>")
+     if len(args) < 2:
+         raise Refused("manifest-check takes MANIFEST STAMP [--extra NAME] [NAME ...]")
+     text = read_text(args[0], "the manifest")
+@@ -367,6 +510,13 @@ def cmd_manifest_check(args):
+     for n in sorted(staged):
+         if n not in want and n != extra:
+             problems.append("stage/bin/%s is in the manifest but is not a program of this image" % name_of(n))
++    if extra_sha is not None:
++        got = staged.get(extra, [])
++        if len(got) != 1:
++            problems.append("%d SHA-256 lines for stage/bin/%s (1 needed)" % (len(got), extra))
++        elif got[0] != extra_sha:
++            problems.append("stage/bin/%s has sha256 %s in the manifest, not the --extra's %s" % (extra, got[0],
++                                                                                                  extra_sha))
+     for n in sorted(want):
+         got = staged.get(n, [])
+         if len(got) != 1:
+@@ -397,7 +547,10 @@ EXPECTED_ORIGINS = "MAKE=default MAKE_COMMAND=default MAKE_VERSION=default"
+ LOADER_VARS = ("LD_PRELOAD", "LD_AUDIT", "LD_LIBRARY_PATH")
+ MK_NEEDED = ("CRASHLAB_MK_CALLER", "CRASHLAB_MK_INPUTS", "CRASHLAB_MK_MAKE_TEXT", "CRASHLAB_MK_ORIGINS",
+              "CRASHLAB_MK_LIST", "CRASHLAB_MK_PROFILE", "CRASHLAB_MK_PROFILES", "CRASHLAB_MK_MUTANT",
+-             "CRASHLAB_MK_MUTANTS", "CRASHLAB_MK_SECPOL_MODE", "CRASHLAB_MK_SECPOL_MODES")
++             "CRASHLAB_MK_MUTANTS", "CRASHLAB_MK_SECPOL_MODE", "CRASHLAB_MK_SECPOL_MODES", "CRASHLAB_MK_CURDIR")
++CURDIR_RE = re.compile(r"^/[A-Za-z0-9_./+-]*$")
++GIT_NAME_RE = re.compile(r"^GIT_[A-Za-z0-9_]+$")
++PARENT_PROBLEM = "this make is not the file its parent make checked"
+ 
+ 
+ def make_words(value):
+@@ -442,11 +595,27 @@ def flag_problems(makeflags):
+     return problems
+ 
+ 
+-def make_caller_problems(env, cwd="."):
++def make_caller_problems(env, cwd=".", make=None):
+     missing = [k for k in MK_NEEDED if k not in env]
+     if missing:
+         return ["%s is not set: make-caller runs as the first command of a Makefile recipe" % ", ".join(missing)]
+     problems = []
++    # T-01e (plan 1.4 row 1, R282 condition 1): CURDIR is pasted into recipes as shell text
++    cur = env["CRASHLAB_MK_CURDIR"]
++    if not CURDIR_RE.match(cur):
++        problems.append("the checkout folder's path (make's CURDIR) may hold only letters, digits and _ . / + -: "
++                        "clone the repository into a folder whose path holds only those")
++    elif os.path.realpath(cur) != os.path.realpath(cwd):
++        problems.append("make's CURDIR is not the folder this recipe runs in")
++    # T-01e (plan 1.4 row 4, D1g): the GIT_* names are pasted into env -u ... as shell text
++    for n in sorted(k for k in env if k.startswith("GIT_")):
++        if not GIT_NAME_RE.match(n):
++            problems.append("the environment holds a variable named %s: a GIT_ name may hold only A-Z a-z 0-9 _" %
++                            json.dumps(n))
++    # T-01e (plan 1.1.4): a sub-make is the file its parent make checked
++    parent = env.get("CRASHLAB_MK_PARENT_MAKE")
++    if parent is not None and (make is None or parent != "%s %s" % tuple(make)):
++        problems.append("%s (CRASHLAB_MK_PARENT_MAKE): run the build with one make, from the top" % PARENT_PROBLEM)
+     inputs = env["CRASHLAB_MK_INPUTS"].split()
+     for n in env["CRASHLAB_MK_CALLER"].split():
+         if n not in inputs:
+@@ -485,9 +654,15 @@ def make_caller_problems(env, cwd="."):
+ 
+ 
+ def cmd_make_caller(args):
+-    if args:
+-        raise Refused("make-caller takes no argument")
+-    problems = make_caller_problems(os.environ)
++    if len(args) != 1:
++        raise Refused("make-caller takes PID (the make running the recipe)")
++    make = None
++    if "CRASHLAB_MK_PARENT_MAKE" in os.environ:
++        try:
++            make = make_identity(*running_make(args[0]))
++        except Refused as e:
++            raise Refused("the caller's make (T-01e): %s: %s" % (PARENT_PROBLEM, e))
++    problems = make_caller_problems(os.environ, make=make)
+     if problems:
+         raise Refused("the caller's make (T-01d):\n  " + "\n  ".join(problems))
+     return []
+@@ -507,6 +682,14 @@ def main(argv):
+             out = cmd_make_id(args[0], args[1])
+         elif cmd == "make-caller":
+             out = cmd_make_caller(args)
++        elif cmd == "make-parent":
++            out = cmd_make_parent(args)
++        elif cmd == "card-id":
++            out = cmd_card_id(args)
++        elif cmd == "sdp-target":
++            out = cmd_sdp_target(args)
++        elif cmd == "tilde-file":
++            out = cmd_tilde_file(args)
+         elif cmd == "programs":
+             out = cmd_programs(args)
+         elif cmd == "manifest-check":
+diff --git a/tests/host/test_git_guard.py b/tests/host/test_git_guard.py
+index 59acbbe..5966815 100644
+--- a/tests/host/test_git_guard.py
++++ b/tests/host/test_git_guard.py
+@@ -182,7 +182,9 @@ class TestCallersRemoveGitEnv(RepoCase):
+     def test_make_still_refuses_a_redirect_on_the_command_line(self):
+         rc, out = self.r.make("git-guard", "GIT_DIR=" + SECRET)
+         self.assertEqual(rc, 2, out)
+-        self.assertIn("src_stamp: refusing: GIT_DIR is set", out)
++        # T-01e (plan 1.4, the stated reason): git-guard now runs make-caller first, which refuses a command-line
++        # variable that is not an input (T-01d) before src_stamp.py's own refusal is reached; the value is not printed
++        self.assertIn("the variable GIT_DIR is set on the command line and is not an input", out)
+         self.assertNotIn(SECRET, out)
+ 
+     def test_every_src_stamp_call_goes_through_the_clean_env(self):
+@@ -359,10 +361,13 @@ class TestMakeImage(RepoCase):
+         self.assertEqual(rc, 0, out)
+         self.assume_unchanged_edit("target/image/autorun.sh", "echo hidden\n")
+         rc, out = self.r.make("image", "PROFILE=hello")
+-        self.assertEqual(rc, 0, out)
+-        man = self.r.manifest()
+-        self.assertEqual(kv(man)["stage_blob_mismatches"], "1")
+-        self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/image/autorun.sh stage/autorun.sh DIFF$")
++        # T-01e (scope 2, B2, the stated reason): make image now refuses a tracked file that differs from HEAD before
++        # anything is staged (src_stamp.py tracked ignores the assume-unchanged flag), so the edit is named there and
++        # no manifest is written; the staged-file count stays as a second check, which an edit made before make image
++        # no longer reaches
++        self.assertNotEqual(rc, 0, out)
++        self.assertIn("target/image/autorun.sh DIFF", out)
++        self.assertFalse(os.path.exists(self.r.path("build/deploy-manifest.txt")), out)
+ 
+     def test_image_refuses_a_redirected_git(self):
+         rc, out = self.r.make("target")
+diff --git a/tests/host/test_ktrace_decode.py b/tests/host/test_ktrace_decode.py
+index 95f119e..7a3b474 100644
+--- a/tests/host/test_ktrace_decode.py
++++ b/tests/host/test_ktrace_decode.py
+@@ -60,6 +60,9 @@ class KtraceDecodeTest(unittest.TestCase):
+         with open(self.tp, "w", encoding="utf-8") as f:
+             f.write(FAKE_TRACEPRINTER)
+         os.chmod(self.tp, 0o755)
++        # T-01e (R282 Q8, the stated reason): ktrace-decode checks its host traceprinter against the SDP's package
++        # descriptors, so the fake SDP lists it, as the real SDP's descriptor lists its own (T-01e host-tp-fact.txt)
++        self.r.write_descriptor()
+         self.out = "build/ktrace/" + RUN
+ 
+     def tearDown(self):
+diff --git a/tests/host/test_sim_image.py b/tests/host/test_sim_image.py
+index 19a167c..9f4b3bd 100644
+--- a/tests/host/test_sim_image.py
++++ b/tests/host/test_sim_image.py
+@@ -74,10 +74,11 @@ class SimImageTest(unittest.TestCase):
+         self.r.append("target/tests/fixtures/a.scn", "ticks_total=1\n")
+         self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "")   # git sees nothing
+         rc, out = self.r.make("image", "PROFILE=sim")
+-        self.assertEqual(rc, 0, out)   # recorded, not refused; the evidence checkers refuse such a build
+-        man = self.r.manifest()
+-        self.assertEqual((kv(man)["src_blob_mismatches"], kv(man)["stage_blob_mismatches"]), ("0", "1"))
+-        self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} target/tests/fixtures/a\.scn stage/fixtures/a\.scn DIFF$")
++        # T-01e (scope 2, B2, the stated reason): make image now refuses the hidden change before anything is staged
++        # (src_stamp.py tracked ignores the assume-unchanged flag); no manifest is written
++        self.assertNotEqual(rc, 0, out)
++        self.assertIn("target/tests/fixtures/a.scn DIFF", out)
++        self.assertFalse(os.path.exists(self.r.path("build/deploy-manifest.txt")), out)
+ 
+     def test_a_symlinked_fixture_is_refused(self):
+         # T-01c (scope 2): a link under target/ now stops `make target` (SYMLINK); it is made after it, so this still
+@@ -170,15 +171,17 @@ class KtraceRowsImageTest(unittest.TestCase):
+         self.assertIn("locks/ktrace names a row twice", out)
+ 
+     def test_a_missing_or_symlinked_file_is_refused(self):
++        # T-01e (scope 2, B2, the stated reason): locks/ktrace is a tracked file, so make image now refuses it missing
++        # or a link before anything is staged, naming it as src_stamp.py tracked does (MISSING, SYMLINK)
+         os.remove(self.r.path("locks/ktrace"))
+         rc, out = self.build()
+         self.assertNotEqual(rc, 0, out)
+-        self.assertIn("missing locks/ktrace (the rows lab_test traces)", out)
++        self.assertIn("locks/ktrace MISSING", out)
+         self.r.write("locks/real", "C7\n")
+         os.symlink("real", self.r.path("locks/ktrace"))
+         rc, out = self.build()
+         self.assertNotEqual(rc, 0, out)
+-        self.assertIn("missing locks/ktrace (the rows lab_test traces)", out)
++        self.assertIn("locks/ktrace SYMLINK", out)
+ 
+     def test_a_hidden_change_of_the_rows_is_a_mismatch(self):
+         self.rows("C7\n")
+@@ -187,10 +190,11 @@ class KtraceRowsImageTest(unittest.TestCase):
+             f.write("C6 C7\n")
+         self.assertEqual(self.r.git("status", "--porcelain", "--untracked-files=no"), "")   # git sees nothing
+         rc, out = self.build()
+-        self.assertEqual(rc, 0, out)   # recorded, not refused; the evidence check refuses such a build
+-        man = self.r.manifest()
+-        self.assertRegex(man, r"(?m)^stage_blob [0-9a-f]{40} locks/ktrace stage/ktrace-rows DIFF$")
+-        self.assertEqual(kv(man)["stage_blob_mismatches"], "1")
++        # T-01e (scope 2, B2, the stated reason): make image now refuses the hidden change before anything is staged
++        # (src_stamp.py tracked ignores the assume-unchanged flag); no manifest is written
++        self.assertNotEqual(rc, 0, out)
++        self.assertIn("locks/ktrace DIFF", out)
++        self.assertFalse(os.path.exists(self.r.path("build/deploy-manifest.txt")), out)
+ 
+     def test_other_profiles_stage_no_rows(self):
+         self.rows("C6 C7\n")
+diff --git a/tests/host/test_t01d_units.py b/tests/host/test_t01d_units.py
+index f3630aa..c895998 100644
+--- a/tests/host/test_t01d_units.py
++++ b/tests/host/test_t01d_units.py
+@@ -43,6 +43,12 @@ def no_git_env(extra=None):
+ def need(case, tag, name):
+     case.assertTrue(hasattr(build_tools, name), "%s: host/build_tools.py has no %s (the T-01d check is not there)"
+                     % (tag, name))
++    if name == "make_caller_problems":   # T-01e (plan section 2): the Makefile now exports CRASHLAB_MK_CURDIR too
++        def mcp(env, cwd=".", **kw):
++            env = dict(env)
++            env.setdefault("CRASHLAB_MK_CURDIR", os.path.realpath(cwd))
++            return build_tools.make_caller_problems(env, cwd, **kw)
++        return mcp
+     return getattr(build_tools, name)
+ 
+ 
+@@ -153,12 +159,14 @@ class MC(T):
+ 
+     def test_mc_the_command(self):
+         need(self, "MC", "make_caller_problems")
+-        ok = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller"], cwd=self._t.name,
+-                            env=honest(PATH=os.environ["PATH"]), capture_output=True, text=True, timeout=60)
++        # T-01e (plan section 2): make-caller takes the pid of the make running the recipe, and CRASHLAB_MK_CURDIR
++        here = dict(PATH=os.environ["PATH"], CRASHLAB_MK_CURDIR=os.path.realpath(self._t.name))
++        ok = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller", str(os.getpid())],
++                            cwd=self._t.name, env=honest(**here), capture_output=True, text=True, timeout=60)
+         self.assertEqual((ok.returncode, ok.stdout, ok.stderr), (0, "", ""), "MC: the honest make-caller: %r"
+                          % ((ok.returncode, ok.stdout, ok.stderr),))
+-        bad = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller"], cwd=self._t.name,
+-                             env=honest(PATH=os.environ["PATH"], MAKEFLAGS="is"), capture_output=True, text=True,
++        bad = subprocess.run([sys.executable, "-I", "-B", BUILD_TOOLS, "make-caller", str(os.getpid())],
++                             cwd=self._t.name, env=honest(MAKEFLAGS="is", **here), capture_output=True, text=True,
+                              timeout=60)
+         self.assertEqual(bad.returncode, 1, "MC: make-caller with -i: " + bad.stdout + bad.stderr)
+         self.assertIn("build_tools: refusing: the caller's make (T-01d)", bad.stderr, "MC: " + bad.stderr)

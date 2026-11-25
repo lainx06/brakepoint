@@ -1,0 +1,10 @@
+# T-01e fixes, not committed: the full suite once, in a clone of d9c30b7 holding the four fix files uncommitted (Makefile, host/build_tools.py, docs/build-chain.md, tests/host/test_t01d_units.py; the same bytes as fix-proposal.diff's first four files)
+## commands: bash build/t01e/suite.sh <clone> <out> (env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<tmp>; timeout 2400 make host-test; the tools folders directly when host-test fails; timeout 900 make hero-test)
+## times: start 2026-11-25T03:41:13Z free_mem_avail_mb=18586 end 2026-11-25T03:51:55Z free_mem_avail_mb=18518 
+## host-test: Ran 1525 tests in 616.449s FAILED (failures=14) make host-test exit=2
+## failing (14, FAIL only): test_git_guard.test_hidden_edit_of_a_staged_file_is_counted test_git_guard.test_make_still_refuses_a_redirect_on_the_command_line test_ktrace_decode.test_a_committed_matrix_run_of_another_card test_ktrace_decode.test_a_failing_or_silent_decoder_is_refused test_ktrace_decode.test_a_row_whose_dump_is_not_the_guests_file_is_not_decoded test_ktrace_decode.test_a_stale_result_is_removed_first test_ktrace_decode.test_both_rows_are_decoded_twice_and_recorded test_ktrace_decode.test_red_an_untracked_trace_file_is_refused test_ktrace_decode.test_runs_that_are_not_evidence_are_refused test_ktrace_decode.test_the_trace_file_must_be_the_one_the_report_records test_ktrace_decode.test_two_passes_that_differ_are_refused test_sim_image.test_a_hidden_change_of_the_rows_is_a_mismatch test_sim_image.test_a_hidden_fixture_change_is_a_mismatch test_sim_image.test_a_missing_or_symlinked_file_is_refused 
+## the 39 new tests: all ok; test_m_only_the_inputs_lack_override (A3): ok
+## tools folders: docs/evidence/P-01/tools exit=0 docs/evidence/P-01b/tools exit=0 docs/evidence/P-01c/tools exit=0 docs/evidence/SP-01/tools exit=0 docs/evidence/T-04b/tools exit=0 docs/evidence/T-04d/tools exit=0 
+## tools totals: 56 35 31 62 42 7 
+## hero-test: Ran 56 tests in 8.233s OK make hero-test exit=0
+## paths: the clone <clone>, scratch folders <tmp>, the sandbox's TMPDIR <tmpdir>, this checkout <repo>, the home folder ~
