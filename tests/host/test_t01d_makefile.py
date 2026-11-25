@@ -136,12 +136,34 @@ class Mr(unittest.TestCase):
                          % (sorted(want - got), sorted(got - want)))
 
 
+BLOCK_FIRST = "# T-01f (scope 1, ruling R286 A1):"
+BLOCK_LAST = "# (end of T-01f's parse-time block)"
+
+
+def without_block(text):
+    """T-01f (R288 Q1): the Makefile without its parse-time block (the line starting BLOCK_FIRST to the line
+    BLOCK_LAST), which refuses -p before make reads the rest; refused unless the block is there, its two lines once
+    each and in order. The copy differs from the Makefile by exactly those lines."""
+    lines = text.split("\n")
+    first = [i for i, l in enumerate(lines) if l.startswith(BLOCK_FIRST)]
+    last = [i for i, l in enumerate(lines) if l == BLOCK_LAST]
+    if len(first) != 1 or len(last) != 1 or last[0] < first[0]:
+        raise AssertionError("Mx: the Makefile has no T-01f block (its first and last lines once each, in order)")
+    return "\n".join(lines[:first[0]] + lines[last[0] + 1:])
+
+
 def make_database(root):
-    """GNU make's database for `make -p help` in a scratch copy, with a minimal environment: {name: kind} for every
-    variable set in the Makefile, kind 'override' or 'file' (make's own comment above each)."""
+    """GNU make's database for `make -p -n help` in a scratch copy, with a minimal environment: {name: kind} for every
+    variable set in the Makefile, kind 'override' or 'file' (make's own comment above each). T-01f (R288 Q1): the copy's
+    Makefile is the Makefile without T-01f's parse-time block, which refuses -p; -n prints help's recipe instead of
+    running it (its first command, make-caller, refuses -p too)."""
     r = ScratchRepo(root)
+    with open(r.path("Makefile"), encoding="utf-8") as f:
+        text = f.read()
+    with open(r.path("Makefile"), "w", encoding="utf-8") as f:
+        f.write(without_block(text))
     env = {"PATH": "/usr/bin:/bin", "HOME": root, "LANG": "C"}
-    p = subprocess.run(["make", "-p", "help"], cwd=r.repo, env=env, capture_output=True, text=True, timeout=120)
+    p = subprocess.run(["make", "-p", "-n", "help"], cwd=r.repo, env=env, capture_output=True, text=True, timeout=120)
     if p.returncode != 0:
         raise AssertionError("Mx: make -p help failed\n" + p.stdout[-2000:] + p.stderr)
     out, lines = {}, p.stdout.split("\n")

@@ -165,8 +165,12 @@ class B1(Case):
         rc, out = self.make("target", env=env)
         self.assertNotEqual(rc, 0, "B1p: make exited 0 (CRASHLAB_MK_PARENT_MAKE names a make that is not this one; "
                             "nothing reads it)\n" + out[-4000:])
-        self.assertTrue("its parent make" in out or "CRASHLAB_MK_PARENT_MAKE" in out,
-                        "B1p: the refusal names neither CRASHLAB_MK_PARENT_MAKE nor the parent make\n" + out[-4000:])
+        # T-01f (scope 6, R285): make-caller's exact refusal lines, not a word of them
+        got = [l[:-1] if l.endswith("\r") else l for l in out.split("\n")]
+        for want in ("build_tools: refusing: the caller's make (T-01d):",
+                     "  this make is not the file its parent make checked (CRASHLAB_MK_PARENT_MAKE): run the build "
+                     "with one make, from the top"):
+            self.assertIn(want, got, "B1p: no refusal line %r\n%s" % (want, out[-4000:]))
         self.assertFalse(self.exists("build/target/build-stamp.txt"), "B1p: a stamp was written")
         self.assertEqual(self.lines("qcc"), [], "B1p: qcc ran %d times" % len(self.lines("qcc")))
 

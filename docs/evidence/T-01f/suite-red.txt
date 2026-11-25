@@ -1,0 +1,62 @@
+# T-01f red step: the full suite on the red tree (214db3d's code, the new and changed tests, locks/card=T-01f), real tree, sandbox, 2026-11-25 (New York)
+# commands: timeout --kill-after=60 3000 make host-test > build/t01f/suite-red-host.txt 2>&1 (it stops at tests/host's failure, P-01b lesson); each docs/evidence/*/tools folder then run directly as the Makefile does: timeout 900 python3 -I tests/host/run.py <dir> "host-test (<dir>)" (suite-red-tools.txt); timeout --kill-after=30 600 make hero-test (suite-red-hero.txt). The home folder written as ~ (python3, as data).
+# expected: exactly the red set fails (tests/host: 29 tests, 70 failure blocks; T-01f/tools: 3)
+suite-red-host.txt:Ran 1559 tests in 670.463s
+suite-red-host.txt:FAILED (failures=70)
+suite-red-host.txt:host-test: FAIL (70 failures, 0 errors)
+suite-red-host.txt:host-test exit=2
+suite-red-tools.txt:Ran 56 tests in 8.498s
+suite-red-tools.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01/tools exit=0
+suite-red-tools.txt:Ran 35 tests in 13.366s
+suite-red-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01b/tools exit=0
+suite-red-tools.txt:Ran 31 tests in 16.906s
+suite-red-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01c/tools exit=0
+suite-red-tools.txt:Ran 62 tests in 3.755s
+suite-red-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/SP-01/tools exit=0
+suite-red-tools.txt:Ran 3 tests in 0.249s
+suite-red-tools.txt:FAILED (failures=3)
+suite-red-tools.txt:host-test (docs/evidence/T-01f/tools): FAIL (3 failures, 0 errors)
+suite-red-tools.txt:== docs/evidence/T-01f/tools exit=1
+suite-red-tools.txt:Ran 42 tests in 3.415s
+suite-red-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04b/tools exit=0
+suite-red-tools.txt:Ran 7 tests in 1.830s
+suite-red-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04d/tools exit=0
+suite-red-hero.txt:Ran 56 tests in 8.521s
+suite-red-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-red-hero.txt:hero-test exit=0
+# the failing tests of suite-red-host.txt (failure blocks per test):
+      1 FAIL: test_fa1_ignore_errors
+      1 FAIL: test_fa1c_makeflags_on_the_command_line
+      3 FAIL: test_fa1e_eval_in_three_forms
+     24 FAIL: test_fa1f_each_refused_letter_in_four_forms
+      1 FAIL: test_fa1l_the_blocks_letters_and_reasons_are_make_callers
+      1 FAIL: test_fa1m_three_refused_letters
+      1 FAIL: test_fa1p_p_on_help
+      1 FAIL: test_fa2_no_caller_qemu
+      1 FAIL: test_fa2c_qemus_own_recipe
+      1 FAIL: test_fa2i_ignore_errors_qemu
+      9 FAIL: test_fa2r_the_other_recipes
+      1 FAIL: test_fa2s_every_recipe_starts_with_make_caller
+      1 FAIL: test_fb1_qemu_home_sed
+      1 FAIL: test_fb1a_home_holding_a_sed_command
+      1 FAIL: test_fb1l_a_login_holding_a_sed_command
+      1 FAIL: test_fb1v_python3_in_a_folder_holding_shell_code
+      1 FAIL: test_fb1w_the_login_is_a_fixed_string
+      1 FAIL: test_fc2_traceprinter_link
+      1 FAIL: test_fc2i_a_link_that_stays_inside_the_sdp
+      1 FAIL: test_fc2m_common_bin_a_link_out
+      1 FAIL: test_fc2q_qnx_host_usr_bin_a_link_out
+      8 FAIL: test_fc2u_each_usr_bin_tool_through_a_linked_folder
+      1 FAIL: test_fc2u_make_ids_check_of_the_sdps_make
+      1 FAIL: test_fc2u_mkqnximage_through_a_linked_folder
+      1 FAIL: test_fc2u_the_target_traceprinter_through_a_linked_folder
+      1 FAIL: test_fe1_elf_overflow
+      2 FAIL: test_fe1b_the_edge_of_the_address_space
+      1 FAIL: test_fe1m_make_target_with_codexs_header
+      1 FAIL: test_mx_the_reader_agrees_with_makes_database

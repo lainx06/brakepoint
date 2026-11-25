@@ -124,6 +124,21 @@ class Base(unittest.TestCase):
         for n in needles:
             self.assertIn(n, out, "%s: the refusal does not name %s\n%s" % (tag, n, out[-4000:]))
 
+    def exact_line(self, tag, out, want):
+        """T-01f (scope 6, R285): the refusal's whole line, not a word of it"""
+        got = [l[:-1] if l.endswith("\r") else l for l in out.split("\n")]
+        self.assertIn(want, got, "%s: no refusal line %r\n%s" % (tag, want, out[-4000:]))
+
+    def shown(self, path):
+        """a path as host/build_tools.py's tilde() prints it, with this repository's HOME"""
+        p, home = os.path.normpath(path), self.r.home.rstrip("/")
+        return "~" + p[len(home):] if p == home or p.startswith(home + "/") else p
+
+    def target_line(self, other):
+        return ("build_tools: refusing: QNX_TARGET (%s) is not the target tree of the SDP of QNX_HOST (%s/target/qnx, "
+                "both compared by their real paths; qnxsdp-env.sh sets both from one QNX_BASE)"
+                % (self.shown(other), self.shown(self.r.sdp)))
+
     # --- a traced lab run of the scratch card, as tests/host/test_ktrace_decode.py builds one ---
     def lab_run(self, listed=True):
         self.r.tool("traceprinter", FAKE_TRACEPRINTER, listed=listed)   # $QNX_HOST/usr/bin/traceprinter
@@ -233,6 +248,8 @@ class PastedValues(Base):
         self.lab_run(listed=False)
         rc, out = self.decode()
         self.refused("KT", rc, out, "a host traceprinter no descriptor lists", "traceprinter", "listed")
+        self.exact_line("KT", out, "build_tools: refusing: traceprinter (<QNX_HOST>/usr/bin/traceprinter): its SHA-512 is "
+                        "not listed in any SDP package descriptor for host/linux/x86_64/usr/bin/traceprinter")
         self.assertFalse(self.exists("build/ktrace/%s/decode.txt" % RUN), "KT: a decode record was written")
 
 
@@ -261,6 +278,7 @@ class SdpTarget(Base):
         for n in needles:
             self.assertIn(n, out, "%s: the refusal does not name %s\n%s" % (tag, n, out[-4000:]))
         self.assertFalse(self.exists("build/deploy-manifest.txt"), "%s: a manifest was written" % tag)
+        return out
 
     def test_e1_a_qnx_target_of_another_tree(self):
         self.honest_target("E1")
@@ -270,14 +288,17 @@ class SdpTarget(Base):
         self.assertNotEqual(rc, 0, "E1: make image exited 0 with another QNX_TARGET (the script staged: %s)\n%s" % (
             staged == SCRIPT_TP.encode(), out[-3000:]))
         self.assertIn("QNX_TARGET", out, "E1: the refusal does not name QNX_TARGET\n" + out[-4000:])
+        self.exact_line("E1", out, self.target_line(other))
         self.assertFalse(self.exists("build/image"), "E1: build/image was made")
 
     def test_e1t_a_qnx_target_of_another_tree_for_make_target(self):
         self.logging_qcc()
-        rc, out = self.make("target", env={"QNX_TARGET": self.other_target()})
+        other = self.other_target()
+        rc, out = self.make("target", env={"QNX_TARGET": other})
         self.assertNotEqual(rc, 0, "E1t: make target exited 0 with another QNX_TARGET (qcc ran %d times)\n%s" % (
             len(self.lines("qcc")), out[-3000:]))
         self.assertIn("QNX_TARGET", out, "E1t: the refusal does not name QNX_TARGET\n" + out[-4000:])
+        self.exact_line("E1t", out, self.target_line(other))
         self.assertEqual(self.lines("qcc"), [], "E1t: qcc ran")
         self.assertFalse(self.exists("build/target/build-stamp.txt"), "E1t: a stamp was written")
 
@@ -285,7 +306,9 @@ class SdpTarget(Base):
         self.honest_target("E1u")
         with open(self.r.traceprinter, "ab") as f:   # other bytes; the descriptor keeps the old digest
             f.write(b"another traceprinter\n")
-        self.image_refused("E1u", "with an unlisted traceprinter", "traceprinter", "listed")
+        out = self.image_refused("E1u", "with an unlisted traceprinter", "traceprinter", "listed")
+        self.exact_line("E1u", out, "build_tools: refusing: traceprinter (<QNX_TARGET>/x86_64/usr/bin/traceprinter): its "
+                        "SHA-512 is not listed in any SDP package descriptor for target/qnx/x86_64/usr/bin/traceprinter")
 
     def test_e1l_traceprinter_a_link_to_a_listed_copy(self):
         self.honest_target("E1l")

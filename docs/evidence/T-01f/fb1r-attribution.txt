@@ -1,0 +1,19 @@
+attribution: commit 214db3ded221499f4e90706f5594dbb87210487d, with the approved common.sh
+50ead59efc50e09405aab1f72d015eacf68c6d21ae7fe0ebdd0b2358f6609a94  tools/loop/common.sh
+3423a4c8a70350918eb49b315526806aa13c5add0fd11e0a3ec4826bbfe2510e  tools/loop/review.sh
+62b026395891e9ead18cacf5477b8f5f035e31595df75d0ec6f729506654c85b  docs/evidence/T-01f/tools/test_t01f_loop.py
+test_fb1r_review_with_a_home_holding_a_sed_command (test_t01f_loop.FB1r.test_fb1r_review_with_a_home_holding_a_sed_command) ... FAIL
+
+======================================================================
+FAIL: test_fb1r_review_with_a_home_holding_a_sed_command (test_t01f_loop.FB1r.test_fb1r_review_with_a_home_holding_a_sed_command)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/attr/repo/docs/evidence/T-01f/tools/test_t01f_loop.py", line 84, in test_fb1r_review_with_a_home_holding_a_sed_command
+    self.assertFalse(os.path.exists(m), "FB1r: HOME's text ran as code in review.sh (marker made; exit %d)"
+AssertionError: FB1r: HOME's text ran as code in review.sh (marker made; exit 0)
+
+----------------------------------------------------------------------
+Ran 1 test in 0.216s
+
+FAILED (failures=1)
+unittest exit 1

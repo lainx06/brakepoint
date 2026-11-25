@@ -379,9 +379,12 @@ class F(Case):
         self.assertEqual((rc, rc2), (0, 0), "F2r: the builds failed\n" + out + out2)
 
     def test_f2p_bash_env_at_parse_time(self):
-        rc, out = self.make("-n", "help", env=self.hook())
-        self.assertEqual(self.lines("hook"), [], "F2p: the BASH_ENV hook ran %d times at parse time (make -n help)"
+        # T-01f (scope 1, plan section 2): `make -n help` is now refused before the parse-time $(shell) this test is
+        # about, so it runs `make help`, whose parse-time $(shell) and recipe both run, and must end with exit 0
+        rc, out = self.make("help", env=self.hook())
+        self.assertEqual(self.lines("hook"), [], "F2p: the BASH_ENV hook ran %d times at parse time (make help)"
                          % len(self.lines("hook")))
+        self.assertEqual(rc, 0, "F2p: make help failed\n" + out)
 
 
 class L(Case):

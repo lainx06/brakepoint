@@ -1,0 +1,225 @@
+T-01f redgreen red-214db3d: date_utc=2026-11-25T20:16:43Z commit=214db3ded221499f4e90706f5594dbb87210487d
+tools: git version 2.43.0; Python 3.12.3; GNU Make 4.3; bash 5.2.21(1)-release
+file tests/host/test_t01f_build_chain.py: sha256 f0f793ddde2232e2bdf56fcd9f396991b002f97454ade45298a46d566bacf070, copied in from this checkout (214db3d lacks it)
+file tests/host/test_t01f_units.py: sha256 f932fd4ba82ec34271b3430e896d6135479209246b133219a30c57660a733854, copied in from this checkout (214db3d lacks it)
+file tests/host/test_t01f_scrub.py: sha256 6d56002dad4ffc62bb056f56dce03552f9b074eb1b0abe73d53d343afc6de0ff, copied in from this checkout (214db3d lacks it)
+file docs/evidence/T-01f/tools/test_t01f_loop.py: sha256 62b026395891e9ead18cacf5477b8f5f035e31595df75d0ec6f729506654c85b, copied in from this checkout (214db3d lacks it)
+file tests/host/test_t01d_makefile.py: sha256 43bb243736d53d33f10f1a76c17722e1946166bff436bf5311c662cc6cd52088, copied in from this checkout (214db3d holds another version)
+file tests/host/test_t01d_build_inputs.py: sha256 2475bbfcf75c7d65ec04e15493490df375eb250611798da6c24d3933b195db23, copied in from this checkout (214db3d holds another version)
+file tests/host/test_t01e_build_chain.py: sha256 5412fc04dc367787b2444a41bcf85c3ecff29ff99a818567d28c4d23d08d8461, copied in from this checkout (214db3d holds another version)
+file tests/host/test_t01e_paste_sdp.py: sha256 cb34cfcd38dd58dab562bf7bbb14e860aeb10e5927040402c7f892998b6c04cd, copied in from this checkout (214db3d holds another version)
+the clone's git status --porcelain (only copied-in files may show):
+   M tests/host/test_t01d_build_inputs.py
+   M tests/host/test_t01d_makefile.py
+   M tests/host/test_t01e_build_chain.py
+   M tests/host/test_t01e_paste_sdp.py
+  ?? docs/evidence/T-01f/
+  ?? tests/host/test_t01f_build_chain.py
+  ?? tests/host/test_t01f_scrub.py
+  ?? tests/host/test_t01f_units.py
+test_a1g_git_pin_on_the_command_line                       ok
+test_a1s_stamp_py_on_the_command_line                      ok
+test_b1_a_make_planted_first_on_path                       ok
+test_b1c_groups_on_the_command_line                        ok
+test_b1e_groups_from_the_environment_with_e                ok
+test_b1g_a_group_that_is_not_a_plain_name                  ok
+test_b1l_a_mutant_patch_adding_a_link_outside_the_tree     ok
+test_b1m_a_missing_group_folder                            ok
+test_b1n_a_program_name_that_is_not_plain                  ok
+test_b1p_a_parent_identity_that_is_not_this_make           ok
+test_b1r_the_run_targets_with_a_planted_make               ok
+test_b1s_the_sdps_make_first_on_path                       ok
+test_b2_a_name_that_forges_the_count_line                  ok
+test_b2_a_source_changed_after_make_target                 ok
+test_b2a_a_change_marked_assume_unchanged                  ok
+test_b2d_a_file_outside_target_changed                     ok
+test_c1_a_card_holding_shell_code                          ok
+test_c1b_the_backtick_form                                 ok
+test_c1i_build_py_for_image                                ok
+test_c1o_o_card_check                                      ok
+test_c1t_build_py_for_target                               ok
+test_c1t_each_target_that_uses_the_card                    ok
+test_c1t_matrix_ctl_after_an_honest_target                 ok
+test_c1w_a_loop_card_id                                    ok
+test_d1_curdir_holding_a_command_substitution              ok
+test_d1b_a_qcc_writing_a_pt_load_beyond_the_file           ok
+test_d1b_curdir_holding_backticks                          ok
+test_d1g_a_git_variable_name_holding_code                  ok
+test_d1h_home_holding_a_sed_command                        ok
+test_d1m_curdir_in_a_prerequisite                          ok
+test_d1q_qnx_host_holding_a_backtick                       ok
+test_d2b_bin_on_the_command_line                           ok
+test_d2m_a_matrix_program_swapped                          ok
+test_d2s_a_program_swapped_after_make_target               ok
+test_e1_a_name_that_forges_a_hash_line                     ok
+test_e1_a_qnx_target_of_another_tree                       ok
+test_e1c_the_honest_trace_image                            ok
+test_e1h_two_hash_lines_for_one_program                    ok
+test_e1k_a_key_twice_in_the_manifest                       ok
+test_e1l_traceprinter_a_link_to_a_listed_copy              ok
+test_e1r_the_manifest_names_traceprinter                   ok
+test_e1s_the_sdp_through_a_link                            ok
+test_e1t_a_qnx_target_of_another_tree_for_make_target      ok
+test_e1u_an_unlisted_traceprinter                          ok
+test_e1x_a_listed_traceprinter_that_is_not_elf             ok
+test_e2_an_entry_point_in_no_file_byte                     ok
+test_f1_shell_on_the_command_line                          ok
+test_f2p_bash_env_at_parse_time                            ok
+test_f2r_bash_env_in_recipes                               ok
+test_fa1_ignore_errors                                     FAIL
+    | AssertionError: FA1: make target with MAKEFLAGS=-i exited 0, not 2 (make-caller's refusal ignored: True; a stamp: False)
+test_fa1c_makeflags_on_the_command_line                    FAIL
+    | AssertionError: FA1c: make target MAKEFLAGS=-i exited 0, not 2
+test_fa1e_eval_in_three_forms                              FAIL
+    | (form='--eval') AssertionError: FA1e: no parse-time --eval line with --eval (the refusal came from a recipe: True)
+    | (form='-E') AssertionError: FA1e: no parse-time --eval line with -E (the refusal came from a recipe: True)
+    | (form='MAKEFLAGS=--eval') AssertionError: FA1e: no parse-time --eval line with MAKEFLAGS=--eval (the refusal came from a recipe: True)
+test_fa1f_each_refused_letter_in_four_forms                FAIL
+    | (form='-e on the command line') AssertionError: FA1f: no parse-time -e line with -e on the command line (the refusal came from a recipe: True)
+    | (form='MAKEFLAGS=-e') AssertionError: FA1f: no parse-time -e line with MAKEFLAGS=-e (the refusal came from a recipe: True)
+    | (form='MAKEFLAGS=e') AssertionError: FA1f: no parse-time -e line with MAKEFLAGS=e (the refusal came from a recipe: True)
+    | (form='GNUMAKEFLAGS=-e') AssertionError: FA1f: no parse-time -e line with GNUMAKEFLAGS=-e (the refusal came from a recipe: True)
+    | (form='-i on the command line') AssertionError: FA1f: make target with -i on the command line exited 0, not 2
+    | (form='MAKEFLAGS=-i') AssertionError: FA1f: make target with MAKEFLAGS=-i exited 0, not 2
+    | (form='MAKEFLAGS=i') AssertionError: FA1f: make target with MAKEFLAGS=i exited 0, not 2
+    | (form='GNUMAKEFLAGS=-i') AssertionError: FA1f: make target with GNUMAKEFLAGS=-i exited 0, not 2
+    | (form='-n on the command line') AssertionError: FA1f: make target with -n on the command line exited 0, not 2
+    | (form='MAKEFLAGS=-n') AssertionError: FA1f: make target with MAKEFLAGS=-n exited 0, not 2
+    | (form='MAKEFLAGS=n') AssertionError: FA1f: make target with MAKEFLAGS=n exited 0, not 2
+    | (form='GNUMAKEFLAGS=-n') AssertionError: FA1f: make target with GNUMAKEFLAGS=-n exited 0, not 2
+    | (form='-q on the command line') AssertionError: FA1f: make target with -q on the command line exited 1, not 2
+    | (form='MAKEFLAGS=-q') AssertionError: FA1f: make target with MAKEFLAGS=-q exited 1, not 2
+    | (form='MAKEFLAGS=q') AssertionError: FA1f: make target with MAKEFLAGS=q exited 1, not 2
+    | (form='GNUMAKEFLAGS=-q') AssertionError: FA1f: make target with GNUMAKEFLAGS=-q exited 1, not 2
+    | (form='-t on the command line') AssertionError: FA1f: make target with -t on the command line exited 0, not 2
+    | (form='MAKEFLAGS=-t') AssertionError: FA1f: make target with MAKEFLAGS=-t exited 0, not 2
+    | (form='MAKEFLAGS=t') AssertionError: FA1f: make target with MAKEFLAGS=t exited 0, not 2
+    | (form='GNUMAKEFLAGS=-t') AssertionError: FA1f: make target with GNUMAKEFLAGS=-t exited 0, not 2
+    | (form='-p on the command line') AssertionError: FA1f: no parse-time -p line with -p on the command line (the refusal came from a recipe: True)
+    | (form='MAKEFLAGS=-p') AssertionError: FA1f: no parse-time -p line with MAKEFLAGS=-p (the refusal came from a recipe: True)
+    | (form='MAKEFLAGS=p') AssertionError: FA1f: no parse-time -p line with MAKEFLAGS=p (the refusal came from a recipe: True)
+    | (form='GNUMAKEFLAGS=-p') AssertionError: FA1f: no parse-time -p line with GNUMAKEFLAGS=-p (the refusal came from a recipe: True)
+test_fa1k_honest_flags_pass                                ok
+test_fa1l_the_blocks_letters_and_reasons_are_make_callers  FAIL
+    | AssertionError: FA1l: the Makefile has no parse-time letter reasons (CRASHLAB_MK_WHY_*)
+test_fa1m_three_refused_letters                            FAIL
+    | AssertionError: FA1m: make -e -i -n target exited 0, not 2
+test_fa1p_p_on_help                                        FAIL
+    | AssertionError: FA1p: make -p help exited 0, not 2 (help's lines printed: True)
+test_fa2_no_caller_qemu                                    FAIL
+    | AssertionError: FA2: make qemu with MAKEFLAGS=-e started the runner (exit 0)
+test_fa2c_qemus_own_recipe                                 FAIL
+    | AssertionError: FA2c: make -o card-check qemu QCCFLAGS=-DX started the runner (exit 0; qemu's recipe has no make-caller)
+test_fa2i_ignore_errors_qemu                               FAIL
+    | AssertionError: FA2i: make qemu with MAKEFLAGS=-i exited 0, not 2 (the runner, which exits 7, ran 1 times)
+test_fa2r_the_other_recipes                                FAIL
+    | (target='help') AssertionError: FA2r: make help QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+    | (target='check-prereqs') AssertionError: FA2r: make check-prereqs QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+    | (target='card-check') AssertionError: FA2r: make card-check QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+    | (target='matrix-judge') AssertionError: FA2r: make matrix-judge QCCFLAGS=-DX ran its recipe (exit 2; no make-caller first)
+    | (target='host-test') AssertionError: FA2r: make host-test QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+    | (target='hero-test') AssertionError: FA2r: make hero-test QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+    | (target='a5-check') AssertionError: FA2r: make a5-check QCCFLAGS=-DX ran its recipe (exit 2; no make-caller first)
+    | (target='a6-check') AssertionError: FA2r: make a6-check QCCFLAGS=-DX ran its recipe (exit 2; no make-caller first)
+    | (target='clean') AssertionError: FA2r: make clean QCCFLAGS=-DX ran its recipe (exit 0; no make-caller first)
+test_fa2s_every_recipe_starts_with_make_caller             FAIL
+    | AssertionError: FA2s: 10 recipe(s) do not start with @$(CALLER_CHECK): help (line 208: @echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"); check-prereqs (line 220: @for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do); card-
+test_fb1_qemu_home_sed                                     FAIL
+    | AssertionError: FB1: HOME's text ran as code in qemu-run.sh (marker made; exit 0)
+test_fb1a_home_holding_a_sed_command                       FAIL
+    | AssertionError: FB1a: HOME's text ran as code in a5-check.sh (marker made; exit 1)
+test_fb1c_a_plain_home_is_written_as_tilde                 ok
+test_fb1l_a_login_holding_a_sed_command                    FAIL
+    | AssertionError: FB1l: the login name ran as code in a5-check.sh (marker made; exit 1)
+test_fb1lc_a_plain_login_is_shown_as_login                 ok
+test_fb1r_review_with_a_home_holding_a_sed_command         FAIL
+    | AssertionError: FB1r: HOME's text ran as code in review.sh (marker made; exit 0)
+test_fb1s_loop_show_with_a_home_holding_a_sed_command      FAIL
+    | AssertionError: FB1s: HOME's text ran as code in loop_show (marker made)
+test_fb1sb_loop_show_cuts_only_the_home_folder             FAIL
+    | AssertionError: FB1sb: loop_show with HOME=/a/b printed ['~c', '~', '~/c', '/elsewhere'] ()
+test_fb1v_python3_in_a_folder_holding_shell_code           FAIL
+    | AssertionError: FB1v: the python3 folder's name ran as code in verify.sh's wrapper (marker made; exit 2)
+test_fb1w_the_login_is_a_fixed_string                      FAIL
+    | AssertionError: FB1w: the login a.c was read as a pattern: docs/w.txt's word abc counted as the login (item 4)
+test_fc2_traceprinter_link                                 FAIL
+    | AssertionError: FC2: make image PROFILE=trace exited 0 with the target tree's usr/bin a link out of QNX_TARGET (traceprinter staged: True)
+test_fc2i_a_link_that_stays_inside_the_sdp                 FAIL
+    | AssertionError: FC2i: sdp-tool qcc passed with $QNX_HOST/usr/bin a link to another folder of the SDP (exit 0)
+test_fc2m_common_bin_a_link_out                            FAIL
+    | AssertionError: FC2m: make image PROFILE=none exited 0 with host/common/bin a link out of the SDP
+test_fc2q_qnx_host_usr_bin_a_link_out                      FAIL
+    | AssertionError: FC2q: make target exited 0 with $QNX_HOST/usr/bin a link out of the SDP (qcc ran 2 times)
+test_fc2u_each_usr_bin_tool_through_a_linked_folder        FAIL
+    | (tool='qcc') AssertionError: FC2u: sdp-tool qcc passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='mkifs') AssertionError: FC2u: sdp-tool mkifs passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='make') AssertionError: FC2u: sdp-tool make passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='traceprinter') AssertionError: FC2u: sdp-tool traceprinter passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='mkqnx6fsimg') AssertionError: FC2u: sdp-tool mkqnx6fsimg passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='diskimage') AssertionError: FC2u: sdp-tool diskimage passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='mkfatfsimg') AssertionError: FC2u: sdp-tool mkfatfsimg passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+    | (tool='secpolcompile') AssertionError: FC2u: sdp-tool secpolcompile passed with $QNX_HOST/usr/bin a link out of the SDP (exit 0)
+test_fc2u_make_ids_check_of_the_sdps_make                  FAIL
+    | AssertionError: FC2u: make_check of the SDP's make through a linked folder: 'PASSED\n'
+test_fc2u_mkqnximage_through_a_linked_folder               FAIL
+    | AssertionError: FC2u: sdp-tool mkqnximage passed with host/common/bin a link out (exit 0)
+test_fc2u_the_target_traceprinter_through_a_linked_folder  FAIL
+    | AssertionError: FC2u: sdp-target traceprinter passed with its folder a link out (exit 0)
+test_fc2w_the_whole_sdp_behind_a_link                      ok
+test_fe1_elf_overflow                                      FAIL
+    | AssertionError: FE1: elf-check on Codex's header printed 'elf_check prog ok' (exit 0)
+test_fe1b_the_edge_of_the_address_space                    FAIL
+    | (vaddr='0xffffffffffffffc1', memsz=64) AssertionError: FE1b: elf_problem with p_vaddr 0xffffffffffffffc1 and p_memsz 64 gave None
+    | (vaddr='0x2', memsz=18446744073709551615) AssertionError: FE1b: elf_problem with p_vaddr 0x2 and p_memsz 18446744073709551615 gave None
+test_fe1m_make_target_with_codexs_header                   FAIL
+    | AssertionError: FE1m: make target exited 0 with Codex's header (vaddr and entry 0xffffffffffffffff, 64 bytes; a stamp: True)
+test_k4_makeflags_f_from_the_environment                   ok
+test_k5_honest_run_targets_and_the_sdps_makeflags          ok
+test_kt_an_unlisted_host_traceprinter                      ok
+test_l1_qccflags_on_the_command_line                       ok
+test_l2i_makefiles_for_image                               ok
+test_l2m_makefiles_for_matrix_ctl                          ok
+test_l2t_makefiles_for_target                              ok
+test_l3_run_on_the_command_line_of_make_lab                ok
+test_m2_the_frozen_readers_skip_the_program_lines          ok
+test_m3_every_committed_manifest_passes_the_line_rules     ok
+test_m_only_the_inputs_lack_override                       ok
+test_mr_the_reader_sees_every_form                         ok
+test_mx_the_reader_agrees_with_makes_database              FAIL
+    | AssertionError: Mx: the Makefile has no T-01f block (its first and last lines once each, in order)
+test_nr_a_recipe_reads_no_startup_file                     ok
+test_p1_o_skips_no_check                                   ok
+test_p2_eval                                               ok
+test_p3_n_and_i_on_a_run_target                            ok
+test_p4_make_and_shell_text_in_inputs                      ok
+test_p5_make_from_the_environment                          ok
+test_p6a_exported_functions                                ok
+test_p6b_shellopts_with_a_ps4_command                      ok
+test_p6c_cdpath                                            ok
+test_s6_the_stamp_lists_every_program                      ok
+Ran 15 tests in 7.756s
+FAILED (failures=47)
+== tests/host/test_t01f_build_chain.py: unittest exit 1
+Ran 10 tests in 0.660s
+FAILED (failures=17)
+== tests/host/test_t01f_units.py: unittest exit 1
+Ran 7 tests in 4.561s
+FAILED (failures=5)
+== tests/host/test_t01f_scrub.py: unittest exit 1
+Ran 3 tests in 0.244s
+FAILED (failures=3)
+== docs/evidence/T-01f/tools/test_t01f_loop.py: unittest exit 1
+Ran 5 tests in 2.136s
+FAILED (failures=1)
+== tests/host/test_t01d_makefile.py: unittest exit 1
+Ran 37 tests in 20.327s
+OK
+== tests/host/test_t01d_build_inputs.py: unittest exit 0
+Ran 14 tests in 9.812s
+OK
+== tests/host/test_t01e_build_chain.py: unittest exit 0
+Ran 16 tests in 9.886s
+OK
+== tests/host/test_t01e_paste_sdp.py: unittest exit 0
+tmp files left: 0
+redgreen exit=1
