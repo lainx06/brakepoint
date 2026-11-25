@@ -1,0 +1,15 @@
+# T-01d: the proposed baseline (R277 Q1) against the owner's baseline 6af950b, 2026-11-25T01:00:45Z, at HEAD 6de1728d0e2d277f4f5654045d42cdd3e72100b5
+## proposed-baseline.json: 18716 bytes, sha256 e79f7a4d767b43da79e66a5ea393e8d9965f23e46dfcea731d126d97353e4226; made by B2's command (checker/check.py baseline on docs/evidence/T-03c/runs/lab-20261116T222413Z, the rows and --guard files of 6af950b's)
+## the 19 guarded files this card changed since 6af950b (git diff --name-only 6af950b HEAD -- <the 19>):
+##   host/src_stamp.py
+## diff <(git show 6af950b:tests/baseline/verdicts.json) proposed-baseline.json:
+2c2
+<   "card": "T-01c",
+---
+>   "card": "T-01d",
+15c15
+<     "host/src_stamp.py": "6fe4766ca63eedad3afcfa028efbd90d99027b69d7ec8bca771365214c523bf1",
+---
+>     "host/src_stamp.py": "d79581a552c5497fe83c733c2456fba04d8d0f775d2f855dfce07d3d0cf10592",
+## diff exit 1 (1: they differ, in the lines above only)
+## rows: 55 and 55, equal: True; rows_judged equal: True; run equal: True; guarded keys equal: True; guarded values differing: ['host/src_stamp.py']

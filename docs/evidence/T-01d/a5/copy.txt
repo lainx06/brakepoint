@@ -1,0 +1,24 @@
+# T-01d A5: the owner's build/t01d/a5/ (R277 step 2), copied by the builder 2026-11-25T00:59:53Z; the clone folders start/ and green/ are not copied (full clones)
+## the home folder written as ~ in every file (sed s#$HOME#~#g); lines holding the home folder before the copy:
+##   a5.txt: 0
+##   green-bin.sha256: 0
+##   green-image.txt: 0
+##   green-manifest.txt: 0
+##   green-stamp.txt: 0
+##   green-target.txt: 0
+##   sections.txt: 0
+##   start-bin.sha256: 0
+##   start-stamp.txt: 0
+##   start-target.txt: 0
+## the three byte copies, SHA-256 before and after the copy:
+##   start-stamp.txt before 61e2e329609c7884715d92a6e4893ef6a0b30b05ce359a50722516da54e8da53 after 61e2e329609c7884715d92a6e4893ef6a0b30b05ce359a50722516da54e8da53 SAME
+##   green-stamp.txt before 8d83762baf8ab105b2979d4725ac42edc7c01e11bd138d6f5c82a5b389e11aad after 8d83762baf8ab105b2979d4725ac42edc7c01e11bd138d6f5c82a5b389e11aad SAME
+##   green-manifest.txt before 4cb69116d8e673e1f096faee8396fffa5426792afcfd5f3b0ec7f3ba748e870c after 4cb69116d8e673e1f096faee8396fffa5426792afcfd5f3b0ec7f3ba748e870c SAME
+## a5_check.py on the copy (python3 -I -B docs/evidence/T-01d/a5_check.py docs/evidence/T-01d/a5):
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 14125 bytes
+A5.4 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.5 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+a5=PASS
+## exit 0; the same lines as the owner's a5.txt: SAME

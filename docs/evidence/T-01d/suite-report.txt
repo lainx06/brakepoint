@@ -1,0 +1,17 @@
+# T-01d report commit: the full suite, once, in a clone holding this commit's tree (tree b86a273) less: these three suite-report records, a6-listing-report.txt and report.md's A6 line, written while it ran (evidence and report text only; no test reads them)
+## T-01d report commit suite, in a clone holding its tree less its suite-report records: HEAD b0dc80ee2ba9dfd1625269524efb8b334dd35b7c (a scratch commit on 6de1728), tree b86a273abee3df73c2ad9858f576e9574365d85c
+## commands: timeout 1500 make host-test; timeout 600 make hero-test (make is /usr/bin/make, QNX_HOST unset)
+## limits before: 2026-11-25T01:04:42Z free_mem_avail_mb=18570 swap_used_mb=0
+## limits after: 2026-11-25T01:15:26Z free_mem_avail_mb=18603
+## summary lines:
+suite-report-hero.txt:hero-test: nodejs v18.19.1
+suite-report-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-report-hero.txt:make hero-test exit=0
+suite-report-host.txt:host-test: PASS (1486 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-report-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-report-host.txt:make host-test exit=0

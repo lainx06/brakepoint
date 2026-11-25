@@ -1,0 +1,22 @@
+# T-01d A5 (plan section 5), 2026-11-25T00:54:56Z: HEAD 6de1728d0e2d277f4f5654045d42cdd3e72100b5, start bb0ef3181c2255ddde6f02ae9e3a1193cfd0d024, fix a69177d478194fbf979c1c433a266caa6c9d0e0c
+## scripts (sha256): docs/evidence/T-01d/a5.sh 707e20679048d231591dfcc34c88b7096dba66042935b50a106ad7e36eb6b5b9  docs/evidence/T-01d/a5_check.py 631383a29146af453b92cca3a49c3065897043cdf3f25929b40c2cb8436ee0a6  docs/evidence/T-01c/a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: ~/qnx800/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx MAKEFLAGS=-I~/qnx800/target/qnx/usr/include
+## loader variables set: 
+## SDP base package: 8.0.0.00141T202311271501L
+## SDP gcc package: buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+clone_start_head=bb0ef3181c2255ddde6f02ae9e3a1193cfd0d024 clone_start_status_lines=0
+clone_green_head=a69177d478194fbf979c1c433a266caa6c9d0e0c clone_green_status_lines=0
+## command: make -C build/t01d/a5/start target
+start_target_exit=0
+## command: make -C build/t01d/a5/green target
+green_target_exit=0
+## command: make -C build/t01d/a5/green image PROFILE=none
+green_image_exit=0
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 14125 bytes
+A5.4 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.5 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+a5=PASS
