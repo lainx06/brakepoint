@@ -159,3 +159,11 @@
 - bash runs `/etc/bash.bashrc` and `~/.bashrc` for a `-c` command when SHLVL is unset or 0 and stdin is a socket, or when SSH_CLIENT is set; `-p` does not stop it. Recipes use `--norc`, and bash takes long options only before the single-letter ones (T-01e R283 Q3).
 - A fact measured at two values is stated as those values, not as a range between them (T-01e, stop-fix.md's SHLVL).
 - When a new check refuses earlier than an old test's step, the old test stops reaching the later check: keep that check exercised by a test of its own, and show the test failing on a mutant (T-01e R283 Q1, B2s).
+
+## Lessons from T-01f
+- A mutant's search text is tried against the source before the run: plan text that quotes a fragment of a string literal with the literal's own quote marks matches nothing (T-01f M2; the script's one-place check caught it).
+- A committed document that spells a guard's search pattern trips the guard as a script would: describe the pattern in words (T-01f stop-a5.md; A5 item 4 searches every tracked file but host/a5-check.sh, host/a5-check.sh 84 and 148, read, not run on such a file).
+- A diff of a file that holds a guard's pattern is made with GNU `diff -U0`, not `git diff`: git's hunk header quotes the nearest "function" line, which can be the pattern line (T-01f fix-proposal.diff).
+- A parser of `unittest -v` result lines runs the tests with `-W ignore::ResourceWarning`: a warning printed between a test's name and its result splits the line (T-01f stop-fix.md).
+- When a new check that runs first makes an old test case unreachable for the older check, the stop gives the proof that no input reaches it; the case then expects the new check's exact line, shown red on the old code, and the older check stays exercised by another case that a mutant passes (T-01f R289, E2u).
+- GNU make: `$(foreach)` joins empty results with spaces, so `$(strip)` a list before `ifneq ($(list),)`; both 4.3 and 4.4.1 keep `--eval` in the raw MAKEFLAGS as the reference ` $(-*-eval-flags-*-)`, not its text; `-p` prints the database, the environment's values included, even when a parse-time `$(error)` stops make (T-01f plan, block trials).
