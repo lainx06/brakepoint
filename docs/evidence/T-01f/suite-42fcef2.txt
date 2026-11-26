@@ -1,0 +1,34 @@
+# suite pre-fix-commit: repository root, the builder's sandbox, 2026-11-26 11:08 EST
+# HEAD 9bfae94ecae46c8cc69dc39927bdaab02401909f; git status --porcelain:
+#    M Makefile
+#    M docs/build-chain.md
+#    M host/a5-check.sh
+#    M host/build_tools.py
+#    M host/qemu-run.sh
+#    M tests/host/test_t01e_units.py
+#    M tools/loop/common.sh
+#    M tools/loop/review.sh
+#    M verify.sh
+#   ?? docs/evidence/T-01f/mutants.py
+# commands: env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<sandbox tmp> timeout --kill-after=60 3000 make host-test;
+#           env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<sandbox tmp> timeout --kill-after=30 600 make hero-test
+suite-pre-fix-commit-host.txt:Ran 1560 tests in 648.276s
+suite-pre-fix-commit-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 56 tests in 7.649s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 35 tests in 12.048s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 31 tests in 14.479s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 62 tests in 3.587s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 3 tests in 0.231s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 42 tests in 3.311s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:Ran 7 tests in 1.489s
+suite-pre-fix-commit-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-pre-fix-commit-host.txt:host-test exit=0
+suite-pre-fix-commit-hero.txt:Ran 56 tests in 8.613s
+suite-pre-fix-commit-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-pre-fix-commit-hero.txt:hero-test exit=0

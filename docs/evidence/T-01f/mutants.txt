@@ -1,0 +1,22 @@
+mutants: commit=42fcef2d826e160bc826eba350cb8329e4ccdb64 start=214db3ded221499f4e90706f5594dbb87210487d
+M1: replace "%s (CRASHLAB_MK_PARENT_MAKE): run the build with one make, from the top" with "%s (CRASHLAB_MK_PARENT_MAKE): refused (mutant M1)": 1 place(s)
+M1 old  test_b1p_a_parent_identity_that_is_not_this_make        ok    ran=1 OK | 
+M1 new  test_b1p_a_parent_identity_that_is_not_this_make        FAIL  ran=1 OK | AssertionError: B1p: no refusal line '  this make is not the file its parent make checked (CRASHLAB_MK_PARENT_MAKE): run the build with one make, from the top'
+M2: replace is not the target tree of the SDP of QNX_HOST (%s/target/qnx,  with is refused (mutant M2) for QNX_HOST (%s/target/qnx, : 1 place(s)
+M2 old  test_e1_a_qnx_target_of_another_tree                    ok    ran=1 OK | 
+M2 new  test_e1_a_qnx_target_of_another_tree                    FAIL  ran=1 OK | AssertionError: E1: no refusal line 'build_tools: refusing: QNX_TARGET (<tmpdir>/tmp3fto0s02/tmpyzgmlgz2/tmp313daa88/other/target/qnx) is not the target tree of the SDP of QNX_HOST (<tmpdir>/tmp3fto0s02/t
+M2 old  test_e1t_a_qnx_target_of_another_tree_for_make_target   ok    ran=1 OK | 
+M2 new  test_e1t_a_qnx_target_of_another_tree_for_make_target   FAIL  ran=1 OK | AssertionError: E1t: no refusal line 'build_tools: refusing: QNX_TARGET (<tmpdir>/tmp3fto0s02/tmpfhyycr8y/tmpek4343h9/other/target/qnx) is not the target tree of the SDP of QNX_HOST (<tmpdir>/tmp3fto0s02/
+M3: replace "%s (%s): its SHA-512 is not listed in any SDP package descriptor for %s%s" with "%s (%s): listed by no descriptor (mutant M3) for %s%s": 1 place(s)
+M3 old  test_kt_an_unlisted_host_traceprinter                   ok    ran=1 OK | 
+M3 new  test_kt_an_unlisted_host_traceprinter                   FAIL  ran=1 OK | AssertionError: KT: no refusal line 'build_tools: refusing: traceprinter (<QNX_HOST>/usr/bin/traceprinter): its SHA-512 is not listed in any SDP package descriptor for host/linux/x86_64/usr/bin/traceprinter'
+M4: replace "traceprinter (%s): its SHA-512 is not listed in any SDP package descriptor for %s%s" with "traceprinter (%s): listed by no descriptor (mutant M4) for %s%s": 1 place(s)
+M4 old  test_e1u_an_unlisted_traceprinter                       ok    ran=1 OK | 
+M4 new  test_e1u_an_unlisted_traceprinter                       FAIL  ran=1 OK | AssertionError: E1u: no refusal line 'build_tools: refusing: traceprinter (<QNX_TARGET>/x86_64/usr/bin/traceprinter): its SHA-512 is not listed in any SDP package descriptor for target/qnx/x86_64/usr/bin/traceprinter'
+clean new  test_b1p_a_parent_identity_that_is_not_this_make        ok    ran=1 OK
+clean new  test_e1_a_qnx_target_of_another_tree                    ok    ran=1 OK
+clean new  test_e1t_a_qnx_target_of_another_tree_for_make_target   ok    ran=1 OK
+clean new  test_kt_an_unlisted_host_traceprinter                   ok    ran=1 OK
+clean new  test_e1u_an_unlisted_traceprinter                       ok    ran=1 OK
+mutants: 0 wrong
+exit=0

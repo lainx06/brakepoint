@@ -1,0 +1,54 @@
+overlay: this checkout's a5.sh and a5_check.py, as a scratch commit on 42fcef2
+TRIAL PASS a GIT_* variable set: exit 2 (want 2), 'GIT_* variables are set' found
+TRIAL PASS QNX_HOST unset: exit 2 (want 2), 'QNX_HOST/QNX_TARGET are not set' found
+TRIAL PASS no argument: exit 2 (want 2), 'usage: bash docs/evidence/T-01f/a5.sh <fix commit>' found
+TRIAL PASS an unknown commit: exit 2 (want 2), 'no commit' found
+TRIAL PASS a tree that is not clean: exit 2 (want 2), 'the tree is not clean' found
+TRIAL PASS an output folder that exists: exit 2 (want 2), "exists (an earlier run's output)" found
+TRIAL PASS K4 under the SDP's make: MAKEFLAGS=-f <other.mk> from the environment reads only other.mk: exit 0 (want 0), 'OTHER_MK_READ' found
+TRIAL PASS K4 under the SDP's make: no build stamp written: True
+TRIAL PASS the full run (the SDP's make, the SDP's MAKEFLAGS): a5=FAIL from A5.4 only (a fake traceprinter): exit 1 (want 1), 'a5=FAIL' found
+TRIAL PASS the full run's only FAIL is A5.4: ['A5.4 FAIL make image PROFILE=trace at the fix commit: exit 0']
+TRIAL PASS a5_check.py --traceprinter <the fake's package and SHA-256> on the full run's output: exit 0 (want 0), 'a5=PASS' found
+--- the full run's a5.txt (the home folder as ~, the trial folder as <trial>):
+# T-01f A5 (plan section 5), 2026-11-26T16:22:59Z: HEAD 68c92215588a9f6d3c68666ed4e1ee04f8563390, start 214db3ded221499f4e90706f5594dbb87210487d, fix 42fcef2d826e160bc826eba350cb8329e4ccdb64
+## scripts (sha256): docs/evidence/T-01f/a5.sh d3852ddec3d9015aa61fcd8b79e9fe0de7cd272f6d9cf903364c13ca412713d5  docs/evidence/T-01f/a5_check.py 0943b5c73b80c4033f8de416f8bf51e4ed555d9475bdb8f7fc66d2b9682173a7  docs/evidence/T-01c/a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: <trial>/fake/sdp/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=<trial>/fake/sdp/host/linux/x86_64 QNX_TARGET=<trial>/fake/sdp/target/qnx MAKEFLAGS=-I<trial>/fake/sdp/target/qnx/usr/include
+## loader variables set: 
+## SDP base package: 
+## SDP gcc package: 
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (fake, the A5 trial) 12.2.0
+## traceprinter: d807c5729221fc07281490a98092d7e949d60e67b2d8064bbdaeb6c942c378c5  <trial>/fake/sdp/target/qnx/x86_64/usr/bin/traceprinter
+host_traceprinter_sha256=6bde60c4a026e86728efc5118a05225552a9e843d09b088398e6941008707ea3
+clone_start_head=214db3ded221499f4e90706f5594dbb87210487d clone_start_status_lines=0
+clone_green_head=42fcef2d826e160bc826eba350cb8329e4ccdb64 clone_green_status_lines=0
+## command: make -C build/t01f/a5/start target
+start_target_exit=0
+## command: make -C build/t01f/a5/green target
+green_target_exit=0
+## command: make -C build/t01f/a5/green image PROFILE=none
+green_image_none_exit=0
+## command: make -C build/t01f/a5/green image PROFILE=trace
+green_image_trace_exit=0
+## command: make -C build/t01f/a5/green deploy PROFILE=none
+green_deploy_exit=0
+## command: <trial>/fake/sdp/host/linux/x86_64/usr/bin/make -C build/t01f/a5/green -i target (GNU Make 4.4.1)
+refuse_path_exit=2 refuse_path_stamp_before=3da2fc878cd1cdf93012b0c773b1eaed61b97597e5a480e98c79bdf7a8e242ea refuse_path_stamp_after=3da2fc878cd1cdf93012b0c773b1eaed61b97597e5a480e98c79bdf7a8e242ea
+## command: /usr/bin/make -C build/t01f/a5/green -i target (GNU Make 4.3)
+refuse_system_exit=2 refuse_system_stamp_before=3da2fc878cd1cdf93012b0c773b1eaed61b97597e5a480e98c79bdf7a8e242ea refuse_system_stamp_after=3da2fc878cd1cdf93012b0c773b1eaed61b97597e5a480e98c79bdf7a8e242ea
+## command: make -C build/t01f/a5/green ktrace-decode RUN_DIR=docs/evidence/T-03b/runs/lab-20261115T163055Z
+green_decode_exit=0
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 12855 bytes
+A5.4 FAIL make image PROFILE=trace at the fix commit: exit 0, manifest 13140 bytes; traceprinter_package ['com.example.scratch.sdp 1.0.0'], traceprinter_sha256 ['d807c5729221fc07281490a98092d7e949d60e67b2d8064bbdaeb6c942c378c5'], stage/bin/traceprinter lines ['d807c5729221fc07281490a98092d7e949d60e67b2d8064bbdaeb6c942c378c5'] (want 'com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L' and b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6 once each)
+A5.5 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.6 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+A5.7 PASS make deploy PROFILE=none at the fix commit: exit 0, its stamp there; make_source ['sdp com.example.scratch.sdp 1.0.0'], make_sha256 ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'] (green's make target stamp: ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'])
+A5.8 PASS make -i target at the fix commit: path: exit 2, the -i line found, stamp unchanged; system: exit 2, the -i line found, stamp unchanged
+A5.9 PASS make ktrace-decode at the fix commit: exit 0, decode.txt there, 2 row(s); traceprinter_sha256 ['6bde60c4a026e86728efc5118a05225552a9e843d09b088398e6941008707ea3'], the host traceprinter's ['6bde60c4a026e86728efc5118a05225552a9e843d09b088398e6941008707ea3']
+a5=FAIL
+--- the green stamp's make lines: make_path=<QNX_HOST>/usr/bin/make | make_sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e | make_version=4.4.1 | make_source=sdp com.example.scratch.sdp 1.0.0
+trial: 11 of 11 PASS
+exit=0

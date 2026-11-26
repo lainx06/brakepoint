@@ -1,0 +1,47 @@
+# suite stop-a5: repository root, the builder's sandbox, 2026-11-26 11:27 EST
+# HEAD 42fcef2d826e160bc826eba350cb8329e4ccdb64; git status --porcelain:
+#   ?? docs/evidence/T-01f/a3.sh
+#   ?? docs/evidence/T-01f/a3.txt
+#   ?? docs/evidence/T-01f/a4-42fcef2.txt
+#   ?? docs/evidence/T-01f/a5-trial.txt
+#   ?? docs/evidence/T-01f/a5.sh
+#   ?? docs/evidence/T-01f/a5_check.py
+#   ?? docs/evidence/T-01f/a5_trial.py
+#   ?? docs/evidence/T-01f/a5check-seeds.txt
+#   ?? docs/evidence/T-01f/a5check_seeds.py
+#   ?? docs/evidence/T-01f/a6-guarded.txt
+#   ?? docs/evidence/T-01f/a6-listing.txt
+#   ?? docs/evidence/T-01f/a6_guarded.py
+#   ?? docs/evidence/T-01f/a7-trial.txt
+#   ?? docs/evidence/T-01f/fix-check-42fcef2.txt
+#   ?? docs/evidence/T-01f/green-42fcef2-run.txt
+#   ?? docs/evidence/T-01f/green-42fcef2.txt
+#   ?? docs/evidence/T-01f/mutants-try1.txt
+#   ?? docs/evidence/T-01f/mutants.py
+#   ?? docs/evidence/T-01f/mutants.txt
+#   ?? docs/evidence/T-01f/stop-a5.md
+#   ?? docs/evidence/T-01f/suite-42fcef2-hero.txt
+#   ?? docs/evidence/T-01f/suite-42fcef2-host.txt
+#   ?? docs/evidence/T-01f/suite-42fcef2.txt
+# commands: env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<sandbox tmp> timeout --kill-after=60 3000 make host-test;
+#           env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<sandbox tmp> timeout --kill-after=30 600 make hero-test
+suite-stop-a5-host.txt:Ran 1560 tests in 654.657s
+suite-stop-a5-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 56 tests in 7.764s
+suite-stop-a5-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 35 tests in 12.088s
+suite-stop-a5-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 31 tests in 14.399s
+suite-stop-a5-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 62 tests in 3.565s
+suite-stop-a5-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 3 tests in 0.236s
+suite-stop-a5-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 42 tests in 3.278s
+suite-stop-a5-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-stop-a5-host.txt:Ran 7 tests in 1.495s
+suite-stop-a5-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-stop-a5-host.txt:host-test exit=0
+suite-stop-a5-hero.txt:Ran 56 tests in 8.537s
+suite-stop-a5-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-stop-a5-hero.txt:hero-test exit=0

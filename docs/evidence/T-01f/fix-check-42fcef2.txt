@@ -1,0 +1,55 @@
+# T-01f NEXT 31 step 1 and the fix commit's contents (repository root, the builder's sandbox, env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C)
+# 1. before the commit: bash --norc build/t01f/n31/step1.sh (a5b893a's nine files + patch -p1 -i docs/evidence/T-01f/fix-proposal.diff, cmp with the tree; the two loop hashes)
+patch_exit=0
+equal 51830 Makefile
+equal 12270 docs/build-chain.md
+equal 10978 host/a5-check.sh
+equal 36934 host/build_tools.py
+equal 27324 host/qemu-run.sh
+equal 20313 tests/host/test_t01e_units.py
+equal 2289 tools/loop/common.sh
+equal 8935 tools/loop/review.sh
+equal 13446 verify.sh
+--- the tree's changed files (git diff --name-only HEAD), expected exactly the nine:
+Makefile
+docs/build-chain.md
+host/a5-check.sh
+host/build_tools.py
+host/qemu-run.sh
+tests/host/test_t01e_units.py
+tools/loop/common.sh
+tools/loop/review.sh
+verify.sh
+--- HEAD's copies of the nine equal a5b893a's (git diff --quiet a5b893a HEAD -- the nine):
+same_as_a5b893a_exit=0
+--- sha256sum tools/loop/common.sh tools/loop/review.sh
+50ead59efc50e09405aab1f72d015eacf68c6d21ae7fe0ebdd0b2358f6609a94  tools/loop/common.sh
+d4fc150be45798c426369affebad8d1663d0053aec13f13c9defbf877a742a05  tools/loop/review.sh
+loop_hashes=approved
+step1=PASS
+# 2. after the commit: git show 42fcef2:<f> | cmp - <the patched copy of 1>, for the nine; git diff --quiet 9bfae94 42fcef2 -- <every other path>
+fix=proposal Makefile
+fix=proposal docs/build-chain.md
+fix=proposal host/a5-check.sh
+fix=proposal host/build_tools.py
+fix=proposal host/qemu-run.sh
+fix=proposal tests/host/test_t01e_units.py
+fix=proposal tools/loop/common.sh
+fix=proposal tools/loop/review.sh
+fix=proposal verify.sh
+other_files_unchanged_exit=0
+# git show --name-only --format=%H 42fcef2:
+42fcef2d826e160bc826eba350cb8329e4ccdb64
+
+Makefile
+docs/build-chain.md
+host/a5-check.sh
+host/build_tools.py
+host/qemu-run.sh
+tests/host/test_t01e_units.py
+tools/loop/common.sh
+tools/loop/review.sh
+verify.sh
+# the two loop files as committed: git show 42fcef2:<f> | sha256sum
+50ead59efc50e09405aab1f72d015eacf68c6d21ae7fe0ebdd0b2358f6609a94  tools/loop/common.sh
+d4fc150be45798c426369affebad8d1663d0053aec13f13c9defbf877a742a05  tools/loop/review.sh

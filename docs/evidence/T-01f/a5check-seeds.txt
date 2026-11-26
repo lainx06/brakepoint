@@ -1,0 +1,13 @@
+control: exit 0, a5=['PASS'], conditions 1=PASS 2=PASS 3=PASS 4=PASS 5=PASS 6=PASS 7=PASS 8=PASS 9=PASS: OK
+seed  1 (refuse-path.txt, the -i line missing from the PATH make's console): exit 1, a5=['FAIL'], FAIL [8] (want [8]); file changed: True: OK
+seed  2 (refuse-system.txt, refuse-system.txt missing): exit 1, a5=['FAIL'], FAIL [8] (want [8]); file changed: True: OK
+seed  3 (a5.txt, /usr/bin/make's -i run exited 0): exit 1, a5=['FAIL'], FAIL [8] (want [8]); file changed: True: OK
+seed  4 (a5.txt, the stamp changed by the PATH make's -i run): exit 1, a5=['FAIL'], FAIL [8] (want [8]); file changed: True: OK
+seed  5 (a5.txt, no stamp before /usr/bin/make's -i run (none before and after)): exit 1, a5=['FAIL'], FAIL [8] (want [8]); file changed: True: OK
+seed  6 (a5.txt, ktrace-decode exited 2): exit 1, a5=['FAIL'], FAIL [9] (want [9]); file changed: True: OK
+seed  7 (green-decode.txt, decode.txt missing): exit 1, a5=['FAIL'], FAIL [9] (want [9]); file changed: True: OK
+seed  8 (green-decode.txt, decode.txt without row= lines): exit 1, a5=['FAIL'], FAIL [9] (want [9]); file changed: True: OK
+seed  9 (green-decode.txt, decode.txt naming another traceprinter SHA-256): exit 1, a5=['FAIL'], FAIL [9] (want [9]); file changed: True: OK
+seed 10 (a5.txt, a5.txt without the host traceprinter's SHA-256): exit 1, a5=['FAIL'], FAIL [9] (want [9]); file changed: True: OK
+a5check_seeds: 0 wrong
+exit=0
