@@ -1,0 +1,10 @@
+# T-01f A6 controls: each check run on a commit that touches what it guards (must FAIL): be94658 (T-01e's control) and the last commit touching host/src_stamp.py (a69177d)
+  docs/checker-rules.md
+  host/a6_check.py
+  host/evidence.py
+A6 FAIL be94658: docs/checker-rules.md host/a6_check.py host/evidence.py 
+a6_listing exit=1
+guarded files at fbc7860: 19
+A6g FAIL be94658: 19 files; baseline-guarded: docs/checker-rules.md host/a6_check.py host/evidence.py host/freeze_check.py
+A6g FAIL a69177d: 7 files; baseline-guarded: host/src_stamp.py
+a6_guarded exit=1

@@ -1,0 +1,38 @@
+# T-01f A5 (plan section 5), 2026-11-26T17:42:06Z: HEAD 9cd633382ce7c74ef28480af5786c4d5620c5133, start 214db3ded221499f4e90706f5594dbb87210487d, fix 42fcef2d826e160bc826eba350cb8329e4ccdb64
+## scripts (sha256): docs/evidence/T-01f/a5.sh d3852ddec3d9015aa61fcd8b79e9fe0de7cd272f6d9cf903364c13ca412713d5  docs/evidence/T-01f/a5_check.py 0943b5c73b80c4033f8de416f8bf51e4ed555d9475bdb8f7fc66d2b9682173a7  docs/evidence/T-01c/a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make on PATH: ~/qnx800/host/linux/x86_64/usr/bin/make, GNU Make 4.4.1; GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx MAKEFLAGS=-I~/qnx800/target/qnx/usr/include
+## loader variables set: 
+## SDP base package: 8.0.0.00141T202311271501L
+## SDP gcc package: buildversion: com.qnx.qnx800.host.linux.x86_64.gcc (8.0.500)
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+## traceprinter: b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6  ~/qnx800/target/qnx/x86_64/usr/bin/traceprinter
+host_traceprinter_sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+clone_start_head=214db3ded221499f4e90706f5594dbb87210487d clone_start_status_lines=0
+clone_green_head=42fcef2d826e160bc826eba350cb8329e4ccdb64 clone_green_status_lines=0
+## command: make -C build/t01f/a5/start target
+start_target_exit=0
+## command: make -C build/t01f/a5/green target
+green_target_exit=0
+## command: make -C build/t01f/a5/green image PROFILE=none
+green_image_none_exit=0
+## command: make -C build/t01f/a5/green image PROFILE=trace
+green_image_trace_exit=0
+## command: make -C build/t01f/a5/green deploy PROFILE=none
+green_deploy_exit=0
+## command: ~/qnx800/host/linux/x86_64/usr/bin/make -C build/t01f/a5/green -i target (GNU Make 4.4.1)
+refuse_path_exit=2 refuse_path_stamp_before=885c2347c8a72ae8fc6393efbe51ed7f190cbe6ffdcdc5ad4f20116d84fcc2f4 refuse_path_stamp_after=885c2347c8a72ae8fc6393efbe51ed7f190cbe6ffdcdc5ad4f20116d84fcc2f4
+## command: /usr/bin/make -C build/t01f/a5/green -i target (GNU Make 4.3)
+refuse_system_exit=2 refuse_system_stamp_before=885c2347c8a72ae8fc6393efbe51ed7f190cbe6ffdcdc5ad4f20116d84fcc2f4 refuse_system_stamp_after=885c2347c8a72ae8fc6393efbe51ed7f190cbe6ffdcdc5ad4f20116d84fcc2f4
+## command: make -C build/t01f/a5/green ktrace-decode RUN_DIR=docs/evidence/T-03b/runs/lab-20261115T163055Z
+green_decode_exit=0
+A5.1 PASS make target at the start commit: exit 0
+A5.2 PASS make target at the fix commit: exit 0
+A5.3 PASS make image PROFILE=none at the fix commit: exit 0, manifest 14125 bytes
+A5.4 PASS make image PROFILE=trace at the fix commit: exit 0, manifest 14446 bytes; traceprinter_package ['com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L'], traceprinter_sha256 ['b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6'], stage/bin/traceprinter lines ['b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6'] (want 'com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L' and b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6 once each)
+A5.5 PASS the stamp's program lines against the files built: 24 lines, 24 files, equal
+A5.6 PASS the same 24 program names in both builds: True; sections EQUAL for 24 of 24 (whole files byte-identical: 24, not a condition)
+A5.7 PASS make deploy PROFILE=none at the fix commit: exit 0, its stamp there; make_source ['sdp com.qnx.qnx800.host.linux.x86_64.build.thirdparty 0.0.1.00282T202404151301L'], make_sha256 ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'] (green's make target stamp: ['d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e'])
+A5.8 PASS make -i target at the fix commit: path: exit 2, the -i line found, stamp unchanged; system: exit 2, the -i line found, stamp unchanged
+A5.9 PASS make ktrace-decode at the fix commit: exit 0, decode.txt there, 2 row(s); traceprinter_sha256 ['dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c'], the host traceprinter's ['dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c']
+a5=PASS

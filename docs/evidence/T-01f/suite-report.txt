@@ -1,0 +1,33 @@
+# suite report: repository root, the builder's sandbox, 2026-11-26 12:52 EST
+# HEAD 9cd633382ce7c74ef28480af5786c4d5620c5133; git status --porcelain:
+#   ?? docs/evidence/T-01f/a5/
+#   ?? docs/evidence/T-01f/a5_copy.py
+#   ?? docs/evidence/T-01f/a6-control.txt
+#   ?? docs/evidence/T-01f/a6-guarded-report.txt
+#   ?? docs/evidence/T-01f/a6-listing-report.txt
+#   ?? docs/evidence/T-01f/a7-owner.txt
+#   ?? docs/evidence/T-01f/red-e2u-214db3d-run.txt
+#   ?? docs/evidence/T-01f/red-e2u-214db3d.txt
+#   ?? docs/evidence/T-01f/report.md
+# commands: env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<sandbox tmp> timeout --kill-after=60 3000 make host-test;
+#           env -i PATH=/usr/bin:/bin HOME=<home> LC_ALL=C TMPDIR=<sandbox tmp> timeout --kill-after=30 600 make hero-test
+suite-report-host.txt:Ran 1560 tests in 656.567s
+suite-report-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-report-host.txt:Ran 56 tests in 7.768s
+suite-report-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-report-host.txt:Ran 35 tests in 12.032s
+suite-report-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-report-host.txt:Ran 31 tests in 14.373s
+suite-report-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-report-host.txt:Ran 62 tests in 3.572s
+suite-report-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-report-host.txt:Ran 3 tests in 0.235s
+suite-report-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-report-host.txt:Ran 42 tests in 3.260s
+suite-report-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-report-host.txt:Ran 7 tests in 1.481s
+suite-report-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-report-host.txt:host-test exit=0
+suite-report-hero.txt:Ran 56 tests in 8.437s
+suite-report-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-report-hero.txt:hero-test exit=0

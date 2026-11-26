@@ -1,0 +1,27 @@
+== tests/host/test_t01e_units.py
+test_b1u_make_caller_checks_the_parent_make (test_t01e_units.B1u.test_b1u_make_caller_checks_the_parent_make) ... ok
+test_b1u_make_identity_checks_the_running_bytes (test_t01e_units.B1u.test_b1u_make_identity_checks_the_running_bytes) ... ok
+test_b1u_make_parent_names_the_make_of_the_recipe (test_t01e_units.B1u.test_b1u_make_parent_names_the_make_of_the_recipe) ... ok
+test_b1u_make_parent_refuses_a_pid_that_is_not_a_make (test_t01e_units.B1u.test_b1u_make_parent_refuses_a_pid_that_is_not_a_make) ... ok
+test_b2s_staged_counts_a_changed_copy (test_t01e_units.B2s.test_b2s_staged_counts_a_changed_copy) ... ok
+test_c1i_card_id_accepts_every_loop_id (test_t01e_units.C1i.test_c1i_card_id_accepts_every_loop_id) ... ok
+test_c1i_card_id_refuses_each_bad_text (test_t01e_units.C1i.test_c1i_card_id_refuses_each_bad_text) ... ok
+test_e1m_each_wrong_traceprinter_line_is_refused (test_t01e_units.E1m.test_e1m_each_wrong_traceprinter_line_is_refused) ... ok
+test_e1m_the_equal_traceprinter_line_passes (test_t01e_units.E1m.test_e1m_the_equal_traceprinter_line_passes) ... ok
+test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused (test_t01e_units.E2u.test_e2u_an_entry_outside_the_file_bytes_of_an_exec_load_is_refused) ... ok
+test_e2u_the_entry_inside_passes (test_t01e_units.E2u.test_e2u_the_entry_inside_passes) ... ok
+test_e2u_the_wrap_case_meets_e1s_rule (test_t01e_units.E2u.test_e2u_the_wrap_case_meets_e1s_rule) ... FAIL
+
+======================================================================
+FAIL: test_e2u_the_wrap_case_meets_e1s_rule (test_t01e_units.E2u.test_e2u_the_wrap_case_meets_e1s_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01f/red-e2u-214db3d/repo/tests/host/test_t01e_units.py", line 292, in test_e2u_the_wrap_case_meets_e1s_rule
+    self.assertEqual(got, WRAP_LINE, "E2u: elf_problem gave %r for %s (E1's line expected)" % (got, WRAP_CASE[0]))
+AssertionError: E2u: elf_problem gave 'the entry point 0x2 is not in the file bytes of an executable PT_LOAD' for an entry that is inside only if e_entry - p_vaddr wraps (E1's line expected)
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.275s
+
+FAILED (failures=1)
+== tests/host/test_t01e_units.py: unittest exit 1

@@ -1,0 +1,93 @@
+== 48d8ac3 2026-11-25: T-01f plan (NEXT 29): parse-time refusal of the make flags (both makes measured, block tried 76/76),...
+  docs/evidence/T-01f/block-trial.txt
+  docs/evidence/T-01f/block_trial.py
+  docs/evidence/T-01f/facts.py
+  docs/evidence/T-01f/facts.txt
+  docs/evidence/T-01f/loop-proposal.diff
+  docs/evidence/T-01f/make-probe.txt
+  docs/evidence/T-01f/make_probe.py
+  docs/evidence/T-01f/plan.md
+  docs/evidence/T-01f/suite-plan-hero.txt
+  docs/evidence/T-01f/suite-plan-host.txt
+  docs/evidence/T-01f/suite-plan.txt
+A6 PASS 48d8ac3: 11 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== a5b893a 2026-11-25: T-01f red (NEXT 30, R288): locks/card=T-01f; the new tests (FA1*, FA2*, FB1*, FC2*, FE1*) and the ch...
+  docs/evidence/T-01f/fb1r-attribution.txt
+  docs/evidence/T-01f/fb1r_attribution.sh
+  docs/evidence/T-01f/red-214db3d-run.txt
+  docs/evidence/T-01f/red-214db3d.txt
+  docs/evidence/T-01f/red-check-214db3d.txt
+  docs/evidence/T-01f/red_check.py
+  docs/evidence/T-01f/redgreen.sh
+  docs/evidence/T-01f/suite-red-hero.txt
+  docs/evidence/T-01f/suite-red-host.txt
+  docs/evidence/T-01f/suite-red-tools.txt
+  docs/evidence/T-01f/suite-red.txt
+  docs/evidence/T-01f/tools/test_t01f_loop.py
+  locks/card
+  tests/host/test_t01d_build_inputs.py
+  tests/host/test_t01d_makefile.py
+  tests/host/test_t01e_build_chain.py
+  tests/host/test_t01e_paste_sdp.py
+  tests/host/test_t01f_build_chain.py
+  tests/host/test_t01f_scrub.py
+  tests/host/test_t01f_units.py
+A6 PASS a5b893a: 20 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== ddc9ea4 2026-11-25: T-01f stop before the fix commit (NEXT 30): T-01e's E2u wrap case meets E1's new rule first (plan se...
+  docs/evidence/T-01f/e2u-mutant.txt
+  docs/evidence/T-01f/e2u_mutant.py
+  docs/evidence/T-01f/fix-proposal.diff
+  docs/evidence/T-01f/honest-recipes.txt
+  docs/evidence/T-01f/honest_recipes.py
+  docs/evidence/T-01f/red-a5b893a-run.txt
+  docs/evidence/T-01f/red-a5b893a.txt
+  docs/evidence/T-01f/red-check-a5b893a.txt
+  docs/evidence/T-01f/stop-fix.md
+  docs/evidence/T-01f/suite-fix-hero.txt
+  docs/evidence/T-01f/suite-fix-host.txt
+  docs/evidence/T-01f/suite-fix-tools.txt
+  docs/evidence/T-01f/suite-fix.txt
+  docs/evidence/T-01f/suite-proposal-hero.txt
+  docs/evidence/T-01f/suite-proposal-host.txt
+  docs/evidence/T-01f/suite-proposal.txt
+A6 PASS ddc9ea4: 16 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 42fcef2 2026-11-26: T-01f fixes (NEXT 31, R288, R289): the nine files of fix-proposal.diff, as ruled...
+  Makefile
+  docs/build-chain.md
+  host/a5-check.sh
+  host/build_tools.py
+  host/qemu-run.sh
+  tests/host/test_t01e_units.py
+  tools/loop/common.sh
+  tools/loop/review.sh
+  verify.sh
+A6 PASS 42fcef2: 9 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 4263821 2026-11-26: T-01f stop before A5 (NEXT 31): fixes 42fcef2 green, A3, A4, A6, R285's five on mutants, the A5 tria...
+  docs/evidence/T-01f/a3.sh
+  docs/evidence/T-01f/a3.txt
+  docs/evidence/T-01f/a4-42fcef2.txt
+  docs/evidence/T-01f/a5-trial.txt
+  docs/evidence/T-01f/a5.sh
+  docs/evidence/T-01f/a5_check.py
+  docs/evidence/T-01f/a5_trial.py
+  docs/evidence/T-01f/a5check-seeds.txt
+  docs/evidence/T-01f/a5check_seeds.py
+  docs/evidence/T-01f/a6-guarded.txt
+  docs/evidence/T-01f/a6-listing.txt
+  docs/evidence/T-01f/a6_guarded.py
+  docs/evidence/T-01f/a7-trial.txt
+  docs/evidence/T-01f/fix-check-42fcef2.txt
+  docs/evidence/T-01f/green-42fcef2-run.txt
+  docs/evidence/T-01f/green-42fcef2.txt
+  docs/evidence/T-01f/mutants-try1.txt
+  docs/evidence/T-01f/mutants.py
+  docs/evidence/T-01f/mutants.txt
+  docs/evidence/T-01f/stop-a5.md
+  docs/evidence/T-01f/suite-42fcef2-hero.txt
+  docs/evidence/T-01f/suite-42fcef2-host.txt
+  docs/evidence/T-01f/suite-42fcef2.txt
+  docs/evidence/T-01f/suite-stop-a5-hero.txt
+  docs/evidence/T-01f/suite-stop-a5-host.txt
+  docs/evidence/T-01f/suite-stop-a5.txt
+A6 PASS 4263821: 26 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+exit=0
