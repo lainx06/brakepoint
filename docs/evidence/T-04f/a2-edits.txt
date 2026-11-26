@@ -1,0 +1,15 @@
+# T-04f A2 at the edits commit's tree (README, trace-format, isolation, build-chain, locks/card changed; controller-guide.md held back, stop-a7.md F2): grep -n -w -i -E 'ticks?|independent checker' README.md docs/controller-guide.md
+docs/controller-guide.md:25:- **The lease:** a command holds for 10 ticks (`SIM_MOTOR_LEASE_TICKS`, nominally 100 ms). If no command is accepted
+docs/controller-guide.md:26:  for 10 ticks, the motor goes to EXPIRED and the robot brakes to a stop at the plant's limit. Send a command every
+docs/controller-guide.md:34:- Each `read()` returns the reading reported during the current tick: `valid`, `measured_tick` and `range_mm` (the
+docs/controller-guide.md:36:- The reading is `lidar_latency_ticks` ticks old (2 in the standard scenarios). Before the first measurement `valid`
+docs/controller-guide.md:42:`/dev/sim/log` stands for slow storage. A `write()` to it returns only after `log_latency_ticks` ticks (fault F5); in
+docs/controller-guide.md:52:| F1 person steps out | the scenario places a person ahead from a stated tick | `FAULT <tick> F1`; the lidar range |
+docs/controller-guide.md:53:| F2 controller crash | armed by the runner, delivered by simd at the stated tick: SIGKILL to the controller's process group | `FAULT <tick> F2`, the motor's DISCONNECTED |
+docs/controller-guide.md:54:| F3 controller freeze | armed by the runner, delivered by simd at the stated tick: SIGSTOP, never resumed | `FAULT <tick> F3`, the lease's EXPIRED |
+docs/controller-guide.md:55:| F5 slow log device | the scenario's `log_latency_ticks` | `FAULT 0 F5`; LOG lines with each write's accept and reply ticks |
+docs/controller-guide.md:64:       --scenario /data/crashlab/fixtures/<scenario>.scn --label <L> --out /data/crashlab/out [--fault F2|F3 --at-tick N]
+docs/controller-guide.md:67:any), waits for the scenario's last tick, then stops the controller's whole group and records how it ended
+docs/controller-guide.md:79:over loop phases, 0 to 3 ticks of controller lateness at the critical moment and startup offsets of 0 to 20 ticks,
+docs/controller-guide.md:80:the reference stops at least 60 mm before the person in the F1 and F5 scenarios (up to 5 ticks of lateness, 20 mm),
+grep exit=0

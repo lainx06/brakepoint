@@ -166,8 +166,8 @@ same commands at the same ticks give the same motion; a live run's timing decide
 its own section. It writes no plant fact: its lines are about processes and files, and the plant facts are simd's.
 ```
 === CRASHLAB BEGIN runner.<label>
-RUN scenario=<file> scenario_sha256=<hex> controller=<name> controller_sha256=<hex> simd_sha256=<hex> fault=<none|F2|F3> at_tick=<n|none> args=<n>
-SPAWN simd_pid=<n> controller_pid=<n> controller_pgid=<n> controller_tick=<n>
+RUN scenario=<file> scenario_sha256=<hex> controller=<name> controller_sha256=<hex> simd_sha256=<hex> fault=<none|F2|F3|F4> at_tick=<n|none> args=<n>
+SPAWN simd_pid=<n> controller_pid=<n> controller_pgid=<n> controller_tick=<n|none> cred_uid=<n> cred_gid=<n> settypeid=ctl euid=<n> euid_open_errno=<n> euid_devctl_errno=<n>
 ARM fault=<F2|F3> at_tick=<n> pgid=<n> result=<OK|errno name>
 EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> exit_tick=<n|none> killed_by_runner=<0|1> group_gone=<0|1> user_gone=<0|1> escaped_pid=<n|none> escaped_pgid=<n|none> escaped_pgid_errno=<n> controller_pgid_seen=<n|none> escaped_gone=<0|1|none> user_probe_rc=<n|none> user_probe_errno=<n> timeout=<0|1>
 === CRASHLAB END runner.<label> rc=<n>
@@ -176,7 +176,7 @@ EXIT simd_rc=<n> controller=<exited:N|signaled:N|running> stopped_tick=<n|none> 
 |---|---|---|
 | RUN | the hashes | SHA-256 of the scenario file, the controller binary and simd, as the runner read them before running them |
 | RUN | `args` | how many arguments the runner passed to the controller (after `--`) |
-| SPAWN | | simd's pid; the controller's pid and process group (its own, equal to its pid); the tick at which the controller was started (from the motor's status devctl) |
+| SPAWN | | simd's pid; the controller's pid and process group (its own, equal to its pid); the tick at which the controller was started (from the motor's status devctl); then the identity the runner set (`cred_uid`, `cred_gid`, and `settypeid`, the tag the controller's type is derived from: `ctl` gives `default__ctl`), and `euid` with `euid_open_errno` and `euid_devctl_errno`, the runner's /proc read of the controller's effective uid, a diagnostic only (R96 #2). The runner's intent, never the proof: simd's WRITER and CLIENT lines are the kernel's witness (`docs/isolation.md`). Runs made before T-03b's R94 #2 (commit `b891b9a`) carry the first four fields only (13 runs: `docs/evidence/T-04f/spawn-forms.txt`) |
 | ARM | | only for `--fault F2` or `F3`: the arm written to `/dev/sim/ctl` and its result (`OK`, or the errno name) |
 | EXIT | `simd_rc` | simd's exit code |
 | EXIT | `controller` | how the controller ended: `exited:N`, `signaled:N` (the signal number), or `running` if it could not be reaped |
@@ -197,7 +197,9 @@ controller was started.
 **The device wait** (ruling R56). The runner waits for simd's devices by retrying
 `open("/dev/sim/ctl", O_WRONLY | O_CLOEXEC)` every 5 ms for at most 5 s. This is the open it needs next anyway,
 and simd attaches all four paths before it serves any open. It never uses `stat()` or `access()`, because simd's
-ctl and log open handlers refuse the connects those send (`docs/evidence/T-03a/stop-u1.md`). It then opens
+ctl open handler refuses any open without write access, which a `stat()` or `access()` connect is
+(`target/sim/simd.c` 507-509; `docs/evidence/T-03a/stop-u1.md`); the log handler grants such a connect (the CLIENT row
+above, R131 #1; `docs/isolation.md`, `stat_log`). It then opens
 `/dev/sim/log` write-only, and `/dev/sim/motor` and `/dev/sim/lidar` read-only. Each outcome is one line on the
 runner's stderr, not in its section:
 ```

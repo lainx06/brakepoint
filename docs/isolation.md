@@ -45,6 +45,10 @@ runner launches the controller under test with (`target/runner/runner.c`, `start
   one through its server. On the host, with Linux descriptors, they are copied
   (`tests/host/test_t04b_r142.py`).
 
+simd's own policy checks: simd guards the motor and ctl with `secpol_check_permission()` in its open handlers
+(`target/sim/simd.c` 202, 511) and attaches the motor with `secpol_resmgr_attach()` (805-814; the policy sets no
+mount-point permissions for it, `target/secpol/lab-policy.txt` 482), the other devices with `resmgr_attach()`.
+
 The runner's SPAWN line prints the identity it set (`cred_uid`, `cred_gid`, `settypeid`): that is the runner's intent,
 never the proof. The evidence of who a client was is simd's record of the kernel's client information: the WRITER
 witness on a motor write open and, from T-03c (R115), a CLIENT line for every open of the motor, the lidar and the log
