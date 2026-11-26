@@ -29,7 +29,17 @@ report() {   # report NAME OK DETAIL
     [ -n "${3:-}" ] && printf '%s\n' "$3" | sed 's/^/      /'
     return 0
 }
-scrub() { sed -e "s#${HOME}#~#g"; }
+# T-01f (scope 3, R286 B1): the home folder becomes ~ as data (python3 reads HOME from its environment), never as sed
+# program text; unlogin() writes the login name as <login> with bash's own replacement (a quoted pattern is literal)
+scrub() {
+  python3 -I -c '
+import os, sys
+home = os.environ.get("HOME", "").rstrip("/")
+data = sys.stdin.buffer.read()
+sys.stdout.buffer.write(data.replace(os.fsencode(home), b"~") if home.startswith("/") else data)
+'
+}
+unlogin() { local t=$1; printf '%s' "${t//"$login"/<login>}"; }
 
 # 1. clean tree
 st=$(git status --porcelain)
@@ -136,20 +146,20 @@ sys.exit(1 if out else 0)
 }
 tracked=$(git ls-files -z | tr '\0' '\n' | sed 's/^/T	/')
 f4=$( { printf '%s\n' "$tracked"; counts abs_path -IE -e '/home/|/Users/|C:\\Users'; counts home -IF -e "$HOME";
-        counts login -Iw -e "$login"; [ -z "$email" ] || counts email -IF -e "$email"; } | exempt 4); f4_rc=$?
+        counts login -IwF -e "$login"; [ -z "$email" ] || counts email -IF -e "$email"; } | exempt 4); f4_rc=$?
 report "no absolute paths, login name or git e-mail in tracked files" "$f4_rc" \
-    "$(printf '%s\n' "$f4" | grep . | head -20 | scrub | sed "s/$login/<login>/g")"
+    "$(unlogin "$(printf '%s\n' "$f4" | grep . | head -20 | scrub)")"
 
 # 4b. T-05: the same for tracked kernel traces, read as bytes (item 4's grep -I skips binary files)
 kev_counts=$(git ls-files -z -- '*.kev' | while IFS= read -r -d '' f; do
     n_home=$(grep -a -c -F -- "$HOME" "$f" 2>/dev/null || true)
-    n_login=$(grep -a -c -w -- "$login" "$f" 2>/dev/null || true)
+    n_login=$(grep -a -c -w -F -- "$login" "$f" 2>/dev/null || true)   # T-01f (R288 Q5): the login as a fixed string
     [ "${n_home:-0}" = 0 ] || printf 'C\thome\t%s\t%s\n' "$f" "$n_home"
     [ "${n_login:-0}" = 0 ] || printf 'C\tlogin\t%s\t%s\n' "$f" "$n_login"
 done)
 f4b=$( { printf '%s\n' "$tracked"; printf '%s\n' "$kev_counts"; } | exempt 4b); f4b_rc=$?
 report "no home folder or login name in tracked trace files (read as bytes)" "$f4b_rc" \
-    "$(printf '%s\n' "$f4b" | grep . | head -20 | scrub | sed "s/$login/<login>/g")"
+    "$(unlogin "$(printf '%s\n' "$f4b" | grep . | head -20 | scrub)")"
 
 # 5. no SDP file committed (byte-identical by SHA-256, files of 64 bytes or more)
 if [ -n "${QNX_HOST:-}" ] && [ -d "$QNX_HOST" ]; then

@@ -81,7 +81,16 @@ ACTIVE=build/run/active.pid
 END_MARKER='=== CRASHLAB DONE'
 
 die() { echo "qemu-run: $*" >&2; exit 1; }
-scrub() { sed -e "s#${HOME}#~#g"; }
+# T-01f (scope 3, R286 B1): the home folder becomes ~ as data: python3 reads HOME from its environment (without a final
+# /, only when absolute) and replaces it in the bytes; HOME is never sed program text
+scrub() {
+  python3 -I -c '
+import os, sys
+home = os.environ.get("HOME", "").rstrip("/")
+data = sys.stdin.buffer.read()
+sys.stdout.buffer.write(data.replace(os.fsencode(home), b"~") if home.startswith("/") else data)
+'
+}
 tilde() { local p=$1; [ -n "${HOME:-}" ] && p=${p/#"$HOME"/\~}; printf '%s' "$p"; }   # bash only, no sed
 
 mode='' accel='' suite='' timeout_s='' runs_dir=''

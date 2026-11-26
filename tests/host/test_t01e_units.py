@@ -108,8 +108,13 @@ REFUSED_ENTRIES = [
     ("an entry inside a non-exec PT_LOAD only", elf(0x10, [(R, 0, 0, 64, 64), (RX, 0, 0x10000, 64, 64)])),
     ("an entry in the memory-only tail", elf(0x100, [(RX, 0, 0, 64, 0x1000)])),
     ("an entry at p_vaddr + p_filesz", elf(0x1040, [(RX, 0, 0x1000, 64, 0x1000)])),
-    ("an entry that is inside only if e_entry - p_vaddr wraps", elf(2, [(RX, 0, 2 ** 64 - 4, 8, 8)])),
 ]
+# T-01f (R286 E1; T-01f stop-fix.md): this case's PT_LOAD passes 2^64, so elf_problem() now refuses it by E1's rule,
+# before the entry rule. With E1 in place no header can make e_entry - p_vaddr wrap into a PT_LOAD's file bytes (an
+# entry below p_vaddr gives at least 2^64 - p_vaddr, which is p_memsz or more), so the case now expects E1's line; the
+# entry rule's lower bound stays exercised by "an entry inside a non-exec PT_LOAD only" (T-01f e2u_mutant.py)
+WRAP_CASE = ("an entry that is inside only if e_entry - p_vaddr wraps", elf(2, [(RX, 0, 2 ** 64 - 4, 8, 8)]))
+WRAP_LINE = "PT_LOAD 1: p_vaddr 0xfffffffffffffffc + p_memsz 8 passes the end of the 64-bit address space"
 ACCEPTED_ENTRIES = [
     ("the honest header (entry 0, its exec PT_LOAD at 0 with 64 file bytes)", qnx_elf_header()),
     ("an entry at the last file byte", elf(0x103f, [(RX, 0, 0x1000, 64, 64)])),
@@ -281,6 +286,10 @@ class E2u(T):
                 got = build_tools.elf_problem(data)
                 self.assertTrue(got is not None and "the entry point" in got,
                                 "E2u: elf_problem did not refuse the entry point of %s (it said %r)" % (why, got))
+
+    def test_e2u_the_wrap_case_meets_e1s_rule(self):
+        got = build_tools.elf_problem(WRAP_CASE[1])
+        self.assertEqual(got, WRAP_LINE, "E2u: elf_problem gave %r for %s (E1's line expected)" % (got, WRAP_CASE[0]))
 
     def test_e2u_the_entry_inside_passes(self):
         for why, data in ACCEPTED_ENTRIES:

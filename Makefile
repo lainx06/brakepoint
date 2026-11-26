@@ -14,6 +14,31 @@
 # No recipe reads ~/.qnx (qcc reads its own license; nothing here touches that folder).
 # Every build is a clean build: build/target/ and build/image/ are removed first.
 
+# T-01f (scope 1, ruling R286 A1): the make flags make-caller refuses are refused here as well, while make reads this
+# Makefile and before any other line of it runs, with make's own error, so make stops with exit 2 whatever -i, -k, -n,
+# -q or -t would do with a refused recipe (plan facts P1-P6). MAKEFLAGS is read unexpanded and before this Makefile adds
+# its own words to it (P7); neither make shows a command-line variable's text in it here (P5). The letters and reasons
+# are host/build_tools.py's REFUSED_LETTERS (test FA1l); make-caller keeps its own check.
+override CRASHLAB_MK_FLAGS := $(value MAKEFLAGS)
+ifeq ($(origin MAKEFLAGS),command line)
+  $(error refusing: MAKEFLAGS is set on make's command line; make stopped while reading the Makefile (T-01f scope 1))
+endif
+override CRASHLAB_MK_WHY_e := lets the environment replace the Makefile's assignments
+override CRASHLAB_MK_WHY_i := passes over a refused step and goes on
+override CRASHLAB_MK_WHY_n := runs the recipes that hold $$(MAKE) without the build
+override CRASHLAB_MK_WHY_q := runs the recipes that hold $$(MAKE) without the build
+override CRASHLAB_MK_WHY_t := runs the recipes that hold $$(MAKE) without the build
+override CRASHLAB_MK_WHY_p := prints every variable's value, the environment's included
+override CRASHLAB_MK_LETTERS := $(patsubst -%,%,$(firstword -$(CRASHLAB_MK_FLAGS)))
+override CRASHLAB_MK_REFUSED := $(strip $(foreach c,e i n q t p,$(if $(findstring $(c),$(CRASHLAB_MK_LETTERS)),$(c))))
+ifneq ($(CRASHLAB_MK_REFUSED),)
+  $(error refusing: $(foreach c,$(CRASHLAB_MK_REFUSED),the make flag -$(c) is refused: it $(CRASHLAB_MK_WHY_$(c));) make stopped while reading the Makefile (T-01f scope 1))
+endif
+ifneq ($(findstring -*-eval-flags-*-,$(CRASHLAB_MK_FLAGS)),)
+  $(error refusing: the make flag --eval is refused: its text is the caller's make code; make stopped while reading the Makefile (T-01f scope 1))
+endif
+# (end of T-01f's parse-time block)
+
 # T-01d (scope 1, plan 1.2; R276): what the caller set, read before any assignment. A command-line value's origin is
 # "command line" only until an override assigns the name, and a value holding $ is make text that runs when it is first
 # expanded (plan facts M1, M7). So the command-line names are listed here, and an input (or QNX_HOST / QNX_TARGET)
@@ -205,8 +230,10 @@ override one_zero = [ "$$(grep -c '^$(1)=' $(2))" = 1 ] && grep -qx '$(1)=0' $(2
 .PHONY: help check-prereqs require-qnx git-guard card-check target image deploy boot-test features sim lab trace \
         secpol qemu host-test hero-test a5-check a6-check clean ktrace-decode matrix matrix-ctl matrix-judge
 
+# T-01f (scope 2, R286 A2, R288 Q3): make-caller is the first command of every recipe (test FA2s)
 help:
-	@echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
+	@$(CALLER_CHECK)
+	echo "Outside the sandbox (R1): target image deploy PROFILE=<$(PROFILES)> boot-test features sim lab"
 	echo "                          trace secpol qemu      (sim takes MUTANT=<$(SIM_MUTANTS)>; lab takes <$(LAB_MUTANTS)>)"
 	echo "                          ktrace-decode RUN=lab-<UTC>   (that lab run's kernel traces, into build/ktrace/)"
 	echo "                          ktrace-decode RUN_DIR=docs/evidence/<card>/runs/<run>   (a committed lab or matrix run)"
@@ -218,7 +245,8 @@ help:
 
 # Print-only prerequisite checks. Installs nothing, changes nothing.
 check-prereqs:
-	@for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do
+	@$(CALLER_CHECK)
+	for t in qcc mkqnximage mkifs qemu-system-x86_64 python3 gcc sha256sum; do
 	  printf '%-20s %s\n' "$$t" "$$(command -v $$t >/dev/null && echo found || echo MISSING)"
 	done
 	echo "QNX_HOST set:        $${QNX_HOST:+yes}"
@@ -240,7 +268,8 @@ git-guard:
 
 # T-02 scope 9: the runs folder comes from locks/card; refuse a missing or malformed card before any run.
 card-check:
-	@$(CARD_CHECK)
+	@$(CALLER_CHECK)
+	$(CARD_CHECK)
 	[[ "$(CARD)" =~ ^T-[0-9]{2}[a-z]?$$ ]] || { echo "$(LOCKS)/card must hold one card id like T-02 (found '$(CARD)')"; exit 1; }
 	[ -d "docs/evidence/$(CARD)" ] || { echo "no folder docs/evidence/$(CARD) for the card in $(LOCKS)/card"; exit 1; }
 
@@ -650,7 +679,8 @@ matrix-ctl:
 
 # T-04b: checker/check.py on one matrix run of the current card (inside the sandbox; it writes under build/ only).
 matrix-judge:
-	@$(CARD_CHECK)
+	@$(CALLER_CHECK)
+	$(CARD_CHECK)
 	run_re='^matrix-[a-z][a-z0-9-]{0,23}-[0-9]{8}T[0-9]{6}Z$$'
 	# T-01d (P4): RUN is read as a quoted shell variable (exported), never pasted into this text
 	[[ "$$RUN" =~ $$run_re ]] || { echo "RUN must be a matrix run id of the current card, like RUN=matrix-reference-20261120T120000Z"; exit 1; }
@@ -680,7 +710,8 @@ secpol:
 # Interactive console on the image already built (no rebuild). The owner runs this in their own terminal.
 # Leave the console with Ctrl-a x.
 qemu:
-	@$(CARD_CHECK)
+	@$(CALLER_CHECK)
+	$(CARD_CHECK)
 	CRASHLAB_MAKE_CMD="make qemu" host/qemu-run.sh --mode interactive --accel $(ACCEL) --runs-dir $(RUNS_DIR) --suite qemu --timeout 3600
 
 # T-05 (rulings R66, R70): decode the kernel traces of one traced lab run of the current card with the SDP's host
@@ -762,7 +793,8 @@ ktrace-decode: require-qnx git-guard card-check
 
 # Host-only tests (inside the sandbox). Never runs QNX code.
 host-test:
-	@mkdir -p $(BUILD)/host
+	@$(CALLER_CHECK)
+	mkdir -p $(BUILD)/host
 	if [ -e tests/host/contract_layout.c ]; then
 	  gcc -std=c11 -Wall -Wextra -Werror -Itarget/include -o $(BUILD)/host/contract_layout tests/host/contract_layout.c
 	  $(BUILD)/host/contract_layout
@@ -778,7 +810,8 @@ host-test:
 # T-05 (ruling R78, Q78-4): the hero page's own script, run under nodejs by tests/hero. Not part of host-test, which
 # stays Python-only. A missing nodejs is a FAIL here, never a skip: the page's script was not run.
 hero-test:
-	@node=$$(command -v nodejs || command -v node || true)
+	@$(CALLER_CHECK)
+	node=$$(command -v nodejs || command -v node || true)
 	if [ -z "$$node" ]; then echo "hero-test: FAIL, nodejs not found (the page's script was not run)"; exit 1; fi
 	echo "hero-test: nodejs $$("$$node" --version)"
 	HERO_NODE="$$node" python3 -I tests/host/run.py tests/hero hero-test
@@ -787,15 +820,18 @@ hero-test:
 # running a check can't change what A5 checks. The owner copies an outside-sandbox result into the card's evidence
 # folder by hand.
 a5-check:
-	@mkdir -p $(BUILD)/a5
+	@$(CALLER_CHECK)
+	mkdir -p $(BUILD)/a5
 	echo "report: $(BUILD)/a5/a5.txt (not tracked; copy it into the card's evidence folder by hand)"
 	host/a5-check.sh 2>&1 | tee $(BUILD)/a5/a5.txt
 
 a6-check:
-	@$(CARD_CHECK)
+	@$(CALLER_CHECK)
+	$(CARD_CHECK)
 	mkdir -p $(BUILD)/a6
 	echo "report: $(BUILD)/a6/a6.txt (not tracked; copy it into the card's evidence folder by hand)"
 	python3 -I host/a6_check.py $(RUNS_DIR) 2>&1 | tee $(BUILD)/a6/a6.txt
 
 clean:
+	@$(CALLER_CHECK)
 	rm -rf $(BUILD)

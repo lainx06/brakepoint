@@ -132,10 +132,20 @@ if [ ${#codex_cmd[@]} -gt 0 ]; then
   [ ! -f "$clone/.review-codex-last-message.txt" ] || cp -- "$clone/.review-codex-last-message.txt" "$raw/codex-last-message.txt"
 fi
 # A5 refuses the home folder in a tracked file: it becomes ~ in every raw file. Each file's hash before that is kept.
+# T-01f (R286 B1): python3 reads HOME from its environment and replaces it as data, never as sed program text.
 for f in "$raw"/*; do
   [ -f "$f" ] && [ "$(basename "$f")" != scrub.txt ] || continue
   echo "$(sha256sum -- "$f" | cut -d' ' -f1)  $(basename "$f") (before the home folder became ~)" >> "$raw/scrub.txt"
-  sed -i -e "s#${HOME}#~#g" -- "$f"
+  python3 -I -c '
+import os, sys
+home = os.environ.get("HOME", "").rstrip("/")
+with open(sys.argv[1], "rb") as fh:
+    data = fh.read()
+new = data.replace(os.fsencode(home), b"~") if home.startswith("/") else data
+if new != data:
+    with open(sys.argv[1], "wb") as fh:
+        fh.write(new)
+' "$f"
 done
 loop_say "raw outputs in docs/evidence/reviews/raw/$round/ (codex exit=$rc); not committed by this script"
 exit "$rc"

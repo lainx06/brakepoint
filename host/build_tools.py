@@ -8,7 +8,9 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
       digestSHA512 that exactly one of the SDP's package descriptors ($QNX_BASE/.packages/metadata/<package>/<version>/
       AssetDescriptor.json) lists for its path. $QNX_BASE is $QNX_HOST without /host/linux/x86_64. Prints
       NAME_path=<QNX_HOST>/..., NAME_sha256= and NAME_package=<package> <version>; with --optional, a tool that is not
-      there prints NAME_path=none instead.
+      there prints NAME_path=none instead. T-01f (scope 4, R288 Q4): its real path must be $QNX_BASE's real path
+      followed by its descriptor path, so no link below the SDP folder leads elsewhere; an SDP reached as a whole
+      through a link passes.
   qnx-host
       Prints qnx_host=<$QNX_HOST, the home folder written as ~>.
   make-id PID MAKE_VERSION
@@ -21,7 +23,8 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
       program-header table inside the file, exactly one PT_INTERP naming /usr/lib/ldqnx-64.so.2, and at least one
       PT_LOAD with the execute flag. T-01d (scope 5): every PT_LOAD and the PT_INTERP lie inside the file, and no
       PT_LOAD has p_filesz > p_memsz. T-01e (scope 6): the entry point lies in the file bytes of an executable PT_LOAD
-      (p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz). Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
+      (p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz). T-01f (scope 5): no PT_LOAD's p_vaddr + p_memsz passes
+      2^64. Prints `elf_check <name> ok` or `elf_check <name> <reason>` per file, then
       (T-01d scope 6) `program_sha256 <sha256> <name>` for each file that passed, hashed from the bytes it checked, then
       elf_check_programs=<n> and elf_check_failures=<m>. A file whose name is not a plain program name
       ([a-z0-9][a-z0-9_-]*) is refused. It reads headers only: it does not show that a program runs on QNX or that qcc
@@ -37,8 +40,8 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
   sdp-target [traceprinter]
       T-01e (scope 5, plan 1.5): $QNX_TARGET's real path must be that of $QNX_BASE/target/qnx (qnxsdp-env.sh sets both
       from one QNX_BASE). With traceprinter: $QNX_BASE/target/qnx/x86_64/usr/bin/traceprinter must be a regular file
-      (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, and
-      pass elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
+      (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, whose
+      real path is $QNX_BASE's real path followed by that path (T-01f scope 4), and which passes elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
       and traceprinter_package=<package> <version>.
   tilde-file FILE
       T-01e (R282 Q5): rewrites FILE with every occurrence of $HOME written as ~. HOME is read as data, never as
@@ -135,6 +138,18 @@ def file_digests(path):
     return hashlib.sha256(data).hexdigest(), base64.b64encode(hashlib.sha512(data).digest()).decode()
 
 
+def real_path_problem(name, shown, full, base):
+    """T-01f (scope 4, R286 C2, R288 Q4): None when FULL's real path is BASE's real path followed by FULL's path below
+    BASE (no link below the SDP folder on the way to the file), else the reason. An SDP reached as a whole through a
+    link (BASE itself, or a folder above it) passes."""
+    rel = os.path.relpath(full, base)
+    want = os.path.join(os.path.realpath(base), rel)
+    if os.path.realpath(full) != want:
+        return "%s (%s): its real path is not %s/%s: a link inside the SDP leads elsewhere (T-01f scope 4)" % (
+            name, shown, tilde(os.path.realpath(base)), rel.replace(os.sep, "/"))
+    return None
+
+
 def check_tool(name, host, base, desc, optional=False):
     rel_host = TOOLS[name]
     full = os.path.normpath(os.path.join(host, rel_host))
@@ -147,6 +162,9 @@ def check_tool(name, host, base, desc, optional=False):
         raise Refused("%s (%s) is not there" % (name, shown))
     if not stat.S_ISREG(st.st_mode) or not st.st_mode & stat.S_IXUSR:
         raise Refused("%s (%s) is not a regular executable file" % (name, shown))
+    why = real_path_problem(name, shown, full, base)
+    if why:
+        raise Refused(why)
     sha256, sha512 = file_digests(full)
     rel = os.path.relpath(full, base).replace(os.sep, "/")
     found = [(p, v) for p, v, d in desc.get(rel, []) if d == sha512]
@@ -274,6 +292,9 @@ def cmd_sdp_target(args):
         raise Refused("traceprinter (%s) is not there" % shown)
     if not stat.S_ISREG(st.st_mode):
         raise Refused("traceprinter (%s) is not a regular file" % shown)
+    why = real_path_problem("traceprinter", shown, full, base)   # T-01f (scope 4)
+    if why:
+        raise Refused(why)
     with open(full, "rb") as f:
         data = f.read()
     sha256 = hashlib.sha256(data).hexdigest()
@@ -339,6 +360,10 @@ def elf_problem(data):
             if not inside:
                 return "PT_LOAD %d reaches beyond the file (offset %d, file size %d, the file %d bytes)" % (
                     i, p_offset, p_filesz, len(data))
+            # T-01f (scope 5, R286 E1): the address range ends at 2^64 at most; written so nothing wraps
+            if p_memsz > 2 ** 64 - p_vaddr:
+                return "PT_LOAD %d: p_vaddr 0x%x + p_memsz %d passes the end of the 64-bit address space" % (
+                    i, p_vaddr, p_memsz)
             if p_flags & PF_X:
                 exec_load = True
                 # T-01e (scope 6): the entry in this load's file bytes; written without an addition, so nothing wraps

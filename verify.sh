@@ -114,7 +114,8 @@ export TMPDIR="$T"
 # which would write host/__pycache__ into the checkout. The interpreter here is a two-line wrapper in $T that adds -B;
 # exec -a keeps its own path as sys.executable, so the checker's child gets -B as well.
 mkdir -- "$T/bin" "$T/gen" || exit 2
-printf '#!/bin/bash\nexec -a "$0" %s -B "$@"\n' "$(command -v python3)" > "$T/bin/python3" || exit 2
+# T-01f (R288 Q6): the path of python3 goes into the wrapper as quoted shell data (%q), never as shell text
+printf '#!/bin/bash\nexec -a "$0" %q -B "$@"\n' "$(command -v python3)" > "$T/bin/python3" || exit 2
 chmod +x -- "$T/bin/python3" || exit 2
 PY="$T/bin/python3 -I -B"
 

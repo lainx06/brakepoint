@@ -75,6 +75,24 @@ From card T-01e (rulings R280, R281, R282, R283), after the review round t01d-r1
 - **Startup files (R283 Q3).** Recipes run as `bash --norc -p -euo pipefail -c`, so a recipe's bash reads no startup
   file, even when it thinks rshd or sshd started it (stdin a socket, or `SSH_CLIENT` set).
 
+From card T-01f (rulings R286, R287, R288), after the review round t01e-r1:
+- **Make flags while the Makefile is read (scope 1).** The make flags make-caller refuses (`-e`, `-i`, `-n`, `-q`,
+  `-t`, `-p` and `--eval`, and a `MAKEFLAGS` set on make's command line) are refused while make reads the Makefile,
+  before any other line of it, with make's own error, so make stops with exit 2 even under `-i` or `-k`. Never run
+  `make -p` in this repository: make prints its database, the environment's values included, before it stops.
+- **The caller check in every recipe (scope 2).** Every recipe's first command is make-caller, `make qemu` and the
+  targets that run inside the sandbox (`help`, `host-test`, `hero-test`, `a5-check`, `a6-check`, `clean` ...) included.
+- **The home folder as data (scope 3).** The run script (`host/qemu-run.sh`), the A5 check (`host/a5-check.sh`) and
+  the loop's review round and path printing (`tools/loop/review.sh`, `tools/loop/common.sh`) write the home folder as
+  `~` by a step that reads HOME as data, never as sed program text; the A5 check writes the login name as `<login>`
+  the same way and searches for it as a fixed string; `verify.sh` writes the path of the python3 it found into its
+  wrapper as quoted shell data.
+- **SDP paths (scope 4).** Each SDP file the build checks (qcc, mkqnximage, mkifs, make and the optional image tools,
+  and both traceprinters) must have as its real path the SDP folder's real path followed by the path its package
+  descriptor names: a link inside the SDP folder is refused, while a whole SDP reached through a link passes.
+- **Address ranges (scope 5).** `elf-check` refuses a loadable segment whose address plus memory size passes the end of
+  the 64-bit address space.
+
 ## Stated limits (what these checks do not cover)
 
 Kept from T-01c (its plan, `docs/evidence/T-01c/plan.md` section 6):
@@ -115,3 +133,13 @@ Added by T-01e:
   puts into the image from `QNX_TARGET` are not checked one by one.
 - `make -o target target` skips the build and records nothing; an untracked file outside `target/` does not stop an
   image; run folders of cards whose id does not start with `T-` are not accepted by the run targets.
+
+Added by T-01f (R286):
+- A second process that writes the SDP or `build/` while a build runs, between a check and the read it speaks for
+  (t01e-r1's C1 and D1): each check speaks only about the bytes it read, and the build is run on a checkout and an SDP
+  that no other process is writing.
+- The SDP's headers and libraries that qcc reads are not checked against the package descriptors (C3); changing them
+  changes the SDP itself.
+- With `-p`, make prints its database, the environment's values included, before the Makefile's refusal stops it. A
+  future make that records `--eval` in MAKEFLAGS under another name, or adds an option letter, passes the parse-time
+  refusal; make-caller still refuses such a flag in the recipe.

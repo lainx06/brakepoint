@@ -38,5 +38,11 @@ loop_mirror() {
   printf '%s\n' "$m"
 }
 
-# A path as printed: the home folder shown as ~ (output may be copied into evidence).
-loop_show() { printf '%s' "$1" | sed -e "s#^${HOME}#~#"; }
+# A path as printed: the home folder shown as ~ (output may be copied into evidence). T-01f (R286 B1): HOME is compared
+# and cut as data (quoted patterns are literal in bash), never made into sed program text; only the home folder itself
+# or a path below it is shown with ~.
+loop_show() {
+  local p=$1 h=${HOME%/}
+  if [ -n "$h" ] && { [ "$p" = "$h" ] || [[ $p == "$h"/* ]]; }; then p="~${p#"$h"}"; fi
+  printf '%s' "$p"
+}
