@@ -10,8 +10,9 @@ Checks, each a CHECK line:
   - no forbidden file, by name, anywhere in it (FORBIDDEN: for the AI-scene package controller-guide.md,
     device-contract.md, reference.c, logblock.c, buggy-fast.c, ctrl_core.h and every lab document, fixture or checker
     file; for both, the checker, the fixtures and the lab's own documents);
-  - every copied file is byte-identical to its source in this repository (SOURCES), except the AI-scene package's
-    plain.c, which must be target/controllers/plain.c with exactly its marked label block left out (R135 Q9);
+  - every copied file is byte-identical to its source in this repository (SOURCES) as it was at the commit that
+    committed the package (PACKAGE_COMMIT; T-04f, R294), except the AI-scene package's plain.c, which must be
+    target/controllers/plain.c with exactly its marked label block left out (R135 Q9);
   - the AI-scene package names no lab controller, card or AI scene in any file (WORDS);
   - the folder equals its committed listing, docs/evidence/T-04b/packages/<kind>.sha256 (every file, size, SHA-256).
 Exit 0 only if every CHECK passes; 2 for bad arguments.
@@ -19,6 +20,7 @@ Exit 0 only if every CHECK passes; 2 for bad arguments.
 
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
@@ -31,6 +33,17 @@ LABEL_RE = re.compile(r"\A/\* T-04B LABEL .*?\n \* END T-04B LABEL \*/\n", re.S)
 # R137: the AI-scene package's ctrl_rule.h is the lab header with exactly these two comment texts left out, each with
 # the one space before it (plan.md N12); each occurs once in the lab header
 RULE_TEXTS = (" (T-04b split this out of ctrl_core.h, R135 Q3; the code is the\n * same)", " (R50 Q7)")
+
+# T-04f (finding F2, ruling R294): a package is a committed record of what an agent attempt was given, so each copied
+# file is compared with its source as it was at the commit that committed the package, never with the working tree
+# (before R294, any later edit of a source doc failed the check). One fixed full hash per package, no lookup at run
+# time; a new package made by a later card names its own commit.
+PACKAGE_COMMIT = {
+    # T-04b R137 (F-1 ruled): the AI-scene package's last change, ctrl_rule.h without the two ruled texts
+    "ai-scene": "80ea20693750b3c6c6872f576f5eadef7be9efb5",
+    # T-04b scope 3 and 4 (R107, R135, R136): the contract-only package, committed once, after LAB_FREEZE
+    "contract-only": "52027b5da8232450c0af29fdd2bf07a56f6f6488",
+}
 
 SOURCES = {
     "ai-scene": {"plain.c": "target/controllers/plain.c (its label block left out)",
@@ -73,20 +86,44 @@ def read_bytes(path):
         return f.read()
 
 
+def at_commit(kind, path):
+    """The bytes of path (relative to the repository) at the package's commit, or None if git cannot give them. git
+    runs with every GIT_* variable removed and no system or global config (R43), as verify.sh's git does."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+    try:
+        p = subprocess.run(["git", "--no-replace-objects", "-C", REPO, "show", "%s:%s" % (PACKAGE_COMMIT[kind], path)],
+                           capture_output=True, env=env, timeout=60)
+    except (OSError, subprocess.SubprocessError) as e:
+        print("package sources: git could not be run (%s)" % e)
+        return None
+    if p.returncode != 0:
+        print("package sources: git show %s:%s failed (%s)" % (PACKAGE_COMMIT[kind][:12], path,
+                                                              p.stderr.decode("utf-8", "replace").strip()))
+        return None
+    return p.stdout
+
+
 def expected(kind, rel):
-    """The bytes a copied file must have."""
+    """The bytes a copied file must have (its source at the package's commit)."""
     if kind == "ai-scene" and rel == "plain.c":
-        text = read_bytes(os.path.join(REPO, "target", "controllers", "plain.c")).decode("utf-8")
+        raw = at_commit(kind, "target/controllers/plain.c")
+        if raw is None:
+            return None
+        text = raw.decode("utf-8")
         stripped, n = LABEL_RE.subn("", text, count=1)
         return stripped.encode("utf-8") if n == 1 else None
     if kind == "ai-scene" and rel == "include/ctrl_rule.h":
-        text = read_bytes(os.path.join(REPO, "target", "include", "ctrl_rule.h")).decode("utf-8")
+        raw = at_commit(kind, "target/include/ctrl_rule.h")
+        if raw is None:
+            return None
+        text = raw.decode("utf-8")
         for t in RULE_TEXTS:
             if text.count(t) != 1:
                 return None
             text = text.replace(t, "")
         return text.encode("utf-8")
-    return read_bytes(os.path.join(REPO, SOURCES[kind][rel].split(" (")[0]))
+    return at_commit(kind, SOURCES[kind][rel].split(" (")[0])
 
 
 def code_outside_comments(text):
@@ -131,13 +168,14 @@ def main(argv):
             kind, sorted(dirs - want) or "none", sorted(want - dirs) or "none"))
     hits = sorted(n for n in names if os.path.basename(n) in FORBIDDEN[kind])
     check(not hits, "no forbidden file by name (found: %s)" % (hits or "none"))
+    print("package sources: read at commit %s, the commit that committed the %s package" % (PACKAGE_COMMIT[kind], kind))
     for rel in sorted(SOURCES[kind]):
         path = os.path.join(root, rel)
         want = expected(kind, rel)
         same = os.path.isfile(path) and want is not None and read_bytes(path) == want
         check(same, "%s is %s, byte for byte" % (rel, SOURCES[kind][rel]))
     if kind == "ai-scene" and "include/ctrl_rule.h" in names:   # R137: the code itself, separately
-        lab = read_bytes(os.path.join(REPO, "target", "include", "ctrl_rule.h")).decode("utf-8")
+        lab = (at_commit(kind, "target/include/ctrl_rule.h") or b"").decode("utf-8")
         cp = read_bytes(os.path.join(root, "include", "ctrl_rule.h")).decode("utf-8", "replace")
         (lc, lp), (cc, cpl) = code_outside_comments(lab), code_outside_comments(cp)
         check(lc == cc and len(lc.split()) > 50 and lp == cpl,

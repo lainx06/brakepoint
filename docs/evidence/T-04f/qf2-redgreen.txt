@@ -1,0 +1,101 @@
+# HEAD 88b483787d4c6d019cab7afaedd732a3a4b4d210
+# working tree: f09e890f5d2141d3500f7729fabe9b6eb93b632a43ff7eb08126e906ebec240a  docs/evidence/T-04b/tools/package_check.py
+# working tree: 4a43a39e1053cb47a6141d4920f5c44ba269c1d86775ed9866379d0d12e779e7  docs/evidence/T-04f/tools/test_t04f_package_check.py
+# working tree: bb9872c4c3876d7d799ef5f49b2b7d15fae9bcf1ac50ee4a07e40d7dd7335ba5  docs/controller-guide.md
+# working tree: 41b498638d964372109acfcbb4fcdc04f92e0f180d0846733174fe69817bb71a  docs/device-contract.md
+# HEAD's docs/evidence/T-04b/tools/package_check.py: 07d6ca813cf641c68417d28f1a9f6d69cea7a9718ded186df597b075992f1e0b
+## red: HEAD's tool; the new test and the edited docs copied in
+# red tool: 07d6ca813cf641c68417d28f1a9f6d69cea7a9718ded186df597b075992f1e0b
+test_p1_the_docs_edited_in_the_clone_change_nothing (test_t04f_package_check.PackageCheckAtCommit.test_p1_the_docs_edited_in_the_clone_change_nothing) ... FAIL
+test_p2_one_byte_changed_in_each_doc_copy_fails (test_t04f_package_check.PackageCheckAtCommit.test_p2_one_byte_changed_in_each_doc_copy_fails) ... ok
+test_p3_each_package_names_its_commit (test_t04f_package_check.PackageCheckAtCommit.test_p3_each_package_names_its_commit) ... FAIL
+test_p4_no_git_is_a_failure (test_t04f_package_check.PackageCheckAtCommit.test_p4_no_git_is_a_failure) ... FAIL
+FAIL: test_p1_the_docs_edited_in_the_clone_change_nothing (test_t04f_package_check.PackageCheckAtCommit.test_p1_the_docs_edited_in_the_clone_change_nothing)
+CHECK FAIL controller-guide.md is docs/controller-guide.md, byte for byte
+CHECK FAIL device-contract.md is docs/device-contract.md, byte for byte
+FAIL: test_p3_each_package_names_its_commit (test_t04f_package_check.PackageCheckAtCommit.test_p3_each_package_names_its_commit)
+FAIL: test_p4_no_git_is_a_failure (test_t04f_package_check.PackageCheckAtCommit.test_p4_no_git_is_a_failure)
+Ran 4 tests in 0.229s
+FAILED (failures=3)
+host-test (docs/evidence/T-04f/tools): FAIL (3 failures, 0 errors)
+run.py docs/evidence/T-04f/tools exit=1
+CHECK FAIL controller-guide.md is docs/controller-guide.md, byte for byte
+CHECK FAIL device-contract.md is docs/device-contract.md, byte for byte
+package check (contract-only): a CHECK failed
+package_check.py contract-only exit=1
+## green: the working tree's tool, test and docs
+# green tool: f09e890f5d2141d3500f7729fabe9b6eb93b632a43ff7eb08126e906ebec240a
+test_p1_the_docs_edited_in_the_clone_change_nothing (test_t04f_package_check.PackageCheckAtCommit.test_p1_the_docs_edited_in_the_clone_change_nothing) ... ok
+test_p2_one_byte_changed_in_each_doc_copy_fails (test_t04f_package_check.PackageCheckAtCommit.test_p2_one_byte_changed_in_each_doc_copy_fails) ... ok
+test_p3_each_package_names_its_commit (test_t04f_package_check.PackageCheckAtCommit.test_p3_each_package_names_its_commit) ... ok
+test_p4_no_git_is_a_failure (test_t04f_package_check.PackageCheckAtCommit.test_p4_no_git_is_a_failure) ... ok
+Ran 4 tests in 0.362s
+OK
+host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+run.py docs/evidence/T-04f/tools exit=0
+test_equal (test_tools.AgentOutputCheck.test_equal) ... ok
+test_red_an_empty_or_malformed_listing (test_tools.AgentOutputCheck.test_red_an_empty_or_malformed_listing) ... ok
+test_red_missing_or_extra (test_tools.AgentOutputCheck.test_red_missing_or_extra) ... ok
+test_red_one_byte_changed (test_tools.AgentOutputCheck.test_red_one_byte_changed) ... ok
+test_a_home_path_left_is_warned (test_tools.Handback.test_a_home_path_left_is_warned) ... ok
+ai-patch-1: the owner's login was the tail of a word the transcript held often, and a substring rule ... ok
+R146 #5 (owner-ruled privacy): the creator_account_id and creator_user_id values (made up here) go wherever ... ok
+test_listing_redaction_and_hashes (test_tools.Handback.test_listing_redaction_and_hashes) ... ok
+test_refuses_a_link_or_an_empty_transcript (test_tools.Handback.test_refuses_a_link_or_an_empty_transcript) ... ok
+A value written with a JSON escape is not in the text as it decodes; it would be left, so nothing is ... ok
+test_r137_a_comment_change_is_seen_by_the_copy_check_alone (test_tools.PackageCheck.test_r137_a_comment_change_is_seen_by_the_copy_check_alone) ... ok
+test_r137_red_a_code_line_changed (test_tools.PackageCheck.test_r137_red_a_code_line_changed) ... ok
+test_r137_red_one_text_left_in (test_tools.PackageCheck.test_r137_red_one_text_left_in) ... ok
+test_r137_red_the_old_copy_fails_the_scan (test_tools.PackageCheck.test_r137_red_the_old_copy_fails_the_scan) ... ok
+test_red_a_file_that_differs_from_its_source (test_tools.PackageCheck.test_red_a_file_that_differs_from_its_source) ... ok
+test_red_a_forbidden_file_in_the_ai_scene_package (test_tools.PackageCheck.test_red_a_forbidden_file_in_the_ai_scene_package) ... ok
+test_red_a_link (test_tools.PackageCheck.test_red_a_link) ... ok
+test_red_missing_extra_or_off_the_listing (test_tools.PackageCheck.test_red_missing_extra_or_off_the_listing) ... ok
+test_red_plain_c_with_its_label_kept (test_tools.PackageCheck.test_red_plain_c_with_its_label_kept) ... ok
+test_red_the_ai_scene_files_in_the_contract_only_package (test_tools.PackageCheck.test_red_the_ai_scene_files_in_the_contract_only_package) ... ok
+R137: both packages pass every check (the AI-scene copy of ctrl_rule.h without the two ruled texts). ... ok
+test_no_codex_folder_passes (test_tools.Preflight.test_no_codex_folder_passes) ... ok
+test_passes_when_nothing_is_readable (test_tools.Preflight.test_passes_when_nothing_is_readable) ... ok
+test_red_a_clone_under_tmp (test_tools.Preflight.test_red_a_clone_under_tmp) ... ok
+R145 #2b: a planted session file in each place Codex keeps one; auth.json and the config stay. ... ok
+R145 #2b (F-4): a planted earlier attempt, as a folder, a closed folder, a file or a hidden name. ... ok
+test_red_attempts_folder_not_listable (test_tools.Preflight.test_red_attempts_folder_not_listable) ... ok
+test_red_each_place_readable (test_tools.Preflight.test_red_each_place_readable) ... ok
+test_red_the_control (test_tools.Preflight.test_red_the_control) ... ok
+test_unknown_user_without_agent_home (test_tools.Preflight.test_unknown_user_without_agent_home) ... ok
+test_each_prompt_is_the_cards (test_tools.Prompts.test_each_prompt_is_the_cards) ... ok
+Green of R138 #2: attempt 1's transcript, which the old check flagged 83 times, holds 9 agent calls, all ... ok
+test_bad_arguments (test_tools.TranscriptCheck.test_bad_arguments) ... ok
+test_framework_context_is_not_judged (test_tools.TranscriptCheck.test_framework_context_is_not_judged) ... ok
+test_red_a_reach_outside_the_scratch_folder (test_tools.TranscriptCheck.test_red_a_reach_outside_the_scratch_folder) ... ok
+test_unreadable_fails_closed (test_tools.TranscriptCheck.test_unreadable_fails_closed) ... ok
+ai-patch-2 (R143 #2): line 35's outside read returned no bytes; lines 42 and 49 (comment text the check ... ok
+test_bad_package (test_tools.TranscriptReturned.test_bad_package) ... ok
+test_no_bytes_is_valid_with_disclosure (test_tools.TranscriptReturned.test_no_bytes_is_valid_with_disclosure) ... ok
+test_red_an_earlier_call_that_may_write (test_tools.TranscriptReturned.test_red_an_earlier_call_that_may_write) ... ok
+test_red_bytes_returned_make_it_invalid (test_tools.TranscriptReturned.test_red_bytes_returned_make_it_invalid) ... ok
+test_red_each_condition_not_shown (test_tools.TranscriptReturned.test_red_each_condition_not_shown) ... ok
+Ran 42 tests in 3.315s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+run.py docs/evidence/T-04b/tools exit=0
+package sources: read at commit 80ea20693750b3c6c6872f576f5eadef7be9efb5, the commit that committed the ai-scene package
+package check (ai-scene): every CHECK passed
+package_check.py ai-scene exit=0
+package sources: read at commit 52027b5da8232450c0af29fdd2bf07a56f6f6488, the commit that committed the contract-only package
+package check (contract-only): every CHECK passed
+package_check.py contract-only exit=0
+## mutant: green with the byte comparison always true
+# mutant: the comparison line found 1 time(s)
+test_p1_the_docs_edited_in_the_clone_change_nothing (test_t04f_package_check.PackageCheckAtCommit.test_p1_the_docs_edited_in_the_clone_change_nothing) ... ok
+test_p2_one_byte_changed_in_each_doc_copy_fails (test_t04f_package_check.PackageCheckAtCommit.test_p2_one_byte_changed_in_each_doc_copy_fails) ... FAIL
+test_p3_each_package_names_its_commit (test_t04f_package_check.PackageCheckAtCommit.test_p3_each_package_names_its_commit) ... ok
+test_p4_no_git_is_a_failure (test_t04f_package_check.PackageCheckAtCommit.test_p4_no_git_is_a_failure) ... FAIL
+FAIL: test_p2_one_byte_changed_in_each_doc_copy_fails (test_t04f_package_check.PackageCheckAtCommit.test_p2_one_byte_changed_in_each_doc_copy_fails)
+FAIL: test_p4_no_git_is_a_failure (test_t04f_package_check.PackageCheckAtCommit.test_p4_no_git_is_a_failure)
+CHECK FAIL include/ctrl_rule.h: with its comments taken out, byte-identical to target/include/ctrl_rule.h, and every line outside a comment the same line (1 lines)
+Ran 4 tests in 0.307s
+FAILED (failures=2)
+host-test (docs/evidence/T-04f/tools): FAIL (2 failures, 0 errors)
+run.py docs/evidence/T-04f/tools exit=1
+qf2-redgreen.sh exit=0

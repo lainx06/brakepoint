@@ -158,6 +158,11 @@ one `seq` space. Command expiry still stops the motor: if no command is accepted
 EXPIRED and the velocity 0, whatever holds the fd. Nothing is built for this.
 
 ## Security policy (F4, version 4)
+- When `libsecpol` is present, simd attaches `/dev/sim/motor` with `secpol_resmgr_attach()` (`target/sim/simd.c`
+  805-814), QNX's policy-aware form of `resmgr_attach()`; the lab policy sets no `mount_point` permissions for it
+  (`target/secpol/lab-policy.txt` 482 is a comment), so the attach itself grants or refuses nothing. The refusal is
+  simd's own `secpol_check_permission()` in the open handler (`simd.c` 202). The lidar, the log and ctl are attached
+  with `resmgr_attach()` (824, 837, 847).
 - When a QNX security policy is in force (the lab image is built `--secpol=secure`), an open of `/dev/sim/motor` with
   write access (`O_WRONLY` or `O_RDWR`) is checked against the policy **before** the single-writer rule: simd calls
   `secpol_check_permission()` for the client's security type against the motor's `sim_motor:write` permission. A client
