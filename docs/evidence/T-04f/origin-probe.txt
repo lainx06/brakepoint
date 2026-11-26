@@ -1,0 +1,13 @@
+# T-04f plan, finding F1 (build-chain.md 31-32): a command-line name that a makefile assigns with override before it lists the command-line names is not listed. Scratch makefile in $TMPDIR (not the repository), sandbox, 2026-11-26T19:19Z.
+# The scratch Makefile (3 lines):
+#   override EARLY := fixed
+#   override CALLER := $(sort $(foreach v,$(.VARIABLES),$(if $(filter command line,$(origin $(v))),$(v))))
+#   all: ; @echo "CALLER=[$(CALLER)] origin_EARLY=$(origin EARLY) EARLY=$(EARLY)"
+## /usr/bin/make: GNU Make 4.3
+$ env -i PATH=/usr/bin:/bin <make> -s -C <scratch> EARLY=caller LATE=caller
+CALLER=[LATE] origin_EARLY=override EARLY=fixed
+exit=0
+## ~/qnx800/host/linux/x86_64/usr/bin/make: GNU Make 4.4.1
+$ env -i PATH=/usr/bin:/bin <make> -s -C <scratch> EARLY=caller LATE=caller
+CALLER=[LATE] origin_EARLY=override EARLY=fixed
+exit=0

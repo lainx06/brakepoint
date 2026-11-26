@@ -1,0 +1,14 @@
+# T-04f plan: env -i HOME=$HOME PATH=/usr/bin:/bin python3 -I -B host/freeze_check.py . <card>, at bc407d7, sandbox
+## card T-04f
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0
+exit=0
+## card T-04d
+lab_freeze=f7d7ff4dcbd9d6e9c34cc50120bac5479ec6344b
+lab_freeze_changed_files=32
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0
+freeze check: FAIL, 32 file(s) changed since a recorded freeze (see the changed lines)
+exit=0
