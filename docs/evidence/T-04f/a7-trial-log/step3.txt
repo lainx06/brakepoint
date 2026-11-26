@@ -1,0 +1,17 @@
+command: make check-prereqs
+qcc                  MISSING
+mkqnximage           MISSING
+mkifs                MISSING
+qemu-system-x86_64   found
+python3              found
+gcc                  found
+sha256sum            found
+QNX_HOST set:        
+QNX_TARGET set:      
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+/bin/bash: line 8: qcc: command not found
+ls: cannot access '/dev/kvm': No such file or directory
+/dev/sdd       1007G   72G  885G   8% ~/dev/crashlab
+               total        used        free      shared  buff/cache   available
+Mem:              19           1          15           0           2          18
+exit=0

@@ -1,0 +1,25 @@
+# repository HEAD 1d3b261b07a449b307a910592dfd04544ee4fbd2; diff sha256 8126272bb0f692b2720bcf97de25cb4bccc1f22df66e82ef08386c57f60038f8
+# clone HEAD 1d3b261b07a449b307a910592dfd04544ee4fbd2; git status --porcelain lines: 0
+# patch -s -p1 exit=0
+# bb9872c4c3876d7d799ef5f49b2b7d15fae9bcf1ac50ee4a07e40d7dd7335ba5  docs/controller-guide.md
+# 41b498638d964372109acfcbb4fcdc04f92e0f180d0846733174fe69817bb71a  docs/device-contract.md
+## red: python3 -I tests/host/run.py docs/evidence/T-04b/tools "host-test (docs/evidence/T-04b/tools)"
+FAIL: test_the_committed_packages_pass (test_tools.PackageCheck.test_the_committed_packages_pass) (kind='contract-only', copy=False)
+CHECK FAIL controller-guide.md is docs/controller-guide.md, byte for byte
+CHECK FAIL device-contract.md is docs/device-contract.md, byte for byte
+package check (contract-only): a CHECK failed
+FAIL: test_the_committed_packages_pass (test_tools.PackageCheck.test_the_committed_packages_pass) (kind='contract-only', copy=True)
+CHECK FAIL controller-guide.md is docs/controller-guide.md, byte for byte
+CHECK FAIL device-contract.md is docs/device-contract.md, byte for byte
+package check (contract-only): a CHECK failed
+Ran 42 tests in 3.052s
+FAILED (failures=2)
+host-test (docs/evidence/T-04b/tools): FAIL (2 failures, 0 errors)
+red exit=1
+# both files back at HEAD; git status --porcelain lines: 0
+## green: the same command
+Ran 42 tests in 3.045s
+OK
+host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+green exit=0
+f2-red.sh exit=0
