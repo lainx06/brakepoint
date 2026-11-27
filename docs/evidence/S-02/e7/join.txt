@@ -1,0 +1,30 @@
+# S-02 E7 record (NEXT 41, R300): python3 -I -B docs/evidence/S-02/scratch/e7_join.py --rev d2e41d9 (repository root, HEAD 4f783de07626bb18edb4469efcc74d92181bcb48, 2026-11-27T19:41:24Z); on the owner's decode in build/ktrace/lab-20261119T173829Z (decode.txt dated 2026-11-27 14:40:20 local time, after 811a941); exit status on the last line
+e7: rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1 script_sha256=64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288 script_at_rev=same
+e7: run=docs/evidence/T-04d/runs/lab-20261119T173829Z row=C7
+e7: boundary rule: tick k is the interval [T(mark k), T(mark k+1)) of the kernel trace's clock, where mark k is simd's cycle mark with data0 = k; tick ticks_total runs from its mark to the end of the trace. From simd's source at the run's commit: simd handles one message or pulse at a time on one thread (target/sim/simd.c:873-884, the dispatch loop; no other thread is created); the tick pulse runs on_tick (simd.c:608-626), which first steps the core to tick k (simd.c:616), then makes mark k with data0 = the core's tick (simd.c:618; sim_marks.h:30-33), the fault marks, the timer's re-arm and the armed fault, and last replies to every write due at k (simd.c:624, reply_due_logs at simd.c:488-498); a write is accepted by log_write (simd.c:407-440) at the core's current tick, its due tick being that tick + log_latency_ticks (simd.c:426; sim_core.h:428). So a write simd handles after on_tick(k) and before on_tick(k+1) has LOG tick k and is handled after mark k and before mark k+1, and the reply to a write whose done_tick is d is made after mark d and before mark d+1. Mark 0 is made after the core's start, before the first re-arm (simd.c:865-871).
+e7: host/evidence.py blob 743acc0a8bf0c3b4cd74690a3b51de977b716e1c, host/ktrace.py blob 3c6030fdee4afc628179440d886eee45437ef783 (at rev)
+e7: run commit (manifest git_commit) 644b86ea208e61731c9ec8b5762ec9d50da7f599
+e7: source target/sim/simd.c at the run's commit: blob f59a89d6718bdda3b19a7d10c7e623d531a9f24e (the rule was read from f59a89d6718bdda3b19a7d10c7e623d531a9f24e)
+e7: source target/include/sim_core.h at the run's commit: blob 36d1ee3fc0c7e2ee144c40ec08feab8e2f30ed70 (the rule was read from 36d1ee3fc0c7e2ee144c40ec08feab8e2f30ed70)
+e7: source target/include/sim_marks.h at the run's commit: blob a3cc34bd737e311a7afa796fd971a12a2d5e9df2 (the rule was read from a3cc34bd737e311a7afa796fd971a12a2d5e9df2)
+e7: committed C7.kev sha256=d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7 bytes=5994119; ktrace.txt row=C7 kev_sha256=d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7 usable=yes; want d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7
+e7: decode.txt run=True row_usable=True kev_sha256=d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7 text_sha256=b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37; C7.txt sha256=b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37 bytes=20114446
+E7.inputs=PASS the run, its trace, the decode and simd's sources are the ones the rule was written for
+e7: row: ticks_total=700 log_latency_ticks=8 person_appear_tick=300 simd_pid=983062 controller_pid=983063 LOG lines=8
+e7: chosen (the first LOG line with tick >= person_appear_tick): LOG line 4 of 8: 'LOG 312 34 replied 320'
+e7: trace: events=159778 CONTROL buffers per CPU cpu0:1..185(185) cpu1:1..187(187), missing buffer numbers=0
+e7: cycle marks: 701 (want 701), data0 in time order 0..700: True, data1 [700], inferred threads ['(983062, 1)'], increasing times: True
+e7: controller's log connection coid=5: sends=9, received by simd=8, LOG lines=8
+e7: data (every LOG line, in order): n tick done bytes_simd | bytes_kernel send_k recv_k reply_k reply
+e7:   1 5 13 56 | 56 5 5 13 reply
+e7:   2 112 120 33 | 33 112 112 120 reply
+e7:   3 212 220 34 | 34 212 212 220 reply
+e7:   4 312 320 34 | 34 312 312 320 reply
+e7:   5 412 420 34 | 34 412 412 420 reply
+e7:   6 507 515 53 | 53 507 507 515 reply
+e7:   7 520 528 31 | 31 520 520 528 reply
+e7:   8 620 628 31 | 31 620 620 628 reply
+e7: join: send t=0x6d82df6d91 in tick 312 (LOG tick 312); receive t=0x6d82e0f6fd in tick 312 (data); reply t=0x6d949e0a72 in tick 320 (done_tick 320); distance 8 (recorded delay 8)
+E7.join=PASS the send is in cycle 312 and the reply in cycle 320, as the LOG line records
+E7=PASS
+exit=0

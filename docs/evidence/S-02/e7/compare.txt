@@ -1,0 +1,14 @@
+# S-02 E7 decode comparison (NEXT 41): the owner's decode at stop H against T-04d's (e7/precommit-decode.txt), 2026-11-27T19:41:40Z
+$ ls -l --time-style=full-iso build/ktrace/lab-20261119T173829Z/decode.txt build/ktrace/lab-20261119T173829Z/C7.txt
+20114446 2026-11-27 14:40:20.113020512 build/ktrace/lab-20261119T173829Z/C7.txt
+1375 2026-11-27 14:40:20.269472781 build/ktrace/lab-20261119T173829Z/decode.txt
+$ sha256sum build/ktrace/lab-20261119T173829Z/C7.txt build/ktrace/lab-20261119T173829Z/decode.txt docs/evidence/S-02/e7/precommit-decode.txt
+b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37  build/ktrace/lab-20261119T173829Z/C7.txt
+66be0ade1da6cca84ed76847f014f4baab4cc0007fe15871ab9c11c8633490a6  build/ktrace/lab-20261119T173829Z/decode.txt
+66be0ade1da6cca84ed76847f014f4baab4cc0007fe15871ab9c11c8633490a6  docs/evidence/S-02/e7/precommit-decode.txt
+$ diff docs/evidence/S-02/e7/precommit-decode.txt build/ktrace/lab-20261119T173829Z/decode.txt
+diff exit=0
+C7 text_sha256: new b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37, T-04d b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37
+$ wc -c docs/evidence/S-02/e7/precommit-decode.txt build/ktrace/lab-20261119T173829Z/decode.txt  (both inputs of the diff exist and are non-empty)
+1375 docs/evidence/S-02/e7/precommit-decode.txt
+1375 build/ktrace/lab-20261119T173829Z/decode.txt

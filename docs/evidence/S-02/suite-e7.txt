@@ -1,0 +1,26 @@
+# S-02 E7 commit (NEXT 41): the full suite at 4f783de plus e7/join.txt and e7/compare.txt (untracked; sha256sum -c OK after both runs), run in the builder's sandbox, 2026-11-27T19:41:55Z to 2026-11-27T19:53:19Z for host-test
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-e7-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-e7-hero.txt 2>&1 < /dev/null (copied here; each file ends with its exit line)
+suite-e7-hero.txt:Ran 56 tests in 8.362s
+suite-e7-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-e7-hero.txt:hero-test exit=0
+suite-e7-host.txt:Ran 1560 tests in 684.576s
+suite-e7-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-e7-host.txt:Ran 56 tests in 8.283s
+suite-e7-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-e7-host.txt:Ran 35 tests in 12.705s
+suite-e7-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-e7-host.txt:Ran 31 tests in 16.454s
+suite-e7-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-e7-host.txt:Ran 39 tests in 0.006s
+suite-e7-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-e7-host.txt:Ran 62 tests in 3.730s
+suite-e7-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-e7-host.txt:Ran 3 tests in 0.230s
+suite-e7-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-e7-host.txt:Ran 42 tests in 3.588s
+suite-e7-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-e7-host.txt:Ran 7 tests in 1.777s
+suite-e7-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-e7-host.txt:Ran 4 tests in 0.402s
+suite-e7-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-e7-host.txt:host-test exit=0
