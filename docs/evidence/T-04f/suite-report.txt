@@ -1,0 +1,4 @@
+# T-04f report commit: the full suite on 073e90d plus the report files (a7/, verify-close.txt, a1_lines.py, a1-close.txt, a1-control-plan.txt, a2-close.txt, a5-close.txt, freeze-close.txt, report.md; untracked), run in the real tree, sandbox, 2026-11-26 (New York)
+# commands: timeout --kill-after=60 3000 make host-test > build/t04f/suite-report-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/t04f/suite-report-hero.txt 2>&1 < /dev/null (copied here; each file's last line is the exit status, appended by the command)
+suite-report-host.txt: host-test: PASS (1560 tests, 0 skipped), and PASS for each of the 8 docs/evidence/*/tools folders; host-test exit=0
+suite-report-hero.txt: hero-test: PASS (56 tests, 0 skipped); hero-test exit=0

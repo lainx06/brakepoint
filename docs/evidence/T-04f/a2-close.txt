@@ -1,0 +1,7 @@
+# T-04f A2 at the close (073e90d's tree; README.md and docs/controller-guide.md unchanged since dd269ae): grep -n -w -i -E 'ticks?|independent checker' README.md docs/controller-guide.md
+docs/controller-guide.md:60:| F1 person steps out | the scenario places a person ahead from a stated control cycle | `FAULT <tick> F1`; the lidar range |
+docs/controller-guide.md:61:| F2 controller crash | armed by the runner, delivered by simd at the stated control cycle: SIGKILL to the controller's process group | `FAULT <tick> F2`, the motor's DISCONNECTED |
+docs/controller-guide.md:62:| F3 controller freeze | armed by the runner, delivered by simd at the stated control cycle: SIGSTOP, never resumed | `FAULT <tick> F3`, the lease's EXPIRED |
+docs/controller-guide.md:63:| F4 a second process tries to drive the motor | the scenario's `f4_at_tick` (`docs/scenario-format.md`); the runner (`--fault F4 --at-tick N`) starts the lab's `unapproved_client` once before the controller and again at control cycle N (`target/runner/runner.c` 710, 774-795); simd refuses its motor write open with `EPERM`, by the security policy (`docs/device-contract.md`, "Security policy") | `FAULT <tick> F4 at_tick=<n>`; a `DENIED <tick> device=motor ... result=EPERM` line for each refused open (`docs/trace-format.md`) |
+docs/controller-guide.md:76:       [--fault F2|F3|F4 --at-tick N]
+grep exit=0

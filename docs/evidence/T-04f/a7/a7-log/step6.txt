@@ -1,0 +1,21 @@
+command: make check-prereqs
+qcc                  found
+mkqnximage           found
+mkifs                found
+qemu-system-x86_64   found
+python3              found
+gcc                  found
+sha256sum            found
+QNX_HOST set:        yes
+QNX_TARGET set:      yes
+QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+cc: targets available in ~/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntoaarch64le
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntoaarch64le_cxx
+crw-rw---- 1 root kvm 10, 232 Nov 26 11:00 /dev/kvm
+/dev/sdd       1007G   77G  880G   8% /
+               total        used        free      shared  buff/cache   available
+Mem:              19           1          17           0           1          18
+exit=0

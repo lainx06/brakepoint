@@ -1,0 +1,5 @@
+command: . ~/qnx800/qnxsdp-env.sh
+QNX_HOST=~/qnx800/host/linux/x86_64
+QNX_TARGET=~/qnx800/target/qnx
+MAKEFLAGS=-I~/qnx800/target/qnx/usr/include
+exit=0
