@@ -1,0 +1,259 @@
+#!/bin/bash
+# build-q1.sh: throwaway, not product code (S-02 E1, R186; R299 Q2: builds are owner steps with no QEMU, in a scratch
+# clone; the unchanged-image trial comes before the first scratch image is trusted).
+#
+# Run by the owner, once, in the Ubuntu terminal app (not VS Code's: R43), from the repository root, with the SDP
+# loaded (`. ~/qnx800/qnxsdp-env.sh`) and the repository clean at the stop's commit:
+#   bash docs/evidence/S-02/q1/build-q1.sh <that commit>
+# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/:
+#   clone/        git clone of this repository at <commit> (refused if it exists)
+#   image-trial/  the unchanged-image trial: a copy of clone/build/image with its output/ removed, made again by
+#                 mkqnximage with the clone's manifest command line
+#   trial-cmp/    the trial's comparison (dumpifs listings and the extracted IFS files of both images)
+#   e1-bin/       e1_srv and e1_cli, built by the clone's qcc command line for lab programs
+#   image-e1/     E1's scratch image: a copy of clone/build/image with output/ removed, the two binaries in stage/bin/,
+#                 docs/evidence/S-02/scratch/e1_autorun.sh as stage/autorun.sh, two lines added to
+#                 local/snippets/data_files.custom, then mkqnximage with the same command line
+#   records/build-q1.txt  the record: every command line, every input's and output's SHA-256 and size
+#                 ("file <role> <path under ~/s02-scratch> sha256=<hex> bytes=<n>"), the tool versions, trial=SAME or
+#                 trial=DIFFERS, and build_q1=OK last; records/build-q1-logs/<step>.txt each step's output.
+# Steps stop at the first failure ("build_q1=STOPPED ..." in the record). Each make, mkqnximage, qcc and dumpifs runs
+# with an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full
+# path (R270); no make is run with -n. The lab's own targets run unchanged: `make target`, `make image PROFILE=none`
+# (the Makefile's PROFILES lists none: no security policy, no fixtures; Makefile:92-93, 135-144).
+# The trial (plan section 2.2): TRIAL=SAME when, between clone/build/image and image-trial, (1) `dumpifs -V -` of
+# ifs.bin prints the same listing, (2) every file `dumpifs -x` extracts has the same SHA-256 and the same file list,
+# and (3) every file of output/build/ but build.date (mkqnximage's date stamp) is byte-equal. The bytes of ifs.bin,
+# disk-qemu.vmdk and disk-qemu are compared too and recorded as data; the disk's data partition (where e1's files go)
+# can't be listed on the host, so its build files (3) stand for it.
+set -uo pipefail
+S=$HOME/s02-scratch
+C=$S/clone
+T=$S/image-trial
+X=$S/trial-cmp
+O=$S/e1-bin
+E=$S/image-e1
+R=$S/records
+REC=$R/build-q1.txt
+L=$R/build-q1-logs
+GITB=/usr/bin/git
+say() { echo "build-q1: $*"; }
+rec() { printf '%s\n' "$*" >> "$REC"; }
+stop() {
+  echo "build-q1: STOPPED: $*"
+  if [ -f "$REC" ]; then rec "build_q1=STOPPED $*"; fi
+  exit 1
+}
+# the home folder written as ~, as data (T-01e: a value pasted into a program's text is program text)
+tilde() {
+  python3 -I -c 'import os, sys
+h = os.environ.get("HOME", "").rstrip("/")
+s = sys.argv[1]
+print(s.replace(h, "~") if h.startswith("/") else s)' "$1"
+}
+filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch)
+  local h n
+  [ -f "$2" ] && [ ! -L "$2" ] || stop "$2 is missing or not a plain file"
+  h=$(sha256sum -- "$2" | cut -d' ' -f1)
+  n=$(stat -c %s -- "$2")
+  rec "file $1 ${2#"$S"/} sha256=$h bytes=$n"
+}
+run_in() {   # run_in DIR STEP ENV COMMAND...: ENV is none, sdp or mki (the env -i arrays below); the record gets the
+  # command line with the environment's name only (no value of it is written: T-01e), the step's log its output
+  local dir=$1 step=$2 kind=$3 rc
+  local -a pre=()
+  shift 3
+  case $kind in
+    none) ;;
+    sdp) pre=("${sdpenv[@]}") ;;
+    mki) pre=("${mkienv[@]}") ;;
+    *) stop "run_in: unknown environment $kind" ;;
+  esac
+  rec "cmd $step: (cd $(tilde "$dir") && [env:$kind]$(tilde "$(printf ' %q' "$@")"))"
+  ( cd "$dir" && "${pre[@]}" "$@" ) > "$L/$step.txt" 2>&1 < /dev/null
+  rc=$?
+  rec "rc $step=$rc"
+  [ "$rc" = 0 ] || stop "$step failed (rc $rc; see $(tilde "$L/$step.txt"))"
+}
+
+# ---- checks before anything is made
+[ -f docs/evidence/S-02/q1/build-q1.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+if compgen -e | grep -q '^GIT_'; then stop "a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app"; fi
+[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q1/build-q1.sh <commit>"
+full=$("$GITB" rev-parse --verify "$1^{commit}" 2>/dev/null) || stop "$1 is not a commit"
+[ "$full" = "$("$GITB" rev-parse HEAD)" ] || stop "the commit must be HEAD (the stop's commit)"
+[ -z "$("$GITB" status --porcelain)" ] || stop "the repository has changes: commit or remove them first"
+# no make variable reaches the lab's makes (each runs under env -i); one set in this shell is refused, so it can't be
+# mistaken for part of the build (T-01d: the SDP's make 4.4.1 reads a MAKEFLAGS -f file from the environment)
+for v in MAKEFLAGS MFLAGS GNUMAKEFLAGS MAKELEVEL MAKEFILES; do
+  [ -z "${!v+x}" ] || stop "$v is set in this shell: unset it first (no make variable is passed to the build)"
+done
+for v in QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE; do
+  [ -n "${!v:-}" ] || stop "$v is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)"
+done
+MAKE_SDP=$QNX_HOST/usr/bin/make
+QCC=$QNX_HOST/usr/bin/qcc
+GCC=$QNX_HOST/usr/bin/ntox86_64-gcc
+DUMPIFS=$QNX_HOST/usr/bin/dumpifs
+MKQNXIMAGE=$QNX_HOST/../../common/bin/mkqnximage
+for t in "$MAKE_SDP" "$QCC" "$GCC" "$DUMPIFS" "$MKQNXIMAGE"; do
+  [ -f "$t" ] && [ -x "$t" ] || stop "$(tilde "$t") is missing"
+done
+for p in "$C" "$T" "$X" "$O" "$E" "$REC" "$L"; do
+  [ ! -e "$p" ] || stop "$(tilde "$p") exists already (rename it to repeat)"
+done
+mkdir -p -- "$S"
+avail_kb=$(df -Pk "$S" | awk 'NR == 2 {print $4}')
+mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+[ "$avail_kb" -ge $((10 * 1024 * 1024)) ] || stop "less than 10 GiB free under ~/s02-scratch"
+[ "$mem_kb" -ge $((2 * 1024 * 1024)) ] || stop "less than 2 GiB of memory available"
+sdpenv=(env -i "HOME=$HOME" "PATH=$PATH" "QNX_HOST=$QNX_HOST" "QNX_TARGET=$QNX_TARGET"
+  "QNX_CONFIGURATION=$QNX_CONFIGURATION" "QNX_CONFIGURATION_EXCLUSIVE=$QNX_CONFIGURATION_EXCLUSIVE" LC_ALL=C
+  PYTHONDONTWRITEBYTECODE=1)
+mkpath=$QNX_HOST/usr/bin:/usr/bin:/bin   # the Makefile's MKQNXIMAGE_PATH (Makefile:122)
+mkienv=(env -i "HOME=$HOME" "PATH=$mkpath" "QNX_HOST=$QNX_HOST" "QNX_TARGET=$QNX_TARGET"
+  "QNX_CONFIGURATION=$QNX_CONFIGURATION" "QNX_CONFIGURATION_EXCLUSIVE=$QNX_CONFIGURATION_EXCLUSIVE" LC_ALL=C)
+
+mkdir -p -- "$R" "$L"
+: > "$REC"
+rec "build-q1: S-02 stop Q1 owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+rec "commit=$full"
+rec "script_sha256=$(sha256sum docs/evidence/S-02/q1/build-q1.sh | cut -d' ' -f1)"
+rec "host_os=$(uname -srm)"
+rec "qnx_host=$(tilde "$QNX_HOST") qnx_target=$(tilde "$QNX_TARGET")"
+rec "make=$(tilde "$MAKE_SDP") sha256=$(sha256sum "$MAKE_SDP" | cut -d' ' -f1) version=$("$MAKE_SDP" --version < /dev/null | head -1)"
+rec "gcc=$(tilde "$GCC") version=$("${sdpenv[@]}" "$GCC" --version < /dev/null 2>&1 | head -1)"
+for t in "$QCC" "$DUMPIFS" "$MKQNXIMAGE"; do rec "tool $(tilde "$t") sha256=$(sha256sum "$t" | cut -d' ' -f1)"; done
+rec "make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)"
+
+# ---- 1. the scratch clone
+say "1. clone at ${full:0:12}"
+run_in "$PWD" clone none "$GITB" clone -q --no-hardlinks "$PWD" "$C"
+run_in "$C" checkout none "$GITB" checkout -q --detach "$full"
+[ "$("$GITB" -C "$C" rev-parse HEAD)" = "$full" ] || stop "the clone is not at $full"
+[ -z "$("$GITB" -C "$C" status --porcelain)" ] || stop "the clone is not clean"
+rec "clone_head=$full clone_clean=yes"
+
+# ---- 2. the lab's own build, unchanged
+say "2. make target, make image PROFILE=none (the clone)"
+run_in "$C" make-target sdp "$MAKE_SDP" target
+run_in "$C" make-image sdp "$MAKE_SDP" image PROFILE=none
+M=$C/build/deploy-manifest.txt
+[ -s "$M" ] || stop "the clone's build wrote no deploy manifest"
+filerec clone_manifest "$M"
+filerec clone_stamp "$C/build/target/build-stamp.txt"
+cp -- "$M" "$R/clone-deploy-manifest.txt"
+for f in ifs.bin disk-qemu.vmdk disk-qemu; do
+  filerec "clone_$f" "$C/build/image/output/$f"
+  want=$(awk -v p="output/$f" '$2 == p {print $1}' "$M")
+  [ -n "$want" ] && [ "$want" = "$(sha256sum "$C/build/image/output/$f" | cut -d' ' -f1)" ] \
+    || stop "the clone's output/$f is not the file its manifest records"
+done
+[ "$(grep -c '^profile=none$' "$M")" = 1 ] || stop "the clone's manifest is not profile=none"
+
+# the manifest's mkqnximage command line and qcc flags, read as data and checked word by word
+pre='mkqnximage_cmd=cd build/image && PATH=<QNX_HOST>/usr/bin:/usr/bin:/bin <QNX_HOST>/../../common/bin/mkqnximage '
+[ "$(grep -c '^mkqnximage_cmd=' "$M")" = 1 ] || stop "the manifest has no single mkqnximage_cmd line"
+mline=$(grep '^mkqnximage_cmd=' "$M")
+[[ "$mline" == "$pre"* ]] || stop "the manifest's mkqnximage_cmd is not in the Makefile's form"
+read -r -a margs <<< "${mline#"$pre"}"
+[ "${#margs[@]}" -ge 1 ] || stop "the manifest's mkqnximage_cmd has no arguments"
+for w in "${margs[@]}"; do
+  [[ "$w" =~ ^--[a-z-]+(=[A-Za-z0-9_./-]+)?$ ]] || stop "unexpected mkqnximage argument in the manifest: $w"
+done
+rec "mkqnximage_args=${margs[*]}"
+[ "$(grep -c '^qcc_flags=' "$M")" = 1 ] || stop "the manifest has no single qcc_flags line"
+read -r -a qflags <<< "$(sed -n 's/^qcc_flags=//p' "$M")"
+qcc_args=()
+for w in "${qflags[@]}"; do
+  if [ "$w" = "-ffile-prefix-map=<repo>=." ]; then
+    qcc_args+=("-ffile-prefix-map=$C=.")   # the Makefile's PATHMAP for this checkout (Makefile:129)
+  elif [[ "$w" =~ ^-[A-Za-z0-9_=.+-]+$ ]]; then
+    qcc_args+=("$w")
+  else
+    stop "unexpected qcc flag in the manifest: $w"
+  fi
+done
+rec "qcc_flags=${qflags[*]}"
+
+# ---- 3. the unchanged-image trial
+say "3. the unchanged-image trial"
+cp -a -- "$C/build/image" "$T"
+rm -rf -- "${T:?}/output"
+run_in "$T" mkqnximage-trial mki "$MKQNXIMAGE" "${margs[@]}"
+for f in ifs.bin disk-qemu.vmdk disk-qemu; do filerec "trial_$f" "$T/output/$f"; done
+mkdir -p -- "$X/x-clone" "$X/x-trial"
+run_in "$C/build/image" dumpifs-V-clone mki "$DUMPIFS" -V - output/ifs.bin
+run_in "$T" dumpifs-V-trial mki "$DUMPIFS" -V - output/ifs.bin
+run_in "$X/x-clone" dumpifs-x-clone mki "$DUMPIFS" -x "$C/build/image/output/ifs.bin"
+run_in "$X/x-trial" dumpifs-x-trial mki "$DUMPIFS" -x "$T/output/ifs.bin"
+listfiles() {   # listfiles DIR: "<sha256>  <path>" of every plain file, and "<path> -> <target>" of every link, sorted
+  ( cd "$1" && find . -type f -print0 | sort -z | xargs -0 -r sha256sum && find . -type l -printf '%p -> %l\n' | sort )
+}
+listfiles "$X/x-clone" > "$X/files-clone.txt"
+listfiles "$X/x-trial" > "$X/files-trial.txt"
+buildfiles() {   # every file of output/build/ but build.date, with its SHA-256
+  ( cd "$1/output/build" && find . -type f ! -name build.date -print0 | sort -z | xargs -0 -r sha256sum )
+}
+buildfiles "$C/build/image" > "$X/build-clone.txt"
+buildfiles "$T" > "$X/build-trial.txt"
+for f in files-clone.txt files-trial.txt build-clone.txt build-trial.txt; do
+  [ -s "$X/$f" ] || stop "the trial comparison $f is empty"
+done
+[ -s "$L/dumpifs-V-clone.txt" ] && [ -s "$L/dumpifs-V-trial.txt" ] || stop "a dumpifs listing is empty"
+same() { cmp -s -- "$1" "$2" && echo same || echo differ; }
+t1=$(same "$L/dumpifs-V-clone.txt" "$L/dumpifs-V-trial.txt")
+t2=$(same "$X/files-clone.txt" "$X/files-trial.txt")
+t3=$(same "$X/build-clone.txt" "$X/build-trial.txt")
+rec "trial_ifs_listing=$t1 (dumpifs -V -, $(wc -l < "$L/dumpifs-V-clone.txt") lines)"
+rec "trial_ifs_files=$t2 ($(wc -l < "$X/files-clone.txt") entries extracted by dumpifs -x)"
+rec "trial_build_files=$t3 ($(wc -l < "$X/build-clone.txt") files of output/build/ but build.date)"
+for f in ifs.bin disk-qemu.vmdk disk-qemu; do
+  rec "trial_bytes $f=$(same "$C/build/image/output/$f" "$T/output/$f") (data, not decisive)"
+done
+if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ]; then trial=SAME; else trial=DIFFERS; fi
+rec "trial=$trial"
+say "trial=$trial (listing $t1, files $t2, build files $t3)"
+
+# ---- 4. E1's two programs, by the clone's qcc command line for lab programs (Makefile:350; no -I: they use no
+# project header)
+say "4. qcc e1_srv, e1_cli"
+mkdir -p -- "$O"
+for p in e1_srv e1_cli; do
+  src=docs/evidence/S-02/scratch/$p.c
+  filerec "${p}_src" "$C/$src"
+  run_in "$C" "qcc-$p" sdp "$QCC" "${qcc_args[@]}" -o "$O/$p" "$src"
+  filerec "${p}_bin" "$O/$p"
+done
+filerec e1_autorun_src "$C/docs/evidence/S-02/scratch/e1_autorun.sh"
+
+# ---- 5. E1's scratch image
+say "5. E1's scratch image"
+cp -a -- "$C/build/image" "$E"
+rm -rf -- "${E:?}/output"
+df_=$E/local/snippets/data_files.custom
+grep -qxF '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh' "$df_" || stop "data_files.custom has no autorun line"
+! grep -q 'e1_' "$df_" || stop "data_files.custom names e1 files already"
+for p in e1_srv e1_cli; do
+  [ ! -e "$E/stage/bin/$p" ] || stop "stage/bin/$p exists in the lab image"
+  cp -- "$O/$p" "$E/stage/bin/$p"
+  chmod 755 -- "$E/stage/bin/$p"
+  echo "[uid=0 gid=0 perms=755] crashlab/bin/$p = stage/bin/$p" >> "$df_"
+done
+cp -- "$C/docs/evidence/S-02/scratch/e1_autorun.sh" "$E/stage/autorun.sh"
+chmod 755 -- "$E/stage/autorun.sh"
+for f in stage/bin/e1_srv stage/bin/e1_cli stage/autorun.sh local/snippets/data_files.custom; do
+  filerec "e1_staged_${f##*/}" "$E/$f"
+done
+run_in "$E" mkqnximage-e1 mki "$MKQNXIMAGE" "${margs[@]}"
+filerec e1_ifs "$E/output/ifs.bin"
+filerec e1_vmdk "$E/output/disk-qemu.vmdk"
+filerec e1_disk "$E/output/disk-qemu"
+ext=$(cd "$E" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "vmdk_extents.py failed"
+[ "$ext" = output/disk-qemu ] || stop "the e1 vmdk names data file(s) other than output/disk-qemu: $ext"
+rec "e1_vmdk_extents=$ext"
+run_in "$E" dumpifs-V-e1 mki "$DUMPIFS" -V - output/ifs.bin
+rec "e1_ifs_listing_vs_clone=$(same "$L/dumpifs-V-clone.txt" "$L/dumpifs-V-e1.txt") (data: e1's files are on the disk, not in the IFS)"
+rec "finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+rec "build_q1=OK"
+say "done: trial=$trial; record $(tilde "$REC") sha256 $(sha256sum "$REC" | cut -d' ' -f1)"

@@ -1,0 +1,12 @@
+# S-02 stop Q1: python3 -I tools/loop/blockcheck.py docs/evidence/S-02/q1/block-q1.sh build/s02/empty-approved.txt . (an empty approval list, so check 1 refuses as expected; every other check), 2026-11-27T20:06:48Z
+REFUSED: sha256 6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q1/e1-run.sh sha256 baa7b821b4447b1aefee761a42d9176695e67c3e09efa473540afaa7b2f2b502
+ok block line 18: runs docs/evidence/S-02/q1/e1-run.sh, a declared uses file
+ok docs/evidence/S-02/q1/e1-run.sh line 24: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q1/e1-run.sh line 66: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q1/e1-run.sh line 92: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q1/e1-run.sh line 99: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q1/e1-run.sh line 107: inline Python (-c): in the approved text, not followed
+run forms: 6 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED

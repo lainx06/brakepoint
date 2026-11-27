@@ -1,0 +1,64 @@
+# S-02 stop Q1: tries of docs/evidence/S-02/scratch/e1_readout.py (sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d) on SYNTHETIC run folders, 2026-11-27T20:06:37Z. TRIAL, not a record of any run: the inputs were made by the builder's uncommitted generator build/s02/q1/trial/make_synthetic.py (sha256 7fe0f57ebae28c6bfed4067c457d8da373980816197fd29c04e9afd153b4c3a9) to the formats of e1_srv.c, e1_cli.c, e1-run.sh and build-q1.sh; input hashes below
+56d8c00d31fb29643dd596600931504b38bff0299c63a7d9567f44843077b790  synthetic-pass/serial.log
+1742a15b95b1cf49478e206e0fa77a7be92cf5411aca9b10402e77295dbb35a1  synthetic-pass/run.txt
+2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6  synthetic-pass/build-q1.txt
+208f6f331e69dd424e375daae6b0efce4d2e22a175a48eead1b33b6722919ece  synthetic-truncated/serial.log
+0b0b35a524ac2f2e0f9b555808732ef00ea8840db48bbdab002678c76d29e727  synthetic-truncated/run.txt
+2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6  synthetic-truncated/build-q1.txt
+3ec402aa1a99aa3cf19d585fbb3e2de138858b46c2503e306e685ab64a885395  synthetic-fail-a/serial.log
+5786a13a5ff83a228ed4b2e918b9c738117e88032b540e46e13e66a5f7b3f9fa  synthetic-fail-a/run.txt
+2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6  synthetic-fail-a/build-q1.txt
+
+$ python3 -I -B docs/evidence/S-02/scratch/e1_readout.py --rev HEAD --run build/s02/q1/trial/synthetic-pass --build build/s02/q1/trial/synthetic-pass/build-q1.txt --trial
+e1: rev=5c01e8ba6794f7457b77323162dfb69658389f03 script_sha256=e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d script_at_rev=absent run=synthetic-pass
+e1: serial.log sha256=56d8c00d31fb29643dd596600931504b38bff0299c63a7d9567f44843077b790 bytes=33894; run.txt says sha256=56d8c00d31fb29643dd596600931504b38bff0299c63a7d9567f44843077b790 bytes=33894; build record sha256=2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6 (run.txt: 2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6)
+e1: guest dump of e1_srv: bytes=5000 sha256=8310cf7a9385bd2c2c3d09d7ad8540cedc6410270e789fda203efc4b00883c9f; build record ('e1-bin/e1_srv', '8310cf7a9385bd2c2c3d09d7ad8540cedc6410270e789fda203efc4b00883c9f', 5000)
+e1: guest dump of e1_cli: bytes=3000 sha256=37f6d1f1ffdc70155a218939191d4c7e36b504ca86f72ff1931fbf495a880a2f; build record ('e1-bin/e1_cli', '37f6d1f1ffdc70155a218939191d4c7e36b504ca86f72ff1931fbf495a880a2f', 3000)
+E1.inputs=PASS serial.log, image and binaries are the records' (TRIAL: not a record)
+e1: e1_srv rc=0 e1_cli rc=0; e1_run: e1_srv rc=0 | e1_cli rc=0
+e1: e1_srv W=47 D=2 eagain=1 end=client; e1_cli lines=61
+E1.a=PASS victim ret=-1 errno=EINTR; W(96) unblocked; the other write: W(64) at its due tick, client ret=64; pending_after_other=0 (TRIAL: not a record)
+E1.b=PASS child signaled:9; W(97) unblocked; pending_after_kill=0 (TRIAL: not a record)
+E1.c=PASS pending_before_33rd=32; 33rd ret=-1 errno=EAGAIN; W records of 160 bytes: none; eagain=1; after a slot freed: ret=5; the 32 writes returned their sizes, replied at their due ticks (TRIAL: not a record)
+e1: (d) accept order by size: [8, 9, 10, 11, 12, 13, 14, 15]; reply ticks: [10, 3, 7, 2, 9, 4, 8, 5]; inversions=15
+E1.d=PASS each returned its own size; each replied at its due tick; 15 pair(s) replied out of accept order (TRIAL: not a record)
+E1.e=PASS client out=['1007', '2007']; server out=[1007, 2007]; reply_ns - recv_ns = [4099000, 1050000] ns (TRIAL: not a record)
+E1.f=PASS clients: ['-1/EIO', '-1/EIO']; W outcomes ['end', 'end']; end=client (TRIAL: not a record)
+E1.g=PASS ret=65; W(65) at its own due tick (accept + 40); accepted after the killed write was resolved (TRIAL: not a record)
+E1=PASS (TRIAL: not a record)
+exit=0
+
+$ python3 -I -B docs/evidence/S-02/scratch/e1_readout.py --rev HEAD --run build/s02/q1/trial/synthetic-truncated --build build/s02/q1/trial/synthetic-truncated/build-q1.txt --trial
+e1: rev=5c01e8ba6794f7457b77323162dfb69658389f03 script_sha256=e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d script_at_rev=absent run=synthetic-truncated
+e1: serial.log sha256=208f6f331e69dd424e375daae6b0efce4d2e22a175a48eead1b33b6722919ece bytes=33506; run.txt says sha256=208f6f331e69dd424e375daae6b0efce4d2e22a175a48eead1b33b6722919ece bytes=33506; build record sha256=2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6 (run.txt: 2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6)
+e1: guest dump of e1_srv: bytes=5000 sha256=8310cf7a9385bd2c2c3d09d7ad8540cedc6410270e789fda203efc4b00883c9f; build record ('e1-bin/e1_srv', '8310cf7a9385bd2c2c3d09d7ad8540cedc6410270e789fda203efc4b00883c9f', 5000)
+e1: guest dump of e1_cli: bytes=3000 sha256=37f6d1f1ffdc70155a218939191d4c7e36b504ca86f72ff1931fbf495a880a2f; build record ('e1-bin/e1_cli', '37f6d1f1ffdc70155a218939191d4c7e36b504ca86f72ff1931fbf495a880a2f', 3000)
+E1.inputs=PASS serial.log, image and binaries are the records' (TRIAL: not a record)
+E1.a=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1.b=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1.c=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1.d=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1.e=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1.f=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1.g=INCONCLUSIVE the run did not complete: DONE lines 0, section e1_cli never ended; no ended section e1_cli; no ended section e1_run (TRIAL: not a record)
+E1=INCONCLUSIVE (TRIAL: not a record)
+exit=0
+
+$ python3 -I -B docs/evidence/S-02/scratch/e1_readout.py --rev HEAD --run build/s02/q1/trial/synthetic-fail-a --build build/s02/q1/trial/synthetic-fail-a/build-q1.txt --trial
+e1: rev=5c01e8ba6794f7457b77323162dfb69658389f03 script_sha256=e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d script_at_rev=absent run=synthetic-fail-a
+e1: serial.log sha256=3ec402aa1a99aa3cf19d585fbb3e2de138858b46c2503e306e685ab64a885395 bytes=33892; run.txt says sha256=3ec402aa1a99aa3cf19d585fbb3e2de138858b46c2503e306e685ab64a885395 bytes=33892; build record sha256=2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6 (run.txt: 2552af5d20f0d7b0ce66276d0c9b7fa83a28be085479138f10a286780d91e7d6)
+e1: guest dump of e1_srv: bytes=5000 sha256=8310cf7a9385bd2c2c3d09d7ad8540cedc6410270e789fda203efc4b00883c9f; build record ('e1-bin/e1_srv', '8310cf7a9385bd2c2c3d09d7ad8540cedc6410270e789fda203efc4b00883c9f', 5000)
+e1: guest dump of e1_cli: bytes=3000 sha256=37f6d1f1ffdc70155a218939191d4c7e36b504ca86f72ff1931fbf495a880a2f; build record ('e1-bin/e1_cli', '37f6d1f1ffdc70155a218939191d4c7e36b504ca86f72ff1931fbf495a880a2f', 3000)
+E1.inputs=PASS serial.log, image and binaries are the records' (TRIAL: not a record)
+e1: e1_srv rc=0 e1_cli rc=0; e1_run: e1_srv rc=0 | e1_cli rc=0
+e1: e1_srv W=47 D=2 eagain=1 end=client; e1_cli lines=61
+E1.a=FAIL victim ret=-1 errno=EIO; breaks D6.2: EINTR carried unchanged (docs/spec-v1.md:1353-1354; docs/device-contract.md:270-292) (TRIAL: not a record)
+E1.b=PASS child signaled:9; W(97) unblocked; pending_after_kill=0 (TRIAL: not a record)
+E1.c=PASS pending_before_33rd=32; 33rd ret=-1 errno=EAGAIN; W records of 160 bytes: none; eagain=1; after a slot freed: ret=5; the 32 writes returned their sizes, replied at their due ticks (TRIAL: not a record)
+e1: (d) accept order by size: [8, 9, 10, 11, 12, 13, 14, 15]; reply ticks: [10, 3, 7, 2, 9, 4, 8, 5]; inversions=15
+E1.d=PASS each returned its own size; each replied at its due tick; 15 pair(s) replied out of accept order (TRIAL: not a record)
+E1.e=PASS client out=['1007', '2007']; server out=[1007, 2007]; reply_ns - recv_ns = [4099000, 1050000] ns (TRIAL: not a record)
+E1.f=PASS clients: ['-1/EIO', '-1/EIO']; W outcomes ['end', 'end']; end=client (TRIAL: not a record)
+E1.g=PASS ret=65; W(65) at its own due tick (accept + 40); accepted after the killed write was resolved (TRIAL: not a record)
+E1=FAIL (TRIAL: not a record)
+exit=0
