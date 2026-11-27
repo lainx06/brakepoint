@@ -1,0 +1,9 @@
+S-02 E6: changes made to E6 files after each file's first trial run (fork, 2026-11-27)
+
+docs/evidence/S-02/scratch/e6_readout.py: 1 change. After its first trial run (--rev 1ae93cd --trial), the trial mark " (TRIAL: inputs from the working tree, not a record)" was added to the E6.open_rule lines (one print format string; before it, only case and verdict lines carried the mark). Reason: a trial's open-rule lines should not be mistaken for a record. Could not change any case result or the verdict: output text only; the cases, the open-rule list and the verdict logic are unchanged. The first trial output file was overwritten by the re-run; its E6.* case lines, open-rule ids and needed_by values, and the E6= verdict line (INCONCLUSIVE, open_rules_needed=OR1-OR5) were the same apart from that mark.
+docs/evidence/S-02/scratch/e6_redgreen.py: no change after its first trial run.
+docs/evidence/S-02/scratch/e6_scn.py: no change after its first run (the CLI parse of e6_hunt.scn and e6_min.scn, before any readout trial); no change since it was written.
+docs/evidence/S-02/scratch/e6_ddmin.py: no change since it was written (first run inside the first readout trial).
+docs/evidence/S-02/scratch/e6_hunt.scn: no change since it was written (first parsed right after writing).
+docs/evidence/S-02/scratch/e6_min.scn: no change since it was written (first parsed right after writing).
+docs/evidence/S-02/tools/test_e6_scn.py: no change after its first run (39 tests, PASS on the first run).

@@ -1,0 +1,22 @@
+# S-02 stop H record (NEXT 40): python3 -I -B docs/evidence/S-02/scratch/e6_redgreen.py --rev d2e41d9 (repository root, HEAD d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1, 2026-11-27T17:22:41Z); exit status on the last line
+# S-02 E6 red/green (throwaway, not product code): python3 -I -B docs/evidence/S-02/scratch/e6_redgreen.py --rev d2e41d9
+rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1 mode=record python=3.12.3
+docs/evidence/S-02/scratch/e6_scn.py sha256=310456a7dce71409e647c3cbd5f30ccde42ca502dff225e6c5760acc594e0fce source=rev
+docs/evidence/S-02/tools/test_e6_scn.py sha256=0998dc97708724202a9c52d1d438d47745d8b5f096f3ae487829318058447e93 source=rev
+tests/host/run.py sha256=3dbe54fef4ea492c4957e21db605995d8d09648388d8313f1b209757609a9732 source=working_tree (the suite's runner)
+planted fault: '    if "F2" in armed and "F3" in armed:\n        raise Refused("f2_with_f3"' -> '    if False:\n        raise Refused("f2_with_f3"' (one match)
+build/s02/e6-redgreen/red/scratch/e6_scn.py sha256=ef23b718d833ec406fd9beaf171c1468539d2894c3a2994e1bb220a422f789cd
+== red: run.py exit 1
+   e6-redgreen red: FAIL (1 failures, 0 errors)
+   FAIL: test_f2_with_f3 (test_e6_scn.E6Scn.test_f2_with_f3)
+   AssertionError: E6T-F2F3: accepted, expected refused as f2_with_f3
+   Ran 39 tests in 0.008s
+   FAILED (failures=1)
+build/s02/e6-redgreen/green/scratch/e6_scn.py sha256=310456a7dce71409e647c3cbd5f30ccde42ca502dff225e6c5760acc594e0fce
+== green: run.py exit 0
+   e6-redgreen green: PASS (39 tests, 0 skipped)
+   Ran 39 tests in 0.007s
+   OK
+red_fails_on_E6T-F2F3=1 green_passes=1
+E6-redgreen=PASS
+exit=0

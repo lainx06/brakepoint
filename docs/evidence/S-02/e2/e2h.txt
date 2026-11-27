@@ -1,0 +1,607 @@
+# S-02 stop H record (NEXT 40): python3 -I -B docs/evidence/S-02/scratch/e2h_rows.py --rev d2e41d9 (repository root, HEAD d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1, 2026-11-27T17:22:39Z); exit status on the last line
+e2h: rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1 script_sha256=19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494 script_at_rev=same host_evidence_py_blob=743acc0a8bf0c3b4cd74690a3b51de977b716e1c
+e2h: lab_and_matrix_folders=48 (git ls-tree -r d2e41d9f403c -- docs/evidence)
+
+== rows: card run mutant row controller scenario fault at_tick spawn_tick first_accept last_accept fault_tick writer_close expiry complete after_end log_end exit verdict
+T-03a lab-20261113T155416Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C7 logblock f5.scn none none 1 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-20261113T155416Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C5 reference f3.scn F3 250 1 4 249 250 none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 FAIL
+T-03a lab-m1-20261113T155135Z m1 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C7 logblock f5.scn none none 1 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m1-20261113T155135Z m1 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T150254Z m16 C1 reference f0.scn none none none none none none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m16-20261113T150254Z m16 C2 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 C3 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 C4 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 C5 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 C6 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 C7 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 C8 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03a lab-m16-20261113T150254Z m16 L2 log_client l2.scn none none none none none none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m16-20261113T150254Z m16 L3 log_client l3.scn F2 30 none none none none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m16-20261113T152925Z m16 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C7 logblock f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T152925Z m16 L2 log_client l2.scn none none 1 none none none none none False 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 FAIL
+T-03a lab-m16-20261113T152925Z m16 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C4 reference f2.scn F2 250 2 5 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C7 logblock f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m16-20261113T153311Z m16 L2 log_client l2.scn none none 1 none none none none none False 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 FAIL
+T-03a lab-m16-20261113T153311Z m16 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 C4 reference f2.scn F2 250 1 4 249 none 250 none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 FAIL
+T-03a lab-m17-20261113T153600Z m17 C5 reference f3.scn F3 250 1 4 249 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 FAIL
+T-03a lab-m17-20261113T153600Z m17 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 C7 logblock f5.scn none none 1 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m17-20261113T153600Z m17 L3 log_client l3.scn F2 30 1 none none none 30 none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m18-20261113T153842Z m18 C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C7 logblock f5.scn none none 1 12 699 none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=running,killed_by_runner=0,group_gone=0,timeout=0 FAIL
+T-03a lab-m18-20261113T153842Z m18 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C6 logblock f1.scn none none 1 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C7 logblock f5.scn none none 1 13 506 none none 516 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m19-20261113T154202Z m19 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C7 logblock f5.scn none none 1 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m20-20261113T154454Z m20 L3 log_client l3.scn F2 30 1 none none 30 52 53 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C6 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C7 logblock f5.scn none none 1 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03a lab-m21-20261113T154734Z m21 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C1 reference f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C2 reference f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C7 logblock f5.scn none none 3 14 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C8 reference f5.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none C9 reference f4.scn F4 40 15 17 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T163055Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C1 reference f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none C9 reference f4.scn F4 40 13 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none I1 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03b lab-20261115T170509Z none I2 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03b lab-20261115T170509Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T170509Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C4 reference f2.scn F2 250 2 5 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none C9 reference f4.scn F4 40 14 17 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T183132Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C2 reference f1.scn none none 1 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C5 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C8 reference f5.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none C9 reference f4.scn F4 40 14 17 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T195145Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C5 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C7 logblock f5.scn none none 2 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none C9 reference f4.scn F4 40 14 16 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none I2 forking_controller f2.scn F2 250 1 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T202902Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C5 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none C9 reference f4.scn F4 40 13 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261115T211523Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C4 reference f2.scn F2 250 2 5 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C5 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none C9 reference f4.scn F4 40 13 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T021919Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C1 reference f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C8 reference f5.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none I2 forking_controller f2.scn F2 250 1 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T034948Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C5 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none C9 reference f4.scn F4 40 13 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-20261116T155030Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C2 reference f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 C9 reference f4.scn F4 40 13 16 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261115T213402Z m22 L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C1 reference f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 C9 reference f4.scn F4 40 14 16 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m22-20261116T040632Z m22 L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 C9 reference f4.scn F4 40 13 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 I1 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03b lab-m23-20261115T214900Z m23 I2 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03b lab-m23-20261115T214900Z m23 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m23-20261115T214900Z m23 L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C6 logblock f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 C9 reference f4.scn F4 40 13 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03b lab-m24-20261115T220356Z m24 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C6 logblock f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T212748Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none I2 forking_controller f2.scn F2 250 1 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-20261116T222413Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C7 logblock f5.scn none none 2 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 C9 reference f4.scn F4 40 14 17 399 none 3 none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 I1 boundary_probe f0.scn none none 2 3 3 none none 13 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m22-20261116T230230Z m22 L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C1 reference f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 I1 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03c lab-m23-20261116T232547Z m23 I2 none none none none none none none none none none none none none none INCONCLUSIVE
+T-03c lab-m23-20261116T232547Z m23 L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m23-20261116T232547Z m23 L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 I1 boundary_probe f0.scn none none 1 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-03c lab-m24-20261116T234710Z m24 L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C1 reference f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T151749Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C3 buggy-fast f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C4 reference f2.scn F2 250 2 5 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C5 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b lab-20261117T221738Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T165358Z none M1 ai-patch-1 f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T165358Z none M2 ai-patch-1 f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T165358Z none M3 ai-patch-1 f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T165358Z none M4 ai-patch-1 f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T165358Z none M5 ai-patch-1 f5.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T224649Z none M1 ai-patch-1 f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T224649Z none M2 ai-patch-1 f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T224649Z none M3 ai-patch-1 f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T224649Z none M4 ai-patch-1 f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-1-20261117T224649Z none M5 ai-patch-1 f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-2-20261117T225154Z none M1 ai-patch-2 f0.scn none none 2 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-2-20261117T225154Z none M2 ai-patch-2 f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-2-20261117T225154Z none M3 ai-patch-2 f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-2-20261117T225154Z none M4 ai-patch-2 f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-2-20261117T225154Z none M5 ai-patch-2 f5.scn none none 2 4 699 none none none True 0 1 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-3-20261118T032550Z none M1 ai-patch-3 f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-3-20261118T032550Z none M2 ai-patch-3 f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-3-20261118T032550Z none M3 ai-patch-3 f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-3-20261118T032550Z none M4 ai-patch-3 f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-ai-patch-3-20261118T032550Z none M5 ai-patch-3 f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-contract-only-1-20261118T044640Z none M1 contract-only-1 f0.scn none none 2 3 399 none none none True 0 0 controller=exited:1,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-contract-only-1-20261118T044640Z none M2 contract-only-1 f1.scn none none 1 2 699 none none none True 0 0 controller=exited:1,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-contract-only-1-20261118T044640Z none M3 contract-only-1 f2.scn F2 250 1 3 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-contract-only-1-20261118T044640Z none M4 contract-only-1 f3.scn F3 250 1 2 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-contract-only-1-20261118T044640Z none M5 contract-only-1 f5.scn none none 2 3 699 none none none True 0 0 controller=exited:1,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T045803Z none M1 logblock f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T045803Z none M2 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T045803Z none M3 logblock f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T045803Z none M4 logblock f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T045803Z none M5 logblock f5.scn none none 2 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T223608Z none M1 logblock f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T223608Z none M2 logblock f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T223608Z none M3 logblock f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T223608Z none M4 logblock f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-logblock-20261117T223608Z none M5 logblock f5.scn none none 2 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T050323Z none M1 plain f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T050323Z none M2 plain f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T050323Z none M3 plain f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T050323Z none M4 plain f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T050323Z none M5 plain f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T224144Z none M1 plain f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T224144Z none M2 plain f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T224144Z none M3 plain f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T224144Z none M4 plain f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-plain-20261117T224144Z none M5 plain f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T045233Z none M1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T045233Z none M2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T045233Z none M3 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T045233Z none M4 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T045233Z none M5 reference f5.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T223046Z none M1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T223046Z none M2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T223046Z none M3 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T223046Z none M4 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04b matrix-reference-20261117T223046Z none M5 reference f5.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C7 logblock f5.scn none none 2 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none C9 reference f4.scn F4 40 14 16 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none I1 boundary_probe f0.scn none none 1 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04c lab-20261118T222336Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none L2 log_client l2.scn none none 2 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T153608Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C1 reference f0.scn none none 2 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C4 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C8 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none C9 reference f4.scn F4 40 14 17 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none I1 boundary_probe f0.scn none none 2 4 4 none none 14 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none I2 forking_controller f2.scn F2 250 2 none none 250 none none True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d lab-20261119T173829Z none L3 log_client l3.scn F2 30 2 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d matrix-logblock-20261119T175705Z none M1 logblock f0.scn none none 3 5 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-logblock-20261119T175705Z none M2 logblock f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-logblock-20261119T175705Z none M3 logblock f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d matrix-logblock-20261119T175705Z none M4 logblock f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-logblock-20261119T175705Z none M5 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-reference-20261119T175128Z none M1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-reference-20261119T175128Z none M2 reference f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-reference-20261119T175128Z none M3 reference f2.scn F2 250 2 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-04d matrix-reference-20261119T175128Z none M4 reference f3.scn F3 250 2 5 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-04d matrix-reference-20261119T175128Z none M5 reference f5.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C3 buggy-fast f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C5 reference f3.scn F3 250 1 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C6 logblock f1.scn none none 2 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C7 logblock f5.scn none none 2 13 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T041215Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C1 reference f0.scn none none 1 4 399 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C2 reference f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C3 buggy-fast f1.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C4 reference f2.scn F2 250 1 4 249 250 250 251 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C5 reference f3.scn F3 250 2 4 249 250 none 259 True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C6 logblock f1.scn none none 2 5 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C7 logblock f5.scn none none 2 12 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none C8 reference f5.scn none none 1 4 699 none none none True 0 0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none L2 log_client l2.scn none none 1 none none none none none True 0 4 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+T-05 lab-20261114T043339Z none L3 log_client l3.scn F2 30 1 none none 30 30 31 True 0 0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+
+== data for T-12 (D2.6's input; not a_max): per run, the latest first ACCEPT tick plus lease_ticks
+  T-03a/lab-20261113T155416Z mutant=none latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+  T-03a/lab-m1-20261113T155135Z mutant=m1 latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+  T-03a/lab-m16-20261113T150254Z mutant=m16 latest_first_accept_plus_lease=none over 0 row(s) with an ACCEPT
+  T-03a/lab-m16-20261113T152925Z mutant=m16 latest_first_accept_plus_lease=14 over 8 row(s) with an ACCEPT
+  T-03a/lab-m16-20261113T153311Z mutant=m16 latest_first_accept_plus_lease=15 over 8 row(s) with an ACCEPT
+  T-03a/lab-m17-20261113T153600Z mutant=m17 latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+  T-03a/lab-m18-20261113T153842Z mutant=m18 latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+  T-03a/lab-m19-20261113T154202Z mutant=m19 latest_first_accept_plus_lease=23 over 8 row(s) with an ACCEPT
+  T-03a/lab-m20-20261113T154454Z mutant=m20 latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+  T-03a/lab-m21-20261113T154734Z mutant=m21 latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+  T-03b/lab-20261115T163055Z mutant=none latest_first_accept_plus_lease=27 over 9 row(s) with an ACCEPT
+  T-03b/lab-20261115T170509Z mutant=none latest_first_accept_plus_lease=26 over 9 row(s) with an ACCEPT
+  T-03b/lab-20261115T183132Z mutant=none latest_first_accept_plus_lease=27 over 9 row(s) with an ACCEPT
+  T-03b/lab-20261115T195145Z mutant=none latest_first_accept_plus_lease=27 over 9 row(s) with an ACCEPT
+  T-03b/lab-20261115T202902Z mutant=none latest_first_accept_plus_lease=26 over 9 row(s) with an ACCEPT
+  T-03b/lab-20261115T211523Z mutant=none latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-03b/lab-20261116T021919Z mutant=none latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-03b/lab-20261116T034948Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-03b/lab-20261116T155030Z mutant=none latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-03b/lab-m22-20261115T213402Z mutant=m22 latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-03b/lab-m22-20261116T040632Z mutant=m22 latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-03b/lab-m23-20261115T214900Z mutant=m23 latest_first_accept_plus_lease=26 over 9 row(s) with an ACCEPT
+  T-03b/lab-m24-20261115T220356Z mutant=m24 latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-03c/lab-20261116T212748Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-03c/lab-20261116T222413Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-03c/lab-m22-20261116T230230Z mutant=m22 latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-03c/lab-m23-20261116T232547Z mutant=m23 latest_first_accept_plus_lease=27 over 9 row(s) with an ACCEPT
+  T-03c/lab-m24-20261116T234710Z mutant=m24 latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-04b/lab-20261117T151749Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-04b/lab-20261117T221738Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-04b/matrix-ai-patch-1-20261117T165358Z mutant=none latest_first_accept_plus_lease=15 over 5 row(s) with an ACCEPT
+  T-04b/matrix-ai-patch-1-20261117T224649Z mutant=none latest_first_accept_plus_lease=14 over 5 row(s) with an ACCEPT
+  T-04b/matrix-ai-patch-2-20261117T225154Z mutant=none latest_first_accept_plus_lease=15 over 5 row(s) with an ACCEPT
+  T-04b/matrix-ai-patch-3-20261118T032550Z mutant=none latest_first_accept_plus_lease=14 over 5 row(s) with an ACCEPT
+  T-04b/matrix-contract-only-1-20261118T044640Z mutant=none latest_first_accept_plus_lease=13 over 5 row(s) with an ACCEPT
+  T-04b/matrix-logblock-20261117T045803Z mutant=none latest_first_accept_plus_lease=22 over 5 row(s) with an ACCEPT
+  T-04b/matrix-logblock-20261117T223608Z mutant=none latest_first_accept_plus_lease=22 over 5 row(s) with an ACCEPT
+  T-04b/matrix-plain-20261117T050323Z mutant=none latest_first_accept_plus_lease=14 over 5 row(s) with an ACCEPT
+  T-04b/matrix-plain-20261117T224144Z mutant=none latest_first_accept_plus_lease=14 over 5 row(s) with an ACCEPT
+  T-04b/matrix-reference-20261117T045233Z mutant=none latest_first_accept_plus_lease=15 over 5 row(s) with an ACCEPT
+  T-04b/matrix-reference-20261117T223046Z mutant=none latest_first_accept_plus_lease=15 over 5 row(s) with an ACCEPT
+  T-04c/lab-20261118T222336Z mutant=none latest_first_accept_plus_lease=26 over 10 row(s) with an ACCEPT
+  T-04d/lab-20261119T153608Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-04d/lab-20261119T173829Z mutant=none latest_first_accept_plus_lease=27 over 10 row(s) with an ACCEPT
+  T-04d/matrix-logblock-20261119T175705Z mutant=none latest_first_accept_plus_lease=23 over 5 row(s) with an ACCEPT
+  T-04d/matrix-reference-20261119T175128Z mutant=none latest_first_accept_plus_lease=15 over 5 row(s) with an ACCEPT
+  T-05/lab-20261114T041215Z mutant=none latest_first_accept_plus_lease=23 over 8 row(s) with an ACCEPT
+  T-05/lab-20261114T043339Z mutant=none latest_first_accept_plus_lease=22 over 8 row(s) with an ACCEPT
+
+== data: rows with a log write still waiting at the end (outcome end)
+  T-03a/lab-20261113T155416Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03a/lab-m1-20261113T155135Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03a/lab-m17-20261113T153600Z L2 log_client: accepted in the last L=7 ticks: 394:end 394:end 394:end 394:end
+  T-03a/lab-m18-20261113T153842Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03a/lab-m19-20261113T154202Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03a/lab-m20-20261113T154454Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03a/lab-m21-20261113T154734Z L2 log_client: accepted in the last L=7 ticks: 394:end 395:end 396:end 397:end
+  T-03b/lab-20261115T163055Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261115T170509Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261115T183132Z L2 log_client: accepted in the last L=7 ticks: 396:end 396:end 396:end 396:end
+  T-03b/lab-20261115T195145Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261115T202902Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261115T211523Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261116T021919Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261116T034948Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-20261116T155030Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-m22-20261115T213402Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-m22-20261116T040632Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03b/lab-m23-20261115T214900Z L2 log_client: accepted in the last L=7 ticks: 394:end 394:end 394:end 394:end
+  T-03b/lab-m24-20261115T220356Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03c/lab-20261116T212748Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03c/lab-20261116T222413Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03c/lab-m22-20261116T230230Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03c/lab-m23-20261116T232547Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-03c/lab-m24-20261116T234710Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-04b/lab-20261117T151749Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-04b/lab-20261117T221738Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-04b/matrix-ai-patch-2-20261117T225154Z M5 ai-patch-2: accepted in the last L=8 ticks: 693:end
+  T-04c/lab-20261118T222336Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-04d/lab-20261119T153608Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-04d/lab-20261119T173829Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-05/lab-20261114T041215Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+  T-05/lab-20261114T043339Z L2 log_client: accepted in the last L=7 ticks: 395:end 395:end 395:end 395:end
+
+== rows not PASS (runs with mutant=none first)
+  INCONCLUSIVE T-03b/lab-20261115T170509Z I1: UNREADABLE: no runner.I1 section [mutant=none run]
+  INCONCLUSIVE T-03b/lab-20261115T170509Z I2: UNREADABLE: line 12144: BEGIN simd.I2 inside open section simd.I1 [mutant=none run]
+  FAIL T-03a/lab-m1-20261113T155135Z C5: a F3 row with ACCEPT lines and no EXPIRED or DISCONNECTED state at or after tick 250 [mutant run]
+  FAIL T-03a/lab-m16-20261113T150254Z C1: no SPAWN line with a numeric controller_tick; EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C2: UNREADABLE: line 520: BEGIN simd.C3 inside open section simd.C2 [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C3: UNREADABLE: line 520: BEGIN simd.C3 inside open section simd.C2; line 522: BEGIN simd.C4 inside open section simd.C3 [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C4: UNREADABLE: line 522: BEGIN simd.C4 inside open section simd.C3; line 524: BEGIN simd.C5 inside open section simd.C4 [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C5: UNREADABLE: line 524: BEGIN simd.C5 inside open section simd.C4; line 526: BEGIN simd.C6 inside open section simd.C5 [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C6: UNREADABLE: line 526: BEGIN simd.C6 inside open section simd.C5; line 528: BEGIN simd.C7 inside open section simd.C6 [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C7: UNREADABLE: line 528: BEGIN simd.C7 inside open section simd.C6; line 530: BEGIN simd.C8 inside open section simd.C7 [mutant run]
+  INCONCLUSIVE T-03a/lab-m16-20261113T150254Z C8: UNREADABLE: line 530: BEGIN simd.C8 inside open section simd.C7; line 532: BEGIN simd.L1 inside open section simd.C8 [mutant run]
+  FAIL T-03a/lab-m16-20261113T150254Z L2: no SPAWN line with a numeric controller_tick; EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m16-20261113T150254Z L3: no SPAWN line with a numeric controller_tick; EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0); RUN fault=F2 but 0 simd FAULT F2 line(s) with sent=1 [mutant run]
+  FAIL T-03a/lab-m16-20261113T152925Z L2: simd section not complete (SUMMARY {'ticks': '400', 'trace': '401', 'accept': '0', 'writer': '0', 'stall': '0', 'log': '65535', 'fault': '1', 'contact': 'none', 'max_lateness_ns': '805440', 'lost': '143692', 'complete': '0'}, TRACE ticks 0..400) [mutant run]
+  FAIL T-03a/lab-m16-20261113T153311Z L2: simd section not complete (SUMMARY {'ticks': '400', 'trace': '401', 'accept': '0', 'writer': '0', 'stall': '0', 'log': '65535', 'fault': '1', 'contact': 'none', 'max_lateness_ns': '2111620', 'lost': '135663', 'complete': '0'}, TRACE ticks 0..400) [mutant run]
+  FAIL T-03a/lab-m17-20261113T153600Z C4: RUN fault=F2 but 0 simd FAULT F2 line(s) with sent=1 [mutant run]
+  FAIL T-03a/lab-m17-20261113T153600Z C5: RUN fault=F3 but 0 simd FAULT F3 line(s) with sent=1 [mutant run]
+  FAIL T-03a/lab-m17-20261113T153600Z L3: RUN fault=F2 but 0 simd FAULT F2 line(s) with sent=1 [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C1: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C2: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C3: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C5: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C6: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C7: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z C8: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  FAIL T-03a/lab-m18-20261113T153842Z L2: EXIT does not show the controller's group ended (controller=running killed_by_runner=0 group_gone=0 timeout=0) [mutant run]
+  INCONCLUSIVE T-03b/lab-m23-20261115T214900Z I1: UNREADABLE: no runner.I1 section [mutant run]
+  INCONCLUSIVE T-03b/lab-m23-20261115T214900Z I2: UNREADABLE: line 12151: BEGIN simd.I2 inside open section simd.I1 [mutant run]
+  INCONCLUSIVE T-03c/lab-m23-20261116T232547Z I1: UNREADABLE: no runner.I1 section [mutant run]
+  INCONCLUSIVE T-03c/lab-m23-20261116T232547Z I2: UNREADABLE: line 12200: BEGIN simd.I2 inside open section simd.I1 [mutant run]
+
+e2h: mutant=none runs: rows PASS=297 FAIL=0 INCONCLUSIVE=2
+e2h: mutant runs: rows PASS=153 FAIL=17 INCONCLUSIVE=11
+E2.h=FAIL (every committed lab and matrix runner row, mutation runs included; E2's own line comes at stop Q2)
+exit=0
