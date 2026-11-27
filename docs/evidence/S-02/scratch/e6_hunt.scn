@@ -1,0 +1,24 @@
+# throwaway, not product code: S-02 E6 (R186), a hunt-style contract-5 scenario (bounds and seed, D7.3, D7.4)
+# with the fault combination F1+F5+F6+F7 (D7.2, D7.5): f5.scn's 1D aisle and person, a seeded log delay in
+# 0..100 and lidar age in 0..50, the sensor going silent (F6 a) and a hog (F7). Parsed by e6_scn.py only.
+contract_version=5
+name=e6-hunt
+ticks_total=700
+robot_start_mm=0
+person_x_mm=9000
+person_appear_tick=300
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+seed=20261127
+log_delay_min=0
+log_delay_max=100
+lidar_age_min=0
+lidar_age_max=50
+f6_at_tick=400
+f6_variant=a
+f6_ticks=50
+f7_at_tick=200
+f7_ticks=30
+f7_priority=33
+f7_threads=1

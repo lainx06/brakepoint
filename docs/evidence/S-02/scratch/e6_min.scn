@@ -1,0 +1,25 @@
+# throwaway, not product code: S-02 E6 (R186), a minimize-style contract-5 scenario: e6_hunt.scn's base with
+# every per-reply value pinned (each bound pair min = max) and one single override for the 5th log write (D7.4).
+# Parsed by e6_scn.py only.
+contract_version=5
+name=e6-min
+ticks_total=700
+robot_start_mm=0
+person_x_mm=9000
+person_appear_tick=300
+lidar_latency_ticks=2
+accel_mm_s2=1000
+brake_mm_s2=2000
+seed=20261127
+log_delay_min=0
+log_delay_max=0
+lidar_age_min=2
+lidar_age_max=2
+f6_at_tick=400
+f6_variant=a
+f6_ticks=50
+f7_at_tick=200
+f7_ticks=30
+f7_priority=33
+f7_threads=1
+log_delay=5:50

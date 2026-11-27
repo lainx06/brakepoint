@@ -1,0 +1,26 @@
+# S-02 stop H commit 1 (NEXT 40): the full suite at 1ae93cd plus the untracked files of h1-files.sha256 (checked unchanged after both runs: sha256sum -c OK), run in the builder's sandbox, 2026-11-27T17:09:52Z to 2026-11-27T17:21:15Z for host-test
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-h1-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-h1-hero.txt 2>&1 < /dev/null (copied here; each file ends with its exit line)
+suite-h1-hero.txt:Ran 56 tests in 8.134s
+suite-h1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-h1-hero.txt:hero-test exit=0
+suite-h1-host.txt:Ran 1560 tests in 667.366s
+suite-h1-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-h1-host.txt:Ran 56 tests in 8.119s
+suite-h1-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-h1-host.txt:Ran 35 tests in 12.614s
+suite-h1-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-h1-host.txt:Ran 31 tests in 15.968s
+suite-h1-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-h1-host.txt:Ran 39 tests in 0.006s
+suite-h1-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-h1-host.txt:Ran 62 tests in 3.599s
+suite-h1-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-h1-host.txt:Ran 3 tests in 0.228s
+suite-h1-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-h1-host.txt:Ran 42 tests in 3.455s
+suite-h1-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-h1-host.txt:Ran 7 tests in 1.728s
+suite-h1-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-h1-host.txt:Ran 4 tests in 0.398s
+suite-h1-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-h1-host.txt:host-test exit=0
