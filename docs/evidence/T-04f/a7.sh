@@ -1,17 +1,18 @@
 #!/bin/bash
-# a7.sh: card T-04f's acceptance item A7 (R292, R293): the README's "Build and run" steps 1-8, in order, on a fresh
-# clone, each judged by its exit status against the README's "It ends with" column, which says exit 0 for every step.
+# a7.sh: card T-04f's acceptance item A7 (R292, R293, R295): the README's "Build and run" steps 1-8, in order, on a
+# fresh clone, each judged by its exit status against the README's "It ends with" column, which says exit 0 for every
+# step. Steps 2-4 (the host steps) run before step 5 loads the SDP (R295).
 #
-#   bash a7.sh SRC OUT            the owner's run, in the Ubuntu terminal app: steps 1-8; step 2 sources
+#   bash a7.sh SRC OUT            the owner's run, in the Ubuntu terminal app: steps 1-8; step 5 sources
 #                                 ~/qnx800/qnxsdp-env.sh (the README's `<your SDP folder>` on the lab's computer)
-#   bash a7.sh --trial SRC OUT    the builder's sandbox trial: steps 1 and 3-6 only (no SDP, no QEMU there)
+#   bash a7.sh --trial SRC OUT    the builder's sandbox trial: steps 1-4 and 6 only (no SDP, no QEMU there)
 #
 # SRC is the checkout to clone, with nothing changed or untracked in it. OUT must not exist; a7.sh writes only there
 # (OUT/crashlab, the clone; OUT/a7-log/, one file per step and a7.txt), apart from the temporary folders the steps
 # themselves make and remove. Each step runs in this shell, from the clone's top folder, with stdin /dev/null and a
 # `timeout --foreground` backstop; QEMU is stopped by host/qemu-run.sh's own limit (`make lab`: --timeout 1200).
 #
-# Refusals, before anything is written (exit 2): QNX_HOST or QNX_TARGET set (step 2 sets them), a GIT_* variable set,
+# Refusals, before anything is written (exit 2): QNX_HOST or QNX_TARGET set (step 5 sets them), a GIT_* variable set,
 # SRC not a clean git checkout, OUT present or its path holding anything but letters, digits and _ . / + - (the
 # README's rule), under 20 GB free where OUT will be or under 4 GiB of available memory (CLAUDE.md: stay under 20 GB of
 # new scratch and of memory; the lab's QEMU is given 1 GiB, Makefile --ram=1G), the SDP's qnxsdp-env.sh missing (the
@@ -21,7 +22,7 @@
 # Output: one line per step, `A7 <n> exit=<rc> expected=0 PASS|FAIL` (or `A7 <n> not run (<why>)`), `A7 7 record:`
 # lines naming the new lab run, its result.txt status and its TESTS line (information, not judged here), and a last
 # line `A7 PASS`, `A7 FAIL` or `A7 INCONCLUSIVE` (a step not run, no step failed); the trial's last line is
-# `A7 TRIAL steps 1,3-6 PASS|FAIL`. Exit 0 for PASS, 1 for FAIL or INCONCLUSIVE, 2 for a refusal.
+# `A7 TRIAL steps 1-4,6 PASS|FAIL`. Exit 0 for PASS, 1 for FAIL or INCONCLUSIVE, 2 for a refusal.
 set -u
 exec < /dev/null
 
@@ -42,7 +43,7 @@ src_arg=$1
 out_arg=$2
 
 # ---- refusals ----
-[ -z "${QNX_HOST+x}" ] && [ -z "${QNX_TARGET+x}" ] || die "QNX_HOST or QNX_TARGET is set: start from a new terminal (the README's step 2 sets them)"
+[ -z "${QNX_HOST+x}" ] && [ -z "${QNX_TARGET+x}" ] || die "QNX_HOST or QNX_TARGET is set: start from a new terminal (the README's step 5 sets them)"
 for v in $(compgen -e); do
   case $v in GIT_*) die "a GIT_* variable is set (VS Code's terminal sets them): use the Ubuntu terminal app" ;; esac
 done
@@ -74,15 +75,15 @@ room "$parent" || die "under 20 GB free disk or under 4 GiB available memory"
 readme=$(git -C "$src" show "$src_head:README.md" 2>/dev/null) || die "README.md is not in SRC's HEAD"
 declare -A CELL=(
   [1]='`git clone <this repository> crashlab` then `cd crashlab`'
-  [2]='`. <your SDP folder>/qnxsdp-env.sh`'
-  [3]='`make check-prereqs`'
-  [4]='`make host-test`'
-  [5]='`make hero-test`'
-  [6]='`./verify.sh --evidence-only`'
+  [2]='`make host-test`'
+  [3]='`make hero-test`'
+  [4]='`./verify.sh --evidence-only`'
+  [5]='`. <your SDP folder>/qnxsdp-env.sh`'
+  [6]='`make check-prereqs`'
   [7]='`make lab`'
   [8]='`make a6-check`'
 )
-declare -A LIMIT=([1]=600 [3]=300 [4]=3600 [5]=900 [6]=3600 [7]=4800 [8]=900)
+declare -A LIMIT=([1]=600 [2]=3600 [3]=900 [4]=3600 [6]=300 [7]=4800 [8]=900)
 for n in 1 2 3 4 5 6 7 8; do
   row="| $n | ${CELL[$n]} |"
   hits=$(printf '%s\n' "$readme" | awk -v r="$row" 'index($0, r) == 1' | wc -l)
@@ -134,30 +135,32 @@ if ! cd -- "$out/crashlab" 2>/dev/null || [ "$(git rev-parse HEAD 2>/dev/null)" 
   exit 1
 fi
 
-# step 2: `. <your SDP folder>/qnxsdp-env.sh`, sourced into this shell (it sets the environment of steps 3-8)
+# steps 2-4, before the SDP is loaded (R295: the host tests' scratch builds refuse the real SDP's make)
+run_step 2 make host-test
+run_step 3 make hero-test
+run_step 4 ./verify.sh --evidence-only
+
+# step 5: `. <your SDP folder>/qnxsdp-env.sh`, sourced into this shell (it sets the environment of steps 6-8)
 if [ $trial -eq 1 ]; then
-  not_run 2 trial
+  not_run 5 trial
 else
-  printf 'command: . %s\n' "$(tilde "$sdp_env")" > "$log/step2.txt"
+  printf 'command: . %s\n' "$(tilde "$sdp_env")" > "$log/step5.txt"
   set +u                                   # the SDP's script is not written for set -u, which would end this shell
-  . "$sdp_env" >> "$log/step2.txt" 2>&1 < /dev/null
+  . "$sdp_env" >> "$log/step5.txt" 2>&1 < /dev/null
   rc=$?
   set -u
-  printf 'exit=%s\n' "$rc" >> "$log/step2.txt"
-  step_line 2 "$rc"
+  printf 'exit=%s\n' "$rc" >> "$log/step5.txt"
+  step_line 5 "$rc"
 fi
 
-run_step 3 make check-prereqs
-run_step 4 make host-test
-run_step 5 make hero-test
-run_step 6 ./verify.sh --evidence-only
+run_step 6 make check-prereqs
 
 if [ $trial -eq 1 ]; then
   not_run 7 trial
   not_run 8 trial
   verdict=PASS
   [ $failed -eq 0 ] || verdict=FAIL
-  printf 'A7 TRIAL steps 1,3-6 %s\n' "$verdict" | tee -a "$log/a7.txt"
+  printf 'A7 TRIAL steps 1-4,6 %s\n' "$verdict" | tee -a "$log/a7.txt"
   printf 'A7 log: %s\n' "$(tilde "$log")"
   [ $failed -eq 0 ]
   exit

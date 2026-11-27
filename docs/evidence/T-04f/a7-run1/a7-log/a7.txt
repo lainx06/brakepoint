@@ -1,0 +1,30 @@
+a7_mode=owner
+date_utc=2026-11-26T23:48:39Z
+a7_sh_sha256=4263c95f9aaa550931034ef2176a5fdb15cf1f664f7ab437e656599769844ade
+src=~/dev/crashlab
+src_head=29b5df171cf5e1ae8bf0a612be1caddf8fdc3d4e
+out=~/t04f-a7
+bash=5.2.21(1)-release
+uname=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+git=/usr/bin/git git version 2.43.0
+make=/usr/bin/make GNU Make 4.3
+A7 room: disk_free_bytes=947541250048 (needed 20000000000) mem_available_kib=19442500 (needed 4194304)
+A7 1 exit=0 expected=0 PASS
+A7 2 exit=0 expected=0 PASS
+A7 3 exit=0 expected=0 PASS
+A7 4 exit=2 expected=0 FAIL
+A7 5 exit=0 expected=0 PASS
+A7 6 exit=0 expected=0 PASS
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G   74G  882G   8% /
+               total        used        free      shared  buff/cache   available
+Mem:              19           1          17           0           1          18
+Swap:              8           0           8
+A7 room: disk_free_bytes=946991788032 (needed 20000000000) mem_available_kib=19291436 (needed 4194304)
+A7 7 exit=0 expected=0 PASS
+A7 7 record: new lab run folders: 1
+A7 7 record: run docs/evidence/T-04f/runs/lab-20261126T235916Z
+A7 7 record: result.txt status=COMPLETE
+A7 7 record: serial.log TESTS total=15 pass=15 fail=0 inconclusive=0
+A7 8 exit=0 expected=0 PASS
+A7 FAIL

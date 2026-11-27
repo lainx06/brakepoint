@@ -1,0 +1,95 @@
+# T-04f stop a7b: env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 TMPDIR="$TMPDIR" timeout 600 bash docs/evidence/T-04f/a7-branches.sh docs/evidence/T-04f/a7.sh build/t04f/branches-a7b README.md build/t04f/README-3fea79e.md (README-3fea79e.md: git show HEAD:README.md at 3fea79e, the order before R295); exit 0
+# a7.sh sha256 89259ca90cf1237e740cce16b0d84e350cf8859192f2e0528426591a6157ec26; the stub repositories' README.md sha256 2886e5854d7d628c3dab94ff7f1b73941969d404917c29ea37b180da14540314
+--- case: QNX_HOST set
+A7 refused: QNX_HOST or QNX_TARGET is set: start from a new terminal (the README's step 5 sets them)
+rc=2
+--- case: a GIT_* variable set
+A7 refused: a GIT_* variable is set (VS Code's terminal sets them): use the Ubuntu terminal app
+rc=2
+--- case: no README.md in HEAD
+A7 room: disk_free_bytes=946726281216 (needed 20000000000) mem_available_kib=19081096 (needed 4194304)
+A7 refused: README.md is not in SRC's HEAD
+rc=2
+--- case: an untracked file in SRC
+A7 refused: SRC has changed or untracked files (git status --porcelain is not empty)
+rc=2
+--- case: OUT exists
+A7 refused: OUT exists: give a folder that does not exist yet
+rc=2
+--- case: a space in OUT's path
+A7 refused: OUT's path holds a character other than letters, digits and _ . / + - (the README's checkout rule)
+rc=2
+--- case: owner run, no SDP script
+A7 refused: ~/qnx800/qnxsdp-env.sh is not a file
+rc=2
+--- case: trial on the stub (steps 1-4, 6)
+A7 room: disk_free_bytes=946726047744 (needed 20000000000) mem_available_kib=19080940 (needed 4194304)
+A7 1 exit=0 expected=0 PASS
+A7 2 exit=0 expected=0 PASS
+A7 3 exit=0 expected=0 PASS
+A7 4 exit=0 expected=0 PASS
+A7 5 not run (trial)
+A7 6 exit=0 expected=0 PASS
+A7 7 not run (trial)
+A7 8 not run (trial)
+A7 TRIAL steps 1-4,6 PASS
+A7 log: ~/dev/crashlab/build/t04f/branches-a7b/out-trial/a7-log
+rc=0
+--- case: owner run on the stub (steps 1-8)
+A7 room: disk_free_bytes=946725785600 (needed 20000000000) mem_available_kib=19084896 (needed 4194304)
+A7 1 exit=0 expected=0 PASS
+A7 2 exit=0 expected=0 PASS
+A7 3 exit=0 expected=0 PASS
+A7 4 exit=0 expected=0 PASS
+A7 5 exit=0 expected=0 PASS
+A7 6 exit=0 expected=0 PASS
+A7 room: disk_free_bytes=946725519360 (needed 20000000000) mem_available_kib=19076860 (needed 4194304)
+A7 7 exit=0 expected=0 PASS
+A7 7 record: new lab run folders: 1
+A7 7 record: run docs/evidence/T-04f/runs/lab-20990101T000000Z
+A7 7 record: result.txt status=COMPLETE
+A7 7 record: serial.log TESTS total=15 pass=15 fail=0 inconclusive=0
+A7 8 exit=0 expected=0 PASS
+A7 PASS
+A7 log: ~/dev/crashlab/build/t04f/branches-a7b/out-owner/a7-log
+rc=0
+# owner run on the stub: each step log's stub line, in step order (QNX_HOST is empty before step 5)
+step2: stub host-test QNX_HOST=
+step3: stub hero-test QNX_HOST=
+step4: stub verify QNX_HOST=
+step6: stub check-prereqs QNX_HOST=/stub/host
+step7: stub lab QNX_HOST=/stub/host
+step8: stub a6-check QNX_HOST=/stub/host
+--- case: README row 2 changed
+A7 room: disk_free_bytes=946725457920 (needed 20000000000) mem_available_kib=19080144 (needed 4194304)
+A7 refused: README.md at 68a2500b225b9ba8e290cf63fe9895dd87718f9c has 0 rows starting "| 2 | `make host-test` |" (1 needed)
+rc=2
+--- case: README row 8 without exit 0
+A7 room: disk_free_bytes=946725429248 (needed 20000000000) mem_available_kib=19083788 (needed 4194304)
+A7 refused: README.md row 8 does not say exit 0
+rc=2
+--- case: README in the order before R295 (SDP at step 2)
+A7 room: disk_free_bytes=946725400576 (needed 20000000000) mem_available_kib=19080148 (needed 4194304)
+A7 refused: README.md at 26ef37cd24359c4ecdbc1e38e8c69b0de784c63c has 0 rows starting "| 2 | `make host-test` |" (1 needed)
+rc=2
+# test copy a7-bigdisk.sh: MIN_DISK_BYTES lines raised: 1
+--- case: disk limit above the free disk, at the start
+A7 room: disk_free_bytes=946725380096 (needed 20000000000000000) mem_available_kib=19076248 (needed 4194304)
+A7 refused: under 20 GB free disk or under 4 GiB available memory
+rc=2
+# test copy a7-step7.sh: lines added before step 7: 1
+--- case: disk limit raised before step 7 only
+A7 room: disk_free_bytes=946725367808 (needed 20000000000) mem_available_kib=19077548 (needed 4194304)
+A7 1 exit=0 expected=0 PASS
+A7 2 exit=0 expected=0 PASS
+A7 3 exit=0 expected=0 PASS
+A7 4 exit=0 expected=0 PASS
+A7 5 exit=0 expected=0 PASS
+A7 6 exit=0 expected=0 PASS
+A7 room: disk_free_bytes=946725064704 (needed 20000000000000000) mem_available_kib=19075600 (needed 4194304)
+A7 7 not run (under 20 GB free disk or under 4 GiB available memory)
+A7 8 not run (step 7 not run)
+A7 INCONCLUSIVE
+A7 log: ~/dev/crashlab/build/t04f/branches-a7b/out-step7/a7-log
+rc=1
+# OUT folders made: out-owner out-step7 out-trial 

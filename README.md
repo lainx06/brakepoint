@@ -110,23 +110,25 @@ Three rules:
 - Never run `make -p` here: make prints its whole database, your environment's values included, before the Makefile
   stops it.
 
-The commands, in order:
+The commands, in order. Steps 1 to 4 run in a terminal where the SDP is not loaded: the host tests build with a fake SDP
+of their own, and with the real one loaded its make is first on PATH and their builds refuse it
+(`docs/evidence/T-04f/a7-run1/`).
 
 | # | Command | What it does | It ends with | Needs the pinned git or QEMU |
 |---|---|---|---|---|
 | 1 | `git clone <this repository> crashlab` then `cd crashlab` | A full clone, tags included (`verify.sh` needs them) | exit 0 | no: any git |
-| 2 | `. <your SDP folder>/qnxsdp-env.sh` | The SDP's own script: sets `QNX_HOST` and `QNX_TARGET`, puts the SDP's tools (its make included) first on PATH | it prints `QNX_HOST=`, `QNX_TARGET=` and `MAKEFLAGS=` lines; exit 0 | no |
-| 3 | `make check-prereqs` | Prints where each tool is, its version, disk and memory. Changes nothing | exit 0 | no: it prints the version of the QEMU found on PATH, whatever its hash, and runs no git (`Makefile` 247-258) |
-| 4 | `make host-test` | The host tests (Python and C; no QNX needed); about 11 minutes here | exit 0; each `host-test` line says `PASS (... tests, 0 skipped)` | git: yes, its test T20 fails unless `/usr/bin/git` is the pinned file (`tests/host/test_t01c_build_chain.py` 364-371); QEMU: no, its tests run stand-ins for QEMU, never QEMU |
-| 5 | `make hero-test` | The demo page's script, under nodejs | `hero-test: PASS (... tests, 0 skipped)`, exit 0 | no: nodejs and python3 only (`Makefile` 812-817) |
-| 6 | `./verify.sh --evidence-only` | Checks the eight committed runs of `docs/verify-runs.txt` again, without QNX: their records, the checker's verdicts, the replays and the reports. Needs about 390 MB of temporary space | its summary, exit 0 | no: it runs the git found on PATH (`verify.sh` 87; `host/src_stamp.py` 197-198) and no QEMU; the runs' QEMU is checked against the lock's text, not run |
+| 2 | `make host-test` | The host tests (Python and C; no QNX needed); about 11 minutes here | exit 0; each `host-test` line says `PASS (... tests, 0 skipped)` | git: yes, its test T20 fails unless `/usr/bin/git` is the pinned file (`tests/host/test_t01c_build_chain.py` 364-371); QEMU: no, its tests run stand-ins for QEMU, never QEMU |
+| 3 | `make hero-test` | The demo page's script, under nodejs | `hero-test: PASS (... tests, 0 skipped)`, exit 0 | no: nodejs and python3 only (`Makefile` 812-817) |
+| 4 | `./verify.sh --evidence-only` | Checks the eight committed runs of `docs/verify-runs.txt` again, without QNX: their records, the checker's verdicts, the replays and the reports. Needs about 390 MB of temporary space | its summary, exit 0 | no: it runs the git found on PATH (`verify.sh` 87; `host/src_stamp.py` 197-198) and no QEMU; the runs' QEMU is checked against the lock's text, not run |
+| 5 | `. <your SDP folder>/qnxsdp-env.sh` | The SDP's own script: sets `QNX_HOST` and `QNX_TARGET`, puts the SDP's tools (its make included) first on PATH | it prints `QNX_HOST=`, `QNX_TARGET=` and `MAKEFLAGS=` lines; exit 0 | no |
+| 6 | `make check-prereqs` | Prints where each tool is, its version, disk and memory. Changes nothing | exit 0 | no: it prints the version of the QEMU found on PATH, whatever its hash, and runs no git (`Makefile` 247-258) |
 | 7 | `make lab` | Builds every lab program with `qcc`, builds the QNX image with the enforcing security policy, boots it in QEMU (no network, a throwaway copy of the disk, a 1200 s limit) and runs the 15 lab rows. The run's folder is `docs/evidence/<the card in locks/card>/runs/lab-<UTC time>/` | `qemu-run: COMPLETE (...)`, exit 0; the rows' results are the `TEST` lines in that folder's `serial.log`, ending with a `TESTS total=15 ...` line | yes, both: the build checks git's hash (`Makefile` 222-226) and the run script QEMU's (`host/qemu-run.sh` 152-154) |
 | 8 | `make a6-check` | Checks the run just made: its records name each other (hashes, commands, versions) | its summary in `build/a6/a6.txt`, exit 0 | no file is run: it reads the records of step 7's run, made with them, and runs the git found on PATH (`host/a6_check.py` 377) |
 
-Steps 3 to 6 have been run in this repository's sandbox, on this computer only: none was tried on another computer.
-A run that does not finish cleanly is INCONCLUSIVE, never PASS, and `make lab` exits 2. `make help` lists every other
-target. Each run records the SDP version, QEMU's and qcc's versions, the exact commands and the SHA-256 of every binary
-in its `env.txt`, `commands.txt` and `deploy-manifest.txt`.
+Steps 2 to 4 and 6 have been run in this repository's sandbox, on this computer only: none was tried on another
+computer. A run that does not finish cleanly is INCONCLUSIVE, never PASS, and `make lab` exits 2. `make help` lists
+every other target. Each run records the SDP version, QEMU's and qcc's versions, the exact commands and the SHA-256 of
+every binary in its `env.txt`, `commands.txt` and `deploy-manifest.txt`.
 
 ## Results words
 Every result is PASS, FAIL, INCONCLUSIVE (evidence missing or incomplete) or NOT AVAILABLE (the feature could not be
