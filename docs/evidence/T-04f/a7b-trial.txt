@@ -1,0 +1,13 @@
+# T-04f stop a7b trial, at dd269ae: env -i HOME="$HOME" PATH=/usr/bin:/bin TMPDIR="$TMPDIR" LANG=C.UTF-8 timeout --kill-after=60 7200 bash docs/evidence/T-04f/a7.sh --trial . build/t04f/a7b-trial; its log copied to a7b-trial-log/ with the home folder as ~ by: python3 -I -B -c 'import sys,os; h=os.environ["HOME"].encode(); [open(sys.argv[2]+"/"+f,"xb").write(open(sys.argv[1]+"/"+f,"rb").read().replace(h,b"~")) for f in sorted(os.listdir(sys.argv[1]))]' build/t04f/a7b-trial/a7-log docs/evidence/T-04f/a7b-trial-log
+A7 room: disk_free_bytes=945672437760 (needed 20000000000) mem_available_kib=19068440 (needed 4194304)
+A7 1 exit=0 expected=0 PASS
+A7 2 exit=0 expected=0 PASS
+A7 3 exit=0 expected=0 PASS
+A7 4 exit=0 expected=0 PASS
+A7 5 not run (trial)
+A7 6 exit=0 expected=0 PASS
+A7 7 not run (trial)
+A7 8 not run (trial)
+A7 TRIAL steps 1-4,6 PASS
+A7 log: ~/dev/crashlab/build/t04f/a7b-trial/a7-log
+a7.sh exit=0

@@ -1,0 +1,11 @@
+# T-04f stop a7b: env -i HOME="$HOME" PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-04f/a7b_rows.py build/t04f/README-3fea79e.md README.md (README-3fea79e.md: git show 3fea79e:README.md)
+new 1 = old 1 `git clone <this repository> crashlab` then `cd crashlab`: rest of row identical
+new 2 = old 4 `make host-test`: rest of row identical
+new 3 = old 5 `make hero-test`: rest of row identical
+new 4 = old 6 `./verify.sh --evidence-only`: rest of row identical
+new 5 = old 2 `. <your SDP folder>/qnxsdp-env.sh`: rest of row identical
+new 6 = old 3 `make check-prereqs`: rest of row identical
+new 7 = old 7 `make lab`: rest of row identical
+new 8 = old 8 `make a6-check`: rest of row identical
+rows=8 identical_after_number=8
+a7b_rows exit=0
