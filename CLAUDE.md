@@ -167,3 +167,9 @@
 - A parser of `unittest -v` result lines runs the tests with `-W ignore::ResourceWarning`: a warning printed between a test's name and its result splits the line (T-01f stop-fix.md).
 - When a new check that runs first makes an old test case unreachable for the older check, the stop gives the proof that no input reaches it; the case then expects the new check's exact line, shown red on the old code, and the older check stays exercised by another case that a mutant passes (T-01f R289, E2u).
 - GNU make: `$(foreach)` joins empty results with spaces, so `$(strip)` a list before `ifneq ($(list),)`; both 4.3 and 4.4.1 keep `--eval` in the raw MAKEFLAGS as the reference ` $(-*-eval-flags-*-)`, not its text; `-p` prints the database, the environment's values included, even when a parse-time `$(error)` stops make (T-01f plan, block trials).
+
+## Lessons from T-04f
+- A plan's command order is checked against every recorded fact about the environment each command needs: T-01d had recorded that the suite's scratch builds refuse the real SDP's make, and the README ran the suite after loading it (T-04f A7 run 1, R295).
+- A trial that can't reproduce a step's environment (the sandbox has no SDP) names that step UNVERIFIED with the reason, not only the steps it skipped (T-04f A7 run 1).
+- Before planning a doc edit, search tools, packages and their checks for the doc's file name too, not only tests: a committed package's check pinned two docs byte for byte through a table of paths (T-04f F2).
+- A check run as an inline script leaves no record of its code: commit the script and make the record from it (T-04f stop a7b).
