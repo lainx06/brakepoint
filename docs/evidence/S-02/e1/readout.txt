@@ -1,0 +1,13 @@
+e1: rev=88fa04161e0c383164e1a5106482cf4567578d79 script_sha256=e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d script_at_rev=same run=e1-20261128T221125Z
+e1: serial.log sha256=8defca8d49bd9e3d656a660769560d962995720efaf242d32ae01419e01e29bd bytes=303905; run.txt says sha256=8defca8d49bd9e3d656a660769560d962995720efaf242d32ae01419e01e29bd bytes=303905; build record sha256=50f2f7f10c4385e6852d2eb509e411911af733ddc7ec7bc1b8603b279e37100e (run.txt: 50f2f7f10c4385e6852d2eb509e411911af733ddc7ec7bc1b8603b279e37100e)
+e1: guest dump of e1_srv: bytes=58536 sha256=a3cdeaf9db05339b9f4789f430d8c7781394c9d8615edfeb3b626db6fbf4637a; build record ('e1-bin/e1_srv', 'a3cdeaf9db05339b9f4789f430d8c7781394c9d8615edfeb3b626db6fbf4637a', 58536)
+e1: guest dump of e1_cli: bytes=38200 sha256=3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19; build record ('e1-bin/e1_cli', '3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19', 38200)
+E1.inputs=PASS serial.log, image and binaries are the records'
+E1.a=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1.b=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1.c=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1.d=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1.e=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1.f=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1.g=INCONCLUSIVE the run did not complete: DONE lines 1, no ended section e1_srv
+E1=INCONCLUSIVE

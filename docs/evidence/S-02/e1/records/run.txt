@@ -1,0 +1,19 @@
+e1-run: S-02 E1 run record
+run=e1-20261128T221125Z
+start_utc=2026-11-28T22:11:25Z
+repo_head=bf800d20c26edeb8232a1d67b67dbef1c969122b
+e1_run_sh_sha256=baa7b821b4447b1aefee761a42d9176695e67c3e09efa473540afaa7b2f2b502
+build_record_sha256=50f2f7f10c4385e6852d2eb509e411911af733ddc7ec7bc1b8603b279e37100e
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file e1_ifs runs/e1-20261128T221125Z/image/output/ifs.bin sha256=f5cba90cb11c05df65c2b07092e4c367784a42975dd769914d2a24bc72c60e66 bytes=10912364
+file e1_vmdk runs/e1-20261128T221125Z/image/output/disk-qemu.vmdk sha256=3100fc29996ecabae43759a895fb89078b99ec676dd010844b82f906e9832857 bytes=169
+file e1_disk runs/e1-20261128T221125Z/image/output/disk-qemu sha256=0f04fa665d3adc392a00215f9608990bbf9432a5aed78f819f46771684d906c3 bytes=155550208
+qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/s02-scratch/runs/e1-20261128T221125Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/s02-scratch/runs/e1-20261128T221125Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/s02-scratch/runs/e1-20261128T221125Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s02-scratch/runs/e1-20261128T221125Z/serial.log -monitor unix:~/s02-scratch/runs/e1-20261128T221125Z/mon.sock\,server\,nowait
+end_utc=2026-11-28T22:11:56Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=8defca8d49bd9e3d656a660769560d962995720efaf242d32ae01419e01e29bd
+serial_bytes=303905
+done_lines=1
