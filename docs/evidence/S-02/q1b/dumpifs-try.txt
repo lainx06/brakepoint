@@ -1,0 +1,12 @@
+# S-02 NEXT 42 (R302): the plain dumpifs listing tried read-only in the builder's sandbox on the first run's image, 2026-11-28T01:45:40Z
+$ sha256sum ~/s02-scratch/clone/build/image/output/ifs.bin
+9ccfac1bfbf0161c909826877ad9cfb087a7fa14677d4e361474cec025c0468e  ~/s02-scratch/clone/build/image/output/ifs.bin
+$ (cd build/s02/dumpifs-try && env -i HOME=~ PATH=~/qnx800/host/linux/x86_64/usr/bin:/usr/bin:/bin QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx LC_ALL=C ~/qnx800/host/linux/x86_64/usr/bin/dumpifs ~/s02-scratch/clone/build/image/output/ifs.bin) > plain.txt 2>&1 < /dev/null
+rc=129; plain.txt:
+*********************************************************
+You don't have a valid license for this product. QNX functionality will be disabled.
+See the license troubleshooting page for more information:
+https://www.qnx.com/account/license_support.html
+*********************************************************
+license check failed
+(The sandbox does not give dumpifs the licence; CLAUDE.md lets nothing but a listed block run unsandboxed, so -x was not tried either.)

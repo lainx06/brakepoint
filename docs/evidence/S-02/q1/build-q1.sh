@@ -21,8 +21,9 @@
 # with an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full
 # path (R270); no make is run with -n. The lab's own targets run unchanged: `make target`, `make image PROFILE=none`
 # (the Makefile's PROFILES lists none: no security policy, no fixtures; Makefile:92-93, 135-144).
-# The trial (plan section 2.2): TRIAL=SAME when, between clone/build/image and image-trial, (1) `dumpifs -V -` of
-# ifs.bin prints the same listing, (2) every file `dumpifs -x` extracts has the same SHA-256 and the same file list,
+# The trial (plan section 2.2): TRIAL=SAME when, between clone/build/image and image-trial, (1) `dumpifs ifs.bin`,
+# the plain listing, is the same but for its Checksums line (R302, step 3 below), (2) every file `dumpifs -x`
+# extracts has the same SHA-256 and the same file list,
 # and (3) every file of output/build/ but build.date (mkqnximage's date stamp) is byte-equal. The bytes of ifs.bin,
 # disk-qemu.vmdk and disk-qemu are compared too and recorded as data; the disk's data partition (where e1's files go)
 # can't be listed on the host, so its build files (3) stand for it.
@@ -183,8 +184,16 @@ rm -rf -- "${T:?}/output"
 run_in "$T" mkqnximage-trial mki "$MKQNXIMAGE" "${margs[@]}"
 for f in ifs.bin disk-qemu.vmdk disk-qemu; do filerec "trial_$f" "$T/output/$f"; done
 mkdir -p -- "$X/x-clone" "$X/x-trial"
-run_in "$C/build/image" dumpifs-V-clone mki "$DUMPIFS" -V - output/ifs.bin
-run_in "$T" dumpifs-V-trial mki "$DUMPIFS" -V - output/ifs.bin
+# R302: the plain listing, not `-V -`. In the first run (at aa37e32) `-V -` printed the table's header entries and
+# stopped at the image's first file with "dumpifs: qcrypto_digest_request() failed: library not initialized" (rc 1):
+# the comma-separated listing asks the SDP's qcrypto library for a digest, which is not set up on this host. The plain
+# form names no listing or checksum option (the SDP's dumpifs usage text: "%C [option...] image_file_system_file
+# [name...]"; -V "Output a comma-separated listing", -m "Display MD5 Checksum"; the QNX 8.0 Utilities Reference,
+# dumpifs, whose example prints the Offset/Size/Name table and a Checksums line). That Checksums line sums the
+# image's bytes, which differ between two builds and are compared as data below (trial_bytes): it is left out of the
+# comparison and recorded as data. Any other difference makes trial=DIFFERS, with both listings and their diff kept.
+run_in "$C/build/image" dumpifs-list-clone mki "$DUMPIFS" output/ifs.bin
+run_in "$T" dumpifs-list-trial mki "$DUMPIFS" output/ifs.bin
 run_in "$X/x-clone" dumpifs-x-clone mki "$DUMPIFS" -x "$C/build/image/output/ifs.bin"
 run_in "$X/x-trial" dumpifs-x-trial mki "$DUMPIFS" -x "$T/output/ifs.bin"
 listfiles() {   # listfiles DIR: "<sha256>  <path>" of every plain file, and "<path> -> <target>" of every link, sorted
@@ -200,12 +209,18 @@ buildfiles "$T" > "$X/build-trial.txt"
 for f in files-clone.txt files-trial.txt build-clone.txt build-trial.txt; do
   [ -s "$X/$f" ] || stop "the trial comparison $f is empty"
 done
-[ -s "$L/dumpifs-V-clone.txt" ] && [ -s "$L/dumpifs-V-trial.txt" ] || stop "a dumpifs listing is empty"
+nock() { grep -v '^Checksums:' -- "$1" > "$2"; }   # a listing without its Checksums line (R302)
+nock "$L/dumpifs-list-clone.txt" "$X/list-clone.txt"
+nock "$L/dumpifs-list-trial.txt" "$X/list-trial.txt"
+[ -s "$X/list-clone.txt" ] && [ -s "$X/list-trial.txt" ] || stop "a dumpifs listing is empty"
 same() { cmp -s -- "$1" "$2" && echo same || echo differ; }
-t1=$(same "$L/dumpifs-V-clone.txt" "$L/dumpifs-V-trial.txt")
+t1=$(same "$X/list-clone.txt" "$X/list-trial.txt")
+[ "$t1" = same ] || diff -- "$X/list-clone.txt" "$X/list-trial.txt" > "$X/list-diff.txt"
 t2=$(same "$X/files-clone.txt" "$X/files-trial.txt")
 t3=$(same "$X/build-clone.txt" "$X/build-trial.txt")
-rec "trial_ifs_listing=$t1 (dumpifs -V -, $(wc -l < "$L/dumpifs-V-clone.txt") lines)"
+rec "trial_ifs_listing=$t1 (dumpifs ifs.bin, the plain listing without its Checksums line, $(wc -l < "$X/list-clone.txt") lines)"
+rec "trial_ifs_checksums clone=[$(grep '^Checksums:' "$L/dumpifs-list-clone.txt" | tr '\n' ' ')] trial=[$(grep '^Checksums:' "$L/dumpifs-list-trial.txt" | tr '\n' ' ')] (data, not decisive: they sum the image's bytes)"
+rec "digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)"
 rec "trial_ifs_files=$t2 ($(wc -l < "$X/files-clone.txt") entries extracted by dumpifs -x)"
 rec "trial_build_files=$t3 ($(wc -l < "$X/build-clone.txt") files of output/build/ but build.date)"
 for f in ifs.bin disk-qemu.vmdk disk-qemu; do
@@ -252,8 +267,9 @@ filerec e1_disk "$E/output/disk-qemu"
 ext=$(cd "$E" && python3 -I "$C/host/vmdk_extents.py" output/disk-qemu.vmdk) || stop "vmdk_extents.py failed"
 [ "$ext" = output/disk-qemu ] || stop "the e1 vmdk names data file(s) other than output/disk-qemu: $ext"
 rec "e1_vmdk_extents=$ext"
-run_in "$E" dumpifs-V-e1 mki "$DUMPIFS" -V - output/ifs.bin
-rec "e1_ifs_listing_vs_clone=$(same "$L/dumpifs-V-clone.txt" "$L/dumpifs-V-e1.txt") (data: e1's files are on the disk, not in the IFS)"
+run_in "$E" dumpifs-list-e1 mki "$DUMPIFS" output/ifs.bin
+nock "$L/dumpifs-list-e1.txt" "$X/list-e1.txt"
+rec "e1_ifs_listing_vs_clone=$(same "$X/list-clone.txt" "$X/list-e1.txt") (data: e1's files are on the disk, not in the IFS; both listings without their Checksums line)"
 rec "finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 rec "build_q1=OK"
 say "done: trial=$trial; record $(tilde "$REC") sha256 $(sha256sum "$REC" | cut -d' ' -f1)"

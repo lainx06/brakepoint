@@ -1,0 +1,8 @@
+# S-02 NEXT 42 (R302): bash docs/evidence/S-02/q1b/compare-try.sh (sha256 154f34a0ece34151fb0a139ffba25791f629c3ffe24e975ed1d1a2c374b32432), repository root, 2026-11-28T01:46:01Z; exit status on the last line
+compare-try: build-q1.sh sha256 369709fa9693590378f28219f0b1df1a602782f4c3fdf95c938478a2e65285b0; its functions:
+nock() { grep -v '^Checksums:' -- "$1" > "$2"; }
+same() { cmp -s -- "$1" "$2" && echo same || echo differ; }
+case 1: t1=same diff=none lines_compared=3 (want same none)
+case 2: t1=differ diff=kept lines_compared=3 (want differ kept)
+compare-try=PASS
+exit=0
