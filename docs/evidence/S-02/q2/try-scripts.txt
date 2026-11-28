@@ -1,0 +1,155 @@
+try-scripts: script sha256=a90681dd9a96180ef20952abd707b09f1b7b0ee09eb13b237b5f273c67715706
+try-scripts: docs/evidence/S-02/q2/build-q2.sh sha256=272fde9c622fe093928bab141acf4b35c4cdfc520e75f2bfde9d4f51e5aa1082
+try-scripts: docs/evidence/S-02/q2/e2-run.sh sha256=c029f0cb6485bf45231be1408c4781acf2f151f2a1ce9da0fd35b3324f7078f0
+try-scripts: docs/evidence/S-02/scratch/e2_hang.c sha256=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a
+try-scripts: docs/evidence/S-02/scratch/e2_crash.c sha256=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9
+== part 1: build-q2.sh with FAKE SDP tools, in a scratch git repository
+== try 1 usage: env -i HOME=<try>/home-usage PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/build-q2.sh 
+   rc=1
+   | build-q2: STOPPED: usage: bash docs/evidence/S-02/q2/build-q2.sh <commit>
+== try 2 notcommit: env -i HOME=<try>/home-notcommit PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/build-q2.sh nosuch
+   rc=1
+   | build-q2: STOPPED: nosuch is not a commit
+== try 3 nothead: env -i HOME=<try>/home-nothead PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/build-q2.sh HEAD~1
+   rc=1
+   | build-q2: STOPPED: the commit must be HEAD (the stop's commit)
+== try 4 gitvar: env -i HOME=<try>/home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+== try 5 makeflags: env -i HOME=<try>/home-makeflags PATH=/usr/bin:/bin MAKEFLAGS= bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: STOPPED: MAKEFLAGS is set in this shell: unset it first (no make variable is passed to the build)
+== try 6 nosdp: env -i HOME=<try>/home-nosdp PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: STOPPED: QNX_HOST is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)
+== try 7 notools: env -i HOME=<try>/home-notools PATH=/usr/bin:/bin QNX_HOST=<try>/none QNX_TARGET=<try>/none QNX_CONFIGURATION=x QNX_CONFIGURATION_EXCLUSIVE=x bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: STOPPED: <try>/none/usr/bin/make is missing
+== try 8 ok: env -i HOME=<try>/home-ok PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=0
+   | build-q2: 2. hang: make target, make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang, make image PROFILE=matrix
+   | build-q2: 3. crash: clone at 9033944afa5f
+   | build-q2: 4. crash: make target, make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_crash.c NAME=e2-crash, make image PROFILE=matrix
+   | build-q2: done: build_q2=OK; record ~/s02-scratch/q2/records/build-q2.txt sha256 d6f1d7060cae464928179dcc4b0def1c5101bd44d500ea899e3febb875b76e0e
+   record of try ok:
+   > build-q2: S-02 stop Q2 owner build (no QEMU); started 2026-11-28T22:38:24Z
+   > commit=9033944afa5f1457039f441f00806a161670a2ac
+   > script_sha256=272fde9c622fe093928bab141acf4b35c4cdfc520e75f2bfde9d4f51e5aa1082
+   > host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+   > qnx_host=<try>/fake/host/linux/x86_64 qnx_target=<try>/fake/target/qnx
+   > make=<try>/fake/host/linux/x86_64/usr/bin/make sha256=c4fe9db2fe565559e313a814aaa942bd55e711f13e10823f97e7848c7bb9a6ba version=GNU Make 4.4.1 (FAKE)
+   > gcc=<try>/fake/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (FAKE) 12.2.0
+   > tool <try>/fake/host/linux/x86_64/usr/bin/qcc sha256=11bb05f07829a67b32b9cd19e502821fd7d63bce813c9fbc9a6a768b635c1144
+   > tool <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage sha256=52a47b2fe3e3b9f476a030f84d7ffc2aaecf3299b6671d0a3714777e1f08a1c2
+   > make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+   > cmd clone-hang: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q2/hang/clone)
+   > rc clone-hang=0
+   > cmd checkout-hang: (cd ~/s02-scratch/q2/hang/clone && [env:none] /usr/bin/git checkout -q --detach 9033944afa5f1457039f441f00806a161670a2ac)
+   > rc checkout-hang=0
+   > hang_clone_head=9033944afa5f1457039f441f00806a161670a2ac hang_clone_clean=yes
+   > cmd make-target-hang: (cd ~/s02-scratch/q2/hang/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target-hang=0
+   > cmd make-matrix-ctl-hang: (cd ~/s02-scratch/q2/hang/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang)
+   > rc make-matrix-ctl-hang=0
+   > cmd make-image-hang: (cd ~/s02-scratch/q2/hang/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+   > rc make-image-hang=0
+   > file e2_hang_manifest hang/clone/build/deploy-manifest.txt sha256=d903abd7c40b691da964355a858376e483b7749272e510c4e81499c4dd9cca2d bytes=668
+   > file e2_hang_stamp hang/clone/build/target/build-stamp.txt sha256=a880606a68cea03e28fedf2fe43123fd9529b2f48f1190c0033d24690aea26e6 bytes=302
+   > e2_hang_src docs/evidence/S-02/scratch/e2_hang.c manifest=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a clone=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a head_blob=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a
+   > file e2_hang_bin hang/clone/build/target/x86_64/e2-hang sha256=c4050cfacd965f3b50600e47a01f77b7493806abd8626e607ecb5622fdf9a791 bytes=20
+   > e2_hang_bin_sha256 stamp=c4050cfacd965f3b50600e47a01f77b7493806abd8626e607ecb5622fdf9a791 manifest=c4050cfacd965f3b50600e47a01f77b7493806abd8626e607ecb5622fdf9a791 file=c4050cfacd965f3b50600e47a01f77b7493806abd8626e607ecb5622fdf9a791
+   > e2_hang_ktrace_rows=M5
+   > e2_hang_vmdk_extents=output/disk-qemu
+   > file e2_hang_ifs hang/clone/build/image/output/ifs.bin sha256=3d883c99ba784c5feecef7b140bffd7fdf0b98843b35fea696cdeeabc37ab9e3 bytes=9
+   > file e2_hang_vmdk hang/clone/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e2_hang_disk hang/clone/build/image/output/disk-qemu sha256=5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef bytes=1024
+   > cmd clone-crash: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q2/crash/clone)
+   > rc clone-crash=0
+   > cmd checkout-crash: (cd ~/s02-scratch/q2/crash/clone && [env:none] /usr/bin/git checkout -q --detach 9033944afa5f1457039f441f00806a161670a2ac)
+   > rc checkout-crash=0
+   > crash_clone_head=9033944afa5f1457039f441f00806a161670a2ac crash_clone_clean=yes
+   > cmd make-target-crash: (cd ~/s02-scratch/q2/crash/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target-crash=0
+   > cmd make-matrix-ctl-crash: (cd ~/s02-scratch/q2/crash/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_crash.c NAME=e2-crash)
+   > rc make-matrix-ctl-crash=0
+   > cmd make-image-crash: (cd ~/s02-scratch/q2/crash/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+   > rc make-image-crash=0
+   > file e2_crash_manifest crash/clone/build/deploy-manifest.txt sha256=bb7b7148856d7ff017d942f9485f0d48012928a368865938315c5e71aa8a8603 bytes=671
+   > file e2_crash_stamp crash/clone/build/target/build-stamp.txt sha256=d9f70ba3cfae89701ca1e45b593fd7c3c7ee6eede58d227a5b0cd28cd50633f9 bytes=304
+   > e2_crash_src docs/evidence/S-02/scratch/e2_crash.c manifest=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9 clone=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9 head_blob=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9
+   > file e2_crash_bin crash/clone/build/target/x86_64/e2-crash sha256=b85e3d1445384c98936325a8f5644b1a6b75162e3955743f873231b01c603ef6 bytes=21
+   > e2_crash_bin_sha256 stamp=b85e3d1445384c98936325a8f5644b1a6b75162e3955743f873231b01c603ef6 manifest=b85e3d1445384c98936325a8f5644b1a6b75162e3955743f873231b01c603ef6 file=b85e3d1445384c98936325a8f5644b1a6b75162e3955743f873231b01c603ef6
+   > e2_crash_ktrace_rows=M5
+   > e2_crash_vmdk_extents=output/disk-qemu
+   > file e2_crash_ifs crash/clone/build/image/output/ifs.bin sha256=3d883c99ba784c5feecef7b140bffd7fdf0b98843b35fea696cdeeabc37ab9e3 bytes=9
+   > file e2_crash_vmdk crash/clone/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e2_crash_disk crash/clone/build/image/output/disk-qemu sha256=5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef bytes=1024
+   > finished 2026-11-28T22:38:24Z
+   > build_q2=OK
+   home-folder occurrences in the record (HOME=<try>/home-ok): 0
+   folders under the try home: . ./crash ./crash/clone ./crash/clone/.git ./crash/clone/build ./crash/clone/docs ./crash/clone/host ./hang ./hang/clone ./hang/clone/.git ./hang/clone/build ./hang/clone/docs ./hang/clone/host ./records ./records/build-q2-logs 
+== try 9 again: env -i HOME=<try>/home-again PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: STOPPED: ~/s02-scratch/q2 exists already (rename it to repeat)
+== try 10 fault-src: env -i HOME=<try>/home-fault-src PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: 1. hang: clone at 9033944afa5f
+   | build-q2: 2. hang: make target, make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang, make image PROFILE=matrix
+   | build-q2: STOPPED: the hang controller's source hashes differ (manifest, clone, HEAD)
+   record's last line: build_q2=STOPPED the hang controller's source hashes differ (manifest, clone, HEAD)
+== try 11 fault-bin: env -i HOME=<try>/home-fault-bin PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: 1. hang: clone at 9033944afa5f
+   | build-q2: 2. hang: make target, make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang, make image PROFILE=matrix
+   | build-q2: STOPPED: the hang controller binary's hashes differ (stamp, manifest, file)
+   record's last line: build_q2=STOPPED the hang controller binary's hashes differ (stamp, manifest, file)
+== try 12 fault-ext: env -i HOME=<try>/home-fault-ext PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: 1. hang: clone at 9033944afa5f
+   | build-q2: 2. hang: make target, make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang, make image PROFILE=matrix
+   | build-q2: STOPPED: the hang vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q2=STOPPED the hang vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== try 13 fault-out: env -i HOME=<try>/home-fault-out PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: 1. hang: clone at 9033944afa5f
+   | build-q2: 2. hang: make target, make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang, make image PROFILE=matrix
+   | build-q2: STOPPED: the hang clone's output/ifs.bin is not the file its manifest records
+   record's last line: build_q2=STOPPED the hang clone's output/ifs.bin is not the file its manifest records
+== try 14 dirty: env -i HOME=<try>/home-dirty PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q2/build-q2.sh HEAD
+   rc=1
+   | build-q2: STOPPED: the repository has changes: commit or remove them first
+== part 2: e2-run.sh's refusals before any run folder, from the repository root, HOME a try folder
+== e2-run try 1 noarg (none): env -i HOME=<try>/e2home-noarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh 
+   rc=1
+   | e2-run: STOPPED: usage: bash docs/evidence/S-02/q2/e2-run.sh hang|crash
+   folders under the try home afterwards: 
+== e2-run try 2 badarg (none): env -i HOME=<try>/e2home-badarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh bad
+   rc=1
+   | e2-run: STOPPED: usage: bash docs/evidence/S-02/q2/e2-run.sh hang|crash
+   folders under the try home afterwards: 
+== e2-run try 3 twoargs (none): env -i HOME=<try>/e2home-twoargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh hang crash
+   rc=1
+   | e2-run: STOPPED: usage: bash docs/evidence/S-02/q2/e2-run.sh hang|crash
+   folders under the try home afterwards: 
+== e2-run try 4 norecord (norecord): env -i HOME=<try>/e2home-norecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh hang
+   rc=1
+   | e2-run: STOPPED: no build record ~/s02-scratch/q2/records/build-q2.txt (run build-q2.sh first)
+   folders under the try home afterwards: 
+== e2-run try 5 notok (notok): env -i HOME=<try>/e2home-notok PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh hang
+   rc=1
+   | e2-run: STOPPED: the build record does not end with build_q2=OK
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q2 ./s02-scratch/q2/records 
+== e2-run try 6 oklast (oklast): env -i HOME=<try>/e2home-oklast PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh crash
+   rc=1
+   | e2-run: STOPPED: build_q2=OK is not the build record's last line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q2 ./s02-scratch/q2/records 
+== e2-run try 7 gitvar (none): env -i HOME=<try>/e2home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q2/e2-run.sh hang
+   rc=1
+   | e2-run: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+   folders under the try home afterwards: 
+== e2-run try 8 okmissing (okmissing): env -i HOME=<try>/e2home-okmissing PATH=/usr/bin:/bin  bash docs/evidence/S-02/q2/e2-run.sh hang
+   rc=1
+   | e2-run: e2-hang: free disk under ~/s02-scratch/q2: 873 GiB; memory available: 18 GiB
+   | e2-run: STOPPED: ~/s02-scratch/q2/hang/clone/build/image/output/ifs.bin is not the file the build record names
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q2 ./s02-scratch/q2/records 
+try-scripts: done (read each try's rc and last lines above; no verdict line: a try is not a record)

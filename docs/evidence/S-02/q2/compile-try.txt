@@ -1,0 +1,12 @@
+compile-try: script sha256=391cbd03a182f0e601662a0d41fc0eab19a0e813d890f130b9dac432aa8f0c87
+compile-try: gcc ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc sha256=85d879fc6b76d05dd1e41edab1c19d214f7dd1104b852d09ad0f8ff4fd802be9
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+source docs/evidence/S-02/scratch/e2_hang.c sha256=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -Itarget/include -o build/s02/q2/compile-try/e2_hang docs/evidence/S-02/scratch/e2_hang.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+source docs/evidence/S-02/scratch/e2_crash.c sha256=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -Itarget/include -o build/s02/q2/compile-try/e2_crash docs/evidence/S-02/scratch/e2_crash.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+compile-try=PASS (a compile and link with these flags only; not the build, not a run)

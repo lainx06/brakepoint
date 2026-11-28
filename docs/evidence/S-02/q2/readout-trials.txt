@@ -1,0 +1,140 @@
+readout-trials: script sha256=0aa51297af769b20638b8e9bed08a055af21a6167731a0997ca15277a01d29ed
+readout-trials: docs/evidence/S-02/scratch/e2_hang.c sha256=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a (the working tree's, copied into the scratch clone)
+readout-trials: docs/evidence/S-02/scratch/e2_crash.c sha256=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9 (the working tree's, copied into the scratch clone)
+readout-trials: docs/evidence/S-02/scratch/e2q_readout.py sha256=5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b (the working tree's, copied into the scratch clone)
+readout-trials: docs/evidence/S-02/q2/trial_gen.py sha256=fc977fa89e118a47e3004a387d24da66c9a84f9a0284ccc2ba8af64fc6c1629b (the working tree's, copied into the scratch clone)
+readout-trials: scratch clone at 7fa038a6a662 (this repository's HEAD c8fda9892da5 plus the four files)
+readout-trials: trial_gen rc=0: trial_gen: 16 cases under <rt>/cases
+
+== case a1_summary_incomplete: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/a1_summary_incomplete/records --run <rt>/cases/a1_summary_incomplete/runs/e2-hang-T --run <rt>/cases/a1_summary_incomplete/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-hang.M2=FAIL (A1)
+   | E2.q.e2-hang.M2=FAIL A1 SUMMARY: {'ticks': '700', 'trace': '701', 'accept': '100', 'writer': '1', 'stall': '0', 'log': '0', 'fault': '1', 'contact': 'none', 'max_lateness_ns': '1000', 'lost': '0', 'complete': '0'} (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case a1_trace_tick_missing: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/a1_trace_tick_missing/records --run <rt>/cases/a1_trace_tick_missing/runs/e2-hang-T --run <rt>/cases/a1_trace_tick_missing/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-hang.M1=FAIL (A1)
+   | E2.q.e2-hang.M1=FAIL A1 TRACE ticks are not exactly 0..400 (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case a2_record_after_end: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/a2_record_after_end/records --run <rt>/cases/a2_record_after_end/runs/e2-hang-T --run <rt>/cases/a2_record_after_end/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-crash.M2=FAIL (A2)
+   | E2.q.e2-crash.M2=FAIL A2 1 record(s) with a tick after ticks_total or no tick: ['ACCEPT 701 4 500']; (not judged after an A check: D 4 ACCEPT lines, not 3; D no WRITER close at or after the last ACCEPT (6)) (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case a3_hard_timeout: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/a3_hard_timeout/records --run <rt>/cases/a3_hard_timeout/runs/e2-hang-T --run <rt>/cases/a3_hard_timeout/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-hang.M4=FAIL (A3)
+   | E2.q.e2-hang.M4=FAIL A3 the run did not end without the hard timeout (runner rc=3, EXIT timeout=1) (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case a4_group_not_gone: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/a4_group_not_gone/records --run <rt>/cases/a4_group_not_gone/runs/e2-hang-T --run <rt>/cases/a4_group_not_gone/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-hang.M5=FAIL (A4)
+   | E2.q.e2-hang.M5=FAIL A4 EXIT does not show the controller's group ended (controller=signaled:9 killed_by_runner=1 group_gone=0 timeout=0) (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case a5_no_spawn_tick: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/a5_no_spawn_tick/records --run <rt>/cases/a5_no_spawn_tick/runs/e2-hang-T --run <rt>/cases/a5_no_spawn_tick/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-crash.M1=FAIL (A5)
+   | E2.q.e2-crash.M1=FAIL A5 no single SPAWN line with a numeric controller_tick (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case b1_crash_no_fault_line: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/b1_crash_no_fault_line/records --run <rt>/cases/b1_crash_no_fault_line/runs/e2-hang-T --run <rt>/cases/b1_crash_no_fault_line/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-crash.M4=FAIL (B1)
+   | E2.q.e2-crash.M4=FAIL B1 no single FAULT F3 line at tick 250 (None) (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case b1_hang_fault_not_sent: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/b1_hang_fault_not_sent/records --run <rt>/cases/b1_hang_fault_not_sent/runs/e2-hang-T --run <rt>/cases/b1_hang_fault_not_sent/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-hang.M3=FAIL (B1)
+   | E2.q.e2-hang.M3=FAIL B1 no single FAULT F2 line at tick 250 with sent=1 (FAULT 250 F2 signal=SIGKILL pgid=4242 sent=0) (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case b2_hang_no_expiry: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/b2_hang_no_expiry/records --run <rt>/cases/b2_hang_no_expiry/runs/e2-hang-T --run <rt>/cases/b2_hang_no_expiry/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=FAIL, not PASS: e2-hang.M1=FAIL (B2)
+   | E2.q.e2-hang.M1=FAIL B2 no TRACE state EXPIRED or DISCONNECTED after the last ACCEPT (TRIAL: not a record)
+   | E2.q=FAIL (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=FAIL) (TRIAL: not a record)
+
+== case complete_two_done_lines: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/complete_two_done_lines/records --run <rt>/cases/complete_two_done_lines/runs/e2-hang-T --run <rt>/cases/complete_two_done_lines/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=INCONCLUSIVE, not PASS: e2-hang.M1=INCONCLUSIVE (the run is not tied to the com), e2-hang.M2=INCONCLUSIVE (the run is not tied to the com), e2-hang.M3=INCONCLUSIVE (the run is not tied to the com), e2-hang.M4=INCONCLUSIVE (the run is not tied to the com), e2-hang.M5=INCONCLUSIVE (the run is not tied to the com)
+   | E2.q.e2-hang.M1=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M2=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M3=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M4=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M5=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+== case d_crash_no_close: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/d_crash_no_close/records --run <rt>/cases/d_crash_no_close/runs/e2-hang-T --run <rt>/cases/d_crash_no_close/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=INCONCLUSIVE, not PASS: e2-crash.M5=INCONCLUSIVE (D)
+   | E2.q.e2-crash.M5=INCONCLUSIVE D no WRITER close at or after the last ACCEPT (None) (TRIAL: not a record)
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+== case d_hang_99_accepts: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/d_hang_99_accepts/records --run <rt>/cases/d_hang_99_accepts/runs/e2-hang-T --run <rt>/cases/d_hang_99_accepts/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=INCONCLUSIVE, not PASS: e2-hang.M2=INCONCLUSIVE (D)
+   | E2.q.e2-hang.M2=INCONCLUSIVE D 99 ACCEPT lines, not 100 (TRIAL: not a record)
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+== case inputs_crash_dump_differs: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/inputs_crash_dump_differs/records --run <rt>/cases/inputs_crash_dump_differs/runs/e2-hang-T --run <rt>/cases/inputs_crash_dump_differs/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=INCONCLUSIVE, not PASS: e2-crash.M1=INCONCLUSIVE (the run is not tied to the com), e2-crash.M2=INCONCLUSIVE (the run is not tied to the com), e2-crash.M3=INCONCLUSIVE (the run is not tied to the com), e2-crash.M4=INCONCLUSIVE (the run is not tied to the com), e2-crash.M5=INCONCLUSIVE (the run is not tied to the com)
+   | e2q: run e2-crash-T ctrl=e2-crash inputs=INCONCLUSIVE binary dumps: e2-crash: sha256 differs from manifest ddfbbe64a13c00bf836c6cf7149d70e3299518376198db260931b1cafccad5db; manifest binaries ['e2-crash', 'lab_test', 'runner', 'simd']
+   | E2.q.e2-crash.M1=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-crash.M2=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-crash.M3=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-crash.M4=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-crash.M5=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+== case inputs_serial_not_run_txt: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/inputs_serial_not_run_txt/records --run <rt>/cases/inputs_serial_not_run_txt/runs/e2-hang-T --run <rt>/cases/inputs_serial_not_run_txt/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=INCONCLUSIVE, not PASS: e2-hang.M1=INCONCLUSIVE (the run is not tied to the com), e2-hang.M2=INCONCLUSIVE (the run is not tied to the com), e2-hang.M3=INCONCLUSIVE (the run is not tied to the com), e2-hang.M4=INCONCLUSIVE (the run is not tied to the com), e2-hang.M5=INCONCLUSIVE (the run is not tied to the com)
+   | e2q: run e2-hang-T ctrl=e2-hang inputs=INCONCLUSIVE serial.log is not the file run.txt records
+   | E2.q.e2-hang.M1=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M2=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M3=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M4=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q.e2-hang.M5=INCONCLUSIVE the run is not tied to the committed code or did not complete (TRIAL: not a record)
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+== case pass: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/pass/records --run <rt>/cases/pass/runs/e2-hang-T --run <rt>/cases/pass/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=PASS, not PASS: none
+   | E2.q=PASS (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=PASS) (TRIAL: not a record)
+
+== case pass_without_the_crash_run: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/pass/records --run <rt>/cases/pass/runs/e2-hang-T
+   rc=0; rows read 5; expected: E2.q=INCONCLUSIVE, not PASS: none
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+== case unreadable_section_not_ended: as expected
+   $ python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --trial --rev HEAD --records <rt>/cases/unreadable_section_not_ended/records --run <rt>/cases/unreadable_section_not_ended/runs/e2-hang-T --run <rt>/cases/unreadable_section_not_ended/runs/e2-crash-T
+   rc=0; rows read 10; expected: E2.q=INCONCLUSIVE, not PASS: e2-crash.M5=INCONCLUSIVE (UNREADABLE)
+   | E2.q.e2-crash.M5=INCONCLUSIVE UNREADABLE: line 3300: DONE inside open section simd.M5; section simd.M5 never ended (TRIAL: not a record)
+   | E2.q=INCONCLUSIVE (TRIAL: not a record)
+   | E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=INCONCLUSIVE) (TRIAL: not a record)
+
+readout-trials=PASS (17 cases)

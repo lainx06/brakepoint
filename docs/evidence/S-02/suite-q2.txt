@@ -1,0 +1,26 @@
+# S-02 NEXT 45 step 5, the stop Q2 commit: the full suite at c8fda98 plus the 17 files of build/s02/q2-files.sha256 (stop-q2.md, scratch/e2_hang.c, e2_crash.c, e2q_readout.py and the 13 files of q2/; sha256sum -c OK after the run, in suite-q2-times.txt), run in the builder's sandbox, 2026-11-28T22:41:42Z to 2026-11-28T22:53:19Z for host-test: host-test PASS (1560, and every tools folder), hero-test 56 PASS, 0 skipped, exits 0
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q2-hero.txt 2>&1 < /dev/null (by the scratch wrapper build/s02/suite-q2.sh, suite-e1.sh's with q2 for e1 in the file names; copied here with the home folder written as ~; each host and hero file ends with its exit line); after the run, timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 0 (of 484 kernel log lines)
+suite-q2-hero.txt:Ran 56 tests in 7.633s
+suite-q2-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q2-hero.txt:hero-test exit=0
+suite-q2-host.txt:Ran 1560 tests in 636.107s
+suite-q2-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-q2-host.txt:Ran 56 tests in 7.571s
+suite-q2-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-q2-host.txt:Ran 35 tests in 11.637s
+suite-q2-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-q2-host.txt:Ran 31 tests in 14.609s
+suite-q2-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-q2-host.txt:Ran 39 tests in 0.006s
+suite-q2-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-q2-host.txt:Ran 62 tests in 3.283s
+suite-q2-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-q2-host.txt:Ran 3 tests in 0.211s
+suite-q2-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-q2-host.txt:Ran 42 tests in 3.177s
+suite-q2-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-q2-host.txt:Ran 7 tests in 1.639s
+suite-q2-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-q2-host.txt:Ran 4 tests in 0.364s
+suite-q2-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-q2-host.txt:host-test exit=0
