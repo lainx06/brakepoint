@@ -1,0 +1,28 @@
+block-q2: HEAD 1df0bfd
+e2-run: e2-hang: free disk under ~/s02-scratch/q2: 872 GiB; memory available: 18 GiB
+e2-run: e2-hang: the lab's matrix QEMU line (docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 79e23b4..2a944bb 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-logblock-20261119T175705Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-logblock-20261119T175705Z/image/output/ifs.bin-]{+~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-logblock-20261119T175705Z/qemu.pid-]{+~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-logblock-20261119T175705Z/serial.log-]{+file:~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log+} -monitor [-unix:build/run/matrix-logblock-20261119T175705Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/mon.sock\,server\,nowait+}
+e2-run: e2-hang: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z
+e2-run: e2-hang: qemu_rc=0 stop_how=guest serial_sha256=c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4 serial_bytes=13660004 done_lines=1 
+e2-run: e2-hang: run folder ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z
+e2-run: e2-crash: free disk under ~/s02-scratch/q2: 872 GiB; memory available: 18 GiB
+e2-run: e2-crash: the lab's matrix QEMU line (docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 79e23b4..45dc3dd 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-logblock-20261119T175705Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-logblock-20261119T175705Z/image/output/ifs.bin-]{+~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-logblock-20261119T175705Z/qemu.pid-]{+~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-logblock-20261119T175705Z/serial.log-]{+file:~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/serial.log+} -monitor [-unix:build/run/matrix-logblock-20261119T175705Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/mon.sock\,server\,nowait+}
+e2-run: e2-crash: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z
+e2-run: e2-crash: qemu_rc=0 stop_how=guest serial_sha256=8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25 serial_bytes=11555434 done_lines=1 
+e2-run: e2-crash: run folder ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z
+== block-q2 summary: e2-run hang exit=0 crash exit=0
+== block-q2 end
+execguard: PASS (execs checked: 742; pinned QEMU programs traced (locks/host-tools.lock): 4; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 742; pinned QEMU programs traced (locks/host-tools.lock): 4; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)

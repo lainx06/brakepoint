@@ -1,0 +1,21 @@
+seed c00 no plant: FAIL set {} (want {}); last line 'readcheck=PASS (24 checks)'; exit 0: as expected
+seed p01 build record: one byte added at its end: FAIL set ['build'] (want ['build']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p02 log: block exit=1: FAIL set ['log_exit'] (want ['log_exit']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p03 log: run-time check line counts 741 execs: FAIL set ['log_guard'] (want ['log_guard']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p04 log: the crash boot's line serial_bytes+1: FAIL set ['e2run_crash'] (want ['e2run_crash']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p05 hang run.txt: ctrl=e2-crash: FAIL set ['runtxt_hang'] (want ['runtxt_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p06 hang serial.log: its first 4096 bytes only: FAIL set ['serial_hang'] (want ['serial_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p07 hang qemu-word-diff.txt: one line added: FAIL set ['worddiff_file_hang'] (want ['worddiff_file_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p08 crash ref-qemu.txt: -smp 3: FAIL set ['ref_crash', 'worddiff_crash'] (want ['ref_crash', 'worddiff_crash']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p09 hang qemu-line.txt (not run.txt): -smp 1: FAIL set ['qemu_line_hang', 'worddiff_hang'] (want ['qemu_line_hang', 'worddiff_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p10 hang qemu-line.txt and run.txt: -smp 1 (a sixth word differs): FAIL set ['worddiff_hang'] (want ['worddiff_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p11 hang qemu-line.txt and run.txt: -monitor path in another run folder: FAIL set ['worddiff_hang'] (want ['worddiff_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p12 build record: crash's matrix-ctl command runs make matrix: FAIL set ['build', 'make_steps_crash', 'no_make_matrix'] (want ['build', 'make_steps_crash', 'no_make_matrix']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p13 build record: hang's target and matrix-ctl commands swapped: FAIL set ['build', 'make_steps_hang'] (want ['build', 'make_steps_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p14 build record: rc make-matrix-ctl-hang=2: FAIL set ['build', 'make_steps_hang'] (want ['build', 'make_steps_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p15 hang matrix-ctl step log: no matrix_ctl_elf_check=ok line: FAIL set ['matrix_ctl_hang'] (want ['matrix_ctl_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p16 crash matrix-ctl step log: checker_v7_changed_files=1: FAIL set ['matrix_ctl_crash'] (want ['matrix_ctl_crash']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p17 hang matrix-ctl step log: another binary hash: FAIL set ['matrix_ctl_hang'] (want ['matrix_ctl_hang']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed p18 crash qemu-line.txt removed: FAIL set ['inputs'] (want ['inputs']); last line 'readcheck=FAIL'; exit 1: as expected
+seed p19 log: the block summary says crash exit=1: FAIL set ['log_summary'] (want ['log_summary']); last line 'readcheck=FAIL (24 checks)'; exit 1: as expected
+seed=PASS (20 cases)

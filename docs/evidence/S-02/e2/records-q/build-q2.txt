@@ -1,0 +1,54 @@
+build-q2: S-02 stop Q2 owner build (no QEMU); started 2026-11-28T23:10:43Z
+commit=1df0bfd72421ecd6513f81dbee2fcb84f5b60139
+script_sha256=272fde9c622fe093928bab141acf4b35c4cdfc520e75f2bfde9d4f51e5aa1082
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+cmd clone-hang: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/s02-scratch/q2/hang/clone)
+rc clone-hang=0
+cmd checkout-hang: (cd ~/s02-scratch/q2/hang/clone && [env:none] /usr/bin/git checkout -q --detach 1df0bfd72421ecd6513f81dbee2fcb84f5b60139)
+rc checkout-hang=0
+hang_clone_head=1df0bfd72421ecd6513f81dbee2fcb84f5b60139 hang_clone_clean=yes
+cmd make-target-hang: (cd ~/s02-scratch/q2/hang/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target-hang=0
+cmd make-matrix-ctl-hang: (cd ~/s02-scratch/q2/hang/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_hang.c NAME=e2-hang)
+rc make-matrix-ctl-hang=0
+cmd make-image-hang: (cd ~/s02-scratch/q2/hang/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+rc make-image-hang=0
+file e2_hang_manifest hang/clone/build/deploy-manifest.txt sha256=87219ed3b6b51873d80498b70a92543434600765513a80d256747948e92fce06 bytes=18267
+file e2_hang_stamp hang/clone/build/target/build-stamp.txt sha256=dbb9b44d83f1ed5ce4e49eb39f83d3557306944720f2c6fa8c31f4b3b18b10b9 bytes=9755
+e2_hang_src docs/evidence/S-02/scratch/e2_hang.c manifest=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a clone=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a head_blob=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a
+file e2_hang_bin hang/clone/build/target/x86_64/e2-hang sha256=482563aa911f74af1720f9e187ea1a59dc0a7f4c8e9671b1cff2d681830ee58e bytes=14120
+e2_hang_bin_sha256 stamp=482563aa911f74af1720f9e187ea1a59dc0a7f4c8e9671b1cff2d681830ee58e manifest=482563aa911f74af1720f9e187ea1a59dc0a7f4c8e9671b1cff2d681830ee58e file=482563aa911f74af1720f9e187ea1a59dc0a7f4c8e9671b1cff2d681830ee58e
+e2_hang_ktrace_rows=M5
+e2_hang_vmdk_extents=output/disk-qemu
+file e2_hang_ifs hang/clone/build/image/output/ifs.bin sha256=dc52869d1573c137c1b7fa932ccb5198f14716e2b9c4d054bddb5f6a52916a5a bytes=11003468
+file e2_hang_vmdk hang/clone/build/image/output/disk-qemu.vmdk sha256=5c67b8a54162d99d62c2c25eeb5aa204fd4604b0346bdfe31a65a33633d1698d bytes=169
+file e2_hang_disk hang/clone/build/image/output/disk-qemu sha256=690f796e93f5a6675e0865628cda3e2e2652b626f3aecb8c06169dc03ea2b780 bytes=154776064
+cmd clone-crash: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/s02-scratch/q2/crash/clone)
+rc clone-crash=0
+cmd checkout-crash: (cd ~/s02-scratch/q2/crash/clone && [env:none] /usr/bin/git checkout -q --detach 1df0bfd72421ecd6513f81dbee2fcb84f5b60139)
+rc checkout-crash=0
+crash_clone_head=1df0bfd72421ecd6513f81dbee2fcb84f5b60139 crash_clone_clean=yes
+cmd make-target-crash: (cd ~/s02-scratch/q2/crash/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target-crash=0
+cmd make-matrix-ctl-crash: (cd ~/s02-scratch/q2/crash/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=docs/evidence/S-02/scratch/e2_crash.c NAME=e2-crash)
+rc make-matrix-ctl-crash=0
+cmd make-image-crash: (cd ~/s02-scratch/q2/crash/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+rc make-image-crash=0
+file e2_crash_manifest crash/clone/build/deploy-manifest.txt sha256=d77acf849e11bbce43555d99fd6f05b31609bd6fe0753ac1c813efde645c475d bytes=18273
+file e2_crash_stamp crash/clone/build/target/build-stamp.txt sha256=6227606c41b77f7b151ba1452a1c15075070ff2e4fb13e15c9fa44ac94b12d34 bytes=9760
+e2_crash_src docs/evidence/S-02/scratch/e2_crash.c manifest=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9 clone=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9 head_blob=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9
+file e2_crash_bin crash/clone/build/target/x86_64/e2-crash sha256=78eabfa80b5da308e3356f711079db5a16cb849aaeb47a24c39bb8f534771cf0 bytes=14160
+e2_crash_bin_sha256 stamp=78eabfa80b5da308e3356f711079db5a16cb849aaeb47a24c39bb8f534771cf0 manifest=78eabfa80b5da308e3356f711079db5a16cb849aaeb47a24c39bb8f534771cf0 file=78eabfa80b5da308e3356f711079db5a16cb849aaeb47a24c39bb8f534771cf0
+e2_crash_ktrace_rows=M5
+e2_crash_vmdk_extents=output/disk-qemu
+file e2_crash_ifs crash/clone/build/image/output/ifs.bin sha256=28524906f70883671fe19dac01c3c3560554c6a7a24bada5d128bbc08476777c bytes=11003472
+file e2_crash_vmdk crash/clone/build/image/output/disk-qemu.vmdk sha256=5c67b8a54162d99d62c2c25eeb5aa204fd4604b0346bdfe31a65a33633d1698d bytes=169
+file e2_crash_disk crash/clone/build/image/output/disk-qemu sha256=4f1c1c52242b6708c2ea151d2d26998dd32199ae9942ee68b71a4675e6115ec7 bytes=154776064
+finished 2026-11-28T23:11:04Z
+build_q2=OK

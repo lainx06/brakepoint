@@ -1,0 +1,100 @@
+readcheck-q: script sha256=3abe94e2e8278dac433cdb214033b247335d6adbd438c26f0e8e7541fb3a87a3; HOME written as ~
+$ /usr/bin/git rev-parse HEAD
+  1df0bfd72421ecd6513f81dbee2fcb84f5b60139
+  (exit 0)
+readcheck.inputs=PASS every input (19) exists and is non-empty
+$ /usr/bin/sha256sum ~/s02-scratch/q2/records/build-q2.txt build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z.log build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z-guard.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/run.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/ref-qemu.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-line.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-word-diff.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log ~/s02-scratch/q2/records/build-q2-logs/make-target-hang.txt ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-hang.txt ~/s02-scratch/q2/records/build-q2-logs/make-image-hang.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/run.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/ref-qemu.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-line.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-word-diff.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/serial.log ~/s02-scratch/q2/records/build-q2-logs/make-target-crash.txt ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-crash.txt ~/s02-scratch/q2/records/build-q2-logs/make-image-crash.txt
+  5be7223839be2d5592f3be0b178f5f84ba253a87b8dc5c4bbaf98e725b8b402c  ~/s02-scratch/q2/records/build-q2.txt
+  43c20316d7e70d60097ce8e1654843ceb77ec86bfe883a272ed79a54e68f8da7  build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z.log
+  a1ec23a371ae754d1c1c13dc9ebca34d8fc5806bc2575355251400d0c8e90bfd  build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z-guard.txt
+  40455b23378492b19a54083faa343958216ff2909bdc0982da7911f1bbecda47  ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/run.txt
+  d9ee8ffe46f06713cb18f06efb7bd069fb9c01a2627e1b30e3aec97a3a80b643  ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/ref-qemu.txt
+  0f5a5335c1ee3121261705d04a39210789cba43a29ed1ce253c0bdf6d5e4a4f8  ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-line.txt
+  82007dd81eda140dff6f0762e017b9da8fa29e11b27f9cdee23e47944aceeac9  ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-word-diff.txt
+  c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4  ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log
+  e5c9a3dc55c8ca4c371be30fb1e90ac02a9e6d2675fedf471431e2737bac4ed5  ~/s02-scratch/q2/records/build-q2-logs/make-target-hang.txt
+  4254ac3ed481e5f10ed36ee6080daa5439be63960deacc9dd2ae4d99ddaf0dab  ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-hang.txt
+  02adf1f37918bf76aef178e2d1481403a82aabec6ed1a281d8e6be941b31398b  ~/s02-scratch/q2/records/build-q2-logs/make-image-hang.txt
+  1e212a8113dfe1071df1ff26b37e61a48987b4b18becd22e000a8ebb42431f06  ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/run.txt
+  d9ee8ffe46f06713cb18f06efb7bd069fb9c01a2627e1b30e3aec97a3a80b643  ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/ref-qemu.txt
+  25e654010ff572b3caf075edffcac8b89cc841d40c6ebb7fa045d5a27e49c02f  ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-line.txt
+  33c5fc0acb42fbc49f8b5b092fe0d9b2b7848df1d7d5a9e768887cd09ec1334e  ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-word-diff.txt
+  8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25  ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/serial.log
+  e5c9a3dc55c8ca4c371be30fb1e90ac02a9e6d2675fedf471431e2737bac4ed5  ~/s02-scratch/q2/records/build-q2-logs/make-target-crash.txt
+  186ca8683c0c9d066fc8d6b18401bbe71fd6c9a8bf980519b968385337667e92  ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-crash.txt
+  02adf1f37918bf76aef178e2d1481403a82aabec6ed1a281d8e6be941b31398b  ~/s02-scratch/q2/records/build-q2-logs/make-image-crash.txt
+  (exit 0)
+$ /usr/bin/stat -c '%s %n' ~/s02-scratch/q2/records/build-q2.txt build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z.log build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z-guard.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/run.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/ref-qemu.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-line.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-word-diff.txt ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log ~/s02-scratch/q2/records/build-q2-logs/make-target-hang.txt ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-hang.txt ~/s02-scratch/q2/records/build-q2-logs/make-image-hang.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/run.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/ref-qemu.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-line.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-word-diff.txt ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/serial.log ~/s02-scratch/q2/records/build-q2-logs/make-target-crash.txt ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-crash.txt ~/s02-scratch/q2/records/build-q2-logs/make-image-crash.txt
+  5696 ~/s02-scratch/q2/records/build-q2.txt
+  4234 build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z.log
+  292 build/run-block/76d1feb41ee9260e85556f31a36e1d33c957b22a5f6d4bb75d88bd58d295d06f-20261128T231242Z-guard.txt
+  1850 ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/run.txt
+  623 ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/ref-qemu.txt
+  643 ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-line.txt
+  1168 ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu-word-diff.txt
+  13660004 ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log
+  5175 ~/s02-scratch/q2/records/build-q2-logs/make-target-hang.txt
+  855 ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-hang.txt
+  918 ~/s02-scratch/q2/records/build-q2-logs/make-image-hang.txt
+  1863 ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/run.txt
+  623 ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/ref-qemu.txt
+  648 ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-line.txt
+  1173 ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu-word-diff.txt
+  11555434 ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/serial.log
+  5175 ~/s02-scratch/q2/records/build-q2-logs/make-target-crash.txt
+  863 ~/s02-scratch/q2/records/build-q2-logs/make-matrix-ctl-crash.txt
+  918 ~/s02-scratch/q2/records/build-q2-logs/make-image-crash.txt
+  (exit 0)
+  data: the other step logs (clone, checkout), size in bytes:
+    checkout-crash.txt 0
+    checkout-hang.txt 0
+    clone-crash.txt 0
+    clone-hang.txt 0
+readcheck.build=PASS the build record's sha256 5be7223839be2d5592f3be0b178f5f84ba253a87b8dc5c4bbaf98e725b8b402c; the owner's (NEXT 46): 5be7223839be2d5592f3be0b178f5f84ba253a87b8dc5c4bbaf98e725b8b402c
+readcheck.log_exit=PASS 1 line(s) 'run-block: block exit=0'
+readcheck.log_guard=PASS 1 line(s) 'run-block: run-time check: PASS (...'; holds 'execs checked: 742;' and 'pinned QEMU programs traced (locks/host-tools.lock): 4;': yes
+readcheck.log_summary=PASS 1 line(s) '== block-q2 summary: e2-run hang exit=0 crash exit=0'
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt
+  (exit 0)
+  data: docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt at HEAD, line 3: 623 bytes
+readcheck.e2run_hang=PASS the log's line: e2-run: e2-hang: qemu_rc=0 stop_how=guest serial_sha256=c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4 serial_bytes=13660004 done_lines=1; the owner's (NEXT 46): qemu_rc=0 stop_how=guest serial_sha256=c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4 serial_bytes=13660004 done_lines=1
+readcheck.runtxt_hang=PASS run.txt: run=e2-hang-20261128T231242Z ctrl=e2-hang qemu_rc=0 stop_how=guest serial_sha256=c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4 serial_bytes=13660004 done_lines=1
+readcheck.serial_hang=PASS serial.log sha256=c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4 bytes=13660004; run.txt: c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4 13660004
+readcheck.worddiff_file_hang=PASS the word diff in the log equals the run folder's qemu-word-diff.txt (1168 bytes)
+readcheck.ref_hang=PASS ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt at HEAD
+readcheck.qemu_line_hang=PASS qemu-line.txt is run.txt's one qemu_line= value
+  word 14 after -drive: file=build/run/matrix-logblock-20261119T175705Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -> file=~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+  word 16 after -kernel: build/run/matrix-logblock-20261119T175705Z/image/output/ifs.bin -> ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/image/output/ifs.bin
+  word 21 after -pidfile: build/run/matrix-logblock-20261119T175705Z/qemu.pid -> ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu.pid
+  word 29 after -serial: file:build/run/matrix-logblock-20261119T175705Z/serial.log -> file:~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log
+  word 31 after -monitor: unix:build/run/matrix-logblock-20261119T175705Z/mon.sock\,server\,nowait -> unix:~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/mon.sock\,server\,nowait
+readcheck.worddiff_hang=PASS words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-logblock-20261119T175705Z/ -> ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/: yes
+  data: 'sleep=' in this run's line: 0
+  data: '-icount' in this run's line: 0
+readcheck.e2run_crash=PASS the log's line: e2-run: e2-crash: qemu_rc=0 stop_how=guest serial_sha256=8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25 serial_bytes=11555434 done_lines=1; the owner's (NEXT 46): qemu_rc=0 stop_how=guest serial_sha256=8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25 serial_bytes=11555434 done_lines=1
+readcheck.runtxt_crash=PASS run.txt: run=e2-crash-20261128T231526Z ctrl=e2-crash qemu_rc=0 stop_how=guest serial_sha256=8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25 serial_bytes=11555434 done_lines=1
+readcheck.serial_crash=PASS serial.log sha256=8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25 bytes=11555434; run.txt: 8cd813c9d0bd5e7cdbede786be77055123f8e3dcacf198a3bb39acc623a00e25 11555434
+readcheck.worddiff_file_crash=PASS the word diff in the log equals the run folder's qemu-word-diff.txt (1173 bytes)
+readcheck.ref_crash=PASS ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt at HEAD
+readcheck.qemu_line_crash=PASS qemu-line.txt is run.txt's one qemu_line= value
+  word 14 after -drive: file=build/run/matrix-logblock-20261119T175705Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -> file=~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+  word 16 after -kernel: build/run/matrix-logblock-20261119T175705Z/image/output/ifs.bin -> ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/image/output/ifs.bin
+  word 21 after -pidfile: build/run/matrix-logblock-20261119T175705Z/qemu.pid -> ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/qemu.pid
+  word 29 after -serial: file:build/run/matrix-logblock-20261119T175705Z/serial.log -> file:~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/serial.log
+  word 31 after -monitor: unix:build/run/matrix-logblock-20261119T175705Z/mon.sock\,server\,nowait -> unix:~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/mon.sock\,server\,nowait
+readcheck.worddiff_crash=PASS words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-logblock-20261119T175705Z/ -> ~/s02-scratch/q2/runs/e2-crash-20261128T231526Z/: yes
+  data: 'sleep=' in this run's line: 0
+  data: '-icount' in this run's line: 0
+  data: the record's make targets, in order: target matrix-ctl image target matrix-ctl image
+readcheck.no_make_matrix=PASS the record runs make targets ['image', 'matrix-ctl', 'target']; none is 'matrix'
+readcheck.make_steps_hang=PASS the record's hang make commands are target, matrix-ctl CTRL=... NAME=e2-hang, image PROFILE=matrix, in that order, each its own command: yes; rc 0 each: yes
+$ /usr/bin/git cat-file blob 1df0bfd72421ecd6513f81dbee2fcb84f5b60139:docs/evidence/S-02/scratch/e2_hang.c
+  (exit 0)
+readcheck.matrix_ctl_hang=PASS make-matrix-ctl-hang.txt: 'QCC docs/evidence/S-02/scratch/e2_hang.c -> build/target/x86_64/e2-hang' 1 time(s); matrix_ctl_name=e2-hang matrix_ctl_src=docs/evidence/S-02/scratch/e2_hang.c matrix_ctl_src_sha256=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a matrix_ctl_bin_sha256=482563aa911f74af1720f9e187ea1a59dc0a7f4c8e9671b1cff2d681830ee58e matrix_ctl_elf_check=ok lab_freeze=none checker_v7_changed_files=0
+  data: make-image-hang.txt last line: wrote build/deploy-manifest.txt
+readcheck.make_steps_crash=PASS the record's crash make commands are target, matrix-ctl CTRL=... NAME=e2-crash, image PROFILE=matrix, in that order, each its own command: yes; rc 0 each: yes
+$ /usr/bin/git cat-file blob 1df0bfd72421ecd6513f81dbee2fcb84f5b60139:docs/evidence/S-02/scratch/e2_crash.c
+  (exit 0)
+readcheck.matrix_ctl_crash=PASS make-matrix-ctl-crash.txt: 'QCC docs/evidence/S-02/scratch/e2_crash.c -> build/target/x86_64/e2-crash' 1 time(s); matrix_ctl_name=e2-crash matrix_ctl_src=docs/evidence/S-02/scratch/e2_crash.c matrix_ctl_src_sha256=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9 matrix_ctl_bin_sha256=78eabfa80b5da308e3356f711079db5a16cb849aaeb47a24c39bb8f534771cf0 matrix_ctl_elf_check=ok lab_freeze=none checker_v7_changed_files=0
+  data: make-image-crash.txt last line: wrote build/deploy-manifest.txt
+readcheck=PASS (24 checks)

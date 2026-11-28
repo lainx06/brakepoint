@@ -1,0 +1,42 @@
+e2q: rev=33cc52de70241712d8e70e3172b3c2804713469d script_sha256=5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b script_at_rev=same host_serial_dump_py_blob=60dfd5b31559f8c316132e70bab97ccd8ed2b615 host_evidence_py_blob=743acc0a8bf0c3b4cd74690a3b51de977b716e1c
+e2q: build record sha256=5be7223839be2d5592f3be0b178f5f84ba253a87b8dc5c4bbaf98e725b8b402c commit=1df0bfd72421ecd6513f81dbee2fcb84f5b60139 last_line=build_q2=OK
+
+== rows: ctrl row fault at_tick spawn_tick first_accept last_accept accepts writer_close fault_line hang_or_kill_tick expiry complete_and_end exit verdict
+e2q: e2-hang source docs/evidence/S-02/scratch/e2_hang.c at the record's commit sha256=0860d0eac7e59c08312c56a7c6038e0252671f4b6549b65d922b969f9176444a; at --rev: same
+e2q: e2-hang-20261128T231242Z e2-hang: dumps e2-hang=yes lab_test=yes runner=yes simd=yes ktrace M5=yes; manifest binaries 4
+e2q: e2-hang-20261128T231242Z ktrace (data): ktrace_rows=M5
+e2q: e2-hang-20261128T231242Z ktrace (data): row=M5 state=ok tracelogger_exit=0 kev_bytes=3774855 kev_sha256=da52324467820ae993879f820982340d4351a67f93fe232a074cad8c8fe2f6a2 dump_bytes=3774855 dump_sha256=da52324467820ae993879f820982340d4351a67f93fe232a074cad8c8fe2f6a2 match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes
+e2q: run e2-hang-20261128T231242Z ctrl=e2-hang inputs=PASS
+e2-hang M1 none none 1 4 103 100 none none 103 113:EXPIRED after_end=0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+E2.q.e2-hang.M1=PASS A1-A5, D, B1-B2 met
+e2-hang M2 none none 1 4 103 100 none none 103 113:EXPIRED after_end=0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+E2.q.e2-hang.M2=PASS A1-A5, D, B1-B2 met
+e2-hang M3 F2 250 2 4 103 100 250 FAULT,250,F2,signal=SIGKILL,pgid=552982,sent=1 103 113:EXPIRED after_end=0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+E2.q.e2-hang.M3=PASS A1-A5, D, B1-B2 met
+e2-hang M4 F3 250 1 3 102 100 none FAULT,250,F3,signal=SIGSTOP,pgid=577558,sent=1 102 112:EXPIRED after_end=0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+E2.q.e2-hang.M4=PASS A1-A5, D, B1-B2 met
+e2-hang M5 none none 2 4 103 100 none none 103 113:EXPIRED after_end=0 controller=signaled:9,killed_by_runner=1,group_gone=1,timeout=0 PASS
+E2.q.e2-hang.M5=PASS A1-A5, D, B1-B2 met
+e2q: e2-crash source docs/evidence/S-02/scratch/e2_crash.c at the record's commit sha256=8470619916b7f3040bdc10c344e63fc687fb06cc21e8aa45e2e5099cd7801cb9; at --rev: same
+e2q: e2-crash-20261128T231526Z e2-crash: dumps e2-crash=yes lab_test=yes runner=yes simd=yes ktrace M5=yes; manifest binaries 4
+e2q: e2-crash-20261128T231526Z ktrace (data): ktrace_rows=M5
+e2q: e2-crash-20261128T231526Z ktrace (data): row=M5 state=ok tracelogger_exit=0 kev_bytes=3103175 kev_sha256=30cae04749ba51ca6318acd144b88d4541da0641b49ddf8d216f42ad2dcb1497 dump_bytes=3103175 dump_sha256=30cae04749ba51ca6318acd144b88d4541da0641b49ddf8d216f42ad2dcb1497 match=yes tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 sdp_tracelogger_sha256=ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4 tracelogger_match=yes logger_lines=0 usable=yes
+e2q: run e2-crash-20261128T231526Z ctrl=e2-crash inputs=PASS
+e2-crash M1 none none 1 3 5 3 5 none 5 6:DISCONNECTED after_end=0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+E2.q.e2-crash.M1=PASS A1-A5, D, B1-B2 met
+e2-crash M2 none none 1 4 6 3 6 none 6 7:DISCONNECTED after_end=0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+E2.q.e2-crash.M2=PASS A1-A5, D, B1-B2 met
+e2-crash M3 F2 250 1 3 5 3 5 FAULT,250,F2,signal=SIGKILL,pgid=552982,sent=0 5 6:DISCONNECTED after_end=0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+E2.q.e2-crash.M3=PASS A1-A5, D, B1-B2 met
+e2-crash M4 F3 250 1 3 5 3 5 FAULT,250,F3,signal=SIGSTOP,pgid=577558,sent=0 5 6:DISCONNECTED after_end=0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+E2.q.e2-crash.M4=PASS A1-A5, D, B1-B2 met
+e2-crash M5 none none 2 4 6 3 6 none 6 7:DISCONNECTED after_end=0 controller=signaled:9,killed_by_runner=0,group_gone=1,timeout=0 PASS
+E2.q.e2-crash.M5=PASS A1-A5, D, B1-B2 met
+
+== data for T-12 (D2.6's input; not a_max): per run, the latest first ACCEPT tick plus lease_ticks
+  e2-hang e2-hang-20261128T231242Z latest_first_accept_plus_lease=14 over 5 row(s) with an ACCEPT
+  e2-crash e2-crash-20261128T231526Z latest_first_accept_plus_lease=14 over 5 row(s) with an ACCEPT
+
+e2q: rows PASS=10 FAIL=0 INCONCLUSIVE=0; runs missing: none
+E2.q=PASS
+E2=FAIL (E2.h=FAIL, the committed record docs/evidence/S-02/e2/e2h.txt; E2.q=PASS)

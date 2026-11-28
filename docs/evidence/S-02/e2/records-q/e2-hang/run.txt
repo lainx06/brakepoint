@@ -1,0 +1,20 @@
+e2-run: S-02 E2q run record
+run=e2-hang-20261128T231242Z
+ctrl=e2-hang
+start_utc=2026-11-28T23:12:42Z
+repo_head=1df0bfd72421ecd6513f81dbee2fcb84f5b60139
+e2_run_sh_sha256=c029f0cb6485bf45231be1408c4781acf2f151f2a1ce9da0fd35b3324f7078f0
+build_record_sha256=5be7223839be2d5592f3be0b178f5f84ba253a87b8dc5c4bbaf98e725b8b402c
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file e2_hang_ifs runs/e2-hang-20261128T231242Z/image/output/ifs.bin sha256=dc52869d1573c137c1b7fa932ccb5198f14716e2b9c4d054bddb5f6a52916a5a bytes=11003468
+file e2_hang_vmdk runs/e2-hang-20261128T231242Z/image/output/disk-qemu.vmdk sha256=5c67b8a54162d99d62c2c25eeb5aa204fd4604b0346bdfe31a65a33633d1698d bytes=169
+file e2_hang_disk runs/e2-hang-20261128T231242Z/image/output/disk-qemu sha256=690f796e93f5a6675e0865628cda3e2e2652b626f3aecb8c06169dc03ea2b780 bytes=154776064
+qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/serial.log -monitor unix:~/s02-scratch/q2/runs/e2-hang-20261128T231242Z/mon.sock\,server\,nowait
+end_utc=2026-11-28T23:15:26Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=c1fff789f863334bd2afab055f4522be6cafdb651578fed226c4f2101a035da4
+serial_bytes=13660004
+done_lines=1
