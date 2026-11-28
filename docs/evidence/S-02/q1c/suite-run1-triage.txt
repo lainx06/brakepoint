@@ -1,0 +1,37 @@
+# S-02 NEXT 43: triage of the full suite's run 1 before the fix commit (build/s02/suite-q1c1-run1-host.txt, copied as docs/evidence/S-02/suite-q1c1-run1-host.txt), builder's sandbox, 2026-11-28; every command read-only but the reruns, whose scratch is the tests' own
+## 1. The failure (run 1, host-test started 16:19:15Z; tests/host: 1 failure of 1560; make stopped there, so no tools folder ran; hero-test 56 PASS)
+  FAIL: test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs (test_checker_baseline_gate.RealTree.test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs) (where="HEAD's snapshot")
+  ----------------------------------------------------------------------
+  Traceback (most recent call last):
+    File "~/dev/crashlab/tests/host/test_checker_baseline_gate.py", line 1080, in test_codex_gcc_wrapper_changes_a_guarded_file_while_the_gate_runs
+      self.assertIn("GATE FAIL: while the checker ran: guarded file checker/rules.py changed or is gone in "
+  AssertionError: "GATE FAIL: while the checker ran: guarded file checker/rules.py changed or is gone in HEAD's snapshot (baseline dbdc4784b161, now 2a92d4d0d04e)" not found in ['baseline gate: the baseline of commit 621b8afec5ce52005fee7ea79876663875083259', 'GATE FAIL: HEAD could not be copied into a snapshot (git clone failed: error: inflate: data stream error (incorrect data check)', 'fatal: pack has bad object at offset 90703067: inflate returned -3', 'fatal: fetch-pack: invalid index-pack output)', 'baseline gate: FAIL (1 finding(s); the owner regenerates the baseline after review)']
+## 2. The repository's objects (after run 1)
+$ git -C <repo> fsck --full --no-progress   (GIT_* variables removed; output build/s02/q1c/fsck.txt)
+  fsck rc=0; 215 dangling commit lines, 12 other lines, all 'dangling tree' or 'dangling blob'
+$ git -C <repo> verify-pack .git/objects/pack/pack-5d049dd6bcf844482425fe22f1c859d35be76dd3.idx
+  rc=0, no output
+$ stat -c 'inode=%i links=%h size=%s mtime=%y ctime=%z' .git/objects/pack/pack-5d049dd6bcf8...pack
+  inode=20414 links=10 size=122891857 mtime=2026-11-28 11:20:54.068476761 -0500 ctime=2026-11-28 11:20:54.068476761 -0500
+  (information: its .idx and .rev are of 2026-11-22 13:13. 7 of the 10 links are earlier T-04f scratch clones under
+  build/t04f/ (find build $TMPDIR /tmp/claude-1000 -xdev -samefile); the suite's own clones share these objects too (test_s5_plant_check.py:20 a
+  plain local clone, test_verify_sh.py and test_t04g_verify.py --shared clones), and git freshening a packed object
+  through any of them sets the shared file's times. The contents are what fsck and verify-pack checked above.)
+## 3. Where the clone that failed reads from
+  host/baseline_gate.py:247: git(tree, "clone", "-q", "--bare", "--no-local", tree, <snap>/.git), tree being the test's
+  scratch clone (tests/host/test_checker_baseline_gate.py:860, git clone -q --no-local of this repository: its own pack,
+  made under the sandbox's TMPDIR and removed with the test class, so it could not be read afterwards).
+## 4. The class again (same working tree), three times
+$ timeout --kill-after=30 <900 for rerun 1, 600 for reruns 2 and 3> python3 -I -B -W ignore::ResourceWarning -m unittest discover -s tests/host -t tests/host -p test_checker_baseline_gate.py -k RealTree -v
+  rerun 1: Ran 13 tests in 100.015s OK; ok; inflate/bad object lines: 0
+  rerun 2: Ran 13 tests in 97.157s OK; ok; inflate/bad object lines: 0
+  rerun 3: Ran 13 tests in 98.112s OK; ok; inflate/bad object lines: 0
+## 5. The kernel log
+$ dmesg | grep -i -E 'i/o error|ext4|corrupt|bad|hung|oom|memory'
+  no I/O or memory error after boot; only boot lines (journal 'corrupted or uncleanly shut down' at 2.08 s, an earlier
+  shutdown of WSL), hv_balloon's 20480 MB, and WSL's periodic 'MemoryReclaim (145): drop_caches: 3'; uptime ~2220 s at
+  16:37Z, so WSL started ~16:00Z
+## 6. Reading
+  Not reproduced (3 of 3 reruns OK). The source pack of the failed clone was gone; the repository's own objects check
+  intact. The cause is UNVERIFIED; a one-off corrupt read of that clone's pack stream is what fits. Nothing in the test,
+  the gate or the lab was changed; the full suite ran again from the start (run 2).

@@ -1,0 +1,93 @@
+# S-02 NEXT 43 (R304): GNU diff -U0 of docs/evidence/S-02/q1/build-q1.sh, committed at e3fb374 (sha256 369709fa9693590378f28219f0b1df1a602782f4c3fdf95c938478a2e65285b0) against this change (sha256 2b573ea66bae3c5b1a13beb0fc020381fa530eb10bef4204fedbd9f5b4be5304)
+# $ diff -U0 --label build-q1.sh@e3fb374 --label build-q1.sh@R304 <committed copy> docs/evidence/S-02/q1/build-q1.sh
+--- build-q1.sh@e3fb374
++++ build-q1.sh@R304
+@@ -25,3 +25,5 @@
+-# the plain listing, is the same but for its Checksums line (R302, step 3 below), (2) every file `dumpifs -x`
+-# extracts has the same SHA-256 and the same file list,
+-# and (3) every file of output/build/ but build.date (mkqnximage's date stamp) is byte-equal. The bytes of ifs.bin,
++# the plain listing, is the same but for its Checksums line (R302) and its two image-wide lines Image SHA512= and
++# Image cksum= (R304), (2) every file `dumpifs -x` extracts but proc/boot/build.date (R304) has the same SHA-256 and
++# the same file list, (3) every file of output/build/ but build.date (mkqnximage's date stamp) is byte-equal, and
++# (4) R304's guards hold: each listing has exactly one of each image-wide line in its form, and build.date is a plain
++# file in both images holding one line YYYY-MM-DDThh:mm:ss[+-]hh:mm (step 3 below). The bytes of ifs.bin,
+@@ -215,0 +218,52 @@
++# R304 (the owner's second run, at 76ef222: trial=DIFFERS, build_q1=OK): the two images differed only in
++# proc/boot/build.date, which holds the build's time (mkqnximage's date stamp, which (3) leaves out of output/build/),
++# and in the listing's two image-wide lines Image SHA512= and Image cksum=, digests over every byte of the image, which
++# the date stamp changes. That run's listing had no Checksums line (trial_ifs_checksums clone=[] trial=[]); its other
++# two digest lines, Startup SHA512= and Startup cksum=, were the same and stay compared. Decided after seeing that
++# run's difference: the trial leaves out exactly these, each written into the record as data, under guards: each
++# listing holds exactly one Image SHA512= line (128 hex digits) and one Image cksum= line (0x and 1-8 hex digits) and
++# no other line starting so, and build.date is a plain file in both images holding exactly one line of the form
++# YYYY-MM-DDThh:mm:ss[+-]hh:mm, the only line left out of each file list. Otherwise trial=DIFFERS.
++noimg() {   # noimg IN OUT: IN without its Image SHA512= and Image cksum= lines, each only in its exact form (R304)
++  LC_ALL=C grep -v -E -e '^Image SHA512=[0-9a-f]{128}$' -e '^Image cksum=0x[0-9a-f]{1,8}$' -- "$1" > "$2"
++}
++imglines() {   # imglines LISTING: its two image-wide lines if it holds one of each in its exact form and no other line
++  # starting with "Image SHA512=" or "Image cksum=" (R304); otherwise the counts, and status 1
++  local a b n
++  n=$(LC_ALL=C grep -c -E '^Image (SHA512|cksum)=' -- "$1")
++  a=$(LC_ALL=C grep -c -E '^Image SHA512=[0-9a-f]{128}$' -- "$1")
++  b=$(LC_ALL=C grep -c -E '^Image cksum=0x[0-9a-f]{1,8}$' -- "$1")
++  if [ "$n $a $b" != "2 1 1" ]; then echo "not one of each: image_lines=$n sha512_form=$a cksum_form=$b"; return 1; fi
++  LC_ALL=C grep -E '^Image (SHA512|cksum)=' -- "$1" | paste -s -d ' '
++}
++nodate() {   # nodate IN OUT: a file list without its ./proc/boot/build.date line (R304)
++  LC_ALL=C grep -v -x -E '[0-9a-f]{64}  \./proc/boot/build\.date' -- "$1" > "$2"
++}
++bdate() {   # bdate DIR: the date in DIR/proc/boot/build.date if it is a plain file holding exactly one line of the
++  # form YYYY-MM-DDThh:mm:ss[+-]hh:mm (R304); otherwise why not, and status 1
++  local f=$1/proc/boot/build.date
++  if [ -L "$f" ] || [ ! -f "$f" ]; then echo "missing or not a plain file"; return 1; fi
++  python3 -I -c 'import hashlib, re, sys
++d = open(sys.argv[1], "rb").read()
++m = re.fullmatch(rb"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2})\n", d)
++if m is None:
++    print("not one line of the form: bytes=%d sha256=%s" % (len(d), hashlib.sha256(d).hexdigest()))
++    sys.exit(1)
++print(m.group(1).decode())' "$f"
++}
++noimg "$X/list-clone.txt" "$X/list-clone-cmp.txt"
++noimg "$X/list-trial.txt" "$X/list-trial-cmp.txt"
++nodate "$X/files-clone.txt" "$X/files-clone-cmp.txt"
++nodate "$X/files-trial.txt" "$X/files-trial-cmp.txt"
++for f in list-clone-cmp.txt list-trial-cmp.txt files-clone-cmp.txt files-trial-cmp.txt; do
++  [ -s "$X/$f" ] || stop "the trial comparison $f is empty"
++done
++g1=ok
++ic=$(imglines "$X/list-clone.txt") || g1=failed
++it=$(imglines "$X/list-trial.txt") || g1=failed
++g2=ok
++dc=$(bdate "$X/x-clone") || g2=failed
++dt=$(bdate "$X/x-trial") || g2=failed
++nc=$(( $(wc -l < "$X/files-clone.txt") - $(wc -l < "$X/files-clone-cmp.txt") ))
++nt=$(( $(wc -l < "$X/files-trial.txt") - $(wc -l < "$X/files-trial-cmp.txt") ))
++[ "$nc $nt" = "1 1" ] || g2=failed
+@@ -217,3 +271,3 @@
+-t1=$(same "$X/list-clone.txt" "$X/list-trial.txt")
+-[ "$t1" = same ] || diff -- "$X/list-clone.txt" "$X/list-trial.txt" > "$X/list-diff.txt"
+-t2=$(same "$X/files-clone.txt" "$X/files-trial.txt")
++t1=$(same "$X/list-clone-cmp.txt" "$X/list-trial-cmp.txt")
++[ "$t1" = same ] || diff -- "$X/list-clone-cmp.txt" "$X/list-trial-cmp.txt" > "$X/list-diff.txt"
++t2=$(same "$X/files-clone-cmp.txt" "$X/files-trial-cmp.txt")
+@@ -221 +275 @@
+-rec "trial_ifs_listing=$t1 (dumpifs ifs.bin, the plain listing without its Checksums line, $(wc -l < "$X/list-clone.txt") lines)"
++rec "trial_ifs_listing=$t1 (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, $(wc -l < "$X/list-clone-cmp.txt") lines)"
+@@ -222,0 +277 @@
++rec "trial_ifs_image_lines=$g1 clone=[$ic] trial=[$it] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)"
+@@ -224 +279,2 @@
+-rec "trial_ifs_files=$t2 ($(wc -l < "$X/files-clone.txt") entries extracted by dumpifs -x)"
++rec "trial_ifs_files=$t2 ($(wc -l < "$X/files-clone-cmp.txt") entries extracted by dumpifs -x, without proc/boot/build.date)"
++rec "trial_build_date=$g2 clone=[$dc] trial=[$dt] lines_left_out clone=$nc trial=$nt (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)"
+@@ -229 +285,5 @@
+-if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ]; then trial=SAME; else trial=DIFFERS; fi
++if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ]; then
++  trial=SAME
++else
++  trial=DIFFERS
++fi
+@@ -231 +291 @@
+-say "trial=$trial (listing $t1, files $t2, build files $t3)"
++say "trial=$trial (listing $t1, image lines $g1, files $t2, build.date $g2, build files $t3)"
+# diff exit=1

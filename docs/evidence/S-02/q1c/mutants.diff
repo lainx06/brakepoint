@@ -1,0 +1,15 @@
+# S-02 NEXT 43 (R304): the two mutants of docs/evidence/S-02/q1/build-q1.sh (sha256 2b573ea66bae3c5b1a13beb0fc020381fa530eb10bef4204fedbd9f5b4be5304) that q1c/mutant-g1.txt and q1c/mutant-g2.txt try, each made by python3 str.replace of its one occurrence; GNU diff -U0
+# mutant g1 (sha256 c828ec7461b71a42ff1041107c781437678381bb6cab222865e70e415f582583)
+--- build-q1.sh@R304
++++ build-q1.sh@mutant-g1
+@@ -285 +285 @@
+-if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ]; then
++if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g2" = ok ]; then
+# diff exit=1
+# mutant g2 (sha256 cbca7588a8a251731d5afe5717d569734e2c21a7008ebc7a66a57cb0490efd47)
+--- build-q1.sh@R304
++++ build-q1.sh@mutant-g2
+@@ -285 +285 @@
+-if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ]; then
++if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ]; then
+# diff exit=1

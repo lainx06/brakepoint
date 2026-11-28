@@ -1,0 +1,9 @@
+# S-02 NEXT 43 build-script commit (R304), run 1: the full suite at e3fb374 plus the changed q1/build-q1.sh and the new q1c/ files (their sha256 in build/s02/q1c1-files.sha256, sha256sum -c OK after the run), run in the builder's sandbox, 2026-11-28T16:19:15Z to 2026-11-28T16:29:48Z for host-test: host-test FAIL (1 failure; make stopped after tests/host, so no tools folder ran); triage in q1c/suite-run1-triage.txt
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c1-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c1-hero.txt 2>&1 < /dev/null (renamed suite-q1c1-run1-*.txt and copied here, the home folder written as ~ (1 occurrence, in the host file's traceback); each file ends with its exit line)
+suite-q1c1-run1-host.txt:Ran 1560 tests in 686.617s
+suite-q1c1-run1-host.txt:FAILED (failures=1)
+suite-q1c1-run1-host.txt:host-test: FAIL (1 failures, 0 errors)
+suite-q1c1-run1-host.txt:host-test exit=2
+suite-q1c1-run1-hero.txt:Ran 56 tests in 8.424s
+suite-q1c1-run1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q1c1-run1-hero.txt:hero-test exit=0

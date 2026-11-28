@@ -1,0 +1,26 @@
+# S-02 NEXT 43 build-script commit (R304), run 2: the full suite at e3fb374 plus the changed q1/build-q1.sh and the new q1c/ files (their sha256 in build/s02/q1c1-files.sha256, sha256sum -c OK before and after the run), run in the builder's sandbox, 2026-11-28T16:37:43Z to 2026-11-28T16:49:06Z for host-test, after run 1's failure (suite-q1c1-run1.txt) and its triage, with nothing changed
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c1-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c1-hero.txt 2>&1 < /dev/null (copied here; each file ends with its exit line)
+suite-q1c1-hero.txt:Ran 56 tests in 8.518s
+suite-q1c1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q1c1-hero.txt:hero-test exit=0
+suite-q1c1-host.txt:Ran 1560 tests in 690.865s
+suite-q1c1-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 56 tests in 8.472s
+suite-q1c1-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 35 tests in 13.032s
+suite-q1c1-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 31 tests in 16.526s
+suite-q1c1-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 39 tests in 0.006s
+suite-q1c1-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 62 tests in 3.704s
+suite-q1c1-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 3 tests in 0.232s
+suite-q1c1-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 42 tests in 3.629s
+suite-q1c1-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 7 tests in 1.835s
+suite-q1c1-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-q1c1-host.txt:Ran 4 tests in 0.402s
+suite-q1c1-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-q1c1-host.txt:host-test exit=0

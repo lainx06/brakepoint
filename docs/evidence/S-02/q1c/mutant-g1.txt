@@ -1,0 +1,188 @@
+# S-02 NEXT 43 (R304): mutant g1: bash docs/evidence/S-02/q1c/compare-try.sh build/s02/q1c/mut-g1.sh (build-q1.sh with [ "$g1" = ok ] taken out of the trial's decision; want compare-try=FAIL), repository root, 2026-11-28T16:18:06Z; exit status on the last line
+compare-try: script build/s02/q1c/mut-g1.sh sha256 c828ec7461b71a42ff1041107c781437678381bb6cab222865e70e415f582583; mode judged
+compare-try: this try sha256 79a39e5d087de8002181456bcc793708dc15a7bb0393009f2695ecf96ec68d22
+compare-try: lines read from the script: say/rec/stop 7, comparison 91 (sha256 3968ba48d4e9a1a757395ea7a0eeb904198defb4d8f3707ba1ddf4ab2788ac62)
+case pass:
+  out: build-q1: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=SAME
+  result: as wanted
+case other-file:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files differ, build.date ok, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=differ (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case date-malformed:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files same, build.date failed, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=failed clone=[2026-11-28T11:04:36-05:00] trial=[not one line of the form: bytes=20 sha256=c26b0f37856114ead26fd4625f24e7e14ede00195b9ab1c5e5c5f0c244805f5e] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case date-missing:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files same, build.date failed, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=failed clone=[2026-11-28T11:04:36-05:00] trial=[missing or not a plain file] lines_left_out clone=1 trial=0 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case date-two-lines:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files same, build.date failed, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=failed clone=[2026-11-28T11:04:36-05:00] trial=[not one line of the form: bytes=28 sha256=207444c367847e63d5eec5da50876083129ba336f9219f85c9e37428acf38854] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case date-no-newline:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files same, build.date failed, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=failed clone=[2026-11-28T11:04:36-05:00] trial=[not one line of the form: bytes=25 sha256=9b1e690f9dbea5c87eab4a6b3c8c8be78eb5d43387304ba8d3ce93fbfe317798] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case date-link:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files differ, build.date failed, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=differ (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=failed clone=[2026-11-28T11:04:36-05:00] trial=[missing or not a plain file] lines_left_out clone=1 trial=0 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case date-not-listed:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files same, build.date failed, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (3 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=failed clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:36-05:00] lines_left_out clone=0 trial=0 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case other-line:
+  out: build-q1: trial=DIFFERS (listing differ, image lines ok, files same, build.date ok, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case image-line-malformed:
+  out: build-q1: trial=DIFFERS (listing differ, image lines failed, files same, build.date ok, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=failed clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[not one of each: image_lines=2 sha512_form=1 cksum_form=0] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+case image-line-twice:
+  out: build-q1: trial=SAME (listing same, image lines failed, files same, build.date ok, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=failed clone=[not one of each: image_lines=3 sha512_form=2 cksum_form=1] trial=[not one of each: image_lines=3 sha512_form=2 cksum_form=1] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=SAME
+  result: NOT AS WANTED; want: build-q1: trial=DIFFERS (listing same, image lines failed, files same, build.date ok, build files same)
+case image-lines-missing:
+  out: build-q1: trial=SAME (listing same, image lines failed, files same, build.date ok, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=failed clone=[not one of each: image_lines=0 sha512_form=0 cksum_form=0] trial=[not one of each: image_lines=0 sha512_form=0 cksum_form=0] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=SAME
+  result: NOT AS WANTED; want: build-q1: trial=DIFFERS (listing same, image lines failed, files same, build.date ok, build files same)
+case build-file:
+  out: build-q1: trial=DIFFERS (listing same, image lines ok, files same, build.date ok, build files differ)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_image_lines=ok clone=[Image SHA512=a9bccc9ef1f17d994890048df985ad8b5a79f55e862bcd2cb19da119eac342ec1f928c97d5269b1239f825ba09b7ea9f77914bedc9fc9dd9d8c13c30def9cdf1 Image cksum=0xdcf9a8d4] trial=[Image SHA512=ce8027480807ef660e76c1a5eb387585c0fd939f53675e0746e9989057b3dd8126489225e6f0a326863de22e126ca7f1628762e990d05bd3f374342091acb5d7 Image cksum=0x92632bc4] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  rec: trial_ifs_files=same (5 entries extracted by dumpifs -x, without proc/boot/build.date)
+  rec: trial_build_date=ok clone=[2026-11-28T11:04:36-05:00] trial=[2026-11-28T11:04:39-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  rec: trial_build_files=differ (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: as wanted
+compare-try=FAIL (2 cases not as wanted)
+exit=1

@@ -1,0 +1,183 @@
+# S-02 NEXT 43 (R304): bash docs/evidence/S-02/q1c/compare-try.sh --info build/s02/q1c/build-q1.head.sh ~/s02-scratch (HEAD e3fb374's build-q1.sh, sha256 369709fa..., which the owner's second run used; not judged), repository root, 2026-11-28T16:18:05Z; exit status on the last line
+compare-try: script build/s02/q1c/build-q1.head.sh sha256 369709fa9693590378f28219f0b1df1a602782f4c3fdf95c938478a2e65285b0; mode info (not judged)
+compare-try: this try sha256 79a39e5d087de8002181456bcc793708dc15a7bb0393009f2695ecf96ec68d22
+compare-try: lines read from the script: say/rec/stop 7, comparison 33 (sha256 4241339d6a3b49f7cab62a2bc0abf6dbfeb9a51a02fbf808fb742fb2dcd19c37)
+case pass:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case other-file:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case date-malformed:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case date-missing:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case date-two-lines:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case date-no-newline:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case date-link:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case date-not-listed:
+  out: build-q1: trial=DIFFERS (listing differ, files same, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=same (3 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files same, build files same) (not judged)
+case other-line:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case image-line-malformed:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case image-line-twice:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 17 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+case image-lines-missing:
+  out: build-q1: trial=DIFFERS (listing same, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line, 14 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing same, files differ, build files same) (not judged)
+case build-file:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files differ)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 16 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (6 entries extracted by dumpifs -x)
+  rec: trial_build_files=differ (2 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files differ) (not judged)
+replay input records/build-q1-logs/dumpifs-list-clone.txt sha256=bc8355a742b79772ef646cdd6fee3c2ade9940c1e67fa93b26c1c792cec3904d bytes=6224
+replay input records/build-q1-logs/dumpifs-list-trial.txt sha256=07b504813edfbbe3c96aec030a3963d01d914acbda35f2912cd50ee54978ffc3 bytes=6224
+replay input trial-cmp/x-clone/proc/boot/build.date sha256=a9a66a5b2f61d839b222abf9e42532610a91a493d64b53138d454610d105fed4 bytes=26
+replay input trial-cmp/x-trial/proc/boot/build.date sha256=eebd1a6f30849bc745c9f8a44b235688eecad49da1e5c0eec7621c0456c5e9f0 bytes=26
+replay input trial-cmp/files-clone.txt sha256=f5334b45a5e6b843c5ebfc2e091de5e658373def02d4ac00236538be7e946181 bytes=7063
+replay input trial-cmp/files-trial.txt sha256=3b052583bc231f2cf8e9a39c27a30029e049300e34faf4cd502a81a991b0d78d bytes=7063
+replay input records/build-q1.txt sha256=ed0ad511fa9f7839e4141dc7326704d5adfeea1546ddf39014d40607ed40c211 bytes=7545
+replay: the copy's files-clone.txt vs the run's trial-cmp/files-clone.txt: same
+replay: the copy's files-trial.txt vs the run's trial-cmp/files-trial.txt: same
+case replay:
+  out: build-q1: trial=DIFFERS (listing differ, files differ, build files same)
+  out: rc=0
+  rec: trial_ifs_listing=differ (dumpifs ifs.bin, the plain listing without its Checksums line, 117 lines)
+  rec: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  rec: trial_ifs_files=differ (98 entries extracted by dumpifs -x)
+  rec: trial_build_files=same (17 files of output/build/ but build.date)
+  rec: trial_bytes ifs.bin=differ (data, not decisive)
+  rec: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  rec: trial_bytes disk-qemu=differ (data, not decisive)
+  rec: trial=DIFFERS
+  result: build-q1: trial=DIFFERS (listing differ, files differ, build files same) (not judged)
+compare-try=INFO (not judged)
+exit=0
