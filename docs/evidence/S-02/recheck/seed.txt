@@ -1,0 +1,51 @@
+# S-02 NEXT 44 (R306): recheck.sh on planted differences, written by docs/evidence/S-02/recheck/seed.sh (sha256 92b1704eac199a7b2b03722b9dff0f703a704fc0292b891ba207075d821178cd) at 2026-11-28T21:30:01Z, HEAD c7de0027fe2f379a994733c0fc1dcdb73bfc32c2, in the builder's sandbox; recheck.sh sha256 1e0d6351b9ace976e6d8f3ad2ea2acc20cd8998a347449e6718a0c9abba1985a; the clone is build/s02/recheck-seed/clone, removed and made again
+$ git clone --quiet --no-hardlinks -- <repo> build/s02/recheck-seed/clone
+$ the plants P1-P3 (python3, in the clone's working tree)
+  docs/evidence/S-02/e4/records.txt: line 50 planted
+  docs/evidence/S-02/e6/redgreen.txt: line 13 planted
+  docs/evidence/T-04f/verify-close.txt: line 2 planted
+$ git -C build/s02/recheck-seed/clone show --stat --format='%h %s' HEAD
+  f71c3f6 seed: recheck.sh and plants P1-P3
+  
+   docs/evidence/S-02/e4/records.txt     |   2 +-
+   docs/evidence/S-02/e6/redgreen.txt    |   2 +-
+   docs/evidence/S-02/recheck/recheck.sh | 197 ++++++++++++++++++++++++++++++++++
+   docs/evidence/T-04f/verify-close.txt  |   2 +-
+   4 files changed, 200 insertions(+), 3 deletions(-)
+$ printf 'garbage, not a git object\n' > build/s02/recheck-seed/clone/.git/objects/ff/ffffffffffffffffffffffffffffffffffffff   (P4)
+  clone's recheck.sh sha256 1e0d6351b9ace976e6d8f3ad2ea2acc20cd8998a347449e6718a0c9abba1985a (this tree's: 1e0d6351b9ace976e6d8f3ad2ea2acc20cd8998a347449e6718a0c9abba1985a)
+$ cd build/s02/recheck-seed/clone && timeout 1800 bash docs/evidence/S-02/recheck/recheck.sh > docs/evidence/S-02/recheck/recheck.txt 2> ../recheck.err
+  exit=0; stderr 0 bytes
+## the clone's recheck.txt, its result lines
+    rc=1; 233 lines, 3 of another form than 'dangling commit|tree|blob <id>'
+  recheck1=FAIL
+    totals line, verify-close.txt: the SAME plant trace. The checker's verdicts, as recorded: PASS 117, FAIL 10, INCONCLUSIVE 0 (does not
+    totals line, now:              the SAME plant trace. The checker's verdicts, as recorded: PASS 117, FAIL 10, INCONCLUSIVE 0 (does not
+  $ diff verify-close.txt verify.txt (past line 1)
+    < lab-20261116T222413Z  a6 FAIL  rows 11  PASS 25  FAIL 6  INCONCLUSIVE 0  (does not apply 24)  trace sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc  matrix.json bytes same  verdicts EQUAL  replay SAME
+    > lab-20261116T222413Z  a6 PASS  rows 11  PASS 25  FAIL 6  INCONCLUSIVE 0  (does not apply 24)  trace sha256 f7abec8f8d5bf030c80039eb44c2b22dc1e6b908c2164c3e92f720a42aeb5edc  matrix.json bytes same  verdicts EQUAL  replay SAME
+    past line 1: DIFFERENT
+  recheck2=FAIL
+  ## Re-check 4: S-02's records re-made at --rev d2e41d9, compared with the committed records past line 1
+  $ diff (committed, re-made), past line 1, duration lines set aside
+    e4-records.txt: DIFFERENT
+    e2h.txt: SAME
+    e6-readout.txt: SAME
+    duration lines set aside: committed 1 (Ran 39 tests in 0.007s), re-made 2 (Ran 39 tests in 0.007s|Ran 39 tests in 0.007s)
+  $ diff (committed, re-made), past line 1, duration lines set aside
+    e6-redgreen.txt: DIFFERENT
+    E7: build/ktrace/lab-20261119T173829Z/decode.txt or C7.txt is missing or empty: the join is not re-made (INCONCLUSIVE)
+  recheck4=FAIL
+## wants
+  want [recheck1=FAIL]: yes
+  want [recheck2=FAIL]: yes
+  want [  e4-records.txt: DIFFERENT]: yes
+  want [  e2h.txt: SAME]: yes
+  want [  e6-readout.txt: SAME]: yes
+  want [  e6-redgreen.txt: DIFFERENT]: yes
+  want [  E7: build/ktrace/lab-20261119T173829Z/decode.txt or C7.txt is missing or empty: the join is not re-made (INCONCLUSIVE)]: yes
+  want [recheck4=FAIL]: yes
+  want [P2: duration lines committed 1, re-made 2; masked texts equal (cmp)]: yes
+  want [P1: e4 differs in 2 diff lines, one per side]: yes (2)
+  want [P3: totals lines equal, 2 diff lines past line 1]: yes (2)
+seed=PASS

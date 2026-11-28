@@ -1,0 +1,38 @@
+# S-02 R306 re-check 4 (NEXT 44): python3 -I -B docs/evidence/S-02/scratch/e6_readout.py --rev d2e41d9 (repository root, HEAD c7de0027fe2f379a994733c0fc1dcdb73bfc32c2, 2026-11-28T21:27:11Z); exit status on the last line
+# S-02 E6 readout (throwaway, not product code): python3 -I -B docs/evidence/S-02/scratch/e6_readout.py --rev d2e41d9
+rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1
+mode=record
+python=3.12.3
+readout sha256=802dc72a19b57d9c48fc73207184ac09881a0bac54718b74d7ea0e5c09dd75a6 at_rev=same
+docs/evidence/S-02/scratch/e6_scn.py sha256=310456a7dce71409e647c3cbd5f30ccde42ca502dff225e6c5760acc594e0fce bytes=18605 source=rev
+docs/evidence/S-02/scratch/e6_ddmin.py sha256=ad50468dd7ad6d0aea914f2df5cc0acd5803022f4e5b5d8ded5fb65fea4ddff0 bytes=5104 source=rev
+docs/evidence/S-02/scratch/e6_hunt.scn sha256=655f1852e58d9779589cef5ead821a63703d6d5bbd0d655a4da16890199f5c03 bytes=660 source=rev
+docs/evidence/S-02/scratch/e6_min.scn sha256=bb4154db820b1e91df9cac13d575b189155c8916e0ff103186b026dee1660c63 bytes=598 source=rev
+c7_run=docs/evidence/T-04d/runs/lab-20261119T173829Z serial.log sha256=68667ffefb9a1b63145bcc6e6d7f32ee74c1e707a5cdfb21bab5f92a5d08715d named_by_system-profiler.md=yes c7_log_lines=8
+E6.hunt=PASS ok version=5 bytes=660 faults=F1,F5,F6,F7 log_delay_lines=0 lidar_age_lines=0 lidar_latency_role=open keys_present=seed,log_delay_min,log_delay_max,lidar_age_min,lidar_age_max
+E6.min=PASS ok version=5 bytes=598 faults=F1,F5,F6,F7 log_delay_lines=1 lidar_age_lines=0 lidar_latency_role=open pinned=1 same_base=1 override=5:50
+E6.neg_f2f3=PASS F2+F3: refused reason=f2_with_f3 line=none detail=D7.2:_F2_and_F3_are_exclusive; F2 alone: faults=F1,F5,F6,F7,F2; F3 alone: faults=F1,F5,F6,F7,F3 (arms beside the file, OR1)
+E6.neg_repeat=PASS a second seed line: refused reason=duplicate_key line=14 detail=seed
+E6.neg_v5only=PASS contract_version removed: refused reason=v5_key_without_contract_version line=12 detail=seed
+E6.neg_257=PASS 256 lines: accepted bytes=4648; 257 lines: refused reason=too_many_overrides line=281 detail=log_delay_line_257_>_256
+E6.neg_size=PASS 16384 bytes: accepted; 16385 bytes: refused reason=file_too_long line=none detail=16385_bytes_>_16384
+E6.ddmin_g2=PASS N=8 files=4 max_lines=4 max_bytes=643 limits=256,16384 chunk1:4/643/ok compl1:4/643/ok chunk2:4/643/ok compl2:4/643/ok
+E6.ddmin_g4=PASS N=8 files=8 max_lines=6 max_bytes=673 limits=256,16384 chunk1:2/613/ok compl1:6/673/ok chunk2:2/613/ok compl2:6/673/ok chunk3:2/613/ok compl3:6/673/ok chunk4:2/613/ok compl4:6/673/ok
+# note (not judged: the pass condition names the log write count): a per-tick lidar_age ddmin over ticks_total+1=701 values at g=2 needs up to 351 override lines for a chunk, 351 for a complement (limit 256)
+# note (not judged: the pass condition names the log write count): a per-tick lidar_age ddmin over ticks_total+1=701 values at g=4 needs up to 176 override lines for a chunk, 526 for a complement (limit 256)
+E6.open_rule=OR1-arm-place docs/spec-v1.md:1662 needed_by=neg_f2f3 choice=F2/F3 have no scenario key; the runner's row definition (a campaign file) has no grammar in the spec; check_row takes the armed faults as a list beside the file (CLI --arm F2:<tick>)
+E6.open_rule=OR2-f5-in-v5 docs/spec-v1.md:1337 needed_by=hunt,min choice=the spec does not say how F5 is declared in a v5 file or how log_latency_ticks combines with the log_delay keys; a v5 file with log_latency_ticks and any log_delay key is refused (log_latency_with_log_delay); F5 is present when log_latency_ticks>=1, log_delay_max>=1 or an override has ticks>=1
+E6.open_rule=OR3-lidar-latency-in-v5 docs/spec-v1.md:1364 needed_by=hunt,min choice=D6.3 sets each tick's age from overrides or the generator, while today's required key lidar_latency_ticks sets one L; the spec does not say what lidar_latency_ticks means in a v5 file with lidar_age keys; it stays required (today's grammar) and is read but its role is left unset (lidar_latency_role=open)
+E6.open_rule=OR4-f6-ranges docs/spec-v1.md:1660 needed_by=hunt,min choice=no ranges for f6_at_tick and f6_ticks; f6_at_tick 1..ticks_total-1 (as f4_at_tick), f6_ticks 1..ticks_total or none
+E6.open_rule=OR5-f7-ranges docs/spec-v1.md:1661 needed_by=hunt,min choice=no ranges for f7_at_tick, f7_ticks, f7_priority, f7_threads; f7_at_tick 1..ticks_total-1, f7_ticks 1..ticks_total, f7_priority 1..255, f7_threads 1..64
+E6.open_rule=OR6-fault-key-sets docs/spec-v1.md:1660 needed_by=none choice=the spec does not say whether F6's and F7's keys are required together; each set is all or none (incomplete_fault_keys)
+E6.open_rule=OR7-new-keys-optional docs/spec-v1.md:1617 needed_by=none choice=D7.3-D7.5 do not say whether their keys are optional or what an absent one means (D7.1 says so for the 2D keys only); every new key is optional and an absent one has no value
+E6.open_rule=OR8-v5-only-set docs/spec-v1.md:1312 needed_by=none choice='Every v5-only key (section 7)' does not list which section-7 keys are v5-only; every key section 7 adds is v5-only (seed, log_delay*, lidar_age*, f6_*, f7_*, the 2D keys)
+E6.open_rule=OR9-bounds docs/spec-v1.md:1638 needed_by=none choice=no rule for min > max or for one bound without the other; min > max is refused (bounds_reversed), a lone bound is refused (unpaired_bound)
+E6.open_rule=OR10-override-ids docs/spec-v1.md:1699 needed_by=none choice=no rule for two override lines with the same n (or tick), nor whether their file order must follow n; a repeated n or tick is refused (duplicate_override), any order is accepted
+E6.open_rule=OR11-override-index-range docs/spec-v1.md:1639 needed_by=none choice=no upper bound for n in log_delay=<n>:<ticks>, no range for the tick in lidar_age=<tick>:<age>; n is 1.. the number syntax's maximum, the tick 0..ticks_total
+E6.open_rule=OR12-v5-line-rules docs/spec-v1.md:1641 needed_by=none choice=D7.4 raises the byte limit only; today's 120-character line limit and line rules are kept for v5
+E6.open_rule=OR13-version-values docs/spec-v1.md:1312 needed_by=none choice=contract_version absent means 4 and 5 means v5; an explicit 4 is accepted as v4, other values are refused
+E6.open_rule=OR14-generator docs/spec-v1.md:1618 needed_by=none choice=the SplitMix64 constants, the stream numbers and the seed mixing are not written out; this reader draws no value (a parse and an override-line count do not depend on drawn values)
+E6=INCONCLUSIVE unreadable=none cases=none open_rules_needed=OR1-arm-place,OR2-f5-in-v5,OR3-lidar-latency-in-v5,OR4-f6-ranges,OR5-f7-ranges
+exit=0

@@ -1,0 +1,43 @@
+# S-02 NEXT 44 (R306): re-checks 1, 2 and 4 of R306, written by docs/evidence/S-02/recheck/recheck.sh (sha256 1e0d6351b9ace976e6d8f3ad2ea2acc20cd8998a347449e6718a0c9abba1985a) at 2026-11-28T21:26:40Z, HEAD c7de0027fe2f379a994733c0fc1dcdb73bfc32c2, in the builder's sandbox; git version 2.43.0, python3 3.12.3 (/usr/bin/python3.12 sha256 e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f)
+## Re-check 1: git fsck --full (R306: no line but "dangling")
+$ env -i PATH=/usr/bin:/bin LC_ALL=C timeout 900 git -C <repo> fsck --full --no-progress > docs/evidence/S-02/recheck/fsck.txt 2>&1
+  rc=0; 228 lines, 0 of another form than 'dangling commit|tree|blob <id>'
+recheck1=PASS
+## Re-check 2: ./verify.sh --evidence-only against docs/evidence/T-04f/verify-close.txt
+$ { git rev-parse HEAD; env -i HOME=<home> PATH=/usr/bin:/bin TMPDIR=<sandbox tmp> LANG=C.UTF-8 timeout 3000 ./verify.sh --evidence-only; echo "verify.sh exit=$?"; } > docs/evidence/S-02/recheck/verify.txt 2>&1   (T-04f's command, with timeout)
+  home folder occurrences written as ~: 0
+  last line: verify.sh exit=0
+  totals line, verify-close.txt: the SAME plant trace. The checker's verdicts, as recorded: PASS 117, FAIL 10, INCONCLUSIVE 0 (does not
+  totals line, now:              the SAME plant trace. The checker's verdicts, as recorded: PASS 117, FAIL 10, INCONCLUSIVE 0 (does not
+  docs/evidence/T-04f/verify-close.txt: 28 lines, 3422 bytes, line 1 073e90d6928d9b1d5dc1c53347e098472ed2582c
+  docs/evidence/S-02/recheck/verify.txt: 28 lines, 3422 bytes, line 1 c7de0027fe2f379a994733c0fc1dcdb73bfc32c2
+  past line 1: SAME
+recheck2=PASS
+## Re-check 4: S-02's records re-made at --rev d2e41d9, compared with the committed records past line 1
+  set aside on both sides: line 1 (the header: command, HEAD, UTC time), and lines matching: ^   Ran [0-9]+ tests in [0-9]+\.[0-9]+s$
+$ python3 -I -B docs/evidence/S-02/scratch/e4_records.py --rev d2e41d9   (stdout into docs/evidence/S-02/recheck/e4-records.txt; stderr into build/s02/recheck/e4-records.txt.err)
+  committed docs/evidence/S-02/e4/records.txt (blob 7893ed277059): 110 lines, 11583 bytes; re-made: 110 lines, 11585 bytes; stderr 0 bytes; last line exit=0
+  e4-records.txt: SAME
+$ python3 -I -B docs/evidence/S-02/scratch/e2h_rows.py --rev d2e41d9   (stdout into docs/evidence/S-02/recheck/e2h.txt; stderr into build/s02/recheck/e2h.txt.err)
+  committed docs/evidence/S-02/e2/e2h.txt (blob bea218dbc35e): 607 lines, 93517 bytes; re-made: 607 lines, 93519 bytes; stderr 0 bytes; last line exit=0
+  e2h.txt: SAME
+$ python3 -I -B docs/evidence/S-02/scratch/e6_readout.py --rev d2e41d9   (stdout into docs/evidence/S-02/recheck/e6-readout.txt; stderr into build/s02/recheck/e6-readout.txt.err)
+  committed docs/evidence/S-02/e6/readout.txt (blob d6c0837e3ecc): 38 lines, 6517 bytes; re-made: 38 lines, 6519 bytes; stderr 0 bytes; last line exit=0
+  e6-readout.txt: SAME
+$ python3 -I -B docs/evidence/S-02/scratch/e6_redgreen.py --rev d2e41d9   (stdout into docs/evidence/S-02/recheck/e6-redgreen.txt; stderr into build/s02/recheck/e6-redgreen.txt.err)
+  committed docs/evidence/S-02/e6/redgreen.txt (blob cd7c80e014d9): 22 lines, 1597 bytes; re-made: 22 lines, 1599 bytes; stderr 0 bytes; last line exit=0
+  duration lines set aside: committed 2 (Ran 39 tests in 0.008s|Ran 39 tests in 0.007s), re-made 2 (Ran 39 tests in 0.007s|Ran 39 tests in 0.007s)
+  e6-redgreen.txt: SAME
+  E7's inputs outside git: build/ktrace/lab-20261119T173829Z/decode.txt sha256 66be0ade1da6cca84ed76847f014f4baab4cc0007fe15871ab9c11c8633490a6 1375 bytes (time 2026-11-27 14:40:20 EST); build/ktrace/lab-20261119T173829Z/C7.txt sha256 b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37 20114446 bytes
+$ python3 -I -B docs/evidence/S-02/scratch/e7_join.py --rev d2e41d9   (stdout into docs/evidence/S-02/recheck/e7-join.txt; stderr into build/s02/recheck/e7-join.txt.err)
+  committed docs/evidence/S-02/e7/join.txt (blob f0a524d713c6): 30 lines, 4372 bytes; re-made: 30 lines, 4357 bytes; stderr 0 bytes; last line exit=0
+  e7-join.txt: SAME
+recheck4=PASS
+## Re-check 3 (the owner's): T-01d's B4 command with the baseline commit fbc7860 (printed, not run)
+  B4 read from docs/evidence/T-01d/report.md, line 79: 3105 bytes, 35 --previous records
+$ git diff --no-index --word-diff=plain -- <B4 as in T-01d's report> <re-check 3's command>
+  @@ -1 +1 @@
+  [-B=$(git rev-parse HEAD);-]{+B=fbc7860d4ed33a72640e1a640c97d865e23f1854;+} D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --b
+  re-check 3's command (for stop-q1c.md's last section):
+  B=fbc7860d4ed33a72640e1a640c97d865e23f1854; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B" --previous 52c59b5:tests/baseline/verdicts.json --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json --previous 4552fdc:tests/baseline/verdicts.json --previous 61385e5:tests/baseline/verdicts.json --previous 2dbbe4a:tests/baseline/verdicts.json --previous 60132b2:tests/baseline/verdicts.json --previous dac28f4:tests/baseline/verdicts.json --previous d416d11:tests/baseline/verdicts.json --previous 6af950bed8f6586dfcaf6abcdf6383069aeb43d7:tests/baseline/verdicts.json --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json --previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json --previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json --previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json --previous a62120b:docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json --previous 61384c1:docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z/matrix.json --previous 61384c1:docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z/matrix.json --previous 61384c1:docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/matrix.json --previous dc4e33a:docs/evidence/T-04d/verdicts/lab-20261119T173829Z/matrix.json --previous dc4e33a:docs/evidence/T-04d/verdicts/matrix-reference-20261119T175128Z/matrix.json --previous dc4e33a:docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z/matrix.json; echo "exit=$?"; rm -rf -- "${D:?}"
+summary: recheck1=PASS recheck2=PASS recheck4=PASS (re-check 3 is the owner's)

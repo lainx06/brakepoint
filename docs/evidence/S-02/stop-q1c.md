@@ -5,7 +5,8 @@ number 43. A fresh session, started from `~/crashlab-resume.md`; compaction: non
 note crashed (section 6), a second fresh session (Opus 5.5; compaction: none) recorded that run and the owner's machine
 check, under R305, in section 6 and its new files; it changed only this sentence and section 6 of this note. After
 R306, a third fresh session (Opus 5.5 / xhigh; NEXT.md number 44; compaction: none) added the owner's EXPO-off step
-and run 4 to section 6, with new files; it changed only this sentence and section 6 of this note. Every
+and run 4 to section 6, with new files (commit `c7de002`), then R306's re-checks as section 7; it changed only this
+sentence, section 6 before `c7de002`, and section 7. Every
 file of this note is under `docs/evidence/S-02/`; `locks/card` stays `T-04f`. Nothing was built and no QEMU ran at this
 stop; no SDP tool ran.
 
@@ -277,3 +278,51 @@ Then the builder: `python3 -I -B docs/evidence/S-02/scratch/e1_readout.py --rev 
   opening sentence and these three bullets); a word diff of run 3's and run 4's
   command lines shows no difference. This note was written before run 4: run 4's result is in those records and in
   this note's commit message, and if run 4 is not clean, nothing is committed (R306).
+
+## 7. R306's re-checks (after run 4)
+- **Run 4 was clean** (`suite-q1c2.txt`, 2026-11-28T21:12:23Z to 21:24:01Z): host 1560 + tools 56/35/31/39/62/3/42/7/4,
+  hero 56, 0 skipped, exits 0; the 23 untracked files' `sha256sum -c` OK after it (`suite-q1c2-times.txt`); after it,
+  0 fault lines in the kernel log. This note's sections 1-6 and their records were committed as `c7de002`.
+- **Re-checks 1, 2 and 4** (R306), by the committed `recheck/recheck.sh` at HEAD `c7de002`, in the builder's sandbox;
+  record `recheck/recheck.txt` (2026-11-28T21:26:40Z; each command and its output are there):
+  1. `git fsck --full --no-progress` with an environment built for it (`recheck/fsck.txt`): rc 0, 228 lines, all
+     `dangling commit|tree|blob <id>`: **recheck1=PASS**.
+  2. `./verify.sh --evidence-only` with T-04f's command (`docs/evidence/T-04f/report.md`, "verify-close.txt"), into
+     `recheck/verify.txt`: `verify.sh exit=0`; its totals line is verify-close.txt's (`PASS 117, FAIL 10,
+     INCONCLUSIVE 0 (does not apply 88)`); both files 28 lines and 3422 bytes, byte for byte the same past line 1,
+     the commit verify.sh ran at (`073e90d` there, `c7de002` here): **recheck2=PASS**.
+  4. E4, E2h, E6's readout and E6's red/green re-made by their committed scripts at `--rev d2e41d9`, and E7's join
+     on the owner's decode, still in `build/ktrace/lab-20261119T173829Z/` (decode.txt 2026-11-27 14:40:20 local,
+     SHA-256 `66be0ade1da6...`; C7.txt `b28c0a89579d...`, the text_sha256 decode.txt names), into
+     `recheck/e4-records.txt`, `e2h.txt`, `e6-readout.txt`, `e6-redgreen.txt` and `e7-join.txt`. Each was compared
+     byte for byte with its committed record (HEAD's blob) past line 1, the header line (command, HEAD, UTC time);
+     the only other lines set aside are E6 red/green's two `Ran 39 tests in S.SSSs` lines, unittest's own durations
+     (0.008s and 0.007s committed, 0.007s twice now), on both sides. All five SAME, each exit 0 with empty stderr:
+     **recheck4=PASS**.
+- **The script's try before that record** (outputs kept under `build/s02/recheck-try1/`, not committed): re-checks 1
+  and 2 gave PASS; re-check 4 gave FAIL from the script's own fault: it read each committed record at a wrong path
+  (`HEAD:e4/records.txt`, not `HEAD:docs/evidence/S-02/e4/records.txt`), so the committed side was empty and the size
+  guard made all five DIFFERENT. The fix: the full path, and a failed `git show` now named in the record and counted
+  as DIFFERENT; nothing else changed. The record is the whole script run again.
+- **Planted differences** (`recheck/seed.sh`, record `recheck/seed.txt`: **seed=PASS**): the same `recheck.sh`,
+  unchanged (same SHA-256), run in a scratch clone of `c7de002` with one scratch commit: one byte of `e4/records.txt`
+  changed gives e4 DIFFERENT (one diff line on each side); E6 red/green's first duration line replaced by the mask's
+  own text gives DIFFERENT on the count of duration lines alone (the masked texts are equal, `cmp`); one run line of
+  `verify-close.txt` changed (`a6 PASS` to `a6 FAIL`), its totals line unchanged, gives recheck2=FAIL with equal
+  totals lines; a loose object of garbage bytes gives fsck rc 1 with 3 lines that are not `dangling`, recheck1=FAIL;
+  e2h and E6's readout stay SAME (the controls); with no decode in the clone, E7's line says INCONCLUSIVE; and
+  recheck4=FAIL. Not shown failing alone: re-check 2's totals conditions (equal totals follow from the comparison past
+  line 1, and the text is fixed in the script) and fsck's exit status apart from its lines.
+- **Re-check 3 is the owner's** (R306: `baseline gate: PASS`, `exit=0`). In the Ubuntu terminal app (not VS Code's:
+  R43), at the repository root, with a clean tree at HEAD (this note's commit or a later one), one command: T-01d's
+  B4 command (`docs/evidence/T-01d/report.md` line 79) with `B=$(git rev-parse HEAD)` replaced by fbc7860's full
+  hash, the only change (`recheck/recheck.txt`, its word diff; the line below is copied from that record):
+  ```
+  B=fbc7860d4ed33a72640e1a640c97d865e23f1854; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B" --previous 52c59b5:tests/baseline/verdicts.json --previous 8d32963:docs/evidence/T-05/verdicts/lab-20261114T043339Z/matrix.json --previous 4552fdc:tests/baseline/verdicts.json --previous 61385e5:tests/baseline/verdicts.json --previous 2dbbe4a:tests/baseline/verdicts.json --previous 60132b2:tests/baseline/verdicts.json --previous dac28f4:tests/baseline/verdicts.json --previous d416d11:tests/baseline/verdicts.json --previous 6af950bed8f6586dfcaf6abcdf6383069aeb43d7:tests/baseline/verdicts.json --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-reference-20261117T045233Z/matrix.json --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T045803Z/matrix.json --previous 8911cd1:docs/evidence/T-04b/verdicts/matrix-plain-20261117T050323Z/matrix.json --previous 7b2170e:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T165358Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-reference-20261117T223046Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-logblock-20261117T223608Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-plain-20261117T224144Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json --previous f19a98a:docs/evidence/T-04b/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json --previous 5bd9abd:docs/evidence/T-04b/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json --previous fd430c2:docs/evidence/T-04b/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/lab-20261114T043339Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/lab-20261116T222413Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-reference-20261117T223046Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-logblock-20261117T223608Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-1-20261117T224649Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-2-20261117T225154Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-ai-patch-3-20261118T032550Z/matrix.json --previous 0939642:docs/evidence/T-04c/verdicts/matrix-contract-only-1-20261118T044640Z/matrix.json --previous a62120b:docs/evidence/T-04c/verdicts/lab-20261118T222336Z/matrix.json --previous 61384c1:docs/evidence/T-04d/scope2/verdicts/lab-20261119T173829Z/matrix.json --previous 61384c1:docs/evidence/T-04d/scope2/verdicts/matrix-reference-20261119T175128Z/matrix.json --previous 61384c1:docs/evidence/T-04d/scope2/verdicts/matrix-logblock-20261119T175705Z/matrix.json --previous dc4e33a:docs/evidence/T-04d/verdicts/lab-20261119T173829Z/matrix.json --previous dc4e33a:docs/evidence/T-04d/verdicts/matrix-reference-20261119T175128Z/matrix.json --previous dc4e33a:docs/evidence/T-04d/verdicts/matrix-logblock-20261119T175705Z/matrix.json; echo "exit=$?"; rm -rf -- "${D:?}"
+  ```
+  Expected, as at T-01d's close (R279): one `previous <record>: <n> of <n> cells equal` line for each of the 35
+  records, the last `25 of 25 cells equal`, no `GATE FAIL` line, then `baseline gate: PASS (every row equal, every
+  guarded file unchanged before and after the checker ran)` and `exit=0`. Information (this session, not in a
+  record): `git diff --stat fbc7860 HEAD --` over the 19 files fbc7860's baseline guards printed nothing, and
+  `git diff --quiet fbc7860 HEAD -- tests/baseline/verdicts.json` exited 0. Please send the lines it prints; a
+  difference in any re-check stops the card, and the lead rules on it (R306).

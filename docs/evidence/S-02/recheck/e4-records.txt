@@ -1,0 +1,110 @@
+# S-02 R306 re-check 4 (NEXT 44): python3 -I -B docs/evidence/S-02/scratch/e4_records.py --rev d2e41d9 (repository root, HEAD c7de0027fe2f379a994733c0fc1dcdb73bfc32c2, 2026-11-28T21:27:07Z); exit status on the last line
+e4: rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1 script_sha256=3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004 script_at_rev=same host_evidence_py_blob=743acc0a8bf0c3b4cd74690a3b51de977b716e1c
+e4: CLIENT_FROM=514e950cd816f8b0714d3d1d08416fad8a9176bc WITNESS_FROM=67f382ba062fc4774456466386c6c18aea041c6d SPAWN_FROM=b891b9a59c141671d72c41e4cb8d1825cca512bb FD_FROM=d5aceed405325655c1f96bab28acf377f8ed125f UID_FROM=e61bfbdae11511cc7102c6d5f1696726c4ef75cc POLICY_FROM=b282daeb8cf9c5a9332666d2335ab5510e79f5ff
+e4: run folders=133 lab_and_matrix=48 (git ls-tree -r d2e41d9f403c -- docs/evidence)
+
+== per run (anc: 1 if the run's commit descends from CLIENT_FROM WITNESS_FROM SPAWN_FROM FD_FROM UID_FROM POLICY_FROM, in that order)
+card run mutant status commit anc simd_sections live replay unreadable client_lines denied_lines witness_opens plain_opens log_lines policy_hash
+T-03a lab-20261113T155416Z none COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 320 no
+T-03a lab-m1-20261113T155135Z m1 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 320 no
+T-03a lab-m16-20261113T150254Z m16 COMPLETE 3e17842 000000 11 3 0 8 0 0 0 0 0 no
+T-03a lab-m16-20261113T152925Z m16 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 65621 no
+T-03a lab-m16-20261113T153311Z m16 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 65621 no
+T-03a lab-m17-20261113T153600Z m17 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 320 no
+T-03a lab-m18-20261113T153842Z m18 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 320 no
+T-03a lab-m19-20261113T154202Z m19 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 294 no
+T-03a lab-m20-20261113T154454Z m20 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 320 no
+T-03a lab-m21-20261113T154734Z m21 COMPLETE 5d95174 000000 12 11 1 0 0 0 0 10 320 no
+T-03b lab-20261115T163055Z none COMPLETE a1ed607 000001 14 13 1 0 0 0 0 27 324 yes
+T-03b lab-20261115T170509Z none COMPLETE 300e0a1 000001 15 12 1 2 0 32 0 11 324 yes
+T-03b lab-20261115T183132Z none COMPLETE 2e214bb 001001 14 13 1 0 0 0 0 27 324 yes
+T-03b lab-20261115T195145Z none COMPLETE 3f316c6 011001 13 13 0 0 0 0 26 0 316 yes
+T-03b lab-20261115T202902Z none COMPLETE e61bfbd 011011 14 13 1 0 0 0 26 1 324 yes
+T-03b lab-20261115T211523Z none COMPLETE 0f2ff67 011011 15 14 1 0 0 33 11 1 324 yes
+T-03b lab-20261116T021919Z none COMPLETE 000e00c 011011 15 14 1 0 0 33 11 1 324 yes
+T-03b lab-20261116T034948Z none COMPLETE 0305812 011011 15 14 1 0 0 33 11 1 324 yes
+T-03b lab-20261116T155030Z none COMPLETE 6c16955 011011 15 14 1 0 0 33 11 1 324 yes
+T-03b lab-m22-20261115T213402Z m22 COMPLETE 643e814 011011 15 14 1 0 0 1 27 1 324 yes
+T-03b lab-m22-20261116T040632Z m22 COMPLETE dbf6858 011011 15 14 1 0 0 1 27 1 324 yes
+T-03b lab-m23-20261115T214900Z m23 COMPLETE 7d1a60c 011011 15 12 1 2 0 32 10 1 324 yes
+T-03b lab-m24-20261115T220356Z m24 COMPLETE bbf44ec 011011 15 14 1 0 0 33 11 1 324 yes
+T-03c lab-20261116T212748Z none COMPLETE 98463ac 111011 15 14 1 0 80 33 11 1 324 yes
+T-03c lab-20261116T222413Z none COMPLETE 6fc3d7f 111011 15 14 1 0 80 33 11 1 324 yes
+T-03c lab-m22-20261116T230230Z m22 COMPLETE 128dff7 111011 15 14 1 0 96 1 27 1 324 yes
+T-03c lab-m23-20261116T232547Z m23 COMPLETE e26cf40 111011 15 12 1 2 70 32 10 1 324 yes
+T-03c lab-m24-20261116T234710Z m24 COMPLETE c98e4c1 111011 15 14 1 0 80 33 11 1 324 yes
+T-04b lab-20261117T151749Z none COMPLETE 395298b 111011 15 14 1 0 80 33 11 1 324 yes
+T-04b lab-20261117T221738Z none COMPLETE 5bc4b5e 111111 15 14 1 0 80 33 11 1 324 yes
+T-04b matrix-ai-patch-1-20261117T165358Z none COMPLETE e098f1d 111011 5 5 0 0 25 0 5 0 0 yes
+T-04b matrix-ai-patch-1-20261117T224649Z none COMPLETE 5bc4b5e 111111 5 5 0 0 25 0 5 0 0 yes
+T-04b matrix-ai-patch-2-20261117T225154Z none COMPLETE 5bc4b5e 111111 5 5 0 0 30 0 5 0 1668 yes
+T-04b matrix-ai-patch-3-20261118T032550Z none COMPLETE a77cd22 111111 5 5 0 0 30 0 5 0 7 yes
+T-04b matrix-contract-only-1-20261118T044640Z none COMPLETE e11389c 111111 5 5 0 0 30 0 5 0 7 yes
+T-04b matrix-logblock-20261117T045803Z none COMPLETE 3c5a45f 111011 5 5 0 0 30 0 5 0 26 yes
+T-04b matrix-logblock-20261117T223608Z none COMPLETE 5bc4b5e 111111 5 5 0 0 30 0 5 0 26 yes
+T-04b matrix-plain-20261117T050323Z none COMPLETE 3c5a45f 111011 5 5 0 0 25 0 5 0 0 yes
+T-04b matrix-plain-20261117T224144Z none COMPLETE 5bc4b5e 111111 5 5 0 0 25 0 5 0 0 yes
+T-04b matrix-reference-20261117T045233Z none COMPLETE 3c5a45f 111011 5 5 0 0 30 0 5 0 26 yes
+T-04b matrix-reference-20261117T223046Z none COMPLETE 5bc4b5e 111111 5 5 0 0 30 0 5 0 26 yes
+T-04c lab-20261118T222336Z none COMPLETE 111841e 111111 15 14 1 0 80 33 11 1 324 yes
+T-04d lab-20261119T153608Z none COMPLETE 840c7ea 111111 15 14 1 0 80 33 11 1 324 yes
+T-04d lab-20261119T173829Z none COMPLETE 644b86e 111111 15 14 1 0 80 33 11 1 324 yes
+T-04d matrix-logblock-20261119T175705Z none COMPLETE 644b86e 111111 5 5 0 0 30 0 5 0 26 yes
+T-04d matrix-reference-20261119T175128Z none COMPLETE 644b86e 111111 5 5 0 0 30 0 5 0 26 yes
+T-05 lab-20261114T041215Z none COMPLETE 8cd5b7a 000000 12 11 1 0 0 0 0 10 320 no
+T-05 lab-20261114T043339Z none COMPLETE fa2b6bb 000000 12 11 1 0 0 0 0 10 320 no
+
+e4: serial logs scanned for REJECT=132 (of 133 run folders); REJECT lines=0; folders with no serial.log: T-01/runs/boot-test-20261110T002106Z
+e4: recounted lab_and_matrix=48 not_from_FD_FROM=35 of_those_not_from_UID_FROM=16 from_FD_FROM=13 (spec: 48, 35, 16, and 13 after d5aceed)
+
+== unreadable sections (each item below counts the ones it would have judged)
+  T-03a/lab-m16-20261113T150254Z simd.C2 UNREADABLE (line 520: BEGIN simd.C3 inside open section simd.C2) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.C3 UNREADABLE (line 520: BEGIN simd.C3 inside open section simd.C2; line 522: BEGIN simd.C4 inside open section simd.C3) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.C4 UNREADABLE (line 522: BEGIN simd.C4 inside open section simd.C3; line 524: BEGIN simd.C5 inside open section simd.C4) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.C5 UNREADABLE (line 524: BEGIN simd.C5 inside open section simd.C4; line 526: BEGIN simd.C6 inside open section simd.C5) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.C6 UNREADABLE (line 526: BEGIN simd.C6 inside open section simd.C5; line 528: BEGIN simd.C7 inside open section simd.C6) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.C7 UNREADABLE (line 528: BEGIN simd.C7 inside open section simd.C6; line 530: BEGIN simd.C8 inside open section simd.C7) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.C8 UNREADABLE (line 530: BEGIN simd.C8 inside open section simd.C7; line 532: BEGIN simd.L1 inside open section simd.C8) [mutant run]
+  T-03a/lab-m16-20261113T150254Z simd.L1 UNREADABLE (line 532: BEGIN simd.L1 inside open section simd.C8) [mutant run]
+  T-03b/lab-20261115T170509Z simd.I1 UNREADABLE (line 12144: BEGIN simd.I2 inside open section simd.I1)
+  T-03b/lab-20261115T170509Z simd.I2 UNREADABLE (line 12144: BEGIN simd.I2 inside open section simd.I1)
+  T-03b/lab-m23-20261115T214900Z simd.I1 UNREADABLE (line 12151: BEGIN simd.I2 inside open section simd.I1) [mutant run]
+  T-03b/lab-m23-20261115T214900Z simd.I2 UNREADABLE (line 12151: BEGIN simd.I2 inside open section simd.I1) [mutant run]
+  T-03c/lab-m23-20261116T232547Z simd.I1 UNREADABLE (line 12200: BEGIN simd.I2 inside open section simd.I1) [mutant run]
+  T-03c/lab-m23-20261116T232547Z simd.I2 UNREADABLE (line 12200: BEGIN simd.I2 inside open section simd.I1) [mutant run]
+  T-03b/lab-20261116T021919Z boundary_probe.I1 UNREADABLE
+  total: 15
+
+== items (mismatches are split into runs with mutant=none and mutant runs, listed in that order; the verdict counts both, as the pass condition says every committed lab and matrix run)
+E4.client=FAIL judged=534 mismatches=1 (mutant=none runs 1, mutant runs 0) unreadable=14
+  mismatch (mutant=none run): T-03c/lab-20261116T212748Z simd.I1: a CLIENT line not in the documented form: 'CLIENT 4 device=log access=? pid=1126422 uid=1000 gid=1000 type=default__ctl'
+E4.denied=INCONCLUSIVE judged=534 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=14
+E4.witness=INCONCLUSIVE judged=534 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=14
+E4.spawn=PASS judged=467 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=0
+E4.exit=PASS judged=477 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=0
+E4.fault=FAIL judged=467 mismatches=4 (mutant=none runs 0, mutant runs 4) unreadable=14
+  mismatch (mutant run): T-03a/lab-m16-20261113T150254Z simd.L3: RUN fault=F2 at_tick=30, FAULT lines []
+  mismatch (mutant run): T-03a/lab-m17-20261113T153600Z simd.C4: RUN fault=F2 at_tick=250, FAULT lines []
+  mismatch (mutant run): T-03a/lab-m17-20261113T153600Z simd.C5: RUN fault=F3 at_tick=250, FAULT lines []
+  mismatch (mutant run): T-03a/lab-m17-20261113T153600Z simd.L3: RUN fault=F2 at_tick=30, FAULT lines []
+E4.log=FAIL judged=534 mismatches=131461 (mutant=none runs 0, mutant runs 131461) unreadable=14
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 4 56 replied 4'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 103 33 replied 103'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 204 34 replied 204'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 303 34 replied 303'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 403 34 replied 403'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 498 53 replied 498'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 504 31 replied 504'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C7: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 603 31 replied 603'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C8: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 4 56 replied 4'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C8: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 103 33 replied 103'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C8: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 203 34 replied 203'
+  mismatch (mutant run): T-03a/lab-m16-20261113T152925Z simd.C8: LOG line breaks the documented done_tick relation (L=8, ticks_total=700): 'LOG 303 34 replied 303'
+  (131449 more mismatches in mutant runs not printed)
+E4.trace=INCONCLUSIVE judged=534 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=14
+E4.i1=INCONCLUSIVE judged=12 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=1
+E4.manifest=PASS judged=48 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=0
+E4.reject=PASS judged=132 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=0
+E4.counts=PASS judged=1 mismatches=0 (mutant=none runs 0, mutant runs 0) unreadable=0
+E4=FAIL
+exit=0
