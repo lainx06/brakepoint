@@ -1,0 +1,76 @@
+# S-02 NEXT 43 (R305): triage of the full suite's run 1 before the stop note's commit (docs/evidence/S-02/suite-q1c2-run1-host.txt, summary docs/evidence/S-02/suite-q1c2-run1.txt), written by docs/evidence/S-02/q1c/suite2-triage.sh (sha256 3f06325d455d56ae113ec88178c38bdc69525e150d98df53240059a64a0782f7) at 2026-11-28T20:16:31Z, HEAD 71a227bbd6eb, python3 3.12.3 (/usr/bin/python3.12 sha256 e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f); every command read-only but its scratch files under build/s02/q1c/
+## 1. The failure (run 1 at 295c507 plus the untracked stop-q1c.md; host-test 16:50:49Z to 16:53:48Z; hero-test 56 PASS)
+$ tail -n 3 docs/evidence/S-02/suite-q1c2-run1-host.txt
+  test_a_reply_missing_in_the_kernel_trace_disagrees (test_ktrace.TestAgreePath.test_a_reply_missing_in_the_kernel_trace_disagrees) ... /bin/bash: line 7:    17 Segmentation fault      (core dumped) python3 -I tests/host/run.py tests/host
+  make: *** [Makefile:796: host-test] Error 139
+  host-test exit=2
+$ grep -c -E ' \.\.\. ok$' docs/evidence/S-02/suite-q1c2-run1-host.txt; grep -c -E '^(FAIL|ERROR):' docs/evidence/S-02/suite-q1c2-run1-host.txt
+  633 result lines 'ok' before the crash (tests/host has 1560 tests); 0 FAIL or ERROR lines
+$ in docs/evidence/S-02/suite-q1c1-host.txt (the clean run 2 before 295c507): the first line naming test_ktrace.TestAgreePath.test_a_reply_missing_in_the_kernel_trace_disagrees, and the 'ok' lines before it
+  line 703: test_a_reply_missing_in_the_kernel_trace_disagrees (test_ktrace.TestAgreePath.test_a_reply_missing_in_the_kernel_trace_disagrees) ... ok
+  633 result lines 'ok' before it (run 1 above: 633, same)
+## 2. The kernel's lines, copied from dmesg into build/s02/q1c/dmesg-segv.txt (file time 2026-11-28T16:55:04Z) by
+##    timeout 10 dmesg 2>/dev/null | sed -n '/traps: python3\[16614\]/,/CaptureCrash/p'
+  [ 3031.637930] traps: python3[16614] general protection fault ip:61d984 sp:7ffde9cbcd98 error:0 in python3.12[21d984,420000+2e3000]
+  [ 3031.637999] python3.12: python3: potentially unexpected fatal signal 11.
+  [ 3031.638049] CPU: 2 UID: 1000 PID: 16614 Comm: python3 Not tainted 6.18.58.1-microsoft-standard-WSL2 #1 PREEMPT(none) 
+  [ 3031.638080] RIP: 0033:0x61d984
+  [ 3031.638084] Code: 8b 4e f0 48 83 e0 fc 48 8b 51 08 48 89 08 83 e2 03 e9 cf f5 ff ff e8 fb 3b e0 ff e9 23 3d ea ff e9 f6 3d ea ff 90 f3 0f 1e fa <48> 8b 47 08 f6 80 a9 00 00 00 40 74 1c 48 8b 80 48 01 00 00 48 85
+  [ 3031.638086] RSP: 002b:00007ffde9cbcd98 EFLAGS: 00010206
+  [ 3031.638088] RAX: 0000000000000000 RBX: 000000000061d980 RCX: 0000000000000004
+  [ 3031.638089] RDX: 00007706520b4e80 RSI: 00007706520b4e80 RDI: 4000000000b37088
+  [ 3031.638090] RBP: 00007ffde9cbcdd0 R08: 0000000000000006 R09: 0000000000b48ec8
+  [ 3031.638091] R10: 00007706516ed1b0 R11: 0000000000000002 R12: 00007706520b4e80
+  [ 3031.638092] R13: 0000000000000009 R14: 0000000000000001 R15: 00007706520b2b88
+  [ 3031.638093] FS:  000077066069e080 GS:  0000000000000000
+  [ 3031.638892] WSL (2272 - CaptureCrash): Capturing crash for pid: 17, executable: !usr!bin!python3.12, signal: 11, port: 50005
+  (13 lines, sha256 33c75475ab9dfde083fa27ffea2dbe578bbce863d5b7452cffe0f68b9a05858c); this boot of WSL started 2026-11-28T20:07:43Z (/proc/uptime), so the kernel log of the crash's boot is gone
+  information: the host file's crash line names pid 17 and so does the last kernel line; the kernel's first line names 16614 (a reading: 17 is the pid as the sandbox's own process namespace numbers it)
+## 3. The faulting instruction and its address (from the Code: and register lines above)
+$ objdump -D -b binary -m i386:x86-64 -M intel build/s02/q1c/code-before.bin   (the 4 bytes before the marked byte: f3 0f 1e fa)
+     0:	f3 0f 1e fa          	endbr64
+$ objdump -D -b binary -m i386:x86-64 -M intel build/s02/q1c/code-at.bin   (from the marked byte, where ip points: 48 8b 47 08 f6 80 a9 00 00 00 40 74 1c 48 8b 80 48 01 00 00 48 85)
+     0:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+     4:	f6 80 a9 00 00 00 40 	test   BYTE PTR [rax+0xa9],0x40
+     b:	74 1c                	je     0x29
+     d:	48 8b 80 48 01 00 00 	mov    rax,QWORD PTR [rax+0x148]
+    14:	48                   	rex.W
+    15:	85                   	.byte 0x85
+  (objdump: GNU objdump (GNU Binutils for Ubuntu) 2.42)
+  ip=0x61d984; RBX=0x61d980 (ip - RBX = 4)
+  RDI=0x4000000000b37088: bits 47-63 = 0x08000; an x86-64 address is canonical only when they are all 0 or all 1: NOT canonical
+  bits set at 47 and above: 62; RDI with them cleared: 0x0000000000b37088; R09=0xb48ec8, 73280 bytes from it
+## 4. The repository's objects and the committed files
+$ git -C <repo> fsck --full --no-progress > build/s02/q1c/fsck-2.txt   (the earlier session, 16:54Z, right after run 1; GIT_* variables removed)
+  228 lines, 0 of another form than 'dangling commit|tree|blob <id>' (that session's command printed 'fsck rc=0 non-dangling lines: 0'; the file does not hold the status)
+$ env -i PATH=/usr/bin:/bin LC_ALL=C timeout 900 git -C <repo> fsck --full --no-progress > build/s02/q1c/fsck-3.txt 2>&1   (this run)
+  rc=0; 228 lines, 0 of another form than 'dangling commit|tree|blob <id>'
+$ env -i PATH=/usr/bin:/bin LC_ALL=C python3 -I -B host/src_stamp.py tracked <repo>   (every tracked file against HEAD's blob)
+  tracked_blob_files=4468
+  tracked_blob_mismatches=0
+$ for each line of build/s02/q1c1-files.sha256 (recorded before 295c507's suite run 2): the sha256 of git show 295c507:<path>
+  8 files: all equal
+$ for each file of commit 295c507 (git show --name-only --format= 295c507): its blob's sha256 against the working file's
+  15 files: all equal
+$ cat build/s02/q1c2-files.sha256 build/s02/suite-q1c2-run1-times.txt   (the note run 1 had, checked after it)
+  7a825c670e2a82d689a97fd4efe09c8586107c7045cdb115a14b4d0e86d373a0  docs/evidence/S-02/stop-q1c.md
+  host_start=2026-11-28T16:50:49Z host_end=2026-11-28T16:53:48Z hero_end=2026-11-28T16:53:57Z
+  docs/evidence/S-02/stop-q1c.md: OK
+  check rc=0
+## 5. The owner's machine check after run 1 (2026-11-28, the owner's words)
+  "I checked the machine. git fsck --full shows no errors (dangling objects only), Windows logged no WHEA hardware
+  events, my RAM runs EXPO and passed memtest when I bought it in the summer. I'm keeping EXPO on."
+  The lead's machine-fault rule R305 (docs/tasks/S-02.md, CLAUDE.md; commit 71a227b): the faulted run is rerun once,
+  both runs are recorded, and the commit waits for a clean run.
+## 6. Reading
+  Two faults of the kinds R305 names, in two suite runs on 2026-11-28: before 295c507, a git clone read a corrupt
+  pack stream (zlib 'incorrect data check'; q1c/suite-run1-triage.txt); here, python3 crashed. The faulting
+  instruction loads through RDI, which is not a canonical x86-64 address, so the processor raised a general
+  protection fault (section 3); it is the first instruction after an endbr64 at RBX (ip - RBX = 4), which reads as
+  a function entered through RBX and faulting on its first load through its first argument. RDI has one bit set
+  above bit 46 (bit 62); without it, RDI lies in the same region as R09 (section 3). One flipped bit in memory fits
+  that, as a reading, not shown. The test that was running passed in the clean run before 295c507 on the same
+  code, after the same number of 'ok' lines (section 1). The cause is UNVERIFIED: these records do not rule out a
+  fault in python3.12 or in the code the test ran. WSL captured a crash dump (section 2, last line); it was not
+  looked at, and where WSL keeps it is UNVERIFIED. Nothing in the lab or the tests was changed; per R305 the whole
+  suite runs once more before the commit (run 2).

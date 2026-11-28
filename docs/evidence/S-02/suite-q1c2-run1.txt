@@ -1,0 +1,8 @@
+# S-02 NEXT 43 stop note (R304), run 1: the full suite at 295c507 plus the untracked docs/evidence/S-02/stop-q1c.md (sha256 7a825c670e2a82d689a97fd4efe09c8586107c7045cdb115a14b4d0e86d373a0 in build/s02/q1c2-files.sha256, sha256sum -c OK after the run), run in the builder's sandbox, 2026-11-28T16:50:49Z to 2026-11-28T16:53:48Z for host-test: host-test CRASHED (python3 ended on signal 11, a general protection fault, in tests/host during test_ktrace; make Error 139; make stopped there, so no tools folder ran); hero-test 56 PASS; triage in q1c/suite2-run1-triage.txt
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c2-hero.txt 2>&1 < /dev/null (renamed suite-q1c2-run1-*.txt and copied here byte for byte: the home folder occurs 0 times; each file ends with its exit line)
+suite-q1c2-run1-host.txt:test_a_reply_missing_in_the_kernel_trace_disagrees (test_ktrace.TestAgreePath.test_a_reply_missing_in_the_kernel_trace_disagrees) ... /bin/bash: line 7:    17 Segmentation fault      (core dumped) python3 -I tests/host/run.py tests/host
+suite-q1c2-run1-host.txt:make: *** [Makefile:796: host-test] Error 139
+suite-q1c2-run1-host.txt:host-test exit=2
+suite-q1c2-run1-hero.txt:Ran 56 tests in 8.462s
+suite-q1c2-run1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q1c2-run1-hero.txt:hero-test exit=0

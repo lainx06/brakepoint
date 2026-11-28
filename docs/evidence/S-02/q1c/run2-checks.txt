@@ -1,0 +1,23 @@
+# S-02 NEXT 43, after suite run 2 (host-test 20:17:30Z to 20:28:07Z): the kernel log of this boot and git's packs, builder's sandbox, 2026-11-28T20:41:42Z; this boot started 2026-11-28T20:05:37Z by /proc/uptime and today's clock (journald's lines below say the clock was set back during this boot)
+$ timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce'
+  0
+$ timeout 10 dmesg | grep -i -E 'corrupt|Time jumped'
+  [    1.444837] systemd-journald[41]: File /var/log/journal/e09760c84d134f8bb99497351ff7a56f/system.journal corrupted or uncleanly shut down, renaming and replacing.
+  [    1.886998] systemd-journald[41]: Time jumped backwards, rotating.
+  [   27.378417] systemd-journald[41]: Time jumped backwards, rotating.
+  [   46.511869] systemd-journald[41]: Time jumped backwards, rotating.
+  [   67.010765] systemd-journald[41]: Time jumped backwards, rotating.
+  [  461.134033] systemd-journald[41]: Time jumped backwards, rotating.
+  [  848.130611] systemd-journald[41]: Time jumped backwards, rotating.
+$ ls -l -a -g -G --time-style=full-iso .git/objects/pack/; ls .git/gc.log   (owner and group left out)
+  total 120668
+  drwxr-xr-x   2      4096 2026-11-22 13:13:06.039555937 -0500 .
+  drwxr-xr-x 260      4096 2026-11-28 15:08:39.722517953 -0500 ..
+  -r--r--r--  10    194132 2026-11-22 13:13:05.765534390 -0500 pack-5d049dd6bcf844482425fe22f1c859d35be76dd3.idx
+  -r--r--r--  10 122891857 2026-11-28 15:17:52.103365067 -0500 pack-5d049dd6bcf844482425fe22f1c859d35be76dd3.pack
+  -r--r--r--  10     27632 2026-11-22 13:13:05.773769485 -0500 pack-5d049dd6bcf844482425fe22f1c859d35be76dd3.rev
+  -r--r--r--  10     18096 2026-11-22 13:13:06.024939880 -0500 pack-70f28da23f4b052063e94a1daaea13d964adcd28.idx
+  -r--r--r--  10      2484 2026-11-22 13:13:06.033174975 -0500 pack-70f28da23f4b052063e94a1daaea13d964adcd28.mtimes
+  -r--r--r--  10    405660 2026-11-22 13:13:06.016704785 -0500 pack-70f28da23f4b052063e94a1daaea13d964adcd28.pack
+  -r--r--r--  10      2484 2026-11-22 13:13:06.029057427 -0500 pack-70f28da23f4b052063e94a1daaea13d964adcd28.rev
+  ls: cannot access '.git/gc.log': No such file or directory

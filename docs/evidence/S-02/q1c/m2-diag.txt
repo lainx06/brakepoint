@@ -1,0 +1,23 @@
+# S-02 NEXT 43, after suite run 2's M2 failure: docs/evidence/S-02/q1c/m2-diag.py (sha256 b588abbe9403aac9c2251a54ec38b7c76b6a9ae6fb5749e3bd03b12f4c29cb7d) at HEAD 71a227b plus the untracked S-02 files, builder's sandbox, 2026-11-28T20:40:14Z to 20:40:51Z
+# command: timeout --kill-after=30 900 python3 -I -B docs/evidence/S-02/q1c/m2-diag.py 20 build/s02/q1c/m2diag-2 < /dev/null (exit 0; both outputs of every try kept in build/s02/q1c/m2diag-2/; an earlier try of the same code from build/s02/q1c/m2diag.py, 20 tries, also gave differ=0)
+try 1: a6 changed rc=0 control rc=0 same
+try 2: a6 changed rc=0 control rc=0 same
+try 3: a6 changed rc=0 control rc=0 same
+try 4: a6 changed rc=0 control rc=0 same
+try 5: a6 changed rc=0 control rc=0 same
+try 6: a6 changed rc=0 control rc=0 same
+try 7: a6 changed rc=0 control rc=0 same
+try 8: a6 changed rc=0 control rc=0 same
+try 9: a6 changed rc=0 control rc=0 same
+try 10: a6 changed rc=0 control rc=0 same
+try 11: a6 changed rc=0 control rc=0 same
+try 12: a6 changed rc=0 control rc=0 same
+try 13: a6 changed rc=0 control rc=0 same
+try 14: a6 changed rc=0 control rc=0 same
+try 15: a6 changed rc=0 control rc=0 same
+try 16: a6 changed rc=0 control rc=0 same
+try 17: a6 changed rc=0 control rc=0 same
+try 18: a6 changed rc=0 control rc=0 same
+try 19: a6 changed rc=0 control rc=0 same
+try 20: a6 changed rc=0 control rc=0 same
+tries=20 differ=0

@@ -1,0 +1,110 @@
+# S-02 NEXT 43, after suite run 2: the T-01c and T-01d test files together, in the suite order, 2026-11-28T20:31:57Z to 20:32:32Z, rc 0
+# command: timeout --kill-after=30 1200 python3 -I -B -W ignore::ResourceWarning -m unittest discover -s tests/host -t tests/host -p 'test_t01[cd]_*.py' -v < /dev/null
+test_t1_a_forging_git_first_on_path_is_never_run (test_t01c_build_chain.T01GitOnPath.test_t1_a_forging_git_first_on_path_is_never_run) ... ok
+test_t2_a_bad_lock_stops_the_build (test_t01c_build_chain.T02Lock.test_t2_a_bad_lock_stops_the_build) ... ok
+test_t2_each_bad_lock_is_refused_with_its_reason (test_t01c_build_chain.T02Lock.test_t2_each_bad_lock_is_refused_with_its_reason) ... ok
+test_t2_the_pinned_git_is_printed (test_t01c_build_chain.T02Lock.test_t2_the_pinned_git_is_printed) ... ok
+test_t3_the_stamp_names_the_pinned_git (test_t01c_build_chain.T03Stamp.test_t3_the_stamp_names_the_pinned_git) ... ok
+test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build (test_t01c_build_chain.T04ReplaceRef.test_t4_a_replace_ref_does_not_hide_a_change_from_a_normal_build) ... ok
+test_t5_the_makefiles_git_does_not_follow_a_replace_ref (test_t01c_build_chain.T04ReplaceRef.test_t5_the_makefiles_git_does_not_follow_a_replace_ref) ... ok
+test_t6_a_staged_change_to_a_tracked_source_is_refused (test_t01c_build_chain.T06Mismatch.test_t6_a_staged_change_to_a_tracked_source_is_refused) ... ok
+test_t6_an_untracked_source_is_refused (test_t01c_build_chain.T06Mismatch.test_t6_an_untracked_source_is_refused) ... ok
+test_t7_a_qcc_writing_text_is_refused (test_t01c_build_chain.T07Executables.test_t7_a_qcc_writing_text_is_refused) ... ok
+test_t8_a_qcc_writing_a_host_program_is_refused (test_t01c_build_chain.T07Executables.test_t8_a_qcc_writing_a_host_program_is_refused) ... ok
+test_t10_command_line_tool_values_are_not_used (test_t01c_build_chain.T09Qcc.test_t10_command_line_tool_values_are_not_used) ... ok
+test_t11_a_qcc_no_descriptor_lists_is_refused (test_t01c_build_chain.T09Qcc.test_t11_a_qcc_no_descriptor_lists_is_refused) ... ok
+test_t9_a_planted_qcc_is_never_run (test_t01c_build_chain.T09Qcc.test_t9_a_planted_qcc_is_never_run) ... ok
+test_t12_a_planted_mkqnximage_is_never_run (test_t01c_build_chain.T12Image.test_t12_a_planted_mkqnximage_is_never_run) ... ok
+test_t13_a_planted_mkifs_is_never_run (test_t01c_build_chain.T12Image.test_t13_a_planted_mkifs_is_never_run) ... ok
+test_t14_an_honest_build_passes_and_names_its_tools (test_t01c_build_chain.T14Honest.test_t14_an_honest_build_passes_and_names_its_tools) ... ok
+test_t15_another_make_is_refused (test_t01c_build_chain.T15Make.test_t15_another_make_is_refused) ... ok
+test_t15_the_system_make_is_recorded (test_t01c_build_chain.T15Make.test_t15_the_system_make_is_recorded) ... ok
+test_t16_planted_python3_env_and_grep_are_never_run (test_t01c_build_chain.T16FixedPath.test_t16_planted_python3_env_and_grep_are_never_run) ... ok
+test_t18_freeze_check_and_matrix_input_never_run_a_planted_git (test_t01c_build_chain.T18Scripts.test_t18_freeze_check_and_matrix_input_never_run_a_planted_git) ... ok
+test_t19_path_git_has_one_caller (test_t01c_build_chain.T19PathGit.test_t19_path_git_has_one_caller) ... ok
+test_t20_the_committed_git_line_is_this_machines_git (test_t01c_build_chain.T20CommittedLock.test_t20_the_committed_git_line_is_this_machines_git) ... ok
+test_t17a_evidence_and_execguard_read_the_same_qemu_line (test_t01c_frozen_readers.T17aLockReaders.test_t17a_evidence_and_execguard_read_the_same_qemu_line) ... ok
+test_t17a_qemu_run_accepts_a_lock_with_the_git_line (test_t01c_frozen_readers.T17aLockReaders.test_t17a_qemu_run_accepts_a_lock_with_the_git_line) ... ok
+test_t17b_run_problems_with_the_new_lock (test_t01c_frozen_readers.T17bRunProblems.test_t17b_run_problems_with_the_new_lock) ... ok
+test_t17c_the_frozen_readers_accept_the_new_stamp_lines (test_t01c_frozen_readers.T17cStampLines.test_t17c_the_frozen_readers_accept_the_new_stamp_lines) ... ok
+test_a1g_git_pin_on_the_command_line (test_t01d_build_inputs.A1.test_a1g_git_pin_on_the_command_line) ... ok
+test_a1s_stamp_py_on_the_command_line (test_t01d_build_inputs.A1.test_a1s_stamp_py_on_the_command_line) ... ok
+test_b1c_groups_on_the_command_line (test_t01d_build_inputs.B1.test_b1c_groups_on_the_command_line) ... ok
+test_b1e_groups_from_the_environment_with_e (test_t01d_build_inputs.B1.test_b1e_groups_from_the_environment_with_e) ... ok
+test_b1g_a_group_that_is_not_a_plain_name (test_t01d_build_inputs.B1.test_b1g_a_group_that_is_not_a_plain_name) ... ok
+test_b1l_a_mutant_patch_adding_a_link_outside_the_tree (test_t01d_build_inputs.B1.test_b1l_a_mutant_patch_adding_a_link_outside_the_tree) ... ok
+test_b1m_a_missing_group_folder (test_t01d_build_inputs.B1.test_b1m_a_missing_group_folder) ... ok
+test_b1n_a_program_name_that_is_not_plain (test_t01d_build_inputs.B1.test_b1n_a_program_name_that_is_not_plain) ... ok
+test_b2_a_name_that_forges_the_count_line (test_t01d_build_inputs.B2E1.test_b2_a_name_that_forges_the_count_line) ... ok
+test_e1_a_name_that_forges_a_hash_line (test_t01d_build_inputs.B2E1.test_e1_a_name_that_forges_a_hash_line) ... ok
+test_c1i_build_py_for_image (test_t01d_build_inputs.C1.test_c1i_build_py_for_image) ... ok
+test_c1t_build_py_for_target (test_t01d_build_inputs.C1.test_c1t_build_py_for_target) ... ok
+test_d1b_a_qcc_writing_a_pt_load_beyond_the_file (test_t01d_build_inputs.D1D2.test_d1b_a_qcc_writing_a_pt_load_beyond_the_file) ... ok
+test_d2b_bin_on_the_command_line (test_t01d_build_inputs.D1D2.test_d2b_bin_on_the_command_line) ... ok
+test_d2s_a_program_swapped_after_make_target (test_t01d_build_inputs.D1D2.test_d2s_a_program_swapped_after_make_target) ... ok
+test_s6_the_stamp_lists_every_program (test_t01d_build_inputs.D1D2.test_s6_the_stamp_lists_every_program) ... ok
+test_d2m_a_matrix_program_swapped (test_t01d_build_inputs.D2Matrix.test_d2m_a_matrix_program_swapped) ... ok
+test_l2m_makefiles_for_matrix_ctl (test_t01d_build_inputs.D2Matrix.test_l2m_makefiles_for_matrix_ctl) ... ok
+test_e1h_two_hash_lines_for_one_program (test_t01d_build_inputs.E1Manifest.test_e1h_two_hash_lines_for_one_program) ... ok
+test_e1k_a_key_twice_in_the_manifest (test_t01d_build_inputs.E1Manifest.test_e1k_a_key_twice_in_the_manifest) ... ok
+test_f1_shell_on_the_command_line (test_t01d_build_inputs.F.test_f1_shell_on_the_command_line) ... ok
+test_f2p_bash_env_at_parse_time (test_t01d_build_inputs.F.test_f2p_bash_env_at_parse_time) ... ok
+test_f2r_bash_env_in_recipes (test_t01d_build_inputs.F.test_f2r_bash_env_in_recipes) ... ok
+test_k4_makeflags_f_from_the_environment (test_t01d_build_inputs.K.test_k4_makeflags_f_from_the_environment) ... ok
+test_k5_honest_run_targets_and_the_sdps_makeflags (test_t01d_build_inputs.K.test_k5_honest_run_targets_and_the_sdps_makeflags) ... ok
+test_l1_qccflags_on_the_command_line (test_t01d_build_inputs.L.test_l1_qccflags_on_the_command_line) ... ok
+test_l2i_makefiles_for_image (test_t01d_build_inputs.L.test_l2i_makefiles_for_image) ... ok
+test_l2t_makefiles_for_target (test_t01d_build_inputs.L.test_l2t_makefiles_for_target) ... ok
+test_l3_run_on_the_command_line_of_make_lab (test_t01d_build_inputs.L.test_l3_run_on_the_command_line_of_make_lab) ... ok
+test_p1_o_skips_no_check (test_t01d_build_inputs.P.test_p1_o_skips_no_check) ... ok
+test_p2_eval (test_t01d_build_inputs.P.test_p2_eval) ... ok
+test_p3_n_and_i_on_a_run_target (test_t01d_build_inputs.P.test_p3_n_and_i_on_a_run_target) ... ok
+test_p4_make_and_shell_text_in_inputs (test_t01d_build_inputs.P.test_p4_make_and_shell_text_in_inputs) ... ok
+test_p5_make_from_the_environment (test_t01d_build_inputs.P.test_p5_make_from_the_environment) ... ok
+test_p6a_exported_functions (test_t01d_build_inputs.P.test_p6a_exported_functions) ... ok
+test_p6b_shellopts_with_a_ps4_command (test_t01d_build_inputs.P.test_p6b_shellopts_with_a_ps4_command) ... ok
+test_p6c_cdpath (test_t01d_build_inputs.P.test_p6c_cdpath) ... ok
+test_m_only_the_inputs_lack_override (test_t01d_makefile.M.test_m_only_the_inputs_lack_override) ... ok
+test_m2_the_frozen_readers_skip_the_program_lines (test_t01d_makefile.M2.test_m2_the_frozen_readers_skip_the_program_lines) ... ok
+test_m3_every_committed_manifest_passes_the_line_rules (test_t01d_makefile.M3.test_m3_every_committed_manifest_passes_the_line_rules) ... ok
+test_mr_the_reader_sees_every_form (test_t01d_makefile.Mr.test_mr_the_reader_sees_every_form) ... ok
+test_mx_the_reader_agrees_with_makes_database (test_t01d_makefile.Mx.test_mx_the_reader_agrees_with_makes_database) ... ok
+test_d1_the_control_passes (test_t01d_units.D1.test_d1_the_control_passes) ... ok
+test_d1a_a_pt_load_beyond_the_file (test_t01d_units.D1.test_d1a_a_pt_load_beyond_the_file) ... ok
+test_d1c_p_filesz_larger_than_p_memsz (test_t01d_units.D1.test_d1c_p_filesz_larger_than_p_memsz) ... ok
+test_d1d_an_offset_that_would_wrap (test_t01d_units.D1.test_d1d_an_offset_that_would_wrap) ... ok
+test_ld_each_loader_variable_is_refused (test_t01d_units.LD.test_ld_each_loader_variable_is_refused) ... ok
+test_mc_a_value_is_never_printed (test_t01d_units.MC.test_mc_a_value_is_never_printed) ... ok
+test_mc_each_rule (test_t01d_units.MC.test_mc_each_rule) ... ok
+test_mc_the_command (test_t01d_units.MC.test_mc_the_command) ... ok
+test_mc_the_honest_environment_passes (test_t01d_units.MC.test_mc_the_honest_environment_passes) ... ok
+test_mc_without_the_makefiles_values_it_refuses (test_t01d_units.MC.test_mc_without_the_makefiles_values_it_refuses) ... ok
+test_mf_each_refused_flag_is_refused_by_name (test_t01d_units.MF.test_mf_each_refused_flag_is_refused_by_name) ... ok
+test_mf_every_allowed_form_passes (test_t01d_units.MF.test_mf_every_allowed_form_passes) ... ok
+test_mk_each_rule (test_t01d_units.MK.test_mk_each_rule) ... ok
+test_mk_the_control_passes (test_t01d_units.MK.test_mk_the_control_passes) ... ok
+test_pg_each_rule (test_t01d_units.PG.test_pg_each_rule) ... ok
+test_pg_the_control_passes (test_t01d_units.PG.test_pg_the_control_passes) ... ok
+test_s6u_program_lines_from_the_checked_bytes (test_t01d_units.S6u.test_s6u_program_lines_from_the_checked_bytes) ... ok
+test_u_staged_and_tracked_refuse (test_t01d_units.U.test_u_staged_and_tracked_refuse) ... ok
+test_u_the_control_passes (test_t01d_units.U.test_u_the_control_passes) ... ok
+test_u_tree_refuses_each_kind (test_t01d_units.U.test_u_tree_refuses_each_kind) ... ok
+
+----------------------------------------------------------------------
+Ran 89 tests in 37.845s
+
+OK
+
+M: the Makefile's assignments without override (line, name, operator):
+M:     93 PROFILE ?=
+M:    104 MUTANT ?=
+M:    134 SECPOL_MODE :=
+M:    618 CTRL ?=
+M:    619 NAME ?=
+M:    724 RUN ?=
+M:    725 RUN_DIR ?=
+M: names: CTRL MUTANT NAME PROFILE RUN RUN_DIR SECPOL_MODE
+
+M3: 136 committed deploy-manifest.txt files (git ls-tree HEAD)
+
+Mx: make reports 71 variables set in the Makefile; without override: CTRL MUTANT NAME PROFILE RUN RUN_DIR SECPOL_MODE

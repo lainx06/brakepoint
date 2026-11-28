@@ -1,0 +1,96 @@
+# S-02 NEXT 44 (R306): checks before the full suite's run 4 for docs/evidence/S-02/stop-q1c.md, written by docs/evidence/S-02/q1c/run4-pre.sh (sha256 f646aaa0feeddb7130f7f1a11e9b377983260cc489eab4096718d14bf4c3bac1) at 2026-11-28T21:12:15Z; every command read-only but its two scratch files under build/s02/q1c/
+## 1. WSL's boot, free disk and memory
+$ uptime -s; cut -d' ' -f1 /proc/uptime; date -u -d "@$(( $(date +%s) - <uptime seconds> ))"
+  2026-11-28 16:03:03 (local time, EST)
+  552.68 s since boot
+  boot at 2026-11-28T21:03:03Z (UTC, to the second)
+$ df -h --output=size,used,avail,pcent .; free -g
+   Size  Used Avail Use%
+  1007G   79G  878G   9%
+                 total        used        free      shared  buff/cache   available
+  Mem:              19           1          17           0           0          18
+  Swap:              8           0           8
+## 2. git
+$ git log -1 --format='%h %s'
+  fa2c185 R306: four machine faults today; EXPO off; re-check list
+$ git status --porcelain=v1 --untracked-files=all (this record itself, docs/evidence/S-02/q1c/run4-pre.txt, is being written)
+  ?? .claude/settings.local.json
+  ?? docs/evidence/S-02/q1c/m2-alone.txt
+  ?? docs/evidence/S-02/q1c/m2-diag.py
+  ?? docs/evidence/S-02/q1c/m2-diag.txt
+  ?? docs/evidence/S-02/q1c/run2-checks.txt
+  ?? docs/evidence/S-02/q1c/run3-checks.txt
+  ?? docs/evidence/S-02/q1c/run4-pre.sh
+  ?? docs/evidence/S-02/q1c/run4-pre.txt
+  ?? docs/evidence/S-02/q1c/suite2-run1-triage.txt
+  ?? docs/evidence/S-02/q1c/suite2-triage.sh
+  ?? docs/evidence/S-02/q1c/t01cd.txt
+  ?? docs/evidence/S-02/stop-q1c.md
+  ?? docs/evidence/S-02/suite-q1c2-run1-hero.txt
+  ?? docs/evidence/S-02/suite-q1c2-run1-host.txt
+  ?? docs/evidence/S-02/suite-q1c2-run1.txt
+  ?? docs/evidence/S-02/suite-q1c2-run2-hero.txt
+  ?? docs/evidence/S-02/suite-q1c2-run2-host.txt
+  ?? docs/evidence/S-02/suite-q1c2-run2-times.txt
+  ?? docs/evidence/S-02/suite-q1c2-run2-tools.txt
+  ?? docs/evidence/S-02/suite-q1c2-run2.txt
+  ?? docs/evidence/S-02/suite-q1c2-run3-hero.txt
+  ?? docs/evidence/S-02/suite-q1c2-run3-host.txt
+  ?? docs/evidence/S-02/suite-q1c2-run3-times.txt
+  ?? docs/evidence/S-02/suite-q1c2-run3.txt
+  0 lines for tracked files (changed, staged or deleted); 23 untracked files under docs/evidence/S-02/
+## 3. Run 3's hash list (build/s02/q1c2r3-files.sha256, made before run 3) checked now
+$ sha256sum -c build/s02/q1c2r3-files.sha256
+  docs/evidence/S-02/q1c/m2-alone.txt: OK
+  docs/evidence/S-02/q1c/m2-diag.py: OK
+  docs/evidence/S-02/q1c/m2-diag.txt: OK
+  docs/evidence/S-02/q1c/run2-checks.txt: OK
+  docs/evidence/S-02/q1c/suite2-run1-triage.txt: OK
+  docs/evidence/S-02/q1c/suite2-triage.sh: OK
+  docs/evidence/S-02/q1c/t01cd.txt: OK
+  docs/evidence/S-02/stop-q1c.md: FAILED
+  docs/evidence/S-02/suite-q1c2-run1-hero.txt: OK
+  docs/evidence/S-02/suite-q1c2-run1-host.txt: OK
+  docs/evidence/S-02/suite-q1c2-run1.txt: OK
+  docs/evidence/S-02/suite-q1c2-run2-hero.txt: OK
+  docs/evidence/S-02/suite-q1c2-run2-host.txt: OK
+  docs/evidence/S-02/suite-q1c2-run2-times.txt: OK
+  docs/evidence/S-02/suite-q1c2-run2-tools.txt: OK
+  docs/evidence/S-02/suite-q1c2-run2.txt: OK
+  sha256sum: WARNING: 1 computed checksum did NOT match
+  rc=1
+  16 files listed; 15 OK; 0 files FAILED other than docs/evidence/S-02/stop-q1c.md (which run 3 and its ruling were added to after run 3, and R306 and run 4 now)
+  run3-list-others=UNCHANGED
+## 4. SHA-256 of every untracked file under docs/evidence/S-02/ but this record (run 4's hash list adds this record)
+$ git ls-files --others --exclude-standard -- docs/evidence/S-02 | (all but docs/evidence/S-02/q1c/run4-pre.txt) | sha256sum each
+  ee7aa3a024d9de7a73ca31e458ba34028b7000a99496e8c261baf1a9893e4a1e  docs/evidence/S-02/q1c/m2-alone.txt
+  b588abbe9403aac9c2251a54ec38b7c76b6a9ae6fb5749e3bd03b12f4c29cb7d  docs/evidence/S-02/q1c/m2-diag.py
+  4c877f8882b89cf338a501dc7f340f0ddc95f8e6ba70d4a13a0602ae31b58ae3  docs/evidence/S-02/q1c/m2-diag.txt
+  29cf6cea1a1100717a9414d6c551dcf6bef2da30ff2a5f320f96d93111ed8a51  docs/evidence/S-02/q1c/run2-checks.txt
+  7495db8cd08d7fbe9f1b613018abf4fbf00e49227202fa1debc0d5c21b3687db  docs/evidence/S-02/q1c/run3-checks.txt
+  f646aaa0feeddb7130f7f1a11e9b377983260cc489eab4096718d14bf4c3bac1  docs/evidence/S-02/q1c/run4-pre.sh
+  321d4c274b5ef4ee15b0f45c29d562da1a4d33b0a1023e9d74165349268aad6a  docs/evidence/S-02/q1c/suite2-run1-triage.txt
+  3f06325d455d56ae113ec88178c38bdc69525e150d98df53240059a64a0782f7  docs/evidence/S-02/q1c/suite2-triage.sh
+  d81ba22d527288af24c7882eb0b4be9c89a29cadcb0a755db2d92285028d1079  docs/evidence/S-02/q1c/t01cd.txt
+  c8a1c7ca76a786983fb666b705c26ac08b6ebca79dc549672ef38113aa1e8c56  docs/evidence/S-02/stop-q1c.md
+  83d83b1861f75a7ba5cc67da7eb62b03388d56fe0c2e01a1abf9c4f64ddf3b73  docs/evidence/S-02/suite-q1c2-run1-hero.txt
+  55876b64d5ff8671fb3845b7648205a875c277d70e95ef98443bd87d20db64eb  docs/evidence/S-02/suite-q1c2-run1-host.txt
+  2c9b944f6726feded17017a97e8b02f8c8072a7a7a8d773e179739876f714b86  docs/evidence/S-02/suite-q1c2-run1.txt
+  5f3555d1ed241daaadb9027d18b6b63f08d3d228c82a481b5e9b80d22a23d478  docs/evidence/S-02/suite-q1c2-run2-hero.txt
+  5806a6c078a18178d847c8177fdab0f8f732c2ced76ac22bc1e35d98a29d9cd8  docs/evidence/S-02/suite-q1c2-run2-host.txt
+  64fcb5acc280980d05777b235d217f5b85425ad70d411dc964e34ed0f927ed34  docs/evidence/S-02/suite-q1c2-run2-times.txt
+  82862666b5648e76ccd56e0771fb0bb7334ce9b75533c2b687e3ff2aefd7acc4  docs/evidence/S-02/suite-q1c2-run2-tools.txt
+  1a61a16db05ef29c9ec1f2530db1cd48e7ba7844cf89649c663a11c72ce613ee  docs/evidence/S-02/suite-q1c2-run2.txt
+  c05c82a31cd2294d4fd8b3e53626145cfc59c81cb2b21ba88b12bcc28a144b5d  docs/evidence/S-02/suite-q1c2-run3-hero.txt
+  575f91eb39930a3fc3008fe951e946667143ac3b77f5ba541aa321ab20601520  docs/evidence/S-02/suite-q1c2-run3-host.txt
+  307a144f33a6efd5bbbd6306626ebe28ec024f1bac5295e3660dc9be0a87f9d2  docs/evidence/S-02/suite-q1c2-run3-times.txt
+  22ceeb87be8010b83f29c3d0c57d679df7428018e4583d853f774f519954aaa9  docs/evidence/S-02/suite-q1c2-run3.txt
+  22 files
+## 5. Run 3's and run 4's command lines (R223: a repeat run with one variable changed, here EXPO)
+$ sed -n 's/^# commands: \(.*\) (renamed .*$/\1/p' docs/evidence/S-02/suite-q1c2-run3.txt > build/s02/q1c/cmd-run3.txt
+$ awk '/^timeout /{printf "%s%s", sep, $0; sep="; "} END{print ""}' build/s02/suite-run4.sh > build/s02/q1c/cmd-run4.txt
+  build/s02/q1c/cmd-run3.txt: 1 line, 186 bytes: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c2-hero.txt 2>&1 < /dev/null
+  build/s02/q1c/cmd-run4.txt: 1 line, 186 bytes: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c2-hero.txt 2>&1 < /dev/null
+$ git diff --no-index --word-diff -- build/s02/q1c/cmd-run3.txt build/s02/q1c/cmd-run4.txt
+  diff exit=0
+  cmd-lines=SAME

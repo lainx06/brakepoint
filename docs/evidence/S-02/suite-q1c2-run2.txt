@@ -1,0 +1,39 @@
+# S-02 NEXT 43 stop note (R304), run 2: the full suite at 71a227b (R305) plus the untracked S-02 files of build/s02/q1c2r2-files.sha256 (stop-q1c.md sha256 e0c3c2eb..., the run-1 records, q1c/suite2-triage.sh and its record; sha256sum -c OK after the run, in suite-q1c2-run2-times.txt), run in the builder's sandbox, 2026-11-28T20:17:30Z to 2026-11-28T20:28:07Z for host-test: host-test FAIL (1 failure of 1560: test_t01d_makefile.M2; make stopped after tests/host); hero-test 56 PASS; the tools folders, run directly after (suite-q1c2-run2-tools.txt, 20:31:06Z to 20:31:48Z), all PASS; counted by the owner and the lead as R305's third machine-fault event of 2026-11-28 (a different answer on unchanged inputs)
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c2-hero.txt 2>&1 < /dev/null; then for d in docs/evidence/*/tools: timeout --kill-after=30 900 python3 -I tests/host/run.py "$d" "host-test ($d)" < /dev/null (renamed suite-q1c2-run2-*.txt and copied here, the home folder written as ~ (1 occurrence, in the host file's traceback); each host and hero file ends with its exit line)
+suite-q1c2-run2-host.txt:FAIL: test_m2_the_frozen_readers_skip_the_program_lines (test_t01d_makefile.M2.test_m2_the_frozen_readers_skip_the_program_lines)
+suite-q1c2-run2-host.txt:AssertionError: M2: host/a6_check.py differs with the program lines
+suite-q1c2-run2-host.txt:Ran 1560 tests in 688.637s
+suite-q1c2-run2-host.txt:FAILED (failures=1)
+suite-q1c2-run2-host.txt:host-test: FAIL (1 failures, 0 errors)
+suite-q1c2-run2-host.txt:make: *** [Makefile:796: host-test] Error 1
+suite-q1c2-run2-host.txt:host-test exit=2
+suite-q1c2-run2-hero.txt:Ran 56 tests in 8.509s
+suite-q1c2-run2-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q1c2-run2-hero.txt:hero-test exit=0
+suite-q1c2-run2-tools.txt:Ran 56 tests in 8.226s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/P-01/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 35 tests in 12.771s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/P-01b/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 31 tests in 16.094s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/P-01c/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 39 tests in 0.007s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/S-02/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 62 tests in 3.639s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/SP-01/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 3 tests in 0.232s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/T-01f/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 42 tests in 3.524s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/T-04b/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 7 tests in 1.840s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/T-04d/tools exit=0
+suite-q1c2-run2-tools.txt:Ran 4 tests in 0.404s
+suite-q1c2-run2-tools.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-q1c2-run2-tools.txt:folder docs/evidence/T-04f/tools exit=0

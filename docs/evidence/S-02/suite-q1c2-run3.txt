@@ -1,0 +1,13 @@
+# S-02 NEXT 43 stop note (R304), run 3: the full suite at 71a227b (R305) plus the 16 untracked S-02 files of build/s02/q1c2r3-files.sha256 (sha256sum -c OK after the run, in suite-q1c2-run3-times.txt), run in the builder's sandbox, 2026-11-28T20:42:09Z to 2026-11-28T20:52:36Z for host-test: host-test FAIL (1 failure of 1560: test_t04g_verify.R2AndControl.test_g12_control_the_unmodified_run_list, its generator clone's docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt not 2d1e7d0's; make stopped after tests/host, so no tools folder ran, and they were not run afterwards: the owner's and the lead's ruling stops heavy runs until EXPO is off); hero-test 56 PASS; read-only checks after it in q1c/run3-checks.txt; nothing committed
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q1c2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q1c2-hero.txt 2>&1 < /dev/null (renamed suite-q1c2-run3-*.txt and copied here, the home folder written as ~ (2 occurrences, both in the host file's traceback); each host and hero file ends with its exit line)
+suite-q1c2-run3-host.txt:FAIL: test_g12_control_the_unmodified_run_list (test_t04g_verify.R2AndControl.test_g12_control_the_unmodified_run_list)
+suite-q1c2-run3-host.txt:AssertionError: G12 (the control: the unmodified run list): verify.sh exit 1, not 0
+suite-q1c2-run3-host.txt:  report verdicts DIFFERENT  report text DIFFERENT  (made again by run_report.py of 2d1e7d0) [the scope sentences were not compared: the report was not made again] [generator clone: docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt: not 2d1e7d0's]
+suite-q1c2-run3-host.txt:Ran 1560 tests in 679.407s
+suite-q1c2-run3-host.txt:FAILED (failures=1)
+suite-q1c2-run3-host.txt:host-test: FAIL (1 failures, 0 errors)
+suite-q1c2-run3-host.txt:make: *** [Makefile:796: host-test] Error 1
+suite-q1c2-run3-host.txt:host-test exit=2
+suite-q1c2-run3-hero.txt:Ran 56 tests in 8.304s
+suite-q1c2-run3-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q1c2-run3-hero.txt:hero-test exit=0

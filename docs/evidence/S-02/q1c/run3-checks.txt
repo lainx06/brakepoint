@@ -1,0 +1,16 @@
+# S-02 NEXT 43, after suite run 3 (host-test 20:42:09Z to 20:52:36Z; G12: generator clone: docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt: not 2d1e7d0's): read-only checks, builder's sandbox, 2026-11-28T20:53:38Z, HEAD 71a227bbd6eb; no test or suite was run after run 3 (the owner's and the lead's ruling: stop, and EXPO off before more heavy runs)
+$ env -i PATH=/usr/bin:/bin LC_ALL=C git -C <repo> rev-parse 2d1e7d0:docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt HEAD:docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt; git hash-object docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt
+  b58944d058b0ec50286d118d869d08505da004f5
+  b58944d058b0ec50286d118d869d08505da004f5
+  b58944d058b0ec50286d118d869d08505da004f5
+$ sha256sum docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt; git show 2d1e7d0:docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt | sha256sum; wc -c docs/evidence/T-04c/timeline/lab-20261116T222413Z/C7.filtered.txt
+  6c94d489b0b1e96b72c7c360a41349a11e23b7f2a375295f5944d9fa4933626f working file
+  6c94d489b0b1e96b72c7c360a41349a11e23b7f2a375295f5944d9fa4933626f 2d1e7d0's blob
+  9306054 bytes
+$ env -i PATH=/usr/bin:/bin LC_ALL=C timeout 900 git -C <repo> fsck --full --no-progress > build/s02/q1c/fsck-4.txt 2>&1
+  rc=0; 228 lines, 0 of another form than 'dangling commit|tree|blob <id>'
+$ env -i PATH=/usr/bin:/bin LC_ALL=C python3 -I -B host/src_stamp.py tracked <repo>
+  tracked_blob_files=4468
+  tracked_blob_mismatches=0
+$ timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce'
+  0

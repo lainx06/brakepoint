@@ -1,0 +1,8 @@
+# S-02 NEXT 43, after suite run 2: M2 alone, 2026-11-28T20:29:03Z to 20:29:05Z, rc 0
+# command: timeout --kill-after=30 900 python3 -I -B -W ignore::ResourceWarning -m unittest discover -s tests/host -t tests/host -p test_t01d_makefile.py -k M2 -v < /dev/null
+test_m2_the_frozen_readers_skip_the_program_lines (test_t01d_makefile.M2.test_m2_the_frozen_readers_skip_the_program_lines) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.993s
+
+OK
