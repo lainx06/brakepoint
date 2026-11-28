@@ -173,3 +173,6 @@
 - A trial that can't reproduce a step's environment (the sandbox has no SDP) names that step UNVERIFIED with the reason, not only the steps it skipped (T-04f A7 run 1).
 - Before planning a doc edit, search tools, packages and their checks for the doc's file name too, not only tests: a committed package's check pinned two docs byte for byte through a table of paths (T-04f F2).
 - A check run as an inline script leaves no record of its code: commit the script and make the record from it (T-04f stop a7b).
+
+## Machine-fault rule (R305)
+- On the owner's machine (EXPO on): `git fsck --full` before each push and each card close; a suite run that crashes or reports a corruption (segmentation or protection fault, zlib or pack error, a hash that does not match its record) is rerun once, both runs recorded, and the commit waits for a clean run; a second such fault on another day means EXPO off before more heavy runs (R305).
