@@ -1,0 +1,83 @@
+autorun-try: script sha256=57ecb906b71ad87ecf6d14b079639f7027c58337d376b1d03a7169d6bcf85c74; docs/evidence/S-02/scratch/e8_autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029
+autorun-try: start block 12 lines sha256=05d67dce0a88879f6054af77984e89feffd9ac5df9afd432d2b77d60772646a4; end block 26 lines sha256=d3b0ae2585c398bb7b2c7149937282661b611f7cf1c5ed2a6e1158a4d32086ca
+try dash normal: ok (3 s): got 'e8_monitor rc=0 how=term', want 'e8_monitor rc=0 how=term'; shell exit 0
+    === CRASHLAB BEGIN e8_start
+    e8_monitor pid=N waited_s=0
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    === CRASHLAB END e8_start rc=0
+    === CRASHLAB BEGIN e8_monitor
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    E8MON stop signal=15 flush_rc=0 shutdown_rc=0 shutdown_errno=0(0)
+    === CRASHLAB END e8_monitor rc=0
+    === CRASHLAB BEGIN e8_run
+    === CRASHLAB END e8_run rc=0
+try dash init: ok (2 s): got 'e8_monitor rc=1 how=ended_before_term', want 'e8_monitor rc=1 how=ended_before_term'; shell exit 0
+    === CRASHLAB BEGIN e8_start
+    e8_monitor pid=N waited_s=0
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=-1 errno=16(EBUSY)
+    === CRASHLAB END e8_start rc=0
+    === CRASHLAB BEGIN e8_monitor
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=-1 errno=16(EBUSY)
+    === CRASHLAB END e8_monitor rc=1
+    === CRASHLAB BEGIN e8_run
+    === CRASHLAB END e8_run rc=0
+try dash stuck: ok (31 s): got 'e8_monitor rc=137 how=killed_after_30s', want 'e8_monitor rc=137 how=killed_after_30s'; shell exit 0
+    === CRASHLAB BEGIN e8_start
+    e8_monitor pid=N waited_s=0
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    === CRASHLAB END e8_start rc=0
+    === CRASHLAB BEGIN e8_monitor
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    === CRASHLAB BEGIN e8_run
+    === CRASHLAB END e8_run rc=0
+try bash normal: ok (3 s): got 'e8_monitor rc=0 how=term', want 'e8_monitor rc=0 how=term'; shell exit 0
+    === CRASHLAB BEGIN e8_start
+    e8_monitor pid=N waited_s=0
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    === CRASHLAB END e8_start rc=0
+    === CRASHLAB BEGIN e8_monitor
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    E8MON stop signal=15 flush_rc=0 shutdown_rc=0 shutdown_errno=0(0)
+    === CRASHLAB END e8_monitor rc=0
+    === CRASHLAB BEGIN e8_run
+    === CRASHLAB END e8_run rc=0
+try bash init: ok (2 s): got 'e8_monitor rc=1 how=ended_before_term', want 'e8_monitor rc=1 how=ended_before_term'; shell exit 0
+    === CRASHLAB BEGIN e8_start
+    e8_monitor pid=N waited_s=0
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=-1 errno=16(EBUSY)
+    === CRASHLAB END e8_start rc=0
+    === CRASHLAB BEGIN e8_monitor
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=-1 errno=16(EBUSY)
+    === CRASHLAB END e8_monitor rc=1
+    === CRASHLAB BEGIN e8_run
+    === CRASHLAB END e8_run rc=0
+try bash stuck: ok (30 s): got 'e8_monitor rc=137 how=killed_after_30s', want 'e8_monitor rc=137 how=killed_after_30s'; shell exit 0
+    === CRASHLAB BEGIN e8_start
+    e8_monitor pid=N waited_s=0
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    === CRASHLAB END e8_start rc=0
+    === CRASHLAB BEGIN e8_monitor
+    E8MON start pid=N prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=1
+    E8MON init rc=0 errno=0(0)
+    E8MON ready
+    === CRASHLAB BEGIN e8_run
+    === CRASHLAB END e8_run rc=0
+autorun_try=PASS (the host's dash and bash --posix only; not QNX's sh, not the image)

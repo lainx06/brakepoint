@@ -1,0 +1,241 @@
+try-scripts: script sha256=6690919240c3aad6af0989d4d6bdcec52cdf2023e1b73c7e41b76ba955959b4e
+try-scripts: build-q3.sh sha256=24e6a77911f9dd55bc94efc9db7c29faeb85d47c82a73d1eaf5e1ce6861baead
+try-scripts: e8-run.sh sha256=42195c3533f2fba6577b4c85f1b5fee06c00961167ca073d5655395453123c17
+try-scripts: docs/evidence/S-02/scratch/e8_monitor.c sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0
+try-scripts: docs/evidence/S-02/scratch/e8_lab_test.c sha256=8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7
+try-scripts: docs/evidence/S-02/scratch/e8_autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029
+== part 1: build-q3.sh with FAKE SDP tools, in a scratch git repository
+== try 1 usage: env -i HOME=<try>/home-usage PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/build-q3.sh 
+   rc=1
+   | build-q3: STOPPED: usage: bash docs/evidence/S-02/q3/build-q3.sh <commit>
+== try 2 notcommit: env -i HOME=<try>/home-notcommit PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/build-q3.sh nosuch
+   rc=1
+   | build-q3: STOPPED: nosuch is not a commit
+== try 3 nothead: env -i HOME=<try>/home-nothead PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/build-q3.sh HEAD~1
+   rc=1
+   | build-q3: STOPPED: the commit must be HEAD (the stop's commit)
+== try 4 gitvar: env -i HOME=<try>/home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+== try 5 makeflags: env -i HOME=<try>/home-makeflags PATH=/usr/bin:/bin MAKEFLAGS= bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: MAKEFLAGS is set in this shell: unset it first (no make variable is passed to the build)
+== try 6 nosdp: env -i HOME=<try>/home-nosdp PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: QNX_HOST is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)
+== try 7 notools: env -i HOME=<try>/home-notools PATH=/usr/bin:/bin QNX_HOST=<try>/none QNX_TARGET=<try>/none QNX_CONFIGURATION=x QNX_CONFIGURATION_EXCLUSIVE=x bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: <try>/none/usr/bin/make is missing
+== try 8 nolib: env -i HOME=<try>/home-nolib PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: <try>/fake/target/qnx/x86_64/lib/libsecpolev.so.1 is missing or not a plain file
+== try 9 ok: env -i HOME=<try>/home-ok PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=0
+   | build-q3: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q3: 5. image e8a (ktrace-rows: C9)
+   | build-q3: 6. image e8b (ktrace-rows: none)
+   | build-q3: done: trial=SAME; record ~/s02-scratch/q3/records/build-q3.txt sha256 a48afd57f5c186934c665e1bf5a40ce64f266d645ca4fcb8bee9daef5a45eeab
+   record of try ok, its lines but the file lines of the lab programs staged (shown only as counts):
+   > build-q3: S-02 stop Q3 owner build (no QEMU); started 2026-11-29T18:04:36Z
+   > commit=ae668ab181c18ac4de4039b3f2c9e5b9e0d74f91
+   > script_sha256=24e6a77911f9dd55bc94efc9db7c29faeb85d47c82a73d1eaf5e1ce6861baead
+   > host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+   > qnx_host=<try>/fake/host/linux/x86_64 qnx_target=<try>/fake/target/qnx
+   > make=<try>/fake/host/linux/x86_64/usr/bin/make sha256=f6fbddf505d0b99637ffe18fbf1c90e68bc7214a931d884f143c777b30d86fa0 version=GNU Make 4.4.1 (FAKE)
+   > gcc=<try>/fake/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (FAKE) 12.2.0
+   > tool <try>/fake/host/linux/x86_64/usr/bin/qcc sha256=9a663228931b8af3c5ab7f6d225c408e235af755e745fc97680cc6591b55dec9
+   > tool <try>/fake/host/linux/x86_64/usr/bin/dumpifs sha256=d103115f171c2c2db000a5f40ba968e9ecd6985dca480163bdaf0bd835571aed
+   > tool <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage sha256=210c05e9e20f2607a8697cea0c03a8c463efcab97395a2a217e4c009c7a61ead
+   > sdp_libsecpolev <try>/fake/target/qnx/x86_64/lib/libsecpolev.so.1 sha256=087d99a0db9bcdd711d791745e899c2c39c7d145bd964b59b9657d93c9155247 bytes=22
+   > make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+   > cmd clone: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q3/clone)
+   > rc clone=0
+   > cmd checkout: (cd ~/s02-scratch/q3/clone && [env:none] /usr/bin/git checkout -q --detach ae668ab181c18ac4de4039b3f2c9e5b9e0d74f91)
+   > rc checkout=0
+   > clone_head=ae668ab181c18ac4de4039b3f2c9e5b9e0d74f91 clone_clean=yes
+   > cmd make-target: (cd ~/s02-scratch/q3/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target=0
+   > cmd make-image: (cd ~/s02-scratch/q3/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=lab)
+   > rc make-image=0
+   > file clone_manifest clone/build/deploy-manifest.txt sha256=7c25712a02dad507a90d0b816a989144c0b1042d8b6065fe6bae3ec1640e493a bytes=689
+   > file clone_stamp clone/build/target/build-stamp.txt sha256=19ed4fb968d160651541a89a8905f249581d2e9df6d838ca0d02557127856e2b bytes=52
+   > file clone_ifs.bin clone/build/image/output/ifs.bin sha256=7b9096b6c1d61e2ab58273e8894a78b9ca292e0bdaa06c3293b758fd5ae7b53e bytes=77
+   > file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file clone_disk-qemu clone/build/image/output/disk-qemu sha256=29359bfc928fb3777037bfd3c5ed6e5db9aa672cd6ba18db85b2b1af29bfe419 bytes=1547
+   > clone_ktrace_rows=C6 C7 (data: locks/ktrace's rows in the lab's own image; E8's images replace them)
+   > mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+   > qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+   > cmd mkqnximage-trial: (cd ~/s02-scratch/q3/image-trial && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-trial=0
+   > file trial_ifs.bin image-trial/output/ifs.bin sha256=7b9096b6c1d61e2ab58273e8894a78b9ca292e0bdaa06c3293b758fd5ae7b53e bytes=77
+   > file trial_disk-qemu.vmdk image-trial/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file trial_disk-qemu image-trial/output/disk-qemu sha256=29359bfc928fb3777037bfd3c5ed6e5db9aa672cd6ba18db85b2b1af29bfe419 bytes=1547
+   > cmd dumpifs-list-clone: (cd ~/s02-scratch/q3/clone/build/image && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-clone=0
+   > cmd dumpifs-list-trial: (cd ~/s02-scratch/q3/image-trial && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-trial=0
+   > cmd dumpifs-x-clone: (cd ~/s02-scratch/q3/trial-cmp/x-clone && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q3/clone/build/image/output/ifs.bin)
+   > rc dumpifs-x-clone=0
+   > cmd dumpifs-x-trial: (cd ~/s02-scratch/q3/trial-cmp/x-trial && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q3/image-trial/output/ifs.bin)
+   > rc dumpifs-x-trial=0
+   > trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 6 lines)
+   > trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+   > trial_ifs_image_lines=ok clone=[Image SHA512=8de393bb78bc24e35ebbdbb6c824d867681b6a03822ce11738c33dc36f0fcba1f7c1b36b2ebdd81ef296b73caebc47ac4b6803974162adf03f2107cbfee2732a Image cksum=0x7b9096b6] trial=[Image SHA512=8de393bb78bc24e35ebbdbb6c824d867681b6a03822ce11738c33dc36f0fcba1f7c1b36b2ebdd81ef296b73caebc47ac4b6803974162adf03f2107cbfee2732a Image cksum=0x7b9096b6] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+   > digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+   > trial_ifs_files=same (1 entries extracted by dumpifs -x, without proc/boot/build.date)
+   > trial_build_date=ok clone=[2026-11-29T12:00:00-05:00] trial=[2026-11-29T12:00:00-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+   > trial_build_files=same (1 files of output/build/ but build.date)
+   > trial_bytes ifs.bin=same (data, not decisive)
+   > trial_bytes disk-qemu.vmdk=same (data, not decisive)
+   > trial_bytes disk-qemu=same (data, not decisive)
+   > trial=SAME
+   > file e8_monitor_src clone/docs/evidence/S-02/scratch/e8_monitor.c sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0 bytes=12623
+   > cmd qcc-e8_monitor: (cd ~/s02-scratch/q3/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/q3/clone=. -o ~/s02-scratch/q3/e8-bin/e8_monitor docs/evidence/S-02/scratch/e8_monitor.c -lsecpolev)
+   > rc qcc-e8_monitor=0
+   > file e8_monitor_bin e8-bin/e8_monitor sha256=9caa2eacc45aaf3c3c63b61c3b287c53e9690b79cf20552ba5c52c5968fa14a1 bytes=142
+   > file e8_lab_test_src clone/docs/evidence/S-02/scratch/e8_lab_test.c sha256=8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7 bytes=60432
+   > file lab_test_src clone/target/tests/lab_test.c sha256=1ff47a6e5cc56ba9b090899749c116dab95ca6434108763995ae65722830f03a bytes=59915
+   > lab_test_blob=aeda7126d6cb1755ab204b11086547538f393244 (data: the blob docs/evidence/S-02/q3/make-lab-test.py copied)
+   > cmd qcc-e8_lab_test: (cd ~/s02-scratch/q3/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/q3/clone=. -I~/s02-scratch/q3/clone/target/include -o ~/s02-scratch/q3/e8-bin/lab_test docs/evidence/S-02/scratch/e8_lab_test.c)
+   > rc qcc-e8_lab_test=0
+   > file e8_lab_test_bin e8-bin/lab_test sha256=5f5cb9602350176115302d94c02da1a11a3a0523365ff65866744c6060d7291c bytes=135
+   > file e8_autorun_src clone/docs/evidence/S-02/scratch/e8_autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029 bytes=4922
+   > file e8_libsecpolev e8-bin/libsecpolev.so.1 sha256=087d99a0db9bcdd711d791745e899c2c39c7d145bd964b59b9657d93c9155247 bytes=22
+   > file e8a_staged_bin_e8_monitor image-e8a/stage/bin/e8_monitor sha256=9caa2eacc45aaf3c3c63b61c3b287c53e9690b79cf20552ba5c52c5968fa14a1 bytes=142
+   > file e8a_staged_bin_lab_test image-e8a/stage/bin/lab_test sha256=5f5cb9602350176115302d94c02da1a11a3a0523365ff65866744c6060d7291c bytes=135
+   > file e8a_staged_lib_libsecpolev.so.1 image-e8a/stage/lib/libsecpolev.so.1 sha256=087d99a0db9bcdd711d791745e899c2c39c7d145bd964b59b9657d93c9155247 bytes=22
+   > file e8a_staged_autorun image-e8a/stage/autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029 bytes=4922
+   > file e8a_staged_ktrace_rows image-e8a/stage/ktrace-rows sha256=ba014e67321a5dfcad76e27ab910200727273f5de0ef55b38a71848561f22f34 bytes=3
+   > file e8a_staged_policy image-e8a/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e8a_staged_data_files.custom image-e8a/local/snippets/data_files.custom sha256=bbdc2f0a81cd13f84586952b944776511d7f97aa0010ee01ed9145adec3657dd bytes=898
+   > e8a_ktrace_rows=C9
+   > cmd mkqnximage-e8a: (cd ~/s02-scratch/q3/image-e8a && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e8a=0
+   > file e8a_ifs image-e8a/output/ifs.bin sha256=39a8186068ae77d2b5d497f9e3bbd7d5786281fc42fca52110fa7bb9d8f7b866 bytes=77
+   > file e8a_vmdk image-e8a/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e8a_disk image-e8a/output/disk-qemu sha256=e07ab6c0835c0667979ebd1eae7535ae57aee14843cb3d0089df1e0167ee7398 bytes=1928
+   > e8a_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e8a: (cd ~/s02-scratch/q3/image-e8a && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e8a=0
+   > e8a_ifs_listing_vs_clone=differ (data: E8's files are on the disk, not in the IFS; both listings without their Checksums line)
+   > file e8b_staged_bin_e8_monitor image-e8b/stage/bin/e8_monitor sha256=9caa2eacc45aaf3c3c63b61c3b287c53e9690b79cf20552ba5c52c5968fa14a1 bytes=142
+   > file e8b_staged_bin_lab_test image-e8b/stage/bin/lab_test sha256=5f5cb9602350176115302d94c02da1a11a3a0523365ff65866744c6060d7291c bytes=135
+   > file e8b_staged_lib_libsecpolev.so.1 image-e8b/stage/lib/libsecpolev.so.1 sha256=087d99a0db9bcdd711d791745e899c2c39c7d145bd964b59b9657d93c9155247 bytes=22
+   > file e8b_staged_autorun image-e8b/stage/autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029 bytes=4922
+   > file e8b_staged_ktrace_rows image-e8b/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e8b_staged_policy image-e8b/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e8b_staged_data_files.custom image-e8b/local/snippets/data_files.custom sha256=bbdc2f0a81cd13f84586952b944776511d7f97aa0010ee01ed9145adec3657dd bytes=898
+   > e8b_ktrace_rows=none
+   > cmd mkqnximage-e8b: (cd ~/s02-scratch/q3/image-e8b && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e8b=0
+   > file e8b_ifs image-e8b/output/ifs.bin sha256=39a8186068ae77d2b5d497f9e3bbd7d5786281fc42fca52110fa7bb9d8f7b866 bytes=77
+   > file e8b_vmdk image-e8b/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e8b_disk image-e8b/output/disk-qemu sha256=33e80ab0d96794ef97293e3254e5a3cbc6f37ace7ec969f0a87cffcac820be6a bytes=1928
+   > e8b_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e8b: (cd ~/s02-scratch/q3/image-e8b && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e8b=0
+   > e8b_ifs_listing_vs_clone=differ (data: E8's files are on the disk, not in the IFS; both listings without their Checksums line)
+   > finished 2026-11-29T18:04:37Z
+   > build_q3=OK
+   staged lab program lines: 10
+   home-folder occurrences in the record (HOME=<try>/home-ok): 0
+   e8a: stage/ktrace-rows: C9; data_files.custom's last 3 lines:
+     [uid=0 gid=0 perms=755] crashlab/bin/e8_monitor = stage/bin/e8_monitor
+     [uid=0 gid=0 type=dir dperms=755] crashlab/lib
+     [uid=0 gid=0 perms=755] crashlab/lib/libsecpolev.so.1 = stage/lib/libsecpolev.so.1
+   e8a: staged lab_test = e8-bin/lab_test: yes; its fake text: fake qcc output of docs/evidence/S-02/scratch/e8_lab_test.c sha256 8743ba83231c16d4658cec0
+   e8b: stage/ktrace-rows: none; data_files.custom's last 3 lines:
+     [uid=0 gid=0 perms=755] crashlab/bin/e8_monitor = stage/bin/e8_monitor
+     [uid=0 gid=0 type=dir dperms=755] crashlab/lib
+     [uid=0 gid=0 perms=755] crashlab/lib/libsecpolev.so.1 = stage/lib/libsecpolev.so.1
+   e8b: staged lab_test = e8-bin/lab_test: yes; its fake text: fake qcc output of docs/evidence/S-02/scratch/e8_lab_test.c sha256 8743ba83231c16d4658cec0
+   the two images' stage/ and local/ differ only in (diff -r -q):
+     Files image-e8a/stage/ktrace-rows and image-e8b/stage/ktrace-rows differ
+   e8_monitor's fake text: fake qcc output of docs/evidence/S-02/scratch/e8_monitor.c sha256 c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49
+   folders under the try home: ./clone ./e8-bin ./image-e8a ./image-e8b ./image-trial ./records ./trial-cmp 
+== try 10 again: env -i HOME=<try>/home-again PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: ~/s02-scratch/q3 exists already (rename it to repeat)
+== try 11 fault-profile: env -i HOME=<try>/home-fault-profile PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: 1. clone at ae668ab181c1
+   | build-q3: 2. make target, make image PROFILE=lab (the clone)
+   | build-q3: STOPPED: the clone's manifest is not profile=lab
+   record's last line: build_q3=STOPPED the clone's manifest is not profile=lab
+== try 12 fault-noktrace: env -i HOME=<try>/home-fault-noktrace PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same)
+   | build-q3: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q3: 5. image e8a (ktrace-rows: C9)
+   | build-q3: STOPPED: e8a: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+   record's last line: build_q3=STOPPED e8a: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+== try 13 fault-policy: env -i HOME=<try>/home-fault-policy PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same)
+   | build-q3: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q3: 5. image e8a (ktrace-rows: C9)
+   | build-q3: STOPPED: e8a: stage/policy.txt is not the lab's policy
+   record's last line: build_q3=STOPPED e8a: stage/policy.txt is not the lab's policy
+== try 14 fault-extent: env -i HOME=<try>/home-fault-extent PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same)
+   | build-q3: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q3: 5. image e8a (ktrace-rows: C9)
+   | build-q3: STOPPED: the e8a vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q3=STOPPED the e8a vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== try 15 fault-trial: env -i HOME=<try>/home-fault-trial PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=0
+   | build-q3: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q3: 5. image e8a (ktrace-rows: C9)
+   | build-q3: 6. image e8b (ktrace-rows: none)
+   | build-q3: done: trial=DIFFERS; record ~/s02-scratch/q3/records/build-q3.txt sha256 662db4a942a7ef41404fbb107e1a5b5c3f3122dc7c2aee7a0d3d76003aed7a72
+   record's last line: build_q3=OK
+   its trial= line: trial=DIFFERS
+== try 16 dirty: env -i HOME=<try>/home-dirty PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q3/build-q3.sh HEAD
+   rc=1
+   | build-q3: STOPPED: the repository has changes: commit or remove them first
+== part 2: e8-run.sh's refusals before any run folder, in a scratch git repository, HOME a try folder
+== e8-run try 1 noarg (none): env -i HOME=<try>/e8home-noarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh 
+   rc=1
+   | e8-run: STOPPED: usage: bash docs/evidence/S-02/q3/e8-run.sh e8a|e8b
+   folders under the try home afterwards: 
+== e8-run try 2 badarg (none): env -i HOME=<try>/e8home-badarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8c
+   rc=1
+   | e8-run: STOPPED: usage: bash docs/evidence/S-02/q3/e8-run.sh e8a|e8b
+   folders under the try home afterwards: 
+== e8-run try 3 twoargs (none): env -i HOME=<try>/e8home-twoargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8a e8b
+   rc=1
+   | e8-run: STOPPED: usage: bash docs/evidence/S-02/q3/e8-run.sh e8a|e8b
+   folders under the try home afterwards: 
+== e8-run try 4 norecord (norecord): env -i HOME=<try>/e8home-norecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8a
+   rc=1
+   | e8-run: STOPPED: no build record ~/s02-scratch/q3/records/build-q3.txt (run build-q3.sh first)
+   folders under the try home afterwards: 
+== e8-run try 5 notok (notok): env -i HOME=<try>/e8home-notok PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8a
+   rc=1
+   | e8-run: STOPPED: the build record does not end with build_q3=OK
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q3 ./s02-scratch/q3/records 
+== e8-run try 6 oklast (oklast): env -i HOME=<try>/e8home-oklast PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8b
+   rc=1
+   | e8-run: STOPPED: build_q3=OK is not the build record's last line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q3 ./s02-scratch/q3/records 
+== e8-run try 7 norows (norows): env -i HOME=<try>/e8home-norows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8a
+   rc=1
+   | e8-run: STOPPED: the build record does not name e8a's ktrace rows
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q3 ./s02-scratch/q3/records 
+== e8-run try 8 notrial (notrial): env -i HOME=<try>/e8home-notrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8a
+   rc=1
+   | e8-run: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q3 ./s02-scratch/q3/records 
+== e8-run try 9 gitvar (none): env -i HOME=<try>/e8home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q3/e8-run.sh e8a
+   rc=1
+   | e8-run: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+   folders under the try home afterwards: 
+== e8-run try 10 okmissing (okmissing): env -i HOME=<try>/e8home-okmissing PATH=/usr/bin:/bin  bash docs/evidence/S-02/q3/e8-run.sh e8b
+   rc=1
+   | e8-run: e8b: free disk under ~/s02-scratch/q3: 870 GiB; memory available: 18 GiB
+   | e8-run: STOPPED: ~/s02-scratch/q3/image-e8b/output/ifs.bin is not the file the build record names
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q3 ./s02-scratch/q3/records 
+== part 3: build-q3.sh's trial comparison against build-q1.sh's
+   lines: build-q3.sh 91, build-q1.sh 91; cmp: same
+try-scripts: done (read each try's rc and last lines above; no verdict line: a try is not a record)

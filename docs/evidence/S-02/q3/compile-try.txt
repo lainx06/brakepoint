@@ -1,0 +1,21 @@
+compile-try: script sha256=a8afee24bb125c3cba0272e608680e41af3051ea65f55aee96635aa157664060
+compile-try: gcc ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc sha256=85d879fc6b76d05dd1e41edab1c19d214f7dd1104b852d09ad0f8ff4fd802be9
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: libsecpolev ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5
+source docs/evidence/S-02/scratch/e8_monitor.c sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -o build/s02/q3/compile-try/e8_monitor docs/evidence/S-02/scratch/e8_monitor.c -lsecpolev
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+  needs: 0x0000000000000001 (NEEDED)             Shared library: [libsecpolev.so.1]
+  needs: 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+source docs/evidence/S-02/scratch/e8_lab_test.c sha256=8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -Itarget/include -o build/s02/q3/compile-try/lab_test docs/evidence/S-02/scratch/e8_lab_test.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+  needs: 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+source build/s02/q3/compile-try/lab_test-HEAD.c sha256=1ff47a6e5cc56ba9b090899749c116dab95ca6434108763995ae65722830f03a
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -Itarget/include -o build/s02/q3/compile-try/lab_test-HEAD build/s02/q3/compile-try/lab_test-HEAD.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+  needs: 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+compile-try=PASS (a compile and link with these flags only; not the build, not a run)

@@ -1,0 +1,22 @@
+trials: script sha256=6e3d7b3cec878624eeb3eb378fe8c3c7b07f9ec4ffe41ca59ec63da40c40ff64 readout docs/evidence/S-02/scratch/e8_readout.py sha256=867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082
+trial.T1=PASS both runs good: wants E8a=PASS E8b=PASS E8=PASS; got PASS PASS PASS, exit 0
+trial.T2=PASS e8a: C9's tracelogger did not start beside the monitor: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T3=PASS e8a: secpolev_init() EBUSY: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T4=PASS e8a: one C9 DENIED line has no event: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T5=PASS e8a: one denied sim_ctl:open event more than ctl lines: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T6=PASS e8a: an event read dropped=3: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T7=PASS e8a: the monitor was killed after 30 s (no END): wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T8=PASS e8a: the stream ended with ERROR: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T9=PASS e8a: serial.log is not run.txt's: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T10=PASS e8a: a dumped simd is not the staged one: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T11=PASS e8a: no DONE line: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T12=PASS e8b: a KTRACE row line: wants E8a=PASS E8b=INCONCLUSIVE E8=PASS; got PASS INCONCLUSIVE PASS, exit 0
+trial.T13=PASS e8a: an UNREADABLE monitor line: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T14=PASS e8a: state=ok but no C9 dump: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T15=PASS e8a: the second client's events carry simd's pid: wants E8a=FAIL E8b=PASS E8=FAIL; got FAIL PASS FAIL, exit 0
+trial.T16=PASS e8b alone fails (init): E8 is E8a's: wants E8a=PASS E8b=FAIL E8=PASS; got PASS FAIL PASS, exit 0
+trial.T17=PASS e8a: a dump of a file the record did not stage: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T18=PASS e8a: run.txt names image e8b: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T19=PASS e8a: secpolgenerate present: wants E8a=INCONCLUSIVE E8b=PASS E8=INCONCLUSIVE; got INCONCLUSIVE PASS INCONCLUSIVE, exit 0
+trial.T20=PASS the record does not say trial=SAME: wants E8a=INCONCLUSIVE E8b=INCONCLUSIVE E8=INCONCLUSIVE; got INCONCLUSIVE INCONCLUSIVE INCONCLUSIVE, exit 0
+trials=PASS (20 cases)

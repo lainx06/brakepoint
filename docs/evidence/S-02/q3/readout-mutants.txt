@@ -1,0 +1,4 @@
+mutants: script sha256=4b575add000a7d2eb168eb1fc907ceb7c11b7363e625e1191800f3168a81fa52 readout sha256=867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082
+mutant.m1=PASS the dropped reading ignores every count: wants trials=FAIL with only T6 failing; got trials=FAIL (20 cases), failing ['T6']
+mutant.m2=PASS the counts reading accepts more events than lines: wants trials=FAIL with only T5 failing; got trials=FAIL (20 cases), failing ['T5']
+mutants=PASS (2 mutants)

@@ -1,0 +1,28 @@
+--- target/tests/lab_test.c (HEAD d497dfc, blob aeda7126)
++++ docs/evidence/S-02/scratch/e8_lab_test.c (stop Q3)
+@@ -1,3 +1,7 @@
++/* e8_lab_test.c: throwaway, not product code (S-02 E8, R186; stop-q3.md Q-Q3-1). A scratch copy of
++ * target/tests/lab_test.c at d497dfc92e8a (blob aeda7126d6cb), made by docs/evidence/S-02/q3/make-lab-test.py:
++ * row_c9() alone is changed, so that C9 is traced as row_plain() traces its rows. Built only for
++ * stop Q3's scratch images, never for the lab. */
+ /*
+  * T-03a/T-03b target tests: the calibration matrix C1-C9, the log device rows L1-L3, D1, and the isolation rows I1
+  * (boundary_probe) and I2 (forking_controller) (card scope 5; plan section 6;
+@@ -844,11 +848,16 @@
+     struct fix f;
+     struct run r;
+     struct trace t;
++    struct kt k;
+     char hex[65] = "none";
++    int ran;
+ 
+     memset(&t, 0, sizeof t);
+     NEED(fix_read(rw->scn, &f) == 0, "fixture_unreadable");
+-    NEED(run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0) == 0, "runner_did_not_run");
++    kt_begin(rw->id, &k);   /* S-02 E8 scratch copy: C9 traced as row_plain traces its rows */
++    ran = run_runner(rw->id, rw->ctl, rw->scn, rw->fault, rw->at, rw->arg, 0);
++    kt_end(&k);
++    NEED(ran == 0, "runner_did_not_run");
+     if (common(rw->id, rw->ctl, &f, &r, &t, hex) != 0) {
+         trace_free(&t);
+         return;

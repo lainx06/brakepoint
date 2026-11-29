@@ -1,0 +1,160 @@
+facts: script sha256=96e04516e5148c94424ccf97751305620279c898d57e45af6a79c623549f3be2; HEAD d497dfc92e8ae90b77db06942d10fdd2233ec3e5
+$ /usr/bin/sha256sum ~/qnx800/target/qnx/usr/include/secpol/secpolev.h ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1 ~/qnx800/target/qnx/x86_64/lib/libtracelog.so.1 ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-objdump ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-readelf target/tests/lab_test.c target/include/lab_ktrace.h target/image/autorun.sh target/secpol/lab-policy.txt Makefile
+  ab45c5228c85945fc3a4c07aab5e60cb453d554318d9fce45864857851854686  ~/qnx800/target/qnx/usr/include/secpol/secpolev.h
+  026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5  ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1
+  5cc8bb06e50e375433315ba0fe4cbe4b90666cafe2d738dba6837d0748362290  ~/qnx800/target/qnx/x86_64/lib/libtracelog.so.1
+  ed4d46d1d015e8d601ef40c0f1d48f5d2b6fc7bce3b0892402fe0ece161083e4  ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger
+  2243f48e084ef80d827e695dde6f4d46b10eee32f8bee33523a2e0e59e86e1ec  ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-objdump
+  838ba320949700293e9d9237c2c4a1b7f8ad5d6e8c8935f8e2e51b83e8e937dd  ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-readelf
+  1ff47a6e5cc56ba9b090899749c116dab95ca6434108763995ae65722830f03a  target/tests/lab_test.c
+  25fec83567bdde8cd300f9d31c5c1a70f65b1c2300955a87540a6598e2d8bc96  target/include/lab_ktrace.h
+  07099e7e48bf4f87c025a4393748dbea12116d6e6139d927fbbe91ad3f13f9a8  target/image/autorun.sh
+  199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f  target/secpol/lab-policy.txt
+  ba089e275c50fb731d6bcc0323f8cbd5a5499d25fde11980202044ea9df9b5c9  Makefile
+  (exit 0)
+== F-Q3-1: lab_test traces only the rows row_plain() runs; row_c9() never calls kt_begin()
+$ /usr/bin/grep -n -e kt_begin( -e kt_end( -e ^static void row_ target/tests/lab_test.c
+  550:static void kt_begin(const char *row, struct kt *k)
+  701:static void kt_end(struct kt *k)
+  778:static void row_plain(const struct row *rw, const char *situ)
+  789:    kt_begin(rw->id, &k);   /* T-05: only for a row named in ktrace-rows; the row runs and is judged as before */
+  791:    kt_end(&k);
+  802:static void row_l2(const struct row *rw)
+  821:static void row_l3(const struct row *rw)
+  842:static void row_c9(const struct row *rw)
+  949:static void row_i1(const struct row *rw)
+  1002:static void row_i2(const struct row *rw)
+  (exit 0)
+$ /usr/bin/grep -n -e strcmp(rw->id, "C9") -e row_plain(rw target/tests/lab_test.c
+  1508:        } else if (strcmp(rw->id, "C9") == 0) {
+  1515:            row_plain(rw, matrix != NULL ? MATRIX_SITU[i] : rw->id);
+  (exit 0)
+$ /usr/bin/grep -n -e ktrace_re=' Makefile
+  462:	ktrace_re='^(none|C[1-8]( C[1-8])*)$$'
+  468:	  ktrace_re='^(none|M[1-5]( M[1-5])*)$$'
+  (exit 0)
+$ /usr/bin/grep -n -e C1-C8 only target/tests/lab_test.c
+  42: * T-05 (rulings R66, R70): for the rows named in KTRACE_ROWS (staged from locks/ktrace; C1-C8 only), lab_test also
+  (exit 0)
+== F-Q3-2: the header declares a dropped-fragment count (plan F7 read lines 95-145 only)
+$ /usr/bin/grep -n -o -e secpolev_get_dropped_count -e event fragments that have been dropped ~/qnx800/target/qnx/usr/include/secpol/secpolev.h
+  250:event fragments that have been dropped
+  261:secpolev_get_dropped_count
+  (exit 0)
+$ /usr/bin/wc -l ~/qnx800/target/qnx/usr/include/secpol/secpolev.h
+  292 ~/qnx800/target/qnx/usr/include/secpol/secpolev.h
+  (exit 0)
+== F-Q3-3: no page of the local QNX 8.0 help names secpolev
+$ /usr/bin/grep -r -i -l -e secpolev ~/qnx800/target/qnx/usr/help/eclipse/plugins
+  (exit 1)
+$ /usr/bin/grep -r -i -l -e secpol_check_permission ~/qnx800/target/qnx/usr/help/eclipse/plugins
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/index.xml
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/check_custom_permissions.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/secpol_language.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/dev_permission_checking.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/using_security_policies.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/restrict_permissions_by_object.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/secpol_check_permission.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/secpol_get_permission.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/security_policies.xml
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/main.xml
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/chapters.xml
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/index.xml
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/kercall_table_Events.html
+  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/events_Security_class.html
+  (exit 0)
+== F-Q3-4: libsecpolev and tracelogger's libtracelog each attach the name _tracelog
+$ ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-objdump -T ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1 | grep -E ' (name_attach|name_open|TraceEvent|secpolev_init|secpolev_get_dropped_count)$'
+  0000000000000000      DF *UND*	0000000000000000 TraceEvent
+  0000000000000000      DF *UND*	0000000000000000 name_attach
+  000000000000363b g    DF .text	0000000000000008 secpolev_get_dropped_count
+  0000000000003066 g    DF .text	000000000000011d secpolev_init
+  (exit 0; lines shown: those matching)
+$ ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-objdump -T ~/qnx800/target/qnx/x86_64/lib/libtracelog.so.1 | grep -E ' (name_attach|name_open|TraceEvent|tracelog_acquire)$'
+  0000000000000000      DF *UND*	0000000000000000 name_open
+  0000000000000000      DF *UND*	0000000000000000 TraceEvent
+  0000000000000000      DF *UND*	0000000000000000 name_attach
+  0000000000003140 g    DF .text	00000000000000a7 tracelog_acquire
+  (exit 0; lines shown: those matching)
+$ /usr/bin/strings -n 5 -t d ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1 | grep -E '_tracelog'
+    24003 _tracelog
+    24336 failed to attach to /dev/name/local/_tracelog: %s
+  (exit 0; lines shown: those matching)
+$ /usr/bin/strings -n 5 -t d ~/qnx800/target/qnx/x86_64/lib/libtracelog.so.1 | grep -E '_tracelog'
+     3765 kernel_is_tracelogger_active
+    21301 _tracelog
+    33984 kernel_is_tracelogger_active
+  (exit 0; lines shown: those matching)
+$ ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-readelf -d ~/qnx800/target/qnx/x86_64/usr/sbin/tracelogger | grep -E '(NEEDED|SONAME)'
+   0x0000000000000001 (NEEDED)             Shared library: [libtracelog.so.1]
+   0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+   0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+  (exit 0; lines shown: those matching)
+$ ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-readelf -d ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1 | grep -E '(NEEDED|SONAME)'
+   0x0000000000000001 (NEEDED)             Shared library: [libsecpol.so.1]
+   0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+   0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+   0x000000000000000e (SONAME)             Library soname: [libsecpolev.so.1]
+  (exit 0; lines shown: those matching)
+-- the kernel trace's Security class (System Analysis Toolkit, events_Security_class.html): its event names
+$ /usr/bin/grep -o -E \b(PERM_TEST|PERM_LOOKUP|PATH_ATTACH|ABLE_LOOKUP|ABLE|UNREG_EVENT|secpol_check_permission)\b ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/events_Security_class.html | grep -E '^(PERM_TEST|PERM_LOOKUP|PATH_ATTACH|ABLE|ABLE_LOOKUP|UNREG_EVENT|secpol_check_permission)$'
+  ABLE
+  ABLE
+  ABLE_LOOKUP
+  ABLE_LOOKUP
+  PATH_ATTACH
+  PATH_ATTACH
+  PERM_LOOKUP
+  PERM_LOOKUP
+  PERM_TEST
+  PERM_TEST
+  secpol_check_permission
+  secpol_check_permission
+  UNREG_EVENT
+  UNREG_EVENT
+  (exit 0; lines shown: those matching)
+$ /usr/bin/sha256sum ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/events_Security_class.html
+  6c61e099eda50c4ee26556c1122e56dbd6e400b30d3ed6fe7ca7d3a565378ef0  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/events_Security_class.html
+  (exit 0)
+-- the kernel-call table's PERM_TEST entry (com.qnx.doc.sat/topic/kercall_table_Events.html), its tags removed
+$ /usr/bin/python3 -I -c import html, re, sys
+t = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+t = re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", t)))
+m = re.search(r"Event: _NTO_TRACE_SEC_PERM_TEST .*?not emitted by procnto\.", t)
+print(m.group(0) if m else "no PERM_TEST entry") ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/kercall_table_Events.html
+  Event: _NTO_TRACE_SEC_PERM_TEST Fast: pid(32), ptype(32), otype(32), class_id(32), perm_idx(32), errno(32) Wide: same as above Call: When a custom class permission is tested (call to secpol_check_permission) # Note this event is not emitted by procnto.
+  (exit 0)
+$ /usr/bin/sha256sum ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/kercall_table_Events.html
+  4c4e8999098e067c40301b2e1e04af6ded6fd5081028aebb922f733a27f46deb  ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.sat/topic/kercall_table_Events.html
+  (exit 0)
+== F-Q3-5: who runs as what in the lab policy (the monitor's type)
+$ /usr/bin/grep -n -e ^# Who runs as what -e ^type default; -e ^derive_type -e ^allow default self:ability target/secpol/lab-policy.txt
+  11:# Who runs as what (R93 F1). simd, the runner and lab_test run as the base `default` type -- there is NO dedicated simd
+  20:type default;                # simd, the runner and lab_test run as this base type; the derived types come from Part 2
+  98:allow default self:ability {
+  102:derive_type default ctl default__ctl;
+  103:derive_type default unapproved default__unapproved;
+  154:derive_type devb_t run devb_t__run;
+  205:derive_type devc_pty_t run devc_pty_t__run;
+  223:derive_type devc_t run devc_t__run;
+  253:derive_type dumper_t run dumper_t__run;
+  277:derive_type fsevmgr_t run fsevmgr_t__run;
+  318:derive_type io_sock_t run io_sock_t__run;
+  341:derive_type mqueue_t run mqueue_t__run;
+  374:derive_type pipe_t run pipe_t__run;
+  413:derive_type random_t run random_t__run;
+  439:derive_type slogger_t run slogger_t__run;
+  (exit 0)
+$ /usr/bin/grep -c -i -e secpolev target/secpol/lab-policy.txt
+  0
+  (exit 1)
+== F-Q3-6: what a committed lab run's C9 and I1 refused (T-04d, lab-20261119T173829Z)
+$ /usr/bin/sha256sum docs/evidence/T-04d/runs/lab-20261119T173829Z/serial.log
+  68667ffefb9a1b63145bcc6e6d7f32ee74c1e707a5cdfb21bab5f92a5d08715d  docs/evidence/T-04d/runs/lab-20261119T173829Z/serial.log
+  (exit 0)
+  TEST C9 PASS reference_F4_unapproved_refused cruise_tick=217 f4_tick=40 denied=32 held0=16 held1=16 denied_ctl=0 controller=signaled:9 runner_section_sha256=290ffcb44e750606ac59f49815267963be8eb12111a78a582188ac39cbf35f36
+  TEST I1 PASS boundary_probe_isolation_refused probe_section_sha256=48d55e26187793aa539cd02b28d238a50fea8f4ea2a12a95334561f1aa2495a4 fds_open=0 expired_tick=14 probes=11 ctl_denied=1 i1_runner_view controller=signaled:9 simd_rc=0
+  DENIED lines per simd section, by device:
+  simd.C9 device=motor 32
+  simd.I1 device=ctl 1
+facts: done
