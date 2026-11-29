@@ -1,0 +1,12 @@
+# S-02 NEXT 47 step 3, run 1 (NOT clean, nothing committed on it): the full suite at 46591ec plus the 16 files of build/s02/e1r2-files.sha256 (e1/run2/; sha256sum -c OK after the run, in suite-e1r2-run1-times.txt), run in the builder's sandbox, 2026-11-29T17:27:59Z to 17:37:55Z for host-test: host-test FAIL (1560 run, 101 failures, 0 errors), exit 2; hero-test 56 PASS, exit 0
+# cause, read from the failures' own text: this session started with the SDP loaded (its four QNX_* variables and PYTHONDONTWRITEBYTECODE set, its two bin folders first on PATH: `compgen -e` names and `type -a make`, this session), so `make` was ~/qnx800/host/linux/x86_64/usr/bin/make; every failure is a scratch make target/image build refusing it: "build_tools: refusing: the make running this Makefile is ~/qnx800/host/linux/x86_64/usr/bin/make, neither /usr/bin/make nor the SDP's make (<QNX_HOST>/usr/bin/make) ... (T-01c)" (the T-04f lesson, R295: host tests run before the SDP is loaded). Not a machine fault (R305): no crash or corruption line; 0 kernel fault lines (timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 0 of 500)
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-e1r2-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-e1r2-hero.txt 2>&1 < /dev/null (by the scratch wrapper build/s02/suite-e1r2.sh, suite-q1d.sh's with e1r2 for q1d in the file names, under timeout --kill-after=60 3700 bash --norc; the wrapper printed exit=0, its own; the files renamed -run1 after the run); copied here with the home folder written as ~ (suite-e1r2-run1-host.txt 152 time(s), suite-e1r2-run1-hero.txt 0 time(s), suite-e1r2-run1-times.txt 0 time(s)); each host and hero file ends with its exit line
+suite-e1r2-run1-hero.txt:hero-test: nodejs v18.19.1
+suite-e1r2-run1-hero.txt:Ran 56 tests in 8.143s
+suite-e1r2-run1-hero.txt:OK
+suite-e1r2-run1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-e1r2-run1-hero.txt:hero-test exit=0
+suite-e1r2-run1-host.txt:Ran 1560 tests in 626.580s
+suite-e1r2-run1-host.txt:FAILED (failures=101)
+suite-e1r2-run1-host.txt:host-test: FAIL (101 failures, 0 errors)
+suite-e1r2-run1-host.txt:host-test exit=2

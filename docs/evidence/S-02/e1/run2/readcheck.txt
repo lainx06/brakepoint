@@ -1,0 +1,140 @@
+readcheck: script sha256=a489a8c24be6075f96822b6c2c39983d57dbc5d7adaf9642298fe1f5302a47aa; HOME written as ~
+$ /usr/bin/git rev-parse HEAD
+  46591ec407336351f9d8d527f11c7b3514fadf34
+  (exit 0)
+readcheck.inputs=PASS every input exists and is non-empty
+$ /usr/bin/sha256sum ~/s02-scratch/records/build-q1.txt build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z.log build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z-guard.txt ~/s02-scratch/runs/e1-20261129T171737Z/run.txt ~/s02-scratch/runs/e1-20261129T171737Z/ref-qemu.txt ~/s02-scratch/runs/e1-20261129T171737Z/qemu-line.txt ~/s02-scratch/runs/e1-20261129T171737Z/qemu-word-diff.txt ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt ~/s02-scratch-try3/records/build-q1.txt ~/s02-scratch-try3/runs/e1-20261128T221125Z/run.txt
+  ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1  ~/s02-scratch/records/build-q1.txt
+  57ab932831dd217c99688663710a2897968166204d7fe849ada10a72d96a1e90  build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z.log
+  ace362bb814dc43c35c22fcdb602bcb03cca4066170c65a91f329a5b49219703  build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z-guard.txt
+  b9f733ffdfd52974faa41ae5f6a88a4ef3101044533693b50436cacc6da97c5d  ~/s02-scratch/runs/e1-20261129T171737Z/run.txt
+  48a0a17df314b327a191ad58de1eec5b73f6025c8c6dc675987881c269adc45d  ~/s02-scratch/runs/e1-20261129T171737Z/ref-qemu.txt
+  6bdc40ee6f93455d2f0cd2d28a3d1b16c7157ad2184c5c857de1798de9b1a9cc  ~/s02-scratch/runs/e1-20261129T171737Z/qemu-line.txt
+  33aeb6a2c1cb65372bf28c6fb9e452d4983f51cd91712f880421720c78945458  ~/s02-scratch/runs/e1-20261129T171737Z/qemu-word-diff.txt
+  95f58f57d2192bd783225ebc2bd7edcf082293888f2f547acd5a43cb41f36a77  ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt
+  c48bd398208f2f038509bdbe29cc99a5dbee17abc2d28f7c3e499cfb2502694e  ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt
+  8e1cfcfa0a4b284e6542863545e12e82b67ceca3fd81a05dcb8a559ca165cc67  ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt
+  50f2f7f10c4385e6852d2eb509e411911af733ddc7ec7bc1b8603b279e37100e  ~/s02-scratch-try3/records/build-q1.txt
+  530c956af201494c998fc38dc1efd10919ae246dd675b547a998f4d844e5cb66  ~/s02-scratch-try3/runs/e1-20261128T221125Z/run.txt
+  (exit 0)
+$ /usr/bin/stat -c '%s %n' ~/s02-scratch/records/build-q1.txt build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z.log build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z-guard.txt ~/s02-scratch/runs/e1-20261129T171737Z/run.txt ~/s02-scratch/runs/e1-20261129T171737Z/ref-qemu.txt ~/s02-scratch/runs/e1-20261129T171737Z/qemu-line.txt ~/s02-scratch/runs/e1-20261129T171737Z/qemu-word-diff.txt ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt ~/s02-scratch-try3/records/build-q1.txt ~/s02-scratch-try3/runs/e1-20261128T221125Z/run.txt
+  8267 ~/s02-scratch/records/build-q1.txt
+  2418 build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z.log
+  292 build/run-block/6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f-20261129T171737Z-guard.txt
+  1759 ~/s02-scratch/runs/e1-20261129T171737Z/run.txt
+  563 ~/s02-scratch/runs/e1-20261129T171737Z/ref-qemu.txt
+  603 ~/s02-scratch/runs/e1-20261129T171737Z/qemu-line.txt
+  1068 ~/s02-scratch/runs/e1-20261129T171737Z/qemu-word-diff.txt
+  6224 ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt
+  6224 ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt
+  6224 ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt
+  8267 ~/s02-scratch-try3/records/build-q1.txt
+  1759 ~/s02-scratch-try3/runs/e1-20261128T221125Z/run.txt
+  (exit 0)
+readcheck.build_commit=PASS the record's commit= line: ['commit=46591ec407336351f9d8d527f11c7b3514fadf34']
+readcheck.build_trial=PASS the record's trial= lines: ['trial=SAME']
+readcheck.build_last=PASS the record's last line: build_q1=OK
+$ /usr/bin/sha256sum ~/s02-scratch/records/build-q1.txt
+  ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1  ~/s02-scratch/records/build-q1.txt
+  (exit 0)
+readcheck.build=PASS the build record's sha256 ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1; NEXT 47: ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1
+readcheck.log=PASS 1 line(s) run-block: block exit=0: run-block: block exit=0
+readcheck.log=PASS 1 line(s) run-block: run-time check: PASS: run-block: run-time check: PASS (execs checked: 127; pinned QEMU programs traced (locks/host-tools.lock): 2; QEMU-named programs kept traced (not the pinned bin
+readcheck.log_execs=PASS the run-time check line holds '(execs checked: 127;' (the owner's, NEXT 47): yes
+readcheck.e1run=PASS the log's e1-run line: e1-run: qemu_rc=0 stop_how=guest serial_sha256=cfd975f1b607520f34b542fc090ffbb20536d72a116ebec230258719ef068b56 serial_bytes=313392 done_lines=1; the owner's (NEXT 47): qemu_rc=0 stop_how=guest serial_sha256=cfd975f1b607520f34b542fc090ffbb20536d72a116ebec230258719ef068b56 serial_bytes=313392 done_lines=1
+readcheck.worddiff_file=PASS the word diff in the log equals the run folder's qemu-word-diff.txt (1068 bytes)
+readcheck.qemu_line=PASS qemu-line.txt is run.txt's one qemu_line= value
+  word 14 after -drive: file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -> file=~/s02-scratch/runs/e1-20261129T171737Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+  word 16 after -kernel: build/run/lab-20261119T173829Z/image/output/ifs.bin -> ~/s02-scratch/runs/e1-20261129T171737Z/image/output/ifs.bin
+  word 21 after -pidfile: build/run/lab-20261119T173829Z/qemu.pid -> ~/s02-scratch/runs/e1-20261129T171737Z/qemu.pid
+  word 29 after -serial: file:build/run/lab-20261119T173829Z/serial.log -> file:~/s02-scratch/runs/e1-20261129T171737Z/serial.log
+  word 31 after -monitor: unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait -> unix:~/s02-scratch/runs/e1-20261129T171737Z/mon.sock\,server\,nowait
+readcheck.worddiff=PASS words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/lab-20261119T173829Z/ -> ~/s02-scratch/runs/e1-20261129T171737Z/: yes
+  data: 'sleep=' in this run's line: 0
+  data: '-icount' in this run's line: 0
+readcheck.run_build=PASS run.txt's build_record_sha256 line(s): ['ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1']
+$ /usr/bin/grep '^trial_ifs_checksums ' ~/s02-scratch/records/build-q1.txt
+  trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  (exit 0)
+readcheck.checksums_record=PASS the build record's line: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt
+  0
+  (exit 1)
+readcheck.checksums_clone=PASS grep -c '^Checksums:' of ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt
+  117 ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/records/build-q1-logs/dumpifs-list-clone.txt ~/s02-scratch/trial-cmp/list-clone.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt
+  0
+  (exit 1)
+readcheck.checksums_trial=PASS grep -c '^Checksums:' of ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt
+  117 ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/records/build-q1-logs/dumpifs-list-trial.txt ~/s02-scratch/trial-cmp/list-trial.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt
+  0
+  (exit 1)
+readcheck.checksums_e1=PASS grep -c '^Checksums:' of ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt
+  117 ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/records/build-q1-logs/dumpifs-list-e1.txt ~/s02-scratch/trial-cmp/list-e1.txt
+  (exit 0)
+$ /usr/bin/git cat-file blob 88626ae:docs/evidence/S-02/scratch/e1_srv.c
+  (17836 bytes of output, sha256 593744b3205a1ccaf86d13b9d8670f37abdaa4ba20e5248bf0ddb83d0a3fb28d)
+  (exit 0)
+$ /usr/bin/git rev-parse 88626ae:docs/evidence/S-02/scratch/e1_srv.c
+  cf556bbd593f63eb3254f5cfb0ea551de3a9f15e
+  (exit 0)
+$ /usr/bin/git rev-parse 46591ec407336351f9d8d527f11c7b3514fadf34:docs/evidence/S-02/scratch/e1_srv.c
+  cf556bbd593f63eb3254f5cfb0ea551de3a9f15e
+  (exit 0)
+readcheck.tie_e1_srv_src=PASS record clone/docs/evidence/S-02/scratch/e1_srv.c sha256=593744b3205a1ccaf86d13b9d8670f37abdaa4ba20e5248bf0ddb83d0a3fb28d bytes=17836; 88626ae:e1_srv.c sha256=593744b3205a1ccaf86d13b9d8670f37abdaa4ba20e5248bf0ddb83d0a3fb28d bytes=17836; blob at 88626ae cf556bbd593f63eb3254f5cfb0ea551de3a9f15e at 46591ec cf556bbd593f63eb3254f5cfb0ea551de3a9f15e
+$ /usr/bin/git cat-file blob 88fa041:docs/evidence/S-02/scratch/e1_cli.c
+  (12826 bytes of output, sha256 e6ec4f2005c2ed437e06b9697cb4accb2e3ee77bc18f378fe041a06ef6a652e7)
+  (exit 0)
+$ /usr/bin/git rev-parse 88fa041:docs/evidence/S-02/scratch/e1_cli.c
+  4ecf3ffe4470cefdc96d3e24e0663c649924c413
+  (exit 0)
+$ /usr/bin/git rev-parse 46591ec407336351f9d8d527f11c7b3514fadf34:docs/evidence/S-02/scratch/e1_cli.c
+  4ecf3ffe4470cefdc96d3e24e0663c649924c413
+  (exit 0)
+readcheck.tie_e1_cli_src=PASS record clone/docs/evidence/S-02/scratch/e1_cli.c sha256=e6ec4f2005c2ed437e06b9697cb4accb2e3ee77bc18f378fe041a06ef6a652e7 bytes=12826; 88fa041:e1_cli.c sha256=e6ec4f2005c2ed437e06b9697cb4accb2e3ee77bc18f378fe041a06ef6a652e7 bytes=12826; blob at 88fa041 4ecf3ffe4470cefdc96d3e24e0663c649924c413 at 46591ec 4ecf3ffe4470cefdc96d3e24e0663c649924c413
+$ /usr/bin/git cat-file blob 88fa041:docs/evidence/S-02/scratch/e1_autorun.sh
+  (2045 bytes of output, sha256 04f554143177dff290427868752da1c2618020650d929714b5dc225c2a18c2ba)
+  (exit 0)
+$ /usr/bin/git rev-parse 88fa041:docs/evidence/S-02/scratch/e1_autorun.sh
+  e1f4445ee480fed2915e118507e2a3fd9093e89d
+  (exit 0)
+$ /usr/bin/git rev-parse 46591ec407336351f9d8d527f11c7b3514fadf34:docs/evidence/S-02/scratch/e1_autorun.sh
+  e1f4445ee480fed2915e118507e2a3fd9093e89d
+  (exit 0)
+readcheck.tie_e1_autorun_src=PASS record clone/docs/evidence/S-02/scratch/e1_autorun.sh sha256=04f554143177dff290427868752da1c2618020650d929714b5dc225c2a18c2ba bytes=2045; 88fa041:e1_autorun.sh sha256=04f554143177dff290427868752da1c2618020650d929714b5dc225c2a18c2ba bytes=2045; blob at 88fa041 e1f4445ee480fed2915e118507e2a3fd9093e89d at 46591ec e1f4445ee480fed2915e118507e2a3fd9093e89d
+$ /usr/bin/git cat-file blob 88fa041:docs/evidence/S-02/scratch/e1_srv.c
+  (17836 bytes of output, sha256 c5dc30f840ce22a73c0c762cc8aa7bf9d8320225a23ba60e6c94a1fdaeb64b88)
+  (exit 0)
+  data: e1_srv.c at 88fa041 sha256=c5dc30f840ce22a73c0c762cc8aa7bf9d8320225a23ba60e6c94a1fdaeb64b88 (the first run's source; differs from 88626ae's: yes)
+  data: this record's ['file e1_srv_bin e1-bin/e1_srv sha256=184c99dc1cad0601dc8d27be0b06946bfcea307916e0ca701d23a7dce1c3d9a3 bytes=58536']
+  data: this record's ['file e1_cli_bin e1-bin/e1_cli sha256=3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19 bytes=38200']
+$ /usr/bin/ls ~/s02-scratch-try3
+  clone
+  e1-bin
+  image-e1
+  image-trial
+  records
+  runs
+  trial-cmp
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/e1/records/build-q1.txt
+  (8267 bytes of output, sha256 50f2f7f10c4385e6852d2eb509e411911af733ddc7ec7bc1b8603b279e37100e)
+  (exit 0)
+readcheck.kept=PASS ~/s02-scratch-try3/records/build-q1.txt equals the committed docs/evidence/S-02/e1/records/build-q1.txt (8267 and 8267 bytes)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/e1/records/run.txt
+  (1759 bytes of output, sha256 530c956af201494c998fc38dc1efd10919ae246dd675b547a998f4d844e5cb66)
+  (exit 0)
+readcheck.kept=PASS ~/s02-scratch-try3/runs/e1-20261128T221125Z/run.txt equals the committed docs/evidence/S-02/e1/records/run.txt (1759 and 1759 bytes)
+readcheck=PASS (22 checks)

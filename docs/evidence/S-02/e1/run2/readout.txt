@@ -1,0 +1,16 @@
+e1: rev=88fa04161e0c383164e1a5106482cf4567578d79 script_sha256=e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d script_at_rev=same run=e1-20261129T171737Z
+e1: serial.log sha256=cfd975f1b607520f34b542fc090ffbb20536d72a116ebec230258719ef068b56 bytes=313392; run.txt says sha256=cfd975f1b607520f34b542fc090ffbb20536d72a116ebec230258719ef068b56 bytes=313392; build record sha256=ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1 (run.txt: ff671f606132ac2692976337ddfc645a8765a1d0efe9ae7c67a9952750fee0f1)
+e1: guest dump of e1_srv: bytes=58536 sha256=184c99dc1cad0601dc8d27be0b06946bfcea307916e0ca701d23a7dce1c3d9a3; build record ('e1-bin/e1_srv', '184c99dc1cad0601dc8d27be0b06946bfcea307916e0ca701d23a7dce1c3d9a3', 58536)
+e1: guest dump of e1_cli: bytes=38200 sha256=3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19; build record ('e1-bin/e1_cli', '3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19', 38200)
+E1.inputs=PASS serial.log, image and binaries are the records'
+e1: e1_srv rc=0 e1_cli rc=0; e1_run: e1_srv rc=0 | e1_cli rc=0 | e1_srv stderr: e1_srv: attached /dev/e1
+e1: e1_srv W=47 D=2 eagain=1 end=client; e1_cli lines=61
+E1.a=PASS victim ret=-1 errno=EINTR; W(96) unblocked; the other write: W(64) at its due tick, client ret=64; pending_after_other=0
+E1.b=PASS child signaled:9; W(97) unblocked; pending_after_kill=0
+E1.c=PASS pending_before_33rd=32; 33rd ret=-1 errno=EAGAIN; W records of 160 bytes: none; eagain=1; after a slot freed: ret=5; the 32 writes returned their sizes, replied at their due ticks
+e1: (d) accept order by size: [8, 9, 10, 11, 12, 13, 14, 15]; reply ticks: [9, 2, 6, 1, 8, 3, 8, 5]; inversions=14
+E1.d=PASS each returned its own size; each replied at its due tick; 14 pair(s) replied out of accept order
+E1.e=PASS client out=['1007', '2007']; server out=[1007, 2007]; reply_ns - recv_ns = [4618627, 1509208] ns
+E1.f=PASS clients: ['-1/EIO', '-1/EIO']; W outcomes ['end', 'end']; end=client
+E1.g=PASS ret=65; W(65) at its own due tick (accept + 40); accepted after the killed write was resolved
+E1=PASS

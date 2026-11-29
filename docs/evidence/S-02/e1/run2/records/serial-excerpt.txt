@@ -1,0 +1,162 @@
+serial-excerpt: ~/s02-scratch/runs/e1-20261129T171737Z/serial.log sha256=cfd975f1b607520f34b542fc090ffbb20536d72a116ebec230258719ef068b56 bytes=313392 (run.txt: cfd975f1b607520f34b542fc090ffbb20536d72a116ebec230258719ef068b56, 313392)
+every line outside the od dumps, numbered as in the log, a trailing CR removed (made by e1/run2/records.py)
+    1: 
+    2: non UEFI or UEFI+CSM boot
+    3: ACPI table not found (0x4746434d)
+    4: System behaves poorly without PCID support.
+    5: overriding mask for controller 2, vector_base 0
+    6: ---> Starting slogger2
+    7: ---> Starting PCI Services
+    8: ---> Starting fsevmgr
+    9: ---> Starting devb
+   10: # ---> Mounting file systems
+   11: Path=0 - Intel 82371SB
+   12:  target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+   13: Path=1 - Intel 82371SB
+   14:  target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+   15: ---> Mounting file systems
+   16: ---> Starting Networking
+   17: if_up: tries exhausted
+   18: ifconfig: interface vtnet0 does not exist
+   19: no valid interfaces found
+   20: ---> Starting sshd
+   21: Memory fault (core dumped) 
+   22: ---> Starting misc
+   23: === CRASHLAB BEGIN env
+   24: uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+   25: profile: none (E1 scratch image)
+   26: kernel (pid 1, from pidin -p 1 arg):
+   27:      pid Arguments
+   28:        1 procnto-smp-instr -mr -d 0777 -u 0777 
+   29: pidin info:
+   30: CPU:X86_64 Release:8.0.0  FreeMem:882MB/1023MB BootTime:Nov 29 17:17:37 UTC 2026
+   31: Processes: 19, Threads: 95
+   32: Processor1: 686 AMD 686 F6M6S3 3867MHz FPU 
+   33: Processor2: 686 AMD 686 F6M6S3 3867MHz FPU 
+   34: === CRASHLAB END env rc=0
+   35-3695: [the od dump of e1_srv, 3661 lines, BEGIN and END included: left out]
+ 3696-6085: [the od dump of e1_cli, 2390 lines, BEGIN and END included: left out]
+ 6086: === CRASHLAB BEGIN e1_srv
+ 6087: E1SRV start tick_ns=10000000 pending_max=32 max_ticks=6000 prio=40 flags=fixed_priority,unblock,disconnect
+ 6088: W seq=1 tick=0 bytes=8 pid=344085 slot=0 delay=9 due=9 outcome=replied done=9 rc=0 errno=0
+ 6089: W seq=2 tick=0 bytes=9 pid=344085 slot=1 delay=2 due=2 outcome=replied done=2 rc=0 errno=0
+ 6090: W seq=3 tick=0 bytes=10 pid=344085 slot=2 delay=6 due=6 outcome=replied done=6 rc=0 errno=0
+ 6091: W seq=4 tick=0 bytes=11 pid=344085 slot=3 delay=1 due=1 outcome=replied done=1 rc=0 errno=0
+ 6092: W seq=5 tick=0 bytes=12 pid=344085 slot=4 delay=8 due=8 outcome=replied done=8 rc=0 errno=0
+ 6093: W seq=6 tick=0 bytes=13 pid=344085 slot=5 delay=3 due=3 outcome=replied done=3 rc=0 errno=0
+ 6094: W seq=7 tick=1 bytes=14 pid=344085 slot=3 delay=7 due=8 outcome=replied done=8 rc=0 errno=0
+ 6095: W seq=8 tick=1 bytes=15 pid=344085 slot=6 delay=4 due=5 outcome=replied done=5 rc=0 errno=0
+ 6096: W seq=9 tick=10 bytes=128 pid=344085 slot=0 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6097: W seq=10 tick=10 bytes=129 pid=344085 slot=1 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6098: W seq=11 tick=10 bytes=130 pid=344085 slot=2 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6099: W seq=12 tick=10 bytes=131 pid=344085 slot=3 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6100: W seq=13 tick=10 bytes=132 pid=344085 slot=4 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6101: W seq=14 tick=10 bytes=133 pid=344085 slot=5 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6102: W seq=15 tick=10 bytes=134 pid=344085 slot=6 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6103: W seq=16 tick=10 bytes=135 pid=344085 slot=7 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6104: W seq=17 tick=10 bytes=136 pid=344085 slot=8 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6105: W seq=18 tick=10 bytes=137 pid=344085 slot=9 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6106: W seq=19 tick=10 bytes=138 pid=344085 slot=10 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6107: W seq=20 tick=10 bytes=139 pid=344085 slot=11 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6108: W seq=21 tick=10 bytes=140 pid=344085 slot=12 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6109: W seq=22 tick=10 bytes=141 pid=344085 slot=13 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6110: W seq=23 tick=10 bytes=142 pid=344085 slot=14 delay=150 due=160 outcome=replied done=160 rc=0 errno=0
+ 6111: W seq=24 tick=11 bytes=143 pid=344085 slot=15 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6112: W seq=25 tick=11 bytes=144 pid=344085 slot=16 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6113: W seq=26 tick=11 bytes=145 pid=344085 slot=17 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6114: W seq=27 tick=11 bytes=146 pid=344085 slot=18 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6115: W seq=28 tick=11 bytes=147 pid=344085 slot=19 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6116: W seq=29 tick=11 bytes=148 pid=344085 slot=20 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6117: W seq=30 tick=11 bytes=149 pid=344085 slot=21 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6118: W seq=31 tick=11 bytes=150 pid=344085 slot=22 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6119: W seq=32 tick=11 bytes=151 pid=344085 slot=23 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6120: W seq=33 tick=11 bytes=152 pid=344085 slot=24 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6121: W seq=34 tick=11 bytes=153 pid=344085 slot=25 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6122: W seq=35 tick=11 bytes=154 pid=344085 slot=26 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6123: W seq=36 tick=11 bytes=155 pid=344085 slot=27 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6124: W seq=37 tick=11 bytes=156 pid=344085 slot=28 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6125: W seq=38 tick=11 bytes=157 pid=344085 slot=29 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6126: W seq=39 tick=11 bytes=158 pid=344085 slot=30 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6127: W seq=40 tick=11 bytes=159 pid=344085 slot=31 delay=150 due=161 outcome=replied done=161 rc=0 errno=0
+ 6128: W seq=41 tick=160 bytes=5 pid=344085 slot=0 delay=3 due=163 outcome=replied done=163 rc=0 errno=0
+ 6129: W seq=42 tick=163 bytes=96 pid=352276 slot=0 delay=300 due=463 outcome=unblocked done=164 rc=0 errno=0
+ 6130: W seq=43 tick=164 bytes=64 pid=344085 slot=1 delay=40 due=204 outcome=replied done=204 rc=0 errno=0
+ 6131: W seq=44 tick=204 bytes=97 pid=356372 slot=0 delay=300 due=504 outcome=unblocked done=204 rc=0 errno=0
+ 6132: W seq=45 tick=205 bytes=65 pid=344085 slot=0 delay=40 due=245 outcome=replied done=245 rc=0 errno=0
+ 6133: W seq=46 tick=245 bytes=192 pid=344085 slot=0 delay=never due=never outcome=end done=246 rc=0 errno=0
+ 6134: W seq=47 tick=245 bytes=193 pid=344085 slot=1 delay=never due=never outcome=end done=246 rc=0 errno=0
+ 6135: D seq=1 pid=344085 in=1 out=1007 recv_ns=24302672190 due_ns=24306672190 reply_ns=24307290817 outcome=replied rc=0 errno=0
+ 6136: D seq=2 pid=344085 in=2 out=2007 recv_ns=24304905157 due_ns=24305905157 reply_ns=24306414365 outcome=replied rc=0 errno=0
+ 6137: SUMMARY ticks=246 writes=47 devctls=2 eagain=1 w_dropped=0 d_dropped=0 pending_at_end=2 end=client
+ 6138: === CRASHLAB END e1_srv rc=0
+ 6139: === CRASHLAB BEGIN e1_cli
+ 6140: E1CLI wait device=/dev/e1 result=ok elapsed_ms=8
+ 6141: E1CLI d ended=8 of 8
+ 6142: E1CLI d size=8 ended=1 ret=8 errno=0(0) t0_ns=24214188892 t1_ns=24297529341
+ 6143: E1CLI d size=9 ended=1 ret=9 errno=0(0) t0_ns=24215073925 t1_ns=24227535984
+ 6144: E1CLI d size=10 ended=1 ret=10 errno=0(0) t0_ns=24215308904 t1_ns=24267383403
+ 6145: E1CLI d size=11 ended=1 ret=11 errno=0(0) t0_ns=24215638272 t1_ns=24217599929
+ 6146: E1CLI d size=12 ended=1 ret=12 errno=0(0) t0_ns=24215952191 t1_ns=24287543988
+ 6147: E1CLI d size=13 ended=1 ret=13 errno=0(0) t0_ns=24217070222 t1_ns=24237481499
+ 6148: E1CLI d size=14 ended=1 ret=14 errno=0(0) t0_ns=24219182850 t1_ns=24287549614
+ 6149: E1CLI d size=15 ended=1 ret=15 errno=0(0) t0_ns=24219740340 t1_ns=24257598043
+ 6150: E1CLI e ended=2 of 2
+ 6151: E1CLI e in=1 ended=1 rc=0(0) out=1007 t0_ns=24302501088 t1_ns=24307365588
+ 6152: E1CLI e in=2 ended=1 rc=0(0) out=2007 t0_ns=24304858379 t1_ns=24306432768
+ 6153: E1CLI c pending_before_33rd=32
+ 6154: E1CLI c33 size=160 ret=-1 errno=11(EAGAIN) pending_after=32
+ 6155: E1CLI c_after size=5 ret=5 errno=0(0) pending_before=17
+ 6156: E1CLI c ended=32 of 32
+ 6157: E1CLI c size=128 ended=1 ret=128 errno=0(0) t0_ns=24313308610 t1_ns=25807823044
+ 6158: E1CLI c size=129 ended=1 ret=129 errno=0(0) t0_ns=24313502172 t1_ns=25807820911
+ 6159: E1CLI c size=130 ended=1 ret=130 errno=0(0) t0_ns=24313850492 t1_ns=25807852510
+ 6160: E1CLI c size=131 ended=1 ret=131 errno=0(0) t0_ns=24313942831 t1_ns=25807905616
+ 6161: E1CLI c size=132 ended=1 ret=132 errno=0(0) t0_ns=24314129584 t1_ns=25807960257
+ 6162: E1CLI c size=133 ended=1 ret=133 errno=0(0) t0_ns=24314323832 t1_ns=25807970846
+ 6163: E1CLI c size=134 ended=1 ret=134 errno=0(0) t0_ns=24314484833 t1_ns=25807977949
+ 6164: E1CLI c size=135 ended=1 ret=135 errno=0(0) t0_ns=24314893116 t1_ns=25807985573
+ 6165: E1CLI c size=136 ended=1 ret=136 errno=0(0) t0_ns=24315003007 t1_ns=25807992655
+ 6166: E1CLI c size=137 ended=1 ret=137 errno=0(0) t0_ns=24315192442 t1_ns=25808025328
+ 6167: E1CLI c size=138 ended=1 ret=138 errno=0(0) t0_ns=24315350555 t1_ns=25808042597
+ 6168: E1CLI c size=139 ended=1 ret=139 errno=0(0) t0_ns=24315582804 t1_ns=25808052198
+ 6169: E1CLI c size=140 ended=1 ret=140 errno=0(0) t0_ns=24315723866 t1_ns=25808071950
+ 6170: E1CLI c size=141 ended=1 ret=141 errno=0(0) t0_ns=24315857075 t1_ns=25808086743
+ 6171: E1CLI c size=142 ended=1 ret=142 errno=0(0) t0_ns=24316001383 t1_ns=25808108649
+ 6172: E1CLI c size=143 ended=1 ret=143 errno=0(0) t0_ns=24317164791 t1_ns=25817431400
+ 6173: E1CLI c size=144 ended=1 ret=144 errno=0(0) t0_ns=24317386668 t1_ns=25817450222
+ 6174: E1CLI c size=145 ended=1 ret=145 errno=0(0) t0_ns=24317554339 t1_ns=25817468697
+ 6175: E1CLI c size=146 ended=1 ret=146 errno=0(0) t0_ns=24317854860 t1_ns=25817477016
+ 6176: E1CLI c size=147 ended=1 ret=147 errno=0(0) t0_ns=24318001927 t1_ns=25817484206
+ 6177: E1CLI c size=148 ended=1 ret=148 errno=0(0) t0_ns=24318502462 t1_ns=25817491276
+ 6178: E1CLI c size=149 ended=1 ret=149 errno=0(0) t0_ns=24318662704 t1_ns=25817498260
+ 6179: E1CLI c size=150 ended=1 ret=150 errno=0(0) t0_ns=24318811042 t1_ns=25817505515
+ 6180: E1CLI c size=151 ended=1 ret=151 errno=0(0) t0_ns=24319854925 t1_ns=25817512585
+ 6181: E1CLI c size=152 ended=1 ret=152 errno=0(0) t0_ns=24320004665 t1_ns=25817520014
+ 6182: E1CLI c size=153 ended=1 ret=153 errno=0(0) t0_ns=24320139459 t1_ns=25817527096
+ 6183: E1CLI c size=154 ended=1 ret=154 errno=0(0) t0_ns=24320536599 t1_ns=25817534329
+ 6184: E1CLI c size=155 ended=1 ret=155 errno=0(0) t0_ns=24320670068 t1_ns=25817541736
+ 6185: E1CLI c size=156 ended=1 ret=156 errno=0(0) t0_ns=24320849620 t1_ns=25817548546
+ 6186: E1CLI c size=157 ended=1 ret=157 errno=0(0) t0_ns=24320990041 t1_ns=25817555725
+ 6187: E1CLI c size=158 ended=1 ret=158 errno=0(0) t0_ns=24321186026 t1_ns=25817562643
+ 6188: E1CLI c size=159 ended=1 ret=159 errno=0(0) t0_ns=24322119628 t1_ns=25817569768
+ 6189: E1CLI a pending_before_signal=2 child=352276
+ 6190: E1CLI a victim size=96 reported=1 ret=-1 errno=4(EINTR) pending_after_victim=1
+ 6191: E1CLI a victim_status=exited:0
+ 6192: E1CLI a_other size=64 ended=1 ret=64 errno=0(0) t0_ns=25849335065 t1_ns=26247506788
+ 6193: E1CLI a pending_after_other=0
+ 6194: E1CLI b pending_before_kill=1 child=356372
+ 6195: E1CLI b victim_status=signaled:9 pending_after_kill=0
+ 6196: E1CLI g size=65 ended=1 ret=65 errno=0(0) t0_ns=26264302206 t1_ns=26657300774
+ 6197: E1CLI f pending_before_end=2 end_devctl=0(0)
+ 6198: E1CLI f ended=2 of 2
+ 6199: E1CLI f size=192 ended=1 ret=-1 errno=5(EIO) t0_ns=26661117997 t1_ns=26667951117
+ 6200: E1CLI f size=193 ended=1 ret=-1 errno=5(EIO) t0_ns=26661267617 t1_ns=26667965779
+ 6201: === CRASHLAB END e1_cli rc=0
+ 6202: === CRASHLAB BEGIN e1_run
+ 6203: e1_srv rc=0
+ 6204: e1_cli rc=0
+ 6205: e1_srv stderr: e1_srv: attached /dev/e1
+ 6206: === CRASHLAB END e1_run rc=0
+ 6207: === CRASHLAB DONE rc=0
+ 6208: 
+ 6209: # 

@@ -1,0 +1,75 @@
+build-q1: S-02 stop Q1 owner build (no QEMU); started 2026-11-29T17:16:54Z
+commit=46591ec407336351f9d8d527f11c7b3514fadf34
+script_sha256=2b573ea66bae3c5b1a13beb0fc020381fa530eb10bef4204fedbd9f5b4be5304
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/usr/bin/dumpifs sha256=990bd243bfcac4aab84ccd28d50eee9f95aa51a2e8133da298ccb6e63c8d5480
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+cmd clone: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/s02-scratch/clone)
+rc clone=0
+cmd checkout: (cd ~/s02-scratch/clone && [env:none] /usr/bin/git checkout -q --detach 46591ec407336351f9d8d527f11c7b3514fadf34)
+rc checkout=0
+clone_head=46591ec407336351f9d8d527f11c7b3514fadf34 clone_clean=yes
+cmd make-target: (cd ~/s02-scratch/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target=0
+cmd make-image: (cd ~/s02-scratch/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=none)
+rc make-image=0
+file clone_manifest clone/build/deploy-manifest.txt sha256=1012d73610de926e03b1a3f4380ac68f6cc9c37f96e3a86e194b2869c7d09954 bytes=14125
+file clone_stamp clone/build/target/build-stamp.txt sha256=0efdfdf0c7d2f637e72650985fd734bdb431905bcfc52d88de2546baa623b0e1 bytes=9001
+file clone_ifs.bin clone/build/image/output/ifs.bin sha256=fb0ac499541c973ffdce223ff149b5499937a5980682a723201d4dc8e5211c86 bytes=10912236
+file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=b8cb5d3eec1b72a52acaf506368fcfff5a724c3e9435f6a1f8043e84b09200a1 bytes=169
+file clone_disk-qemu clone/build/image/output/disk-qemu sha256=7077004a4abf9fa4f8c2b52b36fdd145c559877b18398b8e253f70094173973f bytes=155451904
+mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+cmd mkqnximage-trial: (cd ~/s02-scratch/image-trial && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none)
+rc mkqnximage-trial=0
+file trial_ifs.bin image-trial/output/ifs.bin sha256=ba58bf936abc808693a657afe4ca8af6e597a29766e6d2c243a77444d16da9b1 bytes=10912236
+file trial_disk-qemu.vmdk image-trial/output/disk-qemu.vmdk sha256=b8cb5d3eec1b72a52acaf506368fcfff5a724c3e9435f6a1f8043e84b09200a1 bytes=169
+file trial_disk-qemu image-trial/output/disk-qemu sha256=a1aec51af6554c343e254d1392cd07c9510db753edbe48a4aab1c701184a0855 bytes=155451904
+cmd dumpifs-list-clone: (cd ~/s02-scratch/clone/build/image && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-clone=0
+cmd dumpifs-list-trial: (cd ~/s02-scratch/image-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-trial=0
+cmd dumpifs-x-clone: (cd ~/s02-scratch/trial-cmp/x-clone && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/clone/build/image/output/ifs.bin)
+rc dumpifs-x-clone=0
+cmd dumpifs-x-trial: (cd ~/s02-scratch/trial-cmp/x-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/image-trial/output/ifs.bin)
+rc dumpifs-x-trial=0
+trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 115 lines)
+trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+trial_ifs_image_lines=ok clone=[Image SHA512=842beccea20c7b20bf926f25f6260a17bf7d10531be4fe34b5c27ee5f2d7209cfaac97b80e43d06c795a816aaa0dab4fbd771fb81f2014c686faecba7575ddb6 Image cksum=0x8b1dcd36] trial=[Image SHA512=f7bd2b0b81ef1073549747648cc98bad3e258214dd4838dcbb5dc09f233a35ae7b2805fffe68f829c2c576c7842c83496ba1a915bfdb22c5c0ee894e663c643b Image cksum=0x20cddadd] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+trial_ifs_files=same (97 entries extracted by dumpifs -x, without proc/boot/build.date)
+trial_build_date=ok clone=[2026-11-29T12:17:02-05:00] trial=[2026-11-29T12:17:04-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+trial_build_files=same (17 files of output/build/ but build.date)
+trial_bytes ifs.bin=differ (data, not decisive)
+trial_bytes disk-qemu.vmdk=same (data, not decisive)
+trial_bytes disk-qemu=differ (data, not decisive)
+trial=SAME
+file e1_srv_src clone/docs/evidence/S-02/scratch/e1_srv.c sha256=593744b3205a1ccaf86d13b9d8670f37abdaa4ba20e5248bf0ddb83d0a3fb28d bytes=17836
+cmd qcc-e1_srv: (cd ~/s02-scratch/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/clone=. -o ~/s02-scratch/e1-bin/e1_srv docs/evidence/S-02/scratch/e1_srv.c)
+rc qcc-e1_srv=0
+file e1_srv_bin e1-bin/e1_srv sha256=184c99dc1cad0601dc8d27be0b06946bfcea307916e0ca701d23a7dce1c3d9a3 bytes=58536
+file e1_cli_src clone/docs/evidence/S-02/scratch/e1_cli.c sha256=e6ec4f2005c2ed437e06b9697cb4accb2e3ee77bc18f378fe041a06ef6a652e7 bytes=12826
+cmd qcc-e1_cli: (cd ~/s02-scratch/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/clone=. -o ~/s02-scratch/e1-bin/e1_cli docs/evidence/S-02/scratch/e1_cli.c)
+rc qcc-e1_cli=0
+file e1_cli_bin e1-bin/e1_cli sha256=3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19 bytes=38200
+file e1_autorun_src clone/docs/evidence/S-02/scratch/e1_autorun.sh sha256=04f554143177dff290427868752da1c2618020650d929714b5dc225c2a18c2ba bytes=2045
+file e1_staged_e1_srv image-e1/stage/bin/e1_srv sha256=184c99dc1cad0601dc8d27be0b06946bfcea307916e0ca701d23a7dce1c3d9a3 bytes=58536
+file e1_staged_e1_cli image-e1/stage/bin/e1_cli sha256=3fe0657fcc95fd95806d33a4f9795627656ca4d6f90915e41c748ec5efb63c19 bytes=38200
+file e1_staged_autorun.sh image-e1/stage/autorun.sh sha256=04f554143177dff290427868752da1c2618020650d929714b5dc225c2a18c2ba bytes=2045
+file e1_staged_data_files.custom image-e1/local/snippets/data_files.custom sha256=c14ea04fc19b26a4dd0a300be705d0a45dc9cb9b0be4078dc990c1d14e50298d bytes=2016
+cmd mkqnximage-e1: (cd ~/s02-scratch/image-e1 && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=no --policy=none)
+rc mkqnximage-e1=0
+file e1_ifs image-e1/output/ifs.bin sha256=451d086615ecd2f246213799e5981ee436843c3ca72ff40381416e41f02f1305 bytes=10912364
+file e1_vmdk image-e1/output/disk-qemu.vmdk sha256=3100fc29996ecabae43759a895fb89078b99ec676dd010844b82f906e9832857 bytes=169
+file e1_disk image-e1/output/disk-qemu sha256=abfaabdc2fce43575fd7cc5f6de6d2bc0646696a33f13d50c7cb895e911f671b bytes=155550208
+e1_vmdk_extents=output/disk-qemu
+cmd dumpifs-list-e1: (cd ~/s02-scratch/image-e1 && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-e1=0
+e1_ifs_listing_vs_clone=differ (data: e1's files are on the disk, not in the IFS; both listings without their Checksums line)
+finished 2026-11-29T17:17:08Z
+build_q1=OK

@@ -1,0 +1,16 @@
+seed: script sha256=7c2c0bb1095332e3bc814a69639593817d213ec87185109a0613c3689063a2fd; readcheck.py sha256=a489a8c24be6075f96822b6c2c39983d57dbc5d7adaf9642298fe1f5302a47aa
+seed.S0=PASS nothing changed: wants PASS with none; got readcheck=PASS, FAIL none, 22 check lines, exit 0
+seed.S1=PASS e1_srv_src tied to 88fa041 (the first run's source): wants FAIL with ['tie_e1_srv_src']; got readcheck=FAIL, FAIL ['tie_e1_srv_src'], 22 check lines, exit 1
+seed.S2=PASS e1_cli_src wants e1_srv.c's SHA-256: wants FAIL with ['tie_e1_cli_src']; got readcheck=FAIL, FAIL ['tie_e1_cli_src'], 22 check lines, exit 1
+seed.S3=PASS a planted record whose e1_autorun_src line says bytes=2046: wants FAIL with ['build', 'tie_e1_autorun_src']; got readcheck=FAIL, FAIL ['build', 'tie_e1_autorun_src'], 22 check lines, exit 1
+seed.S4=PASS the build record's SHA-256 is the first run's: wants FAIL with ['build', 'run_build']; got readcheck=FAIL, FAIL ['build', 'run_build'], 22 check lines, exit 1
+seed.S5=PASS the record's commit is the first build's: wants FAIL with ['build_commit', 'tie_e1_srv_src']; got readcheck=FAIL, FAIL ['build_commit', 'tie_e1_srv_src'], 22 check lines, exit 1
+seed.S6=PASS the owner's exec count is the first run's 135: wants FAIL with ['log_execs']; got readcheck=FAIL, FAIL ['log_execs'], 22 check lines, exit 1
+seed.S7=PASS the owner's serial_bytes is the first run's: wants FAIL with ['e1run']; got readcheck=FAIL, FAIL ['e1run'], 22 check lines, exit 1
+seed.S8=PASS the run folder's prefix is the first run's: wants FAIL with ['worddiff']; got readcheck=FAIL, FAIL ['worddiff'], 22 check lines, exit 1
+seed.S9=PASS the kept files compared with each other's committed copy: wants FAIL with ['kept']; got readcheck=FAIL, FAIL ['kept'], 22 check lines, exit 1
+seed.S10=PASS a planted record with trial=DIFFERS: wants FAIL with ['build', 'build_trial']; got readcheck=FAIL, FAIL ['build', 'build_trial'], 22 check lines, exit 1
+seed.S11=PASS a planted record with a line after build_q1=OK: wants FAIL with ['build', 'build_last']; got readcheck=FAIL, FAIL ['build', 'build_last'], 22 check lines, exit 1
+seed.S12=PASS a planted record with a second commit= line: wants FAIL with ['build', 'build_commit']; got readcheck=FAIL, FAIL ['build', 'build_commit'], 22 check lines, exit 1
+seed.S13=PASS a planted record whose e1_cli_src line names another path: wants FAIL with ['build', 'tie_e1_cli_src']; got readcheck=FAIL, FAIL ['build', 'tie_e1_cli_src'], 22 check lines, exit 1
+seed=PASS (14 cases)
