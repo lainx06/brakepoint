@@ -1,0 +1,23 @@
+compile-try: script sha256=4d90f8161a0ce8e22cc0b0807e26712c6e2174a31496f036981a7315f89c0cdf
+compile-try: gcc ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc sha256=85d879fc6b76d05dd1e41edab1c19d214f7dd1104b852d09ad0f8ff4fd802be9
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: objdump ~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-objdump sha256=2243f48e084ef80d827e695dde6f4d46b10eee32f8bee33523a2e0e59e86e1ec
+source docs/evidence/S-02/scratch/e1_srv.c sha256=593744b3205a1ccaf86d13b9d8670f37abdaa4ba20e5248bf0ddb83d0a3fb28d
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -o build/s02/q1d/compile-try/e1_srv docs/evidence/S-02/scratch/e1_srv.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+source docs/evidence/S-02/scratch/e1_cli.c sha256=e6ec4f2005c2ed437e06b9697cb4accb2e3ee77bc18f378fe041a06ef6a652e7
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -o build/s02/q1d/compile-try/e1_cli docs/evidence/S-02/scratch/e1_cli.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+source build/s02/q1d/compile-try/e1_srv-88fa041.c sha256=c5dc30f840ce22a73c0c762cc8aa7bf9d8320225a23ba60e6c94a1fdaeb64b88
+$ ntox86_64-gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -o build/s02/q1d/compile-try/e1_srv-88fa041 build/s02/q1d/compile-try/e1_srv-88fa041.c
+  (exit 0)
+  output: ELF 64-bit LSB pie executable, x86-64, interpreter /usr/lib/ldqnx-64.so.2
+data: main()'s calls to resmgr_attach and dispatch_context_alloc in build/s02/q1d/compile-try/e1_srv, in address order:
+      1454:	call   1040 <resmgr_attach@plt>
+      146c:	call   10e0 <dispatch_context_alloc@plt>
+data: main()'s calls to resmgr_attach and dispatch_context_alloc in build/s02/q1d/compile-try/e1_srv-88fa041, in address order:
+      1433:	call   10e0 <dispatch_context_alloc@plt>
+      1468:	call   1040 <resmgr_attach@plt>
+compile-try=PASS (a compile and link with these flags only; not the build, not a run)

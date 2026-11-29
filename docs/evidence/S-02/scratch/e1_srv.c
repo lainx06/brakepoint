@@ -454,13 +454,13 @@ int main(void)
     if (timer_create(CLOCK_MONOTONIC, &ev, &dev_timer) == -1) {
         return fail("timer_create (devctl)");
     }
-    ctp = dispatch_context_alloc(dpp);
-    if (ctp == NULL) {
-        return fail("dispatch_context_alloc");
-    }
     id = resmgr_attach(dpp, &rattr, E1_PATH, _FTYPE_ANY, 0, &connect_funcs, &io_funcs, &attr);
     if (id == -1) {
         return fail("resmgr_attach " E1_PATH);
+    }
+    ctp = dispatch_context_alloc(dpp);
+    if (ctp == NULL) {
+        return fail("dispatch_context_alloc");
     }
     memset(&its, 0, sizeof its);   /* a periodic 10 ms tick */
     its.it_value.tv_nsec = (long)E1_TICK_NS;

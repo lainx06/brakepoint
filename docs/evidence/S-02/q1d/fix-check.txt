@@ -1,0 +1,26 @@
+fix-check: script sha256=7615ed62ca4b1bdca9ab411b431f61fb3648873dd945daa046d0dcf6217d49f9 HEAD=0f08f50954276aa57b5188ed86c29abf5322dbb5 old=88fa04161e0c383164e1a5106482cf4567578d79
+fix-check: docs/evidence/S-02/scratch/e1_srv.c at 88fa041 sha256=c5dc30f840ce22a73c0c762cc8aa7bf9d8320225a23ba60e6c94a1fdaeb64b88 bytes=17836; working tree sha256=593744b3205a1ccaf86d13b9d8670f37abdaa4ba20e5248bf0ddb83d0a3fb28d bytes=17836
+fix_check.move=PASS new = old[1..456] + old[461..464] + old[457..460] + old[465..]; 503 lines in each
+  new 457:     id = resmgr_attach(dpp, &rattr, E1_PATH, _FTYPE_ANY, 0, &connect_funcs, &io_funcs, &attr);
+  new 458:     if (id == -1) {
+  new 459:         return fail("resmgr_attach " E1_PATH);
+  new 460:     }
+  new 461:     ctp = dispatch_context_alloc(dpp);
+  new 462:     if (ctp == NULL) {
+  new 463:         return fail("dispatch_context_alloc");
+  new 464:     }
+  new 465:     memset(&its, 0, sizeof its);   /* a periodic 10 ms tick */
+  new 466:     its.it_value.tv_nsec = (long)E1_TICK_NS;
+  new 467:     its.it_interval.tv_nsec = (long)E1_TICK_NS;
+  new 468:     if (timer_settime(tick_timer, 0, &its, NULL) == -1) {
+fix_check.unchanged=PASS docs/evidence/S-02/scratch/e1_cli.c is its blob at 88fa041 (sha256 e6ec4f2005c2ed437e06b9697cb4accb2e3ee77bc18f378fe041a06ef6a652e7)
+fix_check.unchanged=PASS docs/evidence/S-02/scratch/e1_autorun.sh is its blob at 88fa041 (sha256 04f554143177dff290427868752da1c2618020650d929714b5dc225c2a18c2ba)
+fix_check.unchanged=PASS docs/evidence/S-02/scratch/e1_readout.py is its blob at 88fa041 (sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d)
+fix_check.unchanged=PASS docs/evidence/S-02/q1/e1-run.sh is its blob at 88fa041 (sha256 baa7b821b4447b1aefee761a42d9176695e67c3e09efa473540afaa7b2f2b502)
+fix_check.unchanged=PASS docs/evidence/S-02/q1/block-q1.sh is its blob at 88fa041 (sha256 6c0cedc9f9754da31637271eef89ac91b4fbd69600ce91f50d82882dc7e9ed3f)
+fix_check.unchanged=PASS docs/evidence/S-02/q1/build-q1.sh is its blob at HEAD (sha256 2b573ea66bae3c5b1a13beb0fc020381fa530eb10bef4204fedbd9f5b4be5304)
+fix_check.unchanged=PASS docs/evidence/S-02/plan.md is its blob at HEAD (sha256 0121a0255d3569d91db9d5306ab08b40d66d3835e5adb1b8af9957ecda95a225)
+fix_check.plant=PASS no move (the 88fa041 file): check 1 gives FAIL (6 line(s) differ from the move alone (first at new line 457))
+fix_check.plant=PASS the move and one more changed character: check 1 gives FAIL (1 line(s) differ from the move alone (first at new line 436))
+fix_check.plant=PASS the four lines moved one line too far: check 1 gives FAIL (5 line(s) differ from the move alone (first at new line 461))
+fix_check=PASS (11 checks)
