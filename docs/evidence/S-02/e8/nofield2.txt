@@ -1,0 +1,45 @@
+# S-02 NEXT 49 (R312): python3 -I -B docs/evidence/S-02/e8/nofield2_all.py docs/evidence/S-02/e8, repository root, 2026-11-29T20:40:13Z; exit status on the last line
+nofield2_all: script sha256=57815b5d9264b11d3ae179ddace03bcab24eca5ee54be8375cc2f6406745d9b2; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 8 pairs; HOME written as ~
+  nofield2: shadow files ~/s02-scratch/q3/clone/build/image/output/build/shadow ~/s02-scratch/q3/image-trial/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch/q3/image-e8a/output/build/shadow ~/s02-scratch/q3/image-e8b/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch/q3/clone/build/image/local/misc_files/shadow ~/s02-scratch/q3/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch/q3/image-e8a/local/misc_files/shadow ~/s02-scratch/q3/image-e8b/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch-q3-try1/clone/build/image/output/build/shadow ~/s02-scratch-q3-try1/image-trial/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch-q3-try1/image-e8a/output/build/shadow ~/s02-scratch-q3-try1/image-e8b/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch-q3-try1/clone/build/image/local/misc_files/shadow ~/s02-scratch-q3-try1/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch-q3-try1/image-e8a/local/misc_files/shadow ~/s02-scratch-q3-try1/image-e8b/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 32; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_all: paths given: docs/evidence/S-02/e8
+nofield2_all=PASS (8 of 8 pairs PASS)
+exit=0

@@ -1,0 +1,28 @@
+block-q3: HEAD b29c4f4
+e8-run: e8a: free disk under ~/s02-scratch/q3: 867 GiB; memory available: 18 GiB
+e8-run: e8a: the lab's QEMU line (docs/evidence/T-04d/runs/lab-20261119T173829Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 047ba7a..2d080de 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q3/runs/e8a-20261129T195912Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/lab-20261119T173829Z/image/output/ifs.bin-]{+~/s02-scratch/q3/runs/e8a-20261129T195912Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/lab-20261119T173829Z/qemu.pid-]{+~/s02-scratch/q3/runs/e8a-20261129T195912Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/lab-20261119T173829Z/serial.log-]{+file:~/s02-scratch/q3/runs/e8a-20261129T195912Z/serial.log+} -monitor [-unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q3/runs/e8a-20261129T195912Z/mon.sock\,server\,nowait+}
+e8-run: e8a: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q3/runs/e8a-20261129T195912Z
+e8-run: e8a: qemu_rc=0 stop_how=guest serial_sha256=6fa9a45ce902b546f82c14f32179fd445826162f8411f7cde250cfdf36a22b0a serial_bytes=18050537 done_lines=1 
+e8-run: e8a: run folder ~/s02-scratch/q3/runs/e8a-20261129T195912Z
+e8-run: e8b: free disk under ~/s02-scratch/q3: 867 GiB; memory available: 18 GiB
+e8-run: e8b: the lab's QEMU line (docs/evidence/T-04d/runs/lab-20261119T173829Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 047ba7a..6383843 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q3/runs/e8b-20261129T200328Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/lab-20261119T173829Z/image/output/ifs.bin-]{+~/s02-scratch/q3/runs/e8b-20261129T200328Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/lab-20261119T173829Z/qemu.pid-]{+~/s02-scratch/q3/runs/e8b-20261129T200328Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/lab-20261119T173829Z/serial.log-]{+file:~/s02-scratch/q3/runs/e8b-20261129T200328Z/serial.log+} -monitor [-unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q3/runs/e8b-20261129T200328Z/mon.sock\,server\,nowait+}
+e8-run: e8b: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q3/runs/e8b-20261129T200328Z
+e8-run: e8b: qemu_rc=0 stop_how=guest serial_sha256=f85bb7ca1a4d7bb092d1e9f227421ffa8cfc193828ccf8a7243625d63da8d6c1 serial_bytes=4892850 done_lines=1 
+e8-run: e8b: run folder ~/s02-scratch/q3/runs/e8b-20261129T200328Z; next (the builder, in the sandbox): python3 -I -B docs/evidence/S-02/scratch/e8_readout.py --rev <commit> --run-a ~/s02-scratch/q3/runs/e8a-20261129T195912Z --run-b ~/s02-scratch/q3/runs/e8b-20261129T200328Z
+== block-q3 summary: e8-run e8a exit=0 e8b exit=0
+== block-q3 end
+execguard: PASS (execs checked: 1001; pinned QEMU programs traced (locks/host-tools.lock): 4; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 1001; pinned QEMU programs traced (locks/host-tools.lock): 4; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)

@@ -1,0 +1,34 @@
+seed: script sha256=43aa58a74f3dfa6890d2cb0eaf78383e5d467bcdaf152fc0ad877eab99c6bd71; readcheck.py sha256=795fce519027e8efca5ad9fcbc308f4feed52dd3f45c76f8e61dea1455369ad2
+seed.S0=PASS nothing changed: wants PASS with none; got readcheck=PASS, FAIL none, 37 check lines, exit 0
+seed.S1=PASS the record's commit is the first E8 build's (46f87e3): wants FAIL with ['build_commit', 'build_script']; got readcheck=FAIL, FAIL ['build_commit', 'build_script'], 37 check lines, exit 1
+seed.S2=PASS build-q3.sh's wanted SHA-256 is the script before R312: wants FAIL with ['build_script']; got readcheck=FAIL, FAIL ['build_script'], 37 check lines, exit 1
+seed.S3=PASS the build record's SHA-256 is the first E8 build's: wants FAIL with ['build', 'run_build_e8a', 'run_build_e8b']; got readcheck=FAIL, FAIL ['build', 'run_build_e8a', 'run_build_e8b'], 37 check lines, exit 1
+seed.S4=PASS a planted record with trial=DIFFERS: wants FAIL with ['build', 'build_trial']; got readcheck=FAIL, FAIL ['build', 'build_trial'], 37 check lines, exit 1
+seed.S5=PASS a planted record with a line after build_q3=OK: wants FAIL with ['build', 'build_last']; got readcheck=FAIL, FAIL ['build', 'build_last'], 37 check lines, exit 1
+seed.S6=PASS a planted record with a second commit= line: wants FAIL with ['build', 'build_commit']; got readcheck=FAIL, FAIL ['build', 'build_commit'], 37 check lines, exit 1
+seed.S7=PASS the owner's exec count is 1000: wants FAIL with ['log_execs']; got readcheck=FAIL, FAIL ['log_execs'], 37 check lines, exit 1
+seed.S8=PASS the owner's traced QEMU programs are 3: wants FAIL with ['log_execs']; got readcheck=FAIL, FAIL ['log_execs'], 37 check lines, exit 1
+seed.S9=PASS the owner's summary says e8b exit=1: wants FAIL with ['log_summary']; got readcheck=FAIL, FAIL ['log_summary'], 37 check lines, exit 1
+seed.S10=PASS a planted log with block exit=1: wants FAIL with ['log']; got readcheck=FAIL, FAIL ['log'], 37 check lines, exit 1
+seed.S11=PASS a planted log whose e8a word diff has one more space: wants FAIL with ['worddiff_file_e8a']; got readcheck=FAIL, FAIL ['worddiff_file_e8a'], 37 check lines, exit 1
+seed.S12=PASS a planted block file with one byte more: wants FAIL with ['block_file']; got readcheck=FAIL, FAIL ['block_file'], 37 check lines, exit 1
+seed.S13=PASS the owner's e8a serial_bytes is one more: wants FAIL with ['run_e8a', 'serial_e8a']; got readcheck=FAIL, FAIL ['run_e8a', 'serial_e8a'], 37 check lines, exit 1
+seed.S14=PASS the owner's e8b serial_sha256 is e8a's: wants FAIL with ['run_e8b', 'serial_e8b']; got readcheck=FAIL, FAIL ['run_e8b', 'serial_e8b'], 37 check lines, exit 1
+seed.S15=PASS e8a's run folder prefix is e8b's: wants FAIL with ['worddiff_e8a']; got readcheck=FAIL, FAIL ['worddiff_e8a'], 37 check lines, exit 1
+seed.S16=PASS the lab's prefix is another run's: wants FAIL with ['worddiff_e8a', 'worddiff_e8b']; got readcheck=FAIL, FAIL ['worddiff_e8a', 'worddiff_e8b'], 37 check lines, exit 1
+seed.S17=PASS a planted e8a run folder whose run.txt qemu_line= has one more character: wants FAIL with ['qemu_line_e8a']; got readcheck=FAIL, FAIL ['qemu_line_e8a'], 37 check lines, exit 1
+seed.S18=PASS e8-run.sh's wanted SHA-256 is another: wants FAIL with ['run_sh_e8a', 'run_sh_e8b']; got readcheck=FAIL, FAIL ['run_sh_e8a', 'run_sh_e8b'], 37 check lines, exit 1
+seed.S19=PASS a planted record whose trial_ifs_checksums line names a line: wants FAIL with ['build', 'checksums_record']; got readcheck=FAIL, FAIL ['build', 'checksums_record'], 37 check lines, exit 1
+seed.S20=PASS a planted listing folder whose e8b listing has a Checksums: line: wants FAIL with ['checksums_e8b']; got readcheck=FAIL, FAIL ['checksums_e8b'], 37 check lines, exit 1
+seed.S21=PASS e8_monitor_src wants e8_lab_test.c's SHA-256: wants FAIL with ['tie_e8_monitor_src']; got readcheck=FAIL, FAIL ['tie_e8_monitor_src'], 37 check lines, exit 1
+seed.S22=PASS a planted record whose e8_autorun_src line says one byte more: wants FAIL with ['build', 'tie_e8_autorun_src']; got readcheck=FAIL, FAIL ['build', 'tie_e8_autorun_src'], 37 check lines, exit 1
+seed.S23=PASS a planted record whose e8_lab_test_src line names another path: wants FAIL with ['build', 'tie_e8_lab_test_src']; got readcheck=FAIL, FAIL ['build', 'tie_e8_lab_test_src'], 37 check lines, exit 1
+seed.S24=PASS the ties are to 88fa041 (before E8's files): wants FAIL with ['tie_e8_autorun_src', 'tie_e8_lab_test_src', 'tie_e8_monitor_src']; got readcheck=FAIL, FAIL ['tie_e8_autorun_src', 'tie_e8_lab_test_src', 'tie_e8_monitor_src'], 37 check lines, exit 1
+seed.S25=PASS a planted record whose trial_shadow line says guard2=FAIL: wants FAIL with ['build', 'shadow_record']; got readcheck=FAIL, FAIL ['build', 'shadow_record'], 37 check lines, exit 1
+seed.S26=PASS the wanted users are one user: wants FAIL with ['shadow_record']; got readcheck=FAIL, FAIL ['shadow_record'], 37 check lines, exit 1
+seed.S27=PASS a planted record whose trial_shadow line leaves out 2 lines: wants FAIL with ['build', 'shadow_record']; got readcheck=FAIL, FAIL ['build', 'shadow_record'], 37 check lines, exit 1
+seed.S28=PASS a planted record with trial_build_files=differ: wants FAIL with ['build', 'shadow_build_files']; got readcheck=FAIL, FAIL ['build', 'shadow_build_files'], 37 check lines, exit 1
+seed.S29=PASS nofield2_all.py is missing (its own exit 2): wants FAIL with ['nofield2']; got readcheck=FAIL, FAIL ['nofield2'], 37 check lines, exit 1
+seed.S30=PASS the kept folder's record wants another SHA-256: wants FAIL with ['kept_try1']; got readcheck=FAIL, FAIL ['kept_try1'], 37 check lines, exit 1
+seed.S31=PASS a planted log whose run-time check line says FAIL: wants FAIL with ['log', 'log_execs']; got readcheck=FAIL, FAIL ['log', 'log_execs'], 37 check lines, exit 1
+seed=PASS (32 cases)

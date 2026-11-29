@@ -1,0 +1,6 @@
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 047ba7a..6383843 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q3/runs/e8b-20261129T200328Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/lab-20261119T173829Z/image/output/ifs.bin-]{+~/s02-scratch/q3/runs/e8b-20261129T200328Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/lab-20261119T173829Z/qemu.pid-]{+~/s02-scratch/q3/runs/e8b-20261129T200328Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/lab-20261119T173829Z/serial.log-]{+file:~/s02-scratch/q3/runs/e8b-20261129T200328Z/serial.log+} -monitor [-unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q3/runs/e8b-20261129T200328Z/mon.sock\,server\,nowait+}

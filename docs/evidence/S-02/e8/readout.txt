@@ -1,0 +1,17 @@
+e8: rev=ebde21bb77b2a52e83f4d13cad3d2ba46487bac8 script_sha256=867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082 script_at_rev=same
+e8a: run=e8a-20261129T195912Z serial.log sha256=6fa9a45ce902b546f82c14f32179fd445826162f8411f7cde250cfdf36a22b0a bytes=18050537; run.txt says sha256=6fa9a45ce902b546f82c14f32179fd445826162f8411f7cde250cfdf36a22b0a bytes=18050537 image=e8a; build record sha256=300ebfc5e34978f2837a0497d775d9fcfe49fc420f1cd8e17063dd746258f620 (run.txt: 300ebfc5e34978f2837a0497d775d9fcfe49fc420f1cd8e17063dd746258f620)
+e8a.inputs=PASS serial.log, image and every dumped file are the records' (26 dumps: boundary_probe buggy-fast e8_monitor fc_disconnect fc_msgpass fc_prio fc_procdeath fc_resmgr fc_secpol fc_sigstop fc_timer fc_trace forking_controller hello lab_test libsecpolev.so.1 log_client logblock plain prio_break reference runner sim_client sim_test simd unapproved_client)
+e8a.complete=PASS one DONE; env, e8_start, lab_test, e8_run, simd.C9 ended; TEST C9 PASS reference_F4_unapproved_refused cruise_tick=217 f4_tick=40 denied=32 held0=16 held1=16 denied_ctl=0 control
+e8a.rows=PASS KTRACE-ROWS C9
+e8a.traced=PASS KTRACE row=C9 state=ok kev_bytes=4210407; its dump is that file
+e8a: data: ['E8MON start pid=856083 prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=3918823018']
+e8a.init=FAIL secpolev_init() failed: E8MON init rc=-1 errno=13(other)
+E8a=FAIL
+e8b: run=e8b-20261129T200328Z serial.log sha256=f85bb7ca1a4d7bb092d1e9f227421ffa8cfc193828ccf8a7243625d63da8d6c1 bytes=4892850; run.txt says sha256=f85bb7ca1a4d7bb092d1e9f227421ffa8cfc193828ccf8a7243625d63da8d6c1 bytes=4892850 image=e8b; build record sha256=300ebfc5e34978f2837a0497d775d9fcfe49fc420f1cd8e17063dd746258f620 (run.txt: 300ebfc5e34978f2837a0497d775d9fcfe49fc420f1cd8e17063dd746258f620)
+e8b.inputs=PASS serial.log, image and every dumped file are the records' (26 dumps: boundary_probe buggy-fast e8_monitor fc_disconnect fc_msgpass fc_prio fc_procdeath fc_resmgr fc_secpol fc_sigstop fc_timer fc_trace forking_controller hello lab_test libsecpolev.so.1 log_client logblock plain prio_break reference runner sim_client sim_test simd unapproved_client)
+e8b.complete=PASS one DONE; env, e8_start, lab_test, e8_run, simd.C9 ended; TEST C9 PASS reference_F4_unapproved_refused cruise_tick=217 f4_tick=40 denied=32 held0=16 held1=16 denied_ctl=0 control
+e8b.rows=PASS KTRACE-ROWS none, no KTRACE row line, no kernel-trace dump
+e8b: data: ['E8MON start pid=856083 prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=3862853672']
+e8b.init=FAIL secpolev_init() failed: E8MON init rc=-1 errno=13(other)
+E8b=FAIL
+E8=FAIL (E8a's verdict, R299 Q6; E8b=FAIL beside it)

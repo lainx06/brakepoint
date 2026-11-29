@@ -1,0 +1,148 @@
+build-q3: S-02 stop Q3 owner build (no QEMU); started 2026-11-29T19:58:08Z
+commit=b29c4f490ba9736a0deabd321f2083e9d76fcb5b
+script_sha256=0f2a00e9b587f4a198dd3732699174e71d824aa2319cf2c8e66484341edd2af1
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/usr/bin/dumpifs sha256=990bd243bfcac4aab84ccd28d50eee9f95aa51a2e8133da298ccb6e63c8d5480
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+sdp_libsecpolev ~/qnx800/target/qnx/x86_64/lib/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5 bytes=44904
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+cmd clone: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/s02-scratch/q3/clone)
+rc clone=0
+cmd checkout: (cd ~/s02-scratch/q3/clone && [env:none] /usr/bin/git checkout -q --detach b29c4f490ba9736a0deabd321f2083e9d76fcb5b)
+rc checkout=0
+clone_head=b29c4f490ba9736a0deabd321f2083e9d76fcb5b clone_clean=yes
+cmd make-target: (cd ~/s02-scratch/q3/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target=0
+cmd make-image: (cd ~/s02-scratch/q3/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=lab)
+rc make-image=0
+file clone_manifest clone/build/deploy-manifest.txt sha256=81231c437788885e5c4e201d7fa9c60c6f507db19848b0acecae09fdcd37db21 bytes=19166
+file clone_stamp clone/build/target/build-stamp.txt sha256=0392a95858c611a67375f3632f7d30742f8e3117716bc4d85af8b39d147cc430 bytes=9001
+file clone_ifs.bin clone/build/image/output/ifs.bin sha256=4039989ae57e14e7fddf33469644947a35a9e4b21972ff2961d8476b02449939 bytes=11004832
+file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=b0edab22b3007aff76fa3f90875f80bebde0e10b7b87dc04a8863363a73ba422 bytes=169
+file clone_disk-qemu clone/build/image/output/disk-qemu sha256=3199481e6a64b535478cf31194a4420566bc971b99a4a21aa63c0a08792ee715 bytes=155574784
+clone_ktrace_rows=C6 C7 (data: locks/ktrace's rows in the lab's own image; E8's images replace them)
+mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+cmd mkqnximage-trial: (cd ~/s02-scratch/q3/image-trial && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-trial=0
+file trial_ifs.bin image-trial/output/ifs.bin sha256=8f3ed5f099199156034cb17225c0b199634ef7164b8c5867e9f892780ed6c160 bytes=11004832
+file trial_disk-qemu.vmdk image-trial/output/disk-qemu.vmdk sha256=b0edab22b3007aff76fa3f90875f80bebde0e10b7b87dc04a8863363a73ba422 bytes=169
+file trial_disk-qemu image-trial/output/disk-qemu sha256=54c58191e030fdbbb6cf729a5fb7f3041a6bfa924fd3210e8e07ccb1f6a57293 bytes=155574784
+cmd dumpifs-list-clone: (cd ~/s02-scratch/q3/clone/build/image && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-clone=0
+cmd dumpifs-list-trial: (cd ~/s02-scratch/q3/image-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-trial=0
+cmd dumpifs-x-clone: (cd ~/s02-scratch/q3/trial-cmp/x-clone && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q3/clone/build/image/output/ifs.bin)
+rc dumpifs-x-clone=0
+cmd dumpifs-x-trial: (cd ~/s02-scratch/q3/trial-cmp/x-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q3/image-trial/output/ifs.bin)
+rc dumpifs-x-trial=0
+trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 121 lines)
+trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+trial_ifs_image_lines=ok clone=[Image SHA512=9b1454764de53da5eddd2e89e11db887100f867b2602b74cedadd72ff72c803a708083506f60c39c0bc464ca6ac4e3b46a579f51f1227528434e2bba8d9d4c3f Image cksum=0xa5549f68] trial=[Image SHA512=169ffedd3abdb25a5b81525a2a5d8195002bcbe9ed3c621f345e5efea468bf8c005fa86e20932571a92093ee827b2c857b09003f2654b4d841a04b4c82a04d20 Image cksum=0x4fd0ba10] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+trial_ifs_files=same (103 entries extracted by dumpifs -x, without proc/boot/build.date)
+trial_build_date=ok clone=[2026-11-29T14:58:17-05:00] trial=[2026-11-29T14:58:19-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+trial_build_files=same (17 files of output/build/ but build.date and shadow)
+trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1795982296 1795982296] trial=[1795982299 1795982296] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+trial_bytes ifs.bin=differ (data, not decisive)
+trial_bytes disk-qemu.vmdk=same (data, not decisive)
+trial_bytes disk-qemu=differ (data, not decisive)
+trial=SAME
+file e8_monitor_src clone/docs/evidence/S-02/scratch/e8_monitor.c sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0 bytes=12623
+cmd qcc-e8_monitor: (cd ~/s02-scratch/q3/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/q3/clone=. -o ~/s02-scratch/q3/e8-bin/e8_monitor docs/evidence/S-02/scratch/e8_monitor.c -lsecpolev)
+rc qcc-e8_monitor=0
+file e8_monitor_bin e8-bin/e8_monitor sha256=ea4d1f6b899551fcacd4a77345aff36306cbb91c4c6ecc25f1059cffeef1e910 bytes=35408
+file e8_lab_test_src clone/docs/evidence/S-02/scratch/e8_lab_test.c sha256=8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7 bytes=60432
+file lab_test_src clone/target/tests/lab_test.c sha256=1ff47a6e5cc56ba9b090899749c116dab95ca6434108763995ae65722830f03a bytes=59915
+lab_test_blob=aeda7126d6cb1755ab204b11086547538f393244 (data: the blob docs/evidence/S-02/q3/make-lab-test.py copied)
+cmd qcc-e8_lab_test: (cd ~/s02-scratch/q3/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/q3/clone=. -I~/s02-scratch/q3/clone/target/include -o ~/s02-scratch/q3/e8-bin/lab_test docs/evidence/S-02/scratch/e8_lab_test.c)
+rc qcc-e8_lab_test=0
+file e8_lab_test_bin e8-bin/lab_test sha256=9220475e5b1ca95fff8ee1a7cebff6ca4f440e66c80a55f8be2dbad578eaa61d bytes=247536
+file e8_autorun_src clone/docs/evidence/S-02/scratch/e8_autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029 bytes=4922
+file e8_libsecpolev e8-bin/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5 bytes=44904
+file e8a_staged_bin_boundary_probe image-e8a/stage/bin/boundary_probe sha256=7e8b8a40c3f8f3d93eaf1f249c24f2e86d5c57063d90011a02f6bebf4252fc7d bytes=25976
+file e8a_staged_bin_buggy-fast image-e8a/stage/bin/buggy-fast sha256=d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8 bytes=30560
+file e8a_staged_bin_e8_monitor image-e8a/stage/bin/e8_monitor sha256=ea4d1f6b899551fcacd4a77345aff36306cbb91c4c6ecc25f1059cffeef1e910 bytes=35408
+file e8a_staged_bin_fc_disconnect image-e8a/stage/bin/fc_disconnect sha256=6767f28fcd9c64f1ae1697f7d039198990c1f318bb629b6907f1c367fe204da4 bytes=50488
+file e8a_staged_bin_fc_msgpass image-e8a/stage/bin/fc_msgpass sha256=6f85190dbda0e0aa9f9732904a5732f6d979e60bdd471867e2efced3fc3747c9 bytes=22136
+file e8a_staged_bin_fc_prio image-e8a/stage/bin/fc_prio sha256=3fc7cbddc0a37ee3e6dc67e3bc01b312dba9db3415e36dc4dba39a38b17545e1 bytes=22928
+file e8a_staged_bin_fc_procdeath image-e8a/stage/bin/fc_procdeath sha256=e49a7fff5ccea24c6d90a7b09fa8556a8da61ed6d0eb0b84f99e085dc4672d69 bytes=23760
+file e8a_staged_bin_fc_resmgr image-e8a/stage/bin/fc_resmgr sha256=340a63a300219aaa0b881bc47e1ecda04b4797706bba88814aa7af7451c4d8e1 bytes=42392
+file e8a_staged_bin_fc_secpol image-e8a/stage/bin/fc_secpol sha256=ed35086edc5fd60d4c4e8e81c00bb0caccc35bc835e3fa184d6a2c20536b5b96 bytes=48744
+file e8a_staged_bin_fc_sigstop image-e8a/stage/bin/fc_sigstop sha256=80473421c43e9517f77635c4ede06eaa8efa86faed86a94a3671e8678e36aa4f bytes=20960
+file e8a_staged_bin_fc_timer image-e8a/stage/bin/fc_timer sha256=e2eb695c59c8ad4acfa2b00dcc0517b84b79b4c2c7544879fc84d552015217a3 bytes=23552
+file e8a_staged_bin_fc_trace image-e8a/stage/bin/fc_trace sha256=aeb3701dace71eab31803b301b7e83ad8be354df85afae19041908cf86a1debc bytes=32560
+file e8a_staged_bin_forking_controller image-e8a/stage/bin/forking_controller sha256=cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da bytes=17744
+file e8a_staged_bin_hello image-e8a/stage/bin/hello sha256=69acb4522b21c0feb6baeae0ca1729393a0177667d4edc27d12bcbd7271a5450 bytes=11752
+file e8a_staged_bin_lab_test image-e8a/stage/bin/lab_test sha256=9220475e5b1ca95fff8ee1a7cebff6ca4f440e66c80a55f8be2dbad578eaa61d bytes=247536
+file e8a_staged_bin_log_client image-e8a/stage/bin/log_client sha256=a9fcfb6199236aebfaaade310fedf9f8460745bd8ed45b271b266ca7b227884b bytes=20296
+file e8a_staged_bin_logblock image-e8a/stage/bin/logblock sha256=a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644 bytes=29728
+file e8a_staged_bin_plain image-e8a/stage/bin/plain sha256=789fc835d0a33a20602cf9e60aced9e94afefc9375aec145131c3ca14ac2489c bytes=20176
+file e8a_staged_bin_prio_break image-e8a/stage/bin/prio_break sha256=c1d2b573c2472c6b0d89190cc1d99c608fe0bfb7d9b84f30693ca6580814a0df bytes=26528
+file e8a_staged_bin_reference image-e8a/stage/bin/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+file e8a_staged_bin_runner image-e8a/stage/bin/runner sha256=62c1f295c28e4a4900baaa1756a96eba819dde230ad333812ec635431dc58d97 bytes=79704
+file e8a_staged_bin_sim_client image-e8a/stage/bin/sim_client sha256=f0881e90945e6ea0e5a81f59363605872d947d26d4370ea11aa142c5c7ff8ef7 bytes=19056
+file e8a_staged_bin_sim_test image-e8a/stage/bin/sim_test sha256=a5f106c6c441c0800d66cc023a4d73007c4887fffdb1fbe0654b74906b9ed4bd bytes=218688
+file e8a_staged_bin_simd image-e8a/stage/bin/simd sha256=3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2 bytes=181784
+file e8a_staged_bin_unapproved_client image-e8a/stage/bin/unapproved_client sha256=9edcd60b1501a04456ff41f621a99f3312b2063af17478e82b6cb86d8cda2d23 bytes=12840
+file e8a_staged_lib_libsecpolev.so.1 image-e8a/stage/lib/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5 bytes=44904
+file e8a_staged_autorun image-e8a/stage/autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029 bytes=4922
+file e8a_staged_ktrace_rows image-e8a/stage/ktrace-rows sha256=ba014e67321a5dfcad76e27ab910200727273f5de0ef55b38a71848561f22f34 bytes=3
+file e8a_staged_policy image-e8a/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+file e8a_staged_data_files.custom image-e8a/local/snippets/data_files.custom sha256=48dfe9f741852bb0765daf58e1325a3973317925a10ae0a631593059f81b3e74 bytes=3992
+e8a_ktrace_rows=C9
+cmd mkqnximage-e8a: (cd ~/s02-scratch/q3/image-e8a && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-e8a=0
+file e8a_ifs image-e8a/output/ifs.bin sha256=9387aeba6681d3fe98b31969114c463da131bfa140d46f70684856f38aabe211 bytes=11005032
+file e8a_vmdk image-e8a/output/disk-qemu.vmdk sha256=e849f84bf5e1f59d65e08d872bd10fa950ea6550e92564734f3958675ae135c5 bytes=169
+file e8a_disk image-e8a/output/disk-qemu sha256=bc501d7b82e0dfb45b58bd790b00730d5362b1f06af606e34dfd841a7ec0394c bytes=155656704
+e8a_vmdk_extents=output/disk-qemu
+cmd dumpifs-list-e8a: (cd ~/s02-scratch/q3/image-e8a && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-e8a=0
+e8a_ifs_listing_vs_clone=differ (data: E8's files are on the disk, not in the IFS; both listings without their Checksums line)
+file e8b_staged_bin_boundary_probe image-e8b/stage/bin/boundary_probe sha256=7e8b8a40c3f8f3d93eaf1f249c24f2e86d5c57063d90011a02f6bebf4252fc7d bytes=25976
+file e8b_staged_bin_buggy-fast image-e8b/stage/bin/buggy-fast sha256=d051abff4a1fb5c9c896e434cb4e997c2891f65152a69fe5285344a04365d0a8 bytes=30560
+file e8b_staged_bin_e8_monitor image-e8b/stage/bin/e8_monitor sha256=ea4d1f6b899551fcacd4a77345aff36306cbb91c4c6ecc25f1059cffeef1e910 bytes=35408
+file e8b_staged_bin_fc_disconnect image-e8b/stage/bin/fc_disconnect sha256=6767f28fcd9c64f1ae1697f7d039198990c1f318bb629b6907f1c367fe204da4 bytes=50488
+file e8b_staged_bin_fc_msgpass image-e8b/stage/bin/fc_msgpass sha256=6f85190dbda0e0aa9f9732904a5732f6d979e60bdd471867e2efced3fc3747c9 bytes=22136
+file e8b_staged_bin_fc_prio image-e8b/stage/bin/fc_prio sha256=3fc7cbddc0a37ee3e6dc67e3bc01b312dba9db3415e36dc4dba39a38b17545e1 bytes=22928
+file e8b_staged_bin_fc_procdeath image-e8b/stage/bin/fc_procdeath sha256=e49a7fff5ccea24c6d90a7b09fa8556a8da61ed6d0eb0b84f99e085dc4672d69 bytes=23760
+file e8b_staged_bin_fc_resmgr image-e8b/stage/bin/fc_resmgr sha256=340a63a300219aaa0b881bc47e1ecda04b4797706bba88814aa7af7451c4d8e1 bytes=42392
+file e8b_staged_bin_fc_secpol image-e8b/stage/bin/fc_secpol sha256=ed35086edc5fd60d4c4e8e81c00bb0caccc35bc835e3fa184d6a2c20536b5b96 bytes=48744
+file e8b_staged_bin_fc_sigstop image-e8b/stage/bin/fc_sigstop sha256=80473421c43e9517f77635c4ede06eaa8efa86faed86a94a3671e8678e36aa4f bytes=20960
+file e8b_staged_bin_fc_timer image-e8b/stage/bin/fc_timer sha256=e2eb695c59c8ad4acfa2b00dcc0517b84b79b4c2c7544879fc84d552015217a3 bytes=23552
+file e8b_staged_bin_fc_trace image-e8b/stage/bin/fc_trace sha256=aeb3701dace71eab31803b301b7e83ad8be354df85afae19041908cf86a1debc bytes=32560
+file e8b_staged_bin_forking_controller image-e8b/stage/bin/forking_controller sha256=cb43adedf6c4d5bc093a8e91634df281e0d191a2e8122427c2ef1fd72bf836da bytes=17744
+file e8b_staged_bin_hello image-e8b/stage/bin/hello sha256=69acb4522b21c0feb6baeae0ca1729393a0177667d4edc27d12bcbd7271a5450 bytes=11752
+file e8b_staged_bin_lab_test image-e8b/stage/bin/lab_test sha256=9220475e5b1ca95fff8ee1a7cebff6ca4f440e66c80a55f8be2dbad578eaa61d bytes=247536
+file e8b_staged_bin_log_client image-e8b/stage/bin/log_client sha256=a9fcfb6199236aebfaaade310fedf9f8460745bd8ed45b271b266ca7b227884b bytes=20296
+file e8b_staged_bin_logblock image-e8b/stage/bin/logblock sha256=a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644 bytes=29728
+file e8b_staged_bin_plain image-e8b/stage/bin/plain sha256=789fc835d0a33a20602cf9e60aced9e94afefc9375aec145131c3ca14ac2489c bytes=20176
+file e8b_staged_bin_prio_break image-e8b/stage/bin/prio_break sha256=c1d2b573c2472c6b0d89190cc1d99c608fe0bfb7d9b84f30693ca6580814a0df bytes=26528
+file e8b_staged_bin_reference image-e8b/stage/bin/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+file e8b_staged_bin_runner image-e8b/stage/bin/runner sha256=62c1f295c28e4a4900baaa1756a96eba819dde230ad333812ec635431dc58d97 bytes=79704
+file e8b_staged_bin_sim_client image-e8b/stage/bin/sim_client sha256=f0881e90945e6ea0e5a81f59363605872d947d26d4370ea11aa142c5c7ff8ef7 bytes=19056
+file e8b_staged_bin_sim_test image-e8b/stage/bin/sim_test sha256=a5f106c6c441c0800d66cc023a4d73007c4887fffdb1fbe0654b74906b9ed4bd bytes=218688
+file e8b_staged_bin_simd image-e8b/stage/bin/simd sha256=3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2 bytes=181784
+file e8b_staged_bin_unapproved_client image-e8b/stage/bin/unapproved_client sha256=9edcd60b1501a04456ff41f621a99f3312b2063af17478e82b6cb86d8cda2d23 bytes=12840
+file e8b_staged_lib_libsecpolev.so.1 image-e8b/stage/lib/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5 bytes=44904
+file e8b_staged_autorun image-e8b/stage/autorun.sh sha256=917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029 bytes=4922
+file e8b_staged_ktrace_rows image-e8b/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+file e8b_staged_policy image-e8b/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+file e8b_staged_data_files.custom image-e8b/local/snippets/data_files.custom sha256=48dfe9f741852bb0765daf58e1325a3973317925a10ae0a631593059f81b3e74 bytes=3992
+e8b_ktrace_rows=none
+cmd mkqnximage-e8b: (cd ~/s02-scratch/q3/image-e8b && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-e8b=0
+file e8b_ifs image-e8b/output/ifs.bin sha256=dc2f3eddc0f944f9f30c6ae1f1ed44831f8e9c80fcd72e4b3f23d636863f48e3 bytes=11005032
+file e8b_vmdk image-e8b/output/disk-qemu.vmdk sha256=e849f84bf5e1f59d65e08d872bd10fa950ea6550e92564734f3958675ae135c5 bytes=169
+file e8b_disk image-e8b/output/disk-qemu sha256=6618a81e1d55fa765b22ce928d64d81ba1c9119c799320b81cc48ba263f8cbd5 bytes=155656704
+e8b_vmdk_extents=output/disk-qemu
+cmd dumpifs-list-e8b: (cd ~/s02-scratch/q3/image-e8b && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-e8b=0
+e8b_ifs_listing_vs_clone=differ (data: E8's files are on the disk, not in the IFS; both listings without their Checksums line)
+finished 2026-11-29T19:58:26Z
+build_q3=OK
