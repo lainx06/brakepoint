@@ -1,0 +1,24 @@
+# S-02 stop Q4a: python3 -I tools/loop/blockcheck.py docs/evidence/S-02/q4a/block-q4a.sh build/s02/empty-approved.txt . (an empty approval list, so check 1 refuses as expected; every other check), 2026-11-29T21:10:35Z; run on the files at their paths in this repository; the home folder written as ~
+REFUSED: sha256 a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92 is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q4a/e5-run.sh sha256 e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32
+ok block line 23: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 25: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 27: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 29: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 31: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 33: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 35: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 37: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 39: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 41: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 43: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok block line 45: runs docs/evidence/S-02/q4a/e5-run.sh, a declared uses file
+ok docs/evidence/S-02/q4a/e5-run.sh line 26: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q4a/e5-run.sh line 75: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4a/e5-run.sh line 101: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q4a/e5-run.sh line 108: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4a/e5-run.sh line 116: inline Python (-c): in the approved text, not followed
+run forms: 17 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+blockcheck exit=1

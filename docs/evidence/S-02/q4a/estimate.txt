@@ -1,0 +1,13 @@
+estimate: an estimate from committed records, UNVERIFIED (no E5 boot has run)
+1. docs/evidence/S-02/e8/records/e8a/run.txt: 256 s, 18050537 serial bytes; docs/evidence/S-02/e8/records/e8b/run.txt: 145 s, 4892850 bytes; rate (18050537 - 4892850) / (256 - 145) = 118538 bytes/s
+2. docs/evidence/S-02/e2/records-q/e2-hang/run.txt: 164 s, 13660004 serial bytes; its M5 dump 235931 lines -> about 11796450 bytes -> 99.5 s; untraced about 64.5 s
+2. docs/evidence/S-02/e2/records-q/e2-crash/run.txt: 148 s, 11555434 serial bytes; its M5 dump 193951 lines -> about 9697450 bytes -> 81.8 s; untraced about 66.2 s
+   an untraced matrix boot: about 65.3 s (the mean of the two)
+3. docs/evidence/T-04d/runs/lab-20261119T153608Z/ktrace/C6.kev: 6091943 bytes
+3. docs/evidence/T-04d/runs/lab-20261119T153608Z/ktrace/C7.kev: 5976135 bytes
+3. docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C6.kev: 6096519 bytes
+3. docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C7.kev: 5994119 bytes
+3. docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/ktrace/M5.kev: 5984231 bytes
+3. docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/ktrace/M5.kev: 6007847 bytes
+   6 traces, mean 6025132 bytes; M2-M5 4 x 6025132 + M1 3442933 = 27543462 bytes of trace -> 86073319 bytes of serial -> 726.1 s; a traced boot about 791.5 s (e5-run.sh's QEMU timeout 1200 s)
+4. the block: 6 x 65.3 + 6 x 791.5 = 5141 s; with every traced boot cut at its QEMU timeout: 6 x 65.3 + 6 x 1215 = 7682 s

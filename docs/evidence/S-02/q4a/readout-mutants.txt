@@ -1,0 +1,8 @@
+mutants: script sha256=f30e485830018870b9ff4851d92673d5d4e99a10ee13b7d984945663b0edf8ec readout sha256=77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee
+mutant.m1=PASS the limit counts exactly 5 ms as late: wants trials=FAIL with only T5 failing; got trials=FAIL (23 cases), failing ['T5']
+mutant.m2=PASS the condition counts late cycles, not rows: wants trials=FAIL with only T4 failing; got trials=FAIL (23 cases), failing ['T4']
+mutant.m3=PASS K4's span ignores the declared fault (the excuse): wants trials=FAIL with only S2 failing; got trials=FAIL (23 cases), failing ['S2']
+mutant.m4=PASS complete ignores the KTRACE-ROWS line: wants trials=FAIL with only T7 failing; got trials=FAIL (23 cases), failing ['T7']
+mutant.m5=PASS 2 withheld rows FAIL only when all 6 runs are complete: wants trials=FAIL with only T9 failing; got trials=FAIL (23 cases), failing ['T9']
+mutant.m6=PASS inputs ignores the dumps' contents: wants trials=FAIL with only T10 failing; got trials=FAIL (23 cases), failing ['T10']
+mutants=PASS (6 mutants)

@@ -1,0 +1,267 @@
+try-scripts: script sha256=e0dcdb71eeff176a96d169dc0d6dd932692179fa9fd0940cb64b2b5a42bdfea5
+try-scripts: build-q4a.sh sha256=e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314
+try-scripts: e5-run.sh sha256=e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32
+try-scripts: docs/evidence/S-02/scratch/e5_gate.py sha256=77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee
+== part 1: build-q4a.sh with FAKE SDP tools, in a scratch git repository
+== try 1 usage: env -i HOME=<try>/home-usage PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/build-q4a.sh 
+   rc=1
+   | build-q4a: STOPPED: usage: bash docs/evidence/S-02/q4a/build-q4a.sh <commit>
+== try 2 notcommit: env -i HOME=<try>/home-notcommit PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/build-q4a.sh nosuch
+   rc=1
+   | build-q4a: STOPPED: nosuch is not a commit
+== try 3 nothead: env -i HOME=<try>/home-nothead PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/build-q4a.sh HEAD~1
+   rc=1
+   | build-q4a: STOPPED: the commit must be HEAD (the stop's commit)
+== try 4 gitvar: env -i HOME=<try>/home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+== try 5 makeflags: env -i HOME=<try>/home-makeflags PATH=/usr/bin:/bin MAKEFLAGS= bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: STOPPED: MAKEFLAGS is set in this shell: unset it first (no make variable is passed to the build)
+== try 6 nosdp: env -i HOME=<try>/home-nosdp PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: STOPPED: QNX_HOST is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)
+== try 7 notools: env -i HOME=<try>/home-notools PATH=/usr/bin:/bin QNX_HOST=<try>/none QNX_TARGET=<try>/none QNX_CONFIGURATION=x QNX_CONFIGURATION_EXCLUSIVE=x bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: STOPPED: <try>/none/usr/bin/make is missing
+== try 8 ok: env -i HOME=<try>/home-ok PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=0
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: 5. image e5t (ktrace-rows: M1 M2 M3 M4 M5)
+   | build-q4a: 6. the two images differ only in stage/ktrace-rows
+   | build-q4a: done: trial=SAME; record ~/s02-scratch/q4a/records/build-q4a.txt sha256 14ed9f8b30d0459d9d4ed999d49e306b1667a0450474422ae6e06bd0c6d8a159
+   record of try ok, its lines but the file lines of the staged lab programs (shown only as counts):
+   > build-q4a: S-02 stop Q4a owner build (no QEMU); started 2026-11-29T21:10:10Z
+   > commit=6fb59866c1a26a1d8a463d3c1e79abb6d9fdd426
+   > script_sha256=e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314
+   > host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+   > qnx_host=<try>/fake/host/linux/x86_64 qnx_target=<try>/fake/target/qnx
+   > make=<try>/fake/host/linux/x86_64/usr/bin/make sha256=fe8cfe0badd64951670b720ecd3c47391f354054819a22ec7ef7edb8cc89277c version=GNU Make 4.4.1 (FAKE)
+   > gcc=<try>/fake/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (FAKE) 12.2.0
+   > tool <try>/fake/host/linux/x86_64/usr/bin/qcc sha256=8b66fa32f69e269a76f743291318b2b53c1ec643898de0b3dcf5634b7a6f605c
+   > tool <try>/fake/host/linux/x86_64/usr/bin/dumpifs sha256=d103115f171c2c2db000a5f40ba968e9ecd6985dca480163bdaf0bd835571aed
+   > tool <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage sha256=de3bf1e72994c1c7450bf18eb4713723f3a79fe829b8768384a7c67df606f509
+   > make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+   > cmd clone: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q4a/clone)
+   > rc clone=0
+   > cmd checkout: (cd ~/s02-scratch/q4a/clone && [env:none] /usr/bin/git checkout -q --detach 6fb59866c1a26a1d8a463d3c1e79abb6d9fdd426)
+   > rc checkout=0
+   > clone_head=6fb59866c1a26a1d8a463d3c1e79abb6d9fdd426 clone_clean=yes
+   > cmd make-target: (cd ~/s02-scratch/q4a/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target=0
+   > cmd make-matrix-ctl: (cd ~/s02-scratch/q4a/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+   > rc make-matrix-ctl=0
+   > cmd make-image: (cd ~/s02-scratch/q4a/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+   > rc make-image=0
+   > file clone_manifest clone/build/deploy-manifest.txt sha256=87d01b71b142d95fa066c6ce1eb6c216e4cee091bbe8eddbe5ab890b72352027 bytes=1354
+   > file clone_stamp clone/build/target/build-stamp.txt sha256=40495e878552f5abedb2572dc5b3863068af6b3f839e29d29f402cc56a89c269 bytes=298
+   > file clone_ifs.bin clone/build/image/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file clone_disk-qemu clone/build/image/output/disk-qemu sha256=5ecd5381d551dfdfe1be027317efc72b63eb94a88c0b7a1f71290bb7e9cc5dbe bytes=1784
+   > ctrl_src target/controllers/reference.c manifest=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 clone=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 head_blob=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+   > file ctrl_bin clone/build/target/x86_64/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > ctrl_bin_sha256 stamp=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c manifest=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c file=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c
+   > clone_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them)
+   > mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+   > cmd mkqnximage-trial: (cd ~/s02-scratch/q4a/image-trial && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-trial=0
+   > file trial_ifs.bin image-trial/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file trial_disk-qemu.vmdk image-trial/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file trial_disk-qemu image-trial/output/disk-qemu sha256=5ecd5381d551dfdfe1be027317efc72b63eb94a88c0b7a1f71290bb7e9cc5dbe bytes=1784
+   > cmd dumpifs-list-clone: (cd ~/s02-scratch/q4a/clone/build/image && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-clone=0
+   > cmd dumpifs-list-trial: (cd ~/s02-scratch/q4a/image-trial && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-trial=0
+   > cmd dumpifs-x-clone: (cd ~/s02-scratch/q4a/trial-cmp/x-clone && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4a/clone/build/image/output/ifs.bin)
+   > rc dumpifs-x-clone=0
+   > cmd dumpifs-x-trial: (cd ~/s02-scratch/q4a/trial-cmp/x-trial && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4a/image-trial/output/ifs.bin)
+   > rc dumpifs-x-trial=0
+   > trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 6 lines)
+   > trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+   > trial_ifs_image_lines=ok clone=[Image SHA512=15deef0b3db3aac162d1c5268ebed2535696c1d0ef7ca1ab19c69f95c94b97b6a43da7d1a339c6ef4cebcb5c864de8e220532be2d013dee2f25d6b4195e50ae3 Image cksum=0xcc171189] trial=[Image SHA512=15deef0b3db3aac162d1c5268ebed2535696c1d0ef7ca1ab19c69f95c94b97b6a43da7d1a339c6ef4cebcb5c864de8e220532be2d013dee2f25d6b4195e50ae3 Image cksum=0xcc171189] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+   > digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+   > trial_ifs_files=same (1 entries extracted by dumpifs -x, without proc/boot/build.date)
+   > trial_build_date=ok clone=[2026-11-29T12:00:00-05:00] trial=[2026-11-29T12:00:00-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+   > trial_build_files=same (1 files of output/build/ but build.date and shadow)
+   > trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1795986610 1795977141] trial=[1795986610 1795977141] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+   > trial_bytes ifs.bin=same (data, not decisive)
+   > trial_bytes disk-qemu.vmdk=same (data, not decisive)
+   > trial_bytes disk-qemu=same (data, not decisive)
+   > trial=SAME
+   > e5u_vs_clone_image=stage/ktrace-rows (every other file of stage/ and local/ equal, by content, type and mode; output/ left out, made again)
+   > file e5u_staged_bin_reference image-e5u/stage/bin/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > file e5u_staged_autorun image-e5u/stage/autorun.sh sha256=a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf bytes=10
+   > file e5u_staged_ktrace_rows image-e5u/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e5u_staged_matrix_ctl image-e5u/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+   > file e5u_staged_policy image-e5u/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5u_staged_data_files.custom image-e5u/local/snippets/data_files.custom sha256=a1abab01f0ac8b1970c3509410fac7114b81d6772e19d186021b701542eed248 bytes=596
+   > e5u_ktrace_rows=none
+   > cmd mkqnximage-e5u: (cd ~/s02-scratch/q4a/image-e5u && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5u=0
+   > file e5u_ifs image-e5u/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file e5u_vmdk image-e5u/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5u_disk image-e5u/output/disk-qemu sha256=79179b1375ace5fa9ebd08c0ad201dbaed570c81c6c3c393f0419160a8fee02e bytes=1784
+   > e5u_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5u: (cd ~/s02-scratch/q4a/image-e5u && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5u=0
+   > e5u_ifs_listing_vs_clone=same (data: both listings without their Checksums line; stage/ktrace-rows is on the disk, not in the IFS)
+   > e5t_vs_clone_image=stage/ktrace-rows (every other file of stage/ and local/ equal, by content, type and mode; output/ left out, made again)
+   > file e5t_staged_bin_reference image-e5t/stage/bin/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > file e5t_staged_autorun image-e5t/stage/autorun.sh sha256=a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf bytes=10
+   > file e5t_staged_ktrace_rows image-e5t/stage/ktrace-rows sha256=b911e22bd17742233dd1e13b5a7b762abc283d5543e73922e3bbb738ef58735f bytes=15
+   > file e5t_staged_matrix_ctl image-e5t/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+   > file e5t_staged_policy image-e5t/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5t_staged_data_files.custom image-e5t/local/snippets/data_files.custom sha256=a1abab01f0ac8b1970c3509410fac7114b81d6772e19d186021b701542eed248 bytes=596
+   > e5t_ktrace_rows=M1 M2 M3 M4 M5
+   > cmd mkqnximage-e5t: (cd ~/s02-scratch/q4a/image-e5t && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5t=0
+   > file e5t_ifs image-e5t/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file e5t_vmdk image-e5t/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5t_disk image-e5t/output/disk-qemu sha256=f5aa2a077b08278bdf1e4d02956ac523d5f4bc4c61ec272423b3f8c76089abf6 bytes=1784
+   > e5t_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5t: (cd ~/s02-scratch/q4a/image-e5t && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5t=0
+   > e5t_ifs_listing_vs_clone=same (data: both listings without their Checksums line; stage/ktrace-rows is on the disk, not in the IFS)
+   > e5_images_differ=stage/ktrace-rows (stage/ and local/ of image-e5u and image-e5t, by content, type and mode)
+   > finished 2026-11-29T21:10:11Z
+   > build_q4a=OK
+   staged lab program lines: 6
+   home-folder occurrences in the record (HOME=<try>/home-ok): 0
+   e5u: stage/ktrace-rows: 'none' mode 444 (the clone's: 'M5' mode 444)
+   e5t: stage/ktrace-rows: 'M1 M2 M3 M4 M5' mode 444 (the clone's: 'M5' mode 444)
+   the two images' stage/ and local/ differ only in (diff -r -q):
+     Files image-e5u/stage/ktrace-rows and image-e5t/stage/ktrace-rows differ
+   each image's stage/ and local/ against the clone's (diff -r -q):
+     Files clone/build/image/stage/ktrace-rows and image-e5u/stage/ktrace-rows differ
+     Files clone/build/image/stage/ktrace-rows and image-e5t/stage/ktrace-rows differ
+   folders under the try home: ./clone ./image-e5t ./image-e5u ./image-trial ./records ./trial-cmp 
+   e5_gate.py's reading of this record (its record_files(), imported by path; the roles and lines its inputs need):
+     record_files(): 33 file lines; roles missing: none
+     staged bin roles: e5u ['lab_test', 'reference', 'runner', 'simd'], e5t ['lab_test', 'reference', 'runner', 'simd']
+     last line build_q4a=OK: True; trial=SAME lines: 1; commit= lines: 1
+     ktrace rows lines: ['e5u_ktrace_rows=none', 'e5t_ktrace_rows=M1 M2 M3 M4 M5']
+     clone-deploy-manifest.txt beside the record is the clone_manifest file: True
+     gate_reading=ok
+== try 9 again: env -i HOME=<try>/home-again PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: STOPPED: ~/s02-scratch/q4a exists already (rename it to repeat)
+== try 10 fault-profile: env -i HOME=<try>/home-fault-profile PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: 1. clone at 6fb59866c1a2
+   | build-q4a: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (the clone)
+   | build-q4a: STOPPED: the clone's manifest is not profile=matrix
+   record's last line: build_q4a=STOPPED the clone's manifest is not profile=matrix
+== try 11 fault-ctlsrc: env -i HOME=<try>/home-fault-ctlsrc PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: 1. clone at 6fb59866c1a2
+   | build-q4a: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (the clone)
+   | build-q4a: STOPPED: the controller's source hashes differ (manifest, clone, HEAD)
+   record's last line: build_q4a=STOPPED the controller's source hashes differ (manifest, clone, HEAD)
+== try 12 fault-extrabin: env -i HOME=<try>/home-fault-extrabin PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: 3. the unchanged-image trial
+   | build-q4a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: STOPPED: e5u: stage/bin holds lab_test reference runner simd unapproved_client (lab_test reference runner simd wanted)
+   record's last line: build_q4a=STOPPED e5u: stage/bin holds lab_test reference runner simd unapproved_client (lab_test reference runner simd wanted)
+== try 13 fault-noktrace: env -i HOME=<try>/home-fault-noktrace PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: 3. the unchanged-image trial
+   | build-q4a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: STOPPED: e5u: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+   record's last line: build_q4a=STOPPED e5u: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+== try 14 fault-extent: env -i HOME=<try>/home-fault-extent PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: 3. the unchanged-image trial
+   | build-q4a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: STOPPED: the e5u vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q4a=STOPPED the e5u vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== try 15 fault-trial: env -i HOME=<try>/home-fault-trial PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=0
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: 5. image e5t (ktrace-rows: M1 M2 M3 M4 M5)
+   | build-q4a: 6. the two images differ only in stage/ktrace-rows
+   | build-q4a: done: trial=DIFFERS; record ~/s02-scratch/q4a/records/build-q4a.txt sha256 d11ad6c4ac0a181916952d1f9c9b41e827898e6923ecb64d290da587ca288fa4
+   record's last line: build_q4a=OK
+   its trial= line: trial=DIFFERS
+== try 16 fault-shadow: env -i HOME=<try>/home-fault-shadow PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=0
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: 5. image e5t (ktrace-rows: M1 M2 M3 M4 M5)
+   | build-q4a: 6. the two images differ only in stage/ktrace-rows
+   | build-q4a: done: trial=DIFFERS; record ~/s02-scratch/q4a/records/build-q4a.txt sha256 b8da5a5611df2968b282649e47bf0c8bd8c0684a7a4efcdd0417d81caa62f9c8
+   record's last line: build_q4a=OK
+   its trial= line: trial=DIFFERS
+== try 17 fault-localgen: env -i HOME=<try>/home-fault-localgen PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: 4. image e5u (ktrace-rows: none)
+   | build-q4a: 5. image e5t (ktrace-rows: M1 M2 M3 M4 M5)
+   | build-q4a: 6. the two images differ only in stage/ktrace-rows
+   | build-q4a: STOPPED: image-e5u/local and image-e5t/local differ in: misc_files/part.info 
+   record's last line: build_q4a=STOPPED image-e5u/local and image-e5t/local differ in: misc_files/part.info 
+== try 18 dirty: env -i HOME=<try>/home-dirty PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4a/build-q4a.sh HEAD
+   rc=1
+   | build-q4a: STOPPED: the repository has changes: commit or remove them first
+== part 2: e5-run.sh's refusals before any run folder, in a scratch git repository, HOME a try folder
+== e5-run try 1 noarg (none): env -i HOME=<try>/e5home-noarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh 
+   rc=1
+   | e5-run: STOPPED: usage: bash docs/evidence/S-02/q4a/e5-run.sh e5u|e5t
+   folders under the try home afterwards: 
+== e5-run try 2 badarg (none): env -i HOME=<try>/e5home-badarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5x
+   rc=1
+   | e5-run: STOPPED: usage: bash docs/evidence/S-02/q4a/e5-run.sh e5u|e5t
+   folders under the try home afterwards: 
+== e5-run try 3 oldarg (none): env -i HOME=<try>/e5home-oldarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e8a
+   rc=1
+   | e5-run: STOPPED: usage: bash docs/evidence/S-02/q4a/e5-run.sh e5u|e5t
+   folders under the try home afterwards: 
+== e5-run try 4 twoargs (none): env -i HOME=<try>/e5home-twoargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5u e5t
+   rc=1
+   | e5-run: STOPPED: usage: bash docs/evidence/S-02/q4a/e5-run.sh e5u|e5t
+   folders under the try home afterwards: 
+== e5-run try 5 norecord (norecord): env -i HOME=<try>/e5home-norecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5u
+   rc=1
+   | e5-run: STOPPED: no build record ~/s02-scratch/q4a/records/build-q4a.txt (run build-q4a.sh first)
+   folders under the try home afterwards: 
+== e5-run try 6 notok (notok): env -i HOME=<try>/e5home-notok PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5u
+   rc=1
+   | e5-run: STOPPED: the build record does not end with build_q4a=OK
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 7 oklast (oklast): env -i HOME=<try>/e5home-oklast PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5t
+   rc=1
+   | e5-run: STOPPED: build_q4a=OK is not the build record's last line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 8 norows (norows): env -i HOME=<try>/e5home-norows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5u
+   rc=1
+   | e5-run: STOPPED: the build record does not name e5u's ktrace rows
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 9 wrongrows (wrongrows): env -i HOME=<try>/e5home-wrongrows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5t
+   rc=1
+   | e5-run: STOPPED: the build record does not name e5t's ktrace rows
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 10 tworows (tworows): env -i HOME=<try>/e5home-tworows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5u
+   rc=1
+   | e5-run: STOPPED: the build record has more than one e5u_ktrace_rows line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 11 notrial (notrial): env -i HOME=<try>/e5home-notrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5u
+   rc=1
+   | e5-run: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 12 twotrial (twotrial): env -i HOME=<try>/e5home-twotrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5t
+   rc=1
+   | e5-run: STOPPED: the build record has more than one trial= line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== e5-run try 13 gitvar (none): env -i HOME=<try>/e5home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q4a/e5-run.sh e5u
+   rc=1
+   | e5-run: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+   folders under the try home afterwards: 
+== e5-run try 14 okmissing (okmissing): env -i HOME=<try>/e5home-okmissing PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4a/e5-run.sh e5t
+   rc=1
+   | e5-run: e5t: free disk under ~/s02-scratch/q4a: 866 GiB; memory available: 18 GiB
+   | e5-run: STOPPED: ~/s02-scratch/q4a/image-e5t/output/ifs.bin is not the file the build record names
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4a ./s02-scratch/q4a/records 
+== part 3: build-q4a.sh's step 3 against build-q3.sh's
+   lines: build-q4a.sh 164, build-q3.sh 164 (sha256 0f2a00e9b587f4a1...); cmp: same
+try-scripts: done (read each try's rc and last lines above; no verdict line: a try is not a record)

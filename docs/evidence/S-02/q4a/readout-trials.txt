@@ -1,0 +1,25 @@
+trials: script sha256=b3d7c4297524e2b0aad60984c7d344c684999f7cfe96a8fb4c862633431722b2; e5_gate.py sha256=77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee; base run docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z (HEAD's blobs)
+trial.S1=PASS K1 FAIL at 595, K2 FAIL at 511, K4 PASS, no declared fault
+trial.S2=PASS K3 PASS N=250 and K4 PASS with the declared F2 at 250
+trial.S3=PASS K1 does not apply and K2 INCONCLUSIVE: no span
+trial.S4=PASS K2 FAIL without first_break_tick: UNREADABLE
+trial.S5=PASS a late cycle at 300 outside spans 1..250: not withheld; at 250: withheld
+trial.T1=PASS 6 e5u and 6 e5t runs, nothing planted: exit 0; missing none; unwanted none; every line TRIAL: yes; cells of 60 rows equal the committed matrix.json's: yes
+trial.T2=PASS one late cycle (6 ms, M2 cycle 300) in one tracing-off run: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T3=PASS late cycles in two rows of the tracing-off runs: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T4=PASS two late cycles in the same row: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T5=PASS two cycles exactly 5 ms late (within the limit): exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T6=PASS two cycles 5.000001 ms late: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T7=PASS a tracing-off run whose lab_test traced M5 (the lab's image, not the design's): exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T8=PASS only 5 tracing-off runs: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T9=PASS one tracing-off run incomplete (no DONE), 2 rows withheld in the others: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T10=PASS a dumped file one bit off the record's: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T11=PASS the build record says trial=DIFFERS: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T12=PASS a TRACE line missing in M3: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T13=PASS a traced run without M3's kernel-trace dump: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T14=PASS a traced run whose M2 trace did not start: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T15=PASS a late cycle in a traced run only: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T16=PASS run.txt records another serial.log size: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T17=PASS the manifest beside the record is not the record's clone_manifest: exit 0; missing none; unwanted none; every line TRIAL: yes
+trial.T18=PASS a SCENARIO line whose fixture hash checker-v7 refuses: exit 0; missing none; unwanted none; every line TRIAL: yes
+trials=PASS (23 cases)
