@@ -1,0 +1,32 @@
+# S-02 NEXT 48 (R312): GNU diff -U0 of docs/evidence/S-02/q3/try-scripts.sh (sha256 6690919240c3aad6af0989d4d6bdcec52cdf2023e1b73c7e41b76ba955959b4e) against docs/evidence/S-02/q3b/try-scripts-r312.sh (sha256 09ab58102edf14506008a80fb8240455273ab35e1a694fe9b1ca492d8b619ada)
+--- q3/try-scripts.sh
++++ q3b/try-scripts-r312.sh
+@@ -1,0 +2,6 @@
++# try-scripts-r312.sh: throwaway, not product code (S-02 NEXT 48, R312). docs/evidence/S-02/q3/try-scripts.sh (as
++# committed at ebde21b) with three changes, for a whole-script try of build-q3.sh after R312's change: the fake
++# mkqnximage also writes output/build/shadow in the form of the owner's first build (two lines; rootish's field 2 made
++# up from a new random fake salt and field 3 the time in seconds, at each build), a planted fault "shadow" (image-trial's
++# rootish line names another user), and its scratch folder build/s02/q3b/try/. Part 3 is unchanged: after R312 its
++# cmp is wanted to say differ. Diff against the original: docs/evidence/S-02/q3b/try-scripts-r312.diff.
+@@ -16 +22 @@
+-# Run from the repository root: bash --norc docs/evidence/S-02/q3/try-scripts.sh
++# Run from the repository root: bash --norc docs/evidence/S-02/q3b/try-scripts-r312.sh
+@@ -21 +27 @@
+-T=$ROOT/build/s02/q3/try
++T=$ROOT/build/s02/q3b/try
+@@ -136,0 +143,4 @@
++salt=$(head -c 12 /dev/urandom | base64)
++printf 'rootish:@S@FAKE%s@%s:%s:0:0:0:0:0:0\nctl_user:@S@FAKEuser@FAKEsalt:1795977141:0:0:0:0:0:0\n' \
++  "$(printf '%s' "$salt" | sha256sum | cut -c1-16)" "$salt" "$(date +%s)" > output/build/shadow
++if [ "$fault" = shadow ] && [ "${PWD##*/}" = image-trial ]; then sed -i '1s/^rootish:/rootisx:/' output/build/shadow; fi
+@@ -210 +220 @@
+-for f in profile noktrace policy extent trial; do
++for f in profile noktrace policy extent trial shadow; do
+@@ -214 +224 @@
+-  if [ "$f" = trial ]; then
++  if [ "$f" = trial ] || [ "$f" = shadow ]; then
+@@ -215,0 +226,3 @@
++  fi
++  if [ "$f" = shadow ]; then
++    echo "   its trial_shadow line's first 4 words: $(grep '^trial_shadow=' "$T/home-fault-$f/s02-scratch/q3/records/build-q3.txt" | cut -d' ' -f1-4)"
+# diff exit=1

@@ -1,0 +1,30 @@
+# S-02 NEXT 48 (R312): python3 -I -B docs/evidence/S-02/q3b/nofield2.py on made-up shadow files under build/s02/q3b-run/seed, repository root, 2026-11-29T18:52:13Z; exit status on the last line
+== seed clean
+nofield2: shadow files build/s02/q3b-run/seed/a build/s02/q3b-run/seed/b (read in place; nothing of them is printed)
+nofield2: needles: every line's field 2 and both of its base64 parts
+nofield2: paths given: build/s02/q3b-run/seed/scan
+nofield2: files read: 1; files holding a field 2 or a part of one: 0
+nofield2=PASS
+rc=0
+== seed planted-part
+nofield2: shadow files build/s02/q3b-run/seed/a build/s02/q3b-run/seed/b (read in place; nothing of them is printed)
+nofield2: needles: every line's field 2 and both of its base64 parts
+nofield2: paths given: build/s02/q3b-run/seed/scan
+nofield2: HOLDS A NEEDLE: build/s02/q3b-run/seed/scan/planted.txt
+nofield2: files read: 2; files holding a field 2 or a part of one: 1
+nofield2=FAIL
+rc=1
+== seed planted-value
+nofield2: shadow files build/s02/q3b-run/seed/a build/s02/q3b-run/seed/b (read in place; nothing of them is printed)
+nofield2: needles: every line's field 2 and both of its base64 parts
+nofield2: paths given: build/s02/q3b-run/seed/scan
+nofield2: HOLDS A NEEDLE: build/s02/q3b-run/seed/scan/planted.txt
+nofield2: files read: 2; files holding a field 2 or a part of one: 1
+nofield2=FAIL
+rc=1
+== seed short
+nofield2: shadow files build/s02/q3b-run/seed/a build/s02/q3b-run/seed/short (read in place; nothing of them is printed)
+nofield2: a part of a field 2 is too short to search for; nothing searched
+nofield2=NOT_RUN
+rc=1
+exit=0

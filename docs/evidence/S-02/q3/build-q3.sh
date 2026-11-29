@@ -29,8 +29,10 @@
 # path (R270); no make is run with -n. The lab's own targets run unchanged: `make target`, `make image PROFILE=lab`
 # (the lab profile: the enforcing lab policy target/secpol/lab-policy.txt, the dedicated user, the fixtures and
 # locks/ktrace's rows; Makefile:136-149, 446-483).
-# The trial is build-q1.sh's step 3 (plan section 2.2; R302, R304), copied unchanged: its comparison lines, from
-# `listfiles() {` to `say "trial=$trial ...`, are build-q1.sh's byte for byte, made here on the lab profile's image.
+# The trial is build-q1.sh's step 3 (plan section 2.2; R302, R304), made here on the lab profile's image: its
+# comparison lines, from `listfiles() {` to `say "trial=$trial ...`, are build-q1.sh's byte for byte but for R312's
+# change (step 3 below): the lab profile's output/build/shadow holds a salted password hash, new at each build, so
+# the trial leaves out exactly that file's fields 2 and 3, under guards.
 set -uo pipefail
 S=$HOME/s02-scratch/q3
 C=$S/clone
@@ -258,11 +260,60 @@ if m is None:
     sys.exit(1)
 print(m.group(1).decode())' "$f"
 }
+# R312 (the owner's first build here, at 46f87e3: trial=DIFFERS, build_q3=OK): of the files of output/build/ but
+# build.date only ./shadow differed. It holds a line for each user of the image (rootish and ctl_user in that build);
+# between the two builds only rootish's line differed, in its field 2 (the password hash, @S@<salt and hash>@<salt>,
+# with a new random salt at each build) and its field 3 (a time in seconds, 3 s apart). Decided after seeing that
+# build's difference: the trial leaves out exactly those two fields of ./shadow, under guards: (1) both files are
+# lines, each ending in a newline, with the same number of lines and on each line the same number of :-separated
+# fields; (2) on each line field 1 (the user) and every field after the third are equal; (3) on every line of both,
+# field 2 is @S@, base64, @, base64 and field 3 is ASCII digits only; (4) ./shadow is the one line left out of each
+# list of output/build/ (so a plain file in both), every other file staying in trial_build_files; (5) trial=SAME
+# needs (1)-(4). No field 2 is written anywhere: the record gets each guard's result, the line and field counts, and
+# the user names and field 3's values of the lines in their form.
+noshadow() {   # noshadow IN OUT: a list of output/build/ without its ./shadow line (R312)
+  LC_ALL=C grep -v -x -E '[0-9a-f]{64}  \./shadow' -- "$1" > "$2"
+}
+shadowf() {   # shadowf CLONE TRIAL: R312's guards 1-3 on the two shadow files; prints each guard's result and the data
+  # the record may hold (line and field counts; the user names and field 3's values of the lines in their form),
+  # never a field 2; status 1 if a guard fails
+  python3 -I -c 'import os, re, sys
+b64 = rb"[A-Za-z0-9+/]+={0,2}"
+f2form = re.compile(rb"@S@" + b64 + rb"@" + b64)
+f3form = re.compile(rb"[0-9]+")
+nameform = re.compile(rb"[A-Za-z0-9_.-]{1,32}")
+side = []
+for i, p in enumerate(sys.argv[1:3]):
+    if not os.path.isfile(p):
+        print("not read: the %s file is missing or not a file" % ("clone", "trial")[i])
+        sys.exit(1)
+    with open(p, "rb") as f:
+        d = f.read()
+    nl = d.endswith(b"\n")
+    side.append((nl, [l.split(b":") for l in (d[:-1] if nl else d).split(b"\n")]))
+(nc, c), (nt, t) = side
+form = lambda r: len(r) >= 3 and f2form.fullmatch(r[1]) is not None and f3form.fullmatch(r[2]) is not None
+g1 = nc and nt and len(c) == len(t) and all(len(x) == len(y) for x, y in zip(c, t))
+g2 = all(x[0] == y[0] and x[3:] == y[3:] for x, y in zip(c, t))
+g3 = all(form(r) for r in c + t)
+ok = lambda b: "ok" if b else "failed"
+yn = lambda b: "yes" if b else "no"
+nf = lambda s: " ".join(str(len(r)) for r in s)
+users = lambda s: " ".join(r[0].decode() if form(r) and nameform.fullmatch(r[0]) else "<not shown>" for r in s)
+times = lambda s: " ".join(r[2].decode() if form(r) else "<not shown>" for r in s)
+print("guard1=%s guard2=%s guard3=%s ends_newline clone=%s trial=%s lines clone=%d trial=%d fields clone=[%s] "
+      "trial=[%s] users clone=[%s] trial=[%s] field3 clone=[%s] trial=[%s]" % (ok(g1), ok(g2), ok(g3), yn(nc),
+      yn(nt), len(c), len(t), nf(c), nf(t), users(c), users(t), times(c), times(t)))
+sys.exit(0 if g1 and g2 and g3 else 1)' "$1" "$2"
+}
 noimg "$X/list-clone.txt" "$X/list-clone-cmp.txt"
 noimg "$X/list-trial.txt" "$X/list-trial-cmp.txt"
 nodate "$X/files-clone.txt" "$X/files-clone-cmp.txt"
 nodate "$X/files-trial.txt" "$X/files-trial-cmp.txt"
-for f in list-clone-cmp.txt list-trial-cmp.txt files-clone-cmp.txt files-trial-cmp.txt; do
+noshadow "$X/build-clone.txt" "$X/build-clone-cmp.txt"
+noshadow "$X/build-trial.txt" "$X/build-trial-cmp.txt"
+for f in list-clone-cmp.txt list-trial-cmp.txt files-clone-cmp.txt files-trial-cmp.txt build-clone-cmp.txt \
+  build-trial-cmp.txt; do
   [ -s "$X/$f" ] || stop "the trial comparison $f is empty"
 done
 g1=ok
@@ -274,28 +325,34 @@ dt=$(bdate "$X/x-trial") || g2=failed
 nc=$(( $(wc -l < "$X/files-clone.txt") - $(wc -l < "$X/files-clone-cmp.txt") ))
 nt=$(( $(wc -l < "$X/files-trial.txt") - $(wc -l < "$X/files-trial-cmp.txt") ))
 [ "$nc $nt" = "1 1" ] || g2=failed
+g3=ok
+sv=$(shadowf "$C/build/image/output/build/shadow" "$T/output/build/shadow") || g3=failed
+ns_c=$(( $(wc -l < "$X/build-clone.txt") - $(wc -l < "$X/build-clone-cmp.txt") ))
+ns_t=$(( $(wc -l < "$X/build-trial.txt") - $(wc -l < "$X/build-trial-cmp.txt") ))
+[ "$ns_c $ns_t" = "1 1" ] || g3=failed
 same() { cmp -s -- "$1" "$2" && echo same || echo differ; }
 t1=$(same "$X/list-clone-cmp.txt" "$X/list-trial-cmp.txt")
 [ "$t1" = same ] || diff -- "$X/list-clone-cmp.txt" "$X/list-trial-cmp.txt" > "$X/list-diff.txt"
 t2=$(same "$X/files-clone-cmp.txt" "$X/files-trial-cmp.txt")
-t3=$(same "$X/build-clone.txt" "$X/build-trial.txt")
+t3=$(same "$X/build-clone-cmp.txt" "$X/build-trial-cmp.txt")
 rec "trial_ifs_listing=$t1 (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, $(wc -l < "$X/list-clone-cmp.txt") lines)"
 rec "trial_ifs_checksums clone=[$(grep '^Checksums:' "$L/dumpifs-list-clone.txt" | tr '\n' ' ')] trial=[$(grep '^Checksums:' "$L/dumpifs-list-trial.txt" | tr '\n' ' ')] (data, not decisive: they sum the image's bytes)"
 rec "trial_ifs_image_lines=$g1 clone=[$ic] trial=[$it] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)"
 rec "digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)"
 rec "trial_ifs_files=$t2 ($(wc -l < "$X/files-clone-cmp.txt") entries extracted by dumpifs -x, without proc/boot/build.date)"
 rec "trial_build_date=$g2 clone=[$dc] trial=[$dt] lines_left_out clone=$nc trial=$nt (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)"
-rec "trial_build_files=$t3 ($(wc -l < "$X/build-clone.txt") files of output/build/ but build.date)"
+rec "trial_build_files=$t3 ($(wc -l < "$X/build-clone-cmp.txt") files of output/build/ but build.date and shadow)"
+rec "trial_shadow=$g3 $sv lines_left_out clone=$ns_c trial=$ns_t (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)"
 for f in ifs.bin disk-qemu.vmdk disk-qemu; do
   rec "trial_bytes $f=$(same "$C/build/image/output/$f" "$T/output/$f") (data, not decisive)"
 done
-if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ]; then
+if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ] && [ "$g3" = ok ]; then
   trial=SAME
 else
   trial=DIFFERS
 fi
 rec "trial=$trial"
-say "trial=$trial (listing $t1, image lines $g1, files $t2, build.date $g2, build files $t3)"
+say "trial=$trial (listing $t1, image lines $g1, files $t2, build.date $g2, build files $t3, shadow $g3)"
 
 # ---- 4. E8's two programs, by the clone's qcc command line for lab programs (Makefile:350): e8_monitor with the
 # SDP's libsecpolev (-lsecpolev after its source); lab_test from the scratch copy with the lab's -I (Makefile:349)

@@ -1,0 +1,39 @@
+# S-02 NEXT 48 step 3, the stop Q3b commit: the full suite at f9857dc plus the 22 files of build/s02/q3b-files.sha256 (stop-q3b.md, q3/build-q3.sh and the 20 files of q3b/; sha256sum -c OK after the run, in suite-q3b-times.txt), run in the builder's sandbox, 2026-11-29T18:56:32Z to 19:07:52Z for host-test: host-test PASS (1560, and every tools folder), hero-test 56 PASS, 0 skipped, exits 0
+# run in this session's own shell, which had not loaded the SDP (R311): compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' printed 0, no PATH entry names qnx800, and type -a make printed /usr/bin/make first
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q3b-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q3b-hero.txt 2>&1 < /dev/null (by the scratch wrapper build/s02/suite-q3b.sh, suite-q3.sh's with q3b for q3 in the file names, under timeout 3700 bash --norc); copied here with the home folder written as ~ (suite-q3b-host.txt 0 time(s), suite-q3b-hero.txt 0 time(s), suite-q3b-times.txt 0 time(s)); each host and hero file ends with its exit line; after the run, timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 0 (of 507 kernel log lines)
+suite-q3b-hero.txt:hero-test: nodejs v18.19.1
+suite-q3b-hero.txt:Ran 56 tests in 8.428s
+suite-q3b-hero.txt:OK
+suite-q3b-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q3b-hero.txt:hero-test exit=0
+suite-q3b-host.txt:Ran 1560 tests in 679.247s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test: PASS (1560 tests, 0 skipped)
+suite-q3b-host.txt:Ran 56 tests in 8.398s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-q3b-host.txt:Ran 35 tests in 12.764s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-q3b-host.txt:Ran 31 tests in 16.280s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-q3b-host.txt:Ran 39 tests in 0.007s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-q3b-host.txt:Ran 62 tests in 3.723s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-q3b-host.txt:Ran 3 tests in 0.231s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-q3b-host.txt:Ran 42 tests in 3.549s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-q3b-host.txt:Ran 7 tests in 1.829s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-q3b-host.txt:Ran 4 tests in 0.406s
+suite-q3b-host.txt:OK
+suite-q3b-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-q3b-host.txt:host-test exit=0

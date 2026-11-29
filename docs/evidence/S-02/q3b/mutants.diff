@@ -1,0 +1,35 @@
+# S-02 NEXT 48 (R312): the five mutants of docs/evidence/S-02/q3/build-q3.sh (sha256 0f2a00e9b587f4a198dd3732699174e71d824aa2319cf2c8e66484341edd2af1) that q3b/mutant-m1.txt ... mutant-m5.txt try, each made by python3 str.replace of its one occurrence; GNU diff -U0
+# mutant m1: guard 1 (lines and field counts) taken out of shadowf's exit status (sha256 2a1e4c807998e210aafd8e5118d0abb90b2c93819c99a01924e0d8d113d10fc2)
+--- build-q3.sh@R312
++++ build-q3.sh@mutant-m1
+@@ -307 +307 @@
+-sys.exit(0 if g1 and g2 and g3 else 1)' "$1" "$2"
++sys.exit(0 if g2 and g3 else 1)' "$1" "$2"
+# diff exit=1
+# mutant m2: guard 2 (field 1 and the fields after the third equal) taken out of shadowf's exit status (sha256 0122db0cd81d5841e967c9264f8a44924bf5826437a78fb5a4543127b089e464)
+--- build-q3.sh@R312
++++ build-q3.sh@mutant-m2
+@@ -307 +307 @@
+-sys.exit(0 if g1 and g2 and g3 else 1)' "$1" "$2"
++sys.exit(0 if g1 and g3 else 1)' "$1" "$2"
+# diff exit=1
+# mutant m3: guard 3 (field 2's and field 3's forms) taken out of shadowf's exit status (sha256 582532396a23a560626046233cb329dd63af85e0f36d06bae56749cf7c668c3d)
+--- build-q3.sh@R312
++++ build-q3.sh@mutant-m3
+@@ -307 +307 @@
+-sys.exit(0 if g1 and g2 and g3 else 1)' "$1" "$2"
++sys.exit(0 if g1 and g2 else 1)' "$1" "$2"
+# diff exit=1
+# mutant m4: guard 4 (./shadow the one line left out of each list) taken out: its count line removed (sha256 2739c3e953360c41a9ea60b9471b0c4a7c1795a2953a58ac2bfb4207958b978a)
+--- build-q3.sh@R312
++++ build-q3.sh@mutant-m4
+@@ -332 +331,0 @@
+-[ "$ns_c $ns_t" = "1 1" ] || g3=failed
+# diff exit=1
+# mutant m5: guard 5 (trial=SAME needs the shadow guards) taken out: g3 removed from the decision (sha256 6205289704c0f5b6700e4e68de41924e1535846207ee8faad75079851ab50100)
+--- build-q3.sh@R312
++++ build-q3.sh@mutant-m5
+@@ -349 +349 @@
+-if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ] && [ "$g3" = ok ]; then
++if [ "$t1" = same ] && [ "$t2" = same ] && [ "$t3" = same ] && [ "$g1" = ok ] && [ "$g2" = ok ]; then
+# diff exit=1

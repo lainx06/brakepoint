@@ -1,0 +1,29 @@
+# S-02 NEXT 48 (R312): python3 -I -B docs/evidence/S-02/q3b/facts.py ~/s02-scratch/q3 (the owner's first build at 46f87e3, read in place), repository root, 2026-11-29T18:53:42Z; exit status on the last line
+facts: build record ~/s02-scratch/q3/records/build-q3.txt sha256=37c2d88b8c03207e3b4efa6e42a7d8f5c6279a9d9d09bbde7ab041db83abbcc2 bytes=18354
+  record: commit=46f87e32b5e16196e7ed1225f8da9d4744bacf81
+  record: script_sha256=24e6a77911f9dd55bc94efc9db7c29faeb85d47c82a73d1eaf5e1ce6861baead
+  record: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 121 lines)
+  record: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  record: trial_ifs_image_lines=ok clone=[Image SHA512=0cc91c713ea6e3c35c5d7ba39267349c13133280b1d1ecd0968bc70d9f101033b7b2a967cc5c483c55721db9e28f8304b0c96601a9cc34058c1cfc909d542afa Image cksum=0x6399a4e8] trial=[Image SHA512=71a634e973b3b3b317211aa8d2e2df993c4b5d34b8db4a69cafb73a220f5186fb901fa6e87148c9e8d7612fe8ae809d1fd9309d6c7845223d64f82752f1be2bb Image cksum=0xc819042c] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+  record: trial_ifs_files=same (103 entries extracted by dumpifs -x, without proc/boot/build.date)
+  record: trial_build_date=ok clone=[2026-11-29T13:32:22-05:00] trial=[2026-11-29T13:32:24-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+  record: trial_build_files=differ (18 files of output/build/ but build.date)
+  record: trial_bytes ifs.bin=differ (data, not decisive)
+  record: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+  record: trial_bytes disk-qemu=differ (data, not decisive)
+  record: trial=DIFFERS
+  record: build_q3=OK
+facts: trial-cmp/build-clone.txt: 18 files: ./20-resolv.conf ./boot_part.build ./data.build ./dhcpcd-run-hooks ./disk.layout ./expandfs.sh ./generate_files ./group ./ifs.build ./mount_fs.sh ./passwd ./post_startup.sh ./qemu_options ./secpol.bin ./shadow ./start_net.sh ./startup.sh ./system.build
+facts: trial-cmp/build-trial.txt: 18 files: ./20-resolv.conf ./boot_part.build ./data.build ./dhcpcd-run-hooks ./disk.layout ./expandfs.sh ./generate_files ./group ./ifs.build ./mount_fs.sh ./passwd ./post_startup.sh ./qemu_options ./secpol.bin ./shadow ./start_net.sh ./startup.sh ./system.build
+facts: the two lists name the same files in the same order: yes; files whose SHA-256 differs: ./shadow
+facts: clone shadow ~/s02-scratch/q3/clone/build/image/output/build/shadow: plain file yes; ASCII only yes; ends in a newline yes; holds a CR no; lines 2
+  line 1: fields 9; user rootish; field 2 in the form @S@ base64 @ base64: yes; field 3 1795977141; fields 4-9: 0 0 0 0 0 0
+  line 2: fields 9; user ctl_user; field 2 in the form @S@ base64 @ base64: yes; field 3 1795977141; fields 4-9: 0 0 0 0 0 0
+facts: trial shadow ~/s02-scratch/q3/image-trial/output/build/shadow: plain file yes; ASCII only yes; ends in a newline yes; holds a CR no; lines 2
+  line 1: fields 9; user rootish; field 2 in the form @S@ base64 @ base64: yes; field 3 1795977144; fields 4-9: 0 0 0 0 0 0
+  line 2: fields 9; user ctl_user; field 2 in the form @S@ base64 @ base64: yes; field 3 1795977141; fields 4-9: 0 0 0 0 0 0
+facts: line 1, clone vs trial: whole line equal no; each field equal: 1=yes 2=no 3=no 4=yes 5=yes 6=yes 7=yes 8=yes 9=yes
+facts: line 2, clone vs trial: whole line equal yes; each field equal: 1=yes 2=yes 3=yes 4=yes 5=yes 6=yes 7=yes 8=yes 9=yes
+facts: of the 29 files of records/, records/build-q3-logs/ and trial-cmp/ (not its x-* trees), holding '@S@': none
+facts: files under clone/build/image named *shadow* (names only): clone/build/image/local/misc_files/shadow clone/build/image/output/build/shadow clone/build/image/output/inc/_shadow_file.inc clone/build/image/output/option_files/shadow_file.opt_secpol clone/build/image/output/option_files/shadow_file.standard
+exit=0
