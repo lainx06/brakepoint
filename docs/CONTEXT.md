@@ -1,7 +1,7 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.5, 2026-11-19 (R173-R210; 4.1-4.5 add amendments
-R183-R197, R205 (the 2D plant), R207 (the cold-viewer test) and R210 (the competitor watch) at the end of §2b):** the entry is built as a finished
+Source of truth for scope, rules and schedule. **Version 4.6, 2026-11-29 (R173-R210, R310; 4.1-4.6 add amendments
+R183-R197, R205 (the 2D plant), R207 (the cold-viewer test), R210 (the competitor watch) and R310 (the grand-prize push) at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
 wherever older text in this file disagrees with it.** Planning is not limited by team size or time (owner).
@@ -466,6 +466,33 @@ measured.
       change the lab, the checker or a published measurement.
   - **Never:** copying a rival's code or text, or speaking of a rival disrespectfully. Comparisons state what each
     entry describes about itself, side by side.
+
+### Version 4.6 amendment (R310, 2026-11-29, owner-approved)
+- **R310 Grand-prize push.** Mapped to the rules' four equally weighted Stage Two criteria (qnx.devpost.com/rules,
+  read 2026-11-29): Technological Implementation, Design, Potential Impact, Innovation & AI Creativity. Owner's choices
+  in the lead chat, 2026-11-29:
+  1. **Security, built on what exists ("Build on it").** If S-02's E8 passes, D12.1 (the security policy's events in
+     the evidence chain) gets its card after S-02. The README and video feature the unauthorized-motor-access test in
+     plain words: who tried to take the motor, what the kernel refused, and what the plant's records show. No new
+     security subsystem and no hostile-controller pack. Wording rule unchanged: never "secure"; say what happened.
+  2. **More external trials (Potential Impact).** Beyond GUARD and AEGIS, the lead proposes one or two more candidates
+     from `docs/evidence/competition/watch.md` sweep 1 (runtime controllers in other categories). R197's trial rules
+     hold: the owner approves each contact; the author's consent comes before any test; any glue is on our side and
+     published; the result is published with credit whatever it shows.
+  3. **Lead with the AI story (Innovation & AI Creativity).** The README and video open with grading AI-written robot
+     code, using the committed ai-patch runs (T-04b, T-04c) and their verdicts as recorded. The checker contains no AI.
+     Presentation only, in the README and video cards.
+  4. **Report the QNX documentation mismatches we found.** The `dumpifs` listing (the documentation's example shows a
+     `Checksums:` line; the SDP's dumpifs prints `Image` and `Startup` digest lines: `docs/evidence/S-02/stop-q1c.md`
+     section 1) and traceprinter's output format (R199, R206). The lead drafts each report from committed evidence,
+     with nothing beyond it; the owner sends it through QNX's own feedback channel after the owner's OK.
+  5. **A market case and an upstream codelab.** A one-page case for who needs this, with sources checked at the claims
+     review (Dec 6) and no compliance or certification claim (ISO 3691-4 stays parked there, §7). After publication,
+     offering the codelab to `qnx/codelabs`, with the owner's OK, on the final submission card.
+  - **Community Choice** (rules: community votes, Jan 15-29, 2027): the project is shared honestly after submission;
+    never any vote manipulation.
+  - **Order:** nothing here adds a lab feature before S-02 closes. Items 3-5 go to the README, video, codelab and
+    submission cards; item 2's contacts may start with the owner's OK; item 1 waits for E8.
 
 ## 3. Architecture
 | Part | Where | Role |
