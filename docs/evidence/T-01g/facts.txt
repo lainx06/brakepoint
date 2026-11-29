@@ -1,0 +1,69 @@
+H0 head=b6fb1417da943136367d3ea8aaf1f818bfcb455a
+H1 Makefile sha256=ba089e275c50fb731d6bcc0323f8cbd5a5499d25fde11980202044ea9df9b5c9 bytes=51830 working_file_is_head=True
+H1 host/build_tools.py sha256=0c1e6929299b937960b2bcb2a5ccb0f126e2b5b638ec7fe2cb4e069a39c28d73 bytes=36934 working_file_is_head=True
+H1 docs/build-chain.md sha256=33dfdbf0e26186e280f024c246e73b71f9d843181ef8f1beb06054468261c196 bytes=13164 working_file_is_head=True
+H1 locks/card sha256=2fed619d3bb353e9988054246cceb8d9ffcfe46adda77f6aeab915446d966a93 bytes=6 working_file_is_head=True
+H1 host/matrix_input.py sha256=55eaa04e8854fb19291858773bcdb9daf03adc48449b953557aff7620d3ef5b5 bytes=3649 working_file_is_head=True
+H1 tests/host/scratch_repo.py sha256=e6811e1648e13085bf27aa46221595ad26917cda7743ed83db5c19b5af93cc24 bytes=15760 working_file_is_head=True
+H1 tests/host/test_matrix_target.py sha256=8ee0a3a9b4af022d2a30c56dbda90056109711ad0b4ef206c8f93e943c0def8c bytes=19228 working_file_is_head=True
+H1 tests/host/test_t01g_build_chain.py exists_at_head=False
+H1 tests/host/test_t01g_units.py exists_at_head=False
+M1 Makefile:350 $(QCC) $(QCCFLAGS) $(PATHMAP) -I"$$src/include" -o "$(BIN)/$$p" "$$c"
+M1 Makefile:662 $(QCC) $(QCCFLAGS) $(PATHMAP) -I"target/include" -o "$(BIN)/$$NAME" "$$CTRL"
+M2 recipes holding $(CARD_CHECK): help card-check boot-test features sim lab matrix matrix-ctl matrix-judge trace secpol qemu ktrace-decode a6-check
+M2 recipes holding host/freeze_check.py: matrix matrix-ctl
+R1 committed manifests staging stage/bin/reference: 52, at 33 commits; those at the 3 commits with a matrix run:
+R1 T-04b/lab-20261117T221738Z commit=5bc4b5e9da65 profile=lab stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=-
+R1 T-04b/matrix-reference-20261117T045233Z commit=3c5a45f0d0cd profile=matrix stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+R1 T-04b/matrix-reference-20261117T223046Z commit=5bc4b5e9da65 profile=matrix stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+R1 T-04b/sim-20261117T222852Z commit=5bc4b5e9da65 profile=sim stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=-
+R1 T-04d/lab-20261119T173829Z commit=644b86ea208e profile=lab stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=-
+R1 T-04d/matrix-reference-20261119T175128Z commit=644b86ea208e profile=matrix stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+R1 T-04d/sim-20261119T174932Z commit=644b86ea208e profile=sim stage_bin_reference=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 matrix_ctl_bin_sha256=-
+R2 commit=3c5a45f0d0cd matrix stage_bin_reference_equals_matrix_ctl_bin=True same_commit_lab_references=none equal=no lab run at this commit
+R2 commit=5bc4b5e9da65 matrix stage_bin_reference_equals_matrix_ctl_bin=True same_commit_lab_references=58a0639de058aa9f equal=True
+R2 commit=644b86ea208e matrix stage_bin_reference_equals_matrix_ctl_bin=True same_commit_lab_references=58a0639de058aa9f equal=True
+O1 record ~/s02-scratch/q4a/records/build-q4a.txt sha256=44ca7aadd10b734e756c37416ccc6bd9a4af0228bc320c379651af3158bd97e8 bytes=2041
+O1 stamp ~/s02-scratch/q4a/clone/build/target/build-stamp.txt sha256=a92d5d91857dda07763125be00416f9ef2335c053e13b93a2b48dbfd3bba0e01 bytes=9749
+O1 make_image_log ~/s02-scratch/q4a/records/build-q4a-logs/make-image.txt sha256=81be0bb7fb49bd3efad729218f0ccf667c7168873a632549c9c22c49d5904c1d bytes=128
+O1 reference_binary ~/s02-scratch/q4a/clone/build/target/x86_64/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+O2 record: commit=ec73e612651792afd47cfcde0892601093ca4b93
+O2 record: script_sha256=e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314
+O2 record: make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+O2 record: gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+O2 record: rc clone=0
+O2 record: rc checkout=0
+O2 record: rc make-target=0
+O2 record: rc make-matrix-ctl=0
+O2 record: rc make-image=2
+O2 record: build_q4a=STOPPED make-image failed (rc 2; see ~/s02-scratch/q4a/records/build-q4a-logs/make-image.txt)
+O3 stamp:2 git_commit=ec73e612651792afd47cfcde0892601093ca4b93
+O3 stamp:128 program_sha256 58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 reference
+O3 stamp:140 matrix_ctl_bin_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+O3 stamp:143 program_sha256 58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 reference
+O3 stamp program_sha256 lines=25 distinct_names=24
+O4 make-image log: build_tools: refusing: the stamp names the program reference twice
+O4 make-image log: make: *** [Makefile:383: image] Error 1
+C1 freeze_check.py . T-01g: exit 0: lab_freeze=none lab_freeze_changed_files=none checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909 checker_v7_changed_files=0
+C1 freeze_check.py . T-04f: exit 0: lab_freeze=none lab_freeze_changed_files=none checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909 checker_v7_changed_files=0
+C1 locks/card at HEAD: 'T-04f\n'
+C2 S-02 q4a/ and scratch/ files at HEAD: 37
+C2 of them naming 'locks/card': 0 
+C2 of them naming 'freeze_check': 0 
+C2 of them naming 'CARD': 0 
+C2 of them naming 'T-04f': 0 
+C2 of them naming 'card': 3 docs/evidence/S-02/scratch/e2h_rows.py docs/evidence/S-02/scratch/e4_records.py docs/evidence/S-02/scratch/e8_lab_test.c
+B1 Makefile baseline_guarded=False checker_paths=no
+B1 host/build_tools.py baseline_guarded=False checker_paths=no
+B1 docs/build-chain.md baseline_guarded=False checker_paths=no
+B1 locks/card baseline_guarded=False checker_paths=no
+B1 host/matrix_input.py baseline_guarded=False checker_paths=no
+B1 tests/host/scratch_repo.py baseline_guarded=False checker_paths=no
+B1 tests/host/test_matrix_target.py baseline_guarded=False checker_paths=no
+B1 tests/host/test_t01g_build_chain.py baseline_guarded=False checker_paths=no
+B1 tests/host/test_t01g_units.py baseline_guarded=False checker_paths=no
+B1 baseline fbc7860 guards 19 files; CHECKER_PATHS checker docs/checker-rules.md host/evidence.py host/a6_check.py
+T1 files under target/ at HEAD naming __DATE__, __TIME__ or __TIMESTAMP__: 0 
+D1 code files (*.py, *.sh, Makefile) at HEAD naming build-chain: 2 docs/evidence/T-01f/facts.py docs/evidence/T-04f/a1_lines.py
+S1 docs/tasks/S-02.md lines naming R315: ['- Next ruling number: R315.']
+S1 docs/tasks/S-02.md last heading: ## Stop-Q4a ruling (R314, 2026-11-29; lead, on 0c8112a)

@@ -1,0 +1,41 @@
+T-01g probe at the checkout's Makefile and host scripts (the start commit)
+P1 step=target rc=0
+P1 step=matrix-ctl rc=0
+P1 step=image rc=2
+P1   build_tools: refusing: the stamp names the program reference twice
+P1 stamp program lines for reference: 2, hashes equal: True; matrix_ctl lines: 7; manifest: False
+P2 step=target rc=0
+P2 step=matrix-ctl rc=0
+P2 step=image rc=2
+P2   build_tools: refusing: the stamp names the program reference twice
+P2 stamp program lines for reference: 2, hashes equal: True; matrix_ctl lines: 7; manifest: False
+P3 step=target rc=0
+P3 step=matrix-ctl rc=0
+P3 step=image rc=2
+P3   build_tools: refusing: the stamp names the program reference twice
+P3 stamp program lines for reference: 2, hashes equal: False; matrix_ctl lines: 7; manifest: False
+P4 step=target rc=0
+P4 step=matrix-ctl rc=0
+P4 step=image rc=0
+P4 stamp program lines for ctl-x: 1, hashes equal: True; matrix_ctl lines: 7; manifest: True
+P5 step=target rc=0
+P5 step=matrix-ctl rc=0
+P5 step=image rc=2
+P5   build_tools: refusing: the stamp has a malformed program line: "program_sha256 xyz hello"
+P5 stamp program lines for ctl-x: 1, hashes equal: True; matrix_ctl lines: 7; manifest: False
+P6 step=target rc=0
+P6 step=matrix-ctl rc=0
+P6 step=image rc=2
+P6   build_tools: refusing: build/target/x86_64 holds hello, which the stamp's program list for it does not name; build/target/x86_64 holds lab_test, which the stamp's program list for it does not name; build/target/x86_64 holds reference, which the stamp's program list for it does not name; build/target/x86_64 holds runner, which the stamp's program list for it does not name; build/target/x86_64 holds simd, which the stamp's program list for it does not name
+P6 stamp program lines for ctl-x: 1, hashes equal: True; matrix_ctl lines: 7; manifest: False
+P7 step=target rc=0
+P7 step=matrix-ctl rc=0
+P7 step=image rc=2
+P7   build_tools: refusing: the stamp names the program ctl-x twice
+P7 stamp program lines for ctl-x: 2, hashes equal: False; matrix_ctl lines: 7; manifest: False
+P8 make matrix CTRL=target/controllers/reference.c NAME=reference rc=2
+P8   build_tools: refusing: the stamp names the program reference twice
+P8 runner lines: 0
+P9 make matrix CTRL=docs/evidence/T-04b/agent/plain.c NAME=ctl-x rc=0
+P9 runner lines: 1
+P9   runner --mode headless --accel tcg --runs-dir docs/evidence/T-04b/runs --suite matrix-ctl-x --timeout 1200 make_cmd=make matrix CTRL=docs/evidence/T-04b/agent/plain.c NAME=ctl-x
