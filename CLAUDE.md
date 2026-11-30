@@ -176,3 +176,11 @@
 
 ## Machine-fault rule (R305)
 - On the owner's machine (EXPO on): `git fsck --full` before each push and each card close; a suite run that crashes or reports a corruption (segmentation or protection fault, zlib or pack error, a hash that does not match its record) is rerun once, both runs recorded, and the commit waits for a clean run; a second such fault on another day means EXPO off before more heavy runs (R305).
+
+## Lessons from T-01g
+- A new refusal is tried against every documented use of what it checks before it is committed: T-01d's duplicate-name
+  check refused the calibration build that `host/matrix_input.py` names as allowed, and no test built that case (T-01g).
+- A builder session starts in a shell that has not loaded the SDP; before a suite the builder checks `compgen -e` for
+  QNX_ names (R311, T-01g).
+- While a timing block runs (S-02 E5), nothing else loads the machine: the builder may read and write, but runs no
+  suite, build or test until the block ends (R318).
