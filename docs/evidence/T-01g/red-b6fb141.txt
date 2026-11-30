@@ -1,0 +1,48 @@
+T-01g redgreen red-b6fb141: date_utc=2026-11-30T01:37:04Z commit=b6fb1417da943136367d3ea8aaf1f818bfcb455a
+tools: git version 2.43.0; Python 3.12.3; GNU Make 4.3; bash 5.2.21(1)-release
+file tests/host/test_t01g_build_chain.py: sha256 8d96650c6ae3fe60dbcc987dfdf33983cb32119cc18faa7aaf58a33dd7225b6d, copied in from this checkout (b6fb141 lacks it)
+file tests/host/test_t01g_units.py: sha256 75691da8b879eb531cfd6a37d19e39e63117b038f35f843156d9508ae15459c8, copied in from this checkout (b6fb141 lacks it)
+the clone's git status --porcelain (only copied-in files may show):
+  ?? tests/host/test_t01g_build_chain.py
+  ?? tests/host/test_t01g_units.py
+test_gc0_the_calibration_build                             FAIL
+    | AssertionError: GC0: make image PROFILE=matrix exited 2, not 0; its refusing lines: build_tools: refusing: the stamp names the program reference twice
+test_gc0m_the_calibration_build_through_make_matrix        FAIL
+    | AssertionError: GC0m: make matrix CTRL=target/controllers/reference.c NAME=reference exited 2, not 0 (the runner ran 0 time(s)); its refusing lines: build_tools: refusing: the stamp names the program reference twice
+test_gc1_a_rebuilt_binary_that_differs                     FAIL
+    | AssertionError: GC1: make matrix-ctl exited 0, not 2 (make image PROFILE=matrix exited 2; its refusing lines: build_tools: refusing: the stamp names the program reference twice)
+test_gk_the_honest_ctl_x_build                             ok
+test_gs2b_name_not_a_lab_program                           ok
+test_gs2c_ctrl_a_copy_outside_the_source_groups            ok
+test_gs2m_a_malformed_program_line                         ok
+test_gs2n_no_program_line                                  ok
+test_gu1_the_calibration_case_equal_hashes                 FAIL
+    | AssertionError: GU1: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+test_gu2_the_calibration_case_different_hashes             FAIL
+    | AssertionError: GU2: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+test_gu3_ctrl_not_the_programs_own_source                  FAIL
+    | (ctrl='target/image/reference.c', groups='hello features sim tests runner controllers') AssertionError: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (ctrl='target/controllers/other.c', groups='hello features sim tests runner controllers') AssertionError: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (ctrl='target/controllers/reference.c', groups='hello features sim tests runner') AssertionError: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+test_gu4_not_exactly_one_stamp_line_for_name               FAIL
+    | (have='no line') AssertionError: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (have='two equal lines') AssertionError: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (have='two different lines') AssertionError: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+test_gu5_a_malformed_line_for_name                         FAIL
+    | (have='the malformed line beside the good one') AssertionError: GU5: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (have='the malformed line alone') AssertionError: GU5: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+test_gu6_the_elf_check_output_not_one_line_for_name        FAIL
+    | (elf_check='no program line') AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (elf_check='two') AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (elf_check='one for another name') AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (elf_check='one malformed') AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+test_gu7_arguments_and_an_unreadable_stamp                 FAIL
+    | (case='four arguments') AssertionError: GU7: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+    | (case='a STAMP that cannot be read') AssertionError: GU7: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+Ran 8 tests in 8.820s
+FAILED (failures=3)
+== tests/host/test_t01g_build_chain.py: unittest exit 1
+Ran 7 tests in 0.349s
+FAILED (failures=16)
+== tests/host/test_t01g_units.py: unittest exit 1
+tmp files left: 0

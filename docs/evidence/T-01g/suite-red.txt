@@ -1,0 +1,66 @@
+# T-01g red step (NEXT 51 step 2, R316): the full suite on the red tree (HEAD 4da4358 = b6fb141's code and the two docs commits; untracked: tests/host/test_t01g_build_chain.py, tests/host/test_t01g_units.py, docs/evidence/T-01g/redgreen.sh, red_check.py; locks/card=T-01g, modified), real tree, the builder's sandbox, 2026-11-30T01:39:38Z to 01:51:38Z (2026-11-29 New York)
+# run in this session's own shell, which had not loaded the SDP (R311): compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' printed 0, no PATH entry names qnx800, and type -a make printed /usr/bin/make first
+# commands (by the scratch wrapper build/t01g/suite-red.sh, under timeout 4500 bash): timeout --kill-after=60 3000 make host-test > build/t01g/suite-red-host.txt 2>&1 < /dev/null (it stops at tests/host's failure, P-01b lesson); each docs/evidence/*/tools folder then run directly as the Makefile does: timeout 900 python3 -I tests/host/run.py <dir> "host-test (<dir>)" (suite-red-tools.txt); timeout --kill-after=30 600 make hero-test (suite-red-hero.txt)
+# expected: exactly the red set fails (tests/host: 10 tests, 19 failure blocks: GC0 1, GC0m 1, GC1 1, GU1 1, GU2 1, GU3 3, GU4 3, GU5 2, GU6 4, GU7 2); every tools folder and hero-test pass
+# after the run: sha256sum -c build/t01g/red-files.sha256 (the five red files) OK; timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 0 (of 533 kernel log lines)
+# red-check-suite.txt: red_check.py on suite-red-host.txt: the ten red tests RED-OK (each failure block's first line exactly its tag and named reason) and 1528 other tests CONTROL-OK; its count line says WRONG because red_check keys results by method name, and 23 method names repeat across the suite's classes (1575 test ids, 1538 distinct method names: grep -oE '^test_\w+ \([A-Za-z0-9_.]+\)' suite-red-host.txt | sort -u | wc -l, and the same through awk '{print $1}'); red_check is for redgreen.sh's per-file runs, where its counts hold (red-check-b6fb141.txt)
+# this summary and the four copies: python3 -I -B docs/evidence/T-01g/suite_summary.py red build/t01g/suite-red-header.txt (the header lines above are that file)
+# suite-red-host.txt: copied with the home folder written as ~ (36 time(s)) and TMPDIR as <tmpdir> (1 time(s))
+suite-red-host.txt:Ran 1575 tests in 685.746s
+suite-red-host.txt:FAILED (failures=19)
+suite-red-host.txt:host-test: FAIL (19 failures, 0 errors)
+suite-red-host.txt:host-test exit=2
+# suite-red-tools.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+suite-red-tools.txt:Ran 56 tests in 8.033s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01/tools exit=0
+suite-red-tools.txt:Ran 35 tests in 12.564s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01b/tools exit=0
+suite-red-tools.txt:Ran 31 tests in 15.710s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01c/tools exit=0
+suite-red-tools.txt:Ran 39 tests in 0.006s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/S-02/tools exit=0
+suite-red-tools.txt:Ran 62 tests in 3.514s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/SP-01/tools exit=0
+suite-red-tools.txt:Ran 3 tests in 0.222s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-01f/tools exit=0
+suite-red-tools.txt:Ran 42 tests in 3.396s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04b/tools exit=0
+suite-red-tools.txt:Ran 7 tests in 1.746s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04d/tools exit=0
+suite-red-tools.txt:Ran 4 tests in 0.393s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04f/tools exit=0
+# suite-red-hero.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+suite-red-hero.txt:Ran 56 tests in 8.180s
+suite-red-hero.txt:OK
+suite-red-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-red-hero.txt:hero-test exit=0
+# suite-red-times.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+# the failing tests of suite-red-host.txt (failure blocks per test): 10 test(s), 19 block(s)
+      1 FAIL: test_gc0_the_calibration_build
+      1 FAIL: test_gc0m_the_calibration_build_through_make_matrix
+      1 FAIL: test_gc1_a_rebuilt_binary_that_differs
+      1 FAIL: test_gu1_the_calibration_case_equal_hashes
+      1 FAIL: test_gu2_the_calibration_case_different_hashes
+      3 FAIL: test_gu3_ctrl_not_the_programs_own_source
+      3 FAIL: test_gu4_not_exactly_one_stamp_line_for_name
+      2 FAIL: test_gu5_a_malformed_line_for_name
+      4 FAIL: test_gu6_the_elf_check_output_not_one_line_for_name
+      2 FAIL: test_gu7_arguments_and_an_unreadable_stamp
