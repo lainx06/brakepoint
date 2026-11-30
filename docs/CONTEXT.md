@@ -1,6 +1,6 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.6, 2026-11-29 (R173-R210, R310; 4.1-4.6 add amendments
+Source of truth for scope, rules and schedule. **Version 4.7, 2026-11-29 (R173-R210, R310, R317; 4.1-4.6 add amendments
 R183-R197, R205 (the 2D plant), R207 (the cold-viewer test), R210 (the competitor watch) and R310 (the grand-prize push) at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
@@ -597,6 +597,26 @@ Version 3's table, kept as history:
 **Version 3's cut list is withdrawn (R178).** **Never cut:** the
 hero demo (V1), the separate frozen checker, INCONCLUSIVE, command expiry, the controller swap, the report card (V4),
 F1-F5, running on QNX 8.0. **Cut by R79:** the supervisor controller.
+
+### Schedule amendment (R317, 2026-11-29, owner-approved: "draft it all, but don't cut any of the planned stuff")
+Nothing in §2b or the roadmap above is cut. The plan runs on three tracks at once, with WORKFLOW's R317 loop. Dates are
+targets, not budgets; at each checkpoint the lead reports what is done and the owner alone decides any change.
+| Dates | Builder track (one card per session) | Lead and owner track (in parallel) | Checkpoint |
+|---|---|---|---|
+| Nov 30 | T-01g close; P-02 (install-ruling.sh) | README skeleton, video script and shot list drafts; QNX doc reports drafted | T-01g closed |
+| Dec 1-3 | S-02: E5 (a), (b), (c); E8's policy-generation stop; the S-02 close and its spec amendments | external-trial outreach (owner's OK per contact); codelab outline; market case | **Dec 3: S-02 closed** |
+| Dec 3-5 | T-07 (F6-F8, timing records); T-11 (contract v5, legal-limits mode, compliance record, K6 records) | Codex round on T-07/T-11's runner and contract changes, in parallel | **Dec 5: T-11 closed** |
+| Dec 5-6 | T-12 checker-v8 and the calibration set | claims review (Dec 6) on the README, script and codelab drafts; Codex on T-12 in parallel | **Dec 6: claims review done; T-12 in review** |
+| Dec 7 | T-12 close; the full dress rehearsal; the final freeze (checker-v8, LAB_FREEZE-4) | the owner's baseline for checker-v8 | **Dec 7: frozen** |
+| Dec 8-9 | T-13, T-14, `doctor`/`init`/`grade`/`verify` (engines and commands, after the freeze, as §5 step 8) | Codex on the commands in parallel; codelab drafted against the real commands | **Dec 9: commands done** |
+| Dec 9-10 | T-08, the legal-limits campaign, T-09, the sealed blind test, the codelab test (pre-registered by hash) | Gate B (Dec 10) on the frozen lab and the judge path | **Dec 10: Gate B** |
+| Dec 11-12 | the surface card: Pages site, README numbers from evidence, codelab published, rename, judge bundle | filming and the edit; final competitor sweep (Dec 12); Devpost draft saved by Dec 11 | **Dec 12: everything a judge sees exists** |
+| Dec 13 | final checks | the owner submits (internal target 6:00 PM ET) | submitted |
+- **The critical path is the builder track**: it needs about one card a day from here, which is faster than the last
+  week's pace (one to two days a card). R317's loop is how the plan gets there; the lead states each checkpoint's
+  result plainly, and a missed checkpoint goes to the owner as a choice, never as a silent cut.
+- The video is cut from checker-v8 results only (§5); its script and shots are drafted now so filming takes days, not a
+  week.
 
 ## 6. Rights and licensing (checked 2026-11-09; not legal advice)
 - **Ownership:** the rules say submissions stay the entrant's property. QNX gets a non-exclusive license to use the

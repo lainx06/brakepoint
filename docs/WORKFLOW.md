@@ -254,3 +254,34 @@ The owner's first step: <one line>
 - Run Codex inside its clone with writes limited to it (T-01: it wrote its report into the real repo).
 - Copy files out of the mirror before `lead-sync`, which replaces everything outside `_lead/` and `_handoff/`
   (T-02: the CONTEXT v2 copy was lost once).
+
+## Amendment R317: a leaner loop (owner-approved 2026-11-29; wins over the text above where they differ)
+The owner's direction: keep every planned item, and move faster by cutting hops, not checks.
+1. **One command per ruling.** A tools/loop script, `tools/loop/install-ruling.sh <mirror file> <sha256 prefix>
+   <target> <append|copy> "<message>"`, made by card P-02: it refuses a dirty tree, a GIT_* variable, a hash that does
+   not start with the prefix, a target outside `docs/` or `CLAUDE.md`, and an append whose text is already in the
+   target (R289's double append); then it appends or copies, adds the one path and commits. The lead reads its bytes
+   before the owner installs it (P01b-L1). Until it exists, the owner's steps stay as now.
+2. **Build then boot in one owner command.** A stop's owner step is `bash <build script> HEAD && tools/loop/run-block.sh
+   <block>`: the block already refuses a build record that is not OK, so the lead need not see the build before the
+   boot. The owner sends the lead both outputs at once; a build that stops is sent as before.
+3. **Formal rulings only where they decide something lasting:** scope, the lab, the checker, the device contract, the
+   spec, the process, a verdict's reading, or a block's listing. A stop's other answers go in the next NEXT, and the
+   builder copies that NEXT's text verbatim into the stop's evidence folder (`next-<N>.txt`) in its first commit, so
+   every answer is still in a repo file (rule 5 of the loop).
+4. **Experiment code is lighter than lab code.** Scratch code under `docs/evidence/<card>/` keeps its tries and its
+   read checks; mutants are required only for the readings that decide a verdict, and seed tries only for a read check
+   that is new. Lab code, the checker, the contract and tools/loop keep every rule above.
+5. **Effort by risk.** The builder runs at `high` for experiment stops, docs and routine evidence work; `xhigh` for
+   the checker, the device contract, the security policy, the build chain and tools/loop.
+6. **Codex in parallel, aimed at what judges and verdicts depend on.** Rounds for T-12 (checker-v8), the product
+   commands (T-13, T-14, `doctor`/`init`/`grade`/`verify`), the README's build-and-run path, and Gate B. A round runs
+   while the builder works on the next card; it never blocks a card by itself. **Triage rule:** a confirmed finding is
+   fixed now only if it can give a wrong verdict, break a judge's path, or make a published claim false; every other
+   confirmed finding goes to `docs/build-chain.md`'s or the README's stated limits, with its round named.
+7. **Judge-facing drafts start now, in parallel:** the lead drafts the README skeleton, the video script and shot list,
+   the codelab outline, the market case and the QNX documentation reports as text (never product code), in `_lead/`
+   for the owner's commit; numbers in them stay placeholders until a committed record supplies them.
+8. **Unchanged:** the hard stop, one card per builder session, plan before code, red then green, the suite before every
+   commit, the machine-fault rule (R305), the baseline gate, the owner's approval of every card, push, spend and the
+   submission, and no secrets anywhere.
