@@ -1,0 +1,8 @@
+# T-01g A5: the owner's run (2026-11-29, bash docs/evidence/T-01g/a5.sh 12cead3), the owner's output folder build/t01g/a5/ copied to docs/evidence/T-01g/a5/ by a5_copy.py (a5/copy.txt). NEXT 52 (next-52.txt) quotes the owner's paste to the lead; each quoted fragment below is searched for, as a fixed string and a whole line, in the copied a5.txt (grep -c -F -x, the count of matching lines; one line each wanted; the four strings are the four quoted in NEXT 52 with the line prefix a5_check.py prints, or the data line it names)
+## a5/a5.txt sha256 a88b099e1bb00d956ff2cba2133cdbae16adced52e3dd084b4c396514bf229bd, 5775 bytes; next-52.txt sha256 516db8a2b2f904dcea2f0c586b980af3c1816e12c44df5f2222b1d9f4123fb95 (next.sh's NEXT.md number 52 hash: 516db8a2b2f904dcea2f0c586b980af3c1816e12c44df5f2222b1d9f4123fb95)
+## the owner's header line: # T-01g A5 (plan section 5), 2026-11-30T02:30:43Z: HEAD 359b662653dcccda0fe8319b5275035b2c00ee19, start b6fb1417da943136367d3ea8aaf1f818bfcb455a, fix 12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0
+fragment [A5.2 PASS start: make image PROFILE=matrix exit 2, the refusal line found, deploy manifest absent]: lines 1
+fragment [A5.4 PASS fix: the calibration build's exits 0 0 0, the calibration line found]: lines 1
+fragment [data: reference whole file start 58a0639de058aa9f fix 58a0639de058aa9f (equal)]: lines 1
+fragment [a5=PASS]: lines 1
+## the PASS count among A5.1-A5.7: 7, FAIL lines: 0; the last line: a5=PASS

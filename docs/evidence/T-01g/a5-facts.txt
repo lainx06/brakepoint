@@ -1,0 +1,35 @@
+# T-01g A5 facts for report.md, read from the copied owner output (docs/evidence/T-01g/a5/), the builder's sandbox; each command, then its output (second making: the first used a sections pattern that does not match sections.txt's form, see report.md's mistakes)
+$ grep -c -E "^program_sha256 [0-9a-f]{64} reference$" start-target-stamp.txt start-matrix-stamp.txt green-target-stamp.txt green-matrix-stamp.txt
+start-matrix-stamp.txt:2
+green-target-stamp.txt:1
+start-target-stamp.txt:1
+green-matrix-stamp.txt:1
+$ grep -h -E "^program_sha256 [0-9a-f]{64} reference$|^matrix_ctl_bin_sha256=" start-matrix-stamp.txt green-matrix-stamp.txt | sort | uniq -c
+      2 matrix_ctl_bin_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+      3 program_sha256 58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 reference
+$ diff start-target-stamp.txt green-target-stamp.txt
+2c2
+< git_commit=b6fb1417da943136367d3ea8aaf1f818bfcb455a
+---
+> git_commit=12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0
+exit=1
+$ sha256sum start-target-bin.sha256 green-target-bin.sha256 green-matrix-bin.sha256
+761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff  start-target-bin.sha256
+761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff  green-target-bin.sha256
+761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff  green-matrix-bin.sha256
+$ wc -l < green-target-bin.sha256
+24
+$ grep -F "calibration build" green-matrix-ctl.txt
+the calibration build: reference is the lab's own binary (the stamp's program line for it); no second line
+$ grep -F "refusing" start-image-matrix.txt
+build_tools: refusing: the stamp names the program reference twice
+$ cat green-matrix-stage-bin.txt
+lab_test
+reference
+runner
+simd
+$ wc -l < sections.txt; grep -c -E "^section [^:]+: \.text=EQUAL\([0-9]+/[0-9]+ bytes\) \.rodata=EQUAL\([0-9]+/[0-9]+ bytes\) \.data=EQUAL\([0-9]+/[0-9]+ bytes\)$" sections.txt
+24
+24
+$ grep -F "section reference:" sections.txt
+section reference: .text=EQUAL(2805/2805 bytes) .rodata=EQUAL(324/324 bytes) .data=EQUAL(20/20 bytes)

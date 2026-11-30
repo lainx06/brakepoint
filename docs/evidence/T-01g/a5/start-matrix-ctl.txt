@@ -1,0 +1,14 @@
+git_env_removed=none
+QCC target/controllers/reference.c -> build/target/x86_64/reference
+built the matrix controller reference from target/controllers/reference.c; its stamp lines:
+matrix_ctl_name=reference
+matrix_ctl_src=target/controllers/reference.c
+matrix_ctl_src_sha256=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+matrix_ctl_src_blob=5c510674e7bd1848a3c6fe53fa74ddca8f5a87ce
+matrix_ctl_bin_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/reference target/controllers/reference.c
+matrix_ctl_elf_check=ok
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0

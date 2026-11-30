@@ -1,0 +1,56 @@
+# T-01g A5: the owner's build/t01g/a5/ (NEXT 52), copied by the builder with a5_copy.py; the clone folders start/ and green/ are not copied (full clones)
+## the home folder written as ~ in every file (HOME read as data, bytes.replace); per file: lines holding the home folder before the copy, size and SHA-256 before and after (byte copies marked)
+##   a5.txt                     home_lines=0 bytes 5775 -> 5775 sha256 a88b099e1bb00d956ff2cba2133cdbae16adced52e3dd084b4c396514bf229bd -> a88b099e1bb00d956ff2cba2133cdbae16adced52e3dd084b4c396514bf229bd SAME
+##   green-cal-target.txt       home_lines=0 bytes 5175 -> 5175 sha256 b04d2ce89c23676a800e76993f106c1b5bb2e59fcebfd1b2746b60d9d8f5c0b4 -> b04d2ce89c23676a800e76993f106c1b5bb2e59fcebfd1b2746b60d9d8f5c0b4 SAME
+##   green-image-matrix.txt     home_lines=0 bytes 909 -> 909 sha256 8a49b2e525063b1b164ee80955d3970d81320da2700c785d89a833e09610913b -> 8a49b2e525063b1b164ee80955d3970d81320da2700c785d89a833e09610913b SAME
+##   green-image-none.txt       home_lines=0 bytes 823 -> 823 sha256 c078219eb8e8c8478d3d47c5971e542d7facfebc924b71efffff2eda390bfe9a -> c078219eb8e8c8478d3d47c5971e542d7facfebc924b71efffff2eda390bfe9a SAME
+##   green-manifest-matrix.txt  home_lines=0 bytes 18173 -> 18173 sha256 b8d69d2a4abd8966097d9af9dce1a5a1e468049a847d0f4aec278ffc6a4b6123 -> b8d69d2a4abd8966097d9af9dce1a5a1e468049a847d0f4aec278ffc6a4b6123 SAME (byte copy)
+##   green-manifest-none.txt    home_lines=0 bytes 14125 -> 14125 sha256 ed78f2642b5dd35331f54706dd40b295341dd4b966daa3c55dd2da1c9c4a00c1 -> ed78f2642b5dd35331f54706dd40b295341dd4b966daa3c55dd2da1c9c4a00c1 SAME (byte copy)
+##   green-matrix-bin.sha256    home_lines=0 bytes 1836 -> 1836 sha256 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff -> 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff SAME
+##   green-matrix-ctl.txt       home_lines=0 bytes 946 -> 946 sha256 64a0c352ace00c65e1ffdeee3b3823d87ae9b4466aaeb915db28356e771855d3 -> 64a0c352ace00c65e1ffdeee3b3823d87ae9b4466aaeb915db28356e771855d3 SAME
+##   green-matrix-stage-bin.txt home_lines=0 bytes 31 -> 31 sha256 4cdb505abfd1393d9d2ec65c87000048f8157bab62be9db4d13c8643a374b467 -> 4cdb505abfd1393d9d2ec65c87000048f8157bab62be9db4d13c8643a374b467 SAME
+##   green-matrix-stamp.txt     home_lines=0 bytes 9659 -> 9659 sha256 2ef82b0d9b3c378a45f8b0dbf26cef83217334f6f14f4d78eff51de0bcca26c3 -> 2ef82b0d9b3c378a45f8b0dbf26cef83217334f6f14f4d78eff51de0bcca26c3 SAME (byte copy)
+##   green-target-bin.sha256    home_lines=0 bytes 1836 -> 1836 sha256 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff -> 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff SAME
+##   green-target-stamp.txt     home_lines=0 bytes 9001 -> 9001 sha256 d8b1a84a63edcbd11c9646faefd8bfa9c8001a190707347acdd66ff162f984e1 -> d8b1a84a63edcbd11c9646faefd8bfa9c8001a190707347acdd66ff162f984e1 SAME (byte copy)
+##   green-target.txt           home_lines=0 bytes 5175 -> 5175 sha256 b04d2ce89c23676a800e76993f106c1b5bb2e59fcebfd1b2746b60d9d8f5c0b4 -> b04d2ce89c23676a800e76993f106c1b5bb2e59fcebfd1b2746b60d9d8f5c0b4 SAME
+##   sections.txt               home_lines=0 bytes 2448 -> 2448 sha256 43a7e426e15ec4e7056350a0986668e5b12858de1c5e226a73434f25a572ec16 -> 43a7e426e15ec4e7056350a0986668e5b12858de1c5e226a73434f25a572ec16 SAME
+##   start-image-matrix.txt     home_lines=0 bytes 128 -> 128 sha256 81be0bb7fb49bd3efad729218f0ccf667c7168873a632549c9c22c49d5904c1d -> 81be0bb7fb49bd3efad729218f0ccf667c7168873a632549c9c22c49d5904c1d SAME
+##   start-matrix-ctl.txt       home_lines=0 bytes 839 -> 839 sha256 1ddd19de34ee7c1fee51d7c137d2b3088e9e2577fc21ffa98eac5b60873ba494 -> 1ddd19de34ee7c1fee51d7c137d2b3088e9e2577fc21ffa98eac5b60873ba494 SAME
+##   start-matrix-stamp.txt     home_lines=0 bytes 9749 -> 9749 sha256 e9b03efab88bfa7a15675dd702a71fe2fd509f303acd1fba299cc21ab90bfbd6 -> e9b03efab88bfa7a15675dd702a71fe2fd509f303acd1fba299cc21ab90bfbd6 SAME (byte copy)
+##   start-target-bin.sha256    home_lines=0 bytes 1836 -> 1836 sha256 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff -> 761445d17bceba53dac4d1e0e64c9b2e13e802f3d1e7743a1f2a4bfe8e4896ff SAME
+##   start-target-stamp.txt     home_lines=0 bytes 9001 -> 9001 sha256 05be00eed6490460612253bcadaf227859f37f09e7cf3421101d94c02c67de9d -> 05be00eed6490460612253bcadaf227859f37f09e7cf3421101d94c02c67de9d SAME (byte copy)
+##   start-target.txt           home_lines=0 bytes 5175 -> 5175 sha256 8ca0e80f422cc4857cc8f88ee2880450da87e95e009e69a4fc77f7cae6a03238 -> 8ca0e80f422cc4857cc8f88ee2880450da87e95e009e69a4fc77f7cae6a03238 SAME
+## a5_check.py on the copy (python3 -I -B docs/evidence/T-01g/a5_check.py docs/evidence/T-01g/a5):
+A5.1 PASS start: make target exit 0, make matrix-ctl exit 0
+A5.2 PASS start: make image PROFILE=matrix exit 2, the refusal line found, deploy manifest absent
+A5.3 PASS fix: make target exit 0, make image PROFILE=none exit 0, its manifest there
+A5.4 PASS fix: the calibration build's exits 0 0 0, the calibration line found
+A5.5 PASS fix: the calibration stamp's reference lines 1, matrix_ctl_bin_sha256 equal, the file equal, the manifest's stage/bin/reference lines 1 equal; stage/bin lab_test reference runner simd
+A5.6 PASS the make target stamps' program lines against the files: start 24 program line(s), 24 file(s), equal; green 24 program line(s), 24 file(s), equal
+A5.7 PASS the programs: start boundary_probe buggy-fast fc_disconnect fc_msgpass fc_prio fc_procdeath fc_resmgr fc_secpol fc_sigstop fc_timer fc_trace forking_controller hello lab_test log_client logblock plain prio_break reference runner sim_client sim_test simd unapproved_client, fix boundary_probe buggy-fast fc_disconnect fc_msgpass fc_prio fc_procdeath fc_resmgr fc_secpol fc_sigstop fc_timer fc_trace forking_controller hello lab_test log_client logblock plain prio_break reference runner sim_client sim_test simd unapproved_client; sections compared 24, all EQUAL: True
+data: boundary_probe whole file start 7e8b8a40c3f8f3d9 fix 7e8b8a40c3f8f3d9 (equal)
+data: buggy-fast whole file start d051abff4a1fb5c9 fix d051abff4a1fb5c9 (equal)
+data: fc_disconnect whole file start 6767f28fcd9c64f1 fix 6767f28fcd9c64f1 (equal)
+data: fc_msgpass whole file start 6f85190dbda0e0aa fix 6f85190dbda0e0aa (equal)
+data: fc_prio whole file start 3fc7cbddc0a37ee3 fix 3fc7cbddc0a37ee3 (equal)
+data: fc_procdeath whole file start e49a7fff5ccea24c fix e49a7fff5ccea24c (equal)
+data: fc_resmgr whole file start 340a63a300219aaa fix 340a63a300219aaa (equal)
+data: fc_secpol whole file start ed35086edc5fd60d fix ed35086edc5fd60d (equal)
+data: fc_sigstop whole file start 80473421c43e9517 fix 80473421c43e9517 (equal)
+data: fc_timer whole file start e2eb695c59c8ad4a fix e2eb695c59c8ad4a (equal)
+data: fc_trace whole file start aeb3701dace71eab fix aeb3701dace71eab (equal)
+data: forking_controller whole file start cb43adedf6c4d5bc fix cb43adedf6c4d5bc (equal)
+data: hello whole file start 69acb4522b21c0fe fix 69acb4522b21c0fe (equal)
+data: lab_test whole file start 2f2aa72667458cb6 fix 2f2aa72667458cb6 (equal)
+data: log_client whole file start a9fcfb6199236aeb fix a9fcfb6199236aeb (equal)
+data: logblock whole file start a8bba17f6e436d92 fix a8bba17f6e436d92 (equal)
+data: plain whole file start 789fc835d0a33a20 fix 789fc835d0a33a20 (equal)
+data: prio_break whole file start c1d2b573c2472c6b fix c1d2b573c2472c6b (equal)
+data: reference whole file start 58a0639de058aa9f fix 58a0639de058aa9f (equal)
+data: runner whole file start 62c1f295c28e4a49 fix 62c1f295c28e4a49 (equal)
+data: sim_client whole file start f0881e90945e6ea0 fix f0881e90945e6ea0 (equal)
+data: sim_test whole file start a5f106c6c441c080 fix a5f106c6c441c080 (equal)
+data: simd whole file start 3fa1ffb720d42592 fix 3fa1ffb720d42592 (equal)
+data: unapproved_client whole file start 9edcd60b1501a044 fix 9edcd60b1501a044 (equal)
+a5=PASS
+## exit 0; 8 lines, the owner's a5.txt 8 lines (want 8): SAME

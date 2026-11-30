@@ -1,0 +1,30 @@
+number: 52
+date: 2026-11-29
+Card T-01g (docs/tasks/T-01g.md with R316). Builder: Opus 5.5 / xhigh (the build chain, R317 item 5). Fresh session in
+the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check it
+again before any suite). Start from ~/crashlab-resume.md. HEAD is the owner's R317 commit (WORKFLOW's "Amendment R317",
+CONTEXT v4.7, docs/tasks/P-02.md), after 359b662.
+The lead's reading of stop-a5.md (no separate ruling; R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-01g/next-52.txt in your first commit):
+- The fix 12cead3 is read and accepted as plan 1.2-1.5 and R316 state it (matrix-program: the calibration case writes
+  no second line and refuses unless the rebuilt binary's SHA-256 equals the stamp's line; every other case appends as
+  before). Red, green, A3, A4, A6, mutants m1-m10 (m10 added for GU7: accepted), the stamp comparison, the A5 trial
+  with its first try kept, the seeds and the A7 trial are accepted as recorded.
+- The owner's A5 (2026-11-29, `bash docs/evidence/T-01g/a5.sh 12cead3`, as pasted to the lead): A5.1 to A5.7 PASS,
+  among them A5.2 `start: make image PROFILE=matrix exit 2, the refusal line found, deploy manifest absent`, A5.4
+  `fix: the calibration build's exits 0 0 0, the calibration line found`, A5.5 one reference line equal to
+  matrix_ctl_bin_sha256, the file and the manifest's stage/bin/reference line, A5.7 24 programs, sections all EQUAL,
+  every whole file equal (reference 58a0639de058aa9f both); last line `a5=PASS`.
+- The owner's A7: `baseline gate: the baseline of commit fbc7860d4ed33a72640e1a640c97d865e23f1854`, `HEAD
+  359b662653dcccda0fe8319b5275035b2c00ee19, run in a snapshot`, `baseline gate: PASS (every row equal, every guarded
+  file unchanged before and after the checker ran)`, `exit=0`.
+1. Plan section 4 step 5: copy build/t01g/a5/ into docs/evidence/T-01g/a5/ without the clones and with the home
+   folder as `~`; run R316's added item on the real manifest (manifest_read.py on green's matrix manifest) and record
+   it; record the owner's A5 and A7 lines above as the owner's.
+2. report.md (A8, the WORKFLOW template); locks/card back to T-04f (R316 Q3); `git fsck --full` (R305: only
+   "dangling" lines); the full suite, read it, then commit by explicit path in a separate step.
+3. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-01g/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 3, stop at the next safe point and hand off the
+last committed file (R218).

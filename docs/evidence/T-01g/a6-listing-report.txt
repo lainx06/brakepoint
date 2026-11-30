@@ -1,0 +1,75 @@
+## command: bash docs/evidence/T-01d/a6_listing.sh 4ca846a dce6eda 12cead3 359b662 (the builder's commits of T-01g before this report's commit)
+== 4ca846a 2026-11-29: T-01g plan (NEXT 50): the calibration matrix build refused since T-01d; no code change...
+  docs/evidence/T-01g/facts.py
+  docs/evidence/T-01g/facts.txt
+  docs/evidence/T-01g/plan.md
+  docs/evidence/T-01g/probe.py
+  docs/evidence/T-01g/probe.txt
+  docs/evidence/T-01g/suite-plan-hero.txt
+  docs/evidence/T-01g/suite-plan-host.txt
+  docs/evidence/T-01g/suite-plan-times.txt
+  docs/evidence/T-01g/suite-plan.txt
+A6 PASS 4ca846a: 9 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== dce6eda 2026-11-29: T-01g red (NEXT 51, R316): locks/card=T-01g; the new tests (GC0, GC0m, GC1 red; GS2c, GS2b, GS2m, GS...
+  docs/evidence/T-01g/red-b6fb141-run.txt
+  docs/evidence/T-01g/red-b6fb141.txt
+  docs/evidence/T-01g/red-check-b6fb141.txt
+  docs/evidence/T-01g/red-check-suite.txt
+  docs/evidence/T-01g/red_check.py
+  docs/evidence/T-01g/redgreen.sh
+  docs/evidence/T-01g/suite-red-hero.txt
+  docs/evidence/T-01g/suite-red-host.txt
+  docs/evidence/T-01g/suite-red-times.txt
+  docs/evidence/T-01g/suite-red-tools.txt
+  docs/evidence/T-01g/suite-red.txt
+  docs/evidence/T-01g/suite_summary.py
+  locks/card
+  tests/host/test_t01g_build_chain.py
+  tests/host/test_t01g_units.py
+A6 PASS dce6eda: 15 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 12cead3 2026-11-29: T-01g fix (NEXT 51, R316): make matrix-ctl takes its controller's stamp line from build_tools.py mat...
+  Makefile
+  docs/build-chain.md
+  host/build_tools.py
+A6 PASS 12cead3: 3 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 359b662 2026-11-29: T-01g stop before A5 (NEXT 51, R316): evidence only: red on dce6eda (0 wrong); the fix 12cead3 check...
+  docs/evidence/T-01g/a3.sh
+  docs/evidence/T-01g/a3.txt
+  docs/evidence/T-01g/a4-12cead3.txt
+  docs/evidence/T-01g/a5-trial-try1.txt
+  docs/evidence/T-01g/a5-trial.txt
+  docs/evidence/T-01g/a5.sh
+  docs/evidence/T-01g/a5_check.py
+  docs/evidence/T-01g/a5_trial.py
+  docs/evidence/T-01g/a5check-seeds.txt
+  docs/evidence/T-01g/a5check_seeds.py
+  docs/evidence/T-01g/a6-guarded.txt
+  docs/evidence/T-01g/a6-listing.txt
+  docs/evidence/T-01g/a7-trial.txt
+  docs/evidence/T-01g/fix-check-12cead3.txt
+  docs/evidence/T-01g/green-12cead3-run.txt
+  docs/evidence/T-01g/green-12cead3.txt
+  docs/evidence/T-01g/manifest_read.py
+  docs/evidence/T-01g/mutants-try1.txt
+  docs/evidence/T-01g/mutants.py
+  docs/evidence/T-01g/mutants.txt
+  docs/evidence/T-01g/red-check-dce6eda.txt
+  docs/evidence/T-01g/red-dce6eda-run.txt
+  docs/evidence/T-01g/red-dce6eda.txt
+  docs/evidence/T-01g/stamps.py
+  docs/evidence/T-01g/stamps.txt
+  docs/evidence/T-01g/stamps/12cead3-calibration.txt
+  docs/evidence/T-01g/stamps/12cead3-ctl-x.txt
+  docs/evidence/T-01g/stamps/b6fb141-calibration.txt
+  docs/evidence/T-01g/stamps/b6fb141-ctl-x.txt
+  docs/evidence/T-01g/stop-a5.md
+  docs/evidence/T-01g/suite-fix-hero.txt
+  docs/evidence/T-01g/suite-fix-host.txt
+  docs/evidence/T-01g/suite-fix-times.txt
+  docs/evidence/T-01g/suite-fix.txt
+  docs/evidence/T-01g/suite-stop-a5-hero.txt
+  docs/evidence/T-01g/suite-stop-a5-host.txt
+  docs/evidence/T-01g/suite-stop-a5-times.txt
+  docs/evidence/T-01g/suite-stop-a5.txt
+A6 PASS 359b662: 38 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+exit=0
