@@ -69,6 +69,13 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
       for one path; and for each program NAME ... (all of STAMP's when none is given) exactly one `<sha256>  stage/bin/
       <name>` line, equal to STAMP's; the only other stage/bin/ line allowed is --extra NAME's. T-01e (scope 5): with
       --extra NAME=SHA256, exactly one stage/bin/NAME line, with that hash.
+  matrix-program STAMP NAME CTRL ELF_CHECK GROUP ...
+      T-01g (scope 1, R316): the program line `make matrix-ctl` adds to the stamp for its controller NAME. Prints
+      ELF_CHECK's `program_sha256 ` lines unchanged, except in the calibration build: CTRL is target/<GROUP>/NAME.c
+      for one of the GROUPs make target compiles (NAME a lab program, CTRL its own source) and STAMP holds exactly one
+      `program_sha256 <sha256> NAME` line. Then ELF_CHECK must hold exactly one program line, for NAME, with that
+      line's SHA-256 (the rebuilt binary is the lab's own), and nothing is printed: the stamp keeps make target's one
+      line. STAMP's other lines are not read here; make image checks them (programs, manifest-check).
 
 Exit status: 0 when every check passed; 1 when one refused (the reason on stderr, naming the tool or the files); 2 for
 bad arguments.
@@ -553,6 +560,28 @@ def cmd_manifest_check(args):
     return ["manifest_check=ok"]
 
 
+# --- T-01g: the matrix controller's program line (scope 1, plan docs/evidence/T-01g/plan.md 1.2, R316) ---
+def cmd_matrix_program(args):
+    if len(args) < 5:
+        raise Refused("matrix-program takes STAMP NAME CTRL ELF_CHECK GROUP ...")
+    stamp, name, ctrl, elf, groups = args[0], args[1], args[2], args[3], args[4:]
+    stamp_lines = lines_of(read_text(stamp, "the stamp"))
+    new = [l for l in lines_of(read_text(elf, "the elf-check output")) if l.startswith("program_sha256 ")]
+    own = ["target/%s/%s.c" % (g, name) for g in groups]
+    have = [m.group(1) for m in map(PROGRAM_LINE_RE.match, stamp_lines) if m and m.group(2) == name]
+    if ctrl not in own or len(have) != 1:   # not the calibration build: the line is appended as before T-01g
+        return new
+    m = PROGRAM_LINE_RE.match(new[0]) if len(new) == 1 else None
+    if m is None or m.group(2) != name:
+        raise Refused("matrix-program: %s holds %d program line(s), not one for %s (T-01g)" % (
+            name_of(elf), len(new), name_of(name)))
+    if m.group(1) != have[0]:
+        raise Refused("the calibration build's %s has sha256 %s, but the stamp's line for the lab's own %s (make "
+                      "target) is %s: the rebuilt program is not the lab's binary (T-01g)" % (
+                          name_of(name), m.group(1), name_of(name), have[0]))
+    return []
+
+
 # --- T-01d: make-caller (scopes 1 and 2, plan 1.3 and 1.4) ---
 # Make's own flags as make writes them into a recipe's MAKEFLAGS (plan M2): single letters in the first word, then
 # words. Allowed: they change output, rule lookup or parallelism only. Everything else is refused, with a reason for
@@ -719,6 +748,8 @@ def main(argv):
             out = cmd_programs(args)
         elif cmd == "manifest-check":
             out = cmd_manifest_check(args)
+        elif cmd == "matrix-program":
+            out = cmd_matrix_program(args)
         elif cmd == "elf-check":
             out, bad = cmd_elf_check(args)
             sys.stdout.write("\n".join(out) + "\n")

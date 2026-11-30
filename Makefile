@@ -664,6 +664,11 @@ matrix-ctl:
 	# T-01c (scope 3): the controller must be a QNX x86_64 executable too
 	$(BUILD_PY) elf-check "$(BIN)/$$NAME" > $(BUILD)/target/matrix-elf-check.txt \
 	  || { cat $(BUILD)/target/matrix-elf-check.txt; exit 1; }
+	# T-01g (scope 1, R316): the controller's program line for the stamp, from the elf-check that checked it. The
+	# calibration build (CTRL the lab program NAME's own source, target/<group>/NAME.c, built by make target) adds none:
+	# matrix-program refuses unless the rebuilt binary's SHA-256 is the stamp's one line for NAME (the lab's own binary)
+	$(BUILD_PY) matrix-program $(STAMP) "$$NAME" "$$CTRL" $(BUILD)/target/matrix-elf-check.txt $(GROUPS) \
+	  > $(BUILD)/target/matrix-program.txt
 	{
 	  cat $(BUILD)/target/matrix-input.txt
 	  echo "matrix_ctl_src_blob=$$blob"
@@ -671,9 +676,12 @@ matrix-ctl:
 	  echo "matrix_ctl_cmd=$(QCC_RECORD) $(QCCFLAGS) $(PATHMAP_RECORD) -Itarget/include -o $(BIN)/$$NAME $$CTRL"
 	  echo "matrix_ctl_elf_check=ok"
 	  # T-01d (scope 6): the controller's program line, from the elf-check that checked it, so make image ties it too
-	  grep '^program_sha256 ' $(BUILD)/target/matrix-elf-check.txt
+	  # (none for the calibration build: T-01g)
+	  cat $(BUILD)/target/matrix-program.txt
 	  cat $(BUILD)/target/freeze-check.txt
 	} >> $(STAMP)
+	[ -s $(BUILD)/target/matrix-program.txt ] \
+	  || echo "the calibration build: $$NAME is the lab's own binary (the stamp's program line for it); no second line"
 	echo "built the matrix controller $$NAME from $$CTRL; its stamp lines:"
 	grep -E '^(matrix_|lab_freeze|checker_v[0-9]+)' $(STAMP)
 

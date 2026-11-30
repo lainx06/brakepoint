@@ -101,6 +101,12 @@ From card T-01f (rulings R286, R287, R288), after the review round t01e-r1:
 - **Address ranges (scope 5).** `elf-check` refuses a loadable segment whose address plus memory size passes the end of
   the 64-bit address space.
 
+From card T-01g (ruling R316):
+- **The calibration build (scope 1).** `make matrix CTRL=target/controllers/reference.c NAME=reference` builds one lab
+  program twice, so `make matrix-ctl` adds no second program line for it and refuses unless the rebuilt binary's SHA-256
+  is the line `make target` wrote (the image then holds the lab's own binary); a name twice in any other way is refused
+  by `make image` as before.
+
 ## Stated limits (what these checks do not cover)
 
 Kept from T-01c (its plan, `docs/evidence/T-01c/plan.md` section 6):
