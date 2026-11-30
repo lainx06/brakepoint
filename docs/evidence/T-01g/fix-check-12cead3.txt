@@ -1,0 +1,17 @@
+# T-01g fix-check (NEXT 51 step 3): the fix commit 12cead3 against the files the suite ran on and the draft diff
+## git show --name-only --format= 12cead3
+Makefile
+docs/build-chain.md
+host/build_tools.py
+## the commit's blobs against build/t01g/fix-files.sha256 (hashed before the suite; sha256sum -c after it: OK)
+c2da3987998a728cc2501ef9e3e72db726d88a9091debd12dde6eb649c966232  Makefile
+37fa930ab98bdf71ac28cbeb97a27791134e998dc34063124d743d466fe20a70  host/build_tools.py
+4e298125f81e974c254272c2c44c7b8e6dee052f759a303f9516b11b4b5df5b9  docs/build-chain.md
+blob 12cead3:Makefile sha256 c2da3987998a728cc2501ef9e3e72db726d88a9091debd12dde6eb649c966232
+blob 12cead3:host/build_tools.py sha256 37fa930ab98bdf71ac28cbeb97a27791134e998dc34063124d743d466fe20a70
+blob 12cead3:docs/build-chain.md sha256 4e298125f81e974c254272c2c44c7b8e6dee052f759a303f9516b11b4b5df5b9
+## the draft: build/t01g/draft-fix.diff sha256 424a65f6a89146dc487b026ee122853760b7b141f58b4d7ce143eacf33a620e6, applied by git apply to dce6eda's Makefile and host/build_tools.py; each against 12cead3's blob
+cmp Makefile: dce6eda + draft-fix.diff = 12cead3's blob: EQUAL
+cmp host/build_tools.py: dce6eda + draft-fix.diff = 12cead3's blob: EQUAL
+## every other path unchanged between dce6eda and 12cead3: git diff --quiet dce6eda 12cead3 -- . ':!Makefile' ':!host/build_tools.py' ':!docs/build-chain.md'
+exit=0

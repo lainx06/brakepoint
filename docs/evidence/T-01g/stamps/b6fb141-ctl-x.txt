@@ -1,0 +1,57 @@
+mutant=none
+git_commit=08e929ab38d9f38f98ac077a737869be2629dae6
+git_modified_tracked_files=0
+git_untracked_target_files=0
+mutant_patch_blob=none
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/controllers/README ok
+src_blob fca543a51a87e00d3a032058502ffeab96864608 target/controllers/reference.c ok
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/features/README ok
+src_blob f4c5761750c47993c7b5c4adf58b9aa73b1fb3d4 target/hello/hello.c ok
+src_blob 51337e4bfcf519840dca8fd7b34cb369e9c984cf target/image/autorun.sh ok
+src_blob de3d7aa8c2e41606a2179b5e7d0c4562fbc5b269 target/image/post_start.custom ok
+src_blob 612daf321021581b1bbfd068419b1beca8c1089c target/include/x.h ok
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/runner/README ok
+src_blob fca543a51a87e00d3a032058502ffeab96864608 target/runner/runner.c ok
+src_blob f241081eab0101398aca80bda91539933e601e47 target/secpol/lab-policy.txt ok
+src_blob f683ec9524c25b0f93eea9435d86b07dc6739eb2 target/secpol/policy.txt ok
+src_blob e4204b6d1e7c9975a241af338b6d4e4ec07daedd target/sim/simd.c ok
+src_blob 5d29454974273dd9c67a769e1f7955e84e38d47c target/tests/README ok
+src_blob 83a8a643f7d8e13cfca6e9e67a77c74765cea051 target/tests/fixtures/f0.scn ok
+src_blob fca543a51a87e00d3a032058502ffeab96864608 target/tests/lab_test.c ok
+src_blob_files=15
+src_blob_mismatches=0
+make_path=/usr/bin/make
+make_sha256=d78b8f1d099fbcfb6f2f49ab87223b9b68fb3956642f92d6ec6de812e8afa965
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=<scratch>/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=409044126db4aeab3a9a3566a6975628d716259f709bb497c4f6fd305a51137e
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check lab_test ok
+elf_check reference ok
+elf_check runner ok
+elf_check simd ok
+program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b lab_test
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b reference
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b runner
+program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+elf_check_programs=5
+elf_check_failures=0
+matrix_ctl_name=ctl-x
+matrix_ctl_src=docs/evidence/T-04b/agent/plain.c
+matrix_ctl_src_sha256=101be6e71e07e4c2b7a1d2a8ca1fddb48b498ce815aa94cd55755d503a696c1c
+matrix_ctl_src_blob=ae95d438914ec9a9d2b2189a00fa34d0a159736f
+matrix_ctl_bin_sha256=0b4a2ab3bc7f1e37d86a81645547bfeed87ddde6c527047d69d2f9c420120a5b
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/ctl-x docs/evidence/T-04b/agent/plain.c
+matrix_ctl_elf_check=ok
+program_sha256 0b4a2ab3bc7f1e37d86a81645547bfeed87ddde6c527047d69d2f9c420120a5b ctl-x
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none

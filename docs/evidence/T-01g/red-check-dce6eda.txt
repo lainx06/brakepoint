@@ -1,0 +1,17 @@
+RED-OK     test_gc0_the_calibration_build                             1 failure block(s), each: GC0: make image PROFILE=matrix exited 2, not 0; its refusing lines: build_tools: refusing: the stamp names the program reference twice
+RED-OK     test_gc0m_the_calibration_build_through_make_matrix        1 failure block(s), each: GC0m: make matrix CTRL=target/controllers/reference.c NAME=reference exited 2, not 0 (the runner ran 0 time(s)); its refusing lines: build_tools: refusing: the stamp names the program reference twice
+RED-OK     test_gc1_a_rebuilt_binary_that_differs                     1 failure block(s), each: GC1: make matrix-ctl exited 0, not 2 (make image PROFILE=matrix exited 2; its refusing lines: build_tools: refusing: the stamp names the program reference twice)
+CONTROL-OK test_gk_the_honest_ctl_x_build                             passed
+CONTROL-OK test_gs2b_name_not_a_lab_program                           passed
+CONTROL-OK test_gs2c_ctrl_a_copy_outside_the_source_groups            passed
+CONTROL-OK test_gs2m_a_malformed_program_line                         passed
+CONTROL-OK test_gs2n_no_program_line                                  passed
+RED-OK     test_gu1_the_calibration_case_equal_hashes                 1 failure block(s), each: GU1: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+RED-OK     test_gu2_the_calibration_case_different_hashes             1 failure block(s), each: GU2: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+RED-OK     test_gu3_ctrl_not_the_programs_own_source                  3 failure block(s), each: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+RED-OK     test_gu4_not_exactly_one_stamp_line_for_name               3 failure block(s), each: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+RED-OK     test_gu5_a_malformed_line_for_name                         2 failure block(s), each: GU5: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+RED-OK     test_gu6_the_elf_check_output_not_one_line_for_name        4 failure block(s), each: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+RED-OK     test_gu7_arguments_and_an_unreadable_stamp                 2 failure block(s), each: GU7: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+tests in EXPECT: 15 (all ran: True); tests the run printed: 15; unittest's Ran totals: 15
+red_check: 0 wrong

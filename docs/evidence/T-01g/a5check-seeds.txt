@@ -1,0 +1,24 @@
+control (the trial's output unchanged): exit 0, FAIL lines [], a5=PASS: OK
+seed A5.1 start make target exit 1                             (a5.txt): exit 1, FAIL lines [1], a5=FAIL: OK
+seed A5.1 start make matrix-ctl exit 2                         (a5.txt): exit 1, FAIL lines [1], a5=FAIL: OK
+seed A5.2 start make image PROFILE=matrix exit 0               (a5.txt): exit 1, FAIL lines [2], a5=FAIL: OK
+seed A5.2 the refusal line gone                                (start-image-matrix.txt): exit 1, FAIL lines [2], a5=FAIL: OK
+seed A5.2 a start deploy manifest                              (a5.txt): exit 1, FAIL lines [2], a5=FAIL: OK
+seed A5.3 green make image PROFILE=none exit 2                 (a5.txt): exit 1, FAIL lines [3], a5=FAIL: OK
+seed A5.3 the PROFILE=none manifest empty                      (green-manifest-none.txt): exit 1, FAIL lines [3], a5=FAIL: OK
+seed A5.4 green make matrix-ctl exit 2                         (a5.txt): exit 1, FAIL lines [4], a5=FAIL: OK
+seed A5.4 the calibration line gone                            (green-matrix-ctl.txt): exit 1, FAIL lines [4], a5=FAIL: OK
+seed A5.5 a second reference line in the stamp                 (green-matrix-stamp.txt): exit 1, FAIL lines [5], a5=FAIL: OK
+seed A5.5 matrix_ctl_bin_sha256 another hash                   (green-matrix-stamp.txt): exit 1, FAIL lines [5], a5=FAIL: OK
+seed A5.5 stage/bin holds hello too                            (green-matrix-stage-bin.txt): exit 1, FAIL lines [5], a5=FAIL: OK
+seed A5.5 the manifest's stage/bin/reference line another hash (green-manifest-matrix.txt): exit 1, FAIL lines [5], a5=FAIL: OK
+seed A5.6 a start program line removed                         (start-target-stamp.txt): exit 1, FAIL lines [6], a5=FAIL: OK
+seed A5.6 a green file's hash changed                          (green-target-bin.sha256): exit 1, FAIL lines [6], a5=FAIL: OK
+seed A5.7 a section DIFF                                       (sections.txt): exit 1, FAIL lines [7], a5=FAIL: OK
+seed A5.7 a program missing in start                           (sections.txt): exit 1, FAIL lines [7], a5=FAIL: OK
+conditions with a seed: [1, 2, 3, 4, 5, 6, 7]: OK
+manifest_read control                                       : exit 0 (want 0), 'manifest_read=PASS' found: OK
+manifest_read matrix_ctl_bin_sha256 another hash            : exit 1 (want 1), "matrix: the manifest's matrix_ctl_bin_sha256 is not its stage/bin/reference hash" found: OK
+manifest_read the stage/bin/simd line removed               : exit 1 (want 1), "manifest_sha(manifest, 'stage/bin/simd') = None" found: OK
+manifest_read git_commit not a commit of this repository    : exit 1 (want 1), 'is not a commit of this repository' found: OK
+a5check_seeds: 0 wrong

@@ -1,0 +1,27 @@
+T-01g redgreen green-12cead3: date_utc=2026-11-30T02:07:58Z commit=12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0
+tools: git version 2.43.0; Python 3.12.3; GNU Make 4.3; bash 5.2.21(1)-release
+file tests/host/test_t01g_build_chain.py: sha256 8d96650c6ae3fe60dbcc987dfdf33983cb32119cc18faa7aaf58a33dd7225b6d, as committed at 12cead3
+file tests/host/test_t01g_units.py: sha256 75691da8b879eb531cfd6a37d19e39e63117b038f35f843156d9508ae15459c8, as committed at 12cead3
+the clone's git status --porcelain (only copied-in files may show):
+test_gc0_the_calibration_build                             ok
+test_gc0m_the_calibration_build_through_make_matrix        ok
+test_gc1_a_rebuilt_binary_that_differs                     ok
+test_gk_the_honest_ctl_x_build                             ok
+test_gs2b_name_not_a_lab_program                           ok
+test_gs2c_ctrl_a_copy_outside_the_source_groups            ok
+test_gs2m_a_malformed_program_line                         ok
+test_gs2n_no_program_line                                  ok
+test_gu1_the_calibration_case_equal_hashes                 ok
+test_gu2_the_calibration_case_different_hashes             ok
+test_gu3_ctrl_not_the_programs_own_source                  ok
+test_gu4_not_exactly_one_stamp_line_for_name               ok
+test_gu5_a_malformed_line_for_name                         ok
+test_gu6_the_elf_check_output_not_one_line_for_name        ok
+test_gu7_arguments_and_an_unreadable_stamp                 ok
+Ran 8 tests in 9.330s
+OK
+== tests/host/test_t01g_build_chain.py: unittest exit 0
+Ran 7 tests in 0.347s
+OK
+== tests/host/test_t01g_units.py: unittest exit 0
+tmp files left: 0

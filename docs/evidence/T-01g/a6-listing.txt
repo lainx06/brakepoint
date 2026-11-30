@@ -1,0 +1,34 @@
+== 4ca846a 2026-11-29: T-01g plan (NEXT 50): the calibration matrix build refused since T-01d; no code change...
+  docs/evidence/T-01g/facts.py
+  docs/evidence/T-01g/facts.txt
+  docs/evidence/T-01g/plan.md
+  docs/evidence/T-01g/probe.py
+  docs/evidence/T-01g/probe.txt
+  docs/evidence/T-01g/suite-plan-hero.txt
+  docs/evidence/T-01g/suite-plan-host.txt
+  docs/evidence/T-01g/suite-plan-times.txt
+  docs/evidence/T-01g/suite-plan.txt
+A6 PASS 4ca846a: 9 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== dce6eda 2026-11-29: T-01g red (NEXT 51, R316): locks/card=T-01g; the new tests (GC0, GC0m, GC1 red; GS2c, GS2b, GS2m, GS...
+  docs/evidence/T-01g/red-b6fb141-run.txt
+  docs/evidence/T-01g/red-b6fb141.txt
+  docs/evidence/T-01g/red-check-b6fb141.txt
+  docs/evidence/T-01g/red-check-suite.txt
+  docs/evidence/T-01g/red_check.py
+  docs/evidence/T-01g/redgreen.sh
+  docs/evidence/T-01g/suite-red-hero.txt
+  docs/evidence/T-01g/suite-red-host.txt
+  docs/evidence/T-01g/suite-red-times.txt
+  docs/evidence/T-01g/suite-red-tools.txt
+  docs/evidence/T-01g/suite-red.txt
+  docs/evidence/T-01g/suite_summary.py
+  locks/card
+  tests/host/test_t01g_build_chain.py
+  tests/host/test_t01g_units.py
+A6 PASS dce6eda: 15 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+== 12cead3 2026-11-29: T-01g fix (NEXT 51, R316): make matrix-ctl takes its controller's stamp line from build_tools.py mat...
+  Makefile
+  docs/build-chain.md
+  host/build_tools.py
+A6 PASS 12cead3: 3 files, none a CHECKER_PATHS file, under tests/baseline/, or a committed run, verdict record, report or timeline
+exit=0

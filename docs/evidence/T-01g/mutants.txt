@@ -1,0 +1,44 @@
+mutants: commit=12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0; python 3.12.3
+m1: host/build_tools.py: replace '    if ctrl not in own or len(have) != 1:   # not the calibration build: the line is appended as before T-01g\n' with '    if True:   # mutant m1: never the calibration case\n': 1 place(s)
+m1 test_gc0_the_calibration_build                       rc=1 ran=1 FAIL CAUGHT | AssertionError: GC0: make image PROFILE=matrix exited 2, not 0; its refusing lines: build_tools: refusing: the stamp names the program reference twice
+m1 test_gc0m_the_calibration_build_through_make_matrix  rc=1 ran=1 FAIL CAUGHT | AssertionError: GC0m: make matrix CTRL=target/controllers/reference.c NAME=reference exited 2, not 0 (the runner ran 0 time(s)); its refusing lines: build_tools: refusing: the stamp names the program reference twice
+m1 test_gu1_the_calibration_case_equal_hashes           rc=1 ran=1 FAIL CAUGHT | AssertionError: GU1: matrix-program printed 'program_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa reference\n', not ''
+m2: host/build_tools.py: replace '    if ctrl not in own or len(have) != 1:   # not the calibration build: the line is appended as before T-01g\n' with '    if len(have) != 1:   # mutant m2: no own-source condition\n': 1 place(s)
+m2 test_gs2c_ctrl_a_copy_outside_the_source_groups      rc=1 ran=1 FAIL CAUGHT | AssertionError: GS2c: make image PROFILE=matrix exited 0, not 2
+m2 test_gs2b_name_not_a_lab_program                     rc=1 ran=1 FAIL CAUGHT | AssertionError: GS2b: make matrix-ctl exited 2, not 0; its refusing lines: build_tools: refusing: the calibration build's ctl-x has sha256 0b4a2ab3bc7f1e37d86a81645547bfeed87ddde6c527047d69d2f9c420120a5b, but the stamp's line for the lab's own ctl-x (make target) is aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: the rebuilt program is not the lab's binary (T-01g)
+m2 test_gu3_ctrl_not_the_programs_own_source            rc=1 ran=1 FAIL CAUGHT | AssertionError: GU3: matrix-program printed '', not 'program_sha256 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa reference\n'
+m3: host/build_tools.py: replace '    if m.group(1) != have[0]:\n' with '    if False:   # mutant m3: no SHA-256 comparison\n': 1 place(s)
+m3 test_gc1_a_rebuilt_binary_that_differs               rc=1 ran=1 FAIL CAUGHT | AssertionError: GC1: make matrix-ctl exited 0, not 2 (make image PROFILE=matrix exited 2; its refusing lines: build_tools: refusing: build/target/x86_64/reference has sha256 47d006b87bad0fb16ff936df8ed0616d28311c9dc54a981fa5cbe19054eae9fc, not the stamp's fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b (changed after make target))
+m3 test_gu2_the_calibration_case_different_hashes       rc=1 ran=1 FAIL CAUGHT | AssertionError: GU2: matrix-program exited 0, not 1; stderr begins:
+m4: host/build_tools.py: replace '    if m.group(1) != have[0]:\n' with '    if m.group(1) != [x.group(1) for x in map(PROGRAM_LINE_RE.match, stamp_lines) if x][0]:   # mutant m4\n': 1 place(s)
+m4 test_gc0_the_calibration_build                       rc=1 ran=1 FAIL CAUGHT | AssertionError: GC0: make matrix-ctl exited 2, not 0; its refusing lines: build_tools: refusing: the calibration build's reference has sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b, but the stamp's line for the lab's own reference (make target) is fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b: the rebuilt program is not the lab's binary (T-01g)
+m4 test_gu1_the_calibration_case_equal_hashes           rc=1 ran=1 FAIL CAUGHT | AssertionError: GU1: matrix-program exited 1, not 0; stderr begins: build_tools: refusing: the calibration build's reference has
+m5: host/build_tools.py: replace '    stamp_lines = lines_of(read_text(stamp, "the stamp"))\n' with '    stamp_lines = lines_of(read_text(stamp, "the stamp"))\n    stamp_programs(read_text(stamp, "the stamp"))   # mutant m5: every program line checked here\n': 1 place(s)
+m5 test_gs2m_a_malformed_program_line                   rc=1 ran=1 FAIL CAUGHT | AssertionError: GS2m: make matrix-ctl exited 2, not 0; its refusing lines: build_tools: refusing: the stamp has a malformed program line: "program_sha256 xyz hello"
+m5 test_gu5_a_malformed_line_for_name                   rc=1 ran=1 FAIL CAUGHT | AssertionError: GU5: matrix-program exited 1, not 0; stderr begins: build_tools: refusing: the stamp has a malformed program lin
+m6: host/build_tools.py: replace 'len(have) != 1:' with 'len(have) > 1:': 1 place(s)
+m6 test_gu4_not_exactly_one_stamp_line_for_name         rc=1 ran=1 FAIL CAUGHT | AssertionError: GU4: matrix-program exited 1, not 0; stderr begins: Traceback (most recent call last):
+m7: host/build_tools.py: replace '    m = PROGRAM_LINE_RE.match(new[0]) if len(new) == 1 else None\n    if m is None or m.group(2) != name:\n' with '    m = PROGRAM_LINE_RE.match(new[0]) if new else None   # mutant m7: no count, no name\n    if m is None:\n': 1 place(s)
+m7 test_gu6_the_elf_check_output_not_one_line_for_name  rc=1 ran=1 FAIL CAUGHT | AssertionError: GU6: matrix-program exited 0, not 1; stderr begins:
+m8: host/build_tools.py: replace '    if ctrl not in own or len(have) != 1:   # not the calibration build: the line is appended as before T-01g\n' with '    if not any(l.startswith("program_sha256") for l in stamp_lines):   # mutant m8\n        return []\n    if ctrl not in own or len(have) != 1:   # not the calibration build: the line is appended as before T-01g\n': 1 place(s)
+m8 test_gs2n_no_program_line                            rc=1 ran=1 FAIL CAUGHT | AssertionError: GS2n: make image's build_tools lines, up to the first ';', are ['build_tools: refusing: the stamp has no program_sha256 line (run make target again)'], not ["build_tools: refusing: build/target/x86_64 holds hello, which the stamp's program list for it does not name"]
+m9: Makefile: replace '\t  cat $(BUILD)/target/matrix-program.txt\n' with '\t  : mutant m9: nothing from matrix-program\n': 1 place(s)
+m9 test_gk_the_honest_ctl_x_build                       rc=1 ran=1 FAIL CAUGHT | AssertionError: GK: make image PROFILE=matrix exited 2, not 0; its refusing lines: build_tools: refusing: build/target/x86_64 holds ctl-x, which the stamp's program list for it does not name
+m10: host/build_tools.py: replace '    if len(args) < 5:\n' with '    if len(args) < 4:   # mutant m10\n': 1 place(s)
+m10 test_gu7_arguments_and_an_unreadable_stamp           rc=1 ran=1 FAIL CAUGHT | AssertionError: GU7: matrix-program exited 0, not 1; stderr begins:
+clean test_gc0_the_calibration_build                       rc=0 ran=1 PASS
+clean test_gc0m_the_calibration_build_through_make_matrix  rc=0 ran=1 PASS
+clean test_gc1_a_rebuilt_binary_that_differs               rc=0 ran=1 PASS
+clean test_gk_the_honest_ctl_x_build                       rc=0 ran=1 PASS
+clean test_gs2b_name_not_a_lab_program                     rc=0 ran=1 PASS
+clean test_gs2c_ctrl_a_copy_outside_the_source_groups      rc=0 ran=1 PASS
+clean test_gs2m_a_malformed_program_line                   rc=0 ran=1 PASS
+clean test_gs2n_no_program_line                            rc=0 ran=1 PASS
+clean test_gu1_the_calibration_case_equal_hashes           rc=0 ran=1 PASS
+clean test_gu2_the_calibration_case_different_hashes       rc=0 ran=1 PASS
+clean test_gu3_ctrl_not_the_programs_own_source            rc=0 ran=1 PASS
+clean test_gu4_not_exactly_one_stamp_line_for_name         rc=0 ran=1 PASS
+clean test_gu5_a_malformed_line_for_name                   rc=0 ran=1 PASS
+clean test_gu6_the_elf_check_output_not_one_line_for_name  rc=0 ran=1 PASS
+clean test_gu7_arguments_and_an_unreadable_stamp           rc=0 ran=1 PASS
+mutants: 0 wrong

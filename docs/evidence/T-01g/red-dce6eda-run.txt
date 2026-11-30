@@ -1,0 +1,288 @@
+== tests/host/test_t01g_build_chain.py
+test_gc0_the_calibration_build (test_t01g_build_chain.Calibration.test_gc0_the_calibration_build) ... FAIL
+test_gc0m_the_calibration_build_through_make_matrix (test_t01g_build_chain.Calibration.test_gc0m_the_calibration_build_through_make_matrix) ... FAIL
+test_gc1_a_rebuilt_binary_that_differs (test_t01g_build_chain.Calibration.test_gc1_a_rebuilt_binary_that_differs) ... FAIL
+test_gk_the_honest_ctl_x_build (test_t01g_build_chain.Control.test_gk_the_honest_ctl_x_build) ... ok
+test_gs2b_name_not_a_lab_program (test_t01g_build_chain.Scope2.test_gs2b_name_not_a_lab_program) ... ok
+test_gs2c_ctrl_a_copy_outside_the_source_groups (test_t01g_build_chain.Scope2.test_gs2c_ctrl_a_copy_outside_the_source_groups) ... ok
+test_gs2m_a_malformed_program_line (test_t01g_build_chain.Scope2.test_gs2m_a_malformed_program_line) ... ok
+test_gs2n_no_program_line (test_t01g_build_chain.Scope2.test_gs2n_no_program_line) ... ok
+
+======================================================================
+FAIL: test_gc0_the_calibration_build (test_t01g_build_chain.Calibration.test_gc0_the_calibration_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_build_chain.py", line 140, in test_gc0_the_calibration_build
+    self.step_ok("GC0", steps, step)
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_build_chain.py", line 106, in step_ok
+    self.assertEqual(rc, 0, "%s: make %s exited %d, not 0; its refusing lines: %s\n%s"
+AssertionError: GC0: make image PROFILE=matrix exited 2, not 0; its refusing lines: build_tools: refusing: the stamp names the program reference twice
+git_env_removed=none
+build_tools: refusing: the stamp names the program reference twice
+make: *** [Makefile:383: image] Error 1
+
+
+======================================================================
+FAIL: test_gc0m_the_calibration_build_through_make_matrix (test_t01g_build_chain.Calibration.test_gc0m_the_calibration_build_through_make_matrix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_build_chain.py", line 172, in test_gc0m_the_calibration_build_through_make_matrix
+    self.assertEqual(rc, 0, "GC0m: make matrix CTRL=%s NAME=%s exited %d, not 0 (the runner ran %d time(s)); its "
+AssertionError: GC0m: make matrix CTRL=target/controllers/reference.c NAME=reference exited 2, not 0 (the runner ran 0 time(s)); its refusing lines: build_tools: refusing: the stamp names the program reference twice
+make_version=4.3
+make_source=system
+git_path=/usr/bin/git
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=<tmp>/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=a6696ed1d0dd8faf6d27e057c76397a202d0ec85c2ab36d0e52e0212da895c72
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check lab_test ok
+elf_check reference ok
+elf_check runner ok
+elf_check simd ok
+program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b lab_test
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b reference
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b runner
+program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+elf_check_programs=5
+elf_check_failures=0
+git_env_removed=none
+QCC target/controllers/reference.c -> build/target/x86_64/reference
+built the matrix controller reference from target/controllers/reference.c; its stamp lines:
+matrix_ctl_name=reference
+matrix_ctl_src=target/controllers/reference.c
+matrix_ctl_src_sha256=8b97993d307d897a50c9d61451dd77013e8fea3a850b090ec301608c0b2b564e
+matrix_ctl_src_blob=fca543a51a87e00d3a032058502ffeab96864608
+matrix_ctl_bin_sha256=fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/reference target/controllers/reference.c
+matrix_ctl_elf_check=ok
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none
+git_env_removed=none
+build_tools: refusing: the stamp names the program reference twice
+exe[1]: *** [Makefile:383: image] Error 1
+make: *** [Makefile:623: matrix] Error 2
+
+
+======================================================================
+FAIL: test_gc1_a_rebuilt_binary_that_differs (test_t01g_build_chain.Calibration.test_gc1_a_rebuilt_binary_that_differs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_build_chain.py", line 188, in test_gc1_a_rebuilt_binary_that_differs
+    self.assertEqual(rc, 2, "GC1: make matrix-ctl exited %d, not 2 (make image PROFILE=matrix exited %d; its "
+AssertionError: GC1: make matrix-ctl exited 0, not 2 (make image PROFILE=matrix exited 2; its refusing lines: build_tools: refusing: the stamp names the program reference twice)
+git_env_removed=none
+QCC target/controllers/reference.c -> build/target/x86_64/reference
+built the matrix controller reference from target/controllers/reference.c; its stamp lines:
+matrix_ctl_name=reference
+matrix_ctl_src=target/controllers/reference.c
+matrix_ctl_src_sha256=8b97993d307d897a50c9d61451dd77013e8fea3a850b090ec301608c0b2b564e
+matrix_ctl_src_blob=fca543a51a87e00d3a032058502ffeab96864608
+matrix_ctl_bin_sha256=47d006b87bad0fb16ff936df8ed0616d28311c9dc54a981fa5cbe19054eae9fc
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/reference target/controllers/reference.c
+matrix_ctl_elf_check=ok
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.684s
+
+FAILED (failures=3)
+== tests/host/test_t01g_build_chain.py: unittest exit 1
+== tests/host/test_t01g_units.py
+test_gu1_the_calibration_case_equal_hashes (test_t01g_units.GU.test_gu1_the_calibration_case_equal_hashes) ... FAIL
+test_gu2_the_calibration_case_different_hashes (test_t01g_units.GU.test_gu2_the_calibration_case_different_hashes) ... FAIL
+test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) ... 
+  test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) (ctrl='target/image/reference.c', groups='hello features sim tests runner controllers') ... FAIL
+  test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) (ctrl='target/controllers/other.c', groups='hello features sim tests runner controllers') ... FAIL
+  test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) (ctrl='target/controllers/reference.c', groups='hello features sim tests runner') ... FAIL
+test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) ... 
+  test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) (have='no line') ... FAIL
+  test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) (have='two equal lines') ... FAIL
+  test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) (have='two different lines') ... FAIL
+test_gu5_a_malformed_line_for_name (test_t01g_units.GU.test_gu5_a_malformed_line_for_name) ... 
+  test_gu5_a_malformed_line_for_name (test_t01g_units.GU.test_gu5_a_malformed_line_for_name) (have='the malformed line beside the good one') ... FAIL
+  test_gu5_a_malformed_line_for_name (test_t01g_units.GU.test_gu5_a_malformed_line_for_name) (have='the malformed line alone') ... FAIL
+test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) ... 
+  test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='no program line') ... FAIL
+  test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='two') ... FAIL
+  test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='one for another name') ... FAIL
+  test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='one malformed') ... FAIL
+test_gu7_arguments_and_an_unreadable_stamp (test_t01g_units.GU.test_gu7_arguments_and_an_unreadable_stamp) ... 
+  test_gu7_arguments_and_an_unreadable_stamp (test_t01g_units.GU.test_gu7_arguments_and_an_unreadable_stamp) (case='four arguments') ... FAIL
+  test_gu7_arguments_and_an_unreadable_stamp (test_t01g_units.GU.test_gu7_arguments_and_an_unreadable_stamp) (case='a STAMP that cannot be read') ... FAIL
+
+======================================================================
+FAIL: test_gu1_the_calibration_case_equal_hashes (test_t01g_units.GU.test_gu1_the_calibration_case_equal_hashes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 86, in test_gu1_the_calibration_case_equal_hashes
+    self.want("GU1", self.case(stamp("program_sha256 %s reference" % A), elf_check("program_sha256 %s reference" % A)),
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU1: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu2_the_calibration_case_different_hashes (test_t01g_units.GU.test_gu2_the_calibration_case_different_hashes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 92, in test_gu2_the_calibration_case_different_hashes
+    self.want("GU2", self.case(stamp("program_sha256 %s reference" % A), elf_check("program_sha256 %s reference" % B)),
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU2: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) (ctrl='target/image/reference.c', groups='hello features sim tests runner controllers')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 100, in test_gu3_ctrl_not_the_programs_own_source
+    self.want("GU3", self.case(stamp(new), elf_check(new), ctrl=ctrl, groups=groups), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) (ctrl='target/controllers/other.c', groups='hello features sim tests runner controllers')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 100, in test_gu3_ctrl_not_the_programs_own_source
+    self.want("GU3", self.case(stamp(new), elf_check(new), ctrl=ctrl, groups=groups), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) (ctrl='target/controllers/reference.c', groups='hello features sim tests runner')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 100, in test_gu3_ctrl_not_the_programs_own_source
+    self.want("GU3", self.case(stamp(new), elf_check(new), ctrl=ctrl, groups=groups), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU3: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) (have='no line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 107, in test_gu4_not_exactly_one_stamp_line_for_name
+    self.want("GU4", self.case(stamp(*lines), elf_check(new)), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) (have='two equal lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 107, in test_gu4_not_exactly_one_stamp_line_for_name
+    self.want("GU4", self.case(stamp(*lines), elf_check(new)), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) (have='two different lines')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 107, in test_gu4_not_exactly_one_stamp_line_for_name
+    self.want("GU4", self.case(stamp(*lines), elf_check(new)), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU4: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu5_a_malformed_line_for_name (test_t01g_units.GU.test_gu5_a_malformed_line_for_name) (have='the malformed line beside the good one')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 113, in test_gu5_a_malformed_line_for_name
+    self.want("GU5", self.case(stamp(bad, new), elf_check(new)), 0, "")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU5: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu5_a_malformed_line_for_name (test_t01g_units.GU.test_gu5_a_malformed_line_for_name) (have='the malformed line alone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 115, in test_gu5_a_malformed_line_for_name
+    self.want("GU5", self.case(stamp(bad), elf_check(new)), 0, new + "\n")
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU5: matrix-program exited 2, not 0; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='no program line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 125, in test_gu6_the_elf_check_output_not_one_line_for_name
+    self.want("GU6", self.case(stamp(good), elf_check(*lines)), 1, "", line)
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='two')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 125, in test_gu6_the_elf_check_output_not_one_line_for_name
+    self.want("GU6", self.case(stamp(good), elf_check(*lines)), 1, "", line)
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='one for another name')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 125, in test_gu6_the_elf_check_output_not_one_line_for_name
+    self.want("GU6", self.case(stamp(good), elf_check(*lines)), 1, "", line)
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) (elf_check='one malformed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 125, in test_gu6_the_elf_check_output_not_one_line_for_name
+    self.want("GU6", self.case(stamp(good), elf_check(*lines)), 1, "", line)
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU6: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu7_arguments_and_an_unreadable_stamp (test_t01g_units.GU.test_gu7_arguments_and_an_unreadable_stamp) (case='four arguments')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 131, in test_gu7_arguments_and_an_unreadable_stamp
+    self.want("GU7", self.mp("stamp.txt", "reference", OWN, "elf.txt"), 1, "",
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU7: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+======================================================================
+FAIL: test_gu7_arguments_and_an_unreadable_stamp (test_t01g_units.GU.test_gu7_arguments_and_an_unreadable_stamp) (case='a STAMP that cannot be read')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 134, in test_gu7_arguments_and_an_unreadable_stamp
+    self.want("GU7", self.mp("missing-stamp.txt", "reference", OWN, "elf.txt", *GROUPS), 1, "",
+  File "<repo>/build/t01g/red-dce6eda/repo/tests/host/test_t01g_units.py", line 78, in want
+    self.assertEqual(grc, rc, "%s: matrix-program exited %d, not %d; stderr begins: %s"
+AssertionError: GU7: matrix-program exited 2, not 1; stderr begins: T-01c (scopes 3 and 4, plan docs/evidence/T-01c/plan.md 1.3
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.351s
+
+FAILED (failures=16)
+== tests/host/test_t01g_units.py: unittest exit 1

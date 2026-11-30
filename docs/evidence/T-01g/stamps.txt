@@ -1,0 +1,12 @@
+build b6fb141 ctl-x: make target rc=0, make matrix-ctl rc=0: OK; stamp build/t01g/stamps/b6fb141-ctl-x.txt, 57 lines
+build b6fb141 calibration: make target rc=0, make matrix-ctl rc=0: OK; stamp build/t01g/stamps/b6fb141-calibration.txt, 57 lines
+build 12cead3 ctl-x: make target rc=0, make matrix-ctl rc=0: OK; stamp build/t01g/stamps/12cead3-ctl-x.txt, 57 lines
+build 12cead3 calibration: make target rc=0, make matrix-ctl rc=0: OK; stamp build/t01g/stamps/12cead3-calibration.txt, 56 lines
+ctl-x input build/t01g/stamps/b6fb141-ctl-x.txt: 3091 bytes, expected 3091: OK
+ctl-x input build/t01g/stamps/12cead3-ctl-x.txt: 3091 bytes, expected 3091: OK
+ctl-x: 57 and 57 lines; lines that differ: 1 (git_commit): OK
+calibration b6fb141: program lines for reference at lines [41, 53], equal: True: OK
+calibration input build/t01g/stamps/b6fb141-calibration.txt: 3097 bytes, expected 3097: OK
+calibration input build/t01g/stamps/12cead3-calibration.txt: 3007 bytes, expected 3007: OK
+calibration: b6fb141's stamp without its line 53: 56 lines; 12cead3's: 56 lines; lines that differ: 1 (git_commit): OK
+stamps=PASS

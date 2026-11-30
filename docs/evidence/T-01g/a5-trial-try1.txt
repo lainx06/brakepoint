@@ -1,0 +1,157 @@
+overlay: this checkout's a5.sh, a5_check.py, manifest_read.py, as a scratch commit on 12cead3
+TRIAL PASS a GIT_* variable set: exit 2 (want 2), 'GIT_* variables are set' found
+TRIAL PASS MAKEFLAGS set (as qnxsdp-env.sh leaves it): exit 2 (want 2), 'MAKEFLAGS is set in this shell' found
+TRIAL PASS QNX_CONFIGURATION unset: exit 2 (want 2), 'QNX_CONFIGURATION is not set' found
+TRIAL PASS no argument: exit 2 (want 2), 'usage: bash docs/evidence/T-01g/a5.sh <fix commit>' found
+TRIAL PASS an unknown commit: exit 2 (want 2), 'no commit' found
+TRIAL PASS a tree that is not clean: exit 2 (want 2), 'the tree is not clean' found
+TRIAL PASS an output folder that exists: exit 2 (want 2), "exists (an earlier run's output)" found
+TRIAL FAIL the full run (the SDP's make by its full path, env -i, no MAKEFLAGS): a5=PASS: exit 1 (want 0), 'a5=PASS' NOT found
+  fecfabcf4d3e012 fix 6fecfabcf4d3e012 (equal)
+  data: log_client whole file start 32e401751501973a fix 32e401751501973a (equal)
+  data: logblock whole file start 55f5d8eb52a039c5 fix 55f5d8eb52a039c5 (equal)
+  data: plain whole file start 03f8dcab1380f896 fix 03f8dcab1380f896 (equal)
+  data: prio_break whole file start d23d4ff3b222a251 fix d23d4ff3b222a251 (equal)
+  data: reference whole file start 8cb70adcd4599e75 fix 8cb70adcd4599e75 (equal)
+  data: runner whole file start b3e162518c373d98 fix b3e162518c373d98 (equal)
+  data: sim_client whole file start 90436c32b30b78b2 fix 90436c32b30b78b2 (equal)
+  data: sim_test whole file start b93a52a09f9573c3 fix b93a52a09f9573c3 (equal)
+  data: simd whole file start 1e845bc53d8f9ff9 fix 1e845bc53d8f9ff9 (equal)
+  data: unapproved_client whole file start 027a22249119ce23 fix 027a22249119ce23 (equal)
+  a5=FAIL
+  Note: switching to 'e328962b18dcdac350c33cc6ac87df8aad00b266'.
+  
+  You are in 'detached HEAD' state. You can look around, make experimental
+  changes and commit them, and you can discard any commits you make in this
+  state without impacting any branches by switching back to a branch.
+  
+  If you want to create a new branch to retain commits you create, you may
+  do so (now or later) by using -c with the switch command. Example:
+  
+    git switch -c <new-branch-name>
+  
+  Or undo this operation with:
+  
+    git switch -
+  
+  Turn off this advice by setting config variable advice.detachedHead to false
+  
+  Note: switching to 'e328962b18dcdac350c33cc6ac87df8aad00b266'.
+  
+  You are in 'detached HEAD' state. You can look around, make experimental
+  changes and commit them, and you can discard any commits you make in this
+  state without impacting any branches by switching back to a branch.
+  
+  If you want to create a new branch to retain commits you create, you may
+  do so (now or later) by using -c with the switch command. Example:
+  
+    git switch -c <new-branch-name>
+  
+  Or undo this operation with:
+  
+    git switch -
+  
+  Turn off this advice by setting config variable advice.detachedHead to false
+  
+  
+TRIAL FAIL the full run's seven A5 lines all PASS: 7 lines, 6 PASS
+TRIAL PASS R316: manifest_read.py on the full run's green-manifest-matrix.txt (the checker side's readers): exit 0 (want 0), 'manifest_read=PASS' found
+--- the full run's a5.txt (the home folder as ~, the trial folder as <trial>):
+# T-01g A5 (plan section 5), 2026-11-30T02:10:46Z: HEAD e328962b18dcdac350c33cc6ac87df8aad00b266, start b6fb1417da943136367d3ea8aaf1f818bfcb455a, fix 12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0
+## scripts (sha256): docs/evidence/T-01g/a5.sh 1b5e2acc4860cc41740c3fc61b1da65ee3391780af4320294307694168d5a671  docs/evidence/T-01g/a5_check.py a75ee9bb0d5cd5c3fe012bb65dc1a2f8e22e7c08edfd547d8bdf60f07fefb309  docs/evidence/T-01c/a2_sections.sh 9f8380803343c195be23558861aba36ab6b3def66ac44d375e77a18fd2b9e1a6  
+## host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64; make: <trial>/fake/sdp/host/linux/x86_64/usr/bin/make, sha256 d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e, GNU Make 4.4.1; GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu); python3: /usr/bin/python3, Python 3.12.3
+## QNX_HOST=<trial>/fake/sdp/host/linux/x86_64 QNX_TARGET=<trial>/fake/sdp/target/qnx
+## make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+## loader variables set: 
+## SDP base package: 
+## SDP gcc package: 
+## compiler: x86_64-pc-nto-qnx8.0.0-gcc (fake, the A5 trial) 12.2.0
+clone_start_head=b6fb1417da943136367d3ea8aaf1f818bfcb455a clone_start_status_lines=0
+clone_green_head=12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0 clone_green_status_lines=0
+## command: (cd build/t01g/a5/start && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make target)
+start_target_exit=0
+## command: (cd build/t01g/a5/start && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+start_matrix_ctl_exit=0
+## command: (cd build/t01g/a5/start && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+start_image_matrix_exit=2
+start_manifest=absent
+## command: (cd build/t01g/a5/green && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make target)
+green_target_exit=0
+## command: (cd build/t01g/a5/green && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make image PROFILE=none)
+green_image_none_exit=0
+## command: (cd build/t01g/a5/green && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make target)
+green_cal_target_exit=0
+## command: (cd build/t01g/a5/green && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+green_matrix_ctl_exit=0
+## command: (cd build/t01g/a5/green && [env:sdp] <trial>/fake/sdp/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+green_image_matrix_exit=0
+A5.1 PASS start: make target exit 0, make matrix-ctl exit 0
+A5.2 PASS start: make image PROFILE=matrix exit 2, the refusal line found, deploy manifest absent
+A5.3 PASS fix: make target exit 0, make image PROFILE=none exit 0, its manifest there
+A5.4 PASS fix: the calibration build's exits 0 0 0, the calibration line found
+A5.5 PASS fix: the calibration stamp's reference lines 1, matrix_ctl_bin_sha256 equal, the file equal, the manifest's stage/bin/reference lines 1 equal; stage/bin lab_test reference runner simd
+A5.6 PASS the make target stamps' program lines against the files: start 24 program line(s), 24 file(s), equal; green 24 program line(s), 24 file(s), equal
+A5.7 FAIL the programs: start boundary_probe buggy-fast fc_disconnect fc_msgpass fc_prio fc_procdeath fc_resmgr fc_secpol fc_sigstop fc_timer fc_trace forking_controller hello lab_test log_client logblock plain prio_break reference runner sim_client sim_test simd unapproved_client, fix boundary_probe buggy-fast fc_disconnect fc_msgpass fc_prio fc_procdeath fc_resmgr fc_secpol fc_sigstop fc_timer fc_trace forking_controller hello lab_test log_client logblock plain prio_break reference runner sim_client sim_test simd unapproved_client; sections compared 24, all EQUAL: False
+data: boundary_probe whole file start 37b90ae967ebc984 fix 37b90ae967ebc984 (equal)
+data: buggy-fast whole file start 863eef990f47c6fd fix 863eef990f47c6fd (equal)
+data: fc_disconnect whole file start 489171f0e96b6188 fix 489171f0e96b6188 (equal)
+data: fc_msgpass whole file start a8e30d0d0a415f97 fix a8e30d0d0a415f97 (equal)
+data: fc_prio whole file start c818c9138ebddcd6 fix c818c9138ebddcd6 (equal)
+data: fc_procdeath whole file start e75a8876f3fff963 fix e75a8876f3fff963 (equal)
+data: fc_resmgr whole file start 13838ab51eedea91 fix 13838ab51eedea91 (equal)
+data: fc_secpol whole file start 62c1853dd86c6805 fix 62c1853dd86c6805 (equal)
+data: fc_sigstop whole file start 2c40d2d1f083d136 fix 2c40d2d1f083d136 (equal)
+data: fc_timer whole file start 20f4c486950e1adf fix 20f4c486950e1adf (equal)
+data: fc_trace whole file start 1cb4d61348a23632 fix 1cb4d61348a23632 (equal)
+data: forking_controller whole file start 1caabcfdac2ed702 fix 1caabcfdac2ed702 (equal)
+data: hello whole file start 490e6909b013df7a fix 490e6909b013df7a (equal)
+data: lab_test whole file start 6fecfabcf4d3e012 fix 6fecfabcf4d3e012 (equal)
+data: log_client whole file start 32e401751501973a fix 32e401751501973a (equal)
+data: logblock whole file start 55f5d8eb52a039c5 fix 55f5d8eb52a039c5 (equal)
+data: plain whole file start 03f8dcab1380f896 fix 03f8dcab1380f896 (equal)
+data: prio_break whole file start d23d4ff3b222a251 fix d23d4ff3b222a251 (equal)
+data: reference whole file start 8cb70adcd4599e75 fix 8cb70adcd4599e75 (equal)
+data: runner whole file start b3e162518c373d98 fix b3e162518c373d98 (equal)
+data: sim_client whole file start 90436c32b30b78b2 fix 90436c32b30b78b2 (equal)
+data: sim_test whole file start b93a52a09f9573c3 fix b93a52a09f9573c3 (equal)
+data: simd whole file start 1e845bc53d8f9ff9 fix 1e845bc53d8f9ff9 (equal)
+data: unapproved_client whole file start 027a22249119ce23 fix 027a22249119ce23 (equal)
+a5=FAIL
+--- manifest_read.py's output on it:
+manifest green-manifest-matrix.txt: sha256 1dfc0f14d4bb097d1ead3d43ba6721f3071635075ecf82efc51f84c3db5ed93f, 16903 bytes
+  git_commit=12cead31ddd2a99e72b5a0f61d749aebfd5f2bd0
+  program_sha256 37b90ae967ebc98497c947e9dbc5d86f9497ba5ee4ff199ac78f718b20ee5c4e boundary_probe
+  program_sha256 863eef990f47c6fd3880a10b88fcd54207c9339c39c2237765a9ecf4c98070a4 buggy-fast
+  program_sha256 489171f0e96b61886e561babccf7f05115f11ca0c4db9e15f9c78230fbd55a5c fc_disconnect
+  program_sha256 a8e30d0d0a415f9770f19beeb5a2f78a1265ade436c80f015b35d8c059227649 fc_msgpass
+  program_sha256 c818c9138ebddcd617dadf89c8bf941019630e05014d7c498455d11ec206da68 fc_prio
+  program_sha256 e75a8876f3fff96351f01534281a29bae886f96fd2bdba62cc4dd8d2cafbe890 fc_procdeath
+  program_sha256 13838ab51eedea910f215c0884b0b49d733854e998eac4cd5c09d01694b1eedc fc_resmgr
+  program_sha256 62c1853dd86c6805953403b76bfc93ff41273237bf5247e5dd66aedef4afa5df fc_secpol
+  program_sha256 2c40d2d1f083d1360c945f5580684bb00d8c5883596d50a5630d2dcbd483ef77 fc_sigstop
+  program_sha256 20f4c486950e1adf800e578710c647240e5f5722875c5e772b58d5c2c7c40789 fc_timer
+  program_sha256 1cb4d61348a23632d04ccf04001b9a39a579c89e5ec007410a4d593ea522f0b3 fc_trace
+  program_sha256 1caabcfdac2ed7028c2a8423b7e62ca24f35fb7b70bdbca29b9acdd171157386 forking_controller
+  program_sha256 490e6909b013df7ab989927ba57f74b3dcdc60137037b782efbcd42e48606973 hello
+  program_sha256 6fecfabcf4d3e01262b4bf95a8bc23cef1cf3e5911157ff976817f5d52f70f38 lab_test
+  program_sha256 32e401751501973a0ebc001eb66924f7295ccd8f59010f77f95c5943ced5670f log_client
+  program_sha256 55f5d8eb52a039c55c8d1ab3451de2052bfd4c7b90e72b03be28f1be9df35add logblock
+  program_sha256 03f8dcab1380f89681207afd2fe1af8d35e90542c1c67374e8c93ebcb77225ba plain
+  program_sha256 d23d4ff3b222a2513ee530b951342960f7f4d937576fcc1cb9e345f7d6826bc8 prio_break
+  program_sha256 8cb70adcd4599e75aaea6fc750d35874b43d20c22cf67123e49cd513b83c10cc reference
+  program_sha256 b3e162518c373d9873885e4183931c79587efd4be2d2832f6ca4bd47b9f73292 runner
+  program_sha256 90436c32b30b78b2188ab3cf1fae8aceddabc5f77b3b616709a26614754f4c6d sim_client
+  program_sha256 b93a52a09f9573c3160e91ebb003fc40b7e5ccbcb035c7c787aeb72e341fadae sim_test
+  program_sha256 1e845bc53d8f9ff9d24d62a065a996eeee2acfd2f25721b2665046fbfef3b93f simd
+  program_sha256 027a22249119ce238255f644ab41a83a46f2d551c919da8176ee38419930bd18 unapproved_client
+  matrix_ctl_name=reference
+  matrix_ctl_bin_sha256=8cb70adcd4599e75aaea6fc750d35874b43d20c22cf67123e49cd513b83c10cc
+  6fecfabcf4d3e01262b4bf95a8bc23cef1cf3e5911157ff976817f5d52f70f38  stage/bin/lab_test
+  8cb70adcd4599e75aaea6fc750d35874b43d20c22cf67123e49cd513b83c10cc  stage/bin/reference
+  b3e162518c373d9873885e4183931c79587efd4be2d2832f6ca4bd47b9f73292  stage/bin/runner
+  1e845bc53d8f9ff9d24d62a065a996eeee2acfd2f25721b2665046fbfef3b93f  stage/bin/simd
+a6_check.matrix_manifest_problems(manifest, 'reference'): 0 problem(s)
+evidence_in.manifest_sha(manifest, 'stage/bin/reference') = 8cb70adcd4599e75aaea6fc750d35874b43d20c22cf67123e49cd513b83c10cc (1 line(s)); matrix_ctl_bin_sha256=8cb70adcd4599e75aaea6fc750d35874b43d20c22cf67123e49cd513b83c10cc
+evidence_in.manifest_sha(manifest, 'stage/bin/simd') = 1e845bc53d8f9ff9d24d62a065a996eeee2acfd2f25721b2665046fbfef3b93f
+manifest_read=PASS
+trial: 8 of 10 PASS

@@ -1,0 +1,29 @@
+== tests/host/test_t01g_build_chain.py
+test_gc0_the_calibration_build (test_t01g_build_chain.Calibration.test_gc0_the_calibration_build) ... ok
+test_gc0m_the_calibration_build_through_make_matrix (test_t01g_build_chain.Calibration.test_gc0m_the_calibration_build_through_make_matrix) ... ok
+test_gc1_a_rebuilt_binary_that_differs (test_t01g_build_chain.Calibration.test_gc1_a_rebuilt_binary_that_differs) ... ok
+test_gk_the_honest_ctl_x_build (test_t01g_build_chain.Control.test_gk_the_honest_ctl_x_build) ... ok
+test_gs2b_name_not_a_lab_program (test_t01g_build_chain.Scope2.test_gs2b_name_not_a_lab_program) ... ok
+test_gs2c_ctrl_a_copy_outside_the_source_groups (test_t01g_build_chain.Scope2.test_gs2c_ctrl_a_copy_outside_the_source_groups) ... ok
+test_gs2m_a_malformed_program_line (test_t01g_build_chain.Scope2.test_gs2m_a_malformed_program_line) ... ok
+test_gs2n_no_program_line (test_t01g_build_chain.Scope2.test_gs2n_no_program_line) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 9.330s
+
+OK
+== tests/host/test_t01g_build_chain.py: unittest exit 0
+== tests/host/test_t01g_units.py
+test_gu1_the_calibration_case_equal_hashes (test_t01g_units.GU.test_gu1_the_calibration_case_equal_hashes) ... ok
+test_gu2_the_calibration_case_different_hashes (test_t01g_units.GU.test_gu2_the_calibration_case_different_hashes) ... ok
+test_gu3_ctrl_not_the_programs_own_source (test_t01g_units.GU.test_gu3_ctrl_not_the_programs_own_source) ... ok
+test_gu4_not_exactly_one_stamp_line_for_name (test_t01g_units.GU.test_gu4_not_exactly_one_stamp_line_for_name) ... ok
+test_gu5_a_malformed_line_for_name (test_t01g_units.GU.test_gu5_a_malformed_line_for_name) ... ok
+test_gu6_the_elf_check_output_not_one_line_for_name (test_t01g_units.GU.test_gu6_the_elf_check_output_not_one_line_for_name) ... ok
+test_gu7_arguments_and_an_unreadable_stamp (test_t01g_units.GU.test_gu7_arguments_and_an_unreadable_stamp) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.347s
+
+OK
+== tests/host/test_t01g_units.py: unittest exit 0
