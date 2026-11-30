@@ -1,0 +1,365 @@
+readcheck: script sha256=d5eb0a8f2dafa7986c33dbb38c0b9d268175aab4dec1e4c6fbf2e2e5e46cab10; HOME written as ~
+$ /usr/bin/git rev-parse HEAD
+  827662fd3d887784bd04f641ff5429d2dab2649e
+  (exit 0)
+readcheck.inputs=PASS every input (69) exists and is non-empty
+$ /usr/bin/sha256sum ~/s02-scratch/q4a/records/build-q4a.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z.log build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z-guard.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/serial.log ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  e6304fe8a35f12d974667d775a7880780f8e4067e6e2f877a85c448e9687c754  ~/s02-scratch/q4a/records/build-q4a.txt
+  38250f218fe6b56a9fea43bbdd6f4a14048857c1ec1bd75607f490f0886741dc  build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z.log
+  9f46965cf5d16a44cf36f962a952a405ba7c8620e87ecf6d8b2cf0d1feb57272  build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z-guard.txt
+  a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92  build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh
+  b3cd4b039040b0ef9786ad2d19f2d901b325c3d8f2f2cb5de5f68a9c83ad9ffe  ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/ref-qemu.txt
+  8d1f1b843012f67bf325cc57f1a639c491364dd9d5b2573056e610b9a7c33cec  ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-line.txt
+  b08e8ea90d6bc8d1d9c1f07a976cb1e49cfbab36dbe6c17999d90d1d98bfe79b  ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-word-diff.txt
+  d48fb04b61b1cf9e325dd4a18e6053c903aa7840ddb7635f521ce51793a9490c  ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/serial.log
+  bd87d3f9a6eaa6e2ee81bbbb8a6b172fca5e41f2a9dc56e193c57800c38e0525  ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/ref-qemu.txt
+  9244c4af54afc22d65a4436cdcd2ec13c2be3d1523745ec24955a0b653a5e982  ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-line.txt
+  a3a66005b47d8a773e96bef99e36cb5f7eddb72f8735fe9e73582c0f06799a31  ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-word-diff.txt
+  76d8be0f58bf29dc56a1fe2714c2c08e841a134b354e8bd497f1c9d3a2c5d6cd  ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/serial.log
+  88b7b7394c5cbdf554425b628c6b2286a3cdcdc67feb07aeae39e1f2c9ec7fc9  ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/ref-qemu.txt
+  21486ddd801192cb989b036d5b95c30ba08fbe859bdcee74b6c609ecf837c50d  ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-line.txt
+  3baf3b01d1681fe4fa79d0b2bdf92ee1790d1956ea204eac5586f0b71185e27b  ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-word-diff.txt
+  122616b8f75143d3a88eb2ecbbd63af76b8733f0fba81b15fe91340e170f6d22  ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/serial.log
+  8b2a5f9ed5843b40bb8291b24aab5583f2a0b0a137f09fe382c2d029793347ff  ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/ref-qemu.txt
+  f8af50b08d196073ac0cd4a8c3d4ea84bda9547393cd7c487871cd8be5373f52  ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-line.txt
+  90247d0d0e4042a6aca4a86348d3c035700b33d267b4a910ae8b8f040158d6dd  ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-word-diff.txt
+  39734b477dddec553c1234a605fe39a62242d513a130aa5f6201a480007fdad1  ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/serial.log
+  71984ab448ce9e49dc4c808fe51b2bafe8651cc5a79c09b017e342b1d68cea84  ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/ref-qemu.txt
+  246dea27e4b3d3327d889a4b779258ddf3b22362443d66cab1a8ce22bf64fe38  ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-line.txt
+  c3848dafcb9ac1cecc39e6426eb48ea99feacdc91f5614f995be5cdfbc4e16eb  ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-word-diff.txt
+  4c6ccf1a5d8057541b4a101e8c5086028f31fb95a81c93462da36a9f1111c1f1  ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/serial.log
+  94361b61b891030f7e3227652001ef976f91173547da079b9811e01103b57db9  ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/ref-qemu.txt
+  3bcd3ccd5395b3af0ad0133189330bd1dcf73909e52800c1431de368e50776a9  ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-line.txt
+  ab390d994a793695029fc715f7fd999340976b4dd8db0ed4ae5652ed4152d630  ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-word-diff.txt
+  2e0e1a0d68f76f06b707ccf8f7a1ee1f817e983fa20ce9b649db1cd134fac5e3  ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/serial.log
+  7af897312f4901d8382cc353854d8fad9cc69eadc901cd9b5e36a29c1ba27f7d  ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/ref-qemu.txt
+  1666186dec85110c20d81ad4254fcb8b94686203b4fc67494ab4e0db694cc613  ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-line.txt
+  9da153050078b84af5c86fbb7c77cf0c84434affa5112ff21c6ddf71414b1aff  ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-word-diff.txt
+  ca4f1818110257589715d496260f233ae9455bdf9412a70d8800552de0fa8b87  ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/serial.log
+  14c0584b399962e5b3ecb9bf6c5c9d155eddb2b46f19532a886dbb0498fb63c8  ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/ref-qemu.txt
+  f9880eeb831e2b879543ac978d413698f36bc8bfd4e950e69ad48a2cf4ea342b  ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-line.txt
+  1207eadaef1967e68c29da29a5cd959feba02dcfa1e872428340cad9b59069b9  ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-word-diff.txt
+  1b89157a02b8cf14b4480f663c52ac72bc241415f176f2372436da614a130ade  ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/serial.log
+  cbc9d168e7e0cd53a60ca0ba921abc78473f7e326e7a8f9ecb50ad84058d67e8  ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/ref-qemu.txt
+  71800c166100cf858023a4d3ece702e2d3f519a56687805be0ed4ba758218e62  ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-line.txt
+  5164dfa7f91159bc7b6613ba2922147d142d915b17b2891bbe12b97f2251345f  ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-word-diff.txt
+  359c6eca9cb6b60595e8ee122b6c041beede280795b07a1a25da6b30a7a24797  ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log
+  044339c588b86f9ec824f5afef346e076e9c6a4fdedeece5fdb15d7b845fb125  ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/ref-qemu.txt
+  f5d7417a983dcd85ea5ae70736763447b0bd288e99d71d8d540e69d889c0124e  ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-line.txt
+  e2632a883b08f0bed573e0a95d87069d6f81fb2e9161c8be5ac6bde1ce2cd45f  ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-word-diff.txt
+  343bbe6d867b5b765dea769876f7111ebda261ddcd007a6468eed0e22767da2b  ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/serial.log
+  3f6c2034fe58a22a69589a3f375765f0f25af9fc4fe1934294fb427ffbe46d05  ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/ref-qemu.txt
+  b619b639f37ef59c81089b95f19a21cf5f00d8423cc744d74b4a6aa62234a895  ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-line.txt
+  5fc8bfe8fc1f37761e3e296740f9f7c5601648e540c1768bfbef6b54416dc075  ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-word-diff.txt
+  d2e8eb574b6f355fdedad8303917ea696e5eea7d156970e5826722644dbb7990  ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/serial.log
+  5d6db4d09cb0afc4c8b9508ca5a80ce9997ce6cbaa64ed35120f80bfb68bb886  ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/ref-qemu.txt
+  b3dd061826a7487baf22c4daa6ff554f6133857c02bd7ad8690b25f8ff18001c  ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-line.txt
+  2316a9e6adff7151460236124614995cdae93afca0e007d073303a377fdc7dfe  ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-word-diff.txt
+  e4cdc95e592582fc0addee2e2111a903a832531df60d4cb915c173bbf32dfa81  ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/serial.log
+  306de08e7220d9ca8c38a5e7afbb0c9d6bce4bbc48e1ede255262ec4ff338f5a  ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt
+  b55523c65794e978960acae1bfaafa8a05471cfb0021a29008655ef58b9c3520  ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt
+  7ee9ffdca9cf510b0cefe18b2632247125bc848a2e53da15edcadf318134b6ad  ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt
+  f1a717f26096429d33efc216ba78bd9ef90dfd83a41fe960d420b076fd6af258  ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt
+  44ca7aadd10b734e756c37416ccc6bd9a4af0228bc320c379651af3158bd97e8  ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  (exit 0)
+$ /usr/bin/stat -c '%s %n' ~/s02-scratch/q4a/records/build-q4a.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z.log build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z-guard.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/serial.log ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  11882 ~/s02-scratch/q4a/records/build-q4a.txt
+  27769 build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z.log
+  295 build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z-guard.txt
+  2914 build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh
+  1802 ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-word-diff.txt
+  1959835 ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/serial.log
+  1803 ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-word-diff.txt
+  79033739 ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/serial.log
+  1802 ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-word-diff.txt
+  1959854 ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/serial.log
+  1803 ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-word-diff.txt
+  79319460 ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/serial.log
+  1802 ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-word-diff.txt
+  1959837 ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/serial.log
+  1803 ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-word-diff.txt
+  78951841 ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/serial.log
+  1802 ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-word-diff.txt
+  1959837 ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/serial.log
+  1803 ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-word-diff.txt
+  78535272 ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/serial.log
+  1802 ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-word-diff.txt
+  1959856 ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log
+  1803 ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-word-diff.txt
+  78137510 ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/serial.log
+  1802 ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-word-diff.txt
+  1959839 ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/serial.log
+  1803 ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/run.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/ref-qemu.txt
+  628 ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-line.txt
+  1158 ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-word-diff.txt
+  78899358 ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/serial.log
+  6546 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt
+  6546 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt
+  6546 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt
+  6546 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt
+  2041 ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  (exit 0)
+readcheck.build_commit=PASS the record's commit= line: ['commit=44c3dcec69c3feaeb93c62b9d633616e00c9a5c2']
+readcheck.build_trial=PASS the record's trial= lines: ['trial=SAME']
+readcheck.build_last=PASS the record's last line: build_q4a=OK
+$ /usr/bin/git cat-file blob 44c3dcec69c3feaeb93c62b9d633616e00c9a5c2:docs/evidence/S-02/q4a/build-q4a.sh
+  (29592 bytes of output, sha256 e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314)
+  (exit 0)
+readcheck.build_script=PASS the record's ['script_sha256=e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314']; q4a/build-q4a.sh at 44c3dce sha256=e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314 (stop-q4a.md: e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314)
+$ /usr/bin/sha256sum ~/s02-scratch/q4a/records/build-q4a.txt
+  e6304fe8a35f12d974667d775a7880780f8e4067e6e2f877a85c448e9687c754  ~/s02-scratch/q4a/records/build-q4a.txt
+  (exit 0)
+readcheck.build=PASS the build record's sha256 e6304fe8a35f12d974667d775a7880780f8e4067e6e2f877a85c448e9687c754; NEXT 53: e6304fe8a35f12d974667d775a7880780f8e4067e6e2f877a85c448e9687c754
+readcheck.log_head=PASS the log's first line: block-q4a: HEAD 44c3dce
+readcheck.log=PASS 1 line(s) run-block: block exit=0: run-block: block exit=0
+readcheck.log=PASS 1 line(s) run-block: run-time check: PASS: run-block: run-time check: PASS (execs checked: 10772; pinned QEMU programs traced (locks/host-tools.lock): 24; QEMU-named programs kept traced (not the pinned 
+readcheck.log_execs=PASS the run-time check line holds '(execs checked: 10772;' and '; pinned QEMU programs traced (locks/host-tools.lock): 24;' (the owner's, NEXT 53): yes
+readcheck.log_summary=PASS the log's summary line(s): ['== block-q4a summary: e5-run 1:e5u exit=0 2:e5t exit=0 3:e5u exit=0 4:e5t exit=0 5:e5u exit=0 6:e5t exit=0 7:e5u exit=0 8:e5t exit=0 9:e5u exit=0 10:e5t exit=0 11:e5u exit=0 12:e5t exit=0']
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4a/block-q4a.sh
+  (2914 bytes of output, sha256 a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92)
+  (exit 0)
+readcheck.block_file=PASS build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh sha256=a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92; q4a/block-q4a.sh at HEAD equals it
+readcheck.run_order=PASS the log's 12 running-QEMU lines name e5u-20261130T180527Z e5t-20261130T180641Z e5u-20261130T181834Z e5t-20261130T181946Z e5u-20261130T183128Z e5t-20261130T183236Z e5u-20261130T184420Z e5t-20261130T184529Z e5u-20261130T185717Z e5t-20261130T185824Z e5u-20261130T191010Z e5t-20261130T191116Z; 12 result lines; NEXT 53's order: same
+readcheck.run_01_e5u=PASS e5u-20261130T180527Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=d48fb04b61b1cf9e325dd4a18e6053c903aa7840ddb7635f521ce51793a9490c serial_bytes=1959835 done_lines=1; run.txt serial_sha256=d48fb04b61b1cf9e325dd4a18e6053c903aa7840ddb7635f521ce51793a9490c serial_bytes=1959835; serial.log sha256=d48fb04b61b1cf9e325dd4a18e6053c903aa7840ddb7635f521ce51793a9490c bytes=1959835 (owner's range 1900000-2000000)
+readcheck.worddiff_file_01=PASS e5u-20261130T180527Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_01=PASS e5u-20261130T180527Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_01=PASS e5u-20261130T180527Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/: yes
+readcheck.run_txt_01=PASS e5u-20261130T180527Z: run.txt run=e5u-20261130T180527Z image=e5u repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5u-20261130T180527Z start_utc=2026-11-30T18:05:27Z end_utc=2026-11-30T18:06:40Z
+readcheck.run_02_e5t=PASS e5t-20261130T180641Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=76d8be0f58bf29dc56a1fe2714c2c08e841a134b354e8bd497f1c9d3a2c5d6cd serial_bytes=79033739 done_lines=1; run.txt serial_sha256=76d8be0f58bf29dc56a1fe2714c2c08e841a134b354e8bd497f1c9d3a2c5d6cd serial_bytes=79033739; serial.log sha256=76d8be0f58bf29dc56a1fe2714c2c08e841a134b354e8bd497f1c9d3a2c5d6cd bytes=79033739 (owner's range 78000000-80000000)
+readcheck.worddiff_file_02=PASS e5t-20261130T180641Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_02=PASS e5t-20261130T180641Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_02=PASS e5t-20261130T180641Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/: yes
+readcheck.run_txt_02=PASS e5t-20261130T180641Z: run.txt run=e5t-20261130T180641Z image=e5t repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5t-20261130T180641Z start_utc=2026-11-30T18:06:41Z end_utc=2026-11-30T18:18:33Z
+readcheck.run_03_e5u=PASS e5u-20261130T181834Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=122616b8f75143d3a88eb2ecbbd63af76b8733f0fba81b15fe91340e170f6d22 serial_bytes=1959854 done_lines=1; run.txt serial_sha256=122616b8f75143d3a88eb2ecbbd63af76b8733f0fba81b15fe91340e170f6d22 serial_bytes=1959854; serial.log sha256=122616b8f75143d3a88eb2ecbbd63af76b8733f0fba81b15fe91340e170f6d22 bytes=1959854 (owner's range 1900000-2000000)
+readcheck.worddiff_file_03=PASS e5u-20261130T181834Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_03=PASS e5u-20261130T181834Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_03=PASS e5u-20261130T181834Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/: yes
+readcheck.run_txt_03=PASS e5u-20261130T181834Z: run.txt run=e5u-20261130T181834Z image=e5u repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5u-20261130T181834Z start_utc=2026-11-30T18:18:34Z end_utc=2026-11-30T18:19:45Z
+readcheck.run_04_e5t=PASS e5t-20261130T181946Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=39734b477dddec553c1234a605fe39a62242d513a130aa5f6201a480007fdad1 serial_bytes=79319460 done_lines=1; run.txt serial_sha256=39734b477dddec553c1234a605fe39a62242d513a130aa5f6201a480007fdad1 serial_bytes=79319460; serial.log sha256=39734b477dddec553c1234a605fe39a62242d513a130aa5f6201a480007fdad1 bytes=79319460 (owner's range 78000000-80000000)
+readcheck.worddiff_file_04=PASS e5t-20261130T181946Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_04=PASS e5t-20261130T181946Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_04=PASS e5t-20261130T181946Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/: yes
+readcheck.run_txt_04=PASS e5t-20261130T181946Z: run.txt run=e5t-20261130T181946Z image=e5t repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5t-20261130T181946Z start_utc=2026-11-30T18:19:46Z end_utc=2026-11-30T18:31:28Z
+readcheck.run_05_e5u=PASS e5u-20261130T183128Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=4c6ccf1a5d8057541b4a101e8c5086028f31fb95a81c93462da36a9f1111c1f1 serial_bytes=1959837 done_lines=1; run.txt serial_sha256=4c6ccf1a5d8057541b4a101e8c5086028f31fb95a81c93462da36a9f1111c1f1 serial_bytes=1959837; serial.log sha256=4c6ccf1a5d8057541b4a101e8c5086028f31fb95a81c93462da36a9f1111c1f1 bytes=1959837 (owner's range 1900000-2000000)
+readcheck.worddiff_file_05=PASS e5u-20261130T183128Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_05=PASS e5u-20261130T183128Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_05=PASS e5u-20261130T183128Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/: yes
+readcheck.run_txt_05=PASS e5u-20261130T183128Z: run.txt run=e5u-20261130T183128Z image=e5u repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5u-20261130T183128Z start_utc=2026-11-30T18:31:28Z end_utc=2026-11-30T18:32:36Z
+readcheck.run_06_e5t=PASS e5t-20261130T183236Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=2e0e1a0d68f76f06b707ccf8f7a1ee1f817e983fa20ce9b649db1cd134fac5e3 serial_bytes=78951841 done_lines=1; run.txt serial_sha256=2e0e1a0d68f76f06b707ccf8f7a1ee1f817e983fa20ce9b649db1cd134fac5e3 serial_bytes=78951841; serial.log sha256=2e0e1a0d68f76f06b707ccf8f7a1ee1f817e983fa20ce9b649db1cd134fac5e3 bytes=78951841 (owner's range 78000000-80000000)
+readcheck.worddiff_file_06=PASS e5t-20261130T183236Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_06=PASS e5t-20261130T183236Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_06=PASS e5t-20261130T183236Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/: yes
+readcheck.run_txt_06=PASS e5t-20261130T183236Z: run.txt run=e5t-20261130T183236Z image=e5t repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5t-20261130T183236Z start_utc=2026-11-30T18:32:36Z end_utc=2026-11-30T18:44:19Z
+readcheck.run_07_e5u=PASS e5u-20261130T184420Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=ca4f1818110257589715d496260f233ae9455bdf9412a70d8800552de0fa8b87 serial_bytes=1959837 done_lines=1; run.txt serial_sha256=ca4f1818110257589715d496260f233ae9455bdf9412a70d8800552de0fa8b87 serial_bytes=1959837; serial.log sha256=ca4f1818110257589715d496260f233ae9455bdf9412a70d8800552de0fa8b87 bytes=1959837 (owner's range 1900000-2000000)
+readcheck.worddiff_file_07=PASS e5u-20261130T184420Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_07=PASS e5u-20261130T184420Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_07=PASS e5u-20261130T184420Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/: yes
+readcheck.run_txt_07=PASS e5u-20261130T184420Z: run.txt run=e5u-20261130T184420Z image=e5u repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5u-20261130T184420Z start_utc=2026-11-30T18:44:20Z end_utc=2026-11-30T18:45:29Z
+readcheck.run_08_e5t=PASS e5t-20261130T184529Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=1b89157a02b8cf14b4480f663c52ac72bc241415f176f2372436da614a130ade serial_bytes=78535272 done_lines=1; run.txt serial_sha256=1b89157a02b8cf14b4480f663c52ac72bc241415f176f2372436da614a130ade serial_bytes=78535272; serial.log sha256=1b89157a02b8cf14b4480f663c52ac72bc241415f176f2372436da614a130ade bytes=78535272 (owner's range 78000000-80000000)
+readcheck.worddiff_file_08=PASS e5t-20261130T184529Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_08=PASS e5t-20261130T184529Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_08=PASS e5t-20261130T184529Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/: yes
+readcheck.run_txt_08=PASS e5t-20261130T184529Z: run.txt run=e5t-20261130T184529Z image=e5t repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5t-20261130T184529Z start_utc=2026-11-30T18:45:29Z end_utc=2026-11-30T18:57:17Z
+readcheck.run_09_e5u=PASS e5u-20261130T185717Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=359c6eca9cb6b60595e8ee122b6c041beede280795b07a1a25da6b30a7a24797 serial_bytes=1959856 done_lines=1; run.txt serial_sha256=359c6eca9cb6b60595e8ee122b6c041beede280795b07a1a25da6b30a7a24797 serial_bytes=1959856; serial.log sha256=359c6eca9cb6b60595e8ee122b6c041beede280795b07a1a25da6b30a7a24797 bytes=1959856 (owner's range 1900000-2000000)
+readcheck.worddiff_file_09=PASS e5u-20261130T185717Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_09=PASS e5u-20261130T185717Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_09=PASS e5u-20261130T185717Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/: yes
+readcheck.run_txt_09=PASS e5u-20261130T185717Z: run.txt run=e5u-20261130T185717Z image=e5u repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5u-20261130T185717Z start_utc=2026-11-30T18:57:17Z end_utc=2026-11-30T18:58:23Z
+readcheck.run_10_e5t=PASS e5t-20261130T185824Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=343bbe6d867b5b765dea769876f7111ebda261ddcd007a6468eed0e22767da2b serial_bytes=78137510 done_lines=1; run.txt serial_sha256=343bbe6d867b5b765dea769876f7111ebda261ddcd007a6468eed0e22767da2b serial_bytes=78137510; serial.log sha256=343bbe6d867b5b765dea769876f7111ebda261ddcd007a6468eed0e22767da2b bytes=78137510 (owner's range 78000000-80000000)
+readcheck.worddiff_file_10=PASS e5t-20261130T185824Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_10=PASS e5t-20261130T185824Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_10=PASS e5t-20261130T185824Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/: yes
+readcheck.run_txt_10=PASS e5t-20261130T185824Z: run.txt run=e5t-20261130T185824Z image=e5t repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5t-20261130T185824Z start_utc=2026-11-30T18:58:24Z end_utc=2026-11-30T19:10:09Z
+readcheck.run_11_e5u=PASS e5u-20261130T191010Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=d2e8eb574b6f355fdedad8303917ea696e5eea7d156970e5826722644dbb7990 serial_bytes=1959839 done_lines=1; run.txt serial_sha256=d2e8eb574b6f355fdedad8303917ea696e5eea7d156970e5826722644dbb7990 serial_bytes=1959839; serial.log sha256=d2e8eb574b6f355fdedad8303917ea696e5eea7d156970e5826722644dbb7990 bytes=1959839 (owner's range 1900000-2000000)
+readcheck.worddiff_file_11=PASS e5u-20261130T191010Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_11=PASS e5u-20261130T191010Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_11=PASS e5u-20261130T191010Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/: yes
+readcheck.run_txt_11=PASS e5u-20261130T191010Z: run.txt run=e5u-20261130T191010Z image=e5u repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5u-20261130T191010Z start_utc=2026-11-30T19:10:10Z end_utc=2026-11-30T19:11:15Z
+readcheck.run_12_e5t=PASS e5t-20261130T191116Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=e4cdc95e592582fc0addee2e2111a903a832531df60d4cb915c173bbf32dfa81 serial_bytes=78899358 done_lines=1; run.txt serial_sha256=e4cdc95e592582fc0addee2e2111a903a832531df60d4cb915c173bbf32dfa81 serial_bytes=78899358; serial.log sha256=e4cdc95e592582fc0addee2e2111a903a832531df60d4cb915c173bbf32dfa81 bytes=78899358 (owner's range 78000000-80000000)
+readcheck.worddiff_file_12=PASS e5t-20261130T191116Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.qemu_line_12=PASS e5t-20261130T191116Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_12=PASS e5t-20261130T191116Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/: yes
+readcheck.run_txt_12=PASS e5t-20261130T191116Z: run.txt run=e5t-20261130T191116Z image=e5t repo_head=44c3dce build_record_sha256=e6304fe8a35f12d9 e5_run_sh_sha256=e44425a311182132
+  data: e5t-20261130T191116Z start_utc=2026-11-30T19:11:16Z end_utc=2026-11-30T19:23:02Z
+$ /usr/bin/grep '^trial_ifs_checksums ' ~/s02-scratch/q4a/records/build-q4a.txt
+  trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  (exit 0)
+readcheck.checksums_record=PASS the build record's line: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt
+  0
+  (exit 1)
+readcheck.checksums_clone=PASS grep -c '^Checksums:' of ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt
+  123 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt ~/s02-scratch/q4a/trial-cmp/list-clone.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt
+  0
+  (exit 1)
+readcheck.checksums_trial=PASS grep -c '^Checksums:' of ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt
+  123 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt ~/s02-scratch/q4a/trial-cmp/list-trial.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt
+  0
+  (exit 1)
+readcheck.checksums_e5u=PASS grep -c '^Checksums:' of ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt
+  123 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt ~/s02-scratch/q4a/trial-cmp/list-e5u.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt
+  0
+  (exit 1)
+readcheck.checksums_e5t=PASS grep -c '^Checksums:' of ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt
+  123 ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt ~/s02-scratch/q4a/trial-cmp/list-e5t.txt
+  (exit 0)
+$ /usr/bin/git cat-file blob 0c8112a:docs/evidence/S-02/q4a/build-q4a.sh
+  (29592 bytes of output, sha256 e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314)
+  (exit 0)
+$ /usr/bin/git cat-file blob 44c3dcec69c3feaeb93c62b9d633616e00c9a5c2:docs/evidence/S-02/q4a/build-q4a.sh
+  (29592 bytes of output, sha256 e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4a/build-q4a.sh
+  (29592 bytes of output, sha256 e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314)
+  (exit 0)
+readcheck.tie_build_q4a_sh=PASS docs/evidence/S-02/q4a/build-q4a.sh at 0c8112a sha256=e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314 (stop-q4a.md: e9c2a873cd88f90cf2b0cd547d72068a21d3d9fe898cea76119acd90ed788314); at 44c3dce, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 0c8112a:docs/evidence/S-02/q4a/e5-run.sh
+  (8647 bytes of output, sha256 e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32)
+  (exit 0)
+$ /usr/bin/git cat-file blob 44c3dcec69c3feaeb93c62b9d633616e00c9a5c2:docs/evidence/S-02/q4a/e5-run.sh
+  (8647 bytes of output, sha256 e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4a/e5-run.sh
+  (8647 bytes of output, sha256 e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32)
+  (exit 0)
+readcheck.tie_e5_run_sh=PASS docs/evidence/S-02/q4a/e5-run.sh at 0c8112a sha256=e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32 (stop-q4a.md: e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32); at 44c3dce, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 0c8112a:docs/evidence/S-02/q4a/block-q4a.sh
+  (2914 bytes of output, sha256 a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92)
+  (exit 0)
+$ /usr/bin/git cat-file blob 44c3dcec69c3feaeb93c62b9d633616e00c9a5c2:docs/evidence/S-02/q4a/block-q4a.sh
+  (2914 bytes of output, sha256 a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4a/block-q4a.sh
+  (2914 bytes of output, sha256 a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92)
+  (exit 0)
+readcheck.tie_block_q4a_sh=PASS docs/evidence/S-02/q4a/block-q4a.sh at 0c8112a sha256=a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92 (stop-q4a.md: a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92); at 44c3dce, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 0c8112a:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+$ /usr/bin/git cat-file blob 44c3dcec69c3feaeb93c62b9d633616e00c9a5c2:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+readcheck.tie_e5_gate_py=PASS docs/evidence/S-02/scratch/e5_gate.py at 0c8112a sha256=77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee (stop-q4a.md: 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee); at 44c3dce, at HEAD and in the working tree: the same bytes
+readcheck.shadow_record=PASS one trial_shadow line, trial_shadow=ok guard1=ok guard2=ok guard3=ok..., with lines clone=2 trial=2; users clone=[rootish ctl_user] trial=[rootish ctl_user]; lines_left_out clone=1 trial=1: yes
+readcheck.shadow_build_files=PASS the record's trial_build_files line(s): ['trial_build_files=same (17 files of output/build/ but build.date and shadow)']
+$ /usr/bin/python3 -I -B docs/evidence/S-02/e5/nofield2_q4a.py ~/s02-scratch/q4a/records/build-q4a.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z.log build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z-guard.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/serial.log ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  nofield2_q4a: script sha256=05c6a681725b60602d419fa7ed89105e21a3f3502a6ca3ec4b7ac84c401e6d49; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 4 pairs; HOME written as ~
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/clone/build/image/output/build/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/clone/build/image/local/misc_files/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-trial/output/build/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-trial/local/misc_files/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5u/output/build/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5u/local/misc_files/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5t/output/build/shadow absent
+  nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5t/local/misc_files/shadow absent
+    nofield2: shadow files ~/s02-scratch/q4a/clone/build/image/output/build/shadow ~/s02-scratch/q4a/image-trial/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 69; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+    nofield2: shadow files ~/s02-scratch/q4a/image-e5u/output/build/shadow ~/s02-scratch/q4a/image-e5t/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 69; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+    nofield2: shadow files ~/s02-scratch/q4a/clone/build/image/local/misc_files/shadow ~/s02-scratch/q4a/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 69; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+    nofield2: shadow files ~/s02-scratch/q4a/image-e5u/local/misc_files/shadow ~/s02-scratch/q4a/image-e5t/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 69; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4a: paths given: ~/s02-scratch/q4a/records/build-q4a.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z.log build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92-20261130T180527Z-guard.txt build/run-block/a5a482dc75973b228ecd1e8201076a4b9bc56a84986cf022708b0b8088ca6d92.sh ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T180527Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T180641Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T181834Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T181946Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T183128Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T183236Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T184420Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T184529Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T185824Z/serial.log ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/run.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5u-20261130T191010Z/serial.log ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/run.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/ref-qemu.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-line.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/qemu-word-diff.txt ~/s02-scratch/q4a/runs/e5t-20261130T191116Z/serial.log ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-clone.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-trial.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5u.txt ~/s02-scratch/q4a/records/build-q4a-logs/dumpifs-list-e5t.txt ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  nofield2_q4a=PASS (4 of 4 pairs PASS)
+  (exit 0)
+readcheck.nofield2=PASS no field 2 of the 8 shadow files in the 69 inputs: ['nofield2_q4a=PASS (4 of 4 pairs PASS)']
+$ /usr/bin/sha256sum ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  44ca7aadd10b734e756c37416ccc6bd9a4af0228bc320c379651af3158bd97e8  ~/s02-scratch-q4a-try1/records/build-q4a.txt
+  (exit 0)
+$ /usr/bin/ls ~/s02-scratch-q4a-try1
+  clone
+  records
+  (exit 0)
+readcheck.kept_try1=PASS ~/s02-scratch-q4a-try1/records/build-q4a.txt sha256=44ca7aadd10b734e756c37416ccc6bd9a4af0228bc320c379651af3158bd97e8, last line build_q4a=STOPPED make-image failed (rc 2; see ~/s02-scratch; runs/ in it: no; run.txt naming it: none
+readcheck=PASS (86 checks)

@@ -1,0 +1,31 @@
+nofield2_q4a: script sha256=05c6a681725b60602d419fa7ed89105e21a3f3502a6ca3ec4b7ac84c401e6d49; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 4 pairs; HOME written as ~
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/clone/build/image/output/build/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/clone/build/image/local/misc_files/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-trial/output/build/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-trial/local/misc_files/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5u/output/build/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5u/local/misc_files/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5t/output/build/shadow absent
+nofield2_q4a: data: ~/s02-scratch-q4a-try1/image-e5t/local/misc_files/shadow absent
+  nofield2: shadow files ~/s02-scratch/q4a/clone/build/image/output/build/shadow ~/s02-scratch/q4a/image-trial/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 85; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch/q4a/image-e5u/output/build/shadow ~/s02-scratch/q4a/image-e5t/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 85; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch/q4a/clone/build/image/local/misc_files/shadow ~/s02-scratch/q4a/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 85; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+  nofield2: shadow files ~/s02-scratch/q4a/image-e5u/local/misc_files/shadow ~/s02-scratch/q4a/image-e5t/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 85; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q4a: paths given: docs/evidence/S-02/e5
+nofield2_q4a=PASS (4 of 4 pairs PASS)

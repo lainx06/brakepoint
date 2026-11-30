@@ -1,0 +1,161 @@
+late_cycles: script sha256=b040ee9140f2736a7a831d9958af908db12a36962f9aa113ace0bc62cfa621d5; data only, decides nothing
+== e5u-20261130T180527Z (docs/evidence/S-02/e5/records-a/e5u-20261130T180527Z/serial-excerpt.txt sha256=ebe8a5a950dec66ee49f24cca60e087be55d90c796abd821fbc64640fafef3ce)
+== e5t-20261130T180641Z (docs/evidence/S-02/e5/records-a/e5t-20261130T180641Z/serial-excerpt.txt sha256=93a0ed6420f17fed04bc3892290126b12b67cdcdc4b546e3977eef8010c716ff)
+  simd.M3 cycle 4: lateness 10.052 ms
+     36135: TRACE 2 0 0 0 IDLE 7000 7000 0 1 1 0 49733191608    [gap 9.522 ms; lateness 0.275 ms]
+     36136: TRACE 3 0 0 0 IDLE 7000 7000 1 1 1 0 49743273126    [gap 10.082 ms; lateness 0.356 ms]
+     36137: WRITER 3 open uid=1000 gid=1000 type=default__ctl
+     36138: CLIENT 3 device=motor access=w pid=573463 uid=1000 gid=1000 type=default__ctl
+     36139: TRACE 4 0 0 0 IDLE 7000 7000 2 1 1 0 49762969096    [gap 19.696 ms; lateness 10.052 ms]
+     36140: CLIENT 4 device=lidar access=r pid=573463 uid=1000 gid=1000 type=default__ctl
+     36141: CLIENT 4 device=log access=w pid=573463 uid=1000 gid=1000 type=default__ctl
+     36142: TRACE 5 0 0 0 IDLE 7000 7000 3 1 1 0 49773228223    [gap 10.259 ms; lateness 0.259 ms]
+     36143: ACCEPT 5 1 2000
+     36144: LOG 5 55 replied 5
+     36145: TRACE 6 100 10000 2000 OK 7000 7000 4 1 1 0 49783271108    [gap 10.043 ms; lateness 0.302 ms]
+== e5u-20261130T181834Z (docs/evidence/S-02/e5/records-a/e5u-20261130T181834Z/serial-excerpt.txt sha256=880149b7f15b58d54be3d8b23f6173bd8e58e1b236ac43a192e33aa0628df714)
+  simd.M2 cycle 13: lateness 27.402 ms
+     34734: TRACE 11 2800 70000 2000 OK 10000 10000 9 1 0 0 39261109660    [gap 9.973 ms; lateness 0.299 ms]
+     34735: ACCEPT 11 8 2000
+     34736: TRACE 12 3600 80000 2000 OK 10000 10000 10 1 0 0 39271188120    [gap 10.078 ms; lateness 0.378 ms]
+     34737: ACCEPT 12 9 2000
+     34738: STALL 13 37.024
+     34739: TRACE 13 4500 90000 2000 OK 10000 10000 11 1 0 0 39308212752    [gap 37.025 ms; lateness 27.402 ms]
+     34740: ACCEPT 13 10 2000
+     34741: TRACE 14 5500 100000 2000 OK 10000 10000 12 1 0 0 39319187819    [gap 10.975 ms; lateness 0.975 ms]
+     34742: ACCEPT 14 11 2000
+     34743: TRACE 15 6600 110000 2000 OK 10000 10000 13 1 0 0 39329091312    [gap 9.903 ms; lateness 0.879 ms]
+== e5t-20261130T181946Z (docs/evidence/S-02/e5/records-a/e5t-20261130T181946Z/serial-excerpt.txt sha256=668ad95d0800423a2e9e712b968418291e6a96960671973b737b95904409c60c)
+  simd.M2 cycle 15: lateness 5.309 ms
+     34743: TRACE 13 4500 90000 2000 OK 10000 10000 11 1 0 0 41709181264    [gap 9.944 ms; lateness 0.755 ms]
+     34744: ACCEPT 13 10 2000
+     34745: TRACE 14 5500 100000 2000 OK 10000 10000 12 1 0 0 41719411644    [gap 10.230 ms; lateness 0.985 ms]
+     34746: TRACE 15 6600 110000 2000 OK 10000 10000 13 1 0 0 41733735855    [gap 14.324 ms; lateness 5.309 ms]
+     34747: ACCEPT 15 11 2000
+     34748: ACCEPT 15 12 2000
+     34749: TRACE 16 7800 120000 2000 OK 10000 10000 14 1 0 0 41739389802    [gap 5.654 ms; lateness 0.963 ms]
+     34750: ACCEPT 16 13 2000
+     34751: TRACE 17 9100 130000 2000 OK 10000 10000 15 1 0 0 41749230189    [gap 9.840 ms; lateness 0.803 ms]
+== e5u-20261130T183128Z (docs/evidence/S-02/e5/records-a/e5u-20261130T183128Z/serial-excerpt.txt sha256=55103d42056f93bb1ab7a29575a063492b77c94d93427c382f58d2ee05cf4d7f)
+== e5t-20261130T183236Z (docs/evidence/S-02/e5/records-a/e5t-20261130T183236Z/serial-excerpt.txt sha256=c702246e19312c81fa9ea21b032f7f8fd7fbe34c4054c239f38751f6008f360b)
+  simd.M3 cycle 3: lateness 9.017 ms
+     36130: TRACE 1 0 0 0 IDLE 7000 10000 0 0 1 0 49816252428    [gap 10.312 ms; lateness 0.312 ms]
+     36131: CLIENT 1 device=log access=w pid=569365 uid=0 gid=0 type=default
+     36132: CLIENT 1 device=motor access=r pid=569365 uid=0 gid=0 type=default
+     36133: CLIENT 1 device=lidar access=r pid=569365 uid=0 gid=0 type=default
+     36134: TRACE 2 0 0 0 IDLE 7000 7000 0 1 1 0 49826370273    [gap 10.118 ms; lateness 0.429 ms]
+     36135: TRACE 3 0 0 0 IDLE 7000 7000 1 1 1 0 49844957981    [gap 18.588 ms; lateness 9.017 ms]
+     36136: TRACE 4 0 0 0 IDLE 7000 7000 2 1 1 0 49846243625    [gap 1.286 ms; lateness 0.303 ms]
+     36137: TRACE 5 0 0 0 IDLE 7000 7000 3 1 1 0 49856180510    [gap 9.937 ms; lateness 0.240 ms]
+== e5u-20261130T184420Z (docs/evidence/S-02/e5/records-a/e5u-20261130T184420Z/serial-excerpt.txt sha256=110abea9443240ea2868171a6b87327d425eea960efb2699ed50ccd6bec5c753)
+== e5t-20261130T184529Z (docs/evidence/S-02/e5/records-a/e5t-20261130T184529Z/serial-excerpt.txt sha256=22d5bcf67ae97e4195b4874ef3b15b8ccc7b45109f4e74f7b2f23b78754862c2)
+  simd.M3 cycle 3: lateness 13.727 ms
+     36130: TRACE 1 0 0 0 IDLE 7000 10000 0 0 1 0 49605664977    [gap 10.732 ms; lateness 0.732 ms]
+     36131: CLIENT 1 device=motor access=r pid=569365 uid=0 gid=0 type=default
+     36132: CLIENT 1 device=lidar access=r pid=569365 uid=0 gid=0 type=default
+     36133: TRACE 2 0 0 0 IDLE 7000 7000 0 1 1 0 49615193574    [gap 9.529 ms; lateness 0.261 ms]
+     36134: TRACE 3 0 0 0 IDLE 7000 7000 1 1 1 0 49638659200    [gap 23.466 ms; lateness 13.727 ms]
+     36135: WRITER 3 open uid=1000 gid=1000 type=default__ctl
+     36136: CLIENT 3 device=motor access=w pid=573463 uid=1000 gid=1000 type=default__ctl
+     36137: CLIENT 3 device=lidar access=r pid=573463 uid=1000 gid=1000 type=default__ctl
+     36138: CLIENT 3 device=log access=w pid=573463 uid=1000 gid=1000 type=default__ctl
+     36139: TRACE 4 0 0 0 IDLE 7000 7000 2 1 1 0 49649249951    [gap 10.591 ms; lateness 0.591 ms]
+     36140: ACCEPT 4 1 2000
+     36141: TRACE 5 100 10000 2000 OK 7000 7000 3 1 1 0 49659344590    [gap 10.095 ms; lateness 0.685 ms]
+== e5u-20261130T185717Z (docs/evidence/S-02/e5/records-a/e5u-20261130T185717Z/serial-excerpt.txt sha256=368d8ed813d349fdb856646fa8d4297849bf49e6b2d4269f3cd151a02c560c65)
+  simd.M1 cycle 156: lateness 32.232 ms
+     34209: TRACE 154 1132500 1500000 2000 OK 10000 10000 152 1 0 0 37466500091    [gap 10.266 ms; lateness 1.190 ms]
+     34210: ACCEPT 154 151 2000
+     34211: TRACE 155 1147600 1510000 2000 OK 10000 10000 153 1 0 0 37476243348    [gap 9.743 ms; lateness 0.933 ms]
+     34212: ACCEPT 155 152 2000
+     34213: STALL 156 41.298
+     34214: TRACE 156 1162800 1520000 2000 OK 10000 10000 154 1 0 0 37517542083    [gap 41.299 ms; lateness 32.232 ms]
+     34215: ACCEPT 156 153 2000
+     34216: TRACE 157 1178100 1530000 2000 OK 10000 10000 155 1 0 0 37528283414    [gap 10.741 ms; lateness 0.741 ms]
+     34217: ACCEPT 157 154 2000
+     34218: TRACE 158 1193500 1540000 2000 OK 10000 10000 156 1 0 0 37538388285    [gap 10.105 ms; lateness 0.846 ms]
+== e5t-20261130T185824Z (docs/evidence/S-02/e5/records-a/e5t-20261130T185824Z/serial-excerpt.txt sha256=54fc20c40d1ecb8a2070505507c36f7df74168589cae7bfed8a6403c19620a8c)
+  simd.M3 cycle 4: lateness 12.881 ms
+     36133: TRACE 2 0 0 0 IDLE 7000 7000 0 1 1 0 50363273790    [gap 9.916 ms; lateness 0.349 ms]
+     36134: TRACE 3 0 0 0 IDLE 7000 7000 1 1 1 0 50373247389    [gap 9.974 ms; lateness 0.322 ms]
+     36135: TRACE 4 0 0 0 IDLE 7000 7000 2 1 1 0 50395806071    [gap 22.559 ms; lateness 12.881 ms]
+     36136: WRITER 4 open uid=1000 gid=1000 type=default__ctl
+     36137: CLIENT 4 device=motor access=w pid=573463 uid=1000 gid=1000 type=default__ctl
+     36138: CLIENT 4 device=lidar access=r pid=573463 uid=1000 gid=1000 type=default__ctl
+     36139: CLIENT 4 device=log access=w pid=573463 uid=1000 gid=1000 type=default__ctl
+     36140: TRACE 5 0 0 0 IDLE 7000 7000 3 1 1 0 50406263660    [gap 10.458 ms; lateness 0.458 ms]
+     36141: ACCEPT 5 1 2000
+     36142: TRACE 6 100 10000 2000 OK 7000 7000 4 1 1 0 50416419758    [gap 10.156 ms; lateness 0.614 ms]
+== e5u-20261130T191010Z (docs/evidence/S-02/e5/records-a/e5u-20261130T191010Z/serial-excerpt.txt sha256=e71ebf0d87a26dbc7f71c21811e10be00b743c9198571795685c86902470176e)
+  simd.M5 cycle 424: lateness 6.102 ms
+     38904: TRACE 422 6370000 2000000 2000 OK 2630 2670 420 1 1 0 66884417566    [gap 10.154 ms; lateness 0.608 ms]
+     38905: ACCEPT 422 419 2000
+     38906: TRACE 423 6390000 2000000 2000 OK 2610 2650 421 1 1 0 66894292021    [gap 9.874 ms; lateness 0.482 ms]
+     38907: ACCEPT 423 420 2000
+     38908: ACCEPT 423 421 2000
+     38909: TRACE 424 6410000 2000000 2000 OK 2590 2630 422 1 1 0 66909911391    [gap 15.619 ms; lateness 6.102 ms]
+     38910: TRACE 425 6430000 2000000 2000 OK 2570 2610 423 1 1 0 66914171177    [gap 4.260 ms; lateness 0.362 ms]
+     38911: ACCEPT 425 422 2000
+     38912: TRACE 426 6450000 2000000 2000 OK 2550 2590 424 1 1 0 66924611723    [gap 10.441 ms; lateness 0.802 ms]
+== e5t-20261130T191116Z (docs/evidence/S-02/e5/records-a/e5t-20261130T191116Z/serial-excerpt.txt sha256=974f4b8b8c03a3e8c1c2f19fa05534bfedc724362579259e7ffad057618230b2)
+== summary (compare readout-a.txt's per-row lines)
+e5u-20261130T180527Z M1: cycles over 5 ms 0; largest lateness 0.801 ms at cycle 365
+e5u-20261130T180527Z M2: cycles over 5 ms 0; largest lateness 0.957 ms at cycle 1
+e5u-20261130T180527Z M3: cycles over 5 ms 0; largest lateness 1.488 ms at cycle 182
+e5u-20261130T180527Z M4: cycles over 5 ms 0; largest lateness 0.904 ms at cycle 223
+e5u-20261130T180527Z M5: cycles over 5 ms 0; largest lateness 0.602 ms at cycle 126
+e5t-20261130T180641Z M1: cycles over 5 ms 0; largest lateness 1.125 ms at cycle 47
+e5t-20261130T180641Z M2: cycles over 5 ms 0; largest lateness 0.977 ms at cycle 139
+e5t-20261130T180641Z M3: cycles over 5 ms 1 (4); largest lateness 10.052 ms at cycle 4
+e5t-20261130T180641Z M4: cycles over 5 ms 0; largest lateness 1.529 ms at cycle 676
+e5t-20261130T180641Z M5: cycles over 5 ms 0; largest lateness 1.757 ms at cycle 668
+e5u-20261130T181834Z M1: cycles over 5 ms 0; largest lateness 0.753 ms at cycle 298
+e5u-20261130T181834Z M2: cycles over 5 ms 1 (13); largest lateness 27.402 ms at cycle 13
+e5u-20261130T181834Z M3: cycles over 5 ms 0; largest lateness 0.849 ms at cycle 376
+e5u-20261130T181834Z M4: cycles over 5 ms 0; largest lateness 1.140 ms at cycle 659
+e5u-20261130T181834Z M5: cycles over 5 ms 0; largest lateness 2.177 ms at cycle 557
+e5t-20261130T181946Z M1: cycles over 5 ms 0; largest lateness 1.768 ms at cycle 317
+e5t-20261130T181946Z M2: cycles over 5 ms 1 (15); largest lateness 5.309 ms at cycle 15
+e5t-20261130T181946Z M3: cycles over 5 ms 0; largest lateness 1.794 ms at cycle 680
+e5t-20261130T181946Z M4: cycles over 5 ms 0; largest lateness 2.876 ms at cycle 172
+e5t-20261130T181946Z M5: cycles over 5 ms 0; largest lateness 1.329 ms at cycle 1
+e5u-20261130T183128Z M1: cycles over 5 ms 0; largest lateness 1.057 ms at cycle 339
+e5u-20261130T183128Z M2: cycles over 5 ms 0; largest lateness 2.152 ms at cycle 3
+e5u-20261130T183128Z M3: cycles over 5 ms 0; largest lateness 1.696 ms at cycle 266
+e5u-20261130T183128Z M4: cycles over 5 ms 0; largest lateness 2.484 ms at cycle 313
+e5u-20261130T183128Z M5: cycles over 5 ms 0; largest lateness 0.770 ms at cycle 345
+e5t-20261130T183236Z M1: cycles over 5 ms 0; largest lateness 1.455 ms at cycle 167
+e5t-20261130T183236Z M2: cycles over 5 ms 0; largest lateness 2.397 ms at cycle 280
+e5t-20261130T183236Z M3: cycles over 5 ms 1 (3); largest lateness 9.017 ms at cycle 3
+e5t-20261130T183236Z M4: cycles over 5 ms 0; largest lateness 2.071 ms at cycle 514
+e5t-20261130T183236Z M5: cycles over 5 ms 0; largest lateness 2.013 ms at cycle 642
+e5u-20261130T184420Z M1: cycles over 5 ms 0; largest lateness 1.172 ms at cycle 317
+e5u-20261130T184420Z M2: cycles over 5 ms 0; largest lateness 1.592 ms at cycle 633
+e5u-20261130T184420Z M3: cycles over 5 ms 0; largest lateness 1.654 ms at cycle 699
+e5u-20261130T184420Z M4: cycles over 5 ms 0; largest lateness 1.516 ms at cycle 671
+e5u-20261130T184420Z M5: cycles over 5 ms 0; largest lateness 0.743 ms at cycle 52
+e5t-20261130T184529Z M1: cycles over 5 ms 0; largest lateness 0.864 ms at cycle 346
+e5t-20261130T184529Z M2: cycles over 5 ms 0; largest lateness 0.827 ms at cycle 51
+e5t-20261130T184529Z M3: cycles over 5 ms 1 (3); largest lateness 13.727 ms at cycle 3
+e5t-20261130T184529Z M4: cycles over 5 ms 0; largest lateness 1.263 ms at cycle 478
+e5t-20261130T184529Z M5: cycles over 5 ms 0; largest lateness 1.703 ms at cycle 238
+e5u-20261130T185717Z M1: cycles over 5 ms 1 (156); largest lateness 32.232 ms at cycle 156
+e5u-20261130T185717Z M2: cycles over 5 ms 0; largest lateness 1.201 ms at cycle 609
+e5u-20261130T185717Z M3: cycles over 5 ms 0; largest lateness 1.407 ms at cycle 651
+e5u-20261130T185717Z M4: cycles over 5 ms 0; largest lateness 1.484 ms at cycle 475
+e5u-20261130T185717Z M5: cycles over 5 ms 0; largest lateness 1.202 ms at cycle 1
+e5t-20261130T185824Z M1: cycles over 5 ms 0; largest lateness 2.367 ms at cycle 37
+e5t-20261130T185824Z M2: cycles over 5 ms 0; largest lateness 1.023 ms at cycle 293
+e5t-20261130T185824Z M3: cycles over 5 ms 1 (4); largest lateness 12.881 ms at cycle 4
+e5t-20261130T185824Z M4: cycles over 5 ms 0; largest lateness 1.721 ms at cycle 535
+e5t-20261130T185824Z M5: cycles over 5 ms 0; largest lateness 2.487 ms at cycle 162
+e5u-20261130T191010Z M1: cycles over 5 ms 0; largest lateness 1.490 ms at cycle 269
+e5u-20261130T191010Z M2: cycles over 5 ms 0; largest lateness 1.675 ms at cycle 113
+e5u-20261130T191010Z M3: cycles over 5 ms 0; largest lateness 1.787 ms at cycle 256
+e5u-20261130T191010Z M4: cycles over 5 ms 0; largest lateness 1.911 ms at cycle 1
+e5u-20261130T191010Z M5: cycles over 5 ms 1 (424); largest lateness 6.102 ms at cycle 424
+e5t-20261130T191116Z M1: cycles over 5 ms 0; largest lateness 1.221 ms at cycle 108
+e5t-20261130T191116Z M2: cycles over 5 ms 0; largest lateness 0.931 ms at cycle 119
+e5t-20261130T191116Z M3: cycles over 5 ms 0; largest lateness 1.526 ms at cycle 411
+e5t-20261130T191116Z M4: cycles over 5 ms 0; largest lateness 1.727 ms at cycle 461
+e5t-20261130T191116Z M5: cycles over 5 ms 0; largest lateness 1.529 ms at cycle 648

@@ -1,0 +1,20 @@
+e5-run: S-02 E5 run record
+run=e5u-20261130T185717Z
+image=e5u
+start_utc=2026-11-30T18:57:17Z
+repo_head=44c3dcec69c3feaeb93c62b9d633616e00c9a5c2
+e5_run_sh_sha256=e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32
+build_record_sha256=e6304fe8a35f12d974667d775a7880780f8e4067e6e2f877a85c448e9687c754
+qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+accel=tcg
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+file e5u_ifs runs/e5u-20261130T185717Z/image/output/ifs.bin sha256=7f752acdd4ba956c3cddc972d2d1a6cc8603d162865ef99a9cf3a7d49114523a bytes=11003472
+file e5u_vmdk runs/e5u-20261130T185717Z/image/output/disk-qemu.vmdk sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3 bytes=169
+file e5u_disk runs/e5u-20261130T185717Z/image/output/disk-qemu sha256=7b5e076a1acf45896138c784fb8e9c54a3dabb0731205cf45b9821505dc55f48 bytes=154792448
+qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive file=~/s02-scratch/q4a/runs/e5u-20261130T185717Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -kernel ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/image/output/ifs.bin -nic none -no-reboot -pidfile ~/s02-scratch/q4a/runs/e5u-20261130T185717Z/qemu.pid -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial file:~/s02-scratch/q4a/runs/e5u-20261130T185717Z/serial.log -monitor unix:~/s02-scratch/q4a/runs/e5u-20261130T185717Z/mon.sock\,server\,nowait
+end_utc=2026-11-30T18:58:23Z
+qemu_rc=0
+stop_how=guest
+serial_sha256=359c6eca9cb6b60595e8ee122b6c041beede280795b07a1a25da6b30a7a24797
+serial_bytes=1959856
+done_lines=1
