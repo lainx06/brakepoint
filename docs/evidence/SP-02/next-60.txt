@@ -1,0 +1,29 @@
+number: 60
+date: 2026-12-01
+Card SP-02 (docs/tasks/SP-02.md with R324). Builder: Opus 5.5 / xhigh. Fresh session in the crashlab tmux window, in a
+shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again before any suite). Start from
+~/crashlab-resume.md. HEAD is 5b31e28 (R324) or a later owner commit. R317 item 3: copy this NEXT verbatim into
+docs/evidence/SP-02/next-60.txt in your first commit.
+The owner's run (2026-12-01, as pasted to the lead), with Docker Desktop quit: `tools/loop/run-block.sh
+docs/evidence/SP-02/e5d/block-e5d.sh` at HEAD 5b31e28, started 2026-12-01T19:56:52Z: blockcheck PASS (`icount values
+checked: 1`), `== block-e5d summary: e5-run-q4c 1:e5o exit=0 2:e5o exit=0 3:e5o exit=0 4:e5o exit=0 5:e5o exit=0 6:e5o
+exit=0`, `run-block: block exit=0`, run-time check PASS (execs checked 1255, pinned QEMU programs traced 12), log
+build/run-block/bd2b9671a336e3a6cdf08d18326c8ae2b152562da464cf394d00e037dcde3ba7-20261201T195652Z.log. Every boot
+`qemu_rc=0 stop_how=guest done_lines=1`, each word diff `-smp 1` and the run folder's prefix only. The six new run
+folders under ~/s02-scratch/q4c/runs/: e5o-20261201T195652Z, e5o-20261201T195752Z, e5o-20261201T195853Z,
+e5o-20261201T195954Z, e5o-20261201T200054Z, e5o-20261201T200156Z.
+1. The read checks into docs/evidence/SP-02/e5d/ (stop-1.md's form: the reuse record's SHA-256, the block's log, the
+   six word diffs, the scripts tied to their blobs, the kernel log's I/O-error lines during the block as data). Then
+   the readout at `--rev f59f710` with only the six folders above (R324 Q-S1-3), into e5d/readout.txt, with records;
+   its last line is R323's D4.9 rule applied (`D4.9=one-CPU`, `two-CPU` or `open`). If `open`: stop after the commit
+   and hand off the record (R324; Q-P3).
+2. Otherwise the amendment section, appended at the end of docs/spec-v1.md (plan Q-P8), item by item as plan section 5
+   outlines, with D4.9 by step 1's line, OR1-OR5 and the ddmin note as R324 rules them (OR5's `f7_threads` bound from
+   step 1's line), OR6-OR14 for T-11, D12.1 (b) by R323, each paragraph naming its record and rulings (Q-P12); A2's
+   script; report.md (A1-A5). The suite, read, then commit by explicit path in a separate step. R305 holds.
+3. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/SP-02/report.md
+   (or, if step 1 gave `open`, the stop note you write there) and give the line for the lead, ending with
+   "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 3, stop at the next safe point (after step 1's
+commit is one) and hand off the last committed file (R218).

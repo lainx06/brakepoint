@@ -1,0 +1,27 @@
+nofield2_q4c: script sha256=59000ee8391d3f69e051d762221a246e8ec784fb9f8fd81e9b8cd523007bcff6; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 4 pairs; HOME written as ~
+nofield2_q4c: pair ~/s02-scratch/q4c/clone/build/image/output/build/shadow ~/s02-scratch/q4c/image-trial/output/build/shadow
+  nofield2: shadow files ~/s02-scratch/q4c/clone/build/image/output/build/shadow ~/s02-scratch/q4c/image-trial/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 38; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q4c: pair ~/s02-scratch/q4c/image-e5c/output/build/shadow ~/s02-scratch/q4c/clone/build/image/output/build/shadow
+  nofield2: shadow files ~/s02-scratch/q4c/image-e5c/output/build/shadow ~/s02-scratch/q4c/clone/build/image/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 38; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q4c: pair ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow ~/s02-scratch/q4c/image-trial/local/misc_files/shadow
+  nofield2: shadow files ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow ~/s02-scratch/q4c/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 38; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q4c: pair ~/s02-scratch/q4c/image-e5c/local/misc_files/shadow ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow
+  nofield2: shadow files ~/s02-scratch/q4c/image-e5c/local/misc_files/shadow ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 38; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q4c: paths given: docs/evidence/SP-02/next-60.txt docs/evidence/SP-02/e5d/readcheck.py docs/evidence/SP-02/e5d/readcheck.txt docs/evidence/SP-02/e5d/readout.txt docs/evidence/SP-02/e5d/records_d.py docs/evidence/SP-02/e5d/records.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195652Z/qemu-line.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195652Z/qemu-word-diff.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195652Z/ref-qemu.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195652Z/run.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195652Z/serial-excerpt.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195752Z/qemu-line.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195752Z/qemu-word-diff.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195752Z/ref-qemu.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195752Z/run.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195752Z/serial-excerpt.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195853Z/qemu-line.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195853Z/qemu-word-diff.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195853Z/ref-qemu.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195853Z/run.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195853Z/serial-excerpt.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195954Z/qemu-line.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195954Z/qemu-word-diff.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195954Z/ref-qemu.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195954Z/run.txt docs/evidence/SP-02/e5d/records/e5o-20261201T195954Z/serial-excerpt.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200054Z/qemu-line.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200054Z/qemu-word-diff.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200054Z/ref-qemu.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200054Z/run.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200054Z/serial-excerpt.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200156Z/qemu-line.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200156Z/qemu-word-diff.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200156Z/ref-qemu.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200156Z/run.txt docs/evidence/SP-02/e5d/records/e5o-20261201T200156Z/serial-excerpt.txt docs/evidence/SP-02/e5d/records/run-block-guard.txt docs/evidence/SP-02/e5d/records/run-block.log
+nofield2_q4c=PASS (4 of 4 pairs PASS)
