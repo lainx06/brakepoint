@@ -1,0 +1,77 @@
+spec_check_close: script sha256 16ff326d0d600b05ab758401f0ff98f36616ef50e5b994f7a9460b59dbf5c891; HEAD 555bee9cc7f267cc4508dfe8335834d87d9e33f3
+spec_check_close: docs/spec-v1.md sha256 1bfd5e33f8311d7b30930f3b767e372ecbe249b4a194968a2b94b67f0870dd65; at HEAD 1bfd5e33f8311d7b30930f3b767e372ecbe249b4a194968a2b94b67f0870dd65
+$ python3 -I -B docs/evidence/SP-01/spec_check.py docs/spec-v1.md --rev HEAD --final
+spec_check: spec=docs/spec-v1.md sha256=1bfd5e33f8311d7b30930f3b767e372ecbe249b4a194968a2b94b67f0870dd65 bytes=174583
+spec_check: rev=555bee9cc7f267cc4508dfe8335834d87d9e33f3 spec_at_rev=same
+CHECK INPUT PASS blobs=4 allowances=21 ids=45 guard=7 words=7
+CHECK TRACE-TABLE PASS rows=66
+CHECK TRACE-HEADING PASS rows=66
+CHECK TRACE-IDS PASS required=45 rows=66 extra=21
+CHECK HEADING-UNIQUE PASS headings=124 decisions=82
+CHECK S01-2-ROWS PASS pairs=4 section line 1050
+CHECK PATH PASS paths=455 placeholders=52
+CHECK PATH-LINE PASS ranges=398
+CHECK PATH-NEW PASS new=1
+CHECK PATH-BARE PASS bare=0
+CHECK PATH-STALE FAIL ranges=398 read_at=19158a18b853b9595c1192b32869079d3cf79cde (32 failures)
+  line 195: docs/device-contract.md:231-254: the cited lines differ between read_at and REV
+  line 784: docs/isolation.md:48-54: the cited lines differ between read_at and REV
+  line 795: docs/device-contract.md:288-292: the cited lines differ between read_at and REV
+  line 825: docs/isolation.md:48-54: the cited lines differ between read_at and REV
+  line 846: docs/device-contract.md:288-292: the cited lines differ between read_at and REV
+  line 870: docs/isolation.md:48-54: the cited lines differ between read_at and REV
+  line 1121: docs/CONTEXT.md:504-506: the cited lines differ between read_at and REV
+  line 1146: docs/isolation.md:173-174: the cited lines differ between read_at and REV
+  line 1156: docs/isolation.md:48-54: the cited lines differ between read_at and REV
+  line 1166: docs/isolation.md:48-54: the cited lines differ between read_at and REV
+  line 1167: docs/device-contract.md:174-176: the cited lines differ between read_at and REV
+  line 1167: docs/device-contract.md:301-307: the cited lines differ between read_at and REV
+  line 1202: docs/isolation.md:172-184: the cited lines differ between read_at and REV
+  line 1348: docs/device-contract.md:260-265: the cited lines differ between read_at and REV
+  line 1354: docs/device-contract.md:270-280: the cited lines differ between read_at and REV
+  line 1370: docs/device-contract.md:252-253: the cited lines differ between read_at and REV
+  line 1375: docs/device-contract.md:245-247: the cited lines differ between read_at and REV
+  line 1397: docs/device-contract.md:186-229: the cited lines differ between read_at and REV
+  line 1415: docs/device-contract.md:252-253: the cited lines differ between read_at and REV
+  line 1419: docs/device-contract.md:231-254: the cited lines differ between read_at and REV
+  line 1422: docs/device-contract.md:177-178: the cited lines differ between read_at and REV
+  line 1501: docs/device-contract.md:252-253: the cited lines differ between read_at and REV
+  line 1572: docs/device-contract.md:280: the cited lines differ between read_at and REV
+  line 1669: docs/device-contract.md:301-331: the cited lines differ between read_at and REV
+  line 1688: docs/device-contract.md:280: the cited lines differ between read_at and REV
+  line 1728: docs/device-contract.md:212-229: the cited lines differ between read_at and REV
+  line 1828: docs/device-contract.md:288-290: the cited lines differ between read_at and REV
+  line 2010: docs/CONTEXT.md:507-510: the cited lines differ between read_at and REV
+  line 2180: docs/WORKFLOW.md:109: the cited lines differ between read_at and REV
+  line 2189: docs/device-contract.md:160-170: the cited lines differ between read_at and REV
+  line 2207: docs/device-contract.md:160-170: the cited lines differ between read_at and REV
+  line 2314: docs/device-contract.md:305-307: the cited lines differ between read_at and REV
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+CHECK BLOCK PASS decisions=82 pending=0
+CHECK WORDS PASS words=7 allowed=0
+CHECK FINAL PASS spec_at_rev=same
+spec_check: FAIL (1 checks: PATH-STALE)
+(exit 1)
+$ git cat-file blob 5b31e28:docs/spec-v1.md > build/sp02/spec-before-sp02.md (sha256 a2350568c680a952d3027c415a0a634933d400a7812cf3dc11744c1afa8742a5)
+$ python3 -I -B docs/evidence/SP-01/spec_check.py build/sp02/spec-before-sp02.md --rev HEAD
+spec_check: spec=build/sp02/spec-before-sp02.md sha256=a2350568c680a952d3027c415a0a634933d400a7812cf3dc11744c1afa8742a5 bytes=157471
+spec_check: rev=555bee9cc7f267cc4508dfe8335834d87d9e33f3 spec_at_rev=absent
+CHECK INPUT PASS blobs=4 allowances=21 ids=45 guard=7 words=7
+CHECK TRACE-TABLE PASS rows=66
+CHECK TRACE-HEADING PASS rows=66
+CHECK TRACE-IDS PASS required=45 rows=66 extra=21
+CHECK HEADING-UNIQUE PASS headings=123 decisions=82
+CHECK S01-2-ROWS PASS pairs=4 section line 1050
+CHECK PATH PASS paths=414 placeholders=51
+CHECK PATH-LINE PASS ranges=397
+CHECK PATH-NEW PASS new=1
+CHECK PATH-BARE PASS bare=0
+CHECK PATH-STALE FAIL ranges=397 read_at=19158a18b853b9595c1192b32869079d3cf79cde (32 failures)
+CHECK ALLOW PASS allowances=21 mapped=21 v5_clause=17 excluded=4
+CHECK BLOCK PASS decisions=82 pending=0
+CHECK WORDS PASS words=7 allowed=0
+CHECK FINAL SKIP not requested
+spec_check: FAIL (1 checks: PATH-STALE)
+(exit 1; only its CHECK and summary lines are printed here)
+PATH-STALE failure lines: with the section 32, before it 32
+path_stale_new=0

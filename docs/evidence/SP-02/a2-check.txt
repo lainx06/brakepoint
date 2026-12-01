@@ -1,0 +1,23 @@
+a2: script sha256=35cef63e520745da75b9d8874e6eedca25df72db0df59b37b0e1da9cd7182cec; rev=555bee9cc7f267cc4508dfe8335834d87d9e33f3
+a2: docs/evidence/S-02/results.md sha256=68be94a5112edb25a1faf1a353c3ec8653a09a02fbec7507829d09809fb9fa85 bytes=22929; docs/spec-v1.md at 555bee9 sha256=1bfd5e33f8311d7b30930f3b767e372ecbe249b4a194968a2b94b67f0870dd65 bytes=174583
+a2.row E1 line 19 verdict=PASS rules=[D6.2, D9.5] not kept
+a2.row E2 line 20 verdict=FAIL rules=[D2.10, D7.6, D2.6, D6.9] KEPT
+a2.row E3 line 21 verdict=INCONCLUSIVE rules=[D2.8 (a), D10.1 (a), D10.2] KEPT
+a2.row E4 line 22 verdict=FAIL rules=[D3, D5.1] KEPT
+a2.row E5 line 23 verdict=FAIL rules=[D4.9 (a), D4.3] KEPT
+a2.row E6 line 24 verdict=INCONCLUSIVE rules=[D7.4, D6.2 (a), D6.3 (a)] KEPT
+a2.row E7 line 25 verdict=PASS rules=[D8.4] not kept
+a2.row E8 line 26 verdict=FAIL rules=[D12.1 (b)] KEPT
+a2.paragraph E2 lines 2340-2356
+a2.paragraph E3 lines 2357-2365
+a2.paragraph E4 lines 2366-2382
+a2.paragraph E5 lines 2383-2420
+a2.paragraph E6 lines 2421-2466
+a2.paragraph E8 lines 2467-2497
+a2.check E2 lines 2340-2356 rules 4 named 4; Change: yes; paths 9, under docs/evidence/ and present 9, absent 0: PASS
+a2.check E3 lines 2357-2365 rules 3 named 3; Change: yes; paths 2, under docs/evidence/ and present 2, absent 0: PASS
+a2.check E4 lines 2366-2382 rules 2 named 2; Change: yes; paths 5, under docs/evidence/ and present 4, absent 0: PASS
+a2.check E5 lines 2383-2420 rules 2 named 2; Change: yes; paths 11, under docs/evidence/ and present 11, absent 0: PASS
+a2.check E6 lines 2421-2466 rules 3 named 3; Change: yes; paths 5, under docs/evidence/ and present 5, absent 0: PASS
+a2.check E8 lines 2467-2497 rules 1 named 1; Change: yes; paths 7, under docs/evidence/ and present 7, absent 0: PASS
+a2=PASS (6 rows: E2 E3 E4 E5 E6 E8)

@@ -1,0 +1,21 @@
+a2_seed: script sha256=fa891cf953c48a7687ae825b5f5413c0c3f3a4298c2147b52002a645ea11aa6a; docs/evidence/SP-02/a2_check.py sha256=35cef63e520745da75b9d8874e6eedca25df72db0df59b37b0e1da9cd7182cec; rev HEAD
+a2_seed.s0=PASS exit 0 (want 0); last line 'a2=PASS (6 rows: E2 E3 E4 E5 E6 E8) (TRY: --spec, not a record)' (want 'a2=PASS (6 rows: E2 E3 E4 E5 E6 E8) (TRY: --spec, not a record)'); copy sha256=1bfd5e33f8311d7b
+  a2.check E2 lines 2340-2356 rules 4 named 4; Change: yes; paths 9, under docs/evidence/ and present 9, absent 0: PASS
+  a2.check E3 lines 2357-2365 rules 3 named 3; Change: yes; paths 2, under docs/evidence/ and present 2, absent 0: PASS
+  a2.check E4 lines 2366-2382 rules 2 named 2; Change: yes; paths 5, under docs/evidence/ and present 4, absent 0: PASS
+  a2.check E5 lines 2383-2420 rules 2 named 2; Change: yes; paths 11, under docs/evidence/ and present 11, absent 0: PASS
+  a2.check E6 lines 2421-2466 rules 3 named 3; Change: yes; paths 5, under docs/evidence/ and present 5, absent 0: PASS
+  a2.check E8 lines 2467-2497 rules 1 named 1; Change: yes; paths 7, under docs/evidence/ and present 7, absent 0: PASS
+a2_seed.s1=PASS exit 1 (want 1); last line 'a2=FAIL (E4: 0 paragraphs) (TRY: --spec, not a record)' (want 'a2=FAIL (E4: 0 paragraphs) (TRY: --spec, not a record)'); copy sha256=ee8d7d2d7594de82
+  a2.check E4 paragraphs=0 FAIL (exactly 1 needed)
+a2_seed.s2=PASS exit 1 (want 1); last line 'a2=FAIL (E3) (TRY: --spec, not a record)' (want 'a2=FAIL (E3) (TRY: --spec, not a record)'); copy sha256=6cf141bf861fd0cb
+  a2.check E3 lines 2357-2365 rules 3 named 2 (missing D10.1 (a)); Change: yes; paths 2, under docs/evidence/ and present 2, absent 0: FAIL
+a2_seed.s3=PASS exit 1 (want 1); last line 'a2=FAIL (E3) (TRY: --spec, not a record)' (want 'a2=FAIL (E3) (TRY: --spec, not a record)'); copy sha256=6cf00658bef97224
+  a2.check E3 lines 2357-2365 rules 3 named 3; Change: yes; paths 2, under docs/evidence/ and present 1, absent 1 (docs/evidence/S-02/e3/ham-gone.txt): FAIL
+a2_seed.s4=PASS exit 1 (want 1); last line 'a2=FAIL (E6) (TRY: --spec, not a record)' (want 'a2=FAIL (E6) (TRY: --spec, not a record)'); copy sha256=bc9e2b85f57d36b6
+  a2.check E6 lines 2421-2466 rules 3 named 3; Change: NO; paths 5, under docs/evidence/ and present 5, absent 0: FAIL
+a2_seed.s5=PASS exit 1 (want 1); last line 'a2=FAIL (E2: 2 paragraphs) (TRY: --spec, not a record)' (want 'a2=FAIL (E2: 2 paragraphs) (TRY: --spec, not a record)'); copy sha256=cdc10649a577b679
+  a2.check E2 paragraphs=2 FAIL (exactly 1 needed)
+a2_seed.s6=PASS exit 1 (want 1); last line 'a2=FAIL (E8: 0 paragraphs) (TRY: --spec, not a record)' (want 'a2=FAIL (E8: 0 paragraphs) (TRY: --spec, not a record)'); copy sha256=40edb0316f786da4
+  a2.check E8 paragraphs=0 FAIL (exactly 1 needed)
+a2_seed=PASS (7 cases)

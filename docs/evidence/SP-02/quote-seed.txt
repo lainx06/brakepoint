@@ -1,0 +1,26 @@
+quote_check: script sha256=13e411e60e8b08a68daf7cf2275c56d5b473a14f6fde6a74d7980fdb9c92cb8d; rev=555bee9cc7f267cc4508dfe8335834d87d9e33f3; spec docs/spec-v1.md at rev sha256=1bfd5e33f8311d7b30930f3b767e372ecbe249b4a194968a2b94b67f0870dd65 (TRY: not a record)
+quote_check: seed: the first R324 quote's word 'stay' made 'stays'
+quote_check.01=PASS 'deliberately broken builds of simd and lab_test': in docs/tasks/S-02.md
+quote_check.02=PASS 'controller left REPLY-blocked': in spec above, docs/evidence/S-02/results.md
+quote_check.03=PASS 'HAM not installed': in docs/evidence/S-02/results.md, docs/tasks/S-02.md, docs/tasks/SP-02.md
+quote_check.04=PASS 'F8: not in v1.0': in spec above
+quote_check.05=PASS 'Committed runs': in spec above
+quote_check.06=PASS 'Ran as root': in spec above
+quote_check.07=PASS 'Committed runs': in spec above
+quote_check.08=PASS 'T-03c R131 #1 code: CLIENT access=none': in commit 38e41ef
+quote_check.09=PASS "Closed from T-03c's CLIENT form": in spec above
+quote_check.10=PASS 'at most 1 row in 30 is withheld': in spec above
+quote_check.11=PASS 'The number in D4.9 (a) is not relaxed to fit the data': in docs/tasks/S-02.md
+quote_check.12=PASS 'the plant ran late': in spec above
+quote_check.13=PASS 'Time jumped backwards': in docs/evidence/SP-02/e5d/readcheck.txt
+quote_check.14=FAIL "F2/F3 stays the runner's arms, recorded on the RUN and ARM lines; the runner refuses a row...": in none of docs/tasks/SP-02.md
+quote_check.15=PASS '`log_latency_ticks` is v4-only; in a v5 file F5 is the `log_delay` keys alone.': in docs/tasks/SP-02.md
+quote_check.16=PASS '`lidar_latency_ticks` is v4-only; a v5 file gives both lidar_age bounds.': in docs/tasks/SP-02.md
+quote_check.17=PASS '`f6_at_tick` 1 .. `ticks_total` − 1, `f6_variant` a or b, `f6_ticks` 1 .. `ticks_total` or...': in docs/tasks/SP-02.md
+quote_check.18=PASS '`f7_at_tick`, `f7_ticks` as OR4 (b); `f7_priority` 1 .. 63 without 30, 35 and 40; `f7_thre...': in docs/tasks/SP-02.md
+quote_check.19=PASS 'D7.4 unchanged; the per-tick `lidar_age` bound is stated as data.': in docs/tasks/SP-02.md
+quote_check.20=PASS 'if it does not pass, (a) applies and the README names the auditor as future work': in spec above
+quote_check.21=PASS 'failed to attach to /dev/name/local/_tracelog: Permission denied': in docs/evidence/S-02/results.md
+quote_check.22=PASS 'whether both can run in one run is UNVERIFIED': in spec above
+quote_check.23=PASS 'every DENIED line of C9 has a matching secpolev CUSTOM_PERM event (pid, type, permission),...': in docs/evidence/S-02/results.md
+quote_check=FAIL (23 quotes, 1 not found) (TRY: not a record)
