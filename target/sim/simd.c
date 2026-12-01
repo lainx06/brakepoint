@@ -42,6 +42,13 @@
  * Nothing depends on what the call does when no trace is running. Order in a tick: the core's step, the cycle mark,
  * the marks of the FAULT records the step made, the timer's re-arm, the armed F2/F3 and its mark, the due log
  * replies.
+ *
+ * T-07 (spec D8.3 (a), D8.7 (a); R326 item 3; R329): every run simd makes is in the new section form
+ * (docs/trace-format.md, "The T-07 form"): a LAUNCH line printed with the head, before tick 0, and one CYCLE record
+ * per tick in its own buffer of ticks_total + 1, printed with the other records after the last tick. The tick handler
+ * ends by reading the clock once more and handing the core the tick's deadline (the one armed for this pulse), that
+ * time, and how many messages and client pulses the dispatch loop handled since the previous tick pulse (the tick
+ * pulse excluded). No I/O is added inside the ticks.
  */
 #include <dlfcn.h>
 #include <errno.h>
@@ -100,6 +107,8 @@ static int ctl_claimed;                 /* /dev/sim/ctl's one open with write ac
 static uint32_t marked_rec;             /* T-04d R166: the first record not yet looked at for a fault mark */
 static int fault_armed;                 /* the runner's arm: */
 static struct sim_ctl_arm fault_arm;
+static uint32_t dispatched;             /* T-07: every message and pulse the dispatch loop handled */
+static uint32_t dispatched_at_tick;     /* T-07: that count when the last tick pulse was handled */
 
 /* T-04d R166: one kernel-trace marker (sim_marks.h). The result is deliberately not used: simd records nothing
  * about a marker, and whether the markers are in a recorded trace is judged on the host (host/ktrace.py). */
@@ -613,6 +622,10 @@ static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handl
     (void)code;
     (void)flags;
     (void)handle;
+    uint64_t deadline = deadline_ns;                 /* T-07: the deadline armed for this pulse */
+    uint32_t msgs = dispatched - dispatched_at_tick - 1u;   /* T-07: this pulse itself is not counted */
+
+    dispatched_at_tick = dispatched;
     int over = sim_tick(&S, now);
 
     sim_marks_cycle(&S, mark);                       /* T-04d R166: the cycle mark, then the step's fault marks */
@@ -622,6 +635,7 @@ static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handl
     }
     fire_fault();       /* step 10 (docs/scenario-format.md), also at the last tick */
     reply_due_logs();
+    sim_cycle_done(&S, deadline, now_ns(), msgs);   /* T-07: the tick's CYCLE record, after step 10 */
     return 0;
 }
 
@@ -708,6 +722,7 @@ int main(int argc, char **argv)
     struct sim_tick_rec *rec;
     struct sim_trev *trev;
     struct sim_stall *stalls;
+    struct sim_cycle_rec *cyc;
     struct sched_param sp = { .sched_priority = SIMD_PRIO };
     resmgr_attr_t rattr;
     dispatch_t *dpp;
@@ -769,14 +784,17 @@ int main(int argc, char **argv)
     rec = calloc((size_t)sc.ticks_total + 1, sizeof *rec);
     trev = calloc(SIM_TREV_CAP, sizeof *trev);
     stalls = calloc(SIM_STALL_CAP, sizeof *stalls);
-    if (rec == NULL || trev == NULL || stalls == NULL) {
+    cyc = calloc((size_t)sc.ticks_total + 1, sizeof *cyc);   /* T-07: CYCLE's own buffer */
+    if (rec == NULL || trev == NULL || stalls == NULL || cyc == NULL) {
         fprintf(stderr, "simd: out of memory for the trace (%u ticks)\n", sc.ticks_total);
         return 1;
     }
     sim_init(&S, &sc, replay_path != NULL ? SIM_MODE_REPLAY : SIM_MODE_LIVE, rec, trev, SIM_TREV_CAP, stalls,
              SIM_STALL_CAP, rp, nrp);
+    sim_new_form(&S, cyc);   /* T-07 (D8.7 (a)): every run simd makes, live or replay, is in the new form */
     sim_print_head(stdout, label, scen_sha, base_name(scen_path), &sc, S.mode,
                    replay_path != NULL ? replay_sha : NULL, replay_path != NULL ? base_name(replay_path) : NULL, nrp);
+    sim_print_launch(stdout, &S);
     fflush(stdout);
 
     rc = pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
@@ -870,6 +888,7 @@ int main(int argc, char **argv)
     if (arm_next(wall0) != 0) {
         return fail("timer_settime");
     }
+    sim_cycle_done(&S, wall0, now_ns(), 0);   /* T-07: tick 0's record: its deadline is the arm time; no message yet */
     while (!S.done && !arm_failed) {
         dispatch_context_t *c = dispatch_block(ctp);
 
@@ -880,6 +899,7 @@ int main(int argc, char **argv)
             return fail("dispatch_block");
         }
         ctp = c;
+        dispatched++;   /* T-07: a message or pulse handled; on_tick counts them per cycle */
         dispatch_handler(ctp);
     }
     timer_delete(tick_timer);

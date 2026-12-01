@@ -28,6 +28,13 @@
   main marks tick 0 (sim_marks_cycle, sim_marks_faults) after sim_start and before the first arm_next; fire_fault marks
   its fault after recording it; mark() makes the one TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, ...) call and nothing
   else, and does no I/O; sim_marks.h's two functions take the plant as a const pointer and assign nothing through it.
+- T-07 (card scope 1; spec D8.3 (a), D8.7 (a); R326 item 3; R329; the stated reason the tick handler's call list
+  changed again): the new section form. The tick handler now ends with sim_cycle_done, after step 10, handed now_ns()
+  (its calls in text order: now_ns, sim_tick, sim_marks_cycle, sim_marks_faults, arm_next, fire_fault, reply_due_logs,
+  sim_cycle_done, now_ns); main turns the form on (sim_new_form) before it prints the head, prints LAUNCH (sim_print_launch)
+  right after the head, records tick 0's CYCLE (sim_cycle_done) after the first arm_next and before the dispatch loop,
+  and counts every message and pulse (dispatched++) right before dispatch_handler. sim_cycle_done is wall side, so
+  the wall-side checks above apply to it (stricter).
 These read the source text; the target tests (sim_test) check the behaviour. Each guard is also shown failing on a
 mutated copy of the real source (T-01 M5 lesson: show every checked condition failing once).
 """
@@ -80,7 +87,7 @@ WALL_TOKEN = re.compile(r"\bnow\b|\bwall\w*|\bgap\w*|\w*_ns\b|\w*_NS\b|\bclock\w
 RULE_FIELD = re.compile(r"\b(x_um|v_um_s|person_um|contact|contact_tick|commanded_velocity_mm_s|last_accepted_seq|"
                         r"last_accept_tick|last_state_change_tick|last_reject_reason|writer_connected|state|accepted|"
                         r"rejected|expired|disconnected|rp_next|replay_failed)\b")
-WALL_SIDE = ("sim_note_wall", "sim_stamp")
+WALL_SIDE = ("sim_note_wall", "sim_stamp", "sim_cycle_done")   # T-07: the CYCLE record is wall side
 WRAPPERS = {"sim_start": {"sim_rule_start", "sim_stamp"}, "sim_tick": {"sim_note_wall", "sim_rule_tick", "sim_stamp"},
             "sim_writer_opened": {"sim_rule_writer_opened", "sim_stamp"},
             "sim_writer_closed": {"sim_rule_writer_closed", "sim_stamp"},
@@ -258,9 +265,32 @@ def handler_problems(raw):
     p += ["I/O in %s" % h for h in HANDLERS if h in fns and IO_CALL.search(fns[h])]
     calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("on_tick", "")) if c not in C_KEYWORDS]
     if calls != ["now_ns", "sim_tick", "sim_marks_cycle", "sim_marks_faults", "arm_next", "fire_fault",
-                 "reply_due_logs"]:
+                 "reply_due_logs", "sim_cycle_done", "now_ns"]:
         p.append("on_tick calls %s, not just now_ns, sim_tick, sim_marks_cycle, sim_marks_faults, arm_next, "
-                 "fire_fault and reply_due_logs" % calls)
+                 "fire_fault, reply_due_logs and sim_cycle_done(.., now_ns(), ..)" % calls)
+    return p
+
+
+def new_form_problems(raw):
+    """T-07 (the module docstring's T-07 item): main prints every run in the new section form."""
+    fns, p = functions(strip(raw)), []
+    main = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("main", "")) if c not in C_KEYWORDS]
+
+    def at(name):
+        return main.index(name) if name in main else -1
+    if not 0 <= at("sim_new_form") < at("sim_print_head"):
+        p.append("main does not turn the new form on before it prints the head")
+    if not re.search(r"\bsim_print_head\s*\([^;]*\);\s*sim_print_launch\s*\(\s*stdout\s*,\s*&S\s*\);",
+                     fns.get("main", "")):
+        p.append("main does not print LAUNCH right after the head")
+    arm, cyc, blk = at("arm_next"), at("sim_cycle_done"), at("dispatch_block")
+    if not 0 <= arm < cyc < blk:
+        p.append("main does not record tick 0's CYCLE after the first arm_next and before the dispatch loop")
+    if not re.search(r"\bdispatched\+\+;\s*dispatch_handler\s*\(", fns.get("main", "")):
+        p.append("main does not count each message right before dispatch_handler")
+    if not re.search(r"\bsim_cycle_done\s*\(\s*&S\s*,\s*deadline\s*,\s*now_ns\s*\(\s*\)\s*,\s*msgs\s*\)",
+                     fns.get("on_tick", "")):
+        p.append("on_tick does not hand the core its deadline, the time after step 10 and its message count")
     return p
 
 
@@ -334,6 +364,10 @@ class TestRealSource(unittest.TestCase):
         raw = open(SIMD, encoding="utf-8").read()
         self.assertEqual(channel_problems(raw) + float_problems(raw) + simd_clock_problems(raw) +
                          handler_problems(raw) + timer_problems(raw) + deferral_problems(raw), [])
+
+    def test_simd_new_form(self):
+        with open(SIMD, encoding="utf-8") as f:
+            self.assertEqual(new_form_problems(f.read()), [], "T-07 new form")
 
     def test_simd_markers(self):
         with open(MARKS, encoding="utf-8") as f:
@@ -433,8 +467,8 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
         simd = self.mutated("    sim_writer_closed(&S, now_ns());", "    sim_writer_closed(&S, now_ns());\n"
                             "        printf(\"closed\\n\");")
         self.assertIn("I/O in motor_close_ocb", handler_problems(simd))
-        simd = self.mutated("    reply_due_logs();\n    return 0;", "    reply_due_logs();\n    fflush(stdout);"   # T-03a: on_tick ends after step 10
-                            "\n    return 0;")
+        simd = self.mutated("    reply_due_logs();\n    sim_cycle_done(", "    reply_due_logs();\n    fflush(stdout);"   # T-03a: on_tick ends after step 10 (T-07: anchor moved)
+                            "\n    sim_cycle_done(")
         self.assertTrue(any(x.startswith("on_tick calls") for x in handler_problems(simd)))
         self.assertIn("I/O in on_tick", handler_problems(simd))
         simd = self.mutated("    return timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL);",
@@ -459,10 +493,30 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
                 m = self.mutated(old, new)
                 self.assertTrue(any(needle in x for x in deferral_problems(m) + handler_problems(m)),
                                 deferral_problems(m) + handler_problems(m))
-        m = self.mutated("    reply_due_logs();\n    return 0;", "    reply_due_logs();\n    printf(\"x\");\n    return 0;")
+        m = self.mutated("    reply_due_logs();\n    sim_cycle_done(",   # T-07: anchor moved
+                         "    reply_due_logs();\n    printf(\"x\");\n    sim_cycle_done(")
         self.assertIn("I/O in on_tick", handler_problems(m))
         m = self.mutated("    sim_rule_fault(&S, fault_arm.fault", "    printf(\"f\");\n    sim_rule_fault(&S, fault_arm.fault")
         self.assertIn("I/O in fire_fault", handler_problems(m))
+
+    def test_new_form_mutations(self):
+        """T-07: each new-form condition failing once."""
+        cases = [("    sim_new_form(&S, cyc);", "    (void)cyc;", "turn the new form on"),
+                 ("    sim_print_launch(stdout, &S);\n", "", "print LAUNCH right after the head"),
+                 ("    sim_cycle_done(&S, wall0, now_ns(), 0);", "    (void)0;", "tick 0's CYCLE"),
+                 ("        dispatched++;   /* T-07", "        /* T-07", "count each message"),
+                 ("    sim_cycle_done(&S, deadline, now_ns(), msgs);", "    sim_cycle_done(&S, now, now_ns(), msgs);",
+                  "hand the core its deadline"),
+                 ("    sim_cycle_done(&S, deadline, now_ns(), msgs);", "    (void)deadline;", "on_tick calls")]
+        for old, new, needle in cases:
+            with self.subTest(change=old[:40]):
+                m = self.mutated(old, new)
+                got = new_form_problems(m) + handler_problems(m)
+                self.assertTrue(any(needle in x for x in got), "T-07: %s not among %r" % (needle, got))
+        core = self.mutated("    s->cyc[s->tick].msgs = msgs;", "    s->cyc[s->tick].msgs = msgs;\n    s->x_um += 1;",
+                            self.core)
+        self.assertIn("sim_cycle_done (the wall side) touches the rule field 'x_um'", wall_free_problems(core),
+                      "T-07: sim_cycle_done is checked as wall side")
 
     def test_timer_mutations(self):
         cases = [("timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL)", "timer_settime(tick_timer, 0, &its, NULL)",

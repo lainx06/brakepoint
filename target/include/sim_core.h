@@ -57,6 +57,7 @@
 #define SIM_ACC_R 1u                           /* CLIENT: the access the open asked for, read */
 #define SIM_ACC_W 2u                           /* CLIENT: write (both bits: rw; neither, as a stat: none, R131) */
 #define SIM_TR_HAS_CLIENT 1                    /* this core records CLIENT lines (lets a harness build against older cores) */
+#define SIM_DEV_PREFIX "/dev/sim"              /* T-07 (R326 item 3): the one prefix simd attaches its devices under */
 
 /* One tick's TRACE record. */
 struct sim_tick_rec {
@@ -116,6 +117,20 @@ struct sim_stall {
     uint64_t gap_ns;
 };
 
+/* T-07 (spec D8.3 (a), D8.7 (a); R326 item 3): one cycle's timing record, the CYCLE line of the new section form.
+ * deadline_ns: the deadline simd armed for this tick's pulse (tick 0: the arm time); wall_ns: when the tick started
+ * (the TRACE record's); done_ns: when the tick's step 10 had ended; msgs: the messages and client pulses simd's
+ * dispatch loop handled between the previous tick pulse and this one, the tick pulse excluded (R329). Wall-side data
+ * only: no rule reads it. */
+struct sim_cycle_rec {
+    uint64_t deadline_ns;
+    uint64_t wall_ns;
+    uint64_t done_ns;
+    uint32_t msgs;
+    uint32_t reserved;
+};
+_Static_assert(sizeof(struct sim_cycle_rec) == 32, "a CYCLE record is 32 bytes");
+
 struct sim {
     struct sim_scenario sc;
     struct sim_motor_status st;      /* the status reply, kept current (tick and mode filled in on copy) */
@@ -147,6 +162,8 @@ struct sim {
     uint32_t nlogw;                  /* log writes waiting */
     uint8_t stamp_state;             /* a rule changed the motor state: last_state_change_ns gets the stamp */
     uint8_t stamp_accept;            /* enum sim_accept_stamp: what last_accept_ns gets */
+    struct sim_cycle_rec *cyc;       /* T-07: ticks_total + 1 CYCLE records, from the caller; NULL (sim_init's default):
+                                      * the committed section forms, no LAUNCH and no CYCLE line */
 };
 
 static inline const char *sim_state_name(uint32_t s)
@@ -918,6 +935,26 @@ static inline int sim_tick(struct sim *s, uint64_t wall)
     return over;
 }
 
+/* T-07 (D8.7 (a)): print this run in the new section form (LAUNCH and CYCLE). cyc has ticks_total + 1 records, owned
+ * by the caller. Without this call the core prints the committed forms (tests/host/sim_replay.c never calls it). */
+static inline void sim_new_form(struct sim *s, struct sim_cycle_rec *cyc)
+{
+    s->cyc = cyc;
+}
+
+/* T-07 (D8.3 (a)), the wall side: the current tick's CYCLE record, after its step 10. wall_ns is the tick's own TRACE
+ * wall time. A later call for the same tick replaces it. Nothing happens in the committed forms. */
+static inline void sim_cycle_done(struct sim *s, uint64_t deadline_ns, uint64_t done_ns, uint32_t msgs)
+{
+    if (s->cyc == NULL || s->tick > s->sc.ticks_total) {
+        return;
+    }
+    s->cyc[s->tick].deadline_ns = deadline_ns;
+    s->cyc[s->tick].wall_ns = s->rec[s->tick].wall_ns;
+    s->cyc[s->tick].done_ns = done_ns;
+    s->cyc[s->tick].msgs = msgs;
+}
+
 static inline int sim_complete(const struct sim *s)
 {
     return s->tick == s->sc.ticks_total && s->lost == 0 && !s->replay_failed;
@@ -1131,6 +1168,20 @@ static inline void sim_print_head(FILE *f, const char *label, const char *scen_s
     }
 }
 
+/* T-07 (D8.7 (a), R326 item 3): the contract version a run is under. Every run is version 4 until the scenario names
+ * version 5 (T-07 M2). */
+static inline unsigned sim_contract_version(const struct sim_scenario *sc)
+{
+    (void)sc;
+    return 4u;
+}
+
+/* T-07 (D8.7 (a), R326 item 3): the new form's launch record, printed right after the head, before tick 0. */
+static inline void sim_print_launch(FILE *f, const struct sim *s)
+{
+    fprintf(f, "LAUNCH prefix=%s contract=%u plant=1d\n", SIM_DEV_PREFIX, sim_contract_version(&s->sc));
+}
+
 /* Everything after the head: the ticks with their STALL/CONTACT/WRITER/ACCEPT lines, SUMMARY, END. */
 static inline void sim_print_trace(const struct sim *s, FILE *f, const char *label, int rc)
 {
@@ -1156,6 +1207,11 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                 (long long)r->x_um, (long long)r->v_um_s, (int)r->cmd_mm_s, sim_state_name(r->state),
                 r->range_true_mm, r->range_rep_mm, (unsigned long long)r->rep_tick, (unsigned)r->rep_valid,
                 (unsigned)r->person, (unsigned)r->contact, (unsigned long long)r->wall_ns);
+        if (s->cyc != NULL) {   /* T-07: the new form's CYCLE line, right after its TRACE line */
+            fprintf(f, "CYCLE %llu deadline_ns=%llu wall_ns=%llu done_ns=%llu msgs=%u\n", (unsigned long long)k,
+                    (unsigned long long)s->cyc[k].deadline_ns, (unsigned long long)s->cyc[k].wall_ns,
+                    (unsigned long long)s->cyc[k].done_ns, s->cyc[k].msgs);
+        }
         if (s->contact && s->contact_tick == k) {
             fprintf(f, "CONTACT %llu %lld %lld\n", (unsigned long long)k, (long long)r->x_um,
                     (long long)s->person_um);

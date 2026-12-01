@@ -10,6 +10,10 @@
  *   sim_host deadline FILE            each line "prev_deadline now" -> one line with sim_next_deadline()
  *   sim_host footprint FILE           each line "x_um p_um present" -> "in=<sim_in_footprint> range=<sim_true_range_mm>"
  *   sim_host replay SCENARIO LOG [L]  the section simd would print for a replay (exit = simd's rc; 2 on bad input)
+ *   sim_host replay-new SCENARIO LOG [L]
+ *                                     T-07: the same replay in the new section form (LAUNCH, CYCLE), with this
+ *                                     harness's fake clock as every CYCLE value: deadline_ns = wall_ns = done_ns =
+ *                                     the tick's wall time, msgs = 0 (CYCLE lines may differ from a live run's, R253)
  *   sim_host script SCENARIO SCRIPT [replay]
  *                                     motor operations, one per line, each printing one result line:
  *                                     open | close | cmd SEQ V | raw NBYTES | magic SEQ V | version SEQ V |
@@ -20,6 +24,9 @@
  *                                     resolve SLOT replied|lost|unblocked|closed | fault F2|F3 PGID SENT |
  *                                     autoreply on|off (default on: after each tick, every due write is replied,
  *                                     as simd's tick handler does)
+ *                                     T-07: newform (the new section form from here on; trace then prints CYCLE lines) |
+ *                                     cycle DEADLINE_NS DONE_NS MSGS (the current tick's CYCLE record, as simd hands it
+ *                                     to the core after step 10; refused, exit 2, without newform)
  */
 #define _POSIX_C_SOURCE 200809L
 
@@ -96,7 +103,7 @@ static void run_init(struct run *r, const struct sim_scenario *sc, uint32_t mode
 }
 
 
-static int cmd_replay(int argc, char **argv)
+static int cmd_replay(int argc, char **argv, int new_form)
 {
     struct sim_scenario sc;
     char sha[65];
@@ -117,9 +124,25 @@ static int cmd_replay(int argc, char **argv)
         return 2;
     }
     run_init(&r, &sc, SIM_MODE_REPLAY, rp, n);
-    while (!sim_tick(&r.s, r.s.last_wall_ns + SIM_TICK_NS)) {
+    if (new_form) {   /* T-07: tick 0's record now, then one per tick, each with the fake clock's time */
+        struct sim_cycle_rec *cyc = calloc((size_t)sc.ticks_total + 1, sizeof *cyc);
+
+        if (cyc == NULL) {
+            exit(1);
+        }
+        sim_new_form(&r.s, cyc);
+        sim_cycle_done(&r.s, r.s.last_wall_ns, r.s.last_wall_ns, 0);
+    }
+    for (int over = 0; !over;) {
+        over = sim_tick(&r.s, r.s.last_wall_ns + SIM_TICK_NS);
+        if (new_form && r.s.tick <= sc.ticks_total) {
+            sim_cycle_done(&r.s, r.s.last_wall_ns, r.s.last_wall_ns, 0);
+        }
     }
     sim_print_head(stdout, label, sha, base(argv[2]), &sc, SIM_MODE_REPLAY, rsha, base(argv[3]), n);
+    if (new_form) {
+        sim_print_launch(stdout, &r.s);
+    }
     if (r.s.replay_failed) {
         fprintf(stderr, "sim_host: %s\n", r.s.replay_err);
     }
@@ -313,6 +336,23 @@ static int cmd_script(int argc, char **argv)
         } else if (sscanf(l, "autoreply %15s", w) == 1) {
             autoreply = strcmp(w, "on") == 0;
             printf("autoreply %s\n", autoreply ? "on" : "off");
+        } else if (strcmp(l, "newform") == 0) {   /* T-07 */
+            struct sim_cycle_rec *cyc = calloc((size_t)sc.ticks_total + 1, sizeof *cyc);
+
+            if (cyc == NULL) {
+                exit(1);
+            }
+            sim_new_form(&r.s, cyc);
+        } else if (strncmp(l, "cycle ", 6) == 0) {   /* T-07 */
+            unsigned long long d = 0;
+            unsigned long long dn = 0;
+            unsigned m = 0;
+
+            if (r.s.cyc == NULL || sscanf(l, "cycle %llu %llu %u", &d, &dn, &m) != 3) {
+                printf("refused op: %s\n", l);
+                return 2;
+            }
+            sim_cycle_done(&r.s, (uint64_t)d, (uint64_t)dn, (uint32_t)m);
         } else if (strcmp(l, "trace") == 0) {
             sim_print_trace(&r.s, stdout, "script", sim_exit_code(&r.s));
         } else if (strcmp(l, "status") == 0) {
@@ -406,7 +446,10 @@ int main(int argc, char **argv)
         return 0;
     }
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "replay") == 0) {
-        return cmd_replay(argc, argv);
+        return cmd_replay(argc, argv, 0);
+    }
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "replay-new") == 0) {   /* T-07 */
+        return cmd_replay(argc, argv, 1);
     }
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "script") == 0) {
         return cmd_script(argc, argv);

@@ -9,6 +9,11 @@ T-03a: the optional key log_latency_ticks (0 when absent), the FAULT F1/F5 lines
 (a write accepted at tick a is due at a + L; replied or lost exactly then, unblocked or closed before it, end if still
 waiting), random log writes for the replay tests, and to_t02_form(), which maps a T-03a section to the T-02 form
 (docs/trace-format.md) so tests can compare it with a T-02 core's output.
+
+T-07 (spec D8.3 (a), D8.7 (a); R326 item 3; docs/trace-format.md, "The T-07 form"): the new section form's two new line
+kinds as the document states them: launch_line(sc), the LAUNCH line; cycle_ticks(sc), the ticks of the CYCLE lines (their
+times and message counts are wall-side and not modelled, as wall time is not); and to_committed_form(lines), a new-form
+section without those two kinds, which is exactly the committed form's section.
 """
 
 import random
@@ -123,6 +128,29 @@ def to_t02_form(lines):
             l = " ".join(toks[:6] + toks[8:])
         out.append(l)
     return out
+
+
+DEV_PREFIX = "/dev/sim"   # T-07 (R326 item 3): the one prefix simd attaches its devices under
+
+
+def contract_version(sc):
+    """T-07: a scenario's contract version (absent: 4)."""
+    return sc.get("contract_version", 4)
+
+
+def launch_line(sc):
+    """T-07 (D8.7 (a), R326 item 3): the new form's LAUNCH line."""
+    return "LAUNCH prefix=%s contract=%d plant=1d" % (DEV_PREFIX, contract_version(sc))
+
+
+def cycle_ticks(sc):
+    """T-07 (D8.3 (a)): the ticks of a complete new-form section's CYCLE lines, one per TRACE line, in order."""
+    return list(range(sc["ticks_total"] + 1))
+
+
+def to_committed_form(lines):
+    """T-07: a new-form section's lines without its LAUNCH and CYCLE lines (each line's first word decides)."""
+    return [l for l in lines if l.split(" ", 1)[0] not in ("LAUNCH", "CYCLE")]
 
 
 def next_velocity(v, t, dv_acc, dv_brk):

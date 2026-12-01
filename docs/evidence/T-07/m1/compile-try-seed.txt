@@ -1,0 +1,9 @@
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: build/t07/ctry-seed/simd.c sha256 0c76b5e879b57b85537d12d273d6e2eb749745f2b7c3fbeff054708fb46c7fb7
+build/t07/ctry-seed/simd.c: In function 'on_tick':
+build/t07/ctry-seed/simd.c:625:9: error: unused variable 'seed_unused' [-Werror=unused-variable]
+  625 |     int seed_unused = 1;
+      |         ^~~~~~~~~~~
+cc1: all warnings being treated as errors
+compile-try: build/t07/ctry-seed/simd.c exit=1
+compile-try: overall=FAIL

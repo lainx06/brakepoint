@@ -1,0 +1,18 @@
+number: 62
+date: 2026-12-01
+Card T-07, plan accepted with R329 (the "Plan ruling" section the owner appended to docs/tasks/T-07.md). Builder: Opus
+5.5 / xhigh, same session. HEAD is the owner's commit of R329 or a later owner commit. R317 item 3: copy this NEXT
+verbatim into docs/evidence/T-07/next-62.txt in M1's commit.
+1. Read R329 in docs/tasks/T-07.md. Apply it to the plan: Q-L1 (a), Q-L2, Q-L3, Q-L4 (b), Q-L5 (a), Q-L6, correction
+   C1 (the hog opens no device; its ticks from CYCLE wall_ns), the `msgs` definition, and the compile try's subshell.
+2. M1 (scopes 1, 2), M2 (scopes 3, 4, 6), M3 (scope 5), as plan section 2: each red then green from clean builds,
+   `make host-test` and `make hero-test` before each commit (compgen first, R305 kernel-log check after), each commit by
+   explicit path. Record every expected output a test changes, with its reason (plan Q-P9).
+3. Stop 1, as plan section 3 with R329: the build script, the block and its uses file, the scenarios, the readout with
+   its seeds and mutants tried on host-made sections, `reader-refusals.txt` (Q-P1), the word diff of the QEMU line,
+   `docs/evidence/T-07/stop-1.md` naming every file with its sha256; commit.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07/stop-1.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 4, stop after the next committed milestone and hand
+off its record (R218). After two failed attempts on one problem, write ESCALATE in the handoff and stop.

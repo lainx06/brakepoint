@@ -147,6 +147,10 @@ SCENARIO's `mode`, and **DENIED and CLIENT lines** may differ: they record live 
 (which has no clients) does not reproduce, so they are not part of this claim. "Replayable scenarios do not mean repeatable scheduling": the
 same commands at the same ticks give the same motion; a live run's timing decides which tick a command lands in.
 
+**In the T-07 form** (below) the claim above holds with two additions (spec D8.3 (a), D8.7 (a), as R253 ruled): the
+CYCLE lines join the lines that may differ (they record live timing), and the LAUNCH line is compared like the other
+lines.
+
 ## Parser rules (`host/evidence.py`)
 - SCENARIO, REPLAY, STALL, TRACE, CONTACT, WRITER, CLIENT, ACCEPT, LOG, FAULT, DENIED and SUMMARY lines are result
   lines owned by a
@@ -417,3 +421,43 @@ traces of runs made before R166 (`PRE_R166_TRACED_RUNS`) have no markers, and ar
 **What a kernel trace does not show.** Events the kernel dropped because its buffers were full are not in it (the
 host's later checks look for the signs). It is a recording made in emulation, with tracing switched on, which adds
 load to the rows it covers.
+
+## The T-07 form (the new section form; T-07, spec D8.3 (a) and D8.7 (a), R326 item 3, R329)
+Every run simd makes from T-07 on, live or replay, is in this form. It is a committed section's form plus two line
+kinds; every other line keeps the form described above (the 1D SCENARIO and TRACE lines included), and every committed
+section keeps its own form. The readers learn it in T-12 (R326 item 1; R329 on Q-L1: `host/evidence.py`, the checker's
+reader, `host/a6_check.py`, and lab_test's and sim_test's `target/include/sim_trace_read.h`); until then each of them
+refuses a section in this form, and a run made in it has no verdict.
+```
+=== CRASHLAB BEGIN simd.<label>
+SCENARIO ...
+REPLAY ...                       (replay mode only)
+LAUNCH prefix=/dev/sim contract=<4|5> plant=1d
+... per tick k: STALL (if any), TRACE k, CYCLE k, CONTACT (at the contact tick), then the tick's events ...
+SUMMARY ...
+=== CRASHLAB END simd.<label> rc=<exit code>
+```
+```
+LAUNCH prefix=/dev/sim contract=<4|5> plant=1d
+CYCLE <tick> deadline_ns=<n> wall_ns=<n> done_ns=<n> msgs=<n>
+```
+| Line | Field | Meaning |
+|---|---|---|
+| LAUNCH | | how this simd was launched: exactly one line, right after SCENARIO (and REPLAY), printed with them before tick 0 |
+| LAUNCH | `prefix` | the path prefix simd attached its devices under: `/dev/sim` (the one prefix today; a launch parameter is a later card's, spec D6.6) |
+| LAUNCH | `contract` | the contract version the run is under. It is every new-form run's record of its contract (R329 on Q-L2): a version-4 scenario prints the committed SCENARIO line unchanged, `contract_version=4` included, so LAUNCH is where its version shows |
+| LAUNCH | `plant` | `1d` (the 2D cards add `2d`) |
+| CYCLE | | one per tick, ticks 0 .. `ticks_total` in order, each right after its tick's TRACE line, kept in its own buffer of `ticks_total + 1` records and printed with the other records after the last tick (no I/O while the ticks run). Fields in this order, decimal |
+| CYCLE | `deadline_ns` | the deadline simd armed for this tick's pulse, `CLOCK_MONOTONIC` (for tick 0: the arm time, which is also its `wall_ns`) |
+| CYCLE | `wall_ns` | when the tick started: the TRACE line's `wall_ns` |
+| CYCLE | `done_ns` | when the tick's step 10 had ended (`docs/scenario-format.md`, "Ticks"): simd reads the clock once more after its armed fault and its due log replies |
+| CYCLE | `msgs` | the spec's words (D8.3 (a)): "the client messages simd handled during the previous cycle". Exactly (R329): every message and client pulse simd's dispatch loop handled between the previous tick pulse and this one, the tick pulse itself not counted; 0 for tick 0, since no message is handled before tick 0. Opens, reads, writes, devctls, closes, and the unblock and disconnect pulses all count |
+- **Lateness** (spec D4.1 (a), measure 2): for each tick k from 1, `wall_ns − deadline_ns`, and the overrun `done_ns −
+  deadline_ns`. Tick 0 is the arm time and is not judged. The committed sections' tick lateness above (measure 1) is
+  unchanged; SUMMARY's `max_lateness_ns` keeps that meaning.
+- **SUMMARY** keeps its committed form: it counts no CYCLE line (a reader counts `ticks_total + 1` of them itself).
+- **Not replay input.** LAUNCH and CYCLE are not accept-log lines; the accept log is as above.
+- **Determinism** (the addition to the claim above): a replay prints its own LAUNCH, equal to the live run's, and its
+  own CYCLE lines, which may differ.
+- **Cost** (plan Q-P7, arithmetic): 32 bytes of memory per CYCLE record; about 85 bytes of serial log per CYCLE line
+  at 11-digit times, and one LAUNCH line of 42 bytes per section. The dump time is measured on the block's runs.

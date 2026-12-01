@@ -1,0 +1,25 @@
+test_channel_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_channel_mutations) ... ok
+test_clock_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_clock_mutations) ... ok
+test_deferral_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_deferral_mutations) ... ok
+test_float_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_float_mutations) ... ok
+test_io_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_io_mutations) ... ok
+test_marker_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_marker_mutations)
+T-04d R166: each marker condition failing once. ... ok
+test_new_form_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_new_form_mutations)
+T-07: each new-form condition failing once. ... ok
+test_timer_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_timer_mutations) ... ok
+test_core_headers (test_simd_source.TestRealSource.test_core_headers) ... ok
+test_core_rules_are_wall_free (test_simd_source.TestRealSource.test_core_rules_are_wall_free) ... ok
+test_simd (test_simd_source.TestRealSource.test_simd) ... ok
+test_simd_markers (test_simd_source.TestRealSource.test_simd_markers) ... ok
+test_simd_new_form (test_simd_source.TestRealSource.test_simd_new_form) ... ok
+test_codex_edit_and_its_variants (test_simd_source.TestWallFreeGuardFails.test_codex_edit_and_its_variants) ... ok
+test_codex_round_2_statement_and_two_variants (test_simd_source.TestWallFreeGuardFails.test_codex_round_2_statement_and_two_variants) ... ok
+test_each_c_rule_fails_on_its_own_edit (test_simd_source.TestWallFreeGuardFails.test_each_c_rule_fails_on_its_own_edit) ... ok
+test_only_the_wall_time_mutant_fails_the_guard (test_simd_source.TestWallFreeGuardFails.test_only_the_wall_time_mutant_fails_the_guard)
+m10 (the lease counted in wall time) must fail it; every other mutant patch leaves it passing. ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.371s
+
+OK
