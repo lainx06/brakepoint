@@ -1,0 +1,17 @@
+run-block: block ~/dev/crashlab/docs/evidence/T-07/block-t07.sh sha256 32d4f18e016b30fe0f78bff179bd812d215269de0bb094022987f6e6be1a33ae
+REFUSED: sha256 32d4f18e016b30fe0f78bff179bd812d215269de0bb094022987f6e6be1a33ae is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/T-07/t07-run.sh sha256 107c648317529981054c1ade0252ff129ae896d528c0fa903c8ba0db7a5aa22a
+ok block line 28: runs docs/evidence/T-07/t07-run.sh, a declared uses file
+ok block line 30: runs docs/evidence/T-07/t07-run.sh, a declared uses file
+ok block line 32: runs docs/evidence/T-07/t07-run.sh, a declared uses file
+ok docs/evidence/T-07/t07-run.sh line 31: inline Python (-c): in the approved text, not followed
+ok docs/evidence/T-07/t07-run.sh line 86: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/T-07/t07-run.sh line 112: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/T-07/t07-run.sh line 119: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/T-07/t07-run.sh line 127: inline Python (-c): in the approved text, not followed
+ok docs/evidence/T-07/t07-run.sh line 157: inline Python (-c): in the approved text, not followed
+deferred docs/evidence/T-07/t07-run.sh line 182: runs "$TP" (resolved to <unknown>/traceprinter; R8): checked at run time
+run forms: 9 checked, 1 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+run-block: REFUSED, nothing was run

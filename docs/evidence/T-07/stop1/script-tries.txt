@@ -1,0 +1,14 @@
+# tries of the owner scripts in the builder's sandbox (no SDP licence, no QEMU, git status never clean here): each must stop before it makes or starts anything
+$ env -i PATH=/usr/bin:/bin HOME=<home> bash --norc docs/evidence/T-07/build-t07.sh HEAD
+build-t07: STOPPED: the repository has changes: commit or remove them first
+exit=1
+$ env -i PATH=/usr/bin:/bin HOME=<home> bash --norc docs/evidence/T-07/build-t07.sh
+build-t07: STOPPED: usage: bash docs/evidence/T-07/build-t07.sh <commit>
+exit=1
+$ env -i PATH=/usr/bin:/bin HOME=<home> bash --norc docs/evidence/T-07/t07-run.sh t07n
+t07-run: STOPPED: QNX_HOST is not set or has no traceprinter: load the SDP first (R237 Q3)
+exit=1
+$ env -i PATH=/usr/bin:/bin HOME=<home> bash --norc docs/evidence/T-07/t07-run.sh t07x
+t07-run: STOPPED: usage: bash docs/evidence/T-07/t07-run.sh t07n|t07t1|t07t2
+exit=1
+~/t07-scratch was not made

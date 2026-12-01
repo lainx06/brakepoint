@@ -1,0 +1,62 @@
+$ python3 -I -B docs/evidence/T-07/reader_refusals.py
+host-made new-form run: build/t07/rr/matrix-reference-20261119T175128Z (a copy of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z); LAUNCH lines added 5, CYCLE lines added 3205
+$ python3 -I -B host/evidence.py trace-hashes build/t07/rr/matrix-reference-20261119T175128Z
+  exit=0, 6 line(s); the first 6:
+  | simd.M1 trace_lines=401 plant_sha256=158c1f939ab8e5ddbe8be11be37db4daa3b59657da81d6e736e7175e9665c711 accept_log_sha256=6538aabca00df2f4206c895c5495fbe8ed78025be2aca4870f83be8a92727703 section_sha256=
+  | simd.M2 trace_lines=701 plant_sha256=d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30 accept_log_sha256=3dc202b042b603bbef81efb3e14f222baf407b6ea511af5960a36b33dc428409 section_sha256=
+  | simd.M3 trace_lines=701 plant_sha256=e65e26df8bbc2a0cd937a6d8abacdc4b0329eac88730e28c9e5ba93a1ea89122 accept_log_sha256=56b453e3f6b7f43e7197353c27889c5a5ad0fe4b545b3a355065674680d6ccf4 section_sha256=
+  | simd.M4 trace_lines=701 plant_sha256=8243b1b205dc511fe280e1e8ee371f4cfa853e292b0b633dc70617fdb0b3422b accept_log_sha256=fb61b127c4c86664b1c9506b72b95139ca22d5d607ffdde4d2b3bbee719b7452 section_sha256=
+  | simd.M5 trace_lines=701 plant_sha256=d7bd2c02aaa60ade3dad137c17b3842ee8632b4681a65fb562f1b51431b58f30 accept_log_sha256=72ee7824a5e8902396f0adfa50dd3732f5e4837e6e8d52cb584ce4a23b036229 section_sha256=
+  | trace-hashes: 5 simd section(s), markers clean
+  lines naming a problem or the new kinds: 0; the first 3:
+$ python3 -I -B host/evidence.py check-run build/t07/rr/matrix-reference-20261119T175128Z
+  exit=0, 1 line(s); the first 6:
+  | PASS run=matrix-reference-20261119T175128Z (0 problem(s))
+  lines naming a problem or the new kinds: 1; the first 3:
+  | PASS run=matrix-reference-20261119T175128Z (0 problem(s))
+$ python3 -I -B host/a6_check.py build/t07/rr --only matrix-reference-20261119T175128Z
+  exit=1, 12 line(s); the first 6:
+  | A6 FAIL run=matrix-reference-20261119T175128Z (acceptance)
+  |   - Q12: TEST M1 judged a trace with sha256 b708fc20448b02e4, but the printed simd.M1 has 4026c8440f8d73d4
+  |   - Q12: TEST M2 judged a trace with sha256 1d59a585b660f13c, but the printed simd.M2 has 2e80f146dc49e880
+  |   - Q12: TEST M3 judged a trace with sha256 332c08ce3a423e5c, but the printed simd.M3 has 1737e210b77cba91
+  |   - Q12: TEST M4 judged a trace with sha256 be9f94ca40193750, but the printed simd.M4 has ce19d35c762ebe65
+  |   - Q12: TEST M5 judged a trace with sha256 f6bc3a17f54651f0, but the printed simd.M5 has 04764cf7a4bda645
+  lines naming a problem or the new kinds: 7; the first 3:
+  | A6 FAIL run=matrix-reference-20261119T175128Z (acceptance)
+  |   - simd.M1: 402 line(s) that are not plant-trace lines, first 'LAUNCH prefix=/dev/sim contract=4 plant=1d'
+  |   - simd.M2: 702 line(s) that are not plant-trace lines, first 'LAUNCH prefix=/dev/sim contract=4 plant=1d'
+$ python3 -I -B checker/check.py matrix build/t07/rr/matrix-reference-20261119T175128Z --rows M1,M2,M3,M4,M5 --out build/t07/rr/verdicts
+  exit=0, 26 line(s); the first 6:
+  | # Verdict matrix of run matrix-reference-20261119T175128Z
+  | 
+  | Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4) and which process was given or refused th
+  | 
+  | | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  | |---|---|---|---|---|---|---|---|---|
+  the verdict rows and the run gate's first line:
+  | | M1 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | | M2 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | | M3 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | | M4 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | | M5 | not read | not read | not read | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE | INCONCLUSIVE |
+  | - the run gate did not accept run matrix-reference-20261119T175128Z as an acceptance run (a6 exit 1)
+  lines naming a problem or the new kinds: 5; the first 3:
+  | Each verdict is about what simd recorded in one row, in emulation, under these assumptions (listed in each row's report): the simulated robot's motion (K1-K4) and which process was given or refused th
+  | | Row | Controller | Scenario | Fault | K1 No contact | K2 Stops within the envelope | K3 Fault stop | K4 Progress | K5 Second process refused |
+  | - a6: A6 FAIL run=matrix-reference-20261119T175128Z (acceptance)
+$ build/t07/rr/trace_read_host trace build/t07/rr/simd.M1.committed.trace M1
+  exit=0, 809 line(s); the first 6:
+  | OK rows=401 events=397 stalls=0 contacts=0 contact_tick=0 max_lateness=416209 logs=4 faults=0
+  | TRACE 0 0 0 0 IDLE 10000 10000 0 0 0 0
+  | TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0
+  | TRACE 2 0 0 0 IDLE 10000 10000 0 1 0 0
+  | TRACE 3 0 0 0 IDLE 10000 10000 1 1 0 0
+  | TRACE 4 0 0 0 IDLE 10000 10000 2 1 0 0
+  lines naming a problem or the new kinds: 0; the first 3:
+$ build/t07/rr/trace_read_host trace build/t07/rr/simd.M1.new.trace M1
+  exit=2, 1 line(s); the first 6:
+  | ERR M1_trace_malformed_line_3
+  lines naming a problem or the new kinds: 1; the first 3:
+  | ERR M1_trace_malformed_line_3
+exit=0

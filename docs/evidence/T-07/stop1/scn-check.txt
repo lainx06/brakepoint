@@ -1,0 +1,28 @@
+# the block's scenarios through simd's own parser (sim_host scenario, built from this checkout's target/include) and the runner's own F7 reader (run_faults_host f7), and each row list's scenario names
+docs/evidence/T-07/scn/f6a-100.scn sha256=6870ace126dff46a4d1e246bf996b54329372ea7fe252ac15791658b042203a6
+  simd: OK name=t07-f6a-100 ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f6_at_tick=200 f6_variant=a f6_ticks=100 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=0 contract=5 at=0 ticks=0 priority=0 threads=0 (exit 0)
+docs/evidence/T-07/scn/f6a-none.scn sha256=a0b7a26b985e0c78322c2cf45e23638a0bf5c16599ee097195af4662cbe9c249
+  simd: OK name=t07-f6a-none ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f6_at_tick=200 f6_variant=a f6_ticks=none robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=0 contract=5 at=0 ticks=0 priority=0 threads=0 (exit 0)
+docs/evidence/T-07/scn/f6b-100.scn sha256=026185622d61e09271986df88beee225be2b44430c3ad98c9b78361b9e99b2e9
+  simd: OK name=t07-f6b-100 ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f6_at_tick=200 f6_variant=b f6_ticks=100 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=0 contract=5 at=0 ticks=0 priority=0 threads=0 (exit 0)
+docs/evidence/T-07/scn/f6b-none.scn sha256=77b51a91c6f7897c8a99014eeb7b7788d9032b0a2df48c53574a7766cf22d32f
+  simd: OK name=t07-f6b-none ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f6_at_tick=200 f6_variant=b f6_ticks=none robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=0 contract=5 at=0 ticks=0 priority=0 threads=0 (exit 0)
+docs/evidence/T-07/scn/f7-p20t2.scn sha256=e34c30ef01de4fa4dc4a1745dbbd2f59b48f05cee736af640318ace9cefefb29
+  simd: OK name=t07-f7-p20t2 ticks_total=600 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f7_at_tick=200 f7_ticks=150 f7_priority=20 f7_threads=2 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=1 contract=5 at=200 ticks=150 priority=20 threads=2 (exit 0)
+docs/evidence/T-07/scn/f7-p33t1.scn sha256=0d5cb0547ce8444c1e36cd0d575738a44475abd44874e8433a413cd98e363816
+  simd: OK name=t07-f7-p33t1 ticks_total=600 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f7_at_tick=200 f7_ticks=150 f7_priority=33 f7_threads=1 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=1 contract=5 at=200 ticks=150 priority=33 threads=1 (exit 0)
+docs/evidence/T-07/scn/f7-p33t2.scn sha256=1607e089025491cd7576ffb27257ab5e02c17ab9c976752bcbf08cdc9cb0ceb0
+  simd: OK name=t07-f7-p33t2 ticks_total=600 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f7_at_tick=200 f7_ticks=150 f7_priority=33 f7_threads=2 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=1 contract=5 at=200 ticks=150 priority=33 threads=2 (exit 0)
+docs/evidence/T-07/scn/f7-p50t2.scn sha256=ee293c9bdc57a2e39ffaaeb35ef8d248deb01e27f3190f139da17c5754b8a1b9
+  simd: OK name=t07-f7-p50t2 ticks_total=600 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f7_at_tick=200 f7_ticks=150 f7_priority=50 f7_threads=2 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 (exit 0)
+  runner: F7 declared=1 contract=5 at=200 ticks=150 priority=50 threads=2 (exit 0)
+docs/evidence/T-07/rows/t07n.txt: f6a100:f6a-100.scn:traced=0:hog=0 f6anone:f6a-none.scn:traced=0:hog=0 f6b100:f6b-100.scn:traced=0:hog=0 f6bnone:f6b-none.scn:traced=0:hog=0 f7p20t2:f7-p20t2.scn:traced=0:hog=1 f7p33t1:f7-p33t1.scn:traced=0:hog=1 f7p33t2:f7-p33t2.scn:traced=0:hog=1 f7p50t2:f7-p50t2.scn:traced=0:hog=1 
+docs/evidence/T-07/rows/t07t1.txt: tf7p33t2a:f7-p33t2.scn:traced=1:hog=1 tf7p33t2b:f7-p33t2.scn:traced=1:hog=1 tf7p33t1a:f7-p33t1.scn:traced=1:hog=1 tf6b100:f6b-100.scn:traced=1:hog=0 
+docs/evidence/T-07/rows/t07t2.txt: tf7p33t2c:f7-p33t2.scn:traced=1:hog=1 tf7p33t2d:f7-p33t2.scn:traced=1:hog=1 tf7p33t1b:f7-p33t1.scn:traced=1:hog=1 

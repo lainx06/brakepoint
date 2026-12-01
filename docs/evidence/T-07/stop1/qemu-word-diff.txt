@@ -1,0 +1,16 @@
+# the QEMU line docs/evidence/T-07/t07-run.sh builds (its own qemu_cmd array, run by bash with RUN=build/run/<run>; at run time RUN is ~/t07-scratch/stop1/runs/<x>-<UTC> and the run folder keeps its own word diff), against line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt (R223)
+$ git diff --no-index --word-diff=plain ref-qemu.txt t07-qemu.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261119T175128Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=build/run/\<run\>/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261119T175128Z/image/output/ifs.bin-]{+build/run/\<run\>/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261119T175128Z/qemu.pid-]{+build/run/\<run\>/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261119T175128Z/serial.log-]{+file:build/run/\<run\>/serial.log+} -monitor [-unix:build/run/matrix-reference-20261119T175128Z/mon.sock\,server\,nowait-]{+unix:build/run/\<run\>/mon.sock\,server\,nowait+}
+# the changed words, each run folder written as <run>:
+      1 +<run>/image/output/ifs.bin
+      1 +<run>/qemu.pid
+      1 +file:<run>/serial.log
+      1 +file=<run>/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+      1 +unix:<run>/mon.sock\,server\,nowait
+      1 -<run>/image/output/ifs.bin
+      1 -<run>/qemu.pid
+      1 -file:<run>/serial.log
+      1 -file=<run>/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+      1 -unix:<run>/mon.sock\,server\,nowait
+# the same after that normalisation: yes

@@ -1,0 +1,17 @@
+$ python3 -I -B docs/evidence/T-07/readout.py --tries
+try a1 good: records=PASS []
+try a1 seed a CYCLE line missing: records=FAIL ['600 CYCLE lines, not ticks_total + 1 = 601']
+try a1 seed two fields swapped: records=FAIL ["malformed or out of field order: 'CYCLE 9 wall_ns=1090000000 deadline_ns=1090000000 done_ns=1090000000 msgs=0'"]
+try a1 seed a second LAUNCH: records=FAIL ['2 LAUNCH lines']
+try a1 seed contract=4 on a v5 row: records=FAIL ["LAUNCH contract=4, the scenario's version is 5"]
+try a4 on the host-made section: {'replay': 'SAME', 'model': 'SAME', 'faults': 'PASS', 'frozen': 'PASS'}
+try a4 seed rep_tick changed at tick 250: {'replay': 'DIFFERS', 'model': 'DIFFERS', 'frozen': 'FAIL'}
+try f7m2 base (4 readable rows, each with an interval): ('KEPT', 4, 0)
+try f7m2 mutant a READY interval shortened under 10 ms (none left in a readable row): ('NOT_KEPT', 4, 0) (wanted NOT_KEPT)
+try f7m2 mutant a dropped buffer in three rows: ('OPEN', 1, 3) (wanted OPEN)
+try f7m2 mutant a late cycle (5,000,001 ns) in the window of three rows: ('OPEN', 1, 3) (wanted OPEN)
+try f7m2 mutant one dropped buffer (row withheld, 3 readable left): ('KEPT', 3, 1) (wanted KEPT)
+try intervals: a 10 ms READY at the window's start counts, 9.99 ms does not, before and at its end do not: (1, 1) (wanted (1, 1))
+try 5,000,000 ns exactly is within the limit: (True, True)
+tries=PASS
+exit=0
