@@ -1,0 +1,151 @@
+--- docs/evidence/S-02/q4a/build-q4a.sh
++++ docs/evidence/S-02/q4c/build-q4c.sh
+@@ -1,13 +1,13 @@
+ #!/bin/bash
+-# build-q4a.sh: throwaway, not product code (S-02 E5, R186; R299 Q2: builds are owner steps with no QEMU, in a scratch
+-# clone; the unchanged-image trial comes before a scratch image is trusted; docs/evidence/S-02/plan.md section 3, "E5";
+-# stop-q4a.md for this stop's design).
++# build-q4c.sh: throwaway, not product code (S-02 E5, R186; R299 Q2: builds are owner steps with no QEMU, in a scratch
++# clone; the unchanged-image trial comes before a scratch image is trusted; docs/evidence/S-02/plan.md section 3, "E5":
++# D4.9 (a)'s 2 one-CPU normal runs and 2 shift-2 recordings; stop-q4c.md for this stop's design).
+ #
+ # Run by the owner, once, in the Ubuntu terminal app (not VS Code's: R43), from the repository root, with the SDP
+ # loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`: qnxsdp-env.sh sets it, R301) and the
+-# repository clean at the stop's commit:
+-#   bash docs/evidence/S-02/q4a/build-q4a.sh <that commit>
+-# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/q4a/ (refused if it exists;
++# repository clean at the stop's commit, followed by the block (R317 item 2):
++#   bash docs/evidence/S-02/q4c/build-q4c.sh HEAD && tools/loop/run-block.sh docs/evidence/S-02/q4c/block-q4c.sh
++# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/q4c/ (refused if it exists;
+ # the other folders under ~/s02-scratch/ are not touched):
+ #   clone/        git clone of this repository at <commit>, built as `make matrix CTRL=target/controllers/reference.c
+ #                 NAME=reference` builds before its QEMU run (Makefile:622-638): make target, make matrix-ctl, make
+@@ -15,40 +15,40 @@
+ #   image-trial/  the unchanged-image trial: a copy of clone/build/image with its output/ removed, made again by
+ #                 mkqnximage with the clone's manifest command line (the matrix profile's)
+ #   trial-cmp/    the trial's comparison (dumpifs listings and the extracted IFS files of both images)
+-#   image-e5u/, image-e5t/  E5's two scratch images: each a copy of clone/build/image with output/ removed and
+-#                 stage/ktrace-rows holding "none" (e5u, tracing off) or "M1 M2 M3 M4 M5" (e5t, every row traced),
+-#                 its file mode kept; nothing else is added or changed (no scratch program, the lab's own autorun);
+-#                 then mkqnximage with the same command line. The two images differ only in stage/ktrace-rows (one
+-#                 variable per experiment), and each differs from the clone's image (locks/ktrace-matrix's rows) only
+-#                 there too; both are checked and recorded.
+-#   records/build-q4a.txt  the record: every command line, every input's and output's SHA-256 and size
+-#                 ("file <role> <path under ~/s02-scratch/q4a> sha256=<hex> bytes=<n>"), the tool versions, trial=SAME
+-#                 or trial=DIFFERS, and build_q4a=OK last; records/clone-deploy-manifest.txt, the clone's manifest
+-#                 byte for byte; records/build-q4a-logs/<step>.txt each step's output.
+-# Steps stop at the first failure ("build_q4a=STOPPED ..." in the record). Each make, mkqnximage and dumpifs runs with
++#   image-e5c/    E5's one scratch image for this stop, made exactly as stop Q4a's e5u: a copy of clone/build/image
++#                 with output/ removed and stage/ktrace-rows holding "none" (tracing off), its file mode kept; nothing
++#                 else is added or changed (no scratch program, the lab's own autorun); then mkqnximage with the same
++#                 command line. It differs from the clone's image (locks/ktrace-matrix's rows) only there; checked and
++#                 recorded. The one-CPU normal boots (e5o) and the shift-2 recordings (e5r) both boot this image; only
++#                 their QEMU lines differ (docs/evidence/S-02/q4c/e5-run-q4c.sh).
++#   records/build-q4c.txt  the record: every command line, every input's and output's SHA-256 and size
++#                 ("file <role> <path under ~/s02-scratch/q4c> sha256=<hex> bytes=<n>"), the tool versions, trial=SAME
++#                 or trial=DIFFERS, and build_q4c=OK last; records/clone-deploy-manifest.txt, the clone's manifest
++#                 byte for byte; records/build-q4c-logs/<step>.txt each step's output.
++# Steps stop at the first failure ("build_q4c=STOPPED ..." in the record). Each make, mkqnximage and dumpifs runs with
+ # an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full path
+ # (R270); no make is run with -n.
+-# The trial is build-q3.sh's step 3 (0f2a00e9, R313), made here on the matrix profile's image: its lines, from
+-# `say "3. the unchanged-image trial"` to `say "trial=$trial ...`, are build-q3.sh's byte for byte (R304's and R312's
+-# guards included: the matrix profile builds with the lab's enforcing policy and user, Makefile:136-149, so its
+-# output/build/shadow holds a salted hash too).
++# It is docs/evidence/S-02/q4a/build-q4a.sh (e9c2a873, R314) with q4c's folder, record and messages, and one image
++# (e5c, as e5u) in place of two (its step 5, the two images against each other, has no counterpart). The trial, from
++# `say "3. the unchanged-image trial"` to `say "trial=$trial ...`, is build-q4a.sh's byte for byte (so build-q3.sh's,
++# 0f2a00e9, R313, with R304's and R312's guards).
+ set -uo pipefail
+-S=$HOME/s02-scratch/q4a
++S=$HOME/s02-scratch/q4c
+ C=$S/clone
+ T=$S/image-trial
+ X=$S/trial-cmp
+ R=$S/records
+-REC=$R/build-q4a.txt
+-L=$R/build-q4a-logs
++REC=$R/build-q4c.txt
++L=$R/build-q4c-logs
+ GITB=/usr/bin/git
+-IMAGES="e5u e5t"
++IMAGES="e5c"
+ CTRL=target/controllers/reference.c
+ NAME=reference
+-say() { echo "build-q4a: $*"; }
++say() { echo "build-q4c: $*"; }
+ rec() { printf '%s\n' "$*" >> "$REC"; }
+ stop() {
+-  echo "build-q4a: STOPPED: $*"
+-  if [ -f "$REC" ]; then rec "build_q4a=STOPPED $*"; fi
++  echo "build-q4c: STOPPED: $*"
++  if [ -f "$REC" ]; then rec "build_q4c=STOPPED $*"; fi
+   exit 1
+ }
+ # the home folder written as ~, as data (T-01e: a value pasted into a program's text is program text)
+@@ -58,7 +58,7 @@
+ s = sys.argv[1]
+ print(s.replace(h, "~") if h.startswith("/") else s)' "$1"
+ }
+-filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch/q4a)
++filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch/q4c)
+   local h n
+   [ -f "$2" ] && [ ! -L "$2" ] || stop "$(tilde "$2") is missing or not a plain file"
+   h=$(sha256sum -- "$2" | cut -d' ' -f1)
+@@ -119,9 +119,9 @@
+ }
+ 
+ # ---- checks before anything is made
+-[ -f docs/evidence/S-02/q4a/build-q4a.sh ] && [ -f Makefile ] || stop "run me from the repository root"
++[ -f docs/evidence/S-02/q4c/build-q4c.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+ if compgen -e | grep -q '^GIT_'; then stop "a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app"; fi
+-[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q4a/build-q4a.sh <commit>"
++[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q4c/build-q4c.sh <commit>"
+ full=$("$GITB" rev-parse --verify "$1^{commit}" 2>/dev/null) || stop "$1 is not a commit"
+ [ "$full" = "$("$GITB" rev-parse HEAD)" ] || stop "the commit must be HEAD (the stop's commit)"
+ [ -z "$("$GITB" status --porcelain)" ] || stop "the repository has changes: commit or remove them first"
+@@ -157,9 +157,9 @@
+ 
+ mkdir -p -- "$S" "$R" "$L"
+ : > "$REC"
+-rec "build-q4a: S-02 stop Q4a owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++rec "build-q4c: S-02 stop Q4c owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+ rec "commit=$full"
+-rec "script_sha256=$(sha256sum docs/evidence/S-02/q4a/build-q4a.sh | cut -d' ' -f1)"
++rec "script_sha256=$(sha256sum docs/evidence/S-02/q4c/build-q4c.sh | cut -d' ' -f1)"
+ rec "host_os=$(uname -srm)"
+ rec "qnx_host=$(tilde "$QNX_HOST") qnx_target=$(tilde "$QNX_TARGET")"
+ rec "make=$(tilde "$MAKE_SDP") sha256=$(sha256sum "$MAKE_SDP" | cut -d' ' -f1) version=$("$MAKE_SDP" --version < /dev/null | head -1)"
+@@ -387,12 +387,11 @@
+ rec "trial=$trial"
+ say "trial=$trial (listing $t1, image lines $g1, files $t2, build.date $g2, build files $t3, shadow $g3)"
+ 
+-# ---- 4. E5's two scratch images (one variable between them: stage/ktrace-rows)
++# ---- 4. E5's scratch image for this stop (e5c, made as stop Q4a's e5u: stage/ktrace-rows none)
+ step=4
+ for x in $IMAGES; do
+   case $x in
+-    e5u) rows=none ;;
+-    e5t) rows="M1 M2 M3 M4 M5" ;;
++    e5c) rows=none ;;
+   esac
+   say "$step. image $x (ktrace-rows: $rows)"
+   step=$((step + 1))
+@@ -441,16 +440,6 @@
+   rec "${x}_ifs_listing_vs_clone=$(same "$X/list-clone.txt" "$X/list-$x.txt") (data: both listings without their Checksums line; stage/ktrace-rows is on the disk, not in the IFS)"
+ done
+ 
+-# ---- 5. the two images against each other (stage/ and local/; output/ holds each mkqnximage run's own output)
+-say "$step. the two images differ only in stage/ktrace-rows"
+-for sub in stage local; do
+-  d=$(treediff "$S/image-e5u/$sub" "$S/image-e5t/$sub" | tr '\n' ' ')
+-  case $sub in
+-    stage) [ "$d" = "ktrace-rows " ] || stop "image-e5u/stage and image-e5t/stage differ in: ${d:-nothing}(ktrace-rows only wanted)" ;;
+-    local) [ -z "$d" ] || stop "image-e5u/local and image-e5t/local differ in: $d" ;;
+-  esac
+-done
+-rec "e5_images_differ=stage/ktrace-rows (stage/ and local/ of image-e5u and image-e5t, by content, type and mode)"
+ rec "finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+-rec "build_q4a=OK"
++rec "build_q4c=OK"
+ say "done: trial=$trial; record $(tilde "$REC") sha256 $(sha256sum "$REC" | cut -d' ' -f1)"

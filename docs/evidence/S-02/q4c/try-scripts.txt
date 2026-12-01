@@ -1,0 +1,304 @@
+try-scripts-q4c: script sha256=8bd871622eecb19e3f4dc5b3c769da950ae53b82f1538b9de90fd30963f6eee5
+try-scripts-q4c: build-q4c.sh sha256=b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972
+try-scripts-q4c: e5-run-q4c.sh sha256=8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4
+== part 1: build-q4c.sh with FAKE SDP tools, in a scratch git repository
+== try 1 usage: env -i HOME=<try>/home-usage PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/build-q4c.sh 
+   rc=1
+   | build-q4c: STOPPED: usage: bash docs/evidence/S-02/q4c/build-q4c.sh <commit>
+== try 2 notcommit: env -i HOME=<try>/home-notcommit PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/build-q4c.sh nosuch
+   rc=1
+   | build-q4c: STOPPED: nosuch is not a commit
+== try 3 nothead: env -i HOME=<try>/home-nothead PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/build-q4c.sh HEAD~1
+   rc=1
+   | build-q4c: STOPPED: the commit must be HEAD (the stop's commit)
+== try 4 gitvar: env -i HOME=<try>/home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+== try 5 makeflags: env -i HOME=<try>/home-makeflags PATH=/usr/bin:/bin MAKEFLAGS= bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: STOPPED: MAKEFLAGS is set in this shell: unset it first (no make variable is passed to the build)
+== try 6 nosdp: env -i HOME=<try>/home-nosdp PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: STOPPED: QNX_HOST is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)
+== try 7 notools: env -i HOME=<try>/home-notools PATH=/usr/bin:/bin QNX_HOST=<try>/none QNX_TARGET=<try>/none QNX_CONFIGURATION=x QNX_CONFIGURATION_EXCLUSIVE=x bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: STOPPED: <try>/none/usr/bin/make is missing
+== try 8 ok: env -i HOME=<try>/home-ok PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=0
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: done: trial=SAME; record ~/s02-scratch/q4c/records/build-q4c.txt sha256 71d77d7fa603eff3f84d374c4d66464b48f808cb26a28af8990d1a4991039ea2
+   record of try ok, its lines but the file lines of the staged lab programs (shown only as counts):
+   > build-q4c: S-02 stop Q4c owner build (no QEMU); started 2026-12-01T00:47:36Z
+   > commit=8a73ec7d1f59c36c5276bc89e1309c8d8019d767
+   > script_sha256=b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972
+   > host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+   > qnx_host=<try>/fake/host/linux/x86_64 qnx_target=<try>/fake/target/qnx
+   > make=<try>/fake/host/linux/x86_64/usr/bin/make sha256=ebfb11fd300315d715148bc349f7f61b958bc188e52c82c4afd39890f655f506 version=GNU Make 4.4.1 (FAKE)
+   > gcc=<try>/fake/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (FAKE) 12.2.0
+   > tool <try>/fake/host/linux/x86_64/usr/bin/qcc sha256=8b66fa32f69e269a76f743291318b2b53c1ec643898de0b3dcf5634b7a6f605c
+   > tool <try>/fake/host/linux/x86_64/usr/bin/dumpifs sha256=d103115f171c2c2db000a5f40ba968e9ecd6985dca480163bdaf0bd835571aed
+   > tool <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage sha256=f5a3b5a83813cbffabd4874ed118614ffd9cc44f4904c25cbdb2ab5baa6e32a0
+   > make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+   > cmd clone: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q4c/clone)
+   > rc clone=0
+   > cmd checkout: (cd ~/s02-scratch/q4c/clone && [env:none] /usr/bin/git checkout -q --detach 8a73ec7d1f59c36c5276bc89e1309c8d8019d767)
+   > rc checkout=0
+   > clone_head=8a73ec7d1f59c36c5276bc89e1309c8d8019d767 clone_clean=yes
+   > cmd make-target: (cd ~/s02-scratch/q4c/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target=0
+   > cmd make-matrix-ctl: (cd ~/s02-scratch/q4c/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+   > rc make-matrix-ctl=0
+   > cmd make-image: (cd ~/s02-scratch/q4c/clone && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+   > rc make-image=0
+   > file clone_manifest clone/build/deploy-manifest.txt sha256=62fe5f803614aa03610b7ff0d8b6f465081f54a31e994c698b34de265627eebb bytes=1354
+   > file clone_stamp clone/build/target/build-stamp.txt sha256=b01ae0929e686a9372a45679ea3d0ea5f985422f27c090e0af74094b099f89c8 bytes=298
+   > file clone_ifs.bin clone/build/image/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file clone_disk-qemu clone/build/image/output/disk-qemu sha256=5ecd5381d551dfdfe1be027317efc72b63eb94a88c0b7a1f71290bb7e9cc5dbe bytes=1784
+   > ctrl_src target/controllers/reference.c manifest=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 clone=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 head_blob=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+   > file ctrl_bin clone/build/target/x86_64/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > ctrl_bin_sha256 stamp=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c manifest=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c file=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c
+   > clone_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them)
+   > mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+   > cmd mkqnximage-trial: (cd ~/s02-scratch/q4c/image-trial && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-trial=0
+   > file trial_ifs.bin image-trial/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file trial_disk-qemu.vmdk image-trial/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file trial_disk-qemu image-trial/output/disk-qemu sha256=5ecd5381d551dfdfe1be027317efc72b63eb94a88c0b7a1f71290bb7e9cc5dbe bytes=1784
+   > cmd dumpifs-list-clone: (cd ~/s02-scratch/q4c/clone/build/image && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-clone=0
+   > cmd dumpifs-list-trial: (cd ~/s02-scratch/q4c/image-trial && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-trial=0
+   > cmd dumpifs-x-clone: (cd ~/s02-scratch/q4c/trial-cmp/x-clone && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4c/clone/build/image/output/ifs.bin)
+   > rc dumpifs-x-clone=0
+   > cmd dumpifs-x-trial: (cd ~/s02-scratch/q4c/trial-cmp/x-trial && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4c/image-trial/output/ifs.bin)
+   > rc dumpifs-x-trial=0
+   > trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 6 lines)
+   > trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+   > trial_ifs_image_lines=ok clone=[Image SHA512=15deef0b3db3aac162d1c5268ebed2535696c1d0ef7ca1ab19c69f95c94b97b6a43da7d1a339c6ef4cebcb5c864de8e220532be2d013dee2f25d6b4195e50ae3 Image cksum=0xcc171189] trial=[Image SHA512=15deef0b3db3aac162d1c5268ebed2535696c1d0ef7ca1ab19c69f95c94b97b6a43da7d1a339c6ef4cebcb5c864de8e220532be2d013dee2f25d6b4195e50ae3 Image cksum=0xcc171189] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+   > digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+   > trial_ifs_files=same (1 entries extracted by dumpifs -x, without proc/boot/build.date)
+   > trial_build_date=ok clone=[2026-11-29T12:00:00-05:00] trial=[2026-11-29T12:00:00-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+   > trial_build_files=same (1 files of output/build/ but build.date and shadow)
+   > trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1796086057 1795977141] trial=[1796086057 1795977141] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+   > trial_bytes ifs.bin=same (data, not decisive)
+   > trial_bytes disk-qemu.vmdk=same (data, not decisive)
+   > trial_bytes disk-qemu=same (data, not decisive)
+   > trial=SAME
+   > e5c_vs_clone_image=stage/ktrace-rows (every other file of stage/ and local/ equal, by content, type and mode; output/ left out, made again)
+   > file e5c_staged_bin_reference image-e5c/stage/bin/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > file e5c_staged_autorun image-e5c/stage/autorun.sh sha256=a8076d3d28d21e02012b20eaf7dbf75409a6277134439025f282e368e3305abf bytes=10
+   > file e5c_staged_ktrace_rows image-e5c/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e5c_staged_matrix_ctl image-e5c/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+   > file e5c_staged_policy image-e5c/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5c_staged_data_files.custom image-e5c/local/snippets/data_files.custom sha256=a1abab01f0ac8b1970c3509410fac7114b81d6772e19d186021b701542eed248 bytes=596
+   > e5c_ktrace_rows=none
+   > cmd mkqnximage-e5c: (cd ~/s02-scratch/q4c/image-e5c && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5c=0
+   > file e5c_ifs image-e5c/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file e5c_vmdk image-e5c/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5c_disk image-e5c/output/disk-qemu sha256=79179b1375ace5fa9ebd08c0ad201dbaed570c81c6c3c393f0419160a8fee02e bytes=1784
+   > e5c_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5c: (cd ~/s02-scratch/q4c/image-e5c && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5c=0
+   > e5c_ifs_listing_vs_clone=same (data: both listings without their Checksums line; stage/ktrace-rows is on the disk, not in the IFS)
+   > finished 2026-12-01T00:47:37Z
+   > build_q4c=OK
+   staged lab program lines: 3
+   home-folder occurrences in the record (HOME=<try>/home-ok): 0
+   e5c: stage/ktrace-rows: 'none' mode 444 (the clone's: 'M5' mode 444)
+   the image's stage/ and local/ against the clone's (diff -r -q):
+     Files clone/build/image/stage/ktrace-rows and image-e5c/stage/ktrace-rows differ
+   folders under the try home: ./clone ./image-e5c ./image-trial ./records ./trial-cmp 
+   the record's roles and lines e5-run-q4c.sh and a readout need:
+     file lines 21; roles missing: none; e5 roles of another image: none
+     staged bin roles: ['lab_test', 'reference', 'runner', 'simd']
+     last line build_q4c=OK: True; trial= lines: ['trial=SAME']; commit= lines: 1
+     ktrace rows lines: ['e5c_ktrace_rows=none']
+     clone-deploy-manifest.txt beside the record is the clone_manifest file: True
+     record_reading=ok
+== try 9 again: env -i HOME=<try>/home-again PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: STOPPED: ~/s02-scratch/q4c exists already (rename it to repeat)
+== try 10 fault-profile: env -i HOME=<try>/home-fault-profile PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: 1. clone at 8a73ec7d1f59
+   | build-q4c: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (the clone)
+   | build-q4c: STOPPED: the clone's manifest is not profile=matrix
+   record's last line: build_q4c=STOPPED the clone's manifest is not profile=matrix
+== try 11 fault-ctlsrc: env -i HOME=<try>/home-fault-ctlsrc PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: 1. clone at 8a73ec7d1f59
+   | build-q4c: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (the clone)
+   | build-q4c: STOPPED: the controller's source hashes differ (manifest, clone, HEAD)
+   record's last line: build_q4c=STOPPED the controller's source hashes differ (manifest, clone, HEAD)
+== try 12 fault-extrabin: env -i HOME=<try>/home-fault-extrabin PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: STOPPED: e5c: stage/bin holds lab_test reference runner simd unapproved_client (lab_test reference runner simd wanted)
+   record's last line: build_q4c=STOPPED e5c: stage/bin holds lab_test reference runner simd unapproved_client (lab_test reference runner simd wanted)
+== try 13 fault-noktrace: env -i HOME=<try>/home-fault-noktrace PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: STOPPED: e5c: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+   record's last line: build_q4c=STOPPED e5c: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+== try 14 fault-extent: env -i HOME=<try>/home-fault-extent PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: STOPPED: the e5c vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q4c=STOPPED the e5c vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== try 15 fault-trial: env -i HOME=<try>/home-fault-trial PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=0
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=DIFFERS (listing same, image lines ok, files differ, build.date ok, build files same, shadow ok)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: done: trial=DIFFERS; record ~/s02-scratch/q4c/records/build-q4c.txt sha256 dd75f92c7aba0ead8b0a8ea7bdb3aface1e1734f56b1066f09327fd387dd7274
+   record's last line: build_q4c=OK
+   its trial= line: trial=DIFFERS
+== try 16 fault-shadow: env -i HOME=<try>/home-fault-shadow PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=0
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=DIFFERS (listing same, image lines ok, files same, build.date ok, build files same, shadow failed)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: done: trial=DIFFERS; record ~/s02-scratch/q4c/records/build-q4c.txt sha256 f7438b234cb917d75f2d243acef342464e92cb80f8fef8e048aeb7e7e830f13d
+   record's last line: build_q4c=OK
+   its trial= line: trial=DIFFERS
+== try 17 fault-localgen: env -i HOME=<try>/home-fault-localgen PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=0
+   | build-q4c: 3. the unchanged-image trial
+   | build-q4c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q4c: 4. image e5c (ktrace-rows: none)
+   | build-q4c: done: trial=SAME; record ~/s02-scratch/q4c/records/build-q4c.txt sha256 4250be39607276e69bbf97897a3f8d775d8416458e9db0ab6cfd00bdf5dc3b94
+   record's last line: build_q4c=OK
+== try 18 dirty: env -i HOME=<try>/home-dirty PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4c/build-q4c.sh HEAD
+   rc=1
+   | build-q4c: STOPPED: the repository has changes: commit or remove them first
+== part 2: e5-run-q4c.sh's refusals before any run folder, in a scratch git repository, HOME a try folder
+== e5-run-q4c try 1 noarg (none): env -i HOME=<try>/e5home-noarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh 
+   rc=1
+   | e5-run-q4c: STOPPED: usage: bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o|e5r
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 2 badarg (none): env -i HOME=<try>/e5home-badarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5x
+   rc=1
+   | e5-run-q4c: STOPPED: usage: bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o|e5r
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 3 oldarg (none): env -i HOME=<try>/e5home-oldarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5u
+   rc=1
+   | e5-run-q4c: STOPPED: usage: bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o|e5r
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 4 twoargs (none): env -i HOME=<try>/e5home-twoargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o e5r
+   rc=1
+   | e5-run-q4c: STOPPED: usage: bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o|e5r
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 5 norecord (norecord): env -i HOME=<try>/e5home-norecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: STOPPED: no build record ~/s02-scratch/q4c/records/build-q4c.txt (run build-q4c.sh first)
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 6 notok (notok): env -i HOME=<try>/e5home-notok PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: STOPPED: the build record does not end with build_q4c=OK
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 7 q4arecord (q4arecord): env -i HOME=<try>/e5home-q4arecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: STOPPED: the build record does not end with build_q4c=OK
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 8 q4brecord (q4brecord): env -i HOME=<try>/e5home-q4brecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: STOPPED: the build record does not end with build_q4c=OK
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 9 oklast (oklast): env -i HOME=<try>/e5home-oklast PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: STOPPED: build_q4c=OK is not the build record's last line
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 10 norows (norows): env -i HOME=<try>/e5home-norows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: STOPPED: the build record does not name e5c's ktrace rows as none
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 11 wrongrows (wrongrows): env -i HOME=<try>/e5home-wrongrows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: STOPPED: the build record does not name e5c's ktrace rows as none
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 12 tworows (tworows): env -i HOME=<try>/e5home-tworows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: STOPPED: the build record has more than one e5c_ktrace_rows line
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 13 notrial (notrial): env -i HOME=<try>/e5home-notrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 14 twotrial (twotrial): env -i HOME=<try>/e5home-twotrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: STOPPED: the build record has more than one trial= line
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 15 gitvar (none): env -i HOME=<try>/e5home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 16 refr2 (refr2): env -i HOME=<try>/e5home-refr2 PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: STOPPED: docs/evidence/S-01/part1c/Rn2b/command.txt is not one line
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 17 okmissing (okmissing): env -i HOME=<try>/e5home-okmissing PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5o
+   rc=1
+   | e5-run-q4c: e5o: free disk under ~/s02-scratch/q4c: 851 GiB; memory available: 17 GiB
+   | e5-run-q4c: STOPPED: ~/s02-scratch/q4c/image-e5c/output/ifs.bin is not the file the build record names
+   runs/ under the try home afterwards: none
+== e5-run-q4c try 18 wronghash (wronghash): env -i HOME=<try>/e5home-wronghash PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4c/e5-run-q4c.sh e5r
+   rc=1
+   | e5-run-q4c: e5r: free disk under ~/s02-scratch/q4c: 851 GiB; memory available: 17 GiB
+   | e5-run-q4c: STOPPED: ~/s02-scratch/q4c/image-e5c/output/ifs.bin is not the file the build record names
+   runs/ under the try home afterwards: none
+   reference files unchanged after part 2: yes
+== part 3: build-q4c.sh's step 3 against build-q4a.sh's
+   lines: build-q4c.sh 164, build-q4a.sh 164 (sha256 e9c2a873cd88f90c...); cmp: same
+== part 4: each mode's QEMU line from e5-run-q4c.sh's own lines, its word diff and the word check
+   [e5o] driver rc=0; its output (the word diff as e5-run-q4c.sh prints it):
+   | e5-run-q4c: e5o: the reference QEMU line (docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt) against this run's, word diff (R223):
+   | diff --git a/ref-qemu.txt b/qemu-line.txt
+   | index 99365c4..e12f0eb 100644
+   | --- a/ref-qemu.txt
+   | +++ b/qemu-line.txt
+   | @@ -1 +1 @@
+   | qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp [-2-]{+1+} -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261119T175128Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q4c/runs/e5o-20990101T000000Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261119T175128Z/image/output/ifs.bin-]{+~/s02-scratch/q4c/runs/e5o-20990101T000000Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261119T175128Z/qemu.pid-]{+~/s02-scratch/q4c/runs/e5o-20990101T000000Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261119T175128Z/serial.log-]{+file:~/s02-scratch/q4c/runs/e5o-20990101T000000Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261119T175128Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5o-20990101T000000Z/mon.sock\,server\,nowait+}
+   [e5o] run.txt lines: qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-s|
+   wordcheck e5o=PASS words 32 and 32; 6 differ, after -smp -drive -kernel -pidfile -serial -monitor; each equal after its swap: yes
+   [e5r] driver rc=0; its output (the word diff as e5-run-q4c.sh prints it):
+   | e5-run-q4c: e5r: the reference QEMU line (docs/evidence/S-01/part1c/Rn2b/command.txt) against this run's, word diff (R223):
+   | diff --git a/ref-qemu.txt b/qemu-line.txt
+   | index 9098936..af8d4e3 100644
+   | --- a/ref-qemu.txt
+   | +++ b/qemu-line.txt
+   | @@ -1 +1 @@
+   | qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount [-shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin-]{+shift=2\,rr=record\,rrfile=~/s02-scratch/q4c/runs/e5r-20990101T000000Z/replay.bin+} -drive [-file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct-]{+file=~/s02-scratch/q4c/runs/e5r-20990101T000000Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct+} -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel [-~/s01-scratch/image/ifs.bin-]{+~/s02-scratch/q4c/runs/e5r-20990101T000000Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-~/s01-scratch/runs/Rn2b/qemu.pid-]{+~/s02-scratch/q4c/runs/e5r-20990101T000000Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:~/s01-scratch/runs/Rn2b/serial.raw.log-]{+file:~/s02-scratch/q4c/runs/e5r-20990101T000000Z/serial.raw.log+} -monitor [-unix:~/s01-scratch/runs/Rn2b/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5r-20990101T000000Z/mon.sock\,server\,nowait+}
+   [e5r] run.txt lines: timeout=--kill-after=10 1200|qemu_line=qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -ac|
+   wordcheck e5r=PASS words 35 and 35; 6 differ, after -icount -drive -kernel -pidfile -serial -monitor; each equal after its swap: yes
+   mutant: -m 1G -> -m 2G on 2 line(s) of a copy (both modes)
+   [mutant-e5o] driver rc=0; its output (the word diff as e5-run-q4c.sh prints it):
+   | e5-run-q4c: e5o: the reference QEMU line (docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt) against this run's, word diff (R223):
+   | diff --git a/ref-qemu.txt b/qemu-line.txt
+   | index 99365c4..57e365e 100644
+   | --- a/ref-qemu.txt
+   | +++ b/qemu-line.txt
+   | @@ -1 +1 @@
+   | qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp [-2-]{+1+} -m [-1G-]{+2G+} -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261119T175128Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q4c/runs/e5o-20990101T000000Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261119T175128Z/image/output/ifs.bin-]{+~/s02-scratch/q4c/runs/e5o-20990101T000000Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261119T175128Z/qemu.pid-]{+~/s02-scratch/q4c/runs/e5o-20990101T000000Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261119T175128Z/serial.log-]{+file:~/s02-scratch/q4c/runs/e5o-20990101T000000Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261119T175128Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5o-20990101T000000Z/mon.sock\,server\,nowait+}
+   [mutant-e5o] run.txt lines: qemu_line=qemu: timeout --kill-after=10 1200 /usr/bin/qemu-s|
+   wordcheck e5o=FAIL words 32 and 32; 7 differ, after -smp -m -drive -kernel -pidfile -serial -monitor; each equal after its swap: no
+   [mutant-e5r] driver rc=0; its output (the word diff as e5-run-q4c.sh prints it):
+   | e5-run-q4c: e5r: the reference QEMU line (docs/evidence/S-01/part1c/Rn2b/command.txt) against this run's, word diff (R223):
+   | diff --git a/ref-qemu.txt b/qemu-line.txt
+   | index 9098936..4c0df0e 100644
+   | --- a/ref-qemu.txt
+   | +++ b/qemu-line.txt
+   | @@ -1 +1 @@
+   | qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m [-1G-]{+2G+} -accel tcg -cpu max -icount [-shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin-]{+shift=2\,rr=record\,rrfile=~/s02-scratch/q4c/runs/e5r-20990101T000000Z/replay.bin+} -drive [-file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct-]{+file=~/s02-scratch/q4c/runs/e5r-20990101T000000Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct+} -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel [-~/s01-scratch/image/ifs.bin-]{+~/s02-scratch/q4c/runs/e5r-20990101T000000Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-~/s01-scratch/runs/Rn2b/qemu.pid-]{+~/s02-scratch/q4c/runs/e5r-20990101T000000Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:~/s01-scratch/runs/Rn2b/serial.raw.log-]{+file:~/s02-scratch/q4c/runs/e5r-20990101T000000Z/serial.raw.log+} -monitor [-unix:~/s01-scratch/runs/Rn2b/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5r-20990101T000000Z/mon.sock\,server\,nowait+}
+   [mutant-e5r] run.txt lines: timeout=--kill-after=10 1200|qemu_line=qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 2G -ac|
+   wordcheck e5r=FAIL words 35 and 35; 7 differ, after -m -icount -drive -kernel -pidfile -serial -monitor; each equal after its swap: no
+try-scripts-q4c: done (read each try's rc and last lines above; part 4 prints wordcheck lines; a try is not a record)

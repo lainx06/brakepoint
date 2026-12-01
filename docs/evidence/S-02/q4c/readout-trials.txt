@@ -1,0 +1,49 @@
+trials: gate docs/evidence/S-02/scratch/e5c_gate.py sha256=a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60; docs/evidence/S-02/q4a/readout_trials.py sha256=b3d7c4297524e2b0aad60984c7d344c684999f7cfe96a8fb4c862633431722b2 (TRIAL: not a record)
+trial C1=PASS rc=0
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL 
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; 
+trial C2=PASS rc=0
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 2, readable rows 10; largest lateness 8.000 ms; p99 1.427 ms; rows with a cycle over 5 ms 1; rows withheld 1 (e5o-2026120
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; 
+trial C3=PASS rc=0
+  e5r-20261202T100200Z.inputs=INCONCLUSIVE the QEMU line is not e5r's configuration: -icount values [], not one starting shift=2,rr=record,rrfile= (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL 
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 1, readable rows 5; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; s
+trial C4=PASS rc=0
+  e5o-20261202T100300Z.inputs=INCONCLUSIVE the QEMU line is not e5o's configuration: -smp values ['2'], not one 1 (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 1, readable rows 5; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL l
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; 
+trial C5=PASS rc=0
+  e5o-20261202T100100Z.inputs=INCONCLUSIVE the QEMU line is not e5o's configuration: an -icount in a one-CPU normal run (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 1, readable rows 5; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL l
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; 
+trial C6=PASS rc=0
+  e5o-20261202T100100Z.inputs=INCONCLUSIVE the record's e5c_ktrace_rows is not one line saying none (TRIAL: not a record)
+  e5r-20261202T100200Z.inputs=INCONCLUSIVE the record's e5c_ktrace_rows is not one line saying none (TRIAL: not a record)
+  e5o-20261202T100300Z.inputs=INCONCLUSIVE the record's e5c_ktrace_rows is not one line saying none (TRIAL: not a record)
+  e5r-20261202T100400Z.inputs=INCONCLUSIVE the record's e5c_ktrace_rows is not one line saying none (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 0, readable rows 0 (TRIAL: not a record)
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 0, readable rows 0 (TRIAL: not a record)
+trial C7=PASS rc=0
+  e5r-20261202T100400Z.inputs=INCONCLUSIVE the guest's dumps ['e5_hog', 'lab_test', 'reference', 'runner', 'simd'] are not the record's four staged files ['lab_test', 'reference', 'runner', 'simd'] (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL 
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 1, readable rows 5; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; s
+trial C8=PASS rc=0
+  e5r-20261202T100200Z.complete=INCONCLUSIVE the run is not the design's or did not complete: simd.M3 did not end (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL 
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 1, readable rows 5; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; s
+trial C9=PASS rc=0
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL 
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 1, readable rows 9; largest lateness 4.650 ms; p99 1.450 ms; rows with a cycle over 5 ms 0; rows withheld 0; s
+trial C10=PASS rc=0
+  e5o-20261202T100100Z.complete=INCONCLUSIVE the run is not the design's or did not complete: 1 KTRACE row line(s) and kernel-trace dumps [] in a tracing-off run (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 1, readable rows 5; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL l
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 2, readable rows 10; largest lateness 4.650 ms; p99 1.426 ms; rows with a cycle over 5 ms 0; rows withheld 0; 
+trial C11=PASS rc=0
+  e5o-20261202T100100Z.inputs=INCONCLUSIVE the build record does not end with build_q4c=OK or has no single trial=SAME line (TRIAL: not a record)
+  e5r-20261202T100200Z.inputs=INCONCLUSIVE the build record does not end with build_q4c=OK or has no single trial=SAME line (TRIAL: not a record)
+  e5o-20261202T100300Z.inputs=INCONCLUSIVE the build record does not end with build_q4c=OK or has no single trial=SAME line (TRIAL: not a record)
+  e5r-20261202T100400Z.inputs=INCONCLUSIVE the build record does not end with build_q4c=OK or has no single trial=SAME line (TRIAL: not a record)
+  e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261202T100100Z e5o-20261202T100300Z), complete 0, readable rows 0 (TRIAL: not a record)
+  e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261202T100200Z e5r-20261202T100400Z), complete 0, readable rows 0 (TRIAL: not a record)
+trials=PASS (11 cases) (TRIAL: not a record)
