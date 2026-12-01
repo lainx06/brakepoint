@@ -1,0 +1,16 @@
+mutants: docs/evidence/S-02/scratch/e5b_gate.py sha256=b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957; docs/evidence/S-02/q4b/readout_trials_b.py sha256=e2debd3f95de3c7a5e06c3a9c34ae3d5c240e414aac3cff8114918745abfc44b (TRIAL: not a record)
+mutant m1 (c1: a hog-above run with no late row is not reported): case B2 FAILED: caught
+  trial B2=FAIL rc=0; missing: ['^E5\\.c1=FAIL .*the hog did not load simd']
+mutant m2 (c1: a late row that is not withheld is not counted): case B3 FAILED: caught
+  trial B3=FAIL PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (5 rows), and each run has one
+mutant m3 (c2: only withheld rows under a burst count): case B4 FAILED: caught
+  trial B4=FAIL rc=0; missing: ['^E5\\.c2=FAIL 1 row\\(s\\) withheld: e5hb-\\S+ M3 \\(late cycles \\[120\\]; under a burst: no\\)']
+mutant m4 (d43 after: placement ignores K1's contact tick): case B6 FAILED: caught
+  trial B6=FAIL rc=0; missing: ['^E5\\.d43=INCONCLUSIVE .*e5qa-\\S+: the hog missed its place']
+mutant m5 (d43 after: a FAIL that changed is never FAIL): case B7 FAILED: caught
+  trial B7=FAIL INCONCLUSIVE qa: the hog missed its place (K1=FAIL K2=PASS, M5's late cycles [650]); qb: M5's first late cycle 300 at or before K2's tick 511; K2 (FAIL) withheld
+mutant m6 (complete: READY's status and arguments are not read): case B8 FAILED: caught
+  trial B8=FAIL rc=0; missing: ['e5ha-\\S+\\.complete=INCONCLUSIVE .*not one READY line', '^E5\\.c1=INCONCLUSIVE 4 hog-above runs given, 3 complete']
+mutant m7 (d43 before: placement ignores K2's breaking tick): case B14 passed: NOT caught
+  trial B14=PASS rc=0
+mutants=FAIL (7 mutants) (TRIAL: not a record)

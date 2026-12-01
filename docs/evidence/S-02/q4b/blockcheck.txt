@@ -1,0 +1,20 @@
+REFUSED: sha256 5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91 is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q4b/e5-run-q4b.sh sha256 ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539
+ok block line 26: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 28: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 30: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 32: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 34: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 36: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 38: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 40: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 42: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok block line 44: runs docs/evidence/S-02/q4b/e5-run-q4b.sh, a declared uses file
+ok docs/evidence/S-02/q4b/e5-run-q4b.sh line 37: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q4b/e5-run-q4b.sh line 95: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4b/e5-run-q4b.sh line 121: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q4b/e5-run-q4b.sh line 128: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4b/e5-run-q4b.sh line 136: inline Python (-c): in the approved text, not followed
+run forms: 15 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED

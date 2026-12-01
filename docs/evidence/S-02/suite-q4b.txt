@@ -1,0 +1,40 @@
+# S-02 NEXT 53 step 4, the stop Q4b commit: the full suite at 7857f7d plus the 23 files of build/s02/q4b-files.sha256 (= docs/evidence/S-02/q4b-files.sha256: stop-q4b.md, plan.md, scratch/e5_hog.c, e5_autorun.sh, e5b_gate.py and the 18 files of q4b/; sha256sum -c OK after the run, in suite-q4b-times.txt), run in the builder's sandbox, host_start=2026-11-30T23:47:55Z host_end=2026-11-30T23:59:34Z hero_end=2026-11-30T23:59:42Z: host-test PASS (1575, and every tools folder), hero-test 56 PASS, 0 skipped, exits 0
+# run in this session's own shell, which had not loaded the SDP (R311): compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' printed 0
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q4b-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q4b-hero.txt 2>&1 < /dev/null (by the scratch wrapper build/s02/suite-q4b.sh, suite-e5a.sh's with q4b for e5a, under timeout 3700 bash --norc); copied here with the home folder written as ~ (host 0, hero 0, times 0 time(s)); each host and hero file ends with its exit line
+# after the run, timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 62 (of 1633 kernel log lines), the same 62 as suite-e5a.txt's (the last at kernel time 15990.2 s; uptime 22982 s after this run): no new line
+suite-q4b-hero.txt:hero-test: nodejs v18.19.1
+suite-q4b-hero.txt:Ran 56 tests in 7.787s
+suite-q4b-hero.txt:OK
+suite-q4b-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-q4b-hero.txt:hero-test exit=0
+suite-q4b-host.txt:Ran 1575 tests in 689.509s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test: PASS (1575 tests, 0 skipped)
+suite-q4b-host.txt:Ran 56 tests in 7.754s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+suite-q4b-host.txt:Ran 35 tests in 12.035s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-q4b-host.txt:Ran 31 tests in 15.162s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-q4b-host.txt:Ran 39 tests in 0.006s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-q4b-host.txt:Ran 62 tests in 3.405s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-q4b-host.txt:Ran 3 tests in 0.214s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-q4b-host.txt:Ran 42 tests in 3.268s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-q4b-host.txt:Ran 7 tests in 1.681s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-q4b-host.txt:Ran 4 tests in 0.379s
+suite-q4b-host.txt:OK
+suite-q4b-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-q4b-host.txt:host-test exit=0

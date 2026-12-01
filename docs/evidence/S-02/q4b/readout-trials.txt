@@ -1,0 +1,53 @@
+trials: gate docs/evidence/S-02/scratch/e5b_gate.py sha256=b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957; docs/evidence/S-02/q4a/readout_trials.py sha256=b3d7c4297524e2b0aad60984c7d344c684999f7cfe96a8fb4c862633431722b2 (TRIAL: not a record)
+trial B1=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B2=PASS rc=0
+  E5.c1=FAIL e5ha-20261201T100100Z: the hog did not load simd (no row with a cycle over 5 ms) (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B4=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=FAIL 1 row(s) withheld: e5hb-20261201T100200Z M3 (late cycles [120]; under a burst: no) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B5=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=INCONCLUSIVE 3 hog-between runs given, 3 complete with all 5 rows readable (4 needed) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B6=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=INCONCLUSIVE e5qa-20261201T101000Z: the hog missed its place (M5's late cycles [550], K1 contact_tick 595, K2 first_break_tick 511); e5qb-20261201T100900Z: M5's first late cycle 300 at or before K2's tick 511; K2 
+trial B8=PASS rc=0
+  E5.c1=INCONCLUSIVE 4 hog-above runs given, 3 complete with all 5 rows readable (4 needed) (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B9=PASS rc=0
+  E5.c1=INCONCLUSIVE 4 hog-above runs given, 3 complete with all 5 rows readable (4 needed) (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B10=PASS rc=0
+  E5.c1=INCONCLUSIVE 4 hog-above runs given, 3 complete with all 5 rows readable (4 needed) (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B11=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=INCONCLUSIVE e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z is incomplete or its M5 is unr
+trial B12=PASS rc=0
+  E5.c1=INCONCLUSIVE 4 hog-above runs given, 3 complete with all 5 rows readable (4 needed) (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B13=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=INCONCLUSIVE 4 hog-between runs given, 0 complete with all 5 rows readable (4 needed) (TRIAL: not a record)
+  E5.d43=PASS e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: M5's first late cycle 300 at or befor
+trial B14=PASS rc=0
+  E5.c1=PASS in each of the 4 hog-above runs every row with a cycle over 5 ms is withheld (4 rows), and each run has one (TRIAL: not a record)
+  E5.c2=PASS no row of the 4 hog-between runs is withheld (20 rows) (TRIAL: not a record)
+  E5.d43=INCONCLUSIVE e5qa-20261201T101000Z: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; e5qb-20261201T100900Z: the hog missed its place or K
+trial B3=PASS FAIL e5ha-0 M5 (cycles over 5 ms [200], not withheld)
+trial B7=PASS FAIL qa: K1=FAIL K2=PASS, not both FAIL, though every late cycle of M5 ([650]) came after the committed ticks (contact 595, break 511); qb: M5's first late cycle 300 at or before K2's tick 511; K2 (FAIL) withheld
+trial B15=PASS INCONCLUSIVE qa: K1 FAIL (contact_tick 595) and K2 FAIL (first_break_tick 511) kept; M5's late cycles [650] all after them; withheld: ['K4']; qb: the hog missed its place or K2 has no span (K2=PASS, tick 511, M5's late c
+trials=PASS (15 cases) (TRIAL: not a record)

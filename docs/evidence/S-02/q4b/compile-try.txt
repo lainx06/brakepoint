@@ -1,0 +1,72 @@
+compile-try: e5_hog.c sha256 ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c; gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+$ gcc -std=gnu11 -O2 -g -Wall -Wextra -Werror -pthread -Ibuild/s02/q4b/ctry/stub -o build/s02/q4b/ctry/e5_hog docs/evidence/S-02/scratch/e5_hog.c
+  (exit 0)
+== 1. usage errors
+$ e5_hog 
+  | E5HOG ERROR usage: --threads, --prio, --burst-ms and --period-ms are required
+  (exit 2)
+$ e5_hog --threads 9 --prio 50 --burst-ms 30 --period-ms 1000
+  | E5HOG ERROR usage: --threads 1..8
+  (exit 2)
+$ e5_hog --threads 2 --prio 64 --burst-ms 30 --period-ms 1000
+  | E5HOG ERROR usage: --prio 1..63
+  (exit 2)
+$ e5_hog --threads 2 --prio 50 --burst-ms 30 --period-ms 30
+  | E5HOG ERROR usage: --burst-ms must be less than --period-ms
+  (exit 2)
+$ e5_hog --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --after-file x
+  | E5HOG ERROR usage: --after-file, --delay-ms and --count go together
+  (exit 2)
+$ e5_hog --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --bogus 1
+  | E5HOG ERROR usage: unknown option
+  (exit 2)
+== 2. the real request (no SCHED_FIFO right in the sandbox): e5_hog --threads 2 --prio 50 --burst-ms 30 --period-ms 200 --pin, SIGTERM after 1 s
+  (exit 0)
+  | E5HOG START argv=--threads 2 --prio 50 --burst-ms 30 --period-ms 200 --pin pid=42
+  | E5HOG ERROR create i=0 rc=1
+  | E5HOG ERROR create i=1 rc=1
+  | E5HOG THREAD i=0 created=0 ready=0 policy=-1 prio=-1 runmask=0x1 runmask_rc=0 errno=0
+  | E5HOG THREAD i=1 created=0 ready=0 policy=-1 prio=-1 runmask=0x2 runmask_rc=0 errno=0
+  | E5HOG READY status=fail threads=2 prio=50 burst_ms=30 period_ms=200 pin=1 now_ns=22026266742957
+  | E5HOG GO first_burst_ns=22026366747798
+  | E5HOG END status=fail bursts=0 lost=0 signal=15
+== 3. with the shim (threads at SCHED_OTHER): the same, SIGTERM after 1.05 s
+  (exit 0)
+  | E5HOG START argv=--threads 2 --prio 50 --burst-ms 30 --period-ms 200 --pin pid=48
+  | E5HOG THREAD i=0 created=1 ready=1 policy=0 prio=0 runmask=0x1 runmask_rc=0 errno=0
+  | E5HOG THREAD i=1 created=1 ready=1 policy=0 prio=0 runmask=0x2 runmask_rc=0 errno=0
+  | E5HOG READY status=fail threads=2 prio=50 burst_ms=30 period_ms=200 pin=1 now_ns=22027270468347
+  | E5HOG GO first_burst_ns=22027370472341
+  | E5HOG BURST i=0 k=0 start_ns=22027371729084 end_ns=22027400472361
+  | E5HOG BURST i=0 k=1 start_ns=22027571577416 end_ns=22027600472356
+  | E5HOG BURST i=0 k=2 start_ns=22027784405131 end_ns=22027800472353
+  | E5HOG BURST i=0 k=3 start_ns=22027984405733 end_ns=22028000472359
+  | E5HOG BURST i=0 k=4 start_ns=22028175073679 end_ns=22028200472344
+  | E5HOG BURST i=1 k=0 start_ns=22027370730971 end_ns=22027400472360
+  | E5HOG BURST i=1 k=1 start_ns=22027584405785 end_ns=22027600472350
+  | E5HOG BURST i=1 k=2 start_ns=22027774069062 end_ns=22027800472358
+  | E5HOG BURST i=1 k=3 start_ns=22027979011503 end_ns=22028000472347
+  | E5HOG BURST i=1 k=4 start_ns=22028175415088 end_ns=22028200472343
+  | E5HOG END status=fail bursts=10 lost=0 signal=15
+  data: 10 bursts; ends after GO (ms): 30.0 230.0 430.0 630.0 830.0 30.0 230.0 430.0 630.0 830.0; lengths (ms): 28.7 28.9 16.1 16.1 25.4 29.7 16.1 26.4 21.5 25.1
+== 4. --after-file with the shim: the file made 0.5 s after the start, SIGTERM after 1.7 s
+  (exit 0)
+  | E5HOG START argv=--threads 2 --prio 50 --burst-ms 30 --period-ms 200 --pin --after-file build/s02/q4b/ctry/trig --delay-ms 300 --count 2 pid=56
+  | E5HOG THREAD i=0 created=1 ready=1 policy=0 prio=0 runmask=0x1 runmask_rc=0 errno=0
+  | E5HOG THREAD i=1 created=1 ready=1 policy=0 prio=0 runmask=0x2 runmask_rc=0 errno=0
+  | E5HOG READY status=fail threads=2 prio=50 burst_ms=30 period_ms=200 pin=1 now_ns=22028349290800
+  | E5HOG TRIGGER file=build/s02/q4b/ctry/trig found_ns=22028864165461 first_burst_ns=22029164165461
+  | E5HOG GO first_burst_ns=22029164165461
+  | E5HOG BURST i=0 k=0 start_ns=22029177592321 end_ns=22029194165476
+  | E5HOG BURST i=0 k=1 start_ns=22029373933484 end_ns=22029394165482
+  | E5HOG BURST i=1 k=0 start_ns=22029177920922 end_ns=22029194165465
+  | E5HOG BURST i=1 k=1 start_ns=22029364586759 end_ns=22029394165482
+  | E5HOG END status=fail bursts=4 lost=0 signal=15
+== 4b. SIGTERM before the file exists, after 0.3 s
+  (exit 0)
+  | E5HOG START argv=--threads 1 --prio 50 --burst-ms 30 --period-ms 200 --after-file build/s02/q4b/ctry/never --delay-ms 300 --count 2 pid=63
+  | E5HOG THREAD i=0 created=1 ready=1 policy=0 prio=0 runmask=none runmask_rc=0 errno=0
+  | E5HOG READY status=fail threads=1 prio=50 burst_ms=30 period_ms=200 pin=0 now_ns=22030071973393
+  | E5HOG TRIGGER file=build/s02/q4b/ctry/never not_found signal=15
+  | E5HOG END status=fail bursts=0 lost=0 signal=15
+compile-try: done (a try, not a record; QNX's behaviour is UNVERIFIED)

@@ -1,0 +1,418 @@
+--- docs/evidence/S-02/q4a/build-q4a.sh	2026-11-29 16:09:59.553274566 -0500
++++ docs/evidence/S-02/q4b/build-q4b.sh	2026-11-30 18:42:10.657598833 -0500
+@@ -2,3 +2,3 @@
+-# build-q4a.sh: throwaway, not product code (S-02 E5, R186; R299 Q2: builds are owner steps with no QEMU, in a scratch
+-# clone; the unchanged-image trial comes before a scratch image is trusted; docs/evidence/S-02/plan.md section 3, "E5";
+-# stop-q4a.md for this stop's design).
++# build-q4b.sh: throwaway, not product code (S-02 E5, R186; R299 Q2: builds are owner steps with no QEMU, in a scratch
++# clone; the unchanged-image trial comes before a scratch image is trusted; docs/evidence/S-02/plan.md section 3, "E5",
++# with R299 Q7's bursts and Q8's two runs; stop-q4b.md for this stop's design).
+@@ -8,3 +8,3 @@
+-# repository clean at the stop's commit:
+-#   bash docs/evidence/S-02/q4a/build-q4a.sh <that commit>
+-# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/q4a/ (refused if it exists;
++# repository clean at the stop's commit, as the first half of the owner's one command (R317 item 2):
++#   bash docs/evidence/S-02/q4b/build-q4b.sh HEAD && tools/loop/run-block.sh docs/evidence/S-02/q4b/block-q4b.sh
++# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/q4b/ (refused if it exists;
+@@ -12,23 +12,28 @@
+-#   clone/        git clone of this repository at <commit>, built as `make matrix CTRL=target/controllers/reference.c
+-#                 NAME=reference` builds before its QEMU run (Makefile:622-638): make target, make matrix-ctl, make
+-#                 image PROFILE=matrix, unchanged (D4.9 (a): `reference` on the committed matrix fixtures)
+-#   image-trial/  the unchanged-image trial: a copy of clone/build/image with its output/ removed, made again by
+-#                 mkqnximage with the clone's manifest command line (the matrix profile's)
+-#   trial-cmp/    the trial's comparison (dumpifs listings and the extracted IFS files of both images)
+-#   image-e5u/, image-e5t/  E5's two scratch images: each a copy of clone/build/image with output/ removed and
+-#                 stage/ktrace-rows holding "none" (e5u, tracing off) or "M1 M2 M3 M4 M5" (e5t, every row traced),
+-#                 its file mode kept; nothing else is added or changed (no scratch program, the lab's own autorun);
+-#                 then mkqnximage with the same command line. The two images differ only in stage/ktrace-rows (one
+-#                 variable per experiment), and each differs from the clone's image (locks/ktrace-matrix's rows) only
+-#                 there too; both are checked and recorded.
+-#   records/build-q4a.txt  the record: every command line, every input's and output's SHA-256 and size
+-#                 ("file <role> <path under ~/s02-scratch/q4a> sha256=<hex> bytes=<n>"), the tool versions, trial=SAME
+-#                 or trial=DIFFERS, and build_q4a=OK last; records/clone-deploy-manifest.txt, the clone's manifest
+-#                 byte for byte; records/build-q4a-logs/<step>.txt each step's output.
+-# Steps stop at the first failure ("build_q4a=STOPPED ..." in the record). Each make, mkqnximage and dumpifs runs with
+-# an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full path
+-# (R270); no make is run with -n.
+-# The trial is build-q3.sh's step 3 (0f2a00e9, R313), made here on the matrix profile's image: its lines, from
+-# `say "3. the unchanged-image trial"` to `say "trial=$trial ...`, are build-q3.sh's byte for byte (R304's and R312's
+-# guards included: the matrix profile builds with the lab's enforcing policy and user, Makefile:136-149, so its
+-# output/build/shadow holds a salted hash too).
++#   clone-ref/, clone-lb/  two git clones of this repository at <commit>, each built as `make matrix` builds before its
++#                 QEMU run (Makefile:622-638): make target, make matrix-ctl, make image PROFILE=matrix, unchanged;
++#                 clone-ref for target/controllers/reference.c NAME=reference (D4.9 (a)'s hog runs), clone-lb for
++#                 target/controllers/logblock.c NAME=logblock (R299 Q8's two runs, as T-04d's committed
++#                 matrix-logblock run was built)
++#   image-trial-ref/, image-trial-lb/, trial-cmp-ref/, trial-cmp-lb/  the unchanged-image trial of each clone
++#                 (build-q4a.sh's step 3, byte for byte); records/trial-ref.txt and records/trial-lb.txt hold each
++#                 trial's own lines, copied into the record with the prefix "ref: " or "lb: "
++#   hog/e5_hog    docs/evidence/S-02/scratch/e5_hog.c built by clone-ref's qcc command line for lab programs (the
++#                 manifest's qcc_flags, as build-q3.sh built e8_monitor)
++#   image-e5ha/, image-e5hb/  (from clone-ref) and image-e5qb/, image-e5qa/ (from clone-lb): each a copy of its clone's
++#                 image folder with output/ removed and exactly five changes: stage/ktrace-rows = none (its mode kept);
++#                 stage/autorun.sh = docs/evidence/S-02/scratch/e5_autorun.sh (its mode kept); stage/bin/e5_hog added
++#                 (the mode of stage/bin/simd); stage/e5-hog added, one line, the hog's arguments (the mode of
++#                 stage/matrix-ctl); local/snippets/data_files.custom gaining the two lines that put them on the disk;
++#                 then mkqnximage with the clone manifest's own command line. e5ha and e5hb differ only in stage/e5-hog,
++#                 and so do e5qb and e5qa (one variable between each pair); all of it is checked and recorded.
++#   records/build-q4b.txt  the record: every command line, every input's and output's SHA-256 and size
++#                 ("file <role> <path under ~/s02-scratch/q4b> sha256=<hex> bytes=<n>"), the tool versions,
++#                 trial_ref=, trial_lb= and one trial=SAME (both trials SAME) or trial=DIFFERS, and build_q4b=OK last;
++#                 records/clone-ref-deploy-manifest.txt and clone-lb-deploy-manifest.txt, the clones' manifests byte
++#                 for byte; records/build-q4b-logs/<step>.txt each step's output (the trials' under ref/ and lb/).
++# Steps stop at the first failure ("build_q4b=STOPPED ..." in the record). Each make, qcc, mkqnximage and dumpifs runs
++# with an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full
++# path (R270); no make is run with -n.
++# The trial is build-q4a.sh's step 3 (e9c2a873, read by R314): its lines, from `say "3. the unchanged-image trial"` to
++# `say "trial=$trial ...`, are build-q4a.sh's byte for byte (R304's and R312's guards included), run once per clone
++# inside the function trial_of with that clone's folders.
+@@ -36,4 +41 @@
+-S=$HOME/s02-scratch/q4a
+-C=$S/clone
+-T=$S/image-trial
+-X=$S/trial-cmp
++S=$HOME/s02-scratch/q4b
+@@ -41,2 +43,5 @@
+-REC=$R/build-q4a.txt
+-L=$R/build-q4a-logs
++MREC=$R/build-q4b.txt
++REC=$MREC
++LM=$R/build-q4b-logs
++L=$LM
++O=$S/hog
+@@ -44,4 +49,4 @@
+-IMAGES="e5u e5t"
+-CTRL=target/controllers/reference.c
+-NAME=reference
+-say() { echo "build-q4a: $*"; }
++HOG_SRC=docs/evidence/S-02/scratch/e5_hog.c
++AUTORUN_SRC=docs/evidence/S-02/scratch/e5_autorun.sh
++IMAGES="e5ha e5hb e5qb e5qa"
++say() { echo "build-q4b: $*"; }
+@@ -50,2 +55,3 @@
+-  echo "build-q4a: STOPPED: $*"
+-  if [ -f "$REC" ]; then rec "build_q4a=STOPPED $*"; fi
++  echo "build-q4b: STOPPED: $*"
++  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_q4b=STOPPED $*"; fi
++  if [ -f "$MREC" ]; then printf '%s\n' "build_q4b=STOPPED $*" >> "$MREC"; fi
+@@ -61 +67 @@
+-filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch/q4a)
++filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch/q4b)
+@@ -119,0 +126,11 @@
++hogargs() {   # hogargs IMAGE: the hog's arguments for that image, fixed here (stop-q4b.md; R299 Q7's bursts, Q8)
++  case $1 in
++    e5ha) echo '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin' ;;
++    e5hb) echo '--threads 1 --prio 33 --burst-ms 300 --period-ms 2000' ;;
++    e5qb) echo '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2' ;;
++    e5qa) echo '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1' ;;
++    *) return 1 ;;
++  esac
++}
++cloneof() { case $1 in e5ha|e5hb) echo ref ;; e5qb|e5qa) echo lb ;; *) return 1 ;; esac; }
++ctrlname() { case $1 in ref) echo reference ;; lb) echo logblock ;; *) return 1 ;; esac; }
+@@ -122 +139 @@
+-[ -f docs/evidence/S-02/q4a/build-q4a.sh ] && [ -f Makefile ] || stop "run me from the repository root"
++[ -f docs/evidence/S-02/q4b/build-q4b.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+@@ -124 +141 @@
+-[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q4a/build-q4a.sh <commit>"
++[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q4b/build-q4b.sh <commit>"
+@@ -144 +161,3 @@
+-[ "$("$GITB" ls-files -- "$CTRL")" = "$CTRL" ] || stop "$CTRL is not tracked at HEAD"
++for f in target/controllers/reference.c target/controllers/logblock.c "$HOG_SRC" "$AUTORUN_SRC"; do
++  [ "$("$GITB" ls-files -- "$f")" = "$f" ] && [ -s "$f" ] || stop "$f is not tracked at HEAD (or is empty)"
++done
+@@ -158,3 +177,3 @@
+-mkdir -p -- "$S" "$R" "$L"
+-: > "$REC"
+-rec "build-q4a: S-02 stop Q4a owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++mkdir -p -- "$S" "$R" "$LM" "$LM/ref" "$LM/lb"
++: > "$MREC"
++rec "build-q4b: S-02 stop Q4b owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+@@ -162 +181 @@
+-rec "script_sha256=$(sha256sum docs/evidence/S-02/q4a/build-q4a.sh | cut -d' ' -f1)"
++rec "script_sha256=$(sha256sum docs/evidence/S-02/q4b/build-q4b.sh | cut -d' ' -f1)"
+@@ -170,7 +189,10 @@
+-# ---- 1. the scratch clone
+-say "1. clone at ${full:0:12}"
+-run_in "$PWD" clone none "$GITB" clone -q --no-hardlinks "$PWD" "$C"
+-run_in "$C" checkout none "$GITB" checkout -q --detach "$full"
+-[ "$("$GITB" -C "$C" rev-parse HEAD)" = "$full" ] || stop "the clone is not at $full"
+-[ -z "$("$GITB" -C "$C" status --porcelain)" ] || stop "the clone is not clean"
+-rec "clone_head=$full clone_clean=yes"
++# ---- 1. the two scratch clones
++for k in ref lb; do
++  C=$S/clone-$k
++  say "1. clone-$k at ${full:0:12}"
++  run_in "$PWD" "clone-$k" none "$GITB" clone -q --no-hardlinks "$PWD" "$C"
++  run_in "$C" "checkout-$k" none "$GITB" checkout -q --detach "$full"
++  [ "$("$GITB" -C "$C" rev-parse HEAD)" = "$full" ] || stop "clone-$k is not at $full"
++  [ -z "$("$GITB" -C "$C" status --porcelain)" ] || stop "clone-$k is not clean"
++  rec "clone_${k}_head=$full clone_${k}_clean=yes"
++done
+@@ -178,43 +200,67 @@
+-# ---- 2. the lab's own build of the matrix image, unchanged (make matrix's three build steps, as build-q2.sh)
+-say "2. make target, make matrix-ctl CTRL=$CTRL NAME=$NAME, make image PROFILE=matrix (the clone)"
+-run_in "$C" make-target sdp "$MAKE_SDP" target
+-run_in "$C" make-matrix-ctl sdp "$MAKE_SDP" matrix-ctl "CTRL=$CTRL" "NAME=$NAME"
+-run_in "$C" make-image sdp "$MAKE_SDP" image PROFILE=matrix
+-M=$C/build/deploy-manifest.txt
+-ST=$C/build/target/build-stamp.txt
+-[ -s "$M" ] || stop "the clone's build wrote no deploy manifest"
+-filerec clone_manifest "$M"
+-filerec clone_stamp "$ST"
+-cp -- "$M" "$R/clone-deploy-manifest.txt"
+-cmp -s -- "$M" "$R/clone-deploy-manifest.txt" || stop "the copy of the clone's manifest differs from it"
+-for f in ifs.bin disk-qemu.vmdk disk-qemu; do
+-  filerec "clone_$f" "$C/build/image/output/$f"
+-  want=$(manhash "$M" "output/$f") || stop "the clone's manifest has no single output/$f line"
+-  [ "$want" = "$(sha256sum -- "$C/build/image/output/$f" | cut -d' ' -f1)" ] \
+-    || stop "the clone's output/$f is not the file its manifest records"
+-done
+-[ "$(grep -c '^profile=matrix$' "$M")" = 1 ] || stop "the clone's manifest is not profile=matrix"
+-v=$(manline "$M" matrix_ctl_name) && [ "$v" = "$NAME" ] || stop "the clone's manifest does not name the controller $NAME"
+-v=$(manline "$M" matrix_ctl_src) && [ "$v" = "$CTRL" ] || stop "the clone's manifest's controller source is not $CTRL"
+-msrc=$(manline "$M" matrix_ctl_src_sha256) || stop "the clone's manifest has no single matrix_ctl_src_sha256 line"
+-csrc=$(sha256sum -- "$C/$CTRL" | cut -d' ' -f1)
+-hsrc=$("$GITB" show "HEAD:$CTRL" | sha256sum | cut -d' ' -f1)
+-rec "ctrl_src $CTRL manifest=$msrc clone=$csrc head_blob=$hsrc"
+-[ "$msrc" = "$csrc" ] && [ "$msrc" = "$hsrc" ] || stop "the controller's source hashes differ (manifest, clone, HEAD)"
+-sbin=$(manline "$ST" matrix_ctl_bin_sha256) || stop "the clone's stamp has no single matrix_ctl_bin_sha256 line"
+-mbin=$(manhash "$M" "stage/bin/$NAME") || stop "the clone's manifest has no single stage/bin/$NAME line"
+-filerec ctrl_bin "$C/build/target/x86_64/$NAME"
+-fbin=$(sha256sum -- "$C/build/target/x86_64/$NAME" | cut -d' ' -f1)
+-rec "ctrl_bin_sha256 stamp=$sbin manifest=$mbin file=$fbin"
+-[ "$sbin" = "$mbin" ] && [ "$sbin" = "$fbin" ] || stop "the controller binary's hashes differ (stamp, manifest, file)"
+-kt=$(manline "$M" ktrace_rows) || stop "the clone's manifest has no single ktrace_rows line"
+-rec "clone_ktrace_rows=$kt (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them)"
+-# the manifest's mkqnximage command line, read as data and checked word by word
+-pre='mkqnximage_cmd=cd build/image && PATH=<QNX_HOST>/usr/bin:/usr/bin:/bin <QNX_HOST>/../../common/bin/mkqnximage '
+-[ "$(grep -c '^mkqnximage_cmd=' "$M")" = 1 ] || stop "the manifest has no single mkqnximage_cmd line"
+-mline=$(grep '^mkqnximage_cmd=' "$M")
+-[[ "$mline" == "$pre"* ]] || stop "the manifest's mkqnximage_cmd is not in the Makefile's form"
+-read -r -a margs <<< "${mline#"$pre"}"
+-[ "${#margs[@]}" -ge 1 ] || stop "the manifest's mkqnximage_cmd has no arguments"
+-for w in "${margs[@]}"; do
+-  [[ "$w" =~ ^--[a-z-]+(=[A-Za-z0-9_./-]+)?$ ]] || stop "unexpected mkqnximage argument in the manifest: $w"
++# ---- 2. the lab's own build of each clone's matrix image, unchanged (make matrix's three build steps)
++for k in ref lb; do
++  C=$S/clone-$k
++  NAME=$(ctrlname "$k")
++  CTRL=target/controllers/$NAME.c
++  say "2. make target, make matrix-ctl CTRL=$CTRL NAME=$NAME, make image PROFILE=matrix (clone-$k)"
++  run_in "$C" "make-target-$k" sdp "$MAKE_SDP" target
++  run_in "$C" "make-matrix-ctl-$k" sdp "$MAKE_SDP" matrix-ctl "CTRL=$CTRL" "NAME=$NAME"
++  run_in "$C" "make-image-$k" sdp "$MAKE_SDP" image PROFILE=matrix
++  M=$C/build/deploy-manifest.txt
++  ST=$C/build/target/build-stamp.txt
++  [ -s "$M" ] || stop "clone-$k's build wrote no deploy manifest"
++  filerec "clone_${k}_manifest" "$M"
++  filerec "clone_${k}_stamp" "$ST"
++  cp -- "$M" "$R/clone-$k-deploy-manifest.txt"
++  cmp -s -- "$M" "$R/clone-$k-deploy-manifest.txt" || stop "the copy of clone-$k's manifest differs from it"
++  for f in ifs.bin disk-qemu.vmdk disk-qemu; do
++    filerec "clone_${k}_$f" "$C/build/image/output/$f"
++    want=$(manhash "$M" "output/$f") || stop "clone-$k's manifest has no single output/$f line"
++    [ "$want" = "$(sha256sum -- "$C/build/image/output/$f" | cut -d' ' -f1)" ] \
++      || stop "clone-$k's output/$f is not the file its manifest records"
++  done
++  [ "$(grep -c '^profile=matrix$' "$M")" = 1 ] || stop "clone-$k's manifest is not profile=matrix"
++  v=$(manline "$M" matrix_ctl_name) && [ "$v" = "$NAME" ] || stop "clone-$k's manifest does not name the controller $NAME"
++  v=$(manline "$M" matrix_ctl_src) && [ "$v" = "$CTRL" ] || stop "clone-$k's manifest's controller source is not $CTRL"
++  msrc=$(manline "$M" matrix_ctl_src_sha256) || stop "clone-$k's manifest has no single matrix_ctl_src_sha256 line"
++  csrc=$(sha256sum -- "$C/$CTRL" | cut -d' ' -f1)
++  hsrc=$("$GITB" show "HEAD:$CTRL" | sha256sum | cut -d' ' -f1)
++  rec "ctrl_src_$k $CTRL manifest=$msrc clone=$csrc head_blob=$hsrc"
++  [ "$msrc" = "$csrc" ] && [ "$msrc" = "$hsrc" ] || stop "$NAME's source hashes differ (manifest, clone, HEAD)"
++  sbin=$(manline "$ST" matrix_ctl_bin_sha256) || stop "clone-$k's stamp has no single matrix_ctl_bin_sha256 line"
++  mbin=$(manhash "$M" "stage/bin/$NAME") || stop "clone-$k's manifest has no single stage/bin/$NAME line"
++  filerec "ctrl_bin_$k" "$C/build/target/x86_64/$NAME"
++  fbin=$(sha256sum -- "$C/build/target/x86_64/$NAME" | cut -d' ' -f1)
++  rec "ctrl_bin_sha256_$k stamp=$sbin manifest=$mbin file=$fbin"
++  [ "$sbin" = "$mbin" ] && [ "$sbin" = "$fbin" ] || stop "$NAME's binary hashes differ (stamp, manifest, file)"
++  kt=$(manline "$M" ktrace_rows) || stop "clone-$k's manifest has no single ktrace_rows line"
++  rec "clone_${k}_ktrace_rows=$kt (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them with none)"
++  # the manifest's mkqnximage command line and qcc flags, read as data and checked word by word
++  pre='mkqnximage_cmd=cd build/image && PATH=<QNX_HOST>/usr/bin:/usr/bin:/bin <QNX_HOST>/../../common/bin/mkqnximage '
++  [ "$(grep -c '^mkqnximage_cmd=' "$M")" = 1 ] || stop "clone-$k's manifest has no single mkqnximage_cmd line"
++  mline=$(grep '^mkqnximage_cmd=' "$M")
++  [[ "$mline" == "$pre"* ]] || stop "clone-$k's manifest's mkqnximage_cmd is not in the Makefile's form"
++  read -r -a margs <<< "${mline#"$pre"}"
++  [ "${#margs[@]}" -ge 1 ] || stop "clone-$k's manifest's mkqnximage_cmd has no arguments"
++  for w in "${margs[@]}"; do
++    [[ "$w" =~ ^--[a-z-]+(=[A-Za-z0-9_./-]+)?$ ]] || stop "unexpected mkqnximage argument in clone-$k's manifest: $w"
++  done
++  rec "mkqnximage_args_$k=${margs[*]}"
++  if [ "$k" = ref ]; then
++    margs_ref=("${margs[@]}")
++    [ "$(grep -c '^qcc_flags=' "$M")" = 1 ] || stop "clone-ref's manifest has no single qcc_flags line"
++    read -r -a qflags <<< "$(sed -n 's/^qcc_flags=//p' "$M")"
++    qcc_args=()
++    for w in "${qflags[@]}"; do
++      if [ "$w" = "-ffile-prefix-map=<repo>=." ]; then
++        qcc_args+=("-ffile-prefix-map=$C=.")   # the Makefile's PATHMAP for this checkout (Makefile:129)
++      elif [[ "$w" =~ ^-[A-Za-z0-9_=.+-]+$ ]]; then
++        qcc_args+=("$w")
++      else
++        stop "unexpected qcc flag in clone-ref's manifest: $w"
++      fi
++    done
++    rec "qcc_flags=${qflags[*]}"
++  else
++    margs_lb=("${margs[@]}")
++  fi
+@@ -222 +267,0 @@
+-rec "mkqnximage_args=${margs[*]}"
+@@ -224 +269,10 @@
+-# ---- 3. the unchanged-image trial (build-q3.sh's step 3, on the matrix profile's image)
++# ---- 3. the unchanged-image trial of each clone (build-q4a.sh's step 3, byte for byte, in trial_of)
++trial_of() {   # trial_of ref|lb: C, T, X, L and margs are that clone's; REC is the trial's own record while it runs
++local k=$1
++C=$S/clone-$k
++T=$S/image-trial-$k
++X=$S/trial-cmp-$k
++L=$LM/$k
++if [ "$k" = ref ]; then margs=("${margs_ref[@]}"); else margs=("${margs_lb[@]}"); fi
++REC=$R/trial-$k.txt
++: > "$REC"
+@@ -388,0 +443,24 @@
++REC=$MREC
++L=$LM
++}
++for k in ref lb; do
++  trial_of "$k"
++  sed "s/^/$k: /" -- "$R/trial-$k.txt" >> "$MREC"
++  rec "trial_$k=$trial"
++  if [ "$k" = ref ]; then trial_ref=$trial; else trial_lb=$trial; fi
++done
++if [ "$trial_ref" = SAME ] && [ "$trial_lb" = SAME ]; then trial=SAME; else trial=DIFFERS; fi
++rec "trial=$trial"
++say "trial=$trial (ref $trial_ref, lb $trial_lb)"
++
++# ---- 4. the hog, by clone-ref's qcc command line for lab programs (Makefile:350), as build-q3.sh built e8_monitor
++say "4. qcc e5_hog"
++mkdir -p -- "$O"
++C=$S/clone-ref
++filerec e5_hog_src "$C/$HOG_SRC"
++hb=$("$GITB" -C "$C" show "$full:$HOG_SRC" | sha256sum | cut -d' ' -f1)
++[ "$hb" = "$(sha256sum -- "$C/$HOG_SRC" | cut -d' ' -f1)" ] || stop "clone-ref's $HOG_SRC is not its blob at $full"
++rec "e5_hog_src_blob_sha256=$hb (the blob at the commit)"
++run_in "$C" qcc-e5_hog sdp "$QCC" "${qcc_args[@]}" -o "$O/e5_hog" "$HOG_SRC"
++filerec e5_hog_bin "$O/e5_hog"
++filerec e5_autorun_src "$C/$AUTORUN_SRC"
+@@ -390,2 +468,2 @@
+-# ---- 4. E5's two scratch images (one variable between them: stage/ktrace-rows)
+-step=4
++# ---- 5. E5's four scratch images (e5ha/e5hb from clone-ref, e5qb/e5qa from clone-lb)
++step=5
+@@ -393,5 +471,6 @@
+-  case $x in
+-    e5u) rows=none ;;
+-    e5t) rows="M1 M2 M3 M4 M5" ;;
+-  esac
+-  say "$step. image $x (ktrace-rows: $rows)"
++  k=$(cloneof "$x")
++  NAME=$(ctrlname "$k")
++  args=$(hogargs "$x")
++  C=$S/clone-$k
++  if [ "$k" = ref ]; then margs=("${margs_ref[@]}"); else margs=("${margs_lb[@]}"); fi
++  say "$step. image $x (from clone-$k; hog: $args)"
+@@ -403,2 +482,7 @@
+-  want='[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+-  [ "$(grep -c -x -F -- "$want" "$df_")" = 1 ] || stop "$x: data_files.custom has not exactly one line '$want'"
++  for want in '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh' \
++              '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'; do
++    [ "$(grep -c -x -F -- "$want" "$df_")" = 1 ] || stop "$x: data_files.custom has not exactly one line '$want'"
++  done
++  ! grep -q -e 'e5_hog' -e 'e5-hog' -- "$df_" || stop "$x: data_files.custom names the hog's files already"
++  top=$(cd "$E" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
++  [ "$top" = "local stage " ] || stop "$x: the image folder holds $top(local and stage only wanted before mkqnximage)"
+@@ -405,0 +490,2 @@
++  [ -f "$E/stage/autorun.sh" ] && [ ! -L "$E/stage/autorun.sh" ] || stop "$x: the matrix image has no stage/autorun.sh"
++  [ ! -e "$E/stage/bin/e5_hog" ] && [ ! -e "$E/stage/e5-hog" ] || stop "$x: stage/bin/e5_hog or stage/e5-hog exists in the matrix image"
+@@ -410,10 +496,26 @@
+-  [ "$bins" = "lab_test $NAME runner simd " ] || stop "$x: stage/bin holds $bins(lab_test $NAME runner simd wanted)"
+-  mode=$(stat -c %a -- "$E/stage/ktrace-rows")
+-  chmod u+w -- "$E/stage/ktrace-rows"
+-  printf '%s\n' "$rows" > "$E/stage/ktrace-rows"
+-  chmod "$mode" -- "$E/stage/ktrace-rows"
+-  [ "$(cat "$E/stage/ktrace-rows")" = "$rows" ] && [ "$(wc -l < "$E/stage/ktrace-rows")" = 1 ] \
+-    && [ "$(stat -c %a -- "$E/stage/ktrace-rows")" = "$mode" ] || stop "$x: stage/ktrace-rows is not the one line $rows"
+-  # the only change from the clone's image: stage/ktrace-rows (output/ is made below)
+-  top=$(cd "$E" && find . -mindepth 1 -maxdepth 1 -printf '%f\n' | sort | tr '\n' ' ')
+-  [ "$top" = "local stage " ] || stop "$x: the image folder holds $top(local and stage only wanted before mkqnximage)"
++  want_bins=$(printf '%s\n' lab_test "$NAME" runner simd | sort | tr '\n' ' ')
++  [ "$bins" = "$want_bins" ] || stop "$x: stage/bin holds $bins($want_bins wanted)"
++  mode_rows=$(stat -c %a -- "$E/stage/ktrace-rows")
++  mode_auto=$(stat -c %a -- "$E/stage/autorun.sh")
++  mode_bin=$(stat -c %a -- "$E/stage/bin/simd")
++  mode_args=$(stat -c %a -- "$E/stage/matrix-ctl")
++  chmod u+w -- "$E/stage/ktrace-rows" "$E/stage/autorun.sh"
++  printf 'none\n' > "$E/stage/ktrace-rows"
++  chmod "$mode_rows" -- "$E/stage/ktrace-rows"
++  cp -- "$C/$AUTORUN_SRC" "$E/stage/autorun.sh"
++  chmod "$mode_auto" -- "$E/stage/autorun.sh"
++  cp -- "$O/e5_hog" "$E/stage/bin/e5_hog"
++  chmod "$mode_bin" -- "$E/stage/bin/e5_hog"
++  printf '%s\n' "$args" > "$E/stage/e5-hog"
++  chmod "$mode_args" -- "$E/stage/e5-hog"
++  {
++    echo '[uid=0 gid=0 perms=755] crashlab/bin/e5_hog = stage/bin/e5_hog'
++    echo '[uid=0 gid=0 perms=444] crashlab/e5-hog = stage/e5-hog'
++  } >> "$df_"
++  cmp -s -- "$E/stage/bin/e5_hog" "$O/e5_hog" && cmp -s -- "$E/stage/autorun.sh" "$C/$AUTORUN_SRC" \
++    || stop "$x: a staged E5 file is not the one built or copied"
++  [ "$(cat "$E/stage/ktrace-rows")" = none ] && [ "$(wc -l < "$E/stage/ktrace-rows")" = 1 ] \
++    && [ "$(stat -c %a -- "$E/stage/ktrace-rows")" = "$mode_rows" ] || stop "$x: stage/ktrace-rows is not the one line none"
++  [ "$(cat "$E/stage/e5-hog")" = "$args" ] && [ "$(wc -l < "$E/stage/e5-hog")" = 1 ] \
++    || stop "$x: stage/e5-hog is not the one line of its fixed arguments"
++  # the only changes from the clone's image: these five paths (output/ is made below)
+@@ -421 +523,2 @@
+-  [ "$d" = "ktrace-rows " ] || stop "$x: stage/ differs from the clone's in: ${d:-nothing}(ktrace-rows only wanted)"
++  [ "$d" = "autorun.sh bin/e5_hog e5-hog ktrace-rows " ] \
++    || stop "$x: stage/ differs from clone-$k's in: ${d:-nothing}(autorun.sh bin/e5_hog e5-hog ktrace-rows wanted)"
+@@ -423,2 +526,3 @@
+-  [ -z "$d" ] || stop "$x: local/ differs from the clone's in: $d"
+-  rec "${x}_vs_clone_image=stage/ktrace-rows (every other file of stage/ and local/ equal, by content, type and mode; output/ left out, made again)"
++  [ "$d" = "snippets/data_files.custom " ] \
++    || stop "$x: local/ differs from clone-$k's in: ${d:-nothing}(snippets/data_files.custom wanted)"
++  rec "${x}_vs_clone_image=stage/autorun.sh stage/bin/e5_hog stage/e5-hog stage/ktrace-rows local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-$k's, by content, type and mode; output/ left out, made again)"
+@@ -426,0 +531 @@
++  filerec "${x}_staged_e5_hog_args" "$E/stage/e5-hog"
+@@ -431 +536,3 @@
+-  rec "${x}_ktrace_rows=$rows"
++  rec "${x}_ktrace_rows=none"
++  rec "${x}_hog_args=$args"
++  rec "${x}_controller=$NAME"
+@@ -440,2 +547,2 @@
+-  nock "$L/dumpifs-list-$x.txt" "$X/list-$x.txt"
+-  rec "${x}_ifs_listing_vs_clone=$(same "$X/list-clone.txt" "$X/list-$x.txt") (data: both listings without their Checksums line; stage/ktrace-rows is on the disk, not in the IFS)"
++  grep -v '^Checksums:' -- "$L/dumpifs-list-$x.txt" > "$S/trial-cmp-$k/list-$x.txt"
++  rec "${x}_ifs_listing_vs_clone=$(cmp -s -- "$S/trial-cmp-$k/list-clone.txt" "$S/trial-cmp-$k/list-$x.txt" && echo same || echo differ) (data: both listings without their Checksums line; E5's files are on the disk, not in the IFS)"
+@@ -444,8 +551,12 @@
+-# ---- 5. the two images against each other (stage/ and local/; output/ holds each mkqnximage run's own output)
+-say "$step. the two images differ only in stage/ktrace-rows"
+-for sub in stage local; do
+-  d=$(treediff "$S/image-e5u/$sub" "$S/image-e5t/$sub" | tr '\n' ' ')
+-  case $sub in
+-    stage) [ "$d" = "ktrace-rows " ] || stop "image-e5u/stage and image-e5t/stage differ in: ${d:-nothing}(ktrace-rows only wanted)" ;;
+-    local) [ -z "$d" ] || stop "image-e5u/local and image-e5t/local differ in: $d" ;;
+-  esac
++# ---- the images of each pair against each other (stage/ and local/; output/ holds each mkqnximage run's own output)
++say "$step. e5ha/e5hb and e5qb/e5qa differ only in stage/e5-hog"
++for pair in "e5ha e5hb" "e5qb e5qa"; do
++  set -- $pair
++  for sub in stage local; do
++    d=$(treediff "$S/image-$1/$sub" "$S/image-$2/$sub" | tr '\n' ' ')
++    case $sub in
++      stage) [ "$d" = "e5-hog " ] || stop "image-$1/stage and image-$2/stage differ in: ${d:-nothing}(e5-hog only wanted)" ;;
++      local) [ -z "$d" ] || stop "image-$1/local and image-$2/local differ in: $d" ;;
++    esac
++  done
++  rec "${1}_${2}_images_differ=stage/e5-hog (stage/ and local/ of image-$1 and image-$2, by content, type and mode)"
+@@ -453 +563,0 @@
+-rec "e5_images_differ=stage/ktrace-rows (stage/ and local/ of image-e5u and image-e5t, by content, type and mode)"
+@@ -455,2 +565,2 @@
+-rec "build_q4a=OK"
+-say "done: trial=$trial; record $(tilde "$REC") sha256 $(sha256sum "$REC" | cut -d' ' -f1)"
++rec "build_q4b=OK"
++say "done: trial=$trial; record $(tilde "$MREC") sha256 $(sha256sum "$MREC" | cut -d' ' -f1)"

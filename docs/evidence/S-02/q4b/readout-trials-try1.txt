@@ -1,0 +1,17 @@
+trials: gate docs/evidence/S-02/scratch/e5b_gate.py sha256=b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957; docs/evidence/S-02/q4a/readout_trials.py sha256=b3d7c4297524e2b0aad60984c7d344c684999f7cfe96a8fb4c862633431722b2 (TRIAL: not a record)
+Traceback (most recent call last):
+  File "~/dev/crashlab/docs/evidence/S-02/q4b/readout_trials_b.py", line 371, in <module>
+    sys.exit(main(sys.argv[1:]))
+             ^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/docs/evidence/S-02/q4b/readout_trials_b.py", line 351, in main
+    d, folders = setup(root, name, runs, redit)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/docs/evidence/S-02/q4b/readout_trials_b.py", line 210, in setup
+    serial = make_serial(r)
+             ^^^^^^^^^^^^^^
+  File "~/dev/crashlab/docs/evidence/S-02/q4b/readout_trials_b.py", line 131, in make_serial
+    t4.plant_late(out, row, k, want)
+  File "~/dev/crashlab/docs/evidence/S-02/q4a/readout_trials.py", line 100, in plant_late
+    assert walls[k - 1] < new < walls[k + 1], (row, k)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('M2', 100)

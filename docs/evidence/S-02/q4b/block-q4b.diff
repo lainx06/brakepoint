@@ -1,0 +1,81 @@
+--- docs/evidence/S-02/q4a/block-q4a.sh	2026-11-29 16:09:59.572620028 -0500
++++ docs/evidence/S-02/q4b/block-q4b.sh	2026-11-30 18:42:10.657679022 -0500
+@@ -2,13 +2,16 @@
+-# block: S-02 stop Q4a, E5's 12 boots (throwaway, not product code; S-02 E5, R186; D4.9 (a) as ruled by R255; R299
+-# Q2, Q3). Run from the repository root, outside the sandbox (QEMU's monitor socket), in the Ubuntu terminal app (no
+-# GIT_* variables), by tools/loop/run-block.sh once the lead lists this file's SHA-256 in _lead/APPROVED.txt. It boots
+-# the two scratch images made by docs/evidence/S-02/q4a/build-q4a.sh (an owner step done before this block) six times
+-# each, interleaved e5u (tracing off), e5t (every row traced), e5u, ..., so that a slow drift of the host over the
+-# block falls on both configurations alike; each boot through docs/evidence/S-02/q4a/e5-run.sh (which checks its
+-# image against the build record). Every boot runs even if an earlier one failed; the block exits 0 only if all 12
+-# did. Nothing is built here (R299 Q2) and nothing is deleted. The run folders are ~/s02-scratch/q4a/runs/<x>-<UTC>;
+-# the readout comes after, in the builder's sandbox. Each boot's QEMU runs under timeout 1200 s (e5-run.sh, the
+-# matrix run's own); the block's timeout covers six traced boots each cut at that QEMU timeout and six untraced boots
+-# of their estimated length (stop-q4a.md section 6), not every boot's worst case.
+-# timeout: 8000
+-# uses: docs/evidence/S-02/q4a/e5-run.sh e44425a3111821328f2cee7446670d321783525ece585080fe9bd139ab2d9e32
++# block: S-02 stop Q4b, E5's 10 hog boots (throwaway, not product code; S-02 E5, R186; D4.9 (a) as ruled by R255; R299
++# Q2, Q3, Q7, Q8). Run from the repository root, outside the sandbox (QEMU's monitor socket), in the Ubuntu terminal app
++# (no GIT_* variables), by tools/loop/run-block.sh once the lead lists this file's SHA-256 in _lead/APPROVED.txt, as the
++# second half of the owner's one command (R317 item 2): `bash docs/evidence/S-02/q4b/build-q4b.sh HEAD &&
++# tools/loop/run-block.sh docs/evidence/S-02/q4b/block-q4b.sh`. It boots the four scratch images made by
++# docs/evidence/S-02/q4b/build-q4b.sh: the reference images four times each, interleaved e5ha (a hog above simd's
++# priority), e5hb (a hog between the controller's and simd's), e5ha, ..., so that a slow drift of the host over the
++# block falls on both configurations alike; then the two logblock runs of R299 Q8, e5qb (the hog's bursts before M5's
++# K2 breaking tick) and e5qa (after it); each boot through docs/evidence/S-02/q4b/e5-run-q4b.sh (which checks its image
++# against the build record and refuses a record that is not build_q4b=OK with trial=SAME). Every boot runs even if an
++# earlier one failed; the block exits 0 only if all 10 did. Nothing is built here (R299 Q2) and nothing is deleted. The
++# run folders are ~/s02-scratch/q4b/runs/<x>-<UTC>; the readout comes after, in the builder's sandbox. Each boot's QEMU
++# runs under timeout 1200 s (e5-run-q4b.sh, the matrix run's own); no row is traced, so each boot should take about as
++# long as stop Q4a's untraced ones (65-73 s); the block's timeout allows for every boot taking about five times that.
++# timeout: 4000
++# uses: docs/evidence/S-02/q4b/e5-run-q4b.sh ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539
+@@ -16,2 +19,2 @@
+-say() { echo "block-q4a: $*"; }
+-stop() { echo "block-q4a: STOPPED: $*"; exit 1; }
++say() { echo "block-q4b: $*"; }
++stop() { echo "block-q4b: STOPPED: $*"; exit 1; }
+@@ -19 +22 @@
+-[ -f docs/evidence/S-02/q4a/block-q4a.sh ] || stop "run me from the repository root"
++[ -f docs/evidence/S-02/q4b/block-q4b.sh ] || stop "run me from the repository root"
+@@ -23 +26 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5u
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+@@ -25 +28 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5t
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+@@ -27 +30 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5u
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+@@ -29 +32 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5t
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+@@ -31 +34 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5u
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+@@ -33 +36 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5t
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+@@ -35 +38 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5u
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+@@ -37 +40 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5t
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+@@ -39 +42 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5u
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qb
+@@ -41 +44 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5t
++bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qa
+@@ -43,7 +46,3 @@
+-bash docs/evidence/S-02/q4a/e5-run.sh e5u
+-rc_11=$?
+-bash docs/evidence/S-02/q4a/e5-run.sh e5t
+-rc_12=$?
+-echo "== block-q4a summary: e5-run 1:e5u exit=$rc_01 2:e5t exit=$rc_02 3:e5u exit=$rc_03 4:e5t exit=$rc_04 5:e5u exit=$rc_05 6:e5t exit=$rc_06 7:e5u exit=$rc_07 8:e5t exit=$rc_08 9:e5u exit=$rc_09 10:e5t exit=$rc_10 11:e5u exit=$rc_11 12:e5t exit=$rc_12"
+-echo "== block-q4a end"
+-[ "$rc_01" = 0 ] && [ "$rc_02" = 0 ] && [ "$rc_03" = 0 ] && [ "$rc_04" = 0 ] && [ "$rc_05" = 0 ] && [ "$rc_06" = 0 ] && [ "$rc_07" = 0 ] && [ "$rc_08" = 0 ] && [ "$rc_09" = 0 ] && [ "$rc_10" = 0 ] && [ "$rc_11" = 0 ] && [ "$rc_12" = 0 ]
++echo "== block-q4b summary: e5-run-q4b 1:e5ha exit=$rc_01 2:e5hb exit=$rc_02 3:e5ha exit=$rc_03 4:e5hb exit=$rc_04 5:e5ha exit=$rc_05 6:e5hb exit=$rc_06 7:e5ha exit=$rc_07 8:e5hb exit=$rc_08 9:e5qb exit=$rc_09 10:e5qa exit=$rc_10"
++echo "== block-q4b end"
++[ "$rc_01" = 0 ] && [ "$rc_02" = 0 ] && [ "$rc_03" = 0 ] && [ "$rc_04" = 0 ] && [ "$rc_05" = 0 ] && [ "$rc_06" = 0 ] && [ "$rc_07" = 0 ] && [ "$rc_08" = 0 ] && [ "$rc_09" = 0 ] && [ "$rc_10" = 0 ]

@@ -1,0 +1,95 @@
+--- docs/evidence/S-02/q4a/e5-run.sh	2026-11-29 16:09:59.555875877 -0500
++++ docs/evidence/S-02/q4b/e5-run-q4b.sh	2026-11-30 18:42:10.657643790 -0500
+@@ -2,9 +2,11 @@
+-# e5-run.sh: throwaway, not product code (S-02 E5, R186; D4.9 (a) as ruled by R255). The `uses` file of
+-# docs/evidence/S-02/q4a/block-q4a.sh: `bash docs/evidence/S-02/q4a/e5-run.sh e5u|e5t` boots that scratch image
+-# (~/s02-scratch/q4a/image-<x>, made by docs/evidence/S-02/q4a/build-q4a.sh) once, with the matrix's QEMU command line
+-# (host/qemu-run.sh's headless form, as the committed run
+-# docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt line 3 records it), changing only the image's,
+-# pidfile's, serial log's and monitor socket's paths to this run's folder. Before QEMU starts it prints the word diff of
+-# the two command lines (R223). It is docs/evidence/S-02/q3/e8-run.sh with e5u|e5t for e8a|e8b, the q4a build record and
+-# folders, the matrix run's command line as the reference, and the readout's command line printed after each boot.
+-# Run folder ~/s02-scratch/q4a/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files, checked
++# e5-run-q4b.sh: throwaway, not product code (S-02 E5, R186; D4.9 (a) as ruled by R255, R299 Q7 and Q8). The `uses`
++# file of docs/evidence/S-02/q4b/block-q4b.sh: `bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha|e5hb|e5qb|e5qa` boots
++# that scratch image (~/s02-scratch/q4b/image-<x>, made by docs/evidence/S-02/q4b/build-q4b.sh) once, with the matrix's
++# QEMU command line (host/qemu-run.sh's headless form, as the committed T-04d run records it in its commands.txt line 3:
++# matrix-reference-20261119T175128Z for e5ha and e5hb, matrix-logblock-20261119T175705Z for e5qb and e5qa), changing
++# only the image's, pidfile's, serial log's and monitor socket's paths to this run's folder. Before QEMU starts it
++# prints the word diff of the two command lines (R223). It is docs/evidence/S-02/q4a/e5-run.sh (e44425a3, R314) with
++# the four hog images for e5u|e5t, the q4b build record and folders, the logblock run's line as the reference for the
++# two logblock images, two stricter checks (one <x>_hog_args line, equal to the fixed one; one <x>_controller line),
++# and e5b_gate.py's command line printed after each boot.
++# Run folder ~/s02-scratch/q4b/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files, checked
+@@ -17,2 +19,2 @@
+-S=$HOME/s02-scratch/q4a
+-B=$S/records/build-q4a.txt
++S=$HOME/s02-scratch/q4b
++B=$S/records/build-q4b.txt
+@@ -20,2 +22,3 @@
+-REF=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt
+-TMO=1200   # the matrix run's own QEMU timeout (REF line 3)
++REF_REFERENCE=docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt
++REF_LOGBLOCK=docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt
++TMO=1200   # the matrix runs' own QEMU timeout (line 3 of both)
+@@ -23,2 +26,10 @@
+-die() { echo "e5-run: STOPPED: $*"; exit 1; }
+-say() { echo "e5-run: $*"; }
++die() { echo "e5-run-q4b: STOPPED: $*"; exit 1; }
++say() { echo "e5-run-q4b: $*"; }
++hogargs() {   # hogargs IMAGE: the hog's arguments for that image (build-q4b.sh's own, fixed in stop-q4b.md)
++  case $1 in
++    e5ha) echo '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin' ;;
++    e5hb) echo '--threads 1 --prio 33 --burst-ms 300 --period-ms 2000' ;;
++    e5qb) echo '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2' ;;
++    e5qa) echo '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1' ;;
++  esac
++}
+@@ -36 +47,2 @@
+-[ $# = 1 ] && { [ "$1" = e5u ] || [ "$1" = e5t ]; } || die "usage: bash docs/evidence/S-02/q4a/e5-run.sh e5u|e5t"
++[ $# = 1 ] && case $1 in e5ha|e5hb|e5qb|e5qa) true ;; *) false ;; esac \
++  || die "usage: bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha|e5hb|e5qb|e5qa"
+@@ -38 +50,5 @@
+-[ -f docs/evidence/S-02/q4a/e5-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
++case $N in
++  e5ha|e5hb) REF=$REF_REFERENCE; CTL=reference ;;
++  e5qb|e5qa) REF=$REF_LOGBLOCK; CTL=logblock ;;
++esac
++[ -f docs/evidence/S-02/q4b/e5-run-q4b.sh ] && [ -f "$REF" ] || die "run me from the repository root"
+@@ -41,4 +57,4 @@
+-[ -s "$B" ] || die "no build record ~/s02-scratch/q4a/records/build-q4a.txt (run build-q4a.sh first)"
+-grep -qx 'build_q4a=OK' "$B" || die "the build record does not end with build_q4a=OK"
+-[ "$(tail -n 1 "$B")" = build_q4a=OK ] || die "build_q4a=OK is not the build record's last line"
+-[ "$(grep -c -x "${N}_ktrace_rows=$([ "$N" = e5t ] && echo 'M1 M2 M3 M4 M5' || echo none)" "$B")" = 1 ] || die "the build record does not name $N's ktrace rows"
++[ -s "$B" ] || die "no build record ~/s02-scratch/q4b/records/build-q4b.txt (run build-q4b.sh first)"
++grep -qx 'build_q4b=OK' "$B" || die "the build record does not end with build_q4b=OK"
++[ "$(tail -n 1 "$B")" = build_q4b=OK ] || die "build_q4b=OK is not the build record's last line"
++[ "$(grep -c -x "${N}_ktrace_rows=none" "$B")" = 1 ] || die "the build record does not name $N's ktrace rows (none)"
+@@ -45,0 +62,4 @@
++[ "$(grep -c -x -F "${N}_hog_args=$(hogargs "$N")" "$B")" = 1 ] || die "the build record does not name $N's fixed hog arguments"
++[ "$(grep -c "^${N}_hog_args=" "$B")" = 1 ] || die "the build record has more than one ${N}_hog_args line"
++[ "$(grep -c -x "${N}_controller=$CTL" "$B")" = 1 ] && [ "$(grep -c "^${N}_controller=" "$B")" = 1 ] \
++  || die "the build record does not name $N's controller $CTL in one line"
+@@ -53,2 +73,2 @@
+-say "$N: free disk under ~/s02-scratch/q4a: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
+-[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/s02-scratch/q4a"
++say "$N: free disk under ~/s02-scratch/q4b: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
++[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/s02-scratch/q4b"
+@@ -68 +88 @@
+-  echo "e5-run: S-02 E5 run record"
++  echo "e5-run-q4b: S-02 E5 run record (stop Q4b)"
+@@ -73 +93 @@
+-  echo "e5_run_sh_sha256=$(sha256sum docs/evidence/S-02/q4a/e5-run.sh | cut -d' ' -f1)"
++  echo "e5_run_q4b_sh_sha256=$(sha256sum docs/evidence/S-02/q4b/e5-run-q4b.sh | cut -d' ' -f1)"
+@@ -100 +120 @@
+-say "$N: the matrix run's QEMU line ($REF line 3) against this run's, word diff (R223):"
++say "$N: the $CTL matrix run's QEMU line ($REF line 3) against this run's, word diff (R223):"
+@@ -144,2 +164,3 @@
+-for r in "$S"/runs/e5u-* "$S"/runs/e5t-*; do
+-  [ -d "$r" ] && runs="$runs --run $(tilde "$r")"
++# the run folders so far, in the order they were made (each name ends in its UTC start)
++for r in $(cd "$S/runs" && for d in e5ha-* e5hb-* e5qb-* e5qa-*; do [ -d "$d" ] && echo "${d#*-} $d"; done | sort | cut -d' ' -f2); do
++  runs="$runs --run $(tilde "$S/runs/$r")"
+@@ -147 +168 @@
+-say "$N: the readout of the run folders so far (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/S-02/scratch/e5_gate.py --rev <commit> --work build/s02/e5/<new folder>$runs"
++say "$N: the readout of the run folders so far (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/S-02/scratch/e5b_gate.py --rev <commit> --work build/s02/e5b/<new folder>$runs"

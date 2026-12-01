@@ -1,0 +1,378 @@
+try-scripts-q4b: script sha256=d3709488722e3b3ee6d598ac6db2d7408b6ae0b9c5ba4c75704ee88547375c90
+try-scripts-q4b: build-q4b.sh sha256=d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99
+try-scripts-q4b: e5-run-q4b.sh sha256=ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539
+try-scripts-q4b: scratch/e5_hog.c sha256=ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c
+try-scripts-q4b: scratch/e5_autorun.sh sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803
+== part 1: build-q4b.sh with FAKE SDP tools, in a scratch git repository
+== try 1 usage: env -i HOME=<try>/home-usage PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/build-q4b.sh 
+   rc=1
+   | build-q4b: STOPPED: usage: bash docs/evidence/S-02/q4b/build-q4b.sh <commit>
+== try 2 notcommit: env -i HOME=<try>/home-notcommit PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/build-q4b.sh nosuch
+   rc=1
+   | build-q4b: STOPPED: nosuch is not a commit
+== try 3 nothead: env -i HOME=<try>/home-nothead PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/build-q4b.sh HEAD~1
+   rc=1
+   | build-q4b: STOPPED: the commit must be HEAD (the stop's commit)
+== try 4 gitvar: env -i HOME=<try>/home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+== try 5 makeflags: env -i HOME=<try>/home-makeflags PATH=/usr/bin:/bin MAKEFLAGS= bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: STOPPED: MAKEFLAGS is set in this shell: unset it first (no make variable is passed to the build)
+== try 6 nosdp: env -i HOME=<try>/home-nosdp PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: STOPPED: QNX_HOST is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)
+== try 7 notools: env -i HOME=<try>/home-notools PATH=/usr/bin:/bin QNX_HOST=<try>/none QNX_TARGET=<try>/none QNX_CONFIGURATION=x QNX_CONFIGURATION_EXCLUSIVE=x bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: STOPPED: <try>/none/usr/bin/make is missing
+== try 8 ok: env -i HOME=<try>/home-ok PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=0
+   | build-q4b: 7. image e5qb (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2)
+   | build-q4b: 8. image e5qa (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1)
+   | build-q4b: 9. e5ha/e5hb and e5qb/e5qa differ only in stage/e5-hog
+   | build-q4b: done: trial=SAME; record ~/s02-scratch/q4b/records/build-q4b.txt sha256 61635818b9e7ea73cfa6fea9c3b5c18d76330d2332e60cd8cafa7477271ddce2
+   record of try ok, its lines but the file lines of the staged lab programs (shown only as counts) and the trials' copied lines:
+   > build-q4b: S-02 stop Q4b owner build (no QEMU); started 2026-11-30T23:42:18Z
+   > commit=5aac63df6123adfddb7d1137fbff9443ca61d52a
+   > script_sha256=d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99
+   > host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+   > qnx_host=<try>/fake/host/linux/x86_64 qnx_target=<try>/fake/target/qnx
+   > make=<try>/fake/host/linux/x86_64/usr/bin/make sha256=9b776f3d485bd5e4574be354ef19e912f4bcc10e4741c58d208bcee669008d02 version=GNU Make 4.4.1 (FAKE)
+   > gcc=<try>/fake/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (FAKE) 12.2.0
+   > tool <try>/fake/host/linux/x86_64/usr/bin/qcc sha256=78b8212df4ef076d7f4d2ad0afa229eb656e4db4cbf1a743cbe04c8b1c538c5f
+   > tool <try>/fake/host/linux/x86_64/usr/bin/dumpifs sha256=d103115f171c2c2db000a5f40ba968e9ecd6985dca480163bdaf0bd835571aed
+   > tool <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage sha256=264ef75e79ad4b81b4ebe822ba973a2af18947f5a02bd39e7cfcd85974dc6c58
+   > make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+   > cmd clone-ref: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q4b/clone-ref)
+   > rc clone-ref=0
+   > cmd checkout-ref: (cd ~/s02-scratch/q4b/clone-ref && [env:none] /usr/bin/git checkout -q --detach 5aac63df6123adfddb7d1137fbff9443ca61d52a)
+   > rc checkout-ref=0
+   > clone_ref_head=5aac63df6123adfddb7d1137fbff9443ca61d52a clone_ref_clean=yes
+   > cmd clone-lb: (cd <try>/repo && [env:none] /usr/bin/git clone -q --no-hardlinks <try>/repo ~/s02-scratch/q4b/clone-lb)
+   > rc clone-lb=0
+   > cmd checkout-lb: (cd ~/s02-scratch/q4b/clone-lb && [env:none] /usr/bin/git checkout -q --detach 5aac63df6123adfddb7d1137fbff9443ca61d52a)
+   > rc checkout-lb=0
+   > clone_lb_head=5aac63df6123adfddb7d1137fbff9443ca61d52a clone_lb_clean=yes
+   > cmd make-target-ref: (cd ~/s02-scratch/q4b/clone-ref && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target-ref=0
+   > cmd make-matrix-ctl-ref: (cd ~/s02-scratch/q4b/clone-ref && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+   > rc make-matrix-ctl-ref=0
+   > cmd make-image-ref: (cd ~/s02-scratch/q4b/clone-ref && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+   > rc make-image-ref=0
+   > file clone_ref_manifest clone-ref/build/deploy-manifest.txt sha256=1d0742ae37efb536965e20d7bb66317d3adf55034d6efcd7c3c7e21bf98e056e bytes=1354
+   > file clone_ref_stamp clone-ref/build/target/build-stamp.txt sha256=d3a7454d1fa76aee07f52ffd9d341d6edb618fcaf05aae692effe2836202eb13 bytes=298
+   > file clone_ref_ifs.bin clone-ref/build/image/output/ifs.bin sha256=cc1711896d76e137801b0a1125e5b0505f4cc294e2079512c47a9005a273ff30 bytes=77
+   > file clone_ref_disk-qemu.vmdk clone-ref/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file clone_ref_disk-qemu clone-ref/build/image/output/disk-qemu sha256=5ecd5381d551dfdfe1be027317efc72b63eb94a88c0b7a1f71290bb7e9cc5dbe bytes=1784
+   > ctrl_src_ref target/controllers/reference.c manifest=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 clone=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 head_blob=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+   > file ctrl_bin_ref clone-ref/build/target/x86_64/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > ctrl_bin_sha256_ref stamp=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c manifest=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c file=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c
+   > clone_ref_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them with none)
+   > mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+   > qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+   > cmd make-target-lb: (cd ~/s02-scratch/q4b/clone-lb && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make target)
+   > rc make-target-lb=0
+   > cmd make-matrix-ctl-lb: (cd ~/s02-scratch/q4b/clone-lb && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/logblock.c NAME=logblock)
+   > rc make-matrix-ctl-lb=0
+   > cmd make-image-lb: (cd ~/s02-scratch/q4b/clone-lb && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+   > rc make-image-lb=0
+   > file clone_lb_manifest clone-lb/build/deploy-manifest.txt sha256=79355dc8bd0f9fd25024c9cb5f9c4882fe7595b61e5138763132091b8d3513ed bytes=1351
+   > file clone_lb_stamp clone-lb/build/target/build-stamp.txt sha256=ed1fa56ac92fe484e6469a6f7747383fb560d7222137c5b64a323f6b3afd2a31 bytes=296
+   > file clone_lb_ifs.bin clone-lb/build/image/output/ifs.bin sha256=f2eefa8829f86d9f27579069e7739c4aab2e48ed1af1769de08158486586a4d9 bytes=77
+   > file clone_lb_disk-qemu.vmdk clone-lb/build/image/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file clone_lb_disk-qemu clone-lb/build/image/output/disk-qemu sha256=eb4f302167faa9ffbb6c77d78d4b3a2367b275ed5ce43dbeffb0e62d8f987a04 bytes=1781
+   > ctrl_src_lb target/controllers/logblock.c manifest=fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8 clone=fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8 head_blob=fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8
+   > file ctrl_bin_lb clone-lb/build/target/x86_64/logblock sha256=8114e903c139a38bdf2a8d279e2f35ba651094997c346b1f357acd622b90cc06 bytes=86
+   > ctrl_bin_sha256_lb stamp=8114e903c139a38bdf2a8d279e2f35ba651094997c346b1f357acd622b90cc06 manifest=8114e903c139a38bdf2a8d279e2f35ba651094997c346b1f357acd622b90cc06 file=8114e903c139a38bdf2a8d279e2f35ba651094997c346b1f357acd622b90cc06
+   > clone_lb_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them with none)
+   > mkqnximage_args_lb=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+   > trial_ref=SAME
+   > trial_lb=SAME
+   > trial=SAME
+   > file e5_hog_src clone-ref/docs/evidence/S-02/scratch/e5_hog.c sha256=ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c bytes=11985
+   > e5_hog_src_blob_sha256=ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c (the blob at the commit)
+   > cmd qcc-e5_hog: (cd ~/s02-scratch/q4b/clone-ref && [env:sdp] <try>/fake/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/s02-scratch/q4b/clone-ref=. -o ~/s02-scratch/q4b/hog/e5_hog docs/evidence/S-02/scratch/e5_hog.c)
+   > rc qcc-e5_hog=0
+   > file e5_hog_bin hog/e5_hog sha256=643177a0fce1042377a21041af99d45c56b9501e6be031a949396f175a919153 bytes=82
+   > file e5_autorun_src clone-ref/docs/evidence/S-02/scratch/e5_autorun.sh sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803 bytes=4483
+   > e5ha_vs_clone_image=stage/autorun.sh stage/bin/e5_hog stage/e5-hog stage/ktrace-rows local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+   > file e5ha_staged_bin_e5_hog image-e5ha/stage/bin/e5_hog sha256=643177a0fce1042377a21041af99d45c56b9501e6be031a949396f175a919153 bytes=82
+   > file e5ha_staged_bin_reference image-e5ha/stage/bin/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > file e5ha_staged_autorun image-e5ha/stage/autorun.sh sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803 bytes=4483
+   > file e5ha_staged_e5_hog_args image-e5ha/stage/e5-hog sha256=cac4fb83e4f19ee6e6c177088e2a98d0fe29fc78b5c26ed67d7eb6e4f9c6f6fb bytes=59
+   > file e5ha_staged_ktrace_rows image-e5ha/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e5ha_staged_matrix_ctl image-e5ha/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+   > file e5ha_staged_policy image-e5ha/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5ha_staged_data_files.custom image-e5ha/local/snippets/data_files.custom sha256=e6920f635fc54cf85eab88aa588ca15bdefd9f8f887b2f141fa3f0b4a0744054 bytes=714
+   > e5ha_ktrace_rows=none
+   > e5ha_hog_args=--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin
+   > e5ha_controller=reference
+   > cmd mkqnximage-e5ha: (cd ~/s02-scratch/q4b/image-e5ha && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5ha=0
+   > file e5ha_ifs image-e5ha/output/ifs.bin sha256=abbcb8074c33e63dae62c42d4bcb93c1fb38c0d04286cd0e335dc95d5eea679a bytes=77
+   > file e5ha_vmdk image-e5ha/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5ha_disk image-e5ha/output/disk-qemu sha256=aa8f4af7e33c384b75a77a8bf0669cca16b57678b02c252829ea55dc93070850 bytes=2064
+   > e5ha_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5ha: (cd ~/s02-scratch/q4b/image-e5ha && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5ha=0
+   > e5ha_ifs_listing_vs_clone=differ (data: both listings without their Checksums line; E5's files are on the disk, not in the IFS)
+   > e5hb_vs_clone_image=stage/autorun.sh stage/bin/e5_hog stage/e5-hog stage/ktrace-rows local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+   > file e5hb_staged_bin_e5_hog image-e5hb/stage/bin/e5_hog sha256=643177a0fce1042377a21041af99d45c56b9501e6be031a949396f175a919153 bytes=82
+   > file e5hb_staged_bin_reference image-e5hb/stage/bin/reference sha256=6f3f0ba370bf1b7c6c165f3677c6abce1da003964c9c4844a87548f39fa44f3c bytes=86
+   > file e5hb_staged_autorun image-e5hb/stage/autorun.sh sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803 bytes=4483
+   > file e5hb_staged_e5_hog_args image-e5hb/stage/e5-hog sha256=f19cde83b31a7637769fd4225974dad6a7bbf35b158c42c805f172974b8af85c bytes=54
+   > file e5hb_staged_ktrace_rows image-e5hb/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e5hb_staged_matrix_ctl image-e5hb/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+   > file e5hb_staged_policy image-e5hb/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5hb_staged_data_files.custom image-e5hb/local/snippets/data_files.custom sha256=e6920f635fc54cf85eab88aa588ca15bdefd9f8f887b2f141fa3f0b4a0744054 bytes=714
+   > e5hb_ktrace_rows=none
+   > e5hb_hog_args=--threads 1 --prio 33 --burst-ms 300 --period-ms 2000
+   > e5hb_controller=reference
+   > cmd mkqnximage-e5hb: (cd ~/s02-scratch/q4b/image-e5hb && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5hb=0
+   > file e5hb_ifs image-e5hb/output/ifs.bin sha256=abbcb8074c33e63dae62c42d4bcb93c1fb38c0d04286cd0e335dc95d5eea679a bytes=77
+   > file e5hb_vmdk image-e5hb/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5hb_disk image-e5hb/output/disk-qemu sha256=b9fc1252a175c09fd37d3e97b3258e598670426cbf24a9e9e23267ca897d1fdf bytes=2064
+   > e5hb_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5hb: (cd ~/s02-scratch/q4b/image-e5hb && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5hb=0
+   > e5hb_ifs_listing_vs_clone=differ (data: both listings without their Checksums line; E5's files are on the disk, not in the IFS)
+   > e5qb_vs_clone_image=stage/autorun.sh stage/bin/e5_hog stage/e5-hog stage/ktrace-rows local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-lb's, by content, type and mode; output/ left out, made again)
+   > file e5qb_staged_bin_e5_hog image-e5qb/stage/bin/e5_hog sha256=643177a0fce1042377a21041af99d45c56b9501e6be031a949396f175a919153 bytes=82
+   > file e5qb_staged_bin_logblock image-e5qb/stage/bin/logblock sha256=8114e903c139a38bdf2a8d279e2f35ba651094997c346b1f357acd622b90cc06 bytes=86
+   > file e5qb_staged_autorun image-e5qb/stage/autorun.sh sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803 bytes=4483
+   > file e5qb_staged_e5_hog_args image-e5qb/stage/e5-hog sha256=78f759dac163a2401e1ddf68c3da5db01ac95dac99586e02bf8016bd3a26cce7 bytes=133
+   > file e5qb_staged_ktrace_rows image-e5qb/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e5qb_staged_matrix_ctl image-e5qb/stage/matrix-ctl sha256=74c09de775bcc2286fdf85eab81102f26f5f1b439d316dbbc62379eb96e376c0 bytes=9
+   > file e5qb_staged_policy image-e5qb/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5qb_staged_data_files.custom image-e5qb/local/snippets/data_files.custom sha256=ccbd3e6242803873813695770885acb8187c4a41054bf3470dd5672a5288b78e bytes=712
+   > e5qb_ktrace_rows=none
+   > e5qb_hog_args=--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2
+   > e5qb_controller=logblock
+   > cmd mkqnximage-e5qb: (cd ~/s02-scratch/q4b/image-e5qb && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5qb=0
+   > file e5qb_ifs image-e5qb/output/ifs.bin sha256=3dda479060faf085cdb6ffc6fd5feb09d45985f2b9370a4531559a6edfcdfa87 bytes=77
+   > file e5qb_vmdk image-e5qb/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5qb_disk image-e5qb/output/disk-qemu sha256=eccfe703fb0e467613ea3d559bb32867d3c6a738881aeadfaf9fd24fdf52af3a bytes=2061
+   > e5qb_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5qb: (cd ~/s02-scratch/q4b/image-e5qb && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5qb=0
+   > e5qb_ifs_listing_vs_clone=differ (data: both listings without their Checksums line; E5's files are on the disk, not in the IFS)
+   > e5qa_vs_clone_image=stage/autorun.sh stage/bin/e5_hog stage/e5-hog stage/ktrace-rows local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-lb's, by content, type and mode; output/ left out, made again)
+   > file e5qa_staged_bin_e5_hog image-e5qa/stage/bin/e5_hog sha256=643177a0fce1042377a21041af99d45c56b9501e6be031a949396f175a919153 bytes=82
+   > file e5qa_staged_bin_logblock image-e5qa/stage/bin/logblock sha256=8114e903c139a38bdf2a8d279e2f35ba651094997c346b1f357acd622b90cc06 bytes=86
+   > file e5qa_staged_autorun image-e5qa/stage/autorun.sh sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803 bytes=4483
+   > file e5qa_staged_e5_hog_args image-e5qa/stage/e5-hog sha256=b270bbfae1019cdf42785e4ec9592319c0ab11983ec79c9c5e6984f10f47deb7 bytes=133
+   > file e5qa_staged_ktrace_rows image-e5qa/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+   > file e5qa_staged_matrix_ctl image-e5qa/stage/matrix-ctl sha256=74c09de775bcc2286fdf85eab81102f26f5f1b439d316dbbc62379eb96e376c0 bytes=9
+   > file e5qa_staged_policy image-e5qa/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+   > file e5qa_staged_data_files.custom image-e5qa/local/snippets/data_files.custom sha256=ccbd3e6242803873813695770885acb8187c4a41054bf3470dd5672a5288b78e bytes=712
+   > e5qa_ktrace_rows=none
+   > e5qa_hog_args=--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1
+   > e5qa_controller=logblock
+   > cmd mkqnximage-e5qa: (cd ~/s02-scratch/q4b/image-e5qa && [env:mki] <try>/fake/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+   > rc mkqnximage-e5qa=0
+   > file e5qa_ifs image-e5qa/output/ifs.bin sha256=3dda479060faf085cdb6ffc6fd5feb09d45985f2b9370a4531559a6edfcdfa87 bytes=77
+   > file e5qa_vmdk image-e5qa/output/disk-qemu.vmdk sha256=711379174d592ecaac8f238af914e6e2eb5f3bcdd02f32a8e24940446dc8f007 bytes=78
+   > file e5qa_disk image-e5qa/output/disk-qemu sha256=7e32cdbd0c033c0367c19c108abde74ced552bac07f72c35bde81c41b4a00e7b bytes=2061
+   > e5qa_vmdk_extents=output/disk-qemu
+   > cmd dumpifs-list-e5qa: (cd ~/s02-scratch/q4b/image-e5qa && [env:mki] <try>/fake/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+   > rc dumpifs-list-e5qa=0
+   > e5qa_ifs_listing_vs_clone=differ (data: both listings without their Checksums line; E5's files are on the disk, not in the IFS)
+   > e5ha_e5hb_images_differ=stage/e5-hog (stage/ and local/ of image-e5ha and image-e5hb, by content, type and mode)
+   > e5qb_e5qa_images_differ=stage/e5-hog (stage/ and local/ of image-e5qb and image-e5qa, by content, type and mode)
+   > finished 2026-11-30T23:42:20Z
+   > build_q4b=OK
+   staged lab program lines: 12; trial lines copied: ref 25, lb 25 (of them: ref: trial=SAME lb: trial=SAME )
+   home-folder occurrences in the record (HOME=<try>/home-ok): 0
+   e5ha: stage/ktrace-rows 'none' mode 444; stage/e5-hog '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin' mode 644; bin/e5_hog mode 644; autorun.sh mode 755
+   e5hb: stage/ktrace-rows 'none' mode 444; stage/e5-hog '--threads 1 --prio 33 --burst-ms 300 --period-ms 2000' mode 644; bin/e5_hog mode 644; autorun.sh mode 755
+   e5qb: stage/ktrace-rows 'none' mode 444; stage/e5-hog '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2' mode 644; bin/e5_hog mode 644; autorun.sh mode 755
+   e5qa: stage/ktrace-rows 'none' mode 444; stage/e5-hog '--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1' mode 644; bin/e5_hog mode 644; autorun.sh mode 755
+   each image's stage/ and local/ against its clone's (diff -r -q):
+     Files clone-ref/build/image/stage/autorun.sh and image-e5ha/stage/autorun.sh differ
+     Only in image-e5ha/stage/bin: e5_hog
+     Only in image-e5ha/stage: e5-hog
+     Files clone-ref/build/image/stage/ktrace-rows and image-e5ha/stage/ktrace-rows differ
+     Files clone-ref/build/image/local/snippets/data_files.custom and image-e5ha/local/snippets/data_files.custom differ
+     Files clone-ref/build/image/stage/autorun.sh and image-e5hb/stage/autorun.sh differ
+     Only in image-e5hb/stage/bin: e5_hog
+     Only in image-e5hb/stage: e5-hog
+     Files clone-ref/build/image/stage/ktrace-rows and image-e5hb/stage/ktrace-rows differ
+     Files clone-ref/build/image/local/snippets/data_files.custom and image-e5hb/local/snippets/data_files.custom differ
+     Files clone-lb/build/image/stage/autorun.sh and image-e5qb/stage/autorun.sh differ
+     Only in image-e5qb/stage/bin: e5_hog
+     Only in image-e5qb/stage: e5-hog
+     Files clone-lb/build/image/stage/ktrace-rows and image-e5qb/stage/ktrace-rows differ
+     Files clone-lb/build/image/local/snippets/data_files.custom and image-e5qb/local/snippets/data_files.custom differ
+     Files clone-lb/build/image/stage/autorun.sh and image-e5qa/stage/autorun.sh differ
+     Only in image-e5qa/stage/bin: e5_hog
+     Only in image-e5qa/stage: e5-hog
+     Files clone-lb/build/image/stage/ktrace-rows and image-e5qa/stage/ktrace-rows differ
+     Files clone-lb/build/image/local/snippets/data_files.custom and image-e5qa/local/snippets/data_files.custom differ
+   the pairs' stage/ and local/ (diff -r -q):
+     Files image-e5ha/stage/e5-hog and image-e5hb/stage/e5-hog differ
+     Files image-e5qb/stage/e5-hog and image-e5qa/stage/e5-hog differ
+   folders under the try home: ./clone-lb ./clone-ref ./hog ./image-e5ha ./image-e5hb ./image-e5qa ./image-e5qb ./image-trial-lb ./image-trial-ref ./records ./trial-cmp-lb ./trial-cmp-ref 
+   a reading of this record (the roles and lines e5-run-q4b.sh and a readout need):
+     file lines 71; roles missing: none
+     staged bin roles: e5ha ['e5_hog', 'lab_test', 'reference', 'runner', 'simd']; e5hb ['e5_hog', 'lab_test', 'reference', 'runner', 'simd']; e5qb ['e5_hog', 'lab_test', 'logblock', 'runner', 'simd']; e5qa ['e5_hog', 'lab_test', 'logblock', 'runner', 'simd']
+     last line build_q4b=OK: True; trial=SAME lines: 1; trial= lines: 1; trial_ref/trial_lb: ['trial_ref=SAME', 'trial_lb=SAME']
+     e5ha: (['e5ha_ktrace_rows=none'], ['e5ha_hog_args=--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin'], ['e5ha_controller=reference'])
+     e5hb: (['e5hb_ktrace_rows=none'], ['e5hb_hog_args=--threads 1 --prio 33 --burst-ms 300 --period-ms 2000'], ['e5hb_controller=reference'])
+     e5qb: (['e5qb_ktrace_rows=none'], ['e5qb_hog_args=--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2'], ['e5qb_controller=logblock'])
+     e5qa: (['e5qa_ktrace_rows=none'], ['e5qa_hog_args=--threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1'], ['e5qa_controller=logblock'])
+     manifest copies are the record files: ref True, lb True; e5_hog_src is the repository file: True
+     record_reading=ok
+== try 9 again: env -i HOME=<try>/home-again PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: STOPPED: ~/s02-scratch/q4b exists already (rename it to repeat)
+== try 10 fault-profile: env -i HOME=<try>/home-fault-profile PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: 1. clone-ref at 5aac63df6123
+   | build-q4b: 1. clone-lb at 5aac63df6123
+   | build-q4b: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (clone-ref)
+   | build-q4b: STOPPED: clone-ref's manifest is not profile=matrix
+   record's last line: build_q4b=STOPPED clone-ref's manifest is not profile=matrix
+== try 11 fault-ctlsrc: env -i HOME=<try>/home-fault-ctlsrc PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: 1. clone-lb at 5aac63df6123
+   | build-q4b: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (clone-ref)
+   | build-q4b: 2. make target, make matrix-ctl CTRL=target/controllers/logblock.c NAME=logblock, make image PROFILE=matrix (clone-lb)
+   | build-q4b: STOPPED: logblock's source hashes differ (manifest, clone, HEAD)
+   record's last line: build_q4b=STOPPED logblock's source hashes differ (manifest, clone, HEAD)
+== try 12 fault-extrabin: env -i HOME=<try>/home-fault-extrabin PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: trial=SAME (ref SAME, lb SAME)
+   | build-q4b: 4. qcc e5_hog
+   | build-q4b: 5. image e5ha (from clone-ref; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin)
+   | build-q4b: STOPPED: e5ha: stage/bin holds lab_test reference runner simd unapproved_client (lab_test reference runner simd  wanted)
+   record's last line: build_q4b=STOPPED e5ha: stage/bin holds lab_test reference runner simd unapproved_client (lab_test reference runner simd  wanted)
+== try 13 fault-noautorun: env -i HOME=<try>/home-fault-noautorun PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: trial=SAME (ref SAME, lb SAME)
+   | build-q4b: 4. qcc e5_hog
+   | build-q4b: 5. image e5ha (from clone-ref; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin)
+   | build-q4b: STOPPED: e5ha: data_files.custom has not exactly one line '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
+   record's last line: build_q4b=STOPPED e5ha: data_files.custom has not exactly one line '[uid=0 gid=0 perms=755] crashlab/autorun.sh = stage/autorun.sh'
+== try 14 fault-noktrace: env -i HOME=<try>/home-fault-noktrace PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: trial=SAME (ref SAME, lb SAME)
+   | build-q4b: 4. qcc e5_hog
+   | build-q4b: 5. image e5ha (from clone-ref; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin)
+   | build-q4b: STOPPED: e5ha: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+   record's last line: build_q4b=STOPPED e5ha: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+== try 15 fault-extent: env -i HOME=<try>/home-fault-extent PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: trial=SAME (ref SAME, lb SAME)
+   | build-q4b: 4. qcc e5_hog
+   | build-q4b: 5. image e5ha (from clone-ref; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin)
+   | build-q4b: STOPPED: the e5ha vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q4b=STOPPED the e5ha vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== try 16 fault-trial-lb: env -i HOME=<try>/home-fault-trial-lb PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=0
+   | build-q4b: 7. image e5qb (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2)
+   | build-q4b: 8. image e5qa (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1)
+   | build-q4b: 9. e5ha/e5hb and e5qb/e5qa differ only in stage/e5-hog
+   | build-q4b: done: trial=DIFFERS; record ~/s02-scratch/q4b/records/build-q4b.txt sha256 f7ed22af573f105310a3b225780703fb0e71063555d27e122d16cd3becc8d2f5
+   record's last line: build_q4b=OK
+   its trial lines: trial_ref=SAME trial_lb=DIFFERS trial=DIFFERS 
+== try 17 fault-shadow: env -i HOME=<try>/home-fault-shadow PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=0
+   | build-q4b: 7. image e5qb (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2)
+   | build-q4b: 8. image e5qa (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1)
+   | build-q4b: 9. e5ha/e5hb and e5qb/e5qa differ only in stage/e5-hog
+   | build-q4b: done: trial=DIFFERS; record ~/s02-scratch/q4b/records/build-q4b.txt sha256 b48dced0b98529612809fd018f4885b985a123307c05a0bc634860fe1c56d47c
+   record's last line: build_q4b=OK
+   its trial lines: trial_ref=DIFFERS trial_lb=SAME trial=DIFFERS 
+== try 18 fault-localgen: env -i HOME=<try>/home-fault-localgen PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: 7. image e5qb (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 2500 --count 2)
+   | build-q4b: 8. image e5qa (from clone-lb; hog: --threads 2 --prio 50 --burst-ms 30 --period-ms 1000 --pin --after-file /data/crashlab/out/runner.M5.trace --delay-ms 6400 --count 1)
+   | build-q4b: 9. e5ha/e5hb and e5qb/e5qa differ only in stage/e5-hog
+   | build-q4b: STOPPED: image-e5ha/local and image-e5hb/local differ in: misc_files/part.info 
+   record's last line: build_q4b=STOPPED image-e5ha/local and image-e5hb/local differ in: misc_files/part.info 
+== try 19 dirty: env -i HOME=<try>/home-dirty PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q4b/build-q4b.sh HEAD
+   rc=1
+   | build-q4b: STOPPED: the repository has changes: commit or remove them first
+== part 2: e5-run-q4b.sh's refusals before any run folder, in a scratch git repository, HOME a try folder
+== e5-run-q4b try 1 noarg (none): env -i HOME=<try>/e5home-noarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh 
+   rc=1
+   | e5-run-q4b: STOPPED: usage: bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha|e5hb|e5qb|e5qa
+   folders under the try home afterwards: 
+== e5-run-q4b try 2 badarg (none): env -i HOME=<try>/e5home-badarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5x
+   rc=1
+   | e5-run-q4b: STOPPED: usage: bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha|e5hb|e5qb|e5qa
+   folders under the try home afterwards: 
+== e5-run-q4b try 3 oldarg (none): env -i HOME=<try>/e5home-oldarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5u
+   rc=1
+   | e5-run-q4b: STOPPED: usage: bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha|e5hb|e5qb|e5qa
+   folders under the try home afterwards: 
+== e5-run-q4b try 4 twoargs (none): env -i HOME=<try>/e5home-twoargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha e5hb
+   rc=1
+   | e5-run-q4b: STOPPED: usage: bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha|e5hb|e5qb|e5qa
+   folders under the try home afterwards: 
+== e5-run-q4b try 5 norecord (norecord): env -i HOME=<try>/e5home-norecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: no build record ~/s02-scratch/q4b/records/build-q4b.txt (run build-q4b.sh first)
+   folders under the try home afterwards: 
+== e5-run-q4b try 6 notok (notok): env -i HOME=<try>/e5home-notok PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not end with build_q4b=OK
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 7 oklast (oklast): env -i HOME=<try>/e5home-oklast PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+   rc=1
+   | e5-run-q4b: STOPPED: build_q4b=OK is not the build record's last line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 8 q4arec (q4arec): env -i HOME=<try>/e5home-q4arec PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not end with build_q4b=OK
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 9 norows (norows): env -i HOME=<try>/e5home-norows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not name e5hb's ktrace rows (none)
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 10 wrongrows (wrongrows): env -i HOME=<try>/e5home-wrongrows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not name e5ha's ktrace rows (none)
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 11 tworows (tworows): env -i HOME=<try>/e5home-tworows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qa
+   rc=1
+   | e5-run-q4b: STOPPED: the build record has more than one e5qa_ktrace_rows line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 12 noargs (noargs): env -i HOME=<try>/e5home-noargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5hb
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not name e5hb's fixed hog arguments
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 13 wrongargs (wrongargs): env -i HOME=<try>/e5home-wrongargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not name e5ha's fixed hog arguments
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 14 twohogargs (twoargs): env -i HOME=<try>/e5home-twohogargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qb
+   rc=1
+   | e5-run-q4b: STOPPED: the build record has more than one e5qb_hog_args line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 15 wrongctl (wrongctl): env -i HOME=<try>/e5home-wrongctl PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qa
+   rc=1
+   | e5-run-q4b: STOPPED: the build record does not name e5qa's controller logblock in one line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 16 notrial (notrial): env -i HOME=<try>/e5home-notrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 17 twotrial (twotrial): env -i HOME=<try>/e5home-twotrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qb
+   rc=1
+   | e5-run-q4b: STOPPED: the build record has more than one trial= line
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== e5-run-q4b try 18 gitvar (none): env -i HOME=<try>/e5home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5ha
+   rc=1
+   | e5-run-q4b: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+   folders under the try home afterwards: 
+== e5-run-q4b try 19 okmissing (okmissing): env -i HOME=<try>/e5home-okmissing PATH=/usr/bin:/bin  bash docs/evidence/S-02/q4b/e5-run-q4b.sh e5qa
+   rc=1
+   | e5-run-q4b: e5qa: free disk under ~/s02-scratch/q4b: 857 GiB; memory available: 17 GiB
+   | e5-run-q4b: STOPPED: ~/s02-scratch/q4b/image-e5qa/output/ifs.bin is not the file the build record names
+   folders under the try home afterwards: ./s02-scratch ./s02-scratch/q4b ./s02-scratch/q4b/records 
+== part 3: build-q4b.sh's step 3 against build-q4a.sh's
+   lines: build-q4b.sh 164, build-q4a.sh 164 (sha256 e9c2a873cd88f90c...); cmp: same
+try-scripts-q4b: done (read each try's rc and last lines above; no verdict line: a try is not a record)

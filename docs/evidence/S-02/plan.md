@@ -248,6 +248,20 @@ are missing or unreadable.
   has no such run. Q8.
 **Owner:** stops Q4a-Q4c, about 24 matrix runs (S-01 measured 124 s for a one-CPU normal matrix run, so roughly 1-1.5
 hours of machine time with the PC idle, plus the builds; an estimate).
+**Added at stop Q4b (R299 Q8; proposed, for the lead's approval before `q4b/block-q4b.sh` is listed): D4.3's two
+runs and their pass condition.** Written from D4.3 (a) (`docs/spec-v1.md:971-976`): "a late cycle ... inside a rule's
+span makes that rule INCONCLUSIVE ("the plant ran late"), and outside it changes nothing"; "a FAIL's span is cycles 1 ..
+its first breaking tick, since later timing cannot undo a break". Two matrix runs of `logblock` (T-04d's committed
+`matrix-logblock-20261119T175705Z`: M5 has K1 FAIL at `contact_tick` 595 and K2 FAIL at `first_break_tick` 511),
+tracing off, with the above-simd hog (2 threads at 50, each pinned, 30 ms bursts) started by wall time from M5's start
+(the moment lab_test's `out/runner.M5.trace` appears): "before", 2 bursts from 2500 ms (about ticks 250 and 350);
+"after", 1 burst from 6400 ms (about tick 640). Judged on M5 with `scratch/e5b_gate.py` (its E5.d43 reading).
+- **PASS:** in the "after" run, every M5 cycle over 5 ms comes after both breaking ticks, and checker-v7 still gives
+  K1 and K2 FAIL, neither withheld by the gate. In the "before" run, an M5 cycle over 5 ms comes at or before K2's
+  breaking tick, and the gate withholds K2.
+- **FAIL:** in the "after" run, every late M5 cycle comes after the committed ticks, yet K1 or K2 is not FAIL.
+- **INCONCLUSIVE:** a run is missing or incomplete, its M5 is unreadable, or the hog missed its place: no late cycle
+  where it was meant to be, or K2 without a span.
 
 ### E3 `ham` restart (only after Requirement 10.A)
 **Tests:** D2.8 (a) and D10.1 (a) as ruled (R255, R256; `docs/spec-v1.md:652-660`, `docs/spec-v1.md:2065-2069`).
