@@ -161,3 +161,10 @@ move-then-quit mutant). G5b is already there. The lead amends `_lead/SP-01.md` o
   4. T-01c, which needs a new baseline;
   5. T-04f, which documents the others.
 - Gate A condition 2 is met when the owner approves and commits the four cards and SP-01.
+
+## Gate A closed (2026-12-01, lead)
+Condition 4 is met: the owner reports pushing `eb7530a` ("SP-02: close ruling R325") on 2026-12-01 (the lead cannot see
+the remote; the owner's report). Conditions 1-3 as recorded above: every item has a triage line; R234's four cards
+(T-04e, T-01c, P-01b, T-04f) and SP-01 were approved and are committed under `docs/tasks/`; `watch.md` has sweep 1
+(2026-11-29). Gate A closed three days after its date (Nov 29), with no finding left untriaged. Next review gates:
+the Codex round on T-07/T-11 (CONTEXT v4.7, Dec 3-5, in parallel), the claims review (Dec 6), Gate B (Dec 10).
