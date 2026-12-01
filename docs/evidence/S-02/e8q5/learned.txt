@@ -1,0 +1,490 @@
+learned: rev=50d07135db41ae923116d5e0b314cbe1532e735b script_sha256=43872fa72a22fbf7437d4a716633552b576c63bc412dec45a4b653d202861632 script_at_rev=same
+learned: run=e8l-20261201T032815Z serial.log sha256=fe5b350fdab10e2e6b6d44d77cda94eec39bb5c6a42e33fb96a897b2f6fd5692 bytes=4905860; build record sha256=3f127548cd79a9031562000ccfaa0ee0513734a526c2fbb18e9960b6d02f56d0
+learned: env line(s) ['e8 secpolgenerate: present']
+learned: policy section 47 lines; header ['# This represents policy updates for policy id c753906f.  It contains the rules']
+keep A (subject e8mon_t), policy line 15: allow e8mon_t self:ability { | prot_exec | trace | map_fixed | channel_connect:devb_t | };
+left out (subject default__unapproved), policy line 10: allow default__unapproved default:sim_motor {
+comment, policy line 1: # This represents policy updates for policy id c753906f.  It contains the rules
+comment, policy line 2: # representing the result of actions that would have failed with the existing
+comment, policy line 3: # policy.
+comment, policy line 5: # There have been one or more uses of secpol_resmgr_attach() that can have
+comment, policy line 6: # permissions set for them in the policy. See the mount_point entries at
+comment, policy line 7: # the end.
+comment, policy line 9: # === Rules for type default__unapproved ============
+comment, policy line 14: # === Rules for type e8mon_t ============
+comment, policy line 22: # === Mount point permission rules ============
+comment, policy line 23: # These represent uses of secpol_resmgr_attach(). By using mount_point
+comment, policy line 24: # rules you can set the permissions used for these mount points.
+comment, policy line 25: # mount_point ... /dev/console;
+comment, policy line 26: # mount_point ... /dev/pci/server_id_1;
+comment, policy line 27: # mount_point ... /dev/ser1;
+comment, policy line 28: # mount_point ... /dev/ser2;
+comment, policy line 29: # mount_point ... /dev/fsmgr;
+comment, policy line 30: # mount_point ... /dev/fsnotify;
+comment, policy line 31: # mount_point ... /dev/random;
+comment, policy line 32: # mount_point ... /dev/socket/1;
+comment, policy line 33: # mount_point ... /dev/socket/2;
+comment, policy line 34: # mount_point ... /dev/socket/28;
+comment, policy line 35: # mount_point ... /dev/socket/17;
+comment, policy line 36: # mount_point ... /dev/socket/38;
+comment, policy line 37: # mount_point ... /dev/socket/27;
+comment, policy line 38: # mount_point ... /dev/tun;
+comment, policy line 39: # mount_point ... /dev/tap;
+comment, policy line 40: # mount_point ... /dev/vmnet;
+comment, policy line 41: # mount_point ... /;
+comment, policy line 42: # mount_point ... /dev/io-sock/;
+comment, policy line 43: # mount_point ... /dev/bpf;
+comment, policy line 44: # mount_point ... /dev/netmap;
+comment, policy line 45: # mount_point ... /dev/pfil;
+comment, policy line 46: # mount_point ... /dev/pf;
+comment, policy line 47: # mount_point ... /dev/sim/motor;
+data: secpol_generated_errors, 37 lines
+  errors: # This file represents errors that have been encountered.  These errors might be
+  errors: # expected.  Alternatively, some of these rules might need to be added to the
+  errors: # security policy.
+  errors: 
+  errors: 2026-12-01 03:28:17 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+  errors: 2026-12-01 03:28:17 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+  errors: 2026-12-01 03:29:18 runner (pid:1048599 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:29:18 runner (pid:1052695 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:29:26 runner (pid:1073175 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:29:26 runner (pid:1077271 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:29:33 runner (pid:1097751 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:29:33 runner (pid:1101847 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:29:41 runner (pid:1122327 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:29:41 runner (pid:1126423 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:29:48 runner (pid:1146903 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:29:48 runner (pid:1150999 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:29:55 runner (pid:1171479 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:29:55 runner (pid:1175575 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:30:03 runner (pid:1196055 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:30:03 runner (pid:1200151 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:30:10 runner (pid:1220631 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:30:10 runner (pid:1224727 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:30:15 runner (pid:1253399 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:30:15 runner (pid:1257495 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:30:23 runner (pid:1294359 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:30:23 runner (pid:1298455 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:30:26 runner (pid:1318935 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:30:26 runner (pid:1323031 type:default) failed to use ability signal:0 as non-root
+  errors: 2026-12-01 03:30:41 runner (pid:1351703 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-01 03:30:41 runner (pid:1359895 type:default) failed to use ability signal:0 as non-root
+  errors: 
+  errors: # === Rules for type default ============
+  errors: allow default self:ability {
+  errors:     nonroot
+  errors:     signal:0,9
+  errors: };
+  errors: 
+data: secpol_generated_unused, 410 lines
+  unused: # This represents types and rules that have not been used.  These might want
+  unused: # to be removed from the security policy.  Or it might just be that the system
+  unused: # has just not been used in a manner that requires the rules.
+  unused: 
+  unused: # === Rules for type console_t ============
+  unused: allow console_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type default ============
+  unused: allow default self:ability {
+  unused:     nonroot
+  unused:     pathspace
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     signal:9
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type default__ctl ============
+  unused: allow default__ctl self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type default__unapproved ============
+  unused: allow default__unapproved self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type devb_t ============
+  unused: allow devb_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type devb_t__run ============
+  unused: allow devb_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type devc_pty_t ============
+  unused: allow devc_pty_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type devc_pty_t__run ============
+  unused: allow devc_pty_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type devc_t ============
+  unused: allow devc_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type devc_t__run ============
+  unused: allow devc_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type dhcpcd_t ============
+  unused: allow dhcpcd_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type dumper_t ============
+  unused: allow dumper_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type dumper_t__run ============
+  unused: allow dumper_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type fsevmgr_t ============
+  unused: allow fsevmgr_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type fsevmgr_t__run ============
+  unused: allow fsevmgr_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type io_sock_t ============
+  unused: allow io_sock_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     able_create
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type io_sock_t__run ============
+  unused: allow io_sock_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type mqueue_t ============
+  unused: allow mqueue_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type mqueue_t__run ============
+  unused: allow mqueue_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type pci_server_t ============
+  unused: allow pci_server_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type pipe_t ============
+  unused: allow pipe_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type pipe_t__run ============
+  unused: allow pipe_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type qconn_t ============
+  unused: allow qconn_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type random_t ============
+  unused: allow random_t self:ability {
+  unused:     nonroot
+  unused:     pathspace
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type random_t__run ============
+  unused: allow random_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type slogger_t ============
+  unused: allow slogger_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type slogger_t__run ============
+  unused: allow slogger_t__run self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     prot_exec
+  unused:     pgrp
+  unused:     map_fixed
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+  unused: # === Rules for type sshd_t ============
+  unused: allow sshd_t self:ability {
+  unused:     nonroot
+  unused:     spawn
+  unused:     fork
+  unused:     pgrp
+  unused:     rconstraint
+  unused:     public_channel
+  unused:     runstate_burst
+  unused:     prot_write_and_exec
+  unused:     untrusted_exec
+  unused:     sigev_thread
+  unused: };
+  unused: 
+learned=OK kept_a=1 kept_b=0 left_out=1 comments=34

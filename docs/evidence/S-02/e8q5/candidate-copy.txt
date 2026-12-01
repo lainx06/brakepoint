@@ -1,0 +1,39 @@
+candidate_copy: script sha256=b191355b1b81fc0a7d50dc6c266153944d86f9b2298d1d7048ab09e76d4f819b; rev 50d0713
+input candidate.txt sha256=2eda0c299d99637439a66c96840296c00657089e3100e5bb2f5a1facad65636a bytes=480
+input lab-policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+input e8mon-type.txt sha256=3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a bytes=454
+input build-q5b.sh sha256=c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28 bytes=29331
+build-q5b.sh's cat line (lab, type, learned) found once: yes
+candidate copy sha256=949d0114278ea4d5037e0fd6e7cb9eb460b401e0a39e0c96def938138aa69c17 bytes=13020 lines=501 (lab 482 + type 6 + candidate 13 lines)
+$ /usr/bin/diff -u build/s02/q5/r1/lab-policy.txt build/s02/q5/r1/candidate-copy.txt
+  --- build/s02/q5/r1/lab-policy.txt	2026-11-30 22:42:43.671168577 -0500
+  +++ build/s02/q5/r1/candidate-copy.txt	2026-11-30 22:42:43.671236843 -0500
+  @@ -480,3 +480,22 @@
+   # mount_point ... /dev/pfil;
+   # mount_point ... /dev/pf;
+   # mount_point ... /dev/sim/motor;
+  +
+  +# ---- S-02 E8 stop Q5 (R314 Q-Q4a-6): a SCRATCH copy of the lab policy, never the lab's. Lines above: the lab's
+  +# ---- target/secpol/lab-policy.txt byte for byte. Below: the one type added for E8's monitor (started by the scratch
+  +# ---- autorun with `on -T e8mon_t`). In the learning image it has no rule; the enforcing images add only the rules
+  +# ---- learned for it (docs/evidence/S-02/q5/e8mon-learned.txt), as the lead rules on them.
+  +type e8mon_t;
+  +# Candidate only (learned.py): the statements about e8mon_t from the learning run's
+  +# secpol_generated_policy section, verbatim. Part B is for the lead's ruling (R314: one type added).
+  +# # This represents policy updates for policy id c753906f.  It contains the rules
+  +
+  +# ---- part A: subject e8mon_t
+  +allow e8mon_t self:ability {
+  +    prot_exec
+  +    trace
+  +    map_fixed
+  +    channel_connect:devb_t
+  +};
+  +
+  +# ---- part B: other subjects naming e8mon_t (NOT taken without the lead's ruling)
+  (exit 1)
+learned_check text taken from build-q5b.sh at 50d0713: yes
+learned_check code sha256=17e8767cde9404abd375d3fba4b41b735b35434fbb9465ecb1ee62e0320b4590 bytes=791
+learned_check on candidate.txt (a try, not build-q5b.sh's run): learned_check=ok statements=1 (exit 0)
+learned_check on build/s02/q5/r1/planted-ii.txt (candidate + one allow_attach line; a try): learned_check=ok statements=2 (exit 0)
+candidate_copy=DONE

@@ -1,0 +1,35 @@
+facts: script sha256=4475214385873f6d5edd206286d5b9e3a21a5d3579d95e5bb43383c02676bd99; HOME written as ~
+1. e8_monitor.c at 50d0713 sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0 bytes=12623: 'trace system is in use' 0 time(s), 'in use' 1 time(s)
+1. ~/s02-scratch/q5a/e8-bin/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5 bytes=44904; the build record's line: ['file e8_libsecpolev e8-bin/libsecpolev.so.1 sha256=026671f406ac6b2b5bdddb9e221897cfa6f6a854a2913d4567913011a370b2b5 bytes=44904']
+   same as the record: yes
+   'trace system is in use by another program': 1 time(s) at offset(s) [24184]
+   '/dev/secpolgenerate/request': 1 time(s) at offset(s) [23975]
+   'secpolgen_init': 2 time(s) at offset(s) [4166, 41713]
+   'failed to attach to /dev/name/local/_tracelog: %s': 1 time(s) at offset(s) [24336]
+   '_tracelog': 2 time(s) at offset(s) [24003, 24372]
+2. ~/qnx800/target/qnx/usr/include/secpol/secpolev.h sha256=ab45c5228c85945fc3a4c07aab5e60cb453d554318d9fce45864857851854686 bytes=11300; lines naming secpolgenerate:
+   256:  * The dropped count is always returned as 0 when secpolgenerate is in use as
+   257:  * it can not be used reliably as a determination of required buffer count.
+3. ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/p/pidin.html sha256=fa1042a7fe148456b7772bc359578bcc452ee9b55fbaab2bd9cf61574eb64e2a
+   pidin.html: _ (Underscore) Display the process's security type.
+3. ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/using_security_policies.html sha256=dbce38c111e1761df9dfb2eec27adf30097f695a36165c703786af4663b703bb
+   using_security_policies.html: To verify that there are no processes running without an explicit type, run pidin -f a_n after startup and check the output to make sure that all processes have a security type.
+3. ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/setup_security_types.html sha256=e9302b818e39344fb903bbfcaeec41c9a78e19bcb39f098298dc5e0716468163
+   setup_security_types.html: To identify processes that switch types using secpol_transition_type(), run the following command after you start your system:pidin -f a_n It changes how it provides a shell on the console.
+3. ~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.security.system/topic/manual/using_secpolgenerate_secure_system.html sha256=d2dc6a6550c05814b40a06ead7287d7a45bd68814ab87520cd6c274016b23d57; the secpolgen_t minimum set as the page prints it:
+   | type secpolgen_t;
+   | allow secpolgen_t self:ability {
+   |  nonroot
+   |  pathspace
+   |  mem_phys
+   |  prot_exec
+   |  interrupt:2147418112
+   |  io
+   |  trace
+   |  map_fixed
+   |  public_channel
+   | };
+   | allow_attach secpolgen_t /dev/secpolgenerate/...;
+   | allow_attach secpolgen_t /dev/name/local/_tracelog;
+   note: The following rules are the minimum set that is required: type secpolgen_t; allow secpolgen_t self:ability { nonroot pathspace mem_phys prot_exec interrupt:2147418112 io trace map_fixed public_channel }; allow_attach secpolgen_t /dev/secpolgenerate/...; allow_attach secpolgen_t /dev/name/local/_tracelog; If any shared objects required by secpolgenerate are located outside of the IFS, you may have to add other abilities to these rules (e.g., if the security type for the filesystem is devb_t, add channel_connect: devb_t) .
+facts=DONE

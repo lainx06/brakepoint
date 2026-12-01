@@ -1,0 +1,13 @@
+# Candidate only (learned.py): the statements about e8mon_t from the learning run's
+# secpol_generated_policy section, verbatim. Part B is for the lead's ruling (R314: one type added).
+# # This represents policy updates for policy id c753906f.  It contains the rules
+
+# ---- part A: subject e8mon_t
+allow e8mon_t self:ability {
+    prot_exec
+    trace
+    map_fixed
+    channel_connect:devb_t
+};
+
+# ---- part B: other subjects naming e8mon_t (NOT taken without the lead's ruling)

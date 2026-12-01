@@ -1,0 +1,32 @@
+number: 56
+date: 2026-12-01
+Card S-02 (docs/tasks/S-02.md). Builder: Opus 5.5 / xhigh (security-policy work, R317 item 5). Fresh session in the
+crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again
+before any suite). Start from ~/crashlab-resume.md. HEAD is 7a40a64 (R321) or a later owner commit. R317 item 3: copy
+this NEXT verbatim into docs/evidence/S-02/e8q5/next-56.txt in your first commit; its answers are the lead's.
+The owner's run (2026-11-30 New York, as pasted to the lead):
+- One command at 7a40a64: `build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files
+  same, shadow ok)`, `5. image e8l (ktrace-rows: none)`, `done: trial=SAME; record ~/s02-scratch/q5a/records/build-q5a.txt
+  sha256 3f127548cd79a9031562000ccfaa0ee0513734a526c2fbb18e9960b6d02f56d0`.
+- Block A (started 2026-12-01T03:28:14Z): `== block-q5a summary: e8-run-q5 1:e8l exit=0`, `run-block: block exit=0`,
+  run-time check PASS (execs checked 380, pinned QEMU programs traced 2), log
+  build/run-block/f8738f000448fe3d6c0041e0154b6b43c9fe45f56220a0cfdeb55e5e9fcbc07f-20261201T032814Z.log; `qemu_rc=0
+  stop_how=guest serial_sha256=fe5b350fdab10e2e6b6d44d77cda94eec39bb5c6a42e33fb96a897b2f6fd5692 serial_bytes=4905860
+  done_lines=1`, run folder ~/s02-scratch/q5a/runs/e8l-20261201T032815Z. Docker Desktop was quit before it.
+1. The read checks of stop-q5.md's form into docs/evidence/S-02/e8q5/: the build record's SHA-256 above, the block's
+   log, the word diff (only the run folder's prefix in the five paths), R307's Checksums check, `trial_shadow` and no
+   shadow field 2 anywhere (R312), the scripts tied to 50d0713's blobs, and the kernel log's I/O-error lines during the
+   block (data). Anything else: stop and commit nothing.
+2. `python3 -I -B docs/evidence/S-02/q5/learned.py --rev 50d0713 --run ~/s02-scratch/q5a/runs/e8l-20261201T032815Z`
+   into e8q5/learned.txt, with dump-free excerpts in e8q5/records/. Say plainly whether the monitor's
+   secpolev_init() succeeded beside secpolgenerate (R321 Q-Q5-1), and list the candidate's parts A and B (only
+   statements naming e8mon_t, R321 Q-Q5-2). Check the local docs for a guest tool that prints a process's security type
+   (R321 Q-Q5-6) and report what you find.
+3. The read stop, docs/evidence/S-02/stop-q5r.md: the facts above, the candidate copy's whole diff against the lab
+   policy, and, if the monitor failed beside secpolgenerate, R321's choice (a) or (b) laid out for the owner. Block B is
+   not changed until the lead rules. The suite, read, then commit by explicit path in a separate step. R305 holds.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/S-02/stop-q5r.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 4, stop at the next safe point and hand off the last
+committed file (R218).

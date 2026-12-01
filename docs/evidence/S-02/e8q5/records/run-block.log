@@ -1,0 +1,17 @@
+block-q5a: HEAD 7a40a64
+e8-run-q5: e8l: free disk under ~/s02-scratch/q5a: 847 GiB; memory available: 18 GiB
+e8-run-q5: e8l: the lab's QEMU line (docs/evidence/T-04d/runs/lab-20261119T173829Z/commands.txt line 3) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 047ba7a..2828048 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp 2 -m 1G -accel tcg -cpu max -drive [-file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q5a/runs/e8l-20261201T032815Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/lab-20261119T173829Z/image/output/ifs.bin-]{+~/s02-scratch/q5a/runs/e8l-20261201T032815Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/lab-20261119T173829Z/qemu.pid-]{+~/s02-scratch/q5a/runs/e8l-20261201T032815Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/lab-20261119T173829Z/serial.log-]{+file:~/s02-scratch/q5a/runs/e8l-20261201T032815Z/serial.log+} -monitor [-unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q5a/runs/e8l-20261201T032815Z/mon.sock\,server\,nowait+}
+e8-run-q5: e8l: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q5a/runs/e8l-20261201T032815Z
+e8-run-q5: e8l: qemu_rc=0 stop_how=guest serial_sha256=fe5b350fdab10e2e6b6d44d77cda94eec39bb5c6a42e33fb96a897b2f6fd5692 serial_bytes=4905860 done_lines=1 
+e8-run-q5: e8l: run folder ~/s02-scratch/q5a/runs/e8l-20261201T032815Z; next (the builder, in the sandbox): python3 -I -B docs/evidence/S-02/q5/learned.py --rev <commit> --run ~/s02-scratch/q5a/runs/e8l-20261201T032815Z
+== block-q5a summary: e8-run-q5 1:e8l exit=0
+== block-q5a end
+execguard: PASS (execs checked: 380; pinned QEMU programs traced (locks/host-tools.lock): 2; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 380; pinned QEMU programs traced (locks/host-tools.lock): 2; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
