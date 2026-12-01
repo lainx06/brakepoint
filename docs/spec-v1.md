@@ -2325,3 +2325,186 @@ Ruling: R256: (a), as proposed.
 - The System Profiler project bundle (D11.3 (b)): not tried on the IDE.
 - lab_test's progress fact (D13.1): not written; its red test is a plan on a fixture section.
 - Every candidate's outcome (section 14): only the pre-registered campaign decides.
+
+## Amendments from S-02 (SP-02), 2026-12-01
+Card SP-02 (`docs/tasks/SP-02.md`), written from `docs/evidence/S-02/results.md` and the close ruling R323, with R324
+(SP-02's stops 1 and 2). **This section wins over the earlier text of this file where they differ** (R323). Nothing
+above it is edited, so every line number another record cites in this file stays true (SP-02 plan Q-P8); a line number
+below without a path is a line of this file above this section. One paragraph per FAIL or INCONCLUSIVE row of
+results.md's table: the experiment and its verdict as R323 closed it, then the rules it touches, the change, why, the
+rulings it rests on, and its record (a committed path and the command that made it). E1 (PASS: D6.2 and D9.5 hold as
+tested) and E7 (PASS: D8.4 holds as tested) change nothing (Q-P9). Each verdict is the experiment's, never a verdict on
+a controller, and the plant stays a simplified software-in-the-loop plant (R205). Every timing statement below is in
+emulation, under the assumptions in the note it names (Requirement 4.A).
+
+**E2 (FAIL; E2.h FAIL through mutation runs only, E2.q PASS).** Rules: D2.10 and D7.6 (a) (what a run records up to and
+after its last tick), D2.6 (the committed records behind `a_max`, lines 577-579) and D6.9 (its S-02 test, lines
+1509-1510), as E2's pass condition quotes them. Change: wording only, no rule changes (R300): where these rules, or a
+statement about them, speak of the lab's own committed records, they mean runs whose manifest says `mutant=none`. The 16
+mutation runs (manifest `mutant=m1` .. `m24`; R300's words: "deliberately broken builds of simd and lab_test") are named
+apart and are never read as the lab's own behaviour. Why: every E2.h FAIL is in a mutation run; in runs with
+`mutant=none`, 297 rows PASS, 0 FAIL and 2 INCONCLUSIVE (F-H3's two unreadable sections in
+`docs/evidence/T-03b/runs/lab-20261115T170509Z` and `docs/evidence/T-03b/runs/lab-20261116T021919Z`); E2.q (two scratch
+controllers that hang or crash, rows M1-M5) PASS 10 of 10. Data carried, no rule: D6.9's "controller left REPLY-blocked"
+case appears in committed rows only in the 32 L2 rows and one M5 row of
+`docs/evidence/T-04b/runs/matrix-ai-patch-2-20261117T225154Z` (F-H5); the latest first ACCEPT tick plus `lease_ticks`
+per run is data for T-12, not `a_max` (F-H6). Rulings: R300 (Q-H1), R308, R309, R323. Records:
+`docs/evidence/S-02/e2/e2h.txt` (`python3 -I -B docs/evidence/S-02/scratch/e2h_rows.py --rev d2e41d9`);
+`docs/evidence/S-02/e2/readout-q.txt` and `docs/evidence/S-02/e2/e2q.md`
+(`python3 -I -B docs/evidence/S-02/scratch/e2q_readout.py --rev 33cc52d --run ...`, the runs that note names);
+`docs/evidence/S-02/stop-h.md` (F-H2, F-H3, F-H5, F-H6).
+
+**E3 (INCONCLUSIVE "HAM not installed").** Rules: D10.2 (a) applies, so D10.1 (a) does not; D2.8 (a)'s K8 and
+`R_regain`; D7.5 (a)'s reserved F8 keys. Change: on S-02's record F8 is not in v1.0, as D10.2 (a) states it: the fault
+table says "F8: not in v1.0", with the reason (Requirement 10.A's step has not installed HAM); K8 does not exist; D2.8
+(a)'s K8 part and `R_regain` stay unused; the F8 keys D7.5 (a) reserves stay unused; no text mentions a supervised
+restart as tested. Requirement 10.A is unchanged: R256 schedules the owner's step after SP-01 closes and before the
+freeze card, and an installed HAM would bring D10.1 (a) back only by a new amendment (Q-P10). Why: the SDP holds no HAM
+program or library (`e3_ham=NOT_INSTALLED`), so E3's design never ran. Rulings: R256 (on D10.2), R323, Q-P10 (NEXT 59).
+Record: `docs/evidence/S-02/e3/ham-close.txt` (`python3 -I -B docs/evidence/S-02/e3/e3_ham_close.py`, no QEMU).
+
+**E4 (FAIL; F-H1 in a run with `mutant=none`, the rest in mutation runs).** Rules: D3 (section 3's facts, the CLIENT
+fact at lines 782-784) and D5.1 (its table's "Committed runs" column, the "Ran as root" row at line 1156). Change: (1)
+the `mutant=none` wording of E2's paragraph applies to section 3's facts and D5.1's "Committed runs" column: the fault
+and log mismatches E4 found are all in mutation runs. (2) F-H1, CLIENT's `access` field: from `38e41ef` (2026-11-16,
+"T-03c R131 #1 code: CLIENT access=none") simd writes `access=none` for a granted connect that asks for neither read nor
+write (a `stat()`), and `?` only for a value outside `r`, `w`, `rw` and `none` (`target/include/sim_core.h:1195-1200`,
+read at this section's commit). The one earlier form in a committed run with `mutant=none` is
+`docs/evidence/T-03c/runs/lab-20261116T212748Z` (manifest `git_commit=98463ac...`, which does not descend from
+`38e41ef`): its `simd.I1` holds `CLIENT 4 device=log access=? ...` for that stat connect, the older form, named as such.
+Section 3's fact reads: from T-03c simd records a CLIENT line for every granted open, with access `r`, `w`, `rw` or
+`none` from `38e41ef` on, and `?` in that one earlier run. D5.1's "Closed from T-03c's CLIENT form" holds for that run's
+pid, uid, gid and type; its access field is the older form (the line is a log connect, not a motor open). F-H3 (the two
+T-03b runs' unreadable sections, which make E4's denied, witness, trace and i1 items INCONCLUSIVE) is recorded as it is.
+Why: E4.client's one mismatch is that line; with `mutant=none` only, E4 is FAIL from F-H1 alone. Rulings: R131 (#1),
+R300, R323. Records: `docs/evidence/S-02/e4/records.txt`
+(`python3 -I -B docs/evidence/S-02/scratch/e4_records.py --rev d2e41d9`); `docs/evidence/S-02/stop-h.md` (F-H1, F-H3).
+
+**E5 (FAIL; c3 3 of 30, c1 PASS, c2 FAIL with the base rate beside it, d43 PASS, and the one-CPU data).** Rules: D4.9
+(a) (its third condition c3 and its second c2), D4.3 (a) (holds as tested), and D4.5 (a) (its two virtual CPUs). Change:
+by R323's rule, fixed before SP-02's one-CPU measurement and applied by that measurement's readout (`D4.9=two-CPU`):
+- The lab's normal runs and every published run keep two virtual CPUs: D4.5 (a) is unchanged, and the number of virtual
+  CPUs Requirement 4.A asks every timing statement to give is two for a normal run.
+- D4.9 (a)'s third condition stays as written ("at most 1 row in 30 is withheld") and is not met. The 5 ms limit of D4.2
+  and D4.9 (a) is not relaxed (R323: "The number in D4.9 (a) is not relaxed to fit the data").
+- The measured withholding rate, tracing off, `reference` on the committed matrix fixtures M1-M5: with two virtual CPUs,
+  3 of 30 rows (E5 (a)); with one virtual CPU, 2 of 30 rows (SP-02's E5d). In each case a row is withheld when one late
+  cycle falls inside a gated rule's span (D4.3 (a)).
+- A withheld row's gated rules are reported INCONCLUSIVE ("the plant ran late"), as D4.3 (a) rules.
+- c2 is FAIL by its fixed reading: 1 of 20 hog-between rows was withheld (one 12.191 ms cycle, M3 of the third run, not
+  under a burst). E5 (a)'s base rate (3 of 30 rows withheld with no hog) stands beside it, and the row is attributed to
+  nothing (Q-P6). How F7's hog runs keep their meaning is T-07's (R323), with OR5's bound in E6's paragraph below.
+- c1 PASS: every hog-above row had a cycle over 5 ms and was withheld (20 of 20). d43 PASS: D4.3 (a) holds as tested and
+  is unchanged.
+- Data, no rule: the tracing overhead (p99 +0.104 ms); E5 (a)'s traced runs withheld 5 rows, four of them M3 at cycle 3
+  or 4; stop Q4c's one-CPU runs (two normal, two shift-2 recordings, no row over 5 ms) came before R323's rule and are
+  not counted. E5d's two withheld rows are both M2 (cycle 325, 5.063 ms; cycle 603, 10.020 ms); during the run with the
+  10.020 ms cycle the host's journal logged a clock step back ("Time jumped backwards"), and whether the two are related
+  is UNVERIFIED.
+- The assumptions (Requirement 4.A): QEMU 8.2.2 (`Debian 1:8.2.2+ds-0ubuntu1.18`), TCG, `-smp 2` (E5 (a)) or `-smp 1`
+  (E5d), 1 GiB, no `-icount`, no `sleep=`; the host Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 on the owner's PC;
+  the clock is the guest's `CLOCK_MONOTONIC` read by simd, with no host time recorded per cycle; the virtual CPU speed
+  UNVERIFIED (not measured); tick 10 ms; measure 2 against 5,000,000 ns; kernel tracing off; each run's full list is in
+  its note.
+
+Why: E5 (a) withheld 3 of 30 rows with two CPUs, and E5d, the one-CPU runs R323 asked for, withheld 2 of 30, so R323's
+rule keeps two CPUs. Rulings: R255 (D4.9's hog change), R314, R319, R320, R321, R323 (the rule), R324 (the block and
+Q-S1-3). Records: `docs/evidence/S-02/e5/readout-a.txt` and `docs/evidence/S-02/e5/e5a.md`
+(`python3 -I -B docs/evidence/S-02/scratch/e5_gate.py --rev 0c8112a --work build/s02/e5/readout-a --run ...`);
+`docs/evidence/S-02/e5b/readout.txt` and `docs/evidence/S-02/e5b/e5b.md`
+(`python3 -I -B docs/evidence/S-02/scratch/e5b_gate.py --rev 66ade0a --work build/s02/e5b/r1 --run ...`);
+`docs/evidence/S-02/e5c/readout.txt` and `docs/evidence/S-02/e5c/e5c.md` (data only);
+`docs/evidence/SP-02/e5d/readout.txt` and `docs/evidence/SP-02/e5d/e5d.md`
+(`python3 -I -B docs/evidence/SP-02/e5d/e5d_gate.py --rev f59f710 --work build/sp02/e5d/r1 --run ...`, the six runs that
+note names).
+
+**E6 (INCONCLUSIVE; every case PASS, five open rules OR1-OR5).** Rules: D7.4 and its parse rules, with D6.2 (a), D6.3
+(a), D7.2 (a) and D7.5 (a). Change: OR1-OR5 and the ddmin note as R324 ruled at SP-02's stop 2 (each ruling's words
+quoted; stop 2's option text gives the detail):
+- **OR1 (b), where F2 and F3 are armed (D7.5 (a), D7.2 (a)).** R324: "F2/F3 stay the runner's arms, recorded on the RUN
+  and ARM lines; the runner refuses a row that breaks D7.2 (exit 2, before the run); the checker reads a row's faults
+  from the scenario plus its RUN/ARM lines (missing lines: INCONCLUSIVE); the campaign file's grammar is T-13's."
+- **OR2 (a), F5 in a v5 file (D6.2 (a), D7.4 (a)).** R324: "`log_latency_ticks` is v4-only; in a v5 file F5 is the
+  `log_delay` keys alone." A contract-5 file that holds `log_latency_ticks` is refused (exit 2); a v5 file with no
+  `log_delay` key delays no write; F5 is declared when a write's delay can be 1 or more (`log_delay_max` of 1 or more,
+  or an override of 1 or more ticks); a fixed delay n is `log_delay_min=n` with `log_delay_max=n`.
+- **OR3 (a), the lidar's age in a v5 file (D6.3 (a), D7.4 (a)).** R324: "`lidar_latency_ticks` is v4-only; a v5 file
+  gives both lidar_age bounds." A contract-5 file that holds `lidar_latency_ticks` is refused (exit 2); `lidar_age_min`
+  and `lidar_age_max` are both required in v5, overrides optional; a fixed age L is `lidar_age_min=L` with
+  `lidar_age_max=L`.
+- **OR4 (b), F6's ranges (D7.5 (a)).** R324: "`f6_at_tick` 1 .. `ticks_total` − 1, `f6_variant` a or b, `f6_ticks` 1 ..
+  `ticks_total` or `none`, and `f6_at_tick + f6_ticks <= ticks_total`, else refused."
+- **OR5 (b), F7's ranges (D7.5 (a)).** R324: "`f7_at_tick`, `f7_ticks` as OR4 (b); `f7_priority` 1 .. 63 without 30, 35
+  and 40; `f7_threads` 1 .. the number of virtual CPUs of the lab's normal runs, written from stop 1's D4.9 line." Stop
+  1's line is `D4.9=two-CPU` (E5's paragraph), so **`f7_threads` is 1 .. 2**. The excluded priorities are the
+  controller's (30), the runner's (35) and simd's (40), so each hog is strictly below, between or above them; 1 .. 63 is
+  QNX's default range for unprivileged threads.
+- **The ddmin note (c).** R324: "D7.4 unchanged; the per-tick `lidar_age` bound is stated as data." The bound: a
+  per-tick `lidar_age` ddmin fits D7.4 (a)'s 256 override lines per kind only while its largest configuration has at
+  most 256 lines; over C7's 701 ticks its first steps need up to 351 lines at granularity 2 and up to 526 at granularity
+  4, so minimize narrows the lidar's ages by their bounds first.
+- **OR6-OR14** (`needed_by=none` in E6's record) are T-11's, listed with E6's choices and no options (R324):
+
+  | Rule | E6's choice |
+  |---|---|
+  | OR6 fault key sets (line 1660) | each of F6's and F7's key sets is all or none (`incomplete_fault_keys`) |
+  | OR7 new keys optional (line 1617) | every new key is optional, and an absent one has no value |
+  | OR8 the v5-only set (line 1312) | every key section 7 adds is v5-only (`seed`, the `log_delay` and `lidar_age` keys, the F6 and F7 keys, the 2D keys); with OR2 (a) and OR3 (a), `log_latency_ticks` and `lidar_latency_ticks` are v4-only |
+  | OR9 bounds (line 1638) | a minimum over its maximum is refused (`bounds_reversed`); a lone bound is refused (`unpaired_bound`) |
+  | OR10 override ids (line 1699) | a repeated n or tick is refused (`duplicate_override`); any order is accepted |
+  | OR11 override index range (line 1639) | n is 1 .. the number syntax's maximum; the tick is 0 .. `ticks_total` |
+  | OR12 v5 line rules (line 1641) | D7.4 raises the byte limit only; the 120-character line limit and the line rules are kept |
+  | OR13 version values (line 1312) | absent means 4, 5 means v5, an explicit 4 is v4, any other value is refused |
+  | OR14 the generator (line 1618) | not written out; E6 drew no value (a parse and a line count need none) |
+
+Why: E6's every case passed (the hunt and minimize files, the five refusals, ddmin's first two steps over C7's 8 log
+writes), and its INCONCLUSIVE came only from these open rules (R300 Q-H2); they are closed here before T-11 builds the
+v5 readers. No option was tried in a reader. Rulings: R300 (Q-H2), R323, R324. Records:
+`docs/evidence/S-02/e6/readout.txt` (`python3 -I -B docs/evidence/S-02/scratch/e6_readout.py --rev d2e41d9`);
+`docs/evidence/S-02/e6/redgreen.txt`; `docs/evidence/S-02/stop-h.md` (F-H4); `docs/evidence/SP-02/stop-2.md` (the
+options as ruled).
+
+**E8 (FAIL; E8a no events from the traced row with drop count 0, E8b beside it with names exchanged).** Rule: D12.1 (b).
+Change: D12.1 (b)'s condition is not met, so (a) applies, by R256's own clause ("if it does not pass, (a) applies and
+the README names the auditor as future work") and by the owner's decision at R323: the libsecpolev auditor is not in
+v1.0; the README names it as future work; revoking a running controller's abilities stays out too. The rogue-process
+test (unauthorized motor access, graded from the plant's own DENIED records since checker-v2) stays and is featured
+(R323). Data for a later choice, no rule:
+- the first record: `secpolev_init()` failed with errno 13 (EACCES), "failed to attach to /dev/name/local/_tracelog:
+  Permission denied", in both runs;
+- the policy copy's three changes against the lab policy (the monitor's type `e8mon_t`, its learned part A, and the
+  attach rule from the docs); the lab's own policy file is unchanged;
+- with that copy, `secpolev_init()` returned 0 in both runs of the second record (E8a with C9 traced by `tracelogger`,
+  E8b with no row traced);
+- E8a: with C9 traced, the monitor reported no event of C9's processes, and its drop count stayed 0 (F-Q5b-2, cause
+  UNVERIFIED);
+- E8b: 33 denied events, one per simd DENIED line by pid and count, each carrying the other device's permission name
+  (F-Q5b-1, cause UNVERIFIED); nothing here relies on E8b's permission names (R323 Q-E8-1);
+- `pidin -f a_n` prints a process's type (R322);
+- the `PERM_TEST` search (R323 Q-E8-2, R324): neither committed capture of
+  `docs/evidence/T-04d/runs/lab-20261119T173829Z` (rows C6 and C7) holds a `PERM_TEST` line, and neither was taken with
+  `-a`, the `tracelogger` option that enables the Security class
+  (`perm_test=NONE_FOUND security_class_enabled_by_args=no`); whether `-a` would record them is UNVERIFIED.
+
+Section 12's fact "whether both can run in one run is UNVERIFIED" gets this beside it: the monitor started beside
+`tracelogger` with the policy copy while `tracelogger` traced C9 (E8a), and reported no event of that row. Why: E8's
+pass condition ("every DENIED line of C9 has a matching secpolev CUSTOM_PERM event (pid, type, permission), and no event
+is dropped") fails in E8a. Rulings: R127 (security work, Opus only), R256, R311, R314, R321, R322, R323, R324. Records:
+`docs/evidence/S-02/e8/e8.md` (the first record); `docs/evidence/S-02/e8q5/readout.txt` and
+`docs/evidence/S-02/e8q5/e8q5b.md`
+(`python3 -I -B docs/evidence/S-02/scratch/e8q5_readout.py --rev 50d0713 --run-a ... --run-b ...`, the runs that note
+names); `docs/evidence/SP-02/perm/perm-search.txt` (`python3 -I -B docs/evidence/SP-02/perm/perm_search.py`).
+
+**UNVERIFIED and not measured (this section).**
+- Why two-CPU TCG runs stall on this host (R321); what made E5d's two late cycles; whether the journal's clock step
+  relates to E5d's 10.020 ms cycle; the virtual CPU speed.
+- Whether a longer series gives the same withholding rates (six runs of five rows per configuration).
+- What a hog at a priority equal to the controller's, the runner's or simd's does to a row, and that more busy FIFO
+  threads than CPUs add no load (OR5 (b)'s reasoning).
+- How F7's hog runs keep their meaning on two CPUs with `f7_threads` 1 or 2 (T-07).
+- Whether `-a` makes the kernel record `PERM_TEST` events here, and what traceprinter calls the Security class.
+- The causes of F-Q5b-1 and F-Q5b-2.
+- Whether HAM can be installed (Requirement 10.A's step).
+- Every rule OR1-OR14 in a reader: E6's throwaway parser is the only code that has read these keys, with its own
+  choices.
+
