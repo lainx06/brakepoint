@@ -77,6 +77,7 @@ class Case(unittest.TestCase):
         r.write("target/controllers/reference.c", SRC)
         r.write("target/tests/lab_test.c", SRC)
         r.write("target/runner/runner.c", SRC)
+        r.write("target/runner/hog.c", SRC)   # T-07: the matrix image stages the hog too
         r.write("target/tests/fixtures/f0.scn", "name=f0\n")
         r.write(PLAIN, SRC.replace("return X;", "return X + 1;"))
         tl = os.path.join(r.qnx_target, "x86_64", "usr", "sbin", "tracelogger")
@@ -153,7 +154,8 @@ class Calibration(Case):
         staged = re.findall(r"(?m)^([0-9a-f]{64})  stage/bin/reference$", man)
         self.assertEqual(staged, lines, "GC0: the manifest's stage/bin/reference lines are %r, not the stamp's" % staged)
         got = sorted(os.listdir(self.r.path("build/image/stage/bin")))
-        self.assertEqual(got, ["lab_test", "reference", "runner", "simd"], "GC0: stage/bin holds %r" % got)
+        # T-07 (card scope 5, the stated reason): the matrix image stages the runner's F7 hog too
+        self.assertEqual(got, ["hog", "lab_test", "reference", "runner", "simd"], "GC0: stage/bin holds %r" % got)
         self.assertIn("matrix_ctl_name=reference\n", man, "GC0: the manifest does not name the matrix controller")
         self.assertIn(CAL_LINE, lines_of(steps["matrix-ctl"][1]),
                       "GC0: make matrix-ctl did not print the calibration line\n" + tail(steps["matrix-ctl"][1]))
@@ -249,7 +251,8 @@ class Control(Case):
         self.assertIn("matrix_ctl_bin_sha256=%s" % lines[0], st, "GK: matrix_ctl_bin_sha256 is not the ctl-x line")
         self.assertEqual(sha_file(self.r.path(BIN + "/ctl-x")), lines[0], "GK: %s/ctl-x is not the stamp's line" % BIN)
         got = sorted(os.listdir(self.r.path("build/image/stage/bin")))
-        self.assertEqual(got, ["ctl-x", "lab_test", "runner", "simd"], "GK: stage/bin holds %r" % got)
+        # T-07 (card scope 5, the stated reason): the matrix image stages the runner's F7 hog too
+        self.assertEqual(got, ["ctl-x", "hog", "lab_test", "runner", "simd"], "GK: stage/bin holds %r" % got)
         self.assertNotIn(CAL_LINE, lines_of(steps["matrix-ctl"][1]), "GK: make matrix-ctl printed the calibration line")
 
 

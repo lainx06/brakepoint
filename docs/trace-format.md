@@ -482,3 +482,41 @@ FAULT <f7_at_tick> F7 priority=<n> threads=<n> ticks=<n|none>
 - During F6 the TRACE line's `range_rep_mm`, `rep_tick` and `rep_valid` are the reading of tick `f6_at_tick - 1`,
   which is what a read during the tick gets (in variant b, what a read would get; a held read gets the reading of the
   fault's end tick, `docs/device-contract.md`, "Faults new in v5").
+
+### The runner and F7's hog in the T-07 form (T-07, card scope 5; R326 item 6; R329 Q-L3, Q-L5, C1)
+`runner ... [--hog PATH]`: for a scenario that declares F7 (and only then; either way round is refused, exit 2) the runner
+starts the hog, `target/runner/hog.c`, a lab program of its own (no busy work in simd or the runner). Before anything
+starts it refuses a row that breaks D7.2 (F2 with F3, a fault given twice, F7 declared twice; exit 2, the reason on
+stderr), reading the scenario's F7 keys with its own reader (`target/include/run_faults.h`); simd's parser stays the
+grammar's judge. Steps:
+1. after the device wait, before the controller: the hog, in its own process group, under uid and gid 1001 (no passwd
+   entry) and the security type `default__hog` (tag `hog`; `target/secpol/lab-policy.txt`, Part 3), never root, at
+   the children's start priority, with SIGUSR1 and SIGTERM blocked and its output on `DIR/hog.<label>.txt`, with
+   `--priority <f7_priority> --threads <f7_threads> --wall-ms <W>`;
+2. in the wait loop (a poll every 10 ms of the motor's tick): SIGUSR1 (go) at the first poll that reads a tick
+   `>= f7_at_tick`, SIGTERM at the first that reads `>= f7_at_tick + f7_ticks`;
+3. after simd ends: SIGTERM if it still runs (`f7_ticks=none`, or simd ended first), at most 5 s, then SIGKILL to its
+   group, recorded.
+`W` is `f7_ticks x 10` ms (with `none`: the ticks left after `f7_at_tick`) when `f7_priority` is above the runner's 35:
+then neither the runner nor simd can run while the hog spins, so its own bound ends it (R329 Q-L3). Below 35 it is that
+plus 2000 ms, a backstop a normal row does not reach. The runner section gains one line in an F7 row (every other row's
+section is unchanged):
+```
+HOG path=<file> hog_sha256=<hex> pid=<n> pgid=<n> cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=<n> go_tick=<n|none> term_tick=<n|none|end> hog=<exited:N|signaled:N|running> killed_by_runner=<0|1>
+```
+`go_tick` and `term_tick` are the ticks the runner's polls read when it sent the two signals (`end`: simd had ended).
+
+**The hog's own record** (`DIR/hog.<label>.txt`, its stdout; it opens no device, R329 C1):
+```
+HOG pid=<n> uid=<n> gid=<n> type=<name|?> type_errno=<n> priority=<n> threads=<n> wall_ms=<n> start_ns=<n|none> stop_ns=<n> stop_by=<signal|wall|before_go|thread_create_failed>
+HOG-THREAD <i|main> policy=<SCHED_FIFO|SCHED_RR|SCHED_OTHER|?> priority=<n> errno=<n>
+```
+- `uid`, `gid` and `type` are the hog's own view (`getuid`, `getgid`, libsecpol's `secpol_type_id` and
+  `secpol_get_type_name`; `?` with its errno when it cannot read the type). A5 requires them to agree with the HOG
+  line's `cred_uid`, `cred_gid` and `settypeid` (R329 C1).
+- `start_ns` and `stop_ns` are the hog's `CLOCK_MONOTONIC` at its go and at its stop, the clock simd's CYCLE lines
+  use; the hog's start and stop ticks are read on the host by placing them on the run's CYCLE `wall_ns` (R329 C1).
+- One `HOG-THREAD` line per busy thread (the `SCHED_FIFO` priority it reads back once it runs, `SchedGet`'s
+  `sched_curpriority`) and one for the main thread, which runs at `min(priority + 1, 63)` so it can stop the others.
+- The busy threads spin on one flag and call nothing; the record is printed after they have been joined, so the hog
+  does no I/O while it spins.

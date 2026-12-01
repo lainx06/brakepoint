@@ -480,3 +480,22 @@ allow sshd_t self:ability {
 # mount_point ... /dev/pfil;
 # mount_point ... /dev/pf;
 # mount_point ... /dev/sim/motor;
+
+# ---- Part 3 (T-07, card scope 5; R326 item 6; R329 Q-L5): the F7 hog's own type. HAND EDIT, not from secpolgenerate ----
+# Appended after line 482 so every line other files cite keeps its number. The runner spawns target/runner/hog.c with
+# the tag "hog" (derive_type below) and uid/gid 1001, never root. Its abilities are the unapproved_client's learned set
+# (Part 2, `allow default__unapproved self:ability`): no sim_motor:write, no sim_ctl:open, no signal, no fork. The one
+# link rule is the base type's for the same dlopen("libsecpol.so.1") (Part 2, `allow_link default`; T-03b
+# policy-audit.md, the R92 link fix), so the hog can read its own type name. SCHED_FIFO at 1 .. 63 needs no ability
+# (QNX 8.0 pthread_setschedparam(): PROCMGR_AID_PRIORITY only above the unprivileged maximum; procnto has no -P here).
+# Whether QNX accepts all of this on the target is UNVERIFIED until the block's hog records show it (R329 Q-L5).
+type default__hog;
+derive_type default hog default__hog;
+allow default__hog self:ability {
+    prot_exec
+    pgrp
+    map_fixed
+};
+allow_link default__hog {
+    /proc/boot/libsecpol.so.1
+};

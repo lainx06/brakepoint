@@ -2,8 +2,9 @@
 and mutant m18 check the behaviour. Each condition is also shown failing once on a one-line mutation (T-01 M5 lesson).
 
 - The runner uses only the contract headers and sim_sha256.h: never simd's rules (sim_core.h, sim_scenario.h).
-- It writes no plant fact: it prints only its own section's lines (RUN, SPAWN, ARM, EXIT and the markers), never a
-  simd line (SCENARIO, TRACE, CONTACT, WRITER, ACCEPT, LOG, FAULT, STALL, SUMMARY, REPLAY).
+- It writes no plant fact: it prints only its own section's lines (RUN, SPAWN, ARM, EXIT and the markers; T-07: and
+  HOG in an F7 row, checked by tests/host/test_t07_runner_hog.py), never a simd line (SCENARIO, TRACE, CONTACT, WRITER,
+  ACCEPT, LOG, FAULT, STALL, SUMMARY, REPLAY).
 - The controller starts in a new process group (POSIX_SPAWN_SETPGROUP, group 0).
 - /dev/sim/ctl is opened close-on-exec, before the controller is started.
 - After simd ends, the runner SIGKILLs the controller's whole group (killpg) and checks that none of it is left

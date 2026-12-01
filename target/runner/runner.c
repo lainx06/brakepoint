@@ -4,6 +4,7 @@
  * armed by the runner and delivered by simd at the stated tick (ruling R50; docs/device-contract.md, "Control").
  *
  *   runner --simd PATH --controller PATH --scenario FILE --label L --out DIR [--fault F2|F3|F4 --at-tick N] [-- ARG...]
+ *   (T-07: and --hog PATH, before the "--", for a scenario that declares F7)
  *
  * Steps: hash the scenario, the controller and simd (the files it is about to run); start simd with its output in
  * DIR/simd.L.trace (stderr DIR/simd.L.err); wait for simd's devices by opening /dev/sim/ctl write-only and
@@ -34,6 +35,17 @@
  * controller then starts with only the three the spawn's file actions give it. The runner's own descriptors at that
  * point (the controller's output file, /dev/sim/ctl and /dev/sim/motor) must be among those found, or the scan is not
  * credible. Any failure refuses the spawn (rc 7). Descriptors it had to mark are named on one stderr line.
+ *
+ * T-07 (card scopes 5 and 6; R326 items 5 and 6; R329): before anything starts the runner refuses a row that breaks
+ * D7.2 (run_faults.h's rf_argv_faults) and reads the scenario's F7 keys itself (rf_read_f7; a repeated F7 key is F7
+ * twice). For a scenario that declares F7 (and only then) --hog names the hog; the runner spawns it after the device
+ * wait and before the controller, under its own security type (tag "hog", default__hog) and uid/gid 1001 (no passwd
+ * entry, R329 Q-L5), never root, in its own process group, with SIGUSR1 and SIGTERM blocked and its stdout on
+ * DIR/hog.L.txt, with --priority, --threads and --wall-ms. In its wait loop it sends SIGUSR1 (go) at the first poll that
+ * reads a tick >= f7_at_tick and SIGTERM at the first that reads >= f7_at_tick + f7_ticks (none: when simd has ended);
+ * --wall-ms is f7_ticks x 10 ms (to the end: the ticks left x 10 ms) when the hog's priority is above the runner's 35
+ * (nothing else can stop it then, R329 Q-L3), and that plus 2000 ms below it. After simd ends the hog is reaped (a
+ * SIGTERM, at most 5 s, then SIGKILL to its group, recorded). One HOG line in the runner section records it.
  *
  * QNX 8.0 documentation relied on: posix_spawn() (POSIX_SPAWN_SETPGROUP: a new group whose id is the child's pid;
  * POSIX_SPAWN_SETCRED: the child's uid/gid; FD_CLOEXEC descriptors are closed in the child), posix_spawnattr_setpgroup(),
@@ -76,6 +88,10 @@
 #define LAB_CTL_USER "ctl_user"          /* the controller's dedicated non-root user */
 #define LAB_CTL_TYPE "ctl"               /* the controller's derived security type (derive_type ... ctl ctl_t) */
 #define LAB_UNAPPROVED_TYPE "unapproved" /* the unapproved_client's derived type (derive_type ... unapproved ...) */
+#define LAB_HOG_TYPE "hog"               /* T-07: the hog's derived type (derive_type default hog default__hog) */
+#define LAB_HOG_UID 1001                 /* T-07 (R329 Q-L5): the hog's uid and gid; no passwd entry, never root */
+#define LAB_HOG_GID 1001
+#define HOG_MARGIN_MS 2000u              /* T-07: the hog's backstop beyond its span when the runner can stop it */
 
 #define RUNNER_PRIO 35                  /* above the controllers (30), below simd (40) */
 #define CHILD_PRIO 10                   /* both children start at the system default; each sets its own threads */
@@ -378,6 +394,48 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     return 0;
 }
 
+/* T-07: spawn the hog (scope 5): its own process group, uid/gid LAB_HOG_UID/GID, the type tag LAB_HOG_TYPE, SIGUSR1
+ * and SIGTERM blocked (it waits for them with sigwaitinfo), stdin /dev/null, stdout and stderr to out_fd. */
+static int start_hog(pid_t *pid, const char *path, char *const argv[], int out_fd)
+{
+    posix_spawn_file_actions_t fa;
+    posix_spawnattr_t at;
+    struct sched_param sp;
+    sigset_t mask;
+    uint32_t flags = POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM | POSIX_SPAWN_SETPGROUP |
+                     POSIX_SPAWN_SETCRED | POSIX_SPAWN_SETSIGMASK;
+    int r;
+
+    memset(&sp, 0, sizeof sp);
+    sp.sched_priority = CHILD_PRIO;
+    sigemptyset(&mask);
+    sigaddset(&mask, SIGUSR1);
+    sigaddset(&mask, SIGTERM);
+    if (posix_spawn_file_actions_init(&fa) != 0 || posix_spawnattr_init(&at) != 0) {
+        return -1;
+    }
+    posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
+    posix_spawn_file_actions_adddup2(&fa, out_fd, 1);
+    posix_spawn_file_actions_adddup2(&fa, out_fd, 2);
+    posix_spawnattr_setpgroup(&at, (pid_t)0);   /* its own group, whose id is its pid, as the controller's */
+    posix_spawnattr_setcred(&at, LAB_HOG_UID, LAB_HOG_GID);
+    posix_spawnattr_setsigmask(&at, &mask);
+    posix_spawnattr_setschedpolicy(&at, SCHED_RR);
+    posix_spawnattr_setschedparam(&at, &sp);
+    posix_spawnattr_setxflags(&at, flags);   /* R97 #1: 32-bit, so SETCRED is kept */
+    if (p_settypeid != NULL) {
+        p_settypeid(NULL, &at, LAB_HOG_TYPE, 0);   /* adds POSIX_SPAWN_SETTYPEID to the flags (secpol.h) */
+    }
+    r = posix_spawn(pid, path, &fa, &at, argv, environ);
+    posix_spawn_file_actions_destroy(&fa);
+    posix_spawnattr_destroy(&at);
+    if (r != 0) {
+        errno = r;
+        return -1;
+    }
+    return 0;
+}
+
 /* R87, Q7 / R96 #2: SIGKILL every process of uid `uid` -- the controller's dedicated user, so a child that left the
  * process group (forking_controller) dies too. No /proc enumeration: the earlier euid scan is unreliable in this
  * image (read_euid reads -1). Instead a helper child drops to the dedicated user and sends SIGKILL to the whole uid.
@@ -545,6 +603,12 @@ int main(int argc, char **argv)
 {
     const char *simd = NULL, *ctl = NULL, *scen = NULL, *label = NULL, *out = NULL, *fault = NULL, *at = NULL;
     const char *give = NULL;     /* R103 #2: --give-simd-pid 1 (lab_test, row I1 only) */
+    const char *hog = NULL;      /* T-07: --hog PATH, for a scenario that declares F7 */
+    char hog_sha[65];
+    pid_t hog_pid = -1;
+    int hog_fd = -1, hog_done = 0, hog_status = 0, hog_killed = 0;
+    long long go_tick = -1, term_tick = -1;
+    unsigned hog_wall_ms = 0;
     int give_simd_pid;
     char scen_sha[65], ctl_sha[65], simd_sha[65];
     char *scen_text = NULL;
@@ -593,7 +657,8 @@ int main(int argc, char **argv)
                             strcmp(argv[i], "--scenario") == 0 ? &scen : strcmp(argv[i], "--label") == 0 ? &label :
                             strcmp(argv[i], "--out") == 0 ? &out : strcmp(argv[i], "--fault") == 0 ? &fault :
                             strcmp(argv[i], "--at-tick") == 0 ? &at :
-                            strcmp(argv[i], "--give-simd-pid") == 0 ? &give : NULL;
+                            strcmp(argv[i], "--give-simd-pid") == 0 ? &give :
+                            strcmp(argv[i], "--hog") == 0 ? &hog : NULL;
 
         if (slot == NULL || *slot != NULL) {
             return usage("unknown or repeated argument");
@@ -637,6 +702,20 @@ int main(int argc, char **argv)
         return usage(f7why);
     }
     free(scen_text);
+    if (f7.declared != (hog != NULL)) {   /* T-07: --hog exactly when the scenario declares F7 */
+        return usage(f7.declared ? "the scenario declares F7: --hog PATH is required" :
+                                   "--hog is given but the scenario declares no F7");
+    }
+    if (hog != NULL) {
+        unsigned span = f7.ticks != RF_TICKS_TO_END ? f7.ticks :
+                        (ticks > (long)f7.at_tick ? (unsigned)(ticks - (long)f7.at_tick) : 1u);
+
+        if (hash_file(hog, hog_sha, NULL) != 0) {
+            return usage("cannot read the hog");
+        }
+        /* R329 Q-L3: above the runner's priority nothing else can stop the hog, so its own bound is the span */
+        hog_wall_ms = span * 10u + (f7.priority > RUNNER_PRIO ? 0u : HOG_MARGIN_MS);
+    }
     if (ticks < 1) {
         return usage("the scenario has no ticks_total");
     }
@@ -718,6 +797,37 @@ int main(int argc, char **argv)
     for (int i = 0; i < nargs; i++) {
         cargv[i + 1] = argv[first_arg + i];
     }
+    if (hog != NULL) {   /* T-07: the hog, before the controller; it waits for its go (SIGUSR1) */
+        char pb[16], tb[16], wb[16];
+        char *hargv[] = { "hog", "--priority", pb, "--threads", tb, "--wall-ms", wb, NULL };
+        const int hmust[] = { cout_fd, ctl_fd, motor_fd };
+        struct lab_fd_sweep hsw;
+
+        snprintf(pb, sizeof pb, "%u", f7.priority);
+        snprintf(tb, sizeof tb, "%u", f7.threads);
+        snprintf(wb, sizeof wb, "%u", hog_wall_ms);
+        hog_fd = open_out(out, "hog", label, "txt");
+        if (hog_fd < 0) {
+            fprintf(stderr, "runner: cannot create the hog's output file: %s\n", strerror(errno));
+            rc = 1;
+            goto stop;
+        }
+        if (lab_fd_cloexec_from(3, hmust, sizeof hmust / sizeof hmust[0], &hsw) != 0) {   /* as for the controller */
+            fprintf(stderr, "runner: inherited_descriptor fd=%d could not be made close-on-exec before the hog; not "
+                            "spawning\n", hsw.bad_fd);
+            rc = 7;   /* as the controller's sweep (T-04b R141 #1) */
+            goto stop;
+        }
+        if (start_hog(&hog_pid, hog, hargv, hog_fd) != 0) {
+            fprintf(stderr, "runner: cannot start the hog: %s\n", strerror(errno));
+            hog_pid = -1;
+            rc = 1;
+            goto stop;
+        }
+        close(hog_fd);
+        hog_fd = -1;
+    }
+
     /* T-03c (R128 #4): the hard deadline is armed here, before the F4 windows, so a launch of the second process or the
      * wait for the F4 tick that hangs ends the run as an incomplete run (rc 3), like any other hang. */
     deadline = mono_ns() + (uint64_t)ticks * 10000000ULL * 4ULL + 30000000000ULL;
@@ -832,6 +942,20 @@ int main(int argc, char **argv)
             simd_done = 1;
             break;
         }
+        if (hog_pid > 0 && !hog_done) {   /* T-07: the hog's go and stop, by the tick this poll reads */
+            long long t = tick_now(motor_fd);
+
+            if (waitpid(hog_pid, &hog_status, WNOHANG) == hog_pid) {
+                hog_done = 1;
+            } else if (go_tick < 0 && t >= 0 && (unsigned long long)t >= f7.at_tick) {
+                kill(hog_pid, SIGUSR1);
+                go_tick = t;
+            } else if (go_tick >= 0 && term_tick < 0 && f7.ticks != RF_TICKS_TO_END && t >= 0 &&
+                       (unsigned long long)t >= (unsigned long long)f7.at_tick + f7.ticks) {
+                kill(hog_pid, SIGTERM);
+                term_tick = t;
+            }
+        }
         if (!ctl_done) {
             pid_t w = waitpid(ctl_pid, &st, WNOHANG | WUNTRACED);
 
@@ -854,6 +978,34 @@ int main(int argc, char **argv)
     }
 
 stop:
+    if (hog_pid > 0 && !hog_done) {   /* T-07: the hog ends here at the latest (none, or simd ended first) */
+        if (term_tick < 0) {
+            term_tick = tick_now(motor_fd);
+            if (term_tick < 0) {
+                term_tick = -2;   /* printed as end: simd had ended */
+            }
+        }
+        kill(hog_pid, SIGTERM);
+        for (uint64_t t0 = mono_ns(); !hog_done && mono_ns() - t0 < REAP_WAIT_NS;) {
+            if (waitpid(hog_pid, &hog_status, WNOHANG) == hog_pid) {
+                hog_done = 1;
+            } else {
+                nap(POLL_NS);
+            }
+        }
+        if (!hog_done) {
+            if (killpg(hog_pid, SIGKILL) == 0) {
+                hog_killed = 1;
+            }
+            for (uint64_t t0 = mono_ns(); !hog_done && mono_ns() - t0 < REAP_WAIT_NS;) {
+                if (waitpid(hog_pid, &hog_status, WNOHANG) == hog_pid) {
+                    hog_done = 1;
+                } else {
+                    nap(POLL_NS);
+                }
+            }
+        }
+    }
     /* T-03c R114: before any cleanup signal, read the child the controller named and its process group as the kernel
      * gives it (root may read any pid's group in its session). A child that stayed in the controller's group died with
      * it at F2, so its read fails (ESRCH) or names the controller's group: the escape is then not shown. */
@@ -935,6 +1087,20 @@ report:
     }
     if (fault != NULL && arm_result != -1) {
         printf("ARM fault=%s at_tick=%llu pgid=%d result=%s\n", fault, at_tick, (int)ctl_pid, errno_name(arm_result));
+    }
+    if (hog != NULL && hog_pid > 0) {   /* T-07: the runner's record of the hog (the hog writes its own) */
+        char hs[32];
+
+        describe_status(hs, sizeof hs, hog_done ? hog_status : 0);
+        printf("HOG path=%s hog_sha256=%s pid=%d pgid=%d cred_uid=%d cred_gid=%d settypeid=%s wall_ms=%u", base_name(hog),
+               hog_sha, (int)hog_pid, (int)hog_pid, LAB_HOG_UID, LAB_HOG_GID, LAB_HOG_TYPE, hog_wall_ms);
+        print_tick("go_tick", go_tick);
+        if (term_tick == -2) {
+            printf(" term_tick=end");
+        } else {
+            print_tick("term_tick", term_tick);
+        }
+        printf(" hog=%s killed_by_runner=%d\n", hog_done ? hs : "running", hog_killed);
     }
     describe_status(how, sizeof how, ctl_done ? ctl_status : 0);
     printf("EXIT simd_rc=%d controller=%s", simd_done && WIFEXITED(simd_status) ? WEXITSTATUS(simd_status) : -1,

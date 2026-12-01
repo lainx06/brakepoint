@@ -1,0 +1,155 @@
+test_each_condition_fails_once (test_t07_runner_hog.TestHogType.test_each_condition_fails_once) ... 
+  test_each_condition_fails_once (test_t07_runner_hog.TestHogType.test_each_condition_fails_once) (needle='appended rules') ... FAIL
+test_only_the_hogs_type_is_added (test_t07_runner_hog.TestHogType.test_only_the_hogs_type_is_added) ... FAIL
+test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) ... 
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='#define LAB_HOG_UID 1001') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='#define LAB_HOG_TYPE "hog"') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='POSIX_SPAWN_SETSIGMASK;') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='    posix_spawnattr_setcred(&at, LAB_HOG') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='    sigaddset(&mask, SIGUSR1);\n') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='        p_settypeid(NULL, &at, LAB_HOG_T') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='    if (f7.declared != (hog != NULL)) {') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='(f7.priority > RUNNER_PRIO ? 0u : HOG_MA') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='                kill(hog_pid, SIGUSR1);') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='                kill(hog_pid, SIGTERM);\n') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='            if (killpg(hog_pid, SIGKILL)') ... FAIL
+  test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='        printf("HOG path=') ... FAIL
+test_real_source (test_t07_runner_hog.TestRunnerStartsTheHog.test_real_source) ... FAIL
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestHogType.test_each_condition_fails_once) (needle='appended rules')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 145, in test_each_condition_fails_once
+    self.assertTrue(any(needle in x for x in got), "F7-policy-mutant: %s not among %r" % (needle, got))
+AssertionError: False is not true : F7-policy-mutant: appended rules not among ['the committed policy text is not kept as it was (the new text does not start with it)']
+
+======================================================================
+FAIL: test_only_the_hogs_type_is_added (test_t07_runner_hog.TestHogType.test_only_the_hogs_type_is_added)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 135, in test_only_the_hogs_type_is_added
+    self.assertEqual(policy_problems(self.old, self.new), [], "F7-policy")
+AssertionError: Lists differ: ["the appended rules are [], not the hog's"] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+"the appended rules are [], not the hog's"
+
+- ["the appended rules are [], not the hog's"]
++ [] : F7-policy
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='#define LAB_HOG_UID 1001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '#define LAB_HOG_UID 1001'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='#define LAB_HOG_TYPE "hog"')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '#define LAB_HOG_TYPE "hog"'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='POSIX_SPAWN_SETSIGMASK;')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor 'POSIX_SPAWN_SETSIGMASK;'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='    posix_spawnattr_setcred(&at, LAB_HOG')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '    posix_spawnattr_setcred(&at, LAB_HOG_UID, LAB_HOG_GID);\n'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='    sigaddset(&mask, SIGUSR1);\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '    sigaddset(&mask, SIGUSR1);\n'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='        p_settypeid(NULL, &at, LAB_HOG_T')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '        p_settypeid(NULL, &at, LAB_HOG_TYPE, 0);'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='    if (f7.declared != (hog != NULL)) {')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '    if (f7.declared != (hog != NULL)) {'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='(f7.priority > RUNNER_PRIO ? 0u : HOG_MA')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '(f7.priority > RUNNER_PRIO ? 0u : HOG_MARGIN_MS)'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='                kill(hog_pid, SIGUSR1);')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '                kill(hog_pid, SIGUSR1);'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='                kill(hog_pid, SIGTERM);\n')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '                kill(hog_pid, SIGTERM);\n                term_tick = t;'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='            if (killpg(hog_pid, SIGKILL)')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '            if (killpg(hog_pid, SIGKILL) == 0) {'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) (change='        printf("HOG path=')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 121, in test_each_condition_fails_once
+    self.assertEqual(self.raw.count(old), 1, "F7-runner-mutant anchor %r" % old)
+AssertionError: 0 != 1 : F7-runner-mutant anchor '        printf("HOG path='
+
+======================================================================
+FAIL: test_real_source (test_t07_runner_hog.TestRunnerStartsTheHog.test_real_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_runner_hog.py", line 103, in test_real_source
+    self.assertEqual(runner_problems(self.raw), [], "F7-runner")
+AssertionError: Lists differ: ["the hog's uid and gid are not 1001", "th[773 chars]ine'] != []
+
+First list contains 15 additional elements.
+First extra element 0:
+"the hog's uid and gid are not 1001"
+
+Diff is 882 characters long. Set self.maxDiff to None to see it. : F7-runner
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+FAILED (failures=15)

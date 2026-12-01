@@ -416,12 +416,12 @@ image:
 	  ctl=$$(sed -n 's/^matrix_ctl_name=//p' $(STAMP))
 	  [ "$$(grep -c '^matrix_ctl_name=' $(STAMP))" = 1 ] && [[ "$$ctl" =~ ^[a-z][a-z0-9-]{0,23}$$ ]] \
 	    || { echo "$(STAMP) names no matrix controller; build with make matrix"; exit 1; }
-	  for b in simd runner lab_test "$$ctl"; do
+	  for b in simd runner lab_test hog "$$ctl"; do   # T-07: the hog (target/runner/hog.c), started by the runner
 	    [ -s "$(BIN)/$$b" ] || { echo "missing $(BIN)/$$b"; exit 1; }
 	    cp -p "$(BIN)/$$b" $(STAGE)/bin/
 	  done
 	  printf '%s\n' "$$ctl" > $(STAGE)/matrix-ctl
-	  staged_programs="simd runner lab_test $$ctl"
+	  staged_programs="simd runner lab_test hog $$ctl"
 	else
 	  cp -p $(BIN)/* $(STAGE)/bin/
 	fi
