@@ -1,0 +1,204 @@
+--- docs/evidence/S-02/q3/build-q3.sh	2026-11-29 13:45:38.657735970 -0500
++++ docs/evidence/S-02/q5/build-q5a.sh	2026-11-30 21:38:05.782142303 -0500
+@@ -1,54 +1,45 @@
+ #!/bin/bash
+-# build-q3.sh: throwaway, not product code (S-02 E8, R186; R299 Q2: builds are owner steps with no QEMU, in a scratch
+-# clone; the unchanged-image trial comes before a scratch image is trusted; docs/evidence/S-02/plan.md section 3, "E8";
+-# stop-q3.md for the design changes it carries).
++# build-q5a.sh: throwaway, not product code (S-02 E8, R186; R314 Q-Q4a-6: E8's policy-generation stop, the learning
++# image). It is docs/evidence/S-02/q3/build-q3.sh (0f2a00e9, R313) with only these changes: the q5a folder and record;
++# ONE scratch image, e8l, in place of e8a and e8b; its stage/policy.txt is the scratch policy copy (the lab's
++# target/secpol/lab-policy.txt byte for byte, then docs/evidence/S-02/q5/e8mon-type.txt: one type, e8mon_t, with no
++# rule); its stage/autorun.sh is docs/evidence/S-02/scratch/e8q5_autorun.sh (the monitor started as e8mon_t); its
++# stage/ktrace-rows is "none" (as e8b's); and its mkqnximage command line is the clone's with the one word
++# --secpol=secure replaced by --secpol=open (policy generation: mkqnximage starts secpolgenerate with the copy as its
++# base policy; QNX 8.0 System Security Guide, "Secpol and policy options"). The clone's build, the unchanged-image
++# trial (on the lab profile, --secpol=secure, as build-q3.sh's) and every check are build-q3.sh's.
+ #
+ # Run by the owner, once, in the Ubuntu terminal app (not VS Code's: R43), from the repository root, with the SDP
+ # loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`: qnxsdp-env.sh sets it, R301) and the
+ # repository clean at the stop's commit:
+-#   bash docs/evidence/S-02/q3/build-q3.sh <that commit>
+-# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/q3/ (refused if it exists;
+-# E1's and E2q's folders under ~/s02-scratch/ are not touched):
+-#   clone/        git clone of this repository at <commit>
+-#   image-trial/  the unchanged-image trial: a copy of clone/build/image with its output/ removed, made again by
+-#                 mkqnximage with the clone's manifest command line (the lab profile's)
+-#   trial-cmp/    the trial's comparison (dumpifs listings and the extracted IFS files of both images)
+-#   e8-bin/       e8_monitor and lab_test (from docs/evidence/S-02/scratch/e8_monitor.c and e8_lab_test.c), built by
+-#                 the clone's qcc command line for lab programs, and a copy of the SDP's libsecpolev.so.1
+-#   image-e8a/, image-e8b/  E8's two scratch images: each a copy of clone/build/image with output/ removed;
+-#                 docs/evidence/S-02/scratch/e8_autorun.sh as stage/autorun.sh, e8-bin/lab_test as stage/bin/lab_test
+-#                 (in place of the lab's), e8-bin/e8_monitor as stage/bin/e8_monitor, libsecpolev.so.1 as
+-#                 stage/lib/libsecpolev.so.1, stage/ktrace-rows holding "C9" (e8a) or "none" (e8b), three lines added
+-#                 to local/snippets/data_files.custom; then mkqnximage with the same command line. The two images
+-#                 differ only in stage/ktrace-rows (one variable per experiment).
+-#   records/build-q3.txt  the record: every command line, every input's and output's SHA-256 and size
+-#                 ("file <role> <path under ~/s02-scratch/q3> sha256=<hex> bytes=<n>"), the tool versions, trial=SAME
+-#                 or trial=DIFFERS, and build_q3=OK last; records/build-q3-logs/<step>.txt each step's output.
+-# Steps stop at the first failure ("build_q3=STOPPED ..." in the record). Each make, mkqnximage, qcc and dumpifs runs
++#   bash docs/evidence/S-02/q5/build-q5a.sh <that commit>
++# It never changes the repository and starts no QEMU. Everything goes under ~/s02-scratch/q5a/ (refused if it exists;
++# the other folders under ~/s02-scratch/ are not touched): clone/, image-trial/, trial-cmp/, e8-bin/ as build-q3.sh's;
++#   image-e8l/    the learning image: a copy of clone/build/image with output/ removed, E8's files staged as in
++#                 build-q3.sh, the policy copy, the Q5 autorun and ktrace-rows "none"; then mkqnximage with
++#                 --secpol=open in place of --secpol=secure (no other word changed)
++#   records/build-q5a.txt  the record (build-q3.sh's form), build_q5a=OK last; records/build-q5a-logs/<step>.txt.
++# The image is never evidence for a lab verdict: in open mode lab_test prints no TEST line (LAB_POLICY_GEN, R92 #1).
++# Steps stop at the first failure ("build_q5a=STOPPED ..." in the record). Each make, mkqnximage, qcc and dumpifs runs
+ # with an environment built for it (env -i plus the SDP's variables: CLAUDE.md, T-01e); make is the SDP's, by its full
+-# path (R270); no make is run with -n. The lab's own targets run unchanged: `make target`, `make image PROFILE=lab`
+-# (the lab profile: the enforcing lab policy target/secpol/lab-policy.txt, the dedicated user, the fixtures and
+-# locks/ktrace's rows; Makefile:136-149, 446-483).
+-# The trial is build-q1.sh's step 3 (plan section 2.2; R302, R304), made here on the lab profile's image: its
+-# comparison lines, from `listfiles() {` to `say "trial=$trial ...`, are build-q1.sh's byte for byte but for R312's
+-# change (step 3 below): the lab profile's output/build/shadow holds a salted password hash, new at each build, so
+-# the trial leaves out exactly that file's fields 2 and 3, under guards.
++# path (R270); no make is run with -n. The lab's own targets run unchanged: `make target`, `make image PROFILE=lab`.
++# The trial is build-q3.sh's step 3 byte for byte (R312's shadow guards included).
+ set -uo pipefail
+-S=$HOME/s02-scratch/q3
++S=$HOME/s02-scratch/q5a
+ C=$S/clone
+ T=$S/image-trial
+ X=$S/trial-cmp
+ O=$S/e8-bin
+ R=$S/records
+-REC=$R/build-q3.txt
+-L=$R/build-q3-logs
++REC=$R/build-q5a.txt
++L=$R/build-q5a-logs
+ GITB=/usr/bin/git
+-IMAGES="e8a e8b"
+-say() { echo "build-q3: $*"; }
++IMAGES="e8l"
++say() { echo "build-q5a: $*"; }
+ rec() { printf '%s\n' "$*" >> "$REC"; }
+ stop() {
+-  echo "build-q3: STOPPED: $*"
+-  if [ -f "$REC" ]; then rec "build_q3=STOPPED $*"; fi
++  echo "build-q5a: STOPPED: $*"
++  if [ -f "$REC" ]; then rec "build_q5a=STOPPED $*"; fi
+   exit 1
+ }
+ # the home folder written as ~, as data (T-01e: a value pasted into a program's text is program text)
+@@ -58,7 +49,7 @@
+ s = sys.argv[1]
+ print(s.replace(h, "~") if h.startswith("/") else s)' "$1"
+ }
+-filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch/q3)
++filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/s02-scratch/q5a)
+   local h n
+   [ -f "$2" ] && [ ! -L "$2" ] || stop "$(tilde "$2") is missing or not a plain file"
+   h=$(sha256sum -- "$2" | cut -d' ' -f1)
+@@ -84,9 +75,9 @@
+ }
+ 
+ # ---- checks before anything is made
+-[ -f docs/evidence/S-02/q3/build-q3.sh ] && [ -f Makefile ] || stop "run me from the repository root"
++[ -f docs/evidence/S-02/q5/build-q5a.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+ if compgen -e | grep -q '^GIT_'; then stop "a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app"; fi
+-[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q3/build-q3.sh <commit>"
++[ $# = 1 ] || stop "usage: bash docs/evidence/S-02/q5/build-q5a.sh <commit>"
+ full=$("$GITB" rev-parse --verify "$1^{commit}" 2>/dev/null) || stop "$1 is not a commit"
+ [ "$full" = "$("$GITB" rev-parse HEAD)" ] || stop "the commit must be HEAD (the stop's commit)"
+ [ -z "$("$GITB" status --porcelain)" ] || stop "the repository has changes: commit or remove them first"
+@@ -108,7 +99,7 @@
+   [ -f "$t" ] && [ -x "$t" ] || stop "$(tilde "$t") is missing"
+ done
+ [ -f "$LEV" ] && [ ! -L "$LEV" ] && [ -s "$LEV" ] || stop "$(tilde "$LEV") is missing or not a plain file"
+-for f in scratch/e8_monitor.c scratch/e8_lab_test.c scratch/e8_autorun.sh; do
++for f in scratch/e8_monitor.c scratch/e8_lab_test.c scratch/e8q5_autorun.sh q5/e8mon-type.txt; do
+   [ -s "docs/evidence/S-02/$f" ] || stop "docs/evidence/S-02/$f is missing"
+ done
+ [ ! -e "$S" ] || stop "$(tilde "$S") exists already (rename it to repeat)"
+@@ -126,9 +117,9 @@
+ 
+ mkdir -p -- "$S" "$R" "$L"
+ : > "$REC"
+-rec "build-q3: S-02 stop Q3 owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++rec "build-q5a: S-02 stop Q5 owner build (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+ rec "commit=$full"
+-rec "script_sha256=$(sha256sum docs/evidence/S-02/q3/build-q3.sh | cut -d' ' -f1)"
++rec "script_sha256=$(sha256sum docs/evidence/S-02/q5/build-q5a.sh | cut -d' ' -f1)"
+ rec "host_os=$(uname -srm)"
+ rec "qnx_host=$(tilde "$QNX_HOST") qnx_target=$(tilde "$QNX_TARGET")"
+ rec "make=$(tilde "$MAKE_SDP") sha256=$(sha256sum "$MAKE_SDP" | cut -d' ' -f1) version=$("$MAKE_SDP" --version < /dev/null | head -1)"
+@@ -366,17 +357,32 @@
+ rec "lab_test_blob=$("$GITB" -C "$C" rev-parse HEAD:target/tests/lab_test.c) (data: the blob docs/evidence/S-02/q3/make-lab-test.py copied)"
+ run_in "$C" qcc-e8_lab_test sdp "$QCC" "${qcc_args[@]}" "-I$C/target/include" -o "$O/lab_test" docs/evidence/S-02/scratch/e8_lab_test.c
+ filerec e8_lab_test_bin "$O/lab_test"
+-filerec e8_autorun_src "$C/docs/evidence/S-02/scratch/e8_autorun.sh"
++filerec e8q5_autorun_src "$C/docs/evidence/S-02/scratch/e8q5_autorun.sh"
++filerec lab_policy_src "$C/target/secpol/lab-policy.txt"
++filerec e8mon_type_src "$C/docs/evidence/S-02/q5/e8mon-type.txt"
++# the scratch policy copy (R314): the lab policy byte for byte, then the added part(s); never the lab's file
++cat -- "$C/target/secpol/lab-policy.txt" "$C/docs/evidence/S-02/q5/e8mon-type.txt" > "$O/policy-copy.txt"
++filerec policy_copy "$O/policy-copy.txt"
++[ "$(grep -c -x 'type e8mon_t;' "$O/policy-copy.txt")" = 1 ] || stop "the policy copy has not exactly one line 'type e8mon_t;'"
++! grep -q 'e8mon_t' "$C/target/secpol/lab-policy.txt" || stop "the lab policy names e8mon_t already"
+ cp -- "$LEV" "$O/libsecpolev.so.1"
+ cmp -s -- "$LEV" "$O/libsecpolev.so.1" || stop "the copy of libsecpolev.so.1 differs from the SDP's"
+ filerec e8_libsecpolev "$O/libsecpolev.so.1"
+ 
+-# ---- 5. E8's two scratch images (one variable between them: stage/ktrace-rows)
++# ---- 5. the learning image e8l (--secpol=open, the policy copy, the Q5 autorun, ktrace-rows none)
++largs=()
++nsec=0
++for w in "${margs[@]}"; do
++  if [ "$w" = --secpol=secure ]; then largs+=(--secpol=open); nsec=$((nsec + 1)); else largs+=("$w"); fi
++done
++[ "$nsec" = 1 ] || stop "the clone's mkqnximage command line has not exactly one --secpol=secure ($nsec)"
++[ "$(printf '%s\n' "${margs[@]}" | grep -c -x -e '--policy=stage/policy.txt')" = 1 ] || stop "the clone's mkqnximage command line has not exactly one --policy=stage/policy.txt"
++rec "e8l_mkqnximage_args=${largs[*]} (the clone's, --secpol=secure -> --secpol=open, no other word changed)"
+ step=5
+ for x in $IMAGES; do
+   case $x in
+-    e8a) rows=C9 ;;
+-    e8b) rows=none ;;
++    e8l) rows=none ;;
++    *) stop "unknown image $x" ;;
+   esac
+   say "$step. image $x (ktrace-rows: $rows)"
+   step=$((step + 1))
+@@ -399,7 +405,9 @@
+   mkdir -- "$E/stage/lib"
+   cp -- "$O/libsecpolev.so.1" "$E/stage/lib/libsecpolev.so.1"
+   chmod 755 -- "$E/stage/bin/lab_test" "$E/stage/bin/e8_monitor" "$E/stage/lib/libsecpolev.so.1"
+-  cp -- "$C/docs/evidence/S-02/scratch/e8_autorun.sh" "$E/stage/autorun.sh"
++  cp -- "$C/docs/evidence/S-02/scratch/e8q5_autorun.sh" "$E/stage/autorun.sh"
++  chmod u+w -- "$E/stage/policy.txt"
++  cp -- "$O/policy-copy.txt" "$E/stage/policy.txt"
+   chmod 755 -- "$E/stage/autorun.sh"
+   chmod u+w -- "$E/stage/ktrace-rows"
+   printf '%s\n' "$rows" > "$E/stage/ktrace-rows"
+@@ -410,7 +418,8 @@
+   } >> "$df_"
+   cmp -s -- "$E/stage/bin/lab_test" "$O/lab_test" && cmp -s -- "$E/stage/bin/e8_monitor" "$O/e8_monitor" \
+     && cmp -s -- "$E/stage/lib/libsecpolev.so.1" "$O/libsecpolev.so.1" \
+-    && cmp -s -- "$E/stage/autorun.sh" "$C/docs/evidence/S-02/scratch/e8_autorun.sh" \
++    && cmp -s -- "$E/stage/autorun.sh" "$C/docs/evidence/S-02/scratch/e8q5_autorun.sh" \
++    && cmp -s -- "$E/stage/policy.txt" "$O/policy-copy.txt" \
+     || stop "$x: a staged E8 file is not the one built or copied"
+   [ "$(cat "$E/stage/ktrace-rows")" = "$rows" ] && [ "$(wc -l < "$E/stage/ktrace-rows")" = 1 ] \
+     || stop "$x: stage/ktrace-rows is not the one line $rows"
+@@ -421,7 +430,7 @@
+   filerec "${x}_staged_policy" "$E/stage/policy.txt"
+   filerec "${x}_staged_data_files.custom" "$df_"
+   rec "${x}_ktrace_rows=$rows"
+-  run_in "$E" "mkqnximage-$x" mki "$MKQNXIMAGE" "${margs[@]}"
++  run_in "$E" "mkqnximage-$x" mki "$MKQNXIMAGE" "${largs[@]}"
+   filerec "${x}_ifs" "$E/output/ifs.bin"
+   filerec "${x}_vmdk" "$E/output/disk-qemu.vmdk"
+   filerec "${x}_disk" "$E/output/disk-qemu"
+@@ -430,8 +439,8 @@
+   rec "${x}_vmdk_extents=$ext"
+   run_in "$E" "dumpifs-list-$x" mki "$DUMPIFS" output/ifs.bin
+   nock "$L/dumpifs-list-$x.txt" "$X/list-$x.txt"
+-  rec "${x}_ifs_listing_vs_clone=$(same "$X/list-clone.txt" "$X/list-$x.txt") (data: E8's files are on the disk, not in the IFS; both listings without their Checksums line)"
++  rec "${x}_ifs_listing_vs_clone=$(same "$X/list-clone.txt" "$X/list-$x.txt") (data: open mode changes the IFS (secpolgenerate, libsecpol-gen.so.1); both listings without their Checksums line)"
+ done
+ rec "finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+-rec "build_q3=OK"
++rec "build_q5a=OK"
+ say "done: trial=$trial; record $(tilde "$REC") sha256 $(sha256sum "$REC" | cut -d' ' -f1)"

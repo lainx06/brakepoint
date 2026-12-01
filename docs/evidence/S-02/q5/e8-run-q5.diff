@@ -1,0 +1,107 @@
+--- docs/evidence/S-02/q3/e8-run.sh	2026-11-29 13:04:13.754773396 -0500
++++ docs/evidence/S-02/q5/e8-run-q5.sh	2026-11-30 21:38:05.787266582 -0500
+@@ -1,26 +1,34 @@
+ #!/bin/bash
+-# e8-run.sh: throwaway, not product code (S-02 E8, R186; R299 Q3, Q6). The `uses` file of
+-# docs/evidence/S-02/q3/block-q3.sh: `bash docs/evidence/S-02/q3/e8-run.sh e8a|e8b` boots that scratch image
+-# (~/s02-scratch/q3/image-<x>, made by docs/evidence/S-02/q3/build-q3.sh) once, with the lab's QEMU command line
++# e8-run-q5.sh: throwaway, not product code (S-02 E8, R186; R314 Q-Q4a-6). The `uses` file of
++# docs/evidence/S-02/q5/block-q5a.sh (e8l) and docs/evidence/S-02/q5/block-q5b.sh (e8a, e8b). It is
++# docs/evidence/S-02/q3/e8-run.sh (42195c35, R311) with only these changes: the argument e8l|e8a|e8b; e8l reads the
++# q5a build record and folders (~/s02-scratch/q5a, docs/evidence/S-02/q5/build-q5a.sh), e8a and e8b the q5b ones
++# (~/s02-scratch/q5b, docs/evidence/S-02/q5/build-q5b.sh); the record's last line build_q5a=OK or build_q5b=OK; e8l's
++# ktrace rows "none"; the messages and the next step's command. `bash docs/evidence/S-02/q5/e8-run-q5.sh <x>` boots that
++# scratch image (image-<x>) once, with the lab's QEMU command line
+ # (host/qemu-run.sh's headless form, as the committed run docs/evidence/T-04d/runs/lab-20261119T173829Z/commands.txt
+ # line 3 records it), changing only the image's, pidfile's, serial log's and monitor socket's paths to this run's
+-# folder. Before QEMU starts it prints the word diff of the two command lines (R223). It is docs/evidence/S-02/q1/e1-run.sh
+-# with the image's name as its argument, the q3 build record and folders, and the run record's image= line.
+-# Run folder ~/s02-scratch/q3/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files, checked
++# folder. Before QEMU starts it prints the word diff of the two command lines (R223).
++# Run folder ~/s02-scratch/q5a/runs/e8l-<UTC> or ~/s02-scratch/q5b/runs/<x>-<UTC> (refused if it exists): image/ (copies of the three image files, checked
+ # against the build record), serial.log, qemu.stdout, qemu-line.txt, ref-qemu.txt, qemu-word-diff.txt, run.txt.
+ # Rules kept (CLAUDE.md): no stdin read (every child gets </dev/null); QEMU under `timeout`; stopped by the guest's
+ # power-off after DONE, then the monitor's quit, then a kill of the pid in its own pidfile, never pkill; no sleep
+ # option, no -icount; no GIT_* variable (names checked with compgen -e, no value printed); no other QEMU running;
+ # free disk and memory checked; the home folder written as ~ (as data).
+ set -uo pipefail
+-S=$HOME/s02-scratch/q3
+-B=$S/records/build-q3.txt
++case ${1:-} in
++  e8l) Q=q5a ;;
++  e8a|e8b) Q=q5b ;;
++  *) Q=none ;;
++esac
++S=$HOME/s02-scratch/$Q
++B=$S/records/build-$Q.txt
+ QEMU=/usr/bin/qemu-system-x86_64
+ REF=docs/evidence/T-04d/runs/lab-20261119T173829Z/commands.txt
+ TMO=1200   # the lab run's own QEMU timeout (REF line 3)
+ END_MARKER='=== CRASHLAB DONE'
+-die() { echo "e8-run: STOPPED: $*"; exit 1; }
+-say() { echo "e8-run: $*"; }
++die() { echo "e8-run-q5: STOPPED: $*"; exit 1; }
++say() { echo "e8-run-q5: $*"; }
+ tilde() {
+   python3 -I -c 'import os, sys
+ h = os.environ.get("HOME", "").rstrip("/")
+@@ -32,23 +40,23 @@
+ }
+ 
+ # ---- checks before anything runs
+-[ $# = 1 ] && { [ "$1" = e8a ] || [ "$1" = e8b ]; } || die "usage: bash docs/evidence/S-02/q3/e8-run.sh e8a|e8b"
++[ $# = 1 ] && [ "$Q" != none ] || die "usage: bash docs/evidence/S-02/q5/e8-run-q5.sh e8l|e8a|e8b"
+ N=$1
+-[ -f docs/evidence/S-02/q3/e8-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
++[ -f docs/evidence/S-02/q5/e8-run-q5.sh ] && [ -f "$REF" ] || die "run me from the repository root"
+ if compgen -e | grep -q '^GIT_'; then die "a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app"; fi
+ ! pgrep -x qemu-system-x86 > /dev/null || die "a QEMU is already running (pgrep -x qemu-system-x86); stop it first"
+-[ -s "$B" ] || die "no build record ~/s02-scratch/q3/records/build-q3.txt (run build-q3.sh first)"
+-grep -qx 'build_q3=OK' "$B" || die "the build record does not end with build_q3=OK"
+-[ "$(tail -n 1 "$B")" = build_q3=OK ] || die "build_q3=OK is not the build record's last line"
++[ -s "$B" ] || die "no build record ~/s02-scratch/$Q/records/build-$Q.txt (run build-$Q.sh first)"
++grep -qx "build_$Q=OK" "$B" || die "the build record does not end with build_$Q=OK"
++[ "$(tail -n 1 "$B")" = "build_$Q=OK" ] || die "build_$Q=OK is not the build record's last line"
+ [ "$(grep -c -x "${N}_ktrace_rows=$([ "$N" = e8a ] && echo C9 || echo none)" "$B")" = 1 ] || die "the build record does not name $N's ktrace rows"
+-grep -qx 'trial=SAME' "$B" || die "the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)"
++[ "$(grep -c '^trial=' "$B")" = 1 ] && grep -qx 'trial=SAME' "$B" || die "the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)"
+ lock_sha=$(sed -n 's/^qemu-system-x86_64 sha256=\([0-9a-f]\{64\}\) .*/\1/p' locks/host-tools.lock)
+ [ -n "$lock_sha" ] && [ "$(sha256sum "$QEMU" | cut -d' ' -f1)" = "$lock_sha" ] || die "$QEMU differs from locks/host-tools.lock"
+ [ "$(cat locks/accel)" = tcg ] || die "locks/accel is not tcg"
+ avail_kb=$(df -Pk "$S" | awk 'NR == 2 {print $4}')
+ mem_kb=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
+-say "$N: free disk under ~/s02-scratch/q3: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
+-[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/s02-scratch/q3"
++say "$N: free disk under ~/s02-scratch/$Q: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
++[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/s02-scratch/$Q"
+ [ "$mem_kb" -ge $((3 * 1024 * 1024)) ] || die "less than 3 GiB of memory available (QEMU takes 1 GiB)"
+ for role in "${N}_ifs" "${N}_vmdk" "${N}_disk"; do
+   set -- $(recline "$role")
+@@ -62,12 +70,12 @@
+ mkdir -- "$RUN" || die "$(tilde "$RUN") exists already"
+ mkdir -p -- "$RUN/image/output" "$RUN/tmp"
+ {
+-  echo "e8-run: S-02 E8 run record"
++  echo "e8-run-q5: S-02 E8 run record (stop Q5)"
+   echo "run=${RUN##*/}"
+   echo "image=$N"
+   echo "start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+   echo "repo_head=$(git rev-parse HEAD)"
+-  echo "e8_run_sh_sha256=$(sha256sum docs/evidence/S-02/q3/e8-run.sh | cut -d' ' -f1)"
++  echo "e8_run_q5_sh_sha256=$(sha256sum docs/evidence/S-02/q5/e8-run-q5.sh | cut -d' ' -f1)"
+   echo "build_record_sha256=$(sha256sum "$B" | cut -d' ' -f1)"
+   echo "qemu=$QEMU sha256=$lock_sha version=$("$QEMU" --version < /dev/null | head -1)"
+   echo "accel=tcg"
+@@ -138,8 +146,10 @@
+ say "$N: $(grep -E '^(qemu_rc|stop_how|serial_sha256|serial_bytes|done_lines)=' "$RUN/run.txt" | tr '\n' ' ')"
+ ra=""
+ if [ "$N" = e8b ]; then ra=$(ls -d "$S"/runs/e8a-* 2> /dev/null | sort | tail -n 1); fi
+-if [ -n "$ra" ]; then
+-  say "$N: run folder $(tilde "$RUN"); next (the builder, in the sandbox): python3 -I -B docs/evidence/S-02/scratch/e8_readout.py --rev <commit> --run-a $(tilde "$ra") --run-b $(tilde "$RUN")"
++if [ "$N" = e8l ]; then
++  say "$N: run folder $(tilde "$RUN"); next (the builder, in the sandbox): python3 -I -B docs/evidence/S-02/q5/learned.py --rev <commit> --run $(tilde "$RUN")"
++elif [ -n "$ra" ]; then
++  say "$N: run folder $(tilde "$RUN"); next (the builder, in the sandbox): python3 -I -B docs/evidence/S-02/scratch/e8q5_readout.py --rev <commit> --run-a $(tilde "$ra") --run-b $(tilde "$RUN")"
+ else
+   say "$N: run folder $(tilde "$RUN")"
+ fi

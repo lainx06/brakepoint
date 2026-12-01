@@ -1,0 +1,69 @@
+--- docs/evidence/S-02/scratch/e8_autorun.sh	2026-11-29 13:04:03.501745352 -0500
++++ docs/evidence/S-02/scratch/e8q5_autorun.sh	2026-11-30 21:38:05.795605647 -0500
+@@ -1,6 +1,13 @@
+ #!/bin/sh
+-# e8_autorun.sh: throwaway, not product code (S-02 E8, R186; docs/evidence/S-02/plan.md section 3, "E8"; R299 Q6).
+-# Staged as stage/autorun.sh in E8's two scratch images only (docs/evidence/S-02/q3/build-q3.sh), so the image's
++# e8q5_autorun.sh: throwaway, not product code (S-02 E8, R186; R314 Q-Q4a-6: E8's policy-generation stop, Q5).
++# It is docs/evidence/S-02/scratch/e8_autorun.sh (ebde21b) with two changes only: (a) the monitor starts as the scratch
++# policy copy's one added type, `on -T e8mon_t` (and the e8_start section prints, as data, the pid the monitor prints
++# of itself; that pid is the one signalled, as `on` may or may not keep its own pid for the command: UNVERIFIED);
++# (b) after the monitor's end, when /dev/secpolgenerate/policy exists (the learning image, --secpol=open), the three
++# files of /dev/secpolgenerate are printed in their own sections, as target/image/autorun.sh's secpol case prints two
++# of them. In the enforcing images (--secpol=secure) branch (b) is not taken (the env line records it).
++# Staged as stage/autorun.sh in stop Q5's scratch images only (docs/evidence/S-02/q5/build-q5a.sh: e8l, the learning
++# image; docs/evidence/S-02/q5/build-q5b.sh: e8a and e8b, the enforcing images), so the image's
+ # post_startup runs it as /data/crashlab/autorun.sh, as root, once at the end of boot (target/image/post_start.custom),
+ # in place of the lab's target/image/autorun.sh. It is the lab's `lab` case (target/image/autorun.sh), in the same
+ # order and with the same markers, with E8's monitor around lab_test:
+@@ -47,7 +54,7 @@
+ done
+ 
+ # E8: the monitor, before lab_test (64 kernel event buffers of 16 KiB, flushed every 100 ms)
+-LD_LIBRARY_PATH=$D/lib "$D/bin/e8_monitor" 64 100 > "$O/e8_monitor.txt" 2> "$O/e8_monitor.err" &
++LD_LIBRARY_PATH=$D/lib on -T e8mon_t "$D/bin/e8_monitor" 64 100 > "$O/e8_monitor.txt" 2> "$O/e8_monitor.err" &
+ mpid=$!
+ w=0
+ while [ "$w" -lt 10 ] && ! grep -q '^E8MON init ' "$O/e8_monitor.txt" 2>/dev/null; do
+@@ -56,6 +63,8 @@
+ done
+ echo "=== CRASHLAB BEGIN e8_start"
+ echo "e8_monitor pid=$mpid waited_s=$w"
++opid=$(sed -n 's/^E8MON start pid=\([0-9][0-9]*\) .*/\1/p' "$O/e8_monitor.txt" 2>/dev/null)
++echo "e8_monitor own_pid=${opid:-none} launched_as=on -T e8mon_t"
+ grep '^E8MON ' "$O/e8_monitor.txt" 2>/dev/null
+ echo "=== CRASHLAB END e8_start rc=0"
+ 
+@@ -92,7 +101,7 @@
+ if grep -q "$end_re" "$O/e8_monitor.txt" 2>/dev/null; then
+     how=ended_before_term
+ else
+-    kill -TERM "$mpid"
++    kill -TERM "${opid:-$mpid}"
+     how=term
+     k=0
+     while [ "$k" -lt 30 ] && ! grep -q "$end_re" "$O/e8_monitor.txt" 2>/dev/null; do
+@@ -100,7 +109,7 @@
+         k=$((k + 1))
+     done
+     if ! grep -q "$end_re" "$O/e8_monitor.txt" 2>/dev/null; then
+-        kill -KILL "$mpid"
++        kill -KILL "${opid:-$mpid}"
+         how=killed_after_30s
+     fi
+ fi
+@@ -112,5 +121,14 @@
+ while IFS= read -r l; do echo "e8_monitor stderr: $l"; done < "$O/e8_monitor.err"
+ echo "=== CRASHLAB END e8_run rc=0"
+ 
++# Q5 (b): the learning image's record of what the policy copy did not grant (open mode only)
++if [ -e /dev/secpolgenerate/policy ]; then
++    for g in policy errors unused; do
++        echo "=== CRASHLAB BEGIN secpol_generated_$g"
++        cat "/dev/secpolgenerate/$g"
++        echo "=== CRASHLAB END secpol_generated_$g rc=$?"
++    done
++fi
++
+ echo "=== CRASHLAB DONE rc=$rc"
+ shutdown

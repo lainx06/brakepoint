@@ -1,0 +1,27 @@
+$ python3 -I tools/loop/blockcheck.py docs/evidence/S-02/q5/block-q5a.sh build/s02/empty-approved.txt .  (build/s02/empty-approved.txt: 0 bytes)
+REFUSED: sha256 f8738f000448fe3d6c0041e0154b6b43c9fe45f56220a0cfdeb55e5e9fcbc07f is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q5/e8-run-q5.sh sha256 cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc
+ok block line 21: runs docs/evidence/S-02/q5/e8-run-q5.sh, a declared uses file
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 33: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 80: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 106: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 113: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 121: inline Python (-c): in the approved text, not followed
+run forms: 6 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+(exit 1)
+$ python3 -I tools/loop/blockcheck.py docs/evidence/S-02/q5/block-q5b.sh build/s02/empty-approved.txt .  (build/s02/empty-approved.txt: 0 bytes)
+REFUSED: sha256 500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q5/e8-run-q5.sh sha256 cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc
+ok block line 21: runs docs/evidence/S-02/q5/e8-run-q5.sh, a declared uses file
+ok block line 23: runs docs/evidence/S-02/q5/e8-run-q5.sh, a declared uses file
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 33: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 80: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 106: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 113: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q5/e8-run-q5.sh line 121: inline Python (-c): in the approved text, not followed
+run forms: 7 checked, 0 deferred to run time
+icount values checked: 0
+blockcheck: REFUSED
+(exit 1)

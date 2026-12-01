@@ -1,0 +1,69 @@
+--- docs/evidence/S-02/scratch/e8_readout.py	2026-11-29 12:53:05.376125687 -0500
++++ docs/evidence/S-02/scratch/e8q5_readout.py	2026-11-30 21:38:05.795642646 -0500
+@@ -1,17 +1,21 @@
+ #!/usr/bin/env python3
+ """throwaway, not product code (S-02 E8, R186; docs/evidence/S-02/plan.md section 3, "E8"; pass condition R299, Q6).
+ 
+-E8: libsecpolev beside tracelogger. Reads the two run folders of block-q3.sh (~/s02-scratch/q3/runs/e8a-<UTC> and
+-e8b-<UTC>: serial.log and run.txt, written by docs/evidence/S-02/q3/e8-run.sh) and the build record
+-(~/s02-scratch/q3/records/build-q3.txt, written by docs/evidence/S-02/q3/build-q3.sh). Read only; no QEMU, no
++Stop Q5 (R314 Q-Q4a-6): this file is docs/evidence/S-02/scratch/e8_readout.py (ebde21b, the readings R311 ruled on)
++with only its own path, the build record it reads (build-q5b.txt, ending build_q5b=OK) and the run folders' place
++(~/s02-scratch/q5b) changed. Every reading below is unchanged.
++
++E8: libsecpolev beside tracelogger. Reads the two run folders of block-q5b.sh (~/s02-scratch/q5b/runs/e8a-<UTC> and
++e8b-<UTC>: serial.log and run.txt, written by docs/evidence/S-02/q5/e8-run-q5.sh) and the build record
++(~/s02-scratch/q5b/records/build-q5b.txt, written by docs/evidence/S-02/q5/build-q5b.sh). Read only; no QEMU, no
+ network, no AI; stdlib only. git runs by its absolute path with an environment built for it, read commands only.
+ 
+ Usage (repository root):
+-  python3 -I -B docs/evidence/S-02/scratch/e8_readout.py --rev <commit> --run-a <e8a folder> --run-b <e8b folder>
++  python3 -I -B docs/evidence/S-02/scratch/e8q5_readout.py --rev <commit> --run-a <e8a folder> --run-b <e8b folder>
+       [--build <record>]
+   --trial: for the builder's tries on synthetic folders only: the rev check is skipped and every line says TRIAL; a
+            trial is a try of this script, never a record.
+-Without --trial it gives no verdict unless this file is the blob of docs/evidence/S-02/scratch/e8_readout.py at --rev.
++Without --trial it gives no verdict unless this file is the blob of docs/evidence/S-02/scratch/e8q5_readout.py at --rev.
+ 
+ The pass condition (approved as written by R299): "A matching secpolev event": a CUSTOM_PERM event with the DENIED
+ flag, the DENIED line's pid and type name, and the permission its device maps to (sim_motor:write for motor,
+@@ -24,7 +28,7 @@
+ 
+ Readings, fixed before any run (stop-q3.md section 4; those marked [Q] wait for the lead's ruling on stop Q3):
+ - inputs (each run): serial.log's SHA-256 and size are run.txt's; run.txt's build record SHA-256 is the record's; the
+-  record says build_q3=OK and trial=SAME; run.txt names its image (e8a or e8b) and the image files it booted are the
++  record says build_q5b=OK and trial=SAME; run.txt names its image (e8a or e8b) and the image files it booted are the
+   record's for that image; the guest's od dumps are exactly the record's staged bin/ and lib/ files of that image, each
+   with its SHA-256 and size, and that image's e8_monitor, lab_test and libsecpolev.so.1 are the record's built ones.
+   Anything else: the run is INCONCLUSIVE (it is not tied to the committed code).
+@@ -67,7 +71,7 @@
+ 
+ GIT = "/usr/bin/git"
+ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))))
+-SELF_PATH = "docs/evidence/S-02/scratch/e8_readout.py"
++SELF_PATH = "docs/evidence/S-02/scratch/e8q5_readout.py"
+ PERM = {"motor": ("sim_motor", "write"), "ctl": ("sim_ctl", "open")}
+ ROWS = {"e8a": "C9", "e8b": "none"}
+ TOK = r"[!-~]+"
+@@ -212,8 +216,8 @@
+         problems.append("the build record is not the one run.txt names")
+     if rk.get("image") != x:
+         problems.append("run.txt does not name image %s" % x)
+-    if not re.search(r"^build_q3=OK$", btext, re.M) or not re.search(r"^trial=SAME$", btext, re.M):
+-        problems.append("the build record does not say build_q3=OK and trial=SAME")
++    if not re.search(r"^build_q5b=OK$", btext, re.M) or not re.search(r"^trial=SAME$", btext, re.M):
++        problems.append("the build record does not say build_q5b=OK and trial=SAME")
+     for role in ("ifs", "vmdk", "disk"):
+         k = "%s_%s" % (x, role)
+         if k not in bfiles or k not in rfiles or bfiles[k][1:] != rfiles[k][1:]:
+@@ -400,8 +404,8 @@
+     ap.add_argument("--rev", required=True)
+     ap.add_argument("--run-a", required=True)
+     ap.add_argument("--run-b", required=True)
+-    ap.add_argument("--build", default=os.path.join(os.path.expanduser("~"), "s02-scratch", "q3", "records",
+-                                                     "build-q3.txt"))
++    ap.add_argument("--build", default=os.path.join(os.path.expanduser("~"), "s02-scratch", "q5b", "records",
++                                                     "build-q5b.txt"))
+     ap.add_argument("--trial", action="store_true")
+     a = ap.parse_args(argv)
+     mark = " (TRIAL: not a record)" if a.trial else ""

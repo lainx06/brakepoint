@@ -1,0 +1,300 @@
+try-q5: script sha256=f95552199859474e3e9bb9b97e70f6819bb942968ddd52cc345326e2413ed580
+try-q5: docs/evidence/S-02/q5/build-q5a.sh sha256=daa6849efa9af978a1301ec97c1ac30ed3a6f60b93c0a9e3df4dc9e56dc63979
+try-q5: docs/evidence/S-02/q5/build-q5b.sh sha256=c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28
+try-q5: docs/evidence/S-02/q5/e8-run-q5.sh sha256=cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc
+try-q5: docs/evidence/S-02/q5/block-q5a.sh sha256=f8738f000448fe3d6c0041e0154b6b43c9fe45f56220a0cfdeb55e5e9fcbc07f
+try-q5: docs/evidence/S-02/q5/block-q5b.sh sha256=500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc
+try-q5: docs/evidence/S-02/q5/learned.py sha256=43872fa72a22fbf7437d4a716633552b576c63bc412dec45a4b653d202861632
+try-q5: docs/evidence/S-02/q5/e8mon-type.txt sha256=3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a
+try-q5: docs/evidence/S-02/scratch/e8q5_autorun.sh sha256=bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417
+try-q5: docs/evidence/S-02/scratch/e8q5_readout.py sha256=a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1
+try-q5: docs/evidence/S-02/scratch/e8_monitor.c sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0
+try-q5: docs/evidence/S-02/scratch/e8_lab_test.c sha256=8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7
+try-q5: docs/evidence/S-02/q3/build-q3.sh sha256=0f2a00e9b587f4a198dd3732699174e71d824aa2319cf2c8e66484341edd2af1
+== part 1: build-q5a.sh with FAKE SDP tools, in a scratch git repository
+== try 1 usage: env -i HOME=<try>/home-usage PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/build-q5a.sh 
+   rc=1
+   | build-q5a: STOPPED: usage: bash docs/evidence/S-02/q5/build-q5a.sh <commit>
+== try 2 notcommit: env -i HOME=<try>/home-notcommit PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/build-q5a.sh nosuch
+   rc=1
+   | build-q5a: STOPPED: nosuch is not a commit
+== try 3 nothead: env -i HOME=<try>/home-nothead PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/build-q5a.sh HEAD~1
+   rc=1
+   | build-q5a: STOPPED: the commit must be HEAD (the stop's commit)
+== try 4 gitvar: env -i HOME=<try>/home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+== try 5 makeflags: env -i HOME=<try>/home-makeflags PATH=/usr/bin:/bin MAKEFLAGS= bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: MAKEFLAGS is set in this shell: unset it first (no make variable is passed to the build)
+== try 6 nosdp: env -i HOME=<try>/home-nosdp PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: QNX_HOST is not set: load the SDP first (. ~/qnx800/qnxsdp-env.sh)
+== try 7 notools: env -i HOME=<try>/home-notools PATH=/usr/bin:/bin QNX_HOST=<try>/none QNX_TARGET=<try>/none QNX_CONFIGURATION=x QNX_CONFIGURATION_EXCLUSIVE=x bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: <try>/none/usr/bin/make is missing
+== try 8 nolib: env -i HOME=<try>/home-nolib PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: <try>/fake/target/qnx/x86_64/lib/libsecpolev.so.1 is missing or not a plain file
+== try 9 notype: env -i HOME=<try>/home-notype PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: docs/evidence/S-02/q5/e8mon-type.txt is missing
+== try 10 ok: env -i HOME=<try>/home-ok PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=0
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: 5. image e8l (ktrace-rows: none)
+   | build-q5a: done: trial=SAME; record ~/s02-scratch/q5a/records/build-q5a.txt sha256 438e840997e868442d95674b547ae4c27473fd3cc4b38da6ed1654cbfb2d97ea
+   the record's reading:
+     last_line=ok build_q5a=OK
+     trial=ok ['trial=SAME']
+     trial_shadow=ok one line, guards ok, users rootish ctl_user
+     policy_copy_file=ok the record's policy_copy is lab-policy.txt + e8mon-type.txt
+     e8l_policy=ok stage/policy.txt is the copy, and the record says so
+     e8l_autorun=ok stage/autorun.sh is e8q5_autorun.sh
+     e8l_rows=ok e8l_ktrace_rows=none
+     e8l_secpol=ok the fake mkqnximage got --secpol=open (want open)
+     e8l_ifs=ok file line present
+     e8l_vmdk=ok file line present
+     e8l_disk=ok file line present
+     e8l_args=ok words differ: [('--secpol=secure', '--secpol=open')]
+     lcheck=ok the learned_check line (q5b)
+     record_reading=ok
+   home-folder occurrences in the record: 0
+   text in a shadow field 2's form in the record: 0
+== try 11 again: env -i HOME=<try>/home-again PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: ~/s02-scratch/q5a exists already (rename it to repeat)
+== try 12 fault-profile: env -i HOME=<try>/home-fault-profile PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: 1. clone at 0b6e91d92057
+   | build-q5a: 2. make target, make image PROFILE=lab (the clone)
+   | build-q5a: STOPPED: the clone's manifest is not profile=lab
+   record's last line: build_q5a=STOPPED the clone's manifest is not profile=lab
+== try 13 fault-noktrace: env -i HOME=<try>/home-fault-noktrace PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: 5. image e8l (ktrace-rows: none)
+   | build-q5a: STOPPED: e8l: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+   record's last line: build_q5a=STOPPED e8l: data_files.custom has not exactly one line '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+== try 14 fault-policy: env -i HOME=<try>/home-fault-policy PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: 5. image e8l (ktrace-rows: none)
+   | build-q5a: STOPPED: e8l: stage/policy.txt is not the lab's policy
+   record's last line: build_q5a=STOPPED e8l: stage/policy.txt is not the lab's policy
+== try 15 fault-extent: env -i HOME=<try>/home-fault-extent PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: 5. image e8l (ktrace-rows: none)
+   | build-q5a: STOPPED: the e8l vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q5a=STOPPED the e8l vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== try 16 fault-trial: env -i HOME=<try>/home-fault-trial PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=0
+   | build-q5a: trial=DIFFERS (listing same, image lines ok, files differ, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: 5. image e8l (ktrace-rows: none)
+   | build-q5a: done: trial=DIFFERS; record ~/s02-scratch/q5a/records/build-q5a.txt sha256 a3931ef2727a6cddec768e66dfbd50bfebb14c826bd8a7e14ad1723083e4b194
+   record's last line: build_q5a=OK
+   its trial= line: trial=DIFFERS
+== try 17 fault-shadow: env -i HOME=<try>/home-fault-shadow PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=0
+   | build-q5a: trial=DIFFERS (listing same, image lines ok, files same, build.date ok, build files same, shadow failed)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: 5. image e8l (ktrace-rows: none)
+   | build-q5a: done: trial=DIFFERS; record ~/s02-scratch/q5a/records/build-q5a.txt sha256 4c9f33a236dbf177950f4910fc2e46cdb02089dfd8de4d6f3882cd480f6c0def
+   record's last line: build_q5a=OK
+   its trial= line: trial=DIFFERS
+== try 18 fault-nosecure: env -i HOME=<try>/home-fault-nosecure PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: 3. the unchanged-image trial
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: STOPPED: the clone's mkqnximage command line has not exactly one --secpol=secure (0)
+   record's last line: build_q5a=STOPPED the clone's mkqnximage command line has not exactly one --secpol=secure (0)
+== try 19 labnames: env -i HOME=<try>/home-labnames PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: 3. the unchanged-image trial
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: STOPPED: the policy copy has not exactly one line 'type e8mon_t;'
+   record's last line: build_q5a=STOPPED the policy copy has not exactly one line 'type e8mon_t;'
+   (labnames is caught by the copy's one-type-line check, which runs first; labnames2 below names e8mon_t only in a
+   comment, so it reaches the lab-policy check alone)
+== try 20 labnames2: env -i HOME=<try>/home-labnames2 PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: 3. the unchanged-image trial
+   | build-q5a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5a: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5a: STOPPED: the lab policy names e8mon_t already
+   record's last line: build_q5a=STOPPED the lab policy names e8mon_t already
+== try 21 dirty: env -i HOME=<try>/home-dirty PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5a.sh HEAD
+   rc=1
+   | build-q5a: STOPPED: the repository has changes: commit or remove them first
+== part 2: build-q5b.sh in the same repository (the learned file planted by this script, not learned)
+   (build-q5b.sh is in the repository since its first commit; its loop's message for a missing or empty file is
+   build-q3.sh's: 'is missing')
+== try 22 nolearned: env -i HOME=<try>/home-nolearned PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: STOPPED: docs/evidence/S-02/q5/e8mon-learned.txt is missing
+== try 23 emptylearned: env -i HOME=<try>/home-emptylearned PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: STOPPED: docs/evidence/S-02/q5/e8mon-learned.txt is missing
+== try 24 commentonly: env -i HOME=<try>/home-commentonly PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: STOPPED: docs/evidence/S-02/q5/e8mon-learned.txt: learned_check=FAILED statements=0 not_naming_e8mon_t_or_type=0 unended=no
+== try 25 othertype: env -i HOME=<try>/home-othertype PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: STOPPED: docs/evidence/S-02/q5/e8mon-learned.txt: learned_check=FAILED statements=1 not_naming_e8mon_t_or_type=1 unended=no
+== try 26 typeline: env -i HOME=<try>/home-typeline PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: STOPPED: docs/evidence/S-02/q5/e8mon-learned.txt: learned_check=FAILED statements=2 not_naming_e8mon_t_or_type=1 unended=no
+== try 27 unended: env -i HOME=<try>/home-unended PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: STOPPED: docs/evidence/S-02/q5/e8mon-learned.txt: learned_check=FAILED statements=0 not_naming_e8mon_t_or_type=0 unended=yes
+== try 28 ok5b: env -i HOME=<try>/home-ok5b PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=0
+   | build-q5b: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5b: 5. image e8a (ktrace-rows: C9)
+   | build-q5b: 6. image e8b (ktrace-rows: none)
+   | build-q5b: done: trial=SAME; record ~/s02-scratch/q5b/records/build-q5b.txt sha256 5539385af45c745618d51fb731b16d2230629405224b75f6616586bd27263099
+   the record's reading:
+     last_line=ok build_q5b=OK
+     trial=ok ['trial=SAME']
+     trial_shadow=ok one line, guards ok, users rootish ctl_user
+     policy_copy_file=ok the record's policy_copy is lab-policy.txt + e8mon-type.txt + e8mon-learned.txt
+     e8a_policy=ok stage/policy.txt is the copy, and the record says so
+     e8a_autorun=ok stage/autorun.sh is e8q5_autorun.sh
+     e8a_rows=ok e8a_ktrace_rows=C9
+     e8a_secpol=ok the fake mkqnximage got --secpol=secure (want secure)
+     e8a_ifs=ok file line present
+     e8a_vmdk=ok file line present
+     e8a_disk=ok file line present
+     e8b_policy=ok stage/policy.txt is the copy, and the record says so
+     e8b_autorun=ok stage/autorun.sh is e8q5_autorun.sh
+     e8b_rows=ok e8b_ktrace_rows=none
+     e8b_secpol=ok the fake mkqnximage got --secpol=secure (want secure)
+     e8b_ifs=ok file line present
+     e8b_vmdk=ok file line present
+     e8b_disk=ok file line present
+     e8a_e8b_rows=ok stage/ktrace-rows 'C9\n' and 'none\n'
+     lcheck=ok the learned_check line (q5b)
+     record_reading=ok
+   home-folder occurrences in the record: 0
+   text in a shadow field 2's form in the record: 0
+   the two images' stage/ and local/ differ only in (diff -r -q; local/misc_files/shadow: the fake writes a new rootish salt
+   at each mkqnximage run, R312's form, so it differs between any two images; build-q3.sh does not compare local/):
+     Files image-e8a/stage/ktrace-rows and image-e8b/stage/ktrace-rows differ
+     Files image-e8a/local/misc_files/shadow and image-e8b/local/misc_files/shadow differ
+== try 29 fault-extent5b: env -i HOME=<try>/home-fault-extent5b PATH=/usr/bin:/bin QNX_HOST=<try>/fake/host/linux/x86_64 QNX_TARGET=<try>/fake/target/qnx QNX_CONFIGURATION=fake QNX_CONFIGURATION_EXCLUSIVE=fake bash docs/evidence/S-02/q5/build-q5b.sh HEAD
+   rc=1
+   | build-q5b: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+   | build-q5b: 4. qcc e8_monitor, lab_test (the scratch copy); libsecpolev.so.1
+   | build-q5b: 5. image e8a (ktrace-rows: C9)
+   | build-q5b: STOPPED: the e8a vmdk names data file(s) other than output/disk-qemu: output/disk-other
+   record's last line: build_q5b=STOPPED the e8a vmdk names data file(s) other than output/disk-qemu: output/disk-other
+== part 3: e8-run-q5.sh's refusals before any run folder, in a scratch git repository, HOME a try folder
+== e8-run-q5 try 1 noarg (none): env -i HOME=<try>/e8home-noarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh 
+   rc=1
+   | e8-run-q5: STOPPED: usage: bash docs/evidence/S-02/q5/e8-run-q5.sh e8l|e8a|e8b
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 2 badarg (none): env -i HOME=<try>/e8home-badarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8c
+   rc=1
+   | e8-run-q5: STOPPED: usage: bash docs/evidence/S-02/q5/e8-run-q5.sh e8l|e8a|e8b
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 3 oldarg (none): env -i HOME=<try>/e8home-oldarg PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e5o
+   rc=1
+   | e8-run-q5: STOPPED: usage: bash docs/evidence/S-02/q5/e8-run-q5.sh e8l|e8a|e8b
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 4 twoargs (none): env -i HOME=<try>/e8home-twoargs PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8a e8b
+   rc=1
+   | e8-run-q5: STOPPED: usage: bash docs/evidence/S-02/q5/e8-run-q5.sh e8l|e8a|e8b
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 5 norecord (norecord): env -i HOME=<try>/e8home-norecord PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: STOPPED: no build record ~/s02-scratch/q5a/records/build-q5a.txt (run build-q5a.sh first)
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 6 notok (notok): env -i HOME=<try>/e8home-notok PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8a
+   rc=1
+   | e8-run-q5: STOPPED: the build record does not end with build_q5b=OK
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 7 oklast (oklast): env -i HOME=<try>/e8home-oklast PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: STOPPED: build_q5a=OK is not the build record's last line
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 8 q5aforb (q5aforb): env -i HOME=<try>/e8home-q5aforb PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8a
+   rc=1
+   | e8-run-q5: STOPPED: the build record does not end with build_q5b=OK
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 9 q5bforl (q5bforl): env -i HOME=<try>/e8home-q5bforl PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: STOPPED: the build record does not end with build_q5a=OK
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 10 q3rec (q3rec): env -i HOME=<try>/e8home-q3rec PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8b
+   rc=1
+   | e8-run-q5: STOPPED: the build record does not end with build_q5b=OK
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 11 norows (norows): env -i HOME=<try>/e8home-norows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: STOPPED: the build record does not name e8l's ktrace rows
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 12 wrongrows (wrongrows): env -i HOME=<try>/e8home-wrongrows PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8a
+   rc=1
+   | e8-run-q5: STOPPED: the build record does not name e8a's ktrace rows
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 13 notrial (notrial): env -i HOME=<try>/e8home-notrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 14 twotrial (twotrial): env -i HOME=<try>/e8home-twotrial PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8b
+   rc=1
+   | e8-run-q5: STOPPED: the build record's unchanged-image trial did not give trial=SAME: the scratch image is not trusted (plan section 2.2)
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 15 gitvar (none): env -i HOME=<try>/e8home-gitvar PATH=/usr/bin:/bin GIT_X=1 bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: STOPPED: a GIT_* variable is set (VS Code's terminal?): use the Ubuntu terminal app
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 16 okmissing (okmissing): env -i HOME=<try>/e8home-okmissing PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8l
+   rc=1
+   | e8-run-q5: e8l: free disk under ~/s02-scratch/q5a: 848 GiB; memory available: 17 GiB
+   | e8-run-q5: STOPPED: ~/s02-scratch/q5a/image-e8l/output/ifs.bin is not the file the build record names
+   runs/ under the try home afterwards: none
+== e8-run-q5 try 17 wronghash (wronghash): env -i HOME=<try>/e8home-wronghash PATH=/usr/bin:/bin  bash docs/evidence/S-02/q5/e8-run-q5.sh e8b
+   rc=1
+   | e8-run-q5: e8b: free disk under ~/s02-scratch/q5b: 848 GiB; memory available: 17 GiB
+   | e8-run-q5: STOPPED: ~/s02-scratch/q5b/image-e8b/output/ifs.bin is not the file the build record names
+   runs/ under the try home afterwards: none
+== part 4: step 3 (the unchanged-image trial) of build-q5a.sh and build-q5b.sh against build-q3.sh's
+   build-q5a.sh step 3: lines 166 (build-q3.sh's 166); cmp: same
+   build-q5b.sh step 3: lines 166 (build-q3.sh's 166); cmp: same
+== part 5: learned.py --trial on T-03b's committed open-mode record (run lab-20261115T183132Z) and planted copies
+   t1 (as committed (no env line, no unused section)): rc=2; 0 keep A, 0 keep B, 0 left out; last: learned=REFUSED no section secpol_generated_unused; the env section has not one 'e8 secpolgenerate: present' line (not the learning image?) (TRIAL: not a record)
+   t1b (the env line and an unused section added): rc=0; 0 keep A, 0 keep B, 2 left out; last: learned=EMPTY kept_a=0 kept_b=0 left_out=2 comments=34 (TRIAL: not a record)
+   t2 (planted: two e8mon_t statements, one default settypeid:e8mon_t, a repeated type line): rc=0; 2 keep A, 1 keep B, 3 left out; last: learned=OK kept_a=2 kept_b=1 left_out=3 comments=36 (TRIAL: not a record)
+   t3 (t2 with the policy section's END line removed): rc=2; 0 keep A, 0 keep B, 0 left out; last: learned=REFUSED section errors begins inside policy; section secpol_generated_policy ended rc=None (TRIAL: not a record)
+   t4 (t2 with one statement's }; removed): rc=2; 0 keep A, 0 keep B, 0 left out; last: learned=REFUSED the policy section does not parse: a statement from line 18 has no closing ; (or an open {) (TRIAL: not a record)
+   t2's candidate file:
+     # Candidate only (learned.py): the statements about e8mon_t from the learning run's
+     # secpol_generated_policy section, verbatim. Part B is for the lead's ruling (R314: one type added).
+     # # This represents policy updates for policy id 8993729e.  It contains the rules
+     
+     # ---- part A: subject e8mon_t
+     allow_attach e8mon_t {
+         /dev/name/local/_tracelog
+     };
+     allow e8mon_t self:ability {
+         trace
+         io
+     };
+     
+     # ---- part B: other subjects naming e8mon_t (NOT taken without the lead's ruling)
+     # allow default self:ability {
+     #     settypeid:e8mon_t
+     # };
+== part 6: blockcheck (an empty approval list, so each is refused for that alone)
+   block-q5a: rc=1; REFUSED lines: 1; REFUSED: sha256 f8738f000448fe3d6c0041e0154b6b43c9fe45f56220; run forms: 6 checked, 0 deferred to run time icount values checked: 0 
+   block-q5b: rc=1; REFUSED lines: 1; REFUSED: sha256 500b22c5b133886185504885a41e244da1e0db70c611; run forms: 7 checked, 0 deferred to run time icount values checked: 0 
+try-q5: done (read each try's rc and last lines above; no verdict line: a try is not a record)

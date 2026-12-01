@@ -1,0 +1,6 @@
+$ /bin/sh -n docs/evidence/S-02/scratch/e8q5_autorun.sh < /dev/null
+(exit 0)
+$ /bin/bash --norc -n docs/evidence/S-02/scratch/e8q5_autorun.sh < /dev/null
+(exit 0)
+$ readlink -f /bin/sh
+/usr/bin/dash
