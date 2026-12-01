@@ -184,3 +184,18 @@
   QNX_ names (R311, T-01g).
 - While a timing block runs (S-02 E5), nothing else loads the machine: the builder may read and write, but runs no
   suite, build or test until the block ends (R318).
+
+## Lessons from S-02
+- A pass condition names the runs it covers (for example `mutant=none`) before it runs, or deliberate mutation runs
+  decide it (R300).
+- An exclusion is written from a real output of the tool, never its documentation's example, and leaves lines out by
+  their exact form, never by a prefix (R307).
+- A compile check cannot catch an API-order fault: compare a scratch resource manager's call order with simd's before
+  it boots (`dispatch_context_alloc()` before `resmgr_attach()` gave EINVAL, R308).
+- A plan's "X lacks Y" cites a search of the whole file; a plan to trace a row checks that the row calls the tracing
+  hooks (F7, F-Q3-1).
+- A learning (open-mode) run cannot show a need its own mode serves another way, and names a library reports in one
+  mode are tried in the verdict's mode before a reading matches on them (R322, F-Q5b-1).
+- Kernel-log times map to UTC from the journal's boot list, not the clock minus `/proc/uptime`: the WSL clock moves.
+- Timing runs need a quiet machine: other WSL distributions (Docker Desktop) stopped, no suite or build beside them
+  (R318, R319).
