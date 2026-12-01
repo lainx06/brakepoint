@@ -1,0 +1,25 @@
+cmd mkqnximage-trial: (cd ~/s02-scratch/q4b/image-trial-lb && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-trial=0
+file trial_ifs.bin image-trial-lb/output/ifs.bin sha256=92aa7f5a8ceea60e7fb1e05409ab5f21fdb6c2764393fb4213e0a6c1fea4d625 bytes=11003472
+file trial_disk-qemu.vmdk image-trial-lb/output/disk-qemu.vmdk sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3 bytes=169
+file trial_disk-qemu image-trial-lb/output/disk-qemu sha256=57634cf70b84072f6e9478e068d635a6292db96a283d1f1896680cdf7c8f16b2 bytes=154792448
+cmd dumpifs-list-clone: (cd ~/s02-scratch/q4b/clone-lb/build/image && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-clone=0
+cmd dumpifs-list-trial: (cd ~/s02-scratch/q4b/image-trial-lb && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-trial=0
+cmd dumpifs-x-clone: (cd ~/s02-scratch/q4b/trial-cmp-lb/x-clone && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4b/clone-lb/build/image/output/ifs.bin)
+rc dumpifs-x-clone=0
+cmd dumpifs-x-trial: (cd ~/s02-scratch/q4b/trial-cmp-lb/x-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4b/image-trial-lb/output/ifs.bin)
+rc dumpifs-x-trial=0
+trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 121 lines)
+trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+trial_ifs_image_lines=ok clone=[Image SHA512=38929c2515bac061dc2a8554cd834fa3eaa2f5d2a410bac613b40052d3ae4a9b15ae7bb1e60fe42d8733711239e9d1feee0cd3c7fe367fbce49bfd33b69f54e2 Image cksum=0x73b711c9] trial=[Image SHA512=b4ce72a3c231b06143331c1fa1a4a6f40848eda84d0d369748cb040cdb0cd8d9cc505eb12a1331ee64a470650b7b69d5264982d5651ecdeb4f65db145a67d0ef Image cksum=0x25e6be51] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+trial_ifs_files=same (103 entries extracted by dumpifs -x, without proc/boot/build.date)
+trial_build_date=ok clone=[2026-11-30T19:05:46-05:00] trial=[2026-11-30T19:05:50-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+trial_build_files=same (17 files of output/build/ but build.date and shadow)
+trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1796083545 1796083545] trial=[1796083549 1796083545] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+trial_bytes ifs.bin=differ (data, not decisive)
+trial_bytes disk-qemu.vmdk=same (data, not decisive)
+trial_bytes disk-qemu=differ (data, not decisive)
+trial=SAME

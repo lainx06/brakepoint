@@ -1,0 +1,15 @@
+git_env_removed=none
+QCC target/controllers/logblock.c -> build/target/x86_64/logblock
+the calibration build: logblock is the lab's own binary (the stamp's program line for it); no second line
+built the matrix controller logblock from target/controllers/logblock.c; its stamp lines:
+matrix_ctl_name=logblock
+matrix_ctl_src=target/controllers/logblock.c
+matrix_ctl_src_sha256=fe0a66e133cac7c455e902a1828b25e0ba7c3dcf64be8de2e44e4cbfac2c5cb8
+matrix_ctl_src_blob=2a455d5140ea5b6a0495585b2939be29c2002cba
+matrix_ctl_bin_sha256=a8bba17f6e436d92f1d4ee4dc1c4312bbbd6193aeb5dab6f404abd1077565644
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/logblock target/controllers/logblock.c
+matrix_ctl_elf_check=ok
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0

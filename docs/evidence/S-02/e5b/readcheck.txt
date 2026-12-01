@@ -1,0 +1,501 @@
+readcheck: script sha256=0cf37db35e5cebc5220c6cf702a7b6d273204bbcbeeb115f9edf7acdcfcc8201; HOME written as ~
+$ /usr/bin/git rev-parse HEAD
+  3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3
+  (exit 0)
+readcheck.inputs=PASS every input (62) exists and is non-empty
+$ /usr/bin/sha256sum ~/s02-scratch/q4b/records/build-q4b.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z-guard.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/serial.log ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/run.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/serial.log ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/run.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/serial.log ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  cbe8b2464ecac9e34bc39aadc01309f89de32bc3c74d9eed64a920e6cbc56ff0  ~/s02-scratch/q4b/records/build-q4b.txt
+  f277ae43cecac93c427d1ec008d45ae15d56b72e644f1b6c5276bc32c6dcceff  build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log
+  0c02062702adc23de7fa014c8e6f86316a4cbb92fff2642dfc9a1d89dded31c5  build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z-guard.txt
+  5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91  build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh
+  7760855d17362274358abb6e2195f360a71e460ea14f488544200d6d2bb84ec3  ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/ref-qemu.txt
+  939b4cd2d0ca708523ccb3a09165caaee5e137c1ea48f7396298407ae97c80fe  ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-line.txt
+  2f7c972e8ca1f5fc69181dbdc8e746f6038c401683c70516571a38e421094615  ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-word-diff.txt
+  c68021c40ec94e60c33b43f58c8e7c08e1e883c116fceffc6e2409108e3343be  ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/serial.log
+  dde83256a2c909515fced64b2d65d80d9a98c6b7cd6fdf550331cb30ad85109a  ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/ref-qemu.txt
+  cb5790a4e327ec26c8aa94aa6bfd1bb228f3d28960243152379f6f4fdf168260  ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-line.txt
+  4d378389bf9986037056ef606b1f29f02394388a2f57de72f08ead14a4a4520b  ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-word-diff.txt
+  859a5fc92212738c78721d30b96bfe22eb0a612455bf04f94141f6fe504c4d31  ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/serial.log
+  9c16df60464c1d0fa84176761a1f33aa02184021e6750053e5aa95fcf215358e  ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/ref-qemu.txt
+  0109f13916e4c5345f1a31a2bf860c60b5ddbb122a4f316c910e7f4777262ee3  ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-line.txt
+  52bc8da7295da7fb25d1f04646bd21684720f9d819bcfb0e914e22c339193451  ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-word-diff.txt
+  0547db921510ac508dbce5a2b6790e8ed96fe62a59d128984b91239be29782af  ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/serial.log
+  40bf60f1bdefc257fe9eb2853afe6a6fd0506296b7ec495280cd318b319554bd  ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/ref-qemu.txt
+  4cff9fe31bb67562326aaf7902370a0fd0519ff097a96959816f52e89eaff33b  ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-line.txt
+  4342f0932aad9bc875e635ba1c6fc9665a1a6f647e0fc0b5456c2703163980e9  ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-word-diff.txt
+  e2bf25858c9ab209f9a051f48af24a0cb25aa65d7605c16bb045c077c0df4c8d  ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/serial.log
+  23766b317a3f59ebc324281202bc5ab5c054425227f5ad7aad3b109434a3ff8c  ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/ref-qemu.txt
+  8328979fb5ddcb55d0c4c1cdff4e084e6fbf0ebf8c774929d4087b3685c93be2  ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-line.txt
+  9146595926d52e55cac20025e0c37dba227d843572d88351cb37af24add0a276  ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-word-diff.txt
+  3c95c9737a5499d6b0cb46032479856c7a1c74848becf04938d8f531b79d4c7f  ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/serial.log
+  932072171d1e5b8a3c667dadce3bccbb578908c29355bf0d7cb0929651061d9f  ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/ref-qemu.txt
+  9f99ad0e26feb398583e4edca5da94f4bddae258704e8920ce8c8bf685fde855  ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-line.txt
+  2813fa6caec5990c6e7b644b588e0a44f2b9e8affd9bae1a54542ef7ff5d0424  ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-word-diff.txt
+  838bf42a3f0bfcf8ec54f19649a8798e3303636ae8831b7993feee7864e694b4  ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/serial.log
+  a0871c35c4a1c64c60593c53853e330715b4c58ee1149bee570c6950e8c15a46  ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/ref-qemu.txt
+  d0661babf84abb5304bb633bb098751512e8ed518e672d4dde9fdbb915b9b5d9  ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-line.txt
+  d2c9e25193f946d4c414b6ab3ff9009a68db0aedd301f94d4dcdc5a0a6c26862  ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-word-diff.txt
+  57efed725694c69d8ce08d7afb793f487458307ee3c5badcc600d1b9d4492c23  ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/serial.log
+  1d36d875252527783ca6140458f100a56bf8fa0f2097f4b0370ab0a49eb3a2a4  ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/ref-qemu.txt
+  a03e8c8b00cdfde4000f59fa96f0c17124e3e0d11ba1634c533812f4136f05ea  ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-line.txt
+  a35302254dd0b90a4c19a9c39579735f7152e3e7ac9152f1e28b569a6440f58e  ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-word-diff.txt
+  1f68b18e78460c6dc19f392ef57b05651dd481c65fd56a33febf329a79d8d548  ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/serial.log
+  11e8c3d37716eec2603a75faabaab85a55174491f63195790efa6f120e2f24c2  ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/run.txt
+  d9ee8ffe46f06713cb18f06efb7bd069fb9c01a2627e1b30e3aec97a3a80b643  ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/ref-qemu.txt
+  182499eade7c781406a83f8960777f7c3a438c493c98734a5efd4e5e666e46fa  ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-line.txt
+  98d379822e19b3f97696b9310dd89aa35f8fdc5df27f789ba189304e88735899  ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-word-diff.txt
+  9da40f3c99a38a3c8994528773a98664f3352ee0c6e36fb91cfee8bdba4946ac  ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/serial.log
+  dd33e0f45ff8185fe1c78cca4dd6e7ee406c65f13fa3fc193247be7cf688dc5e  ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/run.txt
+  d9ee8ffe46f06713cb18f06efb7bd069fb9c01a2627e1b30e3aec97a3a80b643  ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/ref-qemu.txt
+  427a10b06186a0b36e1ecf7c7d95265bafdbd64ec837e90517e72ea7ab80bbf7  ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-line.txt
+  b6b1ee76aee9115cd4859e9d66f2729a5f93daa5ea7264b3646e48358003d0f7  ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-word-diff.txt
+  3043f6166a956dc87fa38d03396733ad30dc1a1e50814185e4327a9d8dc1b609  ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/serial.log
+  e34829ff60cf1f6c27db5e05bd09c965beed3c289248653c97ddc15bf29870d4  ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt
+  9640d1ca3bbb3a367248539417c24511e9cee97a009ed6c9333c4f1c263ec20f  ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt
+  96f45905e5650840111de1aaf5028d1dbe7d4cae4e844d16f1afc2673a2e5aef  ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt
+  3ce1e18e7d76d55f9b4d2410a10b0988a0a357b163702996c7554c6b005ad26b  ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt
+  0d3ba8d63259d08820e65d03cf4b022016b0024f2094516460b55a10a3570647  ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt
+  5a2cffcb3966a9efc48e8bf1a8328b4a24514c3f1b53371fb73d15a9f244b9a8  ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt
+  7271a318223169c21bc512f81a7a2b6383b81747bb3a30caeba16e4b480b8c61  ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt
+  490b92e8e89d78da8b5fe721d55b188a808987661cdfcccde239d677a87c4b2d  ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  (exit 0)
+$ /usr/bin/stat -c '%s %n' ~/s02-scratch/q4b/records/build-q4b.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z-guard.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/serial.log ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/run.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/serial.log ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/run.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/serial.log ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  26167 ~/s02-scratch/q4b/records/build-q4b.txt
+  23294 build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log
+  294 build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z-guard.txt
+  3196 build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh
+  1834 ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-word-diff.txt
+  2084649 ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-word-diff.txt
+  2080741 ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-word-diff.txt
+  2084592 ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-word-diff.txt
+  2080723 ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-word-diff.txt
+  2084652 ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-word-diff.txt
+  2080726 ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-word-diff.txt
+  2084530 ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/run.txt
+  628 ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-line.txt
+  1163 ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-word-diff.txt
+  2080784 ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/run.txt
+  623 ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-line.txt
+  1158 ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-word-diff.txt
+  2076919 ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/serial.log
+  1834 ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/run.txt
+  623 ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/ref-qemu.txt
+  633 ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-line.txt
+  1158 ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-word-diff.txt
+  2076728 ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/serial.log
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt
+  6546 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  (exit 0)
+readcheck.build_commit=PASS the record's commit= line: ['commit=3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3']
+readcheck.build_trial=PASS the record's trial=, trial_ref=, trial_lb= lines ['trial_ref=SAME', 'trial_lb=SAME', 'trial=SAME']; ref: trial= 1, lb: trial= 1
+readcheck.build_last=PASS the record's last line: build_q4b=OK
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/q4b/build-q4b.sh
+  (35772 bytes of output, sha256 d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99)
+  (exit 0)
+readcheck.build_script=PASS the record's ['script_sha256=d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99']; q4b/build-q4b.sh at 3c3a37f sha256=d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99 (stop-q4b.md: d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99)
+readcheck.build_e5ha_e5hb=PASS the record's line(s): ['e5ha_e5hb_images_differ=stage/e5-hog (stage/ and local/ of image-e5ha and image-e5hb, by content, type and mode)']
+readcheck.build_e5qb_e5qa=PASS the record's line(s): ['e5qb_e5qa_images_differ=stage/e5-hog (stage/ and local/ of image-e5qb and image-e5qa, by content, type and mode)']
+readcheck.build_hog_src=PASS the record's line(s): ['e5_hog_src_blob_sha256=ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c (the blob at the commit)']
+$ /usr/bin/sha256sum ~/s02-scratch/q4b/records/build-q4b.txt
+  cbe8b2464ecac9e34bc39aadc01309f89de32bc3c74d9eed64a920e6cbc56ff0  ~/s02-scratch/q4b/records/build-q4b.txt
+  (exit 0)
+readcheck.build=PASS the build record's sha256 cbe8b2464ecac9e34bc39aadc01309f89de32bc3c74d9eed64a920e6cbc56ff0; NEXT 54: cbe8b2464ecac9e34bc39aadc01309f89de32bc3c74d9eed64a920e6cbc56ff0
+readcheck.log_head=PASS the log's first line: block-q4b: HEAD 3c3a37f
+readcheck.log=PASS 1 line(s) run-block: block exit=0: run-block: block exit=0
+readcheck.log=PASS 1 line(s) run-block: run-time check: PASS: run-block: run-time check: PASS (execs checked: 2287; pinned QEMU programs traced (locks/host-tools.lock): 20; QEMU-named programs kept traced (not the pinned b
+readcheck.log_execs=PASS the run-time check line holds '(execs checked: 2287;' and '; pinned QEMU programs traced (locks/host-tools.lock): 20;' (the owner's, NEXT 54): yes
+readcheck.log_summary=PASS the log's summary line(s): ['== block-q4b summary: e5-run-q4b 1:e5ha exit=0 2:e5hb exit=0 3:e5ha exit=0 4:e5hb exit=0 5:e5ha exit=0 6:e5hb exit=0 7:e5ha exit=0 8:e5hb exit=0 9:e5qb exit=0 10:e5qa exit=0']
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4b/block-q4b.sh
+  (3196 bytes of output, sha256 5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91)
+  (exit 0)
+readcheck.block_file=PASS build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh sha256=5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91; q4b/block-q4b.sh at HEAD equals it
+readcheck.run_order=PASS the log's 10 running-QEMU lines name e5ha-20261201T000558Z e5hb-20261201T000713Z e5ha-20261201T000825Z e5hb-20261201T000938Z e5ha-20261201T001051Z e5hb-20261201T001205Z e5ha-20261201T001317Z e5hb-20261201T001431Z e5qb-20261201T001544Z e5qa-20261201T001657Z; 10 result lines; NEXT 54's order: same
+readcheck.run_01_e5ha=PASS e5ha-20261201T000558Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=c68021c40ec94e60c33b43f58c8e7c08e1e883c116fceffc6e2409108e3343be serial_bytes=2084649 done_lines=1; run.txt serial_sha256=c68021c40ec94e60c33b43f58c8e7c08e1e883c116fceffc6e2409108e3343be serial_bytes=2084649; serial.log sha256=c68021c40ec94e60c33b43f58c8e7c08e1e883c116fceffc6e2409108e3343be bytes=2084649 (size: data)
+readcheck.worddiff_file_01=PASS e5ha-20261201T000558Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_01=PASS e5ha-20261201T000558Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_01=PASS e5ha-20261201T000558Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_01=PASS e5ha-20261201T000558Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/: yes
+readcheck.run_txt_01=PASS e5ha-20261201T000558Z: run.txt run=e5ha-20261201T000558Z image=e5ha repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5ha-20261201T000558Z start_utc=2026-12-01T00:05:58Z end_utc=2026-12-01T00:07:13Z
+readcheck.run_02_e5hb=PASS e5hb-20261201T000713Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=859a5fc92212738c78721d30b96bfe22eb0a612455bf04f94141f6fe504c4d31 serial_bytes=2080741 done_lines=1; run.txt serial_sha256=859a5fc92212738c78721d30b96bfe22eb0a612455bf04f94141f6fe504c4d31 serial_bytes=2080741; serial.log sha256=859a5fc92212738c78721d30b96bfe22eb0a612455bf04f94141f6fe504c4d31 bytes=2080741 (size: data)
+readcheck.worddiff_file_02=PASS e5hb-20261201T000713Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_02=PASS e5hb-20261201T000713Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_02=PASS e5hb-20261201T000713Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_02=PASS e5hb-20261201T000713Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/: yes
+readcheck.run_txt_02=PASS e5hb-20261201T000713Z: run.txt run=e5hb-20261201T000713Z image=e5hb repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5hb-20261201T000713Z start_utc=2026-12-01T00:07:13Z end_utc=2026-12-01T00:08:25Z
+readcheck.run_03_e5ha=PASS e5ha-20261201T000825Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=0547db921510ac508dbce5a2b6790e8ed96fe62a59d128984b91239be29782af serial_bytes=2084592 done_lines=1; run.txt serial_sha256=0547db921510ac508dbce5a2b6790e8ed96fe62a59d128984b91239be29782af serial_bytes=2084592; serial.log sha256=0547db921510ac508dbce5a2b6790e8ed96fe62a59d128984b91239be29782af bytes=2084592 (size: data)
+readcheck.worddiff_file_03=PASS e5ha-20261201T000825Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_03=PASS e5ha-20261201T000825Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_03=PASS e5ha-20261201T000825Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_03=PASS e5ha-20261201T000825Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/: yes
+readcheck.run_txt_03=PASS e5ha-20261201T000825Z: run.txt run=e5ha-20261201T000825Z image=e5ha repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5ha-20261201T000825Z start_utc=2026-12-01T00:08:25Z end_utc=2026-12-01T00:09:38Z
+readcheck.run_04_e5hb=PASS e5hb-20261201T000938Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=e2bf25858c9ab209f9a051f48af24a0cb25aa65d7605c16bb045c077c0df4c8d serial_bytes=2080723 done_lines=1; run.txt serial_sha256=e2bf25858c9ab209f9a051f48af24a0cb25aa65d7605c16bb045c077c0df4c8d serial_bytes=2080723; serial.log sha256=e2bf25858c9ab209f9a051f48af24a0cb25aa65d7605c16bb045c077c0df4c8d bytes=2080723 (size: data)
+readcheck.worddiff_file_04=PASS e5hb-20261201T000938Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_04=PASS e5hb-20261201T000938Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_04=PASS e5hb-20261201T000938Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_04=PASS e5hb-20261201T000938Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/: yes
+readcheck.run_txt_04=PASS e5hb-20261201T000938Z: run.txt run=e5hb-20261201T000938Z image=e5hb repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5hb-20261201T000938Z start_utc=2026-12-01T00:09:38Z end_utc=2026-12-01T00:10:51Z
+readcheck.run_05_e5ha=PASS e5ha-20261201T001051Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=3c95c9737a5499d6b0cb46032479856c7a1c74848becf04938d8f531b79d4c7f serial_bytes=2084652 done_lines=1; run.txt serial_sha256=3c95c9737a5499d6b0cb46032479856c7a1c74848becf04938d8f531b79d4c7f serial_bytes=2084652; serial.log sha256=3c95c9737a5499d6b0cb46032479856c7a1c74848becf04938d8f531b79d4c7f bytes=2084652 (size: data)
+readcheck.worddiff_file_05=PASS e5ha-20261201T001051Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_05=PASS e5ha-20261201T001051Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_05=PASS e5ha-20261201T001051Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_05=PASS e5ha-20261201T001051Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/: yes
+readcheck.run_txt_05=PASS e5ha-20261201T001051Z: run.txt run=e5ha-20261201T001051Z image=e5ha repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5ha-20261201T001051Z start_utc=2026-12-01T00:10:51Z end_utc=2026-12-01T00:12:04Z
+readcheck.run_06_e5hb=PASS e5hb-20261201T001205Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=838bf42a3f0bfcf8ec54f19649a8798e3303636ae8831b7993feee7864e694b4 serial_bytes=2080726 done_lines=1; run.txt serial_sha256=838bf42a3f0bfcf8ec54f19649a8798e3303636ae8831b7993feee7864e694b4 serial_bytes=2080726; serial.log sha256=838bf42a3f0bfcf8ec54f19649a8798e3303636ae8831b7993feee7864e694b4 bytes=2080726 (size: data)
+readcheck.worddiff_file_06=PASS e5hb-20261201T001205Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_06=PASS e5hb-20261201T001205Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_06=PASS e5hb-20261201T001205Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_06=PASS e5hb-20261201T001205Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/: yes
+readcheck.run_txt_06=PASS e5hb-20261201T001205Z: run.txt run=e5hb-20261201T001205Z image=e5hb repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5hb-20261201T001205Z start_utc=2026-12-01T00:12:05Z end_utc=2026-12-01T00:13:17Z
+readcheck.run_07_e5ha=PASS e5ha-20261201T001317Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=57efed725694c69d8ce08d7afb793f487458307ee3c5badcc600d1b9d4492c23 serial_bytes=2084530 done_lines=1; run.txt serial_sha256=57efed725694c69d8ce08d7afb793f487458307ee3c5badcc600d1b9d4492c23 serial_bytes=2084530; serial.log sha256=57efed725694c69d8ce08d7afb793f487458307ee3c5badcc600d1b9d4492c23 bytes=2084530 (size: data)
+readcheck.worddiff_file_07=PASS e5ha-20261201T001317Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_07=PASS e5ha-20261201T001317Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_07=PASS e5ha-20261201T001317Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_07=PASS e5ha-20261201T001317Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/: yes
+readcheck.run_txt_07=PASS e5ha-20261201T001317Z: run.txt run=e5ha-20261201T001317Z image=e5ha repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5ha-20261201T001317Z start_utc=2026-12-01T00:13:17Z end_utc=2026-12-01T00:14:31Z
+readcheck.run_08_e5hb=PASS e5hb-20261201T001431Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=1f68b18e78460c6dc19f392ef57b05651dd481c65fd56a33febf329a79d8d548 serial_bytes=2080784 done_lines=1; run.txt serial_sha256=1f68b18e78460c6dc19f392ef57b05651dd481c65fd56a33febf329a79d8d548 serial_bytes=2080784; serial.log sha256=1f68b18e78460c6dc19f392ef57b05651dd481c65fd56a33febf329a79d8d548 bytes=2080784 (size: data)
+readcheck.worddiff_file_08=PASS e5hb-20261201T001431Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1163 bytes)
+readcheck.ref_line_08=PASS e5hb-20261201T001431Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_08=PASS e5hb-20261201T001431Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_08=PASS e5hb-20261201T001431Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/: yes
+readcheck.run_txt_08=PASS e5hb-20261201T001431Z: run.txt run=e5hb-20261201T001431Z image=e5hb repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5hb-20261201T001431Z start_utc=2026-12-01T00:14:31Z end_utc=2026-12-01T00:15:44Z
+readcheck.run_09_e5qb=PASS e5qb-20261201T001544Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=9da40f3c99a38a3c8994528773a98664f3352ee0c6e36fb91cfee8bdba4946ac serial_bytes=2076919 done_lines=1; run.txt serial_sha256=9da40f3c99a38a3c8994528773a98664f3352ee0c6e36fb91cfee8bdba4946ac serial_bytes=2076919; serial.log sha256=9da40f3c99a38a3c8994528773a98664f3352ee0c6e36fb91cfee8bdba4946ac bytes=2076919 (size: data)
+readcheck.worddiff_file_09=PASS e5qb-20261201T001544Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.ref_line_09=PASS e5qb-20261201T001544Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt: yes
+readcheck.qemu_line_09=PASS e5qb-20261201T001544Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_09=PASS e5qb-20261201T001544Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-logblock-20261119T175705Z/ -> ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/: yes
+readcheck.run_txt_09=PASS e5qb-20261201T001544Z: run.txt run=e5qb-20261201T001544Z image=e5qb repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5qb-20261201T001544Z start_utc=2026-12-01T00:15:44Z end_utc=2026-12-01T00:16:57Z
+readcheck.run_10_e5qa=PASS e5qa-20261201T001657Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=3043f6166a956dc87fa38d03396733ad30dc1a1e50814185e4327a9d8dc1b609 serial_bytes=2076728 done_lines=1; run.txt serial_sha256=3043f6166a956dc87fa38d03396733ad30dc1a1e50814185e4327a9d8dc1b609 serial_bytes=2076728; serial.log sha256=3043f6166a956dc87fa38d03396733ad30dc1a1e50814185e4327a9d8dc1b609 bytes=2076728 (size: data)
+readcheck.worddiff_file_10=PASS e5qa-20261201T001657Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1158 bytes)
+readcheck.ref_line_10=PASS e5qa-20261201T001657Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-logblock-20261119T175705Z/commands.txt: yes
+readcheck.qemu_line_10=PASS e5qa-20261201T001657Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_10=PASS e5qa-20261201T001657Z: words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/matrix-logblock-20261119T175705Z/ -> ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/: yes
+readcheck.run_txt_10=PASS e5qa-20261201T001657Z: run.txt run=e5qa-20261201T001657Z image=e5qa repo_head=3c3a37f build_record_sha256=cbe8b2464ecac9e3 e5_run_q4b_sh_sha256=ed3d090c915f6c89
+  data: e5qa-20261201T001657Z start_utc=2026-12-01T00:16:57Z end_utc=2026-12-01T00:18:09Z
+$ /usr/bin/grep 'trial_ifs_checksums ' ~/s02-scratch/q4b/records/build-q4b.txt
+  ref: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  lb: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  (exit 0)
+readcheck.checksums_record=PASS the build record's lines: ["ref: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)", "lb: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)"]
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt
+  0
+  (exit 1)
+readcheck.checksums_ref_dumpifs_list_clone=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt ~/s02-scratch/q4b/trial-cmp-ref/list-clone.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt
+  0
+  (exit 1)
+readcheck.checksums_ref_dumpifs_list_trial=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt ~/s02-scratch/q4b/trial-cmp-ref/list-trial.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt
+  0
+  (exit 1)
+readcheck.checksums_lb_dumpifs_list_clone=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt ~/s02-scratch/q4b/trial-cmp-lb/list-clone.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt
+  0
+  (exit 1)
+readcheck.checksums_lb_dumpifs_list_trial=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt ~/s02-scratch/q4b/trial-cmp-lb/list-trial.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_e5ha=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt ~/s02-scratch/q4b/trial-cmp-ref/list-e5ha.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_e5hb=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt ~/s02-scratch/q4b/trial-cmp-ref/list-e5hb.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_e5qb=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt ~/s02-scratch/q4b/trial-cmp-lb/list-e5qb.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_e5qa=PASS grep -c '^Checksums:' of ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  123 ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt ~/s02-scratch/q4b/trial-cmp-lb/list-e5qa.txt
+  (exit 0)
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/q4b/build-q4b.sh
+  (35772 bytes of output, sha256 d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99)
+  (exit 0)
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/q4b/build-q4b.sh
+  (35772 bytes of output, sha256 d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4b/build-q4b.sh
+  (35772 bytes of output, sha256 d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99)
+  (exit 0)
+readcheck.tie_build_q4b_sh=PASS docs/evidence/S-02/q4b/build-q4b.sh at 66ade0a sha256=d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99 (q4b-files.sha256: d3c5faa68912d25343bc50fc70a0646b30896de4eaf661949bed913321694a99); at 3c3a37f, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/q4b/e5-run-q4b.sh
+  (10316 bytes of output, sha256 ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539)
+  (exit 0)
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/q4b/e5-run-q4b.sh
+  (10316 bytes of output, sha256 ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4b/e5-run-q4b.sh
+  (10316 bytes of output, sha256 ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539)
+  (exit 0)
+readcheck.tie_e5_run_q4b_sh=PASS docs/evidence/S-02/q4b/e5-run-q4b.sh at 66ade0a sha256=ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539 (q4b-files.sha256: ed3d090c915f6c8986ef08c2a35cdda8c7c243d1970c4b4835540d0374cb9539); at 3c3a37f, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/scratch/e5_hog.c
+  (11985 bytes of output, sha256 ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c)
+  (exit 0)
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/scratch/e5_hog.c
+  (11985 bytes of output, sha256 ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e5_hog.c
+  (11985 bytes of output, sha256 ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c)
+  (exit 0)
+readcheck.tie_e5_hog_c=PASS docs/evidence/S-02/scratch/e5_hog.c at 66ade0a sha256=ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c (q4b-files.sha256: ef3036c08010b4fb0a3f5ff98956e2368fb4ba7ffb98d1c2e915c62caef6a11c); at 3c3a37f, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/scratch/e5_autorun.sh
+  (4483 bytes of output, sha256 b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803)
+  (exit 0)
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/scratch/e5_autorun.sh
+  (4483 bytes of output, sha256 b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e5_autorun.sh
+  (4483 bytes of output, sha256 b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803)
+  (exit 0)
+readcheck.tie_e5_autorun_sh=PASS docs/evidence/S-02/scratch/e5_autorun.sh at 66ade0a sha256=b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803 (q4b-files.sha256: b9988610210b0393044f00ef9534051d0c4faec2ff2422b0566ccee172989803); at 3c3a37f, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/scratch/e5b_gate.py
+  (28316 bytes of output, sha256 b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957)
+  (exit 0)
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/scratch/e5b_gate.py
+  (28316 bytes of output, sha256 b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e5b_gate.py
+  (28316 bytes of output, sha256 b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957)
+  (exit 0)
+readcheck.tie_e5b_gate_py=PASS docs/evidence/S-02/scratch/e5b_gate.py at 66ade0a sha256=b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957 (q4b-files.sha256: b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957); at 3c3a37f, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/q4b/block-q4b.sh
+  (3196 bytes of output, sha256 5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91)
+  (exit 0)
+$ /usr/bin/git cat-file blob 3c3a37f0ad5f2dec1ed44eadbac39d19c5cc92c3:docs/evidence/S-02/q4b/block-q4b.sh
+  (3196 bytes of output, sha256 5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4b/block-q4b.sh
+  (3196 bytes of output, sha256 5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91)
+  (exit 0)
+readcheck.tie_block_q4b_sh=PASS docs/evidence/S-02/q4b/block-q4b.sh at 66ade0a sha256=5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91 (q4b-files.sha256: 5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91); at 3c3a37f, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 66ade0a:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+$ /usr/bin/git cat-file blob 0c8112a:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+readcheck.tie_e5_gate_py=PASS scratch/e5_gate.py at 66ade0a, at 0c8112a (77b52010d0b25bbb) and in the working tree: the same bytes
+readcheck.shadow_record_ref=PASS one 'ref: trial_shadow' line, trial_shadow=ok guard1=ok guard2=ok guard3=ok..., with lines clone=2 trial=2; users clone=[rootish ctl_user] trial=[rootish ctl_user]; lines_left_out clone=1 trial=1: yes
+readcheck.shadow_build_files_ref=PASS the record's ref: trial_build_files line(s): ['ref: trial_build_files=same (17 files of output/build/ but build.date and shadow)']
+readcheck.shadow_record_lb=PASS one 'lb: trial_shadow' line, trial_shadow=ok guard1=ok guard2=ok guard3=ok..., with lines clone=2 trial=2; users clone=[rootish ctl_user] trial=[rootish ctl_user]; lines_left_out clone=1 trial=1: yes
+readcheck.shadow_build_files_lb=PASS the record's lb: trial_build_files line(s): ['lb: trial_build_files=same (17 files of output/build/ but build.date and shadow)']
+$ /usr/bin/python3 -I -B docs/evidence/S-02/e5b/nofield2_q4b.py ~/s02-scratch/q4b/records/build-q4b.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z-guard.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/serial.log ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/run.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/serial.log ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/run.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/serial.log ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  nofield2_q4b: script sha256=555bf037d82a51a1095fa38c48ef03fa0bce3ed31fc9b0837b4c3e34b35f8359; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 8 pairs; HOME written as ~
+  nofield2_q4b: pair ~/s02-scratch/q4b/clone-ref/build/image/output/build/shadow ~/s02-scratch/q4b/image-trial-ref/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/clone-ref/build/image/output/build/shadow ~/s02-scratch/q4b/image-trial-ref/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/clone-lb/build/image/output/build/shadow ~/s02-scratch/q4b/image-trial-lb/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/clone-lb/build/image/output/build/shadow ~/s02-scratch/q4b/image-trial-lb/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/image-e5ha/output/build/shadow ~/s02-scratch/q4b/image-e5hb/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/image-e5ha/output/build/shadow ~/s02-scratch/q4b/image-e5hb/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/image-e5qb/output/build/shadow ~/s02-scratch/q4b/image-e5qa/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/image-e5qb/output/build/shadow ~/s02-scratch/q4b/image-e5qa/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/clone-ref/build/image/local/misc_files/shadow ~/s02-scratch/q4b/image-trial-ref/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/clone-ref/build/image/local/misc_files/shadow ~/s02-scratch/q4b/image-trial-ref/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/clone-lb/build/image/local/misc_files/shadow ~/s02-scratch/q4b/image-trial-lb/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/clone-lb/build/image/local/misc_files/shadow ~/s02-scratch/q4b/image-trial-lb/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/image-e5ha/local/misc_files/shadow ~/s02-scratch/q4b/image-e5hb/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/image-e5ha/local/misc_files/shadow ~/s02-scratch/q4b/image-e5hb/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: pair ~/s02-scratch/q4b/image-e5qb/local/misc_files/shadow ~/s02-scratch/q4b/image-e5qa/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q4b/image-e5qb/local/misc_files/shadow ~/s02-scratch/q4b/image-e5qa/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 62; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4b: paths given: ~/s02-scratch/q4b/records/build-q4b.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z-guard.txt build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91.sh ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000558Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000713Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T000825Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T000938Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001051Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001205Z/serial.log ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/run.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5ha-20261201T001317Z/serial.log ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/run.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5hb-20261201T001431Z/serial.log ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/run.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qb-20261201T001544Z/serial.log ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/run.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/ref-qemu.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-line.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/qemu-word-diff.txt ~/s02-scratch/q4b/runs/e5qa-20261201T001657Z/serial.log ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/ref/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-clone.txt ~/s02-scratch/q4b/records/build-q4b-logs/lb/dumpifs-list-trial.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5ha.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5hb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qb.txt ~/s02-scratch/q4b/records/build-q4b-logs/dumpifs-list-e5qa.txt
+  nofield2_q4b=PASS (8 of 8 pairs PASS)
+  (exit 0)
+readcheck.nofield2=PASS no field 2 of the 16 shadow files in the 62 inputs: ['nofield2_q4b=PASS (8 of 8 pairs PASS)']
+kernel log (data, NEXT 54): I/O-error lines; block window 2026-12-01T00:05:58Z .. 2026-12-01T00:18:09Z
+  data: clock at the read 2026-12-01T00:31:20Z, /proc/uptime 24871.54 s, so boot about 2026-11-30T17:36:48Z (an estimate)
+$ /usr/bin/timeout 10 /usr/bin/dmesg
+  (125705 bytes of output, sha256 3b390f31cd9a33630913a42600667f2b4b23cd32964c7db5fa31fe0ead22378f)
+  (exit 0)
+  data: the window in kernel time: about 23349.1 s .. 24080.1 s; kernel log lines: 1632
+  data: lines matching suite-e5a.txt's pattern: 60; of them I/O-error lines: 60
+  io: kernel 6950.326102 s, about 2026-11-30T19:32:39Z, disk sde, outside: [ 6950.326102] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 6950.326805 s, about 2026-11-30T19:32:39Z, disk sde, outside: [ 6950.326805] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 7257.854265 s, about 2026-11-30T19:37:46Z, disk sdg, outside: [ 7257.854265] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 7257.854592 s, about 2026-11-30T19:37:46Z, disk sdg, outside: [ 7257.854592] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 7565.344635 s, about 2026-11-30T19:42:54Z, disk sde, outside: [ 7565.344635] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 7565.344935 s, about 2026-11-30T19:42:54Z, disk sde, outside: [ 7565.344935] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 7872.792667 s, about 2026-11-30T19:48:01Z, disk sdg, outside: [ 7872.792667] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 7872.792918 s, about 2026-11-30T19:48:01Z, disk sdg, outside: [ 7872.792918] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 8180.301700 s, about 2026-11-30T19:53:09Z, disk sde, outside: [ 8180.301700] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 8180.302204 s, about 2026-11-30T19:53:09Z, disk sde, outside: [ 8180.302204] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 8487.757293 s, about 2026-11-30T19:58:16Z, disk sdg, outside: [ 8487.757293] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 8487.757563 s, about 2026-11-30T19:58:16Z, disk sdg, outside: [ 8487.757563] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 8795.244286 s, about 2026-11-30T20:03:24Z, disk sde, outside: [ 8795.244286] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 8795.244651 s, about 2026-11-30T20:03:24Z, disk sde, outside: [ 8795.244651] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 9102.691484 s, about 2026-11-30T20:08:31Z, disk sdg, outside: [ 9102.691484] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 9102.691810 s, about 2026-11-30T20:08:31Z, disk sdg, outside: [ 9102.691810] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 9410.060986 s, about 2026-11-30T20:13:38Z, disk sde, outside: [ 9410.060986] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 9410.061340 s, about 2026-11-30T20:13:38Z, disk sde, outside: [ 9410.061340] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 9717.483411 s, about 2026-11-30T20:18:46Z, disk sdg, outside: [ 9717.483411] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 9717.483691 s, about 2026-11-30T20:18:46Z, disk sdg, outside: [ 9717.483691] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 10024.884241 s, about 2026-11-30T20:23:53Z, disk sde, outside: [10024.884241] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 10024.884624 s, about 2026-11-30T20:23:53Z, disk sde, outside: [10024.884624] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 10332.318369 s, about 2026-11-30T20:29:01Z, disk sdg, outside: [10332.318369] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 10332.318663 s, about 2026-11-30T20:29:01Z, disk sdg, outside: [10332.318663] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 10640.091945 s, about 2026-11-30T20:34:08Z, disk sde, outside: [10640.091945] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 10640.092304 s, about 2026-11-30T20:34:08Z, disk sde, outside: [10640.092304] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 10947.489787 s, about 2026-11-30T20:39:16Z, disk sdg, outside: [10947.489787] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 10947.490050 s, about 2026-11-30T20:39:16Z, disk sdg, outside: [10947.490050] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 11254.908297 s, about 2026-11-30T20:44:23Z, disk sde, outside: [11254.908297] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 11254.908607 s, about 2026-11-30T20:44:23Z, disk sde, outside: [11254.908607] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 11562.268047 s, about 2026-11-30T20:49:31Z, disk sdg, outside: [11562.268047] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 11562.268374 s, about 2026-11-30T20:49:31Z, disk sdg, outside: [11562.268374] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 11869.835224 s, about 2026-11-30T20:54:38Z, disk sde, outside: [11869.835224] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 11869.835552 s, about 2026-11-30T20:54:38Z, disk sde, outside: [11869.835552] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 12177.262776 s, about 2026-11-30T20:59:46Z, disk sdg, outside: [12177.262776] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 12177.263058 s, about 2026-11-30T20:59:46Z, disk sdg, outside: [12177.263058] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 12484.856848 s, about 2026-11-30T21:04:53Z, disk sde, outside: [12484.856848] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 12484.857081 s, about 2026-11-30T21:04:53Z, disk sde, outside: [12484.857081] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 12792.302154 s, about 2026-11-30T21:10:01Z, disk sdg, outside: [12792.302154] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 12792.302524 s, about 2026-11-30T21:10:01Z, disk sdg, outside: [12792.302524] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 13099.895523 s, about 2026-11-30T21:15:08Z, disk sde, outside: [13099.895523] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 13099.895798 s, about 2026-11-30T21:15:08Z, disk sde, outside: [13099.895798] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 13407.385256 s, about 2026-11-30T21:20:16Z, disk sdg, outside: [13407.385256] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 13407.385708 s, about 2026-11-30T21:20:16Z, disk sdg, outside: [13407.385708] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 13714.935522 s, about 2026-11-30T21:25:23Z, disk sde, outside: [13714.935522] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 13714.935944 s, about 2026-11-30T21:25:23Z, disk sde, outside: [13714.935944] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 14022.349628 s, about 2026-11-30T21:30:31Z, disk sdg, outside: [14022.349628] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 14022.349898 s, about 2026-11-30T21:30:31Z, disk sdg, outside: [14022.349898] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 14329.937953 s, about 2026-11-30T21:35:38Z, disk sde, outside: [14329.937953] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 14329.938349 s, about 2026-11-30T21:35:38Z, disk sde, outside: [14329.938349] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 14637.368284 s, about 2026-11-30T21:40:46Z, disk sdg, outside: [14637.368284] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 14637.368526 s, about 2026-11-30T21:40:46Z, disk sdg, outside: [14637.368526] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 14944.935656 s, about 2026-11-30T21:45:53Z, disk sde, outside: [14944.935656] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 14944.935950 s, about 2026-11-30T21:45:53Z, disk sde, outside: [14944.935950] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 15252.398462 s, about 2026-11-30T21:51:01Z, disk sdg, outside: [15252.398462] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 15252.398776 s, about 2026-11-30T21:51:01Z, disk sdg, outside: [15252.398776] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 15559.909024 s, about 2026-11-30T21:56:08Z, disk sde, outside: [15559.909024] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 15559.909324 s, about 2026-11-30T21:56:08Z, disk sde, outside: [15559.909324] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 15990.212330 s, about 2026-11-30T22:03:19Z, disk sdg, outside: [15990.212330] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 15990.212623 s, about 2026-11-30T22:03:19Z, disk sdg, outside: [15990.212623] JBD2: I/O error when updating journal superblock for sdg-8.
+  data: the kernel log's last line: [22864.011267] EXT4-fs (sdf): unmounting filesystem 0a4a2098-ca18-435c-9b0b-0a1a071a93c0.
+  data: the newest kernel line is at 22864.011267 s, before the window's start (23349.1 s)
+  data: journald 'Time jumped' lines (the wall clock was moved; the UTC times above use today's offset): 365, the last: [19026.621351] systemd-journald[41]: Time jumped backwards, rotating.
+kernel_log: 0 I/O-error line(s) in the block's window (5 s margin each side); 60 in the whole log
+readcheck=PASS (97 checks)

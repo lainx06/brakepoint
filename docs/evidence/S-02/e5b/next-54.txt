@@ -1,0 +1,39 @@
+number: 54
+date: 2026-11-30
+Card S-02 (docs/tasks/S-02.md). Builder: Opus 5.5 / high (an experiment stop, R317 item 5). Fresh session in the
+crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again
+before any suite). Start from ~/crashlab-resume.md. HEAD is 3c3a37f (R319) or a later owner commit. R317 item 3: copy
+this NEXT verbatim into docs/evidence/S-02/e5b/next-54.txt in your first commit; its answers are the lead's.
+The owner's runs (2026-11-30 New York, as pasted to the lead):
+- One command, build then block, at 3c3a37f: `build-q4b: trial=SAME (ref SAME, lb SAME)` (each clone's trial
+  `trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)`), `9. e5ha/e5hb
+  and e5qb/e5qa differ only in stage/e5-hog`, `done: trial=SAME; record ~/s02-scratch/q4b/records/build-q4b.txt sha256
+  cbe8b2464ecac9e34bc39aadc01309f89de32bc3c74d9eed64a920e6cbc56ff0`.
+- The block (started 2026-12-01T00:05:58Z): `== block-q4b summary: e5-run-q4b 1:e5ha exit=0 2:e5hb exit=0 3:e5ha exit=0
+  4:e5hb exit=0 5:e5ha exit=0 6:e5hb exit=0 7:e5ha exit=0 8:e5hb exit=0 9:e5qb exit=0 10:e5qa exit=0`, `run-block: block
+  exit=0`, run-time check PASS (execs checked 2287, pinned QEMU programs traced 20), log
+  build/run-block/5f76103d118494bfe66c1616bbc2c68a6883b521123635315d062bec08a00a91-20261201T000558Z.log. Every boot
+  `qemu_rc=0 stop_how=guest done_lines=1`. Run folders, in order, under ~/s02-scratch/q4b/runs/: e5ha-20261201T000558Z,
+  e5hb-20261201T000713Z, e5ha-20261201T000825Z, e5hb-20261201T000938Z, e5ha-20261201T001051Z, e5hb-20261201T001205Z,
+  e5ha-20261201T001317Z, e5hb-20261201T001431Z, e5qb-20261201T001544Z, e5qa-20261201T001657Z.
+- R319 Q-Q4b-6's machine check (`wsl -l -v`): the owner did not send its output before the block. Record it as not
+  given; the kernel log's sde/sdg lines are data, as R319 says.
+1. The read checks of stop-q4b.md's form into docs/evidence/S-02/e5b/: the build record's SHA-256 above, the block's
+   log, each boot's QEMU word diff (only the run folder's prefix in the five paths), R307's Checksums check,
+   `trial_shadow` for both clones and no shadow field 2 anywhere (R312), and the tie of build-q4b.sh, e5-run-q4b.sh,
+   e5_hog.c, e5_autorun.sh and e5b_gate.py to 66ade0a's blobs. Also the kernel log's I/O-error lines during the block
+   (time and disk), as data. Anything else in the checks: stop and commit nothing.
+2. The readout: `python3 -I -B docs/evidence/S-02/scratch/e5b_gate.py --rev 66ade0a --work build/s02/e5b/<new folder>`
+   with the 10 runs above as `--run` arguments, into e5b/readout.txt; records with dump-free serial excerpts into
+   e5b/records/. E5.c1, E5.c2 (with each withheld row's "under a burst" line and E5 (a)'s 3-in-30 base rate beside it,
+   R319 Q-Q4b-3) and E5.d43, each with its scope and assumptions; E5's own line stays FAIL (R319).
+3. The full suite (make host-test, then make hero-test), read it, then commit by explicit path in a separate step.
+   R305 holds.
+4. Stop Q4c (plan.md section 4 item 5 (c); E5's one-CPU runs and recordings as plan.md section 3 designs them): code,
+   the owner's one build-then-block command (R317 item 2), the block, tries (R317 item 4); no build or QEMU run by you.
+   Owner steps and questions in docs/evidence/S-02/stop-q4c.md. The suite, read, then a separate commit by explicit path.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/S-02/stop-q4c.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 5, stop at the next safe point (after step 3's
+commit is one) and hand off the last committed file (R218).
