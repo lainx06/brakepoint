@@ -1,0 +1,20 @@
+# SP-02 NEXT 58 step 3, the plan commit: the full suite at 539e8d3 plus the 2 files of build/sp02/plan-files.sha256 (next-58.txt, plan.md: every new file of this commit but these four suite files; sha256sum -c OK after the run, in suite-plan-times.txt), run in the builder's sandbox, host_start=2026-12-01T18:29:27Z host_end=2026-12-01T18:40:59Z hero_end=2026-12-01T18:41:07Z: host-test PASS (1575, and every tools folder), hero-test 56 PASS, 0 skipped, exits 0
+# run in this session's own shell, which had not loaded the SDP (R311): compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' printed 0, no PATH entry names qnx800, and type -a make printed /usr/bin/make first
+# commands: timeout --kill-after=60 3000 make host-test > build/sp02/suite-plan-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/sp02/suite-plan-hero.txt 2>&1 < /dev/null (by the scratch wrapper build/sp02/suite-plan.sh, S-02's suite-close.sh with sp02/plan for s02/close in the paths and plan-files.sha256 for its hash list, under timeout 3700 bash --norc); copied here with the home folder written as ~; each host and hero file ends with its exit line
+# the one host-test line matching FAIL is a passing test's name (line 1532, "... ok")
+# after the run, timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 0 (of 471 kernel log lines). None is a fault R305 lists
+# A3 for this commit: git status --short --untracked-files=all after the run: 2 untracked paths, both under docs/evidence/SP-02/ (0 outside), no tracked file changed; with these four suite files the commit holds 6 paths
+docs/evidence/SP-02/suite-plan-host.txt:host-test: PASS (1575 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-host.txt:host-test exit=0
+docs/evidence/SP-02/suite-plan-hero.txt:hero-test: nodejs v18.19.1
+docs/evidence/SP-02/suite-plan-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+docs/evidence/SP-02/suite-plan-hero.txt:hero-test exit=0

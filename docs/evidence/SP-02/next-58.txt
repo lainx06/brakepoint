@@ -1,0 +1,15 @@
+number: 58
+date: 2026-12-01
+Card SP-02 (docs/tasks/SP-02.md, committed by the owner with R323). Builder: Opus 5.5 / xhigh. Fresh session in the
+crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again
+before any suite). Start from ~/crashlab-resume.md: S-02 is closed (R323); this is a new card. HEAD is the owner's R323
+commit. R317 item 3: copy this NEXT verbatim into docs/evidence/SP-02/next-58.txt in your first commit.
+1. Read CLAUDE.md (with the S-02 lessons), docs/tasks/SP-02.md in full, R323 at the end of docs/tasks/S-02.md, and
+   `docs/evidence/S-02/results.md`.
+2. The plan in docs/evidence/SP-02/plan.md: stop 1's design (the six one-CPU runs: reuse of `~/s02-scratch/q4c/`'s
+   image and record or a new build, the block, its readout and the pre-fixed rule), the `PERM_TEST` search, how OR1-OR5
+   come to the lead at stop 2, the amendment section's outline item by item, and your questions. No spec text yet.
+3. The full suite, read it, then commit the plan by explicit path in a separate step. R305 holds.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/SP-02/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
