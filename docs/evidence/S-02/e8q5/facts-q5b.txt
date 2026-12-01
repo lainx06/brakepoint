@@ -1,0 +1,99 @@
+facts_q5b: script sha256=257adc991454c3627c7db6e95f80191bd8d6c2c970408ca070c14cadb65c7662; HOME written as ~
+  read ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log sha256=e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842 bytes=18176439
+  read ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log sha256=ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293 bytes=4920455
+1. the monitor's lines
+  e8a: e8_monitor pid=856083 waited_s=1
+  e8a: e8_monitor own_pid=856083 launched_as=on -T e8mon_t
+  e8a: E8MON start pid=856083 prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=3961935489
+  e8a: E8MON init rc=0 errno=0(0)
+  e8a: E8MON ready
+  e8a: E8MON start pid=856083 prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=3961935489
+  e8a: E8MON init rc=0 errno=0(0)
+  e8a: E8MON ready
+  e8a: E8MON stop signal=15 flush_rc=0 shutdown_rc=0 shutdown_errno=0(0)
+  e8a: E8MON end how=end events=2666 custom=25 custom_denied=1 path=56 ability=2585 ability_denied=26 other=0 dropped_last=0 dropped_after_end=0 ab_overflow=0
+  e8a: e8_monitor rc=0 how=term
+  e8a: lines holding 'failed to attach': 0
+  e8b: e8_monitor pid=856083 waited_s=1
+  e8b: e8_monitor own_pid=856083 launched_as=on -T e8mon_t
+  e8b: E8MON start pid=856083 prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=3868582349
+  e8b: E8MON init rc=0 errno=0(0)
+  e8b: E8MON ready
+  e8b: E8MON start pid=856083 prio=10 sched=2 buffers=64 flush_ms=100 cycles_per_sec=3868582349
+  e8b: E8MON init rc=0 errno=0(0)
+  e8b: E8MON ready
+  e8b: E8MON stop signal=15 flush_rc=0 shutdown_rc=0 shutdown_errno=0(0)
+  e8b: E8MON end how=end events=2721 custom=59 custom_denied=33 path=60 ability=2602 ability_denied=28 other=0 dropped_last=0 dropped_after_end=0 ab_overflow=0
+  e8b: e8_monitor rc=0 how=term
+  e8b: lines holding 'failed to attach': 0
+  E8's first record (docs/evidence/S-02/e8/readout.txt): e8a.init=FAIL secpolev_init() failed: E8MON init rc=-1 errno=13(other)
+  E8's first record (docs/evidence/S-02/e8/readout.txt): E8a=FAIL
+  E8's first record (docs/evidence/S-02/e8/readout.txt): e8b.init=FAIL secpolev_init() failed: E8MON init rc=-1 errno=13(other)
+  E8's first record (docs/evidence/S-02/e8/readout.txt): E8b=FAIL
+  E8's first record (docs/evidence/S-02/e8/readout.txt): E8=FAIL (E8a's verdict, R299 Q6; E8b=FAIL beside it)
+2. custom_perm events
+  e8a: custom_perm events by denied, ptype, class:perm, program (25 events):
+      2 denied=0 ptype=- sim_motor:write data/crashlab/bin/lab_test
+     12 denied=0 ptype=- sim_motor:write data/crashlab/bin/runner
+      1 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/boundary_probe
+      1 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/buggy-fast
+      1 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/log_client
+      2 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/logblock
+      5 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/reference
+      1 denied=1 ptype=default__ctl sim_motor:write data/crashlab/bin/boundary_probe
+  e8b: custom_perm events by denied, ptype, class:perm, program (59 events):
+      2 denied=0 ptype=- sim_motor:write data/crashlab/bin/lab_test
+     13 denied=0 ptype=- sim_motor:write data/crashlab/bin/runner
+      1 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/boundary_probe
+      1 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/buggy-fast
+      1 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/log_client
+      2 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/logblock
+      6 denied=0 ptype=default__ctl sim_ctl:open data/crashlab/bin/reference
+      1 denied=1 ptype=default__ctl sim_motor:write data/crashlab/bin/boundary_probe
+     32 denied=1 ptype=default__unapproved sim_ctl:open data/crashlab/bin/unapproved_client
+  block A, e8l (open mode; docs/evidence/S-02/e8q5/records/e8l/serial-excerpt.txt): custom_perm events by denied, ptype, class:perm, program (56 events):
+      2 denied=0 ptype=- sim_ctl:open data/crashlab/bin/lab_test
+     12 denied=0 ptype=- sim_ctl:open data/crashlab/bin/runner
+      1 denied=0 ptype=default__ctl sim_motor:write data/crashlab/bin/buggy-fast
+      1 denied=0 ptype=default__ctl sim_motor:write data/crashlab/bin/log_client
+      2 denied=0 ptype=default__ctl sim_motor:write data/crashlab/bin/logblock
+      6 denied=0 ptype=default__ctl sim_motor:write data/crashlab/bin/reference
+     32 denied=0 ptype=default__unapproved sim_motor:write data/crashlab/bin/unapproved_client
+3. simd's DENIED lines, and the monitor's denied custom_perm events per pid
+  e8a: DENIED lines by device, type, pid (33 lines):
+      1 device=ctl type=default__ctl pid=1241111; the monitor's denied events for that pid: {'sim_motor:write': 1}
+     16 device=motor type=default__unapproved pid=1130520; the monitor's denied events for that pid: none
+     16 device=motor type=default__unapproved pid=1134617; the monitor's denied events for that pid: none
+  e8b: DENIED lines by device, type, pid (33 lines):
+      1 device=ctl type=default__ctl pid=1232919; the monitor's denied events for that pid: {'sim_motor:write': 1}
+     16 device=motor type=default__unapproved pid=1126423; the monitor's denied events for that pid: {'sim_ctl:open': 16}
+     16 device=motor type=default__unapproved pid=1130520; the monitor's denied events for that pid: {'sim_ctl:open': 16}
+4. the policy's custom permissions, and simd's checks
+  lab-policy.txt (HEAD): class sim_motor { write }
+  lab-policy.txt (HEAD): class sim_ctl { open }
+  lab-policy.txt (HEAD): allow default default:sim_ctl { open }
+  lab-policy.txt (HEAD): allow default__ctl default:sim_motor { write }
+  ec84d47:docs/evidence/S-02/q5/e8mon-type.txt: sim_ rules: 0
+  ec84d47:docs/evidence/S-02/q5/e8mon-learned.txt: sim_ rules: 0
+  simd.c (HEAD) line 170: motor_perm = p_get_permission(NULL, "sim_motor", "write", 0);
+  simd.c (HEAD) line 171: ctl_perm = p_get_permission(NULL, "sim_ctl", "open", 0);   /* R92 #2: /dev/sim/ctl is policy-guarded, like the motor */
+  simd.c (HEAD) line 202: if (wants_write && motor_perm != NULL && p_check_permission(&ctp->info, p_type_id(), motor_perm) != 0) {
+  simd.c (HEAD) line 511: if (ctl_perm != NULL && p_check_permission(&ctp->info, p_type_id(), ctl_perm) != 0) {
+5. between two anchors: the EV of pid 1101847 (reference) and the first EV of lab_test
+  e8a: anchor seq 967 .. 1047: 79 events counted between them by the monitor's seq, 6 printed:
+      2 kind=ability program=runner denied=1
+      4 kind=path_attach program=simd denied=0
+  e8b: anchor seq 965 .. 1190: 224 events counted between them by the monitor's seq, 46 printed:
+      4 kind=ability program=runner denied=1
+      1 kind=custom_perm program=reference denied=0
+      1 kind=custom_perm program=runner denied=0
+     32 kind=custom_perm program=unapproved_client denied=1
+      8 kind=path_attach program=simd denied=0
+6. AB lines for default__unapproved, and events naming the monitor
+  e8a: 0 AB line(s) for default__unapproved
+  e8a: EV lines naming e8_monitor or e8mon_t: 0
+  e8b: 3 AB line(s) for default__unapproved
+    AB ptype=default__unapproved ability=pgrp denied=0 count=2
+    AB ptype=default__unapproved ability=map_fixed denied=0 count=24
+    AB ptype=default__unapproved ability=prot_exec denied=0 count=8
+  e8b: EV lines naming e8_monitor or e8mon_t: 0

@@ -1,0 +1,399 @@
+readcheck: script sha256=d042ad76852778eac09fb4eaa980c25cefc4bda710f214e51bac40def4ef050f; HOME written as ~
+$ /usr/bin/git rev-parse HEAD
+  ec84d47bf5ee425da393c58f1ae8dfdab965a235
+  (exit 0)
+readcheck.inputs=PASS every input exists and is non-empty
+$ /usr/bin/sha256sum ~/s02-scratch/q5b/records/build-q5b.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z-guard.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/run.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/run.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt ~/s02-scratch/q5b/trial-cmp/list-clone.txt ~/s02-scratch/q5b/trial-cmp/list-trial.txt ~/s02-scratch/q5b/trial-cmp/list-e8a.txt ~/s02-scratch/q5b/trial-cmp/list-e8b.txt ~/s02-scratch/q5b/e8-bin/policy-copy.txt ~/s02-scratch/q5b/image-e8a/stage/policy.txt ~/s02-scratch/q5b/image-e8b/stage/policy.txt
+  1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00  ~/s02-scratch/q5b/records/build-q5b.txt
+  7d74496ae3a7a1b834cc3f6e8dcaf9ff5d06209738262fddb6adb08b3dcfd9b7  build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log
+  dce67c8961d483dfbb55fa2fdfc27bd0bcc0e70da5f31b2b6385a8eae78003ff  build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z-guard.txt
+  500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc  build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh
+  c01370711a4ad3d03ea3125e8560c3e036146bb780bab44d8d5d154be18e7b6a  ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/run.txt
+  48a0a17df314b327a191ad58de1eec5b73f6025c8c6dc675987881c269adc45d  ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/ref-qemu.txt
+  444394d636ebf45b2d6343d9257e2993c6281a68b9d96ddca9cec602d35dc745  ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-line.txt
+  df3c5fe5af248c00de0c40b6f3fe89bc48df9c8b5f8815bc0e7039e74c5a6179  ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-word-diff.txt
+  e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842  ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log
+  1aef348d608db3ebc89499ca2e11beedeb11ae2d36510ca3a58cd948c4091a82  ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/run.txt
+  48a0a17df314b327a191ad58de1eec5b73f6025c8c6dc675987881c269adc45d  ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/ref-qemu.txt
+  f83a466d2277c6692ba457ae87f3e65bbbc9903d39cda457bb7f0adb2f74f948  ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-line.txt
+  c3538e6d3ae7301942ae942d33dca8e291dee984708803d0c08839aecc045cf5  ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-word-diff.txt
+  ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293  ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log
+  afb104a078a4487bb8c117358234ac1f909178f8c8d4b83e796d0b29ca356990  ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt
+  5844558baad13c40a8f430460d2f07ad874b5974926eb188bd491305f08befb9  ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt
+  68ac77d2fa86ecb0c0490aad42f6181699dbc1c665b4d045defc605ecf4e22e0  ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt
+  a0f11818b77219b94dcdee1f940fb02c3e60ba8b620763ecf5ce8efdec789b93  ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt
+  afb104a078a4487bb8c117358234ac1f909178f8c8d4b83e796d0b29ca356990  ~/s02-scratch/q5b/trial-cmp/list-clone.txt
+  5844558baad13c40a8f430460d2f07ad874b5974926eb188bd491305f08befb9  ~/s02-scratch/q5b/trial-cmp/list-trial.txt
+  68ac77d2fa86ecb0c0490aad42f6181699dbc1c665b4d045defc605ecf4e22e0  ~/s02-scratch/q5b/trial-cmp/list-e8a.txt
+  a0f11818b77219b94dcdee1f940fb02c3e60ba8b620763ecf5ce8efdec789b93  ~/s02-scratch/q5b/trial-cmp/list-e8b.txt
+  fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3  ~/s02-scratch/q5b/e8-bin/policy-copy.txt
+  fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3  ~/s02-scratch/q5b/image-e8a/stage/policy.txt
+  fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3  ~/s02-scratch/q5b/image-e8b/stage/policy.txt
+  (exit 0)
+$ /usr/bin/stat -c '%s %n' ~/s02-scratch/q5b/records/build-q5b.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z-guard.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/run.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/run.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt ~/s02-scratch/q5b/trial-cmp/list-clone.txt ~/s02-scratch/q5b/trial-cmp/list-trial.txt ~/s02-scratch/q5b/trial-cmp/list-e8a.txt ~/s02-scratch/q5b/trial-cmp/list-e8b.txt ~/s02-scratch/q5b/e8-bin/policy-copy.txt ~/s02-scratch/q5b/image-e8a/stage/policy.txt ~/s02-scratch/q5b/image-e8b/stage/policy.txt
+  19429 ~/s02-scratch/q5b/records/build-q5b.txt
+  4233 build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log
+  292 build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z-guard.txt
+  1812 build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh
+  1819 ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/run.txt
+  563 ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/ref-qemu.txt
+  628 ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-line.txt
+  1093 ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-word-diff.txt
+  18176439 ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log
+  1818 ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/run.txt
+  563 ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/ref-qemu.txt
+  628 ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-line.txt
+  1093 ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-word-diff.txt
+  4920455 ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log
+  6546 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt
+  6546 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt
+  6546 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt
+  6546 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt
+  6546 ~/s02-scratch/q5b/trial-cmp/list-clone.txt
+  6546 ~/s02-scratch/q5b/trial-cmp/list-trial.txt
+  6546 ~/s02-scratch/q5b/trial-cmp/list-e8a.txt
+  6546 ~/s02-scratch/q5b/trial-cmp/list-e8b.txt
+  13221 ~/s02-scratch/q5b/e8-bin/policy-copy.txt
+  13221 ~/s02-scratch/q5b/image-e8a/stage/policy.txt
+  13221 ~/s02-scratch/q5b/image-e8b/stage/policy.txt
+  (exit 0)
+readcheck.build_commit=PASS the record's commit= line: ['commit=ec84d47bf5ee425da393c58f1ae8dfdab965a235']
+readcheck.build_trial=PASS the record's trial= lines: ['trial=SAME']
+readcheck.build_last=PASS the record's last line: build_q5b=OK
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/build-q5b.sh
+  (29331 bytes of output, sha256 c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28)
+  (exit 0)
+readcheck.build_script=PASS the record's ['script_sha256=c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28']; q5/build-q5b.sh at ec84d47 sha256=c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28 (stop-q5.md: c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28)
+readcheck.build_rows_e8a=PASS the record's e8a_ktrace_rows line(s): ['e8a_ktrace_rows=C9']; the owner's: C9
+readcheck.build_rows_e8b=PASS the record's e8b_ktrace_rows line(s): ['e8b_ktrace_rows=none']; the owner's: none
+readcheck.build_learned=PASS the record's learned_check line(s): ['learned_check=ok statements=2 (docs/evidence/S-02/q5/e8mon-learned.txt)']
+  data: mkqnximage-trial's arguments are the clone's mkqnximage_args
+  data: mkqnximage-e8a's arguments are the clone's mkqnximage_args
+  data: mkqnximage-e8b's arguments are the clone's mkqnximage_args
+readcheck.build_enforcing=PASS the trial, e8a and e8b mkqnximage lines end with the clone's mkqnximage_args, which hold --secpol=secure once: yes
+$ /usr/bin/sha256sum ~/s02-scratch/q5b/records/build-q5b.txt
+  1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00  ~/s02-scratch/q5b/records/build-q5b.txt
+  (exit 0)
+readcheck.build=PASS the build record's sha256 1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00; NEXT 57: 1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00
+readcheck.log=PASS 1 line(s) run-block: block exit=0: run-block: block exit=0
+readcheck.log=PASS 1 line(s) run-block: run-time check: PASS: run-block: run-time check: PASS (execs checked: 991; pinned QEMU programs traced (locks/host-tools.lock): 4; QEMU-named programs kept traced (not the pinned bin
+readcheck.log_execs=PASS the run-time check line holds '(execs checked: 991;' and '; pinned QEMU programs traced (locks/host-tools.lock): 4;' (the owner's, NEXT 57): yes
+readcheck.log_summary=PASS the log's summary line(s): ['== block-q5b summary: e8-run-q5 1:e8a exit=0 2:e8b exit=0']
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q5/block-q5b.sh
+  (1812 bytes of output, sha256 500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc)
+  (exit 0)
+readcheck.block_file=PASS build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh sha256=500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc; q5/block-q5b.sh at HEAD equals it
+readcheck.run_e8a=PASS the log's e8-run-q5 e8a line: e8-run-q5: e8a: qemu_rc=0 stop_how=guest serial_sha256=e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842 serial_bytes=18176439 done_lines=1; the owner's (NEXT 57): qemu_rc=0 stop_how=guest serial_sha256=e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842 serial_bytes=18176439 done_lines=1
+readcheck.worddiff_file_e8a=PASS the e8a word diff in the log equals the run folder's qemu-word-diff.txt (1093 bytes)
+readcheck.qemu_line_e8a=PASS qemu-line.txt is run.txt's one qemu_line= value
+  e8a word 14 after -drive: file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -> file=~/s02-scratch/q5b/runs/e8a-20261201T163625Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+  e8a word 16 after -kernel: build/run/lab-20261119T173829Z/image/output/ifs.bin -> ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/image/output/ifs.bin
+  e8a word 21 after -pidfile: build/run/lab-20261119T173829Z/qemu.pid -> ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu.pid
+  e8a word 29 after -serial: file:build/run/lab-20261119T173829Z/serial.log -> file:~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log
+  e8a word 31 after -monitor: unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait -> unix:~/s02-scratch/q5b/runs/e8a-20261201T163625Z/mon.sock\,server\,nowait
+readcheck.worddiff_e8a=PASS words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/lab-20261119T173829Z/ -> ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/: yes
+  data: 'sleep=' in e8a's line: 0
+  data: '-icount' in e8a's line: 0
+readcheck.run_build_e8a=PASS e8a run.txt's build_record_sha256 line(s): ['1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00']
+readcheck.run_sh_e8a=PASS e8a run.txt's e8_run_q5_sh_sha256 ['cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc'] (the uses file: cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc), ['image=e8a'] and ['repo_head=ec84d47bf5ee425da393c58f1ae8dfdab965a235']
+  e8a_ifs: run.txt ('17b8775a80814bedb8920308ed6b518f5c7c559d0ea6ad2430f82fd4f2ac5d6c', '11005192'); build record ('17b8775a80814bedb8920308ed6b518f5c7c559d0ea6ad2430f82fd4f2ac5d6c', '11005192')
+  e8a_vmdk: run.txt ('e849f84bf5e1f59d65e08d872bd10fa950ea6550e92564734f3958675ae135c5', '169'); build record ('e849f84bf5e1f59d65e08d872bd10fa950ea6550e92564734f3958675ae135c5', '169')
+  e8a_disk: run.txt ('fd74848b3617a3b379a34cfad39f6ed752729caeda06fc870e32a57c6af815d3', '155656704'); build record ('fd74848b3617a3b379a34cfad39f6ed752729caeda06fc870e32a57c6af815d3', '155656704')
+readcheck.run_image_e8a=PASS e8a run.txt's three image files have the build record's sha256 and size: yes
+$ /usr/bin/sha256sum ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log
+  e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842  ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log
+  (exit 0)
+readcheck.serial_e8a=PASS e8a serial.log sha256=e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842 bytes=18176439; the owner's e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842 18176439
+  data: e8a run.txt ['start_utc=2026-12-01T16:36:25Z'] ['end_utc=2026-12-01T16:40:44Z']
+readcheck.run_e8b=PASS the log's e8-run-q5 e8b line: e8-run-q5: e8b: qemu_rc=0 stop_how=guest serial_sha256=ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293 serial_bytes=4920455 done_lines=1; the owner's (NEXT 57): qemu_rc=0 stop_how=guest serial_sha256=ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293 serial_bytes=4920455 done_lines=1
+readcheck.worddiff_file_e8b=PASS the e8b word diff in the log equals the run folder's qemu-word-diff.txt (1093 bytes)
+readcheck.qemu_line_e8b=PASS qemu-line.txt is run.txt's one qemu_line= value
+  e8b word 14 after -drive: file=build/run/lab-20261119T173829Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on -> file=~/s02-scratch/q5b/runs/e8b-20261201T164044Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on
+  e8b word 16 after -kernel: build/run/lab-20261119T173829Z/image/output/ifs.bin -> ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/image/output/ifs.bin
+  e8b word 21 after -pidfile: build/run/lab-20261119T173829Z/qemu.pid -> ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu.pid
+  e8b word 29 after -serial: file:build/run/lab-20261119T173829Z/serial.log -> file:~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log
+  e8b word 31 after -monitor: unix:build/run/lab-20261119T173829Z/mon.sock\,server\,nowait -> unix:~/s02-scratch/q5b/runs/e8b-20261201T164044Z/mon.sock\,server\,nowait
+readcheck.worddiff_e8b=PASS words 32 and 32; 5 differ, after -drive -kernel -pidfile -serial -monitor; each only by the prefix build/run/lab-20261119T173829Z/ -> ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/: yes
+  data: 'sleep=' in e8b's line: 0
+  data: '-icount' in e8b's line: 0
+readcheck.run_build_e8b=PASS e8b run.txt's build_record_sha256 line(s): ['1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00']
+readcheck.run_sh_e8b=PASS e8b run.txt's e8_run_q5_sh_sha256 ['cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc'] (the uses file: cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc), ['image=e8b'] and ['repo_head=ec84d47bf5ee425da393c58f1ae8dfdab965a235']
+  e8b_ifs: run.txt ('848e69c694b9e8fff3b67e464fcbdc2adeeb31bc26e019b05964a94fb68555bf', '11005192'); build record ('848e69c694b9e8fff3b67e464fcbdc2adeeb31bc26e019b05964a94fb68555bf', '11005192')
+  e8b_vmdk: run.txt ('e849f84bf5e1f59d65e08d872bd10fa950ea6550e92564734f3958675ae135c5', '169'); build record ('e849f84bf5e1f59d65e08d872bd10fa950ea6550e92564734f3958675ae135c5', '169')
+  e8b_disk: run.txt ('5904934d6b96fa648850b91cc775ec0dac067fdd76bcaf133dca30ad93114f61', '155656704'); build record ('5904934d6b96fa648850b91cc775ec0dac067fdd76bcaf133dca30ad93114f61', '155656704')
+readcheck.run_image_e8b=PASS e8b run.txt's three image files have the build record's sha256 and size: yes
+$ /usr/bin/sha256sum ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log
+  ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293  ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log
+  (exit 0)
+readcheck.serial_e8b=PASS e8b serial.log sha256=ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293 bytes=4920455; the owner's ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293 4920455
+  data: e8b run.txt ['start_utc=2026-12-01T16:40:44Z'] ['end_utc=2026-12-01T16:43:06Z']
+$ /usr/bin/grep '^trial_ifs_checksums ' ~/s02-scratch/q5b/records/build-q5b.txt
+  trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  (exit 0)
+readcheck.checksums_record=PASS the build record's line: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt
+  0
+  (exit 1)
+readcheck.checksums_clone=PASS grep -c '^Checksums:' of ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt
+  123 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt ~/s02-scratch/q5b/trial-cmp/list-clone.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt
+  0
+  (exit 1)
+readcheck.checksums_trial=PASS grep -c '^Checksums:' of ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt
+  123 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt ~/s02-scratch/q5b/trial-cmp/list-trial.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt
+  0
+  (exit 1)
+readcheck.checksums_e8a=PASS grep -c '^Checksums:' of ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt
+  123 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt ~/s02-scratch/q5b/trial-cmp/list-e8a.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt
+  0
+  (exit 1)
+readcheck.checksums_e8b=PASS grep -c '^Checksums:' of ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt
+  123 ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt ~/s02-scratch/q5b/trial-cmp/list-e8b.txt
+  (exit 0)
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5-files.sha256
+  (2692 bytes of output, sha256 92951f9836e01212a1abfc4acf76471ffc04d01dc43441e46a9dd7a386ac09ee)
+  (exit 0)
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/build-q5b.sh
+  (29331 bytes of output, sha256 c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/build-q5b.sh
+  (29331 bytes of output, sha256 c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q5/build-q5b.sh
+  (29331 bytes of output, sha256 c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28)
+  (exit 0)
+readcheck.tie_build_q5b_sh=PASS docs/evidence/S-02/q5/build-q5b.sh at 50d0713 sha256=c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28 (docs/evidence/S-02/q5-files.sha256 at 50d0713 lists c83a36257fe3fcd0481b2efeb773e5c42d57b564f7d56e21d2d82af910057d28: yes); at ec84d47, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/e8-run-q5.sh
+  (8926 bytes of output, sha256 cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/e8-run-q5.sh
+  (8926 bytes of output, sha256 cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q5/e8-run-q5.sh
+  (8926 bytes of output, sha256 cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc)
+  (exit 0)
+readcheck.tie_e8_run_q5_sh=PASS docs/evidence/S-02/q5/e8-run-q5.sh at 50d0713 sha256=cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc (docs/evidence/S-02/q5-files.sha256 at 50d0713 lists cedf0b0be5db91f837ab691dd2f36b69f7b32155cdf06c403ebf411f4a567bfc: yes); at ec84d47, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/block-q5b.sh
+  (1812 bytes of output, sha256 500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/block-q5b.sh
+  (1812 bytes of output, sha256 500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q5/block-q5b.sh
+  (1812 bytes of output, sha256 500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc)
+  (exit 0)
+readcheck.tie_block_q5b_sh=PASS docs/evidence/S-02/q5/block-q5b.sh at 50d0713 sha256=500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc (docs/evidence/S-02/q5-files.sha256 at 50d0713 lists 500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc: yes); at ec84d47, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/e8mon-type.txt
+  (454 bytes of output, sha256 3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/e8mon-type.txt
+  (454 bytes of output, sha256 3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q5/e8mon-type.txt
+  (454 bytes of output, sha256 3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a)
+  (exit 0)
+readcheck.tie_e8mon_type_txt=PASS docs/evidence/S-02/q5/e8mon-type.txt at 50d0713 sha256=3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a (docs/evidence/S-02/q5-files.sha256 at 50d0713 lists 3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a: yes); at ec84d47, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/scratch/e8q5_autorun.sh
+  (6235 bytes of output, sha256 bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/scratch/e8q5_autorun.sh
+  (6235 bytes of output, sha256 bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e8q5_autorun.sh
+  (6235 bytes of output, sha256 bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417)
+  (exit 0)
+readcheck.tie_e8q5_autorun_sh=PASS docs/evidence/S-02/scratch/e8q5_autorun.sh at 50d0713 sha256=bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417 (docs/evidence/S-02/q5-files.sha256 at 50d0713 lists bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417: yes); at ec84d47, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/scratch/e8q5_readout.py
+  (24292 bytes of output, sha256 a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/scratch/e8q5_readout.py
+  (24292 bytes of output, sha256 a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e8q5_readout.py
+  (24292 bytes of output, sha256 a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1)
+  (exit 0)
+readcheck.tie_e8q5_readout_py=PASS docs/evidence/S-02/scratch/e8q5_readout.py at 50d0713 sha256=a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1 (docs/evidence/S-02/q5-files.sha256 at 50d0713 lists a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1: yes); at ec84d47, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/e8mon-learned.txt
+  (681 bytes of output, sha256 397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q5/e8mon-learned.txt
+  (681 bytes of output, sha256 397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782)
+  (exit 0)
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/e8mon-learned.txt
+  fatal: path 'docs/evidence/S-02/q5/e8mon-learned.txt' exists on disk, but not in '50d0713'
+  (0 bytes of output, sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855)
+  (exit 128)
+readcheck.tie_e8mon_learned_txt=PASS docs/evidence/S-02/q5/e8mon-learned.txt at ec84d47 (R322) sha256=397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782 (want 397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782); at HEAD and in the working tree: the same bytes; data: at 50d0713 it does not exist
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/scratch/e8_monitor.c
+  (12623 bytes of output, sha256 c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0)
+  (exit 0)
+$ /usr/bin/git cat-file blob ebde21b:docs/evidence/S-02/scratch/e8_monitor.c
+  (12623 bytes of output, sha256 c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0)
+  (exit 0)
+readcheck.src_e8_monitor_src=PASS record ('clone/docs/evidence/S-02/scratch/e8_monitor.c', 'c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0', '12623'); docs/evidence/S-02/scratch/e8_monitor.c at 50d0713 sha256=c553cf4192cd3a7154b3e04fa70e8736ac114091163e34b78c5f49b01ccbc8c0 bytes=12623; the same blob at ebde21b: yes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/scratch/e8_lab_test.c
+  (60432 bytes of output, sha256 8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7)
+  (exit 0)
+$ /usr/bin/git cat-file blob ebde21b:docs/evidence/S-02/scratch/e8_lab_test.c
+  (60432 bytes of output, sha256 8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7)
+  (exit 0)
+readcheck.src_e8_lab_test_src=PASS record ('clone/docs/evidence/S-02/scratch/e8_lab_test.c', '8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7', '60432'); docs/evidence/S-02/scratch/e8_lab_test.c at 50d0713 sha256=8743ba83231c16d4658cec01db59634a8b0c45bafc4c7d41c355b84e311466e7 bytes=60432; the same blob at ebde21b: yes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/scratch/e8q5_autorun.sh
+  (6235 bytes of output, sha256 bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417)
+  (exit 0)
+readcheck.src_e8q5_autorun_src=PASS record ('clone/docs/evidence/S-02/scratch/e8q5_autorun.sh', 'bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417', '6235'); docs/evidence/S-02/scratch/e8q5_autorun.sh at 50d0713 sha256=bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417 bytes=6235
+$ /usr/bin/git cat-file blob 50d0713:target/secpol/lab-policy.txt
+  (12086 bytes of output, sha256 199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f)
+  (exit 0)
+readcheck.src_lab_policy_src=PASS record ('clone/target/secpol/lab-policy.txt', '199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f', '12086'); target/secpol/lab-policy.txt at 50d0713 sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/e8mon-type.txt
+  (454 bytes of output, sha256 3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a)
+  (exit 0)
+readcheck.src_e8mon_type_src=PASS record ('clone/docs/evidence/S-02/q5/e8mon-type.txt', '3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a', '454'); docs/evidence/S-02/q5/e8mon-type.txt at 50d0713 sha256=3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a bytes=454
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:docs/evidence/S-02/q5/e8mon-learned.txt
+  (681 bytes of output, sha256 397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782)
+  (exit 0)
+readcheck.src_e8mon_learned_src=PASS record ('clone/docs/evidence/S-02/q5/e8mon-learned.txt', '397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782', '681'); docs/evidence/S-02/q5/e8mon-learned.txt at ec84d47bf5ee425da393c58f1ae8dfdab965a235 sha256=397d5000a130c4ee98bc0f201a46e09a59d6f8a9175a38e4c73218e0ec87c782 bytes=681
+$ /usr/bin/git cat-file blob 50d0713:target/secpol/lab-policy.txt
+  (12086 bytes of output, sha256 199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f)
+  (exit 0)
+$ /usr/bin/git cat-file blob ec84d47bf5ee425da393c58f1ae8dfdab965a235:target/secpol/lab-policy.txt
+  (12086 bytes of output, sha256 199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:target/secpol/lab-policy.txt
+  (12086 bytes of output, sha256 199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f)
+  (exit 0)
+readcheck.lab_policy_unchanged=PASS target/secpol/lab-policy.txt is the same blob at 50d0713, ec84d47, HEAD and in the working tree: yes
+$ /usr/bin/git cat-file blob 50d0713:docs/evidence/S-02/q5/e8mon-type.txt
+  (454 bytes of output, sha256 3802e37a1560cd11d87370eb055d7e894a156f0d4b94f746afe92aba1a31744a)
+  (exit 0)
+readcheck.policy_copy=PASS lab-policy.txt + e8mon-type.txt at 50d0713 + e8mon-learned.txt at ec84d47: sha256=fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3 bytes=13221; record policy_copy ('fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3', '13221'); e8-bin/policy-copy.txt is it; image-e8a/stage/policy.txt is it; image-e8b/stage/policy.txt is it; record e8a_staged_policy ('fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3', '13221'), e8b_staged_policy ('fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3', '13221')
+readcheck.shadow_record=PASS one 'trial_shadow' line, trial_shadow=ok guard1=ok guard2=ok guard3=ok..., with lines clone=2 trial=2; users clone=[rootish ctl_user] trial=[rootish ctl_user]; lines_left_out clone=1 trial=1: yes
+readcheck.shadow_build_files=PASS the record's trial_build_files line(s): ['trial_build_files=same (17 files of output/build/ but build.date and shadow)']
+$ /usr/bin/python3 -I -B docs/evidence/S-02/e8q5/nofield2_q5b.py ~/s02-scratch/q5b/records/build-q5b.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z-guard.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/run.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/run.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt ~/s02-scratch/q5b/trial-cmp/list-clone.txt ~/s02-scratch/q5b/trial-cmp/list-trial.txt ~/s02-scratch/q5b/trial-cmp/list-e8a.txt ~/s02-scratch/q5b/trial-cmp/list-e8b.txt ~/s02-scratch/q5b/e8-bin/policy-copy.txt ~/s02-scratch/q5b/image-e8a/stage/policy.txt ~/s02-scratch/q5b/image-e8b/stage/policy.txt
+  nofield2_q5b: script sha256=7e1fcd473e895402a1aff28e69b57eb64503ed2111f9998858fdde4e1c94b4c8; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 4 pairs; HOME written as ~
+  nofield2_q5b: pair ~/s02-scratch/q5b/clone/build/image/output/build/shadow ~/s02-scratch/q5b/image-trial/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q5b/clone/build/image/output/build/shadow ~/s02-scratch/q5b/image-trial/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 25; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q5b: pair ~/s02-scratch/q5b/image-e8a/output/build/shadow ~/s02-scratch/q5b/image-e8b/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q5b/image-e8a/output/build/shadow ~/s02-scratch/q5b/image-e8b/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 25; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q5b: pair ~/s02-scratch/q5b/clone/build/image/local/misc_files/shadow ~/s02-scratch/q5b/image-trial/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q5b/clone/build/image/local/misc_files/shadow ~/s02-scratch/q5b/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 25; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q5b: pair ~/s02-scratch/q5b/image-e8a/local/misc_files/shadow ~/s02-scratch/q5b/image-e8b/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q5b/image-e8a/local/misc_files/shadow ~/s02-scratch/q5b/image-e8b/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 25; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q5b: paths given: ~/s02-scratch/q5b/records/build-q5b.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z-guard.txt build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc.sh ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/run.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8a-20261201T163625Z/serial.log ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/run.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/ref-qemu.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-line.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/qemu-word-diff.txt ~/s02-scratch/q5b/runs/e8b-20261201T164044Z/serial.log ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-clone.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-trial.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8a.txt ~/s02-scratch/q5b/records/build-q5b-logs/dumpifs-list-e8b.txt ~/s02-scratch/q5b/trial-cmp/list-clone.txt ~/s02-scratch/q5b/trial-cmp/list-trial.txt ~/s02-scratch/q5b/trial-cmp/list-e8a.txt ~/s02-scratch/q5b/trial-cmp/list-e8b.txt ~/s02-scratch/q5b/e8-bin/policy-copy.txt ~/s02-scratch/q5b/image-e8a/stage/policy.txt ~/s02-scratch/q5b/image-e8b/stage/policy.txt
+  nofield2_q5b=PASS (4 of 4 pairs PASS)
+  (exit 0)
+readcheck.nofield2=PASS no field 2 of the 8 shadow files in the 25 inputs: ['nofield2_q5b=PASS (4 of 4 pairs PASS)']
+data: NEXT 57 gives the owner's build and block lines only; it does not say whether Docker Desktop was quit before the block (R322 order item 2): not stated, so not recorded as done
+data: this build's files against E8's first build record (docs/evidence/S-02/e8/records/build-q3.txt, sha256 300ebfc5e34978f2837a0497d775d9fcfe49fc420f1cd8e17063dd746258f620), by name:
+  e8_lab_test_bin: same sha256 and size
+  e8_lab_test_src: same sha256 and size
+  e8_libsecpolev: same sha256 and size
+  e8_monitor_bin: same sha256 and size
+  e8_monitor_src: same sha256 and size
+  e8a_staged_autorun: first ('917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029', '4922'); this ('bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417', '6235')
+  e8a_staged_bin_boundary_probe: same sha256 and size
+  e8a_staged_bin_buggy-fast: same sha256 and size
+  e8a_staged_bin_e8_monitor: same sha256 and size
+  e8a_staged_bin_fc_disconnect: same sha256 and size
+  e8a_staged_bin_fc_msgpass: same sha256 and size
+  e8a_staged_bin_fc_prio: same sha256 and size
+  e8a_staged_bin_fc_procdeath: same sha256 and size
+  e8a_staged_bin_fc_resmgr: same sha256 and size
+  e8a_staged_bin_fc_secpol: same sha256 and size
+  e8a_staged_bin_fc_sigstop: same sha256 and size
+  e8a_staged_bin_fc_timer: same sha256 and size
+  e8a_staged_bin_fc_trace: same sha256 and size
+  e8a_staged_bin_forking_controller: same sha256 and size
+  e8a_staged_bin_hello: same sha256 and size
+  e8a_staged_bin_lab_test: same sha256 and size
+  e8a_staged_bin_log_client: same sha256 and size
+  e8a_staged_bin_logblock: same sha256 and size
+  e8a_staged_bin_plain: same sha256 and size
+  e8a_staged_bin_prio_break: same sha256 and size
+  e8a_staged_bin_reference: same sha256 and size
+  e8a_staged_bin_runner: same sha256 and size
+  e8a_staged_bin_sim_client: same sha256 and size
+  e8a_staged_bin_sim_test: same sha256 and size
+  e8a_staged_bin_simd: same sha256 and size
+  e8a_staged_bin_unapproved_client: same sha256 and size
+  e8a_staged_data_files.custom: same sha256 and size
+  e8a_staged_ktrace_rows: same sha256 and size
+  e8a_staged_lib_libsecpolev.so.1: same sha256 and size
+  e8a_staged_policy: first ('199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f', '12086'); this ('fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3', '13221')
+  e8b_staged_autorun: first ('917e0847abcf41e8521534ea74d17646f4bd6f8f71de9d2955f46784978d5029', '4922'); this ('bdc91ed479a910fa1f17b3f372e52eb22873c05c84878c6063d241112420a417', '6235')
+  e8b_staged_bin_boundary_probe: same sha256 and size
+  e8b_staged_bin_buggy-fast: same sha256 and size
+  e8b_staged_bin_e8_monitor: same sha256 and size
+  e8b_staged_bin_fc_disconnect: same sha256 and size
+  e8b_staged_bin_fc_msgpass: same sha256 and size
+  e8b_staged_bin_fc_prio: same sha256 and size
+  e8b_staged_bin_fc_procdeath: same sha256 and size
+  e8b_staged_bin_fc_resmgr: same sha256 and size
+  e8b_staged_bin_fc_secpol: same sha256 and size
+  e8b_staged_bin_fc_sigstop: same sha256 and size
+  e8b_staged_bin_fc_timer: same sha256 and size
+  e8b_staged_bin_fc_trace: same sha256 and size
+  e8b_staged_bin_forking_controller: same sha256 and size
+  e8b_staged_bin_hello: same sha256 and size
+  e8b_staged_bin_lab_test: same sha256 and size
+  e8b_staged_bin_log_client: same sha256 and size
+  e8b_staged_bin_logblock: same sha256 and size
+  e8b_staged_bin_plain: same sha256 and size
+  e8b_staged_bin_prio_break: same sha256 and size
+  e8b_staged_bin_reference: same sha256 and size
+  e8b_staged_bin_runner: same sha256 and size
+  e8b_staged_bin_sim_client: same sha256 and size
+  e8b_staged_bin_sim_test: same sha256 and size
+  e8b_staged_bin_simd: same sha256 and size
+  e8b_staged_bin_unapproved_client: same sha256 and size
+  e8b_staged_data_files.custom: same sha256 and size
+  e8b_staged_ktrace_rows: same sha256 and size
+  e8b_staged_lib_libsecpolev.so.1: same sha256 and size
+  e8b_staged_policy: first ('199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f', '12086'); this ('fe7059d71f1584f0c4a50dc184359ea06575827c36f7b6bff7a4835d4b849dc3', '13221')
+  lab_policy_src: first None; this ('199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f', '12086')
+kernel log (data, NEXT 57): I/O-error lines; block window 2026-12-01T16:36:25Z .. 2026-12-01T16:43:06Z
+  data: clock at the read 2026-12-01T17:26:47Z, /proc/uptime 3293.44 s, so boot about 2026-12-01T16:31:53Z (an estimate)
+$ /usr/bin/timeout 10 /usr/bin/dmesg
+  (33439 bytes of output, sha256 468a1f3a09cb98c43fcd24b47f65217e275890eb78e27d77d27c83b5bdeac5a9)
+  (exit 0)
+  data: the window in kernel time: about 271.2 s .. 672.2 s; kernel log lines: 466
+  data: lines matching suite-e5a.txt's pattern: 0; of them I/O-error lines: 0
+  data: the kernel log's last line: [ 2330.511060] systemd-journald[41]: Time jumped backwards, rotating.
+  data: the newest kernel line is at 2330.511060 s, NOT before the window's start (271.2 s)
+  data: journald 'Time jumped' lines (the wall clock was moved; the UTC times above use today's offset): 6, the last: [ 2330.511060] systemd-journald[41]: Time jumped backwards, rotating.
+kernel_log: 0 I/O-error line(s) in the block's window (5 s margin each side); 0 in the whole log
+readcheck=PASS (54 checks)

@@ -1,0 +1,19 @@
+# S-02 NEXT 57 step 2, suite run 1 (kept as a record, not the commit's suite): the full suite at ec84d47 plus the 36 files then listed in build/s02/e8q5b-files.sha256 (now build/s02/e8q5b-files-run1.sha256; sha256sum -c OK after the run, in suite-q5b-run1-times.txt), run in the builder's sandbox, host_start=2026-12-01T17:14:22Z host_end=2026-12-01T17:26:13Z hero_end=2026-12-01T17:26:22Z: host-test PASS (1575, and every tools folder), hero-test 56 PASS, 0 skipped, exits 0
+# after run 1, three files changed (readcheck_q5b.py, whose check build_enforcing had a name with a word CLAUDE.md bans in output; its record readcheck-q5b.txt; and e8q5b.md), so suite run 2 (suite-q5b.txt) is the commit's suite
+# run in this session's own shell, which had not loaded the SDP (R311): compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' printed 0, no PATH entry names qnx800, and type -a make printed /usr/bin/make first
+# commands: timeout --kill-after=60 3000 make host-test > build/s02/suite-q5b-host.txt 2>&1 < /dev/null; timeout --kill-after=30 600 make hero-test > build/s02/suite-q5b-hero.txt 2>&1 < /dev/null (by the scratch wrapper build/s02/suite-q5b.sh, suite-q5r.sh's with q5b for q5r in the file names, e8q5b-files.sha256 for e8q5-files.sha256 and its header comment, under timeout 3700 bash --norc; its three outputs then renamed suite-q5b-run1-*); copied here with the home folder written as ~ (each holds it 0 times); each host and hero file ends with its exit line
+# after run 1, timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce': 0 (the kernel log of the WSL boot that began 2026-12-01 11:35:06 New York time, e8q5/boots-q5b.txt)
+docs/evidence/S-02/suite-q5b-run1-hero.txt:hero-test: nodejs v18.19.1
+docs/evidence/S-02/suite-q5b-run1-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-hero.txt:hero-test exit=0
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test: PASS (1575 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/P-01/tools): PASS (56 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+docs/evidence/S-02/suite-q5b-run1-host.txt:host-test exit=0

@@ -1,0 +1,27 @@
+nofield2_q5b: script sha256=7e1fcd473e895402a1aff28e69b57eb64503ed2111f9998858fdde4e1c94b4c8; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 4 pairs; HOME written as ~
+nofield2_q5b: pair ~/s02-scratch/q5b/clone/build/image/output/build/shadow ~/s02-scratch/q5b/image-trial/output/build/shadow
+  nofield2: shadow files ~/s02-scratch/q5b/clone/build/image/output/build/shadow ~/s02-scratch/q5b/image-trial/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 65; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q5b: pair ~/s02-scratch/q5b/image-e8a/output/build/shadow ~/s02-scratch/q5b/image-e8b/output/build/shadow
+  nofield2: shadow files ~/s02-scratch/q5b/image-e8a/output/build/shadow ~/s02-scratch/q5b/image-e8b/output/build/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 65; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q5b: pair ~/s02-scratch/q5b/clone/build/image/local/misc_files/shadow ~/s02-scratch/q5b/image-trial/local/misc_files/shadow
+  nofield2: shadow files ~/s02-scratch/q5b/clone/build/image/local/misc_files/shadow ~/s02-scratch/q5b/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 65; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q5b: pair ~/s02-scratch/q5b/image-e8a/local/misc_files/shadow ~/s02-scratch/q5b/image-e8b/local/misc_files/shadow
+  nofield2: shadow files ~/s02-scratch/q5b/image-e8a/local/misc_files/shadow ~/s02-scratch/q5b/image-e8b/local/misc_files/shadow (read in place; nothing of them is printed)
+  nofield2: needles: every line's field 2 and both of its base64 parts
+  nofield2: files read: 65; files holding a field 2 or a part of one: 0
+  nofield2=PASS
+  (exit 0; PASS)
+nofield2_q5b: paths given: docs/evidence/S-02/e8q5
+nofield2_q5b=PASS (4 of 4 pairs PASS)

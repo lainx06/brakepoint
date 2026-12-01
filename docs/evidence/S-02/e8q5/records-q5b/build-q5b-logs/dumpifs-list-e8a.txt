@@ -1,0 +1,123 @@
+  Offset     Size    Entry Name
+ 1400000      200        0 *.boot
+ 1400200      100     ---- Startup-header flags1=0x21 flags2=0 paddr_bias=0
+ 1400300    30048  1402018 startup.*
+ 1430348       5c     ---- Image-header mountpoint=/
+ 14303a4     18b0     ---- Image-directory
+    ----     ----     ---- Root-dirent
+ 1432000    ef000     ---- proc/boot/procnto-smp-instr
+    ----     ----     ---- bin
+    ----       11     ---- bin/cp -> /proc/boot/toybox
+    ----        e     ---- bin/ksh -> /proc/boot/ksh
+    ----       11     ---- bin/rm -> /proc/boot/toybox
+    ----        e     ---- bin/sh -> /proc/boot/ksh
+    ----        d     ---- etc -> /data/var/etc
+    ----     ----     ---- proc
+    ----     ----     ---- proc/boot
+    ----        2     ---- proc/boot/ability -> on
+    ----     ----     ---- proc/boot/build
+ 1431fd4       1a     ---- proc/boot/build.date
+ 1e7716c     1c47     ---- proc/boot/build/data.build
+ 1e7a933     174f     ---- proc/boot/build/ifs.build
+ 1e7cd1b      9d5     ---- proc/boot/build/options
+ 1e7c082      c99     ---- proc/boot/build/options.inc
+ 1e74000     316c     ---- proc/boot/build/system.build
+ 1888000     4000     ---- proc/boot/cam-disk.so
+    ----        6     ---- proc/boot/cat -> toybox
+    ----        6     ---- proc/boot/chmod -> toybox
+    ----        6     ---- proc/boot/dd -> toybox
+ 161c000    22000     ---- proc/boot/devb-eide
+ 1600000    13000     ---- proc/boot/devc-ser8250
+    ----        6     ---- proc/boot/echo -> toybox
+ 18c5000    19000     ---- proc/boot/fs-dos.so
+ 188c000    39000     ---- proc/boot/fs-qnx6.so
+ 1e54000     c000     ---- proc/boot/fs-qtd.so
+ 1651000     7000     ---- proc/boot/fsevmgr
+ 15f8000     8000     ---- proc/boot/getconf
+    ----        6     ---- proc/boot/grep -> toybox
+ 183b000    4d000     ---- proc/boot/io-blk.so
+ 1595000    43000     ---- proc/boot/ksh
+ 1790000    3b000     ---- proc/boot/ldqnx-64.so.2
+ 16e4000    ac000     ---- proc/boot/libc.so.6
+ 1821000    1a000     ---- proc/boot/libcam.so.2
+ 18e4000   46b000     ---- proc/boot/libcrypto.so.3
+ 1e02000     d000     ---- proc/boot/libfsnotify.so.1
+ 17cb000    1e000     ---- proc/boot/libgcc_s.so.1
+ 1dfc000     6000     ---- proc/boot/libjail.so.1
+ 1de8000     a000     ---- proc/boot/libjson.so.1
+ 17e9000    38000     ---- proc/boot/libm.so.3
+ 1dbd000    2b000     ---- proc/boot/libpci.so.3.0
+    ----       17     ---- proc/boot/libpci_hw_common.so -> libpci_hw_common.so.3.0
+ 16a2000    14000     ---- proc/boot/libpci_hw_common.so.3.0
+ 1e0f000     a000     ---- proc/boot/libqcrypto.so.1.0
+ 1e2e000    14000     ---- proc/boot/libqh.so.1
+ 1e42000    12000     ---- proc/boot/libregex.so.1
+ 1db7000     6000     ---- proc/boot/libsecpol.so.1
+    ----        d     ---- proc/boot/libslog2.so -> libslog2.so.1
+ 18de000     6000     ---- proc/boot/libslog2.so.1
+ 1df2000     a000     ---- proc/boot/libslog2parse.so.1
+ 1db3000     4000     ---- proc/boot/libslog2shim.so.1
+    ----        e     ---- proc/boot/libsocket.so -> libsocket.so.4
+ 1d4f000    49000     ---- proc/boot/libsocket.so.4
+ 1d98000    1b000     ---- proc/boot/libz.so.2
+    ----        6     ---- proc/boot/ln -> toybox
+    ----        6     ---- proc/boot/ls -> toybox
+ 15f1000     5000     ---- proc/boot/mount
+ 1e7e627      65c     ---- proc/boot/mount_fs.sh
+ 1579000     9000     ---- proc/boot/on
+ 16b6000    2e000     ---- proc/boot/pci-server
+    ----       16     ---- proc/boot/pci_bkwd_compat.so -> pci_bkwd_compat.so.3.0
+ 1699000     6000     ---- proc/boot/pci_bkwd_compat.so.3.0
+    ----       13     ---- proc/boot/pci_cap-0x01.so -> pci_cap-0x01.so.3.0
+ 1677000     6000     ---- proc/boot/pci_cap-0x01.so.3.0
+    ----       13     ---- proc/boot/pci_cap-0x05.so -> pci_cap-0x05.so.3.0
+ 167d000     6000     ---- proc/boot/pci_cap-0x05.so.3.0
+    ----       13     ---- proc/boot/pci_cap-0x10.so -> pci_cap-0x10.so.3.0
+ 1683000     8000     ---- proc/boot/pci_cap-0x10.so.3.0
+    ----       13     ---- proc/boot/pci_cap-0x11.so -> pci_cap-0x11.so.3.0
+ 168b000     8000     ---- proc/boot/pci_cap-0x11.so.3.0
+    ----       11     ---- proc/boot/pci_debug2.so -> pci_debug2.so.3.0
+ 169f000     3000     ---- proc/boot/pci_debug2.so.3.0
+    ----       17     ---- proc/boot/pci_hw-Intel_x86.so -> pci_hw-Intel_x86.so.3.1
+ 1658000    1c000     ---- proc/boot/pci_hw-Intel_x86.so.3.1
+ 1431dff       b5     ---- proc/boot/pci_hw.cfg
+ 1431f46       8e     ---- proc/boot/pci_server.cfg
+    ----       10     ---- proc/boot/pci_slog2.so -> pci_slog2.so.3.0
+ 1674000     3000     ---- proc/boot/pci_slog2.so.3.0
+    ----       12     ---- proc/boot/pci_strings.so -> pci_strings.so.3.0
+ 1693000     6000     ---- proc/boot/pci_strings.so.3.0
+ 15d8000    19000     ---- proc/boot/pidin
+ 1e19000    15000     ---- proc/boot/qcrypto-openssl-3.so
+ 1431fee       11     ---- proc/boot/qcrypto.conf
+ 1431eb4       92     ---- proc/boot/qtd_public_key.pem
+    ----        6     ---- proc/boot/rm -> toybox
+ 1582000     f000     ---- proc/boot/rtc
+ 1e60000     9000     ---- proc/boot/secpol
+ 1e78db3     1b80     ---- proc/boot/secpol.bin
+ 1e6f000     5000     ---- proc/boot/secpollaunch
+ 1431c54      1ab     ---- proc/boot/secpollaunch-pre_rootish_t.cfg
+ 1e7ec83       41     ---- proc/boot/secpollaunch-rootish_t.cfg
+ 1e69000     6000     ---- proc/boot/secpolpush
+    ----        7     ---- proc/boot/setconf -> getconf
+ 1591000     4000     ---- proc/boot/setfacl
+    ----        3     ---- proc/boot/sh -> ksh
+    ----        6     ---- proc/boot/sleep -> toybox
+ 1613000     9000     ---- proc/boot/slog2info
+ 163e000    13000     ---- proc/boot/slogger2
+ 1e7df6b      6bc     ---- proc/boot/startup-script
+ 1e7d6f0      87b     ---- proc/boot/startup.sh
+ 1521000    58000     ---- proc/boot/toybox
+ 15f6000     2000     ---- proc/boot/umount
+    ----        2     ---- proc/boot/waitfor -> on
+    ----        d     ---- tmp -> /data/var/tmp
+    ----     ----     ---- usr
+    ----     ----     ---- usr/bin
+    ----        f     ---- usr/bin/ssh -> /system/bin/ssh
+    ----     ----     ---- usr/share
+    ----       14     ---- usr/share/terminfo -> /system/etc/terminfo
+    ----        9     ---- var -> /data/var
+ 1e7ecc4       44     ---- Image-trailer
+Image SHA512=3b63f97f673679ec9cbc6ec7b4d7e246d9f7e536bdc599aad3c63e04496f89236775a19150a904cfb4e2623a7637c17b6e6b07c1d90f9c94f19eead87ca3ee54
+Image cksum=0xb0fe8563
+Startup SHA512=886529cf1b6158b1b7c538ec2ecb5b42d1cec2a1c425d37e54b2c8142e676f61c1c547ea426befa183e0d64ab499dd6b06557dfda62ec5122259a6d5b6ee71c3
+Startup cksum=0x481ddc83

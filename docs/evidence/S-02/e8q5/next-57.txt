@@ -1,0 +1,41 @@
+number: 57
+date: 2026-12-01
+Card S-02 (docs/tasks/S-02.md). Builder: Opus 5.5 / xhigh (E8 is security-policy work; then the card's close). Fresh
+session in the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0;
+check again before any suite). Start from ~/crashlab-resume.md. HEAD is ec84d47 (R322) or a later owner commit. R317
+item 3: copy this NEXT verbatim into docs/evidence/S-02/e8q5/next-57.txt in your first commit; its answers are the
+lead's.
+The owner's run (2026-12-01, as pasted to the lead):
+- One command at ec84d47: `build-q5b: trial=SAME (listing same, image lines ok, files same, build.date ok, build files
+  same, shadow ok)`, `5. image e8a (ktrace-rows: C9)`, `6. image e8b (ktrace-rows: none)`, `done: trial=SAME; record
+  ~/s02-scratch/q5b/records/build-q5b.txt sha256 1129326637ef2680cb9179ee11cd045c7c0c0c31edbfd54678e2fe0fca438c00`.
+- Block B (started 2026-12-01T16:36:25Z): `== block-q5b summary: e8-run-q5 1:e8a exit=0 2:e8b exit=0`, `run-block: block
+  exit=0`, run-time check PASS (execs checked 991, pinned QEMU programs traced 4), log
+  build/run-block/500b22c5b133886185504885a41e244da1e0db70c61144b22b7b3115250c3bbc-20261201T163625Z.log. e8a:
+  `qemu_rc=0 stop_how=guest serial_sha256=e1179e3b8f2c7d24d2e488e10f49b00a63c032185ea38ca7f7d9fae3795f8842
+  serial_bytes=18176439 done_lines=1`, run folder ~/s02-scratch/q5b/runs/e8a-20261201T163625Z. e8b: `qemu_rc=0
+  stop_how=guest serial_sha256=ff64414ce8097dfa05bb9ac6c22864cc68335a8b8717c4a4241d4eec0f7af293 serial_bytes=4920455
+  done_lines=1`, run folder ~/s02-scratch/q5b/runs/e8b-20261201T164044Z.
+1. The read checks into docs/evidence/S-02/e8q5/: the build record's SHA-256, the block's log, both word diffs (only the
+   run folder's prefix in the five paths), R307's Checksums check, `trial_shadow` and no shadow field 2 anywhere
+   (R312), the scripts tied to 50d0713's blobs and `q5/e8mon-learned.txt` to ec84d47's (R322), the policy copy in the
+   record equal to the lab policy + e8mon-type.txt + e8mon-learned.txt, and the kernel log's I/O-error lines during the
+   block (data). Anything else: stop and commit nothing.
+2. E8's readout: `python3 -I -B docs/evidence/S-02/scratch/e8q5_readout.py --rev 50d0713 --run-a
+   ~/s02-scratch/q5b/runs/e8a-20261201T163625Z --run-b ~/s02-scratch/q5b/runs/e8b-20261201T164044Z` into
+   e8q5/readout.txt, records with dump-free excerpts (no od dumps, no kernel-trace dumps, no shadow line). E8's verdict
+   is E8a's with E8b beside it, by R311's readings and its added rule; say whether the attach from the docs (R322) was
+   what the monitor needed, as the records show. The suite, read, then commit by explicit path in a separate step.
+3. The close (plan.md section 4 item 6): E3's line (INCONCLUSIVE "HAM not installed" unless the owner's step installed
+   it, R256; F2's command re-run only if it needs no QEMU, else stated); docs/evidence/S-02/results.md, one row per
+   experiment E1-E8 with its pass condition, verdict, command and record, and for each FAIL or INCONCLUSIVE the decision
+   or spec rule it touches (E2, E4, E5, E6's OR1-OR5, E8), plus every stated limit and UNVERIFIED item named in the
+   rulings R299-R322 (among them: Q-Q1c-1's prefix exclusion, Q-Q4c-4's local/ gap, the scratch lab_test copy, the
+   one-CPU against two-CPU timing data, R319 Q-Q4b-3's base rate); report.md by WORKFLOW's template with the card's
+   acceptance items; the lesson candidates gathered from the stops, for the lead. No spec text is changed by you: the
+   lead drafts the amendments from results.md. `git fsck --full` (R305), the suite, read, then commit by explicit path.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/S-02/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 4, stop at the next safe point (after step 2's
+commit is one) and hand off the last committed file (R218).
