@@ -67,6 +67,7 @@
 #include "sim_motor.h"
 #include "sim_sha256.h"
 #include "lab_fd.h"
+#include "run_faults.h"
 
 /* T-03b isolation and F4 (R86, R85). The controller under test runs under a dedicated non-root user and a restricted
  * security type; the unapproved_client runs under its own restricted type. These names must match the policy
@@ -570,7 +571,16 @@ int main(int argc, char **argv)
     uint64_t deadline;
     struct sched_param sp;
     char how[32];
+    struct rf_f7 f7;             /* T-07: the scenario's F7 keys, as the runner reads them (run_faults.h) */
+    char f7why[160];
 
+    {   /* T-07 (R326 item 5): D7.2's refusals by name, before the generic one below */
+        const char *d72 = rf_argv_faults(argc, argv);
+
+        if (d72 != NULL) {
+            return usage(d72);
+        }
+    }
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--") == 0) {
             first_arg = i + 1;
@@ -622,6 +632,10 @@ int main(int argc, char **argv)
         return usage("cannot read the scenario, the controller or simd");
     }
     ticks = ticks_total_of(scen_text);
+    if (rf_read_f7(scen_text, &f7, f7why, sizeof f7why) != 0) {   /* T-07: before anything starts */
+        free(scen_text);
+        return usage(f7why);
+    }
     free(scen_text);
     if (ticks < 1) {
         return usage("the scenario has no ticks_total");

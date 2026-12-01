@@ -49,6 +49,13 @@
  * ends by reading the clock once more and handing the core the tick's deadline (the one armed for this pulse), that
  * time, and how many messages and client pulses the dispatch loop handled since the previous tick pulse (the tick
  * pulse excluded). No I/O is added inside the ticks.
+ *
+ * T-07 F6 (spec D6.9 (a); docs/device-contract.md, "Faults new in v5"): the core freezes the lidar's reading while F6
+ * is on (both variants). In variant b a read is also held: lidar_read keeps its receive id (as log_write does) and
+ * returns _RESMGR_NOREPLY; at the fault's end the tick handler's step 10, after the armed fault and before the log
+ * replies, answers every held read with that tick's reading (release_held_reads); a signal to the reader is answered EINTR (lidar_unblock), a close of its descriptor
+ * EBADF (lidar_close_dup), and a read still held after the last tick EIO; more than SIM_LIDAR_HELD_MAX held reads get
+ * EAGAIN. None of these is recorded (reads never were); the FAULT F6 lines are made by the core from the scenario.
  */
 #include <dlfcn.h>
 #include <errno.h>
@@ -107,6 +114,15 @@ static int ctl_claimed;                 /* /dev/sim/ctl's one open with write ac
 static uint32_t marked_rec;             /* T-04d R166: the first record not yet looked at for a fault mark */
 static int fault_armed;                 /* the runner's arm: */
 static struct sim_ctl_arm fault_arm;
+/* T-07 F6 variant b: the reads held while the fault lasts, one per slot. */
+#define SIM_LIDAR_HELD_MAX 32
+static struct {
+    int used;
+    rcvid_t rcvid;
+    int32_t scoid;
+    int32_t coid;
+} lidarwait[SIM_LIDAR_HELD_MAX];
+
 static uint32_t dispatched;             /* T-07: every message and pulse the dispatch loop handled */
 static uint32_t dispatched_at_tick;     /* T-07: that count when the last tick pulse was handled */
 
@@ -370,6 +386,20 @@ static int lidar_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
     if ((msg->i.xtype & _IO_XTYPE_MASK) != _IO_XTYPE_NONE) {
         return ENOSYS;
     }
+    /* T-07 F6 variant b: a full-size read is held, replied at the fault's end (release_held_reads); a short read still
+     * gets EMSGSIZE below. (Placed before that check so the lines from it on stay as T-02's mutant m15 patches them.) */
+    if (_IO_READ_GET_NBYTES(msg) >= sizeof r && sim_f6_hold(&S)) {
+        for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {
+            if (!lidarwait[i].used) {
+                lidarwait[i].used = 1;
+                lidarwait[i].rcvid = ctp->rcvid;
+                lidarwait[i].scoid = ctp->info.scoid;
+                lidarwait[i].coid = ctp->info.coid;
+                return _RESMGR_NOREPLY;
+            }
+        }
+        return EAGAIN;   /* SIM_LIDAR_HELD_MAX reads are held already */
+    }
     if (_IO_READ_GET_NBYTES(msg) < sizeof r) {
         return EMSGSIZE;
     }
@@ -377,6 +407,54 @@ static int lidar_read(resmgr_context_t *ctp, io_read_t *msg, RESMGR_OCB_T *ocb)
     _IO_SET_READ_NBYTES(ctp, sizeof r);
     SETIOV(ctp->iov, &r, sizeof r);
     return _RESMGR_NPARTS(1);
+}
+
+/* T-07 F6 variant b: a held reader asked to stop waiting (a signal): answer its read EINTR. */
+static int lidar_unblock(resmgr_context_t *ctp, io_pulse_t *msg, RESMGR_OCB_T *ocb)
+{
+    struct _msg_info info;
+    int status = iofunc_unblock_default(ctp, msg, (iofunc_ocb_t *)ocb);
+
+    if (status != _RESMGR_DEFAULT) {
+        return status;
+    }
+    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {
+        if (lidarwait[i].used && lidarwait[i].rcvid == ctp->rcvid && MsgInfo(ctp->rcvid, &info) != -1 &&
+            (info.flags & _NTO_MI_UNBLOCK_REQ) != 0) {
+            (void)MsgError(ctp->rcvid, EINTR);   /* T-07: the held read ends */
+            lidarwait[i].used = 0;
+        }
+    }
+    return _RESMGR_NOREPLY;
+}
+
+/* T-07 F6 variant b: a descriptor closed: answer EBADF to every read held on that connection. */
+static int lidar_close_dup(resmgr_context_t *ctp, io_close_t *msg, RESMGR_OCB_T *ocb)
+{
+    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {
+        if (lidarwait[i].used && lidarwait[i].scoid == ctp->info.scoid && lidarwait[i].coid == ctp->info.coid) {
+            MsgError(lidarwait[i].rcvid, EBADF);   /* fails harmlessly if the reader is already gone */
+            lidarwait[i].used = 0;
+        }
+    }
+    return iofunc_close_dup_default(ctp, msg, (iofunc_ocb_t *)ocb);
+}
+
+/* T-07 F6 variant b, step 10 at the fault's end: every held read gets this tick's reading (the normal one again). */
+static void release_held_reads(void)
+{
+    static struct sim_lidar_reading r;
+
+    if (!sim_f6_release_now(&S)) {
+        return;
+    }
+    sim_lidar_read(&S, &r);
+    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {
+        if (lidarwait[i].used) {
+            (void)MsgReply(lidarwait[i].rcvid, (long)sizeof r, &r, sizeof r);   /* fails harmlessly if gone */
+            lidarwait[i].used = 0;
+        }
+    }
 }
 
 static int lidar_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
@@ -634,6 +712,7 @@ static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handl
         arm_failed = 1;
     }
     fire_fault();       /* step 10 (docs/scenario-format.md), also at the last tick */
+    release_held_reads();   /* T-07 F6 variant b: at the fault's end only, before the log replies */
     reply_due_logs();
     sim_cycle_done(&S, deadline, now_ns(), msgs);   /* T-07: the tick's CYCLE record, after step 10 */
     return 0;
@@ -838,6 +917,8 @@ int main(int argc, char **argv)
     lidar_io_funcs.read = lidar_read;
     lidar_io_funcs.write = lidar_write;
     lidar_io_funcs.devctl = lidar_devctl;
+    lidar_io_funcs.unblock = lidar_unblock;       /* T-07 F6 variant b */
+    lidar_io_funcs.close_dup = lidar_close_dup;   /* T-07 F6 variant b */
     iofunc_attr_init(&lidar_attr, S_IFCHR | 0444, NULL, NULL);
     lidar_id = resmgr_attach(dpp, &rattr, SIM_LIDAR_PATH, _FTYPE_ANY, 0, &lidar_connect_funcs, &lidar_io_funcs,
                              &lidar_attr);
@@ -907,6 +988,11 @@ int main(int argc, char **argv)
     for (int i = 0; i < (int)SIM_LOG_PENDING_MAX; i++) {
         if (S.logw[i].used) {
             MsgError(logwait[i].rcvid, EIO);   /* still waiting at the end: the LOG line says end */
+        }
+    }
+    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {   /* T-07 F6 variant b: still held at the end */
+        if (lidarwait[i].used) {
+            MsgError(lidarwait[i].rcvid, EIO);
         }
     }
     resmgr_detach(dpp, motor_id, _RESMGR_DETACH_ALL);

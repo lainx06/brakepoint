@@ -49,6 +49,10 @@
 #define SIM_FAULT_F1 1u                        /* FAULT kinds; F2 and F3 are enum sim_fault (sim_ctl.h) */
 #define SIM_FAULT_F4 4u                        /* T-03b: F4 declared by the scenario at f4_at_tick */
 #define SIM_FAULT_F5 5u
+#define SIM_FAULT_F6 6u                        /* T-07: the sensor goes silent (D6.9 (a)), declared by the scenario */
+#define SIM_FAULT_F7 7u                        /* T-07: a CPU hog (D7.5 (a)), declared by the scenario, run by the runner */
+#define SIM_F6_ONSET 1u                        /* T-07: an F6 FAULT record's event */
+#define SIM_F6_END 2u
 #define SIM_DENIED_TYPE_MAX 24u                /* a security type name on a DENIED line */
 #define SIM_DEV_MOTOR 1u                       /* DENIED: the device refused (T-03c, R117): /dev/sim/motor */
 #define SIM_DEV_CTL 2u                         /* DENIED: /dev/sim/ctl */
@@ -95,7 +99,10 @@ struct sim_trev {
     uint32_t fault;         /* FAULT: SIM_FAULT_F1, F2, F3, F4 or F5 */
     int32_t pgid;           /* FAULT F2/F3: the process group signalled. DENIED: the refused client's pid */
     uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded. DENIED: writer_held (0 or 1) */
-    uint32_t value;         /* FAULT F1: person_x_mm; F4: at_tick; F5: log_latency_ticks. DENIED: the result errno */
+    uint32_t value;         /* FAULT F1: person_x_mm; F4: at_tick; F5: log_latency_ticks; F6, F7 (T-07): the fault's
+                             * ticks or SIM_TICKS_TO_END. DENIED: the result errno. FAULT F6: sent is the event
+                             * (SIM_F6_ONSET or SIM_F6_END) and device the variant ('a' or 'b'); F7: device is the
+                             * priority and access the threads */
     char dtype[SIM_DENIED_TYPE_MAX];   /* DENIED: the refused client's security type name */
     uint32_t device;        /* DENIED: SIM_DEV_MOTOR or SIM_DEV_CTL, the device refused (T-03c, R117). CLIENT: its device */
     uint32_t access;        /* CLIENT: SIM_ACC_R and/or SIM_ACC_W */
@@ -490,9 +497,51 @@ static inline void sim_rule_fault(struct sim *s, uint32_t fault, int32_t pgid, u
     }
 }
 
+/* T-07: a FAULT record of a fault new in v5 (F6, F7), with its two scenario values. */
+static inline void sim_rule_fault_v5(struct sim *s, uint32_t fault, uint32_t event, uint32_t ticks, uint32_t a,
+                                     uint32_t b)
+{
+    uint32_t rec = sim_rec_new(s, SIM_TR_FAULT);
+
+    if (rec != SIM_REC_NONE) {
+        s->trev[rec].fault = fault;
+        s->trev[rec].sent = event;
+        s->trev[rec].value = ticks;
+        s->trev[rec].device = a;
+        s->trev[rec].access = b;
+    }
+}
+
+/* T-07 (D6.9 (a)): the first tick after F6, for a fault with a length: f6_at_tick + f6_ticks (at most ticks_total, OR4);
+ * for f6_ticks=none, ticks_total + 1 (it lasts to the end). */
+static inline uint64_t sim_f6_end(const struct sim_scenario *sc)
+{
+    return sc->f6_ticks == SIM_TICKS_TO_END ? (uint64_t)sc->ticks_total + 1u : (uint64_t)sc->f6_at_tick + sc->f6_ticks;
+}
+
+/* T-07: F6 is on at tick k: the reading stays the one of tick f6_at_tick - 1. */
+static inline int sim_f6_on(const struct sim_scenario *sc, uint64_t k)
+{
+    return sim_f6_declared(sc) && k >= sc->f6_at_tick && k < sim_f6_end(sc);
+}
+
+/* T-07, for simd's lidar handler: during the current tick a read is held (variant b while F6 is on). */
+static inline int sim_f6_hold(const struct sim *s)
+{
+    return s->sc.f6_variant == 'b' && sim_f6_on(&s->sc, s->tick);
+}
+
+/* T-07, for simd's tick handler: the current tick is the first after variant b's fault, so the held reads get this
+ * tick's reading now (step 10). Never true for f6_ticks=none (the held reads get EIO after the last tick). */
+static inline int sim_f6_release_now(const struct sim *s)
+{
+    return s->sc.f6_variant == 'b' && sim_f6_declared(&s->sc) && s->sc.f6_ticks != SIM_TICKS_TO_END &&
+           s->tick == sim_f6_end(&s->sc);
+}
+
 /* Step 7: the FAULT records the scenario makes for the current tick (docs/scenario-format.md): F5 at tick 0 when the
  * log latency is at least 1; F1 at person_appear_tick when it is at least 1 (a person there from tick 0 is a standing
- * obstacle, ruling R50 Q2). */
+ * obstacle, ruling R50 Q2). T-07: then F6's onset or end, then F7's onset (D7.2 (a)'s order). */
 static inline void sim_rule_scenario_faults(struct sim *s)
 {
     if (s->tick == 0 && s->sc.log_latency_ticks >= 1) {
@@ -504,6 +553,14 @@ static inline void sim_rule_scenario_faults(struct sim *s)
     }
     if (s->sc.f4_at_tick != SIM_F4_NONE && s->sc.f4_at_tick >= 1 && s->tick == s->sc.f4_at_tick) {
         sim_rule_fault(s, SIM_FAULT_F4, 0, 0, s->sc.f4_at_tick);   /* T-03b: F4 declared, computed like F1/F5 */
+    }
+    if (sim_f6_declared(&s->sc) && s->tick == s->sc.f6_at_tick) {   /* T-07: F6's onset */
+        sim_rule_fault_v5(s, SIM_FAULT_F6, SIM_F6_ONSET, s->sc.f6_ticks, s->sc.f6_variant, 0);
+    } else if (sim_f6_declared(&s->sc) && s->sc.f6_ticks != SIM_TICKS_TO_END && s->tick == sim_f6_end(&s->sc)) {
+        sim_rule_fault_v5(s, SIM_FAULT_F6, SIM_F6_END, s->sc.f6_ticks, s->sc.f6_variant, 0);   /* T-07: F6's end */
+    }
+    if (sim_f7_declared(&s->sc) && s->tick == s->sc.f7_at_tick) {   /* T-07: F7's onset */
+        sim_rule_fault_v5(s, SIM_FAULT_F7, 0, s->sc.f7_ticks, s->sc.f7_priority, s->sc.f7_threads);
     }
 }
 
@@ -763,6 +820,11 @@ static inline void sim_rule_sample(struct sim *s)
         r->rep_valid = 0;            /* invalid: range at the lidar maximum (R33h) */
         r->rep_tick = 0;
         r->range_rep_mm = SIM_LIDAR_MAX_MM;
+    }
+    if (sim_f6_on(&s->sc, k)) {      /* T-07 (D6.9 (a)): the reading of tick f6_at_tick - 1 repeats */
+        r->rep_valid = s->rec[s->sc.f6_at_tick - 1u].rep_valid;
+        r->rep_tick = s->rec[s->sc.f6_at_tick - 1u].rep_tick;
+        r->range_rep_mm = s->rec[s->sc.f6_at_tick - 1u].range_rep_mm;
     }
 }
 
@@ -1157,7 +1219,7 @@ static inline void sim_print_head(FILE *f, const char *label, const char *scen_s
                                   const char *replay_file, uint32_t nrp)
 {
     char sec[40];
-    char keys[400];
+    char keys[SIM_SCENARIO_LINE_MAX];   /* T-07: room for both v5 groups */
 
     sim_scenario_format(sc, keys, sizeof keys);
     fprintf(f, "=== CRASHLAB BEGIN %s\n", sim_section(label, sec, sizeof sec));
@@ -1168,12 +1230,10 @@ static inline void sim_print_head(FILE *f, const char *label, const char *scen_s
     }
 }
 
-/* T-07 (D8.7 (a), R326 item 3): the contract version a run is under. Every run is version 4 until the scenario names
- * version 5 (T-07 M2). */
+/* T-07 (D8.7 (a), R326 item 3): the contract version a run is under: the scenario's contract_version (absent: 4). */
 static inline unsigned sim_contract_version(const struct sim_scenario *sc)
 {
-    (void)sc;
-    return 4u;
+    return sc->contract_version == 5u ? 5u : 4u;
 }
 
 /* T-07 (D8.7 (a), R326 item 3): the new form's launch record, printed right after the head, before tick 0. */
@@ -1237,6 +1297,23 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                     fprintf(f, "FAULT %llu F5 log_latency_ticks=%u\n", (unsigned long long)k, e->value);
                 } else if (e->fault == SIM_FAULT_F4) {
                     fprintf(f, "FAULT %llu F4 at_tick=%u\n", (unsigned long long)k, e->value);
+                } else if (e->fault == SIM_FAULT_F6 && e->sent == SIM_F6_END) {   /* T-07 */
+                    fprintf(f, "FAULT %llu F6 event=end variant=%c\n", (unsigned long long)k, (char)e->device);
+                } else if (e->fault == SIM_FAULT_F6 || e->fault == SIM_FAULT_F7) {   /* T-07 */
+                    char tk[16];
+
+                    if (e->value == SIM_TICKS_TO_END) {
+                        snprintf(tk, sizeof tk, "none");
+                    } else {
+                        snprintf(tk, sizeof tk, "%u", e->value);
+                    }
+                    if (e->fault == SIM_FAULT_F6) {
+                        fprintf(f, "FAULT %llu F6 event=onset variant=%c ticks=%s\n", (unsigned long long)k,
+                                (char)e->device, tk);
+                    } else {
+                        fprintf(f, "FAULT %llu F7 priority=%u threads=%u ticks=%s\n", (unsigned long long)k, e->device,
+                                e->access, tk);
+                    }
                 } else {
                     fprintf(f, "FAULT %llu %s signal=%s pgid=%d sent=%u\n", (unsigned long long)k,
                             e->fault == SIM_FAULT_F2 ? "F2" : "F3", e->fault == SIM_FAULT_F2 ? "SIGKILL" : "SIGSTOP",

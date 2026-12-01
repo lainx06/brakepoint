@@ -35,6 +35,12 @@
   right after the head, records tick 0's CYCLE (sim_cycle_done) after the first arm_next and before the dispatch loop,
   and counts every message and pulse (dispatched++) right before dispatch_handler. sim_cycle_done is wall side, so
   the wall-side checks above apply to it (stricter).
+- T-07 M2 (card scope 4; spec D6.9 (a); plan Q-P8; the stated reason the call list and MsgReply's place changed): F6
+  variant b. lidar_read holds a read (_RESMGR_NOREPLY) only when the core says so (sim_f6_hold); the tick handler's
+  step 10 calls release_held_reads after fire_fault and before reply_due_logs, and release_held_reads replies only when
+  the core says the fault ends now (sim_f6_release_now); MsgReply is in reply_due_logs and release_held_reads only;
+  lidar_unblock answers EINTR, lidar_close_dup EBADF, both attached to the lidar; the run's end answers every still-held
+  read EIO. The new handlers do no I/O (HANDLERS).
 These read the source text; the target tests (sim_test) check the behaviour. Each guard is also shown failing on a
 mutated copy of the real source (T-01 M5 lesson: show every checked condition failing once).
 """
@@ -50,7 +56,8 @@ CORE = [os.path.join(REPO, "target", "include", n) for n in ("sim_core.h", "sim_
 HANDLERS = ("log_open", "log_write", "log_read", "log_devctl", "log_unblock", "log_close_dup", "reply_due_logs",
             "ctl_open", "ctl_write", "ctl_read", "ctl_devctl", "fire_fault",
             "motor_open", "motor_write", "motor_read", "motor_devctl", "motor_close_ocb", "lidar_open", "lidar_read",
-            "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns", "mark")
+            "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns", "mark",
+            "lidar_unblock", "lidar_close_dup", "release_held_reads")   # T-07 M2
 C_KEYWORDS = {"if", "while", "for", "switch", "return", "sizeof"}
 IO_CALL = re.compile(r"\b(f?printf|puts|fputs|fwrite|write|fflush|fopen|open|read|sim_print_\w+|MsgSend\w*|sleep|"
                      r"usleep|nanosleep|delay)\s*\(")
@@ -265,9 +272,9 @@ def handler_problems(raw):
     p += ["I/O in %s" % h for h in HANDLERS if h in fns and IO_CALL.search(fns[h])]
     calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("on_tick", "")) if c not in C_KEYWORDS]
     if calls != ["now_ns", "sim_tick", "sim_marks_cycle", "sim_marks_faults", "arm_next", "fire_fault",
-                 "reply_due_logs", "sim_cycle_done", "now_ns"]:
+                 "release_held_reads", "reply_due_logs", "sim_cycle_done", "now_ns"]:
         p.append("on_tick calls %s, not just now_ns, sim_tick, sim_marks_cycle, sim_marks_faults, arm_next, "
-                 "fire_fault, reply_due_logs and sim_cycle_done(.., now_ns(), ..)" % calls)
+                 "fire_fault, release_held_reads, reply_due_logs and sim_cycle_done(.., now_ns(), ..)" % calls)
     return p
 
 
@@ -332,8 +339,8 @@ def deferral_problems(raw):
     if "_RESMGR_NOREPLY" not in fns.get("log_write", ""):
         p.append("log_write does not defer its reply (_RESMGR_NOREPLY)")
     repliers = sorted(n for n, b in fns.items() if re.search(r"\bMsgReply\s*\(", b))
-    if repliers != ["reply_due_logs"]:
-        p.append("MsgReply in %s, not only in reply_due_logs" % repliers)
+    if repliers != ["release_held_reads", "reply_due_logs"]:   # T-07 M2: F6 variant b's release
+        p.append("MsgReply in %s, not only in reply_due_logs and release_held_reads" % repliers)
     if not re.search(r"\bkill\s*\(\s*-", fns.get("fire_fault", "")) or "sim_rule_fault" not in fns.get("fire_fault", ""):
         p.append("fire_fault does not signal the process group and record it")
     if not re.search(r"MsgError\s*\(\s*logwait\[i\]\.rcvid\s*,\s*EIO\s*\)", fns.get("main", "")):
@@ -342,6 +349,29 @@ def deferral_problems(raw):
         p.append("log_unblock does not answer EINTR and record it")
     if "sim_rule_log_resolve" not in fns.get("log_close_dup", "") or "EBADF" not in fns.get("log_close_dup", ""):
         p.append("log_close_dup does not answer EBADF and record it")
+    return p
+
+
+def f6_hold_problems(raw):
+    """T-07 M2: F6 variant b's held reads (the module docstring's T-07 M2 item)."""
+    code, p = strip(raw), []
+    fns = functions(code)
+    lr = fns.get("lidar_read", "")
+    if "_RESMGR_NOREPLY" not in lr or not re.search(r"\bif\s*\(\s*_IO_READ_GET_NBYTES\s*\(\s*msg\s*\)\s*>=\s*sizeof r\s*"
+                                                    r"&&\s*sim_f6_hold\s*\(\s*&S\s*\)\s*\)", lr):
+        p.append("lidar_read does not hold a read (_RESMGR_NOREPLY) only when sim_f6_hold says so")
+    rh = fns.get("release_held_reads", "")
+    if not re.search(r"if\s*\(\s*!\s*sim_f6_release_now\s*\(\s*&S\s*\)\s*\)\s*\{\s*return;", rh):
+        p.append("release_held_reads does not return unless sim_f6_release_now says the fault ends now")
+    if "EINTR" not in fns.get("lidar_unblock", "") or "MsgError" not in fns.get("lidar_unblock", ""):
+        p.append("lidar_unblock does not answer EINTR")
+    if "EBADF" not in fns.get("lidar_close_dup", "") or "MsgError" not in fns.get("lidar_close_dup", ""):
+        p.append("lidar_close_dup does not answer EBADF")
+    if not re.search(r"MsgError\s*\(\s*lidarwait\[i\]\.rcvid\s*,\s*EIO\s*\)", fns.get("main", "")):
+        p.append("the end of the run does not answer the still-held reads EIO")
+    if not re.search(r"lidar_io_funcs\.unblock\s*=\s*lidar_unblock;", code) or \
+            not re.search(r"lidar_io_funcs\.close_dup\s*=\s*lidar_close_dup;", code):
+        p.append("lidar_unblock or lidar_close_dup is not attached to the lidar")
     return p
 
 
@@ -368,6 +398,10 @@ class TestRealSource(unittest.TestCase):
     def test_simd_new_form(self):
         with open(SIMD, encoding="utf-8") as f:
             self.assertEqual(new_form_problems(f.read()), [], "T-07 new form")
+
+    def test_simd_f6_hold(self):
+        with open(SIMD, encoding="utf-8") as f:
+            self.assertEqual(f6_hold_problems(f.read()), [], "T-07 F6 hold")
 
     def test_simd_markers(self):
         with open(MARKS, encoding="utf-8") as f:
@@ -480,7 +514,7 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
                   "log_write does not defer"),
                  ("    logwait[slot].nbytes = (uint32_t)nbytes;\n",
                   "    logwait[slot].nbytes = (uint32_t)nbytes;\n    MsgReply(ctp->rcvid, 1, NULL, 0);\n",
-                  "MsgReply in ['log_write', 'reply_due_logs']"),
+                  "MsgReply in ['log_write', 'release_held_reads', 'reply_due_logs']"),   # T-07 M2: the list grew
                  ("r = kill(-(pid_t)fault_arm.pgid, sig);", "r = kill((pid_t)fault_arm.pgid, sig);",
                   "fire_fault does not signal the process group"),
                  ("            MsgError(logwait[i].rcvid, EIO);", "            (void)i;", "does not answer the still-waiting"),
@@ -517,6 +551,30 @@ class TestGuardsFailOnMutatedSource(unittest.TestCase):
                             self.core)
         self.assertIn("sim_cycle_done (the wall side) touches the rule field 'x_um'", wall_free_problems(core),
                       "T-07: sim_cycle_done is checked as wall side")
+
+    def test_f6_hold_mutations(self):
+        """T-07 M2: each F6 hold condition failing once."""
+        cases = [("                return _RESMGR_NOREPLY;\n", "                return EOK;\n", "lidar_read does not hold"),
+                 ("    if (_IO_READ_GET_NBYTES(msg) >= sizeof r && sim_f6_hold(&S)) {",
+                  "    if (_IO_READ_GET_NBYTES(msg) >= sizeof r) {", "lidar_read does not hold"),
+                 ("    if (!sim_f6_release_now(&S)) {\n        return;\n    }\n", "", "release_held_reads does not return"),
+                 ("            (void)MsgError(ctp->rcvid, EINTR);", "            (void)MsgError(ctp->rcvid, EOK);",
+                  "lidar_unblock does not"),
+                 ("            MsgError(lidarwait[i].rcvid, EBADF);", "            (void)i;", "lidar_close_dup does not"),
+                 ("            MsgError(lidarwait[i].rcvid, EIO);", "            (void)i;", "still-held reads EIO"),
+                 ("    lidar_io_funcs.unblock = lidar_unblock;", "    (void)lidar_unblock;", "not attached"),
+                 ("    release_held_reads();   /* T-07", "    /* removed */ (void)0;   /* T-07", "on_tick calls"),
+                 ("                lidarwait[i].coid = ctp->info.coid;\n",
+                  "                lidarwait[i].coid = ctp->info.coid;\n                MsgReply(ctp->rcvid, 0, NULL, 0);\n",
+                  "MsgReply in ['lidar_read', 'release_held_reads', 'reply_due_logs']"),
+                 ("    sim_lidar_read(&S, &r);\n    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {",
+                  "    printf(\"r\");\n    sim_lidar_read(&S, &r);\n    for (int i = 0; i < SIM_LIDAR_HELD_MAX; i++) {",
+                  "I/O in release_held_reads")]
+        for old, new, needle in cases:
+            with self.subTest(change=old[:40]):
+                m = self.mutated(old, new)
+                got = f6_hold_problems(m) + deferral_problems(m) + handler_problems(m)
+                self.assertTrue(any(needle in x for x in got), "T-07 M2: %s not among %r" % (needle, got))
 
     def test_timer_mutations(self):
         cases = [("timer_settime(tick_timer, TIMER_ABSTIME, &its, NULL)", "timer_settime(tick_timer, 0, &its, NULL)",

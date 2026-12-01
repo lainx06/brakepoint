@@ -1,0 +1,6 @@
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: target/sim/simd.c sha256 ebddf2e3b0237e3a00dd996cafe4650b4c3cf4f11c76c032ddb56a491b26d69f
+compile-try: target/sim/simd.c exit=0
+compile-try: target/runner/runner.c sha256 33ea4b09766da18cc995c84b2e4a4a52296c6803406d5a75ccae6924773d2a8f
+compile-try: target/runner/runner.c exit=0
+compile-try: overall=OK

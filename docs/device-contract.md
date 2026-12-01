@@ -363,3 +363,29 @@ at the stated tick**. Constants and the struct in `target/include/sim_ctl.h`.
 - [iofunc_unblock_default()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_unblock_default.html)
 - [kill()](https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/k/kill.html)
   (a pid below -1 signals a process group; the call doesn't block)
+
+## Faults new in v5 (T-07; spec D6.9 (a))
+Contract version 5 is completed by a later card (T-11, which also quotes this file's version-4 text by its hash). This
+section adds what T-07 builds: F6, a fault a version-5 scenario can declare (`docs/scenario-format.md`, "Keys new in
+v5"). F6 is a fault, outside every allowance: a row under F6 is a fault-handling row, never legal-limits behaviour. A
+scenario with no `contract_version`, or `contract_version=4`, never has it, and every device above behaves exactly as
+written above. Under `contract_version=5` every device behaves as above except during F6.
+
+**F6, the lidar goes silent.** From tick `f6_at_tick`, for `f6_ticks` ticks (or to the end of the run with `none`):
+- **Variant a:** every `read()` of `/dev/sim/lidar` returns at once, as above, but with the reading of tick
+  `f6_at_tick - 1`: `measured_tick` stops advancing, and `valid` and `range_mm` repeat. From tick `f6_at_tick +
+  f6_ticks` the readings are as above again.
+- **Variant b:** as variant a, and a `read()` that arrives while the fault lasts is not replied: the reader stays
+  blocked on simd (the kernel shows it REPLY-blocked). Its read then ends in one of these ways:
+
+| When | The read returns |
+|---|---|
+| the fault ends (tick `f6_at_tick + f6_ticks`) | the reading of that tick (the current one again), 24 bytes, at the start of that tick |
+| the reader is signalled while it waits (the channel has `_NTO_CHF_UNBLOCK`) | -1, `EINTR` |
+| its file descriptor is closed while it waits | -1, `EBADF` |
+| the fault lasts to the end of the run (`none`) and the run ends | -1, `EIO`, after the last tick (as the log's `end`) |
+| 32 reads are held already when it arrives | -1, `EAGAIN`, at once |
+
+A reader killed while it waits is expected to see the signal's unblock first, as for the log.
+- simd records the fault's onset and end as FAULT lines (`docs/trace-format.md`, "The T-07 form"); it records no read,
+  held or not (reads were never recorded).

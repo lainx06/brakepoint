@@ -3,6 +3,13 @@
  * every key is required, so nothing is filled in silently, except log_latency_ticks (T-03a, rulings R47 and R50 Q3):
  * absent means 0, and its value is always printed in the SCENARIO line. Portable C (no QNX calls): tests/host/sim_host.c compiles
  * it on the host, and tests/host/test_sim_core.py checks each refusal rule.
+ *
+ * T-07 (R326 item 2; spec D6.1 (a), D7.5 (a) and the SP-02 amendment's OR4-OR8 and OR13; docs/scenario-format.md, "Keys
+ * new in v5"): the optional key contract_version (absent or 4: contract version 4; 5: version 5; any other value is
+ * refused), and F6's keys (f6_at_tick, f6_variant, f6_ticks) and F7's (f7_at_tick, f7_ticks, f7_priority, f7_threads),
+ * each set all or none and only in a version-5 file. Every other v5 key (seed, the log_delay and lidar_age keys, the 2D
+ * keys) and F8's f8_at_tick stay unknown keys. A version-4 file prints the committed SCENARIO line byte for byte; a
+ * version-5 file adds contract_version=5 and its declared groups' keys before the constants (R329 on Q-L2).
  */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
@@ -26,6 +33,11 @@
 #define SIM_LINE_MAX 120u
 #define SIM_APPEAR_NONE UINT32_MAX         /* person_appear_tick=none */
 #define SIM_F4_NONE UINT32_MAX             /* f4_at_tick=none (T-03b): no F4 declared */
+#define SIM_KEY_ABSENT UINT32_MAX          /* T-07: an optional v5 key the file does not hold (OR7: it has no value) */
+#define SIM_TICKS_TO_END (UINT32_MAX - 1u) /* T-07: f6_ticks=none or f7_ticks=none, the fault lasts to the end */
+#define SIM_F7_PRIO_MAX 63u                /* T-07 (OR5): QNX's default unprivileged maximum */
+#define SIM_F7_THREADS_MAX 2u              /* T-07 (OR5): the lab's normal runs' virtual CPUs (D4.9=two-CPU) */
+#define SIM_SCENARIO_LINE_MAX 640u         /* T-07: room for the SCENARIO keys with both v5 groups */
 #define SIM_NAME_MAX 32u
 
 struct sim_scenario {
@@ -39,6 +51,14 @@ struct sim_scenario {
     uint32_t brake_mm_s2;
     uint32_t log_latency_ticks;            /* T-03a: optional, 0 when absent (R47) */
     uint32_t f4_at_tick;                   /* T-03b: optional, SIM_F4_NONE when absent; the tick F4 is declared at */
+    uint32_t contract_version;             /* T-07: 4 (key absent or 4) or 5 */
+    uint32_t f6_at_tick;                   /* T-07: SIM_KEY_ABSENT when F6 is not declared */
+    uint32_t f6_variant;                   /* T-07: 'a' or 'b'; 0 when not declared */
+    uint32_t f6_ticks;                     /* T-07: 1 .. ticks_total, or SIM_TICKS_TO_END; SIM_KEY_ABSENT */
+    uint32_t f7_at_tick;                   /* T-07: SIM_KEY_ABSENT when F7 is not declared */
+    uint32_t f7_ticks;                     /* T-07: 1 .. ticks_total, or SIM_TICKS_TO_END; SIM_KEY_ABSENT */
+    uint32_t f7_priority;                  /* T-07: 1 .. 63 but 30, 35 and 40; SIM_KEY_ABSENT */
+    uint32_t f7_threads;                   /* T-07: 1 .. 2; SIM_KEY_ABSENT */
 };
 
 /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
@@ -64,13 +84,43 @@ static inline int sim_parse_uint(const char *s, size_t n, uint64_t max, uint64_t
 
 enum sim_key {
     SIM_K_NAME, SIM_K_TICKS, SIM_K_START, SIM_K_PERSON_X, SIM_K_APPEAR, SIM_K_LATENCY, SIM_K_ACCEL, SIM_K_BRAKE,
-    SIM_K_LOG_LATENCY, SIM_K_F4, SIM_K_COUNT
+    SIM_K_LOG_LATENCY, SIM_K_F4,
+    SIM_K_CONTRACT, SIM_K_F6_AT, SIM_K_F6_VARIANT, SIM_K_F6_TICKS,             /* T-07: optional, v5 */
+    SIM_K_F7_AT, SIM_K_F7_TICKS, SIM_K_F7_PRIO, SIM_K_F7_THREADS,
+    SIM_K_COUNT
 };
 
 static const char *const sim_key_names[SIM_K_COUNT] = {
     "name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
-    "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick"
+    "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick",
+    "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority", "f7_threads"
 };
+
+/* T-07: "none" (a fault to the end) or a tick count of at least 1. */
+static inline int sim_parse_ticks_or_none(const char *s, size_t n, uint32_t *out)
+{
+    uint64_t v = 0;
+
+    if (n == 4 && memcmp(s, "none", 4) == 0) {
+        *out = SIM_TICKS_TO_END;
+        return 1;
+    }
+    if (!sim_parse_uint(s, n, SIM_TICKS_MAX, &v) || v < 1) {
+        return 0;
+    }
+    *out = (uint32_t)v;
+    return 1;
+}
+
+/* T-07: a fault's span check (OR4 (b), and OR5 (b) for F7): at_tick 1 .. ticks_total - 1; ticks (a number) at most
+ * ticks_total and at_tick + ticks at most ticks_total. */
+static inline int sim_fault_span_ok(uint32_t at, uint32_t ticks, uint32_t ticks_total)
+{
+    if (at < 1 || at >= ticks_total) {
+        return 0;
+    }
+    return ticks == SIM_TICKS_TO_END || (ticks <= ticks_total && (uint64_t)at + ticks <= ticks_total);
+}
 
 /*
  * Parse buf[0 .. len). Returns 0 and fills *sc; otherwise returns 1 and writes the reason (with the line number when
@@ -84,6 +134,9 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
 
     memset(sc, 0, sizeof *sc);
     sc->f4_at_tick = SIM_F4_NONE;   /* T-03b: default none; the SIM_K_F4 case sets it when the key is present */
+    sc->contract_version = 4u;      /* T-07: absent means version 4 (OR13) */
+    sc->f6_at_tick = sc->f6_ticks = sc->f7_at_tick = sc->f7_ticks = SIM_KEY_ABSENT;
+    sc->f7_priority = sc->f7_threads = SIM_KEY_ABSENT;
     if (len == 0) {
         snprintf(err, errlen, "the file is empty");
         return 1;
@@ -156,6 +209,7 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         line_of[k] = line;
         uint64_t v = 0;
         int ok = 0;
+        const char *why = NULL;   /* T-07: a named reason for a new key's refusal */
 
         switch (k) {
         case SIM_K_NAME:
@@ -217,8 +271,50 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
                 sc->f4_at_tick = (uint32_t)v;
             }
             break;
+        case SIM_K_CONTRACT:   /* T-07 (OR13): 4 or 5, nothing else */
+            ok = vlen == 1 && (val[0] == '4' || val[0] == '5');
+            sc->contract_version = ok ? (uint32_t)(val[0] - '0') : 4u;
+            why = "is not 4 or 5 (bad_contract_version, OR13)";
+            break;
+        case SIM_K_F6_AT:
+        case SIM_K_F7_AT:      /* T-07: 1 or more here; the span check below bounds it by ticks_total */
+            ok = sim_parse_uint(val, vlen, SIM_TICKS_MAX, &v) && v >= 1;
+            *(k == SIM_K_F6_AT ? &sc->f6_at_tick : &sc->f7_at_tick) = (uint32_t)v;
+            why = k == SIM_K_F6_AT ? "is not a tick of 1 or more (f6_out_of_range, OR4)" :
+                                     "is not a tick of 1 or more (f7_out_of_range, OR5)";
+            break;
+        case SIM_K_F6_VARIANT: /* T-07 (OR4) */
+            ok = vlen == 1 && (val[0] == 'a' || val[0] == 'b');
+            sc->f6_variant = ok ? (uint32_t)val[0] : 0u;
+            why = "is not a or b (f6_out_of_range, OR4)";
+            break;
+        case SIM_K_F6_TICKS:
+        case SIM_K_F7_TICKS:   /* T-07: 1 or more, or none (to the end) */
+            ok = sim_parse_ticks_or_none(val, vlen, k == SIM_K_F6_TICKS ? &sc->f6_ticks : &sc->f7_ticks);
+            why = k == SIM_K_F6_TICKS ? "is not a tick count of 1 or more or none (f6_out_of_range, OR4)" :
+                                        "is not a tick count of 1 or more or none (f7_out_of_range, OR5)";
+            break;
+        case SIM_K_F7_PRIO:    /* T-07 (OR5): 1 .. 63, but the controller's 30, the runner's 35 and simd's 40 */
+            ok = sim_parse_uint(val, vlen, SIM_F7_PRIO_MAX, &v) && v >= 1;
+            why = "is not a priority of 1 .. 63 (f7_out_of_range, OR5)";
+            if (ok && (v == 30u || v == 35u || v == 40u)) {
+                ok = 0;
+                why = "is the controller's (30), the runner's (35) or simd's (40) priority (f7_priority_excluded, OR5)";
+            }
+            sc->f7_priority = (uint32_t)v;
+            break;
+        case SIM_K_F7_THREADS: /* T-07 (OR5): 1 .. the lab's two virtual CPUs */
+            ok = sim_parse_uint(val, vlen, SIM_F7_THREADS_MAX, &v) && v >= 1;
+            sc->f7_threads = (uint32_t)v;
+            why = "is not 1 or 2 threads (f7_out_of_range, OR5)";
+            break;
         default:
             break;
+        }
+        if (!ok && why != NULL) {   /* T-07: the new keys name their rule */
+            snprintf(err, errlen, "line %u: %s='%.*s' %s", line, sim_key_names[k], (int)(vlen < 40 ? vlen : 40), val,
+                     why);
+            return 1;
         }
         if (!ok) {
             snprintf(err, errlen, "line %u: %s='%.*s' is malformed or out of range (see docs/scenario-format.md)",
@@ -227,7 +323,7 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         }
     }
     for (int i = 0; i < SIM_K_COUNT; i++) {
-        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4) {   /* the two optional keys: none when absent */
+        if (line_of[i] == 0 && i != SIM_K_LOG_LATENCY && i != SIM_K_F4 && i < SIM_K_CONTRACT) {   /* T-07: v5 keys optional (OR7) */
             snprintf(err, errlen, "missing key '%s' (every key but log_latency_ticks and f4_at_tick is required)",
                      sim_key_names[i]);
             return 1;
@@ -243,7 +339,56 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
                  sc->f4_at_tick, sc->ticks_total);
         return 1;
     }
+    /* T-07, OR8: the F6 and F7 keys only in a version-5 file */
+    for (int i = SIM_K_F6_AT; i <= SIM_K_F7_THREADS; i++) {
+        if (line_of[i] != 0 && sc->contract_version != 5u) {
+            snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", line_of[i],
+                     sim_key_names[i]);
+            return 1;
+        }
+    }
+    /* T-07, OR6: each fault's keys all or none */
+    for (int g = 0; g < 2; g++) {
+        int first = g == 0 ? SIM_K_F6_AT : SIM_K_F7_AT;
+        int last = g == 0 ? SIM_K_F6_TICKS : SIM_K_F7_THREADS;
+        int have = 0;
+
+        for (int i = first; i <= last; i++) {
+            have += line_of[i] != 0;
+        }
+        if (have != 0 && have != last - first + 1) {
+            for (int i = first; i <= last; i++) {
+                if (line_of[i] == 0) {
+                    snprintf(err, errlen, "%s's keys are all or none: %s is missing (incomplete_fault_keys, OR6)",
+                             g == 0 ? "F6" : "F7", sim_key_names[i]);
+                    return 1;
+                }
+            }
+        }
+    }
+    /* T-07, OR4 and OR5: each declared fault inside the run */
+    if (line_of[SIM_K_F6_AT] != 0 && !sim_fault_span_ok(sc->f6_at_tick, sc->f6_ticks, sc->ticks_total)) {
+        snprintf(err, errlen, "line %u: f6_at_tick=%u with f6_ticks does not fit in ticks_total=%u (f6_out_of_range, "
+                 "OR4)", line_of[SIM_K_F6_AT], sc->f6_at_tick, sc->ticks_total);
+        return 1;
+    }
+    if (line_of[SIM_K_F7_AT] != 0 && !sim_fault_span_ok(sc->f7_at_tick, sc->f7_ticks, sc->ticks_total)) {
+        snprintf(err, errlen, "line %u: f7_at_tick=%u with f7_ticks does not fit in ticks_total=%u (f7_out_of_range, "
+                 "OR5)", line_of[SIM_K_F7_AT], sc->f7_at_tick, sc->ticks_total);
+        return 1;
+    }
     return 0;
+}
+
+/* T-07: whether the file declares F6 / F7 (each set is all or none once parsed). */
+static inline int sim_f6_declared(const struct sim_scenario *sc)
+{
+    return sc->f6_at_tick != SIM_KEY_ABSENT;
+}
+
+static inline int sim_f7_declared(const struct sim_scenario *sc)
+{
+    return sc->f7_at_tick != SIM_KEY_ABSENT;
 }
 
 /* The keys as parsed, then the constants, in the SCENARIO line's order (docs/trace-format.md). */
@@ -251,6 +396,9 @@ static inline void sim_scenario_format(const struct sim_scenario *sc, char *out,
 {
     char appear[16];
     char f4[16];
+    char v5[200];   /* T-07: the version-5 part, empty for a version-4 file (R329 on Q-L2) */
+    char t6[16];
+    char t7[16];
 
     if (sc->person_appear_tick == SIM_APPEAR_NONE) {
         snprintf(appear, sizeof appear, "none");
@@ -262,12 +410,35 @@ static inline void sim_scenario_format(const struct sim_scenario *sc, char *out,
     } else {
         snprintf(f4, sizeof f4, "%u", sc->f4_at_tick);
     }
+    v5[0] = '\0';
+    if (sc->contract_version == 5u) {   /* T-07: the version, then each declared group, in the documented order */
+        size_t m = (size_t)snprintf(v5, sizeof v5, " contract_version=5");
+
+        if (sim_f6_declared(sc)) {
+            if (sc->f6_ticks == SIM_TICKS_TO_END) {
+                snprintf(t6, sizeof t6, "none");
+            } else {
+                snprintf(t6, sizeof t6, "%u", sc->f6_ticks);
+            }
+            m += (size_t)snprintf(v5 + m, sizeof v5 - m, " f6_at_tick=%u f6_variant=%c f6_ticks=%s", sc->f6_at_tick,
+                                  (char)sc->f6_variant, t6);
+        }
+        if (sim_f7_declared(sc) && m < sizeof v5) {
+            if (sc->f7_ticks == SIM_TICKS_TO_END) {
+                snprintf(t7, sizeof t7, "none");
+            } else {
+                snprintf(t7, sizeof t7, "%u", sc->f7_ticks);
+            }
+            snprintf(v5 + m, sizeof v5 - m, " f7_at_tick=%u f7_ticks=%s f7_priority=%u f7_threads=%u", sc->f7_at_tick,
+                     t7, sc->f7_priority, sc->f7_threads);
+        }
+    }
     snprintf(out, n,
              "name=%s ticks_total=%u robot_start_mm=%u person_x_mm=%u person_appear_tick=%s lidar_latency_ticks=%u "
-             "accel_mm_s2=%u brake_mm_s2=%u log_latency_ticks=%u f4_at_tick=%s robot_length_mm=%d vmax_mm_s=%d "
+             "accel_mm_s2=%u brake_mm_s2=%u log_latency_ticks=%u f4_at_tick=%s%s robot_length_mm=%d vmax_mm_s=%d "
              "lidar_max_mm=%u tick_ns=%llu lease_ticks=%u",
              sc->name, sc->ticks_total, sc->robot_start_mm, sc->person_x_mm, appear, sc->lidar_latency_ticks,
-             sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, f4, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S,
+             sc->accel_mm_s2, sc->brake_mm_s2, sc->log_latency_ticks, f4, v5, SIM_ROBOT_LENGTH_MM, SIM_MOTOR_VMAX_MM_S,
              SIM_LIDAR_MAX_MM, (unsigned long long)SIM_TICK_NS, SIM_MOTOR_LEASE_TICKS);
 }
 

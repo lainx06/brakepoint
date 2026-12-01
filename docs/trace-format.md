@@ -461,3 +461,24 @@ CYCLE <tick> deadline_ns=<n> wall_ns=<n> done_ns=<n> msgs=<n>
   own CYCLE lines, which may differ.
 - **Cost** (plan Q-P7, arithmetic): 32 bytes of memory per CYCLE record; about 85 bytes of serial log per CYCLE line
   at 11-digit times, and one LAUNCH line of 42 bytes per section. The dump time is measured on the block's runs.
+
+### Faults new in v5 in the T-07 form (T-07; plan Q-P2)
+A version-5 scenario can declare F6 and F7 (`docs/scenario-format.md`, "Keys new in v5"). Their FAULT lines keep the
+FAULT shape (`FAULT <tick> F<n> key=value ...`, each key once, in this order):
+```
+FAULT <f6_at_tick> F6 event=onset variant=<a|b> ticks=<n|none>
+FAULT <f6_at_tick + f6_ticks> F6 event=end variant=<a|b>
+FAULT <f7_at_tick> F7 priority=<n> threads=<n> ticks=<n|none>
+```
+- F6's end line exists only when `f6_ticks` is a number; it can be at `ticks_total`, which is recorded (the scenario's
+  FAULT lines are step 7 of the last tick, before the run ends).
+- In a tick the scenario's FAULT lines come in the order F1, F4, F5, F6, F7 (F5 is at tick 0 only, where none of the
+  others can be), then the armed F2/F3 (spec D7.2 (a)); an F6 end and an F7 onset in one tick print in that order.
+- Like F1, F4 and F5 they are made from the scenario in live and replay mode alike, are compared by the determinism
+  claim, and are never accept-log input (the accept-log parser refuses every FAULT line but F2 and F3).
+- simd's fault mark (`Markers` above) carries their numbers, 6 and 7, as `data1`.
+- The SCENARIO line of a version-5 file carries `contract_version=5` and the declared keys before the constants
+  (`docs/scenario-format.md`, "Keys new in v5"); a version-4 file's SCENARIO line is unchanged.
+- During F6 the TRACE line's `range_rep_mm`, `rep_tick` and `rep_valid` are the reading of tick `f6_at_tick - 1`,
+  which is what a read during the tick gets (in variant b, what a read would get; a held read gets the reading of the
+  fault's end tick, `docs/device-contract.md`, "Faults new in v5").

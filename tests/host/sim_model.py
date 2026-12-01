@@ -25,7 +25,11 @@ LIDAR_MAX_MM = 10000
 VMAX = 2000
 KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
         "accel_mm_s2", "brake_mm_s2")
-OPTIONAL = ("log_latency_ticks", "f4_at_tick")   # T-03a log (0 when absent); T-03b f4_at_tick (none when absent)
+OPTIONAL = ("log_latency_ticks", "f4_at_tick",   # T-03a log (0 when absent); T-03b f4_at_tick (none when absent)
+            # T-07 (docs/scenario-format.md, "Keys new in v5"): optional, each absent one has no value (OR7)
+            "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority",
+            "f7_threads")
+STRINGS = ("name", "f6_variant")   # T-07: the keys whose values are words
 LOG_MAX_BYTES = 256
 LOG_PENDING_MAX = 32
 
@@ -35,7 +39,7 @@ def parse_scenario(text):
     for line in text.split("\n"):
         if line and not line.startswith("#"):
             k, v = line.split("=", 1)
-            sc[k] = v if k == "name" else (None if v == "none" else int(v))
+            sc[k] = v if k in STRINGS else (None if v == "none" else int(v))
     assert set(KEYS) <= set(sc) <= set(KEYS) | set(OPTIONAL), sorted(sc)
     return sc
 
@@ -60,7 +64,30 @@ def scenario_faults(sc):
     f4 = sc.get("f4_at_tick")   # T-03b: declared by f4_at_tick, computed like F1/F5
     if f4 is not None and f4 >= 1:
         out.append((f4, "FAULT %d F4 at_tick=%d" % (f4, f4)))
-    return out
+    if "f6_at_tick" in sc:   # T-07 (plan Q-P2): F6's onset, and its end when it has a length
+        t = sc["f6_ticks"]
+        out.append((sc["f6_at_tick"], "FAULT %d F6 event=onset variant=%s ticks=%s" % (
+            sc["f6_at_tick"], sc["f6_variant"], "none" if t is None else t)))
+        if t is not None:
+            out.append((sc["f6_at_tick"] + t, "FAULT %d F6 event=end variant=%s" % (sc["f6_at_tick"] + t,
+                                                                                  sc["f6_variant"])))
+    if "f7_at_tick" in sc:   # T-07: F7's onset
+        t = sc["f7_ticks"]
+        out.append((sc["f7_at_tick"], "FAULT %d F7 priority=%d threads=%d ticks=%s" % (
+            sc["f7_at_tick"], sc["f7_priority"], sc["f7_threads"], "none" if t is None else t)))
+    # in a tick: F1, F4, then F6's line, then F7's (D7.2 (a)); F5 is at tick 0 only, where no other is
+    order = {"F5": 0, "F1": 1, "F4": 2, "F6": 3, "F7": 4}
+    return sorted(out, key=lambda e: (e[0], order[e[1].split()[2]]))
+
+
+def f6_end(sc):
+    """T-07 (D6.9 (a)): the first tick after F6 (ticks_total + 1 when it lasts to the end)."""
+    return sc["ticks_total"] + 1 if sc["f6_ticks"] is None else sc["f6_at_tick"] + sc["f6_ticks"]
+
+
+def f6_on(sc, k):
+    """T-07: F6 is on at tick k: the lidar's reading is the one of tick f6_at_tick - 1."""
+    return "f6_at_tick" in sc and sc["f6_at_tick"] <= k < f6_end(sc)
 
 
 def log_done_ok(sc, tick, outcome, done):
@@ -237,6 +264,8 @@ class Run:
             rep = (self.rows[k - lat][5], k - lat, 1)
         else:
             rep = (LIDAR_MAX_MM, 0, 0)               # invalid: range at the lidar maximum (R33h)
+        if f6_on(self.sc, k):                         # T-07: the reading of tick f6_at_tick - 1 repeats
+            rep = self.rows[self.sc["f6_at_tick"] - 1][6:9]
         self.rows.append((k, self.x, self.v, self.m.cmd, self.m.state, rt) + rep +
                          (int(pres), int(self.contact is not None)))
 

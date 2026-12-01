@@ -26,7 +26,9 @@
  *                                     as simd's tick handler does)
  *                                     T-07: newform (the new section form from here on; trace then prints CYCLE lines) |
  *                                     cycle DEADLINE_NS DONE_NS MSGS (the current tick's CYCLE record, as simd hands it
- *                                     to the core after step 10; refused, exit 2, without newform)
+ *                                     to the core after step 10; refused, exit 2, without newform) |
+ *                                     f6 (F6 at the current tick: "f6 tick=K on=0|1 hold=0|1 release=0|1", the core's
+ *                                     answers simd's lidar and tick handlers read)
  */
 #define _POSIX_C_SOURCE 200809L
 
@@ -353,6 +355,9 @@ static int cmd_script(int argc, char **argv)
                 return 2;
             }
             sim_cycle_done(&r.s, (uint64_t)d, (uint64_t)dn, (uint32_t)m);
+        } else if (strcmp(l, "f6") == 0) {   /* T-07 */
+            printf("f6 tick=%llu on=%d hold=%d release=%d\n", (unsigned long long)r.s.tick,
+                   sim_f6_on(&r.s.sc, r.s.tick), sim_f6_hold(&r.s), sim_f6_release_now(&r.s));
         } else if (strcmp(l, "trace") == 0) {
             sim_print_trace(&r.s, stdout, "script", sim_exit_code(&r.s));
         } else if (strcmp(l, "status") == 0) {
@@ -404,7 +409,7 @@ int main(int argc, char **argv)
     if (argc == 3 && strcmp(argv[1], "scenario") == 0) {
         struct sim_scenario sc;
         char sha[65];
-        char keys[400];
+        char keys[SIM_SCENARIO_LINE_MAX];   /* T-07: room for both v5 groups */
 
         load_scenario(argv[2], &sc, sha);
         sim_scenario_format(&sc, keys, sizeof keys);

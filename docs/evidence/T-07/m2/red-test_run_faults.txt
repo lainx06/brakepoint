@@ -1,0 +1,16 @@
+setUpModule (test_run_faults) ... ERROR
+
+======================================================================
+ERROR: setUpModule (test_run_faults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_run_faults.py", line 31, in setUpModule
+    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", EXE, HOST_C],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I', '~/dev/crashlab/target/include', '-o', '/tmp/claude-1000/tmpzlr5_fux/run_faults_host', '~/dev/crashlab/tests/host/run_faults_host.c']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.012s
+
+FAILED (errors=1)

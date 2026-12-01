@@ -24,7 +24,9 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RUNNER = os.path.join(REPO, "target", "runner", "runner.c")
 # T-04b R141 #1 (the stated reason for the added header): lab_fd.h, the descriptor sweep (standard headers and QNX's
 # sys/neutrino.h only, no simulator code)
-ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h"}
+# T-07 (R326 item 5, the stated reason for the added header): run_faults.h, the runner's D7.2 checks and its own reader
+# of the scenario's F7 keys (standard headers only, no simulator code; tests/host/test_run_faults.py checks its includes)
+ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h", "run_faults.h"}
 SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
 
 

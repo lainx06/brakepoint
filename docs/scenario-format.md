@@ -186,3 +186,37 @@ at tick 0 and sends a command every 5 ticks (so the lease never runs out until t
 
 `s1.expect` lists x and v at chosen ticks inside these phases; the host test checks every line against the Python
 model, and S1 checks every line against simd's trace on the target.
+
+## Keys new in v5 (T-07: the contract version, F6 and F7; R326 item 2)
+Contract version 5 (spec D6.1 (a), as amended by the SP-02 amendment's OR4-OR8 and OR13) adds keys to the file. In T-07
+a version-5 file is the grammar above plus only the keys below; every other key the spec gives version 5 (`seed`, the
+`log_delay` and `lidar_age` keys, the 2D keys) and F8's `f8_at_tick` stay unknown keys, refused, until their cards add
+them, and the version-5 file rules OR2 and OR3 (T-11) are not applied yet. Each key below is optional and may appear
+at most once (OR7: an absent key has no value); each is new in v5. A refusal is exit 2 before any device is attached,
+with the reason word in parentheses on stderr.
+
+| Key | Allowed values | Meaning |
+|---|---|---|
+| `contract_version` | `4` or `5`; optional, 4 when absent (new in v5) | the contract the run is under. `4` (or no key) is today's grammar and behaviour; `5` allows the keys below. Any other value is refused (`bad_contract_version`, OR13) |
+| `f6_at_tick` | 1 .. `ticks_total` - 1 (new in v5) | F6, the sensor goes silent (spec D6.9 (a)): its first tick |
+| `f6_variant` | `a` or `b` (new in v5) | `a`: the lidar's `measured_tick` stops advancing and its reading repeats; `b`: also, reads are held without a reply (`docs/device-contract.md`, "Faults new in v5") |
+| `f6_ticks` | 1 .. `ticks_total`, or `none` (new in v5) | how many ticks F6 lasts; `none`: to the end of the run. `f6_at_tick + f6_ticks` must be at most `ticks_total` (OR4, `f6_out_of_range`) |
+| `f7_at_tick` | 1 .. `ticks_total` - 1 (new in v5) | F7, a CPU hog (spec D7.5 (a)): the tick the runner starts it |
+| `f7_ticks` | 1 .. `ticks_total`, or `none` (new in v5) | how many ticks it lasts (as `f6_ticks`, OR5, `f7_out_of_range`) |
+| `f7_priority` | 1 .. 63, except 30, 35 and 40 (new in v5) | the hog's `SCHED_FIFO` priority: never the controller's 30, the runner's 35 or simd's 40 (`f7_priority_excluded`); 1 .. 63 is QNX's default unprivileged range (`f7_out_of_range`) |
+| `f7_threads` | 1 .. 2 (new in v5) | the hog's busy threads: at most the lab's two virtual CPUs (`D4.9=two-CPU`; `f7_out_of_range`) |
+
+- **Only in version 5** (OR8): any F6 or F7 key in a file with no `contract_version`, or with `contract_version=4`, is
+  refused (`v5_key_in_v4_file`).
+- **All or none** (OR6): F6's three keys come together, and F7's four; a file with some of a set is refused
+  (`incomplete_fault_keys`, naming the first missing key).
+- **The SCENARIO line** (R329 on Q-L2): a version-4 file prints the line above unchanged, `contract_version=4` included
+  (the run's LAUNCH line records its version, `docs/trace-format.md`); a version-5 file adds, after `f4_at_tick` and
+  before the constants, `contract_version=5`, then F6's three keys if declared, then F7's four if declared, in the
+  table's order.
+- **Faults and their FAULT lines:** F6's onset at `f6_at_tick` and, when `f6_ticks` is a number, its end at
+  `f6_at_tick + f6_ticks`; F7's onset at `f7_at_tick` (`docs/trace-format.md`, "The T-07 form"). Both are made from the
+  scenario, in live and replay mode alike. In a tick they come after F1 and F4 (spec D7.2 (a)).
+- **What else the faults do:** F6 changes the lidar's reported reading from `f6_at_tick`, for `f6_ticks` ticks (or to
+  the end): it is the reading of tick `f6_at_tick - 1` (rule 5 of "Ticks" uses it in TRACE's reported fields). F7
+  changes nothing in simd's world: simd records its FAULT line, and the hog itself is the runner's.

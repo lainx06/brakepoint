@@ -1,0 +1,29 @@
+# The runner's refusal of a repeated --fault before T-07 M2 (R329 on Q-L6), from git show 52110a2:target/runner/runner.c
+$ git show 52110a2:target/runner/runner.c | sed -n '180,185p'
+static int usage(const char *why)
+{
+    fprintf(stderr, "runner: %s\nusage: runner --simd PATH --controller PATH --scenario FILE --label L --out DIR "
+            "[--fault F2|F3|F4 --at-tick N] [--give-simd-pid 1] [-- ARG...]\n", why);
+    return 2;
+}
+$ git show 52110a2:target/runner/runner.c | sed -n '574,592p'
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--") == 0) {
+            first_arg = i + 1;
+            break;
+        }
+        if (i + 1 >= argc) {
+            return usage("missing value");
+        }
+        const char **slot = strcmp(argv[i], "--simd") == 0 ? &simd : strcmp(argv[i], "--controller") == 0 ? &ctl :
+                            strcmp(argv[i], "--scenario") == 0 ? &scen : strcmp(argv[i], "--label") == 0 ? &label :
+                            strcmp(argv[i], "--out") == 0 ? &out : strcmp(argv[i], "--fault") == 0 ? &fault :
+                            strcmp(argv[i], "--at-tick") == 0 ? &at :
+                            strcmp(argv[i], "--give-simd-pid") == 0 ? &give : NULL;
+
+        if (slot == NULL || *slot != NULL) {
+            return usage("unknown or repeated argument");
+        }
+        *slot = argv[++i];
+    }
+# So '--fault F2 --at-tick 250 --fault F3 --at-tick 260' (and F2 twice) met *slot != NULL at the second --fault: usage("unknown or repeated argument"), exit 2. M2's green names D7.2's reason instead (test_run_faults.py).

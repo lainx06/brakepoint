@@ -1,0 +1,1090 @@
+test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) ... 
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v4-explicit') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-bare') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-f6') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-f7') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-both') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-3') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-6') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-05') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-x') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-empty') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-twice') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f6-absent') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f6-explicit4') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f7-absent') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-lone-f7-key') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-seed') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-log-delay-min') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-lidar-age-max') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-f8') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-2d') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-without-f6_at_tick') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-only-f6_at_tick') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-without-f6_variant') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-only-f6_variant') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-without-f6_ticks') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-only-f6_ticks') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_at_tick') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_at_tick') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_ticks') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_ticks') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_priority') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_priority') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_threads') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_threads') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at0-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at599-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at600-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at599-ticks2') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks599') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks600') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at300-ticks300') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at300-ticks301') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at599-ticksnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticksnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at600-ticksnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks0') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks601') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at01-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at-1-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticksNone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at0-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at599-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at600-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at599-ticks2') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks599') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks600') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at300-ticks300') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at300-ticks301') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at599-ticksnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticksnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at600-ticksnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks0') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks601') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at01-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at-1-ticks1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticksNone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-a') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-b') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-c') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-A') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-ab') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-empty') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-none') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-20') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-29') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-31') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-33') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-34') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-36') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-39') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-41') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-50') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-63') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-30') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-35') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-40') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-0') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-64') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-255') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-033') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-x') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-2') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-0') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-3') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-02') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-key-twice') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-key-twice') ... FAIL
+test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... FAIL
+test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... ERROR
+test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... FAIL
+test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... FAIL
+
+======================================================================
+ERROR: test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 174, in test_the_model_reads_and_writes_the_new_keys
+    sc = sim_model.parse_scenario(text)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/tests/host/sim_model.py", line 38, in parse_scenario
+    sc[k] = v if k == "name" else (None if v == "none" else int(v))
+                                                            ^^^^^^
+ValueError: invalid literal for int() with base 10: 'a'
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v4-explicit')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v4-explicit: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-bare')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v5-bare: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-f6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v5-f6: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-f7')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v5-f7: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-both')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v5-both: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'bad_contract_version' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason version-3: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-6')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'bad_contract_version' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason version-6: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-05')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'bad_contract_version' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason version-05: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'bad_contract_version' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason version-x: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'bad_contract_version' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason version-empty: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='version-twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'duplicate key' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason version-twice: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f6-absent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'v5_key_in_v4_file' not found in "ERR line 9: unknown key 'f6_at_tick'\n" : A2-reason or8-f6-absent: ERR line 9: unknown key 'f6_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f6-explicit4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'v5_key_in_v4_file' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or8-f6-explicit4: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f7-absent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'v5_key_in_v4_file' not found in "ERR line 9: unknown key 'f7_at_tick'\n" : A2-reason or8-f7-absent: ERR line 9: unknown key 'f7_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-lone-f7-key')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'v5_key_in_v4_file' not found in "ERR line 9: unknown key 'f7_threads'\n" : A2-reason or8-lone-f7-key: ERR line 9: unknown key 'f7_threads'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-seed')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'seed'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason unknown-seed: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-log-delay-min')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'log_delay_min'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason unknown-log-delay-min: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-lidar-age-max')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'lidar_age_max'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason unknown-lidar-age-max: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-f8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'f8_at_tick'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason unknown-f8: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='unknown-2d')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "unknown key 'robot_start_y_mm'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason unknown-2d: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-without-f6_at_tick')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f6-without-f6_at_tick: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-only-f6_at_tick')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f6-only-f6_at_tick: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-without-f6_variant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f6-without-f6_variant: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-only-f6_variant')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f6-only-f6_variant: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-without-f6_ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f6-without-f6_ticks: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f6-only-f6_ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f6-only-f6_ticks: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_at_tick')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-without-f7_at_tick: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_at_tick')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-only-f7_at_tick: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-without-f7_ticks: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-only-f7_ticks: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_priority')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-without-f7_priority: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_priority')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-only-f7_priority: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-without-f7_threads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-without-f7_threads: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or6-f7-only-f7_threads')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'incomplete_fault_keys' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason or6-f7-only-f7_threads: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-at1-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at0-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at0-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at599-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-at599-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at600-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at600-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at599-ticks2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at599-ticks2: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks599')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-at1-ticks599: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at1-ticks600: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at300-ticks300')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-at300-ticks300: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at300-ticks301')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at300-ticks301: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at599-ticksnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-at599-ticksnone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticksnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-at1-ticksnone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at600-ticksnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at600-ticksnone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at1-ticks0: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks601')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at1-ticks601: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at01-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at01-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at-1-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at-1-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticksNone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at1-ticksNone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-at1-ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-at1-ticks: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-at1-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at0-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at0-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at599-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-at599-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at600-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at600-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at599-ticks2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at599-ticks2: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks599')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-at1-ticks599: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at1-ticks600: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at300-ticks300')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-at300-ticks300: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at300-ticks301')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at300-ticks301: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at599-ticksnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-at599-ticksnone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticksnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-at1-ticksnone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at600-ticksnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at600-ticksnone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at1-ticks0: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks601')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at1-ticks601: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at01-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at01-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at-1-ticks1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at-1-ticks1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticksNone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at1-ticksNone: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-at1-ticks')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-at1-ticks: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-variant-a: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f6-variant-b: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-c')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-variant-c: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-A')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-variant-A: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-ab')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-variant-ab: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-empty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-variant-empty: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-variant-none')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f6_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-variant-none: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-20')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-20: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-29')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-29: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-31')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-31: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-33')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-33: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-34')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-34: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-36')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-36: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-39')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-39: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-41')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-41: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-50')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-50: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-63')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-priority-63: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-30')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_priority_excluded' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-30: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-35')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_priority_excluded' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-35: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-40')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_priority_excluded' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-40: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-0: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-64')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-64: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-255')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-255: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-033')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-033: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-priority-x')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-priority-x: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-threads-1: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 129, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f7-threads-2: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-threads-0: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-3')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-threads-3: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-threads-02')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f7_out_of_range' not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-threads-02: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f7-key-twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "duplicate key 'f7_priority'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f7-key-twice: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f6-key-twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 133, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "duplicate key 'f6_variant'" not found in "ERR line 9: unknown key 'contract_version'\n" : A2-reason f6-key-twice: ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 170, in test_the_longest_line_is_not_cut
+    self.assertTrue(self.keys(big).endswith(" f7_priority=63 f7_threads=2 " + CONSTANTS), "Q-L2-longest")
+                    ^^^^^^^^^^^^^^
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 147, in keys
+    self.assertEqual(r.returncode, 0, "Q-L2 %s" % r.stdout)
+AssertionError: 2 != 0 : Q-L2 ERR line 11: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 152, in test_version_4
+    self.assertEqual(self.keys(BASE + "contract_version=4\n"), TODAY + " " + CONSTANTS, "Q-L2-v4-explicit")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 147, in keys
+    self.assertEqual(r.returncode, 0, "Q-L2 %s" % r.stdout)
+AssertionError: 2 != 0 : Q-L2 ERR line 9: unknown key 'contract_version'
+
+
+======================================================================
+FAIL: test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 155, in test_version_5
+    self.assertEqual(self.keys(V5), TODAY + " contract_version=5 " + CONSTANTS, "Q-L2-v5-bare")
+                     ^^^^^^^^^^^^^
+  File "~/dev/crashlab/tests/host/test_t07_grammar.py", line 147, in keys
+    self.assertEqual(r.returncode, 0, "Q-L2 %s" % r.stdout)
+AssertionError: 2 != 0 : Q-L2 ERR line 9: unknown key 'contract_version'
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.520s
+
+FAILED (failures=106, errors=1)
