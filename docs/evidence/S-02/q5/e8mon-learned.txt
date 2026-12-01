@@ -1,0 +1,12 @@
+# S-02 E8 stop Q5 (R322): the rules for e8mon_t in the scratch policy copy, never the lab's policy.
+# Part A, learned: the one statement learned.py found for subject e8mon_t (learned.py at 50d0713 on run
+# e8l-20261201T032815Z, the learning run's secpol_generated_policy section; e8q5/candidate.txt), verbatim.
+allow e8mon_t self:ability {
+    prot_exec
+    trace
+    map_fixed
+    channel_connect:devb_t
+};
+# From the docs, not learned (the owner's choice (ii), R322): the one attach statement of QNX's documented minimum
+# set for secpolgen_t, renamed to e8mon_t (e8q5 facts, F-Q5-6). It is the attach E8's first record failed on.
+allow_attach e8mon_t /dev/name/local/_tracelog;
