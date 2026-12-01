@@ -1,0 +1,19 @@
+number: 61
+date: 2026-12-01
+Card T-07 (docs/tasks/T-07.md, with R326). Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux
+window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again before any suite).
+HEAD is the owner's commit of the card ("lead: T-07 card ...") or a later owner commit. R317 item 3: copy this NEXT
+verbatim into docs/evidence/T-07/next-61.txt in your first commit.
+1. Read CLAUDE.md, docs/CONTEXT.md, docs/WORKFLOW.md (R317 amendment), docs/tasks/T-07.md in full (R326 is its scope),
+   then the files its "Read first" line names. Read the spec sections by heading; its line references are true at the
+   commit its header names (R325).
+2. Write the plan to docs/evidence/T-07/plan.md: how each scope item 1-8 is built and tested, the milestones M1-M3,
+   the stop-1 build and block outline, and an answer to each of Q-P1 .. Q-P9 with file and line. Mark anything you have
+   not checked UNVERIFIED. Write no lab code yet.
+3. First commit, by explicit path: `locks/card` set to `T-07`, docs/evidence/T-07/next-61.txt and plan.md, after
+   `make host-test` and `make hero-test` exit 0 (0 kernel fault lines after, R305).
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 hard stop nears before step 4, stop at the next safe point and hand off the
+last committed file (R218).
