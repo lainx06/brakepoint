@@ -1,0 +1,27 @@
+number: 59
+date: 2026-12-01
+Card SP-02 (docs/tasks/SP-02.md). Builder: Opus 5.5 / xhigh. Same card, fresh session in the crashlab tmux window, in a
+shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again before any suite). Start from
+~/crashlab-resume.md. HEAD is bc71f06 (the plan) or a later owner commit. R317 item 3: copy this NEXT verbatim into
+docs/evidence/SP-02/next-59.txt in your first commit; its answers are the lead's.
+The lead's reading of plan.md (bc71f06, sha256 1ae246ad5c227790...), read in full: **the plan is accepted** as written,
+with these answers:
+- Q-P1 yes (reuse when 2.1's checks pass; a failed check brings a build proposal). Q-P2 yes (only the six new runs
+  count). Q-P3 yes: an INCONCLUSIVE E5d gives `D4.9=open`, a stop and no D4.9 text; a rerun is its own stop, chosen on
+  the runs' health. Q-P4 yes (both rates, side by side). Q-P5 yes. Q-P6 yes. Q-P7 yes: commit stop-2.md (OR1-OR5
+  options) with stop 1's package and hand both off in one round. Q-P8 yes (appended at the end, nothing above
+  edited). Q-P9 yes. Q-P10 yes. Q-P11 yes. Q-P12 yes.
+- The plan's note that the lab's tracelogger runs without `-a` (so Security-class events may not be recorded) is
+  accepted as the reading to test: the `PERM_TEST` search's result, found or not, is data for D12.1, with that note
+  beside it.
+1. Stop 1's package (the reuse check, the block that calls q4c/e5-run-q4c.sh e5o six times, the readout, tries; no
+   QEMU by you) and the `PERM_TEST` search with its command and output, in docs/evidence/SP-02/stop-1.md with the
+   owner's one command (build reuse, then block); and docs/evidence/SP-02/stop-2.md with OR1-OR5's options, spec lines
+   and recommendations, and OR6-OR14 listed for T-11. The suite, read, then commit by explicit path in a separate step.
+2. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/SP-02/stop-1.md
+   then
+   ! tools/loop/handoff.sh docs/evidence/SP-02/stop-2.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 2, stop at the next safe point and hand off the
+last committed file (R218).

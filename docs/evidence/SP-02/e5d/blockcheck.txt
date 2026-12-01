@@ -1,0 +1,17 @@
+REFUSED: sha256 bd2b9671a336e3a6cdf08d18326c8ae2b152562da464cf394d00e037dcde3ba7 is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q4c/e5-run-q4c.sh sha256 8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4
+ok block line 30: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 32: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 34: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 36: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 38: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 40: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 117: icount shift=2,rr=record,rrfile=$RUN/replay.bin matches a reference (only rrfile may differ)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 39: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 89: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 136: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 143: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 151: inline Python (-c): in the approved text, not followed
+run forms: 11 checked, 0 deferred to run time
+icount values checked: 1
+blockcheck: REFUSED

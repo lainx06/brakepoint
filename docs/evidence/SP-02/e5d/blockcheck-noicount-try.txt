@@ -1,0 +1,23 @@
+# TRY, not a record (SP-02 stop 1; plan.md section 1, F2): blockcheck on a copy of block-e5d.sh without its two
+# icount header lines, under build/sp02/blockcheck-try/ (the uses file copied beside it). Commands, repository root:
+#   grep -v -E '^# icount-(ref|var):' docs/evidence/SP-02/e5d/block-e5d.sh > build/sp02/blockcheck-try/docs/evidence/SP-02/e5d/block-e5d.sh
+#   cp docs/evidence/S-02/q4c/e5-run-q4c.sh build/sp02/blockcheck-try/docs/evidence/S-02/q4c/
+#   python3 -I tools/loop/blockcheck.py build/sp02/blockcheck-try/docs/evidence/SP-02/e5d/block-e5d.sh build/sp02/empty-approved.txt build/sp02/blockcheck-try
+# exit 1; output follows (home folder written as ~):
+REFUSED: sha256 7a03b79b17bf4db13d34bfc912956d831fa7a0c7597a7f9b18125a9e2fc0899a is not listed in _lead/APPROVED.txt
+ok uses docs/evidence/S-02/q4c/e5-run-q4c.sh sha256 8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4
+ok block line 28: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 30: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 32: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 34: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 36: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+ok block line 38: runs docs/evidence/S-02/q4c/e5-run-q4c.sh, a declared uses file
+REFUSED: docs/evidence/S-02/q4c/e5-run-q4c.sh line 117: icount value shift=2,rr=record,rrfile=$RUN/replay.bin, but the block declares no icount-ref
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 39: inline Python (-c): in the approved text, not followed
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 89: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 136: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 143: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+ok docs/evidence/S-02/q4c/e5-run-q4c.sh line 151: inline Python (-c): in the approved text, not followed
+run forms: 11 checked, 0 deferred to run time
+icount values checked: 1
+blockcheck: REFUSED

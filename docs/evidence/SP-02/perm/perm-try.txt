@@ -1,0 +1,34 @@
+# perm_try (SP-02 stop 1, plan.md section 3): TRIES of perm_search.py on planted texts, not a record
+command=python3 -I -B docs/evidence/SP-02/perm/perm_try.py > docs/evidence/SP-02/perm/perm-try.txt
+script=docs/evidence/SP-02/perm/perm_try.py sha256=e76638985158bf35998972dc46a760ce2a833751359f413fe18bd08205632da2
+search=docs/evidence/SP-02/perm/perm_search.py sha256=41aa3108a18095d7e20fa3092698591336ce14191000cf66844dbb68de748d62
+planted under build/sp02/perm-try/<case>/, copies of build/ktrace/lab-20261119T173829Z/ with one change each; each folder removed after its case
+note: the planted Security-class line's form (class SEC, label PERM_TEST) is made up for the try; the class name traceprinter prints for the Security class is UNVERIFIED (no traced row with -a exists)
+not reachable with --root (git reads stay on the repository), so not tried here: HEAD has no .kev blob, the manifest's git_commit line, lab_ktrace.h's KT_ARGS line, git rev-parse HEAD
+real search (no --root): rc=0 last line: perm_test=NONE_FOUND security_class_enabled_by_args=no
+case a: C7: one Security-class PERM_TEST event line planted | want rc=0 perm_test=FOUND 1 + C7 perm_test_label_lines=1; C7 class SEC=1; C6 perm_test_anywhere_lines=0 | got rc=0 perm_test=FOUND 1 | ok
+case a2: C6: PERM_TEST in a continuation line, not an event line | want rc=0 perm_test=FOUND 1 + C6 perm_test_label_lines=0; C6 perm_test_anywhere_lines=1 | got rc=0 perm_test=FOUND 1 | ok
+case a3: C7: a t: line the event form cannot read, holding PERM_TEST | want rc=0 perm_test=FOUND 1 + C7 event_lines_not_read=1; C7 not_read: t:PERM_TEST; C7 perm_test_label_lines=0 | got rc=0 perm_test=FOUND 1 | ok
+case b: C6: one byte added, decode.txt unchanged (size is not text_bytes) | want rc=0 perm_search=STOPPED C6.text_bytes ... | got rc=0 perm_search=STOPPED C6.text_bytes size is not decode.txt's text_bytes | ok
+case b2: C6: first byte changed, same size (SHA-256 is not text_sha256) | want rc=0 perm_search=STOPPED C6.text_sha256 ... | got rc=0 perm_search=STOPPED C6.text_sha256 SHA-256 is not decode.txt's text_sha256 | ok
+case c: C6 and C7: `-a` added to the args line | want rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=yes + C6 args_has_a=yes; C7 args_has_a=yes; C6 args_dash_words_with_a=-a | got rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=yes | ok
+case c2: C7 only: `-a` added to the args line | want rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=yes + C6 args_has_a=no; C7 args_has_a=yes | got rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=yes | ok
+case c3: C6: `-w` written as `-wa` (a combined word: the word rule says no, the data line shows it) | want rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no + C6 args_has_a=no; C6 args_dash_words_with_a=-wa; C6 args_start_with_kt_args=no | got rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no | ok
+case d: a clean copy of the real inputs | want rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no + C6 perm_test_anywhere_lines=0; C7 perm_test_anywhere_lines=0 | got rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no | ok
+case e: decode.txt: C7's kev_sha256 one digit changed | want rc=0 perm_search=STOPPED C7.kev_sha256 ... | got rc=0 perm_search=STOPPED C7.kev_sha256 HEAD blob SHA-256 is not decode.txt's kev_sha256 | ok
+case e2: decode.txt: C6's kev_bytes one less | want rc=0 perm_search=STOPPED C6.kev_bytes ... | got rc=0 perm_search=STOPPED C6.kev_bytes HEAD blob size is not decode.txt's kev_bytes | ok
+case f: decode.txt: C7's kev= names C6.kev | want rc=0 perm_search=STOPPED decode.C7.kev_path ... | got rc=0 perm_search=STOPPED decode.C7.kev_path kev= names another file | ok
+case g: C7.txt missing | want rc=0 perm_search=STOPPED C7.text ... | got rc=0 perm_search=STOPPED C7.text no regular file build/ktrace/lab-20261119T173829Z/C7.txt | ok
+case h: C6.txt empty, decode.txt saying 0 bytes and the empty file's SHA-256 | want rc=0 perm_search=STOPPED C6.text_nonempty ... | got rc=0 perm_search=STOPPED C6.text_nonempty the text is empty | ok
+case i: C6: args line removed | want rc=0 perm_search=STOPPED C6.args_line ... | got rc=0 perm_search=STOPPED C6.args_line 0 TRACE_TRACELOGGER_ARGS lines (want 1) | ok
+case i2: C7: args line twice | want rc=0 perm_search=STOPPED C7.args_line ... | got rc=0 perm_search=STOPPED C7.args_line 2 TRACE_TRACELOGGER_ARGS lines (want 1) | ok
+case j: C6: args line names crashlab_row=C7 | want rc=0 perm_search=STOPPED C6.args_row ... | got rc=0 perm_search=STOPPED C6.args_row the args line does not name crashlab_row=C6 | ok
+case k: decode.txt: C6's second_pass=differs | want rc=0 perm_search=STOPPED decode.C6.second_pass ... | got rc=0 perm_search=STOPPED decode.C6.second_pass second_pass is not identical | ok
+case k2: decode.txt: C7 usable=no | want rc=0 perm_search=STOPPED decode.C7.usable ... | got rc=0 perm_search=STOPPED decode.C7.usable usable is not yes | ok
+case k3: decode.txt: C7's row line says C6 (two C6 rows, no C7) | want rc=0 perm_search=STOPPED decode.C6.row ... | got rc=0 perm_search=STOPPED decode.C6.row 2 row=C6 lines (want 1) | ok
+case l: decode.txt missing | want rc=0 perm_search=STOPPED decode ... | got rc=0 perm_search=STOPPED decode no regular file build/ktrace/lab-20261119T173829Z/decode.txt | ok
+case m: decode.txt: another run name | want rc=0 perm_search=STOPPED decode.run ... | got rc=0 perm_search=STOPPED decode.run first line is not run=lab-20261119T173829Z | ok
+case n: C6: a `permission` line with no PERM_TEST (the wider net is data only) | want rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no + C6 perm_any_case_lines=1; permission:planted | got rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no | ok
+case o: C7 with CRLF line ends (stripped before matching) | want rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no + C7 cr_lines=344279; C7 event_lines_not_read=0; C7 class THREAD=86246 | got rc=0 perm_test=NONE_FOUND security_class_enabled_by_args=no | ok
+case z: --root outside build/ (docs): refused with exit 2 and no output | want rc=2 (no output) | got rc=2 (no output) | ok
+perm_try=PASS 25 cases

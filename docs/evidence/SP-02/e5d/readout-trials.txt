@@ -1,0 +1,67 @@
+trials: this file sha256=c60ca9431c538bede6ce729f0bb890b581a50485b85384e5f3a9400683378af5; gate docs/evidence/SP-02/e5d/e5d_gate.py sha256=23d4091ab83c010d8ab1068b3747375a69cd314233fdeda20ff133eadf440c74; docs/evidence/S-02/q4c/readout_trials_c.py sha256=6815f79dce0ee0b365372a5109d2712cc031eca510c1c3d25b0e6267bee1d23f; REV bc71f06d4fb41aa104d026012d131a286e564803 (TRIAL: not a record)
+trial D1_six_clean=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 6; readable rows 30; withheld 0 (TRIAL
+  E5d.c3_1cpu=PASS 0 of 30 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=one-CPU (R323's rule, fixed before the run: at most 1 of the 30 rows withheld, so D4.9 is amended so the lab's normal runs use one CPU; the lab change goes to T-07, which also says how F7's hog runs keep their meaning; the 5 ms limit i
+trial D2_one_withheld=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 6; readable rows 30; withheld 1 (e5o-2
+  E5d.c3_1cpu=PASS 1 of 30 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=one-CPU (R323's rule, fixed before the run: at most 1 of the 30 rows withheld, so D4.9 is amended so the lab's normal runs use one CPU; the lab change goes to T-07, which also says how F7's hog runs keep their meaning; the 5 ms limit i
+trial D3_two_withheld=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 6; readable rows 30; withheld 2 (e5o-2
+  E5d.c3_1cpu=FAIL 2 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=two-CPU (R323's rule, fixed before the run: more than 1 row withheld, so D4.9 keeps two CPUs and states the measured withholding rate, with withheld rows reported INCONCLUSIVE; the 5 ms limit is not changed) (TRIAL: not a record)
+trial D4_five_runs=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 5 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 0 (TRIAL: not a record)
+  E5d.c3_1cpu=INCONCLUSIVE 5 e5o runs counted, 5 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trial D5_five_runs_two_withheld=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 5 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 2 (e5o-20261202T100200Z M1, e
+  E5d.c3_1cpu=FAIL 2 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=two-CPU (R323's rule, fixed before the run: more than 1 row withheld, so D4.9 keeps two CPUs and states the measured withholding rate, with withheld rows reported INCONCLUSIVE; the 5 ms limit is not changed) (TRIAL: not a record)
+trial D6_one_run_before_rev=PASS rc=0 (TRIAL: not a record)
+  e5d: e5o-20261202T100600Z counted=no (image=e5o, started 2026-12-01T02:09:19Z, not after the --rev commit's time) (TRIAL: not a record)
+  e5d: counted runs 5 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 0 (TRIAL: not a record)
+  E5d.c3_1cpu=INCONCLUSIVE 5 e5o runs counted, 5 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trial D7_e5r_among_six=PASS rc=0 (TRIAL: not a record)
+  e5d: e5r-20261202T100700Z counted=no (run.txt's image= lines ['e5r'], not one image=e5o) (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 6; readable rows 30; withheld 0 (TRIAL
+  E5d.c3_1cpu=PASS 0 of 30 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=one-CPU (R323's rule, fixed before the run: at most 1 of the 30 rows withheld, so D4.9 is amended so the lab's normal runs use one CPU; the lab change goes to T-07, which also says how F7's hog runs keep their meaning; the 5 ms limit i
+trial D8_run_given_twice=PASS rc=0 (TRIAL: not a record)
+  e5d: e5o-20261202T100300Z given twice; judged once (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 6; readable rows 30; withheld 0 (TRIAL
+  E5d.c3_1cpu=PASS 0 of 30 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=one-CPU (R323's rule, fixed before the run: at most 1 of the 30 rows withheld, so D4.9 is amended so the lab's normal runs use one CPU; the lab change goes to T-07, which also says how F7's hog runs keep their meaning; the 5 ms limit i
+trial D9_inputs_fail=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 0 (TRIAL
+  E5d.c3_1cpu=INCONCLUSIVE 6 e5o runs counted, 5 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trial D10_start_at_rev_time=PASS rc=0 (TRIAL: not a record)
+  e5d: e5o-20261202T100100Z counted=no (image=e5o, started 2026-12-01T18:41:37Z, not after the --rev commit's time) (TRIAL: not a record)
+  e5d: counted runs 5 (e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 0 (TRIAL: not a record)
+  E5d.c3_1cpu=INCONCLUSIVE 5 e5o runs counted, 5 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trial D11_no_start_line=PASS rc=0 (TRIAL: not a record)
+  e5d: e5o-20261202T100400Z counted=no (run.txt's start_utc= lines [], not one UTC time) (TRIAL: not a record)
+  e5d: counted runs 5 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 0 (TRIAL: not a record)
+  E5d.c3_1cpu=INCONCLUSIVE 5 e5o runs counted, 5 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trial D12_seven_counted=PASS rc=0 (TRIAL: not a record)
+  e5d: counted runs 7 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z e5o-20261202T100900Z); with inputs and complete met and all 5 rows readable 7; readable rows 
+  E5d.c3_1cpu=INCONCLUSIVE 7 e5o runs counted, 7 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trial D13_withheld_only_in_uncounted=PASS rc=0 (TRIAL: not a record)
+  e5d: e5o-20261202T100800Z counted=no (image=e5o, started 2026-12-01T02:09:19Z, not after the --rev commit's time) (TRIAL: not a record)
+  e5d: counted runs 6 (e5o-20261202T100100Z e5o-20261202T100200Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 6; readable rows 30; withheld 0 (TRIAL
+  E5d.c3_1cpu=PASS 0 of 30 rows withheld (at most 1 in 30) (TRIAL: not a record)
+  D4.9=one-CPU (R323's rule, fixed before the run: at most 1 of the 30 rows withheld, so D4.9 is amended so the lab's normal runs use one CPU; the lab change goes to T-07, which also says how F7's hog runs keep their meaning; the 5 ms limit i
+trial D14_not_committed_refused=PASS rc=2 (TRIAL: not a record)
+  e5d=STOPPED readout_not_at_rev (this file, e5c_gate.py or e5_gate.py is not its blob at --rev or at its older commit, or --rev is not the commit that last changed this file)
+trial D15_two_start_lines=PASS rc=0 (TRIAL: not a record)
+  e5d: e5o-20261202T100200Z counted=no (run.txt's start_utc= lines ['2026-12-02T10:02:00Z', '2026-12-02T10:02:30Z'], not one UTC time) (TRIAL: not a record)
+  e5d: counted runs 5 (e5o-20261202T100100Z e5o-20261202T100300Z e5o-20261202T100400Z e5o-20261202T100500Z e5o-20261202T100600Z); with inputs and complete met and all 5 rows readable 5; readable rows 25; withheld 0 (TRIAL: not a record)
+  E5d.c3_1cpu=INCONCLUSIVE 5 e5o runs counted, 5 with inputs and complete met and all 5 rows readable (6 needed) (TRIAL: not a record)
+  D4.9=open (R323's rule covers no INCONCLUSIVE E5d: a stop to the lead and no D4.9 text; a rerun is its own stop, chosen on the runs' health, never their verdicts (Q-P3); the 5 ms limit is not changed) (TRIAL: not a record)
+trials=PASS (15 cases) (TRIAL: not a record)

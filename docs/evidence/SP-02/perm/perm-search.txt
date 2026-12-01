@@ -1,0 +1,58 @@
+# perm_search (SP-02 stop 1, plan.md section 3): data, no verdict
+command=python3 -I -B docs/evidence/SP-02/perm/perm_search.py
+script=docs/evidence/SP-02/perm/perm_search.py sha256=41aa3108a18095d7e20fa3092698591336ce14191000cf66844dbb68de748d62
+head=bc71f06d4fb41aa104d026012d131a286e564803
+root=repository
+input build/ktrace/lab-20261119T173829Z/decode.txt bytes=1375 sha256=66be0ade1da6cca84ed76847f014f4baab4cc0007fe15871ab9c11c8633490a6
+input build/ktrace/lab-20261119T173829Z/C6.txt bytes=20418330 sha256=a3d9deba0ccaac4bfee344ebd8cb08bdd14baa69dc1b979e7f5144a343a4bbbe (decode.txt: bytes=20418330 sha256=a3d9deba0ccaac4bfee344ebd8cb08bdd14baa69dc1b979e7f5144a343a4bbbe)
+input HEAD:docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C6.kev bytes=6096519 sha256=1f2cbb2299a748ceaeda93978a8e9067881a3df9d321daaab92d6c778423d0e9 (decode.txt: bytes=6096519 sha256=1f2cbb2299a748ceaeda93978a8e9067881a3df9d321daaab92d6c778423d0e9)
+input build/ktrace/lab-20261119T173829Z/C7.txt bytes=20114446 sha256=b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37 (decode.txt: bytes=20114446 sha256=b28c0a89579da010e2d8bbe89f811dab40e25d28e9a4b323c0911bfbb66c1c37)
+input HEAD:docs/evidence/T-04d/runs/lab-20261119T173829Z/ktrace/C7.kev bytes=5994119 sha256=d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7 (decode.txt: bytes=5994119 sha256=d0e9b4eebb7ca7078a6e02ad409890d2d20b26353bd2687e27fd8e0498c7c1d7)
+input HEAD:docs/evidence/T-04d/runs/lab-20261119T173829Z/deploy-manifest.txt bytes=14423 sha256=c0679daea936650ec14e38aacfdd5342700d7967a73d8ad608089f2a4653a6b6
+input 644b86ea208e61731c9ec8b5762ec9d50da7f599:target/include/lab_ktrace.h bytes=6230 sha256=25fec83567bdde8cd300f9d31c5c1a70f65b1c2300955a87540a6598e2d8bc96
+manifest git_commit=644b86ea208e61731c9ec8b5762ec9d50da7f599 mutant=none
+
+## 2. the capture's arguments
+kt_args_source=644b86ea208e61731c9ec8b5762ec9d50da7f599:target/include/lab_ktrace.h
+kt_args_line=#define KT_ARGS "-d1", "-E", "-w", "-c", "-k", "64", "-b", "256", "-F", "2"
+kt_args_words=-d1 -E -w -c -k 64 -b 256 -F 2
+kt_args_has_a=no
+C6 args_line=TRACE_TRACELOGGER_ARGS:: tracelogger -d1 -E -w -c -k 64 -b 256 -F 2 -A crashlab_row=C6 -f /dev/shmem/crashlab.C6.kev
+C6 args_has_a=no
+C6 args_dash_words_with_a=none
+C6 args_start_with_kt_args=yes
+C7 args_line=TRACE_TRACELOGGER_ARGS:: tracelogger -d1 -E -w -c -k 64 -b 256 -F 2 -A crashlab_row=C7 -f /dev/shmem/crashlab.C7.kev
+C7 args_has_a=no
+C7 args_dash_words_with_a=none
+C7 args_start_with_kt_args=yes
+
+## 3. counts per row
+C6 lines=348444 cr_lines=0 event_lines=162663 event_lines_read=162663 event_lines_not_read=0
+C6 classes=8
+C6 class COMM=14517
+C6 class CONTROL=1147
+C6 class KER_CALL=20048
+C6 class KER_EXIT=20037
+C6 class PROCESS=106
+C6 class SYSTEM=17699
+C6 class THREAD=88407
+C6 class USREVENT=702
+C6 perm_test_label_lines=0
+C6 perm_test_anywhere_lines=0
+C6 perm_any_case_lines=0
+C7 lines=344279 cr_lines=0 event_lines=159778 event_lines_read=159778 event_lines_not_read=0
+C7 classes=8
+C7 class COMM=14483
+C7 class CONTROL=1130
+C7 class KER_CALL=19956
+C7 class KER_EXIT=19948
+C7 class PROCESS=106
+C7 class SYSTEM=17206
+C7 class THREAD=86246
+C7 class USREVENT=703
+C7 perm_test_label_lines=0
+C7 perm_test_anywhere_lines=0
+C7 perm_any_case_lines=0
+
+perm_test_label_lines_total=0 perm_test_anywhere_lines_total=0
+perm_test=NONE_FOUND security_class_enabled_by_args=no
