@@ -1,0 +1,193 @@
+$ python3 -I -B docs/evidence/S-02/a4a5_close.py --seed
+a4a5_close: script sha256=5032fefd974218cdb378f7bb0e808f9ca418a233bbdfc586611bb2bc59b6f847
+a4a5_close: SEED (a try of the checks, never a record): 12cead3 counted as a builder commit
+a4a5_close: HEAD 83a423ecf4670e2efb830233c682fbd97a7ba047; range 4c63248~1..HEAD
+a4a5_close: 29 builder commit(s); 29 other commit(s) in the range (data):
+  not counted: 1ae93cd R299: S-02 plan accepted; pass conditions approved; no lock
+  not counted: 4f783de R300: S-02 stop H ruled (verdicts stand; E6 INCONCLUSIVE; E7 record on the new decode)
+  not counted: aa37e32 R301: S-02 stop Q1 ruled; E1 build and block approved
+  not counted: b03da6e R302: S-02 step B stopped at dumpifs -V; fix the listing step only
+  not counted: 76ef222 R303: S-02 build-q1 listing fix approved
+  not counted: e3fb374 R304: S-02 trial differs only by the build date; exclusions with guards
+  not counted: 71a227b R305: machine-fault rule (EXPO stays on; fsck, one rerun, EXPO off on a repeat)
+  not counted: fa2c185 R306: four machine faults today; EXPO off; re-check list
+  not counted: bf800d2 S-02 R307: stop-Q1c ruling (trial change approved, Checksums read check)
+  not counted: 1df0bfd S-02 R308: stop-Q2 ruling (E2q readings accepted, block listed, E1 re-run after the fix)
+  not counted: 46591ec S-02 R309: stop-Q1d ruling (E2q accepted, E1 fix approved, re-run into e1/run2)
+  not counted: 74d19ec R310: CONTEXT v4.6 grand-prize push; Gate A part 3, first competitor sweep (R210)
+  not counted: 46f87e3 S-02 R311: stop-Q3 ruling (E1 PASS accepted, E8 design approved, block listed)
+  not counted: f9857dc S-02 R312: trial-Q3 ruling (shadow's salted hash and time left out under guards)
+  not counted: b29c4f4 S-02 R313: stop-Q3b ruling (shadow guards approved)
+  not counted: ec73e61 S-02 R314: stop-Q4a ruling (E8 INCONCLUSIVE accepted, E5 (a) approved, block listed)
+  not counted: b6fb141 T-01g card (calibration build refused since T-01d); S-02 R315: pause at stop Q4a
+  not counted: 4ca846a T-01g plan (NEXT 50): the calibration matrix build refused since T-01d; no code change
+  not counted: 4da4358 T-01g R316: plan ruling; S-02 R315: pause at stop Q4a
+  not counted: dce6eda T-01g red (NEXT 51, R316): locks/card=T-01g; the new tests (GC0, GC0m, GC1 red; GS2c, GS2b, GS2m, GS
+  not counted: 359b662 T-01g stop before A5 (NEXT 51, R316): evidence only: red on dce6eda (0 wrong); the fix 12cead3 check
+  not counted: 449782e R317: re-plan (leaner loop in WORKFLOW, CONTEXT v4.7 schedule, card P-02)
+  not counted: 1eeca44 T-01g report (NEXT 52): A1-A8; the owner's A5 (a5=PASS, A5.1-A5.7) copied into a5/ (22 files byte-eq
+  not counted: 44c3dce T-01g R318: close; lessons from T-01g
+  not counted: 827662f Docs: mode 644 for three files copied from the mirror
+  not counted: 3c3a37f S-02 R319: stop-Q4b ruling (E5 (a) FAIL accepted, hog runs approved, block listed)
+  not counted: 5d4586b S-02 R320: stop-Q4c ruling (Q4b record accepted, block listed)
+  not counted: 7a40a64 S-02 R321: stop-Q5 ruling (Q4c record accepted, learning block listed)
+  not counted: ec84d47 S-02 R322: stop-Q5r ruling (choice (ii)); E8 monitor rules for the policy copy
+== 4c63248 S-02 plan (NEXT 39): E1-E8 pass conditions before any run (E4, E6, E2h, E7 host; E1, E2q, E8 QNX; E5
+a5.4c63248=PASS 4 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-plan-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-plan-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.4c63248=PASS a clean host-test record: yes; a clean hero-test record: yes
+== d2e41d9 S-02 stop H scripts (NEXT 40, R299): E4 records listing, E2h rows, E6 scratch grammar parser with hu
+a5.d2e41d9=PASS 14 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-h1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-h1-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.d2e41d9=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 811a941 S-02 stop H records and stop note (NEXT 40): from d2e41d9, E4=FAIL (client: one access=? line, T-03c
+a5.811a941=PASS 12 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-h2-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-h2-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.811a941=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 5c01e8b S-02 E7 record (NEXT 41, R300): e7_join.py from d2e41d9 on the owner's new decode (decode.txt 2026-1
+a5.5c01e8b=PASS 5 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e7-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e7-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.5c01e8b=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 88fa041 S-02 stop Q1 package (NEXT 41): E1's scratch resource manager and client (cases a-g), autorun, reado
+a5.88fa041=PASS 13 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1a-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1a-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.88fa041=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 11cba24 S-02 stop Q1 note (NEXT 41): E7=PASS (record 5c01e8b, on the owner's decode, identical to T-04d's); 
+a5.11cba24=PASS 4 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1b-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1b-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.11cba24=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 0fa1520 S-02 build-q1.sh listing step (NEXT 42, R302): the plain dumpifs listing instead of -V (whose digest
+a5.0fa1520=PASS 8 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1b1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1b1-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.0fa1520=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 4d4bc7a S-02 stop Q1b note (NEXT 42, R302): the build-q1.sh listing fix 0fa1520 (GNU diff -U0 inline), what 
+a5.4d4bc7a=PASS 4 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1b2-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1b2-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.4d4bc7a=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 295c507 S-02 build-q1.sh trial comparison (NEXT 43, R304): proc/boot/build.date left out of the extracted-fi
+a5.295c507=PASS 15 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1c1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c1-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c1-run1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c1-run1-host.txt: last line 'host-test exit=2'; every host-test result line PASS and exit 0: no
+a4.295c507=PASS a clean host-test record: yes; a clean hero-test record: yes
+== c7de002 S-02 stop note Q1c (NEXT 44, R306): stop-q1c.md and its suite records; run 4, after the owner turned
+a5.c7de002=PASS 27 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1c2-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c2-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c2-run1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c2-run1-host.txt: last line 'host-test exit=2'; every host-test result line PASS and exit 0: no
+  docs/evidence/S-02/suite-q1c2-run2-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c2-run2-host.txt: last line 'host-test exit=2'; every host-test result line PASS and exit 0: no
+  docs/evidence/S-02/suite-q1c2-run3-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c2-run3-host.txt: last line 'host-test exit=2'; every host-test result line PASS and exit 0: no
+a4.c7de002=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 32d6df3 S-02 R306 re-checks (NEXT 44): fsck, verify.sh and S-02's records re-made, all PASS; the owner's re-
+a5.32d6df3=PASS 16 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1c3-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1c3-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.32d6df3=PASS a clean host-test record: yes; a clean hero-test record: yes
+== c8fda98 S-02 E1 record (NEXT 45, R307): read checks PASS (build record 50f2f7f1, QEMU word diff only the run
+a5.c8fda98=PASS 18 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e1-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.c8fda98=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 33cc52d S-02 stop Q2 (NEXT 45): E2q's package before any build or run: scratch/e2_hang.c, e2_crash.c and e2q
+a5.33cc52d=PASS 21 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q2-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q2-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.33cc52d=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 0f08f50 S-02 E2q record (NEXT 46, R308): read checks PASS (build record 5be72238 = the owner's; block log ex
+a5.0f08f50=PASS 33 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e2q-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e2q-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.0f08f50=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 88626ae S-02 stop Q1d (NEXT 46, R308 Q-Q2-1): E1's fix before any build or run: scratch/e1_srv.c with dispat
+a5.88626ae=PASS 11 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q1d-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q1d-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.88626ae=PASS a clean host-test record: yes; a clean hero-test record: yes
+== d497dfc S-02 E1 run 2 record (NEXT 47, R309): read checks PASS (readcheck 22 checks: the owner's build recor
+a5.d497dfc=PASS 24 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e1r2-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e1r2-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e1r2-run1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e1r2-run1-host.txt: last line 'host-test exit=2'; every host-test result line PASS and exit 0: no
+a4.d497dfc=PASS a clean host-test record: yes; a clean hero-test record: yes
+== ebde21b S-02 stop Q3 (NEXT 47, plan section 4 item 4): E8's facts, its proposed design changes, its code, th
+a5.ebde21b=PASS 30 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q3-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q3-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.ebde21b=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 756a5d5 S-02 stop Q3b (NEXT 48, R312): build-q3.sh's trial leaves out shadow's fields 2 and 3 under guards, 
+a5.756a5d5=PASS 26 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q3b-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q3b-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.756a5d5=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 4c3ca27 S-02 E8 record (NEXT 49, R311-R313): read checks PASS (readcheck 37 checks: the owner's build record
+a5.4c3ca27=PASS 37 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e8-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e8-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.4c3ca27=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 0c8112a S-02 stop Q4a (NEXT 49, R311-R313): E5's first part, before the owner's build and block: scratch/e5_
+a5.0c8112a=PASS 26 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q4a-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q4a-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q4a-run1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q4a-run1-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.0c8112a=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 7857f7d S-02 E5 (a) record (NEXT 53): E5.c3=FAIL, so E5=FAIL
+a5.7857f7d=PASS 91 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e5a-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e5a-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.7857f7d=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 66ade0a S-02 stop Q4b (NEXT 53): E5's hog runs and D4.3's two runs: code, owner command, block 5f76103d
+a5.66ade0a=PASS 28 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q4b-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q4b-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.66ade0a=PASS a clean host-test record: yes; a clean hero-test record: yes
+== af6b44f S-02 E5 Q4b record (NEXT 54): E5.c1=PASS, E5.c2=FAIL (1 of 20), E5.d43=PASS; E5 stays FAIL
+a5.af6b44f=PASS 91 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e5b-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e5b-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.af6b44f=PASS a clean host-test record: yes; a clean hero-test record: yes
+== dfc5464 S-02 stop Q4c (NEXT 54): E5's one-CPU runs and shift-2 recordings: code, owner command, block 8773f0
+a5.dfc5464=PASS 18 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q4c-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q4c-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.dfc5464=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 57b01a4 S-02 E5 Q4c record (NEXT 55): one-CPU runs and shift-2 recordings, data only (e5o max 1.665 ms, e5r 
+a5.57b01a4=PASS 46 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-e5c-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-e5c-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.57b01a4=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 50d0713 S-02 stop Q5 (NEXT 55): E8's policy-generation stop: code, owner steps, blocks q5a (f8738f00) and q5
+a5.50d0713=PASS 31 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q5-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q5-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.50d0713=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 10ba673 S-02 stop Q5r (NEXT 56): block A read stop: readcheck PASS (39), learned=OK part A one e8mon_t state
+a5.10ba673=PASS 35 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q5r-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q5r-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.10ba673=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 83a423e S-02 E8 block-B record (NEXT 57): read checks PASS (readcheck_q5b 54 checks: the owner's build recor
+a5.83a423e=PASS 45 path(s); outside docs/evidence/S-02/ and locks/card: none
+  docs/evidence/S-02/suite-q5b-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q5b-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q5b-run1-hero.txt: last line 'hero-test exit=0'; every hero-test result line PASS and exit 0: yes
+  docs/evidence/S-02/suite-q5b-run1-host.txt: last line 'host-test exit=0'; every host-test result line PASS and exit 0: yes
+a4.83a423e=PASS a clean host-test record: yes; a clean hero-test record: yes
+== 12cead3 T-01g fix (NEXT 51, R316): make matrix-ctl takes its controller's stamp line from build_tools.py mat
+a5.12cead3=FAIL 3 path(s); outside docs/evidence/S-02/ and locks/card: ['Makefile', 'docs/build-chain.md', 'host/build_tools.py']
+a4.12cead3=FAIL a clean host-test record: no; a clean hero-test record: no
+a4a5_close=FAIL (58 checks, 29 builder commits)
+(exit 1)

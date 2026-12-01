@@ -1,0 +1,12 @@
+e3_ham_close: TRY on build/s02/close/e3-try/target (a try of the script, never a record)
+e3_ham_close: script sha256=c062b8a97835834fcdf46f7fc3498cbb954b24f082aba38a27741e5eb275d0e7; HOME written as ~
+$ /usr/bin/find build/s02/close/e3-try/target -maxdepth 6 -iname *ham*
+  build/s02/close/e3-try/target/qnx/x86_64/usr/lib/libham.so.1
+  build/s02/close/e3-try/target/qnx/x86_64/usr/sbin/ham
+  (exit 0)
+$ /usr/bin/ls build/s02/close/e3-try/target/qnx/x86_64/usr/sbin/ham build/s02/close/e3-try/target/qnx/x86_64/usr/lib/libham.so.1
+  build/s02/close/e3-try/target/qnx/x86_64/usr/lib/libham.so.1
+  build/s02/close/e3-try/target/qnx/x86_64/usr/sbin/ham
+  (exit 0)
+e3_ham_close: find listed 2 path(s); of them, a file named ham or libham*: 2; ls listed 2
+e3_ham=FOUND

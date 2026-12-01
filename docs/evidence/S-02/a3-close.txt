@@ -1,0 +1,43 @@
+# S-02 close, A3 (R299 Q1): the check with the card id S-02, then, because it refuses the non-T id (host/freeze_check.py line 54, CARD_RE ^T-[0-9]{2}[a-z]?$; line 211), the same check with the lock's card T-04f (locks/card holds T-04f). Repository root, HEAD 83a423ecf4670e2efb830233c682fbd97a7ba047, 2026-12-01T17:41:19Z; each command under env -i PATH=/usr/bin:/bin LC_ALL=C HOME (no GIT_* variable, R43); the home folder written as ~
+$ python3 -I -B host/freeze_check.py . S-02
+T-04b (R106, R135 N8): the freeze check. `make matrix` runs it before it builds, refuses the build when it fails,
+and copies its lines into the build stamp (so into the run's manifest, where the evidence check reads them).
+
+    freeze_check.py REPO CARD
+
+LAB_FREEZE (R106): docs/evidence/<CARD>/lab-freeze.txt, once it exists, holds one line: the 40-hex commit recorded as
+LAB_FREEZE, an ancestor of HEAD. A later freeze (R141 #4: the lab changed by a ruling after the first) is recorded in
+lab-freeze-2.txt, then lab-freeze-3.txt, in the same form, so no committed record is ever rewritten. The numbers must
+run from 1 (lab-freeze.txt) without a gap, every record must be valid, and the highest is LAB_FREEZE. Then no file under LAB_PATHS may differ from that commit (`git diff`: the working tree,
+staged changes included, against it) and none may be untracked there. LAB_PATHS are the card's (target/, host/,
+checker/, the Makefile; the fixtures are under target/) and, stricter (plan section 6), the tests, the baseline, the
+locks and the lab's own documents.
+
+The checker tag (T-04d R165; before it, a fixed list: checker-v5, R141 #3, else checker-v4, R135): the newest
+checker tag that is HEAD or an ancestor of HEAD, by newest_checker_tag below, the one rule a6 also uses for a run's
+commit. "Newest" is the highest N of a tag named checker-vN (N from 1, no leading zero); a tag whose name starts
+"checker-v" but is not of that form refuses (it is never skipped), and a tag on a commit HEAD does not descend from is
+passed over (before R165 it refused). Only N >= 4 counts: the freeze lines start with checker-v4 (R135 N8), and
+checker-v1..v3 predate them, so a build that only those reach printed `checker_v4=none`, as it still does. No file under CHECKER_PATHS (the card's A5 check after R135: checker/,
+docs/checker-rules.md, host/evidence.py, host/a6_check.py) may differ from the tag's commit. Its lines are named after
+it: `checker_v7=...` for checker-v7 (`checker_v4=none` while no checker tag reaches HEAD, the form before any tag).
+
+T-04c (R147 F-2): "differ" is decided by the working bytes themselves, not by git diff alone. An index entry under the
+frozen paths with skip-worktree or assume-unchanged set refuses (either bit hides a change from git diff); and every
+file of the freeze commit's tree under the paths is hashed here as a git blob from its raw working bytes and compared,
+mode included, with the freeze's blob (a file that is gone, or that the index tracks there and the freeze does not
+hold, differs too). git diff's and the untracked list are kept, so nothing reported before is lost.
+
+Prints `lab_freeze=<commit|none>`, `lab_freeze_changed_files=<n|none>`, `checker_vN=<commit|none>`,
+`checker_vN_changed_files=<n|none>`, then one `changed <what> <path>` line per changed file. Exit 0 when nothing
+recorded has a changed file (before LAB_FREEZE and the tag exist: none and none); 1 when one has, or when the record
+is not what is described above (a malformed record refuses; it is never read as none); 2 for bad arguments.
+The caller removes every GIT_* variable (R43); git runs through host/src_stamp.py's git(), which refuses otherwise.
+
+(exit 2)
+$ python3 -I -B host/freeze_check.py . T-04f
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v7=d416d11eb5cc2b6a2f17625928207ded5acaa909
+checker_v7_changed_files=0
+(exit 0)

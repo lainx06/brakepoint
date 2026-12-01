@@ -1,0 +1,271 @@
+$ python3 -I -B docs/evidence/S-02/a1_close.py --seed s1
+a1_close: script sha256=251ffea41bddf36986c8bc0c9dd53e4c8de806ed8a117a88a00bc97f46245f68
+a1_close: SEED s1 (a try of the checks, never a record)
+a1_close: HEAD 83a423ecf4670e2efb830233c682fbd97a7ba047; the plan ruling 1ae93cda4d1eaf74eb781c32947d0bcbbdbd4508 (R299) at 2026-11-27T05:22:26Z
+== E4: readout scratch/e4_records.py at d2e41d9; record e4/records.txt
+a1.e4.readout=FAIL the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: no; at_rev=same: yes; the blob's sha256 3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004; the record prints ['3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004']
+a1.e4.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e4.before_run=PASS first run started 2026-11-27T17:22:37Z (the record's first line); every commit above is earlier: yes
+== E6: readout scratch/e6_readout.py at d2e41d9; record e6/readout.txt
+a1.e6.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 802dc72a19b57d9c48fc73207184ac09881a0bac54718b74d7ea0e5c09dd75a6; the record prints no sha256 of it
+a1.e6.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e6.before_run=PASS first run started 2026-11-27T17:22:41Z (the record's first line); every commit above is earlier: yes
+== E2.h: readout scratch/e2h_rows.py at d2e41d9; record e2/e2h.txt
+a1.e2_h.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494; the record prints ['19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494']
+a1.e2_h.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e2_h.before_run=PASS first run started 2026-11-27T17:22:39Z (the record's first line); every commit above is earlier: yes
+== E7: readout scratch/e7_join.py at d2e41d9; record e7/join.txt
+a1.e7.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288; the record prints ['64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288']
+a1.e7.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd 4f783de are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  4f783de (R300) committed 2026-11-27T19:40:04Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e7.before_run=PASS first run started 2026-11-27T19:41:24Z (the record's first line); every commit above is earlier: yes
+== E1 run 1: readout scratch/e1_readout.py at 88fa041; record e1/readout.txt
+a1.e1_run_1.readout=PASS the record names rev=88fa04161e0c383164e1a5106482cf4567578d79: yes; at_rev=same: yes; the blob's sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d; the record prints ['e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d']
+a1.e1_run_1.order=PASS 1ae93cd is an ancestor of 88fa041; 88fa041 and 1ae93cd aa37e32 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  aa37e32 (R301) committed 2026-11-28T01:38:17Z
+  88fa041 (readout) committed 2026-11-27T20:18:31Z
+a1.e1_run_1.before_run=PASS first run started 2026-11-28T22:11:25Z (start_utc= of 1 committed run.txt file(s) under e1/records); every commit above is earlier: yes
+== E1 run 2: readout scratch/e1_readout.py at 88fa041; record e1/run2/readout.txt
+a1.e1_run_2.readout=PASS the record names rev=88fa04161e0c383164e1a5106482cf4567578d79: yes; at_rev=same: yes; the blob's sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d; the record prints ['e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d']
+a1.e1_run_2.order=PASS 1ae93cd is an ancestor of 88fa041; 88fa041 and 1ae93cd aa37e32 46591ec are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  aa37e32 (R301) committed 2026-11-28T01:38:17Z
+  46591ec (R309) committed 2026-11-29T17:16:06Z
+  88fa041 (readout) committed 2026-11-27T20:18:31Z
+a1.e1_run_2.before_run=PASS first run started 2026-11-29T17:17:37Z (start_utc= of 1 committed run.txt file(s) under e1/run2/records); every commit above is earlier: yes
+== E2.q: readout scratch/e2q_readout.py at 33cc52d; record e2/readout-q.txt
+a1.e2_q.readout=PASS the record names rev=33cc52de70241712d8e70e3172b3c2804713469d: yes; at_rev=same: yes; the blob's sha256 5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b; the record prints ['5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b']
+a1.e2_q.order=PASS 1ae93cd is an ancestor of 33cc52d; 33cc52d and 1ae93cd 1df0bfd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  1df0bfd (R308) committed 2026-11-28T23:10:30Z
+  33cc52d (readout) committed 2026-11-28T22:53:58Z
+a1.e2_q.before_run=PASS first run started 2026-11-28T23:12:42Z (start_utc= of 2 committed run.txt file(s) under e2/records-q); every commit above is earlier: yes
+== E8 first record: readout scratch/e8_readout.py at ebde21b; record e8/readout.txt
+a1.e8_first_record.readout=PASS the record names rev=ebde21bb77b2a52e83f4d13cad3d2ba46487bac8: yes; at_rev=same: yes; the blob's sha256 867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082; the record prints ['867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082']
+a1.e8_first_record.order=PASS 1ae93cd is an ancestor of ebde21b; ebde21b and 1ae93cd 46f87e3 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  46f87e3 (R311) committed 2026-11-29T18:31:35Z
+  ebde21b (readout) committed 2026-11-29T18:23:13Z
+a1.e8_first_record.before_run=PASS first run started 2026-11-29T19:59:12Z (start_utc= of 2 committed run.txt file(s) under e8/records); every commit above is earlier: yes
+== E8 block B: readout scratch/e8q5_readout.py at 50d0713; record e8q5/readout.txt
+a1.e8_block_b.readout=PASS the record names rev=50d07135db41ae923116d5e0b314cbe1532e735b: yes; at_rev=same: yes; the blob's sha256 a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1; the record prints ['a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1']
+a1.e8_block_b.order=PASS 1ae93cd is an ancestor of 50d0713; 50d0713 and 1ae93cd 46f87e3 7a40a64 ec84d47 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  46f87e3 (R311) committed 2026-11-29T18:31:35Z
+  7a40a64 (R321) committed 2026-12-01T03:27:48Z
+  ec84d47 (R322) committed 2026-12-01T16:35:56Z
+  50d0713 (readout) committed 2026-12-01T02:57:31Z
+a1.e8_block_b.before_run=PASS first run started 2026-12-01T16:36:25Z (start_utc= of 2 committed run.txt file(s) under e8q5/records-q5b); every commit above is earlier: yes
+== E5 (a): readout scratch/e5_gate.py at 0c8112a; record e5/readout-a.txt
+a1.e5_a.readout=PASS the record names rev=0c8112aced67066630c38204360a2d3f5cecb08d: yes; at_rev=same: yes; the blob's sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee; the record prints ['77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee']
+a1.e5_a.order=PASS 1ae93cd is an ancestor of 0c8112a; 0c8112a and 1ae93cd ec73e61 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  ec73e61 (R314) committed 2026-11-29T22:55:02Z
+  0c8112a (readout) committed 2026-11-29T21:40:13Z
+a1.e5_a.before_run=PASS first run started 2026-11-30T18:05:27Z (start_utc= of 12 committed run.txt file(s) under e5/records-a); every commit above is earlier: yes
+== E5 (b): readout scratch/e5b_gate.py at 66ade0a; record e5b/readout.txt
+a1.e5_b.readout=PASS the record names rev=66ade0a9904c4eefe944be3fe7e8b35c61e1fa89: yes; at_rev=same: yes; the blob's sha256 b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957; the record prints ['b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957']
+a1.e5_b.order=PASS 1ae93cd is an ancestor of 66ade0a; 66ade0a and 1ae93cd 3c3a37f are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  3c3a37f (R319) committed 2026-12-01T00:05:03Z
+  66ade0a (readout) committed 2026-12-01T00:00:14Z
+a1.e5_b.before_run=PASS first run started 2026-12-01T00:05:58Z (start_utc= of 10 committed run.txt file(s) under e5b/records); every commit above is earlier: yes
+== E5 (c), data only: readout scratch/e5c_gate.py at dfc5464; record e5c/readout.txt
+a1.e5_c_data_only.readout=PASS the record names rev=dfc54641e6269532fbc767bbd6404e9d4925329d: yes; at_rev=same: yes; the blob's sha256 a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60; the record prints ['a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60']
+a1.e5_c_data_only.order=PASS 1ae93cd is an ancestor of dfc5464; dfc5464 and 1ae93cd 5d4586b are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  5d4586b (R320) committed 2026-12-01T02:08:54Z
+  dfc5464 (readout) committed 2026-12-01T01:02:45Z
+a1.e5_c_data_only.before_run=PASS first run started 2026-12-01T02:09:19Z (start_utc= of 4 committed run.txt file(s) under e5c/records); every commit above is earlier: yes
+a1_close=FAIL (36 checks, 12 rows)
+(exit 1)
+$ python3 -I -B docs/evidence/S-02/a1_close.py --seed s2
+a1_close: script sha256=251ffea41bddf36986c8bc0c9dd53e4c8de806ed8a117a88a00bc97f46245f68
+a1_close: SEED s2 (a try of the checks, never a record)
+a1_close: HEAD 83a423ecf4670e2efb830233c682fbd97a7ba047; the plan ruling 83a423ecf4670e2efb830233c682fbd97a7ba047 (R299) at 2026-12-01T17:40:35Z
+== E4: readout scratch/e4_records.py at d2e41d9; record e4/records.txt
+a1.e4.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004; the record prints ['3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004']
+a1.e4.order=FAIL HEAD is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e4.before_run=PASS first run started 2026-11-27T17:22:37Z (the record's first line); every commit above is earlier: yes
+== E6: readout scratch/e6_readout.py at d2e41d9; record e6/readout.txt
+a1.e6.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 802dc72a19b57d9c48fc73207184ac09881a0bac54718b74d7ea0e5c09dd75a6; the record prints no sha256 of it
+a1.e6.order=FAIL HEAD is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e6.before_run=PASS first run started 2026-11-27T17:22:41Z (the record's first line); every commit above is earlier: yes
+== E2.h: readout scratch/e2h_rows.py at d2e41d9; record e2/e2h.txt
+a1.e2_h.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494; the record prints ['19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494']
+a1.e2_h.order=FAIL HEAD is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e2_h.before_run=PASS first run started 2026-11-27T17:22:39Z (the record's first line); every commit above is earlier: yes
+== E7: readout scratch/e7_join.py at d2e41d9; record e7/join.txt
+a1.e7.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288; the record prints ['64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288']
+a1.e7.order=FAIL HEAD is an ancestor of d2e41d9; d2e41d9 and 1ae93cd 4f783de are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  4f783de (R300) committed 2026-11-27T19:40:04Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e7.before_run=PASS first run started 2026-11-27T19:41:24Z (the record's first line); every commit above is earlier: yes
+== E1 run 1: readout scratch/e1_readout.py at 88fa041; record e1/readout.txt
+a1.e1_run_1.readout=PASS the record names rev=88fa04161e0c383164e1a5106482cf4567578d79: yes; at_rev=same: yes; the blob's sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d; the record prints ['e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d']
+a1.e1_run_1.order=FAIL HEAD is an ancestor of 88fa041; 88fa041 and 1ae93cd aa37e32 are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  aa37e32 (R301) committed 2026-11-28T01:38:17Z
+  88fa041 (readout) committed 2026-11-27T20:18:31Z
+a1.e1_run_1.before_run=PASS first run started 2026-11-28T22:11:25Z (start_utc= of 1 committed run.txt file(s) under e1/records); every commit above is earlier: yes
+== E1 run 2: readout scratch/e1_readout.py at 88fa041; record e1/run2/readout.txt
+a1.e1_run_2.readout=PASS the record names rev=88fa04161e0c383164e1a5106482cf4567578d79: yes; at_rev=same: yes; the blob's sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d; the record prints ['e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d']
+a1.e1_run_2.order=FAIL HEAD is an ancestor of 88fa041; 88fa041 and 1ae93cd aa37e32 46591ec are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  aa37e32 (R301) committed 2026-11-28T01:38:17Z
+  46591ec (R309) committed 2026-11-29T17:16:06Z
+  88fa041 (readout) committed 2026-11-27T20:18:31Z
+a1.e1_run_2.before_run=PASS first run started 2026-11-29T17:17:37Z (start_utc= of 1 committed run.txt file(s) under e1/run2/records); every commit above is earlier: yes
+== E2.q: readout scratch/e2q_readout.py at 33cc52d; record e2/readout-q.txt
+a1.e2_q.readout=PASS the record names rev=33cc52de70241712d8e70e3172b3c2804713469d: yes; at_rev=same: yes; the blob's sha256 5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b; the record prints ['5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b']
+a1.e2_q.order=FAIL HEAD is an ancestor of 33cc52d; 33cc52d and 1ae93cd 1df0bfd are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  1df0bfd (R308) committed 2026-11-28T23:10:30Z
+  33cc52d (readout) committed 2026-11-28T22:53:58Z
+a1.e2_q.before_run=PASS first run started 2026-11-28T23:12:42Z (start_utc= of 2 committed run.txt file(s) under e2/records-q); every commit above is earlier: yes
+== E8 first record: readout scratch/e8_readout.py at ebde21b; record e8/readout.txt
+a1.e8_first_record.readout=PASS the record names rev=ebde21bb77b2a52e83f4d13cad3d2ba46487bac8: yes; at_rev=same: yes; the blob's sha256 867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082; the record prints ['867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082']
+a1.e8_first_record.order=FAIL HEAD is an ancestor of ebde21b; ebde21b and 1ae93cd 46f87e3 are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  46f87e3 (R311) committed 2026-11-29T18:31:35Z
+  ebde21b (readout) committed 2026-11-29T18:23:13Z
+a1.e8_first_record.before_run=PASS first run started 2026-11-29T19:59:12Z (start_utc= of 2 committed run.txt file(s) under e8/records); every commit above is earlier: yes
+== E8 block B: readout scratch/e8q5_readout.py at 50d0713; record e8q5/readout.txt
+a1.e8_block_b.readout=PASS the record names rev=50d07135db41ae923116d5e0b314cbe1532e735b: yes; at_rev=same: yes; the blob's sha256 a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1; the record prints ['a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1']
+a1.e8_block_b.order=FAIL HEAD is an ancestor of 50d0713; 50d0713 and 1ae93cd 46f87e3 7a40a64 ec84d47 are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  46f87e3 (R311) committed 2026-11-29T18:31:35Z
+  7a40a64 (R321) committed 2026-12-01T03:27:48Z
+  ec84d47 (R322) committed 2026-12-01T16:35:56Z
+  50d0713 (readout) committed 2026-12-01T02:57:31Z
+a1.e8_block_b.before_run=PASS first run started 2026-12-01T16:36:25Z (start_utc= of 2 committed run.txt file(s) under e8q5/records-q5b); every commit above is earlier: yes
+== E5 (a): readout scratch/e5_gate.py at 0c8112a; record e5/readout-a.txt
+a1.e5_a.readout=PASS the record names rev=0c8112aced67066630c38204360a2d3f5cecb08d: yes; at_rev=same: yes; the blob's sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee; the record prints ['77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee']
+a1.e5_a.order=FAIL HEAD is an ancestor of 0c8112a; 0c8112a and 1ae93cd ec73e61 are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  ec73e61 (R314) committed 2026-11-29T22:55:02Z
+  0c8112a (readout) committed 2026-11-29T21:40:13Z
+a1.e5_a.before_run=PASS first run started 2026-11-30T18:05:27Z (start_utc= of 12 committed run.txt file(s) under e5/records-a); every commit above is earlier: yes
+== E5 (b): readout scratch/e5b_gate.py at 66ade0a; record e5b/readout.txt
+a1.e5_b.readout=PASS the record names rev=66ade0a9904c4eefe944be3fe7e8b35c61e1fa89: yes; at_rev=same: yes; the blob's sha256 b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957; the record prints ['b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957']
+a1.e5_b.order=FAIL HEAD is an ancestor of 66ade0a; 66ade0a and 1ae93cd 3c3a37f are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  3c3a37f (R319) committed 2026-12-01T00:05:03Z
+  66ade0a (readout) committed 2026-12-01T00:00:14Z
+a1.e5_b.before_run=PASS first run started 2026-12-01T00:05:58Z (start_utc= of 10 committed run.txt file(s) under e5b/records); every commit above is earlier: yes
+== E5 (c), data only: readout scratch/e5c_gate.py at dfc5464; record e5c/readout.txt
+a1.e5_c_data_only.readout=PASS the record names rev=dfc54641e6269532fbc767bbd6404e9d4925329d: yes; at_rev=same: yes; the blob's sha256 a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60; the record prints ['a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60']
+a1.e5_c_data_only.order=FAIL HEAD is an ancestor of dfc5464; dfc5464 and 1ae93cd 5d4586b are ancestors of HEAD: no
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  5d4586b (R320) committed 2026-12-01T02:08:54Z
+  dfc5464 (readout) committed 2026-12-01T01:02:45Z
+a1.e5_c_data_only.before_run=PASS first run started 2026-12-01T02:09:19Z (start_utc= of 4 committed run.txt file(s) under e5c/records); every commit above is earlier: yes
+a1_close=FAIL (36 checks, 12 rows)
+(exit 1)
+$ python3 -I -B docs/evidence/S-02/a1_close.py --seed s3
+a1_close: script sha256=251ffea41bddf36986c8bc0c9dd53e4c8de806ed8a117a88a00bc97f46245f68
+a1_close: SEED s3 (a try of the checks, never a record)
+a1_close: HEAD 83a423ecf4670e2efb830233c682fbd97a7ba047; the plan ruling 1ae93cda4d1eaf74eb781c32947d0bcbbdbd4508 (R299) at 2026-11-27T05:22:26Z
+== E4: readout scratch/e4_records.py at d2e41d9; record e4/records.txt
+a1.e4.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004; the record prints ['3869a3246860ae5d8d24c8e4a557edfa38d067479b3739fe8d73ecd8c94a8004']
+a1.e4.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd HEAD are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  HEAD (seed) committed 2026-12-01T17:40:35Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e4.before_run=FAIL first run started 2026-11-27T17:22:37Z (the record's first line); every commit above is earlier: no
+== E6: readout scratch/e6_readout.py at d2e41d9; record e6/readout.txt
+a1.e6.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 802dc72a19b57d9c48fc73207184ac09881a0bac54718b74d7ea0e5c09dd75a6; the record prints no sha256 of it
+a1.e6.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e6.before_run=PASS first run started 2026-11-27T17:22:41Z (the record's first line); every commit above is earlier: yes
+== E2.h: readout scratch/e2h_rows.py at d2e41d9; record e2/e2h.txt
+a1.e2_h.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494; the record prints ['19ba812f1186311843c3f9afa0304bf64f3a86b7377e7f038daa207aa2b09494']
+a1.e2_h.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e2_h.before_run=PASS first run started 2026-11-27T17:22:39Z (the record's first line); every commit above is earlier: yes
+== E7: readout scratch/e7_join.py at d2e41d9; record e7/join.txt
+a1.e7.readout=PASS the record names rev=d2e41d9f403cbfdaa188b2dd05606e7d1a23e7d1: yes; at_rev=same: yes; the blob's sha256 64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288; the record prints ['64797be5a2d72cb22e1e1d7fb7f0bbe69606c57abe3b9277911b8bd11c859288']
+a1.e7.order=PASS 1ae93cd is an ancestor of d2e41d9; d2e41d9 and 1ae93cd 4f783de are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  4f783de (R300) committed 2026-11-27T19:40:04Z
+  d2e41d9 (readout) committed 2026-11-27T17:22:02Z
+a1.e7.before_run=PASS first run started 2026-11-27T19:41:24Z (the record's first line); every commit above is earlier: yes
+== E1 run 1: readout scratch/e1_readout.py at 88fa041; record e1/readout.txt
+a1.e1_run_1.readout=PASS the record names rev=88fa04161e0c383164e1a5106482cf4567578d79: yes; at_rev=same: yes; the blob's sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d; the record prints ['e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d']
+a1.e1_run_1.order=PASS 1ae93cd is an ancestor of 88fa041; 88fa041 and 1ae93cd aa37e32 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  aa37e32 (R301) committed 2026-11-28T01:38:17Z
+  88fa041 (readout) committed 2026-11-27T20:18:31Z
+a1.e1_run_1.before_run=PASS first run started 2026-11-28T22:11:25Z (start_utc= of 1 committed run.txt file(s) under e1/records); every commit above is earlier: yes
+== E1 run 2: readout scratch/e1_readout.py at 88fa041; record e1/run2/readout.txt
+a1.e1_run_2.readout=PASS the record names rev=88fa04161e0c383164e1a5106482cf4567578d79: yes; at_rev=same: yes; the blob's sha256 e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d; the record prints ['e88070d843dd1b4e00a9adbe940fcfe174221a11599f7691a45ec5a00494cd9d']
+a1.e1_run_2.order=PASS 1ae93cd is an ancestor of 88fa041; 88fa041 and 1ae93cd aa37e32 46591ec are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  aa37e32 (R301) committed 2026-11-28T01:38:17Z
+  46591ec (R309) committed 2026-11-29T17:16:06Z
+  88fa041 (readout) committed 2026-11-27T20:18:31Z
+a1.e1_run_2.before_run=PASS first run started 2026-11-29T17:17:37Z (start_utc= of 1 committed run.txt file(s) under e1/run2/records); every commit above is earlier: yes
+== E2.q: readout scratch/e2q_readout.py at 33cc52d; record e2/readout-q.txt
+a1.e2_q.readout=PASS the record names rev=33cc52de70241712d8e70e3172b3c2804713469d: yes; at_rev=same: yes; the blob's sha256 5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b; the record prints ['5eb94b273820785ddd50745364bfaca996efd5e139c0b454380d9c5e53824d9b']
+a1.e2_q.order=PASS 1ae93cd is an ancestor of 33cc52d; 33cc52d and 1ae93cd 1df0bfd are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  1df0bfd (R308) committed 2026-11-28T23:10:30Z
+  33cc52d (readout) committed 2026-11-28T22:53:58Z
+a1.e2_q.before_run=PASS first run started 2026-11-28T23:12:42Z (start_utc= of 2 committed run.txt file(s) under e2/records-q); every commit above is earlier: yes
+== E8 first record: readout scratch/e8_readout.py at ebde21b; record e8/readout.txt
+a1.e8_first_record.readout=PASS the record names rev=ebde21bb77b2a52e83f4d13cad3d2ba46487bac8: yes; at_rev=same: yes; the blob's sha256 867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082; the record prints ['867250d1ba1fade5682b9a050861af6ba0c60b10181313e589cc96177a344082']
+a1.e8_first_record.order=PASS 1ae93cd is an ancestor of ebde21b; ebde21b and 1ae93cd 46f87e3 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  46f87e3 (R311) committed 2026-11-29T18:31:35Z
+  ebde21b (readout) committed 2026-11-29T18:23:13Z
+a1.e8_first_record.before_run=PASS first run started 2026-11-29T19:59:12Z (start_utc= of 2 committed run.txt file(s) under e8/records); every commit above is earlier: yes
+== E8 block B: readout scratch/e8q5_readout.py at 50d0713; record e8q5/readout.txt
+a1.e8_block_b.readout=PASS the record names rev=50d07135db41ae923116d5e0b314cbe1532e735b: yes; at_rev=same: yes; the blob's sha256 a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1; the record prints ['a698469d1da6fbf83621c745e52d0a43f9930eb22356eb85d96930d75ac8bcf1']
+a1.e8_block_b.order=PASS 1ae93cd is an ancestor of 50d0713; 50d0713 and 1ae93cd 46f87e3 7a40a64 ec84d47 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  46f87e3 (R311) committed 2026-11-29T18:31:35Z
+  7a40a64 (R321) committed 2026-12-01T03:27:48Z
+  ec84d47 (R322) committed 2026-12-01T16:35:56Z
+  50d0713 (readout) committed 2026-12-01T02:57:31Z
+a1.e8_block_b.before_run=PASS first run started 2026-12-01T16:36:25Z (start_utc= of 2 committed run.txt file(s) under e8q5/records-q5b); every commit above is earlier: yes
+== E5 (a): readout scratch/e5_gate.py at 0c8112a; record e5/readout-a.txt
+a1.e5_a.readout=PASS the record names rev=0c8112aced67066630c38204360a2d3f5cecb08d: yes; at_rev=same: yes; the blob's sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee; the record prints ['77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee']
+a1.e5_a.order=PASS 1ae93cd is an ancestor of 0c8112a; 0c8112a and 1ae93cd ec73e61 are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  ec73e61 (R314) committed 2026-11-29T22:55:02Z
+  0c8112a (readout) committed 2026-11-29T21:40:13Z
+a1.e5_a.before_run=PASS first run started 2026-11-30T18:05:27Z (start_utc= of 12 committed run.txt file(s) under e5/records-a); every commit above is earlier: yes
+== E5 (b): readout scratch/e5b_gate.py at 66ade0a; record e5b/readout.txt
+a1.e5_b.readout=PASS the record names rev=66ade0a9904c4eefe944be3fe7e8b35c61e1fa89: yes; at_rev=same: yes; the blob's sha256 b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957; the record prints ['b7a389d87889ec01e7d06511f88046871c0a909021f22ce4d510b0c5da94c957']
+a1.e5_b.order=PASS 1ae93cd is an ancestor of 66ade0a; 66ade0a and 1ae93cd 3c3a37f are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  3c3a37f (R319) committed 2026-12-01T00:05:03Z
+  66ade0a (readout) committed 2026-12-01T00:00:14Z
+a1.e5_b.before_run=PASS first run started 2026-12-01T00:05:58Z (start_utc= of 10 committed run.txt file(s) under e5b/records); every commit above is earlier: yes
+== E5 (c), data only: readout scratch/e5c_gate.py at dfc5464; record e5c/readout.txt
+a1.e5_c_data_only.readout=PASS the record names rev=dfc54641e6269532fbc767bbd6404e9d4925329d: yes; at_rev=same: yes; the blob's sha256 a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60; the record prints ['a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60']
+a1.e5_c_data_only.order=PASS 1ae93cd is an ancestor of dfc5464; dfc5464 and 1ae93cd 5d4586b are ancestors of HEAD: yes
+  1ae93cd (R299) committed 2026-11-27T05:22:26Z
+  5d4586b (R320) committed 2026-12-01T02:08:54Z
+  dfc5464 (readout) committed 2026-12-01T01:02:45Z
+a1.e5_c_data_only.before_run=PASS first run started 2026-12-01T02:09:19Z (start_utc= of 4 committed run.txt file(s) under e5c/records); every commit above is earlier: yes
+a1_close=FAIL (36 checks, 12 rows)
+(exit 1)

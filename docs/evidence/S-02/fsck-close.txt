@@ -1,0 +1,5 @@
+# S-02 close (R305): env -i PATH=/usr/bin:/bin HOME LC_ALL=C timeout 900 git fsck --full, at HEAD 83a423ecf4670e2efb830233c682fbd97a7ba047, 2026-12-01T17:41:47Z; its output's line counts (the dangling objects' names are not copied)
+exit=0
+lines=235
+dangling_lines=235
+other_lines=0
