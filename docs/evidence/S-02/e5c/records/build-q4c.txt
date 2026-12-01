@@ -1,0 +1,79 @@
+build-q4c: S-02 stop Q4c owner build (no QEMU); started 2026-12-01T02:09:04Z
+commit=5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d
+script_sha256=b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/qnx800/host/linux/x86_64 qnx_target=~/qnx800/target/qnx
+make=~/qnx800/host/linux/x86_64/usr/bin/make sha256=d22477d66ddbf53afb69a65f1a4fb3c02b34fa8d54ab170a1a2e3453a7f7f45e version=GNU Make 4.4.1
+gcc=~/qnx800/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+tool ~/qnx800/host/linux/x86_64/usr/bin/qcc sha256=97beb779f03034da4f829111569cfb5e1953942896690a5f9174798967d9fc33
+tool ~/qnx800/host/linux/x86_64/usr/bin/dumpifs sha256=990bd243bfcac4aab84ccd28d50eee9f95aa51a2e8133da298ccb6e63c8d5480
+tool ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage sha256=39089b2bb5d4c450c922699185faf6bf9632e71545def36feb44d2ee246f965a
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+cmd clone: (cd ~/dev/crashlab && [env:none] /usr/bin/git clone -q --no-hardlinks ~/dev/crashlab ~/s02-scratch/q4c/clone)
+rc clone=0
+cmd checkout: (cd ~/s02-scratch/q4c/clone && [env:none] /usr/bin/git checkout -q --detach 5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d)
+rc checkout=0
+clone_head=5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d clone_clean=yes
+cmd make-target: (cd ~/s02-scratch/q4c/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make target)
+rc make-target=0
+cmd make-matrix-ctl: (cd ~/s02-scratch/q4c/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+rc make-matrix-ctl=0
+cmd make-image: (cd ~/s02-scratch/q4c/clone && [env:sdp] ~/qnx800/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+rc make-image=0
+file clone_manifest clone/build/deploy-manifest.txt sha256=062775a56956f34d2964e6697b5583408a1d8c0fc766509a327374ff43bac9d6 bytes=18173
+file clone_stamp clone/build/target/build-stamp.txt sha256=e722208333088cd0c128d77b848152fb349cd557514769ef17a029dd3bef312c bytes=9659
+file clone_ifs.bin clone/build/image/output/ifs.bin sha256=99c3930015250295e96e54e56d5881bccaf9b0912a4a3acee20a4f771360c0b8 bytes=11003472
+file clone_disk-qemu.vmdk clone/build/image/output/disk-qemu.vmdk sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3 bytes=169
+file clone_disk-qemu clone/build/image/output/disk-qemu sha256=44a25ccebe0eec1ff178a17d12ff3b9131f9672af8c2a90f7bf10bc334cef509 bytes=154792448
+ctrl_src target/controllers/reference.c manifest=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 clone=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406 head_blob=4d74fd886959d4cdbc595a41bd15c09be048b0c3b3a24d9c3e3423e5130e9406
+file ctrl_bin clone/build/target/x86_64/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+ctrl_bin_sha256 stamp=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 manifest=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 file=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2
+clone_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; E5's images replace them)
+mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+cmd mkqnximage-trial: (cd ~/s02-scratch/q4c/image-trial && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-trial=0
+file trial_ifs.bin image-trial/output/ifs.bin sha256=55c8e260f99e581f1691c82d50d758091314660e3c6fac1c8969088b0893cefe bytes=11003472
+file trial_disk-qemu.vmdk image-trial/output/disk-qemu.vmdk sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3 bytes=169
+file trial_disk-qemu image-trial/output/disk-qemu sha256=95eef028f997ae5089cccb6a89d8a779b154cc982aec4b2c383b6a7feb10fed6 bytes=154792448
+cmd dumpifs-list-clone: (cd ~/s02-scratch/q4c/clone/build/image && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-clone=0
+cmd dumpifs-list-trial: (cd ~/s02-scratch/q4c/image-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-trial=0
+cmd dumpifs-x-clone: (cd ~/s02-scratch/q4c/trial-cmp/x-clone && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4c/clone/build/image/output/ifs.bin)
+rc dumpifs-x-clone=0
+cmd dumpifs-x-trial: (cd ~/s02-scratch/q4c/trial-cmp/x-trial && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs -x ~/s02-scratch/q4c/image-trial/output/ifs.bin)
+rc dumpifs-x-trial=0
+trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 121 lines)
+trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+trial_ifs_image_lines=ok clone=[Image SHA512=48475374a8f3fc0450dacd34a0b8a6da50111c96120d9f7aa72027742bdc02674d7594eb06e2ca1a885f7cc91c2cb84f942eda5fbb0fc14ff3395f8d844b7284 Image cksum=0xe8556352] trial=[Image SHA512=8b4916f7e5ae3bb9b2bb59e87eccdd348b0a916a0a69776092dde7044d4468b7ac54d499c6ea53b2ce079959552c652580475988070df223883b48b89af2dfc2 Image cksum=0xf680e649] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+trial_ifs_files=same (103 entries extracted by dumpifs -x, without proc/boot/build.date)
+trial_build_date=ok clone=[2026-11-30T21:09:13-05:00] trial=[2026-11-30T21:09:16-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+trial_build_files=same (17 files of output/build/ but build.date and shadow)
+trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1796090953 1796090952] trial=[1796090955 1796090952] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+trial_bytes ifs.bin=differ (data, not decisive)
+trial_bytes disk-qemu.vmdk=same (data, not decisive)
+trial_bytes disk-qemu=differ (data, not decisive)
+trial=SAME
+e5c_vs_clone_image=stage/ktrace-rows (every other file of stage/ and local/ equal, by content, type and mode; output/ left out, made again)
+file e5c_staged_bin_lab_test image-e5c/stage/bin/lab_test sha256=2f2aa72667458cb6236851bd3f709894cf097d4f4294c3cd84e7b7977c772812 bytes=248760
+file e5c_staged_bin_reference image-e5c/stage/bin/reference sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 bytes=30576
+file e5c_staged_bin_runner image-e5c/stage/bin/runner sha256=62c1f295c28e4a4900baaa1756a96eba819dde230ad333812ec635431dc58d97 bytes=79704
+file e5c_staged_bin_simd image-e5c/stage/bin/simd sha256=3fa1ffb720d425926a04fb51db08af822d04aa43296e851d896bea475f72f5e2 bytes=181784
+file e5c_staged_autorun image-e5c/stage/autorun.sh sha256=07099e7e48bf4f87c025a4393748dbea12116d6e6139d927fbbe91ad3f13f9a8 bytes=9561
+file e5c_staged_ktrace_rows image-e5c/stage/ktrace-rows sha256=fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345 bytes=5
+file e5c_staged_matrix_ctl image-e5c/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+file e5c_staged_policy image-e5c/stage/policy.txt sha256=199d9f0bddffd23e73d09a1eebb9156f678d56f3b4f331ec6eefa11ed43f540f bytes=12086
+file e5c_staged_data_files.custom image-e5c/local/snippets/data_files.custom sha256=8ba0223f66e28db3088dcecc680cb9140b18f548095dfc5dbb356c19503713a5 bytes=2432
+e5c_ktrace_rows=none
+cmd mkqnximage-e5c: (cd ~/s02-scratch/q4c/image-e5c && [env:mki] ~/qnx800/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-e5c=0
+file e5c_ifs image-e5c/output/ifs.bin sha256=2bfdd3d6f61e9fadb8484b2cd3cabb47380561b6827560e63d404b3806aac923 bytes=11003472
+file e5c_vmdk image-e5c/output/disk-qemu.vmdk sha256=75cd44cc1fd900a81f8f662e989a97f71303024fe645dcde88a97218372220e3 bytes=169
+file e5c_disk image-e5c/output/disk-qemu sha256=e185f2b9f2210c34a19e0e7d62ea13e0e0fb07b84698394ae0e9261d62c2359e bytes=154792448
+e5c_vmdk_extents=output/disk-qemu
+cmd dumpifs-list-e5c: (cd ~/s02-scratch/q4c/image-e5c && [env:mki] ~/qnx800/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+rc dumpifs-list-e5c=0
+e5c_ifs_listing_vs_clone=differ (data: both listings without their Checksums line; stage/ktrace-rows is on the disk, not in the IFS)
+finished 2026-12-01T02:09:18Z
+build_q4c=OK

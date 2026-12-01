@@ -1,0 +1,54 @@
+block-q4c: HEAD 5d4586b
+e5-run-q4c: e5o: free disk under ~/s02-scratch/q4c: 850 GiB; memory available: 17 GiB
+e5-run-q4c: e5o: the reference QEMU line (docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 99365c4..8464c03 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp [-2-]{+1+} -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261119T175128Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q4c/runs/e5o-20261201T020919Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261119T175128Z/image/output/ifs.bin-]{+~/s02-scratch/q4c/runs/e5o-20261201T020919Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261119T175128Z/qemu.pid-]{+~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261119T175128Z/serial.log-]{+file:~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261119T175128Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5o-20261201T020919Z/mon.sock\,server\,nowait+}
+e5-run-q4c: e5o: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q4c/runs/e5o-20261201T020919Z
+e5-run-q4c: e5o: qemu_rc=0 stop_how=guest serial_sha256=f1f945d28a83b6e58805aa9a50c56774ad1c5b3cd70e2c474724d9fcd4e6ca93 serial_bytes=1959854 done_lines=1 
+e5-run-q4c: e5o: run folder ~/s02-scratch/q4c/runs/e5o-20261201T020919Z
+e5-run-q4c: e5o: the readout of the run folders so far (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/S-02/scratch/e5c_gate.py --rev <commit> --work build/s02/e5c/<new folder> --run ~/s02-scratch/q4c/runs/e5o-20261201T020919Z
+e5-run-q4c: e5r: free disk under ~/s02-scratch/q4c: 850 GiB; memory available: 18 GiB
+e5-run-q4c: e5r: the reference QEMU line (docs/evidence/S-01/part1c/Rn2b/command.txt) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 9098936..31758a6 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount [-shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin-]{+shift=2\,rr=record\,rrfile=~/s02-scratch/q4c/runs/e5r-20261201T021023Z/replay.bin+} -drive [-file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct-]{+file=~/s02-scratch/q4c/runs/e5r-20261201T021023Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct+} -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel [-~/s01-scratch/image/ifs.bin-]{+~/s02-scratch/q4c/runs/e5r-20261201T021023Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-~/s01-scratch/runs/Rn2b/qemu.pid-]{+~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:~/s01-scratch/runs/Rn2b/serial.raw.log-]{+file:~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.raw.log+} -monitor [-unix:~/s01-scratch/runs/Rn2b/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5r-20261201T021023Z/mon.sock\,server\,nowait+}
+e5-run-q4c: e5r: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q4c/runs/e5r-20261201T021023Z
+e5-run-q4c: e5r: qemu_rc=0 stop_how=guest serial_sha256=4eda86ee6278b6519aaccbd3f4fb3358fd79591c05522548c91f1c84a878c95f serial_bytes=1959953 done_lines=1 replay_bin_sha256=5bd51c7a68f6133ef596853c9a5ea367af67078703837b92ec0d3517e07b78d1 replay_bin_bytes=52205879 
+e5-run-q4c: e5r: run folder ~/s02-scratch/q4c/runs/e5r-20261201T021023Z
+e5-run-q4c: e5r: the readout of the run folders so far (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/S-02/scratch/e5c_gate.py --rev <commit> --work build/s02/e5c/<new folder> --run ~/s02-scratch/q4c/runs/e5o-20261201T020919Z --run ~/s02-scratch/q4c/runs/e5r-20261201T021023Z
+e5-run-q4c: e5o: free disk under ~/s02-scratch/q4c: 850 GiB; memory available: 18 GiB
+e5-run-q4c: e5o: the reference QEMU line (docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 99365c4..0c402f7 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: timeout --kill-after=10 1200 /usr/bin/qemu-system-x86_64 -smp [-2-]{+1+} -m 1G -accel tcg -cpu max -drive [-file=build/run/matrix-reference-20261119T175128Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on-]{+file=~/s02-scratch/q4c/runs/e5o-20261201T021133Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=ide\,id=drv0\,snapshot=on+} -kernel [-build/run/matrix-reference-20261119T175128Z/image/output/ifs.bin-]{+~/s02-scratch/q4c/runs/e5o-20261201T021133Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-build/run/matrix-reference-20261119T175128Z/qemu.pid-]{+~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:build/run/matrix-reference-20261119T175128Z/serial.log-]{+file:~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log+} -monitor [-unix:build/run/matrix-reference-20261119T175128Z/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5o-20261201T021133Z/mon.sock\,server\,nowait+}
+e5-run-q4c: e5o: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q4c/runs/e5o-20261201T021133Z
+e5-run-q4c: e5o: qemu_rc=0 stop_how=guest serial_sha256=2c44e0ddfbdab659e62f1c3d33b614e7dc9e9e843f80a6ed8890c4bad80c049b serial_bytes=1959871 done_lines=1 
+e5-run-q4c: e5o: run folder ~/s02-scratch/q4c/runs/e5o-20261201T021133Z
+e5-run-q4c: e5o: the readout of the run folders so far (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/S-02/scratch/e5c_gate.py --rev <commit> --work build/s02/e5c/<new folder> --run ~/s02-scratch/q4c/runs/e5o-20261201T020919Z --run ~/s02-scratch/q4c/runs/e5o-20261201T021133Z --run ~/s02-scratch/q4c/runs/e5r-20261201T021023Z
+e5-run-q4c: e5r: free disk under ~/s02-scratch/q4c: 850 GiB; memory available: 18 GiB
+e5-run-q4c: e5r: the reference QEMU line (docs/evidence/S-01/part1c/Rn2b/command.txt) against this run's, word diff (R223):
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 9098936..f5a5a28 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount [-shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin-]{+shift=2\,rr=record\,rrfile=~/s02-scratch/q4c/runs/e5r-20261201T021237Z/replay.bin+} -drive [-file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct-]{+file=~/s02-scratch/q4c/runs/e5r-20261201T021237Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct+} -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel [-~/s01-scratch/image/ifs.bin-]{+~/s02-scratch/q4c/runs/e5r-20261201T021237Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-~/s01-scratch/runs/Rn2b/qemu.pid-]{+~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:~/s01-scratch/runs/Rn2b/serial.raw.log-]{+file:~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.raw.log+} -monitor [-unix:~/s01-scratch/runs/Rn2b/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5r-20261201T021237Z/mon.sock\,server\,nowait+}
+e5-run-q4c: e5r: running QEMU (timeout 1200 s); run folder ~/s02-scratch/q4c/runs/e5r-20261201T021237Z
+e5-run-q4c: e5r: qemu_rc=0 stop_how=guest serial_sha256=b9554961bdd275341dd24aa79376c6b34bba42e4779cc78d1f6e143a569e08fe serial_bytes=1959952 done_lines=1 replay_bin_sha256=9556d41c656de02aae9ca59c8c78360005c73970178abcaca19bef7f5eae5513 replay_bin_bytes=52210465 
+e5-run-q4c: e5r: run folder ~/s02-scratch/q4c/runs/e5r-20261201T021237Z
+e5-run-q4c: e5r: the readout of the run folders so far (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/S-02/scratch/e5c_gate.py --rev <commit> --work build/s02/e5c/<new folder> --run ~/s02-scratch/q4c/runs/e5o-20261201T020919Z --run ~/s02-scratch/q4c/runs/e5o-20261201T021133Z --run ~/s02-scratch/q4c/runs/e5r-20261201T021023Z --run ~/s02-scratch/q4c/runs/e5r-20261201T021237Z
+== block-q4c summary: e5-run-q4c 1:e5o exit=0 2:e5r exit=0 3:e5o exit=0 4:e5r exit=0
+== block-q4c end
+execguard: PASS (execs checked: 852; pinned QEMU programs traced (locks/host-tools.lock): 8; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)
+run-block: block exit=0
+run-block: run-time check: PASS (execs checked: 852; pinned QEMU programs traced (locks/host-tools.lock): 8; QEMU-named programs kept traced (not the pinned binary): 0; signals passed on to QEMU programs: 0; killed 0 processes left by the block; QEMU still running at the end and stopped: 0; command exit 0)

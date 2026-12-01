@@ -1,0 +1,6 @@
+diff --git a/ref-qemu.txt b/qemu-line.txt
+index 9098936..f5a5a28 100644
+--- a/ref-qemu.txt
++++ b/qemu-line.txt
+@@ -1 +1 @@
+qemu: /usr/bin/qemu-system-x86_64 -smp 1 -m 1G -accel tcg -cpu max -icount [-shift=2\,rr=record\,rrfile=~/s01-scratch/runs/Rn2b/replay.bin-]{+shift=2\,rr=record\,rrfile=~/s02-scratch/q4c/runs/e5r-20261201T021237Z/replay.bin+} -drive [-file=~/s01-scratch/image/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct-]{+file=~/s02-scratch/q4c/runs/e5r-20261201T021237Z/image/output/disk-qemu.vmdk\,format=vmdk\,if=none\,snapshot=on\,id=img-direct+} -drive driver=blkreplay\,if=none\,image=img-direct\,id=img-blkreplay -device ide-hd\,drive=img-blkreplay -kernel [-~/s01-scratch/image/ifs.bin-]{+~/s02-scratch/q4c/runs/e5r-20261201T021237Z/image/output/ifs.bin+} -nic none -no-reboot -pidfile [-~/s01-scratch/runs/Rn2b/qemu.pid-]{+~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu.pid+} -object rng-random\,filename=/dev/urandom\,id=rng0 -device virtio-rng-pci\,rng=rng0 -display none -serial [-file:~/s01-scratch/runs/Rn2b/serial.raw.log-]{+file:~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.raw.log+} -monitor [-unix:~/s01-scratch/runs/Rn2b/mon.sock\,server\,nowait-]{+unix:~/s02-scratch/q4c/runs/e5r-20261201T021237Z/mon.sock\,server\,nowait+}

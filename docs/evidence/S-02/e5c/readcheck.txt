@@ -1,0 +1,319 @@
+readcheck: script sha256=44cdc8d26d3e1b9f9122bfe32c56b0c43e86b87ce1ab36276fe804c4cd58c8c6; HOME written as ~
+$ /usr/bin/git rev-parse HEAD
+  5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d
+  (exit 0)
+readcheck.inputs=PASS every input (27) exists and is non-empty
+$ /usr/bin/sha256sum ~/s02-scratch/q4c/records/build-q4c.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z-guard.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.log ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.log ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9  ~/s02-scratch/q4c/records/build-q4c.txt
+  2316723e4240ca97035e06268ab57a88936c6c119e9e1fbbfd8b5084e7d8cb8d  build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log
+  3eea68a3edf25cecd264c5bcee86e4649e7f53f84d2f8a29d95cf7e81acd20d3  build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z-guard.txt
+  8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a  build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh
+  8b9d723dd7e61a206fd620f1ec5bf3576b9e1e7832bfe3b4f0948ae876f7496e  ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/ref-qemu.txt
+  8cb36828d9fd7d04957b8202668f0af503b1c83990d48e6d42a47ce6c394859f  ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-line.txt
+  55897f6c22baeb93f353a942f367d2ed440e5b8f17f4a236440ff4a3348ae5b5  ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-word-diff.txt
+  f1f945d28a83b6e58805aa9a50c56774ad1c5b3cd70e2c474724d9fcd4e6ca93  ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log
+  b420763d4b847ce90bf6b7e1fbc9c4c355733e5db1d77b80571c7383e3e0dacc  ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/run.txt
+  477a270591c86243f10464c42342ee48b6d2ac3f0a2ff462f2baab98d092c6cb  ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/ref-qemu.txt
+  2dafa2e9dcdc1c3de8d25205e8e7f55873844099352b81dde39380c670a61b03  ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-line.txt
+  e841cb740dad578e27481bac787a2bfe474ff9ec3bec9cc2d57509700d63a94f  ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-word-diff.txt
+  4eda86ee6278b6519aaccbd3f4fb3358fd79591c05522548c91f1c84a878c95f  ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.log
+  125237c2dc882396bd6b1a43c8bc33ac5ec8ae1312be85cf761bdad0641ca0af  ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/run.txt
+  ff9156df9670ab14b18f4f15e7431d9def7f91d40e1c44b872603d2d2a633877  ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/ref-qemu.txt
+  af8743e534a691080401ed01813fc7c60b8ba5cfe6271cbe026c6ecc485d229b  ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-line.txt
+  6b5500c449e4937ecbd68910ecf68f053cdf39cbd7ddcb40534e813adec5b5cd  ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-word-diff.txt
+  2c44e0ddfbdab659e62f1c3d33b614e7dc9e9e843f80a6ed8890c4bad80c049b  ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log
+  fcf8c25e66ef1cbbb3ad939876370149c0a2b08bce0a5410bb6b7f0e3f0089c3  ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/run.txt
+  477a270591c86243f10464c42342ee48b6d2ac3f0a2ff462f2baab98d092c6cb  ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/ref-qemu.txt
+  3159d7e15c7b4f49764ca2f09d86428f1269c1a23224ac01959940e2ec90eaad  ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-line.txt
+  8a6ac8923efb22c327a6950d095fc3ed9059987cd49f3dabea4cf50a56af2287  ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-word-diff.txt
+  b9554961bdd275341dd24aa79376c6b34bba42e4779cc78d1f6e143a569e08fe  ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.log
+  8f957d7a56994e1342fca631369ee32e85cdd74fc6450a93c15486d06b3aba2f  ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt
+  acad006de745041305cef7b12e6f754fe196bc29a07f654e503c81cfbad61f5d  ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt
+  ab8800e2f3d135d1ee6f2de2b800ab6db65c7033abbbf9e1c2dd45e783d19dac  ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  (exit 0)
+$ /usr/bin/stat -c '%s %n' ~/s02-scratch/q4c/records/build-q4c.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z-guard.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.log ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.log ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  9352 ~/s02-scratch/q4c/records/build-q4c.txt
+  9406 build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log
+  292 build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z-guard.txt
+  2680 build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh
+  1821 ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/run.txt
+  628 ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/ref-qemu.txt
+  628 ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-line.txt
+  1167 ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-word-diff.txt
+  1959854 ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log
+  2136 ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/run.txt
+  651 ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/ref-qemu.txt
+  805 ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-line.txt
+  1281 ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-word-diff.txt
+  1959953 ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.log
+  1821 ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/run.txt
+  628 ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/ref-qemu.txt
+  628 ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-line.txt
+  1167 ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-word-diff.txt
+  1959871 ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log
+  2136 ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/run.txt
+  651 ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/ref-qemu.txt
+  805 ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-line.txt
+  1281 ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-word-diff.txt
+  1959952 ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.log
+  6546 ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt
+  6546 ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt
+  6546 ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  (exit 0)
+readcheck.build_commit=PASS the record's commit= line: ['commit=5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d']
+readcheck.build_trial=PASS the record's trial= line(s): ['trial=SAME']
+readcheck.build_trial_ifs_listing=PASS the record's trial_ifs_listing line(s): ['trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image ck']
+readcheck.build_trial_ifs_image_lines=PASS the record's trial_ifs_image_lines line(s): ['trial_ifs_image_lines=ok clone=[Image SHA512=48475374a8f3fc0450dacd34a0b8a6da50111c96120d9f7aa72027742bdc02674d7594eb06e']
+readcheck.build_trial_ifs_files=PASS the record's trial_ifs_files line(s): ['trial_ifs_files=same (103 entries extracted by dumpifs -x, without proc/boot/build.date)']
+readcheck.build_trial_build_date=PASS the record's trial_build_date line(s): ['trial_build_date=ok clone=[2026-11-30T21:09:13-05:00] trial=[2026-11-30T21:09:16-05:00] lines_left_out clone=1 trial=1 (']
+readcheck.build_trial_build_files=PASS the record's trial_build_files line(s): ['trial_build_files=same (17 files of output/build/ but build.date and shadow)']
+readcheck.build_last=PASS the record's last line: build_q4c=OK
+$ /usr/bin/git cat-file blob 5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d:docs/evidence/S-02/q4c/build-q4c.sh
+  (29135 bytes of output, sha256 b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972)
+  (exit 0)
+readcheck.build_script=PASS the record's ['script_sha256=b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972']; q4c/build-q4c.sh at 5d4586b sha256=b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972 (stop-q4c.md: b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972)
+readcheck.build_e5c_vs_clone=PASS the record's line(s): ['e5c_vs_clone_image=stage/ktrace-rows (every other file of stage/ and local/ equal, by content, type and mode; output/ left out, made again)']
+readcheck.build_e5c_ktrace_rows=PASS the record's line(s): ['e5c_ktrace_rows=none']
+  data: the build record's image files: e5c_ifs=2bfdd3d6f61e9fad e5c_vmdk=75cd44cc1fd900a8 e5c_disk=e185f2b9f2210c34
+$ /usr/bin/sha256sum ~/s02-scratch/q4c/records/build-q4c.txt
+  cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9  ~/s02-scratch/q4c/records/build-q4c.txt
+  (exit 0)
+readcheck.build=PASS the build record's sha256 cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9; NEXT 55: cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9
+readcheck.log_head=PASS the log's first line: block-q4c: HEAD 5d4586b
+readcheck.log=PASS 1 line(s) run-block: block exit=0: run-block: block exit=0
+readcheck.log=PASS 1 line(s) run-block: run-time check: PASS: run-block: run-time check: PASS (execs checked: 852; pinned QEMU programs traced (locks/host-tools.lock): 8; QEMU-named programs kept traced (not the pinned bin
+readcheck.log_execs=PASS the run-time check line holds '(execs checked: 852;' and '; pinned QEMU programs traced (locks/host-tools.lock): 8;' (the owner's, NEXT 55): yes
+readcheck.log_summary=PASS the log's summary line(s): ['== block-q4c summary: e5-run-q4c 1:e5o exit=0 2:e5r exit=0 3:e5o exit=0 4:e5r exit=0']
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4c/block-q4c.sh
+  (2680 bytes of output, sha256 8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a)
+  (exit 0)
+readcheck.block_file=PASS build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh sha256=8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a; q4c/block-q4c.sh at HEAD equals it
+readcheck.run_order=PASS the log's 4 running-QEMU lines name e5o-20261201T020919Z e5r-20261201T021023Z e5o-20261201T021133Z e5r-20261201T021237Z; 4 result lines; NEXT 55's order: same
+readcheck.run_01_e5o=PASS e5o-20261201T020919Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=f1f945d28a83b6e58805aa9a50c56774ad1c5b3cd70e2c474724d9fcd4e6ca93 serial_bytes=1959854 done_lines=1; run.txt serial_sha256=f1f945d28a83b6e58805aa9a50c56774ad1c5b3cd70e2c474724d9fcd4e6ca93 serial_bytes=1959854; serial.log sha256=f1f945d28a83b6e58805aa9a50c56774ad1c5b3cd70e2c474724d9fcd4e6ca93 bytes=1959854 (size: data)
+readcheck.worddiff_file_01=PASS e5o-20261201T020919Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1167 bytes)
+readcheck.ref_line_01=PASS e5o-20261201T020919Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_01=PASS e5o-20261201T020919Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_01=PASS e5o-20261201T020919Z: words 32 and 32; 6 differ, after -smp -drive -kernel -pidfile -serial -monitor; each by -smp 2 -> 1 or the swap : yes; the whole line equal after that: yes
+  data: swaps build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/
+readcheck.options_01=PASS e5o-20261201T020919Z: 'sleep=' in the line: 0; -icount words: 0 (want 0)
+readcheck.image_files_01=PASS e5o-20261201T020919Z: run.txt's file lines e5c_ifs, e5c_vmdk, e5c_disk name the run folder's copies with the build record's SHA-256s: yes
+readcheck.run_txt_01=PASS e5o-20261201T020919Z: run.txt run=e5o-20261201T020919Z image=e5o repo_head=5d4586b build_record_sha256=cbe6d1e4fa4d5537 e5_run_q4c_sh_sha256=8c99e8e4d8d11df0
+  data: e5o-20261201T020919Z start_utc=2026-12-01T02:09:19Z end_utc=2026-12-01T02:10:23Z
+readcheck.run_02_e5r=PASS e5r-20261201T021023Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=4eda86ee6278b6519aaccbd3f4fb3358fd79591c05522548c91f1c84a878c95f serial_bytes=1959953 done_lines=1 replay_bin_sha256=5bd51c7a68f6133ef596853c9a5ea367af67078703837b92ec0d3517e07b78d1 replay_bin_bytes=52205879; run.txt serial_sha256=4eda86ee6278b6519aaccbd3f4fb3358fd79591c05522548c91f1c84a878c95f serial_bytes=1959953; serial.log sha256=4eda86ee6278b6519aaccbd3f4fb3358fd79591c05522548c91f1c84a878c95f bytes=1959953 (size: data)
+readcheck.replay_02=PASS e5r-20261201T021023Z: the log's replay_bin_sha256=5bd51c7a68f6133ef596853c9a5ea367af67078703837b92ec0d3517e07b78d1 replay_bin_bytes=52205879; run.txt 5bd51c7a68f6133ef596853c9a5ea367af67078703837b92ec0d3517e07b78d1 52205879; replay.bin on disk sha256=5bd51c7a68f6133ef596853c9a5ea367af67078703837b92ec0d3517e07b78d1 bytes=52205879; NEXT 55: 52205879 bytes
+readcheck.serial_link_02=PASS e5r-20261201T021023Z: serial.log and serial.raw.log are one file (same device and inode): yes
+readcheck.worddiff_file_02=PASS e5r-20261201T021023Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1281 bytes)
+readcheck.ref_line_02=PASS e5r-20261201T021023Z: ref-qemu.txt is docs/evidence/S-01/part1c/Rn2b/command.txt (its one line): yes
+readcheck.qemu_line_02=PASS e5r-20261201T021023Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_02=PASS e5r-20261201T021023Z: words 35 and 35; 6 differ, after -icount -drive -kernel -pidfile -serial -monitor; each by the swaps : yes; the whole line equal after that: yes
+  data: swaps ~/s01-scratch/runs/Rn2b/ -> ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/; ~/s01-scratch/image/ -> ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/image/output/
+readcheck.options_02=PASS e5r-20261201T021023Z: 'sleep=' in the line: 0; -icount words: 1 (want 1)
+readcheck.image_files_02=PASS e5r-20261201T021023Z: run.txt's file lines e5c_ifs, e5c_vmdk, e5c_disk name the run folder's copies with the build record's SHA-256s: yes
+readcheck.run_txt_02=PASS e5r-20261201T021023Z: run.txt run=e5r-20261201T021023Z image=e5r repo_head=5d4586b build_record_sha256=cbe6d1e4fa4d5537 e5_run_q4c_sh_sha256=8c99e8e4d8d11df0
+  data: e5r-20261201T021023Z start_utc=2026-12-01T02:10:23Z end_utc=2026-12-01T02:11:33Z timeout=--kill-after=10 1200
+readcheck.run_03_e5o=PASS e5o-20261201T021133Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=2c44e0ddfbdab659e62f1c3d33b614e7dc9e9e843f80a6ed8890c4bad80c049b serial_bytes=1959871 done_lines=1; run.txt serial_sha256=2c44e0ddfbdab659e62f1c3d33b614e7dc9e9e843f80a6ed8890c4bad80c049b serial_bytes=1959871; serial.log sha256=2c44e0ddfbdab659e62f1c3d33b614e7dc9e9e843f80a6ed8890c4bad80c049b bytes=1959871 (size: data)
+readcheck.worddiff_file_03=PASS e5o-20261201T021133Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1167 bytes)
+readcheck.ref_line_03=PASS e5o-20261201T021133Z: ref-qemu.txt is line 3 of docs/evidence/T-04d/runs/matrix-reference-20261119T175128Z/commands.txt: yes
+readcheck.qemu_line_03=PASS e5o-20261201T021133Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_03=PASS e5o-20261201T021133Z: words 32 and 32; 6 differ, after -smp -drive -kernel -pidfile -serial -monitor; each by -smp 2 -> 1 or the swap : yes; the whole line equal after that: yes
+  data: swaps build/run/matrix-reference-20261119T175128Z/ -> ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/
+readcheck.options_03=PASS e5o-20261201T021133Z: 'sleep=' in the line: 0; -icount words: 0 (want 0)
+readcheck.image_files_03=PASS e5o-20261201T021133Z: run.txt's file lines e5c_ifs, e5c_vmdk, e5c_disk name the run folder's copies with the build record's SHA-256s: yes
+readcheck.run_txt_03=PASS e5o-20261201T021133Z: run.txt run=e5o-20261201T021133Z image=e5o repo_head=5d4586b build_record_sha256=cbe6d1e4fa4d5537 e5_run_q4c_sh_sha256=8c99e8e4d8d11df0
+  data: e5o-20261201T021133Z start_utc=2026-12-01T02:11:33Z end_utc=2026-12-01T02:12:37Z
+readcheck.run_04_e5r=PASS e5r-20261201T021237Z: the log's result qemu_rc=0 stop_how=guest serial_sha256=b9554961bdd275341dd24aa79376c6b34bba42e4779cc78d1f6e143a569e08fe serial_bytes=1959952 done_lines=1 replay_bin_sha256=9556d41c656de02aae9ca59c8c78360005c73970178abcaca19bef7f5eae5513 replay_bin_bytes=52210465; run.txt serial_sha256=b9554961bdd275341dd24aa79376c6b34bba42e4779cc78d1f6e143a569e08fe serial_bytes=1959952; serial.log sha256=b9554961bdd275341dd24aa79376c6b34bba42e4779cc78d1f6e143a569e08fe bytes=1959952 (size: data)
+readcheck.replay_04=PASS e5r-20261201T021237Z: the log's replay_bin_sha256=9556d41c656de02aae9ca59c8c78360005c73970178abcaca19bef7f5eae5513 replay_bin_bytes=52210465; run.txt 9556d41c656de02aae9ca59c8c78360005c73970178abcaca19bef7f5eae5513 52210465; replay.bin on disk sha256=9556d41c656de02aae9ca59c8c78360005c73970178abcaca19bef7f5eae5513 bytes=52210465; NEXT 55: 52210465 bytes
+readcheck.serial_link_04=PASS e5r-20261201T021237Z: serial.log and serial.raw.log are one file (same device and inode): yes
+readcheck.worddiff_file_04=PASS e5r-20261201T021237Z: the word diff in the log equals the run folder's qemu-word-diff.txt (1281 bytes)
+readcheck.ref_line_04=PASS e5r-20261201T021237Z: ref-qemu.txt is docs/evidence/S-01/part1c/Rn2b/command.txt (its one line): yes
+readcheck.qemu_line_04=PASS e5r-20261201T021237Z: qemu-line.txt is run.txt's one qemu_line= value: yes
+readcheck.worddiff_04=PASS e5r-20261201T021237Z: words 35 and 35; 6 differ, after -icount -drive -kernel -pidfile -serial -monitor; each by the swaps : yes; the whole line equal after that: yes
+  data: swaps ~/s01-scratch/runs/Rn2b/ -> ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/; ~/s01-scratch/image/ -> ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/image/output/
+readcheck.options_04=PASS e5r-20261201T021237Z: 'sleep=' in the line: 0; -icount words: 1 (want 1)
+readcheck.image_files_04=PASS e5r-20261201T021237Z: run.txt's file lines e5c_ifs, e5c_vmdk, e5c_disk name the run folder's copies with the build record's SHA-256s: yes
+readcheck.run_txt_04=PASS e5r-20261201T021237Z: run.txt run=e5r-20261201T021237Z image=e5r repo_head=5d4586b build_record_sha256=cbe6d1e4fa4d5537 e5_run_q4c_sh_sha256=8c99e8e4d8d11df0
+  data: e5r-20261201T021237Z start_utc=2026-12-01T02:12:37Z end_utc=2026-12-01T02:13:46Z timeout=--kill-after=10 1200
+$ /usr/bin/grep 'trial_ifs_checksums ' ~/s02-scratch/q4c/records/build-q4c.txt
+  trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+  (exit 0)
+readcheck.checksums_record=PASS the build record's line(s): ["trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)"]
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_clone=PASS grep -c '^Checksums:' of ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt
+  123 ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt ~/s02-scratch/q4c/trial-cmp/list-clone.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_trial=PASS grep -c '^Checksums:' of ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt
+  123 ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt ~/s02-scratch/q4c/trial-cmp/list-trial.txt
+  (exit 0)
+$ /usr/bin/grep -c ^Checksums: ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  0
+  (exit 1)
+readcheck.checksums_dumpifs_list_e5c=PASS grep -c '^Checksums:' of ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt printed 0
+$ /usr/bin/wc -l ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  123 ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  (exit 0)
+$ /usr/bin/cmp ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt ~/s02-scratch/q4c/trial-cmp/list-e5c.txt
+  (exit 0)
+$ /usr/bin/git cat-file blob dfc5464:docs/evidence/S-02/q4c/build-q4c.sh
+  (29135 bytes of output, sha256 b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972)
+  (exit 0)
+$ /usr/bin/git cat-file blob 5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d:docs/evidence/S-02/q4c/build-q4c.sh
+  (29135 bytes of output, sha256 b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4c/build-q4c.sh
+  (29135 bytes of output, sha256 b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972)
+  (exit 0)
+readcheck.tie_build_q4c_sh=PASS docs/evidence/S-02/q4c/build-q4c.sh at dfc5464 sha256=b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972 (q4c-files.sha256: b0ee00de7107b60eb971c2947e79dcf411020599a3a1a438431f3a3110471972); at 5d4586b, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob dfc5464:docs/evidence/S-02/q4c/e5-run-q4c.sh
+  (11526 bytes of output, sha256 8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4)
+  (exit 0)
+$ /usr/bin/git cat-file blob 5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d:docs/evidence/S-02/q4c/e5-run-q4c.sh
+  (11526 bytes of output, sha256 8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4c/e5-run-q4c.sh
+  (11526 bytes of output, sha256 8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4)
+  (exit 0)
+readcheck.tie_e5_run_q4c_sh=PASS docs/evidence/S-02/q4c/e5-run-q4c.sh at dfc5464 sha256=8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4 (q4c-files.sha256: 8c99e8e4d8d11df061c1372fd09800833a852d072e10c1b9a5dfaffe168b4fe4); at 5d4586b, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob dfc5464:docs/evidence/S-02/q4c/block-q4c.sh
+  (2680 bytes of output, sha256 8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a)
+  (exit 0)
+$ /usr/bin/git cat-file blob 5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d:docs/evidence/S-02/q4c/block-q4c.sh
+  (2680 bytes of output, sha256 8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/q4c/block-q4c.sh
+  (2680 bytes of output, sha256 8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a)
+  (exit 0)
+readcheck.tie_block_q4c_sh=PASS docs/evidence/S-02/q4c/block-q4c.sh at dfc5464 sha256=8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a (q4c-files.sha256: 8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a); at 5d4586b, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob dfc5464:docs/evidence/S-02/scratch/e5c_gate.py
+  (16174 bytes of output, sha256 a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60)
+  (exit 0)
+$ /usr/bin/git cat-file blob 5d4586bd8e0d65c645b3f63ff2a1a4e5810f1d1d:docs/evidence/S-02/scratch/e5c_gate.py
+  (16174 bytes of output, sha256 a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60)
+  (exit 0)
+$ /usr/bin/git cat-file blob HEAD:docs/evidence/S-02/scratch/e5c_gate.py
+  (16174 bytes of output, sha256 a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60)
+  (exit 0)
+readcheck.tie_e5c_gate_py=PASS docs/evidence/S-02/scratch/e5c_gate.py at dfc5464 sha256=a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60 (q4c-files.sha256: a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60); at 5d4586b, at HEAD and in the working tree: the same bytes
+$ /usr/bin/git cat-file blob dfc5464:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+$ /usr/bin/git cat-file blob 0c8112a:docs/evidence/S-02/scratch/e5_gate.py
+  (30361 bytes of output, sha256 77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee)
+  (exit 0)
+readcheck.tie_e5_gate_py=PASS scratch/e5_gate.py at dfc5464, at 0c8112a (77b52010d0b25bbb) and in the working tree: the same bytes
+readcheck.shadow_record=PASS one 'trial_shadow' line, trial_shadow=ok guard1=ok guard2=ok guard3=ok..., with lines clone=2 trial=2; users clone=[rootish ctl_user] trial=[rootish ctl_user]; lines_left_out clone=1 trial=1: yes
+$ /usr/bin/python3 -I -B docs/evidence/S-02/e5c/nofield2_q4c.py ~/s02-scratch/q4c/records/build-q4c.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z-guard.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.log ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.log ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  nofield2_q4c: script sha256=59000ee8391d3f69e051d762221a246e8ec784fb9f8fd81e9b8cd523007bcff6; docs/evidence/S-02/q3b/nofield2.py sha256=3cb051b99b5bbdb66530316324a93f10d6b330e6ad7d30449f52c0fe5f3c8028; 4 pairs; HOME written as ~
+  nofield2_q4c: pair ~/s02-scratch/q4c/clone/build/image/output/build/shadow ~/s02-scratch/q4c/image-trial/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q4c/clone/build/image/output/build/shadow ~/s02-scratch/q4c/image-trial/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 27; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4c: pair ~/s02-scratch/q4c/image-e5c/output/build/shadow ~/s02-scratch/q4c/clone/build/image/output/build/shadow
+    nofield2: shadow files ~/s02-scratch/q4c/image-e5c/output/build/shadow ~/s02-scratch/q4c/clone/build/image/output/build/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 27; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4c: pair ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow ~/s02-scratch/q4c/image-trial/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow ~/s02-scratch/q4c/image-trial/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 27; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4c: pair ~/s02-scratch/q4c/image-e5c/local/misc_files/shadow ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow
+    nofield2: shadow files ~/s02-scratch/q4c/image-e5c/local/misc_files/shadow ~/s02-scratch/q4c/clone/build/image/local/misc_files/shadow (read in place; nothing of them is printed)
+    nofield2: needles: every line's field 2 and both of its base64 parts
+    nofield2: files read: 27; files holding a field 2 or a part of one: 0
+    nofield2=PASS
+    (exit 0; PASS)
+  nofield2_q4c: paths given: ~/s02-scratch/q4c/records/build-q4c.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z-guard.txt build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a.sh ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T020919Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021023Z/serial.log ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/run.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5o-20261201T021133Z/serial.log ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/run.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/ref-qemu.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-line.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/qemu-word-diff.txt ~/s02-scratch/q4c/runs/e5r-20261201T021237Z/serial.log ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-clone.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-trial.txt ~/s02-scratch/q4c/records/build-q4c-logs/dumpifs-list-e5c.txt
+  nofield2_q4c=PASS (4 of 4 pairs PASS)
+  (exit 0)
+readcheck.nofield2=PASS no field 2 of the 6 shadow files in the 27 inputs: ['nofield2_q4c=PASS (4 of 4 pairs PASS)']
+data: blockcheck (the owner's paste, NEXT 55): `icount values checked: 1` (`icount shift=2,rr=record,rrfile=$RUN/replay.bin matches a reference (only rrfile may differ)`)
+data: the machine (the owner, NEXT 55): Docker Desktop quit and `docker-desktop` Stopped; the owner checked `wsl -l -v` during the block (its full output is not in NEXT 55)
+kernel log (data, NEXT 55): I/O-error lines; block window 2026-12-01T02:09:19Z .. 2026-12-01T02:13:46Z
+  data: clock at the read 2026-12-01T02:21:35Z, /proc/uptime 31512.13 s, so boot about 2026-11-30T17:36:23Z (an estimate)
+$ /usr/bin/timeout 10 /usr/bin/dmesg
+  (125745 bytes of output, sha256 9fa18d308fadf4346873e82b4bf17c4d88d03ef0d0426cc12f94cf3f63a75ba4)
+  (exit 0)
+  data: the window in kernel time: about 30775.9 s .. 31042.9 s; kernel log lines: 1633
+  data: lines matching suite-e5a.txt's pattern: 60; of them I/O-error lines: 60
+  io: kernel 6950.326102 s, about 2026-11-30T19:32:13Z, disk sde, outside: [ 6950.326102] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 6950.326805 s, about 2026-11-30T19:32:13Z, disk sde, outside: [ 6950.326805] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 7257.854265 s, about 2026-11-30T19:37:20Z, disk sdg, outside: [ 7257.854265] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 7257.854592 s, about 2026-11-30T19:37:20Z, disk sdg, outside: [ 7257.854592] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 7565.344635 s, about 2026-11-30T19:42:28Z, disk sde, outside: [ 7565.344635] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 7565.344935 s, about 2026-11-30T19:42:28Z, disk sde, outside: [ 7565.344935] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 7872.792667 s, about 2026-11-30T19:47:35Z, disk sdg, outside: [ 7872.792667] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 7872.792918 s, about 2026-11-30T19:47:35Z, disk sdg, outside: [ 7872.792918] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 8180.301700 s, about 2026-11-30T19:52:43Z, disk sde, outside: [ 8180.301700] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 8180.302204 s, about 2026-11-30T19:52:43Z, disk sde, outside: [ 8180.302204] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 8487.757293 s, about 2026-11-30T19:57:50Z, disk sdg, outside: [ 8487.757293] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 8487.757563 s, about 2026-11-30T19:57:50Z, disk sdg, outside: [ 8487.757563] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 8795.244286 s, about 2026-11-30T20:02:58Z, disk sde, outside: [ 8795.244286] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 8795.244651 s, about 2026-11-30T20:02:58Z, disk sde, outside: [ 8795.244651] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 9102.691484 s, about 2026-11-30T20:08:05Z, disk sdg, outside: [ 9102.691484] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 9102.691810 s, about 2026-11-30T20:08:05Z, disk sdg, outside: [ 9102.691810] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 9410.060986 s, about 2026-11-30T20:13:13Z, disk sde, outside: [ 9410.060986] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 9410.061340 s, about 2026-11-30T20:13:13Z, disk sde, outside: [ 9410.061340] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 9717.483411 s, about 2026-11-30T20:18:20Z, disk sdg, outside: [ 9717.483411] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 9717.483691 s, about 2026-11-30T20:18:20Z, disk sdg, outside: [ 9717.483691] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 10024.884241 s, about 2026-11-30T20:23:28Z, disk sde, outside: [10024.884241] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 10024.884624 s, about 2026-11-30T20:23:28Z, disk sde, outside: [10024.884624] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 10332.318369 s, about 2026-11-30T20:28:35Z, disk sdg, outside: [10332.318369] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 10332.318663 s, about 2026-11-30T20:28:35Z, disk sdg, outside: [10332.318663] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 10640.091945 s, about 2026-11-30T20:33:43Z, disk sde, outside: [10640.091945] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 10640.092304 s, about 2026-11-30T20:33:43Z, disk sde, outside: [10640.092304] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 10947.489787 s, about 2026-11-30T20:38:50Z, disk sdg, outside: [10947.489787] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 10947.490050 s, about 2026-11-30T20:38:50Z, disk sdg, outside: [10947.490050] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 11254.908297 s, about 2026-11-30T20:43:58Z, disk sde, outside: [11254.908297] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 11254.908607 s, about 2026-11-30T20:43:58Z, disk sde, outside: [11254.908607] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 11562.268047 s, about 2026-11-30T20:49:05Z, disk sdg, outside: [11562.268047] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 11562.268374 s, about 2026-11-30T20:49:05Z, disk sdg, outside: [11562.268374] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 11869.835224 s, about 2026-11-30T20:54:12Z, disk sde, outside: [11869.835224] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 11869.835552 s, about 2026-11-30T20:54:12Z, disk sde, outside: [11869.835552] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 12177.262776 s, about 2026-11-30T20:59:20Z, disk sdg, outside: [12177.262776] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 12177.263058 s, about 2026-11-30T20:59:20Z, disk sdg, outside: [12177.263058] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 12484.856848 s, about 2026-11-30T21:04:27Z, disk sde, outside: [12484.856848] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 12484.857081 s, about 2026-11-30T21:04:27Z, disk sde, outside: [12484.857081] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 12792.302154 s, about 2026-11-30T21:09:35Z, disk sdg, outside: [12792.302154] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 12792.302524 s, about 2026-11-30T21:09:35Z, disk sdg, outside: [12792.302524] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 13099.895523 s, about 2026-11-30T21:14:43Z, disk sde, outside: [13099.895523] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 13099.895798 s, about 2026-11-30T21:14:43Z, disk sde, outside: [13099.895798] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 13407.385256 s, about 2026-11-30T21:19:50Z, disk sdg, outside: [13407.385256] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 13407.385708 s, about 2026-11-30T21:19:50Z, disk sdg, outside: [13407.385708] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 13714.935522 s, about 2026-11-30T21:24:58Z, disk sde, outside: [13714.935522] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 13714.935944 s, about 2026-11-30T21:24:58Z, disk sde, outside: [13714.935944] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 14022.349628 s, about 2026-11-30T21:30:05Z, disk sdg, outside: [14022.349628] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 14022.349898 s, about 2026-11-30T21:30:05Z, disk sdg, outside: [14022.349898] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 14329.937953 s, about 2026-11-30T21:35:13Z, disk sde, outside: [14329.937953] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 14329.938349 s, about 2026-11-30T21:35:13Z, disk sde, outside: [14329.938349] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 14637.368284 s, about 2026-11-30T21:40:20Z, disk sdg, outside: [14637.368284] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 14637.368526 s, about 2026-11-30T21:40:20Z, disk sdg, outside: [14637.368526] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 14944.935656 s, about 2026-11-30T21:45:28Z, disk sde, outside: [14944.935656] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 14944.935950 s, about 2026-11-30T21:45:28Z, disk sde, outside: [14944.935950] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 15252.398462 s, about 2026-11-30T21:50:35Z, disk sdg, outside: [15252.398462] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 15252.398776 s, about 2026-11-30T21:50:35Z, disk sdg, outside: [15252.398776] JBD2: I/O error when updating journal superblock for sdg-8.
+  io: kernel 15559.909024 s, about 2026-11-30T21:55:43Z, disk sde, outside: [15559.909024] Buffer I/O error on dev sde, logical block 134184960, lost sync page write
+  io: kernel 15559.909324 s, about 2026-11-30T21:55:43Z, disk sde, outside: [15559.909324] JBD2: I/O error when updating journal superblock for sde-8.
+  io: kernel 15990.212330 s, about 2026-11-30T22:02:53Z, disk sdg, outside: [15990.212330] Buffer I/O error on dev sdg, logical block 134184960, lost sync page write
+  io: kernel 15990.212623 s, about 2026-11-30T22:02:53Z, disk sdg, outside: [15990.212623] JBD2: I/O error when updating journal superblock for sdg-8.
+  data: the kernel log's last line: [29393.413718] MemoryReclaim (145): drop_caches: 3
+  data: the newest kernel line is at 29393.413718 s, before the window's start (30775.9 s)
+  data: journald 'Time jumped' lines (the wall clock was moved; the UTC times above use today's offset): 365, the last: [19026.621351] systemd-journald[41]: Time jumped backwards, rotating.
+kernel_log: 0 I/O-error line(s) in the block's window (5 s margin each side); 60 in the whole log
+readcheck=PASS (67 checks)

@@ -1,0 +1,51 @@
+e5c: rev=dfc54641e6269532fbc767bbd6404e9d4925329d e5c_gate.py sha256=a9bb705b53e51088ce460d9de15e8415a0aea85204a64510adf91b08b0059b60 at_rev=same
+e5c: rev=dfc54641e6269532fbc767bbd6404e9d4925329d e5_gate.py sha256=77b52010d0b25bbb499fcb4ff84ef5d97efdadd601e9678b96bb407d87da00ee at_rev=same
+e5c: checker-v7 archive sha256=394396e7f245f84d423cf11ac4ab902d97d6ef404b09c72d693227dd1d1aabbc; evidence_in.run_gate replaced by one that returns no problems (R212)
+e5: reproduce matrix-logblock-20261119T175705Z: matrix.json byte-identical (mine sha256 cd9ac310b989a445, committed cd9ac310b989a445); cells 25 of 25 equal; row rules equal; checker errors 0: PASS
+e5o-20261201T020919Z: image=e5o (one-CPU normal, tracing off) serial.log sha256=f1f945d28a83b6e58805aa9a50c56774ad1c5b3cd70e2c474724d9fcd4e6ca93 bytes=1959854; build record sha256=cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9
+e5o-20261201T020919Z.inputs=PASS serial.log, image, QEMU configuration and every dumped file are the records' (4 dumps: lab_test reference runner simd)
+e5o-20261201T020919Z.complete=PASS one DONE; lab_test and simd.M1-M5 ended; KTRACE-ROWS none; TESTS total=5 pass=5 fail=0 inconclusive=0; simd STALL lines 0
+e5o-20261201T020919Z.M1: cells K1=does-not-apply K2=does-not-apply K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.032 ms at cycle 363, p99 0.941 ms, cycles over 5 ms 0; spans K4=1..400; not withheld
+e5o-20261201T020919Z.M2: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.804 ms at cycle 331, p99 0.409 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5o-20261201T020919Z.M3: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.902 ms at cycle 100, p99 0.820 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5o-20261201T020919Z.M4: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.094 ms at cycle 32, p99 0.771 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5o-20261201T020919Z.M5: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.665 ms at cycle 251, p99 1.261 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5r-20261201T021023Z: image=e5r (one-CPU shift-2 recording, tracing off) serial.log sha256=4eda86ee6278b6519aaccbd3f4fb3358fd79591c05522548c91f1c84a878c95f bytes=1959953; build record sha256=cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9
+e5r-20261201T021023Z: data: replay.bin replay_bin_bytes=52205879 replay_bin_sha256=5bd51c7a68f6133ef596853c9a5ea367af67078703837b92ec0d3517e07b78d1
+e5r-20261201T021023Z.inputs=PASS serial.log, image, QEMU configuration and every dumped file are the records' (4 dumps: lab_test reference runner simd)
+e5r-20261201T021023Z.complete=PASS one DONE; lab_test and simd.M1-M5 ended; KTRACE-ROWS none; TESTS total=5 pass=5 fail=0 inconclusive=0; simd STALL lines 0
+e5r-20261201T021023Z.M1: cells K1=does-not-apply K2=does-not-apply K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.053 ms at cycle 327, p99 0.985 ms, cycles over 5 ms 0; spans K4=1..400; not withheld
+e5r-20261201T021023Z.M2: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.625 ms at cycle 84, p99 0.607 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5r-20261201T021023Z.M3: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.094 ms at cycle 588, p99 0.870 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5r-20261201T021023Z.M4: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.123 ms at cycle 673, p99 1.104 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5r-20261201T021023Z.M5: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 2.586 ms at cycle 151, p99 0.953 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5o-20261201T021133Z: image=e5o (one-CPU normal, tracing off) serial.log sha256=2c44e0ddfbdab659e62f1c3d33b614e7dc9e9e843f80a6ed8890c4bad80c049b bytes=1959871; build record sha256=cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9
+e5o-20261201T021133Z.inputs=PASS serial.log, image, QEMU configuration and every dumped file are the records' (4 dumps: lab_test reference runner simd)
+e5o-20261201T021133Z.complete=PASS one DONE; lab_test and simd.M1-M5 ended; KTRACE-ROWS none; TESTS total=5 pass=5 fail=0 inconclusive=0; simd STALL lines 0
+e5o-20261201T021133Z.M1: cells K1=does-not-apply K2=does-not-apply K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.010 ms at cycle 180, p99 0.911 ms, cycles over 5 ms 0; spans K4=1..400; not withheld
+e5o-20261201T021133Z.M2: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.928 ms at cycle 232, p99 0.505 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5o-20261201T021133Z.M3: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.546 ms at cycle 469, p99 0.503 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5o-20261201T021133Z.M4: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.589 ms at cycle 571, p99 0.560 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5o-20261201T021133Z.M5: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.975 ms at cycle 197, p99 0.754 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5r-20261201T021237Z: image=e5r (one-CPU shift-2 recording, tracing off) serial.log sha256=b9554961bdd275341dd24aa79376c6b34bba42e4779cc78d1f6e143a569e08fe bytes=1959952; build record sha256=cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9
+e5r-20261201T021237Z: data: replay.bin replay_bin_bytes=52210465 replay_bin_sha256=9556d41c656de02aae9ca59c8c78360005c73970178abcaca19bef7f5eae5513
+e5r-20261201T021237Z.inputs=PASS serial.log, image, QEMU configuration and every dumped file are the records' (4 dumps: lab_test reference runner simd)
+e5r-20261201T021237Z.complete=PASS one DONE; lab_test and simd.M1-M5 ended; KTRACE-ROWS none; TESTS total=5 pass=5 fail=0 inconclusive=0; simd STALL lines 0
+e5r-20261201T021237Z.M1: cells K1=does-not-apply K2=does-not-apply K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.077 ms at cycle 147, p99 1.033 ms, cycles over 5 ms 0; spans K4=1..400; not withheld
+e5r-20261201T021237Z.M2: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.371 ms at cycle 27, p99 0.359 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5r-20261201T021237Z.M3: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.131 ms at cycle 266, p99 1.101 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5r-20261201T021237Z.M4: cells K1=PASS K2=PASS K3=PASS K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 0.237 ms at cycle 419, p99 0.215 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K3=1..250 K4=1..250; not withheld
+e5r-20261201T021237Z.M5: cells K1=PASS K2=PASS K3=does-not-apply K4=PASS K5=does-not-apply (checker-v7 rules, run gate not run); lateness max 1.053 ms at cycle 282, p99 0.922 ms, cycles over 5 ms 0; spans K1=1..700 K2=1..700 K4=1..700; not withheld
+e5c.e5o: one-CPU normal, tracing off: runs 2 (e5o-20261201T020919Z e5o-20261201T021133Z), complete 2, readable rows 10; largest lateness 1.665 ms; p99 1.193 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL lines 0
+e5c.e5o.M1: runs 2; largest lateness 1.032 ms; median of the runs' p99 0.926 ms
+e5c.e5o.M2: runs 2; largest lateness 0.928 ms; median of the runs' p99 0.457 ms
+e5c.e5o.M3: runs 2; largest lateness 0.902 ms; median of the runs' p99 0.662 ms
+e5c.e5o.M4: runs 2; largest lateness 1.094 ms; median of the runs' p99 0.665 ms
+e5c.e5o.M5: runs 2; largest lateness 1.665 ms; median of the runs' p99 1.008 ms
+e5c.e5r: one-CPU shift-2 recording, tracing off: runs 2 (e5r-20261201T021023Z e5r-20261201T021237Z), complete 2, readable rows 10; largest lateness 2.586 ms; p99 1.070 ms; rows with a cycle over 5 ms 0; rows withheld 0; simd STALL lines 0
+e5c.e5r.M1: runs 2; largest lateness 1.077 ms; median of the runs' p99 1.009 ms
+e5c.e5r.M2: runs 2; largest lateness 0.625 ms; median of the runs' p99 0.483 ms
+e5c.e5r.M3: runs 2; largest lateness 1.131 ms; median of the runs' p99 0.986 ms
+e5c.e5r.M4: runs 2; largest lateness 1.123 ms; median of the runs' p99 0.659 ms
+e5c.e5r.M5: runs 2; largest lateness 2.586 ms; median of the runs' p99 0.937 ms
+E5: not given here: no D4.9 (a) condition covers the one-CPU runs, and condition c3 is FAIL since stop Q4a (e5/e5a.md), so E5 stays FAIL (R319); these lines are data for D4.5 and D4.9's amendment

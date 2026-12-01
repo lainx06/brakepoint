@@ -1,0 +1,37 @@
+number: 55
+date: 2026-11-30
+Card S-02 (docs/tasks/S-02.md). Builder: Opus 5.5 / xhigh (step 4 is security-policy work, R317 item 5). Fresh session
+in the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0; check
+again before any suite). Start from ~/crashlab-resume.md. HEAD is 5d4586b (R320) or a later owner commit. R317 item 3:
+copy this NEXT verbatim into docs/evidence/S-02/e5c/next-55.txt in your first commit; its answers are the lead's.
+The owner's runs (2026-11-30 New York, as pasted to the lead), with Docker Desktop quit and `docker-desktop` Stopped
+(the owner checked `wsl -l -v` during the block):
+- One command at 5d4586b: `build-q4c: trial=SAME (listing same, image lines ok, files same, build.date ok, build files
+  same, shadow ok)`, `4. image e5c (ktrace-rows: none)`, `done: trial=SAME; record
+  ~/s02-scratch/q4c/records/build-q4c.txt sha256 cbe6d1e4fa4d5537310af0d702a5bb79777b159fc9db8804b8e04c590f4685c9`.
+- The block (started 2026-12-01T02:09:19Z): blockcheck `icount values checked: 1` (`icount shift=2,rr=record,
+  rrfile=$RUN/replay.bin matches a reference (only rrfile may differ)`); `== block-q4c summary: e5-run-q4c 1:e5o exit=0
+  2:e5r exit=0 3:e5o exit=0 4:e5r exit=0`, `run-block: block exit=0`, run-time check PASS (execs checked 852, pinned
+  QEMU programs traced 8), log build/run-block/8773f0c0edffa86969c552bdc55fa21c5bbfcd8ba583d833594e13bb2c73c03a-20261201T020919Z.log.
+  Every boot `qemu_rc=0 stop_how=guest done_lines=1`; e5r replay.bin 52205879 and 52210465 bytes. Run folders under
+  ~/s02-scratch/q4c/runs/: e5o-20261201T020919Z, e5r-20261201T021023Z, e5o-20261201T021133Z, e5r-20261201T021237Z.
+1. The read checks of stop-q4c.md's form into docs/evidence/S-02/e5c/: the build record's SHA-256, the block's log,
+   each boot's word diff (e5o: `-smp 1` and the run folder's prefix only; e5r: S-01's Rn2b line with only its folders),
+   R307's Checksums check, `trial_shadow` and no shadow field 2 anywhere (R312), the scripts tied to dfc5464's blobs,
+   and the kernel log's I/O-error lines during the block (as data). Anything else: stop and commit nothing.
+2. The readout: `python3 -I -B docs/evidence/S-02/scratch/e5c_gate.py --rev dfc5464 --work build/s02/e5c/<new folder>`
+   with the four runs, into e5c/readout.txt; records with dump-free excerpts into e5c/records/ (no replay.bin).
+   D4.9 (a)'s outputs and simd's STALL lines per configuration, no verdict (R320).
+3. The full suite, read it, then commit by explicit path in a separate step. R305 holds.
+4. E8's policy-generation stop (R314 Q-Q4a-6; R311): a scratch policy copy, the lab policy plus one type for the
+   monitor, its abilities learned from an open-mode (policy-generation) run of the monitor and then enforced; E8a and
+   E8b both run under that same copy (the copy is the one new variable); the lab's own policy and every lab verdict
+   unchanged; E8's readings as R311 ruled them. Its code, the owner's steps (one command each where the block allows,
+   R317 item 2; the learning run and the enforced runs may be two blocks), the blocks, tries (R317 item 4). No build or
+   QEMU run by you. Owner steps and questions in docs/evidence/S-02/stop-q5.md. The suite, read, then a separate commit
+   by explicit path.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/S-02/stop-q5.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears before step 5, stop at the next safe point (after step 3's
+commit is one) and hand off the last committed file (R218).
