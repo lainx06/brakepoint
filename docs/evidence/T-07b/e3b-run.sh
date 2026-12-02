@@ -1,13 +1,13 @@
 #!/bin/bash
-# e3b-run.sh: throwaway, not product code (T-07b stop 1b; plan Q-P6 with R332 and R340). The `uses` file of
+# e3b-run.sh: throwaway, not product code (T-07b stop 1b; plan Q-P6 with R332, R340, R342). The `uses` file of
 # docs/evidence/T-07b/block-e3b.sh: `bash docs/evidence/T-07b/e3b-run.sh e3` boots E3's image, which enforces the policy
 # (~/t07b-scratch/e3b/image-e3, made by docs/evidence/T-07b/build-e3b.sh) once, with the matrix's QEMU command line
 # (host/qemu-run.sh's headless form, as the committed T-04d run records it in its commands.txt line 3:
 # matrix-reference-20261119T175128Z), changing only the image's, pidfile's, serial log's and monitor socket's paths to
 # this run's folder; before QEMU starts it prints the word diff of the two command lines (R223). It is block A's
 # docs/evidence/T-07b/e3a-run.sh with block B's image, build record and folders, and a check that the build record
-# names R340's policy part; like it, T-07's docs/evidence/T-07/t07-run.sh lines 20-153 without T-07's kernel trace step
-# (no row of block B is traced), so it needs no SDP program and no QNX_HOST.
+# names R340's P1 and R342's two statements; like it, T-07's docs/evidence/T-07/t07-run.sh lines 20-153 without its
+# kernel trace step (no row of block B is traced), so it needs no SDP program and no QNX_HOST.
 # Run folder ~/t07b-scratch/e3b/runs/e3-<UTC> (refused if it exists): image/ (copies of the three image files, checked
 # against the build record), serial.log, qemu.stdout, qemu-line.txt, ref-qemu.txt, qemu-word-diff.txt, run.txt.
 # Rules kept (CLAUDE.md): no stdin read (every child gets </dev/null); QEMU under `timeout`; QEMU stopped by the
@@ -46,10 +46,10 @@ grep -qx 'build_e3b=OK' "$B" || die "the build record does not end with build_e3
 [ "$(grep -c -x "${N}_secpol=secure" "$B")" = 1 ] && [ "$(grep -c "^${N}_secpol=" "$B")" = 1 ] \
   || die "the build record does not name $N's policy mode (secure) in one line"
 grep -qx 'a2_sdp=PASS' "$B" || die "the build record has no a2_sdp=PASS line"
-p1="^e3_part=R340's P1: docs/evidence/T-07b/e3/e3-type-b.txt lines 8-45 = docs/evidence/T-07b/read-stop.md"
-p1="$p1 lines 159-196; statements: [0-9]* lines\$"
+p1="^e3_part=R340's P1 and R342's two statements: docs/evidence/T-07b/e3/e3-type-b.txt lines 8-45 = "
+p1="${p1}docs/evidence/T-07b/read-stop.md lines 159-196, lines 46-47 = R342's; statements: [0-9]* lines\$"
 [ "$(grep -c -e "$p1" "$B")" = 1 ] && [ "$(grep -c '^e3_part_checks=' "$B")" = 1 ] && [ "$(grep -c '^e3_part' "$B")" = 2 ] \
-  || die "the build record does not name R340's policy part (one e3_part= line and one e3_part_checks= line)"
+  || die "the build record does not name R340's P1 and R342's two statements (one e3_part= line, one e3_part_checks=)"
 [ "$(grep -c -x "${N}_controller=$CTL" "$B")" = 1 ] && [ "$(grep -c "^${N}_controller=" "$B")" = 1 ] \
   || die "the build record does not name $N's controller $CTL in one line"
 grep -qx 'trial=SAME' "$B" || die "the build record's unchanged-image trial did not give trial=SAME: the scratch images are not trusted"

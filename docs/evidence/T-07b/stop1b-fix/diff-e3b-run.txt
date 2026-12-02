@@ -1,0 +1,20 @@
+$ diff -U0 <(git show HEAD:docs/evidence/T-07b/e3b-run.sh) docs/evidence/T-07b/e3b-run.sh
+--- /dev/fd/63	2026-12-02 17:29:21.427332920 -0500
++++ docs/evidence/T-07b/e3b-run.sh	2026-12-02 17:15:08.658614155 -0500
+@@ -2 +2 @@
+-# e3b-run.sh: throwaway, not product code (T-07b stop 1b; plan Q-P6 with R332 and R340). The `uses` file of
++# e3b-run.sh: throwaway, not product code (T-07b stop 1b; plan Q-P6 with R332, R340, R342). The `uses` file of
+@@ -9,2 +9,2 @@
+-# names R340's policy part; like it, T-07's docs/evidence/T-07/t07-run.sh lines 20-153 without T-07's kernel trace step
+-# (no row of block B is traced), so it needs no SDP program and no QNX_HOST.
++# names R340's P1 and R342's two statements; like it, T-07's docs/evidence/T-07/t07-run.sh lines 20-153 without its
++# kernel trace step (no row of block B is traced), so it needs no SDP program and no QNX_HOST.
+@@ -49,2 +49,2 @@
+-p1="^e3_part=R340's P1: docs/evidence/T-07b/e3/e3-type-b.txt lines 8-45 = docs/evidence/T-07b/read-stop.md"
+-p1="$p1 lines 159-196; statements: [0-9]* lines\$"
++p1="^e3_part=R340's P1 and R342's two statements: docs/evidence/T-07b/e3/e3-type-b.txt lines 8-45 = "
++p1="${p1}docs/evidence/T-07b/read-stop.md lines 159-196, lines 46-47 = R342's; statements: [0-9]* lines\$"
+@@ -52 +52 @@
+-  || die "the build record does not name R340's policy part (one e3_part= line and one e3_part_checks= line)"
++  || die "the build record does not name R340's P1 and R342's two statements (one e3_part= line, one e3_part_checks=)"
+exit=1

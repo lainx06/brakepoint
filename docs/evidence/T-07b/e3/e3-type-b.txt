@@ -43,3 +43,5 @@ allow default__ham__run self:ability {              # learned lines 38-41, defau
 };
 derive_type default__ham__run ctl default__ctl;     # learned line 52, default__ham__run__ctl -> default__ctl;
                                                     # in place of e3-type-a.txt line 10
+allow default__ham default:sim_motor { write };     # R342 (owner's decision): HAM holds the motor right it hands on
+allow default__ham__run default:sim_motor { write }; # R342: so settypeid:default__ctl gains no right (lab line 112)

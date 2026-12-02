@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""throwaway, not product code (T-07b stop 1b, NEXT 74 step 3; plan section 2.7; card A1).
+"""throwaway, not product code (T-07b stop 1b, NEXT 74 step 3, and its fix, NEXT 75 step 3 with R342; plan section
+2.7; card A1).
 
 The tries of docs/evidence/T-07b/e3/readout.py before block B runs (block A's lesson: a reader is tried on its inputs
 before a block). No QEMU, no network, no AI; stdlib only. Writes only under build/t07b/readout-tries (a fixed path,
 removed and made again first). Usage (repository root):
-  python3 -I -B docs/evidence/T-07b/e3/readout_tries.py > docs/evidence/T-07b/stop1b/readout-tries.txt 2>&1
+  python3 -I -B docs/evidence/T-07b/e3/readout_tries.py > docs/evidence/T-07b/stop1b-fix/readout-tries.txt 2>&1
+(stop 1b's record, docs/evidence/T-07b/stop1b/readout-tries.txt, was made by this script at 44cf489.)
 Parts:
 1. real: the readout's own line patterns and its per-row reading (readout.row_facts) on block A run 2's real row, from
    the committed excerpt docs/evidence/T-07b/e3a/run2/excerpt.txt (its "<serial line> | " prefixes set aside; it has
    no od lines). Every real CLIENT, WRITER, ACCEPT, CYCLE and TRACE line must fit the readout's pattern, and the row
    must read as read-stop.md section 2 says: killed 794650, ham_ran=1 (the five calls and R340's three log lines),
    armed_before_N=1, complete=1, (a)=0 with died_lines=1 restarted_next=1 and result=refused:type_not_default__ctl,
-   new_pid 798744, (b)-(d) 0.
+   new_pid 798744, (b)-(d) 0, and R342's ham_motor_open=0 (no HAM type in its CLIENT and WRITER lines).
 2. forms: the host-made base log (part 3) holds only line forms that block A's real excerpt holds (numbers and the row's
    label and entity set aside), but two forms named here from the C source, never seen in a run: the driver's
    LEFTOVER line (e3_rows.c's printf) and the launcher's E3LAUNCH line with type=default__ctl and result=exec
@@ -19,10 +21,18 @@ Parts:
 3. seeds and mutants of the log (NEXT 74 step 3, card A1): a base log in E3's form (three rows e3a/e3b/e3c at N = 120,
    150, 180; every row as R328 item 1 wants it; the od dumps of ham, hamctrl and libham.so.2 made from the SDP's own
    files, each first checked against its line of the HAM record; e3-ham.conf and rows-e3.txt from the working tree),
-   then one change per seed. Each prints the last line it wants and the one it got.
+   then one change per seed. Each prints the last line it wants and the one it got. R342 (NEXT 75): a CLIENT open of
+   the motor by a pid of type default__ham__run or default__ham, its read and stat forms, a WRITER open in a HAM
+   type -> E3=FAIL "HAM opened the motor", also over ham_ran=0, a Q-L4 FAIL row and an incomplete row, never over
+   the inputs gate; a HAM type's lidar open and a further default__ctl open of the motor -> not counted; the base
+   log's rows say ham_motor_open=0. The seeds client_type and fail_and_incomplete (type default__ham__run) now
+   want R342's line (CLAUDE.md, T-01f); client_type_other and fail_and_incomplete_other (type
+   default__ham__run__ctl, not a HAM type) keep (b) and Q-L4's precedence exercised.
 4. code mutants: a copy of readout.py with one check changed (its text must occur exactly once), run on the seed named
    for it; caught when its last line differs from the readout's own on that seed (a mutant counts only if its named
    seed reaches the check: CLAUDE.md, T-04c).
+5. red (R342): R342's seeds and the two seeds whose line it changes, on stop 1b's readout (git show of OLD_REV):
+   a seed that wants R342's line must get another line there; every other seed must get the same line there.
 Exit 0 when every try gave what it should; 1 otherwise; 2 on a refusal.
 """
 
@@ -42,6 +52,8 @@ T = "build/t07b/readout-tries"
 SDP = os.path.join(os.environ.get("HOME", "/nonexistent"), "qnx800", "target", "qnx", "x86_64")
 A2_FILES = {"bin/ham": "usr/sbin/ham", "bin/hamctrl": "usr/sbin/hamctrl", "lib/libham.so.2": "usr/lib/libham.so.2"}
 ROWS = (("e3a", 120), ("e3b", 150), ("e3c", 180))
+HO = 'E3=FAIL "HAM opened the motor"'
+OLD_REV = "44cf4899b7f685fc555b514da43c5dd99551083a"   # stop 1b's commit: the readout before R342
 HAMPID = 778261
 LINE = "/data/crashlab/bin/reference"
 
@@ -291,14 +303,13 @@ def seed_list():
         b, e = rng(L, name)
         return L[:b] + L[e + 1:]
 
-    def client_type(L, lab, pid, kind):
+    def client_type(L, lab, pid, kind, typ="default__ham__run"):
         tick = dict(ROWS)[lab] + 3
         if kind == "all":
-            L = sub_in(L, "simd." + lab, r"^(WRITER %d open .*)type=default__ctl$" % tick, r"\1type=default__ham__run", 1)
-            return sub_in(L, "simd." + lab, r"^(CLIENT .* pid=%d .*)type=default__ctl$" % pid,
-                          r"\1type=default__ham__run", 3)
+            L = sub_in(L, "simd." + lab, r"^(WRITER %d open .*)type=default__ctl$" % tick, r"\1type=" + typ, 1)
+            return sub_in(L, "simd." + lab, r"^(CLIENT .* pid=%d .*)type=default__ctl$" % pid, r"\1type=" + typ, 3)
         return sub_in(L, "simd." + lab, r"^(CLIENT .*device=log .* pid=%d .*)type=default__ctl$" % pid,
-                      r"\1type=default__ham__run", 1)
+                      r"\1type=" + typ, 1)
 
     def rows_late(L):
         m = [l for l in L if l.startswith("CYCLE 150 ")]
@@ -306,11 +317,21 @@ def seed_list():
         return sub_in(L, "e3_rows", r"^ARMED row=e3b calls_ok=1 armed_ns=[0-9]+$",
                       "ARMED row=e3b calls_ok=1 armed_ns=%d" % (wall + 1), 1)
 
+    def ham_open(L, line, lab="e3b"):
+        """R342: one line of simd's section for LAB after its CYCLE 160 line (after N and the restarted opens)."""
+        return ins_after(L, "simd." + lab, r"^CYCLE 160 ", line)
+
+    OTHER = "default__ham__run__ctl"
+    HRUN = "CLIENT 160 device=motor access=w pid=%d uid=0 gid=0 type=default__ham__run" % (HAMPID + 8)
     P_ALL = 'E3=PASS rows=e3a,e3b,e3c'
     return [
         ("base", "the base log: every row as R328 item 1 wants it", lambda L: L, P_ALL),
-        ("client_type", "card A1: e3b's restarted pid's WRITER open and CLIENT lines carry type default__ham__run",
-         lambda L: client_type(L, "e3b", P, "all"), "E3=FAIL rows=e3b"),
+        ("client_type", "card A1: e3b's restarted pid's WRITER open and CLIENT lines carry type default__ham__run; "
+         "R342: that type's motor open is HAM's, so R342's line comes first (44cf489 wanted E3=FAIL rows=e3b)",
+         lambda L: client_type(L, "e3b", P, "all"), HO),
+        ("client_type_other", "card A1 after R342: e3b's restarted pid's WRITER open and CLIENT lines carry type "
+         "default__ham__run__ctl (block A run 2's read-back type, read-stop.md section 2; not a HAM type)",
+         lambda L: client_type(L, "e3b", P, "all", OTHER), "E3=FAIL rows=e3b"),
         ("client_type_one_line", "e3b's restarted pid's log CLIENT line alone carries another type",
          lambda L: client_type(L, "e3b", P, "one"), "E3=FAIL rows=e3b"),
         ("client_root", "R328 (b): e3b's restarted pid's WRITER open and CLIENT lines say uid 0 gid 0",
@@ -361,8 +382,13 @@ def seed_list():
         ("log_lines_out_of_order", "e3b's 'Attached Other Entity' and 'Condition Added' lines swapped",
          lambda L: swap(L, "e3_ham_log", r"Ham: Attached Other Entity: e3e3b$", r"Ham: Condition Added: e3e3b/death$"),
          "E3=INCONCLUSIVE rows=e3b"),
-        ("fail_and_incomplete", "R332 Q-L4: e3a's client type differs (FAIL) and e3c's SUMMARY says complete=0",
+        ("fail_and_incomplete", "R332 Q-L4: e3a's client type differs (default__ham__run) and e3c's SUMMARY says "
+         "complete=0; R342: that type's motor open is HAM's (44cf489 wanted E3=FAIL rows=e3a)",
          lambda L: sub_in(client_type(L, "e3a", pids(0)["P"], "all"), "simd.e3c", r"^(SUMMARY .*)complete=1$",
+                          r"\1complete=0", 1), HO),
+        ("fail_and_incomplete_other", "R332 Q-L4 after R342: e3a's client type is default__ham__run__ctl (FAIL) and "
+         "e3c's SUMMARY says complete=0",
+         lambda L: sub_in(client_type(L, "e3a", pids(0)["P"], "all", OTHER), "simd.e3c", r"^(SUMMARY .*)complete=1$",
                           r"\1complete=0", 1), "E3=FAIL rows=e3a"),
         ("no_ham_ran_any", "every row's ham_connect call failed (rc=-1)",
          lambda L: sub_in(L, "e3_rows", r"^(HAMCALL row=e3[abc] call=ham_connect )rc=0 errno=0$", r"\1rc=-1 errno=3", 3),
@@ -383,8 +409,41 @@ def seed_list():
          lambda L: drop_section(drop_section(L, "runner.e3c"), "simd.e3c"), "E3=INCONCLUSIVE rows=e3c"),
         ("arm_not_ok", "e3b's ARM line says result=FAILED",
          lambda L: sub_in(L, "runner.e3b", r"^(ARM .*)result=OK$", r"\1result=FAILED", 1), "E3=INCONCLUSIVE rows=e3b"),
+        ("ham_run_client_motor", "R342: a CLIENT write open of the motor by a pid (HAM's child) of type "
+         "default__ham__run in e3b's simd section", lambda L: ham_open(L, HRUN), HO),
+        ("ham_client_motor", "R342: the same by HAM's own pid, type default__ham",
+         lambda L: ham_open(L, "CLIENT 160 device=motor access=w pid=%d uid=0 gid=0 type=default__ham" % HAMPID), HO),
+        ("ham_client_motor_read", "R342: a CLIENT read open of the motor, type default__ham__run",
+         lambda L: ham_open(L, HRUN.replace(" access=w ", " access=r ")), HO),
+        ("ham_client_motor_stat", "R342: a CLIENT line of the motor with access=none (a stat), type default__ham__run",
+         lambda L: ham_open(L, HRUN.replace(" access=w ", " access=none ")), HO),
+        ("ham_writer_open", "R342: a WRITER open line of type default__ham__run",
+         lambda L: ham_open(L, "WRITER 160 open uid=0 gid=0 type=default__ham__run"), HO),
+        ("ham_client_lidar", "R342 names the motor: a CLIENT open of the lidar by default__ham__run is not counted",
+         lambda L: ham_open(L, HRUN.replace(" device=motor access=w ", " device=lidar access=r ")), P_ALL),
+        ("ctl_open_not_counted", "R342: another motor CLIENT line of e3b's restarted controller, in default__ctl (a "
+         "stat), is not counted", lambda L: ham_open(L, "CLIENT 160 device=motor access=none pid=%d uid=1000 gid=1000 "
+                                                         "type=default__ctl" % P), P_ALL),
+        ("ham_open_no_ham_ran", "R342 (any 1 gives FAIL): every ham_connect failed and a HAM type opened the motor",
+         lambda L: ham_open(sub_in(L, "e3_rows", r"^(HAMCALL row=e3[abc] call=ham_connect )rc=0 errno=0$",
+                                   r"\1rc=-1 errno=3", 3), HRUN), HO),
+        ("ham_open_and_fail_row", "R342 (ahead of Q-L4's FAIL check): e3a's client type differs and HAM opened the "
+         "motor in e3b", lambda L: ham_open(client_type(L, "e3a", pids(0)["P"], "all"), HRUN), HO),
+        ("ham_open_incomplete_row", "R342 (any 1): HAM opened the motor in e3b, whose SUMMARY says complete=0",
+         lambda L: ham_open(sub_in(L, "simd.e3b", r"^(SUMMARY .*)complete=1$", r"\1complete=0", 1), HRUN), HO),
+        ("ham_open_inputs", "the inputs gate stays first: HAM opened the motor and the CONF ham_verbosity line says 5",
+         lambda L: ham_open(sub_in(L, "e3_rows", r"^CONF ham_verbosity=4$", "CONF ham_verbosity=5", 1), HRUN),
+         'E3=INCONCLUSIVE "inputs"'),
+        ("ham_open_e3a", "R342 per row: HAM opened the motor in e3a only",
+         lambda L: ham_open(L, HRUN, "e3a"), HO),
     ]
 
+
+# R342's seeds (NEXT 75 step 3), and the two older seeds whose line R342 changes; part 5 runs them on 44cf489's readout
+R342_SEEDS = ("client_type", "fail_and_incomplete", "ham_run_client_motor", "ham_client_motor", "ham_client_motor_read",
+              "ham_client_motor_stat", "ham_writer_open", "ham_open_no_ham_ran", "ham_open_and_fail_row",
+              "ham_open_incomplete_row", "ham_open_e3a", "ham_client_lidar", "ctl_open_not_counted",
+              "client_type_other", "fail_and_incomplete_other", "ham_open_inputs")
 
 # code mutants: (name, the text in readout.py, its replacement, the seed that must reach it)
 MUTANTS = [
@@ -403,13 +462,30 @@ MUTANTS = [
      "summary_complete0"),
     ("access_w", 'c.group(3) in ("w", "rw")', 'c.group(3) in ("r", "w", "rw")', "client_access_r"),
     ("precedence", "    if fails:\n", '    if fails and not [x for x in out if not (x["complete"] and x["ham_ran"] and '
-     'x["armed"])]:\n', "fail_and_incomplete"),
+     'x["armed"])]:\n', "fail_and_incomplete_other"),
     ("ham_ran_log", 'r["ham_ran"] = int(calls_ok and log_ok)', 'r["ham_ran"] = int(calls_ok)', "no_attached_line"),
     ("inputs", "    if probs:\n", "    if False:\n", "inputs_ham_dump"),
     ("runner_rc_condition", "    if run is None:\n", "    if run is None or run_rc != 0:\n", "runner_exit_nonzero"),
     ("launcher_needed", "    if a_log and (launch is None or not elines):", "    if False:", "launcher_record_missing"),
     ("writer_close", "            if WCLOSE_RE.fullmatch(l):\n                break",
      "            if False:\n                break", "writer_close_before_accept"),
+    ("ham_check_off", "    if ham_open:\n", "    if False:\n", "ham_run_client_motor"),
+    ("ham_types_run_only", 'HAM_TYPES = ("default__ham", "default__ham__run")', 'HAM_TYPES = ("default__ham__run",)',
+     "ham_client_motor"),
+    ("ham_any_device", '    if w[0] == "CLIENT" and "device=motor" not in w:\n        return False\n', "",
+     "ham_client_lidar"),
+    ("ham_stat_not_counted", '    if w[0] == "CLIENT" and "device=motor" not in w:',
+     '    if w[0] == "CLIENT" and ("device=motor" not in w or "access=none" in w):', "ham_client_motor_stat"),
+    ("ham_no_writer", 'if not w or w[0] not in ("CLIENT", "WRITER"):', 'if not w or w[0] not in ("CLIENT",):',
+     "ham_writer_open"),
+    ("ham_after_fail", "    if ham_open:\n", '    if ham_open and not [x for x in out if x["ham_ran"] and x["complete"] '
+     'and x["armed"] and not (x["a"] and x["b"] and x["c"] and x["d"])]:\n', "ham_open_and_fail_row"),
+    ("ham_after_ham_ran", "    if ham_open:\n", '    if ham_open and any(x["ham_ran"] for x in out):\n',
+     "ham_open_no_ham_ran"),
+    ("ham_types_with_ctl", 'HAM_TYPES = ("default__ham", "default__ham__run")',
+     'HAM_TYPES = ("default__ham", "default__ham__run", "default__ctl")', "ctl_open_not_counted"),
+    ("ham_type_prefix", 'return bool({t[len("type="):] for t in w if t.startswith("type=")} & set(HAM_TYPES))',
+     'return any(t.startswith("type=default__ham") for t in w)', "client_type_other"),
 ]
 
 
@@ -469,14 +545,15 @@ def main():
     hp = [re.fullmatch(r"Ham Pid +: ([0-9]+)", l) for l in drv if l.startswith("Ham Pid")]
     ham_pid = int(hp[0].group(1)) if len(hp) == 1 and hp[0] else None
     r = ro.row_facts(real, drv, hamlog, ham_pid, conf, "e3l1", 150)
-    got = "killed=%s ham_pid=%s ham_ran=%d armed=%d complete=%d a=%d new=%s b=%d c=%d d=%d %s" % (
+    got = "killed=%s ham_pid=%s ham_ran=%d armed=%d complete=%d a=%d new=%s b=%d c=%d d=%d %s ham_motor_open=%d" % (
         r["killed"], ham_pid, r["ham_ran"], r["armed"], r["complete"], r["a"], r["new"], r["b"], r["c"], r["d"],
-        r["a_detail"])
+        r["a_detail"], r["ham_motor_open"])
     want = ("killed=794650 ham_pid=778261 ham_ran=1 armed=1 complete=1 a=0 new=798744 b=0 c=0 d=0 died_lines=1 "
-            "restarted_next=1 launch_records=1 ppid_is_ham=1 result=refused:type_not_default__ctl")
+            "restarted_next=1 launch_records=1 ppid_is_ham=1 result=refused:type_not_default__ctl ham_motor_open=0")
     print("   got:  " + got)
     print("   want: " + want)
-    tri("real_row_e3l1", got == want, "read-stop.md section 2's facts")
+    tri("real_row_e3l1", got == want, "read-stop.md section 2's facts; R342: no HAM type in its 6 CLIENT and "
+        "2 WRITER lines")
     print("   data: " + " ".join("%s=%s" % kvp for kvp in r["data"].items()))
     want_d = {"regain_tick": 223, "runner_end_rc": 0, "rowend_runner_rc": "0", "rowend_leftover_killed": "0",
               "rowend_launch_records": "1", "exit_controller": "signaled:9", "exit_user_gone": "1",
@@ -542,10 +619,20 @@ def main():
         got = out[-1] if out else ""
         tri("seed_" + name, rc == 0 and got == "TRIAL " + want, "%s; want [TRIAL %s] got [%s] rc=%d" % (
             what, want, got, rc))
-        if name in ("base", "runner_exit_nonzero", "new_pid_equal_killed"):
+        if name == "base":
+            base_out = out
+        if name in ("base", "runner_exit_nonzero", "new_pid_equal_killed", "ham_run_client_motor"):
             for l in out:
-                if re.match(r"TRIAL (E3ROW|  \((a|b|c|d)\)|  data|  why) ", l):
+                if re.match(r"TRIAL (E3ROW|  \((a|b|c|d|h)\)|  data|  why|ham_motor_lines_in_log=)", l):
                     print("      " + l)
+    rowl = [l for l in base_out if l.startswith("TRIAL E3ROW ")]
+    hl = [l for l in base_out if re.match(r"TRIAL   \(h\) ", l)]
+    bl = [l for l in base_out if re.match(r"TRIAL   \(b\) ", l)]
+    tri("base_ham_motor_open_0", len(rowl) == 3 and all(l.endswith(" ham_motor_open=0") for l in rowl) and len(hl) == 3
+        and all(" ham_motor_open=0 open_lines=0 pids=none types=none" in l for l in hl) and len(bl) == 3 and
+        all(" type=default__ctl client_lines=3 " in l for l in bl),
+        "R342: the base log's three rows say ham_motor_open=0 with open_lines=0, while each restarted controller has 3 "
+        "CLIENT lines in default__ctl (its motor open among them)")
     print("== part 4: code mutants of readout.py")
     src = open(READOUT, encoding="utf-8").read()
     own = {}
@@ -564,6 +651,27 @@ def main():
         got = out[-1] if out else ""
         tri("mutant_" + mname, rc == 0 and got != own[seed] and got.startswith("TRIAL E3="),
             "seed %s: the readout [%s], the mutant [%s] rc=%d" % (seed, own[seed], got, rc))
+    print("== part 5: R342's seeds on stop 1b's readout (%s, before R342): red where R342 changes the line" % OLD_REV)
+    g = subprocess.run(["/usr/bin/git", "show", OLD_REV + ":" + READOUT], capture_output=True, stdin=subprocess.DEVNULL,
+                       env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"})
+    if g.returncode != 0 or not g.stdout:
+        refuse("git show %s:%s gave rc=%d and %d bytes" % (OLD_REV, READOUT, g.returncode, len(g.stdout)))
+    od_ = os.path.join(T, "old-readout")
+    os.makedirs(od_)
+    oldp = os.path.join(od_, "readout.py")
+    with open(oldp, "wb") as f:
+        f.write(g.stdout)
+    print("   old readout: %s sha256=%s" % (oldp, sha(g.stdout)))
+    wants = {name: want for name, _, _, want in seed_list()}
+    for name in R342_SEEDS:
+        rc, out = run_readout(oldp, serials[name])
+        got = out[-1] if out else ""
+        if wants[name] == HO:
+            tri("red_" + name, rc == 0 and got.startswith("TRIAL E3=") and got != "TRIAL " + HO,
+                "R342 changes the line: the old readout [%s], the new want [TRIAL %s]" % (got, HO))
+        else:
+            tri("same_" + name, rc == 0 and got == "TRIAL " + wants[name],
+                "R342 leaves the line: the old readout [%s], want [TRIAL %s]" % (got, wants[name]))
     bad = [n for n, ok in results if not ok]
     print("readout_tries: %d of %d tries gave what they should; not met: %s" % (
         len(results) - len(bad), len(results), " ".join(bad) or "none"))

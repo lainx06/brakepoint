@@ -1,0 +1,24 @@
+$ sha256sum ~/t07b-scratch/e3b/records/build-e3b-logs/mkqnximage-e3.txt ~/t07b-scratch/e3b/records/build-e3b.txt
+5e681493b1610dabdcaa58ceb94702b716de88afdc153408a06f611f9b48a52b  ~/t07b-scratch/e3b/records/build-e3b-logs/mkqnximage-e3.txt
+59917740385f88261072cadddc8d6ba9587a5fad18dd906f5b637224cdb722c6  ~/t07b-scratch/e3b/records/build-e3b.txt
+exit=0
+$ wc -l ~/t07b-scratch/e3b/records/build-e3b-logs/mkqnximage-e3.txt
+37 ~/t07b-scratch/e3b/records/build-e3b-logs/mkqnximage-e3.txt
+$ sed -n '1,4p' ~/t07b-scratch/e3b/records/build-e3b-logs/mkqnximage-e3.txt
+Compiling policy
+error: type 'default__ham__run' cannot be granted ability 'settypeid:default__ctl' as it would gain privileges:
+    sim_motor:write:default
+1 error, 0 warnings
+exit=0
+$ grep -n -e '^commit=' -e '^file policy_copy ' -e '^e3_part=' -e '^policy_copy_lines=' -e '^rc mkqnximage-e3=' -e '^build_e3b=' ~/t07b-scratch/e3b/records/build-e3b.txt
+2:commit=5399bc933ff52c232b5de5189fa47e96384591c9
+87:file policy_copy driver/policy-copy.txt sha256=d5e7497a62619262b0e13987f5c6bebe27d8c2a8ff5e5070de8b2a83c996c7a7 bytes=15311
+89:e3_part=R340's P1: docs/evidence/T-07b/e3/e3-type-b.txt lines 8-45 = docs/evidence/T-07b/read-stop.md lines 159-196; statements: 37 lines
+91:policy_copy_lines=546 lab_lines=501 (the lab's file byte for byte, then docs/evidence/T-07b/e3/e3-type-b.txt)
+114:rc mkqnximage-e3=1
+115:build_e3b=STOPPED mkqnximage-e3 failed (rc 1; see ~/t07b-scratch/e3b/records/build-e3b-logs/mkqnximage-e3.txt)
+exit=0
+$ grep -n -e '^file policy_copy ' docs/evidence/T-07b/stop1b/try-build-e3b.txt docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt
+docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt:87:file policy_copy driver/policy-copy.txt sha256=2ecfce40af4e3ea05bdd12820092808f9aa943b2eb5fa0eaad15dc887c8b2e32 bytes=15545
+docs/evidence/T-07b/stop1b/try-build-e3b.txt:87:file policy_copy driver/policy-copy.txt sha256=d5e7497a62619262b0e13987f5c6bebe27d8c2a8ff5e5070de8b2a83c996c7a7 bytes=15311
+exit=0

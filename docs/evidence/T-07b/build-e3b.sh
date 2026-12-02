@@ -1,14 +1,15 @@
 #!/bin/bash
-# build-e3b.sh: throwaway, not product code (T-07b stop 1b; card scope 1; plan sections 2.5-2.8 with R332, R334 and
-# R340: block B, E3). The owner's one build before block B (R317 item 2), in the Ubuntu terminal app (not VS Code's:
+# build-e3b.sh: throwaway, not product code (T-07b stop 1b; card scope 1; plan sections 2.5-2.8 with R332, R334, R340
+# and R342: block B, E3). The owner's one build before block B (R317 item 2), in the Ubuntu terminal app (not VS Code's:
 # R43), from the repository root, with the SDP loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`:
 # qnxsdp-env.sh sets it, R301), Docker Desktop quit, and the repository clean at the stop's commit:
 #   bash docs/evidence/T-07b/build-e3b.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07b/block-e3b.sh
 # It is docs/evidence/T-07b/build-e3a.sh (block A's build) with block B's inputs: the same clone, lab build,
 # unchanged-image trial (its function trial_of, byte for byte: S-02's build-q4b.sh lines 269-445), E3 programs and HAM
-# files; block B's are the row list e3/rows-e3.txt, the policy part e3/e3-type-b.txt (R340's P1, which the build checks
-# against read-stop.md lines 159-196), and the one image e3, whose mkqnximage command line is the clone manifest's own,
-# unchanged (--secpol=secure: the policy is enforced). It never changes the repository and starts no QEMU. Everything
+# files; block B's are the row list e3/rows-e3.txt, the policy part e3/e3-type-b.txt (R340's P1, checked against
+# read-stop.md lines 159-196, then R342's two statements), and the one image e3, whose mkqnximage command line is
+# the clone manifest's own, unchanged (--secpol=secure: the policy is enforced). It never changes the repository and
+# starts no QEMU. Everything
 # goes under ~/t07b-scratch/e3b/ (refused if it exists):
 #   clone-ref/    a git clone of this repository at <commit>, built as `make matrix` builds before its QEMU run
 #                 (make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image
@@ -492,12 +493,19 @@ filerec policy_copy "$O/policy-copy.txt"
 head -n "$lines_lab" -- "$O/policy-copy.txt" | cmp -s -- - "$C/target/secpol/lab-policy.txt" \
   || stop "the policy copy's first $lines_lab lines are not the lab's file"
 ! grep -q 'default__ham' "$C/target/secpol/lab-policy.txt" || stop "the lab policy names default__ham already"
-# R340's P1: the part after the lab's lines is e3-type-b.txt, whose lines after its 7-line header are read-stop.md
-# lines 159-196 byte for byte; its statements (comments set aside) hold exactly these types and derive rules, and no
-# rule whose subject is default or default__ctl (R340: nothing for default__ctl, no rule on default)
-p1_len=$(( $(wc -l < "$C/$TYPE_SRC") - 7 ))
-[ "$p1_len" = 38 ] && cmp -s -- <(tail -n +8 -- "$C/$TYPE_SRC") <(sed -n '159,196p' -- "$C/$P1_SRC") \
-  || stop "$TYPE_SRC's lines after its header are not $P1_SRC lines 159-196 (R340's P1)"
+# R340's P1 and R342's two statements: the part after the lab's lines is e3-type-b.txt, 47 lines: a 7-line header,
+# read-stop.md lines 159-196 byte for byte (P1), then exactly R342's two statements, each with a comment naming R342.
+# Its statements (comments set aside) hold exactly R340's types and derive rules and no rule whose subject is default
+# or default__ctl (R340: nothing for default__ctl, no rule on default); a plant device is named only in R342's two
+# statements (R342 amends R340's "nothing naming a plant device" for exactly those two).
+R342_A='allow default__ham default:sim_motor { write };'
+R342_B='allow default__ham__run default:sim_motor { write };'
+[ "$(wc -l < "$C/$TYPE_SRC")" = 47 ] \
+  && cmp -s -- <(sed -n '8,45p' -- "$C/$TYPE_SRC") <(sed -n '159,196p' -- "$C/$P1_SRC") \
+  || stop "$TYPE_SRC has not 47 lines, or its lines 8-45 are not $P1_SRC lines 159-196 (R340's P1)"
+[ "$(sed -n '46,47p' -- "$C/$TYPE_SRC" | sed -E 's/[[:space:]]*#.*$//')" = "$R342_A"$'\n'"$R342_B" ] \
+  && [ "$(sed -n '46,47p' -- "$C/$TYPE_SRC" | grep -c -E '[[:space:]]#.*R342')" = 2 ] \
+  || stop "$TYPE_SRC's lines 46-47 are not R342's two statements, each with a comment naming R342"
 tail -n "+$((lines_lab + 1))" -- "$O/policy-copy.txt" | sed -E 's/[[:space:]]*#.*$//' | grep -v -E '^[[:space:]]*$' \
   > "$O/e3-part-statements.txt"
 for want in 'type default__ham;' 'type default__ham__run;' 'derive_type default ham default__ham;' \
@@ -509,10 +517,16 @@ done
 ! grep -q -E '^allow[a-z_]* (default|default__ctl)[ {]' "$O/e3-part-statements.txt" \
   || stop "the E3 part has a rule whose subject is default or default__ctl"
 filerec e3_part_statements "$O/e3-part-statements.txt"
-rec "e3_part=R340's P1: $TYPE_SRC lines 8-45 = $P1_SRC lines 159-196; statements: $(wc -l < "$O/e3-part-statements.txt") lines"
-rec "e3_part_checks=types default__ham and default__ham__run, R340's three derive rules, no rule on default or default__ctl"
-! tail -n "+$((lines_lab + 1))" -- "$O/policy-copy.txt" | grep -q -e sim_motor -e sim_ctl -e sim_log -e sim_lidar -e '/dev/sim' \
-  || stop "the E3 part names a plant device"
+part="R340's P1 and R342's two statements: $TYPE_SRC lines 8-45 = $P1_SRC lines 159-196, lines 46-47 = R342's"
+rec "e3_part=$part; statements: $(wc -l < "$O/e3-part-statements.txt") lines"
+checks="types default__ham and default__ham__run, R340's three derive rules, no rule on default or default__ctl"
+rec "e3_part_checks=$checks, a plant device only in R342's two statements"
+! tail -n "+$((lines_lab + 1))" -- "$O/policy-copy.txt" | head -n -2 \
+  | grep -q -e sim_motor -e sim_ctl -e sim_log -e sim_lidar -e '/dev/sim' \
+  || stop "the E3 part names a plant device outside R342's two statements"
+[ "$(grep -c -e sim_ -e '/dev/sim' "$O/e3-part-statements.txt")" = 2 ] \
+  && [ "$(grep -c -x -F -e "$R342_A" -e "$R342_B" "$O/e3-part-statements.txt")" = 2 ] \
+  || stop "the E3 part's statements name a plant device other than in R342's two statements"
 rec "policy_copy_lines=$(wc -l < "$O/policy-copy.txt") lab_lines=$lines_lab (the lab's file byte for byte, then $TYPE_SRC)"
 
 # ---- 5. the E3 image e3 (the clone's mkqnximage command line unchanged: --secpol=secure, the policy enforced; the

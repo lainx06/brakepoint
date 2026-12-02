@@ -1,0 +1,64 @@
+$ diff -U0 <(git show HEAD:docs/evidence/T-07b/e3/readout.py) docs/evidence/T-07b/e3/readout.py
+--- /dev/fd/63	2026-12-02 17:29:21.439118095 -0500
++++ docs/evidence/T-07b/e3/readout.py	2026-12-02 17:17:11.612279086 -0500
+@@ -2 +2 @@
+-"""throwaway, not product code (T-07b stop 1b; plan section 2.7 with R332 Q-L4 and Q-L5, R340; R328 item 1).
++"""throwaway, not product code (T-07b stop 1b; plan section 2.7 with R332 Q-L4 and Q-L5, R340, R342; R328 item 1).
+@@ -22 +22 @@
+-- `E3ROW L N=<n> killed_pid=<p> armed_before_N=<0|1> complete=<0|1> ham_ran=<0|1>`:
++- `E3ROW L N=<n> killed_pid=<p> armed_before_N=<0|1> complete=<0|1> ham_ran=<0|1> ham_motor_open=<0|1>`:
+@@ -34,0 +35,4 @@
++  - ham_motor_open=1 (R342, also on its own line `(h) L ham_motor_open=<0|1> open_lines= pids= types=`): simd's
++    section for L has a CLIENT line of the motor (any access, `none` included) or a WRITER open line whose type is
++    default__ham or default__ham__run (read by its words, so a line of another form counts too). The restarted
++    controller's lines are in default__ctl and never count;
+@@ -52,4 +56,6 @@
+-Last line, R332 Q-L4's precedence: `E3=INCONCLUSIVE "inputs"` when an input check failed; else `E3=INCONCLUSIVE "HAM
+-did not run"` when no row has ham_ran=1; else `E3=FAIL rows=<labels>` when a row with ham_ran=1, complete=1 and
+-armed_before_N=1 lacks any of (a)-(d); else `E3=INCONCLUSIVE rows=<labels>` naming each row that is not complete=1,
+-has ham_ran=0 or has armed_before_N=0; else `E3=PASS rows=<labels>`.
++Last line, R332 Q-L4's precedence: `E3=INCONCLUSIVE "inputs"` when an input check failed; else `E3=FAIL "HAM opened
++the motor"` when any row has ham_motor_open=1 (R342: any 1 gives it, ahead of Q-L4's FAIL check, and read here as
++ahead of "HAM did not run" too); else `E3=INCONCLUSIVE "HAM did not run"` when no row has ham_ran=1; else
++`E3=FAIL rows=<labels>` when a row with ham_ran=1, complete=1 and armed_before_N=1 lacks any of (a)-(d); else
++`E3=INCONCLUSIVE rows=<labels>` naming each row that is not complete=1, has ham_ran=0 or has armed_before_N=0; else
++`E3=PASS rows=<labels>`.
+@@ -87,0 +94 @@
++HAM_TYPES = ("default__ham", "default__ham__run")   # R342: HAM's two types, which must never open the motor
+@@ -126,0 +134,13 @@
++def ham_motor_line(line):
++    """R342: a CLIENT line of the motor (any access, a stat's `none` included) or a WRITER open line whose type is one
++    of HAM_TYPES. Read by its words, not by CLIENT_RE, so a line of another form is counted too."""
++    w = line.split()
++    if not w or w[0] not in ("CLIENT", "WRITER"):
++        return False
++    if w[0] == "CLIENT" and "device=motor" not in w:
++        return False
++    if w[0] == "WRITER" and w[2:3] != ["open"]:
++        return False
++    return bool({t[len("type="):] for t in w if t.startswith("type=")} & set(HAM_TYPES))
++
++
+@@ -261,0 +282,8 @@
++    # R342: HAM never opens the motor itself
++    hopen = [l for l in simd if ham_motor_line(l)]
++    r["ham_motor_open"] = int(len(hopen) > 0)
++    r["ham_open_detail"] = "open_lines=%d pids=%s types=%s" % (
++        len(hopen), ",".join(sorted({w[4:] for l in hopen for w in l.split() if w.startswith("pid=")})) or "none",
++        ",".join(sorted({w[5:] for l in hopen for w in l.split() if w.startswith("type=")})) or "none")
++    if hopen:
++        why("(h) R342: a HAM type opened the motor: %s" % r["ham_open_detail"])
+@@ -438,2 +466,3 @@
+-        say("E3ROW %s N=%d killed_pid=%s armed_before_N=%d complete=%d ham_ran=%d" % (
+-            label, n, r["killed"], r["armed"], r["complete"], r["ham_ran"]))
++        say("E3ROW %s N=%d killed_pid=%s armed_before_N=%d complete=%d ham_ran=%d ham_motor_open=%d" % (
++            label, n, r["killed"], r["armed"], r["complete"], r["ham_ran"], r["ham_motor_open"]))
++        say("  (h) %s ham_motor_open=%d %s" % (label, r["ham_motor_open"], r["ham_open_detail"]))
+@@ -450,0 +480,2 @@
++    say("ham_motor_lines_in_log=%d (data: R342's lines anywhere in the serial log, sections or not)" % sum(
++        1 for l in sl if ham_motor_line(l)))
+@@ -452,0 +484,3 @@
++    ham_open = [r for r in out if r["ham_motor_open"]]
++    if ham_open:
++        return 'E3=FAIL "HAM opened the motor"'
+exit=1

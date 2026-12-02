@@ -1,0 +1,62 @@
+$ diff docs/evidence/T-07b/suite-stop1b.sh docs/evidence/T-07b/suite-stop1bfix.sh
+2,4c2,4
+< # suite-stop1b.sh: throwaway (T-07b NEXT 74 step 4): the full suite before stop 1b's commit. It is
+< # docs/evidence/T-07b/suite-read.sh with this stop's names (read -> stop1b, and these first three lines; nothing
+< # else changed), with R311's check
+---
+> # suite-stop1bfix.sh: throwaway (T-07b NEXT 75 step 4): the full suite before the stop 1b fix's commit. It is
+> # docs/evidence/T-07b/suite-stop1b.sh with this stop's names (stop1b -> stop1bfix, and these first three lines;
+> # nothing else changed), with R311's check
+6,8c6,8
+< #   timeout 3700 bash --norc docs/evidence/T-07b/suite-stop1b.sh
+< # Writes only build/t07b/suite-stop1b-{host,hero,times}.txt (refused if one exists); reads the hash list
+< # build/t07b/stop1b-files.sha256 (every file of the commit but the suite's own records) and checks it after the run,
+---
+> #   timeout 3700 bash --norc docs/evidence/T-07b/suite-stop1bfix.sh
+> # Writes only build/t07b/suite-stop1bfix-{host,hero,times}.txt (refused if one exists); reads the hash list
+> # build/t07b/stop1bfix-files.sha256 (every file of the commit but the suite's own records) and checks it after the run,
+11c11
+< [ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "suite-stop1b: run it from the repository root" >&2; exit 1; }
+---
+> [ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "suite-stop1bfix: run it from the repository root" >&2; exit 1; }
+13,14c13,14
+< for f in "$B/suite-stop1b-host.txt" "$B/suite-stop1b-hero.txt" "$B/suite-stop1b-times.txt"; do
+<   [ -e "$f" ] && { echo "suite-stop1b: exists already: $f" >&2; exit 1; }
+---
+> for f in "$B/suite-stop1bfix-host.txt" "$B/suite-stop1bfix-hero.txt" "$B/suite-stop1bfix-times.txt"; do
+>   [ -e "$f" ] && { echo "suite-stop1bfix: exists already: $f" >&2; exit 1; }
+16c16
+< [ -s "$B/stop1b-files.sha256" ] || { echo "suite-stop1b: no hash list" >&2; exit 1; }
+---
+> [ -s "$B/stop1bfix-files.sha256" ] || { echo "suite-stop1bfix: no hash list" >&2; exit 1; }
+18c18
+< [ "$q" = 0 ] || { echo "suite-stop1b: $q SDP or make variable name(s) set in this shell (R311): refused" >&2; exit 1; }
+---
+> [ "$q" = 0 ] || { echo "suite-stop1bfix: $q SDP or make variable name(s) set in this shell (R311): refused" >&2; exit 1; }
+20c20
+< timeout --kill-after=60 3000 make host-test > "$B/suite-stop1b-host.txt" 2>&1 < /dev/null
+---
+> timeout --kill-after=60 3000 make host-test > "$B/suite-stop1bfix-host.txt" 2>&1 < /dev/null
+22c22
+< echo "host-test exit=$rc" >> "$B/suite-stop1b-host.txt"
+---
+> echo "host-test exit=$rc" >> "$B/suite-stop1bfix-host.txt"
+24c24
+< timeout --kill-after=30 600 make hero-test > "$B/suite-stop1b-hero.txt" 2>&1 < /dev/null
+---
+> timeout --kill-after=30 600 make hero-test > "$B/suite-stop1bfix-hero.txt" 2>&1 < /dev/null
+26c26
+< echo "hero-test exit=$rc" >> "$B/suite-stop1b-hero.txt"
+---
+> echo "hero-test exit=$rc" >> "$B/suite-stop1bfix-hero.txt"
+32c32
+<   sha256sum -c "$B/stop1b-files.sha256"
+---
+>   sha256sum -c "$B/stop1bfix-files.sha256"
+37,38c37,38
+< } > "$B/suite-stop1b-times.txt" 2>&1
+< echo "suite-stop1b: done; see $B/suite-stop1b-times.txt"
+---
+> } > "$B/suite-stop1bfix-times.txt" 2>&1
+> echo "suite-stop1bfix: done; see $B/suite-stop1bfix-times.txt"
+exit=1

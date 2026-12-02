@@ -1,0 +1,66 @@
+$ compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)'
+0
+$ git rev-parse HEAD
+7fe6685c1aaacef93abae18bcedec10934ed3f9e
+$ ls -1 docs/evidence/T-07b/stop1b-fix | wc -l   (before this file)
+16
+$ ls -1 docs/evidence/T-07b/stop1b-fix
+compile-try.txt
+diff-block-e3b.txt
+diff-build-e3b.txt
+diff-e3-type-b.txt
+diff-e3b-run.txt
+diff-readout.txt
+diff-readout_tries.txt
+diff-suite-stop1b-to-suite-stop1bfix.txt
+diff-try-e3b.txt
+owner-build-log.txt
+readers.txt
+readout-tries.txt
+samecode-try.txt
+secpolcompile-try.txt
+try-build-e3b.txt
+try-e3b.txt
+$ grep -c -E '^try [A-Za-z0-9_]+: (met|NOT MET) ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+92
+$ grep -c -E '^try ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+92
+$ grep -c -E '^try real_[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+7
+$ grep -c -E '^try forms[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+1
+$ grep -c -E '^try seed_[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+44
+$ grep -c -E '^try base_[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+1
+$ grep -c -E '^try mutant_[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+23
+$ grep -c -E '^try red_[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+11
+$ grep -c -E '^try same_[A-Za-z0-9_]*: met ' docs/evidence/T-07b/stop1b-fix/readout-tries.txt
+5
+$ grep -c '^   [a-z0-9_]*: want ' docs/evidence/T-07b/stop1b-fix/try-e3b.txt
+60
+$ grep -c '^   planted_[a-z0-9_]*: want .*match=yes$' docs/evidence/T-07b/stop1b-fix/try-e3b.txt
+15
+$ grep -c '^   p1_[a-z0-9_]*: want .*match=yes$' docs/evidence/T-07b/stop1b-fix/try-e3b.txt
+17
+$ grep -c 'match=no$' docs/evidence/T-07b/stop1b-fix/try-e3b.txt
+0
+$ for f in docs/evidence/T-07b/stop1b-fix/*.txt (but this file); tail -n 2
+docs/evidence/T-07b/stop1b-fix/compile-try.txt: compile-try: overall=OK|exit=0|
+docs/evidence/T-07b/stop1b-fix/diff-block-e3b.txt: +# uses: docs/evidence/T-07b/e3b-run.sh 969049df6bbea29c7508b4f5b2ccc9766a7bd230ae6ae3ca9661fc0629be5df8|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-build-e3b.txt: +  || stop "the E3 part's statements name a plant device other than in R342's two statements"|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-e3-type-b.txt: +allow default__ham__run default:sim_motor { write }; # R342: so settypeid:default__ctl gains no right (lab line 112)|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-e3b-run.txt: +  || die "the build record does not name R340's P1 and R342's two statements (one e3_part= line, one e3_part_checks=)"|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-readout.txt: +        return 'E3=FAIL "HAM opened the motor"'|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-readout_tries.txt: +                "R342 leaves the line: the old readout [%s], want [TRIAL %s]" % (got, wants[name]))|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-suite-stop1b-to-suite-stop1bfix.txt: > echo "suite-stop1bfix: done; see $B/suite-stop1bfix-times.txt"|exit=1|
+docs/evidence/T-07b/stop1b-fix/diff-try-e3b.txt: +expect owner_scratch_unchanged '^same$' "$([ "$snap_after" = "$snap_before" ] && echo same || echo differs)"|exit=1|
+docs/evidence/T-07b/stop1b-fix/owner-build-log.txt: docs/evidence/T-07b/stop1b/try-build-e3b.txt:87:file policy_copy driver/policy-copy.txt sha256=d5e7497a62619262b0e13987f5c6bebe27d8c2a8ff5e5070de8b2a83c996c7a7 bytes=15311|exit=0|
+docs/evidence/T-07b/stop1b-fix/readers.txt: readers_try: green: 18 of 18 tries gave what they should; not met: none|exit=0|
+docs/evidence/T-07b/stop1b-fix/readout-tries.txt: readout_tries: 92 of 92 tries gave what they should; not met: none|exit=0|
+docs/evidence/T-07b/stop1b-fix/samecode-try.txt: samecode_try: overall=OK|exit=0|
+docs/evidence/T-07b/stop1b-fix/secpolcompile-try.txt: exit=129|output file: absent|
+docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt: finished 2026-12-02T22:26:16Z|build_e3b=OK|
+docs/evidence/T-07b/stop1b-fix/try-e3b.txt: try-e3b: 60 of 60 tries gave the line they should|exit=0|

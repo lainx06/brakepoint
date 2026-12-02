@@ -1,0 +1,24 @@
+number: 75
+date: 2026-12-02
+Card T-07b, stop 1b fix (R342, the ruling the owner appended to docs/tasks/T-07b.md). Builder: Opus 5.5 / xhigh, same
+session or a fresh one (compgen check first). HEAD is the owner's commit of R342 or later. After a compaction, re-read
+this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT
+verbatim into docs/evidence/T-07b/next-75.txt in your commit.
+What happened: the owner's build of block B at 5399bc9 stopped at mkqnximage's policy compile with `error: type
+'default__ham__run' cannot be granted ability 'settypeid:default__ctl' as it would gain privileges:
+sim_motor:write:default`; no boot. R342 rules the change.
+1. e3/e3-type-b.txt: append R342's two statements after P1 (each with a comment naming R342), nothing else.
+2. build-e3b.sh: its policy-part check takes P1 (read-stop.md lines 159-196, byte for byte) followed by exactly R342's
+   two statements; e3b-run.sh's record check names that part; block-e3b.sh's uses hash follows. Record the build log's
+   compile message from the owner (as above) in stop-1b-fix.md.
+3. e3/readout.py: R342's `ham_motor_open` per row and `E3=FAIL "HAM opened the motor"` ahead of R332 Q-L4's FAIL
+   check. New tries: a CLIENT open of the motor by a pid of type `default__ham__run` -> that FAIL; the same with
+   `default__ham` -> that FAIL; the restarted controller's open in `default__ctl` -> not counted. Re-run every earlier
+   try (readout, try-e3b with e3b-run.sh's checks against build-e3b.sh's own record lines, readers, compile under
+   `env -i`); all must give what they should.
+4. docs/evidence/T-07b/stop-1b-fix.md naming every changed file with its sha256 (block-e3b.sh's new hash for
+   _lead/APPROVED.txt), the suite (compgen first, R305 after), commit by explicit path.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-1b-fix.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop. The
+   owner then moves ~/t07b-scratch/e3b aside and reruns build and block B once the lead lists the new block.

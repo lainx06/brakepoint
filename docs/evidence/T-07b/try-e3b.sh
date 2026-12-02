@@ -1,7 +1,8 @@
 #!/bin/bash --norc
-# try-e3b.sh: throwaway, not product code (T-07b NEXT 74 step 3). The builder's try of block B's scripts in the
+# try-e3b.sh: throwaway, not product code (T-07b NEXT 74 step 3; NEXT 75 step 3, R342). The builder's try of block B's scripts in the
 # sandbox, never a record of a build or a boot (the owner's are). Usage (repository root):
-#   bash --norc docs/evidence/T-07b/try-e3b.sh > docs/evidence/T-07b/stop1b/try-e3b.txt 2>&1
+#   bash --norc docs/evidence/T-07b/try-e3b.sh > docs/evidence/T-07b/stop1b-fix/try-e3b.txt 2>&1
+# (stop 1b's records, docs/evidence/T-07b/stop1b/try-e3b.txt and try-build-e3b.txt, were made by it at 44cf489.)
 # Part 1, the record (NEXT 69's try form, as docs/evidence/T-07b/try-fix1a.sh green): build-e3b.sh itself runs, whole
 #   and unchanged, with HOME=<trial-home> (build/t07b/try-e3b/home), in a clone of this repository at <trial-home>/repo
 #   at HEAD with the working tree's block B files committed in that clone only (build-e3b.sh, e3/e3-type-b.txt,
@@ -16,15 +17,19 @@
 #   settings and functions; 39: N=$1 with $1=e3), under env -i with HOME=<trial-home>; then lines 43-56 (the record's
 #   checks only) on planted copies of the record, each with one change, and on block A's trial record
 #   (docs/evidence/T-07b/fix1a/green-build-e3a.txt), each of which must be refused.
-# Part 3, R340's P1 check: build-e3b.sh's step-4 policy lines (from `lines_lab=` to the `policy_copy_lines` line, cut
+# Part 3, R340's P1 and R342's two statements: build-e3b.sh's step-4 policy lines (from `lines_lab=` to the `policy_copy_lines` line, cut
 #   from the build script by those first and last lines) on the committed e3-type-b.txt and on planted copies.
 # Part 4, scripts up to their first refusal, and the block: build-e3b.sh with no argument (usage) and with HEAD under
 #   env -i in this repository (refused: it has changes); e3b-run.sh with e3l (usage) and with e3 under an empty HOME
-#   (refused: no build record); ~/t07b-scratch/e3b absent before and after; block-e3b.sh's `uses` hash equal to
+#   (refused: no build record), each with HOME=<trial-home>-empty (build/t07b/try-e3b/home-empty); the owner's
+#   ~/t07b-scratch/e3b unchanged from the try's start (NEXT 75: the owner's failed build's folder stays until after
+#   the hand-off, so the try runs beside it: a listing of every path's type, size, mode and mtime and every file's
+#   SHA-256, made before part 1 and after part 4, must be equal; at 44cf489 the try refused to run beside it); no
+#   script in the try gets the real HOME but run-block.sh --check-only; block-e3b.sh's `uses` hash equal to
 #   e3b-run.sh's; tools/loop/run-block.sh --check-only (wanted: refused only for not being in _lead/APPROVED.txt).
 # Part 5 (data): the record's line keys against block A's trial record's.
 # Every child gets </dev/null; scratch only under build/t07b/try-e3b (a fixed path, removed first); the record is copied
-# to docs/evidence/T-07b/stop1b/try-build-e3b.txt (refused if it exists). Printed paths: <trial-home> for the trial's
+# to docs/evidence/T-07b/stop1b-fix/try-build-e3b.txt (refused if it exists). Printed paths: <trial-home> for the trial's
 # HOME, <repo> for the repository root, ~ for the real home folder (each replaced as data).
 set -u
 [ -f docs/tasks/T-07b.md ] && [ -d .git ] || { echo "try-e3b: run me from the repository root"; exit 1; }
@@ -35,7 +40,7 @@ T=build/t07b/try-e3b
 H=$PWD/$T/home
 REAL_HOME=$HOME
 REAL_TARGET=$REAL_HOME/qnx800/target/qnx
-OUT=$E/stop1b/try-build-e3b.txt
+OUT=$E/stop1b-fix/try-build-e3b.txt
 BLOCK_A_REC=$E/fix1a/green-build-e3a.txt
 scrub() { python3 -I -c 'import os, sys
 t = sys.stdin.read()
@@ -60,8 +65,33 @@ for f in "$E/build-e3b.sh" "$E/e3b-run.sh" "$E/block-e3b.sh" "$E/e3/e3-type-b.tx
   echo "   $(sha256sum "$f")"
 done
 [ ! -e "$OUT" ] || stop "$OUT exists already"
-[ ! -e "$REAL_HOME/t07b-scratch/e3b" ] || stop "~/t07b-scratch/e3b exists (the owner's folder): this try never runs beside it"
-mkdir -p -- build/t07b "$E/stop1b"
+OWNER_S=$REAL_HOME/t07b-scratch/e3b
+snap() { python3 -I -B -c 'import hashlib, os, stat, sys
+top = sys.argv[1]
+if not os.path.lexists(top):
+    print("absent"); sys.exit(0)
+rows = []
+for d, dirs, files in os.walk(top):
+    for n in sorted(dirs) + sorted(files):
+        q = os.path.join(d, n)
+        st = os.lstat(q)
+        if stat.S_ISREG(st.st_mode):
+            h = hashlib.sha256()
+            with open(q, "rb") as f:
+                for b in iter(lambda: f.read(1 << 20), b""):
+                    h.update(b)
+            x = h.hexdigest()
+        elif stat.S_ISLNK(st.st_mode):
+            x = "-> " + os.readlink(q)
+        else:
+            x = "-"
+        rows.append("%s\t%o\t%d\t%d\t%s" % (os.path.relpath(q, top), st.st_mode, st.st_size, st.st_mtime_ns, x))
+rows.sort()
+print("present entries=%d listing_sha256=%s" % (len(rows), hashlib.sha256("\n".join(rows).encode()).hexdigest()))
+' "$OWNER_S" < /dev/null; }
+snap_before=$(snap) || stop "the listing of ~/t07b-scratch/e3b failed"
+echo "   the owner's ~/t07b-scratch/e3b at the start: $snap_before"
+mkdir -p -- build/t07b "$E/stop1b-fix"
 rm -rf -- "${T:?}"
 mkdir -p -- "$H"
 
@@ -103,13 +133,15 @@ expect a2_line_alone '^1$' "$(grep -c -x 'a2_sdp=PASS' "$REC")"
 expect trial_same '^1$' "$(grep -c -x 'trial=SAME' "$REC")"
 expect e3_secpol_secure '^1 1$' "$(grep -c -x 'e3_secpol=secure' "$REC") $(grep -c '^e3_secpol=' "$REC")"
 expect e3_mkqnximage_secure '^1 0$' "$(grep '^e3_mkqnximage_args=' "$REC" | grep -c -e ' --secpol=secure ') $(grep -c -e '--secpol=open' "$REC")"
-expect e3_part_line '^1$' "$(grep -c -x "e3_part=R340's P1: $E/e3/e3-type-b.txt lines 8-45 = $E/read-stop.md lines 159-196; statements: 37 lines" "$REC")"
-expect policy_copy_lines '^1$' "$(grep -c -x "policy_copy_lines=546 lab_lines=501 (the lab's file byte for byte, then $E/e3/e3-type-b.txt)" "$REC")"
+expect e3_part_line '^1$' "$(grep -c -x "e3_part=R340's P1 and R342's two statements: $E/e3/e3-type-b.txt lines 8-45 = $E/read-stop.md lines 159-196, lines 46-47 = R342's; statements: 39 lines" "$REC")"
+expect e3_part_checks_line '^1$' "$(grep -c -x "e3_part_checks=types default__ham and default__ham__run, R340's three derive rules, no rule on default or default__ctl, a plant device only in R342's two statements" "$REC")"
+expect policy_copy_lines '^1$' "$(grep -c -x "policy_copy_lines=548 lab_lines=501 (the lab's file byte for byte, then $E/e3/e3-type-b.txt)" "$REC")"
 POL=$S/image-e3/stage/policy.txt
 expect staged_policy_is_lab_then_p1 '^same$' "$(cmp -s -- "$POL" <(cat target/secpol/lab-policy.txt "$E/e3/e3-type-b.txt") && echo same || echo differs)"
 expect staged_image_name '^e3$' "$(od -An -c "$S/image-e3/stage/e3/image" | tr -s ' ' | sed 's/^ //;s/ $//;s/ //g;s/\\n$//')"
 expect staged_rows '^same$' "$(cmp -s -- "$S/image-e3/stage/e3/rows.txt" "$E/e3/rows-e3.txt" && echo same || echo differs)"
 expect staged_e3_launch_src '^same$' "$(cmp -s -- "$S/clone-ref/$E/e3/e3_launch.c" "$E/e3/e3_launch.c" && echo same || echo differs)"
+expect statements_r342 '^2$' "$(grep -c -x -F -e 'allow default__ham default:sim_motor { write };' -e 'allow default__ham__run default:sim_motor { write };' "$S/driver/e3-part-statements.txt")"
 expect statements_file '^same$' "$(diff -q <(grep -v -E '^[[:space:]]*(#|$)' "$E/e3/e3-type-b.txt" | sed -E 's/[[:space:]]*#.*$//') "$S/driver/e3-part-statements.txt" > /dev/null && echo same || echo differs)"
 hp=$(grep -c -F -e "$REAL_HOME" -e "$PWD" "$REC")
 expect record_no_real_path '^0$' "$hp"
@@ -159,18 +191,19 @@ plant secpol_two 'STOPPED: the build record does not name e3.s policy mode \(sec
 plant build_e3a_last 'STOPPED: the build record does not end with build_e3b=OK' 'ls[:-1] + ["build_e3a=OK"]'
 plant build_ok_not_last 'STOPPED: build_e3b=OK is not the build record.s last line' 'ls + ["finished again"]'
 plant trial_differs 'STOPPED: the build record.s unchanged-image trial did not give trial=SAME' '[("trial=DIFFERS" if l == "trial=SAME" else l) for l in ls]'
-plant no_e3_part 'STOPPED: the build record does not name R340.s policy part' '[l for l in ls if not l.startswith("e3_part=")]'
-plant e3_part_type_a 'STOPPED: the build record does not name R340.s policy part' '[l.replace("e3-type-b.txt", "e3-type-a.txt") if l.startswith("e3_part=") else l for l in ls]'
-plant e3_part_other_lines 'STOPPED: the build record does not name R340.s policy part' '[l.replace("lines 159-196", "lines 159-195") if l.startswith("e3_part=") else l for l in ls]'
-plant no_e3_part_checks 'STOPPED: the build record does not name R340.s policy part' '[l for l in ls if not l.startswith("e3_part_checks=")]'
-plant two_e3_part 'STOPPED: the build record does not name R340.s policy part' '[x for l in ls for x in ([l, l] if l.startswith("e3_part=") else [l])]'
+plant no_e3_part 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l for l in ls if not l.startswith("e3_part=")]'
+plant e3_part_type_a 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l.replace("e3-type-b.txt", "e3-type-a.txt") if l.startswith("e3_part=") else l for l in ls]'
+plant e3_part_other_lines 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l.replace("lines 159-196", "lines 159-195") if l.startswith("e3_part=") else l for l in ls]'
+plant no_e3_part_checks 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[l for l in ls if not l.startswith("e3_part_checks=")]'
+plant e3_part_stop1b_form 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[(l.replace("R340\x27s P1 and R342\x27s two statements: ", "R340\x27s P1: ").replace(", lines 46-47 = R342\x27s", "") if l.startswith("e3_part=") else l) for l in ls]'
+plant two_e3_part 'STOPPED: the build record does not name R340.s P1 and R342.s two statements \(one e3_part= line, one e3_part_checks=\)$' '[x for l in ls for x in ([l, l] if l.startswith("e3_part=") else [l])]'
 plant no_a2 'STOPPED: the build record has no a2_sdp=PASS line' '[l for l in ls if l != "a2_sdp=PASS"]'
 plant controller_other 'STOPPED: the build record does not name e3.s controller reference' '[("e3_controller=hog" if l == "e3_controller=reference" else l) for l in ls]'
 cp -- "$BLOCK_A_REC" "$T/plant-block_a_record.txt"
 got=$(env -i HOME="$H" PATH=/usr/bin:/bin PLANT="$PWD/$T/plant-block_a_record.txt" bash --norc "$T/e3b-43-56-planted.sh" < /dev/null 2>&1)
 expect planted_block_a_record 'STOPPED: the build record does not end with build_e3b=OK' "$(printf '%s\n' "$got" | tail -n 1)"
 
-echo "== part 3: R340's P1 check, cut from build-e3b.sh, on the committed part and planted copies"
+echo "== part 3: R340's P1 and R342's check, cut from build-e3b.sh, on the committed part and planted copies"
 python3 -I -B -c 'import sys
 lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
 a = [i for i, l in enumerate(lines) if l == "lines_lab=$(wc -l < \"$C/target/secpol/lab-policy.txt\")"]
@@ -206,26 +239,39 @@ echo "P1CHECK PASSED"' _ "$P1ABS" < /dev/null 2>&1)
   expect "p1_$1" "$2" "$(printf '%s\n' "$got" | tail -n 1)"
 }
 p1 real '^P1CHECK PASSED$' 'ls'
-p1 p1_byte '^STOP: .*lines after its header are not .*lines 159-196' '[(l.replace("setuid:1000", "setuid:0") if i == 15 else l) for i, l in enumerate(ls)]'
-p1 p1_last_line_dropped '^STOP: .*lines after its header are not .*lines 159-196' 'ls[:-2] + [""]'
+W47='^STOP: .*e3-type-b.txt has not 47 lines, or its lines 8-45 are not .*read-stop.md lines 159-196 \(R340.s P1\)$'
+W4647='^STOP: .*e3-type-b.txt.s lines 46-47 are not R342.s two statements, each with a comment naming R342$'
+p1 p1_byte "$W47" '[(l.replace("setuid:1000", "setuid:0") if i == 15 else l) for i, l in enumerate(ls)]'
+p1 p1_last_line_dropped "$W47" 'ls[:44] + ls[45:]'
+p1 r342_line_dropped "$W47" 'ls[:46] + ls[47:]'
+p1 r342_extra_line "$W47" 'ls[:47] + ["allow default__ham default:sim_ctl { write }; # R342"] + ls[47:]'
+p1 r342_no_comment "$W4647" '[("allow default__ham default:sim_motor { write };" if i == 45 else l) for i, l in enumerate(ls)]'
+p1 r342_comment_other "$W4647" '[(l.replace("R342", "R340") if i == 45 else l) for i, l in enumerate(ls)]'
+p1 r342_other_device "$W4647" '[(l.replace("sim_motor", "sim_ctl") if i == 46 else l) for i, l in enumerate(ls)]'
+p1 r342_on_default "$W4647" '[(l.replace("allow default__ham ", "allow default ") if i == 45 else l) for i, l in enumerate(ls)]'
+p1 r342_more_rights "$W4647" '[(l.replace("{ write }", "{ read write }") if i == 46 else l) for i, l in enumerate(ls)]'
+p1 r342_swapped "$W4647" 'ls[:45] + [ls[46], ls[45]] + ls[47:]'
 p1 header_rule_on_default '^STOP: the E3 part has a rule whose subject is default or default__ctl$' '[("allow default self:ability { nonroot };" if i == 2 else l) for i, l in enumerate(ls)]'
 p1 header_rule_on_ctl '^STOP: the E3 part has a rule whose subject is default or default__ctl$' '[("allow default__ctl self:ability {" if i == 2 else ("    nonroot };" if i == 3 else l)) for i, l in enumerate(ls)]'
 p1 header_extra_derive '^STOP: the E3 part has a type or derive_type statement other than R340.s five$' '[("derive_type default__ham__run x default__ctl;" if i == 2 else l) for i, l in enumerate(ls)]'
-p1 header_device '^STOP: the E3 part names a plant device$' '[("# /dev/sim/motor" if i == 2 else l) for i, l in enumerate(ls)]'
+p1 header_device '^STOP: the E3 part names a plant device outside R342.s two statements$' '[("# /dev/sim/motor" if i == 2 else l) for i, l in enumerate(ls)]'
+p1 header_statement_device '^STOP: the E3 part names a plant device outside R342.s two statements$' '[("allow default__ham default:sim_ctl { write };" if i == 2 else l) for i, l in enumerate(ls)]'
+p1 header_sim_other '^STOP: the E3 part.s statements name a plant device other than in R342.s two statements$' '[("allow default__ham default:sim_trace { read };" if i == 2 else l) for i, l in enumerate(ls)]'
 
 echo "== part 4: scripts up to their first refusal, and the block"
-expect owner_scratch_absent_before '^absent$' "$([ -e "$REAL_HOME/t07b-scratch/e3b" ] && echo present || echo absent)"
-got=$(env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin bash --norc "$E/build-e3b.sh" < /dev/null 2>&1)
-expect build_no_argument '^build-e3b: STOPPED: usage: bash docs/evidence/T-07b/build-e3b.sh <commit>$' "$(printf '%s\n' "$got" | tail -n 1)"
-got=$(env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin bash --norc "$E/build-e3b.sh" HEAD < /dev/null 2>&1)
-expect build_head_dirty '^build-e3b: STOPPED: the repository has changes: commit or remove them first$' "$(printf '%s\n' "$got" | tail -n 1)"
-got=$(env -i HOME="$REAL_HOME" PATH=/usr/bin:/bin bash --norc "$E/e3b-run.sh" e3l < /dev/null 2>&1)
-expect run_wrong_image '^e3b-run: STOPPED: usage: bash docs/evidence/T-07b/e3b-run.sh e3$' "$(printf '%s\n' "$got" | tail -n 1)"
 mkdir -p -- "$T/home-empty"
+got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/build-e3b.sh" < /dev/null 2>&1)
+expect build_no_argument '^build-e3b: STOPPED: usage: bash docs/evidence/T-07b/build-e3b.sh <commit>$' "$(printf '%s\n' "$got" | tail -n 1)"
+got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/build-e3b.sh" HEAD < /dev/null 2>&1)
+expect build_head_dirty '^build-e3b: STOPPED: the repository has changes: commit or remove them first$' "$(printf '%s\n' "$got" | tail -n 1)"
+got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/e3b-run.sh" e3l < /dev/null 2>&1)
+expect run_wrong_image '^e3b-run: STOPPED: usage: bash docs/evidence/T-07b/e3b-run.sh e3$' "$(printf '%s\n' "$got" | tail -n 1)"
 got=$(env -i HOME="$PWD/$T/home-empty" PATH=/usr/bin:/bin bash --norc "$E/e3b-run.sh" e3 < /dev/null 2>&1)
 expect run_no_record '^e3b-run: STOPPED: no build record ~/t07b-scratch/e3b/records/build-e3b.txt \(run build-e3b.sh first\)$' "$(printf '%s\n' "$got" | tail -n 1)"
 expect empty_home_still_empty '^0$' "$(find "$T/home-empty" -mindepth 1 | wc -l)"
-expect owner_scratch_absent_after '^absent$' "$([ -e "$REAL_HOME/t07b-scratch/e3b" ] && echo present || echo absent)"
+snap_after=$(snap) || stop "the listing of ~/t07b-scratch/e3b failed"
+echo "   the owner's ~/t07b-scratch/e3b now: $snap_after"
+expect owner_scratch_unchanged '^same$' "$([ "$snap_after" = "$snap_before" ] && echo same || echo differs)"
 u=$(sed -n 's/^# uses: docs\/evidence\/T-07b\/e3b-run.sh \([0-9a-f]\{64\}\)$/\1/p' "$E/block-e3b.sh")
 expect uses_hash "^$(sha256sum "$E/e3b-run.sh" | cut -d' ' -f1)\$" "$u"
 expect block_timeout '^1800$' "$(sed -n 's/^# timeout: \([0-9]*\)$/\1/p' "$E/block-e3b.sh")"

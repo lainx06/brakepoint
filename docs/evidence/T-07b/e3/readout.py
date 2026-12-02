@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""throwaway, not product code (T-07b stop 1b; plan section 2.7 with R332 Q-L4 and Q-L5, R340; R328 item 1).
+"""throwaway, not product code (T-07b stop 1b; plan section 2.7 with R332 Q-L4 and Q-L5, R340, R342; R328 item 1).
 
 E3's readout. It reads block B's one boot (~/t07b-scratch/e3b/runs/e3-<UTC>: serial.log and run.txt, written by
 docs/evidence/T-07b/e3b-run.sh) and prints, per row of docs/evidence/T-07b/e3/rows-e3.txt, R328 item 1's four facts and
@@ -19,7 +19,7 @@ Inputs (a failed one gives `E3=INCONCLUSIVE "inputs"`: the run is not of E3's se
 
 Per row (label L, N from rows-e3.txt; entity = entity_prefix + L; `<killed>` = the runner's SPAWN controller_pid;
 `<line>` = the configuration file's restart_line), in R332 Q-L4's order:
-- `E3ROW L N=<n> killed_pid=<p> armed_before_N=<0|1> complete=<0|1> ham_ran=<0|1>`:
+- `E3ROW L N=<n> killed_pid=<p> armed_before_N=<0|1> complete=<0|1> ham_ran=<0|1> ham_motor_open=<0|1>`:
   - armed_before_N=1: the driver's one `ARMED row=L` line has armed_ns > 0 and below simd's CYCLE N wall_ns (plan 2.1
     step 4: the same CLOCK_MONOTONIC);
   - complete=1 (R340): simd's section (begun and ended) ends with `SUMMARY ... complete=1` and has exactly one F2 FAULT
@@ -32,6 +32,10 @@ Per row (label L, N from rows-e3.txt; entity = entity_prefix + L; `<killed>` = t
     ham_disconnect rc=0), and HAM's log has exactly one line each matching
     `^[0-9]+\\.[0-9]{9}s: Ham: Attached Other Entity: <entity>$`, `... Condition Added: <entity>/death$` and
     `... Action Restart Added: <entity>/death/restart$`, in that order;
+  - ham_motor_open=1 (R342, also on its own line `(h) L ham_motor_open=<0|1> open_lines= pids= types=`): simd's
+    section for L has a CLIENT line of the motor (any access, `none` included) or a WRITER open line whose type is
+    default__ham or default__ham__run (read by its words, so a line of another form counts too). The restarted
+    controller's lines are in default__ctl and never count;
 - (a) `ham_restart=1` (R340): HAM's log has exactly one line `^[0-9]+\\.[0-9]{9}s: Ham: Entity "<entity>" with pid:
   <killed> died$`, the line after it is `^[0-9]+\\.[0-9]{9}s: Ham: Restarted: <line>$`, and the row's launcher section
   holds exactly one E3LAUNCH line, with ppid = HAM's pid (the `Ham Pid` line of /proc/ham/.info that the driver printed
@@ -49,10 +53,12 @@ Per row (label L, N from rows-e3.txt; entity = entity_prefix + L; `<killed>` = t
   10^9 um/s per tick) and its margin R_regain - c; the largest wall_ns - deadline_ns of CYCLE N .. c; the runner's END
   rc, the driver's ROWEND fields, the runner's EXIT fields; the launcher record's types, ids, group and session; the
   attach pid against <killed>; DENIED lines; pids with CLIENT lines other than the runner's, <killed> and new_pid.
-Last line, R332 Q-L4's precedence: `E3=INCONCLUSIVE "inputs"` when an input check failed; else `E3=INCONCLUSIVE "HAM
-did not run"` when no row has ham_ran=1; else `E3=FAIL rows=<labels>` when a row with ham_ran=1, complete=1 and
-armed_before_N=1 lacks any of (a)-(d); else `E3=INCONCLUSIVE rows=<labels>` naming each row that is not complete=1,
-has ham_ran=0 or has armed_before_N=0; else `E3=PASS rows=<labels>`.
+Last line, R332 Q-L4's precedence: `E3=INCONCLUSIVE "inputs"` when an input check failed; else `E3=FAIL "HAM opened
+the motor"` when any row has ham_motor_open=1 (R342: any 1 gives it, ahead of Q-L4's FAIL check, and read here as
+ahead of "HAM did not run" too); else `E3=INCONCLUSIVE "HAM did not run"` when no row has ham_ran=1; else
+`E3=FAIL rows=<labels>` when a row with ham_ran=1, complete=1 and armed_before_N=1 lacks any of (a)-(d); else
+`E3=INCONCLUSIVE rows=<labels>` naming each row that is not complete=1, has ham_ran=0 or has armed_before_N=0; else
+`E3=PASS rows=<labels>`.
 
 Usage (repository root):
   python3 -I -B docs/evidence/T-07b/e3/readout.py --rev <commit> --run <e3 run folder>
@@ -85,6 +91,7 @@ CLIENT_RE = re.compile(r"CLIENT ([0-9]+) device=(motor|lidar|log) access=(r|w|rw
                        r"gid=(-?[0-9]+) type=(\S+)")
 WOPEN_RE = re.compile(r"WRITER ([0-9]+) open uid=(-?[0-9]+) gid=(-?[0-9]+) type=(\S+)")
 WCLOSE_RE = re.compile(r"WRITER ([0-9]+) close")
+HAM_TYPES = ("default__ham", "default__ham__run")   # R342: HAM's two types, which must never open the motor
 ACCEPT_RE = re.compile(r"ACCEPT ([0-9]+) ([0-9]+) (-?[0-9]+)")
 CYCLE_RE = re.compile(r"CYCLE ([0-9]+) deadline_ns=([0-9]+) wall_ns=([0-9]+) done_ns=([0-9]+) msgs=([0-9]+)")
 TRACE_RE = re.compile(r"TRACE ([0-9]+) (-?[0-9]+) (-?[0-9]+) (-?[0-9]+) (IDLE|OK|EXPIRED|DISCONNECTED) .* ([0-9]+)")
@@ -122,6 +129,19 @@ def kv(words):
 def serial_lines(data):
     lines = data.decode("latin-1").split("\n")
     return [l[:-1] if l.endswith("\r") else l for l in lines]
+
+
+def ham_motor_line(line):
+    """R342: a CLIENT line of the motor (any access, a stat's `none` included) or a WRITER open line whose type is one
+    of HAM_TYPES. Read by its words, not by CLIENT_RE, so a line of another form is counted too."""
+    w = line.split()
+    if not w or w[0] not in ("CLIENT", "WRITER"):
+        return False
+    if w[0] == "CLIENT" and "device=motor" not in w:
+        return False
+    if w[0] == "WRITER" and w[2:3] != ["open"]:
+        return False
+    return bool({t[len("type="):] for t in w if t.startswith("type=")} & set(HAM_TYPES))
 
 
 def section(lines, name):
@@ -259,6 +279,14 @@ def row_facts(sl, drv, hamlog, ham_pid, conf, label, n):
     r["killed"] = killed
     # simd's records
     simd = simd or []
+    # R342: HAM never opens the motor itself
+    hopen = [l for l in simd if ham_motor_line(l)]
+    r["ham_motor_open"] = int(len(hopen) > 0)
+    r["ham_open_detail"] = "open_lines=%d pids=%s types=%s" % (
+        len(hopen), ",".join(sorted({w[4:] for l in hopen for w in l.split() if w.startswith("pid=")})) or "none",
+        ",".join(sorted({w[5:] for l in hopen for w in l.split() if w.startswith("type=")})) or "none")
+    if hopen:
+        why("(h) R342: a HAM type opened the motor: %s" % r["ham_open_detail"])
     f2 = [l for l in simd if l.startswith("FAULT ") and l.split()[2:3] == ["F2"]]
     cyc = [CYCLE_RE.fullmatch(l) for l in simd if l.startswith("CYCLE %d " % n)]
     cycles = {}
@@ -435,8 +463,9 @@ def judge(sl, rows_text, conf_text, hamrec_text, run_problems, say):
     for label, _scn, n in rows:
         r = row_facts(sl, drv, hamlog, ham_pid, conf, label, n)
         out.append(r)
-        say("E3ROW %s N=%d killed_pid=%s armed_before_N=%d complete=%d ham_ran=%d" % (
-            label, n, r["killed"], r["armed"], r["complete"], r["ham_ran"]))
+        say("E3ROW %s N=%d killed_pid=%s armed_before_N=%d complete=%d ham_ran=%d ham_motor_open=%d" % (
+            label, n, r["killed"], r["armed"], r["complete"], r["ham_ran"], r["ham_motor_open"]))
+        say("  (h) %s ham_motor_open=%d %s" % (label, r["ham_motor_open"], r["ham_open_detail"]))
         say("  (a) %s ham_restart=%d new_pid=%s %s" % (label, r["a"], r["new"], r["a_detail"]))
         ni = r["nident"] or ("none", "none", "none")
         ki = r["kident"] or ("none", "none", "none")
@@ -448,8 +477,13 @@ def judge(sl, rows_text, conf_text, hamrec_text, run_problems, say):
         for w in r["why"]:
             say("  why %s %s" % (label, w))
     labels = lambda rs: ",".join(r["label"] for r in rs)  # noqa: E731
+    say("ham_motor_lines_in_log=%d (data: R342's lines anywhere in the serial log, sections or not)" % sum(
+        1 for l in sl if ham_motor_line(l)))
     if probs:
         return 'E3=INCONCLUSIVE "inputs"'
+    ham_open = [r for r in out if r["ham_motor_open"]]
+    if ham_open:
+        return 'E3=FAIL "HAM opened the motor"'
     if not any(r["ham_ran"] for r in out):
         return 'E3=INCONCLUSIVE "HAM did not run"'
     fails = [r for r in out if r["ham_ran"] and r["complete"] and r["armed"] and not (r["a"] and r["b"] and r["c"]

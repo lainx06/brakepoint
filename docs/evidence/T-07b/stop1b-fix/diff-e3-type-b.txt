@@ -1,0 +1,7 @@
+$ diff -U0 <(git show HEAD:docs/evidence/T-07b/e3/e3-type-b.txt) docs/evidence/T-07b/e3/e3-type-b.txt
+--- /dev/fd/63	2026-12-02 17:29:21.417277057 -0500
++++ docs/evidence/T-07b/e3/e3-type-b.txt	2026-12-02 17:13:49.238163245 -0500
+@@ -45,0 +46,2 @@
++allow default__ham default:sim_motor { write };     # R342 (owner's decision): HAM holds the motor right it hands on
++allow default__ham__run default:sim_motor { write }; # R342: so settypeid:default__ctl gains no right (lab line 112)
+exit=1
