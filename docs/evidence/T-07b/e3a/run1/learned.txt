@@ -1,0 +1,48 @@
+$ python3 -I -B docs/evidence/T-07b/e3/learned.py --rev aba501d --run ~/t07b-scratch/e3a/runs/e3l-20261202T183854Z
+learned: rev=aba501dd2df6de458a7870724f1d4e6562fdedcb script_sha256=81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535 script_at_rev=same
+learned: run=e3l-20261202T183854Z serial.log sha256=8b5cd48628a502cffc4be887ac8156a6233bff0d869b82e556cba3254b973f78 bytes=2749173; build record sha256=fd0cc9bfbfbe079f9eeec359b2cab314593318b357a2c7c7bc0ebe91c44eaa06
+learned: env line(s) ['secpolgenerate: present']
+learned: policy section 33 lines; header ['# This represents policy updates for policy id e8df7c81.  It contains the rules']
+comment, policy line 1: # This represents policy updates for policy id e8df7c81.  It contains the rules
+comment, policy line 2: # representing the result of actions that would have failed with the existing
+comment, policy line 3: # policy.
+comment, policy line 5: # There have been one or more uses of secpol_resmgr_attach() that can have
+comment, policy line 6: # permissions set for them in the policy. See the mount_point entries at
+comment, policy line 7: # the end.
+comment, policy line 9: # === Mount point permission rules ============
+comment, policy line 10: # These represent uses of secpol_resmgr_attach(). By using mount_point
+comment, policy line 11: # rules you can set the permissions used for these mount points.
+comment, policy line 12: # mount_point ... /dev/console;
+comment, policy line 13: # mount_point ... /dev/pci/server_id_1;
+comment, policy line 14: # mount_point ... /dev/ser1;
+comment, policy line 15: # mount_point ... /dev/ser2;
+comment, policy line 16: # mount_point ... /dev/fsmgr;
+comment, policy line 17: # mount_point ... /dev/fsnotify;
+comment, policy line 18: # mount_point ... /dev/random;
+comment, policy line 19: # mount_point ... /dev/socket/1;
+comment, policy line 20: # mount_point ... /dev/socket/2;
+comment, policy line 21: # mount_point ... /dev/socket/28;
+comment, policy line 22: # mount_point ... /dev/socket/17;
+comment, policy line 23: # mount_point ... /dev/socket/38;
+comment, policy line 24: # mount_point ... /dev/socket/27;
+comment, policy line 25: # mount_point ... /dev/tun;
+comment, policy line 26: # mount_point ... /dev/tap;
+comment, policy line 27: # mount_point ... /dev/vmnet;
+comment, policy line 28: # mount_point ... /;
+comment, policy line 29: # mount_point ... /dev/io-sock/;
+comment, policy line 30: # mount_point ... /dev/bpf;
+comment, policy line 31: # mount_point ... /dev/netmap;
+comment, policy line 32: # mount_point ... /dev/pfil;
+comment, policy line 33: # mount_point ... /dev/pf;
+data: secpol_generated_errors, 7 lines
+  errors: # This file represents errors that have been encountered.  These errors might be
+  errors: # expected.  Alternatively, some of these rules might need to be added to the
+  errors: # security policy.
+  errors: 
+  errors: 2026-12-02 18:38:57 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+  errors: 2026-12-02 18:38:57 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+  errors: 
+data: driver and launcher lines, 0
+data: e3_ham_log, 0 lines
+learned=EMPTY kept_a=0 kept_b=0 listed_c=0 left_out=0 comments=31
+exit=0

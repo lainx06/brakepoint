@@ -1,0 +1,246 @@
+# excerpt.py: serial.log of run e3l-20261202T183854Z (block A run 1), sha256=8b5cd48628a502cffc4be887ac8156a6233bff0d869b82e556cba3254b973f78 bytes=2749173, 54930 lines when split at \n; every line but the dumps' od lines, \r removed
+    1 | 
+    2 | non UEFI or UEFI+CSM boot
+    3 | ACPI table not found (0x4746434d)
+    4 | System behaves poorly without PCID support.
+    5 | overriding mask for controller 2, vector_base 0
+    6 | ---> Starting policy generator
+    7 | Path=0 - Intel 82371SB
+    8 |  target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+    9 | Path=1 - Intel 82371SB
+   10 |  target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+   11 | ---> Loading security policy
+   12 | ---> Starting slogger2
+   13 | ---> Starting PCI Services
+   14 | ---> Starting fsevmgr
+   15 | # ---> Starting devb
+   16 | ---> Mounting file systems
+   17 | Path=0 - Intel 82371SB
+   18 |  target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+   19 | Path=1 - Intel 82371SB
+   20 |  target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+   21 | ---> Mounting file systems
+   22 | ---> Starting Networking
+   23 | secpolgenerate: dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+   24 | secpolgenerate: dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+   25 | if_up: tries exhausted
+   26 | ifconfig: interface vtnet0 does not exist
+   27 | no valid interfaces found
+   28 | ---> Starting sshd
+   29 | Memory fault (core dumped) 
+   30 | ---> Starting misc
+   31 | === CRASHLAB BEGIN env
+   32 | uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+   33 | profile: matrix (T-07b scratch image e3l)
+   34 | kernel (pid 1, from pidin -p 1 arg):
+   35 |      pid Arguments
+   36 |        1 procnto-smp-instr -mr -d 0777 -u 0777 
+   37 | procnto files in /proc/boot:
+   38 | procnto-smp-instr
+   39 | pidin info:
+   40 | CPU:X86_64 Release:8.0.0  FreeMem:876MB/1023MB BootTime:Dec 02 18:38:55 UTC 2026
+   41 | Processes: 20, Threads: 102
+   42 | Processor1: 686 AMD 686 F6M6S3 3865MHz FPU 
+   43 | Processor2: 686 AMD 686 F6M6S3 3865MHz FPU 
+   44 | secpolgenerate: present
+   45 | e3 rows:
+   46 | # rows-e3l.txt: throwaway (T-07b stop 1a, block A, the learning image e3l; plan Q-P6). Data for the read stop, never an
+   47 | # E3 row. "<label> <scenario under /data/crashlab/fixtures/> <N>": M1's committed f0.scn, F2 at tick N.
+   48 | e3l1 f0.scn 150
+   49 | === CRASHLAB END env rc=0
+   50 | === CRASHLAB DUMP BEGIN bin/e3_launch 31752
+      | [1985 od lines left out]
+ 2036 | === CRASHLAB DUMP END bin/e3_launch
+ 2037 | === CRASHLAB DUMP BEGIN bin/e3_rows 59600
+      | [3725 od lines left out]
+ 5763 | === CRASHLAB DUMP END bin/e3_rows
+ 5764 | === CRASHLAB DUMP BEGIN bin/ham 116056
+      | [7254 od lines left out]
+13019 | === CRASHLAB DUMP END bin/ham
+13020 | === CRASHLAB DUMP BEGIN bin/hamctrl 12552
+      | [785 od lines left out]
+13806 | === CRASHLAB DUMP END bin/hamctrl
+13807 | === CRASHLAB DUMP BEGIN bin/hog 34400
+      | [2150 od lines left out]
+15958 | === CRASHLAB DUMP END bin/hog
+15959 | === CRASHLAB DUMP BEGIN bin/lab_test 248760
+      | [15548 od lines left out]
+31508 | === CRASHLAB DUMP END bin/lab_test
+31509 | === CRASHLAB DUMP BEGIN bin/reference 30576
+      | [1911 od lines left out]
+33421 | === CRASHLAB DUMP END bin/reference
+33422 | === CRASHLAB DUMP BEGIN bin/runner 99112
+      | [6195 od lines left out]
+39618 | === CRASHLAB DUMP END bin/runner
+39619 | === CRASHLAB DUMP BEGIN bin/simd 200848
+      | [12553 od lines left out]
+52173 | === CRASHLAB DUMP END bin/simd
+52174 | === CRASHLAB DUMP BEGIN lib/libham.so.2 40504
+      | [2532 od lines left out]
+54707 | === CRASHLAB DUMP END lib/libham.so.2
+54708 | === CRASHLAB DUMP BEGIN e3/e3-ham.conf 707
+      | [45 od lines left out]
+54754 | === CRASHLAB DUMP END e3/e3-ham.conf
+54755 | === CRASHLAB DUMP BEGIN e3/image 4
+      | [1 od lines left out]
+54757 | === CRASHLAB DUMP END e3/image
+54758 | === CRASHLAB DUMP BEGIN e3/rows.txt 240
+      | [15 od lines left out]
+54774 | === CRASHLAB DUMP END e3/rows.txt
+54775 | === CRASHLAB BEGIN e3_pidin
+54776 |      pid tid name                         prio STATE          Blocked                     
+54777 |        1   1 /proc/boot/procnto-smp-instr   0f RUNNING                                    
+54778 |        1   2 /proc/boot/procnto-smp-instr   0f READY                                      
+54779 |        1   3 /proc/boot/procnto-smp-instr 255i INTR                                       
+54780 |        1   4 /proc/boot/procnto-smp-instr 255i INTR                                       
+54781 |        1   5 /proc/boot/procnto-smp-instr 254i INTR                                       
+54782 |        1   6 /proc/boot/procnto-smp-instr 254i INTR                                       
+54783 |        1   7 /proc/boot/procnto-smp-instr   1f NANOSLEEP                                  
+54784 |        1   8 /proc/boot/procnto-smp-instr  10r ???                                        
+54785 |        1   9 /proc/boot/procnto-smp-instr  10r REPLY          1                           
+54786 |        1  10 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+54787 |        1  11 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+54788 |        1  12 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+54789 |        1  13 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+54790 |        1  14 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+54791 |        1  15 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+54792 |        1  16 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+54793 |    69635   1 proc/boot/secpolgenerate      10r SIGWAITINFO                                
+54794 |    69635   2 proc/boot/secpolgenerate      10r CONDVAR        (0x1ca0a5b048)              
+54795 |    69635   3 proc/boot/secpolgenerate      10r RECEIVE        1                           
+54796 |    69635   4 proc/boot/secpolgenerate      10r TRACEBUFFER                                
+54797 |    69635   5 proc/boot/secpolgenerate      10r TRACEBUFFER                                
+54798 |    69635   6 proc/boot/secpolgenerate      10r CONDVAR        (0x1ca0a5c850)              
+54799 |    69635   7 proc/boot/secpolgenerate      10r RECEIVE        2                           
+54800 |   131074   1 bin/sh                        10r SIGSUSPEND                                 
+54801 |   131076   1 proc/boot/slogger2            10r RECEIVE        1                           
+54802 |   147461   1 proc/boot/pci-server          21r RECEIVE        1                           
+54803 |   147461   2 proc/boot/pci-server          10r RECEIVE        1                           
+54804 |   147461   3 proc/boot/pci-server          10r RECEIVE        1                           
+54805 |   188422   1 proc/boot/devc-ser8250        24r RECEIVE        1                           
+54806 |   188422   2 proc/boot/devc-ser8250       254i INTR                                       
+54807 |   188422   3 proc/boot/devc-ser8250       254i INTR                                       
+54808 |   200712   1 proc/boot/ksh                 10r REPLY          188422                      
+54809 |   204807   1 proc/boot/fsevmgr             10r SIGWAITINFO                                
+54810 |   204807   2 proc/boot/fsevmgr             10r RECEIVE        1                           
+54811 |   204807   3 proc/boot/fsevmgr             10r RECEIVE        2                           
+54812 |   204807   4 proc/boot/fsevmgr             10r RECEIVE        1                           
+54813 |   213001   1 proc/boot/devb-eide           10r SIGWAITINFO                                
+54814 |   213001   2 proc/boot/devb-eide           21r RECEIVE        1                           
+54815 |   213001   3 proc/boot/devb-eide          254i INTR                                       
+54816 |   213001   4 proc/boot/devb-eide           21r RECEIVE        2                           
+54817 |   213001   5 proc/boot/devb-eide          254i INTR                                       
+54818 |   213001   6 proc/boot/devb-eide           21r RECEIVE        4                           
+54819 |   213001   7 proc/boot/devb-eide           10r RECEIVE        5                           
+54820 |   213001   8 proc/boot/devb-eide           10r RECEIVE        6                           
+54821 |   213001   9 proc/boot/devb-eide           10r RECEIVE        3                           
+54822 |   213001  10 proc/boot/devb-eide           10r RECEIVE        3                           
+54823 |   213001  11 proc/boot/devb-eide           10r RECEIVE        3                           
+54824 |   213001  12 proc/boot/devb-eide           10r RECEIVE        3                           
+54825 |   213001  13 proc/boot/devb-eide           10r RECEIVE        3                           
+54826 |   213001  14 proc/boot/devb-eide           10r RECEIVE        3                           
+54827 |   213001  15 proc/boot/devb-eide           10r RECEIVE        3                           
+54828 |   213001  16 proc/boot/devb-eide           21r RECEIVE        3                           
+54829 |   282634   1 system/bin/random             10r SIGWAITINFO                                
+54830 |   282634   2 system/bin/random             10r NANOSLEEP                                  
+54831 |   282634   3 system/bin/random             10r RECEIVE        1                           
+54832 |   282634   4 system/bin/random             10r RECEIVE        2                           
+54833 |   299019   1 system/bin/pipe               10r SIGWAITINFO                                
+54834 |   299019   2 system/bin/pipe               10r RECEIVE        1                           
+54835 |   299019   3 system/bin/pipe               10r RECEIVE        1                           
+54836 |   299019   4 system/bin/pipe               10r RECEIVE        1                           
+54837 |   299019   5 system/bin/pipe               10r RECEIVE        1                           
+54838 |   315404   1 system/bin/devc-pty           10r RECEIVE        1                           
+54839 |   323597   1 system/bin/dumper             10r RECEIVE        1                           
+54840 |   323597   2 system/bin/dumper             10r RECEIVE        2                           
+54841 |   331790   1 system/bin/io-sock            21r SIGWAITINFO                                
+54842 |   331790   2 system/bin/io-sock            21r SIGWAITINFO                                
+54843 |   331790   3 system/bin/io-sock            21r SEM            515529c1d8                  
+54844 |   331790   4 system/bin/io-sock            21r SEM            515529c0d8                  
+54845 |   331790   5 system/bin/io-sock            21r SEM            515529bed8                  
+54846 |   331790   6 system/bin/io-sock            21r SEM            515529bdd8                  
+54847 |   331790   7 system/bin/io-sock            21r SEM            515529bcd8                  
+54848 |   331790   8 system/bin/io-sock            21r SEM            515529bbd8                  
+54849 |   331790   9 system/bin/io-sock            21r SEM            515529bad8                  
+54850 |   331790  10 system/bin/io-sock            21r SEM            515529b9d8                  
+54851 |   331790  11 system/bin/io-sock            21r SEM            515529b8d8                  
+54852 |   331790  12 system/bin/io-sock            21r RECEIVE        3                           
+54853 |   331790  13 system/bin/io-sock            21r RECEIVE        4                           
+54854 |   331790  14 system/bin/io-sock            21r RECEIVE        5                           
+54855 |   331790  15 system/bin/io-sock            21r RECEIVE        6                           
+54856 |   331790  16 system/bin/io-sock            21r RECEIVE        7                           
+54857 |   331790  17 system/bin/io-sock            21r SEM            51552c19d8                  
+54858 |   331790  18 system/bin/io-sock            21r SEM            51552c0bd8                  
+54859 |   331790  19 system/bin/io-sock            21r CONDVAR        (0x51552d4dcc)              
+54860 |   331790  20 system/bin/io-sock            21r CONDVAR        (0x51551615cc)              
+54861 |   331790  21 system/bin/io-sock            21r RECEIVE        8                           
+54862 |   331790  22 system/bin/io-sock            21r RECEIVE        9                           
+54863 |   331790  23 system/bin/io-sock            21r RECEIVE        10                          
+54864 |   331790  25 system/bin/io-sock            21r RECEIVE        1                           
+54865 |   331790  26 system/bin/io-sock            21r RECEIVE        1                           
+54866 |   331790  27 system/bin/io-sock            21r RECEIVE        2                           
+54867 |   331790  28 system/bin/io-sock            21r RECEIVE        2                           
+54868 |   331790  29 system/bin/io-sock            21r SEM            51552c08d8                  
+54869 |   331790  30 system/bin/io-sock            21r SEM            51552c07d8                  
+54870 |   331790  31 system/bin/io-sock            21r SEM            51552c09d8                  
+54871 |   331790  32 system/bin/io-sock            21r SEM            5155f398d8                  
+54872 |   401426   1 system/bin/dhcpcd             10r SIGWAITINFO                                
+54873 |   425999   1 system/bin/qconn              10r SIGWAITINFO                                
+54874 |   425999   2 system/bin/qconn              10r RECEIVE        1                           
+54875 |   434192   1 system/bin/mqueue             10r RECEIVE        1                           
+54876 |   442385   1 bin/sh                        10r SIGSUSPEND                                 
+54877 |   462867   1 bin/sh                        10r SIGSUSPEND                                 
+54878 |   749588   1 proc/boot/pidin               10r REPLY          1                           
+54879 | === CRASHLAB END e3_pidin rc=0
+54880 | === CRASHLAB BEGIN sshd_disable
+54881 | sshd pids: none
+54882 | === CRASHLAB END sshd_disable rc=0
+54883 | e3_rows: usage: e3_rows ROWS_FILE CONF_FILE
+54884 | === CRASHLAB BEGIN secpol_generated_policy
+54885 | # This represents policy updates for policy id e8df7c81.  It contains the rules
+54886 | # representing the result of actions that would have failed with the existing
+54887 | # policy.
+54888 | 
+54889 | # There have been one or more uses of secpol_resmgr_attach() that can have
+54890 | # permissions set for them in the policy. See the mount_point entries at
+54891 | # the end.
+54892 | 
+54893 | # === Mount point permission rules ============
+54894 | # These represent uses of secpol_resmgr_attach(). By using mount_point
+54895 | # rules you can set the permissions used for these mount points.
+54896 | # mount_point ... /dev/console;
+54897 | # mount_point ... /dev/pci/server_id_1;
+54898 | # mount_point ... /dev/ser1;
+54899 | # mount_point ... /dev/ser2;
+54900 | # mount_point ... /dev/fsmgr;
+54901 | # mount_point ... /dev/fsnotify;
+54902 | # mount_point ... /dev/random;
+54903 | # mount_point ... /dev/socket/1;
+54904 | # mount_point ... /dev/socket/2;
+54905 | # mount_point ... /dev/socket/28;
+54906 | # mount_point ... /dev/socket/17;
+54907 | # mount_point ... /dev/socket/38;
+54908 | # mount_point ... /dev/socket/27;
+54909 | # mount_point ... /dev/tun;
+54910 | # mount_point ... /dev/tap;
+54911 | # mount_point ... /dev/vmnet;
+54912 | # mount_point ... /;
+54913 | # mount_point ... /dev/io-sock/;
+54914 | # mount_point ... /dev/bpf;
+54915 | # mount_point ... /dev/netmap;
+54916 | # mount_point ... /dev/pfil;
+54917 | # mount_point ... /dev/pf;
+54918 | === CRASHLAB END secpol_generated_policy rc=0
+54919 | === CRASHLAB BEGIN secpol_generated_errors
+54920 | # This file represents errors that have been encountered.  These errors might be
+54921 | # expected.  Alternatively, some of these rules might need to be added to the
+54922 | # security policy.
+54923 | 
+54924 | 2026-12-02 18:38:57 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+54925 | 2026-12-02 18:38:57 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+54926 | 
+54927 | === CRASHLAB END secpol_generated_errors rc=0
+54928 | === CRASHLAB DONE rc=2
+54929 | 
+54930 | # 
+# excerpt=OK lines_kept=231 dumps=13

@@ -1,0 +1,35 @@
+number: 71
+date: 2026-12-02
+Card T-07b, stop 1a, second fix (this replaces NEXT 70, which stopped at its step 1 after an automatic compaction with
+nothing committed; HEAD aba501d). Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux window,
+in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0). The owner has cleared
+~/.crashlab-loop-stop. R317 item 3: copy this NEXT verbatim into docs/evidence/T-07b/next-71.txt in your commit.
+Read only what this step needs: CLAUDE.md, docs/tasks/T-07b.md's rulings, this NEXT, docs/evidence/T-07b/e3/e3_rows.c,
+e3_launch.c, e3-ham.conf, rows-e3l.txt, rows-e3.txt and learned.py. The previous session left two uncommitted files
+you may use after reading them: docs/evidence/T-07b/e3a/readcheck.py (written, not run) and
+build/t07b/next-70-draft.txt (ignored by git).
+What happened (the previous session's read of block A's serial log and the source; the lead checked the source): block A
+(2026-12-02T18:38:54Z, at aba501d, run folder ~/t07b-scratch/e3a/runs/e3l-20261202T183854Z, serial sha256
+8b5cd48628a502cffc4be887ac8156a6233bff0d869b82e556cba3254b973f78) booted and ended `=== CRASHLAB DONE rc=2` after the
+driver printed `e3_rows: usage: e3_rows ROWS_FILE CONF_FILE` and exited 2: no row ran, HAM never started, the
+generated policy holds no `default__ham` statement. Cause: e3_rows.c line 223 checks the scenario name with
+`word_ok(r->scn, 63, 0)`, whose mode 0 refuses `.`, so `f0.scn` fails (rows-e3.txt too). This run is not an E3 row and
+gives no learning data; it spends nothing (R332 Q-L3).
+1. Record the run as data in docs/evidence/T-07b/e3a/run1/ (read checks with readcheck.py after you have read it,
+   learned.py as committed into learned.txt, a dump-free excerpt around the usage line and DONE); no verdict.
+2. Red: a host try `docs/evidence/T-07b/e3/readers_try.sh` that compiles e3_rows.c's and e3_launch.c's reading
+   functions with the host cc (from the C file itself, never retyped) and runs them on every committed input they read
+   in the image: rows-e3l.txt, rows-e3.txt, e3-ham.conf, and the launcher's argument check against e3-ham.conf's
+   restart line. Red at aba501d (the scenario-name refusal); record it.
+3. The fix, in e3_rows.c only unless the try shows another reader refusing a committed input: the scenario field has
+   its own check, `[A-Za-z0-9_-]{1,59}` followed by `.scn` exactly, no `/`, no other `.`; nothing else is loosened.
+   Green: every committed input accepted, and seeds refused (`../f0.scn`, `f0.scn.x`, `.scn`, `f0`, a 64-byte name).
+4. The compile try in a subshell under `env -i` (R329), the suite (compgen first, R305 after), commit by explicit path,
+   docs/evidence/T-07b/stop-1a-fix2.md (the run's facts, red and green, every changed file's sha256, and block-e3a.sh
+   161a8961... and e3a-run.sh 0e245f66... unchanged). Lesson for the report: a scratch reader is tried on its committed
+   inputs before a block, not only compiled.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-1a-fix2.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop. The
+   owner then moves ~/t07b-scratch/e3a aside and reruns build and block A with the same command.
+If the context nears full or the 23:50 hard stop nears, stop after the next commit and hand off its record (R218).

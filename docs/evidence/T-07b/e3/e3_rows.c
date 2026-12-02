@@ -12,7 +12,8 @@
  * keys ham_log, ham_verbosity, ham_launcher, entity_prefix, condition, restart_line, rearm, each exactly once; any
  * other key, a repeated or missing key, or a value outside its form is refused (exit 2). Each line read is echoed as a
  * CONF line.
- * ROWS_FILE: one row per line, "<label> <scenario file under /data/crashlab/fixtures/> <N>", N in 1 .. 100000.
+ * ROWS_FILE: one row per line, "<label> <scenario file under /data/crashlab/fixtures/> <N>", N in 1 .. 100000; the
+ * label [A-Za-z0-9_-]{1,24}, the scenario [A-Za-z0-9_-]{1,59} followed by ".scn" (scn_ok, NEXT 71).
  *
  * Once, before the rows: HAM is started (`ham -V <ham_verbosity> -f <ham_log> -s <ham_launcher>`, posix_spawn, as
  * root, with the type tag "ham" through libsecpol's secpol_posix_spawnattr_settypeid, as the runner tags its
@@ -118,6 +119,21 @@ static int word_ok(const char *s, size_t max, int path)
     return 1;
 }
 
+/* A row's scenario field (NEXT 71): [A-Za-z0-9_-]{1,59} (word_ok's mode 0 on the part before the suffix), then
+ * ".scn" exactly; so no '/' and no other '.'. */
+static int scn_ok(const char *s)
+{
+    char base[60];
+    size_t n = strlen(s);
+
+    if (n < 5 || n > 63 || strcmp(s + n - 4, ".scn") != 0) {
+        return 0;
+    }
+    memcpy(base, s, n - 4);
+    base[n - 4] = '\0';
+    return word_ok(base, 59, 0);
+}
+
 /* The configuration file: every key once, nothing else (plan Q-P1, section 2.4). */
 static int read_conf(const char *path)
 {
@@ -220,7 +236,7 @@ static int read_rows(const char *path)
         r = &rows[nrows];
         memset(r, 0, sizeof *r);
         if (sscanf(line, "%24s %63s %lu %1s", r->label, r->scn, &r->n, extra) != 3 || !word_ok(r->label, 24, 0) ||
-            !word_ok(r->scn, 63, 0) || strchr(r->scn, '/') != NULL || r->n < 1 || r->n > 100000) {
+            !scn_ok(r->scn) || strchr(r->scn, '/') != NULL || r->n < 1 || r->n > 100000) {
             fclose(f);
             return -1;
         }

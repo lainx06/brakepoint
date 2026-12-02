@@ -1,0 +1,90 @@
+$ bash --norc docs/evidence/T-07b/e3/readers_try.sh green
+readers_try: script docs/evidence/T-07b/e3/readers_try.sh sha256=c344ec81f4cdff1b9bcc92b83503bc9a69c14f6d95be44bdae7f3a2054dbf6e4
+readers_try: harness docs/evidence/T-07b/e3/readers_harness.c sha256=68adea76365802948474e40582fbd221739d12b9241a5d7c1a23bcc8e06c10b0
+readers_try: src e3_rows.c sha256=274edd9f00f478fd88da60373a564f695b21b42d72be2271123f14f24b748dcb bytes=25328 (working tree; HEAD's blob: differs)
+readers_try: src e3_launch.c sha256=eab5c3af0bb9924500f67718f1b77fc4b00318c7368b2d99e638c8f8552887bd bytes=9502 (working tree; HEAD's blob: same)
+readers_try: src e3-ham.conf sha256=7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6 bytes=707 (working tree; HEAD's blob: same)
+readers_try: src rows-e3l.txt sha256=4ccf7f4562162cb76e9542aeb529f21177eaf8389d24e866c11a7685b76df9a6 bytes=240 (working tree; HEAD's blob: same)
+readers_try: src rows-e3.txt sha256=51a8c091a40cc1aaeae9819a1360a0208196342509f3a6ac9d44f6e1a1011580 bytes=254 (working tree; HEAD's blob: same)
+readers_try: cut rows_head.inc = e3_rows.c lines 61-87 (27 lines, sha256=5077ad091dde150c2ad806c6b5b33148bc2283eb369e433832074832ccedd4cb)
+readers_try: cut rows_readers.inc = e3_rows.c lines 104-247 (144 lines, sha256=f0e8b47c826359768b10d1495ec154ee63961f1f569d6bbc84ed781082c95e2f)
+readers_try: cut launch_reader.inc = e3_launch.c lines 64-96 (33 lines, sha256=e184381d268c58db548c8e745ca6babb66334003cde8c1cd0583b46f5e081b9c)
+readers_try: cut launch_decl.inc = e3_launch.c lines 100-100 (1 lines, sha256=c991f4b208ddd6c135deff97e8f7d1edbe33c1de5387cbf6da836bcaf5dc423d)
+readers_try: cut launch_args.inc = e3_launch.c lines 126-126 (1 lines, sha256=7f2df84d2763bcbac03fdbf7a8c11d5fb2bedd63c2614ee8b94a3ae7593ff515)
+readers_try: cc cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+readers_try: compile: env -i PATH=/usr/bin:/bin LC_ALL=C /usr/bin/cc -std=gnu11 -O2 -Wall -Wextra -Werror -I build/t07b/readers/cut -DE3_CONF="build/t07b/readers/src/e3-ham.conf" -o build/t07b/readers/readers docs/evidence/T-07b/e3/readers_harness.c: exit=0
+== the committed inputs
+  rows_e3l | rows rc=0 nrows=1
+  rows_e3l | row e3l1 f0.scn 150
+try rows_e3l: want accept: met (rows rc=0 nrows=1)
+  rows_e3 | rows rc=0 nrows=3
+  rows_e3 | row e3a f0.scn 120
+  rows_e3 | row e3b f0.scn 150
+  rows_e3 | row e3c f0.scn 180
+try rows_e3: want accept: met (rows rc=0 nrows=3)
+  conf | CONF ham_log=/data/crashlab/out/ham.log
+  conf | CONF ham_verbosity=4
+  conf | CONF ham_launcher=/data/crashlab/bin/e3_launch
+  conf | CONF entity_prefix=e3
+  conf | CONF condition=death
+  conf | CONF restart_line=/data/crashlab/bin/reference
+  conf | CONF rearm=no
+  conf | conf rc=0
+  conf | confval ham_log=/data/crashlab/out/ham.log
+  conf | confval ham_verbosity=4
+  conf | confval ham_launcher=/data/crashlab/bin/e3_launch
+  conf | confval entity_prefix=e3
+  conf | confval condition=death
+  conf | confval restart_line=/data/crashlab/bin/reference
+  conf | confval rearm=no
+try conf: want accept: met (conf rc=0)
+readers_try: e3-ham.conf's restart line: /data/crashlab/bin/reference
+  launch_ham | launch read=ok restart=/data/crashlab/bin/reference args=accepted
+try launch_ham: want accepted: met (1 argument(s))
+== seeds
+  seed_dotdot | row: s1 ../f0.scn 150 (scenario token 9 bytes)
+  seed_dotdot | rows rc=-1 nrows=0
+try seed_dotdot: want refuse: met (rows rc=-1 nrows=0)
+  seed_dotx | row: s1 f0.scn.x 150 (scenario token 8 bytes)
+  seed_dotx | rows rc=-1 nrows=0
+try seed_dotx: want refuse: met (rows rc=-1 nrows=0)
+  seed_scn | row: s1 .scn 150 (scenario token 4 bytes)
+  seed_scn | rows rc=-1 nrows=0
+try seed_scn: want refuse: met (rows rc=-1 nrows=0)
+  seed_f0 | row: s1 f0 150 (scenario token 2 bytes)
+  seed_f0 | rows rc=-1 nrows=0
+try seed_f0: want refuse: met (rows rc=-1 nrows=0)
+  seed_64 | row: s1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.scn 150 (scenario token 64 bytes)
+  seed_64 | rows rc=-1 nrows=0
+try seed_64: want refuse: met (rows rc=-1 nrows=0)
+  seed_63 | row: s1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.scn 150 (scenario token 63 bytes)
+  seed_63 | rows rc=0 nrows=1
+  seed_63 | row s1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.scn 150
+try seed_63: want accept: met (rows rc=0 nrows=1)
+  seed_dotdotscn | row: s1 f0..scn 150 (scenario token 7 bytes)
+  seed_dotdotscn | rows rc=-1 nrows=0
+try seed_dotdotscn: want refuse: met (rows rc=-1 nrows=0)
+  seed_slash | row: s1 a/f0.scn 150 (scenario token 8 bytes)
+  seed_slash | rows rc=-1 nrows=0
+try seed_slash: want refuse: met (rows rc=-1 nrows=0)
+  seed_upper | row: s1 f0.SCN 150 (scenario token 6 bytes)
+  seed_upper | rows rc=-1 nrows=0
+try seed_upper: want refuse: met (rows rc=-1 nrows=0)
+  seed_label_dot | row: e3.a f0.scn 150 (scenario token 6 bytes)
+  seed_label_dot | rows rc=-1 nrows=0
+try seed_label_dot: want refuse: met (rows rc=-1 nrows=0)
+  seed_n0 | row: s1 f0.scn 0 (scenario token 6 bytes)
+  seed_n0 | rows rc=-1 nrows=0
+try seed_n0: want refuse: met (rows rc=-1 nrows=0)
+  launch_noarg | launch read=ok restart=/data/crashlab/bin/reference args=refused
+try launch_noarg: want refused: met (0 argument(s))
+  launch_twoargs | launch read=ok restart=/data/crashlab/bin/reference args=refused
+try launch_twoargs: want refused: met (2 argument(s))
+  launch_otherpath | launch read=ok restart=/data/crashlab/bin/reference args=refused
+try launch_otherpath: want refused: met (1 argument(s))
+== data (no try)
+data: word_ok_mode0 f0.scn 0
+data: the row 's1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.scn5' (a 64-byte scenario token, no N field):
+  data_cut | rows rc=0 nrows=1
+  data_cut | row s1 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.scn 5
+readers_try: green: 18 of 18 tries gave what they should; not met: none
