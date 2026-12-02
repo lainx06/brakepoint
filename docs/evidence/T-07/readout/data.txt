@@ -1,0 +1,194 @@
+$ python3 -I -B docs/evidence/T-07/readout/data.py
+== t07n-20261202T000504Z
+lab_test TEST M1 INCONCLUSIVE matrix_no_fault_as_C1 M1_trace_malformed_line_3
+lab_test TEST M2 INCONCLUSIVE matrix_F1_as_C2 M2_trace_malformed_line_3
+lab_test TEST M3 INCONCLUSIVE matrix_F2_as_C4 M3_trace_malformed_line_3
+lab_test TEST M4 INCONCLUSIVE matrix_F3_as_C5 M4_trace_malformed_line_3
+lab_test TEST M5 INCONCLUSIVE matrix_F5_with_a_person_as_C8 M5_trace_malformed_line_3
+lab_test TESTS total=5 pass=0 fail=0 inconclusive=5
+t07_rows ROW f6a100 scenario=f6a-100.scn traced=0 hog=0 runner_rc=0
+t07_rows ROW f6anone scenario=f6a-none.scn traced=0 hog=0 runner_rc=0
+t07_rows ROW f6b100 scenario=f6b-100.scn traced=0 hog=0 runner_rc=0
+t07_rows ROW f6bnone scenario=f6b-none.scn traced=0 hog=0 runner_rc=0
+t07_rows ROW f7p20t2 scenario=f7-p20t2.scn traced=0 hog=1 runner_rc=0
+t07_rows ROW f7p33t1 scenario=f7-p33t1.scn traced=0 hog=1 runner_rc=0
+t07_rows ROW f7p33t2 scenario=f7-p33t2.scn traced=0 hog=1 runner_rc=0
+t07_rows ROW f7p50t2 scenario=f7-p50t2.scn traced=0 hog=1 runner_rc=0
+DUMPTIME label=f6a100 bytes=100043 ns=429796703 ticks=601 bytes_per_tick=166.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=429.8
+DUMPTIME label=f6anone bytes=96463 ns=420486868 ticks=601 bytes_per_tick=160.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=420.5
+DUMPTIME label=f6b100 bytes=91653 ns=377158242 ticks=601 bytes_per_tick=152.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=377.2
+DUMPTIME label=f6bnone bytes=91534 ns=336547882 ticks=601 bytes_per_tick=152.3 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=336.5
+DUMPTIME label=f7p20t2 bytes=103518 ns=428837502 ticks=601 bytes_per_tick=172.2 cycle_lines=601 cycle_bytes_per_line=82.8 dump_ms=428.8
+DUMPTIME label=f7p33t1 bytes=104302 ns=416901472 ticks=601 bytes_per_tick=173.5 cycle_lines=601 cycle_bytes_per_line=83.8 dump_ms=416.9
+DUMPTIME label=f7p33t2 bytes=95276 ns=426455257 ticks=601 bytes_per_tick=158.5 cycle_lines=601 cycle_bytes_per_line=83.8 dump_ms=426.5
+DUMPTIME label=f7p50t2 bytes=104304 ns=450617687 ticks=601 bytes_per_tick=173.6 cycle_lines=601 cycle_bytes_per_line=83.8 dump_ms=450.6
+hog.f7p20t2 HOG pid=880662 uid=1001 gid=1001 type=default__hog type_errno=0 priority=20 threads=2 wall_ms=3500 start_ns=100050541752 stop_ns=101557449766 stop_by=signal
+hog.f7p20t2 HOG-THREAD 0 policy=SCHED_FIFO priority=20 errno=0
+hog.f7p20t2 HOG-THREAD 1 policy=SCHED_FIFO priority=20 errno=0
+hog.f7p20t2 HOG-THREAD main policy=SCHED_FIFO priority=21 errno=0
+runner.f7p20t2 HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=880662 pgid=880662 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.f7p33t1 HOG pid=909334 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=1 wall_ms=3500 start_ns=106442581277 stop_ns=107938645224 stop_by=signal
+hog.f7p33t1 HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.f7p33t1 HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.f7p33t1 HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=909334 pgid=909334 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.f7p33t2 HOG pid=938006 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=2 wall_ms=3500 start_ns=112822640203 stop_ns=114319587004 stop_by=signal
+hog.f7p33t2 HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.f7p33t2 HOG-THREAD 1 policy=SCHED_FIFO priority=33 errno=0
+hog.f7p33t2 HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.f7p33t2 HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=938006 pgid=938006 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.f7p50t2 HOG pid=966678 uid=1001 gid=1001 type=default__hog type_errno=0 priority=50 threads=2 wall_ms=1500 start_ns=119209634024 stop_ns=120714386151 stop_by=wall
+hog.f7p50t2 HOG-THREAD 0 policy=SCHED_FIFO priority=50 errno=0
+hog.f7p50t2 HOG-THREAD 1 policy=SCHED_FIFO priority=50 errno=0
+hog.f7p50t2 HOG-THREAD main policy=SCHED_FIFO priority=51 errno=0
+runner.f7p50t2 HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=966678 pgid=966678 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=1500 go_tick=200 term_tick=none hog=exited:0 killed_by_runner=0
+pidin      pid tid name                         prio STATE          Blocked                     
+pidin        1   1 /proc/boot/procnto-smp-instr   0f READY                                      
+pidin        1   2 /proc/boot/procnto-smp-instr   0f READY                                      
+pidin        1   3 /proc/boot/procnto-smp-instr 255i INTR                                       
+pidin        1   4 /proc/boot/procnto-smp-instr 255i INTR                                       
+pidin        1   5 /proc/boot/procnto-smp-instr 254i INTR                                       
+pidin        1   6 /proc/boot/procnto-smp-instr 254i INTR                                       
+pidin        1   7 /proc/boot/procnto-smp-instr   1f NANOSLEEP                                  
+pidin        1   8 /proc/boot/procnto-smp-instr  10r ???                                        
+pidin        1   9 /proc/boot/procnto-smp-instr  10r REPLY          1                           
+pidin        1  10 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+pidin        1  11 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+pidin        1  12 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+pidin        1  13 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+pidin        1  14 /proc/boot/procnto-smp-instr  11r RECEIVE        1                           
+pidin        1  15 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+pidin        1  16 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+pidin    20482   1 bin/sh                        10r SIGSUSPEND                                 
+pidin    20483   1 proc/boot/slogger2            10r RECEIVE        1                           
+pidin    36868   1 proc/boot/pci-server          21r RECEIVE        1                           
+pidin    36868   2 proc/boot/pci-server          10r RECEIVE        1                           
+pidin    36868   3 proc/boot/pci-server          10r RECEIVE        1                           
+pidin    77829   1 proc/boot/devc-ser8250        24r RECEIVE        1                           
+pidin    77829   2 proc/boot/devc-ser8250       254i INTR                                       
+pidin    77829   3 proc/boot/devc-ser8250       254i INTR                                       
+pidin    90119   1 proc/boot/ksh                 10r REPLY          77829                       
+pidin    94214   1 proc/boot/fsevmgr             10r SIGWAITINFO                                
+pidin    94214   2 proc/boot/fsevmgr             10r RECEIVE        1                           
+pidin    94214   3 proc/boot/fsevmgr             10r RECEIVE        2                           
+pidin    94214   4 proc/boot/fsevmgr             10r RECEIVE        1                           
+pidin   102408   1 proc/boot/devb-eide           10r SIGWAITINFO                                
+pidin   102408   2 proc/boot/devb-eide           21r RECEIVE        1                           
+pidin   102408   3 proc/boot/devb-eide          254i INTR                                       
+pidin   102408   4 proc/boot/devb-eide           21r RECEIVE        2                           
+pidin   102408   5 proc/boot/devb-eide          254i INTR                                       
+pidin   102408   6 proc/boot/devb-eide           21r RECEIVE        4                           
+pidin   102408   7 proc/boot/devb-eide           10r RECEIVE        5                           
+pidin   102408   8 proc/boot/devb-eide           10r RECEIVE        6                           
+pidin   102408   9 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  10 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  11 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  12 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  13 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  14 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  15 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   102408  16 proc/boot/devb-eide           10r RECEIVE        3                           
+pidin   172041   1 system/bin/random             10r SIGWAITINFO                                
+pidin   172041   2 system/bin/random             10r NANOSLEEP                                  
+pidin   172041   3 system/bin/random             10r RECEIVE        1                           
+pidin   172041   4 system/bin/random             10r RECEIVE        2                           
+pidin   188426   1 system/bin/pipe               10r SIGWAITINFO                                
+pidin   188426   2 system/bin/pipe               10r RECEIVE        1                           
+pidin   188426   3 system/bin/pipe               10r RECEIVE        1                           
+pidin   188426   4 system/bin/pipe               10r RECEIVE        1                           
+pidin   188426   5 system/bin/pipe               10r RECEIVE        1                           
+pidin   204811   1 system/bin/devc-pty           10r RECEIVE        1                           
+pidin   213004   1 system/bin/dumper             10r RECEIVE        1                           
+pidin   213004   2 system/bin/dumper             10r RECEIVE        2                           
+pidin   221197   1 system/bin/io-sock            21r SIGWAITINFO                                
+pidin   221197   2 system/bin/io-sock            21r SIGWAITINFO                                
+pidin   221197   3 system/bin/io-sock            21r SEM            52f45611d8                  
+pidin   221197   4 system/bin/io-sock            21r SEM            52f45610d8                  
+pidin   221197   5 system/bin/io-sock            21r SEM            52f4560ed8                  
+pidin   221197   6 system/bin/io-sock            21r SEM            52f4560dd8                  
+pidin   221197   7 system/bin/io-sock            21r SEM            52f4560cd8                  
+pidin   221197   8 system/bin/io-sock            21r SEM            52f4560bd8                  
+pidin   221197   9 system/bin/io-sock            21r SEM            52f4560ad8                  
+pidin   221197  10 system/bin/io-sock            21r SEM            52f45733d8                  
+pidin   221197  11 system/bin/io-sock            21r SEM            52f45732d8                  
+pidin   221197  12 system/bin/io-sock            21r RECEIVE        3                           
+pidin   221197  13 system/bin/io-sock            21r RECEIVE        4                           
+pidin   221197  14 system/bin/io-sock            21r RECEIVE        5                           
+pidin   221197  15 system/bin/io-sock            21r RECEIVE        6                           
+pidin   221197  16 system/bin/io-sock            21r RECEIVE        7                           
+pidin   221197  17 system/bin/io-sock            21r SEM            52f45728d8                  
+pidin   221197  18 system/bin/io-sock            21r SEM            52f4571ad8                  
+pidin   221197  19 system/bin/io-sock            21r CONDVAR        (0x52f441664c)              
+pidin   221197  20 system/bin/io-sock            21r CONDVAR        (0x52f44166cc)              
+pidin   221197  21 system/bin/io-sock            21r RECEIVE        8                           
+pidin   221197  22 system/bin/io-sock            21r RECEIVE        9                           
+pidin   221197  23 system/bin/io-sock            21r RECEIVE        10                          
+pidin   221197  25 system/bin/io-sock            21r RECEIVE        1                           
+pidin   221197  26 system/bin/io-sock            21r RECEIVE        1                           
+pidin   221197  27 system/bin/io-sock            21r RECEIVE        2                           
+pidin   221197  28 system/bin/io-sock            21r RECEIVE        2                           
+pidin   221197  29 system/bin/io-sock            21r SEM            52f45603d8                  
+pidin   221197  30 system/bin/io-sock            21r SEM            52f45602d8                  
+pidin   221197  31 system/bin/io-sock            21r SEM            52f45601d8                  
+pidin   221197  32 system/bin/io-sock            21r SEM            52f455fed8                  
+pidin   290833   1 system/bin/dhcpcd             10r SIGWAITINFO                                
+pidin   315406   1 system/bin/qconn              10r SIGWAITINFO                                
+pidin   315406   2 system/bin/qconn              10r RECEIVE        1                           
+pidin   323599   1 system/bin/mqueue             10r RECEIVE        1                           
+pidin   331792   1 bin/sh                        10r SIGSUSPEND                                 
+pidin   352274   1 bin/sh                        10r SIGSUSPEND                                 
+pidin   520211   1 proc/boot/pidin               10r REPLY          1                           
+excerpt docs/evidence/T-07/readout/records/t07n-20261202T000504Z/serial-excerpt.txt bytes=1508828 sha256=dedcb7fb62a725ac536fba37ace543f88777eb51481bd5e88d91790c5cbed2cb
+== t07t1-20261202T000711Z
+t07_rows ROW tf7p33t2a scenario=f7-p33t2.scn traced=1 hog=1 runner_rc=0
+t07_rows KTRACE row=tf7p33t2a state=ok tracelogger_exit=0 kev_bytes=5199139 kev_sha256=685bec1a46d71a6e191525125217fefa507bdb8f02b4a14e1902b4f6f693a53f tracelogger_prio=34
+t07_rows ROW tf7p33t2b scenario=f7-p33t2.scn traced=1 hog=1 runner_rc=0
+t07_rows KTRACE row=tf7p33t2b state=ok tracelogger_exit=0 kev_bytes=5250179 kev_sha256=73f3b5feb1ea9c02c38530827ce7c5b7169ceee36ca592478be942d6e885b6cc tracelogger_prio=34
+t07_rows ROW tf7p33t1a scenario=f7-p33t1.scn traced=1 hog=1 runner_rc=0
+t07_rows KTRACE row=tf7p33t1a state=ok tracelogger_exit=0 kev_bytes=5703875 kev_sha256=71cb0ed271b098867775b517484cea3d73531b6e7dbf6c69edb6952a6189f154 tracelogger_prio=34
+t07_rows ROW tf6b100 scenario=f6b-100.scn traced=1 hog=0 runner_rc=0
+t07_rows KTRACE row=tf6b100 state=ok tracelogger_exit=0 kev_bytes=5202171 kev_sha256=3724a37abfd2f4280e9aa4326b1aae467b0b2391b05fc6e5ebfe44dc5707d5bf tracelogger_prio=34
+DUMPTIME label=tf7p33t2a bytes=92844 ns=385078004 ticks=601 bytes_per_tick=154.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=385.1
+DUMPTIME label=tf7p33t2b bytes=92868 ns=423429310 ticks=601 bytes_per_tick=154.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=423.4
+DUMPTIME label=tf7p33t1a bytes=101871 ns=415239566 ticks=601 bytes_per_tick=169.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=415.2
+DUMPTIME label=tf6b100 bytes=91655 ns=312764966 ticks=601 bytes_per_tick=152.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=312.8
+hog.tf7p33t1a HOG pid=638999 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=1 wall_ms=3500 start_ns=53973619146 stop_ns=55469559519 stop_by=signal
+hog.tf7p33t1a HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t1a HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.tf7p33t1a HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=638999 pgid=638999 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.tf7p33t2a HOG pid=565271 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=2 wall_ms=3500 start_ns=39537105829 stop_ns=41044601306 stop_by=signal
+hog.tf7p33t2a HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2a HOG-THREAD 1 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2a HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.tf7p33t2a HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=565271 pgid=565271 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.tf7p33t2b HOG pid=602135 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=2 wall_ms=3500 start_ns=46772626995 stop_ns=48268722249 stop_by=signal
+hog.tf7p33t2b HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2b HOG-THREAD 1 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2b HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.tf7p33t2b HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=602135 pgid=602135 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+excerpt docs/evidence/T-07/readout/records/t07t1-20261202T000711Z/serial-excerpt.txt bytes=447348 sha256=dbd4beef86dcb296509de71e10abf394307084eac3497aede55c1a9c6eeb3494
+== t07t2-20261202T001724Z
+t07_rows ROW tf7p33t2c scenario=f7-p33t2.scn traced=1 hog=1 runner_rc=0
+t07_rows KTRACE row=tf7p33t2c state=ok tracelogger_exit=0 kev_bytes=5287683 kev_sha256=74cbd9b8bf82fd3d9e1bc8c02ef38aa2c4cece59b38c823f5b778372f18e152e tracelogger_prio=34
+t07_rows ROW tf7p33t2d scenario=f7-p33t2.scn traced=1 hog=1 runner_rc=0
+t07_rows KTRACE row=tf7p33t2d state=ok tracelogger_exit=0 kev_bytes=5288355 kev_sha256=fb2b05a63cf21b75713ab1f1f3aeb6869acca3fe30c16a1747059e7809edea1a tracelogger_prio=34
+t07_rows ROW tf7p33t1b scenario=f7-p33t1.scn traced=1 hog=1 runner_rc=0
+t07_rows KTRACE row=tf7p33t1b state=ok tracelogger_exit=0 kev_bytes=5705411 kev_sha256=bc1c5c4ea104d68a2a37b3dc4d4fe21ff204417345c6f3b1a3f541b585389a72 tracelogger_prio=34
+DUMPTIME label=tf7p33t2c bytes=92867 ns=420149652 ticks=601 bytes_per_tick=154.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=420.1
+DUMPTIME label=tf7p33t2d bytes=92844 ns=350808238 ticks=601 bytes_per_tick=154.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=350.8
+DUMPTIME label=tf7p33t1b bytes=101870 ns=396911844 ticks=601 bytes_per_tick=169.5 cycle_lines=601 cycle_bytes_per_line=80.8 dump_ms=396.9
+hog.tf7p33t1b HOG pid=638999 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=1 wall_ms=3500 start_ns=54176688366 stop_ns=55672682333 stop_by=signal
+hog.tf7p33t1b HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t1b HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.tf7p33t1b HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=638999 pgid=638999 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=201 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.tf7p33t2c HOG pid=565271 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=2 wall_ms=3500 start_ns=39735776000 stop_ns=41231503556 stop_by=signal
+hog.tf7p33t2c HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2c HOG-THREAD 1 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2c HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.tf7p33t2c HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=565271 pgid=565271 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+hog.tf7p33t2d HOG pid=602135 uid=1001 gid=1001 type=default__hog type_errno=0 priority=33 threads=2 wall_ms=3500 start_ns=46960634600 stop_ns=48467446925 stop_by=signal
+hog.tf7p33t2d HOG-THREAD 0 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2d HOG-THREAD 1 policy=SCHED_FIFO priority=33 errno=0
+hog.tf7p33t2d HOG-THREAD main policy=SCHED_FIFO priority=34 errno=0
+runner.tf7p33t2d HOG path=hog hog_sha256=3469fa6fcaeefbdfa053662b060536c00e6c82e9b1f9fd9699ff6017f794707b pid=602135 pgid=602135 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=3500 go_tick=200 term_tick=350 hog=exited:0 killed_by_runner=0
+excerpt docs/evidence/T-07/readout/records/t07t2-20261202T001724Z/serial-excerpt.txt bytes=342915 sha256=0a46495a4d2221f51f5b8207bf67c98d978e7281ecb62abc9104b5693ce163f3
+exit=0

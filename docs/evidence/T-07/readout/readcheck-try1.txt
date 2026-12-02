@@ -1,0 +1,66 @@
+ok build record ~/t07-scratch/stop1/records/build-t07.txt sha256 48507ce061ba878819d95c6a3a933d8e997a8c85cca4d65b1421ebd95ae0728c (NEXT 63)
+ok the build record's last line is build_t07=OK
+ok the build record names commit ed099a004004d0a5e146cf0ce03d69d20c9cba99
+ok one trial=SAME line
+ok the build record's script_sha256 is build-t07.sh's blob at ed099a0
+ok the trial block line names f9ac73a2... (stop-1.md)
+ok the images differ only in stage/t07's files
+ok the block log build/run-block/32d4f18e016b30fe0f78bff179bd812d215269de0bb094022987f6e6be1a33ae-20261202T000504Z.log exists
+data block_log sha256=c38b60b02914cd844ea306e990e9b63ca65284ad2e289c3cbd41ad545f2db47d bytes=6700
+ok the block's summary line
+ok run-block: block exit=0
+FAIL the run-time check PASS
+ok the block ran at HEAD ed099a0
+ok the kept block file is HEAD's block-t07.sh (32d4f18e)
+ok t07n-20261202T000504Z: qemu_rc=0 stop_how=guest done_lines=1
+ok t07n-20261202T000504Z: run.txt's serial hash and size are NEXT 63's
+ok t07n-20261202T000504Z: serial.log is that file
+ok t07n-20261202T000504Z: repo_head, build record and t07-run.sh hashes
+ok t07n-20261202T000504Z: the booted image's ifs is the build record's
+ok t07n-20261202T000504Z: the booted image's vmdk is the build record's
+ok t07n-20261202T000504Z: the booted image's disk is the build record's
+ok t07n-20261202T000504Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok t07n-20261202T000504Z: the word diff changes 5 words (5)
+data t07n-20261202T000504Z start_utc=2026-12-02T00:05:04Z end_utc=2026-12-02T00:07:11Z
+ok t07t1-20261202T000711Z: qemu_rc=0 stop_how=guest done_lines=1
+ok t07t1-20261202T000711Z: run.txt's serial hash and size are NEXT 63's
+ok t07t1-20261202T000711Z: serial.log is that file
+ok t07t1-20261202T000711Z: repo_head, build record and t07-run.sh hashes
+ok t07t1-20261202T000711Z: the booted image's ifs is the build record's
+ok t07t1-20261202T000711Z: the booted image's vmdk is the build record's
+ok t07t1-20261202T000711Z: the booted image's disk is the build record's
+ok t07t1-20261202T000711Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok t07t1-20261202T000711Z: the word diff changes 5 words (5)
+ok t07t1-20261202T000711Z: extract=OK, 4 .kev each matching its KTRACE line
+ok t07t1-20261202T000711Z: 4 decoded twice, same=yes
+data t07t1-20261202T000711Z kev row=tf6b100 bytes=5202171 sha256=3724a37abfd2f4280e9aa4326b1aae467b0b2391b05fc6e5ebfe44dc5707d5bf ktrace_line=(5202171, '3724a37abfd2f4280e9aa4326b1aae467b0b2391b05fc6e5ebfe44dc5707d5bf') match=yes
+data t07t1-20261202T000711Z kev row=tf7p33t1a bytes=5703875 sha256=71cb0ed271b098867775b517484cea3d73531b6e7dbf6c69edb6952a6189f154 ktrace_line=(5703875, '71cb0ed271b098867775b517484cea3d73531b6e7dbf6c69edb6952a6189f154') match=yes
+data t07t1-20261202T000711Z kev row=tf7p33t2a bytes=5199139 sha256=685bec1a46d71a6e191525125217fefa507bdb8f02b4a14e1902b4f6f693a53f ktrace_line=(5199139, '685bec1a46d71a6e191525125217fefa507bdb8f02b4a14e1902b4f6f693a53f') match=yes
+data t07t1-20261202T000711Z kev row=tf7p33t2b bytes=5250179 sha256=73f3b5feb1ea9c02c38530827ce7c5b7169ceee36ca592478be942d6e885b6cc ktrace_line=(5250179, '73f3b5feb1ea9c02c38530827ce7c5b7169ceee36ca592478be942d6e885b6cc') match=yes
+data t07t1-20261202T000711Z traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+data t07t1-20261202T000711Z decode row=tf6b100 same=yes sha256=38fd9cd68e65f86392944f0626cea1f72a19b0bf44cf4fac8e4e71912667ad46
+data t07t1-20261202T000711Z decode row=tf7p33t1a same=yes sha256=fccff9d628f5871d01da58fd33047d406d26d741a08d40246d87c707ff56974a
+data t07t1-20261202T000711Z decode row=tf7p33t2a same=yes sha256=e41e8cf034c3f8bc11ba7c6cd86e453513bf82ea0981bff2a9f34e760665b300
+data t07t1-20261202T000711Z decode row=tf7p33t2b same=yes sha256=78e372ff112737d515a38d96d664375da269735cd3741ab5ae462044c80d8eb0
+data t07t1-20261202T000711Z start_utc=2026-12-02T00:07:11Z end_utc=2026-12-02T00:17:22Z
+ok t07t2-20261202T001724Z: qemu_rc=0 stop_how=guest done_lines=1
+ok t07t2-20261202T001724Z: run.txt's serial hash and size are NEXT 63's
+ok t07t2-20261202T001724Z: serial.log is that file
+ok t07t2-20261202T001724Z: repo_head, build record and t07-run.sh hashes
+ok t07t2-20261202T001724Z: the booted image's ifs is the build record's
+ok t07t2-20261202T001724Z: the booted image's vmdk is the build record's
+ok t07t2-20261202T001724Z: the booted image's disk is the build record's
+ok t07t2-20261202T001724Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok t07t2-20261202T001724Z: the word diff changes 5 words (5)
+ok t07t2-20261202T001724Z: extract=OK, 3 .kev each matching its KTRACE line
+ok t07t2-20261202T001724Z: 3 decoded twice, same=yes
+data t07t2-20261202T001724Z kev row=tf7p33t1b bytes=5705411 sha256=bc1c5c4ea104d68a2a37b3dc4d4fe21ff204417345c6f3b1a3f541b585389a72 ktrace_line=(5705411, 'bc1c5c4ea104d68a2a37b3dc4d4fe21ff204417345c6f3b1a3f541b585389a72') match=yes
+data t07t2-20261202T001724Z kev row=tf7p33t2c bytes=5287683 sha256=74cbd9b8bf82fd3d9e1bc8c02ef38aa2c4cece59b38c823f5b778372f18e152e ktrace_line=(5287683, '74cbd9b8bf82fd3d9e1bc8c02ef38aa2c4cece59b38c823f5b778372f18e152e') match=yes
+data t07t2-20261202T001724Z kev row=tf7p33t2d bytes=5288355 sha256=fb2b05a63cf21b75713ab1f1f3aeb6869acca3fe30c16a1747059e7809edea1a ktrace_line=(5288355, 'fb2b05a63cf21b75713ab1f1f3aeb6869acca3fe30c16a1747059e7809edea1a') match=yes
+data t07t2-20261202T001724Z traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+data t07t2-20261202T001724Z decode row=tf7p33t1b same=yes sha256=0f1f8a01d77f31622e12d434918f2c37cb94bc535cad3851618b4f9af26895e8
+data t07t2-20261202T001724Z decode row=tf7p33t2c same=yes sha256=6e10757927a37482417ad668d6fa485d1362c111fc2a0a92f84751627924564e
+data t07t2-20261202T001724Z decode row=tf7p33t2d same=yes sha256=12f75bbb7ac8652012b98c30023e3303ab1602d8f4380798382b4a09b9b75a18
+data t07t2-20261202T001724Z start_utc=2026-12-02T00:17:24Z end_utc=2026-12-02T00:25:21Z
+data kernel_log lines=493 fault_or_io_error_lines=0 in_block_window=0 (window on the kernel clock, an estimate: 28247.5 .. 29563.5 s)
+readcheck=FAIL (44 checks)

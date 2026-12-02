@@ -1,0 +1,41 @@
+number: 63
+date: 2026-12-01
+Card T-07, stop 1 accepted by R330 (docs/tasks/T-07.md). Builder: Opus 5.5 / xhigh, same session. HEAD is ed099a0 (R330)
+or a later owner commit. R317 item 3: copy this NEXT verbatim into docs/evidence/T-07/next-63.txt in your first commit.
+The owner's run (2026-12-01, as pasted to the lead), Docker Desktop quit, SDP loaded, Ubuntu terminal app:
+`bash docs/evidence/T-07/build-t07.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07/block-t07.sh` at HEAD ed099a0.
+Build: clone-ref at ed099a004004, `trial=SAME (listing same, image lines ok, files same, build.date ok, build files
+same, shadow ok)`, images t07n, t07t1, t07t2 "differ only in stage/t07's image, run-matrix and rows.txt", record
+~/t07-scratch/stop1/records/build-t07.txt sha256 48507ce061ba878819d95c6a3a933d8e997a8c85cca4d65b1421ebd95ae0728c.
+Block: blockcheck PASS (9 run forms checked, 1 deferred: "$TP"), started 2026-12-02T00:05:04Z, log
+build/run-block/32d4f18e016b30fe0f78bff179bd812d215269de0bb094022987f6e6be1a33ae-20261202T000504Z.log;
+t07n `qemu_rc=0 stop_how=guest serial_sha256=5befb21ac35dc83db56e0ac284318b552020f71aa983c8221a6d54440e2090a3
+serial_bytes=3412805 done_lines=1`; t07t1 `qemu_rc=0 stop_how=guest
+serial_sha256=320dde40db5665738758f99b291bdad37a23cbd222e576fb1cef593e1be4f1ff serial_bytes=69199685 done_lines=1`,
+`extract=OK; decoded: 4 same=yes, 0 same=no`; t07t2 `qemu_rc=0 stop_how=guest
+serial_sha256=48737e65cdccac52980092d18988ca1a33b5e1b62907c992e751b2128c196d15 serial_bytes=53249289 done_lines=1`,
+`extract=OK; decoded: 3 same=yes, 0 same=no`; `== block-t07 summary: t07-run 1:t07n exit=0 2:t07t1 exit=0 3:t07t2
+exit=0`; `run-block: block exit=0`; run-time check PASS (execs checked 2784; pinned QEMU programs traced 6; killed 0).
+Every word diff: the five paths only. Run folders under ~/t07-scratch/stop1/runs/: t07n-20261202T000504Z,
+t07t1-20261202T000711Z, t07t2-20261202T001724Z.
+1. The read checks into docs/evidence/T-07/readout/ (S-02's form): each run.txt's facts against the lines above, the
+   build record's hash, the block log's hash, the three word diffs, the kernel log's I/O-error lines during the block
+   as data (R305). No image, `.kev`, raw serial log or decoded trace is committed; their hashes and sizes are, and
+   excerpts where a reading needs one.
+2. The readout at `--rev 38e0af8` (readout.py as committed at stop 1, unchanged) over the three run folders above, into
+   docs/evidence/T-07/readout/readout.txt: A1 per section, A4 per F6 row, A5 per F7 row (with R329 Q-L3 for f7p50t2),
+   and `F7.m2=...` last by R326 item 6, with the readable and withheld counts and the data lines. Beside it, as data:
+   lab_test's M1-M5 TEST lines (R329 Q-L1 expects INCONCLUSIVE, `trace_malformed`), the DUMPTIME lines and bytes per
+   tick (A9), the autorun's `pidin` priorities (Q-P5), every hog record. If the readout fails on real input (for
+   example traceprinter's text differs from the tries'), stop and hand off with the failure; never change readout.py
+   after seeing the data without a NEXT.
+3. Commit (suite first, compgen check, R305). If `F7.m2` is NOT_KEPT or OPEN, or any A1, A4 or A5 line FAILs: ask the
+   owner to type `! tools/loop/handoff.sh docs/evidence/T-07/readout/readout.md` (a short note naming each result and
+   its record) and stop (R326 item 6).
+4. Otherwise the close: the F7 wording of R326 item 6 in `docs/scenario-format.md` and `docs/device-contract.md`
+   (added lines only), A7's script and its seeds, the baseline gate at fbc7860 by WORKFLOW's command (exit 0),
+   report.md (A9: the dump time and bytes per tick, the CHECKER_PATHS refusals, every timing line's assumption list,
+   F-S1-1 and F-S1-2 as R330 rules them), the suite, commit by explicit path. Then ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears, stop after the next commit and hand off its record (R218).

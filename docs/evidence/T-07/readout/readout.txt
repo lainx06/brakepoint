@@ -1,0 +1,47 @@
+$ python3 -I -B docs/evidence/T-07/readout.py --rev 38e0af8 --work build/t07/readout-1 --run ~/t07-scratch/stop1/runs/t07n-20261202T000504Z --run ~/t07-scratch/stop1/runs/t07t1-20261202T000711Z --run ~/t07-scratch/stop1/runs/t07t2-20261202T001724Z
+# (readout.py unchanged since 38e0af8: git diff --quiet 38e0af8 HEAD -- docs/evidence/T-07/readout.py; build/t07/readout-1 did not exist before; this was the only readout run; stderr empty; exit 0)
+records=PASS t07n-20261202T000504Z simd.M1
+records=PASS t07n-20261202T000504Z simd.M2
+records=PASS t07n-20261202T000504Z simd.M3
+records=PASS t07n-20261202T000504Z simd.M4
+records=PASS t07n-20261202T000504Z simd.M5
+records=PASS t07n-20261202T000504Z simd.f6a100
+a4 t07n-20261202T000504Z simd.f6a100 replay=SAME model=n/a(log) faults=PASS frozen=PASS
+records=PASS t07n-20261202T000504Z simd.f6anone
+a4 t07n-20261202T000504Z simd.f6anone replay=SAME model=n/a(log) faults=PASS frozen=PASS
+records=PASS t07n-20261202T000504Z simd.f6b100
+a4 t07n-20261202T000504Z simd.f6b100 replay=SAME model=n/a(log) faults=PASS frozen=n/a
+records=PASS t07n-20261202T000504Z simd.f6bnone
+a4 t07n-20261202T000504Z simd.f6bnone replay=SAME model=n/a(log) faults=PASS frozen=n/a
+records=PASS t07n-20261202T000504Z simd.f7p20t2
+a5 t07n-20261202T000504Z simd.f7p20t2 fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+records=PASS t07n-20261202T000504Z simd.f7p33t1
+a5 t07n-20261202T000504Z simd.f7p33t1 fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+records=PASS t07n-20261202T000504Z simd.f7p33t2
+a5 t07n-20261202T000504Z simd.f7p33t2 fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+records=PASS t07n-20261202T000504Z simd.f7p50t2
+a5 t07n-20261202T000504Z simd.f7p50t2 fault=PASS hog=PASS start_tick=200 stop_tick=200 stop_by=wall uid=1001 type=default__hog
+records=PASS t07t1-20261202T000711Z simd.tf6b100
+a4 t07t1-20261202T000711Z simd.tf6b100 replay=SAME model=n/a(log) faults=PASS frozen=n/a reply_intervals=1 reply_on_simd=1 longest_ms=997.094 drops=0
+records=PASS t07t1-20261202T000711Z simd.tf7p33t1a
+a5 t07t1-20261202T000711Z simd.tf7p33t1a fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+f7m2-row t07t1-20261202T000711Z simd.tf7p33t1a threads=1 readable drops=0 max_late_ns=1349740 ready_10ms=0
+records=PASS t07t1-20261202T000711Z simd.tf7p33t2a
+a5 t07t1-20261202T000711Z simd.tf7p33t2a fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+f7m2-row t07t1-20261202T000711Z simd.tf7p33t2a threads=2 readable drops=0 max_late_ns=718188 ready_10ms=1
+records=PASS t07t1-20261202T000711Z simd.tf7p33t2b
+a5 t07t1-20261202T000711Z simd.tf7p33t2b fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+f7m2-row t07t1-20261202T000711Z simd.tf7p33t2b threads=2 readable drops=0 max_late_ns=749654 ready_10ms=1
+records=PASS t07t2-20261202T001724Z simd.tf7p33t1b
+a5 t07t2-20261202T001724Z simd.tf7p33t1b fault=PASS hog=PASS start_tick=201 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+f7m2-row t07t2-20261202T001724Z simd.tf7p33t1b threads=1 readable drops=0 max_late_ns=460483 ready_10ms=0
+records=PASS t07t2-20261202T001724Z simd.tf7p33t2c
+a5 t07t2-20261202T001724Z simd.tf7p33t2c fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+f7m2-row t07t2-20261202T001724Z simd.tf7p33t2c threads=2 readable drops=0 max_late_ns=366749 ready_10ms=1
+records=PASS t07t2-20261202T001724Z simd.tf7p33t2d
+a5 t07t2-20261202T001724Z simd.tf7p33t2d fault=PASS hog=PASS start_tick=200 stop_tick=350 stop_by=signal uid=1001 type=default__hog
+f7m2-row t07t2-20261202T001724Z simd.tf7p33t2d threads=2 readable drops=0 max_late_ns=702247 ready_10ms=1
+data f7_priority=50 t07n-20261202T000504Z simd.f7p50t2 max_late_ns_in_window=1501741269
+data f7_threads=1 at 33: f7m2-row t07t1-20261202T000711Z simd.tf7p33t1a threads=1 readable drops=0 max_late_ns=1349740 ready_10ms=0
+data f7_threads=1 at 33: f7m2-row t07t2-20261202T001724Z simd.tf7p33t1b threads=1 readable drops=0 max_late_ns=460483 ready_10ms=0
+F7.m2=KEPT readable=4 withheld=0
