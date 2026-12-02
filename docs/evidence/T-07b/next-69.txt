@@ -1,0 +1,26 @@
+number: 69
+date: 2026-12-02
+Card T-07b resumes at stop 1a's block A (P-03 is closed by R338). Builder: Opus 5.5 / xhigh. New terminal, fresh session
+in the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0). HEAD is
+the owner's commit of R338 or a later owner commit. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-69.txt in your commit. Read only what this step needs: CLAUDE.md, docs/tasks/T-07b.md's
+rulings (R327, R328, R332, R334, R335), docs/tasks/P-03.md's R338, and the files below.
+The owner's run of block A (2026-12-02T03:41Z, at 4b6d591): the build ended `trial=SAME`, record sha256
+2aa13f6552393439ae8a2385dcbcb50ba208a11cfc78e7023f2ef9544d620ca7; run-block's blockcheck PASS; then
+`e3a-run: STOPPED: the build record has no a2_sdp=PASS line`, block exit 1, no QEMU started, run-time check PASS.
+Cause (the lead's read): build-e3a.sh line 207 writes `a2_sdp=PASS (the three SDP files ...)` on one line, while
+e3a-run.sh line 47 needs the exact line `a2_sdp=PASS` (`grep -qx`).
+1. In docs/evidence/T-07b/build-e3a.sh only (block-e3a.sh and e3a-run.sh stay byte for byte, so R335's listing stands):
+   (a) write `a2_sdp=PASS` as a line of its own and the explanation on the next line; (b) let the A2 reader `hamline`
+   (lines 159-167) accept the record's paths in the `~/` form R338 gives them as well as the `/` form, still comparing
+   only the part from `/target/qnx/` on; nothing else changes.
+2. A try, red then green: a script that runs every check e3a-run.sh makes on the build record (its lines 42-58, read
+   from the file, not copied by hand) against a record made of the exact lines build-e3a.sh's `rec` calls print (a
+   stand-in for the parts that need the SDP), and `hamline` on the committed record; red at 4b6d591's build script
+   (the `a2_sdp` refusal), green after. Record both runs.
+3. The suite (compgen first, R305 after); commit by explicit path; write docs/evidence/T-07b/stop-1a-fix.md (the
+   change, the try's two runs, every changed file's sha256, block-e3a.sh's and e3a-run.sh's unchanged sha256).
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-1a-fix.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop. The
+   owner then reruns build and block A with the same command as before.

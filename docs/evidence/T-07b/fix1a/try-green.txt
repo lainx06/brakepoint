@@ -1,0 +1,71 @@
+try-fix1a: mode=green HEAD=ea6cfa62340c5ef899b922686cc54412445f7151; script sha256 95dabf44b2eba858a44812eee2eb3f8f2bbc174e566c971d8b6c95465ec7e007
+   predicted red set (red mode only): a2_line_alone a2_note_next e3a_42_58 e3a_42_64 learned_220_224 hamline_committed_51 hamline_committed_53 hamline_committed_47 hamline_planted_tilde
+   0e245f66001123f00ab8ae1415ec09cb7f73ae74ef0916986d7052d06cb2a5f8  docs/evidence/T-07b/e3a-run.sh
+   161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36  docs/evidence/T-07b/block-e3a.sh
+   86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee  docs/evidence/T-07b/ham-install-20261201.txt
+   0d3d700ac85a6c7af33fc18c96925214a6e20c390c5999d7bdac7ad7ee979a16  docs/evidence/T-07b/fix1a/sdp_stand_in.py
+   81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535  docs/evidence/T-07b/e3/learned.py
+   build-e3a.sh under test (green): sha256 511ddc652abe5801161a0139b63cb005f760adc604abfae6139f447433efc4ce, 595 lines
+== part 1: the record, from build-e3a.sh's own run with stand-ins for the SDP's programs
+   <trial-home>/repo at 90b7b63ba9530e9a0ca52dba68e46b9357d90232 (red: 4b6d591cee2684970a73e2f1f95f78d8fdc6d9ba; green: a commit of this clone only), status lines: 0
+   <trial-home>/repo's ham-install record sha256 86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+   A2 input: a copy of the SDP's x86_64/usr/sbin/ham, sha256 60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb
+   A2 input: a copy of the SDP's x86_64/usr/sbin/hamctrl, sha256 c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79
+   A2 input: a copy of the SDP's x86_64/usr/lib/libham.so.2, sha256 08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3
+   build-e3a.sh HEAD (in <trial-home>/repo, env -i, the stand-ins): rc=0; its output:
+      build-e3a: 1. clone-ref at 90b7b63ba953
+      build-e3a: 2. make target, make matrix-ctl CTRL=target/controllers/reference.c NAME=reference, make image PROFILE=matrix (clone-ref)
+      build-e3a: 3. the unchanged-image trial
+      build-e3a: trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+      build-e3a: trial=SAME
+      build-e3a: 4. qcc e3_rows (-lham), e3_launch; ham, hamctrl, libham.so.2; the policy copy
+      build-e3a: 5. image e3l
+      build-e3a: done: trial=SAME; record ~/t07b-scratch/e3a/records/build-e3a.txt sha256 5cd95458def020a66e5ec248535b80a02caabd681d94a639e6a94f6154f0487e
+   build_rc: want /^0$/ got [0] match=yes
+   build_last_line: want /^build_e3a=OK$/ got [build_e3a=OK] match=yes
+   record: 116 lines, sha256 5cd95458def020a66e5ec248535b80a02caabd681d94a639e6a94f6154f0487e; its a2 lines and the line after them:
+      14:a2_sdp ham ~/sdp/target/qnx/x86_64/usr/sbin/ham sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb bytes=116056 record_line=51 equal=yes
+      15:a2_sdp hamctrl ~/sdp/target/qnx/x86_64/usr/sbin/hamctrl sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 bytes=12552 record_line=53 equal=yes
+      16:a2_sdp libham.so.2 ~/sdp/target/qnx/x86_64/usr/lib/libham.so.2 sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 bytes=40504 record_line=47 equal=yes
+      17:a2_sdp=PASS
+      18-(the three SDP files equal their lines of the owner's record; the staged copies are checked in step 5)
+   a2_line_alone: want /^1$/ got [1] match=yes
+   a2_note_next: want /^\(the three SDP files equal their lines of the owner's record; the staged copies are checked in step 5\)$/ got [(the three SDP files equal their lines of the owner's record; the staged copies are checked in step 5)] match=yes
+   record_no_real_path: want /^0$/ got [0] match=yes
+   copied to docs/evidence/T-07b/fix1a/green-build-e3a.txt
+== part 2: e3a-run.sh's checks on the record (lines read from the file)
+   e3a-42-58.sh: lines 16-34, 'set -- e3l', 38, 42-58 of e3a-run.sh and a last say; sha256 b088dcbba375cef09c83af3df067e67fa2a83e9b59aeb768a1ecaa4fca30e0cc
+      e3a-run: e3l: free disk under ~/t07b-scratch/e3a: 838 GiB; memory available: 18 GiB
+      e3a-run: checks passed (lines 42-58)
+      rc=0
+   e3a_42_58: want /^e3a-run: checks passed/ got [e3a-run: checks passed (lines 42-58)] match=yes
+   e3a-42-64.sh: lines 16-34, 'set -- e3l', 38, 42-64 of e3a-run.sh and a last say; sha256 3ce3d70e796904e891bc97ee478ff7c9e308fddb06bb5c8cc8aefb2710fd8a42
+      e3a-run: e3l: free disk under ~/t07b-scratch/e3a: 838 GiB; memory available: 18 GiB
+      e3a-run: checks passed (lines 42-64)
+      rc=0
+   e3a_42_64: want /^e3a-run: checks passed/ got [e3a-run: checks passed (lines 42-64)] match=yes
+   learned_220_224: want /^problems=\[\]$/ got [problems=[]] match=yes
+== part 3: hamline, the A2 reader of the build script under test
+   hamline: lines 159-167 of the build script under test
+   hamline.sh sha256 44a23f8da0d5d1a38a8e5c67ef4da734bb696f5d68d07e97e19bec379b7b32ef
+   the /-form record (at 4b6d591cee2684970a73e2f1f95f78d8fdc6d9ba): sha256 d1f968876f4db559258b72db3a3f01d2798ab2e87f32004918ae730f8decae94; the committed record: sha256 86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+   hamline_committed_51: want /^60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb rc=0$/ got [60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb rc=0] match=yes
+   hamline_slash_51: want /^60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb rc=0$/ got [60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb rc=0] match=yes
+   hamline_committed_53: want /^c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 rc=0$/ got [c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 rc=0] match=yes
+   hamline_slash_53: want /^c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 rc=0$/ got [c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 rc=0] match=yes
+   hamline_committed_47: want /^08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 rc=0$/ got [08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 rc=0] match=yes
+   hamline_slash_47: want /^08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 rc=0$/ got [08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 rc=0] match=yes
+   hamline_planted_tilde: want /^60f97c7b5bf55c5f186c5d1c79c8e3b6929c83bf2766434df9f1e1b9069db73a rc=0$/ got [60f97c7b5bf55c5f186c5d1c79c8e3b6929c83bf2766434df9f1e1b9069db73a rc=0] match=yes
+   hamline_planted_slash: want /^60f97c7b5bf55c5f186c5d1c79c8e3b6929c83bf2766434df9f1e1b9069db73a rc=0$/ got [60f97c7b5bf55c5f186c5d1c79c8e3b6929c83bf2766434df9f1e1b9069db73a rc=0] match=yes
+   hamline_planted_tilde_name: want /^rc=1$/ got [rc=1] match=yes
+   hamline_planted_relative: want /^rc=1$/ got [rc=1] match=yes
+   hamline_planted_other_file: want /^rc=1$/ got [rc=1] match=yes
+   hamline_planted_short_hash: want /^rc=1$/ got [rc=1] match=yes
+   hamline_planted_one_space: want /^rc=1$/ got [rc=1] match=yes
+   hamline_planted_second_word: want /^rc=1$/ got [rc=1] match=yes
+   hamline_planted_two_tildes: want /^rc=1$/ got [rc=1] match=yes
+== part 4: the record's line keys against the owner's block A build record
+   record_keys_vs_owner: want /keys_equal=yes/ got [owner_lines=115 trial_lines=116 note_lines_set_aside=1 keys_equal=yes] match=yes
+== summary
+   expectations not met: none
+try-fix1a: green: 24 of 24 tries gave the line they should

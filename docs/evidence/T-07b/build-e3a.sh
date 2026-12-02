@@ -160,7 +160,7 @@ hamline() {   # hamline LINE SUFFIX: the SHA-256 on the record's line LINE if th
   python3 -I -c 'import re, sys
 lines = open(sys.argv[1], encoding="utf-8").read().split("\n")
 n, suffix = int(sys.argv[2]), sys.argv[3]
-m = re.fullmatch(r"([0-9a-f]{64})  (/\S+)", lines[n - 1]) if 0 < n <= len(lines) else None
+m = re.fullmatch(r"([0-9a-f]{64})  (~?/\S+)", lines[n - 1]) if 0 < n <= len(lines) else None
 if m is None or not m.group(2).endswith(suffix):
     sys.exit(1)
 print(m.group(1))' "$HAMREC" "$1" "$2"
@@ -204,7 +204,8 @@ for spec in "51 ham $HAM_BIN" "53 hamctrl $HAMCTRL_BIN" "47 libham.so.2 $LIBHAM"
   set -- $spec
   rec "a2_sdp $2 $(tilde "$3") sha256=$(sha256sum -- "$3" | cut -d' ' -f1) bytes=$(stat -c %s -- "$3") record_line=$1 equal=yes"
 done
-rec "a2_sdp=PASS (the three SDP files equal their lines of the owner's record; the staged copies are checked in step 5)"
+rec "a2_sdp=PASS"
+rec "(the three SDP files equal their lines of the owner's record; the staged copies are checked in step 5)"
 
 # ---- 1. the scratch clone
 k=ref

@@ -1,0 +1,116 @@
+build-e3a: T-07b stop 1a owner build, block A's learning image (no QEMU); started 2026-12-02T18:05:44Z
+commit=90b7b63ba9530e9a0ca52dba68e46b9357d90232
+script_sha256=511ddc652abe5801161a0139b63cb005f760adc604abfae6139f447433efc4ce
+trial_block=docs/evidence/S-02/q4b/build-q4b.sh lines 269-445 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451 (byte for byte)
+host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+qnx_host=~/sdp/host/linux/x86_64 qnx_target=~/sdp/target/qnx
+make=~/sdp/host/linux/x86_64/usr/bin/make sha256=0d3d700ac85a6c7af33fc18c96925214a6e20c390c5999d7bdac7ad7ee979a16 version=GNU Make 4.4.1 (stand-in (T-07b NEXT 69 try, not the SDP's))
+gcc=~/sdp/host/linux/x86_64/usr/bin/ntox86_64-gcc version=ntox86_64-gcc (stand-in (T-07b NEXT 69 try, not the SDP's)) 0.0
+tool ~/sdp/host/linux/x86_64/usr/bin/qcc sha256=0d3d700ac85a6c7af33fc18c96925214a6e20c390c5999d7bdac7ad7ee979a16
+tool ~/sdp/host/linux/x86_64/usr/bin/dumpifs sha256=0d3d700ac85a6c7af33fc18c96925214a6e20c390c5999d7bdac7ad7ee979a16
+tool ~/sdp/host/linux/x86_64/../../common/bin/mkqnximage sha256=0d3d700ac85a6c7af33fc18c96925214a6e20c390c5999d7bdac7ad7ee979a16
+make_env: env -i HOME PATH QNX_HOST QNX_TARGET QNX_CONFIGURATION QNX_CONFIGURATION_EXCLUSIVE LC_ALL=C PYTHONDONTWRITEBYTECODE=1 (values not recorded but the QNX paths above)
+a2_record=docs/evidence/T-07b/ham-install-20261201.txt sha256=86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+a2_sdp ham ~/sdp/target/qnx/x86_64/usr/sbin/ham sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb bytes=116056 record_line=51 equal=yes
+a2_sdp hamctrl ~/sdp/target/qnx/x86_64/usr/sbin/hamctrl sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 bytes=12552 record_line=53 equal=yes
+a2_sdp libham.so.2 ~/sdp/target/qnx/x86_64/usr/lib/libham.so.2 sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 bytes=40504 record_line=47 equal=yes
+a2_sdp=PASS
+(the three SDP files equal their lines of the owner's record; the staged copies are checked in step 5)
+cmd clone-ref: (cd ~/repo && [env:none] /usr/bin/git clone -q --no-hardlinks ~/repo ~/t07b-scratch/e3a/clone-ref)
+rc clone-ref=0
+cmd checkout-ref: (cd ~/t07b-scratch/e3a/clone-ref && [env:none] /usr/bin/git checkout -q --detach 90b7b63ba9530e9a0ca52dba68e46b9357d90232)
+rc checkout-ref=0
+clone_ref_head=90b7b63ba9530e9a0ca52dba68e46b9357d90232 clone_ref_clean=yes
+cmd make-target-ref: (cd ~/t07b-scratch/e3a/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make target)
+rc make-target-ref=0
+cmd make-matrix-ctl-ref: (cd ~/t07b-scratch/e3a/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make matrix-ctl CTRL=target/controllers/reference.c NAME=reference)
+rc make-matrix-ctl-ref=0
+cmd make-image-ref: (cd ~/t07b-scratch/e3a/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/make image PROFILE=matrix)
+rc make-image-ref=0
+file clone_ref_manifest clone-ref/build/deploy-manifest.txt sha256=cf5289623bce725d8febd2d20ebf6a49f583a60b45956e55493e4ff235ce9437 bytes=1173
+file clone_ref_stamp clone-ref/build/target/build-stamp.txt sha256=5b4a8579efc86b16121bf76b095dec5a2aa8a28ad56176cf30eb71d0b8535ce6 bytes=57
+file clone_ref_ifs.bin clone-ref/build/image/output/ifs.bin sha256=463855cee9bae0af6982cc77ab0c793fdc13ba77b124800e73fb560537f18211 bytes=1048
+file clone_ref_disk-qemu.vmdk clone-ref/build/image/output/disk-qemu.vmdk sha256=1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8 bytes=106
+file clone_ref_disk-qemu clone-ref/build/image/output/disk-qemu sha256=612726156f9e9e4066373f7069386b31c61c26c0e874c3b60df7b6f175d14019 bytes=1024
+manifest_stage_bin_simd=3900e1129ef463245fbb652295be6e16e2cc4046ab87bea997acca4d8a7071e1
+manifest_stage_bin_runner=4fa0e7608cd770af39827f5f5a91dfc03d60ba8b8c8e8de31057d9eeca309738
+manifest_stage_bin_lab_test=27261e6a0285b9adef0c27fe3f8189a63d8909f15c5da7f81ace29ec7d6972ba
+manifest_stage_bin_hog=6cab5011ac16795670c4ee8072582061f06edf60c64180bed6918ce58fc8c284
+manifest_stage_bin_reference=b1c81c042a997fc7a26615056331989d05d79b681a114ed36535975098b12df8
+clone_ref_ktrace_rows=M5 (data: locks/ktrace-matrix's rows in the lab's own matrix image; E3's image keeps them: lab_test does not run there)
+mkqnximage_args_ref=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user
+qcc_flags=-Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=.
+ref: cmd mkqnximage-trial: (cd ~/t07b-scratch/e3a/image-trial-ref && [env:mki] ~/sdp/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=secure --policy=stage/policy.txt --users=ctl_user)
+ref: rc mkqnximage-trial=0
+ref: file trial_ifs.bin image-trial-ref/output/ifs.bin sha256=463855cee9bae0af6982cc77ab0c793fdc13ba77b124800e73fb560537f18211 bytes=1048
+ref: file trial_disk-qemu.vmdk image-trial-ref/output/disk-qemu.vmdk sha256=1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8 bytes=106
+ref: file trial_disk-qemu image-trial-ref/output/disk-qemu sha256=612726156f9e9e4066373f7069386b31c61c26c0e874c3b60df7b6f175d14019 bytes=1024
+ref: cmd dumpifs-list-clone: (cd ~/t07b-scratch/e3a/clone-ref/build/image && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+ref: rc dumpifs-list-clone=0
+ref: cmd dumpifs-list-trial: (cd ~/t07b-scratch/e3a/image-trial-ref && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs output/ifs.bin)
+ref: rc dumpifs-list-trial=0
+ref: cmd dumpifs-x-clone: (cd ~/t07b-scratch/e3a/trial-cmp-ref/x-clone && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs -x ~/t07b-scratch/e3a/clone-ref/build/image/output/ifs.bin)
+ref: rc dumpifs-x-clone=0
+ref: cmd dumpifs-x-trial: (cd ~/t07b-scratch/e3a/trial-cmp-ref/x-trial && [env:mki] ~/sdp/host/linux/x86_64/usr/bin/dumpifs -x ~/t07b-scratch/e3a/image-trial-ref/output/ifs.bin)
+ref: rc dumpifs-x-trial=0
+ref: trial_ifs_listing=same (dumpifs ifs.bin, the plain listing without its Checksums line and its Image SHA512= and Image cksum= lines, 12 lines)
+ref: trial_ifs_checksums clone=[] trial=[] (data, not decisive: they sum the image's bytes)
+ref: trial_ifs_image_lines=ok clone=[Image SHA512=be679f73fd8910a800b3e0830d6dd788777621008a5f28f0e27a090ba7001fc939305ac61fcf31e767f3dc3b244aad4ef29ea9a415585356570692beb76606b7 Image cksum=0x50cb5d0] trial=[Image SHA512=be679f73fd8910a800b3e0830d6dd788777621008a5f28f0e27a090ba7001fc939305ac61fcf31e767f3dc3b244aad4ef29ea9a415585356570692beb76606b7 Image cksum=0x50cb5d0] (R304: left out of trial_ifs_listing; data: digests over every byte of the image)
+ref: digest_check=not_run reason=dumpifs -V asked the SDP's qcrypto library for a digest, which is not set up on this host (the first run at aa37e32: qcrypto_digest_request() failed: library not initialized; R302); -m is not used either; the files' contents are compared by the SHA-256 of what dumpifs -x extracts (trial_ifs_files)
+ref: trial_ifs_files=same (10 entries extracted by dumpifs -x, without proc/boot/build.date)
+ref: trial_build_date=ok clone=[2026-12-02T13:05:46-05:00] trial=[2026-12-02T13:05:46-05:00] lines_left_out clone=1 trial=1 (R304: proc/boot/build.date, left out of trial_ifs_files; data: the build's time)
+ref: trial_build_files=same (1 files of output/build/ but build.date and shadow)
+ref: trial_shadow=ok guard1=ok guard2=ok guard3=ok ends_newline clone=yes trial=yes lines clone=2 trial=2 fields clone=[9 9] trial=[9 9] users clone=[rootish ctl_user] trial=[rootish ctl_user] field3 clone=[1796234746 1796234746] trial=[1796234746 1796234746] lines_left_out clone=1 trial=1 (R312: output/build/shadow, left out of trial_build_files under guards 1-4; data: field 3 is a time; no field 2 is written)
+ref: trial_bytes ifs.bin=same (data, not decisive)
+ref: trial_bytes disk-qemu.vmdk=same (data, not decisive)
+ref: trial_bytes disk-qemu=same (data, not decisive)
+ref: trial=SAME
+trial_ref=SAME
+trial=SAME
+file src_e3_rows.c clone-ref/docs/evidence/T-07b/e3/e3_rows.c sha256=c9cdd1488fd8e3c8ccd916437d247f2eb015e9d2837c0e15fe2c8d54a5c37e9f bytes=24815
+file src_e3_launch.c clone-ref/docs/evidence/T-07b/e3/e3_launch.c sha256=eab5c3af0bb9924500f67718f1b77fc4b00318c7368b2d99e638c8f8552887bd bytes=9502
+file src_e3_autorun.sh clone-ref/docs/evidence/T-07b/e3/e3_autorun.sh sha256=5b424bc321ec013d4c86b619d333ba453fab63c97d8e44047a2c68912c8acb70 bytes=3106
+file src_e3-ham.conf clone-ref/docs/evidence/T-07b/e3/e3-ham.conf sha256=7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6 bytes=707
+file src_rows-e3l.txt clone-ref/docs/evidence/T-07b/e3/rows-e3l.txt sha256=4ccf7f4562162cb76e9542aeb529f21177eaf8389d24e866c11a7685b76df9a6 bytes=240
+file src_e3-type-a.txt clone-ref/docs/evidence/T-07b/e3/e3-type-a.txt sha256=767fe484d3fa7d459120d5fd1a0c6713815e176dc1b5ac8c6848045217d6ea2f bytes=718
+cmd qcc-e3_rows: (cd ~/t07b-scratch/e3a/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/t07b-scratch/e3a/clone-ref=. -o ~/t07b-scratch/e3a/driver/e3_rows docs/evidence/T-07b/e3/e3_rows.c -lham)
+rc qcc-e3_rows=0
+file e3_rows_bin driver/e3_rows sha256=345634af2255d2a34bce39abdf229c17f382e9069730ec9924eb9ebc92d65417 bytes=165
+cmd qcc-e3_launch: (cd ~/t07b-scratch/e3a/clone-ref && [env:sdp] ~/sdp/host/linux/x86_64/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=~/t07b-scratch/e3a/clone-ref=. -o ~/t07b-scratch/e3a/driver/e3_launch docs/evidence/T-07b/e3/e3_launch.c)
+rc qcc-e3_launch=0
+file e3_launch_bin driver/e3_launch sha256=7b29e68809b7e72a753fa4e8361f0c5d4ef567444a8a84b28efe3fbf3d6dfb47 bytes=167
+file sdp_ham driver/ham sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb bytes=116056
+file sdp_hamctrl driver/hamctrl sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 bytes=12552
+file sdp_libham.so.2 driver/libham.so.2 sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 bytes=40504
+file lab_policy_src clone-ref/target/secpol/lab-policy.txt sha256=71d027554109a2606e81ad85846196fb86f4399d58d752e9d53439be2fef6a1f bytes=13211
+file policy_copy driver/policy-copy.txt sha256=07ab044e471c86877c12396c6dfda4ab3c8abe8eab95017c649c9d08c0fcded0 bytes=13929
+policy_copy_lines=511 lab_lines=501 (the lab's file byte for byte, then docs/evidence/T-07b/e3/e3-type-a.txt)
+e3l_mkqnximage_args=--noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=open --policy=stage/policy.txt --users=ctl_user (the clone's, --secpol=secure -> --secpol=open, no other word changed)
+e3l_vs_clone_image=autorun.sh bin/e3_launch bin/e3_rows bin/ham bin/hamctrl e3 e3/e3-ham.conf e3/image e3/rows.txt lib lib/libham.so.2 policy.txt + local/snippets/data_files.custom (every other file of stage/ and local/ equal to clone-ref's, by content, type and mode; output/ left out, made again)
+file e3l_staged_bin_e3_launch image-e3l/stage/bin/e3_launch sha256=7b29e68809b7e72a753fa4e8361f0c5d4ef567444a8a84b28efe3fbf3d6dfb47 bytes=167
+file e3l_staged_bin_e3_rows image-e3l/stage/bin/e3_rows sha256=345634af2255d2a34bce39abdf229c17f382e9069730ec9924eb9ebc92d65417 bytes=165
+file e3l_staged_bin_ham image-e3l/stage/bin/ham sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb bytes=116056
+file e3l_staged_bin_hamctrl image-e3l/stage/bin/hamctrl sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 bytes=12552
+file e3l_staged_bin_hog image-e3l/stage/bin/hog sha256=6cab5011ac16795670c4ee8072582061f06edf60c64180bed6918ce58fc8c284 bytes=57
+file e3l_staged_bin_lab_test image-e3l/stage/bin/lab_test sha256=27261e6a0285b9adef0c27fe3f8189a63d8909f15c5da7f81ace29ec7d6972ba bytes=62
+file e3l_staged_bin_reference image-e3l/stage/bin/reference sha256=b1c81c042a997fc7a26615056331989d05d79b681a114ed36535975098b12df8 bytes=63
+file e3l_staged_bin_runner image-e3l/stage/bin/runner sha256=4fa0e7608cd770af39827f5f5a91dfc03d60ba8b8c8e8de31057d9eeca309738 bytes=60
+file e3l_staged_bin_simd image-e3l/stage/bin/simd sha256=3900e1129ef463245fbb652295be6e16e2cc4046ab87bea997acca4d8a7071e1 bytes=58
+file e3l_staged_lib_libham.so.2 image-e3l/stage/lib/libham.so.2 sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 bytes=40504
+file e3l_staged_autorun image-e3l/stage/autorun.sh sha256=5b424bc321ec013d4c86b619d333ba453fab63c97d8e44047a2c68912c8acb70 bytes=3106
+file e3l_staged_rows image-e3l/stage/e3/rows.txt sha256=4ccf7f4562162cb76e9542aeb529f21177eaf8389d24e866c11a7685b76df9a6 bytes=240
+file e3l_staged_conf image-e3l/stage/e3/e3-ham.conf sha256=7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6 bytes=707
+file e3l_staged_image_name image-e3l/stage/e3/image sha256=bd44638285df84471cb49c903ebcce4f81d24789b0e0bb0f97ec5b8697971d9a bytes=4
+file e3l_staged_matrix_ctl image-e3l/stage/matrix-ctl sha256=4151674fad2310eaff3e54db63b6ee84a6c96a68dd46c0f8df5df620d57f899a bytes=10
+file e3l_staged_policy image-e3l/stage/policy.txt sha256=07ab044e471c86877c12396c6dfda4ab3c8abe8eab95017c649c9d08c0fcded0 bytes=13929
+file e3l_staged_data_files.custom image-e3l/local/snippets/data_files.custom sha256=209c664b6f1754da397b6a17ab9913b8f0f826a4f69ca9618e5b4c9a8bd8b4f8 bytes=995
+e3l_controller=reference
+e3l_secpol=open
+cmd mkqnximage-e3l: (cd ~/t07b-scratch/e3a/image-e3l && [env:mki] ~/sdp/host/linux/x86_64/../../common/bin/mkqnximage --noprompt --force --type=qemu --arch=x86_64 --ssh-ident=none --graphics=no --cpu=2 --ram=1G --secpol=open --policy=stage/policy.txt --users=ctl_user)
+rc mkqnximage-e3l=0
+file e3l_ifs image-e3l/output/ifs.bin sha256=c9fc30292fe2cee76b8aa3f7453bd2c6a5ba61c08e1c77f1f09079502104fa38 bytes=1832
+file e3l_vmdk image-e3l/output/disk-qemu.vmdk sha256=1c9c7c7424b0ba021643ba5ba695dff3b09fab2813988d951457210b0667f7e8 bytes=106
+file e3l_disk image-e3l/output/disk-qemu sha256=1fa0bf65cba2ef7f1d2edaef5906d8d6c9dedb253b6d785d65eba1c91834c423 bytes=1024
+e3l_vmdk_extents=output/disk-qemu
+finished 2026-12-02T18:05:47Z
+build_e3a=OK
