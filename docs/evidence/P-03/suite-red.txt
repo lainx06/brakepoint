@@ -1,0 +1,78 @@
+# P-03 NEXT 68 step 2 (R337 Q2, T-01g's red form R316): the full suite on the red tree, HEAD 5b57b15 (tools/loop as committed; the test changes and the P-03 files of suite-red-files.sha256 in the tree, uncommitted; locks/card = T-07b, unchanged, R337 Q0), the builder's sandbox, 2026-12-02T16:58:31Z to 17:10:43Z
+# run in this session's own shell, which had not loaded the SDP (R311): compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' printed 0, no PATH entry names qnx800, type -a make printed /usr/bin/make first
+# commands (by the scratch wrapper build/p03/suite-red.sh, byte-equal to the copy suite-red.sh; run as: timeout 4500 bash --norc build/p03/suite-red.sh): timeout --kill-after=60 3000 make host-test > build/p03/suite-red-host.txt 2>&1 < /dev/null (it stops at the first failing tools folder, P-01b lesson); each later docs/evidence/*/tools folder then run directly as the Makefile runs it: timeout 900 python3 -I tests/host/run.py <dir> "host-test (<dir>)" (suite-red-tools.txt); timeout --kill-after=30 600 make hero-test (suite-red-hero.txt)
+# expected: tests/host passes; docs/evidence/P-01/tools fails with exactly the red set (19 tests, 40 failure blocks, red_check.py's EXPECT), every other P-01 test passes; every later tools folder and hero-test pass
+# after the run: sha256sum -c build/p03/red-files.sha256 (11 files, copied as suite-red-files.sha256) OK, check rc=0 (suite-red-times.txt); R305: timeout 10 dmesg | grep -c -i -E 'traps|segfault|general protection|fatal signal|i/o error|hardware error|mce' printed 0 (of 468 kernel log lines)
+# red-check-suite.txt: python3 -I -B docs/evidence/P-03/red_check.py --suite build/p03/suite-red-host.txt: 19 RED-OK (40 blocks, each exactly as predicted), 55 passed, red_check: 0 wrong; its RED-OK and CONTROL-OK lines equal red-check.txt's (the direct red run)
+# copies: python3 -I -B docs/evidence/P-03/copy_records.py <build/p03 file> <docs/evidence/P-03 file> ...:
+# suite-red-host.txt: copied with the home folder written as ~ (61 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+# suite-red-tools.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+# suite-red-hero.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+# suite-red-times.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+# red-check-suite.txt: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+# suite-red-files.sha256: copied with the home folder written as ~ (0 time(s)) and TMPDIR as <tmpdir> (0 time(s))
+suite-red-hero.txt:hero-test: nodejs v18.19.1
+suite-red-hero.txt:Ran 56 tests in 8.408s
+suite-red-hero.txt:OK
+suite-red-hero.txt:hero-test: PASS (56 tests, 0 skipped)
+suite-red-hero.txt:hero-test exit=0
+suite-red-host.txt:Ran 1628 tests in 732.348s
+suite-red-host.txt:OK
+suite-red-host.txt:host-test: PASS (1628 tests, 0 skipped)
+suite-red-host.txt:Ran 74 tests in 10.475s
+suite-red-host.txt:FAILED (failures=40)
+suite-red-host.txt:host-test (docs/evidence/P-01/tools): FAIL (40 failures, 0 errors)
+suite-red-host.txt:host-test exit=2
+suite-red-tools.txt:Ran 35 tests in 13.199s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01b/tools exit=0
+suite-red-tools.txt:Ran 31 tests in 16.343s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/P-01c/tools exit=0
+suite-red-tools.txt:Ran 39 tests in 0.007s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/S-02/tools exit=0
+suite-red-tools.txt:Ran 62 tests in 3.676s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/SP-01/tools exit=0
+suite-red-tools.txt:Ran 3 tests in 0.234s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-01f/tools exit=0
+suite-red-tools.txt:Ran 42 tests in 3.539s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04b/tools exit=0
+suite-red-tools.txt:Ran 7 tests in 1.842s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04d/tools exit=0
+suite-red-tools.txt:Ran 4 tests in 0.423s
+suite-red-tools.txt:OK
+suite-red-tools.txt:host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+suite-red-tools.txt:== docs/evidence/T-04f/tools exit=0
+# the failing tests of suite-red-host.txt (failure blocks per test): grep -oE '^FAIL: test_\w+' suite-red-host.txt | sort | uniq -c
+      1 FAIL: test_a9_blocks_from_2350_to_0600_with_exit_2
+      1 FAIL: test_a9_refuses_a_block_that_would_pass_2350
+      1 FAIL: test_a9_refuses_inside_the_stop_window
+      1 FAIL: test_a9_warning_from_2340
+      2 FAIL: test_p3_b1_runs_at_2339_and_2340
+      1 FAIL: test_p3_b2_refused_at_2349_would_pass_2350
+      2 FAIL: test_p3_b3_refused_at_2350_and_0559
+      2 FAIL: test_p3_b5_timeout_that_ends_at_2350
+      2 FAIL: test_p3_g1_no_warning_at_2339
+      4 FAIL: test_p3_g2_warning_from_2340_names_2350
+      4 FAIL: test_p3_g3_blocked_from_2350_to_0559
+      4 FAIL: test_p3_g5_fallback_window
+      1 FAIL: test_p3_l1_two_runs_at_once
+      1 FAIL: test_p3_l2_refused_after_the_wait
+      1 FAIL: test_p3_l2b_the_longest_test_wait_is_accepted
+      2 FAIL: test_p3_l3_lock_path_a_symlink
+      1 FAIL: test_p3_l4_lock_path_a_folder
+      2 FAIL: test_p3_l5_wait_override_ignored_without_the_test_switch
+      7 FAIL: test_p3_l6_bad_wait_override_refused_in_test_mode
+# ERROR blocks in suite-red-host.txt: 0

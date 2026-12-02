@@ -1,0 +1,16 @@
+number: 68
+date: 2026-12-02
+Card P-03, plan accepted with R337 (the "Plan ruling" section the owner appended to docs/tasks/P-03.md). Builder: Opus
+5.5 / xhigh, same session, after 06:00. HEAD is the owner's commit of R337 or a later owner commit. R317 item 3: copy
+this NEXT verbatim into docs/evidence/P-03/next-68.txt in the red commit.
+1. Read R337. `locks/card` stays `T-07b` in every P-03 commit (Q0). Fix the resume note's hand-off line if it is
+   still stale.
+2. Red as plan section 6 items 1-2 with R337 Q2 and Q3 (the test that the wait override is ignored without
+   `CRASHLAB_LOOP_TEST=1` is part of the red set or a control, as it falls); commit.
+3. Green as items 3-4; the suite (exit 0, R305 after); commit.
+4. The report (A5) with A6's owner step: the command `install -m 755 tools/loop/hooks/time-guard.sh
+   ~/.crashlab-loop/hooks/time-guard.sh` and the green script's SHA-256 the owner compares; the suite; commit. Ask the
+   owner to type
+   ! tools/loop/handoff.sh docs/evidence/P-03/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full, stop after the next commit and hand off its record (R218).

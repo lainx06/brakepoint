@@ -1,0 +1,33 @@
+# red_check.py shown failing (P-03, T-01 M5 lesson): the green mode on build/p03/red-run.txt, and red mode on a seeded copy
+$ python3 -I -B docs/evidence/P-03/red_check.py --green build/p03/red-run.txt   (GREEN-OK lines left out, lines cut at 160 characters)
+WRONG      test_a9_blocks_from_2350_to_0600_with_exit_2               a test of EXPECT did not pass: FAIL AssertionError: 'Hard stop 23:50 ET (owner rule)' not 
+WRONG      test_a9_refuses_a_block_that_would_pass_2350               a test of EXPECT did not pass: FAIL AssertionError: 'would pass 23:50 ET' not found in "ru
+WRONG      test_a9_refuses_inside_the_stop_window                     a test of EXPECT did not pass: FAIL AssertionError: 'hard stop 23:50 ET' not found in 'run
+WRONG      test_a9_warning_from_2340                                  a test of EXPECT did not pass: FAIL AssertionError: 2 != 0 : A9: the warning blocked a cal
+WRONG      test_p3_b1_runs_at_2339_and_2340                           a test of EXPECT did not pass: FAIL AssertionError: P3-B1: at 2026-11-21 23:39 New York, t
+WRONG      test_p3_b2_refused_at_2349_would_pass_2350                 a test of EXPECT did not pass: FAIL AssertionError: P3-B2: at 2026-11-21 23:49 New York, t
+WRONG      test_p3_b3_refused_at_2350_and_0559                        a test of EXPECT did not pass: FAIL AssertionError: P3-B3: at 2026-11-21 23:50 New York, t
+WRONG      test_p3_b5_timeout_that_ends_at_2350                       a test of EXPECT did not pass: FAIL AssertionError: P3-B5: at 2026-11-21 23:00 New York, t
+WRONG      test_p3_g1_no_warning_at_2339                              a test of EXPECT did not pass: FAIL AssertionError: P3-G1: at 2026-11-21 23:39:00 New York
+WRONG      test_p3_g2_warning_from_2340_names_2350                    a test of EXPECT did not pass: FAIL AssertionError: P3-G2: at 2026-11-21 23:40:00 New York
+WRONG      test_p3_g3_blocked_from_2350_to_0559                       a test of EXPECT did not pass: FAIL AssertionError: P3-G3: at 2026-11-21 23:50:00 New York
+WRONG      test_p3_g5_fallback_window                                 a test of EXPECT did not pass: FAIL AssertionError: P3-G5: the fallback at 2349: exit 2, s
+WRONG      test_p3_l1_two_runs_at_once                                a test of EXPECT did not pass: FAIL AssertionError: P3-L1: run 1 exit 0, still waiting at 
+WRONG      test_p3_l2_refused_after_the_wait                          a test of EXPECT did not pass: FAIL AssertionError: P3-L2: exit 0, stderr lines [], mirror
+WRONG      test_p3_l2b_the_longest_test_wait_is_accepted              a test of EXPECT did not pass: FAIL AssertionError: P3-L2b: still running while the test h
+WRONG      test_p3_l3_lock_path_a_symlink                             a test of EXPECT did not pass: FAIL AssertionError: P3-L3: a link to a file: exit 0, stder
+WRONG      test_p3_l4_lock_path_a_folder                              a test of EXPECT did not pass: FAIL AssertionError: P3-L4: exit 0, stderr lines [], mirror
+WRONG      test_p3_l5_wait_override_ignored_without_the_test_switch   a test of EXPECT did not pass: FAIL AssertionError: P3-L5: CRASHLAB_LOOP_TEST unset: exit 
+WRONG      test_p3_l6_bad_wait_override_refused_in_test_mode          a test of EXPECT did not pass: FAIL AssertionError: P3-L6: CRASHLAB_LOOP_SYNC_WAIT='0': ex
+tests in EXPECT: 22 (19 red, 3 named controls); tests the run printed: 74; unittest's Ran totals: 74
+green: 55 test(s) passed
+red_check: 19 wrong
+exit=1
+$ sed 's/(New York time 23:49)/(New York time 23:48)/' build/p03/red-run.txt > build/p03/red-run-seed.txt   (every line holding that text; P3-G2's 23:49:00 and 23:49:59 blocks)
+lines changed: 2
+$ python3 -I -B docs/evidence/P-03/red_check.py build/p03/red-run-seed.txt   (CONTROL-OK and RED-OK lines left out, lines cut at 400 characters)
+WRONG      test_p3_g2_warning_from_2340_names_2350                    4 block(s), 4 predicted; first difference at block 2: seen 'AssertionError: P3-G2: at 2026-11-21 23:49:00 New York: exit 2, stdout \'\', stderr \'Hard stop 23:40 ET (owner rule) (New York time 23:48). Only tools/loop/handoff.sh may run now.\\n\'; expected exit 0, stdout \'{"systemMessage": "Hard stop at 23:50 ET (owner rule), le
+tests in EXPECT: 22 (19 red, 3 named controls); tests the run printed: 74; unittest's Ran totals: 74
+red: 18 test(s) RED-OK with 36 failure block(s) (predicted: 19 tests, 40 blocks); 55 test(s) passed
+red_check: 1 wrong
+exit=1
