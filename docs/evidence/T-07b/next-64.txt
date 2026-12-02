@@ -1,0 +1,22 @@
+number: 64
+date: 2026-12-01
+Card T-07b (docs/tasks/T-07b.md, with R327 and R328). T-07 is closed by R331 (docs/tasks/T-07.md). Builder: Opus 5.5 /
+xhigh. New terminal, fresh session in the crashlab tmux window, in a shell that has not loaded the SDP (`compgen -e |
+grep -c '^QNX_'` prints 0; check again before any suite). HEAD is the owner's commit of R331 or a later owner commit.
+R317 item 3: copy this NEXT verbatim into docs/evidence/T-07b/next-64.txt in your first commit.
+1. Read CLAUDE.md, docs/CONTEXT.md, docs/WORKFLOW.md (R317 amendment), docs/tasks/T-07b.md in full (R327, R328 are its
+   scope and E3's pass condition, fixed before any run), docs/tasks/T-07.md's rulings (R326, R329-R331: T-07's grammar,
+   runner and section form are what this card builds on), then the files T-07b's "Read first" line names, including
+   QNX's HAM documentation in the SDP (read locally; no network).
+2. Write the plan to docs/evidence/T-07b/plan.md: stop 1 (E3: the scratch HAM set-up, the security types, the build
+   and block outline, the readout of R328 item 1 with its seeds and mutants), stop 2 (the amendment) and stop 3 (the
+   F8 build) in outline, and an answer to each of Q-P1 .. Q-P6 with file and line. Mark anything not checked
+   UNVERIFIED. Write no lab code and no scratch code yet. `docs/evidence/T-07b/ham-install-20261201.txt` is the owner's
+   record; do not edit it.
+3. First commit, by explicit path: `locks/card` set to `T-07b`, docs/evidence/T-07b/next-64.txt and plan.md, after
+   `make host-test` and `make hero-test` exit 0 (0 kernel fault lines after, R305).
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 hard stop nears before step 4, stop at the next safe point and hand off the
+last committed file (R218).

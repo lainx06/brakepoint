@@ -1,0 +1,23 @@
+number: 65
+date: 2026-12-01
+Card T-07b, after an automatic compaction stopped the last session at NEXT 64 step 2 (plan.md written, not committed).
+Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux window, in a shell that has not loaded
+the SDP (`compgen -e | grep -c '^QNX_'` prints 0). The owner has cleared ~/.crashlab-loop-stop. HEAD is the owner's
+commit of R332 (docs/tasks/T-07b.md, "Plan ruling") or a later owner commit. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-65.txt in your first commit.
+1. Read CLAUDE.md, docs/WORKFLOW.md (R317), docs/tasks/T-07b.md in full (R327, R328, R332), then
+   docs/evidence/T-07b/plan.md. Check `sha256sum docs/evidence/T-07b/plan.md` starts `ba5bde79`; if not, stop and hand
+   off why. Leave docs/evidence/reviews/raw/ alone (the owner's).
+2. Finish NEXT 64 step 3: the scan of plan.md for CLAUDE.md's banned words and lines over 120 characters, fixing only
+   wording and line length (list each fix in the commit message); `locks/card` set to `T-07b`; compgen check;
+   `make host-test` and `make hero-test` (R305 kernel-log check after); one commit by explicit path: `locks/card`,
+   next-64.txt, next-65.txt, plan.md.
+3. Stop 1a by R332: the scratch code of plan section 2 (e3_rows.c, e3_launch.c, e3_autorun.sh, e3-ham.conf, the row
+   lists, learned.py), the build script, block A and its uses file, the compile try in a subshell under `env -i`
+   (R329), the scripts tried up to their first refusal, `docs/evidence/T-07b/stop-1a.md` naming every file with its
+   sha256; the suite; commit.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-1a.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears, stop after the next commit and hand off its record (R218).
+After 06:00 a new session continues from the last commit with this NEXT's remaining steps.
