@@ -285,3 +285,9 @@ The owner's direction: keep every planned item, and move faster by cutting hops,
 8. **Unchanged:** the hard stop, one card per builder session, plan before code, red then green, the suite before every
    commit, the machine-fault rule (R305), the baseline gate, the owner's approval of every card, push, spend and the
    submission, and no secrets anywhere.
+
+## Amendment R336: the hard stop at 23:50 (owner's decision 2026-12-01; wins over R218's times above)
+From card P-03's close, the hard stop is **23:50 New York time**: `time-guard.sh` blocks every tool call from 23:50 to
+06:00 ("Hard stop 23:50 ET (owner rule)"), except a Bash call that is only `tools/loop/handoff.sh ...`, and warns from
+23:40; run-block.sh starts no block that would run past 23:50. Until P-03 closes, 23:40 holds. Every other rule of
+"Hours, usage and escalation (R218)" is unchanged.
