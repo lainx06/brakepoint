@@ -1,0 +1,33 @@
+number: 76
+date: 2026-12-02
+Card T-07b, E3's readout (R328 item 1; R332 Q-L4, R340, R341, R342, R343). Builder: Opus 5.5 / xhigh, same session or
+a fresh one (compgen check first). HEAD is 90e3e1f or a later owner commit. After a compaction, re-read this NEXT's
+copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-76.txt in your commit.
+The owner's run (2026-12-02, Ubuntu terminal app, SDP loaded, Docker Desktop quit), at 90e3e1f after `mv
+~/t07b-scratch/e3b ~/t07b-scratch/e3b-compile1`: `bash docs/evidence/T-07b/build-e3b.sh HEAD && tools/loop/run-block.sh
+docs/evidence/T-07b/block-e3b.sh`. Build: clone-ref at 90e3e1f3e178, `trial=SAME (listing same, image lines ok, files
+same, build.date ok, build files same, shadow ok)`, `5. image e3` passed (the enforcing policy with R342's statements
+compiled), record ~/t07b-scratch/e3b/records/build-e3b.txt sha256
+01bdedd8bf6d071d8626f40c85b6e25bc6e318555dd160a37e38a1fa860b9477. Block: blockcheck PASS (6 run forms, 0 deferred),
+started 2026-12-02T22:52:51Z, log build/run-block/73d7fbb6dda1990e66393c67d0b524e54d76be18ca369cc93772c0d799442982-
+20261202T225251Z.log; e3 `qemu_rc=0 stop_how=guest
+serial_sha256=d744cc152cc3d14db88f231e6a27159e219ebd0ebd70d720f434f3c8ea660bb3 serial_bytes=3003678 done_lines=1`;
+`== block-e3b summary: e3b-run 1:e3 exit=0`; `run-block: block exit=0`; run-time check PASS (execs checked 195, pinned
+QEMU programs traced 2, killed 0). The word diff: the five paths only. Run folder
+~/t07b-scratch/e3b/runs/e3-20261202T225251Z. The compile-refused build of 5399bc9 is kept as
+~/t07b-scratch/e3b-compile1 (data; already recorded in stop-1b-fix.md).
+1. The read checks into docs/evidence/T-07b/e3/run/ (run2's readcheck form, the facts above), and a dump-free excerpt.
+   No image or raw serial log is committed.
+2. The readout as committed at 9668eb2, unchanged (`python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run
+   ~/t07b-scratch/e3b/runs/e3-20261202T225251Z`), into docs/evidence/T-07b/e3/run/readout.txt: per row e3a, e3b, e3c
+   the four facts, `ham_motor_open`, `complete`, `armed_before_N`, `ham_ran`, the data (c − N, R_regain, the launcher's
+   record, the runner's EXIT fields, pgid and sid, the largest CYCLE lateness from N to c), and `E3=...` last. If it
+   fails on the real input, stop and hand off the failure; never change readout.py after seeing the data without a NEXT.
+3. docs/evidence/T-07b/e3/e3.md: E3's verdict exactly as the readout's last line, each row's facts with their serial
+   lines, the assumptions (in emulation: QEMU 8.2.2, TCG, two virtual CPUs, 1 GiB, no -icount, the enforcing policy with
+   R340's P1 and R342's two statements, HAM GA8.0.2 without its GA8.0.6 dependencies), and UNVERIFIED. Write no
+   amendment yet (stop 2 waits for the lead). The suite (compgen first, R305 after); commit by explicit path.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/e3/e3.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.

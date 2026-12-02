@@ -1,0 +1,33 @@
+$ python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run ~/t07b-scratch/e3b/runs/e3-20261202T225251Z
+readout: rev=9668eb2aac3e610d2899dc718aca9727d486dbe5 script_sha256=466285897b55ef75b49fe15cd69ed34109ece088f88b9da358097619b8c67b7b script_at_rev=same
+readout: input docs/evidence/T-07b/e3/rows-e3.txt at 9668eb2aac3e sha256=51a8c091a40cc1aaeae9819a1360a0208196342509f3a6ac9d44f6e1a1011580
+readout: input docs/evidence/T-07b/e3/e3-ham.conf at 9668eb2aac3e sha256=7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6
+readout: input docs/evidence/T-07b/ham-install-20261201.txt at 9668eb2aac3e sha256=86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+readout: run=~/t07b-scratch/e3b/runs/e3-20261202T225251Z run_txt_sha256=b4cbf4bd150cb5f72613d6027aec8db41a3dfe97f41a916d4983efcae90a2313
+readout: serial=~/t07b-scratch/e3b/runs/e3-20261202T225251Z/serial.log sha256=d744cc152cc3d14db88f231e6a27159e219ebd0ebd70d720f434f3c8ea660bb3 bytes=3003678 lines=59324
+inputs=OK (0 problems)
+ham_pid=667668 (the driver's one /proc/ham/.info print after HAM started) ham_log_lines=102
+E3ROW e3a N=120 killed_pid=684057 armed_before_N=1 complete=1 ham_ran=1 ham_motor_open=0
+  (h) e3a ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) e3a ham_restart=1 new_pid=696343 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) e3a client=1 new_pid=696343 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) e3a writer=1 tick=129
+  (d) e3a accept=1 c=131
+  data e3a c_minus_N=11 regain_tick=178 regain_margin=47 max_lateness_ns_N_to_c=665961 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=0 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=667668 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=2
+E3ROW e3b N=150 killed_pid=733209 armed_before_N=1 complete=1 ham_ran=1 ham_motor_open=0
+  (h) e3b ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) e3b ham_restart=1 new_pid=737303 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) e3b client=1 new_pid=737303 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) e3b writer=1 tick=154
+  (d) e3b accept=1 c=156
+  data e3b c_minus_N=6 regain_tick=228 regain_margin=72 max_lateness_ns_N_to_c=251931 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=0 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=667668 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=2
+E3ROW e3c N=180 killed_pid=778265 armed_before_N=1 complete=1 ham_ran=1 ham_motor_open=0
+  (h) e3c ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) e3c ham_restart=1 new_pid=782359 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) e3c client=1 new_pid=782359 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) e3c writer=1 tick=184
+  (d) e3c accept=1 c=186
+  data e3c c_minus_N=6 regain_tick=272 regain_margin=86 max_lateness_ns_N_to_c=892654 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=0 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=667668 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=2
+ham_motor_lines_in_log=0 (data: R342's lines anywhere in the serial log, sections or not)
+E3=PASS rows=e3a,e3b,e3c
+exit=0

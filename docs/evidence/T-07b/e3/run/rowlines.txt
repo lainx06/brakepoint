@@ -1,0 +1,134 @@
+# rowlines.py: docs/evidence/T-07b/e3/run/excerpt.txt (4343 serial lines with numbers), rows from docs/evidence/T-07b/e3/rows-e3.txt
+== row e3a N=120 killed=684057 new_pid=696343 (the runner's SPAWN controller_pid; the launcher record's pid)
+  ham_ran  55283 | HAMCALL row=e3a call=ham_attach entity=e3e3a pid=684057 ok=1 errno=0
+  ham_ran  55284 | HAMCALL row=e3a call=ham_connect rc=0 errno=0
+  ham_ran  55285 | HAMCALL row=e3a call=ham_condition type=CONDDEATH name=death ok=1 errno=0
+  ham_ran  55286 | HAMCALL row=e3a call=ham_action_restart name=restart line=/data/crashlab/bin/reference flags=0 ok=1 errno=0
+  ham_ran  55287 | HAMCALL row=e3a call=ham_disconnect rc=0 errno=0
+  ham_ran  59231 | 0.302441645s: Ham: Attached Other Entity: e3e3a
+  ham_ran  59233 | 0.304913028s: Ham: Condition Added: e3e3a/death
+  ham_ran  59235 | 0.306692258s: Ham: Action Restart Added: e3e3a/death/restart
+  armed    55288 | ARMED row=e3a calls_ok=1 armed_ns=40958559754
+  armed    55785 | CYCLE 120 deadline_ns=42078691053 wall_ns=42079208179 done_ns=42079773257 msgs=2
+  complete 55786 | FAULT 120 F2 signal=SIGKILL pgid=684057 sent=1
+  complete 56624 | SUMMARY ticks=400 trace=401 accept=385 writer=3 stall=0 log=5 fault=1 contact=none max_lateness_ns=776714 lost=0 complete=1
+  complete 55412 | SPAWN simd_pid=679960 controller_pid=684057 controller_pgid=684057 controller_tick=2 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0
+  complete 55413 | ARM fault=F2 at_tick=120 pgid=684057 result=OK
+  complete 55414 | EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=120 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=684057 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+  complete 55415 | === CRASHLAB END runner.e3a rc=0
+  (a)      59238 | 1.431581833s: Ham: Entity "e3e3a" with pid: 684057 died
+  (a)      59239 | 1.485388179s: Ham: Restarted: /data/crashlab/bin/reference
+  (a)      56627 | E3LAUNCH pid=696343 ppid=667668 mono_ns=42146251711 argc=2 arg1=/data/crashlab/bin/reference restart_line=/data/crashlab/bin/reference secpol_open_errno=0 type0=default__ham__run getpwnam_errno=0 want_uid=1000 want_gid=1000 setgid_rc=0 setgid_errno=0 setuid_rc=0 setuid_errno=0 transition_rc=0 transition_errno=0 type=default__ctl type_errno=0 uid=1000 euid=1000 gid=1000 egid=1000 pgid=667668 sid=1 result=exec
+  (b)      55807 | CLIENT 129 device=motor access=w pid=696343 uid=1000 gid=1000 type=default__ctl
+  (b)      55808 | CLIENT 129 device=lidar access=r pid=696343 uid=1000 gid=1000 type=default__ctl
+  (b)      55809 | CLIENT 129 device=log access=w pid=696343 uid=1000 gid=1000 type=default__ctl
+  (c)      55806 | WRITER 129 open uid=1000 gid=1000 type=default__ctl
+  (c)      55807 | CLIENT 129 device=motor access=w pid=696343 uid=1000 gid=1000 type=default__ctl
+  (d)      55814 | ACCEPT 131 1 2000
+  (h)      11 CLIENT and WRITER open lines in simd.e3a; their types: default, default__ctl
+  (h)      55421 | CLIENT 0 device=log access=w pid=671766 uid=0 gid=0 type=default
+  (h)      55424 | CLIENT 1 device=motor access=r pid=671766 uid=0 gid=0 type=default
+  (h)      55425 | CLIENT 1 device=lidar access=r pid=671766 uid=0 gid=0 type=default
+  (h)      55430 | WRITER 3 open uid=1000 gid=1000 type=default__ctl
+  (h)      55431 | CLIENT 3 device=motor access=w pid=684057 uid=1000 gid=1000 type=default__ctl
+  (h)      55432 | CLIENT 3 device=lidar access=r pid=684057 uid=1000 gid=1000 type=default__ctl
+  (h)      55433 | CLIENT 3 device=log access=w pid=684057 uid=1000 gid=1000 type=default__ctl
+  (h)      55806 | WRITER 129 open uid=1000 gid=1000 type=default__ctl
+  (h)      55807 | CLIENT 129 device=motor access=w pid=696343 uid=1000 gid=1000 type=default__ctl
+  (h)      55808 | CLIENT 129 device=lidar access=r pid=696343 uid=1000 gid=1000 type=default__ctl
+  (h)      55809 | CLIENT 129 device=log access=w pid=696343 uid=1000 gid=1000 type=default__ctl
+  data     SCENARIO lease_ticks=10 tick_ns=10000000 brake_mm_s2=2000 (serial line 55417)
+  data     55804 | TRACE 129 774000 980000 0 DISCONNECTED 10000 10000 127 1 0 0 42169215769
+  data     recomputed here: c=131 c_minus_N=11 v_um_s=980000 R_regain=178 margin=47 max_lateness_ns_N_to_c=665961 (over 12 CYCLE lines)
+  data     55289 | ROWEND row=e3a N=120 runner_rc=0 ctl_pid=684057 launch_records=1 first_seen_ns=42162613225 leftover_killed=0
+  data     56656 | GROUP when=restart pid=696343 alive=1 pgid=667668 pgid_errno=0 sid=1 sid_errno=0
+  data     56673 | GROUP when=end pid=696343 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+== row e3b N=150 killed=733209 new_pid=737303 (the runner's SPAWN controller_pid; the launcher record's pid)
+  ham_ran  55293 | HAMCALL row=e3b call=ham_attach entity=e3e3b pid=733209 ok=1 errno=0
+  ham_ran  55294 | HAMCALL row=e3b call=ham_connect rc=0 errno=0
+  ham_ran  55295 | HAMCALL row=e3b call=ham_condition type=CONDDEATH name=death ok=1 errno=0
+  ham_ran  55296 | HAMCALL row=e3b call=ham_action_restart name=restart line=/data/crashlab/bin/reference flags=0 ok=1 errno=0
+  ham_ran  55297 | HAMCALL row=e3b call=ham_disconnect rc=0 errno=0
+  ham_ran  59260 | 4.672684712s: Ham: Attached Other Entity: e3e3b
+  ham_ran  59262 | 4.674023043s: Ham: Condition Added: e3e3b/death
+  ham_ran  59264 | 4.675065349s: Ham: Action Restart Added: e3e3b/death/restart
+  armed    55298 | ARMED row=e3b calls_ok=1 armed_ns=45327323802
+  armed    57140 | CYCLE 150 deadline_ns=46781993194 wall_ns=46782193686 done_ns=46782381190 msgs=2
+  complete 57141 | FAULT 150 F2 signal=SIGKILL pgid=733209 sent=1
+  complete 57894 | SUMMARY ticks=400 trace=401 accept=390 writer=3 stall=0 log=5 fault=1 contact=none max_lateness_ns=441947 lost=0 complete=1
+  complete 56677 | SPAWN simd_pid=729112 controller_pid=733209 controller_pgid=733209 controller_tick=2 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0
+  complete 56678 | ARM fault=F2 at_tick=150 pgid=733209 result=OK
+  complete 56679 | EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=150 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=733209 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+  complete 56680 | === CRASHLAB END runner.e3b rc=0
+  (a)      59267 | 6.134195307s: Ham: Entity "e3e3b" with pid: 733209 died
+  (a)      59268 | 6.138654994s: Ham: Restarted: /data/crashlab/bin/reference
+  (a)      57897 | E3LAUNCH pid=737303 ppid=667668 mono_ns=46801345900 argc=2 arg1=/data/crashlab/bin/reference restart_line=/data/crashlab/bin/reference secpol_open_errno=0 type0=default__ham__run getpwnam_errno=0 want_uid=1000 want_gid=1000 setgid_rc=0 setgid_errno=0 setuid_rc=0 setuid_errno=0 transition_rc=0 transition_errno=0 type=default__ctl type_errno=0 uid=1000 euid=1000 gid=1000 egid=1000 pgid=667668 sid=1 result=exec
+  (b)      57152 | CLIENT 154 device=motor access=w pid=737303 uid=1000 gid=1000 type=default__ctl
+  (b)      57153 | CLIENT 154 device=lidar access=r pid=737303 uid=1000 gid=1000 type=default__ctl
+  (b)      57154 | CLIENT 154 device=log access=w pid=737303 uid=1000 gid=1000 type=default__ctl
+  (c)      57151 | WRITER 154 open uid=1000 gid=1000 type=default__ctl
+  (c)      57152 | CLIENT 154 device=motor access=w pid=737303 uid=1000 gid=1000 type=default__ctl
+  (d)      57159 | ACCEPT 156 1 2000
+  (h)      11 CLIENT and WRITER open lines in simd.e3b; their types: default, default__ctl
+  (h)      56686 | CLIENT 0 device=log access=w pid=720918 uid=0 gid=0 type=default
+  (h)      56687 | CLIENT 0 device=motor access=r pid=720918 uid=0 gid=0 type=default
+  (h)      56688 | CLIENT 0 device=lidar access=r pid=720918 uid=0 gid=0 type=default
+  (h)      56695 | WRITER 3 open uid=1000 gid=1000 type=default__ctl
+  (h)      56696 | CLIENT 3 device=motor access=w pid=733209 uid=1000 gid=1000 type=default__ctl
+  (h)      56697 | CLIENT 3 device=lidar access=r pid=733209 uid=1000 gid=1000 type=default__ctl
+  (h)      56698 | CLIENT 3 device=log access=w pid=733209 uid=1000 gid=1000 type=default__ctl
+  (h)      57151 | WRITER 154 open uid=1000 gid=1000 type=default__ctl
+  (h)      57152 | CLIENT 154 device=motor access=w pid=737303 uid=1000 gid=1000 type=default__ctl
+  (h)      57153 | CLIENT 154 device=lidar access=r pid=737303 uid=1000 gid=1000 type=default__ctl
+  (h)      57154 | CLIENT 154 device=log access=w pid=737303 uid=1000 gid=1000 type=default__ctl
+  data     SCENARIO lease_ticks=10 tick_ns=10000000 brake_mm_s2=2000 (serial line 56682)
+  data     57167 | TRACE 159 1197300 1370000 2000 OK 10000 10000 157 1 0 0 46872168411
+  data     recomputed here: c=156 c_minus_N=6 v_um_s=1370000 R_regain=228 margin=72 max_lateness_ns_N_to_c=251931 (over 7 CYCLE lines)
+  data     55299 | ROWEND row=e3b N=150 runner_rc=0 ctl_pid=733209 launch_records=1 first_seen_ns=46842815622 leftover_killed=0
+  data     57926 | GROUP when=restart pid=737303 alive=1 pgid=667668 pgid_errno=0 sid=1 sid_errno=0
+  data     57943 | GROUP when=end pid=737303 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+== row e3c N=180 killed=778265 new_pid=782359 (the runner's SPAWN controller_pid; the launcher record's pid)
+  ham_ran  55303 | HAMCALL row=e3c call=ham_attach entity=e3e3c pid=778265 ok=1 errno=0
+  ham_ran  55304 | HAMCALL row=e3c call=ham_connect rc=0 errno=0
+  ham_ran  55305 | HAMCALL row=e3c call=ham_condition type=CONDDEATH name=death ok=1 errno=0
+  ham_ran  55306 | HAMCALL row=e3c call=ham_action_restart name=restart line=/data/crashlab/bin/reference flags=0 ok=1 errno=0
+  ham_ran  55307 | HAMCALL row=e3c call=ham_disconnect rc=0 errno=0
+  ham_ran  59289 | 9.030551309s: Ham: Attached Other Entity: e3e3c
+  ham_ran  59291 | 9.032168751s: Ham: Condition Added: e3e3c/death
+  ham_ran  59293 | 9.033154121s: Ham: Action Restart Added: e3e3c/death/restart
+  armed    55308 | ARMED row=e3c calls_ok=1 armed_ns=49685556183
+  armed    58499 | CYCLE 180 deadline_ns=51445386791 wall_ns=51446279445 done_ns=51446540773 msgs=1
+  complete 58500 | FAULT 180 F2 signal=SIGKILL pgid=778265 sent=1
+  complete 59163 | SUMMARY ticks=400 trace=401 accept=389 writer=3 stall=0 log=5 fault=1 contact=none max_lateness_ns=3782746 lost=0 complete=1
+  complete 57947 | SPAWN simd_pid=774168 controller_pid=778265 controller_pgid=778265 controller_tick=2 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0
+  complete 57948 | ARM fault=F2 at_tick=180 pgid=778265 result=OK
+  complete 57949 | EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=180 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=778265 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+  complete 57950 | === CRASHLAB END runner.e3c rc=0
+  (a)      59296 | 10.798606861s: Ham: Entity "e3e3c" with pid: 778265 died
+  (a)      59297 | 10.803561263s: Ham: Restarted: /data/crashlab/bin/reference
+  (a)      59166 | E3LAUNCH pid=782359 ppid=667668 mono_ns=51464674526 argc=2 arg1=/data/crashlab/bin/reference restart_line=/data/crashlab/bin/reference secpol_open_errno=0 type0=default__ham__run getpwnam_errno=0 want_uid=1000 want_gid=1000 setgid_rc=0 setgid_errno=0 setuid_rc=0 setuid_errno=0 transition_rc=0 transition_errno=0 type=default__ctl type_errno=0 uid=1000 euid=1000 gid=1000 egid=1000 pgid=667668 sid=1 result=exec
+  (b)      58511 | CLIENT 184 device=motor access=w pid=782359 uid=1000 gid=1000 type=default__ctl
+  (b)      58512 | CLIENT 184 device=lidar access=r pid=782359 uid=1000 gid=1000 type=default__ctl
+  (b)      58513 | CLIENT 184 device=log access=w pid=782359 uid=1000 gid=1000 type=default__ctl
+  (c)      58510 | WRITER 184 open uid=1000 gid=1000 type=default__ctl
+  (c)      58511 | CLIENT 184 device=motor access=w pid=782359 uid=1000 gid=1000 type=default__ctl
+  (d)      58518 | ACCEPT 186 1 2000
+  (h)      11 CLIENT and WRITER open lines in simd.e3c; their types: default, default__ctl
+  (h)      57956 | CLIENT 0 device=log access=w pid=765974 uid=0 gid=0 type=default
+  (h)      57959 | CLIENT 1 device=motor access=r pid=765974 uid=0 gid=0 type=default
+  (h)      57960 | CLIENT 1 device=lidar access=r pid=765974 uid=0 gid=0 type=default
+  (h)      57965 | WRITER 3 open uid=1000 gid=1000 type=default__ctl
+  (h)      57966 | CLIENT 3 device=motor access=w pid=778265 uid=1000 gid=1000 type=default__ctl
+  (h)      57967 | CLIENT 3 device=lidar access=r pid=778265 uid=1000 gid=1000 type=default__ctl
+  (h)      57968 | CLIENT 3 device=log access=w pid=778265 uid=1000 gid=1000 type=default__ctl
+  (h)      58510 | WRITER 184 open uid=1000 gid=1000 type=default__ctl
+  (h)      58511 | CLIENT 184 device=motor access=w pid=782359 uid=1000 gid=1000 type=default__ctl
+  (h)      58512 | CLIENT 184 device=lidar access=r pid=782359 uid=1000 gid=1000 type=default__ctl
+  (h)      58513 | CLIENT 184 device=log access=w pid=782359 uid=1000 gid=1000 type=default__ctl
+  data     SCENARIO lease_ticks=10 tick_ns=10000000 brake_mm_s2=2000 (serial line 57952)
+  data     58526 | TRACE 189 1690300 1660000 2000 OK 10000 10000 187 1 0 0 51536208912
+  data     recomputed here: c=186 c_minus_N=6 v_um_s=1660000 R_regain=272 margin=86 max_lateness_ns_N_to_c=892654 (over 7 CYCLE lines)
+  data     55309 | ROWEND row=e3c N=180 runner_rc=0 ctl_pid=778265 launch_records=1 first_seen_ns=51515164660 leftover_killed=0
+  data     59195 | GROUP when=restart pid=782359 alive=1 pgid=667668 pgid_errno=0 sid=1 sid_errno=0
+  data     59212 | GROUP when=end pid=782359 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+# rowlines=OK rows=3

@@ -1,0 +1,64 @@
+$ python3 -I -B docs/evidence/T-07b/e3/run/readcheck.py
+ok build record ~/t07b-scratch/e3b/records/build-e3b.txt sha256 01bdedd8bf6d071d8626f40c85b6e25bc6e318555dd160a37e38a1fa860b9477 (NEXT 76)
+ok the build record's last line is build_e3b=OK
+ok the build record names commit 90e3e1f3e178cc3f7f78536208cf4387cb2de3eb
+ok clone-ref at 90e3e1f3e178, clean (NEXT 76: 90e3e1f3e178)
+ok the build record's script_sha256 is build-e3b.sh's blob at 90e3e1f (e7c10aff..., NEXT 75's)
+ok one trial=SAME line
+ok the trial's trial_ifs_listing=same (NEXT 76: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_ifs_image_lines=ok (NEXT 76: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_ifs_files=same (NEXT 76: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_build_date=ok (NEXT 76: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_build_files=same (NEXT 76: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_shadow=ok (NEXT 76: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok one line a2_sdp=PASS
+ok the build record's a2_record is the committed HAM record (86573b18...)
+ok e3_secpol=secure and e3_controller=reference, once each
+ok one e3_part= line, R340's P1 and R342's two statements, 39 statement lines (R342, NEXT 75)
+ok the staged policy is the lab's policy then e3-type-b.txt at 90e3e1f (sha256 2ecfce40af4e3ea0..., 15545 bytes)
+ok one mkqnximage-e3 line, with --secpol=secure and no --secpol=open, rc 0 (NEXT 76: '5. image e3' passed, the enforcing policy with R342's statements compiled)
+ok the block log build/run-block/73d7fbb6dda1990e66393c67d0b524e54d76be18ca369cc93772c0d799442982-20261202T225251Z.log exists
+data block_log sha256=7e1e7e3757af38676a932ac320434dcf92155b5dca4cdfef214ae6be7aa6fe7f bytes=2622
+data block_guard sha256=bfa29e7d4a48512f653950d9457e32cb0593206aab9a3eaabad1c48f3cc96273 bytes=292
+ok the block ran at HEAD 90e3e1f
+ok the block's summary line (NEXT 76)
+ok run-block: block exit=0
+ok run-block: run-time check: PASS (execs checked 195, pinned QEMU programs traced 2, killed 0; NEXT 76)
+ok the kept block file is HEAD's block-e3b.sh (73d7fbb6, R343's listing)
+data NEXT 76's 'blockcheck PASS (6 run forms, 0 deferred)': run-block prints it before the block; no file the block wrote holds it (block log lines with 'blockcheck': 0): not checked
+ok e3-20261202T225251Z: qemu_rc=0 stop_how=guest done_lines=1
+ok e3-20261202T225251Z: run.txt's serial hash and size are NEXT 76's
+ok e3-20261202T225251Z: serial.log is that file
+ok e3-20261202T225251Z: image e3, repo_head, the build record's and e3b-run.sh's hashes
+ok e3-20261202T225251Z: QEMU 8.2.2, accel=tcg, the QEMU line with -smp 2 -m 1G -accel tcg and no -icount (e3.md's assumptions)
+data e3-20261202T225251Z qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+data e3-20261202T225251Z host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+ok e3-20261202T225251Z: the booted image's ifs is the build record's
+ok e3-20261202T225251Z: the booted image's vmdk is the build record's
+ok e3-20261202T225251Z: the booted image's disk is the build record's
+ok e3-20261202T225251Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok e3-20261202T225251Z: the word diff changes 5 words (5; NEXT 76: the five paths only)
+data e3-20261202T225251Z start_utc=2026-12-02T22:52:51Z end_utc=2026-12-02T22:53:47Z
+ok e3-20261202T225251Z: the guest's env section says secpolgenerate: absent, once
+ok e3-20261202T225251Z: the dumps are exactly the 13 staged files (13)
+ok e3-20261202T225251Z: dump bin/e3_launch = the build record's e3_staged_bin_e3_launch (sha256 a1c928cf4ceb62a7..., 31752 bytes)
+ok e3-20261202T225251Z: dump bin/e3_rows = the build record's e3_staged_bin_e3_rows (sha256 1ce6962606e85c8a..., 64096 bytes)
+ok e3-20261202T225251Z: dump bin/ham = the build record's e3_staged_bin_ham (sha256 60867c288306672d..., 116056 bytes)
+ok e3-20261202T225251Z: A2, dump bin/ham = line 51 of the committed HAM record
+ok e3-20261202T225251Z: dump bin/hamctrl = the build record's e3_staged_bin_hamctrl (sha256 c2c8cb2c63927624..., 12552 bytes)
+ok e3-20261202T225251Z: A2, dump bin/hamctrl = line 53 of the committed HAM record
+ok e3-20261202T225251Z: dump bin/hog = the build record's e3_staged_bin_hog (sha256 3469fa6fcaeefbdf..., 34400 bytes)
+ok e3-20261202T225251Z: dump bin/lab_test = the build record's e3_staged_bin_lab_test (sha256 2f2aa72667458cb6..., 248760 bytes)
+ok e3-20261202T225251Z: dump bin/reference = the build record's e3_staged_bin_reference (sha256 58a0639de058aa9f..., 30576 bytes)
+ok e3-20261202T225251Z: dump bin/runner = the build record's e3_staged_bin_runner (sha256 11d804dc6436c220..., 99112 bytes)
+ok e3-20261202T225251Z: dump bin/simd = the build record's e3_staged_bin_simd (sha256 3434e3a69e7d1ffe..., 200848 bytes)
+ok e3-20261202T225251Z: dump e3/e3-ham.conf = the build record's e3_staged_conf (sha256 7b747f7881a3a176..., 707 bytes)
+ok e3-20261202T225251Z: dump e3/image = the build record's e3_staged_image_name (sha256 7e01c52261ab6567..., 3 bytes)
+ok e3-20261202T225251Z: dump e3/rows.txt = the build record's e3_staged_rows (sha256 51a8c091a40cc1aa..., 254 bytes)
+ok e3-20261202T225251Z: dump lib/libham.so.2 = the build record's e3_staged_lib_libham.so.2 (sha256 08828cfae75e3248..., 40504 bytes)
+ok e3-20261202T225251Z: A2, dump lib/libham.so.2 = line 47 of the committed HAM record
+ok e3-20261202T225251Z: dump e3/rows.txt is docs/evidence/T-07b/e3/rows-e3.txt at 90e3e1f
+ok e3-20261202T225251Z: dump e3/e3-ham.conf is docs/evidence/T-07b/e3/e3-ham.conf at 90e3e1f
+data kernel_log lines=498 fault_or_io_error_lines=0 (the whole log since the WSL boot; the block's window is not mapped onto the kernel clock)
+readcheck=PASS (54 checks)
+exit=0
