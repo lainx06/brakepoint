@@ -1,0 +1,36 @@
+$ diff -U0 <(git show HEAD:docs/evidence/T-07b/e3/e3_launch.c) docs/evidence/T-07b/e3/e3_launch.c
+--- /dev/fd/63	2026-12-02 16:45:55.615755158 -0500
++++ docs/evidence/T-07b/e3/e3_launch.c	2026-12-02 16:28:19.292272600 -0500
+@@ -6,2 +6,2 @@
+- * HAM does. In the pid HAM spawned (root, under HAM's type default__ham), in R334's order (the ids first, then the
+- * type):
++ * HAM does. In the pid HAM spawned (root, under default__ham__run, the type HAM's children start in: R340), in R334's
++ * order (the ids first, then the type):
+@@ -16 +16 @@
+- *      (runner.c lookup_ctl_user): abilities of HAM's type (R334);
++ *      (runner.c lookup_ctl_user): abilities of default__ham__run (R334, R340);
+@@ -18 +18 @@
+- *      HAM's type by `derive_type default__ham ctl default__ctl;` in E3's policy part;
++ *      default__ham__run by `derive_type default__ham__run ctl default__ctl;` in block B's policy part (R340);
+@@ -161 +161 @@
+-    /* 3. the ids: ctl_user's gid, then its uid (as the runner looks them up; abilities of HAM's type, R334) */
++    /* 3. the ids: ctl_user's gid, then its uid (as the runner looks them up; abilities of default__ham__run, R340) */
+@@ -186 +186 @@
+-    /* 4. the type: the runner's tag, derived from HAM's type */
++    /* 4. the type: the runner's tag, derived from default__ham__run (R340) */
+exit=1
+$ diff -U0 <(git show HEAD:docs/evidence/T-07b/e3/e3-type-a.txt) docs/evidence/T-07b/e3/e3-type-a.txt
+--- /dev/fd/63	2026-12-02 16:45:55.617660860 -0500
++++ docs/evidence/T-07b/e3/e3-type-a.txt	2026-12-02 16:28:25.273173311 -0500
+@@ -5,3 +5,3 @@
+-# (secpolgenerate) shows what it needs, and the lead rules the copy at the read stop. The second derive rule lets the
+-# launcher, running as default__ham, enter exactly default__ctl with the runner's own tag "ctl". Nothing for
+-# default__ctl, nothing that names a plant device.
++# (secpolgenerate) shows what it needs, and the lead rules the copy at the read stop. The second derive rule was for
++# the launcher, which runs as default__ham__run, not default__ham (read-stop.md S1; R340), so block A never used it;
++# block B's part derives from default__ham__run. Nothing for default__ctl, nothing that names a plant device.
+exit=1
+$ diff <(sed -n '8,$p' docs/evidence/T-07b/e3/e3-type-b.txt) <(git show dc1fccd:docs/evidence/T-07b/read-stop.md | sed -n '159,196p')
+exit=0
+$ git diff --stat dc1fccd HEAD -- docs/evidence/T-07b/read-stop.md
+exit=0

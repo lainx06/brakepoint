@@ -3,8 +3,8 @@
  * -s program in E3's scratch images only, staged as /data/crashlab/bin/e3_launch by docs/evidence/T-07b/build-e3a.sh.
  * With `ham -s <this program>`, HAM runs every launch but its Guardian's as `<this program> <restart line>` in a pid it
  * spawns (QNX 8.0 HAM guide, hamover_SECURELAUNCH.html). This program decides nothing about when or whether to restart:
- * HAM does. In the pid HAM spawned (root, under HAM's type default__ham), in R334's order (the ids first, then the
- * type):
+ * HAM does. In the pid HAM spawned (root, under default__ham__run, the type HAM's children start in: R340), in R334's
+ * order (the ids first, then the type):
  *   1. it reads the restart line from /data/crashlab/e3/e3-ham.conf (its one restart_line= line) and opens its record
  *      /data/crashlab/out/e3_launch.<pid>.txt (O_CLOEXEC, so the program it execs does not inherit it: T-04b F-3);
  *      it refuses unless its arguments are exactly that restart line (one word, an absolute path);
@@ -13,9 +13,9 @@
  *      and records the type it started with (type0, data only); the handle is kept for step 5's read-back, so that
  *      read-back asks default__ctl for nothing;
  *   3. setgid() then setuid() to ctl_user's gid and uid, from getpwnam("ctl_user") as the runner looks it up
- *      (runner.c lookup_ctl_user): abilities of HAM's type (R334);
+ *      (runner.c lookup_ctl_user): abilities of default__ham__run (R334, R340);
  *   4. secpol_transition_type(NULL, "ctl", 0): the runner's own tag (target/runner/runner.c LAB_CTL_TYPE), derived from
- *      HAM's type by `derive_type default__ham ctl default__ctl;` in E3's policy part;
+ *      default__ham__run by `derive_type default__ham__run ctl default__ctl;` in block B's policy part (R340);
  *   5. reads back its type name, uid, euid, gid and egid, and refuses unless the type is default__ctl, all four ids are
  *      ctl_user's and the uid is not 0;
  *   6. writes one E3LAUNCH line to its record: pid, ppid, CLOCK_MONOTONIC at its start, then each step's result and
@@ -158,7 +158,7 @@ int main(int argc, char **argv)
         type0 = name;
     }
 
-    /* 3. the ids: ctl_user's gid, then its uid (as the runner looks them up; abilities of HAM's type, R334) */
+    /* 3. the ids: ctl_user's gid, then its uid (as the runner looks them up; abilities of default__ham__run, R340) */
     errno = 0;
     pw = getpwnam(E3_USER);
     if (pw == NULL) {
@@ -183,7 +183,7 @@ int main(int argc, char **argv)
         goto done;
     }
 
-    /* 4. the type: the runner's tag, derived from HAM's type */
+    /* 4. the type: the runner's tag, derived from default__ham__run (R340) */
     errno = 0;
     trc = p_tr(NULL, E3_TAG, 0);
     terr = trc == 0 ? 0 : errno;

@@ -1,0 +1,25 @@
+number: 74
+date: 2026-12-02
+Card T-07b, stop 1b: block B, E3 (R340, the "Read-stop ruling" the owner appended to docs/tasks/T-07b.md). Builder:
+Opus 5.5 / xhigh, same session or a fresh one (compgen check first). HEAD is the owner's commit of R339 and R340 or a
+later owner commit. From R339 on, a compaction does not stop you: after one, re-read this NEXT's copy, the card's
+rulings and the resume note before the next step. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-74.txt in your first commit.
+1. Read R332, R334 and R340 in docs/tasks/T-07b.md, plan section 2.6-2.7, and read-stop.md sections 4-6.
+2. Block B's files, scratch as before: the policy part P1 exactly as R340 states it (a committed file, appended by
+   block B's build after the lab policy, the build checking the copy's first lines equal the lab's file); B2's comment
+   fixes; `build-e3b.sh` (`build-e3a.sh`'s form, the enforcing policy, rows-e3.txt, image `e3`); `block-e3b.sh` and its
+   uses file in `block-e3a.sh`'s and `e3a-run.sh`'s form (one boot, three rows e3a/e3b/e3c at N = 120, 150, 180,
+   `# timeout:` your estimate); `e3/readout.py` printing R328 item 1's facts per row with R332 Q-L4's order, R340's log
+   patterns and R340's `complete`, then `E3=...` last.
+3. Tries before the stop (the lesson of block A's two runs): readers_try.sh on rows-e3.txt and e3-ham.conf; the
+   readout's seeds and mutants on host-made sections in E3's form (each of R328's three, new_pid equal to killed,
+   no `Restarted:`, the `Restarted:` line not right after the entity's `died`, HAM's log missing, `SUMMARY
+   complete=0`, `armed_ns` after CYCLE N, a CLIENT line with access `r` only, a launcher record with `result=refused`,
+   a runner EXIT with a non-zero status but every record present: still `complete=1`); e3b-run.sh's checks on the
+   build record run against build-e3b.sh's own record lines (NEXT 69's try form); the compile try under `env -i`.
+4. docs/evidence/T-07b/stop-1b.md naming every file with its sha256 (block-e3b.sh's for _lead/APPROVED.txt), the
+   suite (compgen first, R305 after), commit by explicit path.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-1b.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.

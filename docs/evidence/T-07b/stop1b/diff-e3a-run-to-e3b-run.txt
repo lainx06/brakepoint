@@ -1,0 +1,67 @@
+$ diff -U0 docs/evidence/T-07b/e3a-run.sh docs/evidence/T-07b/e3b-run.sh
+--- docs/evidence/T-07b/e3a-run.sh	2026-12-01 21:27:34.042537136 -0500
++++ docs/evidence/T-07b/e3b-run.sh	2026-12-02 16:32:10.171458533 -0500
+@@ -2,3 +2,3 @@
+-# e3a-run.sh: throwaway, not product code (T-07b stop 1a; plan Q-P6 with R332 Q-L3). The `uses` file of
+-# docs/evidence/T-07b/block-e3a.sh: `bash docs/evidence/T-07b/e3a-run.sh e3l` boots the learning image
+-# (~/t07b-scratch/e3a/image-e3l, made by docs/evidence/T-07b/build-e3a.sh) once, with the matrix's QEMU command line
++# e3b-run.sh: throwaway, not product code (T-07b stop 1b; plan Q-P6 with R332 and R340). The `uses` file of
++# docs/evidence/T-07b/block-e3b.sh: `bash docs/evidence/T-07b/e3b-run.sh e3` boots E3's image, which enforces the policy
++# (~/t07b-scratch/e3b/image-e3, made by docs/evidence/T-07b/build-e3b.sh) once, with the matrix's QEMU command line
+@@ -7,4 +7,5 @@
+-# this run's folder; before QEMU starts it prints the word diff of the two command lines (R223). It is T-07's
+-# docs/evidence/T-07/t07-run.sh lines 20-153 with block A's image, build record and folders, and without T-07's kernel
+-# trace step (no row of block A is traced), so it needs no SDP program and no QNX_HOST.
+-# Run folder ~/t07b-scratch/e3a/runs/e3l-<UTC> (refused if it exists): image/ (copies of the three image files, checked
++# this run's folder; before QEMU starts it prints the word diff of the two command lines (R223). It is block A's
++# docs/evidence/T-07b/e3a-run.sh with block B's image, build record and folders, and a check that the build record
++# names R340's policy part; like it, T-07's docs/evidence/T-07/t07-run.sh lines 20-153 without T-07's kernel trace step
++# (no row of block B is traced), so it needs no SDP program and no QNX_HOST.
++# Run folder ~/t07b-scratch/e3b/runs/e3-<UTC> (refused if it exists): image/ (copies of the three image files, checked
+@@ -17,2 +18,2 @@
+-S=$HOME/t07b-scratch/e3a
+-B=$S/records/build-e3a.txt
++S=$HOME/t07b-scratch/e3b
++B=$S/records/build-e3b.txt
+@@ -24,2 +25,2 @@
+-die() { echo "e3a-run: STOPPED: $*"; exit 1; }
+-say() { echo "e3a-run: $*"; }
++die() { echo "e3b-run: STOPPED: $*"; exit 1; }
++say() { echo "e3b-run: $*"; }
+@@ -37 +38 @@
+-[ $# = 1 ] && [ "$1" = e3l ] || die "usage: bash docs/evidence/T-07b/e3a-run.sh e3l"
++[ $# = 1 ] && [ "$1" = e3 ] || die "usage: bash docs/evidence/T-07b/e3b-run.sh e3"
+@@ -39 +40 @@
+-[ -f docs/evidence/T-07b/e3a-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
++[ -f docs/evidence/T-07b/e3b-run.sh ] && [ -f "$REF" ] || die "run me from the repository root"
+@@ -42,5 +43,5 @@
+-[ -s "$B" ] || die "no build record ~/t07b-scratch/e3a/records/build-e3a.txt (run build-e3a.sh first)"
+-grep -qx 'build_e3a=OK' "$B" || die "the build record does not end with build_e3a=OK"
+-[ "$(tail -n 1 "$B")" = build_e3a=OK ] || die "build_e3a=OK is not the build record's last line"
+-[ "$(grep -c -x "${N}_secpol=open" "$B")" = 1 ] && [ "$(grep -c "^${N}_secpol=" "$B")" = 1 ] \
+-  || die "the build record does not name $N's policy mode (open) in one line"
++[ -s "$B" ] || die "no build record ~/t07b-scratch/e3b/records/build-e3b.txt (run build-e3b.sh first)"
++grep -qx 'build_e3b=OK' "$B" || die "the build record does not end with build_e3b=OK"
++[ "$(tail -n 1 "$B")" = build_e3b=OK ] || die "build_e3b=OK is not the build record's last line"
++[ "$(grep -c -x "${N}_secpol=secure" "$B")" = 1 ] && [ "$(grep -c "^${N}_secpol=" "$B")" = 1 ] \
++  || die "the build record does not name $N's policy mode (secure) in one line"
+@@ -47,0 +49,4 @@
++p1="^e3_part=R340's P1: docs/evidence/T-07b/e3/e3-type-b.txt lines 8-45 = docs/evidence/T-07b/read-stop.md"
++p1="$p1 lines 159-196; statements: [0-9]* lines\$"
++[ "$(grep -c -e "$p1" "$B")" = 1 ] && [ "$(grep -c '^e3_part_checks=' "$B")" = 1 ] && [ "$(grep -c '^e3_part' "$B")" = 2 ] \
++  || die "the build record does not name R340's policy part (one e3_part= line and one e3_part_checks= line)"
+@@ -57,2 +62,2 @@
+-say "$N: free disk under ~/t07b-scratch/e3a: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
+-[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/t07b-scratch/e3a"
++say "$N: free disk under ~/t07b-scratch/e3b: $((avail_kb / 1024 / 1024)) GiB; memory available: $((mem_kb / 1024 / 1024)) GiB"
++[ "$avail_kb" -ge $((5 * 1024 * 1024)) ] || die "less than 5 GiB free under ~/t07b-scratch/e3b"
+@@ -72 +77 @@
+-  echo "e3a-run: T-07b stop 1a run record (block A, learning)"
++  echo "e3b-run: T-07b stop 1b run record (block B, E3)"
+@@ -77 +82 @@
+-  echo "e3a_run_sh_sha256=$(sha256sum docs/evidence/T-07b/e3a-run.sh | cut -d' ' -f1)"
++  echo "e3b_run_sh_sha256=$(sha256sum docs/evidence/T-07b/e3b-run.sh | cut -d' ' -f1)"
+@@ -147 +152 @@
+-say "$N: the read stop (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/T-07b/e3/learned.py --run $(tilde "$RUN") ..."
++say "$N: the readout (the builder, in the sandbox, after the block): python3 -I -B docs/evidence/T-07b/e3/readout.py --rev <commit> --run $(tilde "$RUN")"
+exit=1

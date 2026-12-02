@@ -1,0 +1,29 @@
+host_start=2026-12-02T21:49:12Z host_end=2026-12-02T22:02:38Z hero_end=2026-12-02T22:02:46Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-07b/next-74.txt: OK
+docs/evidence/T-07b/build-e3b.sh: OK
+docs/evidence/T-07b/block-e3b.sh: OK
+docs/evidence/T-07b/e3b-run.sh: OK
+docs/evidence/T-07b/try-e3b.sh: OK
+docs/evidence/T-07b/suite-stop1b.sh: OK
+docs/evidence/T-07b/e3/e3-type-b.txt: OK
+docs/evidence/T-07b/e3/e3_launch.c: OK
+docs/evidence/T-07b/e3/e3-type-a.txt: OK
+docs/evidence/T-07b/e3/readout.py: OK
+docs/evidence/T-07b/e3/readout_tries.py: OK
+docs/evidence/T-07b/e3/samecode_try.sh: OK
+docs/evidence/T-07b/stop1b/compile-try-1b.txt: OK
+docs/evidence/T-07b/stop1b/diff-b2-and-p1.txt: OK
+docs/evidence/T-07b/stop1b/diff-block-e3a-to-block-e3b.txt: OK
+docs/evidence/T-07b/stop1b/diff-build-e3a-to-build-e3b.txt: OK
+docs/evidence/T-07b/stop1b/diff-e3a-run-to-e3b-run.txt: OK
+docs/evidence/T-07b/stop1b/readers-1b.txt: OK
+docs/evidence/T-07b/stop1b/readout-tries.txt: OK
+docs/evidence/T-07b/stop1b/samecode-try.txt: OK
+docs/evidence/T-07b/stop1b/secpolcompile-try.txt: OK
+docs/evidence/T-07b/stop1b/try-build-e3b.txt: OK
+docs/evidence/T-07b/stop1b/try-e3b.txt: OK
+docs/evidence/T-07b/stop-1b.md: OK
+check rc=0
+r305: kernel log lines 497, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

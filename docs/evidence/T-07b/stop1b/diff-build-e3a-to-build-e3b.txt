@@ -1,0 +1,141 @@
+$ diff -U0 docs/evidence/T-07b/build-e3a.sh docs/evidence/T-07b/build-e3b.sh
+--- docs/evidence/T-07b/build-e3a.sh	2026-12-02 13:05:29.472449808 -0500
++++ docs/evidence/T-07b/build-e3b.sh	2026-12-02 16:31:05.333614451 -0500
+@@ -2,3 +2,3 @@
+-# build-e3a.sh: throwaway, not product code (T-07b stop 1a; card scope 1; plan sections 2.5-2.8 with R332: block A, the
+-# learning image). The owner's one build before block A (R317 item 2), in the Ubuntu terminal app (not VS Code's: R43),
+-# from the repository root, with the SDP loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`:
++# build-e3b.sh: throwaway, not product code (T-07b stop 1b; card scope 1; plan sections 2.5-2.8 with R332, R334 and
++# R340: block B, E3). The owner's one build before block B (R317 item 2), in the Ubuntu terminal app (not VS Code's:
++# R43), from the repository root, with the SDP loaded (`. ~/qnx800/qnxsdp-env.sh`), MAKEFLAGS unset (`unset MAKEFLAGS`:
+@@ -6,5 +6,7 @@
+-#   bash docs/evidence/T-07b/build-e3a.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07b/block-e3a.sh
+-# It is docs/evidence/T-07/build-t07.sh (T-07 stop 1) with E3's inputs: its clone, lab build and unchanged-image trial
+-# (lines 237-413 of build-t07.sh, which are S-02's build-q4b.sh lines 269-445 byte for byte, its function trial_of)
+-# are build-t07.sh's; its scratch programs, the HAM files and the one image e3l are E3's. It never changes the
+-# repository and starts no QEMU. Everything goes under ~/t07b-scratch/e3a/ (refused if it exists):
++#   bash docs/evidence/T-07b/build-e3b.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07b/block-e3b.sh
++# It is docs/evidence/T-07b/build-e3a.sh (block A's build) with block B's inputs: the same clone, lab build,
++# unchanged-image trial (its function trial_of, byte for byte: S-02's build-q4b.sh lines 269-445), E3 programs and HAM
++# files; block B's are the row list e3/rows-e3.txt, the policy part e3/e3-type-b.txt (R340's P1, which the build checks
++# against read-stop.md lines 159-196), and the one image e3, whose mkqnximage command line is the clone manifest's own,
++# unchanged (--secpol=secure: the policy is enforced). It never changes the repository and starts no QEMU. Everything
++# goes under ~/t07b-scratch/e3b/ (refused if it exists):
+@@ -19,2 +21,4 @@
+-#                 policy-copy.txt: target/secpol/lab-policy.txt byte for byte, then docs/evidence/T-07b/e3/e3-type-a.txt
+-#   image-e3l/    a copy of the clone's image folder with output/ removed and exactly these changes: stage/autorun.sh =
++#                 policy-copy.txt: target/secpol/lab-policy.txt byte for byte, then
++#                 docs/evidence/T-07b/e3/e3-type-b.txt;
++#                 e3-part-statements.txt: that part's statements, comments set aside (checked in step 4)
++#   image-e3/     a copy of the clone's image folder with output/ removed and exactly these changes: stage/autorun.sh =
+@@ -22 +26 @@
+-#                 stage/e3/ (image: e3l; rows.txt: e3/rows-e3l.txt; e3-ham.conf: e3/e3-ham.conf); stage/policy.txt =
++#                 stage/e3/ (image: e3; rows.txt: e3/rows-e3.txt; e3-ham.conf: e3/e3-ham.conf); stage/policy.txt =
+@@ -24,7 +28,6 @@
+-#                 mkqnximage with the clone manifest's own command line but --secpol=secure replaced by --secpol=open
+-#                 (policy generation, as S-02's build-q5a.sh made e8l; no other word changed)
+-#   records/build-e3a.txt  the record: every command line, every input's and output's SHA-256 and size
+-#                 ("file <role> <path under ~/t07b-scratch/e3a> sha256=<hex> bytes=<n>"), the tool versions, the A2
+-#                 lines, the trial's lines, trial=SAME or trial=DIFFERS, and build_e3a=OK last
+-# The image is never evidence for E3 or any verdict: block A is learning data for the read stop (R332 Q-L3).
+-# Steps stop at the first failure ("build_e3a=STOPPED ..." in the record). Each make, qcc, mkqnximage and dumpifs runs
++#                 mkqnximage with the clone manifest's own command line, no word changed
++#   records/build-e3b.txt  the record: every command line, every input's and output's SHA-256 and size
++#                 ("file <role> <path under ~/t07b-scratch/e3b> sha256=<hex> bytes=<n>"), the tool versions, the A2
++#                 lines, the trial's lines, trial=SAME or trial=DIFFERS, and build_e3b=OK last
++# The image is E3's (R328 item 1): block B's three rows, read by docs/evidence/T-07b/e3/readout.py.
++# Steps stop at the first failure ("build_e3b=STOPPED ..." in the record). Each make, qcc, mkqnximage and dumpifs runs
+@@ -34 +37 @@
+-S=$HOME/t07b-scratch/e3a
++S=$HOME/t07b-scratch/e3b
+@@ -36 +39 @@
+-MREC=$R/build-e3a.txt
++MREC=$R/build-e3b.txt
+@@ -38 +41 @@
+-LM=$R/build-e3a-logs
++LM=$R/build-e3b-logs
+@@ -47,2 +50,3 @@
+-ROWS_SRC=$E3/rows-e3l.txt
+-TYPE_SRC=$E3/e3-type-a.txt
++ROWS_SRC=$E3/rows-e3.txt
++TYPE_SRC=$E3/e3-type-b.txt
++P1_SRC=docs/evidence/T-07b/read-stop.md
+@@ -50 +54 @@
+-IMAGES="e3l"
++IMAGES="e3"
+@@ -53 +57 @@
+-say() { echo "build-e3a: $*"; }
++say() { echo "build-e3b: $*"; }
+@@ -56,3 +60,3 @@
+-  echo "build-e3a: STOPPED: $*"
+-  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_e3a=STOPPED $*"; fi
+-  if [ -f "$MREC" ]; then printf '%s\n' "build_e3a=STOPPED $*" >> "$MREC"; fi
++  echo "build-e3b: STOPPED: $*"
++  if [ -f "$REC" ] && [ "$REC" != "$MREC" ]; then rec "build_e3b=STOPPED $*"; fi
++  if [ -f "$MREC" ]; then printf '%s\n' "build_e3b=STOPPED $*" >> "$MREC"; fi
+@@ -68 +72 @@
+-filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/t07b-scratch/e3a)
++filerec() {   # filerec ROLE PATH: one "file" line (PATH under ~/t07b-scratch/e3b)
+@@ -129 +133 @@
+-[ -f docs/evidence/T-07b/build-e3a.sh ] && [ -f Makefile ] || stop "run me from the repository root"
++[ -f docs/evidence/T-07b/build-e3b.sh ] && [ -f Makefile ] || stop "run me from the repository root"
+@@ -131 +135 @@
+-[ $# = 1 ] || stop "usage: bash docs/evidence/T-07b/build-e3a.sh <commit>"
++[ $# = 1 ] || stop "usage: bash docs/evidence/T-07b/build-e3b.sh <commit>"
+@@ -153 +157 @@
+-         "$HAMREC" target/secpol/lab-policy.txt; do
++         "$P1_SRC" "$HAMREC" target/secpol/lab-policy.txt; do
+@@ -192 +196 @@
+-rec "build-e3a: T-07b stop 1a owner build, block A's learning image (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
++rec "build-e3b: T-07b stop 1b owner build, block B's E3 image (no QEMU); started $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+@@ -194 +198 @@
+-rec "script_sha256=$(sha256sum docs/evidence/T-07b/build-e3a.sh | cut -d' ' -f1)"
++rec "script_sha256=$(sha256sum docs/evidence/T-07b/build-e3b.sh | cut -d' ' -f1)"
+@@ -463 +467 @@
+-for src in "$DRV_SRC" "$LAUNCH_SRC" "$AUTORUN_SRC" "$CONF_SRC" "$ROWS_SRC" "$TYPE_SRC"; do
++for src in "$DRV_SRC" "$LAUNCH_SRC" "$AUTORUN_SRC" "$CONF_SRC" "$ROWS_SRC" "$TYPE_SRC" "$P1_SRC"; do
+@@ -491 +495,19 @@
+-[ "$(grep -c -x 'type default__ham;' "$O/policy-copy.txt")" = 1 ] || stop "the policy copy has not exactly one line 'type default__ham;'"
++# R340's P1: the part after the lab's lines is e3-type-b.txt, whose lines after its 7-line header are read-stop.md
++# lines 159-196 byte for byte; its statements (comments set aside) hold exactly these types and derive rules, and no
++# rule whose subject is default or default__ctl (R340: nothing for default__ctl, no rule on default)
++p1_len=$(( $(wc -l < "$C/$TYPE_SRC") - 7 ))
++[ "$p1_len" = 38 ] && cmp -s -- <(tail -n +8 -- "$C/$TYPE_SRC") <(sed -n '159,196p' -- "$C/$P1_SRC") \
++  || stop "$TYPE_SRC's lines after its header are not $P1_SRC lines 159-196 (R340's P1)"
++tail -n "+$((lines_lab + 1))" -- "$O/policy-copy.txt" | sed -E 's/[[:space:]]*#.*$//' | grep -v -E '^[[:space:]]*$' \
++  > "$O/e3-part-statements.txt"
++for want in 'type default__ham;' 'type default__ham__run;' 'derive_type default ham default__ham;' \
++            'derive_type default__ham run default__ham__run;' 'derive_type default__ham__run ctl default__ctl;'; do
++  [ "$(grep -c -x -F -- "$want" "$O/e3-part-statements.txt")" = 1 ] || stop "the E3 part has not exactly one statement '$want'"
++done
++[ "$(grep -c -E '^(type|derive_type) ' "$O/e3-part-statements.txt")" = 5 ] \
++  || stop "the E3 part has a type or derive_type statement other than R340's five"
++! grep -q -E '^allow[a-z_]* (default|default__ctl)[ {]' "$O/e3-part-statements.txt" \
++  || stop "the E3 part has a rule whose subject is default or default__ctl"
++filerec e3_part_statements "$O/e3-part-statements.txt"
++rec "e3_part=R340's P1: $TYPE_SRC lines 8-45 = $P1_SRC lines 159-196; statements: $(wc -l < "$O/e3-part-statements.txt") lines"
++rec "e3_part_checks=types default__ham and default__ham__run, R340's three derive rules, no rule on default or default__ctl"
+@@ -496,6 +518,4 @@
+-# ---- 5. the learning image e3l (--secpol=open, the policy copy, E3's files)
+-largs=()
+-nsec=0
+-for w in "${margs_ref[@]}"; do
+-  if [ "$w" = --secpol=secure ]; then largs+=(--secpol=open); nsec=$((nsec + 1)); else largs+=("$w"); fi
+-done
++# ---- 5. the E3 image e3 (the clone's mkqnximage command line unchanged: --secpol=secure, the policy enforced; the
++# policy copy, E3's files)
++largs=("${margs_ref[@]}")
++nsec=$(printf '%s\n' "${margs_ref[@]}" | grep -c -x -e '--secpol=secure')
+@@ -502,0 +523,2 @@
++[ "$(printf '%s\n' "${margs_ref[@]}" | grep -c -e '^--secpol=')" = 1 ] \
++  || stop "the clone's mkqnximage command line has another --secpol= word"
+@@ -505 +527 @@
+-rec "e3l_mkqnximage_args=${largs[*]} (the clone's, --secpol=secure -> --secpol=open, no other word changed)"
++rec "e3_mkqnximage_args=${largs[*]} (the clone's, no word changed: the policy enforced)"
+@@ -584 +606 @@
+-  rec "${x}_secpol=open"
++  rec "${x}_secpol=secure"
+@@ -594 +616 @@
+-rec "build_e3a=OK"
++rec "build_e3b=OK"
+exit=1

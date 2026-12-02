@@ -1,0 +1,45 @@
+
+# ---- E3 part, block B (T-07b stop 1b; scratch, never the lab policy; R340: P1 of read-stop.md section 4) ----
+# Appended to a copy of target/secpol/lab-policy.txt (its 501 lines unchanged) for block B's image e3 only (it enforces
+# the policy). Every line after this header is read-stop.md lines 159-196 at dc1fccd byte for byte (P1, each statement
+# with its source comment; the learned lines are block A run 2's, e3a/run2/learned.txt). Nothing for default__ctl,
+# nothing that names a plant device, no rule on default (R340). Whether the enforcing policy allows the launcher's
+# non-root transition into default__ctl is UNVERIFIED (R334): block B shows it.
+type default__ham;                                  # e3-type-a.txt line 8, unchanged
+derive_type default ham default__ham;               # e3-type-a.txt line 9, unchanged
+type default__ham__run;                             # learned line 9, verbatim (learned.py: left out)
+allow_attach default__ham {                         # learned lines 13-16, verbatim (part A)
+    /proc/ham
+    /proc/ham/.ctl
+};
+allow default__ham self:ability {                   # learned lines 21-34, verbatim (part A)
+    setuid:1000
+    setgid:1000
+    pathspace
+    mem_lock
+    spawn
+    prot_exec
+    priority:0-253
+    map_fixed
+    public_channel
+    channel_connect:devb_t,dumper_t,default__ham
+    settypeid:default__ham__run
+    xprocess_mem_read:1000
+};
+derive_type default__ham run default__ham__run;     # learned line 35, verbatim (part A)
+allow default__ham__run self:ability {              # learned lines 42-51, verbatim (part B)
+    setuid:1000
+    setgid:1000
+    spawn
+    prot_exec
+    priority:0-253
+    map_fixed
+    channel_connect:devb_t,default__ham
+    xprocess_mem_read:1000
+};
+allow default__ham__run self:ability {              # learned lines 38-41, default__ham__run__ctl -> default__ctl
+    nonroot
+    settypeid:default__ctl
+};
+derive_type default__ham__run ctl default__ctl;     # learned line 52, default__ham__run__ctl -> default__ctl;
+                                                    # in place of e3-type-a.txt line 10

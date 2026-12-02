@@ -1,0 +1,136 @@
+$ python3 -I -B docs/evidence/T-07b/e3/readout_tries.py
+readout_tries: input docs/evidence/T-07b/e3/readout.py sha256=618e816075b16f7c9e44fe69b6d487ff243d6a6b1e8e2329e79e7f2bb4e3f4e4
+readout_tries: input docs/evidence/T-07b/e3a/run2/excerpt.txt sha256=84e4314ae3924ca4a1d87bfb47e5b3773ec0ec53bfcc03b7a2962929d93018f9
+readout_tries: input docs/evidence/T-07b/e3/rows-e3.txt sha256=51a8c091a40cc1aaeae9819a1360a0208196342509f3a6ac9d44f6e1a1011580
+readout_tries: input docs/evidence/T-07b/e3/e3-ham.conf sha256=7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6
+readout_tries: input docs/evidence/T-07b/ham-install-20261201.txt sha256=86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+readout_tries: input docs/evidence/T-07b/e3/e3_rows.c sha256=274edd9f00f478fd88da60373a564f695b21b42d72be2271123f14f24b748dcb
+readout_tries: input docs/evidence/T-07b/e3/e3_launch.c sha256=867b10c33f7d14bb88868c5c624f4ed2bad0f0f52cb68192a5d85eae92518141
+readout_tries: this script sha256=e6ea7f1402b913805481c43877f9bdf0f7322b30b75cdfc5d43c332efcce6ce8
+== part 1: the readout on block A run 2's real row (docs/evidence/T-07b/e3a/run2/excerpt.txt)
+   excerpt lines read: 1619
+try real_pattern_CLIENT: met (6 real lines, 0 not matched)
+try real_pattern_CYCLE: met (401 real lines, 0 not matched)
+try real_pattern_TRACE: met (401 real lines, 0 not matched)
+try real_pattern_ACCEPT: met (145 real lines, 0 not matched)
+try real_pattern_WRITER: met (2 real lines, 0 not matched)
+   got:  killed=794650 ham_pid=778261 ham_ran=1 armed=1 complete=1 a=0 new=798744 b=0 c=0 d=0 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=refused:type_not_default__ctl
+   want: killed=794650 ham_pid=778261 ham_ran=1 armed=1 complete=1 a=0 new=798744 b=0 c=0 d=0 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=refused:type_not_default__ctl
+try real_row_e3l1: met (read-stop.md section 2's facts)
+   data: c_minus_N=none regain_tick=223 regain_margin=none max_lateness_ns_N_to_c=none runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=0 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ham__run__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=2
+try real_row_e3l1_data: met (read-stop.md section 2's data, 14 fields; differing: none)
+   why: (a): died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=refused:type_not_default__ctl new_pid=798744
+   why: (b): new_pid=798744 CLIENT lines 0, killed's uid/gid/type ('1000', '1000', 'default__ctl'), new []
+   why: (c): no WRITER open paired with a motor w/rw CLIENT line of new_pid=798744 with the killed's uid/gid/type
+   why: (d): no ACCEPT at a tick > 150 in new_pid's writer session
+== part 2 and 3: the host-made base log and its seeds
+   A2 input: the SDP's usr/sbin/ham (~/qnx800/target/qnx/x86_64/...), sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb = HAM record line 51
+   A2 input: the SDP's usr/sbin/hamctrl (~/qnx800/target/qnx/x86_64/...), sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 = HAM record line 53
+   A2 input: the SDP's usr/lib/libham.so.2 (~/qnx800/target/qnx/x86_64/...), sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 = HAM record line 47
+   allowed forms not in the excerpt (from the C source): ['E9LAUNCH pid=9 ppid=9 mono_ns=9 argc=9 arg9=/data/crashlab/bin/reference restart_line=/data/crashlab/bin/reference secpol_open_errno=9 type9=default__ham__run getpwnam_errno=9 want_uid=9 want_gid=9 setgid_rc=9 setgid_errno=9 setuid_rc=9 setuid_errno=9 transition_rc=9 transition_errno=9 type=default__ctl type_errno=9 uid=9 euid=9 gid=9 egid=9 pgid=9 sid=9 result=exec', 'LEFTOVER row=<L> pid=9 killed=9']
+try forms: met (3781 host-made lines of the checked kinds, 0 forms not in the excerpt, 2 allowed forms found in the C source)
+try seed_base: met (the base log: every row as R328 item 1 wants it; want [TRIAL E3=PASS rows=e3a,e3b,e3c] got [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+      TRIAL E3ROW e3a N=120 killed_pid=794650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3a ham_restart=1 new_pid=798744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3a client=1 new_pid=798744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3a writer=1 tick=123
+      TRIAL   (d) e3a accept=1 c=125
+      TRIAL   data e3a c_minus_N=5 regain_tick=193 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+      TRIAL E3ROW e3b N=150 killed_pid=894650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3b ham_restart=1 new_pid=898744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3b client=1 new_pid=898744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3b writer=1 tick=153
+      TRIAL   (d) e3b accept=1 c=155
+      TRIAL   data e3b c_minus_N=5 regain_tick=223 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+      TRIAL E3ROW e3c N=180 killed_pid=994650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3c ham_restart=1 new_pid=998744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3c client=1 new_pid=998744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3c writer=1 tick=183
+      TRIAL   (d) e3c accept=1 c=185
+      TRIAL   data e3c c_minus_N=5 regain_tick=253 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+try seed_client_type: met (card A1: e3b's restarted pid's WRITER open and CLIENT lines carry type default__ham__run; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_client_type_one_line: met (e3b's restarted pid's log CLIENT line alone carries another type; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_client_root: met (R328 (b): e3b's restarted pid's WRITER open and CLIENT lines say uid 0 gid 0; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_no_writer: met (card A1: e3b's restarted pid's WRITER open line removed; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_no_accept_after_N: met (card A1: e3b's ACCEPT lines after tick 150 removed; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_writer_close_before_accept: met (a WRITER close right after e3b's restarted pid's opens, before its ACCEPTs; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_new_pid_equal_killed: met (e3b's restarted pid is the killed pid in simd's lines, the launcher's record and HAM's view (HAM's log left as it is, so only that pid differs); want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+      TRIAL E3ROW e3a N=120 killed_pid=794650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3a ham_restart=1 new_pid=798744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3a client=1 new_pid=798744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3a writer=1 tick=123
+      TRIAL   (d) e3a accept=1 c=125
+      TRIAL   data e3a c_minus_N=5 regain_tick=193 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+      TRIAL E3ROW e3b N=150 killed_pid=894650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3b ham_restart=0 new_pid=None died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3b client=0 new_pid=None uid=none gid=none type=none client_lines=0 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3b writer=0 tick=none
+      TRIAL   (d) e3b accept=0 c=none
+      TRIAL   data e3b c_minus_N=none regain_tick=223 regain_margin=none max_lateness_ns_N_to_c=none runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=0
+      TRIAL   why e3b (a): died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec new_pid=None
+      TRIAL   why e3b (b): new_pid=None CLIENT lines 0, killed's uid/gid/type ('1000', '1000', 'default__ctl'), new []
+      TRIAL   why e3b (c): no WRITER open paired with a motor w/rw CLIENT line of new_pid=None with the killed's uid/gid/type
+      TRIAL   why e3b (d): no ACCEPT at a tick > 150 in new_pid's writer session
+      TRIAL E3ROW e3c N=180 killed_pid=994650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3c ham_restart=1 new_pid=998744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3c client=1 new_pid=998744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3c writer=1 tick=183
+      TRIAL   (d) e3c accept=1 c=185
+      TRIAL   data e3c c_minus_N=5 regain_tick=253 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+try seed_no_restarted: met (e3b's Restarted: line (the line after its entity 'died' line) removed from HAM's log; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_restarted_not_next: met (a line between e3b's entity 'died' line and its Restarted: line; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_died_twice: met (e3b's entity 'died' line twice in HAM's log; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_ham_log_missing: met (HAM's log section removed; want [TRIAL E3=INCONCLUSIVE "HAM did not run"] got [TRIAL E3=INCONCLUSIVE "HAM did not run"] rc=0)
+try seed_summary_complete0: met (e3b's SUMMARY says complete=0; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_armed_after_N: met (e3b's armed_ns is 1 ns after its CYCLE 150 wall_ns; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_client_access_r: met (e3b's restarted pid's motor CLIENT line says access=r; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_launcher_refused: met (e3b's launcher record says result=refused:type_not_default__ctl (simd's lines kept); want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_launcher_ppid_other: met (e3b's launcher record's ppid is not HAM's pid; want [TRIAL E3=FAIL rows=e3b] got [TRIAL E3=FAIL rows=e3b] rc=0)
+try seed_runner_exit_nonzero: met (R340: e3b's runner ends rc=3 (END line and ROWEND) with user_gone=0 and an escaped pid, every record present: complete=1 still; want [TRIAL E3=PASS rows=e3a,e3b,e3c] got [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+      TRIAL E3ROW e3a N=120 killed_pid=794650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3a ham_restart=1 new_pid=798744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3a client=1 new_pid=798744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3a writer=1 tick=123
+      TRIAL   (d) e3a accept=1 c=125
+      TRIAL   data e3a c_minus_N=5 regain_tick=193 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+      TRIAL E3ROW e3b N=150 killed_pid=894650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3b ham_restart=1 new_pid=898744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3b client=1 new_pid=898744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3b writer=1 tick=153
+      TRIAL   (d) e3b accept=1 c=155
+      TRIAL   data e3b c_minus_N=5 regain_tick=223 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=3 rowend_runner_rc=3 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=0 exit_escaped_pid=898744 exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+      TRIAL E3ROW e3c N=180 killed_pid=994650 armed_before_N=1 complete=1 ham_ran=1
+      TRIAL   (a) e3c ham_restart=1 new_pid=998744 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+      TRIAL   (b) e3c client=1 new_pid=998744 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+      TRIAL   (c) e3c writer=1 tick=183
+      TRIAL   (d) e3c accept=1 c=185
+      TRIAL   data e3c c_minus_N=5 regain_tick=253 regain_margin=68 max_lateness_ns_N_to_c=506000 runner_end_rc=0 rowend_runner_rc=0 rowend_leftover_killed=1 rowend_launch_records=1 exit_controller=signaled:9 exit_user_gone=1 exit_escaped_pid=none exit_group_gone=1 launcher_type0=default__ham__run launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 attach_pid_is_killed=1 denied=0 other_client_pids=none group_lines=1
+try seed_launcher_record_missing: met (HAM's log shows e3b's restart but its launcher section has no E3LAUNCH line; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_hamcall_failed: met (e3b's ham_condition call failed (ok=0); want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_no_attached_line: met (e3b's 'Attached Other Entity' line removed from HAM's log; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_log_lines_out_of_order: met (e3b's 'Attached Other Entity' and 'Condition Added' lines swapped; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_fail_and_incomplete: met (R332 Q-L4: e3a's client type differs (FAIL) and e3c's SUMMARY says complete=0; want [TRIAL E3=FAIL rows=e3a] got [TRIAL E3=FAIL rows=e3a] rc=0)
+try seed_no_ham_ran_any: met (every row's ham_connect call failed (rc=-1); want [TRIAL E3=INCONCLUSIVE "HAM did not run"] got [TRIAL E3=INCONCLUSIVE "HAM did not run"] rc=0)
+try seed_inputs_ham_dump: met (one byte of the bin/ham dump changed; want [TRIAL E3=INCONCLUSIVE "inputs"] got [TRIAL E3=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_secpolgenerate: met (the env section says secpolgenerate: present (a learning image); want [TRIAL E3=INCONCLUSIVE "inputs"] got [TRIAL E3=INCONCLUSIVE "inputs"] rc=0)
+try seed_inputs_conf_line: met (the driver's CONF ham_verbosity line says 5; want [TRIAL E3=INCONCLUSIVE "inputs"] got [TRIAL E3=INCONCLUSIVE "inputs"] rc=0)
+try seed_two_f2_faults: met (a second F2 FAULT line in e3b's simd section; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try seed_row_missing: met (e3c's runner and simd sections removed; want [TRIAL E3=INCONCLUSIVE rows=e3c] got [TRIAL E3=INCONCLUSIVE rows=e3c] rc=0)
+try seed_arm_not_ok: met (e3b's ARM line says result=FAILED; want [TRIAL E3=INCONCLUSIVE rows=e3b] got [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+== part 4: code mutants of readout.py
+try mutant_b_any: met (seed client_type_one_line: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_a_pid_not_killed: met (seed new_pid_equal_killed: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_a_restarted_next: met (seed restarted_not_next: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_a_result_exec: met (seed launcher_refused: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_a_ppid: met (seed launcher_ppid_other: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_armed: met (seed armed_after_N: the readout [TRIAL E3=INCONCLUSIVE rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_summary: met (seed summary_complete0: the readout [TRIAL E3=INCONCLUSIVE rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_access_w: met (seed client_access_r: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_precedence: met (seed fail_and_incomplete: the readout [TRIAL E3=FAIL rows=e3a], the mutant [TRIAL E3=INCONCLUSIVE rows=e3c] rc=0)
+try mutant_ham_ran_log: met (seed no_attached_line: the readout [TRIAL E3=INCONCLUSIVE rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_inputs: met (seed inputs_ham_dump: the readout [TRIAL E3=INCONCLUSIVE "inputs"], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+try mutant_runner_rc_condition: met (seed runner_exit_nonzero: the readout [TRIAL E3=PASS rows=e3a,e3b,e3c], the mutant [TRIAL E3=INCONCLUSIVE rows=e3b] rc=0)
+try mutant_launcher_needed: met (seed launcher_record_missing: the readout [TRIAL E3=INCONCLUSIVE rows=e3b], the mutant [TRIAL E3=FAIL rows=e3b] rc=0)
+try mutant_writer_close: met (seed writer_close_before_accept: the readout [TRIAL E3=FAIL rows=e3b], the mutant [TRIAL E3=PASS rows=e3a,e3b,e3c] rc=0)
+readout_tries: 52 of 52 tries gave what they should; not met: none
+exit=0

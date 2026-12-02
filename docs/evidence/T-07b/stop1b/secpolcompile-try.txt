@@ -1,0 +1,16 @@
+$ env -i QNX_HOST=~/qnx800/host/linux/x86_64 QNX_TARGET=~/qnx800/target/qnx PATH=~/qnx800/host/linux/x86_64/usr/bin:/usr/bin:/bin timeout 300 ~/qnx800/host/linux/x86_64/usr/bin/secpolcompile -o build/t07b/secpol-try.bin build/t07b/try-e3b/home/t07b-scratch/e3b/driver/policy-copy.txt < /dev/null
+input: build/t07b/try-e3b/home/t07b-scratch/e3b/driver/policy-copy.txt sha256 d5e7497a62619262b0e13987f5c6bebe27d8c2a8ff5e5070de8b2a83c996c7a7 bytes 15311 (try-e3b.sh's trial build, docs/evidence/T-07b/stop1b/try-e3b.txt); equal to target/secpol/lab-policy.txt then docs/evidence/T-07b/e3/e3-type-b.txt: yes
+*********************************************************
+You don't have a valid license for this product. QNX functionality will be disabled.
+See the license troubleshooting page for more information:
+https://www.qnx.com/account/license_support.html
+*********************************************************
+license check failed
+Lockfile (/etc/qnxlicenses.lck) acquisition timed out after 10 seconds. Check that the file and containing folder have write permissions set for this user, and that no other processes are using this file
+Lockfile (/etc/qnxlicenses.lck) acquisition timed out after 10 seconds. Check that the file and containing folder have write permissions set for this user, and that no other processes are using this file
+Lockfile (/etc/qnxlicenses.lck) acquisition timed out after 10 seconds. Check that the file and containing folder have write permissions set for this user, and that no other processes are using this file
+Lockfile (/etc/qnxlicenses.lck) acquisition timed out after 10 seconds. Check that the file and containing folder have write permissions set for this user, and that no other processes are using this file
+Lockfile (/etc/qnxlicenses.lck) acquisition timed out after 10 seconds. Check that the file and containing folder have write permissions set for this user, and that no other processes are using this file
+Lockfile (/etc/qnxlicenses.lck) acquisition timed out after 10 seconds. Check that the file and containing folder have write permissions set for this user, and that no other processes are using this file
+exit=129
+output file: absent

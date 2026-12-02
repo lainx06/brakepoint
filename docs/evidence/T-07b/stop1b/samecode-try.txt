@@ -1,0 +1,32 @@
+$ bash --norc docs/evidence/T-07b/e3/samecode_try.sh
+samecode_try: script sha256 0e8738dd4347896097bd27a655c32262724dd6de4d1acc4ea461882e14b113fe; HEAD 3f424e3479e96c94fc0f07e0be401a2b47af22db
+samecode_try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+samecode_try: old source sha256 eab5c3af0bb9924500f67718f1b77fc4b00318c7368b2d99e638c8f8552887bd lines 256
+samecode_try: new source sha256 867b10c33f7d14bb88868c5c624f4ed2bad0f0f52cb68192a5d85eae92518141 lines 256
+samecode_try: seed source sha256 7f97f31f82e7ae8d3a3ccac6efb5fd301266eb1a081cbc9580fd371070362881 lines 256
+samecode_try: diff -U0 old new (B2), lines that are not comment lines:
+samecode_try: (end of that list)
+samecode_try: old compile exit=0, object sha256 fd31fb79864ff7923e1e34358617d54aff7015a8312789705e00dd8703b456d2
+   .text 2e56f1e7bec64f4a882962e2206cafe7cb208201f526db702362ebab18b105d4
+   .data e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+   .rodata.str1.1 672a473f33ea08d82a57f41474c7507bd03cf33cc4e847f3e88a934aaee42202
+   .rodata.str1.8 41c9b3d21b6bdbcb15e27955f48d53ba4dd412e499e736e440bde5f7d67eca01
+   .text.startup 20332ece0cdfd71e6a301f74a11690ab301baf7783080b05319191c2182f259a
+   .eh_frame 37ddd8fa9d136d819adc4396ebdea46b98a8139d8bd5256444f917230eae7bbc
+samecode_try: new compile exit=0, object sha256 fd31fb79864ff7923e1e34358617d54aff7015a8312789705e00dd8703b456d2
+   .text 2e56f1e7bec64f4a882962e2206cafe7cb208201f526db702362ebab18b105d4
+   .data e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+   .rodata.str1.1 672a473f33ea08d82a57f41474c7507bd03cf33cc4e847f3e88a934aaee42202
+   .rodata.str1.8 41c9b3d21b6bdbcb15e27955f48d53ba4dd412e499e736e440bde5f7d67eca01
+   .text.startup 20332ece0cdfd71e6a301f74a11690ab301baf7783080b05319191c2182f259a
+   .eh_frame 37ddd8fa9d136d819adc4396ebdea46b98a8139d8bd5256444f917230eae7bbc
+samecode_try: seed compile exit=0, object sha256 dfd11290d5d552ea3071a815da9e8a16459ac2f256537375b705003162251c7a
+   .text 2e56f1e7bec64f4a882962e2206cafe7cb208201f526db702362ebab18b105d4
+   .data e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+   .rodata.str1.1 edd890f3ebe31dd2952b7d824ec0a71edad5d1a6fcd09b5dd864adeb48f53c15
+   .rodata.str1.8 41c9b3d21b6bdbcb15e27955f48d53ba4dd412e499e736e440bde5f7d67eca01
+   .text.startup 20332ece0cdfd71e6a301f74a11690ab301baf7783080b05319191c2182f259a
+   .eh_frame 37ddd8fa9d136d819adc4396ebdea46b98a8139d8bd5256444f917230eae7bbc
+samecode_try: old_vs_new_sections_same=yes (6 sections) seed_differs_from_new=yes
+samecode_try: overall=OK
+exit=0
