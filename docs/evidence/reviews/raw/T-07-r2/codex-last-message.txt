@@ -1,0 +1,80 @@
+# T-07-r1 report
+
+Commit: `b4932edbf0dca2b2f9eb14dea890e302e83686b3`
+
+All changes and host runs were under `.breaker/probe`; no tracked file in the reviewed clone changed. R331 has no ruling text at this commit: `rg -n R331 docs` finds only “Next ruling number: R331.”
+
+| ID | Target | Status (CONFIRMED / SUSPICION) | Effect (wrong record / wrong run / missed refusal / hardening) | File:line |
+|---|---|---|---|---|
+| A1 | A | CONFIRMED | hardening | [run_faults.h:94](~/breaker/T-07-r2/target/include/run_faults.h:94) |
+| A2 | A | SUSPICION | wrong run | [runner.c:695](~/breaker/T-07-r2/target/runner/runner.c:695) |
+| F1 | F | SUSPICION | hardening | [runner.c:421](~/breaker/T-07-r2/target/runner/runner.c:421) |
+
+### A1 — The F7 reader accepts files simd refuses
+
+I built the two supplied host drivers and ran [attack_matrix.py](~/breaker/T-07-r2/.breaker/probe/attack_matrix.py), which creates each input from the committed F7 scenario:
+
+```sh
+gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o .breaker_run_faults_host tests/host/run_faults_host.c
+gcc -std=c11 -O2 -Wall -Wextra -Werror -I target/include -o .breaker_sim_host tests/host/sim_host.c
+python3 attack_matrix.py
+```
+
+Short output excerpts:
+
+```text
+bad_later ... f7 rc=0: F7 declared=1 contract=5 ... priority=33 threads=2 | scenario rc=2: ERR line 15: unknown key 'unknown'
+excluded_priority ... f7 rc=0: ... priority=35 threads=2 | scenario rc=2: ERR line 13: ... (f7_priority_excluded, OR5)
+4097_bytes 4097 bytes | f7 rc=0: ... priority=33 threads=2 | scenario rc=2: ERR the file is over 4096 bytes
+```
+
+A NUL on a new line after the complete F7 set also gave runner-reader acceptance and simd refusal (`byte 0x00 is not printable ASCII`). The runner reader checks selected C-string lines; simd validates the full byte-length file and its bounds. The readers should agree on whether the scenario is valid. The smallest robust fix is a shared byte-length grammar validator used before the runner acts on F7. **Simd refused these files before attaching devices; this test did not show a hog running.**
+
+SHA-256: `attack_bad_later.scn` `7c4ab780…`, `attack_4097_bytes.scn` `ce823db5…`; host drivers `5195479f…` and `388c7d28…`. Compiler: GCC 13.3.0.
+
+### A2 — A changed scenario path could split hog settings from the record
+
+The runner saves F7 values from its first read, frees that text, then passes the pathname to simd at [runner.c:733](~/breaker/T-07-r2/target/runner/runner.c:733). I tested the two host readers with a replacement between those reads:
+
+```sh
+python3 -c 'from pathlib import Path; Path("attack_empty.accept").write_bytes(b"")'
+cp docs/evidence/T-07/scn/f7-p33t2.scn attack_swap.scn
+./.breaker_run_faults_host f7 attack_swap.scn
+python3 -c 'from pathlib import Path; p=Path("attack_swap.scn"); p.write_bytes(p.read_bytes().replace(b"f7_priority=33", b"f7_priority=50"))'
+./.breaker_sim_host replay-new attack_swap.scn attack_empty.accept S | rg '^(SCENARIO |FAULT 200 F7 )'
+```
+
+```text
+F7 declared=1 contract=5 at=200 ticks=150 priority=33 threads=2
+SCENARIO sha256=9dfb7b0c... ... f7_priority=50 f7_threads=2 ...
+FAULT 200 F7 priority=50 threads=2 ticks=150
+```
+
+The first and second file hashes were `1607e089…` and `9dfb7b0c…`. If replacement occurs in the live runner’s read-to-spawn window, its saved hog priority would be 33 while simd records 50. I could not run that live timing attack without QNX, so the **live outcome is a suspicion**. Pass simd an immutable snapshot of the bytes the runner parsed, or refuse to start the hog unless simd’s scenario hash matches the runner’s hash.
+
+### F1 — Hog spawn attributes are not checked before spawn
+
+Read-only review command:
+
+```sh
+nl -ba target/runner/runner.c | sed -n '399,436p'
+```
+
+```c
+posix_spawnattr_setcred(&at, LAB_HOG_UID, LAB_HOG_GID);
+...
+if (p_settypeid != NULL) {
+    p_settypeid(NULL, &at, LAB_HOG_TYPE, 0);
+}
+r = posix_spawn(pid, path, &fa, &at, argv, environ);
+```
+
+The code proceeds when the type-setting function is unavailable and does not check either setter’s result. If a restricted spawn attribute cannot be applied, the runner should refuse the F7 run before spawning and before recording the requested identity as fact. Require the type setter for a lab F7 run and check both return values. This is **source-only**: the reported emulation rows observed uid/gid 1001 and `default__hog`; I did not observe a root, controller-user, or broader-type hog. [Part 3 of the policy](~/breaker/T-07-r2/target/secpol/lab-policy.txt:484) explicitly grants `default__hog` only `prot_exec`, `pgrp`, `map_fixed`, and its one link rule.
+
+### What I tried that found nothing
+
+- `python3 attack_matrix.py`: CRLF, signs, leading zeros, duplicate F7 keys, and changed key case were refused. Simd also refused the tested F6/F7 span overruns, excluded priority, three threads, bad contract version, `seed`, and `f8_at_tick`. A 4,096-byte valid file was accepted.
+- The host refusal driver returned exit 2 for F2 with F3, F2 twice, and F7 twice.
+- `python3 edge_probe.py`: F6 readings matched `sim_model.py` for onset at tick 1, an end at `ticks_total`, `none`, and latency greater than onset. Each eight-tick new-form replay had one LAUNCH and nine CYCLE lines.
+- Pre-T-07 and HEAD builds of `tests/host/sim_replay.c` printed byte-identical old-form output for `s1`, `s3`, and `s4`. Removing LAUNCH/CYCLE from a new-form `s1` replay restored the old output byte for byte.
+- `PATH=/usr/bin:/bin /usr/bin/make host-test > .breaker_host_test.log 2>&1`: the main **1,628-test group passed**. The next group had four failures because this sandbox refused `PTRACE_TRACEME`; the full suite therefore did not pass here.
