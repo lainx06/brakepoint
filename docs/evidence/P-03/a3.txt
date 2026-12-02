@@ -1,0 +1,59 @@
+$ bash --norc docs/evidence/P-03/a3_check.sh 53dbedb b31849b 69ad0f8   (the builder's P-03 commits so far: plan, red, green)
+== 53dbedb P-03 plan (NEXT 67): next-67.txt, plan.md; suites (run 1 with locks/card=P-03: 2 failures, the card fi: 12 path(s)
+  docs/evidence/P-03/next-67.txt
+  docs/evidence/P-03/plan.md
+  docs/evidence/P-03/suite-plan-files.sha256
+  docs/evidence/P-03/suite-plan-hero.txt
+  docs/evidence/P-03/suite-plan-host.txt
+  docs/evidence/P-03/suite-plan-run1-files.sha256
+  docs/evidence/P-03/suite-plan-run1-hero.txt
+  docs/evidence/P-03/suite-plan-run1-host.txt
+  docs/evidence/P-03/suite-plan-run1-times.txt
+  docs/evidence/P-03/suite-plan-times.txt
+  docs/evidence/P-03/suite-plan.sh
+  docs/evidence/P-03/suite-plan.txt
+A3 53dbedb323bbc2817047b40b3288ad9cf8bc5337: PASS
+== b31849b P-03 red (NEXT 68, R337): the R336 tests on today's tools/loop; red_check 19 red tests, 40 blocks as p: 18 path(s)
+  docs/evidence/P-01/tools/test_loop_guard.py
+  docs/evidence/P-01/tools/test_loop_mirror.py
+  docs/evidence/P-03/copy_records.py
+  docs/evidence/P-03/next-68.txt
+  docs/evidence/P-03/red-check-seeds.txt
+  docs/evidence/P-03/red-check-suite.txt
+  docs/evidence/P-03/red-check.txt
+  docs/evidence/P-03/red-run.txt
+  docs/evidence/P-03/red.txt
+  docs/evidence/P-03/red_check.py
+  docs/evidence/P-03/redgreen.sh
+  docs/evidence/P-03/suite-red-files.sha256
+  docs/evidence/P-03/suite-red-hero.txt
+  docs/evidence/P-03/suite-red-host.txt
+  docs/evidence/P-03/suite-red-times.txt
+  docs/evidence/P-03/suite-red-tools.txt
+  docs/evidence/P-03/suite-red.sh
+  docs/evidence/P-03/suite-red.txt
+A3 b31849ba7cf3aa06792dd0c051cc26559fcb237f: PASS
+== 69ad0f8 P-03 green (NEXT 68, R336/R337): time-guard.sh and run-block.sh stop at 23:50 (warning 23:40-23:50); l: 16 path(s)
+  docs/evidence/P-03/green-check-suite.txt
+  docs/evidence/P-03/green-check.txt
+  docs/evidence/P-03/green-diff-try1.txt
+  docs/evidence/P-03/green-diff.txt
+  docs/evidence/P-03/green-run.txt
+  docs/evidence/P-03/green.txt
+  docs/evidence/P-03/green_diff.sh
+  docs/evidence/P-03/suite-green-files.sha256
+  docs/evidence/P-03/suite-green-hero.txt
+  docs/evidence/P-03/suite-green-host.txt
+  docs/evidence/P-03/suite-green-times.txt
+  docs/evidence/P-03/suite-green.sh
+  docs/evidence/P-03/suite-green.txt
+  tools/loop/hooks/time-guard.sh
+  tools/loop/lead-sync.sh
+  tools/loop/run-block.sh
+A3 69ad0f8786b32661ba42c798cdff9d7b560b9ed1: PASS
+exit=0
+$ bash --norc docs/evidence/P-03/a3_check.sh 5b57b15   (shown failing once: the owner's commit of R337, which changes docs/tasks/P-03.md)
+== 5b57b15 lead: P-03 plan ruling (R337): 1 path(s)
+  docs/tasks/P-03.md
+A3 5b57b152cd6b532a30b20517571f22c0f846622c: FAIL (docs/tasks/P-03.md )
+exit=1
