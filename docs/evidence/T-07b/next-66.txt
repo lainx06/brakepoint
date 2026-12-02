@@ -1,0 +1,24 @@
+number: 66
+date: 2026-12-01
+Card T-07b, stop 1a, after a second automatic compaction (NEXT 65 step 2 committed f132f8f; step 3 drafted outside the
+repository only). Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux window, in a shell that
+has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0). The owner has cleared ~/.crashlab-loop-stop. HEAD is
+the owner's commit of R333 and R334 or a later owner commit. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-66.txt in your first commit.
+Read only what this step needs, to save context: CLAUDE.md, docs/tasks/T-07b.md's rulings (R327, R328, R332, R334),
+docs/evidence/T-07b/plan.md section 2, and the files you write or copy from. Long outputs go to files; read them with
+grep or tail.
+1. If the previous session's drafts exist at
+   <previous session's scratchpad>/draft/, copy them into
+   docs/evidence/T-07b/e3/ (and the build, block and uses scripts into docs/evidence/T-07b/), check build-e3a.sh's trial
+   block still hashes to f9ac73a2..., and read each file before using it; if they are gone, write them from plan
+   section 2. Apply R334 to e3_launch.c (gid, uid, then the type; the record in that order). Drafts stay in the working
+   tree, uncommitted, until step 3.
+2. Finish stop 1a: learned.py, the compile try in a subshell under `env -i` (R329), the scripts tried up to their first
+   refusal, `docs/evidence/T-07b/stop-1a.md` naming every file with its sha256, the suite record of f132f8f from
+   build/t07b/, then `make host-test` and `make hero-test` (compgen first, R305 after).
+3. Commit by explicit path. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-1a.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full or the 23:40 hard stop nears, commit what is finished (each file read and tried) and hand
+off that commit's record (R218). After 06:00 a new session continues from this NEXT.

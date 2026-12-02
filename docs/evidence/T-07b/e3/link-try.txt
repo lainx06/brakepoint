@@ -1,0 +1,15 @@
+$ ( env -i QNX_HOST=<QNX_HOST> QNX_TARGET=<QNX_TARGET> PATH=<QNX_HOST>/usr/bin:/usr/bin:/bin <QNX_HOST>/usr/bin/ntox86_64-gcc -std=gnu11 -O2 -Wall -Wextra -Werror -o build/t07b/ltry/e3_rows docs/evidence/T-07b/e3/e3_rows.c -lham < /dev/null )
+# <QNX_HOST> = ~/qnx800/host/linux/x86_64, <QNX_TARGET> = ~/qnx800/target/qnx; a link try only (the owner's build links with qcc), in the builder's sandbox
+source sha256=c9cdd1488fd8e3c8ccd916437d247f2eb015e9d2837c0e15fe2c8d54a5c37e9f
+exit=0
+$ readelf -d build/t07b/ltry/e3_rows | grep NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libham.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+$ readelf -d <QNX_TARGET>/x86_64/usr/sbin/ham | grep NEEDED   (ham needs no libham: e3_rows may unset LD_LIBRARY_PATH before it spawns ham)
+ 0x0000000000000001 (NEEDED)             Shared library: [libsecpol.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+$ readelf -d <QNX_TARGET>/x86_64/usr/sbin/hamctrl | grep NEEDED   (hamctrl gets LD_LIBRARY_PATH=/data/crashlab/lib from e3_rows)
+ 0x0000000000000001 (NEEDED)             Shared library: [libham.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]

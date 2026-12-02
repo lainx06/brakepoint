@@ -1,0 +1,162 @@
+try-e3a: HEAD 59b0fcb6e7cbfdfc87cda374524fc1bf0aaf2dfe (the drafts are in the working tree); script sha256 367d2a982cbc2fdf39cb6d1f9f3efbed2c3b672a4800df7d03b9ba42a32f62c9
+   1002f82eb0589f6cb4e401601c043d9deb2cadc56f831d0b601c0f1e84d8e85b  docs/evidence/T-07b/build-e3a.sh
+   161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36  docs/evidence/T-07b/block-e3a.sh
+   0e245f66001123f00ab8ae1415ec09cb7f73ae74ef0916986d7052d06cb2a5f8  docs/evidence/T-07b/e3a-run.sh
+   eae27d50660a5e5b26cbbf4482508108124ba47379844191911a3c30022af5f9  docs/evidence/T-07b/e3/compile-try-run1.txt
+   8208c8dcbb1eefacfbea70db109cbb136eb63e5299d76f0e1536dab4f0c386f7  docs/evidence/T-07b/e3/compile-try.txt
+   7b747f7881a3a1765aeca6afc4d9fd572f522719ce08654f01d28a69a67259e6  docs/evidence/T-07b/e3/e3-ham.conf
+   767fe484d3fa7d459120d5fd1a0c6713815e176dc1b5ac8c6848045217d6ea2f  docs/evidence/T-07b/e3/e3-type-a.txt
+   5b424bc321ec013d4c86b619d333ba453fab63c97d8e44047a2c68912c8acb70  docs/evidence/T-07b/e3/e3_autorun.sh
+   eab5c3af0bb9924500f67718f1b77fc4b00318c7368b2d99e638c8f8552887bd  docs/evidence/T-07b/e3/e3_launch.c
+   c9cdd1488fd8e3c8ccd916437d247f2eb015e9d2837c0e15fe2c8d54a5c37e9f  docs/evidence/T-07b/e3/e3_rows.c
+   81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535  docs/evidence/T-07b/e3/learned.py
+   9c13d88151941b1984ebb28d9307185bcc749341d08c318a802c1fb113df9a24  docs/evidence/T-07b/e3/link-try.txt
+   51a8c091a40cc1aaeae9819a1360a0208196342509f3a6ac9d44f6e1a1011580  docs/evidence/T-07b/e3/rows-e3.txt
+   4ccf7f4562162cb76e9542aeb529f21177eaf8389d24e866c11a7685b76df9a6  docs/evidence/T-07b/e3/rows-e3l.txt
+== part 1: the unchanged-image trial block
+   docs/evidence/T-07b/build-e3a.sh lines 272-448 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451
+   docs/evidence/T-07b/build-e3a.sh: 1 copies of build-q4b.sh lines 269-445 (sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451)
+   docs/evidence/T-07/build-t07.sh lines 237-413 sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451
+   docs/evidence/T-07/build-t07.sh: 1 copies of build-q4b.sh lines 269-445 (sha256=f9ac73a2f19768fb922b3e3a62c3527dc069322c60acd93fb6f9cf2bcd184451)
+   trial_call: want /^1$/ got [1] match=yes
+== part 2: build-e3a.sh up to its first refusal
+   scratch_absent_before: want /^absent$/ got [absent] match=yes
+   no argument: rc=1; build-e3a: STOPPED: usage: bash docs/evidence/T-07b/build-e3a.sh <commit> 
+   build_noarg: want /STOPPED: usage/ got [build-e3a: STOPPED: usage: bash docs/evidence/T-07b/build-e3a.sh <commit>] match=yes
+   HEAD, no SDP variables: rc=1; build-e3a: STOPPED: the repository has changes: commit or remove them first 
+   build_head: want /STOPPED: (the repository has changes|QNX_HOST is not set)/ got [build-e3a: STOPPED: the repository has changes: commit or remove them first] match=yes
+   scratch_absent_after: want /^absent$/ got [absent] match=yes
+== part 3: e3a-run.sh up to its first refusal
+   e3x: rc=1; e3a-run: STOPPED: usage: bash docs/evidence/T-07b/e3a-run.sh e3l 
+   run_badarg: want /STOPPED: usage/ got [e3a-run: STOPPED: usage: bash docs/evidence/T-07b/e3a-run.sh e3l] match=yes
+   e3l: rc=1; e3a-run: STOPPED: no build record ~/t07b-scratch/e3a/records/build-e3a.txt (run build-e3a.sh first) 
+   run_e3l: want /STOPPED: no build record/ got [e3a-run: STOPPED: no build record ~/t07b-scratch/e3a/records/build-e3a.txt (run build-e3a.sh first)] match=yes
+== part 4: block-e3a.sh
+   uses_hash: want /^0e245f66001123f00ab8ae1415ec09cb7f73ae74ef0916986d7052d06cb2a5f8$/ got [0e245f66001123f00ab8ae1415ec09cb7f73ae74ef0916986d7052d06cb2a5f8] match=yes
+   run-block.sh --check-only: rc=1
+     run-block: block ~/dev/crashlab/docs/evidence/T-07b/block-e3a.sh sha256 161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36
+     REFUSED: sha256 161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36 is not listed in _lead/APPROVED.txt
+     ok uses docs/evidence/T-07b/e3a-run.sh sha256 0e245f66001123f00ab8ae1415ec09cb7f73ae74ef0916986d7052d06cb2a5f8
+     ok block line 25: runs docs/evidence/T-07b/e3a-run.sh, a declared uses file
+     ok docs/evidence/T-07b/e3a-run.sh line 27: inline Python (-c): in the approved text, not followed
+     ok docs/evidence/T-07b/e3a-run.sh line 79: runs "$QEMU" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-07b/e3a-run.sh line 105: runs /usr/bin/git, a system program (neither it nor its folder is the user's)
+     ok docs/evidence/T-07b/e3a-run.sh line 112: runs "${qemu_cmd[@]}" (resolved to /usr/bin/qemu-system-x86_64; R8)
+     ok docs/evidence/T-07b/e3a-run.sh line 120: inline Python (-c): in the approved text, not followed
+     run forms: 6 checked, 0 deferred to run time
+     icount values checked: 0
+     blockcheck: REFUSED
+     run-block: REFUSED, nothing was run
+   check_only_refusals: want /^1$/ got [1] match=yes
+   check_only_reason: want /is not listed in _lead/APPROVED.txt/ got [REFUSED: sha256 161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36 is not listed in _lead/APPROVED.txt] match=yes
+== part 5: e3/learned.py
+   learned_noarg: want /^learned=REFUSED usage/ got [learned=REFUSED usage: --rev <commit> --run <e3l folder> [--build <record>] [--out <file>]] match=yes
+   --rev HEAD --run (empty folder): learned: rev=59b0fcb6e7cbfdfc87cda374524fc1bf0aaf2dfe script_sha256=81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535 script_at_rev=absent
+   learned_norun: want /^learned=REFUSED (this file is not the blob|serial.log, run.txt or the build record is missing)/ got [learned=REFUSED this file is not the blob of docs/evidence/T-07b/e3/learned.py at --rev] match=yes
+   t1 (as committed (no env line)): rc=2; 0 keep A, 0 keep B, 0 list C, 0 left out
+   t1: want /^learned=REFUSED the env section/ got [learned=REFUSED the env section has not one 'secpolgenerate: present' line (not the learning image?) (TRIAL: not a record)] match=yes
+   t1b (the env line added (no statement names default__ham or default__ctl)): rc=0; 0 keep A, 0 keep B, 0 list C, 2 left out
+   t1b: want /^learned=EMPTY kept_a=0 kept_b=0 listed_c=0 left_out=2 / got [learned=EMPTY kept_a=0 kept_b=0 listed_c=0 left_out=2 comments=34 (TRIAL: not a record)] match=yes
+   t2 (planted: two default__ham statements, two naming it, one naming default__ctl, two declared already, driver lines and a HAM log): rc=0; 2 keep A, 2 keep B, 1 list C, 4 left out
+   t2: want /^learned=OK kept_a=2 kept_b=2 listed_c=1 left_out=4 / got [learned=OK kept_a=2 kept_b=2 listed_c=1 left_out=4 comments=36 (TRIAL: not a record)] match=yes
+   t3 (t2 with the policy section's END line removed): rc=2; 0 keep A, 0 keep B, 0 list C, 0 left out
+   t3: want /^learned=REFUSED .*(not ended|begins inside)/ got [learned=REFUSED section errors begins inside policy; section secpol_generated_policy ended rc=None (TRIAL: not a record)] match=yes
+   t4 (t2 with one statement's }; removed): rc=2; 0 keep A, 0 keep B, 0 list C, 0 left out
+   t4: want /^learned=REFUSED the policy section does not parse/ got [learned=REFUSED the policy section does not parse: a statement from line 15 has no closing ; (or an open {) (TRIAL: not a record)] match=yes
+   t5 (t2 with the errors section ended rc=1): rc=2; 0 keep A, 0 keep B, 0 list C, 0 left out
+   t5: want /^learned=REFUSED section secpol_generated_errors ended rc=1/ got [learned=REFUSED section secpol_generated_errors ended rc=1 (TRIAL: not a record)] match=yes
+   t6 (t2 with secpolgenerate: absent): rc=2; 0 keep A, 0 keep B, 0 list C, 0 left out
+   t6: want /^learned=REFUSED the env section/ got [learned=REFUSED the env section has not one 'secpolgenerate: present' line (not the learning image?) (TRIAL: not a record)] match=yes
+   t2's output:
+     learned: script sha256=81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535; serial t2.log sha256=72c3c5108f8f483854a017300d347c68b0110cc5ec354fde66af14e70479c454 bytes=667911 (TRIAL: not a record)
+     learned: env line(s) ['secpolgenerate: present'] (TRIAL: not a record)
+     learned: policy section 67 lines; header ['# This represents policy updates for policy id 8993729e.  It contains the rules'] (TRIAL: not a record)
+     keep A (subject default__ham), policy line 15: allow default__ham self:ability { | nonroot | setuid | setgid | settypeid:default__ctl | }; (TRIAL: not a record)
+     keep A (subject default__ham), policy line 21: allow_attach default__ham { | /proc/ham | }; (TRIAL: not a record)
+     keep B (subject default, names default__ham; for the lead), policy line 25: allow default self:ability { | settypeid:default__ham | }; (TRIAL: not a record)
+     keep B (subject default, names default__ham; for the lead), policy line 28: allow default default__ham:channel { | connect | }; (TRIAL: not a record)
+     list C (subject default__ctl, names default__ctl; never taken, R334), policy line 31: allow default__ctl default:sim_log { | read | }; (TRIAL: not a record)
+     left out (subject default__unapproved), policy line 10: allow default__unapproved default:sim_motor { (TRIAL: not a record)
+     left out (declared already by e3/e3-type-a.txt), policy line 34: type default__ham; (TRIAL: not a record)
+     left out (declared already by e3/e3-type-a.txt), policy line 35: derive_type  default__ham ctl default__ctl ; (TRIAL: not a record)
+     left out (subject qconn_t), policy line 37: allow qconn_t self:ability { (TRIAL: not a record)
+     comment, policy line 1: # This represents policy updates for policy id 8993729e.  It contains the rules (TRIAL: not a record)
+     comment, policy line 2: # representing the result of actions that would have failed with the existing (TRIAL: not a record)
+     comment, policy line 3: # policy. (TRIAL: not a record)
+     comment, policy line 5: # There have been one or more uses of secpol_resmgr_attach() that can have (TRIAL: not a record)
+     comment, policy line 6: # permissions set for them in the policy. See the mount_point entries at (TRIAL: not a record)
+     comment, policy line 7: # the end. (TRIAL: not a record)
+     comment, policy line 9: # === Rules for type default__unapproved ============ (TRIAL: not a record)
+     comment, policy line 14: # === Rules for type default__ham ============ (TRIAL: not a record)
+     comment, policy line 24: # === Rules for type default ============ (TRIAL: not a record)
+     comment, policy line 36: # === Rules for type qconn_t ============ (TRIAL: not a record)
+     comment, policy line 42: # === Mount point permission rules ============ (TRIAL: not a record)
+     comment, policy line 43: # These represent uses of secpol_resmgr_attach(). By using mount_point (TRIAL: not a record)
+     comment, policy line 44: # rules you can set the permissions used for these mount points. (TRIAL: not a record)
+     comment, policy line 45: # mount_point ... /dev/console; (TRIAL: not a record)
+     comment, policy line 46: # mount_point ... /dev/pci/server_id_1; (TRIAL: not a record)
+     comment, policy line 47: # mount_point ... /dev/ser1; (TRIAL: not a record)
+     comment, policy line 48: # mount_point ... /dev/ser2; (TRIAL: not a record)
+     comment, policy line 49: # mount_point ... /dev/fsmgr; (TRIAL: not a record)
+     comment, policy line 50: # mount_point ... /dev/fsnotify; (TRIAL: not a record)
+     comment, policy line 51: # mount_point ... /dev/random; (TRIAL: not a record)
+     comment, policy line 52: # mount_point ... /dev/socket/1; (TRIAL: not a record)
+     comment, policy line 53: # mount_point ... /dev/socket/2; (TRIAL: not a record)
+     comment, policy line 54: # mount_point ... /dev/socket/28; (TRIAL: not a record)
+     comment, policy line 55: # mount_point ... /dev/socket/17; (TRIAL: not a record)
+     comment, policy line 56: # mount_point ... /dev/socket/38; (TRIAL: not a record)
+     comment, policy line 57: # mount_point ... /dev/socket/27; (TRIAL: not a record)
+     comment, policy line 58: # mount_point ... /dev/tun; (TRIAL: not a record)
+     comment, policy line 59: # mount_point ... /dev/tap; (TRIAL: not a record)
+     comment, policy line 60: # mount_point ... /dev/vmnet; (TRIAL: not a record)
+     comment, policy line 61: # mount_point ... /; (TRIAL: not a record)
+     comment, policy line 62: # mount_point ... /dev/io-sock/; (TRIAL: not a record)
+     comment, policy line 63: # mount_point ... /dev/bpf; (TRIAL: not a record)
+     comment, policy line 64: # mount_point ... /dev/netmap; (TRIAL: not a record)
+     comment, policy line 65: # mount_point ... /dev/pfil; (TRIAL: not a record)
+     comment, policy line 66: # mount_point ... /dev/pf; (TRIAL: not a record)
+     comment, policy line 67: # mount_point ... /dev/sim/motor; (TRIAL: not a record)
+     data: secpol_generated_errors, 7 lines (TRIAL: not a record)
+       errors: # This file represents errors that have been encountered.  These errors might be (TRIAL: not a record)
+       errors: # expected.  Alternatively, some of these rules might need to be added to the (TRIAL: not a record)
+       errors: # security policy. (TRIAL: not a record)
+       errors:  (TRIAL: not a record)
+       errors: 2026-11-15 18:31:35 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr (TRIAL: not a record)
+       errors: 2026-11-15 18:31:35 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout (TRIAL: not a record)
+       errors:  (TRIAL: not a record)
+     data: driver and launcher lines, 2 (TRIAL: not a record)
+       line: E3LAUNCH pid=77 ppid=70 mono_ns=1 argc=2 arg1=/data/crashlab/bin/reference result=exec (TRIAL: not a record)
+       line: HAMCALL row=e3l1 call=ham_attach entity=e3e3l1 pid=60 ok=1 errno=0 (TRIAL: not a record)
+     data: e3_ham_log, 1 lines (TRIAL: not a record)
+       ham_log: planted HAM log line (TRIAL: not a record)
+     learned: wrote t2-learned.txt sha256=84bc96d3c93d982891e6b1ebe8a4e9da00032c2d34b27b2deeb6e5c0c78646e0 (TRIAL: not a record)
+     learned=OK kept_a=2 kept_b=2 listed_c=1 left_out=4 comments=36 (TRIAL: not a record)
+   t2's candidate file:
+     # Candidate only (learned.py): the statements about default__ham from block A's
+     # secpol_generated_policy section, verbatim. Parts B and C are for the lead's ruling (R332 Q-L2, R334).
+     # # This represents policy updates for policy id 8993729e.  It contains the rules
+     
+     # ---- part A: subject default__ham
+     allow default__ham self:ability {
+         nonroot
+         setuid
+         setgid
+         settypeid:default__ctl
+     };
+     allow_attach default__ham {
+         /proc/ham
+     };
+     
+     # ---- part B: other subjects naming default__ham (NOT taken without the lead's ruling)
+     # allow default self:ability {
+     #     settypeid:default__ham
+     # };
+     # allow default default__ham:channel {
+     #     connect
+     # };
+     
+     # ---- part C: statements naming default__ctl (never taken: R334)
+     # allow default__ctl default:sim_log {
+     #     read
+     # };
+try-e3a: 19 of 19 tries gave the line they should (a try is not a record)

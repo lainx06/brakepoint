@@ -1,0 +1,122 @@
+$ bash --norc docs/evidence/T-07/compile-try.sh docs/evidence/T-07b/e3/e3_rows.c docs/evidence/T-07b/e3/e3_launch.c
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: docs/evidence/T-07b/e3/e3_rows.c sha256 24dc44dba90064f3f21e7083d4fd799424b9263c1ed71f1201803f9e76f41dbf
+docs/evidence/T-07b/e3/e3_rows.c: In function 'main':
+docs/evidence/T-07b/e3/e3_rows.c:498:44: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size between 33 and 48 [-Werror=format-truncation=]
+  498 |         snprintf(entity, sizeof entity, "%s%s", cf.entity_prefix, r->label);
+      |                                            ^~
+docs/evidence/T-07b/e3/e3_rows.c:498:9: note: 'snprintf' output between 1 and 911 bytes into a destination of size 48
+  498 |         snprintf(entity, sizeof entity, "%s%s", cf.entity_prefix, r->label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:60:11: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 134 [-Werror=format-truncation=]
+   60 | #define D "/data/crashlab"
+      |           ^~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:61:13: note: in expansion of macro 'D'
+   61 | #define OUT D "/out"
+      |             ^
+docs/evidence/T-07b/e3/e3_rows.c:500:37: note: in expansion of macro 'OUT'
+  500 |         snprintf(tout, sizeof tout, OUT "/runner.%s.trace", r->label);
+      |                                     ^~~
+docs/evidence/T-07b/e3/e3_rows.c:685:29: note: format string is defined here
+  685 |     print_file(OUT "/hamctrl.txt");
+      |                             ^~
+docs/evidence/T-07b/e3/e3_rows.c:500:9: note: 'snprintf' output between 33 and 928 bytes into a destination of size 160
+  500 |         snprintf(tout, sizeof tout, OUT "/runner.%s.trace", r->label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:60:11: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 132 [-Werror=format-truncation=]
+   60 | #define D "/data/crashlab"
+      |           ^~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:61:13: note: in expansion of macro 'D'
+   61 | #define OUT D "/out"
+      |             ^
+docs/evidence/T-07b/e3/e3_rows.c:502:37: note: in expansion of macro 'OUT'
+  502 |         snprintf(view, sizeof view, OUT "/hamstate.%s.txt", r->label);
+      |                                     ^~~
+docs/evidence/T-07b/e3/e3_rows.c:685:31: note: format string is defined here
+  685 |     print_file(OUT "/hamctrl.txt");
+      |                               ^~
+docs/evidence/T-07b/e3/e3_rows.c:502:9: note: 'snprintf' output between 33 and 928 bytes into a destination of size 160
+  502 |         snprintf(view, sizeof view, OUT "/hamstate.%s.txt", r->label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:60:11: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 134 [-Werror=format-truncation=]
+   60 | #define D "/data/crashlab"
+      |           ^~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:61:13: note: in expansion of macro 'D'
+   61 | #define OUT D "/out"
+      |             ^
+docs/evidence/T-07b/e3/e3_rows.c:609:37: note: in expansion of macro 'OUT'
+  609 |             snprintf(to, sizeof to, OUT "/launch.%s.%d.txt", r->label, (int)pids[k]);
+      |                                     ^~~
+docs/evidence/T-07b/e3/e3_rows.c:685:29: note: format string is defined here
+  685 |     print_file(OUT "/hamctrl.txt");
+      |                             ^~
+docs/evidence/T-07b/e3/e3_rows.c:609:13: note: 'snprintf' output between 33 and 938 bytes into a destination of size 160
+  609 |             snprintf(to, sizeof to, OUT "/launch.%s.%d.txt", r->label, (int)pids[k]);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:60:11: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 174 [-Werror=format-truncation=]
+   60 | #define D "/data/crashlab"
+      |           ^~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:61:13: note: in expansion of macro 'D'
+   61 | #define OUT D "/out"
+      |             ^
+docs/evidence/T-07b/e3/e3_rows.c:647:37: note: in expansion of macro 'OUT'
+  647 |         snprintf(path, sizeof path, OUT "/runner.%s.trace", rows[i].label);
+      |                                     ^~~
+docs/evidence/T-07b/e3/e3_rows.c:685:29: note: format string is defined here
+  685 |     print_file(OUT "/hamctrl.txt");
+      |                             ^~
+docs/evidence/T-07b/e3/e3_rows.c:647:9: note: 'snprintf' output between 33 and 928 bytes into a destination of size 200
+  647 |         snprintf(path, sizeof path, OUT "/runner.%s.trace", rows[i].label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:60:11: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 176 [-Werror=format-truncation=]
+   60 | #define D "/data/crashlab"
+      |           ^~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:61:13: note: in expansion of macro 'D'
+   61 | #define OUT D "/out"
+      |             ^
+docs/evidence/T-07b/e3/e3_rows.c:649:37: note: in expansion of macro 'OUT'
+  649 |         snprintf(path, sizeof path, OUT "/simd.%s.trace", rows[i].label);
+      |                                     ^~~
+docs/evidence/T-07b/e3/e3_rows.c:685:27: note: format string is defined here
+  685 |     print_file(OUT "/hamctrl.txt");
+      |                           ^~
+docs/evidence/T-07b/e3/e3_rows.c:649:9: note: 'snprintf' output between 31 and 926 bytes into a destination of size 200
+  649 |         snprintf(path, sizeof path, OUT "/simd.%s.trace", rows[i].label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:652:49: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 33 [-Werror=format-truncation=]
+  652 |         snprintf(prefix, sizeof prefix, "launch.%s.", rows[i].label);
+      |                                                 ^~
+docs/evidence/T-07b/e3/e3_rows.c:652:9: note: 'snprintf' output between 9 and 904 bytes into a destination of size 40
+  652 |         snprintf(prefix, sizeof prefix, "launch.%s.", rows[i].label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:60:11: error: '%s' directive output may be truncated writing up to 895 bytes into a region of size 172 [-Werror=format-truncation=]
+   60 | #define D "/data/crashlab"
+      |           ^~~~~~~~~~~~~~~~
+docs/evidence/T-07b/e3/e3_rows.c:61:13: note: in expansion of macro 'D'
+   61 | #define OUT D "/out"
+      |             ^
+docs/evidence/T-07b/e3/e3_rows.c:666:37: note: in expansion of macro 'OUT'
+  666 |         snprintf(path, sizeof path, OUT "/hamstate.%s.txt", rows[i].label);
+      |                                     ^~~
+docs/evidence/T-07b/e3/e3_rows.c:685:31: note: format string is defined here
+  685 |     print_file(OUT "/hamctrl.txt");
+      |                               ^~
+docs/evidence/T-07b/e3/e3_rows.c:666:9: note: 'snprintf' output between 33 and 928 bytes into a destination of size 200
+  666 |         snprintf(path, sizeof path, OUT "/hamstate.%s.txt", rows[i].label);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+compile-try: docs/evidence/T-07b/e3/e3_rows.c exit=1
+compile-try: docs/evidence/T-07b/e3/e3_launch.c sha256 c483024bc98bf72f482f5f195cf46f9ff215ba2ec2ba09beb3a79e066dfb283b
+docs/evidence/T-07b/e3/e3_launch.c: In function 'main':
+docs/evidence/T-07b/e3/e3_launch.c:80:31: error: '%s' directive output may be truncated writing up to 498 bytes into a region of size 256 [-Werror=format-truncation=]
+   80 |             snprintf(out, n, "%s", buf + 13);
+      |             ~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~
+In function 'read_restart_line',
+    inlined from 'main' at docs/evidence/T-07b/e3/e3_launch.c:116:9:
+docs/evidence/T-07b/e3/e3_launch.c:80:13: note: 'snprintf' output between 1 and 499 bytes into a destination of size 256
+   80 |             snprintf(out, n, "%s", buf + 13);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+cc1: all warnings being treated as errors
+compile-try: docs/evidence/T-07b/e3/e3_launch.c exit=1
+compile-try: overall=FAIL
+exit=1

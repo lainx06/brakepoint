@@ -1,0 +1,10 @@
+
+# ---- E3 part, block A (T-07b stop 1a; scratch, never the lab's policy; plan section 2.3, Q-P2, R332 Q-L2) ----
+# Appended to a copy of target/secpol/lab-policy.txt (its 501 lines unchanged) for the learning image e3l only.
+# HAM's own type, derived from default with the tag "ham" (as the hog's), with no rule: block A's learning record
+# (secpolgenerate) shows what it needs, and the lead rules the copy at the read stop. The second derive rule lets the
+# launcher, running as default__ham, enter exactly default__ctl with the runner's own tag "ctl". Nothing for
+# default__ctl, nothing that names a plant device.
+type default__ham;
+derive_type default ham default__ham;
+derive_type default__ham ctl default__ctl;

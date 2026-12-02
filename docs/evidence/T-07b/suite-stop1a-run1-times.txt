@@ -1,0 +1,30 @@
+host_start=2026-12-02T02:51:11Z host_end=2026-12-02T03:03:09Z hero_end=2026-12-02T03:03:17Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-07b/next-66.txt: OK
+docs/evidence/T-07b/build-e3a.sh: OK
+docs/evidence/T-07b/block-e3a.sh: OK
+docs/evidence/T-07b/e3a-run.sh: OK
+docs/evidence/T-07b/try-e3a.sh: OK
+docs/evidence/T-07b/suite-stop1a.sh: OK
+docs/evidence/T-07b/e3/e3_rows.c: OK
+docs/evidence/T-07b/e3/e3_launch.c: OK
+docs/evidence/T-07b/e3/e3_autorun.sh: OK
+docs/evidence/T-07b/e3/e3-ham.conf: OK
+docs/evidence/T-07b/e3/e3-type-a.txt: OK
+docs/evidence/T-07b/e3/rows-e3l.txt: OK
+docs/evidence/T-07b/e3/rows-e3.txt: OK
+docs/evidence/T-07b/e3/learned.py: OK
+docs/evidence/T-07b/e3/compile-try-run1.txt: OK
+docs/evidence/T-07b/e3/compile-try.txt: OK
+docs/evidence/T-07b/e3/link-try.txt: OK
+docs/evidence/T-07b/e3/try-e3a.txt: OK
+docs/evidence/T-07b/suite-plan.txt: OK
+docs/evidence/T-07b/suite-plan-host.txt: OK
+docs/evidence/T-07b/suite-plan-hero.txt: OK
+docs/evidence/T-07b/suite-plan-times.txt: OK
+docs/evidence/T-07b/suite-plan.sh: OK
+docs/evidence/T-07b/suite-plan-files.sha256: OK
+docs/evidence/T-07b/stop-1a.md: OK
+check rc=0
+r305: kernel log lines 498, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
