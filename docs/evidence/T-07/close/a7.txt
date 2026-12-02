@@ -1,0 +1,13 @@
+$ python3 -I -B docs/evidence/T-07/a7_paths.py
+owner e7654e7 lead: T-07b card (F8 with HAM; R327, R328) and the owner's H (2 paths, not checked)
+builder d1e5b78 T-07 plan (NEXT 61): locks/card T-07, next-61.txt, plan.md w: 7 paths, 0 refused
+owner 83e95a0 lead: T-07 plan ruling (R329) (1 paths, not checked)
+builder 52110a2 T-07 M1 (NEXT 62, R329): the new section form, LAUNCH and CY: 20 paths, 0 refused
+builder 1a0c8c1 T-07 M2 (NEXT 62, R329): the v5 grammar, F6 and the runner's: 33 paths, 0 refused
+builder 435a511 T-07 M3 (NEXT 62, R329): F7's hog, started and stopped by th: 35 paths, 0 refused
+builder 38e0af8 T-07 stop 1 (NEXT 62 step 3, R329): the build, the block and: 30 paths, 0 refused
+owner ed099a0 lead: T-07 stop 1 ruling (R330), block-t07 listed (1 paths, not checked)
+builder e788aa5 T-07 readout (NEXT 63 steps 1-3): read checks PASS (44), A1 : 15 paths, 0 refused
+a7=PASS (6 builder commits, 140 paths)
+a3=PASS (docs/device-contract.md since 143d156: 26 added, 0 removed)
+exit=0

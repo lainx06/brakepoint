@@ -1,0 +1,20 @@
+$ python3 -I -B docs/evidence/T-07/a7_paths.py --seeds
+seed checker/rules.py: refused
+seed checker/thresholds.json: refused
+seed docs/checker-rules.md: refused
+seed host/evidence.py: refused
+seed host/a6_check.py: refused
+seed host/freeze_check.py: refused
+seed tests/baseline/verdicts.json: refused
+seed target/tests/fixtures/f0.scn: refused
+seed docs/evidence/T-07/runs/x/serial.log: refused
+seed docs/evidence/S-02/note.md: refused
+seed docs/CONTEXT.md: refused
+seed docs/WORKFLOW.md: refused
+seed docs/spec-v1.md: refused
+seed CLAUDE.md: refused
+seed .claude/settings.json: refused
+seed control (owner commit on CLAUDE.md; builder commit on T-07's evidence and an added contract line): passes
+seed a v4 contract line changed: a3 FAILs
+seeds=PASS
+exit=0

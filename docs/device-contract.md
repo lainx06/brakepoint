@@ -389,3 +389,10 @@ written above. Under `contract_version=5` every device behaves as above except d
 A reader killed while it waits is expected to see the signal's unblock first, as for the log.
 - simd records the fault's onset and end as FAULT lines (`docs/trace-format.md`, "The T-07 form"); it records no read,
   held or not (reads were never recorded).
+
+**F7, a CPU hog (T-07; R326 item 6).** F7 is not a device behaviour: no device replies differently. A version-5
+scenario may declare it (`docs/scenario-format.md`, "Keys new in v5"), and the runner then runs busy `SCHED_FIFO`
+threads at `f7_priority` for `f7_ticks` ticks. What a controller sees, in emulation, under the T-07 block's assumptions
+(`docs/evidence/T-07/readout/readout.md`): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free to run on the other CPU may not be delayed. simd's own thread runs at priority 40 on a fixed-priority channel; in
+the six traced rows at 33 the plant's largest lateness in the hog's window was 0.367-1.350 ms, and in the one row at 50
+the plant stopped while the hog ran (1 501.741 ms). These are the measured rows only.

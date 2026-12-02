@@ -220,3 +220,13 @@ with the reason word in parentheses on stderr.
 - **What else the faults do:** F6 changes the lidar's reported reading from `f6_at_tick`, for `f6_ticks` ticks (or to
   the end): it is the reading of tick `f6_at_tick - 1` (rule 5 of "Ticks" uses it in TRACE's reported fields). F7
   changes nothing in simd's world: simd records its FAULT line, and the hog itself is the runner's.
+
+### What F7 means on the lab's two virtual CPUs (T-07; R326 item 6; `F7.m2=KEPT`)
+In emulation, under the block's assumptions (`docs/evidence/T-07/readout/readout.md`: QEMU 8.2.2, TCG, two virtual
+CPUs, 1 GiB, no `-icount`; the guest's `CLOCK_MONOTONIC`; tick 10 ms; `tracelogger` at priority 34 in the traced
+rows): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free to run on the other CPU may not be delayed. The reading `F7.m2=KEPT` came from 4 traced rows of `reference` with `f7_priority=33` and `f7_threads=2`,
+all 4 readable (0 dropped buffers, every lateness in the hog's window at most 5 ms), each with the controller's control
+thread READY for 10 ms or more inside the hog's window (R326 item 6's rule, fixed before the rows ran). With
+`f7_threads=1` at 33 (2 traced rows, data) no such interval was seen. A hog above simd's 40 (`f7_priority=50`) stops
+the plant's ticks while it runs (1 501.741 ms of lateness in the one row, data). This is what was measured in these
+rows only; it says nothing about another controller, another priority or real hardware.
