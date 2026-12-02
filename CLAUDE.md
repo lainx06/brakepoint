@@ -199,3 +199,9 @@
 - Kernel-log times map to UTC from the journal's boot list, not the clock minus `/proc/uptime`: the WSL clock moves.
 - Timing runs need a quiet machine: other WSL distributions (Docker Desktop) stopped, no suite or build beside them
   (R318, R319).
+
+## Lessons from T-07
+- A source-guard mutation test that replaces the first occurrence of a text moves onto new code that repeats that
+  line: write the new line differently, or anchor the mutant on unique text (T-07 M2, M3).
+- A new program staged in an image needs its source in every build-chain test's scratch tree (T-07 M3).
+- A committed mutant patch applied with `--fuzz=0` pins its context lines: new code goes outside them (T-07 M2).
