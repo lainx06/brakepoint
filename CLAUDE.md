@@ -205,3 +205,8 @@
   line: write the new line differently, or anchor the mutant on unique text (T-07 M2, M3).
 - A new program staged in an image needs its source in every build-chain test's scratch tree (T-07 M3).
 - A committed mutant patch applied with `--fuzz=0` pins its context lines: new code goes outside them (T-07 M2).
+
+## After a compaction (R339)
+- If your context was compacted, re-read the current NEXT (its copy in the card's evidence folder), the card's rulings
+  and `~/crashlab-resume.md` before the next step. State facts (hashes, rulings, results) from the files, never from
+  the summary. Say "compaction: auto at <step>" in the hand-off line.

@@ -291,3 +291,12 @@ From card P-03's close, the hard stop is **23:50 New York time**: `time-guard.sh
 06:00 ("Hard stop 23:50 ET (owner rule)"), except a Bash call that is only `tools/loop/handoff.sh ...`, and warns from
 23:40; run-block.sh starts no block that would run past 23:50. Until P-03 closes, 23:40 holds. Every other rule of
 "Hours, usage and escalation (R218)" is unchanged.
+
+## Amendment R339: compaction no longer stops a session (owner's decision 2026-12-02; wins over R218's second bullet)
+The PreCompact hook `compact-stop.sh` is removed from the owner's Claude Code settings: an automatic compaction no
+longer writes `~/.crashlab-loop-stop`, and the session goes on. After a compaction the builder re-reads, before its next
+step, the current NEXT (its copy in the card's evidence folder), the card's rulings and `~/crashlab-resume.md`, and
+says "compaction: auto at <step>" in its hand-off line, as R254 already asks. Facts the builder states after a
+compaction come from files it reads then, never from the summary. The stop marker and `time-guard.sh`'s use of it stay,
+for the owner's own stops. `tools/loop/hooks/compact-stop.sh` stays in the repository unused; its removal or rewrite is
+P-02's. Why: on 2026-12-01/02 the hook stopped six builder sessions about 30 minutes in, two with nothing committed.
