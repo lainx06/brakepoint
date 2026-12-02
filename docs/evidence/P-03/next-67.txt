@@ -1,0 +1,16 @@
+number: 67
+date: 2026-12-02
+Card P-03 (docs/tasks/P-03.md, with R336). Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux
+window, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'` prints 0). HEAD is the owner's commit of
+the P-03 card or a later owner commit. T-07b is paused at its block A (the owner's run of 2026-12-01 stopped in
+e3a-run.sh: "the build record has no a2_sdp=PASS line"; nothing booted); it resumes after P-03 closes. R317 item 3:
+copy this NEXT verbatim into docs/evidence/P-03/next-67.txt in your first commit.
+1. Read CLAUDE.md, docs/WORKFLOW.md ("Hours, usage and escalation (R218)", R317), docs/tasks/P-03.md in full, then the
+   files its "Read first" line names. Read only what the card needs, to save context.
+2. Write the plan to docs/evidence/P-03/plan.md: each scope item 1-5, how each is tested red then green, the lock's
+   file, wait and refusal, and every expected output that changes with its reason. Mark anything not checked UNVERIFIED.
+3. First commit, by explicit path: `locks/card` set to `P-03`, next-67.txt and plan.md, after `make host-test` and `make
+   hero-test` exit 0 (R305 kernel-log check after).
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/P-03/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
