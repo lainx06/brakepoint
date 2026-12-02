@@ -1,0 +1,36 @@
+P-03 green: date_utc=2026-12-02T17:12:02Z HEAD=b31849ba7cf3aa06792dd0c051cc26559fcb237f
+tools: git version 2.43.0; Python 3.12.3; bash 5.2.21(1)-release; flock from util-linux 2.39.3
+git status --porcelain -- tools/loop docs/evidence/P-01/tools docs/evidence/P-03:
+   M tools/loop/hooks/time-guard.sh
+   M tools/loop/lead-sync.sh
+   M tools/loop/run-block.sh
+git diff --stat HEAD -- tools/loop docs/evidence/P-01/tools:
+   tools/loop/hooks/time-guard.sh | 23 ++++++++++++-----------
+   tools/loop/lead-sync.sh        | 28 +++++++++++++++++++++++++++-
+   tools/loop/run-block.sh        | 15 ++++++++-------
+   3 files changed, 47 insertions(+), 19 deletions(-)
+sha256 of every file the run used (tools/loop and the tests, __pycache__ left out):
+  41d71d4962f892ca47a6d3fe907d3512cfc789c3c855ab8d9c35d47212e75f8d  docs/evidence/P-01/tools/loopkit.py
+  3e377e2a8a3c417c7889d7214280e864b337a6cf0ba8320f9ca8eeeed9495de9  docs/evidence/P-01/tools/test_loop_a5.py
+  b1f14430cd27e5fb6679ccfa9fb1d856aeae79ec7fe3127c922130320067a9df  docs/evidence/P-01/tools/test_loop_block.py
+  90b1c9c7b8c6cbe30c35a7eda2029a7c12887994802562168a6a13c18517313b  docs/evidence/P-01/tools/test_loop_guard.py
+  a5c93737f837ed8f716ac7a25bd3d22b5faae1c14532e93c32a59c1b33d3fbb3  docs/evidence/P-01/tools/test_loop_handoff.py
+  7d5846d41e60b5d854044216d13e9aa1a6ea155158bcfb43aa9df917f11faf42  docs/evidence/P-01/tools/test_loop_mirror.py
+  79b4094c5df5d11fb6c9cc1f7a404cc35e0ef77fe615993a20f45f643c52b583  docs/evidence/P-01/tools/test_loop_review.py
+  b63f040d92e706c8be90c6778fa6b4e121502ed4d7deb10d763062203f683466  tools/loop/agents/xhigh-fixer.md
+  db77a724e5b95304407f9cce24aeb5cc53de51aab6b46b09f9ca9cdc4c02d18b  tools/loop/blockcheck.py
+  50ead59efc50e09405aab1f72d015eacf68c6d21ae7fe0ebdd0b2358f6609a94  tools/loop/common.sh
+  96bc55bc193870b825bbc4f603875cca7792177d16a90d959b8ae2430e6bb0f1  tools/loop/execguard.py
+  697a5c4a30de689ed63471376e6c8f4abc4f393c3fe11d0568196a6e9bfa2e6b  tools/loop/handoff.sh
+  384f71141dff343d954973b2b86ed9919413873d62f2c03403ce5fc0629fbe6e  tools/loop/hooks/compact-stop.sh
+  f091e401582465a1c5454bf714667be765f855c9fc023d7178c016e92ace983b  tools/loop/hooks/time-guard.sh
+  e027f27f9506283194df82cc13b0f145a7bed23709a07eff17328a223c240f86  tools/loop/lead-sync.sh
+  9ec546598397b417164555a30b1b633899401dbe4344ffc428586f6cf475950a  tools/loop/next.sh
+  3942511aec4861101c3d703641339680c6e8ef79d98f203659066fb62a8fa2bf  tools/loop/post-commit
+  d4fc150be45798c426369affebad8d1663d0053aec13f13c9defbf877a742a05  tools/loop/review.sh
+  e36ec53b1cc4e78861666db52b47cad29f37bf106d0d46094390787bd2c21510  tools/loop/run-block.sh
+command: rm -rf -- build/p01-tests; timeout 900 python3 -I -B -W ignore::ResourceWarning tests/host/run.py docs/evidence/P-01/tools "P-03 green" > build/p03/green-run.txt 2>&1 < /dev/null
+exit=0
+  Ran 74 tests in 21.935s
+  OK
+  P-03 green: PASS (74 tests, 0 skipped)

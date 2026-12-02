@@ -4,8 +4,16 @@
 # lead's files) and `_handoff/` (handoff.sh's copies), then MIRROR_COMMIT.txt gets "<HEAD hash> <subject>".
 #
 # Usage: tools/loop/lead-sync.sh [--mirror DIR]      (DIR defaults to mirror= in ~/.crashlab-loop.conf)
-# Exit: 0 mirrored; 2 refused (no mirror, not a mirror, HEAD holds _lead/ or _handoff/); 1 git or tar failed.
+# Exit: 0 mirrored; 2 refused (no mirror, not a mirror, HEAD holds _lead/ or _handoff/; the lock below not taken: held
+# by another run past the wait, a symlink, can't be opened; a bad test wait); 1 git or tar failed.
 # Order: HEAD is archived into a tar inside the mirror first; nothing is removed unless that succeeded.
+# One run at a time (R336, P-03; finding F-SYNC1): two runs at once (the post-commit hook's and a manual one, or two
+# hooks) removed each other's archive (the find below removes every top-level name but its own), and one failed with
+# the mirror INCOMPLETE. So a run first takes an exclusive flock on ~/.crashlab-loop-sync.lock (outside every mirror,
+# one for all of them, never removed, as next.sh's ~/.crashlab-loop-state.lock) and holds it on fd 9 until it exits;
+# its children inherit fd 9. If another run holds it, it waits up to 300 s, then refuses (exit 2) before touching the
+# mirror. Test-only wait: CRASHLAB_LOOP_SYNC_WAIT (1 to 300 s, so only shorter) is read only with
+# CRASHLAB_LOOP_TEST=1, and in test mode any other value is refused (R337 Q3).
 set -euo pipefail
 LOOP_NAME=lead-sync
 . "$(dirname "$0")/common.sh"
@@ -17,6 +25,24 @@ while [ $# -gt 0 ]; do
     *) loop_die "usage: tools/loop/lead-sync.sh [--mirror DIR]" ;;
   esac
 done
+lock=$HOME/.crashlab-loop-sync.lock
+wait_s=300
+if [ "${CRASHLAB_LOOP_TEST:-}" = 1 ] && [ -n "${CRASHLAB_LOOP_SYNC_WAIT+set}" ]; then
+  if ! [[ $CRASHLAB_LOOP_SYNC_WAIT =~ ^[1-9][0-9]{0,2}$ ]] || [ "$CRASHLAB_LOOP_SYNC_WAIT" -gt 300 ]; then
+    loop_die "CRASHLAB_LOOP_SYNC_WAIT must be 1 to 300 (whole seconds, no sign or leading zero) in test mode:" \
+      "refused, the mirror is unchanged"
+  fi
+  wait_s=$CRASHLAB_LOOP_SYNC_WAIT
+fi
+[ ! -L "$lock" ] || loop_die "$(loop_show "$lock") is a symlink: refused, the mirror is unchanged"
+if ! { exec 9>>"$lock"; } 2>/dev/null; then
+  loop_die "cannot open the lock $(loop_show "$lock"): refused, the mirror is unchanged"
+fi
+if ! flock -n 9; then
+  echo "$LOOP_NAME: another lead-sync.sh holds $(loop_show "$lock"): waiting up to $wait_s s" >&2
+  flock -w "$wait_s" 9 \
+    || loop_die "another lead-sync.sh holds $(loop_show "$lock") (waited $wait_s s): refused, the mirror is unchanged"
+fi
 loop_unset_git
 M=$(loop_mirror "$arg_mirror")
 

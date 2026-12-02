@@ -1,0 +1,149 @@
+green_diff: RED_COMMIT=b31849ba7cf3aa06792dd0c051cc26559fcb237f working tree HEAD=b31849ba7cf3aa06792dd0c051cc26559fcb237f
+== diff -u tools/loop/hooks/time-guard.sh (red: 3435 bytes, sha256 4b1503b280ef3fbf2eb72f3da6e06b23977fc53bb05cf5012362fb32c1a6915d; green: 3520 bytes, sha256 f091e401582465a1c5454bf714667be765f855c9fc023d7178c016e92ace983b)
+--- tools/loop/hooks/time-guard.sh@red
++++ tools/loop/hooks/time-guard.sh
+@@ -6,11 +6,12 @@
+ #    Exit code 0 - stdout/stderr not shown
+ #    Exit code 2 - show stderr to model and block tool call
+ #    Other exit codes - show stderr to user only but continue with tool call"
+-# So: from 23:40 to 06:00 America/New_York, and whenever the stop marker ~/.crashlab-loop-stop exists (written by
+-# compact-stop.sh), every tool call is blocked (exit 2, the reason on stderr). One exception: a Bash call whose whole
+-# command is `tools/loop/handoff.sh ...` (optionally `bash tools/loop/handoff.sh ...`), with no shell operator in it,
+-# so the builder can leave its handoff. From 23:30 to 23:40 each call gets the warning as JSON on stdout
+-# (`systemMessage`, "Warning message shown to the user", and hookSpecificOutput.additionalContext for the model).
++# So: from 23:50 to 06:00 America/New_York (R336, P-03; 23:40 before it), and whenever the stop marker
++# ~/.crashlab-loop-stop exists (written by compact-stop.sh), every tool call is blocked (exit 2, the reason on stderr).
++# One exception: a Bash call whose whole command is `tools/loop/handoff.sh ...` (optionally
++# `bash tools/loop/handoff.sh ...`), with no shell operator in it, so the builder can leave its handoff. From 23:40 to
++# 23:50 each call gets the warning, naming 23:50, as JSON on stdout (`systemMessage`, "Warning message shown to the
++# user", and hookSpecificOutput.additionalContext for the model).
+ # Any other failure of this script exits 2 as well inside the stop window (fail closed) and 0 outside it.
+ #
+ # Test-only clock: CRASHLAB_LOOP_NOW=<seconds since the epoch> is used only when CRASHLAB_LOOP_TEST=1 is also set.
+@@ -20,8 +21,8 @@
+ from datetime import datetime
+ from zoneinfo import ZoneInfo
+ 
+-STOP_MSG = "Hard stop 23:40 ET (owner rule)"
+-WARN_MSG = "10 minutes to hard stop: finish the step, write the handoff"
++STOP_MSG = "Hard stop 23:50 ET (owner rule)"
++WARN_MSG = "Hard stop at 23:50 ET (owner rule), less than 10 minutes away: finish the step, write the handoff"
+ MARK_MSG = ("Stop marker ~/.crashlab-loop-stop is set (a context compaction, R218): write the handoff with "
+             "tools/loop/handoff.sh and stop; a fresh session continues from it")
+ HANDOFF = re.compile(r"^\s*(bash\s+)?(\./)?tools/loop/handoff\.sh(\s+[A-Za-z0-9_./=+:@%,-]+)*\s*$")
+@@ -31,8 +32,8 @@
+     now = float(os.environ["CRASHLAB_LOOP_NOW"])
+ ny = datetime.fromtimestamp(now, ZoneInfo("America/New_York"))
+ minutes = ny.hour * 60 + ny.minute
+-in_stop = minutes >= 23 * 60 + 40 or minutes < 6 * 60
+-in_warn = 23 * 60 + 30 <= minutes < 23 * 60 + 40
++in_stop = minutes >= 23 * 60 + 50 or minutes < 6 * 60
++in_warn = 23 * 60 + 40 <= minutes < 23 * 60 + 50
+ marker = os.path.exists(os.path.join(os.path.expanduser("~"), ".crashlab-loop-stop"))
+ 
+ if not (in_stop or marker):
+@@ -56,8 +57,8 @@
+ [ "$rc" = 0 ] || [ "$rc" = 2 ] || {
+   # the Python part failed (exit 1 would let the call through): judge by the clock alone, failing closed in the window
+   hm=$(TZ=America/New_York date +%H%M)
+-  if [ "${hm:-0000}" -ge 2340 ] || [ "${hm:-0000}" -lt 0600 ] || [ -e "$HOME/.crashlab-loop-stop" ]; then
+-    echo "Hard stop 23:40 ET (owner rule) (time-guard.sh: its check failed with exit $rc, so the call is blocked)" >&2
++  if [ "${hm:-0000}" -ge 2350 ] || [ "${hm:-0000}" -lt 0600 ] || [ -e "$HOME/.crashlab-loop-stop" ]; then
++    echo "Hard stop 23:50 ET (owner rule) (time-guard.sh: its check failed with exit $rc, so the call is blocked)" >&2
+     exit 2
+   fi
+   exit 0
+== diff -u tools/loop/run-block.sh (red: 4790 bytes, sha256 d864ebc6e5ab8154db7f9cbf7d0915664b0261518ef4581987a7c5aa937a5c47; green: 4836 bytes, sha256 e36ec53b1cc4e78861666db52b47cad29f37bf106d0d46094390787bd2c21510)
+--- tools/loop/run-block.sh@red
++++ tools/loop/run-block.sh
+@@ -12,9 +12,10 @@
+ # before it runs (the final QEMU argv; each script's SHA-256), and fails closed. Its verdict, in
+ # build/run-block/<sha256>-<UTC time>-guard.txt, decides: no verdict is a refusal. There is no switch to skip it.
+ # --check-only runs the text check only (nothing starts, so nothing is checked at run time).
+-# Hard stop (R218): a block runs only between 06:00 and 23:40 America/New_York, and only if its timeout (plus the 60 s
+-# kill grace) ends by 23:40; the timeout it runs under is the smaller of its own and the seconds left to 23:40 less
+-# the grace. Test-only clock: CRASHLAB_LOOP_NOW (epoch seconds), used only with CRASHLAB_LOOP_TEST=1.
++# Hard stop (R218; 23:50 by R336, P-03, 23:40 before it): a block runs only between 06:00 and 23:50 America/New_York,
++# and only if its timeout (plus the 60 s kill grace) ends by 23:50; the timeout it runs under is the smaller of its own
++# and the seconds left to 23:50 less the grace. Test-only clock: CRASHLAB_LOOP_NOW (epoch seconds), used only with
++# CRASHLAB_LOOP_TEST=1.
+ # Exit: 1 refused or the block's own failure (the block's exit status is printed); 2 usage/mirror; 0 the block
+ # exited 0 (or --check-only passed).
+ set -euo pipefail
+@@ -53,13 +54,13 @@
+ [ "${CRASHLAB_LOOP_TEST:-}" != 1 ] || now=${CRASHLAB_LOOP_NOW:-$now}
+ [[ $now =~ ^[0-9]+$ ]] || loop_die "the clock override is not a whole number of seconds"
+ hm=$(TZ=America/New_York date -d "@$now" +%H%M)
+-if [ "$hm" -ge 2340 ] || [ "$hm" -lt 0600 ]; then
+-  echo "run-block: REFUSED, hard stop 23:40 ET (owner rule): no block starts before 06:00 New York time"; exit 1
++if [ "$hm" -ge 2350 ] || [ "$hm" -lt 0600 ]; then
++  echo "run-block: REFUSED, hard stop 23:50 ET (owner rule): no block starts before 06:00 New York time"; exit 1
+ fi
+-stop_at=$(TZ=America/New_York date -d "$(TZ=America/New_York date -d "@$now" +%F) 23:40" +%s)
++stop_at=$(TZ=America/New_York date -d "$(TZ=America/New_York date -d "@$now" +%F) 23:50" +%s)
+ left=$(( stop_at - now - 60 ))
+ if [ "$tmo" -gt "$left" ]; then
+-  echo "run-block: REFUSED, the block's timeout ${tmo} s (+60 s grace) would pass 23:40 ET ($left s left): owner rule (R218)"
++  echo "run-block: REFUSED, the block's timeout ${tmo} s (+60 s grace) would pass 23:50 ET ($left s left): owner rule (R218, R336)"
+   exit 1
+ fi
+ stamp=$(date -u +%Y%m%dT%H%M%SZ)
+== diff -u tools/loop/lead-sync.sh (red: 2239 bytes, sha256 2662f91bd5d70343df822a09f03490fc3cb0bd2da06a92771ec4a5e2330e9d6e; green: 4049 bytes, sha256 e027f27f9506283194df82cc13b0f145a7bed23709a07eff17328a223c240f86)
+--- tools/loop/lead-sync.sh@red
++++ tools/loop/lead-sync.sh
+@@ -4,8 +4,16 @@
+ # lead's files) and `_handoff/` (handoff.sh's copies), then MIRROR_COMMIT.txt gets "<HEAD hash> <subject>".
+ #
+ # Usage: tools/loop/lead-sync.sh [--mirror DIR]      (DIR defaults to mirror= in ~/.crashlab-loop.conf)
+-# Exit: 0 mirrored; 2 refused (no mirror, not a mirror, HEAD holds _lead/ or _handoff/); 1 git or tar failed.
++# Exit: 0 mirrored; 2 refused (no mirror, not a mirror, HEAD holds _lead/ or _handoff/; the lock below not taken: held
++# by another run past the wait, a symlink, can't be opened; a bad test wait); 1 git or tar failed.
+ # Order: HEAD is archived into a tar inside the mirror first; nothing is removed unless that succeeded.
++# One run at a time (R336, P-03; finding F-SYNC1): two runs at once (the post-commit hook's and a manual one, or two
++# hooks) removed each other's archive (the find below removes every top-level name but its own), and one failed with
++# the mirror INCOMPLETE. So a run first takes an exclusive flock on ~/.crashlab-loop-sync.lock (outside every mirror,
++# one for all of them, never removed, as next.sh's ~/.crashlab-loop-state.lock) and holds it on fd 9 until it exits;
++# its children inherit fd 9. If another run holds it, it waits up to 300 s, then refuses (exit 2) before touching the
++# mirror. Test-only wait: CRASHLAB_LOOP_SYNC_WAIT (1 to 300 s, so only shorter) is read only with
++# CRASHLAB_LOOP_TEST=1, and in test mode any other value is refused (R337 Q3).
+ set -euo pipefail
+ LOOP_NAME=lead-sync
+ . "$(dirname "$0")/common.sh"
+@@ -17,6 +25,24 @@
+     *) loop_die "usage: tools/loop/lead-sync.sh [--mirror DIR]" ;;
+   esac
+ done
++lock=$HOME/.crashlab-loop-sync.lock
++wait_s=300
++if [ "${CRASHLAB_LOOP_TEST:-}" = 1 ] && [ -n "${CRASHLAB_LOOP_SYNC_WAIT+set}" ]; then
++  if ! [[ $CRASHLAB_LOOP_SYNC_WAIT =~ ^[1-9][0-9]{0,2}$ ]] || [ "$CRASHLAB_LOOP_SYNC_WAIT" -gt 300 ]; then
++    loop_die "CRASHLAB_LOOP_SYNC_WAIT must be 1 to 300 (whole seconds, no sign or leading zero) in test mode:" \
++      "refused, the mirror is unchanged"
++  fi
++  wait_s=$CRASHLAB_LOOP_SYNC_WAIT
++fi
++[ ! -L "$lock" ] || loop_die "$(loop_show "$lock") is a symlink: refused, the mirror is unchanged"
++if ! { exec 9>>"$lock"; } 2>/dev/null; then
++  loop_die "cannot open the lock $(loop_show "$lock"): refused, the mirror is unchanged"
++fi
++if ! flock -n 9; then
++  echo "$LOOP_NAME: another lead-sync.sh holds $(loop_show "$lock"): waiting up to $wait_s s" >&2
++  flock -w "$wait_s" 9 \
++    || loop_die "another lead-sync.sh holds $(loop_show "$lock") (waited $wait_s s): refused, the mirror is unchanged"
++fi
+ loop_unset_git
+ M=$(loop_mirror "$arg_mirror")
+ 
+== lead-sync.sh from loop_unset_git to the end: red lines 20-45, green lines 46-71, 1304 and 1304 bytes
+unchanged steps: IDENTICAL
+lead-sync.sh lines removed: 1 (other than the Exit comment: 0)
+== the test files' SHA-256 (red.txt: 7 lines, green.txt: 7 lines)
+tests: IDENTICAL to the red run's
+  41d71d4962f892ca47a6d3fe907d3512cfc789c3c855ab8d9c35d47212e75f8d  docs/evidence/P-01/tools/loopkit.py
+  3e377e2a8a3c417c7889d7214280e864b337a6cf0ba8320f9ca8eeeed9495de9  docs/evidence/P-01/tools/test_loop_a5.py
+  b1f14430cd27e5fb6679ccfa9fb1d856aeae79ec7fe3127c922130320067a9df  docs/evidence/P-01/tools/test_loop_block.py
+  90b1c9c7b8c6cbe30c35a7eda2029a7c12887994802562168a6a13c18517313b  docs/evidence/P-01/tools/test_loop_guard.py
+  a5c93737f837ed8f716ac7a25bd3d22b5faae1c14532e93c32a59c1b33d3fbb3  docs/evidence/P-01/tools/test_loop_handoff.py
+  7d5846d41e60b5d854044216d13e9aa1a6ea155158bcfb43aa9df917f11faf42  docs/evidence/P-01/tools/test_loop_mirror.py
+  79b4094c5df5d11fb6c9cc1f7a404cc35e0ef77fe615993a20f45f643c52b583  docs/evidence/P-01/tools/test_loop_review.py
+green_diff: PASS

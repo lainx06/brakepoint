@@ -12,9 +12,10 @@
 # before it runs (the final QEMU argv; each script's SHA-256), and fails closed. Its verdict, in
 # build/run-block/<sha256>-<UTC time>-guard.txt, decides: no verdict is a refusal. There is no switch to skip it.
 # --check-only runs the text check only (nothing starts, so nothing is checked at run time).
-# Hard stop (R218): a block runs only between 06:00 and 23:40 America/New_York, and only if its timeout (plus the 60 s
-# kill grace) ends by 23:40; the timeout it runs under is the smaller of its own and the seconds left to 23:40 less
-# the grace. Test-only clock: CRASHLAB_LOOP_NOW (epoch seconds), used only with CRASHLAB_LOOP_TEST=1.
+# Hard stop (R218; 23:50 by R336, P-03, 23:40 before it): a block runs only between 06:00 and 23:50 America/New_York,
+# and only if its timeout (plus the 60 s kill grace) ends by 23:50; the timeout it runs under is the smaller of its own
+# and the seconds left to 23:50 less the grace. Test-only clock: CRASHLAB_LOOP_NOW (epoch seconds), used only with
+# CRASHLAB_LOOP_TEST=1.
 # Exit: 1 refused or the block's own failure (the block's exit status is printed); 2 usage/mirror; 0 the block
 # exited 0 (or --check-only passed).
 set -euo pipefail
@@ -53,13 +54,13 @@ now=$(date +%s)
 [ "${CRASHLAB_LOOP_TEST:-}" != 1 ] || now=${CRASHLAB_LOOP_NOW:-$now}
 [[ $now =~ ^[0-9]+$ ]] || loop_die "the clock override is not a whole number of seconds"
 hm=$(TZ=America/New_York date -d "@$now" +%H%M)
-if [ "$hm" -ge 2340 ] || [ "$hm" -lt 0600 ]; then
-  echo "run-block: REFUSED, hard stop 23:40 ET (owner rule): no block starts before 06:00 New York time"; exit 1
+if [ "$hm" -ge 2350 ] || [ "$hm" -lt 0600 ]; then
+  echo "run-block: REFUSED, hard stop 23:50 ET (owner rule): no block starts before 06:00 New York time"; exit 1
 fi
-stop_at=$(TZ=America/New_York date -d "$(TZ=America/New_York date -d "@$now" +%F) 23:40" +%s)
+stop_at=$(TZ=America/New_York date -d "$(TZ=America/New_York date -d "@$now" +%F) 23:50" +%s)
 left=$(( stop_at - now - 60 ))
 if [ "$tmo" -gt "$left" ]; then
-  echo "run-block: REFUSED, the block's timeout ${tmo} s (+60 s grace) would pass 23:40 ET ($left s left): owner rule (R218)"
+  echo "run-block: REFUSED, the block's timeout ${tmo} s (+60 s grace) would pass 23:50 ET ($left s left): owner rule (R218, R336)"
   exit 1
 fi
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
