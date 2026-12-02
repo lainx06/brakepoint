@@ -1,0 +1,34 @@
+number: 72
+date: 2026-12-02
+Card T-07b, the read stop after block A's second run (R332 Q-L3). Builder: Opus 5.5 / xhigh, same session or a fresh one
+(compgen check first either way). HEAD is fabd48b or a later owner commit. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-72.txt in your commit. Read only what this step needs.
+The owner's run (2026-12-02, Ubuntu terminal app, SDP loaded, Docker Desktop quit): `mv ~/t07b-scratch/e3a
+~/t07b-scratch/e3a-run1`, then `bash docs/evidence/T-07b/build-e3a.sh HEAD && tools/loop/run-block.sh
+docs/evidence/T-07b/block-e3a.sh` at fabd48b. Build: clone-ref at fabd48b0528b, `trial=SAME (listing same, image lines
+ok, files same, build.date ok, build files same, shadow ok)`, record ~/t07b-scratch/e3a/records/build-e3a.txt sha256
+40302e6137b7f0a1f63c7c8857c6be97c2b6a7c224fe096668153d04bc0b7be8. Block: blockcheck PASS (6 run forms, 0 deferred),
+started 2026-12-02T19:33:54Z, log build/run-block/161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36-
+20261202T193354Z.log; e3l `qemu_rc=0 stop_how=guest
+serial_sha256=39601e3fc64c6f62f906139dd85244c8589a4990205edd8bef68e64e059c4aa5 serial_bytes=2856213 done_lines=1`;
+`== block-e3a summary: e3a-run 1:e3l exit=0`; `run-block: block exit=0`; run-time check PASS (execs checked 184,
+pinned QEMU programs traced 2, killed 0). The word diff: the five paths only. Run folder
+~/t07b-scratch/e3a/runs/e3l-20261202T193354Z (run 2; run 1 is recorded in e3a/run1/).
+The lead's ruling on F-1 (stop-1a-fix2.md section 6): data only, no change to the throwaway driver (no committed row
+file can reach it); stop 3's lab readers refuse an over-long token, never cut it.
+1. The read checks into docs/evidence/T-07b/e3a/run2/ (run1's readcheck.py form, the facts above), learned.py as
+   committed into run2/learned.txt (the statements naming `default__ham`; anything naming `default__ctl` or `default`
+   listed apart, never taken; R332 Q-L2, R334), a dump-free excerpt. No image or raw serial log is committed.
+2. As data, each with its excerpt: HAM's log, every line as written; the launcher's record in R334's order (each step's
+   result and errno; type, uid, gid read back); the driver's lines for the row (each libham call's result, armed_ns
+   against CYCLE 150's wall_ns, whether HAM restarted the controller, the new pid's CLIENT, WRITER and first ACCEPT if
+   any, c − N and R_regain read as R332 Q-L5 says); `.info` after the row; pidin's priorities for HAM's threads;
+   getpgid and getsid. Not an E3 row: no verdict.
+3. docs/evidence/T-07b/read-stop.md: the facts; the proposed policy part for block B (each line and its source); the
+   proposed log patterns for `ham_ran` and (a), taken from the real log; anything that surprised you; anything block B's
+   files would need changed (proposed, not made). The suite (compgen first, R305 after); commit by explicit path.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/read-stop.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the context nears full, commit what is finished and hand off its record (R218). If the row did not run, record why
+with its excerpt in read-stop.md and stop there.

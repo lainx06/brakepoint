@@ -1,0 +1,53 @@
+# facts.py (NEXT 73): excerpt.txt 1619 numbered lines
+1 e3_ham_log section lines=42; HAM log lines (^<s>.<9 digits>s: Ham: ) =40, serial 56426-56465, bytes with one newline each=2105
+1 other line 56466: ''
+1 other line 56467: 'HAMLOG bytes=2105'
+2 pid 778263 died (HAM log 56432): other excerpt lines naming it=1, first 55296
+2 pid 782360 died (HAM log 56434): other excerpt lines naming it=0, first none
+2 pid 790552 died (HAM log 56436): other excerpt lines naming it=0, first none
+2 pid 794648 died (HAM log 56438): other excerpt lines naming it=0, first none
+2 pid 794650 died (HAM log 56446): other excerpt lines naming it=10, first 55300
+2 pid 798744 died (HAM log 56451): other excerpt lines naming it=3, first 56387
+2 pid 790553 died (HAM log 56455): other excerpt lines naming it=1, first 55419
+2 pid 811032 died (HAM log 56457): other excerpt lines naming it=2, first 55308
+2 pid 815128 died (HAM log 56459): other excerpt lines naming it=2, first 55309
+2 pid 782359 died (HAM log 56461): other excerpt lines naming it=4, first 55300
+2 pid 778262 died (HAM log 56465): other excerpt lines naming it=4, first 55174
+2 line 55296:   778263   1 proc/boot/pidin               10r REPLY          1
+3 Restarted minus Entity ... 794650 died = 8.588735 ms; minus Process Pid 794650 died = 8.870320 ms (HAM's log clock)
+4 HAMVIEW when=restart mono_ns (56390) minus ROWEND first_seen_ns (55307) = 307600795 ns
+5 TRACE lines=401, ticks 0-400; ticks after N=150: 250 (151-400), states there ['DISCONNECTED']; first v_um_s=0 after N: tick 223 (serial 56028); tick N state OK
+6 pidin listing 1 serial 55184-55297: 112 lines; lines of runner 782359, simd 790553, controller 794650: {'782359': 0, '790553': 0, '794650': 0}
+6 pidin listing 2 serial 55311-55415: 103 lines; lines of runner 782359, simd 790553, controller 794650: {'782359': 0, '790553': 0, '794650': 0}
+7 secpol_generated_policy: 105 lines, serial 56474-56578 (policy line k = serial 56473 + k)
+8 readcheck ok lines run1=49 run2=49; labels differing once digits and hex runs are removed: [5, 17, 48, 49]
+8   5 run1 "ok the build record's script_sha is build-ea.sh's blob at abad (..., NEXT 's fix)"
+8   5 run2 "ok the build record's script_sha is build-ea.sh's blob at fabdb (..., NEXT 's fix)"
+8   17 run1 'ok the block ran at HEAD abad'
+8   17 run2 'ok the block ran at HEAD fabdb'
+8   48 run1 'ok el-TZ: dump e/rows.txt is docs/evidence/T-b/e/rows-el.txt at abad'
+8   48 run2 'ok el-TZ: dump e/rows.txt is docs/evidence/T-b/e/rows-el.txt at fabdb'
+8   49 run1 'ok el-TZ: dump e/e-ham.conf is docs/evidence/T-b/e/e-ham.conf at abad'
+8   49 run2 'ok el-TZ: dump e/e-ham.conf is docs/evidence/T-b/e/e-ham.conf at fabdb'
+9 docs/evidence/T-07b/e3/e3-type-a.txt:8: type default__ham;
+9 docs/evidence/T-07b/e3/e3-type-a.txt:9: derive_type default ham default__ham;
+9 docs/evidence/T-07b/e3/e3-type-a.txt:10: derive_type default__ham ctl default__ctl;
+9 docs/evidence/T-07b/e3/e3_launch.c:6:  * HAM does. In the pid HAM spawned (root, under HAM's type default__ham), in R334's order (the ids first, then the
+9 docs/evidence/T-07b/e3/e3_launch.c:17:  *   4. secpol_transition_type(NULL, "ctl", 0): the runner's own tag (target/runner/runner.c LAB_CTL_TYPE), derived from
+9 docs/evidence/T-07b/e3/e3_launch.c:18:  *      HAM's type by `derive_type default__ham ctl default__ctl;` in E3's policy part;
+9 docs/evidence/T-07b/e3/e3_launch.c:202:     type = name;
+9 docs/evidence/T-07b/e3/e3_launch.c:203:     if (strcmp(type, E3_TYPE) != 0) {
+9 docs/evidence/T-07b/e3/e3_launch.c:204:         why = "type_not_" E3_TYPE;
+9 docs/evidence/T-07b/e3/e3_launch.c:205:         goto done;
+9 target/secpol/lab-policy.txt:35: type devb_t__run;
+9 target/secpol/lab-policy.txt:98: allow default self:ability {
+9 target/secpol/lab-policy.txt:99:     nonroot
+9 target/secpol/lab-policy.txt:100:     signal:9
+9 target/secpol/lab-policy.txt:101: };
+9 target/secpol/lab-policy.txt:152:     settypeid:devb_t__run
+9 target/secpol/lab-policy.txt:154: derive_type devb_t run devb_t__run;
+9 docs/evidence/S-02/stop-q5r.md:57:   lines, the runner's `signal:9`/`signal:0` as non-root 24 times, and a suggested `allow default self:ability`) and
+9 docs/evidence/T-07b/e3/e3_rows.c: lines matching /cred/i: 0 []
+9 docs/evidence/T-03b/policy-audit.md: lines matching /signal:0/i: 0 []
+9 docs/evidence/T-03b/policy-audit.md: lines matching /signal:9/i: 3 [194, 257, 284]
+facts=OK

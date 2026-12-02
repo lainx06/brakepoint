@@ -1,0 +1,20 @@
+# rerun.sh (NEXT 73 step 1) at 2026-12-02T20:31:28Z, HEAD fabd48b0528b, Python 3.12.3
+script afc751297bbdb91151aada84b0cc91453b2300be406bd20c8e1dc415b74801db  docs/evidence/T-07b/e3a/run2/readcheck.py
+script bac9d62974c31d89668094171cda38d8ef03d6c46d959ec0047d5f459f97497a  docs/evidence/T-07b/e3a/run2/excerpt.py
+script 67096b8efa9759376b3b313a945acddf05c5cd019c508951aefabddd014962e7  docs/evidence/T-07b/e3a/run2/rowdata.py
+script 81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535  docs/evidence/T-07b/e3/learned.py
+excerpt.py exit=0
+rowdata.py exit=0
+readcheck: sizes committed-to-be=5325 new=5325; lines 57 57
+readcheck: DIFFERENT (cmp); diff committed-to-be new:
+55c55
+< data kernel_log lines=485 fault_or_io_error_lines=0 (the whole log since the WSL boot; the block's window is not mapped onto the kernel clock)
+---
+> data kernel_log lines=487 fault_or_io_error_lines=0 (the whole log since the WSL boot; the block's window is not mapped onto the kernel clock)
+learned: sizes committed-to-be=10279 new=10279; lines 145 145
+learned: SAME (cmp)
+excerpt: sizes committed-to-be=119462 new=119462; lines 1634 1634
+excerpt: SAME (cmp)
+rowdata: sizes committed-to-be=11610 new=11610; lines 200 200
+rowdata: SAME (cmp)
+rerun: same=3 of 4

@@ -1,0 +1,21 @@
+number: 73
+date: 2026-12-02
+Card T-07b, finish NEXT 72 (stopped uncommitted at its step 3 by the stop marker at 14:47; HEAD fabd48b). Builder:
+Opus 5.5 / xhigh. New terminal, fresh session, in a shell that has not loaded the SDP (`compgen -e | grep -c '^QNX_'`
+prints 0). The owner has cleared ~/.crashlab-loop-stop. R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-73.txt in your commit. This step is short on purpose: read only CLAUDE.md's evidence rules,
+this NEXT, docs/evidence/T-07b/next-72.txt and the uncommitted files named below. Do not re-read the card or the plan.
+Uncommitted in the working tree, from the last session: docs/evidence/T-07b/next-72.txt (its sha256 must start
+cfa3a803), docs/evidence/T-07b/e3a/run2/ (readcheck.py and readcheck.txt, learned.txt, excerpt.py and excerpt.txt,
+rowdata.py and rowdata.txt) and the draft docs/evidence/T-07b/read-stop.md. One known error in the draft: section 2's
+"HAM's log ... 42 lines" is 40 HAM log lines, then a blank line and the driver's `HAMLOG bytes=2105`.
+1. Read read-stop.md and each run2/ file it cites; re-run each run2/ script once and check its output equals the
+   committed-to-be .txt (a difference is a finding for read-stop.md, never a quiet edit). Fix the 42-lines error and
+   anything else read-stop.md states that its own records do not show; list each fix at the end of read-stop.md.
+2. The suite record (a suite-read.sh in suite-fix2.sh's form, names fix2 -> read; the hash list of every new file),
+   `make host-test` and `make hero-test` (compgen first, R305 after), then one commit by explicit path.
+3. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/read-stop.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+Order for a short session: step 1, then start the suite at once (it runs about 12 minutes), then commit. If the stop
+marker comes before the commit, nothing can be committed (the hook allows only handoff.sh): say so and stop.

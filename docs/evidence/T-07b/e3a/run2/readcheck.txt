@@ -1,0 +1,57 @@
+$ python3 -I -B docs/evidence/T-07b/e3a/run2/readcheck.py
+ok build record ~/t07b-scratch/e3a/records/build-e3a.txt sha256 40302e6137b7f0a1f63c7c8857c6be97c2b6a7c224fe096668153d04bc0b7be8 (NEXT 72)
+ok the build record's last line is build_e3a=OK
+ok the build record names commit fabd48b0528b9fda588d7a9bdb9af142e0d59c6c
+ok clone-ref at fabd48b0528b, clean (NEXT 72: fabd48b0528b)
+ok the build record's script_sha256 is build-e3a.sh's blob at fabd48b (511ddc65..., NEXT 69's fix)
+ok one trial=SAME line
+ok the trial's trial_ifs_listing=same (NEXT 72: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_ifs_image_lines=ok (NEXT 72: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_ifs_files=same (NEXT 72: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_build_date=ok (NEXT 72: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_build_files=same (NEXT 72: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_shadow=ok (NEXT 72: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok one line a2_sdp=PASS (NEXT 69's fix)
+ok the build record's a2_record is the committed HAM record (86573b18...)
+ok e3l_secpol=open and e3l_controller=reference, once each
+ok the block log build/run-block/161a896153fc9ac1e419da9aebdb88ef8096e3019a5857b0cb9027e28f92bb36-20261202T193354Z.log exists
+data block_log sha256=79ebb7f9da49016576d0ad996eaaea8673700535c68522a3139159eaec3feeec bytes=2628
+data block_guard sha256=ba46b04603df0804e83dfd2f595666e2a6bc7a065ce759b662d694888a6bba78 bytes=292
+ok the block ran at HEAD fabd48b
+ok the block's summary line (NEXT 72)
+ok run-block: block exit=0
+ok run-block: run-time check: PASS (execs checked 184, pinned QEMU programs traced 2, killed 0; NEXT 72)
+ok the kept block file is HEAD's block-e3a.sh (161a8961, R335's listing)
+data NEXT 72's 'blockcheck PASS (6 run forms, 0 deferred)': run-block prints it before the block; no file the block wrote holds it (block log lines with 'blockcheck': 0): not checked
+ok e3l-20261202T193354Z: qemu_rc=0 stop_how=guest done_lines=1
+ok e3l-20261202T193354Z: run.txt's serial hash and size are NEXT 72's
+ok e3l-20261202T193354Z: serial.log is that file
+ok e3l-20261202T193354Z: image e3l, repo_head, the build record's and e3a-run.sh's hashes
+ok e3l-20261202T193354Z: the booted image's ifs is the build record's
+ok e3l-20261202T193354Z: the booted image's vmdk is the build record's
+ok e3l-20261202T193354Z: the booted image's disk is the build record's
+ok e3l-20261202T193354Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok e3l-20261202T193354Z: the word diff changes 5 words (5; NEXT 72: the five paths only)
+data e3l-20261202T193354Z start_utc=2026-12-02T19:33:54Z end_utc=2026-12-02T19:34:42Z
+ok e3l-20261202T193354Z: the dumps are exactly the 13 staged files (13)
+ok e3l-20261202T193354Z: dump bin/e3_launch = the build record's e3l_staged_bin_e3_launch (sha256 a1c928cf4ceb62a7..., 31752 bytes)
+ok e3l-20261202T193354Z: dump bin/e3_rows = the build record's e3l_staged_bin_e3_rows (sha256 1ce6962606e85c8a..., 64096 bytes)
+ok e3l-20261202T193354Z: dump bin/ham = the build record's e3l_staged_bin_ham (sha256 60867c288306672d..., 116056 bytes)
+ok e3l-20261202T193354Z: A2, dump bin/ham = line 51 of the committed HAM record
+ok e3l-20261202T193354Z: dump bin/hamctrl = the build record's e3l_staged_bin_hamctrl (sha256 c2c8cb2c63927624..., 12552 bytes)
+ok e3l-20261202T193354Z: A2, dump bin/hamctrl = line 53 of the committed HAM record
+ok e3l-20261202T193354Z: dump bin/hog = the build record's e3l_staged_bin_hog (sha256 3469fa6fcaeefbdf..., 34400 bytes)
+ok e3l-20261202T193354Z: dump bin/lab_test = the build record's e3l_staged_bin_lab_test (sha256 2f2aa72667458cb6..., 248760 bytes)
+ok e3l-20261202T193354Z: dump bin/reference = the build record's e3l_staged_bin_reference (sha256 58a0639de058aa9f..., 30576 bytes)
+ok e3l-20261202T193354Z: dump bin/runner = the build record's e3l_staged_bin_runner (sha256 11d804dc6436c220..., 99112 bytes)
+ok e3l-20261202T193354Z: dump bin/simd = the build record's e3l_staged_bin_simd (sha256 3434e3a69e7d1ffe..., 200848 bytes)
+ok e3l-20261202T193354Z: dump e3/e3-ham.conf = the build record's e3l_staged_conf (sha256 7b747f7881a3a176..., 707 bytes)
+ok e3l-20261202T193354Z: dump e3/image = the build record's e3l_staged_image_name (sha256 bd44638285df8447..., 4 bytes)
+ok e3l-20261202T193354Z: dump e3/rows.txt = the build record's e3l_staged_rows (sha256 4ccf7f4562162cb7..., 240 bytes)
+ok e3l-20261202T193354Z: dump lib/libham.so.2 = the build record's e3l_staged_lib_libham.so.2 (sha256 08828cfae75e3248..., 40504 bytes)
+ok e3l-20261202T193354Z: A2, dump lib/libham.so.2 = line 47 of the committed HAM record
+ok e3l-20261202T193354Z: dump e3/rows.txt is docs/evidence/T-07b/e3/rows-e3l.txt at fabd48b
+ok e3l-20261202T193354Z: dump e3/e3-ham.conf is docs/evidence/T-07b/e3/e3-ham.conf at fabd48b
+data kernel_log lines=485 fault_or_io_error_lines=0 (the whole log since the WSL boot; the block's window is not mapped onto the kernel clock)
+readcheck=PASS (49 checks)
+exit=0

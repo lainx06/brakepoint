@@ -1,0 +1,145 @@
+$ python3 -I -B docs/evidence/T-07b/e3/learned.py --rev fabd48b --run ~/t07b-scratch/e3a/runs/e3l-20261202T193354Z
+learned: rev=fabd48b0528b9fda588d7a9bdb9af142e0d59c6c script_sha256=81524d74970b8ace2bbc4eda1cec9f3c8b115c3f7f850a16bb9d638d8ab69535 script_at_rev=same
+learned: run=e3l-20261202T193354Z serial.log sha256=39601e3fc64c6f62f906139dd85244c8589a4990205edd8bef68e64e059c4aa5 bytes=2856213; build record sha256=40302e6137b7f0a1f63c7c8857c6be97c2b6a7c224fe096668153d04bc0b7be8
+learned: env line(s) ['secpolgenerate: present']
+learned: policy section 105 lines; header ['# This represents policy updates for policy id e8df7c81.  It contains the rules']
+keep A (subject default__ham), policy line 13: allow_attach default__ham { | /proc/ham | /proc/ham/.ctl | };
+keep A (subject default__ham), policy line 17: allow default__ham self:ability { | nonroot | settypeid:default__ham__run__ctl | };
+keep A (subject default__ham), policy line 21: allow default__ham self:ability { | setuid:1000 | setgid:1000 | pathspace | mem_lock | spawn | prot_exec | priority:0-253 | map_fixed | public_channel | channel_connect:devb_t,dumper_t,default__ham | settypeid:default__ham__run | xprocess_mem_read:1000 | };
+keep A (subject default__ham), policy line 35: derive_type default__ham run default__ham__run;
+keep B (subject default__ham__run, names default__ham; for the lead), policy line 42: allow default__ham__run self:ability { | setuid:1000 | setgid:1000 | spawn | prot_exec | priority:0-253 | map_fixed | channel_connect:devb_t,default__ham | xprocess_mem_read:1000 | };
+left out (subject default__ham__run), policy line 9: type default__ham__run;
+left out (subject default__ham__run__ctl), policy line 10: type default__ham__run__ctl;
+left out (subject default__ham__run), policy line 38: allow default__ham__run self:ability {
+left out (subject default__ham__run), policy line 52: derive_type default__ham__run ctl default__ham__run__ctl;
+left out (subject devb_t), policy line 55: allow devb_t self:ability {
+left out (subject devb_t__run), policy line 61: allow devb_t__run self:ability {
+left out (subject dumper_t), policy line 67: allow dumper_t self:ability {
+left out (subject dumper_t__run), policy line 73: allow dumper_t__run self:ability {
+comment, policy line 1: # This represents policy updates for policy id e8df7c81.  It contains the rules
+comment, policy line 2: # representing the result of actions that would have failed with the existing
+comment, policy line 3: # policy.
+comment, policy line 5: # There have been one or more uses of secpol_resmgr_attach() that can have
+comment, policy line 6: # permissions set for them in the policy. See the mount_point entries at
+comment, policy line 7: # the end.
+comment, policy line 12: # === Rules for type default__ham ============
+comment, policy line 37: # === Rules for type default__ham__run ============
+comment, policy line 54: # === Rules for type devb_t ============
+comment, policy line 60: # === Rules for type devb_t__run ============
+comment, policy line 66: # === Rules for type dumper_t ============
+comment, policy line 72: # === Rules for type dumper_t__run ============
+comment, policy line 78: # === Mount point permission rules ============
+comment, policy line 79: # These represent uses of secpol_resmgr_attach(). By using mount_point
+comment, policy line 80: # rules you can set the permissions used for these mount points.
+comment, policy line 81: # mount_point ... /dev/console;
+comment, policy line 82: # mount_point ... /dev/pci/server_id_1;
+comment, policy line 83: # mount_point ... /dev/ser1;
+comment, policy line 84: # mount_point ... /dev/ser2;
+comment, policy line 85: # mount_point ... /dev/fsmgr;
+comment, policy line 86: # mount_point ... /dev/fsnotify;
+comment, policy line 87: # mount_point ... /dev/random;
+comment, policy line 88: # mount_point ... /dev/socket/1;
+comment, policy line 89: # mount_point ... /dev/socket/2;
+comment, policy line 90: # mount_point ... /dev/socket/28;
+comment, policy line 91: # mount_point ... /dev/socket/17;
+comment, policy line 92: # mount_point ... /dev/socket/38;
+comment, policy line 93: # mount_point ... /dev/socket/27;
+comment, policy line 94: # mount_point ... /dev/tun;
+comment, policy line 95: # mount_point ... /dev/tap;
+comment, policy line 96: # mount_point ... /dev/vmnet;
+comment, policy line 97: # mount_point ... /;
+comment, policy line 98: # mount_point ... /dev/io-sock/;
+comment, policy line 99: # mount_point ... /dev/bpf;
+comment, policy line 100: # mount_point ... /dev/netmap;
+comment, policy line 101: # mount_point ... /dev/pfil;
+comment, policy line 102: # mount_point ... /dev/pf;
+comment, policy line 103: # mount_point ... /proc/ham;
+comment, policy line 104: # mount_point ... /proc/ham/.ctl;
+comment, policy line 105: # mount_point ... /dev/sim/motor;
+data: secpol_generated_errors, 15 lines
+  errors: # This file represents errors that have been encountered.  These errors might be
+  errors: # expected.  Alternatively, some of these rules might need to be added to the
+  errors: # security policy.
+  errors: 
+  errors: 2026-12-02 19:33:57 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stderr
+  errors: 2026-12-02 19:33:57 dumper (pid:323597 uid:30 type:dumper_t) failed to access /dev/slog2/stdout
+  errors: 2026-12-02 19:34:45 runner (pid:811032 type:default) failed to use ability signal:9 as non-root
+  errors: 2026-12-02 19:34:45 runner (pid:815128 type:default) failed to use ability signal:0 as non-root
+  errors: 
+  errors: # === Rules for type default ============
+  errors: allow default self:ability {
+  errors:     nonroot
+  errors:     signal:0,9
+  errors: };
+  errors: 
+data: driver and launcher lines, 25
+  line: CONF ham_log=/data/crashlab/out/ham.log
+  line: CONF ham_verbosity=4
+  line: CONF ham_launcher=/data/crashlab/bin/e3_launch
+  line: CONF entity_prefix=e3
+  line: CONF condition=death
+  line: CONF restart_line=/data/crashlab/bin/reference
+  line: CONF rearm=no
+  line: HAM spawn_errno=0 settypeid_rc=0 libsecpol=1 starter_pid=778261 starter_exit=0 proc_ham_info=1 ms=53 args=-V 4 -f /data/crashlab/out/ham.log -s /data/crashlab/bin/e3_launch
+  line: PIDIN exit=0
+  line: FIND row=e3l1 runner_pid=782359 tries=3 ms=135 ctl_pid=794650
+  line: HAMCALL row=e3l1 call=ham_attach entity=e3e3l1 pid=794650 ok=1 errno=0
+  line: HAMCALL row=e3l1 call=ham_connect rc=0 errno=0
+  line: HAMCALL row=e3l1 call=ham_condition type=CONDDEATH name=death ok=1 errno=0
+  line: HAMCALL row=e3l1 call=ham_action_restart name=restart line=/data/crashlab/bin/reference flags=0 ok=1 errno=0
+  line: HAMCALL row=e3l1 call=ham_disconnect rc=0 errno=0
+  line: ARMED row=e3l1 calls_ok=1 armed_ns=46691642852
+  line: ROWEND row=e3l1 N=150 runner_rc=0 ctl_pid=794650 launch_records=1 first_seen_ns=48206910061 leftover_killed=0
+  line: HAMSTOP spawn_errno=0 exit=0 proc_ham_info_after=0 ms=0
+  line: PIDIN exit=0
+  line: E3LAUNCH pid=798744 ppid=778261 mono_ns=48165051492 argc=2 arg1=/data/crashlab/bin/reference restart_line=/data/crashlab/bin/reference secpol_open_errno=0 type0=default__ham__run getpwnam_errno=0 want_uid=1000 want_gid=1000 setgid_rc=0 setgid_errno=0 setuid_rc=0 setuid_errno=0 transition_rc=0 transition_errno=0 type=default__ham__run__ctl type_errno=0 uid=1000 euid=1000 gid=1000 egid=1000 pgid=778
+  line: HAMVIEW when=restart mono_ns=48514510856
+  line: GROUP when=restart pid=798744 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+  line: HAMVIEW when=end mono_ns=50916984538
+  line: GROUP when=end pid=798744 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+  line: HAMLOG bytes=2105
+data: e3_ham_log, 42 lines
+  ham_log: 0.000075953s: Ham: Started: (46388887787)
+  ham_log: 0.003792329s: Ham: Log timestamp started:1970/01/01 00:00:46:390449172
+  ham_log: 0.012430631s: Ham: Successfully registered with dumper. CONDABNORMALDEATH conditions will work.
+  ham_log: 0.015241978s: Ham: Creating guardian
+  ham_log: 0.036700021s: Ham: Attach request from Guardian Pid 778262
+  ham_log: 0.151798005s: Ham: Received process Death Pulse code 3
+  ham_log: 0.152750328s: Ham: Process Pid 778263 died
+  ham_log: 0.181372366s: Ham: Received process Death Pulse code 3
+  ham_log: 0.181529668s: Ham: Process Pid 782360 died
+  ham_log: 0.229411114s: Ham: Received process Death Pulse code 3
+  ham_log: 0.229703481s: Ham: Process Pid 790552 died
+  ham_log: 0.283547338s: Ham: Received process Death Pulse code 3
+  ham_log: 0.283724175s: Ham: Process Pid 794648 died
+  ham_log: 0.294081159s: Ham: Attach Other Entity Request: e3e3l1
+  ham_log: 0.294895805s: Ham: Attached Other Entity: e3e3l1
+  ham_log: 0.297217556s: Ham: Condition Add Request: e3e3l1/death
+  ham_log: 0.297993655s: Ham: Condition Added: e3e3l1/death
+  ham_log: 0.299060553s: Ham: Action Restart Add Request: e3e3l1/death/restart
+  ham_log: 0.299935000s: Ham: Action Restart Added: e3e3l1/death/restart
+  ham_log: 1.754596076s: Ham: Received process Death Pulse code 3
+  ham_log: 1.754879051s: Ham: Process Pid 794650 died
+  ham_log: 1.755160636s: Ham: Entity "e3e3l1" with pid: 794650 died
+  ham_log: 1.763749371s: Ham: Restarted: /data/crashlab/bin/reference
+  ham_log: 1.764468313s: Ham: Removing condition: e3e3l1/death
+  ham_log: 1.790690986s: Ham: Received process Death Pulse code 3
+  ham_log: 1.790851166s: Ham: Process Pid 798744 died
+  ham_log: 1.791034724s: Ham: Entity "e3e3l1" with pid: 798744 died
+  ham_log: 1.791693696s: Ham: Deleting e3e3l1
+  ham_log: 4.284879004s: Ham: Received process Death Pulse code 3
+  ham_log: 4.285125214s: Ham: Process Pid 790553 died
+  ham_log: 4.293769245s: Ham: Received process Death Pulse code 3
+  ham_log: 4.293927601s: Ham: Process Pid 811032 died
+  ham_log: 4.297498314s: Ham: Received process Death Pulse code 3
+  ham_log: 4.297696150s: Ham: Process Pid 815128 died
+  ham_log: 4.500642109s: Ham: Received process Death Pulse code 3
+  ham_log: 4.500876059s: Ham: Process Pid 782359 died
+  ham_log: 4.554642660s: Ham: Terminate request: Terminating Guardian First
+  ham_log: 4.555517934s: Ham: Detach request from Guardian Pid 778262
+  ham_log: 4.559148867s: Ham: Received process Death Pulse code 3
+  ham_log: 4.559305225s: Ham: Process Pid 778262 died
+  ham_log: 
+  ham_log: HAMLOG bytes=2105
+learned=OK kept_a=4 kept_b=1 listed_c=0 left_out=8 comments=40
+exit=0

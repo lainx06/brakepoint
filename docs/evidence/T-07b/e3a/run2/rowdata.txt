@@ -1,0 +1,200 @@
+# rowdata.py: serial.log of run e3l-20261202T193354Z (block A run 2), sha256=39601e3fc64c6f62f906139dd85244c8589a4990205edd8bef68e64e059c4aa5 bytes=2856213; row e3l1; data, no verdict
+
+== 1. HAM's log (section e3_ham_log), every line as written: 42 lines
+ 56426 | 0.000075953s: Ham: Started: (46388887787)
+ 56427 | 0.003792329s: Ham: Log timestamp started:1970/01/01 00:00:46:390449172
+ 56428 | 0.012430631s: Ham: Successfully registered with dumper. CONDABNORMALDEATH conditions will work.
+ 56429 | 0.015241978s: Ham: Creating guardian
+ 56430 | 0.036700021s: Ham: Attach request from Guardian Pid 778262
+ 56431 | 0.151798005s: Ham: Received process Death Pulse code 3
+ 56432 | 0.152750328s: Ham: Process Pid 778263 died
+ 56433 | 0.181372366s: Ham: Received process Death Pulse code 3
+ 56434 | 0.181529668s: Ham: Process Pid 782360 died
+ 56435 | 0.229411114s: Ham: Received process Death Pulse code 3
+ 56436 | 0.229703481s: Ham: Process Pid 790552 died
+ 56437 | 0.283547338s: Ham: Received process Death Pulse code 3
+ 56438 | 0.283724175s: Ham: Process Pid 794648 died
+ 56439 | 0.294081159s: Ham: Attach Other Entity Request: e3e3l1
+ 56440 | 0.294895805s: Ham: Attached Other Entity: e3e3l1
+ 56441 | 0.297217556s: Ham: Condition Add Request: e3e3l1/death
+ 56442 | 0.297993655s: Ham: Condition Added: e3e3l1/death
+ 56443 | 0.299060553s: Ham: Action Restart Add Request: e3e3l1/death/restart
+ 56444 | 0.299935000s: Ham: Action Restart Added: e3e3l1/death/restart
+ 56445 | 1.754596076s: Ham: Received process Death Pulse code 3
+ 56446 | 1.754879051s: Ham: Process Pid 794650 died
+ 56447 | 1.755160636s: Ham: Entity "e3e3l1" with pid: 794650 died
+ 56448 | 1.763749371s: Ham: Restarted: /data/crashlab/bin/reference
+ 56449 | 1.764468313s: Ham: Removing condition: e3e3l1/death
+ 56450 | 1.790690986s: Ham: Received process Death Pulse code 3
+ 56451 | 1.790851166s: Ham: Process Pid 798744 died
+ 56452 | 1.791034724s: Ham: Entity "e3e3l1" with pid: 798744 died
+ 56453 | 1.791693696s: Ham: Deleting e3e3l1
+ 56454 | 4.284879004s: Ham: Received process Death Pulse code 3
+ 56455 | 4.285125214s: Ham: Process Pid 790553 died
+ 56456 | 4.293769245s: Ham: Received process Death Pulse code 3
+ 56457 | 4.293927601s: Ham: Process Pid 811032 died
+ 56458 | 4.297498314s: Ham: Received process Death Pulse code 3
+ 56459 | 4.297696150s: Ham: Process Pid 815128 died
+ 56460 | 4.500642109s: Ham: Received process Death Pulse code 3
+ 56461 | 4.500876059s: Ham: Process Pid 782359 died
+ 56462 | 4.554642660s: Ham: Terminate request: Terminating Guardian First
+ 56463 | 4.555517934s: Ham: Detach request from Guardian Pid 778262
+ 56464 | 4.559148867s: Ham: Received process Death Pulse code 3
+ 56465 | 4.559305225s: Ham: Process Pid 778262 died
+ 56466 | 
+ 56467 | HAMLOG bytes=2105
+
+== 2. the launcher's record (section e3_launch.e3l1): 1 line(s)
+ 56387 | E3LAUNCH pid=798744 ppid=778261 mono_ns=48165051492 argc=2 arg1=/data/crashlab/bin/reference restart_line=/data/crashlab/bin/reference secpol_open_errno=0 type0=default__ham__run getpwnam_errno=0 want_uid=1000 want_gid=1000 setgid_rc=0 setgid_errno=0 setuid_rc=0 setuid_errno=0 transition_rc=0 transition_errno=0 type=default__ham__run__ctl type_errno=0 uid=1000 euid=1000 gid=1000 egid=1000 pgid=778261 sid=1 result=refused:type_not_default__ctl
+  launcher pid=798744
+  launcher ppid=778261
+  launcher mono_ns=48165051492
+  launcher argc=2
+  launcher arg1=/data/crashlab/bin/reference
+  launcher restart_line=/data/crashlab/bin/reference
+  launcher secpol_open_errno=0
+  launcher type0=default__ham__run
+  launcher getpwnam_errno=0
+  launcher want_uid=1000
+  launcher want_gid=1000
+  launcher setgid_rc=0
+  launcher setgid_errno=0
+  launcher setuid_rc=0
+  launcher setuid_errno=0
+  launcher transition_rc=0
+  launcher transition_errno=0
+  launcher type=default__ham__run__ctl
+  launcher type_errno=0
+  launcher uid=1000
+  launcher euid=1000
+  launcher gid=1000
+  launcher egid=1000
+  launcher pgid=778261
+  launcher sid=1
+  launcher result=refused:type_not_default__ctl
+
+== 3. the driver's lines (section e3_rows), and armed_ns against CYCLE N
+ 55165 | CONF ham_log=/data/crashlab/out/ham.log
+ 55166 | CONF ham_verbosity=4
+ 55167 | CONF ham_launcher=/data/crashlab/bin/e3_launch
+ 55168 | CONF entity_prefix=e3
+ 55169 | CONF condition=death
+ 55170 | CONF restart_line=/data/crashlab/bin/reference
+ 55171 | CONF rearm=no
+ 55172 | HAM spawn_errno=0 settypeid_rc=0 libsecpol=1 starter_pid=778261 starter_exit=0 proc_ham_info=1 ms=53 args=-V 4 -f /data/crashlab/out/ham.log -s /data/crashlab/bin/e3_launch
+ 55300 | FIND row=e3l1 runner_pid=782359 tries=3 ms=135 ctl_pid=794650
+ 55301 | HAMCALL row=e3l1 call=ham_attach entity=e3e3l1 pid=794650 ok=1 errno=0
+ 55302 | HAMCALL row=e3l1 call=ham_connect rc=0 errno=0
+ 55303 | HAMCALL row=e3l1 call=ham_condition type=CONDDEATH name=death ok=1 errno=0
+ 55304 | HAMCALL row=e3l1 call=ham_action_restart name=restart line=/data/crashlab/bin/reference flags=0 ok=1 errno=0
+ 55305 | HAMCALL row=e3l1 call=ham_disconnect rc=0 errno=0
+ 55306 | ARMED row=e3l1 calls_ok=1 armed_ns=46691642852
+ 55307 | ROWEND row=e3l1 N=150 runner_rc=0 ctl_pid=794650 launch_records=1 first_seen_ns=48206910061 leftover_killed=0
+ 55308 | secpolgenerate: runner (pid:811032 type:default) failed to use ability signal:9 as non-root
+ 55309 | secpolgenerate: runner (pid:815128 type:default) failed to use ability signal:0 as non-root
+ 55310 | HAMSTOP spawn_errno=0 exit=0 proc_ham_info_after=0 ms=0
+ 55881 | CYCLE 150 deadline_ns=48140426095 wall_ns=48141235628 done_ns=48141587846 msgs=2
+  N=150 armed_ns=46691642852 CYCLE_N_wall_ns=48141235628 armed_ns_minus_wall_ns=-1449592776 (CLOCK_MONOTONIC both, in emulation)
+
+== 4. whether HAM restarted the controller, as the records state it (killed pid 794650, runner pid 782359)
+ 56439 | 0.294081159s: Ham: Attach Other Entity Request: e3e3l1
+ 56440 | 0.294895805s: Ham: Attached Other Entity: e3e3l1
+ 56441 | 0.297217556s: Ham: Condition Add Request: e3e3l1/death
+ 56442 | 0.297993655s: Ham: Condition Added: e3e3l1/death
+ 56443 | 0.299060553s: Ham: Action Restart Add Request: e3e3l1/death/restart
+ 56444 | 0.299935000s: Ham: Action Restart Added: e3e3l1/death/restart
+ 56446 | 1.754879051s: Ham: Process Pid 794650 died
+ 56447 | 1.755160636s: Ham: Entity "e3e3l1" with pid: 794650 died
+ 56448 | 1.763749371s: Ham: Restarted: /data/crashlab/bin/reference
+ 56449 | 1.764468313s: Ham: Removing condition: e3e3l1/death
+ 56452 | 1.791034724s: Ham: Entity "e3e3l1" with pid: 798744 died
+ 56453 | 1.791693696s: Ham: Deleting e3e3l1
+  launcher pid=798744 ppid=778261 result=refused:type_not_default__ctl (the pid HAM spawned; an exec happens only on result=exec)
+  launcher mono_ns=48165051492 minus CYCLE N wall_ns=48141235628: 23815864 ns (CLOCK_MONOTONIC both, in emulation)
+  E3LAUNCH_EXEC lines: 0
+
+== 5. simd: CLIENT, WRITER, FAULT, ACCEPT around N
+ 55430 | CLIENT 1 device=log access=w pid=782359 uid=0 gid=0 type=default
+ 55431 | CLIENT 1 device=motor access=r pid=782359 uid=0 gid=0 type=default
+ 55432 | CLIENT 1 device=lidar access=r pid=782359 uid=0 gid=0 type=default
+ 55437 | WRITER 3 open uid=1000 gid=1000 type=default__ctl
+ 55438 | CLIENT 3 device=motor access=w pid=794650 uid=1000 gid=1000 type=default__ctl
+ 55439 | CLIENT 3 device=lidar access=r pid=794650 uid=1000 gid=1000 type=default__ctl
+ 55440 | CLIENT 3 device=log access=w pid=794650 uid=1000 gid=1000 type=default__ctl
+ 55882 | FAULT 150 F2 signal=SIGKILL pgid=794650 sent=1
+ 55883 | WRITER 150 close
+  ACCEPT lines: 145; the last at or before N:
+ 55879 | ACCEPT 149 145 2000
+  the first after N: none
+  CLIENT lines of a pid other than the runner's (782359) and the killed controller's (794650): 0
+ 56384 | SUMMARY ticks=400 trace=401 accept=145 writer=2 stall=0 log=2 fault=1 contact=none max_lateness_ns=878226 lost=0 complete=1
+
+== 6. c - N and R_regain (R332 Q-L5: a tick), in emulation
+ 55900 | TRACE 159 1180000 1270000 0 DISCONNECTED 10000 10000 157 1 0 0 48231655440
+  lease_ticks=10 tick_ns=10000000 brake_mm_s2=2000 dv_brk=20000 um/s per tick; v_um_s at tick 159 = 1270000
+  R_regain = 150 + 10 - 1 + ceil(1270000 / 20000) = 223
+  c=none c_minus_N=none regain_margin=none
+
+== 7. HAM's view after the row (section e3_hamstate.e3l1), whole
+ 56390 | HAMVIEW when=restart mono_ns=48514510856
+ 56391 | --- /proc/ham/.info
+ 56392 | Ham Pid            : 778261
+ 56393 | Guardian Pid       : 778262
+ 56394 | Ham Start Time     : 2026/12/02 19:34:41:260507723
+ 56395 | Ham Failures       : 0
+ 56396 | Guardian Failures  : 0
+ 56397 | Num Entities       : 0
+ 56398 | Num Conditions     : 0
+ 56399 | Num Actions        : 0
+ 56400 | Num Fail Actions   : 0
+ 56401 | Current Verbosity  : 4
+ 56402 | HeartBeat Handling : active
+ 56403 | --- end
+ 56404 | --- /proc/ham/e3e3l1/.info: not read (errno=2)
+ 56405 | --- /proc/ham/e3e3l1/death/.info: not read (errno=2)
+ 56406 | GROUP when=restart pid=798744 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+ 56407 | HAMVIEW when=end mono_ns=50916984538
+ 56408 | --- /proc/ham/.info
+ 56409 | Ham Pid            : 778261
+ 56410 | Guardian Pid       : 778262
+ 56411 | Ham Start Time     : 2026/12/02 19:34:41:260507723
+ 56412 | Ham Failures       : 0
+ 56413 | Guardian Failures  : 0
+ 56414 | Num Entities       : 0
+ 56415 | Num Conditions     : 0
+ 56416 | Num Actions        : 0
+ 56417 | Num Fail Actions   : 0
+ 56418 | Current Verbosity  : 4
+ 56419 | HeartBeat Handling : active
+ 56420 | --- end
+ 56421 | --- /proc/ham/e3e3l1/.info: not read (errno=2)
+ 56422 | --- /proc/ham/e3e3l1/death/.info: not read (errno=2)
+ 56423 | GROUP when=end pid=798744 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+
+== 8. pidin's lines for HAM's threads (section e3_rows)
+ 55184 |      pid tid name                         prio STATE          Blocked                     
+ 55287 |   778261   1 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55288 |   778261   2 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55289 |   778261   3 data/crashlab/bin/ham        253r RECEIVE        2                           
+ 55290 |   778261   4 data/crashlab/bin/ham        253r RECEIVE        3                           
+ 55291 |   778261   5 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55292 |   778261   6 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55293 |   778261   7 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55294 |   778261   8 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55295 |   778262   1 data/crashlab/bin/ham         10r RECEIVE        1                           
+ 55297 | PIDIN exit=0
+ 55311 |      pid tid name                         prio STATE          Blocked                     
+ 55415 | PIDIN exit=0
+
+== 9. getpgid and getsid
+ 56406 | GROUP when=restart pid=798744 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+ 56423 | GROUP when=end pid=798744 alive=0 pgid=-1 pgid_errno=3 sid=-1 sid_errno=3
+  launcher's own: pid=798744 pgid=778261 sid=1
+ 55419 | SPAWN simd_pid=790553 controller_pid=794650 controller_pgid=794650 controller_tick=2 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0
+ 55421 | EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=151 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=794650 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0
+
+== 10. sections e3_ham_stdio and e3_hamctrl, whole
+  e3_ham_stdio: 0 line(s)
+  e3_hamctrl: 0 line(s)
+
+# rowdata=OK

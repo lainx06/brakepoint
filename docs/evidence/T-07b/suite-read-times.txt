@@ -1,0 +1,20 @@
+host_start=2026-12-02T20:47:39Z host_end=2026-12-02T20:59:41Z hero_end=2026-12-02T20:59:49Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-07b/next-72.txt: OK
+docs/evidence/T-07b/next-73.txt: OK
+docs/evidence/T-07b/e3a/run2/readcheck.py: OK
+docs/evidence/T-07b/e3a/run2/readcheck.txt: OK
+docs/evidence/T-07b/e3a/run2/learned.txt: OK
+docs/evidence/T-07b/e3a/run2/excerpt.py: OK
+docs/evidence/T-07b/e3a/run2/excerpt.txt: OK
+docs/evidence/T-07b/e3a/run2/rowdata.py: OK
+docs/evidence/T-07b/e3a/run2/rowdata.txt: OK
+docs/evidence/T-07b/e3a/run2/rerun.sh: OK
+docs/evidence/T-07b/e3a/run2/rerun.txt: OK
+docs/evidence/T-07b/e3a/run2/facts.py: OK
+docs/evidence/T-07b/e3a/run2/facts.txt: OK
+docs/evidence/T-07b/suite-read.sh: OK
+docs/evidence/T-07b/read-stop.md: OK
+check rc=0
+r305: kernel log lines 490, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
