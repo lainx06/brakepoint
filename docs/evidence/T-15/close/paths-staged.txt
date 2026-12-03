@@ -1,0 +1,14 @@
+$ timeout 600 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/paths_check.py --staged 2>&1 < /dev/null   (the close commit's paths with every file staged but this record, which is under docs/evidence/T-15/close/)
+  staged docs/evidence/T-15/close/baseline-gate.txt
+  staged docs/evidence/T-15/close/close-files.sha256
+  staged docs/evidence/T-15/close/compactions.txt
+  staged docs/evidence/T-15/close/paths-check.txt
+  staged docs/evidence/T-15/close/paths-seeds.txt
+  staged docs/evidence/T-15/close/suite-close-hero.txt
+  staged docs/evidence/T-15/close/suite-close-host.txt
+  staged docs/evidence/T-15/close/suite-close-times.txt
+  staged docs/evidence/T-15/close/suite-close.txt
+  staged docs/evidence/T-15/paths_check.py
+  staged docs/evidence/T-15/report.md
+paths_check_staged=PASS (11 staged paths)
+rc=0

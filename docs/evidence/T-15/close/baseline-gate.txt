@@ -1,0 +1,7 @@
+$ timeout 1200 env -i PATH=/usr/bin:/bin HOME="$HOME" TMPDIR="$TMPDIR" bash --norc -c 'B=fbc7860d4ed33a72640e1a640c97d865e23f1854; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"; rm -rf -- "${D:?}"' 2>&1 < /dev/null
+  (the quoted text is WORKFLOW's baseline gate command; TMPDIR is the sandbox's scratch folder, for mktemp)
+baseline gate: the baseline of commit fbc7860d4ed33a72640e1a640c97d865e23f1854
+baseline gate: HEAD cea8d74f32e37dd1e6381a54b7d7b08c9cfddb60, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
+rc=0

@@ -1,0 +1,55 @@
+T-15 close commit (NEXT 85 step 2 (4)): the suite before the commit, read from its records after the run.
+
+Run close, on plant-2d at cea8d74 plus this commit's files (hash list close-files.sha256, 6 files, checked by suite.sh
+after the run; the suite's own records and paths-staged.txt are written after it):
+  $ timeout 3700 bash --norc docs/evidence/T-15/suite.sh close < /dev/null
+  (started with the tool's background option; exit 0)
+
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/suite_summary.py close
+suite run close: host_start=2026-12-03T23:21:41Z host_end=2026-12-03T23:34:15Z hero_end=2026-12-03T23:34:22Z
+  r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+  make on PATH first: /usr/bin/make
+  check rc=0
+  r305: kernel log lines 510, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
+  hash list: 6 files OK, 0 not
+  host: Ran 1694 tests in 708.504s
+  host: OK
+  host: host-test: PASS (1694 tests, 0 skipped)
+  host: Ran 74 tests in 21.498s
+  host: OK
+  host: host-test (docs/evidence/P-01/tools): PASS (74 tests, 0 skipped)
+  host: Ran 35 tests in 12.777s
+  host: OK
+  host: host-test (docs/evidence/P-01b/tools): PASS (35 tests, 0 skipped)
+  host: Ran 31 tests in 15.785s
+  host: OK
+  host: host-test (docs/evidence/P-01c/tools): PASS (31 tests, 0 skipped)
+  host: Ran 39 tests in 0.006s
+  host: OK
+  host: host-test (docs/evidence/S-02/tools): PASS (39 tests, 0 skipped)
+  host: Ran 62 tests in 3.607s
+  host: OK
+  host: host-test (docs/evidence/SP-01/tools): PASS (62 tests, 0 skipped)
+  host: Ran 3 tests in 0.226s
+  host: OK
+  host: host-test (docs/evidence/T-01f/tools): PASS (3 tests, 0 skipped)
+  host: Ran 42 tests in 3.437s
+  host: OK
+  host: host-test (docs/evidence/T-04b/tools): PASS (42 tests, 0 skipped)
+  host: Ran 7 tests in 1.739s
+  host: OK
+  host: host-test (docs/evidence/T-04d/tools): PASS (7 tests, 0 skipped)
+  host: Ran 4 tests in 0.413s
+  host: OK
+  host: host-test (docs/evidence/T-04f/tools): PASS (4 tests, 0 skipped)
+  host: host-test exit=0
+  host: result lines ending FAIL or ERROR: 0
+  hero: hero-test: nodejs v18.19.1
+  hero: hero-test: PASS (56 tests, 0 skipped)
+  hero: hero-test exit=0
+  a4c449026ce9cb5a3b22b0f3c01b268b88ce2787bd9ccfe836e6bee300382d31  suite-close-host.txt  absolute-path lines 0, login-name words 0
+  5d0d34a637eac6682af1b6027e8c5457be5921b002cd5ba457815bc108b0c189  suite-close-hero.txt  absolute-path lines 0, login-name words 0
+  164c1b658f730e503874e008860a3cc46b5f8b6e0fa1595d666f6224d8ff5cfe  suite-close-times.txt  absolute-path lines 0, login-name words 0
+  01e401be5e3ab117bbc3c3b2df0d8eff21e9842ebb4905f13890ede88efdd61e  close-files.sha256  absolute-path lines 0, login-name words 0
+SUITE=PASS
+rc=0

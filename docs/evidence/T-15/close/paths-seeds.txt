@@ -1,0 +1,28 @@
+$ timeout 600 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/paths_check.py --seeds 2>&1 < /dev/null
+seed target/src/simd.c: refused
+seed target/tests/fixtures/s1.scn: refused
+seed tests/host/sim_replay.c: refused
+seed checker/thresholds.json: refused
+seed checker/check.py: refused
+seed docs/checker-rules.md: refused
+seed host/evidence.py: refused
+seed host/a6_check.py: refused
+seed host/freeze_check.py: refused
+seed tests/baseline/verdicts.json: refused
+seed docs/evidence/T-15/runs/x/serial.log: refused
+seed docs/evidence/T-07b/note.md: refused
+seed docs/spec-v1.md: refused
+seed docs/device-contract.md: refused
+seed docs/trace-format.md: refused
+seed docs/CONTEXT.md: refused
+seed docs/WORKFLOW.md: refused
+seed CLAUDE.md: refused
+seed .claude/settings.json: refused
+seed docs/scenario-format.md line changed: refused
+seed another commit in T-15's evidence: refused
+seed master moved (A1): refused
+seed another branch (A1): refused
+seed control: passes
+seed --staged (a T-15 evidence path passes, docs/WORKFLOW.md staged is refused): as wanted
+seeds=PASS
+rc=0

@@ -1,0 +1,78 @@
+$ timeout 600 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/paths_check.py 2>&1 < /dev/null
+A1: current branch plant-2d; master 2ac2596612b6e98448ea8f9ab1818f3e82420b40; base 2ac2596612b6e98448ea8f9ab1818f3e82420b40
+owner f719e42 lead: Codex T-07b-r1/r2 triage (R352); owner: both rounds' raw outputs (16 paths, listed apart, not checked)
+owner 8be5c84 lead: R353 P2D-1 runs as card T-15; owner: Codex T-07b-r2 interactive  (3 paths, listed apart, not checked)
+builder cd4a60b T-15 plan (formerly P2D-1; NEXT 83 step 3-4, NEXT 84 steps 2-4): locks: 17 paths, 0 refused
+  path docs/evidence/T-15/float-scan.txt
+  path docs/evidence/T-15/float_scan.py
+  path docs/evidence/T-15/listing.py
+  path docs/evidence/T-15/listing.txt
+  path docs/evidence/T-15/next-83.txt
+  path docs/evidence/T-15/next-84.txt
+  path docs/evidence/T-15/plan-files.sha256
+  path docs/evidence/T-15/plan.md
+  path docs/evidence/T-15/plan_arith.py
+  path docs/evidence/T-15/plan_arith.txt
+  path docs/evidence/T-15/rename.txt
+  path docs/evidence/T-15/suite-plan-hero.txt
+  path docs/evidence/T-15/suite-plan-host.txt
+  path docs/evidence/T-15/suite-plan-times.txt
+  path docs/evidence/T-15/suite-plan.sh
+  path docs/evidence/T-15/suite-plan.txt
+  path locks/card
+owner 89cc0ea lead: T-15 plan ruling (R354) (1 paths, listed apart, not checked)
+builder ea3730e T-15 step 1 (NEXT 85 step 2 (1)): the 2D plant section in docs/scenari: 17 paths, 0 refused
+  path docs/evidence/T-15/a2/a2-green.txt
+  path docs/evidence/T-15/a2/a2-make.txt
+  path docs/evidence/T-15/a2/a2-planted.txt
+  path docs/evidence/T-15/a2/a2-red-today.txt
+  path docs/evidence/T-15/a2_planted.py
+  path docs/evidence/T-15/a2_ruled.py
+  path docs/evidence/T-15/next-85.txt
+  path docs/evidence/T-15/s1-files.sha256
+  path docs/evidence/T-15/section_check.py
+  path docs/evidence/T-15/section_make.py
+  path docs/evidence/T-15/suite-s1-hero.txt
+  path docs/evidence/T-15/suite-s1-host.txt
+  path docs/evidence/T-15/suite-s1-times.txt
+  path docs/evidence/T-15/suite-s1.txt
+  path docs/evidence/T-15/suite.sh
+  path docs/evidence/T-15/suite_summary.py
+  path docs/scenario-format.md
+builder 845aa8a T-15 step 2 (NEXT 85 step 2 (2)): the tests of plan 6.1 red on today's: 15 paths, 0 refused
+  path docs/evidence/T-15/model_same.py
+  path docs/evidence/T-15/model_tests.py
+  path docs/evidence/T-15/s2-files.sha256
+  path docs/evidence/T-15/step2/a2-commit.txt
+  path docs/evidence/T-15/step2/green.txt
+  path docs/evidence/T-15/step2/notes.txt
+  path docs/evidence/T-15/step2/red.txt
+  path docs/evidence/T-15/step2/same-mutant-lease.txt
+  path docs/evidence/T-15/step2/same.txt
+  path docs/evidence/T-15/suite-s2-hero.txt
+  path docs/evidence/T-15/suite-s2-host.txt
+  path docs/evidence/T-15/suite-s2-times.txt
+  path docs/evidence/T-15/suite-s2.txt
+  path tests/host/sim_model.py
+  path tests/host/test_sim_model_2d.py
+builder cea8d74 T-15 step 3 (NEXT 85 step 2 (3)): identity.py with the 99 ruled exclus: 18 paths, 0 refused
+  path docs/evidence/T-15/exclusions.txt
+  path docs/evidence/T-15/exclusions_make.py
+  path docs/evidence/T-15/float_check.py
+  path docs/evidence/T-15/identity.py
+  path docs/evidence/T-15/s3-files.sha256
+  path docs/evidence/T-15/step3/exclusions-make.txt
+  path docs/evidence/T-15/step3/float-check-2ac2596.txt
+  path docs/evidence/T-15/step3/float-check.txt
+  path docs/evidence/T-15/step3/float-planted.txt
+  path docs/evidence/T-15/step3/identity-mutants.txt
+  path docs/evidence/T-15/step3/identity-seeds.txt
+  path docs/evidence/T-15/step3/identity.txt
+  path docs/evidence/T-15/step3/notes.txt
+  path docs/evidence/T-15/suite-s3-hero.txt
+  path docs/evidence/T-15/suite-s3-host.txt
+  path docs/evidence/T-15/suite-s3-times.txt
+  path docs/evidence/T-15/suite-s3.txt
+  path tests/host/test_t15_float_check.py
+paths_check=PASS (4 builder commits, 67 paths; 3 owner commits and 0 other commits listed apart; base 2ac2596)
+rc=0

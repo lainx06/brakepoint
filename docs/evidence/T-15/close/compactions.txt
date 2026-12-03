@@ -1,0 +1,9 @@
+$ timeout 120 python3 -I -B docs/evidence/T-07b/close/compactions.py < /dev/null 2>&1
+# <transcripts>: 75 .jsonl files
+<transcripts>/0fa00cca-0cf3-4df6-9f35-b41b5baa7acf.jsonl compactions=3 2026-12-03T21:36:36.831Z 2026-12-03T22:35:18.512Z 2026-12-03T23:07:55.711Z
+<transcripts>/883be421-0bd1-4ebf-b107-914af54393ba.jsonl compactions=1 2026-12-03T21:36:36.831Z
+<transcripts>/e0f561f1-b831-4398-868b-b05e06bbaece.jsonl compactions=5 2026-12-03T00:04:51.498Z 2026-12-03T00:46:46.539Z 2026-12-03T01:40:33.029Z 2026-12-03T02:03:59.373Z 2026-12-03T02:41:08.616Z
+<transcripts>/e1ef6d8c-af04-4d08-adc9-6d4d178bd00b.jsonl compactions=3 2026-12-02T21:30:19.199Z 2026-12-02T22:19:16.607Z 2026-12-02T23:02:00.849Z
+<transcripts>/f5737a46-d803-4d93-9921-30fc20288987.jsonl compactions=4 2026-12-03T15:25:12.081Z 2026-12-03T15:47:56.292Z 2026-12-03T16:23:03.007Z 2026-12-03T19:50:17.620Z
+compactions=16 in 2026-12-01..2026-12-03 unparsed_lines=0
+rc=0
