@@ -1,0 +1,9 @@
+# T-07b NEXT 82 step 2, the readout's commit: the full suite at HEAD 9a5e762 (R348) with this commit's files in the working tree, in the builder's sandbox, by timeout 3700 bash --norc docs/evidence/T-07b/suite-a5.sh (run in the background; its last line "suite wrapper exit=0" is the wrapper's, not the suite's verdict)
+# RUN 1 (records suite-a5-host.txt, -hero.txt, -times.txt): host_start=2026-12-03T19:35:39Z host_end=2026-12-03T19:47:56Z hero_end=2026-12-03T19:48:04Z: host-test PASS (1670 tests, 0 skipped; and every tools folder: P-01 74, P-01b 35, P-01c 31, S-02 39, SP-01 62, T-01f 3, T-04b 42, T-04d 7, T-04f 4, each from its own 'host-test (docs/evidence/<card>/tools): PASS' line), hero-test PASS (56 tests, 0 skipped), exits 0; sha256sum -c of the 10 files OK each, check rc=0; R311: 0 before the run; R305: 503 kernel log lines, 0 matching (and again after the copies: 503, 0)
+# the list: build/t07b/a5-files.sha256, copied as suite-a5-files.sha256: every file of this commit but the 3 records, the list and this summary (next-82.txt, stop3/run/'s 8 files, suite-a5.sh)
+# the three records hold no absolute path, home folder or login name (0 each), so they are copied unchanged; host-test lines matching FAIL (case ignored) are 7 passing tests' name lines, each next line ending "... ok"; no line starts FAILED, FAIL: or ERROR in any of the three records
+# compactions: the session's transcript holds 3 compaction records (grep -c compact_boundary), the last at 2026-12-03T16:23:03Z; none in NEXT 82
+suite-a5-host.txt sha256=ecf2e5523f5fa740d3aca9c3ff22cad81e8ff8a35499fd39bc7eb41b410ca179
+suite-a5-hero.txt sha256=3e468946155877627fb45a3b4ec7126d37fd0366796f7e5b16a40cacc1543537
+suite-a5-times.txt sha256=8a5c801ad167a1644cc1f283cd84e7323a83d42ee7519250b9e7689aa0413bbd
+suite-a5-files.sha256 sha256=c1c8a76d058f17fbeaa8f78ada4932335cb69ed436e54e24bae46b853d93cf52

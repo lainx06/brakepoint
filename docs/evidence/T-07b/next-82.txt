@@ -1,0 +1,33 @@
+number: 82
+date: 2026-12-03
+Card T-07b, the F8 block's readout (A5, R346) and the close. Builder: Opus 5.5 / xhigh, same session or a fresh one
+(compgen check first). HEAD is 9a5e762 (R348) or a later owner commit. After a compaction, re-read this NEXT's copy,
+the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim into
+docs/evidence/T-07b/next-82.txt in your first commit.
+The owner's run (2026-12-03, Ubuntu terminal app, SDP loaded, Docker Desktop quit) at 9a5e762: `bash
+docs/evidence/T-07b/build-t07b.sh HEAD && tools/loop/run-block.sh docs/evidence/T-07b/block-t07b.sh`. Build: clone-ref
+at 9a5e762c654d, `2b. A2: the manifest's HAM hashes against the owner's record; the HAM configuration against the
+commit's`, `trial=SAME (listing same, image lines ok, files same, build.date ok, build files same, shadow ok)`, images
+t07bn and t07bt "differ only in stage/f8's image, run-matrix and rows.txt", record
+~/t07b-scratch/stop3/records/build-t07b.txt sha256 98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492.
+Block: blockcheck PASS (8 run forms, 1 deferred: "$TP"), started 2026-12-03T19:12:51Z, log
+build/run-block/47b6b0a417f63917593fd16428fc59d05e1246d4cdfc3ad9c6a79b6ce71be067-20261203T191251Z.log; t07bn
+`qemu_rc=0 stop_how=guest serial_sha256=81c6c0baf7e38933b66e7f8c657a8b9b2d25d4881926e04af23820b6b4a7f5a4
+serial_bytes=3889293 done_lines=1`; t07bt `qemu_rc=0 stop_how=guest
+serial_sha256=0682894cc08797ea072d14e41adac27b7c7ff8ae2a0b80c07f50105e7709212b serial_bytes=16810610 done_lines=1`,
+`extract=OK; decoded: 1 same=yes, 0 same=no`; `== block-t07b summary: t07b-run 1:t07bn exit=0 2:t07bt exit=0`;
+`run-block: block exit=0`; run-time check PASS (execs checked 728, pinned QEMU programs traced 4, killed 0). Every word
+diff: the five paths only. Run folders ~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z and t07bt-20261203T191421Z.
+1. The read checks into docs/evidence/T-07b/stop3/run/ (E3's readcheck form, the facts above), a dump-free excerpt per
+   boot. No image, `.kev`, raw serial log or decoded trace is committed; their hashes and sizes are.
+2. The readout as committed at 8628512, unchanged (`python3 -I -B docs/evidence/T-07b/stop3/readout.py --rev 8628512
+   --run <t07bn folder> --run <t07bt folder>`), into stop3/run/readout.txt; beside it as data: M1-M5's lab_test TEST
+   lines (expected INCONCLUSIVE, R329 Q-L1), the per-boot policy decision (R346 Q-D5), the refusal rows. If it fails on
+   real input, stop and hand off the failure; never change readout.py after seeing the data without a NEXT. Commit.
+3. If A5 is not PASS: hand off docs/evidence/T-07b/stop3/run/a5.md (each result and its record) and stop.
+4. Otherwise the close: A6 (the path check over every builder commit of the card; the baseline gate at fbc7860 by
+   WORKFLOW's command, exit 0), A7 (the suite before each commit), A8: docs/evidence/T-07b/report.md per the WORKFLOW
+   template (E3, the amendment, F8 in the lab, every finding and ruling, the UNVERIFIED list, lessons for CLAUDE.md);
+   commit by explicit path. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.

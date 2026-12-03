@@ -1,0 +1,146 @@
+$ python3 -I -B docs/evidence/T-07b/stop3/run/readcheck.py
+ok build record ~/t07b-scratch/stop3/records/build-t07b.txt sha256 98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492 (NEXT 82)
+data build record build-t07b: T-07b stop 3b owner build, F8 in the lab (no QEMU); started 2026-12-03T19:12:34Z; ['finished 2026-12-03T19:12:51Z']
+ok the build record's last line is build_t07b=OK
+ok the build record names commit 9a5e762c654d0160526bc71a251407c918f85ba7
+ok clone-ref at 9a5e762c654d, clean (NEXT 82: 9a5e762c654d)
+ok the build record's script_sha256 is build-t07b.sh's blob at 9a5e762 (8bc92335..., stop 3b's)
+ok the trial block line names f9ac73a2... (byte for byte)
+ok one trial=SAME line
+ok the trial's trial_ifs_listing=same (NEXT 82: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_ifs_image_lines=ok (NEXT 82: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_ifs_files=same (NEXT 82: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_build_date=ok (NEXT 82: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_build_files=same (NEXT 82: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the trial's trial_shadow=ok (NEXT 82: listing same, image lines ok, files same, build.date ok, build files same, shadow ok)
+ok the build record's a2_record is the committed HAM record (86573b18...)
+ok one a2_manifest= line, a2_manifest=PASS (NEXT 82: '2b. A2: the manifest's HAM hashes against the owner's record')
+ok a2_manifest ham: line 51 of the committed HAM record, stage=equal
+ok a2_manifest hamctrl: line 53 of the committed HAM record, stage=equal
+ok a2_manifest libham.so.2: line 47 of the committed HAM record, stage=equal
+ok the HAM configuration: the manifest's, the committed and the staged hashes equal target/image/ham.conf at 9a5e762 (2dd4595d336cf84b...), conf_equal=yes (NEXT 82: 'the HAM configuration against the commit's')
+ok the images differ only in stage/f8's image, rows.txt and run-matrix (NEXT 82)
+ok t07bn: ktrace_rows=none, controller=reference, conf_sha256 the committed configuration's
+ok t07bn: the staged policy is target/secpol/lab-policy.txt at 9a5e762 (sha256 abb8fc5ea5f85c85..., 15422 bytes)
+ok t07bn: one mkqnximage line, with --secpol=secure and no --secpol=open, rc 0
+ok t07bt: ktrace_rows=none, controller=reference, conf_sha256 the committed configuration's
+ok t07bt: the staged policy is target/secpol/lab-policy.txt at 9a5e762 (sha256 abb8fc5ea5f85c85..., 15422 bytes)
+ok t07bt: one mkqnximage line, with --secpol=secure and no --secpol=open, rc 0
+ok the driver's source in the record is stop3/f8_rows.c at 9a5e762
+ok the block log build/run-block/47b6b0a417f63917593fd16428fc59d05e1246d4cdfc3ad9c6a79b6ce71be067-20261203T191251Z.log exists
+data block_log sha256=7dac1258cf7f42510e66b8fd50455977ba32e2073e6da6e493de2a257409c6f4 bytes=4830 lines=31
+data block_guard sha256=95f614427e3fec279bae3a6cf1ba578477e5619cd2e1b206a00bc792ba9ee065 bytes=292
+ok the block ran at HEAD 9a5e762
+ok the block's summary line (NEXT 82)
+ok run-block: block exit=0
+ok run-block: run-time check: PASS (execs checked 728, pinned QEMU programs traced 4, killed 0; NEXT 82)
+ok the block log's t07bt line: extract=OK; decoded: 1 same=yes, 0 same=no (NEXT 82)
+ok the kept block file is HEAD's block-t07b.sh (47b6b0a4, R348's listing)
+ok R348 in docs/tasks/T-07b.md at 9a5e762 lists the block for _lead/APPROVED.txt (the mirror's file, which run-block reads, is not in the repository)
+data NEXT 82's 'blockcheck PASS (8 run forms, 1 deferred: "$TP")': run-block prints it before the block; no file the block wrote holds it (block log lines with 'blockcheck': 0): not checked
+ok t07bn-20261203T191251Z: qemu_rc=0 stop_how=guest done_lines=1
+ok t07bn-20261203T191251Z: run.txt's serial hash and size are NEXT 82's
+ok t07bn-20261203T191251Z: serial.log is that file
+ok t07bn-20261203T191251Z: image t07bn, repo_head, the build record's and t07b-run.sh's hashes (434459c1...)
+ok t07bn-20261203T191251Z: QEMU 8.2.2, accel=tcg, the QEMU line with -smp 2 -m 1G -accel tcg and no -icount
+data t07bn-20261203T191251Z qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+data t07bn-20261203T191251Z host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+ok t07bn-20261203T191251Z: the booted image's ifs is the build record's
+ok t07bn-20261203T191251Z: the booted image's vmdk is the build record's
+ok t07bn-20261203T191251Z: the booted image's disk is the build record's
+ok t07bn-20261203T191251Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok t07bn-20261203T191251Z: the word diff changes 5 words (5; NEXT 82: the five paths only)
+data t07bn-20261203T191251Z start_utc=2026-12-03T19:12:51Z end_utc=2026-12-03T19:14:21Z
+ok t07bn-20261203T191251Z: the guest's env section says secpolgenerate: absent, once
+ok t07bn-20261203T191251Z: the dumps are exactly the 19 staged files (19)
+ok t07bn-20261203T191251Z: dump bin/f8_rows = the build record's t07bn_staged_bin_f8_rows (sha256 ac56fae6ffe9ceab..., 68104 bytes)
+ok t07bn-20261203T191251Z: dump bin/ham_launch = the build record's t07bn_staged_bin_ham_launch (sha256 b0372c57a9701453..., 38344 bytes)
+ok t07bn-20261203T191251Z: dump bin/ham_setup = the build record's t07bn_staged_bin_ham_setup (sha256 8b56bfbd74697cc1..., 64872 bytes)
+ok t07bn-20261203T191251Z: dump bin/hog = the build record's t07bn_staged_bin_hog (sha256 3469fa6fcaeefbdf..., 34400 bytes)
+ok t07bn-20261203T191251Z: dump bin/lab_test = the build record's t07bn_staged_bin_lab_test (sha256 ac310fbd75699750..., 248760 bytes)
+ok t07bn-20261203T191251Z: dump bin/reference = the build record's t07bn_staged_bin_reference (sha256 58a0639de058aa9f..., 30576 bytes)
+ok t07bn-20261203T191251Z: dump bin/runner = the build record's t07bn_staged_bin_runner (sha256 f5d0c19e4a314a44..., 135080 bytes)
+ok t07bn-20261203T191251Z: dump bin/simd = the build record's t07bn_staged_bin_simd (sha256 c0745decd1f7315c..., 202864 bytes)
+ok t07bn-20261203T191251Z: dump f8/f8-120.scn = the build record's scn_f8-120 (sha256 7895f3eb409e9caf..., 372 bytes)
+ok t07bn-20261203T191251Z: dump f8/f8-150.scn = the build record's scn_f8-150 (sha256 c25c276f734522d9..., 387 bytes)
+ok t07bn-20261203T191251Z: dump f8/f8-180.scn = the build record's scn_f8-180 (sha256 b5d63d4a83ba7f18..., 372 bytes)
+ok t07bn-20261203T191251Z: dump f8/f8v4-150.scn = the build record's scn_f8v4-150 (sha256 c743f9ae63d4a3fb..., 370 bytes)
+ok t07bn-20261203T191251Z: dump f8/rows.txt = the build record's t07bn_staged_rows (sha256 1a2a4c07c13be692..., 237 bytes)
+ok t07bn-20261203T191251Z: dump f8/run-matrix = the build record's t07bn_staged_run_matrix (sha256 5040625b1fb6fa4a..., 4 bytes)
+ok t07bn-20261203T191251Z: dump ham.conf = the build record's t07bn_staged_conf (sha256 2dd4595d336cf84b..., 570 bytes)
+ok t07bn-20261203T191251Z: dump ham/ham = the build record's t07bn_staged_ham_ham (sha256 60867c288306672d..., 116056 bytes)
+ok t07bn-20261203T191251Z: A2, dump ham/ham = line 51 of the committed HAM record
+ok t07bn-20261203T191251Z: dump ham/hamctrl = the build record's t07bn_staged_ham_hamctrl (sha256 c2c8cb2c63927624..., 12552 bytes)
+ok t07bn-20261203T191251Z: A2, dump ham/hamctrl = line 53 of the committed HAM record
+ok t07bn-20261203T191251Z: dump ham/libham.so.2 = the build record's t07bn_staged_ham_libham.so.2 (sha256 08828cfae75e3248..., 40504 bytes)
+ok t07bn-20261203T191251Z: A2, dump ham/libham.so.2 = line 47 of the committed HAM record
+ok t07bn-20261203T191251Z: dump f8/image is 't07bn'
+ok t07bn-20261203T191251Z: dump f8/f8-120.scn is docs/evidence/T-07b/stop3/scn/f8-120.scn at 9a5e762
+ok t07bn-20261203T191251Z: dump f8/f8-150.scn is docs/evidence/T-07b/stop3/scn/f8-150.scn at 9a5e762
+ok t07bn-20261203T191251Z: dump f8/f8-180.scn is docs/evidence/T-07b/stop3/scn/f8-180.scn at 9a5e762
+ok t07bn-20261203T191251Z: dump f8/f8v4-150.scn is docs/evidence/T-07b/stop3/scn/f8v4-150.scn at 9a5e762
+ok t07bn-20261203T191251Z: dump f8/rows.txt is docs/evidence/T-07b/stop3/rows/t07bn.txt at 9a5e762
+ok t07bn-20261203T191251Z: dump ham.conf is target/image/ham.conf at 9a5e762
+ok t07bn-20261203T191251Z: the ham.conf dump's sha256 is the committed configuration's
+ok t07bt-20261203T191421Z: qemu_rc=0 stop_how=guest done_lines=1
+ok t07bt-20261203T191421Z: run.txt's serial hash and size are NEXT 82's
+ok t07bt-20261203T191421Z: serial.log is that file
+ok t07bt-20261203T191421Z: image t07bt, repo_head, the build record's and t07b-run.sh's hashes (434459c1...)
+ok t07bt-20261203T191421Z: QEMU 8.2.2, accel=tcg, the QEMU line with -smp 2 -m 1G -accel tcg and no -icount
+data t07bt-20261203T191421Z qemu=/usr/bin/qemu-system-x86_64 sha256=8a35ccba41582fc6c38b9df85fc9e35fa1d42f414d2d7d8090ee9b2f5e7c0854 version=QEMU emulator version 8.2.2 (Debian 1:8.2.2+ds-0ubuntu1.18)
+data t07bt-20261203T191421Z host_os=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+ok t07bt-20261203T191421Z: the booted image's ifs is the build record's
+ok t07bt-20261203T191421Z: the booted image's vmdk is the build record's
+ok t07bt-20261203T191421Z: the booted image's disk is the build record's
+ok t07bt-20261203T191421Z: the QEMU line differs from T-04d's only in the run folder's paths
+ok t07bt-20261203T191421Z: the word diff changes 5 words (5; NEXT 82: the five paths only)
+data t07bt-20261203T191421Z start_utc=2026-12-03T19:14:21Z end_utc=2026-12-03T19:17:04Z
+ok t07bt-20261203T191421Z: the guest's env section says secpolgenerate: absent, once
+ok t07bt-20261203T191421Z: the dumps are exactly the 19 staged files (19)
+ok t07bt-20261203T191421Z: dump bin/f8_rows = the build record's t07bt_staged_bin_f8_rows (sha256 ac56fae6ffe9ceab..., 68104 bytes)
+ok t07bt-20261203T191421Z: dump bin/ham_launch = the build record's t07bt_staged_bin_ham_launch (sha256 b0372c57a9701453..., 38344 bytes)
+ok t07bt-20261203T191421Z: dump bin/ham_setup = the build record's t07bt_staged_bin_ham_setup (sha256 8b56bfbd74697cc1..., 64872 bytes)
+ok t07bt-20261203T191421Z: dump bin/hog = the build record's t07bt_staged_bin_hog (sha256 3469fa6fcaeefbdf..., 34400 bytes)
+ok t07bt-20261203T191421Z: dump bin/lab_test = the build record's t07bt_staged_bin_lab_test (sha256 ac310fbd75699750..., 248760 bytes)
+ok t07bt-20261203T191421Z: dump bin/reference = the build record's t07bt_staged_bin_reference (sha256 58a0639de058aa9f..., 30576 bytes)
+ok t07bt-20261203T191421Z: dump bin/runner = the build record's t07bt_staged_bin_runner (sha256 f5d0c19e4a314a44..., 135080 bytes)
+ok t07bt-20261203T191421Z: dump bin/simd = the build record's t07bt_staged_bin_simd (sha256 c0745decd1f7315c..., 202864 bytes)
+ok t07bt-20261203T191421Z: dump f8/f8-120.scn = the build record's scn_f8-120 (sha256 7895f3eb409e9caf..., 372 bytes)
+ok t07bt-20261203T191421Z: dump f8/f8-150.scn = the build record's scn_f8-150 (sha256 c25c276f734522d9..., 387 bytes)
+ok t07bt-20261203T191421Z: dump f8/f8-180.scn = the build record's scn_f8-180 (sha256 b5d63d4a83ba7f18..., 372 bytes)
+ok t07bt-20261203T191421Z: dump f8/f8v4-150.scn = the build record's scn_f8v4-150 (sha256 c743f9ae63d4a3fb..., 370 bytes)
+ok t07bt-20261203T191421Z: dump f8/rows.txt = the build record's t07bt_staged_rows (sha256 dbe518ca2f18b744..., 132 bytes)
+ok t07bt-20261203T191421Z: dump f8/run-matrix = the build record's t07bt_staged_run_matrix (sha256 564739ea8fa5926d..., 3 bytes)
+ok t07bt-20261203T191421Z: dump ham.conf = the build record's t07bt_staged_conf (sha256 2dd4595d336cf84b..., 570 bytes)
+ok t07bt-20261203T191421Z: dump ham/ham = the build record's t07bt_staged_ham_ham (sha256 60867c288306672d..., 116056 bytes)
+ok t07bt-20261203T191421Z: A2, dump ham/ham = line 51 of the committed HAM record
+ok t07bt-20261203T191421Z: dump ham/hamctrl = the build record's t07bt_staged_ham_hamctrl (sha256 c2c8cb2c63927624..., 12552 bytes)
+ok t07bt-20261203T191421Z: A2, dump ham/hamctrl = line 53 of the committed HAM record
+ok t07bt-20261203T191421Z: dump ham/libham.so.2 = the build record's t07bt_staged_ham_libham.so.2 (sha256 08828cfae75e3248..., 40504 bytes)
+ok t07bt-20261203T191421Z: A2, dump ham/libham.so.2 = line 47 of the committed HAM record
+ok t07bt-20261203T191421Z: dump f8/image is 't07bt'
+ok t07bt-20261203T191421Z: dump f8/f8-120.scn is docs/evidence/T-07b/stop3/scn/f8-120.scn at 9a5e762
+ok t07bt-20261203T191421Z: dump f8/f8-150.scn is docs/evidence/T-07b/stop3/scn/f8-150.scn at 9a5e762
+ok t07bt-20261203T191421Z: dump f8/f8-180.scn is docs/evidence/T-07b/stop3/scn/f8-180.scn at 9a5e762
+ok t07bt-20261203T191421Z: dump f8/f8v4-150.scn is docs/evidence/T-07b/stop3/scn/f8v4-150.scn at 9a5e762
+ok t07bt-20261203T191421Z: dump f8/rows.txt is docs/evidence/T-07b/stop3/rows/t07bt.txt at 9a5e762
+ok t07bt-20261203T191421Z: dump ham.conf is target/image/ham.conf at 9a5e762
+ok t07bt-20261203T191421Z: the ham.conf dump's sha256 is the committed configuration's
+ok t07bt-20261203T191421Z: extract=OK, 1 .kev matching its KTRACE line
+ok t07bt-20261203T191421Z: 1 decoded twice, same=yes
+data t07bt-20261203T191421Z kev row=f8t bytes=4351307 sha256=7d35a87e38549595ed5063434e5ce9060e6759a31960e54abb9eb86ef0397420 ktrace_line=(4351307, '7d35a87e38549595ed5063434e5ce9060e6759a31960e54abb9eb86ef0397420') match=yes
+data t07bt-20261203T191421Z traceprinter=~/qnx800/host/linux/x86_64/usr/bin/traceprinter sha256=dfbda5858d4438ef1b7bc9b9eb9edcf99ba5ce46be3a249b4887dfae74d34a0c
+data t07bt-20261203T191421Z decode row=f8t pass=1 rc=0 bytes=14820745
+data t07bt-20261203T191421Z decode row=f8t pass=2 rc=0 bytes=14820745
+data t07bt-20261203T191421Z decode row=f8t same=yes sha256=8fec3a1537bf586bc268f9cf26edabc09eaccc65b66c046b65ad1ececb2cecb0
+data t07bt-20261203T191421Z ktrace/decode.txt sha256=e780f3902b42c49d4e86ae0e560744818d3ffc31ee8778532365229b7d9a9e18 bytes=313 (not committed)
+data t07bt-20261203T191421Z ktrace/extract.txt sha256=5cfa2779efc5b72531d23e992ff73ec1b2585360d5b507866b612c5906f824f2 bytes=209 (not committed)
+data t07bt-20261203T191421Z ktrace/f8t.kev sha256=7d35a87e38549595ed5063434e5ce9060e6759a31960e54abb9eb86ef0397420 bytes=4351307 (not committed)
+data t07bt-20261203T191421Z ktrace/f8t.pass1.console sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 bytes=0 (not committed)
+data t07bt-20261203T191421Z ktrace/f8t.pass1.txt sha256=8fec3a1537bf586bc268f9cf26edabc09eaccc65b66c046b65ad1ececb2cecb0 bytes=14820745 (not committed)
+data t07bt-20261203T191421Z ktrace/f8t.pass2.console sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 bytes=0 (not committed)
+data t07bt-20261203T191421Z ktrace/f8t.pass2.txt sha256=8fec3a1537bf586bc268f9cf26edabc09eaccc65b66c046b65ad1ececb2cecb0 bytes=14820745 (not committed)
+data t07bt-20261203T191421Z ktrace/f8t.txt sha256=8fec3a1537bf586bc268f9cf26edabc09eaccc65b66c046b65ad1ececb2cecb0 bytes=14820745 (not committed)
+data kernel_log lines=503 fault_or_io_error_lines=0 (the whole log since the WSL boot; the block's window is not mapped onto the kernel clock)
+readcheck=PASS (119 checks)
+exit=0

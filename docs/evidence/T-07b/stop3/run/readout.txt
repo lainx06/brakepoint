@@ -1,0 +1,62 @@
+$ python3 -I -B docs/evidence/T-07b/stop3/readout.py --rev 8628512 --run ~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z --run ~/t07b-scratch/stop3/runs/t07bt-20261203T191421Z
+readout: rev=8628512feedddc20fec11519753444da918709f9 script_sha256=ab8aac53c70e8f6e3e95b0740497dbb1bc89c7d2f7cd9b64007d9e2f32b67fcf script_at_rev=same
+readout: input docs/evidence/T-07b/stop3/rows/t07bn.txt at 8628512feedd sha256=1a2a4c07c13be6924aedcf3f383061b8a16824725958d0a951b5e6d645114078
+readout: input docs/evidence/T-07b/stop3/rows/t07bt.txt at 8628512feedd sha256=dbe518ca2f18b744cdd7c9bc4fd8dcda89c7581c1fb66d3bac0e38bdbbc07bbd
+readout: input docs/evidence/T-07b/stop3/scn/f8-120.scn at 8628512feedd sha256=7895f3eb409e9cafc99bdd2273d274e53a3f492027a27411e0f3a9ccc9b49ca6
+readout: input docs/evidence/T-07b/stop3/scn/f8-150.scn at 8628512feedd sha256=c25c276f734522d9d12f58ce4b2de34db86039986bcfb53d26a6762604c83c75
+readout: input docs/evidence/T-07b/stop3/scn/f8-180.scn at 8628512feedd sha256=b5d63d4a83ba7f1862b40efc49f9e3fd46b5b97ae57a9bb870bb6a057d09fe2d
+readout: input docs/evidence/T-07b/stop3/scn/f8v4-150.scn at 8628512feedd sha256=c743f9ae63d4a3fbd27c4534f5f656b0826b0ef97f793b2945639b297316068a
+readout: input target/image/ham.conf at 8628512feedd sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+readout: input docs/evidence/T-07b/ham-install-20261201.txt at 8628512feedd sha256=86573b18b6f95d3c4c6d73c47f6c61b65ea31fddd2434d8b893d4c35ba353dee
+readout: run=~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z image=t07bn run_txt_sha256=982713015d93be64d3e42133923aa6703ec6f563af69d4db05de5157c1eb59f5
+readout: run=~/t07b-scratch/stop3/runs/t07bt-20261203T191421Z image=t07bt run_txt_sha256=20ec06ebda4bb0110d436410d0d6c3baf6981b3fc08bcb1d3cb2ce5a0521f68d
+readout: build_record=~/t07b-scratch/stop3/records/build-t07b.txt sha256=98839181bad2e4409c4da3be40d31f3445083e7bbd00453775bc6e47533d2492 manifest=~/t07b-scratch/stop3/records/clone-ref-deploy-manifest.txt sha256=018e04bbfdb53cc68cfade87892cf94ff42d9800c372d457b2027e5db3204c9f
+readout: boot t07bn serial=~/t07b-scratch/stop3/runs/t07bn-20261203T191251Z/serial.log sha256=81c6c0baf7e38933b66e7f8c657a8b9b2d25d4881926e04af23820b6b4a7f5a4 bytes=3889293 lines=75231
+readout: boot t07bt serial=~/t07b-scratch/stop3/runs/t07bt-20261203T191421Z/serial.log sha256=0682894cc08797ea072d14e41adac27b7c7ff8ae2a0b80c07f50105e7709212b bytes=16810610 lines=335805
+inputs=OK (0 problems)
+conf committed target/image/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a
+conf manifest stage/ham.conf sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf t07bn ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf t07bn HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf f8a HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf f8b HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf f8c HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf t07bt ham.conf dump sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf t07bt HAMSTART conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf f8t HAM line conf_sha256 sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a equal=1
+conf=1
+boot t07bn ham_pid=999445 hamstart_result=OK hamstart_ms=83 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=1 ham_log_lines=98 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+boot t07bt ham_pid=778261 hamstart_result=OK hamstart_ms=92 hamstop=[HAMSTOP rc=0 ham_gone=1] setup=[SETUP verb=start rc=0 | SETUP verb=stop rc=0] lab_test_rc=none ham_log_lines=42 ham_log_bytes_equal=1 leftover_lines=0 ham_motor_lines_in_log=0
+F8ROW f8a boot=t07bn N=120 killed_pid=1015832 complete=1 ham_ran=1 ham_motor_open=0
+  (h) f8a ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) f8a ham_restart=1 new_pid=1019929 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) f8a client=1 new_pid=1019929 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) f8a writer=1 tick=125
+  (d) f8a accept=1 c=126
+  data f8a c_minus_N=6 regain_tick=183 regain_margin=57 fault_after_cycle_N=1 max_lateness_ns_N_to_c=1339857 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=1019929 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=1019929 ham_restarted_killed=1 ham_restarted_pid_is_new=1 launcher_type0=default__ham__run launcher_setgid=ok launcher_setuid=ok launcher_transition=ok launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=999445 launcher_sid=1 exec_failed_lines=0 launchrec_lines=1 detach_call=rc=0,errno=0 denied=0 other_client_pids=1011732
+F8ROW f8b boot=t07bn N=150 killed_pid=1056792 complete=1 ham_ran=1 ham_motor_open=0
+  (h) f8b ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) f8b ham_restart=1 new_pid=1060889 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) f8b client=1 new_pid=1060889 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) f8b writer=1 tick=155
+  (d) f8b accept=1 c=156
+  data f8b c_minus_N=6 regain_tick=228 regain_margin=72 fault_after_cycle_N=1 max_lateness_ns_N_to_c=1008538 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=1060889 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=1060889 ham_restarted_killed=1 ham_restarted_pid_is_new=1 launcher_type0=default__ham__run launcher_setgid=ok launcher_setuid=ok launcher_transition=ok launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=999445 launcher_sid=1 exec_failed_lines=0 launchrec_lines=1 detach_call=rc=0,errno=0 denied=0 other_client_pids=1052692
+F8ROW f8c boot=t07bn N=180 killed_pid=1097752 complete=1 ham_ran=1 ham_motor_open=0
+  (h) f8c ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) f8c ham_restart=1 new_pid=1105944 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) f8c client=1 new_pid=1105944 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) f8c writer=1 tick=185
+  (d) f8c accept=1 c=186
+  data f8c c_minus_N=6 regain_tick=273 regain_margin=87 fault_after_cycle_N=1 max_lateness_ns_N_to_c=1064959 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=1105944 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=1105944 ham_restarted_killed=1 ham_restarted_pid_is_new=1 launcher_type0=default__ham__run launcher_setgid=ok launcher_setuid=ok launcher_transition=ok launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=999445 launcher_sid=1 exec_failed_lines=0 launchrec_lines=1 detach_call=rc=0,errno=0 denied=0 other_client_pids=1093652
+F8ROW f8t boot=t07bt N=150 killed_pid=798745 complete=1 ham_ran=1 ham_motor_open=0
+  (h) f8t ham_motor_open=0 open_lines=0 pids=none types=none
+  (a) f8t ham_restart=1 new_pid=802842 died_lines=1 restarted_next=1 launch_records=1 ppid_is_ham=1 result=exec
+  (b) f8t client=1 new_pid=802842 uid=1000 gid=1000 type=default__ctl client_lines=3 killed_uid=1000 killed_gid=1000 killed_type=default__ctl
+  (c) f8t writer=1 tick=155
+  (d) f8t accept=1 c=157
+  data f8t c_minus_N=7 regain_tick=226 regain_margin=69 fault_after_cycle_N=1 max_lateness_ns_N_to_c=1152605 runner_end_rc=0 row_runner_rc=0 row_launch_records=1 row_leftover=0 leftover_lines=0 exit_controller=signaled:9 exit_user_gone=1 exit_group_gone=1 exit_escaped_pid=none exit_timeout=0 exit_restarted_pid=802842 exit_restarted_gone=1 ham_attach_rc=0 ham_detach_rc=0 ham_restarted_pid=802842 ham_restarted_killed=1 ham_restarted_pid_is_new=1 launcher_type0=default__ham__run launcher_setgid=ok launcher_setuid=ok launcher_transition=ok launcher_type=default__ctl launcher_uid=1000 launcher_gid=1000 launcher_pgid=778261 launcher_sid=1 exec_failed_lines=0 launchrec_lines=1 detach_call=rc=0,errno=0 denied=0 other_client_pids=794647
+  data f8t ktrace=[KTRACE row=f8t state=ok tracelogger_exit=0 kev_bytes=4351307 kev_sha256=7d35a87e38549595ed5063434e5ce9060e6759a31960e54abb9eb86ef0397420 tracelogger_prio=34] decode=[same=yes sha256=8fec3a1537bf586bc268f9cf26edabc09eaccc65b66c046b65ad1ececb2cecb0]
+refusal f8x2 boot=t07bn scenario=f8-150.scn fault=F2:150 runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+refusal f8v4 boot=t07bn scenario=f8v4-150.scn fault=none runner_rc=2 want=2 same=yes runner_section_lines=0 simd_section=absent
+A5=PASS rows=f8a,f8b,f8c,f8t
+exit=0

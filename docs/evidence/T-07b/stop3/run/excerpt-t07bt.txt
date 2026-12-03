@@ -1,0 +1,1715 @@
+# excerpt.py: serial.log of run t07bt-20261203T191421Z (the F8 block, stop 3b), sha256=0682894cc08797ea072d14e41adac27b7c7ff8ae2a0b80c07f50105e7709212b bytes=16810610, 335805 lines when split at \n; every line but the lines inside DUMP and KDUMP sections, \r removed
+     1 | 
+     2 | non UEFI or UEFI+CSM boot
+     3 | ACPI table not found (0x4746434d)
+     4 | System behaves poorly without PCID support.
+     5 | overriding mask for controller 2, vector_base 0
+     6 | ---> Loading security policy
+     7 | ---> Starting slogger2
+     8 | ---> Starting PCI Services
+     9 | ---> Starting fsevmgr
+    10 | # ---> Starting devb
+    11 | Path=0 - Intel 82371SB---> Mounting file systems
+    12 | 
+    13 |  target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+    14 | Path=1 - Intel 82371SB
+    15 |  target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+    16 | ---> Mounting file systems
+    17 | ---> Starting Networking
+    18 | if_up: tries exhausted
+    19 | ifconfig: interface vtnet0 does not exist
+    20 | no valid interfaces found
+    21 | ---> Starting sshd
+    22 | Memory fault (core dumped) 
+    23 | ---> Starting misc
+    24 | === CRASHLAB BEGIN env
+    25 | uname -a: QNX noname 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+    26 | profile: matrix (T-07b scratch image t07bt)
+    27 | kernel (pid 1, from pidin -p 1 arg):
+    28 |      pid Arguments
+    29 |        1 procnto-smp-instr -mr -d 0777 -u 0777 
+    30 | procnto files in /proc/boot:
+    31 | procnto-smp-instr
+    32 | pidin info:
+    33 | CPU:X86_64 Release:8.0.0  FreeMem:878MB/1023MB BootTime:Dec 03 19:14:21 UTC 2026
+    34 | Processes: 19, Threads: 95
+    35 | Processor1: 686 AMD 686 F6M6S3 3867MHz FPU 
+    36 | Processor2: 686 AMD 686 F6M6S3 3867MHz FPU 
+    37 | secpolgenerate: absent
+    38 | f8 rows:
+    39 | # T-07b stop 3b, image t07bt (traced; tracelogger at priority 34, R329 Q-L4 (b)): label scenario traced fault
+    40 | f8t f8-150.scn 1 none
+    41 | === CRASHLAB END env rc=0
+    42 | === CRASHLAB DUMP BEGIN bin/f8_rows 68104
+       | [4257 lines left out]
+  4300 | === CRASHLAB DUMP END bin/f8_rows
+  4301 | === CRASHLAB DUMP BEGIN bin/ham_launch 38344
+       | [2397 lines left out]
+  6699 | === CRASHLAB DUMP END bin/ham_launch
+  6700 | === CRASHLAB DUMP BEGIN bin/ham_setup 64872
+       | [4055 lines left out]
+ 10756 | === CRASHLAB DUMP END bin/ham_setup
+ 10757 | === CRASHLAB DUMP BEGIN bin/hog 34400
+       | [2150 lines left out]
+ 12908 | === CRASHLAB DUMP END bin/hog
+ 12909 | === CRASHLAB DUMP BEGIN bin/lab_test 248760
+       | [15548 lines left out]
+ 28458 | === CRASHLAB DUMP END bin/lab_test
+ 28459 | === CRASHLAB DUMP BEGIN bin/reference 30576
+       | [1911 lines left out]
+ 30371 | === CRASHLAB DUMP END bin/reference
+ 30372 | === CRASHLAB DUMP BEGIN bin/runner 135080
+       | [8443 lines left out]
+ 38816 | === CRASHLAB DUMP END bin/runner
+ 38817 | === CRASHLAB DUMP BEGIN bin/simd 202864
+       | [12679 lines left out]
+ 51497 | === CRASHLAB DUMP END bin/simd
+ 51498 | === CRASHLAB DUMP BEGIN ham/ham 116056
+       | [7254 lines left out]
+ 58753 | === CRASHLAB DUMP END ham/ham
+ 58754 | === CRASHLAB DUMP BEGIN ham/hamctrl 12552
+       | [785 lines left out]
+ 59540 | === CRASHLAB DUMP END ham/hamctrl
+ 59541 | === CRASHLAB DUMP BEGIN ham/libham.so.2 40504
+       | [2532 lines left out]
+ 62074 | === CRASHLAB DUMP END ham/libham.so.2
+ 62075 | === CRASHLAB DUMP BEGIN ham.conf 570
+       | [36 lines left out]
+ 62112 | === CRASHLAB DUMP END ham.conf
+ 62113 | === CRASHLAB DUMP BEGIN f8/f8-120.scn 372
+       | [24 lines left out]
+ 62138 | === CRASHLAB DUMP END f8/f8-120.scn
+ 62139 | === CRASHLAB DUMP BEGIN f8/f8-150.scn 387
+       | [25 lines left out]
+ 62165 | === CRASHLAB DUMP END f8/f8-150.scn
+ 62166 | === CRASHLAB DUMP BEGIN f8/f8-180.scn 372
+       | [24 lines left out]
+ 62191 | === CRASHLAB DUMP END f8/f8-180.scn
+ 62192 | === CRASHLAB DUMP BEGIN f8/f8v4-150.scn 370
+       | [24 lines left out]
+ 62217 | === CRASHLAB DUMP END f8/f8v4-150.scn
+ 62218 | === CRASHLAB DUMP BEGIN f8/image 6
+       | [1 lines left out]
+ 62220 | === CRASHLAB DUMP END f8/image
+ 62221 | === CRASHLAB DUMP BEGIN f8/rows.txt 132
+       | [9 lines left out]
+ 62231 | === CRASHLAB DUMP END f8/rows.txt
+ 62232 | === CRASHLAB DUMP BEGIN f8/run-matrix 3
+       | [1 lines left out]
+ 62234 | === CRASHLAB DUMP END f8/run-matrix
+ 62235 | === CRASHLAB BEGIN t07b_pidin
+ 62236 |      pid tid name                         prio STATE          Blocked                     
+ 62237 |        1   1 /proc/boot/procnto-smp-instr   0f RUNNING                                    
+ 62238 |        1   2 /proc/boot/procnto-smp-instr   0f READY                                      
+ 62239 |        1   3 /proc/boot/procnto-smp-instr 255i INTR                                       
+ 62240 |        1   4 /proc/boot/procnto-smp-instr 255i INTR                                       
+ 62241 |        1   5 /proc/boot/procnto-smp-instr 254i INTR                                       
+ 62242 |        1   6 /proc/boot/procnto-smp-instr 254i INTR                                       
+ 62243 |        1   7 /proc/boot/procnto-smp-instr   1f NANOSLEEP                                  
+ 62244 |        1   8 /proc/boot/procnto-smp-instr  10r ???                                        
+ 62245 |        1   9 /proc/boot/procnto-smp-instr  10r REPLY          1                           
+ 62246 |        1  10 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 62247 |        1  11 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 62248 |        1  12 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 62249 |        1  13 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 62250 |        1  14 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 62251 |        1  15 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+ 62252 |        1  16 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 62253 |    20482   1 bin/sh                        10r SIGSUSPEND                                 
+ 62254 |    20483   1 proc/boot/slogger2            10r RECEIVE        1                           
+ 62255 |    36868   1 proc/boot/pci-server          21r RECEIVE        1                           
+ 62256 |    36868   2 proc/boot/pci-server          10r RECEIVE        1                           
+ 62257 |    36868   3 proc/boot/pci-server          10r RECEIVE        1                           
+ 62258 |    77829   1 proc/boot/devc-ser8250        24r RECEIVE        1                           
+ 62259 |    77829   2 proc/boot/devc-ser8250       254i INTR                                       
+ 62260 |    77829   3 proc/boot/devc-ser8250       254i INTR                                       
+ 62261 |    90119   1 proc/boot/ksh                 10r REPLY          77829                       
+ 62262 |    94214   1 proc/boot/fsevmgr             10r SIGWAITINFO                                
+ 62263 |    94214   2 proc/boot/fsevmgr             10r RECEIVE        1                           
+ 62264 |    94214   3 proc/boot/fsevmgr             10r RECEIVE        2                           
+ 62265 |    94214   4 proc/boot/fsevmgr             10r RECEIVE        1                           
+ 62266 |   102408   1 proc/boot/devb-eide           10r SIGWAITINFO                                
+ 62267 |   102408   2 proc/boot/devb-eide           21r RECEIVE        1                           
+ 62268 |   102408   3 proc/boot/devb-eide          254i INTR                                       
+ 62269 |   102408   4 proc/boot/devb-eide           21r RECEIVE        2                           
+ 62270 |   102408   5 proc/boot/devb-eide          254i INTR                                       
+ 62271 |   102408   6 proc/boot/devb-eide           21r RECEIVE        4                           
+ 62272 |   102408   7 proc/boot/devb-eide           10r RECEIVE        5                           
+ 62273 |   102408   8 proc/boot/devb-eide           10r RECEIVE        6                           
+ 62274 |   102408   9 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62275 |   102408  10 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62276 |   102408  11 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62277 |   102408  12 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62278 |   102408  13 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62279 |   102408  14 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62280 |   102408  15 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62281 |   102408  16 proc/boot/devb-eide           10r RECEIVE        3                           
+ 62282 |   172041   1 system/bin/random             10r SIGWAITINFO                                
+ 62283 |   172041   2 system/bin/random             10r NANOSLEEP                                  
+ 62284 |   172041   3 system/bin/random             10r RECEIVE        1                           
+ 62285 |   172041   4 system/bin/random             10r RECEIVE        2                           
+ 62286 |   188426   1 system/bin/pipe               10r SIGWAITINFO                                
+ 62287 |   188426   2 system/bin/pipe               10r RECEIVE        1                           
+ 62288 |   188426   3 system/bin/pipe               10r RECEIVE        1                           
+ 62289 |   188426   4 system/bin/pipe               10r RECEIVE        1                           
+ 62290 |   188426   5 system/bin/pipe               10r RECEIVE        1                           
+ 62291 |   204811   1 system/bin/devc-pty           10r RECEIVE        1                           
+ 62292 |   213004   1 system/bin/dumper             10r RECEIVE        1                           
+ 62293 |   213004   2 system/bin/dumper             10r RECEIVE        2                           
+ 62294 |   221197   1 system/bin/io-sock            21r SIGWAITINFO                                
+ 62295 |   221197   2 system/bin/io-sock            21r SIGWAITINFO                                
+ 62296 |   221197   3 system/bin/io-sock            21r SEM            33a56361d8                  
+ 62297 |   221197   4 system/bin/io-sock            21r SEM            33a56360d8                  
+ 62298 |   221197   5 system/bin/io-sock            21r SEM            33a5635ed8                  
+ 62299 |   221197   6 system/bin/io-sock            21r SEM            33a5635dd8                  
+ 62300 |   221197   7 system/bin/io-sock            21r SEM            33a5635cd8                  
+ 62301 |   221197   8 system/bin/io-sock            21r SEM            33a5635bd8                  
+ 62302 |   221197   9 system/bin/io-sock            21r SEM            33a5635ad8                  
+ 62303 |   221197  10 system/bin/io-sock            21r SEM            33a56359d8                  
+ 62304 |   221197  11 system/bin/io-sock            21r SEM            33a56358d8                  
+ 62305 |   221197  12 system/bin/io-sock            21r RECEIVE        3                           
+ 62306 |   221197  13 system/bin/io-sock            21r RECEIVE        4                           
+ 62307 |   221197  14 system/bin/io-sock            21r RECEIVE        5                           
+ 62308 |   221197  15 system/bin/io-sock            21r RECEIVE        6                           
+ 62309 |   221197  16 system/bin/io-sock            21r RECEIVE        7                           
+ 62310 |   221197  17 system/bin/io-sock            21r SEM            33a56348d8                  
+ 62311 |   221197  18 system/bin/io-sock            21r SEM            33a5633ad8                  
+ 62312 |   221197  19 system/bin/io-sock            21r CONDVAR        (0x33a54fb34c)              
+ 62313 |   221197  20 system/bin/io-sock            21r CONDVAR        (0x33a54fb3cc)              
+ 62314 |   221197  21 system/bin/io-sock            21r RECEIVE        8                           
+ 62315 |   221197  22 system/bin/io-sock            21r RECEIVE        9                           
+ 62316 |   221197  23 system/bin/io-sock            21r RECEIVE        10                          
+ 62317 |   221197  25 system/bin/io-sock            21r RECEIVE        1                           
+ 62318 |   221197  26 system/bin/io-sock            21r RECEIVE        1                           
+ 62319 |   221197  27 system/bin/io-sock            21r RECEIVE        2                           
+ 62320 |   221197  28 system/bin/io-sock            21r RECEIVE        2                           
+ 62321 |   221197  29 system/bin/io-sock            21r SEM            33a62a52d8                  
+ 62322 |   221197  30 system/bin/io-sock            21r SEM            33a62a51d8                  
+ 62323 |   221197  31 system/bin/io-sock            21r SEM            33a62a50d8                  
+ 62324 |   221197  32 system/bin/io-sock            21r SEM            33a62a58d8                  
+ 62325 |   290833   1 system/bin/dhcpcd             10r SIGWAITINFO                                
+ 62326 |   315406   1 system/bin/qconn              10r SIGWAITINFO                                
+ 62327 |   315406   2 system/bin/qconn              10r RECEIVE        1                           
+ 62328 |   323599   1 system/bin/mqueue             10r RECEIVE        1                           
+ 62329 |   331792   1 bin/sh                        10r SIGSUSPEND                                 
+ 62330 |   352274   1 bin/sh                        10r SIGSUSPEND                                 
+ 62331 |   737299   1 proc/boot/pidin               10r REPLY          1                           
+ 62332 | === CRASHLAB END t07b_pidin rc=0
+ 62333 | === CRASHLAB BEGIN sshd_disable
+ 62334 | sshd pids: none
+ 62335 | === CRASHLAB END sshd_disable rc=0
+ 62336 | === CRASHLAB BEGIN f8_rows
+ 62337 | F8POLICY policy_enforced=1 libsecpol=1 secpolgenerate=0 secpol_open=1 secpol_open_errno=0
+ 62338 | F8CONF ham_log=/data/crashlab/out/ham.log launch_records=/data/crashlab/out entity_prefix=f8 restart_line=/data/crashlab/bin/reference
+ 62339 | HAMSTART conf_sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a ham_sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb libham_sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 pid=778261 ms=92 result=OK
+ 62340 | POLICY policy_enforced=1 libsecpol=1 secpolgenerate=0 secpol_open=1 secpol_open_errno=0
+ 62341 | SETUP verb=start rc=0
+ 62342 | runner: device_wait path=/dev/sim/ctl result=ok errno=ENOENT elapsed_ms=32
+ 62343 | runner: inherited_descriptors marked_close_on_exec=2 fds=4,5
+ 62344 | ROW f8t scenario=f8-150.scn traced=1 fault=none runner_rc=0 launch_before=0 launch_records=1 leftover=0
+ 62345 | KTRACE row=f8t state=ok tracelogger_exit=0 kev_bytes=4351307 kev_sha256=7d35a87e38549595ed5063434e5ce9060e6759a31960e54abb9eb86ef0397420 tracelogger_prio=34
+ 62346 | Startup complete
+ 62347 | HAMSTOP rc=0 ham_gone=1
+ 62348 | SETUP verb=stop rc=0
+ 62349 | === CRASHLAB END f8_rows rc=0
+ 62350 | === CRASHLAB BEGIN runner.f8t
+ 62351 | RUN scenario=f8-150.scn scenario_sha256=c25c276f734522d9d12f58ce4b2de34db86039986bcfb53d26a6762604c83c75 controller=reference controller_sha256=58a0639de058aa9f20f15ec4c2017f4331b99cb526837cf8c628831de7155bc2 simd_sha256=c0745decd1f7315c2f140318defb3979bce2ffc484e16fcd7337af4115f16ea6 fault=none at_tick=none args=0
+ 62352 | SPAWN simd_pid=798744 controller_pid=798745 controller_pgid=798745 controller_tick=2 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=-1 euid_open_errno=2 euid_devctl_errno=0
+ 62353 | ARM fault=F8 at_tick=150 pgid=798745 result=OK
+ 62354 | HAM conf_sha256=2dd4595d336cf84b19f3bc060dc3725f104d27eb3b5790afb16c1c13e9290e2a entity=f8f8t attach_rc=0 detach_rc=0 restarted_pid=802842 restarted_killed=1 policy_enforced=1
+ 62355 | EXIT simd_rc=0 controller=signaled:9 stopped_tick=none exit_tick=151 killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=0 controller_pgid_seen=798745 escaped_gone=none user_probe_rc=0 user_probe_errno=0 timeout=0 restarted_pid=802842 restarted_gone=1
+ 62356 | === CRASHLAB END runner.f8t rc=0
+ 62357 | === CRASHLAB BEGIN simd.f8t
+ 62358 | SCENARIO sha256=c25c276f734522d9d12f58ce4b2de34db86039986bcfb53d26a6762604c83c75 file=f8-150.scn name=t07b-f8-150 ticks_total=400 robot_start_mm=0 person_x_mm=0 person_appear_tick=none lidar_latency_ticks=2 accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none contract_version=5 f8_at_tick=150 robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10 mode=live
+ 62359 | LAUNCH prefix=/dev/sim contract=5 plant=1d
+ 62360 | TRACE 0 0 0 0 IDLE 10000 10000 0 0 0 0 48475638536
+ 62361 | CYCLE 0 deadline_ns=48475638536 wall_ns=48475638536 done_ns=48476081038 msgs=0
+ 62362 | CLIENT 0 device=log access=w pid=794647 uid=0 gid=0 type=default
+ 62363 | TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0 48486717435
+ 62364 | CYCLE 1 deadline_ns=48485638536 wall_ns=48486717435 done_ns=48486900752 msgs=2
+ 62365 | CLIENT 1 device=motor access=r pid=794647 uid=0 gid=0 type=default
+ 62366 | CLIENT 1 device=lidar access=r pid=794647 uid=0 gid=0 type=default
+ 62367 | TRACE 2 0 0 0 IDLE 10000 10000 0 1 0 0 48496317816
+ 62368 | CYCLE 2 deadline_ns=48495638536 wall_ns=48496317816 done_ns=48496394804 msgs=4
+ 62369 | TRACE 3 0 0 0 IDLE 10000 10000 1 1 0 0 48506147485
+ 62370 | CYCLE 3 deadline_ns=48505638536 wall_ns=48506147485 done_ns=48506170950 msgs=6
+ 62371 | WRITER 3 open uid=1000 gid=1000 type=default__ctl
+ 62372 | CLIENT 3 device=motor access=w pid=798745 uid=1000 gid=1000 type=default__ctl
+ 62373 | CLIENT 3 device=lidar access=r pid=798745 uid=1000 gid=1000 type=default__ctl
+ 62374 | TRACE 4 0 0 0 IDLE 10000 10000 2 1 0 0 48516255928
+ 62375 | CYCLE 4 deadline_ns=48515638536 wall_ns=48516255928 done_ns=48516274725 msgs=7
+ 62376 | CLIENT 4 device=log access=w pid=798745 uid=1000 gid=1000 type=default__ctl
+ 62377 | TRACE 5 0 0 0 IDLE 10000 10000 3 1 0 0 48526236608
+ 62378 | CYCLE 5 deadline_ns=48525638536 wall_ns=48526236608 done_ns=48526258380 msgs=1
+ 62379 | ACCEPT 5 1 2000
+ 62380 | LOG 5 56 replied 5
+ 62381 | TRACE 6 100 10000 2000 OK 10000 10000 4 1 0 0 48536312562
+ 62382 | CYCLE 6 deadline_ns=48535638536 wall_ns=48536312562 done_ns=48536388041 msgs=3
+ 62383 | ACCEPT 6 2 2000
+ 62384 | TRACE 7 300 20000 2000 OK 10000 10000 5 1 0 0 48546260638
+ 62385 | CYCLE 7 deadline_ns=48545638536 wall_ns=48546260638 done_ns=48546345293 msgs=3
+ 62386 | ACCEPT 7 3 2000
+ 62387 | TRACE 8 600 30000 2000 OK 10000 10000 6 1 0 0 48556359163
+ 62388 | CYCLE 8 deadline_ns=48555638536 wall_ns=48556359163 done_ns=48556381673 msgs=2
+ 62389 | ACCEPT 8 4 2000
+ 62390 | TRACE 9 1000 40000 2000 OK 10000 10000 7 1 0 0 48566201558
+ 62391 | CYCLE 9 deadline_ns=48565638536 wall_ns=48566201558 done_ns=48566223710 msgs=2
+ 62392 | ACCEPT 9 5 2000
+ 62393 | TRACE 10 1500 50000 2000 OK 10000 10000 8 1 0 0 48576340753
+ 62394 | CYCLE 10 deadline_ns=48575638536 wall_ns=48576340753 done_ns=48576362861 msgs=2
+ 62395 | ACCEPT 10 6 2000
+ 62396 | TRACE 11 2100 60000 2000 OK 10000 10000 9 1 0 0 48586488982
+ 62397 | CYCLE 11 deadline_ns=48585638536 wall_ns=48586488982 done_ns=48586520201 msgs=2
+ 62398 | ACCEPT 11 7 2000
+ 62399 | TRACE 12 2800 70000 2000 OK 10000 10000 10 1 0 0 48596252402
+ 62400 | CYCLE 12 deadline_ns=48595638536 wall_ns=48596252402 done_ns=48596274358 msgs=2
+ 62401 | ACCEPT 12 8 2000
+ 62402 | TRACE 13 3600 80000 2000 OK 10000 10000 11 1 0 0 48606536061
+ 62403 | CYCLE 13 deadline_ns=48605638536 wall_ns=48606536061 done_ns=48606567996 msgs=2
+ 62404 | ACCEPT 13 9 2000
+ 62405 | TRACE 14 4500 90000 2000 OK 10000 10000 12 1 0 0 48616227531
+ 62406 | CYCLE 14 deadline_ns=48615638536 wall_ns=48616227531 done_ns=48616249096 msgs=2
+ 62407 | ACCEPT 14 10 2000
+ 62408 | TRACE 15 5500 100000 2000 OK 10000 10000 13 1 0 0 48626223924
+ 62409 | CYCLE 15 deadline_ns=48625638536 wall_ns=48626223924 done_ns=48626245988 msgs=2
+ 62410 | ACCEPT 15 11 2000
+ 62411 | TRACE 16 6600 110000 2000 OK 10000 10000 14 1 0 0 48636237456
+ 62412 | CYCLE 16 deadline_ns=48635638536 wall_ns=48636237456 done_ns=48636260281 msgs=2
+ 62413 | ACCEPT 16 12 2000
+ 62414 | TRACE 17 7800 120000 2000 OK 10000 10000 15 1 0 0 48646250827
+ 62415 | CYCLE 17 deadline_ns=48645638536 wall_ns=48646250827 done_ns=48646272902 msgs=2
+ 62416 | ACCEPT 17 13 2000
+ 62417 | TRACE 18 9100 130000 2000 OK 10000 10000 16 1 0 0 48656369390
+ 62418 | CYCLE 18 deadline_ns=48655638536 wall_ns=48656369390 done_ns=48656402010 msgs=2
+ 62419 | ACCEPT 18 14 2000
+ 62420 | TRACE 19 10500 140000 2000 OK 10000 10000 17 1 0 0 48666382407
+ 62421 | CYCLE 19 deadline_ns=48665638536 wall_ns=48666382407 done_ns=48666404516 msgs=2
+ 62422 | ACCEPT 19 15 2000
+ 62423 | TRACE 20 12000 150000 2000 OK 10000 10000 18 1 0 0 48676286458
+ 62424 | CYCLE 20 deadline_ns=48675638536 wall_ns=48676286458 done_ns=48676308577 msgs=2
+ 62425 | ACCEPT 20 16 2000
+ 62426 | TRACE 21 13600 160000 2000 OK 10000 10000 19 1 0 0 48686242988
+ 62427 | CYCLE 21 deadline_ns=48685638536 wall_ns=48686242988 done_ns=48686265324 msgs=2
+ 62428 | ACCEPT 21 17 2000
+ 62429 | TRACE 22 15300 170000 2000 OK 10000 10000 20 1 0 0 48696467750
+ 62430 | CYCLE 22 deadline_ns=48695638536 wall_ns=48696467750 done_ns=48696490509 msgs=2
+ 62431 | ACCEPT 22 18 2000
+ 62432 | TRACE 23 17100 180000 2000 OK 10000 10000 21 1 0 0 48706328040
+ 62433 | CYCLE 23 deadline_ns=48705638536 wall_ns=48706328040 done_ns=48706349855 msgs=2
+ 62434 | ACCEPT 23 19 2000
+ 62435 | TRACE 24 19000 190000 2000 OK 10000 10000 22 1 0 0 48716210774
+ 62436 | CYCLE 24 deadline_ns=48715638536 wall_ns=48716210774 done_ns=48716232741 msgs=2
+ 62437 | ACCEPT 24 20 2000
+ 62438 | TRACE 25 21000 200000 2000 OK 10000 10000 23 1 0 0 48726295459
+ 62439 | CYCLE 25 deadline_ns=48725638536 wall_ns=48726295459 done_ns=48726317187 msgs=2
+ 62440 | ACCEPT 25 21 2000
+ 62441 | TRACE 26 23100 210000 2000 OK 10000 10000 24 1 0 0 48736213473
+ 62442 | CYCLE 26 deadline_ns=48735638536 wall_ns=48736213473 done_ns=48736235614 msgs=2
+ 62443 | ACCEPT 26 22 2000
+ 62444 | TRACE 27 25300 220000 2000 OK 10000 10000 25 1 0 0 48746235862
+ 62445 | CYCLE 27 deadline_ns=48745638536 wall_ns=48746235862 done_ns=48746277016 msgs=2
+ 62446 | ACCEPT 27 23 2000
+ 62447 | TRACE 28 27600 230000 2000 OK 10000 10000 26 1 0 0 48756206769
+ 62448 | CYCLE 28 deadline_ns=48755638536 wall_ns=48756206769 done_ns=48756228117 msgs=2
+ 62449 | ACCEPT 28 24 2000
+ 62450 | TRACE 29 30000 240000 2000 OK 10000 10000 27 1 0 0 48766407354
+ 62451 | CYCLE 29 deadline_ns=48765638536 wall_ns=48766407354 done_ns=48766430027 msgs=2
+ 62452 | ACCEPT 29 25 2000
+ 62453 | TRACE 30 32500 250000 2000 OK 10000 10000 28 1 0 0 48776330167
+ 62454 | CYCLE 30 deadline_ns=48775638536 wall_ns=48776330167 done_ns=48776360495 msgs=2
+ 62455 | ACCEPT 30 26 2000
+ 62456 | TRACE 31 35100 260000 2000 OK 10000 10000 29 1 0 0 48786351725
+ 62457 | CYCLE 31 deadline_ns=48785638536 wall_ns=48786351725 done_ns=48786373866 msgs=2
+ 62458 | ACCEPT 31 27 2000
+ 62459 | TRACE 32 37800 270000 2000 OK 10000 10000 30 1 0 0 48796338030
+ 62460 | CYCLE 32 deadline_ns=48795638536 wall_ns=48796338030 done_ns=48796363744 msgs=2
+ 62461 | ACCEPT 32 28 2000
+ 62462 | TRACE 33 40600 280000 2000 OK 10000 10000 31 1 0 0 48806199135
+ 62463 | CYCLE 33 deadline_ns=48805638536 wall_ns=48806199135 done_ns=48806220418 msgs=2
+ 62464 | ACCEPT 33 29 2000
+ 62465 | TRACE 34 43500 290000 2000 OK 10000 10000 32 1 0 0 48816390836
+ 62466 | CYCLE 34 deadline_ns=48815638536 wall_ns=48816390836 done_ns=48816417766 msgs=2
+ 62467 | ACCEPT 34 30 2000
+ 62468 | TRACE 35 46500 300000 2000 OK 10000 10000 33 1 0 0 48826363270
+ 62469 | CYCLE 35 deadline_ns=48825638536 wall_ns=48826363270 done_ns=48826385584 msgs=2
+ 62470 | ACCEPT 35 31 2000
+ 62471 | TRACE 36 49600 310000 2000 OK 10000 10000 34 1 0 0 48836254279
+ 62472 | CYCLE 36 deadline_ns=48835638536 wall_ns=48836254279 done_ns=48836275692 msgs=2
+ 62473 | ACCEPT 36 32 2000
+ 62474 | TRACE 37 52800 320000 2000 OK 10000 10000 35 1 0 0 48846436735
+ 62475 | CYCLE 37 deadline_ns=48845638536 wall_ns=48846436735 done_ns=48846459201 msgs=2
+ 62476 | ACCEPT 37 33 2000
+ 62477 | TRACE 38 56100 330000 2000 OK 10000 10000 36 1 0 0 48856237161
+ 62478 | CYCLE 38 deadline_ns=48855638536 wall_ns=48856237161 done_ns=48856259182 msgs=2
+ 62479 | ACCEPT 38 34 2000
+ 62480 | TRACE 39 59500 340000 2000 OK 10000 10000 37 1 0 0 48866216136
+ 62481 | CYCLE 39 deadline_ns=48865638536 wall_ns=48866216136 done_ns=48866238005 msgs=2
+ 62482 | ACCEPT 39 35 2000
+ 62483 | TRACE 40 63000 350000 2000 OK 10000 10000 38 1 0 0 48876232964
+ 62484 | CYCLE 40 deadline_ns=48875638536 wall_ns=48876232964 done_ns=48876258472 msgs=2
+ 62485 | ACCEPT 40 36 2000
+ 62486 | TRACE 41 66600 360000 2000 OK 10000 10000 39 1 0 0 48886381628
+ 62487 | CYCLE 41 deadline_ns=48885638536 wall_ns=48886381628 done_ns=48886403617 msgs=2
+ 62488 | ACCEPT 41 37 2000
+ 62489 | TRACE 42 70300 370000 2000 OK 10000 10000 40 1 0 0 48896314096
+ 62490 | CYCLE 42 deadline_ns=48895638536 wall_ns=48896314096 done_ns=48896339831 msgs=2
+ 62491 | ACCEPT 42 38 2000
+ 62492 | TRACE 43 74100 380000 2000 OK 10000 10000 41 1 0 0 48906433181
+ 62493 | CYCLE 43 deadline_ns=48905638536 wall_ns=48906433181 done_ns=48906448926 msgs=2
+ 62494 | ACCEPT 43 39 2000
+ 62495 | TRACE 44 78000 390000 2000 OK 10000 10000 42 1 0 0 48916531221
+ 62496 | CYCLE 44 deadline_ns=48915638536 wall_ns=48916531221 done_ns=48916553286 msgs=2
+ 62497 | ACCEPT 44 40 2000
+ 62498 | TRACE 45 82000 400000 2000 OK 10000 10000 43 1 0 0 48926230596
+ 62499 | CYCLE 45 deadline_ns=48925638536 wall_ns=48926230596 done_ns=48926253378 msgs=2
+ 62500 | ACCEPT 45 41 2000
+ 62501 | TRACE 46 86100 410000 2000 OK 10000 10000 44 1 0 0 48936464121
+ 62502 | CYCLE 46 deadline_ns=48935638536 wall_ns=48936464121 done_ns=48936486848 msgs=2
+ 62503 | ACCEPT 46 42 2000
+ 62504 | TRACE 47 90300 420000 2000 OK 10000 10000 45 1 0 0 48946330676
+ 62505 | CYCLE 47 deadline_ns=48945638536 wall_ns=48946330676 done_ns=48946352643 msgs=2
+ 62506 | ACCEPT 47 43 2000
+ 62507 | TRACE 48 94600 430000 2000 OK 10000 10000 46 1 0 0 48956211532
+ 62508 | CYCLE 48 deadline_ns=48955638536 wall_ns=48956211532 done_ns=48956233369 msgs=2
+ 62509 | ACCEPT 48 44 2000
+ 62510 | TRACE 49 99000 440000 2000 OK 10000 10000 47 1 0 0 48966333278
+ 62511 | CYCLE 49 deadline_ns=48965638536 wall_ns=48966333278 done_ns=48966355451 msgs=2
+ 62512 | ACCEPT 49 45 2000
+ 62513 | STALL 50 30.856
+ 62514 | TRACE 50 103500 450000 2000 OK 10000 10000 48 1 0 0 48997189771
+ 62515 | CYCLE 50 deadline_ns=48975638536 wall_ns=48997189771 done_ns=48997250265 msgs=2
+ 62516 | ACCEPT 50 46 2000
+ 62517 | TRACE 51 108100 460000 2000 OK 10000 10000 49 1 0 0 49008414204
+ 62518 | CYCLE 51 deadline_ns=49007189771 wall_ns=49008414204 done_ns=49008435911 msgs=2
+ 62519 | ACCEPT 51 47 2000
+ 62520 | TRACE 52 112800 470000 2000 OK 10000 10000 50 1 0 0 49018251924
+ 62521 | CYCLE 52 deadline_ns=49017189771 wall_ns=49018251924 done_ns=49018277985 msgs=2
+ 62522 | ACCEPT 52 48 2000
+ 62523 | TRACE 53 117600 480000 2000 OK 10000 10000 51 1 0 0 49028384382
+ 62524 | CYCLE 53 deadline_ns=49027189771 wall_ns=49028384382 done_ns=49028409889 msgs=2
+ 62525 | ACCEPT 53 49 2000
+ 62526 | TRACE 54 122500 490000 2000 OK 10000 10000 52 1 0 0 49038567576
+ 62527 | CYCLE 54 deadline_ns=49037189771 wall_ns=49038567576 done_ns=49038593735 msgs=2
+ 62528 | ACCEPT 54 50 2000
+ 62529 | TRACE 55 127500 500000 2000 OK 10000 10000 53 1 0 0 49048331120
+ 62530 | CYCLE 55 deadline_ns=49047189771 wall_ns=49048331120 done_ns=49048357767 msgs=2
+ 62531 | ACCEPT 55 51 2000
+ 62532 | TRACE 56 132600 510000 2000 OK 10000 10000 54 1 0 0 49058350170
+ 62533 | CYCLE 56 deadline_ns=49057189771 wall_ns=49058350170 done_ns=49058372984 msgs=2
+ 62534 | ACCEPT 56 52 2000
+ 62535 | TRACE 57 137800 520000 2000 OK 10000 10000 55 1 0 0 49068379753
+ 62536 | CYCLE 57 deadline_ns=49067189771 wall_ns=49068379753 done_ns=49068406009 msgs=2
+ 62537 | ACCEPT 57 53 2000
+ 62538 | TRACE 58 143100 530000 2000 OK 10000 10000 56 1 0 0 49078533514
+ 62539 | CYCLE 58 deadline_ns=49077189771 wall_ns=49078533514 done_ns=49078565797 msgs=2
+ 62540 | ACCEPT 58 54 2000
+ 62541 | TRACE 59 148500 540000 2000 OK 10000 10000 57 1 0 0 49088245649
+ 62542 | CYCLE 59 deadline_ns=49087189771 wall_ns=49088245649 done_ns=49088267899 msgs=2
+ 62543 | ACCEPT 59 55 2000
+ 62544 | TRACE 60 154000 550000 2000 OK 10000 10000 58 1 0 0 49098445143
+ 62545 | CYCLE 60 deadline_ns=49097189771 wall_ns=49098445143 done_ns=49098465383 msgs=3
+ 62546 | ACCEPT 60 56 2000
+ 62547 | TRACE 61 159600 560000 2000 OK 10000 10000 59 1 0 0 49108213628
+ 62548 | CYCLE 61 deadline_ns=49107189771 wall_ns=49108213628 done_ns=49108239385 msgs=1
+ 62549 | ACCEPT 61 57 2000
+ 62550 | TRACE 62 165300 570000 2000 OK 10000 10000 60 1 0 0 49118348886
+ 62551 | CYCLE 62 deadline_ns=49117189771 wall_ns=49118348886 done_ns=49118368323 msgs=2
+ 62552 | ACCEPT 62 58 2000
+ 62553 | TRACE 63 171100 580000 2000 OK 10000 10000 61 1 0 0 49128300356
+ 62554 | CYCLE 63 deadline_ns=49127189771 wall_ns=49128300356 done_ns=49128322780 msgs=2
+ 62555 | ACCEPT 63 59 2000
+ 62556 | TRACE 64 177000 590000 2000 OK 10000 10000 62 1 0 0 49138424263
+ 62557 | CYCLE 64 deadline_ns=49137189771 wall_ns=49138424263 done_ns=49138450008 msgs=2
+ 62558 | ACCEPT 64 60 2000
+ 62559 | TRACE 65 183000 600000 2000 OK 10000 10000 63 1 0 0 49148403064
+ 62560 | CYCLE 65 deadline_ns=49147189771 wall_ns=49148403064 done_ns=49148428929 msgs=2
+ 62561 | ACCEPT 65 61 2000
+ 62562 | TRACE 66 189100 610000 2000 OK 10000 10000 64 1 0 0 49158418242
+ 62563 | CYCLE 66 deadline_ns=49157189771 wall_ns=49158418242 done_ns=49158444531 msgs=2
+ 62564 | ACCEPT 66 62 2000
+ 62565 | TRACE 67 195300 620000 2000 OK 10000 10000 65 1 0 0 49168519812
+ 62566 | CYCLE 67 deadline_ns=49167189771 wall_ns=49168519812 done_ns=49168545015 msgs=2
+ 62567 | ACCEPT 67 63 2000
+ 62568 | TRACE 68 201600 630000 2000 OK 10000 10000 66 1 0 0 49178379157
+ 62569 | CYCLE 68 deadline_ns=49177189771 wall_ns=49178379157 done_ns=49178404360 msgs=2
+ 62570 | ACCEPT 68 64 2000
+ 62571 | TRACE 69 208000 640000 2000 OK 10000 10000 67 1 0 0 49188501315
+ 62572 | CYCLE 69 deadline_ns=49187189771 wall_ns=49188501315 done_ns=49188523825 msgs=2
+ 62573 | ACCEPT 69 65 2000
+ 62574 | TRACE 70 214500 650000 2000 OK 10000 10000 68 1 0 0 49198319408
+ 62575 | CYCLE 70 deadline_ns=49197189771 wall_ns=49198319408 done_ns=49198341668 msgs=2
+ 62576 | ACCEPT 70 66 2000
+ 62577 | TRACE 71 221100 660000 2000 OK 10000 10000 69 1 0 0 49208264367
+ 62578 | CYCLE 71 deadline_ns=49207189771 wall_ns=49208264367 done_ns=49208290168 msgs=2
+ 62579 | ACCEPT 71 67 2000
+ 62580 | TRACE 72 227800 670000 2000 OK 10000 10000 70 1 0 0 49218379456
+ 62581 | CYCLE 72 deadline_ns=49217189771 wall_ns=49218379456 done_ns=49218404985 msgs=2
+ 62582 | ACCEPT 72 68 2000
+ 62583 | TRACE 73 234600 680000 2000 OK 10000 10000 71 1 0 0 49228425712
+ 62584 | CYCLE 73 deadline_ns=49227189771 wall_ns=49228425712 done_ns=49228448113 msgs=2
+ 62585 | ACCEPT 73 69 2000
+ 62586 | TRACE 74 241500 690000 2000 OK 10000 10000 72 1 0 0 49238195571
+ 62587 | CYCLE 74 deadline_ns=49237189771 wall_ns=49238195571 done_ns=49238217472 msgs=2
+ 62588 | ACCEPT 74 70 2000
+ 62589 | TRACE 75 248500 700000 2000 OK 10000 10000 73 1 0 0 49248348589
+ 62590 | CYCLE 75 deadline_ns=49247189771 wall_ns=49248348589 done_ns=49248370849 msgs=2
+ 62591 | ACCEPT 75 71 2000
+ 62592 | TRACE 76 255600 710000 2000 OK 10000 10000 74 1 0 0 49258265876
+ 62593 | CYCLE 76 deadline_ns=49257189771 wall_ns=49258265876 done_ns=49258287789 msgs=2
+ 62594 | ACCEPT 76 72 2000
+ 62595 | TRACE 77 262800 720000 2000 OK 10000 10000 75 1 0 0 49268208839
+ 62596 | CYCLE 77 deadline_ns=49267189771 wall_ns=49268208839 done_ns=49268234900 msgs=2
+ 62597 | ACCEPT 77 73 2000
+ 62598 | TRACE 78 270100 730000 2000 OK 10000 10000 76 1 0 0 49278617866
+ 62599 | CYCLE 78 deadline_ns=49277189771 wall_ns=49278617866 done_ns=49278643199 msgs=2
+ 62600 | ACCEPT 78 74 2000
+ 62601 | TRACE 79 277500 740000 2000 OK 10000 10000 77 1 0 0 49288321498
+ 62602 | CYCLE 79 deadline_ns=49287189771 wall_ns=49288321498 done_ns=49288346679 msgs=2
+ 62603 | ACCEPT 79 75 2000
+ 62604 | TRACE 80 285000 750000 2000 OK 10000 10000 78 1 0 0 49298242933
+ 62605 | CYCLE 80 deadline_ns=49297189771 wall_ns=49298242933 done_ns=49298320014 msgs=2
+ 62606 | ACCEPT 80 76 2000
+ 62607 | TRACE 81 292600 760000 2000 OK 10000 10000 79 1 0 0 49308310765
+ 62608 | CYCLE 81 deadline_ns=49307189771 wall_ns=49308310765 done_ns=49308330669 msgs=3
+ 62609 | ACCEPT 81 77 2000
+ 62610 | TRACE 82 300300 770000 2000 OK 10000 10000 80 1 0 0 49318448450
+ 62611 | CYCLE 82 deadline_ns=49317189771 wall_ns=49318448450 done_ns=49318473230 msgs=2
+ 62612 | ACCEPT 82 78 2000
+ 62613 | TRACE 83 308100 780000 2000 OK 10000 10000 81 1 0 0 49328333639
+ 62614 | CYCLE 83 deadline_ns=49327189771 wall_ns=49328333639 done_ns=49328361481 msgs=2
+ 62615 | ACCEPT 83 79 2000
+ 62616 | TRACE 84 316000 790000 2000 OK 10000 10000 82 1 0 0 49338551527
+ 62617 | CYCLE 84 deadline_ns=49337189771 wall_ns=49338551527 done_ns=49338586622 msgs=1
+ 62618 | ACCEPT 84 80 2000
+ 62619 | TRACE 85 324000 800000 2000 OK 10000 10000 83 1 0 0 49348429816
+ 62620 | CYCLE 85 deadline_ns=49347189771 wall_ns=49348429816 done_ns=49348450382 msgs=3
+ 62621 | ACCEPT 85 81 2000
+ 62622 | TRACE 86 332100 810000 2000 OK 10000 10000 84 1 0 0 49358347364
+ 62623 | CYCLE 86 deadline_ns=49357189771 wall_ns=49358347364 done_ns=49358370124 msgs=1
+ 62624 | ACCEPT 86 82 2000
+ 62625 | TRACE 87 340300 820000 2000 OK 10000 10000 85 1 0 0 49368433064
+ 62626 | CYCLE 87 deadline_ns=49367189771 wall_ns=49368433064 done_ns=49368463142 msgs=2
+ 62627 | ACCEPT 87 83 2000
+ 62628 | TRACE 88 348600 830000 2000 OK 10000 10000 86 1 0 0 49378474438
+ 62629 | CYCLE 88 deadline_ns=49377189771 wall_ns=49378474438 done_ns=49378500890 msgs=2
+ 62630 | ACCEPT 88 84 2000
+ 62631 | TRACE 89 357000 840000 2000 OK 10000 10000 87 1 0 0 49388268306
+ 62632 | CYCLE 89 deadline_ns=49387189771 wall_ns=49388268306 done_ns=49388294030 msgs=2
+ 62633 | ACCEPT 89 85 2000
+ 62634 | TRACE 90 365500 850000 2000 OK 10000 10000 88 1 0 0 49398394117
+ 62635 | CYCLE 90 deadline_ns=49397189771 wall_ns=49398394117 done_ns=49398420167 msgs=2
+ 62636 | ACCEPT 90 86 2000
+ 62637 | TRACE 91 374100 860000 2000 OK 10000 10000 89 1 0 0 49408357303
+ 62638 | CYCLE 91 deadline_ns=49407189771 wall_ns=49408357303 done_ns=49408379314 msgs=2
+ 62639 | ACCEPT 91 87 2000
+ 62640 | TRACE 92 382800 870000 2000 OK 10000 10000 90 1 0 0 49418294375
+ 62641 | CYCLE 92 deadline_ns=49417189771 wall_ns=49418294375 done_ns=49418320555 msgs=2
+ 62642 | ACCEPT 92 88 2000
+ 62643 | TRACE 93 391600 880000 2000 OK 10000 10000 91 1 0 0 49428244629
+ 62644 | CYCLE 93 deadline_ns=49427189771 wall_ns=49428244629 done_ns=49428270266 msgs=2
+ 62645 | ACCEPT 93 89 2000
+ 62646 | TRACE 94 400500 890000 2000 OK 10000 10000 92 1 0 0 49438333820
+ 62647 | CYCLE 94 deadline_ns=49437189771 wall_ns=49438333820 done_ns=49438354147 msgs=3
+ 62648 | ACCEPT 94 90 2000
+ 62649 | TRACE 95 409500 900000 2000 OK 10000 10000 93 1 0 0 49448213851
+ 62650 | CYCLE 95 deadline_ns=49447189771 wall_ns=49448213851 done_ns=49448236534 msgs=1
+ 62651 | ACCEPT 95 91 2000
+ 62652 | TRACE 96 418600 910000 2000 OK 10000 10000 94 1 0 0 49458377119
+ 62653 | CYCLE 96 deadline_ns=49457189771 wall_ns=49458377119 done_ns=49458399423 msgs=2
+ 62654 | ACCEPT 96 92 2000
+ 62655 | TRACE 97 427800 920000 2000 OK 10000 10000 95 1 0 0 49468398672
+ 62656 | CYCLE 97 deadline_ns=49467189771 wall_ns=49468398672 done_ns=49468421203 msgs=2
+ 62657 | ACCEPT 97 93 2000
+ 62658 | TRACE 98 437100 930000 2000 OK 10000 10000 96 1 0 0 49478208621
+ 62659 | CYCLE 98 deadline_ns=49477189771 wall_ns=49478208621 done_ns=49478230892 msgs=2
+ 62660 | ACCEPT 98 94 2000
+ 62661 | TRACE 99 446500 940000 2000 OK 10000 10000 97 1 0 0 49488462983
+ 62662 | CYCLE 99 deadline_ns=49487189771 wall_ns=49488462983 done_ns=49488485439 msgs=2
+ 62663 | ACCEPT 99 95 2000
+ 62664 | TRACE 100 456000 950000 2000 OK 10000 10000 98 1 0 0 49498322648
+ 62665 | CYCLE 100 deadline_ns=49497189771 wall_ns=49498322648 done_ns=49498342269 msgs=3
+ 62666 | ACCEPT 100 96 2000
+ 62667 | TRACE 101 465600 960000 2000 OK 10000 10000 99 1 0 0 49508236738
+ 62668 | CYCLE 101 deadline_ns=49507189771 wall_ns=49508236738 done_ns=49508259161 msgs=1
+ 62669 | ACCEPT 101 97 2000
+ 62670 | TRACE 102 475300 970000 2000 OK 10000 10000 100 1 0 0 49518206146
+ 62671 | CYCLE 102 deadline_ns=49517189771 wall_ns=49518206146 done_ns=49518228048 msgs=2
+ 62672 | ACCEPT 102 98 2000
+ 62673 | TRACE 103 485100 980000 2000 OK 10000 10000 101 1 0 0 49528272821
+ 62674 | CYCLE 103 deadline_ns=49527189771 wall_ns=49528272821 done_ns=49528297307 msgs=2
+ 62675 | ACCEPT 103 99 2000
+ 62676 | TRACE 104 495000 990000 2000 OK 10000 10000 102 1 0 0 49538246932
+ 62677 | CYCLE 104 deadline_ns=49537189771 wall_ns=49538246932 done_ns=49538269409 msgs=2
+ 62678 | ACCEPT 104 100 2000
+ 62679 | LOG 104 33 replied 104
+ 62680 | TRACE 105 505000 1000000 2000 OK 10000 10000 103 1 0 0 49548274462
+ 62681 | CYCLE 105 deadline_ns=49547189771 wall_ns=49548274462 done_ns=49548301847 msgs=3
+ 62682 | ACCEPT 105 101 2000
+ 62683 | TRACE 106 515100 1010000 2000 OK 10000 10000 104 1 0 0 49558468439
+ 62684 | CYCLE 106 deadline_ns=49557189771 wall_ns=49558468439 done_ns=49558490319 msgs=2
+ 62685 | ACCEPT 106 102 2000
+ 62686 | TRACE 107 525300 1020000 2000 OK 10000 10000 105 1 0 0 49568217048
+ 62687 | CYCLE 107 deadline_ns=49567189771 wall_ns=49568217048 done_ns=49568239449 msgs=2
+ 62688 | ACCEPT 107 103 2000
+ 62689 | TRACE 108 535600 1030000 2000 OK 10000 10000 106 1 0 0 49578664086
+ 62690 | CYCLE 108 deadline_ns=49577189771 wall_ns=49578664086 done_ns=49578684120 msgs=3
+ 62691 | ACCEPT 108 104 2000
+ 62692 | TRACE 109 546000 1040000 2000 OK 10000 10000 107 1 0 0 49588342341
+ 62693 | CYCLE 109 deadline_ns=49587189771 wall_ns=49588342341 done_ns=49588365068 msgs=1
+ 62694 | ACCEPT 109 105 2000
+ 62695 | TRACE 110 556500 1050000 2000 OK 10000 10000 108 1 0 0 49598384036
+ 62696 | CYCLE 110 deadline_ns=49597189771 wall_ns=49598384036 done_ns=49598403994 msgs=3
+ 62697 | ACCEPT 110 106 2000
+ 62698 | TRACE 111 567100 1060000 2000 OK 10000 10000 109 1 0 0 49608401798
+ 62699 | CYCLE 111 deadline_ns=49607189771 wall_ns=49608401798 done_ns=49608424298 msgs=1
+ 62700 | ACCEPT 111 107 2000
+ 62701 | TRACE 112 577800 1070000 2000 OK 10000 10000 110 1 0 0 49618517556
+ 62702 | CYCLE 112 deadline_ns=49617189771 wall_ns=49618517556 done_ns=49618550621 msgs=3
+ 62703 | ACCEPT 112 108 2000
+ 62704 | TRACE 113 588600 1080000 2000 OK 10000 10000 111 1 0 0 49628215068
+ 62705 | CYCLE 113 deadline_ns=49627189771 wall_ns=49628215068 done_ns=49628237231 msgs=1
+ 62706 | ACCEPT 113 109 2000
+ 62707 | TRACE 114 599500 1090000 2000 OK 10000 10000 112 1 0 0 49638451220
+ 62708 | CYCLE 114 deadline_ns=49637189771 wall_ns=49638451220 done_ns=49638473991 msgs=2
+ 62709 | ACCEPT 114 110 2000
+ 62710 | TRACE 115 610500 1100000 2000 OK 10000 10000 113 1 0 0 49648230461
+ 62711 | CYCLE 115 deadline_ns=49647189771 wall_ns=49648230461 done_ns=49648258585 msgs=2
+ 62712 | ACCEPT 115 111 2000
+ 62713 | TRACE 116 621600 1110000 2000 OK 10000 10000 114 1 0 0 49658276169
+ 62714 | CYCLE 116 deadline_ns=49657189771 wall_ns=49658276169 done_ns=49658319463 msgs=2
+ 62715 | ACCEPT 116 112 2000
+ 62716 | TRACE 117 632800 1120000 2000 OK 10000 10000 115 1 0 0 49668545554
+ 62717 | CYCLE 117 deadline_ns=49667189771 wall_ns=49668545554 done_ns=49668567705 msgs=2
+ 62718 | ACCEPT 117 113 2000
+ 62719 | TRACE 118 644100 1130000 2000 OK 10000 10000 116 1 0 0 49678462108
+ 62720 | CYCLE 118 deadline_ns=49677189771 wall_ns=49678462108 done_ns=49678487713 msgs=2
+ 62721 | ACCEPT 118 114 2000
+ 62722 | TRACE 119 655500 1140000 2000 OK 10000 10000 117 1 0 0 49688274924
+ 62723 | CYCLE 119 deadline_ns=49687189771 wall_ns=49688274924 done_ns=49688300160 msgs=2
+ 62724 | ACCEPT 119 115 2000
+ 62725 | TRACE 120 667000 1150000 2000 OK 10000 10000 118 1 0 0 49698347652
+ 62726 | CYCLE 120 deadline_ns=49697189771 wall_ns=49698347652 done_ns=49698371693 msgs=2
+ 62727 | ACCEPT 120 116 2000
+ 62728 | TRACE 121 678600 1160000 2000 OK 10000 10000 119 1 0 0 49708533615
+ 62729 | CYCLE 121 deadline_ns=49707189771 wall_ns=49708533615 done_ns=49708558731 msgs=2
+ 62730 | ACCEPT 121 117 2000
+ 62731 | TRACE 122 690300 1170000 2000 OK 10000 10000 120 1 0 0 49718384698
+ 62732 | CYCLE 122 deadline_ns=49717189771 wall_ns=49718384698 done_ns=49718410292 msgs=2
+ 62733 | ACCEPT 122 118 2000
+ 62734 | TRACE 123 702100 1180000 2000 OK 10000 10000 121 1 0 0 49728263932
+ 62735 | CYCLE 123 deadline_ns=49727189771 wall_ns=49728263932 done_ns=49728285953 msgs=2
+ 62736 | ACCEPT 123 119 2000
+ 62737 | TRACE 124 714000 1190000 2000 OK 10000 10000 122 1 0 0 49738198956
+ 62738 | CYCLE 124 deadline_ns=49737189771 wall_ns=49738198956 done_ns=49738221292 msgs=2
+ 62739 | ACCEPT 124 120 2000
+ 62740 | TRACE 125 726000 1200000 2000 OK 10000 10000 123 1 0 0 49748298593
+ 62741 | CYCLE 125 deadline_ns=49747189771 wall_ns=49748298593 done_ns=49748323318 msgs=2
+ 62742 | ACCEPT 125 121 2000
+ 62743 | TRACE 126 738100 1210000 2000 OK 10000 10000 124 1 0 0 49758372364
+ 62744 | CYCLE 126 deadline_ns=49757189771 wall_ns=49758372364 done_ns=49758394125 msgs=2
+ 62745 | ACCEPT 126 122 2000
+ 62746 | TRACE 127 750300 1220000 2000 OK 10000 10000 125 1 0 0 49768370733
+ 62747 | CYCLE 127 deadline_ns=49767189771 wall_ns=49768370733 done_ns=49768390789 msgs=3
+ 62748 | ACCEPT 127 123 2000
+ 62749 | TRACE 128 762600 1230000 2000 OK 10000 10000 126 1 0 0 49778180220
+ 62750 | CYCLE 128 deadline_ns=49777189771 wall_ns=49778180220 done_ns=49778204315 msgs=1
+ 62751 | ACCEPT 128 124 2000
+ 62752 | TRACE 129 775000 1240000 2000 OK 10000 10000 127 1 0 0 49788424842
+ 62753 | CYCLE 129 deadline_ns=49787189771 wall_ns=49788424842 done_ns=49788447265 msgs=2
+ 62754 | ACCEPT 129 125 2000
+ 62755 | TRACE 130 787500 1250000 2000 OK 10000 10000 128 1 0 0 49798558293
+ 62756 | CYCLE 130 deadline_ns=49797189771 wall_ns=49798558293 done_ns=49798585244 msgs=3
+ 62757 | ACCEPT 130 126 2000
+ 62758 | TRACE 131 800100 1260000 2000 OK 10000 10000 129 1 0 0 49808361770
+ 62759 | CYCLE 131 deadline_ns=49807189771 wall_ns=49808361770 done_ns=49808383813 msgs=1
+ 62760 | ACCEPT 131 127 2000
+ 62761 | TRACE 132 812800 1270000 2000 OK 10000 10000 130 1 0 0 49818494710
+ 62762 | CYCLE 132 deadline_ns=49817189771 wall_ns=49818494710 done_ns=49818516938 msgs=2
+ 62763 | ACCEPT 132 128 2000
+ 62764 | TRACE 133 825600 1280000 2000 OK 10000 10000 131 1 0 0 49828407517
+ 62765 | CYCLE 133 deadline_ns=49827189771 wall_ns=49828407517 done_ns=49828436868 msgs=2
+ 62766 | ACCEPT 133 129 2000
+ 62767 | TRACE 134 838500 1290000 2000 OK 10000 10000 132 1 0 0 49838200418
+ 62768 | CYCLE 134 deadline_ns=49837189771 wall_ns=49838200418 done_ns=49838226251 msgs=2
+ 62769 | ACCEPT 134 130 2000
+ 62770 | TRACE 135 851500 1300000 2000 OK 10000 10000 133 1 0 0 49848372771
+ 62771 | CYCLE 135 deadline_ns=49847189771 wall_ns=49848372771 done_ns=49848398365 msgs=2
+ 62772 | ACCEPT 135 131 2000
+ 62773 | TRACE 136 864600 1310000 2000 OK 10000 10000 134 1 0 0 49858490347
+ 62774 | CYCLE 136 deadline_ns=49857189771 wall_ns=49858490347 done_ns=49858512509 msgs=2
+ 62775 | ACCEPT 136 132 2000
+ 62776 | TRACE 137 877800 1320000 2000 OK 10000 10000 135 1 0 0 49868348102
+ 62777 | CYCLE 137 deadline_ns=49867189771 wall_ns=49868348102 done_ns=49868368527 msgs=3
+ 62778 | ACCEPT 137 133 2000
+ 62779 | TRACE 138 891100 1330000 2000 OK 10000 10000 136 1 0 0 49878205660
+ 62780 | CYCLE 138 deadline_ns=49877189771 wall_ns=49878205660 done_ns=49878227236 msgs=1
+ 62781 | ACCEPT 138 134 2000
+ 62782 | TRACE 139 904500 1340000 2000 OK 10000 10000 137 1 0 0 49888303201
+ 62783 | CYCLE 139 deadline_ns=49887189771 wall_ns=49888303201 done_ns=49888325667 msgs=2
+ 62784 | ACCEPT 139 135 2000
+ 62785 | TRACE 140 918000 1350000 2000 OK 10000 10000 138 1 0 0 49898313769
+ 62786 | CYCLE 140 deadline_ns=49897189771 wall_ns=49898313769 done_ns=49898333868 msgs=3
+ 62787 | ACCEPT 140 136 2000
+ 62788 | TRACE 141 931600 1360000 2000 OK 10000 10000 139 1 0 0 49908657091
+ 62789 | CYCLE 141 deadline_ns=49907189771 wall_ns=49908657091 done_ns=49908680796 msgs=2
+ 62790 | ACCEPT 141 137 2000
+ 62791 | TRACE 142 945300 1370000 2000 OK 10000 10000 140 1 0 0 49918427504
+ 62792 | CYCLE 142 deadline_ns=49917189771 wall_ns=49918427504 done_ns=49918444639 msgs=1
+ 62793 | ACCEPT 142 138 2000
+ 62794 | TRACE 143 959100 1380000 2000 OK 10000 10000 141 1 0 0 49928269617
+ 62795 | CYCLE 143 deadline_ns=49927189771 wall_ns=49928269617 done_ns=49928291975 msgs=2
+ 62796 | ACCEPT 143 139 2000
+ 62797 | TRACE 144 973000 1390000 2000 OK 10000 10000 142 1 0 0 49938250406
+ 62798 | CYCLE 144 deadline_ns=49937189771 wall_ns=49938250406 done_ns=49938272384 msgs=2
+ 62799 | ACCEPT 144 140 2000
+ 62800 | TRACE 145 987000 1400000 2000 OK 10000 10000 143 1 0 0 49948202886
+ 62801 | CYCLE 145 deadline_ns=49947189771 wall_ns=49948202886 done_ns=49948224820 msgs=2
+ 62802 | ACCEPT 145 141 2000
+ 62803 | TRACE 146 1001100 1410000 2000 OK 10000 10000 144 1 0 0 49958197204
+ 62804 | CYCLE 146 deadline_ns=49957189771 wall_ns=49958197204 done_ns=49958219139 msgs=2
+ 62805 | ACCEPT 146 142 2000
+ 62806 | TRACE 147 1015300 1420000 2000 OK 10000 10000 145 1 0 0 49968407524
+ 62807 | CYCLE 147 deadline_ns=49967189771 wall_ns=49968407524 done_ns=49968429534 msgs=2
+ 62808 | ACCEPT 147 143 2000
+ 62809 | TRACE 148 1029600 1430000 2000 OK 10000 10000 146 1 0 0 49978291833
+ 62810 | CYCLE 148 deadline_ns=49977189771 wall_ns=49978291833 done_ns=49978313159 msgs=2
+ 62811 | ACCEPT 148 144 2000
+ 62812 | TRACE 149 1044000 1440000 2000 OK 10000 10000 147 1 0 0 49988286384
+ 62813 | CYCLE 149 deadline_ns=49987189771 wall_ns=49988286384 done_ns=49988312499 msgs=2
+ 62814 | ACCEPT 149 145 2000
+ 62815 | TRACE 150 1058500 1450000 2000 OK 10000 10000 148 1 0 0 49998342376
+ 62816 | CYCLE 150 deadline_ns=49997189771 wall_ns=49998342376 done_ns=49998759588 msgs=3
+ 62817 | FAULT 150 F8 signal=SIGKILL pgid=798745 sent=1
+ 62818 | WRITER 150 close
+ 62819 | TRACE 151 1072800 1430000 0 DISCONNECTED 10000 10000 149 1 0 0 50008247186
+ 62820 | CYCLE 151 deadline_ns=50007189771 wall_ns=50008247186 done_ns=50008283692 msgs=4
+ 62821 | TRACE 152 1086900 1410000 0 DISCONNECTED 10000 10000 150 1 0 0 50018300076
+ 62822 | CYCLE 152 deadline_ns=50017189771 wall_ns=50018300076 done_ns=50018375870 msgs=1
+ 62823 | TRACE 153 1100800 1390000 0 DISCONNECTED 10000 10000 151 1 0 0 50028250336
+ 62824 | CYCLE 153 deadline_ns=50027189771 wall_ns=50028250336 done_ns=50028279329 msgs=0
+ 62825 | TRACE 154 1114500 1370000 0 DISCONNECTED 10000 10000 152 1 0 0 50038178497
+ 62826 | CYCLE 154 deadline_ns=50037189771 wall_ns=50038178497 done_ns=50038198727 msgs=0
+ 62827 | TRACE 155 1128000 1350000 0 DISCONNECTED 10000 10000 153 1 0 0 50048201776
+ 62828 | CYCLE 155 deadline_ns=50047189771 wall_ns=50048201776 done_ns=50048226164 msgs=0
+ 62829 | WRITER 155 open uid=1000 gid=1000 type=default__ctl
+ 62830 | CLIENT 155 device=motor access=w pid=802842 uid=1000 gid=1000 type=default__ctl
+ 62831 | CLIENT 155 device=lidar access=r pid=802842 uid=1000 gid=1000 type=default__ctl
+ 62832 | CLIENT 155 device=log access=w pid=802842 uid=1000 gid=1000 type=default__ctl
+ 62833 | TRACE 156 1141300 1330000 0 IDLE 10000 10000 154 1 0 0 50058261637
+ 62834 | CYCLE 156 deadline_ns=50057189771 wall_ns=50058261637 done_ns=50058281845 msgs=3
+ 62835 | TRACE 157 1154400 1310000 0 IDLE 10000 10000 155 1 0 0 50068297062
+ 62836 | CYCLE 157 deadline_ns=50067189771 wall_ns=50068297062 done_ns=50068313329 msgs=0
+ 62837 | ACCEPT 157 1 2000
+ 62838 | LOG 157 58 replied 157
+ 62839 | TRACE 158 1167600 1320000 2000 OK 10000 10000 156 1 0 0 50078480517
+ 62840 | CYCLE 158 deadline_ns=50077189771 wall_ns=50078480517 done_ns=50078512594 msgs=3
+ 62841 | ACCEPT 158 2 2000
+ 62842 | TRACE 159 1180900 1330000 2000 OK 10000 10000 157 1 0 0 50088316668
+ 62843 | CYCLE 159 deadline_ns=50087189771 wall_ns=50088316668 done_ns=50088338668 msgs=2
+ 62844 | ACCEPT 159 3 2000
+ 62845 | TRACE 160 1194300 1340000 2000 OK 10000 10000 158 1 0 0 50098301544
+ 62846 | CYCLE 160 deadline_ns=50097189771 wall_ns=50098301544 done_ns=50098326975 msgs=2
+ 62847 | ACCEPT 160 4 2000
+ 62848 | TRACE 161 1207800 1350000 2000 OK 10000 10000 159 1 0 0 50108386272
+ 62849 | CYCLE 161 deadline_ns=50107189771 wall_ns=50108386272 done_ns=50108414603 msgs=2
+ 62850 | ACCEPT 161 5 2000
+ 62851 | TRACE 162 1221400 1360000 2000 OK 10000 10000 160 1 0 0 50118392514
+ 62852 | CYCLE 162 deadline_ns=50117189771 wall_ns=50118392514 done_ns=50118414937 msgs=2
+ 62853 | ACCEPT 162 6 2000
+ 62854 | TRACE 163 1235100 1370000 2000 OK 10000 10000 161 1 0 0 50128340168
+ 62855 | CYCLE 163 deadline_ns=50127189771 wall_ns=50128340168 done_ns=50128378499 msgs=2
+ 62856 | ACCEPT 163 7 2000
+ 62857 | TRACE 164 1248900 1380000 2000 OK 10000 10000 162 1 0 0 50138632655
+ 62858 | CYCLE 164 deadline_ns=50137189771 wall_ns=50138632655 done_ns=50138662549 msgs=2
+ 62859 | ACCEPT 164 8 2000
+ 62860 | TRACE 165 1262800 1390000 2000 OK 10000 10000 163 1 0 0 50148371593
+ 62861 | CYCLE 165 deadline_ns=50147189771 wall_ns=50148371593 done_ns=50148391812 msgs=3
+ 62862 | ACCEPT 165 9 2000
+ 62863 | TRACE 166 1276800 1400000 2000 OK 10000 10000 164 1 0 0 50158485070
+ 62864 | CYCLE 166 deadline_ns=50157189771 wall_ns=50158485070 done_ns=50158513520 msgs=1
+ 62865 | ACCEPT 166 10 2000
+ 62866 | TRACE 167 1290900 1410000 2000 OK 10000 10000 165 1 0 0 50168368391
+ 62867 | CYCLE 167 deadline_ns=50167189771 wall_ns=50168368391 done_ns=50168398535 msgs=2
+ 62868 | ACCEPT 167 11 2000
+ 62869 | TRACE 168 1305100 1420000 2000 OK 10000 10000 166 1 0 0 50178339136
+ 62870 | CYCLE 168 deadline_ns=50177189771 wall_ns=50178339136 done_ns=50178364556 msgs=2
+ 62871 | ACCEPT 168 12 2000
+ 62872 | TRACE 169 1319400 1430000 2000 OK 10000 10000 167 1 0 0 50188409791
+ 62873 | CYCLE 169 deadline_ns=50187189771 wall_ns=50188409791 done_ns=50188435254 msgs=2
+ 62874 | ACCEPT 169 13 2000
+ 62875 | TRACE 170 1333800 1440000 2000 OK 10000 10000 168 1 0 0 50198504155
+ 62876 | CYCLE 170 deadline_ns=50197189771 wall_ns=50198504155 done_ns=50198540759 msgs=2
+ 62877 | ACCEPT 170 14 2000
+ 62878 | TRACE 171 1348300 1450000 2000 OK 10000 10000 169 1 0 0 50208381623
+ 62879 | CYCLE 171 deadline_ns=50207189771 wall_ns=50208381623 done_ns=50208412386 msgs=2
+ 62880 | ACCEPT 171 15 2000
+ 62881 | TRACE 172 1362900 1460000 2000 OK 10000 10000 170 1 0 0 50218652996
+ 62882 | CYCLE 172 deadline_ns=50217189771 wall_ns=50218652996 done_ns=50218700221 msgs=2
+ 62883 | ACCEPT 172 16 2000
+ 62884 | TRACE 173 1377600 1470000 2000 OK 10000 10000 171 1 0 0 50228514540
+ 62885 | CYCLE 173 deadline_ns=50227189771 wall_ns=50228514540 done_ns=50228552849 msgs=2
+ 62886 | ACCEPT 173 17 2000
+ 62887 | TRACE 174 1392400 1480000 2000 OK 10000 10000 172 1 0 0 50238414431
+ 62888 | CYCLE 174 deadline_ns=50237189771 wall_ns=50238414431 done_ns=50238436300 msgs=2
+ 62889 | ACCEPT 174 18 2000
+ 62890 | TRACE 175 1407300 1490000 2000 OK 10000 10000 173 1 0 0 50248336767
+ 62891 | CYCLE 175 deadline_ns=50247189771 wall_ns=50248336767 done_ns=50248362090 msgs=2
+ 62892 | ACCEPT 175 19 2000
+ 62893 | TRACE 176 1422300 1500000 2000 OK 10000 10000 174 1 0 0 50258378962
+ 62894 | CYCLE 176 deadline_ns=50257189771 wall_ns=50258378962 done_ns=50258403709 msgs=2
+ 62895 | ACCEPT 176 20 2000
+ 62896 | TRACE 177 1437400 1510000 2000 OK 10000 10000 175 1 0 0 50268463125
+ 62897 | CYCLE 177 deadline_ns=50267189771 wall_ns=50268463125 done_ns=50268488437 msgs=2
+ 62898 | ACCEPT 177 21 2000
+ 62899 | TRACE 178 1452600 1520000 2000 OK 10000 10000 176 1 0 0 50278349450
+ 62900 | CYCLE 178 deadline_ns=50277189771 wall_ns=50278349450 done_ns=50278374805 msgs=2
+ 62901 | ACCEPT 178 22 2000
+ 62902 | TRACE 179 1467900 1530000 2000 OK 10000 10000 177 1 0 0 50288455363
+ 62903 | CYCLE 179 deadline_ns=50287189771 wall_ns=50288455363 done_ns=50288504944 msgs=2
+ 62904 | ACCEPT 179 23 2000
+ 62905 | TRACE 180 1483300 1540000 2000 OK 10000 10000 178 1 0 0 50298254914
+ 62906 | CYCLE 180 deadline_ns=50297189771 wall_ns=50298254914 done_ns=50298281822 msgs=2
+ 62907 | ACCEPT 180 24 2000
+ 62908 | TRACE 181 1498800 1550000 2000 OK 10000 10000 179 1 0 0 50308349475
+ 62909 | CYCLE 181 deadline_ns=50307189771 wall_ns=50308349475 done_ns=50308371551 msgs=2
+ 62910 | ACCEPT 181 25 2000
+ 62911 | TRACE 182 1514400 1560000 2000 OK 10000 10000 180 1 0 0 50318299625
+ 62912 | CYCLE 182 deadline_ns=50317189771 wall_ns=50318299625 done_ns=50318322222 msgs=2
+ 62913 | ACCEPT 182 26 2000
+ 62914 | TRACE 183 1530100 1570000 2000 OK 10000 10000 181 1 0 0 50328388268
+ 62915 | CYCLE 183 deadline_ns=50327189771 wall_ns=50328388268 done_ns=50328413276 msgs=2
+ 62916 | ACCEPT 183 27 2000
+ 62917 | TRACE 184 1545900 1580000 2000 OK 10000 10000 182 1 0 0 50338524666
+ 62918 | CYCLE 184 deadline_ns=50337189771 wall_ns=50338524666 done_ns=50338550640 msgs=2
+ 62919 | ACCEPT 184 28 2000
+ 62920 | TRACE 185 1561800 1590000 2000 OK 10000 10000 183 1 0 0 50348333780
+ 62921 | CYCLE 185 deadline_ns=50347189771 wall_ns=50348333780 done_ns=50348353250 msgs=3
+ 62922 | ACCEPT 185 29 2000
+ 62923 | TRACE 186 1577800 1600000 2000 OK 10000 10000 184 1 0 0 50358349424
+ 62924 | CYCLE 186 deadline_ns=50357189771 wall_ns=50358349424 done_ns=50358371641 msgs=1
+ 62925 | ACCEPT 186 30 2000
+ 62926 | TRACE 187 1593900 1610000 2000 OK 10000 10000 185 1 0 0 50368637944
+ 62927 | CYCLE 187 deadline_ns=50367189771 wall_ns=50368637944 done_ns=50368664450 msgs=2
+ 62928 | ACCEPT 187 31 2000
+ 62929 | TRACE 188 1610100 1620000 2000 OK 10000 10000 186 1 0 0 50378522420
+ 62930 | CYCLE 188 deadline_ns=50377189771 wall_ns=50378522420 done_ns=50378547927 msgs=2
+ 62931 | ACCEPT 188 32 2000
+ 62932 | TRACE 189 1626400 1630000 2000 OK 10000 10000 187 1 0 0 50388303387
+ 62933 | CYCLE 189 deadline_ns=50387189771 wall_ns=50388303387 done_ns=50388322824 msgs=3
+ 62934 | ACCEPT 189 33 2000
+ 62935 | TRACE 190 1642800 1640000 2000 OK 10000 10000 188 1 0 0 50398376822
+ 62936 | CYCLE 190 deadline_ns=50397189771 wall_ns=50398376822 done_ns=50398398855 msgs=1
+ 62937 | ACCEPT 190 34 2000
+ 62938 | TRACE 191 1659300 1650000 2000 OK 10000 10000 189 1 0 0 50408213039
+ 62939 | CYCLE 191 deadline_ns=50407189771 wall_ns=50408213039 done_ns=50408235701 msgs=2
+ 62940 | ACCEPT 191 35 2000
+ 62941 | TRACE 192 1675900 1660000 2000 OK 10000 10000 190 1 0 0 50418307778
+ 62942 | CYCLE 192 deadline_ns=50417189771 wall_ns=50418307778 done_ns=50418330147 msgs=2
+ 62943 | ACCEPT 192 36 2000
+ 62944 | TRACE 193 1692600 1670000 2000 OK 10000 10000 191 1 0 0 50428229734
+ 62945 | CYCLE 193 deadline_ns=50427189771 wall_ns=50428229734 done_ns=50428250713 msgs=2
+ 62946 | ACCEPT 193 37 2000
+ 62947 | TRACE 194 1709400 1680000 2000 OK 10000 10000 192 1 0 0 50438442540
+ 62948 | CYCLE 194 deadline_ns=50437189771 wall_ns=50438442540 done_ns=50438464953 msgs=2
+ 62949 | ACCEPT 194 38 2000
+ 62950 | TRACE 195 1726300 1690000 2000 OK 10000 10000 193 1 0 0 50448411732
+ 62951 | CYCLE 195 deadline_ns=50447189771 wall_ns=50448411732 done_ns=50448430376 msgs=3
+ 62952 | ACCEPT 195 39 2000
+ 62953 | TRACE 196 1743300 1700000 2000 OK 10000 10000 194 1 0 0 50458226867
+ 62954 | CYCLE 196 deadline_ns=50457189771 wall_ns=50458226867 done_ns=50458252407 msgs=1
+ 62955 | ACCEPT 196 40 2000
+ 62956 | TRACE 197 1760400 1710000 2000 OK 10000 10000 195 1 0 0 50468472380
+ 62957 | CYCLE 197 deadline_ns=50467189771 wall_ns=50468472380 done_ns=50468498387 msgs=2
+ 62958 | ACCEPT 197 41 2000
+ 62959 | TRACE 198 1777600 1720000 2000 OK 10000 10000 196 1 0 0 50478282883
+ 62960 | CYCLE 198 deadline_ns=50477189771 wall_ns=50478282883 done_ns=50478335254 msgs=2
+ 62961 | ACCEPT 198 42 2000
+ 62962 | TRACE 199 1794900 1730000 2000 OK 10000 10000 197 1 0 0 50488554689
+ 62963 | CYCLE 199 deadline_ns=50487189771 wall_ns=50488554689 done_ns=50488580185 msgs=2
+ 62964 | ACCEPT 199 43 2000
+ 62965 | TRACE 200 1812300 1740000 2000 OK 10000 10000 198 1 0 0 50498387028
+ 62966 | CYCLE 200 deadline_ns=50497189771 wall_ns=50498387028 done_ns=50498412177 msgs=2
+ 62967 | ACCEPT 200 44 2000
+ 62968 | TRACE 201 1829800 1750000 2000 OK 10000 10000 199 1 0 0 50508451939
+ 62969 | CYCLE 201 deadline_ns=50507189771 wall_ns=50508451939 done_ns=50508476773 msgs=2
+ 62970 | ACCEPT 201 45 2000
+ 62971 | TRACE 202 1847400 1760000 2000 OK 10000 10000 200 1 0 0 50518268870
+ 62972 | CYCLE 202 deadline_ns=50517189771 wall_ns=50518268870 done_ns=50518295583 msgs=2
+ 62973 | ACCEPT 202 46 2000
+ 62974 | TRACE 203 1865100 1770000 2000 OK 10000 10000 201 1 0 0 50528300299
+ 62975 | CYCLE 203 deadline_ns=50527189771 wall_ns=50528300299 done_ns=50528323124 msgs=2
+ 62976 | ACCEPT 203 47 2000
+ 62977 | TRACE 204 1882900 1780000 2000 OK 10000 10000 202 1 0 0 50538332118
+ 62978 | CYCLE 204 deadline_ns=50537189771 wall_ns=50538332118 done_ns=50538354877 msgs=2
+ 62979 | ACCEPT 204 48 2000
+ 62980 | TRACE 205 1900800 1790000 2000 OK 10000 10000 203 1 0 0 50548440871
+ 62981 | CYCLE 205 deadline_ns=50547189771 wall_ns=50548440871 done_ns=50548463229 msgs=2
+ 62982 | ACCEPT 205 49 2000
+ 62983 | TRACE 206 1918800 1800000 2000 OK 10000 10000 204 1 0 0 50558206076
+ 62984 | CYCLE 206 deadline_ns=50557189771 wall_ns=50558206076 done_ns=50558233538 msgs=2
+ 62985 | ACCEPT 206 50 2000
+ 62986 | TRACE 207 1936900 1810000 2000 OK 10000 10000 205 1 0 0 50568743161
+ 62987 | CYCLE 207 deadline_ns=50567189771 wall_ns=50568743161 done_ns=50568770330 msgs=2
+ 62988 | ACCEPT 207 51 2000
+ 62989 | TRACE 208 1955100 1820000 2000 OK 10000 10000 206 1 0 0 50578566347
+ 62990 | CYCLE 208 deadline_ns=50577189771 wall_ns=50578566347 done_ns=50578596730 msgs=2
+ 62991 | ACCEPT 208 52 2000
+ 62992 | TRACE 209 1973400 1830000 2000 OK 10000 10000 207 1 0 0 50588378087
+ 62993 | CYCLE 209 deadline_ns=50587189771 wall_ns=50588378087 done_ns=50588404843 msgs=2
+ 62994 | ACCEPT 209 53 2000
+ 62995 | TRACE 210 1991800 1840000 2000 OK 10000 10000 208 1 0 0 50598335313
+ 62996 | CYCLE 210 deadline_ns=50597189771 wall_ns=50598335313 done_ns=50598357226 msgs=2
+ 62997 | ACCEPT 210 54 2000
+ 62998 | TRACE 211 2010300 1850000 2000 OK 10000 10000 209 1 0 0 50608312979
+ 62999 | CYCLE 211 deadline_ns=50607189771 wall_ns=50608312979 done_ns=50608339040 msgs=2
+ 63000 | ACCEPT 211 55 2000
+ 63001 | TRACE 212 2028900 1860000 2000 OK 10000 10000 210 1 0 0 50618492329
+ 63002 | CYCLE 212 deadline_ns=50617189771 wall_ns=50618492329 done_ns=50618514546 msgs=2
+ 63003 | ACCEPT 212 56 2000
+ 63004 | TRACE 213 2047600 1870000 2000 OK 10000 10000 211 1 0 0 50628278465
+ 63005 | CYCLE 213 deadline_ns=50627189771 wall_ns=50628278465 done_ns=50628304189 msgs=2
+ 63006 | ACCEPT 213 57 2000
+ 63007 | TRACE 214 2066400 1880000 2000 OK 10000 10000 212 1 0 0 50638313738
+ 63008 | CYCLE 214 deadline_ns=50637189771 wall_ns=50638313738 done_ns=50638365719 msgs=2
+ 63009 | ACCEPT 214 58 2000
+ 63010 | TRACE 215 2085300 1890000 2000 OK 10000 10000 213 1 0 0 50648379620
+ 63011 | CYCLE 215 deadline_ns=50647189771 wall_ns=50648379620 done_ns=50648405279 msgs=2
+ 63012 | ACCEPT 215 59 2000
+ 63013 | TRACE 216 2104300 1900000 2000 OK 10000 10000 214 1 0 0 50658387197
+ 63014 | CYCLE 216 deadline_ns=50657189771 wall_ns=50658387197 done_ns=50658410369 msgs=2
+ 63015 | ACCEPT 216 60 2000
+ 63016 | TRACE 217 2123400 1910000 2000 OK 10000 10000 215 1 0 0 50668229494
+ 63017 | CYCLE 217 deadline_ns=50667189771 wall_ns=50668229494 done_ns=50668255327 msgs=2
+ 63018 | ACCEPT 217 61 2000
+ 63019 | TRACE 218 2142600 1920000 2000 OK 10000 10000 216 1 0 0 50678521156
+ 63020 | CYCLE 218 deadline_ns=50677189771 wall_ns=50678521156 done_ns=50678547347 msgs=2
+ 63021 | ACCEPT 218 62 2000
+ 63022 | TRACE 219 2161900 1930000 2000 OK 10000 10000 217 1 0 0 50688367351
+ 63023 | CYCLE 219 deadline_ns=50687189771 wall_ns=50688367351 done_ns=50688387363 msgs=3
+ 63024 | ACCEPT 219 63 2000
+ 63025 | TRACE 220 2181300 1940000 2000 OK 10000 10000 218 1 0 0 50698392254
+ 63026 | CYCLE 220 deadline_ns=50697189771 wall_ns=50698392254 done_ns=50698426915 msgs=1
+ 63027 | ACCEPT 220 64 2000
+ 63028 | TRACE 221 2200800 1950000 2000 OK 10000 10000 219 1 0 0 50708487374
+ 63029 | CYCLE 221 deadline_ns=50707189771 wall_ns=50708487374 done_ns=50708503553 msgs=2
+ 63030 | ACCEPT 221 65 2000
+ 63031 | TRACE 222 2220400 1960000 2000 OK 10000 10000 220 1 0 0 50718402157
+ 63032 | CYCLE 222 deadline_ns=50717189771 wall_ns=50718402157 done_ns=50718427805 msgs=2
+ 63033 | ACCEPT 222 66 2000
+ 63034 | TRACE 223 2240100 1970000 2000 OK 10000 10000 221 1 0 0 50728349616
+ 63035 | CYCLE 223 deadline_ns=50727189771 wall_ns=50728349616 done_ns=50728375687 msgs=2
+ 63036 | ACCEPT 223 67 2000
+ 63037 | TRACE 224 2259900 1980000 2000 OK 10000 10000 222 1 0 0 50738358207
+ 63038 | CYCLE 224 deadline_ns=50737189771 wall_ns=50738358207 done_ns=50738380478 msgs=2
+ 63039 | ACCEPT 224 68 2000
+ 63040 | TRACE 225 2279800 1990000 2000 OK 10000 10000 223 1 0 0 50748335962
+ 63041 | CYCLE 225 deadline_ns=50747189771 wall_ns=50748335962 done_ns=50748358059 msgs=2
+ 63042 | ACCEPT 225 69 2000
+ 63043 | TRACE 226 2299800 2000000 2000 OK 10000 10000 224 1 0 0 50758302519
+ 63044 | CYCLE 226 deadline_ns=50757189771 wall_ns=50758302519 done_ns=50758324475 msgs=2
+ 63045 | ACCEPT 226 70 2000
+ 63046 | TRACE 227 2319800 2000000 2000 OK 10000 10000 225 1 0 0 50768477765
+ 63047 | CYCLE 227 deadline_ns=50767189771 wall_ns=50768477765 done_ns=50768500025 msgs=2
+ 63048 | ACCEPT 227 71 2000
+ 63049 | TRACE 228 2339800 2000000 2000 OK 10000 10000 226 1 0 0 50778266025
+ 63050 | CYCLE 228 deadline_ns=50777189771 wall_ns=50778266025 done_ns=50778288915 msgs=2
+ 63051 | ACCEPT 228 72 2000
+ 63052 | TRACE 229 2359800 2000000 2000 OK 10000 10000 227 1 0 0 50788703295
+ 63053 | CYCLE 229 deadline_ns=50787189771 wall_ns=50788703295 done_ns=50788734883 msgs=2
+ 63054 | ACCEPT 229 73 2000
+ 63055 | TRACE 230 2379800 2000000 2000 OK 10000 10000 228 1 0 0 50798289327
+ 63056 | CYCLE 230 deadline_ns=50797189771 wall_ns=50798289327 done_ns=50798311772 msgs=2
+ 63057 | ACCEPT 230 74 2000
+ 63058 | TRACE 231 2399800 2000000 2000 OK 10000 10000 229 1 0 0 50808344802
+ 63059 | CYCLE 231 deadline_ns=50807189771 wall_ns=50808344802 done_ns=50808370776 msgs=2
+ 63060 | ACCEPT 231 75 2000
+ 63061 | TRACE 232 2419800 2000000 2000 OK 10000 10000 230 1 0 0 50818471759
+ 63062 | CYCLE 232 deadline_ns=50817189771 wall_ns=50818471759 done_ns=50818494812 msgs=2
+ 63063 | ACCEPT 232 76 2000
+ 63064 | TRACE 233 2439800 2000000 2000 OK 10000 10000 231 1 0 0 50828329269
+ 63065 | CYCLE 233 deadline_ns=50827189771 wall_ns=50828329269 done_ns=50828351454 msgs=2
+ 63066 | ACCEPT 233 77 2000
+ 63067 | TRACE 234 2459800 2000000 2000 OK 10000 10000 232 1 0 0 50838410652
+ 63068 | CYCLE 234 deadline_ns=50837189771 wall_ns=50838410652 done_ns=50838435508 msgs=2
+ 63069 | ACCEPT 234 78 2000
+ 63070 | TRACE 235 2479800 2000000 2000 OK 10000 10000 233 1 0 0 50848219505
+ 63071 | CYCLE 235 deadline_ns=50847189771 wall_ns=50848219505 done_ns=50848240690 msgs=2
+ 63072 | ACCEPT 235 79 2000
+ 63073 | TRACE 236 2499800 2000000 2000 OK 10000 10000 234 1 0 0 50858326667
+ 63074 | CYCLE 236 deadline_ns=50857189771 wall_ns=50858326667 done_ns=50858354215 msgs=2
+ 63075 | ACCEPT 236 80 2000
+ 63076 | TRACE 237 2519800 2000000 2000 OK 10000 10000 235 1 0 0 50868250208
+ 63077 | CYCLE 237 deadline_ns=50867189771 wall_ns=50868250208 done_ns=50868271633 msgs=2
+ 63078 | ACCEPT 237 81 2000
+ 63079 | TRACE 238 2539800 2000000 2000 OK 10000 10000 236 1 0 0 50878458095
+ 63080 | CYCLE 238 deadline_ns=50877189771 wall_ns=50878458095 done_ns=50878519631 msgs=2
+ 63081 | ACCEPT 238 82 2000
+ 63082 | TRACE 239 2559800 2000000 2000 OK 10000 10000 237 1 0 0 50888389477
+ 63083 | CYCLE 239 deadline_ns=50887189771 wall_ns=50888389477 done_ns=50888414506 msgs=2
+ 63084 | ACCEPT 239 83 2000
+ 63085 | TRACE 240 2579800 2000000 2000 OK 10000 10000 238 1 0 0 50898336311
+ 63086 | CYCLE 240 deadline_ns=50897189771 wall_ns=50898336311 done_ns=50898358354 msgs=2
+ 63087 | ACCEPT 240 84 2000
+ 63088 | TRACE 241 2599800 2000000 2000 OK 10000 10000 239 1 0 0 50908409632
+ 63089 | CYCLE 241 deadline_ns=50907189771 wall_ns=50908409632 done_ns=50908477564 msgs=3
+ 63090 | ACCEPT 241 85 2000
+ 63091 | TRACE 242 2619800 2000000 2000 OK 10000 10000 240 1 0 0 50918567656
+ 63092 | CYCLE 242 deadline_ns=50917189771 wall_ns=50918567656 done_ns=50918597430 msgs=1
+ 63093 | ACCEPT 242 86 2000
+ 63094 | TRACE 243 2639800 2000000 2000 OK 10000 10000 241 1 0 0 50928390668
+ 63095 | CYCLE 243 deadline_ns=50927189771 wall_ns=50928390668 done_ns=50928420182 msgs=2
+ 63096 | ACCEPT 243 87 2000
+ 63097 | TRACE 244 2659800 2000000 2000 OK 10000 10000 242 1 0 0 50938490295
+ 63098 | CYCLE 244 deadline_ns=50937189771 wall_ns=50938490295 done_ns=50938520123 msgs=2
+ 63099 | ACCEPT 244 88 2000
+ 63100 | TRACE 245 2679800 2000000 2000 OK 10000 10000 243 1 0 0 50948434494
+ 63101 | CYCLE 245 deadline_ns=50947189771 wall_ns=50948434494 done_ns=50948455755 msgs=2
+ 63102 | ACCEPT 245 89 2000
+ 63103 | TRACE 246 2699800 2000000 2000 OK 10000 10000 244 1 0 0 50958289192
+ 63104 | CYCLE 246 deadline_ns=50957189771 wall_ns=50958289192 done_ns=50958315210 msgs=2
+ 63105 | ACCEPT 246 90 2000
+ 63106 | TRACE 247 2719800 2000000 2000 OK 10000 10000 245 1 0 0 50968409992
+ 63107 | CYCLE 247 deadline_ns=50967189771 wall_ns=50968409992 done_ns=50968440559 msgs=2
+ 63108 | ACCEPT 247 91 2000
+ 63109 | TRACE 248 2739800 2000000 2000 OK 10000 10000 246 1 0 0 50978413319
+ 63110 | CYCLE 248 deadline_ns=50977189771 wall_ns=50978413319 done_ns=50978443082 msgs=2
+ 63111 | ACCEPT 248 92 2000
+ 63112 | TRACE 249 2759800 2000000 2000 OK 10000 10000 247 1 0 0 50988363827
+ 63113 | CYCLE 249 deadline_ns=50987189771 wall_ns=50988363827 done_ns=50988386370 msgs=2
+ 63114 | ACCEPT 249 93 2000
+ 63115 | TRACE 250 2779800 2000000 2000 OK 10000 10000 248 1 0 0 50998294644
+ 63116 | CYCLE 250 deadline_ns=50997189771 wall_ns=50998294644 done_ns=50998316839 msgs=2
+ 63117 | ACCEPT 250 94 2000
+ 63118 | TRACE 251 2799800 2000000 2000 OK 10000 10000 249 1 0 0 51008253922
+ 63119 | CYCLE 251 deadline_ns=51007189771 wall_ns=51008253922 done_ns=51008279461 msgs=2
+ 63120 | ACCEPT 251 95 2000
+ 63121 | TRACE 252 2819800 2000000 2000 OK 10000 10000 250 1 0 0 51018279893
+ 63122 | CYCLE 252 deadline_ns=51017189771 wall_ns=51018279893 done_ns=51018302436 msgs=2
+ 63123 | ACCEPT 252 96 2000
+ 63124 | TRACE 253 2839800 2000000 2000 OK 10000 10000 251 1 0 0 51028426462
+ 63125 | CYCLE 253 deadline_ns=51027189771 wall_ns=51028426462 done_ns=51028457930 msgs=2
+ 63126 | ACCEPT 253 97 2000
+ 63127 | TRACE 254 2859800 2000000 2000 OK 10000 10000 252 1 0 0 51038373117
+ 63128 | CYCLE 254 deadline_ns=51037189771 wall_ns=51038373117 done_ns=51038398428 msgs=2
+ 63129 | ACCEPT 254 98 2000
+ 63130 | TRACE 255 2879800 2000000 2000 OK 10000 10000 253 1 0 0 51048348139
+ 63131 | CYCLE 255 deadline_ns=51047189771 wall_ns=51048348139 done_ns=51048364666 msgs=2
+ 63132 | ACCEPT 255 99 2000
+ 63133 | TRACE 256 2899800 2000000 2000 OK 10000 10000 254 1 0 0 51058234571
+ 63134 | CYCLE 256 deadline_ns=51057189771 wall_ns=51058234571 done_ns=51058257461 msgs=2
+ 63135 | ACCEPT 256 100 2000
+ 63136 | LOG 256 33 replied 256
+ 63137 | TRACE 257 2919800 2000000 2000 OK 10000 10000 255 1 0 0 51068375677
+ 63138 | CYCLE 257 deadline_ns=51067189771 wall_ns=51068375677 done_ns=51068398154 msgs=3
+ 63139 | ACCEPT 257 101 2000
+ 63140 | TRACE 258 2939800 2000000 2000 OK 10000 10000 256 1 0 0 51078341687
+ 63141 | CYCLE 258 deadline_ns=51077189771 wall_ns=51078341687 done_ns=51078364664 msgs=2
+ 63142 | ACCEPT 258 102 2000
+ 63143 | TRACE 259 2959800 2000000 2000 OK 10000 10000 257 1 0 0 51088273340
+ 63144 | CYCLE 259 deadline_ns=51087189771 wall_ns=51088273340 done_ns=51088298923 msgs=2
+ 63145 | ACCEPT 259 103 2000
+ 63146 | TRACE 260 2979800 2000000 2000 OK 10000 10000 258 1 0 0 51098496712
+ 63147 | CYCLE 260 deadline_ns=51097189771 wall_ns=51098496712 done_ns=51098519189 msgs=2
+ 63148 | ACCEPT 260 104 2000
+ 63149 | TRACE 261 2999800 2000000 2000 OK 10000 10000 259 1 0 0 51108445728
+ 63150 | CYCLE 261 deadline_ns=51107189771 wall_ns=51108445728 done_ns=51108468694 msgs=3
+ 63151 | ACCEPT 261 105 2000
+ 63152 | TRACE 262 3019800 2000000 2000 OK 10000 10000 260 1 0 0 51118535907
+ 63153 | CYCLE 262 deadline_ns=51117189771 wall_ns=51118535907 done_ns=51118559047 msgs=2
+ 63154 | ACCEPT 262 106 2000
+ 63155 | TRACE 263 3039800 2000000 2000 OK 10000 10000 261 1 0 0 51128317374
+ 63156 | CYCLE 263 deadline_ns=51127189771 wall_ns=51128317374 done_ns=51128343500 msgs=1
+ 63157 | ACCEPT 263 107 2000
+ 63158 | TRACE 264 3059800 2000000 2000 OK 10000 10000 262 1 0 0 51138436057
+ 63159 | CYCLE 264 deadline_ns=51137189771 wall_ns=51138436057 done_ns=51138462183 msgs=2
+ 63160 | ACCEPT 264 108 2000
+ 63161 | TRACE 265 3079800 2000000 2000 OK 10000 10000 263 1 0 0 51148381120
+ 63162 | CYCLE 265 deadline_ns=51147189771 wall_ns=51148381120 done_ns=51148406606 msgs=2
+ 63163 | ACCEPT 265 109 2000
+ 63164 | TRACE 266 3099800 2000000 2000 OK 10000 10000 264 1 0 0 51158403091
+ 63165 | CYCLE 266 deadline_ns=51157189771 wall_ns=51158403091 done_ns=51158419140 msgs=2
+ 63166 | ACCEPT 266 110 2000
+ 63167 | TRACE 267 3119800 2000000 2000 OK 10000 10000 265 1 0 0 51168281889
+ 63168 | CYCLE 267 deadline_ns=51167189771 wall_ns=51168281889 done_ns=51168297341 msgs=3
+ 63169 | ACCEPT 267 111 2000
+ 63170 | TRACE 268 3139800 2000000 2000 OK 10000 10000 266 1 0 0 51178363630
+ 63171 | CYCLE 268 deadline_ns=51177189771 wall_ns=51178363630 done_ns=51178385380 msgs=1
+ 63172 | ACCEPT 268 112 2000
+ 63173 | TRACE 269 3159800 2000000 2000 OK 10000 10000 267 1 0 0 51188195818
+ 63174 | CYCLE 269 deadline_ns=51187189771 wall_ns=51188195818 done_ns=51188216732 msgs=2
+ 63175 | ACCEPT 269 113 2000
+ 63176 | TRACE 270 3179800 2000000 2000 OK 10000 10000 268 1 0 0 51198397000
+ 63177 | CYCLE 270 deadline_ns=51197189771 wall_ns=51198397000 done_ns=51198424842 msgs=3
+ 63178 | ACCEPT 270 114 2000
+ 63179 | TRACE 271 3199800 2000000 2000 OK 10000 10000 269 1 0 0 51208586889
+ 63180 | CYCLE 271 deadline_ns=51207189771 wall_ns=51208586889 done_ns=51208606978 msgs=1
+ 63181 | ACCEPT 271 115 2000
+ 63182 | TRACE 272 3219800 2000000 2000 OK 10000 10000 270 1 0 0 51218364924
+ 63183 | CYCLE 272 deadline_ns=51217189771 wall_ns=51218364924 done_ns=51218392701 msgs=2
+ 63184 | ACCEPT 272 116 2000
+ 63185 | TRACE 273 3239800 2000000 2000 OK 10000 10000 271 1 0 0 51228305477
+ 63186 | CYCLE 273 deadline_ns=51227189771 wall_ns=51228305477 done_ns=51228327737 msgs=2
+ 63187 | ACCEPT 273 117 2000
+ 63188 | TRACE 274 3259800 2000000 2000 OK 10000 10000 272 1 0 0 51238658983
+ 63189 | CYCLE 274 deadline_ns=51237189771 wall_ns=51238658983 done_ns=51238681667 msgs=2
+ 63190 | ACCEPT 274 118 2000
+ 63191 | TRACE 275 3279800 2000000 2000 OK 10000 10000 273 1 0 0 51248336326
+ 63192 | CYCLE 275 deadline_ns=51247189771 wall_ns=51248336326 done_ns=51248359021 msgs=2
+ 63193 | ACCEPT 275 119 2000
+ 63194 | TRACE 276 3299800 2000000 2000 OK 10000 10000 274 1 0 0 51258359551
+ 63195 | CYCLE 276 deadline_ns=51257189771 wall_ns=51258359551 done_ns=51258381735 msgs=2
+ 63196 | ACCEPT 276 120 2000
+ 63197 | TRACE 277 3319800 2000000 2000 OK 10000 10000 275 1 0 0 51268438306
+ 63198 | CYCLE 277 deadline_ns=51267189771 wall_ns=51268438306 done_ns=51268460610 msgs=2
+ 63199 | ACCEPT 277 121 2000
+ 63200 | TRACE 278 3339800 2000000 2000 OK 10000 10000 276 1 0 0 51278489541
+ 63201 | CYCLE 278 deadline_ns=51277189771 wall_ns=51278489541 done_ns=51278509825 msgs=3
+ 63202 | ACCEPT 278 122 2000
+ 63203 | TRACE 279 3359800 2000000 2000 OK 10000 10000 277 1 0 0 51288453586
+ 63204 | CYCLE 279 deadline_ns=51287189771 wall_ns=51288453586 done_ns=51288472176 msgs=2
+ 63205 | ACCEPT 279 123 2000
+ 63206 | TRACE 280 3379800 2000000 2000 OK 10000 10000 278 1 0 0 51298211528
+ 63207 | CYCLE 280 deadline_ns=51297189771 wall_ns=51298211528 done_ns=51298237209 msgs=1
+ 63208 | ACCEPT 280 124 2000
+ 63209 | TRACE 281 3399800 2000000 2000 OK 10000 10000 279 1 0 0 51308382565
+ 63210 | CYCLE 281 deadline_ns=51307189771 wall_ns=51308382565 done_ns=51308408126 msgs=2
+ 63211 | ACCEPT 281 125 2000
+ 63212 | TRACE 282 3419800 2000000 2000 OK 10000 10000 280 1 0 0 51318286540
+ 63213 | CYCLE 282 deadline_ns=51317189771 wall_ns=51318286540 done_ns=51318311938 msgs=2
+ 63214 | ACCEPT 282 126 2000
+ 63215 | TRACE 283 3439800 2000000 2000 OK 10000 10000 281 1 0 0 51328391297
+ 63216 | CYCLE 283 deadline_ns=51327189771 wall_ns=51328391297 done_ns=51328416489 msgs=2
+ 63217 | ACCEPT 283 127 2000
+ 63218 | TRACE 284 3459800 2000000 2000 OK 10000 10000 282 1 0 0 51338553126
+ 63219 | CYCLE 284 deadline_ns=51337189771 wall_ns=51338553126 done_ns=51338578883 msgs=2
+ 63220 | ACCEPT 284 128 2000
+ 63221 | TRACE 285 3479800 2000000 2000 OK 10000 10000 283 1 0 0 51348333214
+ 63222 | CYCLE 285 deadline_ns=51347189771 wall_ns=51348333214 done_ns=51348355105 msgs=2
+ 63223 | ACCEPT 285 129 2000
+ 63224 | TRACE 286 3499800 2000000 2000 OK 10000 10000 284 1 0 0 51358449714
+ 63225 | CYCLE 286 deadline_ns=51357189771 wall_ns=51358449714 done_ns=51358475221 msgs=2
+ 63226 | ACCEPT 286 130 2000
+ 63227 | TRACE 287 3519800 2000000 2000 OK 10000 10000 285 1 0 0 51368341544
+ 63228 | CYCLE 287 deadline_ns=51367189771 wall_ns=51368341544 done_ns=51368363566 msgs=2
+ 63229 | ACCEPT 287 131 2000
+ 63230 | TRACE 288 3539800 2000000 2000 OK 10000 10000 286 1 0 0 51378265666
+ 63231 | CYCLE 288 deadline_ns=51377189771 wall_ns=51378265666 done_ns=51378287883 msgs=2
+ 63232 | ACCEPT 288 132 2000
+ 63233 | TRACE 289 3559800 2000000 2000 OK 10000 10000 287 1 0 0 51388235331
+ 63234 | CYCLE 289 deadline_ns=51387189771 wall_ns=51388235331 done_ns=51388265029 msgs=2
+ 63235 | ACCEPT 289 133 2000
+ 63236 | TRACE 290 3579800 2000000 2000 OK 10000 10000 288 1 0 0 51398546662
+ 63237 | CYCLE 290 deadline_ns=51397189771 wall_ns=51398546662 done_ns=51398573527 msgs=2
+ 63238 | ACCEPT 290 134 2000
+ 63239 | TRACE 291 3599800 2000000 2000 OK 10000 10000 289 1 0 0 51408372882
+ 63240 | CYCLE 291 deadline_ns=51407189771 wall_ns=51408372882 done_ns=51408399019 msgs=2
+ 63241 | ACCEPT 291 135 2000
+ 63242 | TRACE 292 3619800 2000000 2000 OK 10000 10000 290 1 0 0 51418326693
+ 63243 | CYCLE 292 deadline_ns=51417189771 wall_ns=51418326693 done_ns=51418352254 msgs=2
+ 63244 | ACCEPT 292 136 2000
+ 63245 | TRACE 293 3639800 2000000 2000 OK 10000 10000 291 1 0 0 51428315544
+ 63246 | CYCLE 293 deadline_ns=51427189771 wall_ns=51428315544 done_ns=51428352691 msgs=2
+ 63247 | ACCEPT 293 137 2000
+ 63248 | TRACE 294 3659800 2000000 2000 OK 10000 10000 292 1 0 0 51438364184
+ 63249 | CYCLE 294 deadline_ns=51437189771 wall_ns=51438364184 done_ns=51438390332 msgs=3
+ 63250 | ACCEPT 294 138 2000
+ 63251 | TRACE 295 3679800 2000000 2000 OK 10000 10000 293 1 0 0 51448714749
+ 63252 | CYCLE 295 deadline_ns=51447189771 wall_ns=51448714749 done_ns=51448740452 msgs=1
+ 63253 | ACCEPT 295 139 2000
+ 63254 | TRACE 296 3699800 2000000 2000 OK 10000 10000 294 1 0 0 51458452872
+ 63255 | CYCLE 296 deadline_ns=51457189771 wall_ns=51458452872 done_ns=51458478173 msgs=2
+ 63256 | ACCEPT 296 140 2000
+ 63257 | TRACE 297 3719800 2000000 2000 OK 10000 10000 295 1 0 0 51468477682
+ 63258 | CYCLE 297 deadline_ns=51467189771 wall_ns=51468477682 done_ns=51468502907 msgs=2
+ 63259 | ACCEPT 297 141 2000
+ 63260 | TRACE 298 3739800 2000000 2000 OK 10000 10000 296 1 0 0 51478442867
+ 63261 | CYCLE 298 deadline_ns=51477189771 wall_ns=51478442867 done_ns=51478467712 msgs=2
+ 63262 | ACCEPT 298 142 2000
+ 63263 | TRACE 299 3759800 2000000 2000 OK 10000 10000 297 1 0 0 51488563896
+ 63264 | CYCLE 299 deadline_ns=51487189771 wall_ns=51488563896 done_ns=51488581910 msgs=2
+ 63265 | ACCEPT 299 143 2000
+ 63266 | TRACE 300 3779800 2000000 2000 OK 10000 10000 298 1 0 0 51498320654
+ 63267 | CYCLE 300 deadline_ns=51497189771 wall_ns=51498320654 done_ns=51498389987 msgs=2
+ 63268 | ACCEPT 300 144 2000
+ 63269 | TRACE 301 3799800 2000000 2000 OK 10000 10000 299 1 0 0 51508382675
+ 63270 | CYCLE 301 deadline_ns=51507189771 wall_ns=51508382675 done_ns=51508408095 msgs=2
+ 63271 | ACCEPT 301 145 2000
+ 63272 | TRACE 302 3819800 2000000 2000 OK 10000 10000 300 1 0 0 51518293799
+ 63273 | CYCLE 302 deadline_ns=51517189771 wall_ns=51518293799 done_ns=51518320034 msgs=2
+ 63274 | ACCEPT 302 146 2000
+ 63275 | TRACE 303 3839800 2000000 2000 OK 10000 10000 301 1 0 0 51528296311
+ 63276 | CYCLE 303 deadline_ns=51527189771 wall_ns=51528296311 done_ns=51528322133 msgs=2
+ 63277 | ACCEPT 303 147 2000
+ 63278 | TRACE 304 3859800 2000000 2000 OK 10000 10000 302 1 0 0 51538660346
+ 63279 | CYCLE 304 deadline_ns=51537189771 wall_ns=51538660346 done_ns=51538716345 msgs=2
+ 63280 | ACCEPT 304 148 2000
+ 63281 | TRACE 305 3879800 2000000 2000 OK 10000 10000 303 1 0 0 51548504120
+ 63282 | CYCLE 305 deadline_ns=51547189771 wall_ns=51548504120 done_ns=51548531137 msgs=2
+ 63283 | ACCEPT 305 149 2000
+ 63284 | TRACE 306 3899800 2000000 2000 OK 10000 10000 304 1 0 0 51558249547
+ 63285 | CYCLE 306 deadline_ns=51557189771 wall_ns=51558249547 done_ns=51558279495 msgs=2
+ 63286 | ACCEPT 306 150 2000
+ 63287 | TRACE 307 3919800 2000000 2000 OK 10000 10000 305 1 0 0 51568573035
+ 63288 | CYCLE 307 deadline_ns=51567189771 wall_ns=51568573035 done_ns=51568598184 msgs=2
+ 63289 | ACCEPT 307 151 2000
+ 63290 | TRACE 308 3939800 2000000 2000 OK 10000 10000 306 1 0 0 51578359118
+ 63291 | CYCLE 308 deadline_ns=51577189771 wall_ns=51578359118 done_ns=51578382942 msgs=3
+ 63292 | ACCEPT 308 152 2000
+ 63293 | TRACE 309 3959800 2000000 2000 OK 10000 10000 307 1 0 0 51588235141
+ 63294 | CYCLE 309 deadline_ns=51587189771 wall_ns=51588235141 done_ns=51588257304 msgs=1
+ 63295 | ACCEPT 309 153 2000
+ 63296 | TRACE 310 3979800 2000000 2000 OK 10000 10000 308 1 0 0 51598727771
+ 63297 | CYCLE 310 deadline_ns=51597189771 wall_ns=51598727771 done_ns=51598755471 msgs=3
+ 63298 | ACCEPT 310 154 2000
+ 63299 | TRACE 311 3999800 2000000 2000 OK 10000 10000 309 1 0 0 51608396486
+ 63300 | CYCLE 311 deadline_ns=51607189771 wall_ns=51608396486 done_ns=51608418866 msgs=1
+ 63301 | ACCEPT 311 155 2000
+ 63302 | TRACE 312 4019800 2000000 2000 OK 10000 10000 310 1 0 0 51618245504
+ 63303 | CYCLE 312 deadline_ns=51617189771 wall_ns=51618245504 done_ns=51618270317 msgs=2
+ 63304 | ACCEPT 312 156 2000
+ 63305 | TRACE 313 4039800 2000000 2000 OK 10000 10000 311 1 0 0 51628431316
+ 63306 | CYCLE 313 deadline_ns=51627189771 wall_ns=51628431316 done_ns=51628456508 msgs=2
+ 63307 | ACCEPT 313 157 2000
+ 63308 | TRACE 314 4059800 2000000 2000 OK 10000 10000 312 1 0 0 51638378606
+ 63309 | CYCLE 314 deadline_ns=51637189771 wall_ns=51638378606 done_ns=51638403732 msgs=2
+ 63310 | ACCEPT 314 158 2000
+ 63311 | TRACE 315 4079800 2000000 2000 OK 10000 10000 313 1 0 0 51648406819
+ 63312 | CYCLE 315 deadline_ns=51647189771 wall_ns=51648406819 done_ns=51648432261 msgs=2
+ 63313 | ACCEPT 315 159 2000
+ 63314 | TRACE 316 4099800 2000000 2000 OK 10000 10000 314 1 0 0 51658490472
+ 63315 | CYCLE 316 deadline_ns=51657189771 wall_ns=51658490472 done_ns=51658520604 msgs=2
+ 63316 | ACCEPT 316 160 2000
+ 63317 | TRACE 317 4119800 2000000 2000 OK 10000 10000 315 1 0 0 51668288504
+ 63318 | CYCLE 317 deadline_ns=51667189771 wall_ns=51668288504 done_ns=51668310829 msgs=2
+ 63319 | ACCEPT 317 161 2000
+ 63320 | TRACE 318 4139800 2000000 2000 OK 10000 10000 316 1 0 0 51678225771
+ 63321 | CYCLE 318 deadline_ns=51677189771 wall_ns=51678225771 done_ns=51678247662 msgs=2
+ 63322 | ACCEPT 318 162 2000
+ 63323 | TRACE 319 4159800 2000000 2000 OK 10000 10000 317 1 0 0 51688305335
+ 63324 | CYCLE 319 deadline_ns=51687189771 wall_ns=51688305335 done_ns=51688340712 msgs=2
+ 63325 | ACCEPT 319 163 2000
+ 63326 | TRACE 320 4179800 2000000 2000 OK 10000 10000 318 1 0 0 51698320200
+ 63327 | CYCLE 320 deadline_ns=51697189771 wall_ns=51698320200 done_ns=51698352580 msgs=2
+ 63328 | ACCEPT 320 164 2000
+ 63329 | TRACE 321 4199800 2000000 2000 OK 10000 10000 319 1 0 0 51708227653
+ 63330 | CYCLE 321 deadline_ns=51707189771 wall_ns=51708227653 done_ns=51708249946 msgs=2
+ 63331 | ACCEPT 321 165 2000
+ 63332 | TRACE 322 4219800 2000000 2000 OK 10000 10000 320 1 0 0 51718230470
+ 63333 | CYCLE 322 deadline_ns=51717189771 wall_ns=51718230470 done_ns=51718252274 msgs=2
+ 63334 | ACCEPT 322 166 2000
+ 63335 | TRACE 323 4239800 2000000 2000 OK 10000 10000 321 1 0 0 51728424267
+ 63336 | CYCLE 323 deadline_ns=51727189771 wall_ns=51728424267 done_ns=51728451490 msgs=2
+ 63337 | ACCEPT 323 167 2000
+ 63338 | TRACE 324 4259800 2000000 2000 OK 10000 10000 322 1 0 0 51738255543
+ 63339 | CYCLE 324 deadline_ns=51737189771 wall_ns=51738255543 done_ns=51738274448 msgs=3
+ 63340 | ACCEPT 324 168 2000
+ 63341 | TRACE 325 4279800 2000000 2000 OK 10000 10000 323 1 0 0 51748238340
+ 63342 | CYCLE 325 deadline_ns=51747189771 wall_ns=51748238340 done_ns=51748260253 msgs=1
+ 63343 | ACCEPT 325 169 2000
+ 63344 | TRACE 326 4299800 2000000 2000 OK 10000 10000 324 1 0 0 51758358039
+ 63345 | CYCLE 326 deadline_ns=51757189771 wall_ns=51758358039 done_ns=51758380886 msgs=3
+ 63346 | ACCEPT 326 170 2000
+ 63347 | TRACE 327 4319800 2000000 2000 OK 10000 10000 325 1 0 0 51768375187
+ 63348 | CYCLE 327 deadline_ns=51767189771 wall_ns=51768375187 done_ns=51768402616 msgs=1
+ 63349 | ACCEPT 327 171 2000
+ 63350 | TRACE 328 4339800 2000000 2000 OK 10000 10000 326 1 0 0 51778401018
+ 63351 | CYCLE 328 deadline_ns=51777189771 wall_ns=51778401018 done_ns=51778426362 msgs=2
+ 63352 | ACCEPT 328 172 2000
+ 63353 | TRACE 329 4359800 2000000 2000 OK 10000 10000 327 1 0 0 51788430616
+ 63354 | CYCLE 329 deadline_ns=51787189771 wall_ns=51788430616 done_ns=51788456438 msgs=2
+ 63355 | ACCEPT 329 173 2000
+ 63356 | TRACE 330 4379800 2000000 2000 OK 10000 10000 328 1 0 0 51798199508
+ 63357 | CYCLE 330 deadline_ns=51797189771 wall_ns=51798199508 done_ns=51798220683 msgs=2
+ 63358 | ACCEPT 330 174 2000
+ 63359 | TRACE 331 4399800 2000000 2000 OK 10000 10000 329 1 0 0 51808495335
+ 63360 | CYCLE 331 deadline_ns=51807189771 wall_ns=51808495335 done_ns=51808521233 msgs=2
+ 63361 | ACCEPT 331 175 2000
+ 63362 | TRACE 332 4419800 2000000 2000 OK 10000 10000 330 1 0 0 51818317370
+ 63363 | CYCLE 332 deadline_ns=51817189771 wall_ns=51818317370 done_ns=51818342888 msgs=2
+ 63364 | ACCEPT 332 176 2000
+ 63365 | TRACE 333 4439800 2000000 2000 OK 10000 10000 331 1 0 0 51828259908
+ 63366 | CYCLE 333 deadline_ns=51827189771 wall_ns=51828259908 done_ns=51828281767 msgs=2
+ 63367 | ACCEPT 333 177 2000
+ 63368 | TRACE 334 4459800 2000000 2000 OK 10000 10000 332 1 0 0 51838212725
+ 63369 | CYCLE 334 deadline_ns=51837189771 wall_ns=51838212725 done_ns=51838235137 msgs=2
+ 63370 | ACCEPT 334 178 2000
+ 63371 | TRACE 335 4479800 2000000 2000 OK 10000 10000 333 1 0 0 51848312047
+ 63372 | CYCLE 335 deadline_ns=51847189771 wall_ns=51848312047 done_ns=51848333471 msgs=2
+ 63373 | ACCEPT 335 179 2000
+ 63374 | TRACE 336 4499800 2000000 2000 OK 10000 10000 334 1 0 0 51858224774
+ 63375 | CYCLE 336 deadline_ns=51857189771 wall_ns=51858224774 done_ns=51858246784 msgs=2
+ 63376 | ACCEPT 336 180 2000
+ 63377 | TRACE 337 4519800 2000000 2000 OK 10000 10000 335 1 0 0 51868438177
+ 63378 | CYCLE 337 deadline_ns=51867189771 wall_ns=51868438177 done_ns=51868459514 msgs=2
+ 63379 | ACCEPT 337 181 2000
+ 63380 | TRACE 338 4539800 2000000 2000 OK 10000 10000 336 1 0 0 51878445759
+ 63381 | CYCLE 338 deadline_ns=51877189771 wall_ns=51878445759 done_ns=51878464892 msgs=3
+ 63382 | ACCEPT 338 182 2000
+ 63383 | TRACE 339 4559800 2000000 2000 OK 10000 10000 337 1 0 0 51888353996
+ 63384 | CYCLE 339 deadline_ns=51887189771 wall_ns=51888353996 done_ns=51888379861 msgs=1
+ 63385 | ACCEPT 339 183 2000
+ 63386 | TRACE 340 4579800 2000000 2000 OK 10000 10000 338 1 0 0 51898440314
+ 63387 | CYCLE 340 deadline_ns=51897189771 wall_ns=51898440314 done_ns=51898465875 msgs=2
+ 63388 | ACCEPT 340 184 2000
+ 63389 | TRACE 341 4599800 2000000 2000 OK 10000 10000 339 1 0 0 51908394993
+ 63390 | CYCLE 341 deadline_ns=51907189771 wall_ns=51908394993 done_ns=51908420229 msgs=2
+ 63391 | ACCEPT 341 185 2000
+ 63392 | TRACE 342 4619800 2000000 2000 OK 10000 10000 340 1 0 0 51918378920
+ 63393 | CYCLE 342 deadline_ns=51917189771 wall_ns=51918378920 done_ns=51918403928 msgs=2
+ 63394 | ACCEPT 342 186 2000
+ 63395 | TRACE 343 4639800 2000000 2000 OK 10000 10000 341 1 0 0 51928398865
+ 63396 | CYCLE 343 deadline_ns=51927189771 wall_ns=51928398865 done_ns=51928420800 msgs=2
+ 63397 | ACCEPT 343 187 2000
+ 63398 | TRACE 344 4659800 2000000 2000 OK 10000 10000 342 1 0 0 51938386966
+ 63399 | CYCLE 344 deadline_ns=51937189771 wall_ns=51938386966 done_ns=51938412484 msgs=2
+ 63400 | ACCEPT 344 188 2000
+ 63401 | TRACE 345 4679800 2000000 2000 OK 10000 10000 343 1 0 0 51948351658
+ 63402 | CYCLE 345 deadline_ns=51947189771 wall_ns=51948351658 done_ns=51948373755 msgs=2
+ 63403 | ACCEPT 345 189 2000
+ 63404 | TRACE 346 4699800 2000000 2000 OK 10000 10000 344 1 0 0 51958209971
+ 63405 | CYCLE 346 deadline_ns=51957189771 wall_ns=51958209971 done_ns=51958231776 msgs=2
+ 63406 | ACCEPT 346 190 2000
+ 63407 | TRACE 347 4719800 2000000 2000 OK 10000 10000 345 1 0 0 51968227256
+ 63408 | CYCLE 347 deadline_ns=51967189771 wall_ns=51968227256 done_ns=51968248246 msgs=2
+ 63409 | ACCEPT 347 191 2000
+ 63410 | TRACE 348 4739800 2000000 2000 OK 10000 10000 346 1 0 0 51978372054
+ 63411 | CYCLE 348 deadline_ns=51977189771 wall_ns=51978372054 done_ns=51978397844 msgs=2
+ 63412 | ACCEPT 348 192 2000
+ 63413 | TRACE 349 4759800 2000000 2000 OK 10000 10000 347 1 0 0 51988585230
+ 63414 | CYCLE 349 deadline_ns=51987189771 wall_ns=51988585230 done_ns=51988606784 msgs=2
+ 63415 | ACCEPT 349 193 2000
+ 63416 | TRACE 350 4779800 2000000 2000 OK 10000 10000 348 1 0 0 51998229399
+ 63417 | CYCLE 350 deadline_ns=51997189771 wall_ns=51998229399 done_ns=51998251442 msgs=2
+ 63418 | ACCEPT 350 194 2000
+ 63419 | TRACE 351 4799800 2000000 2000 OK 10000 10000 349 1 0 0 52008350445
+ 63420 | CYCLE 351 deadline_ns=52007189771 wall_ns=52008350445 done_ns=52008370935 msgs=3
+ 63421 | ACCEPT 351 195 2000
+ 63422 | TRACE 352 4819800 2000000 2000 OK 10000 10000 350 1 0 0 52018420627
+ 63423 | CYCLE 352 deadline_ns=52017189771 wall_ns=52018420627 done_ns=52018443615 msgs=2
+ 63424 | ACCEPT 352 196 2000
+ 63425 | TRACE 353 4839800 2000000 2000 OK 10000 10000 351 1 0 0 52028526030
+ 63426 | CYCLE 353 deadline_ns=52027189771 wall_ns=52028526030 done_ns=52028551472 msgs=1
+ 63427 | ACCEPT 353 197 2000
+ 63428 | TRACE 354 4859800 2000000 2000 OK 10000 10000 352 1 0 0 52038256015
+ 63429 | CYCLE 354 deadline_ns=52037189771 wall_ns=52038256015 done_ns=52038281436 msgs=2
+ 63430 | ACCEPT 354 198 2000
+ 63431 | TRACE 355 4879800 2000000 2000 OK 10000 10000 353 1 0 0 52048447408
+ 63432 | CYCLE 355 deadline_ns=52047189771 wall_ns=52048447408 done_ns=52048469733 msgs=2
+ 63433 | ACCEPT 355 199 2000
+ 63434 | TRACE 356 4899800 2000000 2000 OK 10000 10000 354 1 0 0 52058237193
+ 63435 | CYCLE 356 deadline_ns=52057189771 wall_ns=52058237193 done_ns=52058264101 msgs=2
+ 63436 | ACCEPT 356 200 2000
+ 63437 | LOG 356 34 replied 356
+ 63438 | TRACE 357 4919800 2000000 2000 OK 10000 10000 355 1 0 0 52068259750
+ 63439 | CYCLE 357 deadline_ns=52067189771 wall_ns=52068259750 done_ns=52068282293 msgs=3
+ 63440 | ACCEPT 357 201 2000
+ 63441 | TRACE 358 4939800 2000000 2000 OK 10000 10000 356 1 0 0 52078192472
+ 63442 | CYCLE 358 deadline_ns=52077189771 wall_ns=52078192472 done_ns=52078213831 msgs=2
+ 63443 | ACCEPT 358 202 2000
+ 63444 | TRACE 359 4959800 2000000 2000 OK 10000 10000 357 1 0 0 52088476945
+ 63445 | CYCLE 359 deadline_ns=52087189771 wall_ns=52088476945 done_ns=52088502061 msgs=2
+ 63446 | ACCEPT 359 203 2000
+ 63447 | TRACE 360 4979800 2000000 2000 OK 10000 10000 358 1 0 0 52098344515
+ 63448 | CYCLE 360 deadline_ns=52097189771 wall_ns=52098344515 done_ns=52098366721 msgs=2
+ 63449 | ACCEPT 360 204 2000
+ 63450 | TRACE 361 4999800 2000000 2000 OK 10000 10000 359 1 0 0 52108304292
+ 63451 | CYCLE 361 deadline_ns=52107189771 wall_ns=52108304292 done_ns=52108330516 msgs=2
+ 63452 | ACCEPT 361 205 2000
+ 63453 | TRACE 362 5019800 2000000 2000 OK 10000 10000 360 1 0 0 52118468289
+ 63454 | CYCLE 362 deadline_ns=52117189771 wall_ns=52118468289 done_ns=52118493980 msgs=2
+ 63455 | ACCEPT 362 206 2000
+ 63456 | TRACE 363 5039800 2000000 2000 OK 10000 10000 361 1 0 0 52128282978
+ 63457 | CYCLE 363 deadline_ns=52127189771 wall_ns=52128282978 done_ns=52128311591 msgs=2
+ 63458 | ACCEPT 363 207 2000
+ 63459 | TRACE 364 5059800 2000000 2000 OK 10000 10000 362 1 0 0 52138382181
+ 63460 | CYCLE 364 deadline_ns=52137189771 wall_ns=52138382181 done_ns=52138407862 msgs=2
+ 63461 | ACCEPT 364 208 2000
+ 63462 | TRACE 365 5079800 2000000 2000 OK 10000 10000 363 1 0 0 52148401670
+ 63463 | CYCLE 365 deadline_ns=52147189771 wall_ns=52148401670 done_ns=52148426645 msgs=2
+ 63464 | ACCEPT 365 209 2000
+ 63465 | TRACE 366 5099800 2000000 2000 OK 10000 10000 364 1 0 0 52158286120
+ 63466 | CYCLE 366 deadline_ns=52157189771 wall_ns=52158286120 done_ns=52158375585 msgs=2
+ 63467 | ACCEPT 366 210 2000
+ 63468 | TRACE 367 5119800 2000000 2000 OK 10000 10000 365 1 0 0 52168438519
+ 63469 | CYCLE 367 deadline_ns=52167189771 wall_ns=52168438519 done_ns=52168463874 msgs=2
+ 63470 | ACCEPT 367 211 2000
+ 63471 | TRACE 368 5139800 2000000 2000 OK 10000 10000 366 1 0 0 52178331809
+ 63472 | CYCLE 368 deadline_ns=52177189771 wall_ns=52178331809 done_ns=52178354102 msgs=2
+ 63473 | ACCEPT 368 212 2000
+ 63474 | TRACE 369 5159800 2000000 2000 OK 10000 10000 367 1 0 0 52188205216
+ 63475 | CYCLE 369 deadline_ns=52187189771 wall_ns=52188205216 done_ns=52188225956 msgs=2
+ 63476 | ACCEPT 369 213 2000
+ 63477 | TRACE 370 5179800 2000000 2000 OK 10000 10000 368 1 0 0 52198508638
+ 63478 | CYCLE 370 deadline_ns=52197189771 wall_ns=52198508638 done_ns=52198530453 msgs=2
+ 63479 | ACCEPT 370 214 2000
+ 63480 | TRACE 371 5199800 2000000 2000 OK 10000 10000 369 1 0 0 52208237787
+ 63481 | CYCLE 371 deadline_ns=52207189771 wall_ns=52208237787 done_ns=52208262849 msgs=2
+ 63482 | ACCEPT 371 215 2000
+ 63483 | TRACE 372 5219800 2000000 2000 OK 10000 10000 370 1 0 0 52218239012
+ 63484 | CYCLE 372 deadline_ns=52217189771 wall_ns=52218239012 done_ns=52218261207 msgs=2
+ 63485 | ACCEPT 372 216 2000
+ 63486 | TRACE 373 5239800 2000000 2000 OK 10000 10000 371 1 0 0 52228982790
+ 63487 | CYCLE 373 deadline_ns=52227189771 wall_ns=52228982790 done_ns=52229014617 msgs=3
+ 63488 | ACCEPT 373 217 2000
+ 63489 | TRACE 374 5259800 2000000 2000 OK 10000 10000 372 1 0 0 52238412805
+ 63490 | CYCLE 374 deadline_ns=52237189771 wall_ns=52238412805 done_ns=52238439051 msgs=1
+ 63491 | ACCEPT 374 218 2000
+ 63492 | TRACE 375 5279800 2000000 2000 OK 10000 10000 373 1 0 0 52248218204
+ 63493 | CYCLE 375 deadline_ns=52247189771 wall_ns=52248218204 done_ns=52248241225 msgs=2
+ 63494 | ACCEPT 375 219 2000
+ 63495 | TRACE 376 5299800 2000000 2000 OK 10000 10000 374 1 0 0 52258374491
+ 63496 | CYCLE 376 deadline_ns=52257189771 wall_ns=52258374491 done_ns=52258397088 msgs=2
+ 63497 | ACCEPT 376 220 2000
+ 63498 | TRACE 377 5319800 2000000 2000 OK 10000 10000 375 1 0 0 52268406602
+ 63499 | CYCLE 377 deadline_ns=52267189771 wall_ns=52268406602 done_ns=52268429493 msgs=2
+ 63500 | ACCEPT 377 221 2000
+ 63501 | TRACE 378 5339800 2000000 2000 OK 10000 10000 376 1 0 0 52278254378
+ 63502 | CYCLE 378 deadline_ns=52277189771 wall_ns=52278254378 done_ns=52278276574 msgs=2
+ 63503 | ACCEPT 378 222 2000
+ 63504 | TRACE 379 5359800 2000000 2000 OK 10000 10000 377 1 0 0 52288419661
+ 63505 | CYCLE 379 deadline_ns=52287189771 wall_ns=52288419661 done_ns=52288442225 msgs=2
+ 63506 | ACCEPT 379 223 2000
+ 63507 | TRACE 380 5379800 2000000 2000 OK 10000 10000 378 1 0 0 52298188933
+ 63508 | CYCLE 380 deadline_ns=52297189771 wall_ns=52298188933 done_ns=52298211324 msgs=2
+ 63509 | ACCEPT 380 224 2000
+ 63510 | TRACE 381 5399800 2000000 2000 OK 10000 10000 379 1 0 0 52308215497
+ 63511 | CYCLE 381 deadline_ns=52307189771 wall_ns=52308215497 done_ns=52308238377 msgs=2
+ 63512 | ACCEPT 381 225 2000
+ 63513 | TRACE 382 5419800 2000000 2000 OK 10000 10000 380 1 0 0 52318536004
+ 63514 | CYCLE 382 deadline_ns=52317189771 wall_ns=52318536004 done_ns=52318561294 msgs=2
+ 63515 | ACCEPT 382 226 2000
+ 63516 | TRACE 383 5439800 2000000 2000 OK 10000 10000 381 1 0 0 52328411627
+ 63517 | CYCLE 383 deadline_ns=52327189771 wall_ns=52328411627 done_ns=52328433659 msgs=2
+ 63518 | ACCEPT 383 227 2000
+ 63519 | TRACE 384 5459800 2000000 2000 OK 10000 10000 382 1 0 0 52338187073
+ 63520 | CYCLE 384 deadline_ns=52337189771 wall_ns=52338187073 done_ns=52338215425 msgs=2
+ 63521 | ACCEPT 384 228 2000
+ 63522 | TRACE 385 5479800 2000000 2000 OK 10000 10000 383 1 0 0 52348372157
+ 63523 | CYCLE 385 deadline_ns=52347189771 wall_ns=52348372157 done_ns=52348395427 msgs=2
+ 63524 | ACCEPT 385 229 2000
+ 63525 | TRACE 386 5499800 2000000 2000 OK 10000 10000 384 1 0 0 52358423434
+ 63526 | CYCLE 386 deadline_ns=52357189771 wall_ns=52358423434 done_ns=52358455988 msgs=3
+ 63527 | ACCEPT 386 230 2000
+ 63528 | TRACE 387 5519800 2000000 2000 OK 10000 10000 385 1 0 0 52368399017
+ 63529 | CYCLE 387 deadline_ns=52367189771 wall_ns=52368399017 done_ns=52368424535 msgs=1
+ 63530 | ACCEPT 387 231 2000
+ 63531 | TRACE 388 5539800 2000000 2000 OK 10000 10000 386 1 0 0 52378373610
+ 63532 | CYCLE 388 deadline_ns=52377189771 wall_ns=52378373610 done_ns=52378412451 msgs=2
+ 63533 | ACCEPT 388 232 2000
+ 63534 | TRACE 389 5559800 2000000 2000 OK 10000 10000 387 1 0 0 52388431697
+ 63535 | CYCLE 389 deadline_ns=52387189771 wall_ns=52388431697 done_ns=52388460266 msgs=2
+ 63536 | ACCEPT 389 233 2000
+ 63537 | TRACE 390 5579800 2000000 2000 OK 10000 10000 388 1 0 0 52398350107
+ 63538 | CYCLE 390 deadline_ns=52397189771 wall_ns=52398350107 done_ns=52398369381 msgs=3
+ 63539 | ACCEPT 390 234 2000
+ 63540 | TRACE 391 5599800 2000000 2000 OK 10000 10000 389 1 0 0 52408228830
+ 63541 | CYCLE 391 deadline_ns=52407189771 wall_ns=52408228830 done_ns=52408250558 msgs=1
+ 63542 | ACCEPT 391 235 2000
+ 63543 | TRACE 392 5619800 2000000 2000 OK 10000 10000 390 1 0 0 52418553550
+ 63544 | CYCLE 392 deadline_ns=52417189771 wall_ns=52418553550 done_ns=52418578113 msgs=2
+ 63545 | ACCEPT 392 236 2000
+ 63546 | TRACE 393 5639800 2000000 2000 OK 10000 10000 391 1 0 0 52428390103
+ 63547 | CYCLE 393 deadline_ns=52427189771 wall_ns=52428390103 done_ns=52428419704 msgs=2
+ 63548 | ACCEPT 393 237 2000
+ 63549 | TRACE 394 5659800 2000000 2000 OK 10000 10000 392 1 0 0 52438551760
+ 63550 | CYCLE 394 deadline_ns=52437189771 wall_ns=52438551760 done_ns=52438581980 msgs=2
+ 63551 | ACCEPT 394 238 2000
+ 63552 | TRACE 395 5679800 2000000 2000 OK 10000 10000 393 1 0 0 52448311553
+ 63553 | CYCLE 395 deadline_ns=52447189771 wall_ns=52448311553 done_ns=52448333900 msgs=2
+ 63554 | ACCEPT 395 239 2000
+ 63555 | TRACE 396 5699800 2000000 2000 OK 10000 10000 394 1 0 0 52458267773
+ 63556 | CYCLE 396 deadline_ns=52457189771 wall_ns=52458267773 done_ns=52458292824 msgs=2
+ 63557 | ACCEPT 396 240 2000
+ 63558 | TRACE 397 5719800 2000000 2000 OK 10000 10000 395 1 0 0 52468575534
+ 63559 | CYCLE 397 deadline_ns=52467189771 wall_ns=52468575534 done_ns=52468597631 msgs=2
+ 63560 | ACCEPT 397 241 2000
+ 63561 | TRACE 398 5739800 2000000 2000 OK 10000 10000 396 1 0 0 52478394561
+ 63562 | CYCLE 398 deadline_ns=52477189771 wall_ns=52478394561 done_ns=52478417071 msgs=2
+ 63563 | ACCEPT 398 242 2000
+ 63564 | TRACE 399 5759800 2000000 2000 OK 10000 10000 397 1 0 0 52488302003
+ 63565 | CYCLE 399 deadline_ns=52487189771 wall_ns=52488302003 done_ns=52488327749 msgs=2
+ 63566 | ACCEPT 399 243 2000
+ 63567 | TRACE 400 5779800 2000000 2000 OK 10000 10000 398 1 0 0 52498501036
+ 63568 | CYCLE 400 deadline_ns=52497189771 wall_ns=52498501036 done_ns=52498563093 msgs=3
+ 63569 | SUMMARY ticks=400 trace=401 accept=388 writer=3 stall=1 log=5 fault=1 contact=none max_lateness_ns=20856493 lost=0 complete=1
+ 63570 | === CRASHLAB END simd.f8t rc=0
+ 63571 | === CRASHLAB BEGIN ham_setup.f8t
+ 63572 | HAMCALL ham_attach rc=0 errno=0
+ 63573 | HAMCALL ham_connect rc=0 errno=0
+ 63574 | HAMCALL ham_condition rc=0 errno=0
+ 63575 | HAMCALL ham_action_restart rc=0 errno=0
+ 63576 | HAMCALL ham_disconnect rc=0 errno=0
+ 63577 | HAMCALL ham_detach_name rc=0 errno=0
+ 63578 | SETUPFILE bytes=213
+ 63579 | === CRASHLAB END ham_setup.f8t rc=0
+ 63580 | === CRASHLAB BEGIN ham_launch.f8t
+ 63581 | LAUNCHREC pid=802842 bytes=197
+ 63582 | HAMLAUNCH pid=802842 ppid=778261 mono_ns=50021943717 type0=default__ham__run setgid=ok setuid=ok transition=ok type=default__ctl uid=1000 euid=1000 gid=1000 egid=1000 pgid=778261 sid=1 result=exec
+ 63583 | === CRASHLAB END ham_launch.f8t rc=0
+ 63584 | === CRASHLAB BEGIN f8_ham_log
+ 63585 | 0.000083970s: Ham: Started: (47947928314)
+ 63586 | 0.003850010s: Ham: Log timestamp started:1970/01/01 00:00:47:949605220
+ 63587 | 0.010962522s: Ham: Successfully registered with dumper. CONDABNORMALDEATH conditions will work.
+ 63588 | 0.013472799s: Ham: Creating guardian
+ 63589 | 0.031853342s: Ham: Received process Death Pulse code 3
+ 63590 | 0.031928668s: Ham: 0.032081200s: Ham: Process Pid 774164 died
+ 63591 | Attach request from Guardian Pid 778262
+ 63592 | 0.098868154s: Ham: Received process Death Pulse code 3
+ 63593 | 0.099083504s: Ham: Process Pid 782356 died
+ 63594 | 0.585821991s: Ham: Attach Other Entity Request: f8f8t
+ 63595 | 0.587383193s: Ham: Attached Other Entity: f8f8t
+ 63596 | 0.589767177s: Ham: Condition Add Request: f8f8t/death
+ 63597 | 0.590483112s: Ham: Condition Added: f8f8t/death
+ 63598 | 0.591113545s: Ham: Action Restart Add Request: f8f8t/death/restart
+ 63599 | 0.591758040s: Ham: Action Restart Added: f8f8t/death/restart
+ 63600 | 0.594827138s: Ham: Received process Death Pulse code 3
+ 63601 | 0.594995078s: Ham: Process Pid 798746 died
+ 63602 | 2.052885378s: Ham: Received process Death Pulse code 3
+ 63603 | 2.053204460s: Ham: Process Pid 798745 died
+ 63604 | 2.053734744s: Ham: Entity "f8f8t" with pid: 798745 died
+ 63605 | 2.061943775s: Ham: Restarted: /data/crashlab/bin/reference
+ 63606 | 2.062727294s: Ham: Removing condition: f8f8t/death
+ 63607 | 4.587886064s: Ham: Received process Death Pulse code 3
+ 63608 | 4.588311642s: Ham: Process Pid 798744 died
+ 63609 | 4.622351249s: Ham: Detach Other Request: f8f8t
+ 63610 | 4.622697880s: Ham: Deleting f8f8t
+ 63611 | 4.626514684s: Ham: Received process Death Pulse code 3
+ 63612 | 4.626700503s: Ham: Process Pid 815128 died
+ 63613 | 4.635577415s: Ham: Received process Death Pulse code 3
+ 63614 | 4.635727829s: Ham: Process Pid 802842 died
+ 63615 | 4.640343518s: Ham: Received process Death Pulse code 3
+ 63616 | 4.640516866s: Ham: Process Pid 823320 died
+ 63617 | 4.644533654s: Ham: Received process Death Pulse code 3
+ 63618 | 4.644723290s: Ham: Process Pid 827416 died
+ 63619 | 4.849723005s: Ham: Received process Death Pulse code 3
+ 63620 | 4.849899198s: Ham: Process Pid 794647 died
+ 63621 | 5.359949213s: Ham: Received process Death Pulse code 3
+ 63622 | 5.360205586s: Ham: Process Pid 790548 died
+ 63623 | 5.487805603s: Ham: Terminate request: Terminating Guardian First
+ 63624 | 5.488617962s: Ham: Detach request from Guardian Pid 778262
+ 63625 | 5.491126947s: Ham: Received process Death Pulse code 3
+ 63626 | 5.491370497s: Ham: Process Pid 778262 died
+ 63627 | HAMLOG bytes=2184
+ 63628 | === CRASHLAB END f8_ham_log rc=0
+ 63629 | === CRASHLAB BEGIN f8_ham_stdio
+ 63630 | HAMSTDIO bytes=0
+ 63631 | === CRASHLAB END f8_ham_stdio rc=0
+ 63632 | === CRASHLAB BEGIN f8_pidin.start
+ 63633 |      pid tid name                         prio STATE          Blocked                     
+ 63634 |        1   1 /proc/boot/procnto-smp-instr   0f RUNNING                                    
+ 63635 |        1   2 /proc/boot/procnto-smp-instr   0f RUNNING                                    
+ 63636 |        1   3 /proc/boot/procnto-smp-instr 255i INTR                                       
+ 63637 |        1   4 /proc/boot/procnto-smp-instr 255i INTR                                       
+ 63638 |        1   5 /proc/boot/procnto-smp-instr 254i INTR                                       
+ 63639 |        1   6 /proc/boot/procnto-smp-instr 254i INTR                                       
+ 63640 |        1   7 /proc/boot/procnto-smp-instr   1f NANOSLEEP                                  
+ 63641 |        1   8 /proc/boot/procnto-smp-instr  10r ???                                        
+ 63642 |        1   9 /proc/boot/procnto-smp-instr  10r REPLY          1                           
+ 63643 |        1  10 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63644 |        1  11 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63645 |        1  12 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63646 |        1  13 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63647 |        1  14 /proc/boot/procnto-smp-instr 253r RECEIVE        1                           
+ 63648 |        1  15 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+ 63649 |        1  16 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+ 63650 |    20482   1 bin/sh                        10r SIGSUSPEND                                 
+ 63651 |    20483   1 proc/boot/slogger2            10r RECEIVE        1                           
+ 63652 |    36868   1 proc/boot/pci-server          21r RECEIVE        1                           
+ 63653 |    36868   2 proc/boot/pci-server          10r RECEIVE        1                           
+ 63654 |    36868   3 proc/boot/pci-server          10r RECEIVE        1                           
+ 63655 |    77829   1 proc/boot/devc-ser8250        24r RECEIVE        1                           
+ 63656 |    77829   2 proc/boot/devc-ser8250       254i INTR                                       
+ 63657 |    77829   3 proc/boot/devc-ser8250       254i INTR                                       
+ 63658 |    90119   1 proc/boot/ksh                 10r REPLY          77829                       
+ 63659 |    94214   1 proc/boot/fsevmgr             10r SIGWAITINFO                                
+ 63660 |    94214   2 proc/boot/fsevmgr             10r RECEIVE        1                           
+ 63661 |    94214   3 proc/boot/fsevmgr             10r RECEIVE        2                           
+ 63662 |    94214   4 proc/boot/fsevmgr             10r RECEIVE        1                           
+ 63663 |   102408   1 proc/boot/devb-eide           10r SIGWAITINFO                                
+ 63664 |   102408   2 proc/boot/devb-eide           21r RECEIVE        1                           
+ 63665 |   102408   3 proc/boot/devb-eide          254i INTR                                       
+ 63666 |   102408   4 proc/boot/devb-eide           21r RECEIVE        2                           
+ 63667 |   102408   5 proc/boot/devb-eide          254i INTR                                       
+ 63668 |   102408   6 proc/boot/devb-eide           10r RECEIVE        4                           
+ 63669 |   102408   7 proc/boot/devb-eide           10r RECEIVE        5                           
+ 63670 |   102408   8 proc/boot/devb-eide           10r RECEIVE        6                           
+ 63671 |   102408   9 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63672 |   102408  10 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63673 |   102408  11 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63674 |   102408  12 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63675 |   102408  13 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63676 |   102408  14 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63677 |   102408  15 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63678 |   102408  16 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63679 |   172041   1 system/bin/random             10r SIGWAITINFO                                
+ 63680 |   172041   2 system/bin/random             10r NANOSLEEP                                  
+ 63681 |   172041   3 system/bin/random             10r RECEIVE        1                           
+ 63682 |   172041   4 system/bin/random             10r RECEIVE        2                           
+ 63683 |   188426   1 system/bin/pipe               10r SIGWAITINFO                                
+ 63684 |   188426   2 system/bin/pipe               10r RECEIVE        1                           
+ 63685 |   188426   3 system/bin/pipe               10r RECEIVE        1                           
+ 63686 |   188426   4 system/bin/pipe               10r RECEIVE        1                           
+ 63687 |   188426   5 system/bin/pipe               10r RECEIVE        1                           
+ 63688 |   204811   1 system/bin/devc-pty           10r RECEIVE        1                           
+ 63689 |   213004   1 system/bin/dumper             63r RECEIVE        1                           
+ 63690 |   213004   2 system/bin/dumper             10r RECEIVE        2                           
+ 63691 |   221197   1 system/bin/io-sock            21r SIGWAITINFO                                
+ 63692 |   221197   2 system/bin/io-sock            21r SIGWAITINFO                                
+ 63693 |   221197   3 system/bin/io-sock            21r SEM            33a56361d8                  
+ 63694 |   221197   4 system/bin/io-sock            21r SEM            33a56360d8                  
+ 63695 |   221197   5 system/bin/io-sock            21r SEM            33a5635ed8                  
+ 63696 |   221197   6 system/bin/io-sock            21r SEM            33a5635dd8                  
+ 63697 |   221197   7 system/bin/io-sock            21r SEM            33a5635cd8                  
+ 63698 |   221197   8 system/bin/io-sock            21r SEM            33a5635bd8                  
+ 63699 |   221197   9 system/bin/io-sock            21r SEM            33a5635ad8                  
+ 63700 |   221197  10 system/bin/io-sock            21r SEM            33a56359d8                  
+ 63701 |   221197  11 system/bin/io-sock            21r SEM            33a56358d8                  
+ 63702 |   221197  12 system/bin/io-sock            21r RECEIVE        3                           
+ 63703 |   221197  13 system/bin/io-sock            21r RECEIVE        4                           
+ 63704 |   221197  14 system/bin/io-sock            21r RECEIVE        5                           
+ 63705 |   221197  15 system/bin/io-sock            21r RECEIVE        6                           
+ 63706 |   221197  16 system/bin/io-sock            21r RECEIVE        7                           
+ 63707 |   221197  17 system/bin/io-sock            21r SEM            33a56348d8                  
+ 63708 |   221197  18 system/bin/io-sock            21r SEM            33a5633ad8                  
+ 63709 |   221197  19 system/bin/io-sock            21r CONDVAR        (0x33a54fb34c)              
+ 63710 |   221197  20 system/bin/io-sock            21r CONDVAR        (0x33a54fb3cc)              
+ 63711 |   221197  21 system/bin/io-sock            21r RECEIVE        8                           
+ 63712 |   221197  22 system/bin/io-sock            21r RECEIVE        9                           
+ 63713 |   221197  23 system/bin/io-sock            21r RECEIVE        10                          
+ 63714 |   221197  25 system/bin/io-sock            21r RECEIVE        1                           
+ 63715 |   221197  26 system/bin/io-sock            21r RECEIVE        1                           
+ 63716 |   221197  27 system/bin/io-sock            21r RECEIVE        2                           
+ 63717 |   221197  28 system/bin/io-sock            21r RECEIVE        2                           
+ 63718 |   221197  29 system/bin/io-sock            21r SEM            33a62a52d8                  
+ 63719 |   221197  30 system/bin/io-sock            21r SEM            33a62a51d8                  
+ 63720 |   221197  31 system/bin/io-sock            21r SEM            33a62a50d8                  
+ 63721 |   221197  32 system/bin/io-sock            21r SEM            33a62a58d8                  
+ 63722 |   290833   1 system/bin/dhcpcd             10r SIGWAITINFO                                
+ 63723 |   315406   1 system/bin/qconn              10r SIGWAITINFO                                
+ 63724 |   315406   2 system/bin/qconn              10r RECEIVE        1                           
+ 63725 |   323599   1 system/bin/mqueue             10r RECEIVE        1                           
+ 63726 |   331792   1 bin/sh                        10r SIGSUSPEND                                 
+ 63727 |   352274   1 bin/sh                        10r SIGSUSPEND                                 
+ 63728 |   770067   1 data/crashlab/bin/f8_rows     10r NANOSLEEP                                  
+ 63729 |   778261   1 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63730 |   778261   2 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63731 |   778261   3 data/crashlab/ham/ham        253r RECEIVE        2                           
+ 63732 |   778261   4 data/crashlab/ham/ham        253r RECEIVE        3                           
+ 63733 |   778261   5 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63734 |   778261   6 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63735 |   778261   7 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63736 |   778261   8 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63737 |   778262   1 data/crashlab/ham/ham         10r RECEIVE        1                           
+ 63738 |   782356   1 proc/boot/pidin               10r REPLY          1                           
+ 63739 | PIDIN bytes=9646
+ 63740 | === CRASHLAB END f8_pidin.start rc=0
+ 63741 | === CRASHLAB BEGIN f8_pidin.stop
+ 63742 |      pid tid name                         prio STATE          Blocked                     
+ 63743 |        1   1 /proc/boot/procnto-smp-instr   0f RUNNING                                    
+ 63744 |        1   2 /proc/boot/procnto-smp-instr   0f READY                                      
+ 63745 |        1   3 /proc/boot/procnto-smp-instr 255i INTR                                       
+ 63746 |        1   4 /proc/boot/procnto-smp-instr 255i INTR                                       
+ 63747 |        1   5 /proc/boot/procnto-smp-instr 254i INTR                                       
+ 63748 |        1   6 /proc/boot/procnto-smp-instr 254i INTR                                       
+ 63749 |        1   7 /proc/boot/procnto-smp-instr   1f NANOSLEEP                                  
+ 63750 |        1   8 /proc/boot/procnto-smp-instr  10r ???                                        
+ 63751 |        1   9 /proc/boot/procnto-smp-instr  10r REPLY          1                           
+ 63752 |        1  10 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63753 |        1  11 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63754 |        1  12 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63755 |        1  13 /proc/boot/procnto-smp-instr 253r RECEIVE        1                           
+ 63756 |        1  14 /proc/boot/procnto-smp-instr  10r RECEIVE        1                           
+ 63757 |        1  15 /proc/boot/procnto-smp-instr  10r RUNNING                                    
+ 63758 |        1  16 /proc/boot/procnto-smp-instr 253r RECEIVE        1                           
+ 63759 |    20482   1 bin/sh                        10r SIGSUSPEND                                 
+ 63760 |    20483   1 proc/boot/slogger2            10r RECEIVE        1                           
+ 63761 |    36868   1 proc/boot/pci-server          21r RECEIVE        1                           
+ 63762 |    36868   2 proc/boot/pci-server          10r RECEIVE        1                           
+ 63763 |    36868   3 proc/boot/pci-server          10r RECEIVE        1                           
+ 63764 |    77829   1 proc/boot/devc-ser8250        24r RECEIVE        1                           
+ 63765 |    77829   2 proc/boot/devc-ser8250       254i INTR                                       
+ 63766 |    77829   3 proc/boot/devc-ser8250       254i INTR                                       
+ 63767 |    90119   1 proc/boot/ksh                 10r REPLY          77829                       
+ 63768 |    94214   1 proc/boot/fsevmgr             10r SIGWAITINFO                                
+ 63769 |    94214   2 proc/boot/fsevmgr             10r RECEIVE        1                           
+ 63770 |    94214   3 proc/boot/fsevmgr             10r RECEIVE        2                           
+ 63771 |    94214   4 proc/boot/fsevmgr             10r RECEIVE        1                           
+ 63772 |   102408   1 proc/boot/devb-eide           10r SIGWAITINFO                                
+ 63773 |   102408   2 proc/boot/devb-eide           21r RECEIVE        1                           
+ 63774 |   102408   3 proc/boot/devb-eide          254i INTR                                       
+ 63775 |   102408   4 proc/boot/devb-eide           21r RECEIVE        2                           
+ 63776 |   102408   5 proc/boot/devb-eide          254i INTR                                       
+ 63777 |   102408   6 proc/boot/devb-eide           21r RECEIVE        4                           
+ 63778 |   102408   7 proc/boot/devb-eide           10r RECEIVE        5                           
+ 63779 |   102408   8 proc/boot/devb-eide           10r RECEIVE        6                           
+ 63780 |   102408   9 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63781 |   102408  10 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63782 |   102408  11 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63783 |   102408  12 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63784 |   102408  13 proc/boot/devb-eide           63r RECEIVE        3                           
+ 63785 |   102408  14 proc/boot/devb-eide           63r RECEIVE        3                           
+ 63786 |   102408  15 proc/boot/devb-eide           10r RECEIVE        3                           
+ 63787 |   102408  16 proc/boot/devb-eide           63r RECEIVE        3                           
+ 63788 |   172041   1 system/bin/random             10r SIGWAITINFO                                
+ 63789 |   172041   2 system/bin/random             10r NANOSLEEP                                  
+ 63790 |   172041   3 system/bin/random             10r RECEIVE        1                           
+ 63791 |   172041   4 system/bin/random             10r RECEIVE        2                           
+ 63792 |   188426   1 system/bin/pipe               10r SIGWAITINFO                                
+ 63793 |   188426   2 system/bin/pipe               10r RECEIVE        1                           
+ 63794 |   188426   3 system/bin/pipe               35r RECEIVE        1                           
+ 63795 |   188426   4 system/bin/pipe               35r RECEIVE        1                           
+ 63796 |   188426   5 system/bin/pipe               35r RECEIVE        1                           
+ 63797 |   204811   1 system/bin/devc-pty           10r RECEIVE        1                           
+ 63798 |   213004   1 system/bin/dumper             63r RECEIVE        1                           
+ 63799 |   213004   2 system/bin/dumper             10r RECEIVE        2                           
+ 63800 |   221197   1 system/bin/io-sock            21r SIGWAITINFO                                
+ 63801 |   221197   2 system/bin/io-sock            21r SIGWAITINFO                                
+ 63802 |   221197   3 system/bin/io-sock            21r SEM            33a56361d8                  
+ 63803 |   221197   4 system/bin/io-sock            21r SEM            33a56360d8                  
+ 63804 |   221197   5 system/bin/io-sock            21r SEM            33a5635ed8                  
+ 63805 |   221197   6 system/bin/io-sock            21r SEM            33a5635dd8                  
+ 63806 |   221197   7 system/bin/io-sock            21r SEM            33a5635cd8                  
+ 63807 |   221197   8 system/bin/io-sock            21r SEM            33a5635bd8                  
+ 63808 |   221197   9 system/bin/io-sock            21r SEM            33a5635ad8                  
+ 63809 |   221197  10 system/bin/io-sock            21r SEM            33a56359d8                  
+ 63810 |   221197  11 system/bin/io-sock            21r SEM            33a56358d8                  
+ 63811 |   221197  12 system/bin/io-sock            21r RECEIVE        3                           
+ 63812 |   221197  13 system/bin/io-sock            21r RECEIVE        4                           
+ 63813 |   221197  14 system/bin/io-sock            21r RECEIVE        5                           
+ 63814 |   221197  15 system/bin/io-sock            21r RECEIVE        6                           
+ 63815 |   221197  16 system/bin/io-sock            21r RECEIVE        7                           
+ 63816 |   221197  17 system/bin/io-sock            21r SEM            33a56348d8                  
+ 63817 |   221197  18 system/bin/io-sock            21r SEM            33a5633ad8                  
+ 63818 |   221197  19 system/bin/io-sock            21r CONDVAR        (0x33a54fb34c)              
+ 63819 |   221197  20 system/bin/io-sock            21r CONDVAR        (0x33a54fb3cc)              
+ 63820 |   221197  21 system/bin/io-sock            21r RECEIVE        8                           
+ 63821 |   221197  22 system/bin/io-sock            21r RECEIVE        9                           
+ 63822 |   221197  23 system/bin/io-sock            21r RECEIVE        10                          
+ 63823 |   221197  25 system/bin/io-sock            21r RECEIVE        1                           
+ 63824 |   221197  26 system/bin/io-sock            21r RECEIVE        1                           
+ 63825 |   221197  27 system/bin/io-sock            21r RECEIVE        2                           
+ 63826 |   221197  28 system/bin/io-sock            21r RECEIVE        2                           
+ 63827 |   221197  29 system/bin/io-sock            21r SEM            33a62a52d8                  
+ 63828 |   221197  30 system/bin/io-sock            21r SEM            33a62a51d8                  
+ 63829 |   221197  31 system/bin/io-sock            21r SEM            33a62a50d8                  
+ 63830 |   221197  32 system/bin/io-sock            21r SEM            33a62a58d8                  
+ 63831 |   290833   1 system/bin/dhcpcd             10r SIGWAITINFO                                
+ 63832 |   315406   1 system/bin/qconn              10r SIGWAITINFO                                
+ 63833 |   315406   2 system/bin/qconn              10r RECEIVE        1                           
+ 63834 |   323599   1 system/bin/mqueue             10r RECEIVE        1                           
+ 63835 |   331792   1 bin/sh                        10r SIGSUSPEND                                 
+ 63836 |   352274   1 bin/sh                        10r SIGSUSPEND                                 
+ 63837 |   770067   1 data/crashlab/bin/f8_rows     10r NANOSLEEP                                  
+ 63838 |   860180   1 proc/boot/pidin               10r REPLY          1                           
+ 63839 | PIDIN bytes=8827
+ 63840 | === CRASHLAB END f8_pidin.stop rc=0
+ 63841 | === CRASHLAB BEGIN f8_dumptime
+ 63842 | DUMPTIME label=f8t bytes=68103 ns=330177652
+ 63843 | === CRASHLAB END f8_dumptime rc=0
+ 63844 | === CRASHLAB KDUMP BEGIN f8t 4351307
+       | [271957 lines left out]
+335802 | === CRASHLAB KDUMP END f8t
+335803 | === CRASHLAB DONE rc=0
+335804 | 
+335805 | # 
+# excerpt=OK lines_kept=1693 dumps=19 kdumps=1

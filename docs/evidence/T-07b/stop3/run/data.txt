@@ -1,0 +1,27 @@
+$ python3 -I -B docs/evidence/T-07b/stop3/run/data.py
+# t07bn: excerpt-t07bn.txt, serial sha256=81c6c0baf7e38933b66e7f8c657a8b9b2d25d4881926e04af23820b6b4a7f5a4
+t07bn policy_decision_lines=1 (R346 Q-D5: once per boot)
+t07bn policy  71170 | F8POLICY policy_enforced=1 libsecpol=1 secpolgenerate=0 secpol_open=1 secpol_open_errno=0
+t07bn policy  71173 | POLICY policy_enforced=1 libsecpol=1 secpolgenerate=0 secpol_open=1 secpol_open_errno=0
+t07bn refusal_row f8x2
+t07bn refusal  71184 | runner: D7.2: F8 cannot share a row with F2 or F3 (all three act on the controller)
+t07bn refusal  71185 | usage: runner --simd PATH --controller PATH --scenario FILE --label L --out DIR [--fault F2|F3|F4 --at-tick N] [--give-simd-pid 1] [-- ARG...]
+t07bn refusal  71186 | ROW f8x2 scenario=f8-150.scn traced=0 fault=F2:150 runner_rc=2 launch_before=0 launch_records=0 leftover=0
+t07bn refusal_row f8v4
+t07bn refusal  71187 | runner: f8_at_tick needs contract_version=5 (OR8)
+t07bn refusal  71188 | usage: runner --simd PATH --controller PATH --scenario FILE --label L --out DIR [--fault F2|F3|F4 --at-tick N] [--give-simd-pid 1] [-- ARG...]
+t07bn refusal  71189 | ROW f8v4 scenario=f8v4-150.scn traced=0 fault=none runner_rc=2 launch_before=0 launch_records=0 leftover=0
+t07bn lab_test end=[=== CRASHLAB END lab_test rc=1] test_lines=5 (M1-M5 expected INCONCLUSIVE, R329 Q-L1)
+t07bn lab_test  62350 | TEST M1 INCONCLUSIVE matrix_no_fault_as_C1 M1_trace_malformed_line_3
+t07bn lab_test  62352 | TEST M2 INCONCLUSIVE matrix_F1_as_C2 M2_trace_malformed_line_3
+t07bn lab_test  62354 | TEST M3 INCONCLUSIVE matrix_F2_as_C4 M3_trace_malformed_line_3
+t07bn lab_test  62356 | TEST M4 INCONCLUSIVE matrix_F3_as_C5 M4_trace_malformed_line_3
+t07bn lab_test  62358 | TEST M5 INCONCLUSIVE matrix_F5_with_a_person_as_C8 M5_trace_malformed_line_3
+t07bn lab_test  62359 | TESTS total=5 pass=0 fail=0 inconclusive=5
+# t07bt: excerpt-t07bt.txt, serial sha256=0682894cc08797ea072d14e41adac27b7c7ff8ae2a0b80c07f50105e7709212b
+t07bt policy_decision_lines=1 (R346 Q-D5: once per boot)
+t07bt policy  62337 | F8POLICY policy_enforced=1 libsecpol=1 secpolgenerate=0 secpol_open=1 secpol_open_errno=0
+t07bt policy  62340 | POLICY policy_enforced=1 libsecpol=1 secpolgenerate=0 secpol_open=1 secpol_open_errno=0
+t07bt lab_test sections=0 (the traced boot runs no lab_test: f8/run-matrix is no)
+data=OK
+exit=0
