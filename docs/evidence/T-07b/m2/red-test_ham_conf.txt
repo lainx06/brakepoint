@@ -1,0 +1,16 @@
+setUpModule (test_ham_conf) ... ERROR
+
+======================================================================
+ERROR: setUpModule (test_ham_conf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_ham_conf.py", line 31, in setUpModule
+    subprocess.run(["gcc", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-I", INCLUDE, "-o", EXE, HOST_C],
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror', '-I', '~/dev/crashlab/build/t07b/m2/red-tree/target/include', '-o', '/tmp/claude-1000/tmp1yomcdck/ham_conf_host', '~/dev/crashlab/build/t07b/m2/red-tree/tests/host/ham_conf_host.c']' returned non-zero exit status 1.
+
+----------------------------------------------------------------------
+Ran 0 tests in 0.011s
+
+FAILED (errors=1)

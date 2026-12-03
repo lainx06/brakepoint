@@ -1,0 +1,146 @@
+test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row) ... FAIL
+test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed) ... FAIL
+test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running) ... FAIL
+test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many) ... FAIL
+test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should) ... FAIL
+test_each_case_byte_for_byte (test_t07b_runner_report.TestNonF8RowsUnchanged.test_each_case_byte_for_byte) ... ok
+test_the_record_holds_the_rows_it_names (test_t07b_runner_report.TestNonF8RowsUnchanged.test_the_record_holds_the_rows_it_names) ... ok
+test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) ... 
+  test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='ham-line') ... FAIL
+  test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='exit-fields') ... FAIL
+
+======================================================================
+FAIL: test_f8_row (test_t07b_runner_report.TestF8Rows.test_f8_row)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 262, in test_f8_row
+    ls = self.lines("f8")
+         ^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build  1;
+      |         ^~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:195:9: error: ‘restarted’ undeclared (first use in this function)
+  195 |         restarted[0] = 1310;
+      |         ^~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:196:9: error: ‘restarted_killed’ undeclared (first use in this function)
+  196 |         restarted_killed = 1;
+      |         ^~~~~~~~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:197:9: error: ‘restarted_gone’ undeclared (first use in this function); did you mean ‘escaped_gone’?
+  197 |         restarted_gone = 1;
+      |         ^~~~~~~~~~~~~~
+      |         escaped_gone
+
+
+======================================================================
+FAIL: test_f8_row_attach_failed (test_t07b_runner_report.TestF8Rows.test_f8_row_attach_failed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 284, in test_f8_row_attach_failed
+    ls = self.lines("f8-attach-failed")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build  1;
+      |         ^~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:195:9: error: ‘restarted’ undeclared (first use in this function)
+  195 |         restarted[0] = 1310;
+      |         ^~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:196:9: error: ‘restarted_killed’ undeclared (first use in this function)
+  196 |         restarted_killed = 1;
+      |         ^~~~~~~~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:197:9: error: ‘restarted_gone’ undeclared (first use in this function); did you mean ‘escaped_gone’?
+  197 |         restarted_gone = 1;
+      |         ^~~~~~~~~~~~~~
+      |         escaped_gone
+
+
+======================================================================
+FAIL: test_f8_row_ham_not_running (test_t07b_runner_report.TestF8Rows.test_f8_row_ham_not_running)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 275, in test_f8_row_ham_not_running
+    ls = self.lines("f8-noham")
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build  1;
+      |         ^~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:195:9: error: ‘restarted’ undeclared (first use in this function)
+  195 |         restarted[0] = 1310;
+      |         ^~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:196:9: error: ‘restarted_killed’ undeclared (first use in this function)
+  196 |         restarted_killed = 1;
+      |         ^~~~~~~~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:197:9: error: ‘restarted_gone’ undeclared (first use in this function); did you mean ‘escaped_gone’?
+  197 |         restarted_gone = 1;
+      |         ^~~~~~~~~~~~~~
+      |         escaped_gone
+
+
+======================================================================
+FAIL: test_f8_row_many (test_t07b_runner_report.TestF8Rows.test_f8_row_many)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 291, in test_f8_row_many
+    ls = self.lines("f8-many")
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build  1;
+      |         ^~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:195:9: error: ‘restarted’ undeclared (first use in this function)
+  195 |         restarted[0] = 1310;
+      |         ^~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:196:9: error: ‘restarted_killed’ undeclared (first use in this function)
+  196 |         restarted_killed = 1;
+      |         ^~~~~~~~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:197:9: error: ‘restarted_gone’ undeclared (first use in this function); did you mean ‘escaped_gone’?
+  197 |         restarted_gone = 1;
+      |         ^~~~~~~~~~~~~~
+      |         escaped_gone
+
+
+======================================================================
+FAIL: test_the_f8_row_differs_from_the_plain_row_only_where_it_should (test_t07b_runner_report.TestF8Rows.test_the_f8_row_differs_from_the_plain_row_only_where_it_should)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 301, in test_the_f8_row_differs_from_the_plain_row_only_where_it_should
+    f8 = [l for l in self.lines("f8") if not l.startswith(("ARM ", "HAM "))]
+                     ^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 258, in lines
+    self.assertIsNotNone(self.outs, "QD3-f8-build %s" % self.err)
+AssertionError: unexpectedly None : QD3-f8-build  1;
+      |         ^~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:195:9: error: ‘restarted’ undeclared (first use in this function)
+  195 |         restarted[0] = 1310;
+      |         ^~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:196:9: error: ‘restarted_killed’ undeclared (first use in this function)
+  196 |         restarted_killed = 1;
+      |         ^~~~~~~~~~~~~~~~
+/tmp/claude-1000/tmplqgho76e/h.c:197:9: error: ‘restarted_gone’ undeclared (first use in this function); did you mean ‘escaped_gone’?
+  197 |         restarted_gone = 1;
+      |         ^~~~~~~~~~~~~~
+      |         escaped_gone
+
+
+======================================================================
+FAIL: test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='ham-line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 318, in test_seeds_are_seen
+    self.assertEqual(src.count(old), 1, "QD3-seed-anchor %s" % tag)
+AssertionError: 0 != 1 : QD3-seed-anchor ham-line
+
+======================================================================
+FAIL: test_seeds_are_seen (test_t07b_runner_report.TestSeeds.test_seeds_are_seen) (seed='exit-fields')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m2/red-tree/tests/host/test_t07b_runner_report.py", line 318, in test_seeds_are_seen
+    self.assertEqual(src.count(old), 1, "QD3-seed-anchor %s" % tag)
+AssertionError: 0 != 1 : QD3-seed-anchor exit-fields
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.110s
+
+FAILED (failures=7)

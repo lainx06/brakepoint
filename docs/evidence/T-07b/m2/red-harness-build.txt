@@ -1,0 +1,9 @@
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t07b/m2/red-tree/target/include -o build/t07b/m2/run_faults_host tests/host/run_faults_host.c
+tests/host/run_faults_host.c:61:22: error: storage size of ‘s’ isn’t known
+tests/host/run_faults_host.c:71:13: error: implicit declaration of function ‘rf_read_f8’; did you mean ‘rf_read_f7’? [-Werror=implicit-function-declaration]
+tests/host/run_faults_host.c:80:15: error: implicit declaration of function ‘rf_f8_alone’ [-Werror=implicit-function-declaration]
+tests/host/run_faults_host.c:61:22: error: unused variable ‘s’ [-Werror=unused-variable]
+exit=1
+$ gcc -std=c11 -O2 -Wall -Wextra -Werror -I build/t07b/m2/red-tree/target/include -o build/t07b/m2/ham_conf_host tests/host/ham_conf_host.c
+tests/host/ham_conf_host.c:13:10: fatal error: ham_conf.h: No such file or directory
+exit=1

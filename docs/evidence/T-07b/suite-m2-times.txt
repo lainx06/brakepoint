@@ -1,0 +1,42 @@
+host_start=2026-12-03T02:22:26Z host_end=2026-12-03T02:35:10Z hero_end=2026-12-03T02:35:18Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-07b/m2/compile-try-seed.txt: OK
+docs/evidence/T-07b/m2/compile-try.txt: OK
+docs/evidence/T-07b/m2/green-inputs.txt: OK
+docs/evidence/T-07b/m2/green-test_ham_conf.txt: OK
+docs/evidence/T-07b/m2/green-test_run_faults.txt: OK
+docs/evidence/T-07b/m2/green-test_runner_source.txt: OK
+docs/evidence/T-07b/m2/green-test_t07b_runner_report.txt: OK
+docs/evidence/T-07b/m2/green-test_t07b_spawn_source.txt: OK
+docs/evidence/T-07b/m2/m2.md: OK
+docs/evidence/T-07b/m2/mutant-dry-run.txt: OK
+docs/evidence/T-07b/m2/qd3-base.txt: OK
+docs/evidence/T-07b/m2/qd3_base.py: OK
+docs/evidence/T-07b/m2/reader-try.txt: OK
+docs/evidence/T-07b/m2/reader_try.py: OK
+docs/evidence/T-07b/m2/red-green.sh: OK
+docs/evidence/T-07b/m2/red-harness-build.txt: OK
+docs/evidence/T-07b/m2/red-inputs.txt: OK
+docs/evidence/T-07b/m2/red-test_ham_conf.txt: OK
+docs/evidence/T-07b/m2/red-test_run_faults.txt: OK
+docs/evidence/T-07b/m2/red-test_runner_source.txt: OK
+docs/evidence/T-07b/m2/red-test_t07b_runner_report.txt: OK
+docs/evidence/T-07b/m2/red-test_t07b_spawn_source.txt: OK
+docs/evidence/T-07b/suite-m2.sh: OK
+target/image/ham.conf: OK
+target/include/ham_conf.h: OK
+target/include/lab_spawn.h: OK
+target/include/run_faults.h: OK
+target/runner/ham_setup.c: OK
+target/runner/runner.c: OK
+tests/host/ham_conf_host.c: OK
+tests/host/run_faults_host.c: OK
+tests/host/t07b_report_base.txt: OK
+tests/host/test_ham_conf.py: OK
+tests/host/test_run_faults.py: OK
+tests/host/test_runner_source.py: OK
+tests/host/test_t07b_runner_report.py: OK
+tests/host/test_t07b_spawn_source.py: OK
+check rc=0
+r305: kernel log lines 505, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

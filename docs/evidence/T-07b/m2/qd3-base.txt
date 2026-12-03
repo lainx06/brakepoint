@@ -1,0 +1,7 @@
+$ python3 -I docs/evidence/T-07b/m2/qd3_base.py 3e72e29 tests/host/t07b_report_base.txt (run first; then again to a check copy:)
+$ python3 -I docs/evidence/T-07b/m2/qd3_base.py 3e72e29 build/t07b/m2/qd3-check.txt
+qd3_base: rev=3e72e29 runner.c sha256=4780539a1b7b8f09e89087a6af578070ac24cb3f07c834745825ca1b9500ea17
+qd3_base: wrote build/t07b/m2/qd3-check.txt cases=7 sha256=26b420f9ab440616fb117b30312eb61e7cc9aadd66d8275881e913c34174943d
+exit=0
+cmp: the two outputs are the same
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0

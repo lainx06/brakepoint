@@ -29,6 +29,8 @@
  * timeout, 4 simd did not start or exited with rc != 0, 5 the arm was refused, 6 the controller's dedicated user could
  * not be resolved (R94 #2; not spawned), 7 a descriptor the controller would inherit could not be made close-on-exec
  * (T-04b R141 #1, finding F-3; not spawned). For 6 and 7 there is no SPAWN line, so the row is INCONCLUSIVE.
+ * T-07b: 8 HAM's set-up failed on an F8 row (HAM not running, or `ham_setup attach` did not exit 0); 2 also for a
+ * spawn that R333 F1's checks refused.
  *
  * T-04b R141 #1 (F-3): just before the controller's spawn, every open descriptor above 2 is marked close-on-exec and
  * read back (lab_fd.h, which cites the QNX 8.0 pages for ConnectServerInfo(), fcntl() and posix_spawn()). The
@@ -47,12 +49,31 @@
  * (nothing else can stop it then, R329 Q-L3), and that plus 2000 ms below it. After simd ends the hog is reaped (a
  * SIGTERM, at most 5 s, then SIGKILL to its group, recorded). One HOG line in the runner section records it.
  *
+ * T-07b (R328 items 3-5, R333 F1, R346; docs/evidence/T-07b/stop-3-design.md sections (b) and (e)):
+ *   - F8, the controller killed for HAM to restart. The runner reads the scenario's f8_at_tick (rf_read_f8) and refuses
+ *     F8 with --fault F2 or F3 (rf_f8_alone, D7.2), before anything starts. On an F8 row it also reads and hashes
+ *     LAB_HAM_CONF (ham_conf.h) and refuses a file that does not parse, a restart_line that is not --controller, and
+ *     controller arguments (HAM restarts the restart line alone): exit 2. With HAM not running (no LAB_HAM_INFO) it
+ *     exits 8 before anything starts. After the controller's spawn it lists the launcher's records, runs
+ *     `ham_setup attach <label> <pid>` (at most 5 s; anything but exit 0 is rc 8, no arm), then arms F8 at
+ *     f8_at_tick (simd sends SIGKILL to the group and records FAULT F8). After the run, before the cleanup's signals,
+ *     it runs `ham_setup detach <label>` (HAM restarts nothing after the run), lists the records again, and SIGKILLs
+ *     each controller HAM restarted (a new record names its pid; HAM's group and session, which the group kill
+ *     misses); after reap_user it confirms each gone (kill(pid, 0), ESRCH), and user_gone needs that too. A HAM line
+ *     (after ARM) and two EXIT fields record it, on F8 rows only; every other row's section is as before.
+ *   - R333 F1 (lab_spawn.h): every spawn checks the return of each setter on a free line, then reads every attribute
+ *     back and refuses the spawn when one differs (the setter lines that mutants and source guards pin stay as they
+ *     were and are checked by the read-back). Whether the image enforces a policy is decided once, before anything
+ *     starts (lab_policy_decide); then a missing type setter exits 2 at once, and a restricted spawn whose type did
+ *     not take is refused. A refused spawn exits 2, with no SPAWN or HOG line for it (the row is INCONCLUSIVE).
+ *
  * QNX 8.0 documentation relied on: posix_spawn() (POSIX_SPAWN_SETPGROUP: a new group whose id is the child's pid;
  * POSIX_SPAWN_SETCRED: the child's uid/gid; FD_CLOEXEC descriptors are closed in the child), posix_spawnattr_setpgroup(),
  * posix_spawnattr_setcred(), secpol_posix_spawnattr_settypeid() (the child's security type), kill() (a pid below -1
  * signals a process group; pid -1 signals every process the caller may signal, used by the cleanup helper),
  * DCMD_PROC_INFO (the SPAWN line's diagnostic euid read only).
  */
+#include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -80,6 +101,8 @@
 #include "sim_sha256.h"
 #include "lab_fd.h"
 #include "run_faults.h"
+#include "ham_conf.h"
+#include "lab_spawn.h"
 
 /* T-03b isolation and F4 (R86, R85). The controller under test runs under a dedicated non-root user and a restricted
  * security type; the unapproved_client runs under its own restricted type. These names must match the policy
@@ -92,6 +115,10 @@
 #define LAB_HOG_UID 1001                 /* T-07 (R329 Q-L5): the hog's uid and gid; no passwd entry, never root */
 #define LAB_HOG_GID 1001
 #define HOG_MARGIN_MS 2000u              /* T-07: the hog's backstop beyond its span when the runner can stop it */
+#define LAB_HAM_SETUP "/data/crashlab/bin/ham_setup"   /* T-07b: HAM's set-up program (section (c)) */
+#define LAB_HAM_INFO "/proc/ham/.info"   /* T-07b: there while HAM runs */
+#define LAUNCH_MAX 64                    /* T-07b: launcher records looked at in one listing */
+#define HAM_SETUP_WAIT_NS 5000000000ULL  /* T-07b: 5 s for one ham_setup verb */
 
 #define RUNNER_PRIO 35                  /* above the controllers (30), below simd (40) */
 #define CHILD_PRIO 10                   /* both children start at the system default; each sets its own threads */
@@ -101,6 +128,9 @@
 #define MAX_FILE (16u * 1024u * 1024u)
 
 extern char **environ;
+
+/* T-07b (R333 F1): whether the image enforces a policy, decided once in main before anything starts. */
+static struct lab_policy lab_pol;
 
 /* The controller's dedicated user, looked up once (R86, R87). uid is (uid_t)-1 when LAB_CTL_USER does not exist
  * (an image without it): the runner then spawns the controller as itself, as before. */
@@ -349,6 +379,8 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
      * secpol_posix_spawnattr_settypeid() uses setxflags() (so the type took), but SETCRED was dropped and the
      * controller kept the runner's root uid. QNX 8.0 SDP spawn.h: posix_spawnattr_setxflags()/getxflags(). */
     uint32_t flags = POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM;
+    struct lab_spawn_want want;   /* T-07b (R333 F1): what the read-back must find */
+    const char *bad = NULL;       /* T-07b: the first setter or attribute that failed */
     int r;
 
     memset(&sp, 0, sizeof sp);
@@ -356,9 +388,11 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
     if (posix_spawn_file_actions_init(&fa) != 0 || posix_spawnattr_init(&at) != 0) {
         return -1;
     }
-    posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
-    posix_spawn_file_actions_adddup2(&fa, out_fd, 1);
-    posix_spawn_file_actions_adddup2(&fa, err_fd, 2);
+    if (posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0) != 0 ||   /* T-07b: each checked */
+        posix_spawn_file_actions_adddup2(&fa, out_fd, 1) != 0 ||
+        posix_spawn_file_actions_adddup2(&fa, err_fd, 2) != 0) {
+        bad = "file_actions";
+    }
     if (new_group) {
         flags |= POSIX_SPAWN_SETPGROUP;
         posix_spawnattr_setpgroup(&at, 0);   /* a new group whose id is the child's pid (posix_spawn docs) */
@@ -376,13 +410,40 @@ static int start_child(pid_t *pid, const char *path, char *const argv[], int out
         posix_spawnattr_setcred(&at, ctl_uid, ctl_gid);
     }
     posix_spawnattr_setschedpolicy(&at, SCHED_RR);
-    posix_spawnattr_setschedparam(&at, &sp);
-    posix_spawnattr_setxflags(&at, flags);   /* R97 #1: 32-bit, so SETCRED (0x80000) is not truncated away */
+    if (posix_spawnattr_setschedparam(&at, &sp) != 0 && bad == NULL) {   /* T-07b (R333 F1) */
+        bad = "schedparam";
+    }
+    if (posix_spawnattr_setxflags(&at, flags) != 0 && bad == NULL) {   /* R97 #1: 32-bit, SETCRED kept */
+        bad = "xflags";
+    }
     if (restricted && type != NULL && p_settypeid != NULL) {
         /* R86: a restricted security type. Called after setxflags so it ORs POSIX_SPAWN_SETTYPEID onto our flags
          * (secpol.h: it reads the current flags and adds its own, so SETCRED set above is kept). It does nothing when
          * no policy is in force; p_settypeid is NULL in an image with no libsecpol. */
-        p_settypeid(NULL, &at, type, 0);
+        if (p_settypeid(NULL, &at, type, 0) != 0 && bad == NULL) {   /* T-07b (R333 F1): its return checked */
+            bad = "settypeid";
+        }
+    } else if (restricted && type != NULL && lab_pol.enforced && bad == NULL) {
+        bad = "settypeid_missing";   /* main exits 2 before anything starts; kept here too */
+    }
+    memset(&want, 0, sizeof want);   /* T-07b (R333 F1): every attribute read back as it was set */
+    want.xflags = flags;
+    want.pgroup = 0;
+    want.uid = ctl_uid;
+    want.gid = ctl_gid;
+    want.policy = SCHED_RR;
+    want.priority = CHILD_PRIO;
+    want.type_wanted = restricted && type != NULL;
+    want.enforced = lab_pol.enforced;
+    if (bad == NULL && lab_spawn_readback(&at, &want, &bad) != 0) {   /* bad names the attribute */
+        fprintf(stderr, "runner: spawn attribute %s does not read back as set\n", bad);
+    }
+    if (bad != NULL) {
+        fprintf(stderr, "runner: spawn_refused path=%s attribute=%s (R333 F1)\n", path, bad);
+        posix_spawn_file_actions_destroy(&fa);
+        posix_spawnattr_destroy(&at);
+        errno = EINVAL;
+        return -3;   /* T-07b: refused before the spawn; the caller exits 2 */
     }
     r = posix_spawn(pid, path, &fa, &at, argv, environ);
     posix_spawn_file_actions_destroy(&fa);
@@ -404,6 +465,8 @@ static int start_hog(pid_t *pid, const char *path, char *const argv[], int out_f
     sigset_t mask;
     uint32_t flags = POSIX_SPAWN_SETSCHEDULER | POSIX_SPAWN_SETSCHEDPARAM | POSIX_SPAWN_SETPGROUP |
                      POSIX_SPAWN_SETCRED | POSIX_SPAWN_SETSIGMASK;
+    struct lab_spawn_want hw;   /* T-07b (R333 F1) */
+    const char *hbad = NULL;
     int r;
 
     memset(&sp, 0, sizeof sp);
@@ -414,17 +477,41 @@ static int start_hog(pid_t *pid, const char *path, char *const argv[], int out_f
     if (posix_spawn_file_actions_init(&fa) != 0 || posix_spawnattr_init(&at) != 0) {
         return -1;
     }
-    posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0);
-    posix_spawn_file_actions_adddup2(&fa, out_fd, 1);
-    posix_spawn_file_actions_adddup2(&fa, out_fd, 2);
+    if (posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0) != 0 ||   /* T-07b: each checked */
+        posix_spawn_file_actions_adddup2(&fa, out_fd, 1) != 0 ||
+        posix_spawn_file_actions_adddup2(&fa, out_fd, 2) != 0) {
+        hbad = "file_actions";
+    }
     posix_spawnattr_setpgroup(&at, (pid_t)0);   /* its own group, whose id is its pid, as the controller's */
     posix_spawnattr_setcred(&at, LAB_HOG_UID, LAB_HOG_GID);
-    posix_spawnattr_setsigmask(&at, &mask);
-    posix_spawnattr_setschedpolicy(&at, SCHED_RR);
-    posix_spawnattr_setschedparam(&at, &sp);
-    posix_spawnattr_setxflags(&at, flags);   /* R97 #1: 32-bit, so SETCRED is kept */
+    if ((posix_spawnattr_setsigmask(&at, &mask) != 0 || posix_spawnattr_setschedpolicy(&at, SCHED_RR) != 0 ||
+         posix_spawnattr_setschedparam(&at, &sp) != 0 || posix_spawnattr_setxflags(&at, flags) != 0) && hbad == NULL) {
+        hbad = "sigmask_sched_or_xflags";   /* T-07b (R333 F1); xflags 32-bit as R97 #1 */
+    }
     if (p_settypeid != NULL) {
         p_settypeid(NULL, &at, LAB_HOG_TYPE, 0);   /* adds POSIX_SPAWN_SETTYPEID to the flags (secpol.h) */
+    } else if (lab_pol.enforced && hbad == NULL) {
+        hbad = "settypeid_missing";   /* main exits 2 before anything starts; kept here too */
+    }
+    memset(&hw, 0, sizeof hw);   /* T-07b (R333 F1): the type setter's line is pinned, so its effect is read back */
+    hw.xflags = flags;
+    hw.pgroup = 0;
+    hw.uid = LAB_HOG_UID;
+    hw.gid = LAB_HOG_GID;
+    hw.sigmask = &mask;
+    hw.policy = SCHED_RR;
+    hw.priority = CHILD_PRIO;
+    hw.type_wanted = 1;
+    hw.enforced = lab_pol.enforced;
+    if (hbad == NULL && lab_spawn_readback(&at, &hw, &hbad) != 0) {   /* hbad names the attribute */
+        fprintf(stderr, "runner: spawn attribute %s does not read back as set\n", hbad);
+    }
+    if (hbad != NULL) {
+        fprintf(stderr, "runner: spawn_refused path=%s attribute=%s (R333 F1)\n", path, hbad);
+        posix_spawn_file_actions_destroy(&fa);
+        posix_spawnattr_destroy(&at);
+        errno = EINVAL;
+        return -3;
     }
     r = posix_spawn(pid, path, &fa, &at, argv, environ);
     posix_spawn_file_actions_destroy(&fa);
@@ -509,6 +596,121 @@ static pid_t read_escaped_pid(const char *dir, const char *label)
     }
     fclose(f);
     return pid;
+}
+
+/* T-07b (section (b)): read and hash LAB_HAM_CONF (at most 4096 bytes) and parse it (ham_conf.h). 0; -1 when it
+ * cannot be read; 1 when it is refused, the reason in why. */
+static int read_ham_conf(struct ham_conf *c, char hex[65], char *why, size_t whylen)
+{
+    static char text[4097];
+    FILE *f = fopen(LAB_HAM_CONF, "rb");
+    size_t n;
+
+    if (f == NULL) {
+        return -1;
+    }
+    n = fread(text, 1, sizeof text, f);
+    if (ferror(f) || n == sizeof text) {
+        fclose(f);
+        return -1;
+    }
+    fclose(f);
+    sim_sha256_hex(text, n, hex);
+    return ham_conf_parse(text, n, c, why, whylen) != 0 ? 1 : 0;
+}
+
+/* T-07b: the pids of the launcher's records in dir (ham_launch.<pid>.txt, the pid 1-9 digits), at most max of them
+ * kept; returns how many there are (-1 when dir cannot be read). */
+static int launch_list(const char *dir, pid_t *pids, int max)
+{
+    DIR *d = opendir(dir);
+    struct dirent *e;
+    int n = 0;
+
+    if (d == NULL) {
+        return -1;
+    }
+    while ((e = readdir(d)) != NULL) {
+        const char *s = e->d_name;
+        size_t len = strlen(s);
+        unsigned v;
+
+        if (len > 15 && strncmp(s, "ham_launch.", 11) == 0 && strcmp(s + len - 4, ".txt") == 0 &&
+            rf_number(s + 11, len - 15, &v) && v > 1u) {
+            if (n < max) {
+                pids[n] = (pid_t)v;
+            }
+            n++;
+        }
+    }
+    closedir(d);
+    return n;
+}
+
+/* T-07b: the pid= of the HAMLAUNCH line in dir/ham_launch.<name_pid>.txt, read by whole key (" pid=", 1-9 digits,
+ * ended by a space or the line's end); -1 when there is none. */
+static pid_t launch_pid_of(const char *dir, pid_t name_pid)
+{
+    char path[512];
+    char line[512];
+    FILE *f;
+    pid_t pid = -1;
+
+    snprintf(path, sizeof path, "%s/ham_launch.%d.txt", dir, (int)name_pid);
+    f = fopen(path, "r");
+    if (f == NULL) {
+        return -1;
+    }
+    while (pid < 0 && fgets(line, sizeof line, f) != NULL) {
+        const char *k = strncmp(line, "HAMLAUNCH ", 10) == 0 ? strstr(line, " pid=") : NULL;
+        size_t n = k != NULL ? strcspn(k + 5, " \n") : 0;
+        unsigned v;
+
+        if (k != NULL && rf_number(k + 5, n, &v) && v > 1u) {
+            pid = (pid_t)v;
+        }
+    }
+    fclose(f);
+    return pid;
+}
+
+/* T-07b: run `ham_setup <verb> <label> [<pid>]` as root in default (unrestricted, as E3's driver made the calls), its
+ * output appended to out/ham_setup.<label>.txt, and wait at most 5 s. Its exit status; -1 when it did not start or
+ * did not end in time (then killed); -3 when R333 F1's checks refused the spawn. */
+static int run_ham_setup(const char *verb, const char *label, pid_t pid, const char *dir)
+{
+    char path[512];
+    char pidb[24];
+    char *hargv[] = { "ham_setup", (char *)verb, (char *)label, pid > 0 ? pidb : NULL, NULL };
+    pid_t sp = -1;
+    int fd, st = 0, sc, done = 0;
+
+    snprintf(pidb, sizeof pidb, "%d", (int)pid);
+    snprintf(path, sizeof path, "%s/ham_setup.%s.txt", dir, label);
+    fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0644);
+    if (fd < 0) {
+        return -1;
+    }
+    sc = start_child(&sp, LAB_HAM_SETUP, hargv, fd, fd, 0, 0, NULL);
+    close(fd);
+    if (sc != 0) {
+        fprintf(stderr, "runner: cannot start %s %s: %s\n", LAB_HAM_SETUP, verb, strerror(errno));
+        return sc == -3 ? -3 : -1;
+    }
+    for (uint64_t t0 = mono_ns(); !done && mono_ns() - t0 < HAM_SETUP_WAIT_NS;) {
+        if (waitpid(sp, &st, WNOHANG) == sp) {
+            done = 1;
+        } else {
+            nap(POLL_NS);
+        }
+    }
+    if (!done) {
+        kill(sp, SIGKILL);
+        waitpid(sp, &st, 0);
+        fprintf(stderr, "runner: %s %s did not end within 5 s; killed\n", LAB_HAM_SETUP, verb);
+        return -1;
+    }
+    return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
 }
 
 /* F4 (R85, Q6): launch unapproved_client once under the restricted `unapproved` type and wait for it to exit. The
@@ -637,6 +839,14 @@ int main(int argc, char **argv)
     char how[32];
     struct rf_f7 f7;             /* T-07: the scenario's F7 keys, as the runner reads them (run_faults.h) */
     char f7why[160];
+    struct rf_f8 f8 = { 0, 4u, 0u };   /* T-07b: the scenario's F8 key (run_faults.h) */
+    char f8why[160];
+    struct ham_conf hc;          /* T-07b: LAB_HAM_CONF, on an F8 row */
+    char hc_sha[65] = "none";
+    char entity[48] = "none";   /* <entity_prefix><label>, at most 8 + 24 characters */
+    int attach_rc = -2, detach_rc = -2;   /* T-07b: ham_setup's exit status; -2 is none (not run) */
+    pid_t launch0[LAUNCH_MAX], launch1[LAUNCH_MAX], restarted[LAUNCH_MAX];
+    int nlaunch0 = 0, nrestarted = 0, restarted_killed = 0, restarted_gone = 0;
 
     {   /* T-07 (R326 item 5): D7.2's refusals by name, before the generic one below */
         const char *d72 = rf_argv_faults(argc, argv);
@@ -701,7 +911,18 @@ int main(int argc, char **argv)
         free(scen_text);
         return usage(f7why);
     }
+    if (rf_read_f8(scen_text, &f8, f8why, sizeof f8why) != 0) {   /* T-07b: F8's key, before anything starts */
+        free(scen_text);
+        return usage(f8why);
+    }
     free(scen_text);
+    {   /* T-07b (R328 item 3): D7.2, F8 never with F2 or F3 */
+        const char *d72f8 = rf_f8_alone(argc, argv, f8.declared);
+
+        if (d72f8 != NULL) {
+            return usage(d72f8);
+        }
+    }
     if (f7.declared != (hog != NULL)) {   /* T-07: --hog exactly when the scenario declares F7 */
         return usage(f7.declared ? "the scenario declares F7: --hog PATH is required" :
                                    "--hog is given but the scenario declares no F7");
@@ -719,6 +940,32 @@ int main(int argc, char **argv)
     if (ticks < 1) {
         return usage("the scenario has no ticks_total");
     }
+    if (f8.declared) {   /* T-07b (section (b)): the HAM configuration, before anything starts */
+        char hcwhy[200];
+        int hr = read_ham_conf(&hc, hc_sha, hcwhy, sizeof hcwhy);
+        int info;
+
+        if (hr < 0) {
+            return usage("cannot read " LAB_HAM_CONF);
+        }
+        if (hr > 0) {
+            return usage(hcwhy);
+        }
+        if (strcmp(hc.restart_line, ctl) != 0) {
+            return usage("F8: the HAM configuration's restart_line is not --controller");
+        }
+        if (nargs != 0) {
+            return usage("F8: no controller arguments (HAM restarts the restart line alone)");
+        }
+        snprintf(entity, sizeof entity, "%s%s", hc.entity_prefix, label);
+        info = open(LAB_HAM_INFO, O_RDONLY | O_CLOEXEC);   /* HAM runs: its /proc entry is there */
+        if (info < 0) {
+            fprintf(stderr, "runner: F8: HAM is not running (%s: %s)\n", LAB_HAM_INFO, strerror(errno));
+            rc = 8;
+            goto report;
+        }
+        close(info);
+    }
 
     trace_fd = open_out(out, "simd", label, "trace");
     err_fd = open_out(out, "simd", label, "err");
@@ -729,12 +976,18 @@ int main(int argc, char **argv)
     }
     load_secpol();       /* R86: dlopen libsecpol for settypeid; NULL in an image without it */
     lookup_ctl_user();   /* R86: the controller's dedicated user, if the image has one */
+    lab_policy_decide(&lab_pol);   /* T-07b (R333 F1): once, before anything starts */
+    if (lab_pol.enforced && p_settypeid == NULL) {
+        return usage("the image enforces a policy but libsecpol gives no type setter (R333 F1)");
+    }
     {
         char *sargv[] = { (char *)simd, "--scenario", (char *)scen, "--label", (char *)label, NULL };
 
-        if (start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL) != 0) {   /* simd is never restricted */
+        int ssc = start_child(&simd_pid, simd, sargv, trace_fd, err_fd, 0, 0, NULL);   /* simd is never restricted */
+
+        if (ssc != 0) {
             fprintf(stderr, "runner: cannot start simd: %s\n", strerror(errno));
-            rc = 4;
+            rc = ssc == -3 ? 2 : 4;   /* T-07b: 2 when R333 F1's checks refused the spawn */
             goto report;
         }
     }
@@ -818,10 +1071,12 @@ int main(int argc, char **argv)
             rc = 7;   /* as the controller's sweep (T-04b R141 #1) */
             goto stop;
         }
-        if (start_hog(&hog_pid, hog, hargv, hog_fd) != 0) {
+        int hsc = start_hog(&hog_pid, hog, hargv, hog_fd);
+
+        if (hsc != 0) {
             fprintf(stderr, "runner: cannot start the hog: %s\n", strerror(errno));
             hog_pid = -1;
-            rc = 1;
+            rc = hsc == -3 ? 2 : 1;   /* T-07b: 2 when R333 F1's checks refused the spawn (no HOG line) */
             goto stop;
         }
         close(hog_fd);
@@ -884,7 +1139,7 @@ int main(int argc, char **argv)
         }
         if (sc != 0) {
             fprintf(stderr, "runner: cannot start the controller: %s\n", strerror(errno));
-            rc = 1;
+            rc = sc == -3 ? 2 : 1;   /* T-07b: 2 when R333 F1's checks refused the spawn (no SPAWN line) */
             goto stop;
         }
     }
@@ -895,6 +1150,27 @@ int main(int argc, char **argv)
     sp.sched_priority = RUNNER_PRIO;   /* raised after both children are started, so neither inherits it */
     pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp);
 
+    if (f8.declared) {   /* T-07b (R328 item 3, R346): HAM watches the controller, then the arm */
+        struct sim_ctl_arm a8;
+
+        nlaunch0 = launch_list(hc.launch_records, launch0, LAUNCH_MAX);   /* the records before (none new yet) */
+        attach_rc = run_ham_setup("attach", label, ctl_pid, out);
+        if (attach_rc != 0) {
+            rc = attach_rc == -3 ? 2 : 8;   /* 8: HAM's set-up failed, no arm */
+            goto stop;
+        }
+        memset(&a8, 0, sizeof a8);
+        a8.magic = SIM_CTL_MAGIC;
+        a8.version = SIM_CTL_VERSION;
+        a8.fault = SIM_FAULT_F8;
+        a8.at_tick = f8.at_tick;
+        a8.pgid = (int32_t)ctl_pid;
+        arm_result = write(ctl_fd, &a8, sizeof a8) == (ssize_t)sizeof a8 ? EOK : errno;
+        if (arm_result != EOK) {
+            rc = 5;
+            goto stop;
+        }
+    }
     if (is_f4) {
         /* F4 window 1 (Q6): once the controller holds the writer, at tick at_tick, launch unapproved_client again
          * (every DENIED then has writer_held=1). C9 requires both windows. */
@@ -1006,6 +1282,32 @@ stop:
             }
         }
     }
+    if (f8.declared && attach_rc != -2) {   /* T-07b: HAM restarts nothing after the run; then end what it restarted */
+        int nlaunch1;
+
+        detach_rc = run_ham_setup("detach", label, -1, out);
+        nlaunch1 = launch_list(hc.launch_records, launch1, LAUNCH_MAX);
+        for (int i = 0; i < nlaunch1 && i < LAUNCH_MAX; i++) {
+            int seen = 0;
+
+            for (int j = 0; j < nlaunch0 && j < LAUNCH_MAX; j++) {
+                seen = seen || launch0[j] == launch1[i];
+            }
+            if (!seen) {
+                pid_t lp = launch_pid_of(hc.launch_records, launch1[i]);
+
+                if (lp != launch1[i]) {
+                    fprintf(stderr, "runner: launcher record ham_launch.%d.txt: HAMLAUNCH pid=%d\n", (int)launch1[i],
+                            (int)lp);
+                }
+                restarted[nrestarted++] = launch1[i];   /* the record's name is the launcher's pid (it execs) */
+            }
+        }
+        restarted_killed = nrestarted > 0;
+        for (int i = 0; i < nrestarted; i++) {   /* HAM's group and session: the group kill below misses it */
+            restarted_killed = kill(restarted[i], SIGKILL) == 0 && restarted_killed;
+        }
+    }
     /* T-03c R114: before any cleanup signal, read the child the controller named and its process group as the kernel
      * gives it (root may read any pid's group in its session). A child that stayed in the controller's group died with
      * it at F2, so its read fails (ESRCH) or names the controller's group: the escape is then not shown. */
@@ -1059,6 +1361,22 @@ stop:
             }
             user_gone = user_gone && escaped_gone;
         }
+        restarted_gone = 1;   /* T-07b: each controller HAM restarted, confirmed gone as the escaped child */
+        for (int i = 0; i < nrestarted; i++) {
+            int gone = 0;
+
+            for (int tries = 0; tries < 40 && !gone; tries++) {
+                if (kill(restarted[i], 0) == -1 && errno == ESRCH) {
+                    gone = 1;
+                } else {
+                    nap(25000000L);   /* 25 ms */
+                }
+            }
+            restarted_gone = restarted_gone && gone;
+        }
+        if (f8.declared) {
+            user_gone = user_gone && restarted_gone;
+        }
         probe_user(ctl_uid, &user_probe_rc, &user_probe_errno);   /* R128 #6: recorded only */
     }
     if (rc == 0 && (!simd_done || !WIFEXITED(simd_status) || WEXITSTATUS(simd_status) != 0)) {
@@ -1085,8 +1403,30 @@ report:
         printf(" cred_uid=%d cred_gid=%d settypeid=%s euid=%d euid_open_errno=%d euid_devctl_errno=%d\n",
                (int)ctl_uid, (int)ctl_gid, LAB_CTL_TYPE, euid, euid_open_errno, euid_devctl_errno);
     }
-    if (fault != NULL && arm_result != -1) {
-        printf("ARM fault=%s at_tick=%llu pgid=%d result=%s\n", fault, at_tick, (int)ctl_pid, errno_name(arm_result));
+    if ((fault != NULL || f8.declared) && arm_result != -1) {   /* T-07b: an F8 row's arm is F8's */
+        printf("ARM fault=%s at_tick=%llu pgid=%d result=%s\n", f8.declared ? "F8" : fault,
+               f8.declared ? (unsigned long long)f8.at_tick : at_tick, (int)ctl_pid, errno_name(arm_result));
+    }
+    if (f8.declared) {   /* T-07b (Q-D3): the HAM line, on F8 rows only */
+        printf("HAM conf_sha256=%s entity=%s", hc_sha, entity);
+        if (attach_rc == -2) {
+            printf(" attach_rc=none");
+        } else {
+            printf(" attach_rc=%d", attach_rc);
+        }
+        if (detach_rc == -2) {
+            printf(" detach_rc=none");
+        } else {
+            printf(" detach_rc=%d", detach_rc);
+        }
+        if (nrestarted == 0) {
+            printf(" restarted_pid=none restarted_killed=none");
+        } else if (nrestarted == 1) {
+            printf(" restarted_pid=%d restarted_killed=%d", (int)restarted[0], restarted_killed);
+        } else {
+            printf(" restarted_pid=many restarted_killed=%d", restarted_killed);
+        }
+        printf(" policy_enforced=%d\n", lab_pol.enforced);
     }
     if (hog != NULL && hog_pid > 0) {   /* T-07: the runner's record of the hog (the hog writes its own) */
         char hs[32];
@@ -1137,7 +1477,17 @@ report:
     } else {
         printf(" user_probe_rc=%d user_probe_errno=%d", user_probe_rc, user_probe_errno);
     }
-    printf(" timeout=%d\n", timeout);
+    printf(" timeout=%d", timeout);
+    if (f8.declared) {   /* T-07b (Q-D3): EXIT's two fields, on F8 rows only */
+        if (nrestarted == 0) {
+            printf(" restarted_pid=none restarted_gone=none");
+        } else if (nrestarted == 1) {
+            printf(" restarted_pid=%d restarted_gone=%d", (int)restarted[0], restarted_gone);
+        } else {
+            printf(" restarted_pid=many restarted_gone=%d", restarted_gone);
+        }
+    }
+    printf("\n");
     printf("=== CRASHLAB END runner.%s rc=%d\n", label, rc);
     fflush(stdout);
     return rc;

@@ -1,0 +1,22 @@
+side=red head=3e72e29215a5619cfe8265105785ba5b8329ee4b tree=build/t07b/m2/red-tree
+gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+python3: Python 3.12.3
+1fb5a8cc70658fdda33b0e285f99aa33775b893d39ecbc2b2554a8c197438c1c  tests/host/test_run_faults.py
+f41baa4b9ec29a2501a4db757944b2b99f4fc045904376db37e9e457c9b8b2d0  tests/host/test_ham_conf.py
+c42dc477b4e0ff09305bc3d1432ecf79858a251ee465a2dddab815c546403b97  tests/host/test_t07b_runner_report.py
+220fd6bcf91b3648409ca9cf85f0522ca4890a7e54fabef6a8c7d6409c619f5c  tests/host/test_t07b_spawn_source.py
+4153d05c5cf9a726c2ec265f3e422ba203ed0cb77771cc1aa9798f095fdba114  tests/host/test_runner_source.py
+812fb3933da96cf1d1ab34f8a8a5d33a6812ca8de5e4271ccf2680cf22d6687b  tests/host/run_faults_host.c
+93fba24fb4878e1028fab569331797b98a7154523db68c476d7d4b01341423f6  tests/host/ham_conf_host.c
+26b420f9ab440616fb117b30312eb61e7cc9aadd66d8275881e913c34174943d  tests/host/t07b_report_base.txt
+2fd37e7f30462a5aa259f10be685e244601a4765faa4f5ea00975aeecdb849ca  target/include/run_faults.h
+MISSING target/include/ham_conf.h
+MISSING target/include/lab_spawn.h
+MISSING target/image/ham.conf
+4780539a1b7b8f09e89087a6af578070ac24cb3f07c834745825ca1b9500ea17  target/runner/runner.c
+MISSING target/runner/ham_setup.c
+test_run_faults exit=5
+test_ham_conf exit=5
+test_t07b_runner_report exit=1
+test_t07b_spawn_source exit=1
+test_runner_source exit=0

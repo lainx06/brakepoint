@@ -27,7 +27,12 @@ RUNNER = os.path.join(REPO, "target", "runner", "runner.c")
 # sys/neutrino.h only, no simulator code)
 # T-07 (R326 item 5, the stated reason for the added header): run_faults.h, the runner's D7.2 checks and its own reader
 # of the scenario's F7 keys (standard headers only, no simulator code; tests/host/test_run_faults.py checks its includes)
-ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h", "run_faults.h"}
+# T-07b (R346, design section (b); the stated reason for the two added headers): ham_conf.h, the reader of the lab's HAM
+# configuration file (standard headers only, no simulator code; tests/host/test_ham_conf.py checks its includes), and
+# lab_spawn.h, R333 F1's spawn checks (the spawn getters and secpol, no simulator code;
+# tests/host/test_t07b_spawn_source.py checks its read-back)
+ALLOWED = {"sim_ctl.h", "sim_log.h", "sim_lidar.h", "sim_motor.h", "sim_sha256.h", "lab_fd.h", "run_faults.h",
+           "ham_conf.h", "lab_spawn.h"}
 SIMD_KINDS = ("SCENARIO", "REPLAY", "STALL", "TRACE", "CONTACT", "WRITER", "ACCEPT", "LOG", "FAULT", "SUMMARY")
 
 

@@ -1,0 +1,24 @@
+$ patch --dry-run -p1 -o /dev/null <runner.c at 3e72e29> < docs/evidence/T-03b/mutants/m23.patch
+checking file /dev/null (read from <runner.c at 3e72e29>)
+Hunk #1 succeeded at 372 with fuzz 1 (offset 58 lines).
+exit=0
+$ patch --dry-run -p1 -o /dev/null target/runner/runner.c < docs/evidence/T-03b/mutants/m23.patch
+checking file /dev/null (read from target/runner/runner.c)
+Hunk #1 succeeded at 406 with fuzz 1 (offset 92 lines).
+exit=0
+$ patch --dry-run -p1 -o /dev/null <runner.c at 3e72e29> < docs/evidence/T-03b/mutants/m24.patch
+checking file /dev/null (read from <runner.c at 3e72e29>)
+Hunk #1 succeeded at 473 (offset 76 lines).
+exit=0
+$ patch --dry-run -p1 -o /dev/null target/runner/runner.c < docs/evidence/T-03b/mutants/m24.patch
+checking file /dev/null (read from target/runner/runner.c)
+Hunk #1 succeeded at 560 (offset 163 lines).
+exit=0
+$ patch --dry-run -p1 -o /dev/null <runner.c at 3e72e29> < docs/evidence/T-03a/mutants/m18.patch
+checking file /dev/null (read from <runner.c at 3e72e29>)
+Hunk #1 succeeded at 1017 with fuzz 2 (offset 594 lines).
+exit=0
+$ patch --dry-run -p1 -o /dev/null target/runner/runner.c < docs/evidence/T-03a/mutants/m18.patch
+checking file /dev/null (read from target/runner/runner.c)
+Hunk #1 succeeded at 1319 with fuzz 2 (offset 896 lines).
+exit=0

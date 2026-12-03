@@ -3,7 +3,11 @@ exit 2 before the run. target/include/run_faults.h holds the checks; tests/host/
 host; the source test below shows target/runner/runner.c calling both before it starts anything. Before T-07 the
 runner already refused a repeated --fault with exit 2, for the generic reason "unknown or repeated argument"
 (runner.c's argument loop); the red record shows that reason, the green D7.2's (R329 on Q-L6). Each failure message
-starts with the test's tag."""
+starts with the test's tag.
+
+T-07b M2 (R328 item 3, R346; docs/evidence/T-07b/stop-3-design.md section (b)): rf_read_f8, F8's key read by the
+runner (declared, absent, twice, unreadable, 10 digits, a v4 file, a longer key), and rf_f8_alone, D7.2's refusal of
+F8 with F2 or F3 (F4 allowed); the source test shows runner.c calling both before it starts anything."""
 
 import os
 import re
@@ -22,6 +26,7 @@ ROW = ["--simd", "s", "--controller", "c", "--scenario", "x.scn", "--label", "R"
 SCN = ("name=g\nticks_total=600\nrobot_start_mm=0\nperson_x_mm=0\nperson_appear_tick=none\nlidar_latency_ticks=2\n"
        "accel_mm_s2=1000\nbrake_mm_s2=2000\n")
 F7 = "contract_version=5\nf7_at_tick=200\nf7_ticks=150\nf7_priority=33\nf7_threads=2\n"
+F8 = "contract_version=5\nf8_at_tick=300\n"   # T-07b
 
 
 def setUpModule():
@@ -103,6 +108,72 @@ class TestF7Keys(unittest.TestCase):
             with self.subTest(case=tag):
                 r = f7(text)
                 self.assertEqual((r.returncode, r.stdout.strip()), (2, "REFUSED " + want), "A2-runner-f7 %s" % tag)
+
+
+def f8(text, *argv):
+    path = os.path.join(TMP.name, "s8.scn")
+    with open(path, "w", encoding="ascii", newline="") as f:
+        f.write(text)
+    return run("f8argv", path, *argv) if argv else run("f8", path)
+
+
+class TestF8Key(unittest.TestCase):
+    """T-07b M2: rf_read_f8."""
+
+    def test_read(self):
+        for tag, text, want in (
+                ("no-f8", SCN, "F8 declared=0 contract=4 at=0"),
+                ("v5-no-f8", SCN + "contract_version=5\n", "F8 declared=0 contract=5 at=0"),
+                ("f8", SCN + F8, "F8 declared=1 contract=5 at=300"),
+                ("order", F8 + SCN, "F8 declared=1 contract=5 at=300"),
+                ("comment", SCN + "#f8_at_tick=5\n" + F8, "F8 declared=1 contract=5 at=300"),
+                ("nine-digits", SCN + F8.replace("300", "999999999"), "F8 declared=1 contract=5 at=999999999"),
+                ("with-f7", SCN + F7 + "f8_at_tick=300\n", "F8 declared=1 contract=5 at=300")):
+            with self.subTest(case=tag):
+                r = f8(text)
+                self.assertEqual((r.returncode, r.stdout.strip()), (0, want), "A4-runner-f8 %s" % tag)
+
+    def test_refused(self):
+        for tag, text, want in (
+                ("twice", SCN + F8 + "f8_at_tick=301\n", "D7.2: F8 declared twice (f8_at_tick on two lines)"),
+                ("version-twice", SCN + F8 + "contract_version=5\n", "contract_version given twice"),
+                ("unreadable", SCN + F8.replace("300", "3x0"), "cannot read f8_at_tick"),
+                ("leading-zero", SCN + F8.replace("300", "0300"), "cannot read f8_at_tick"),
+                ("ten-digits", SCN + F8.replace("300", "1234567890"), "cannot read f8_at_tick"),
+                ("empty", SCN + F8.replace("300", ""), "cannot read f8_at_tick"),
+                ("v4-absent", SCN + "f8_at_tick=300\n", "f8_at_tick needs contract_version=5 (OR8)"),
+                ("v4-explicit", SCN + "contract_version=4\nf8_at_tick=300\n",
+                 "f8_at_tick needs contract_version=5 (OR8)")):
+            with self.subTest(case=tag):
+                r = f8(text)
+                self.assertEqual((r.returncode, r.stdout.strip()), (2, "REFUSED " + want), "A4-runner-f8 %s" % tag)
+
+    def test_a_longer_key_is_not_f8s(self):
+        r = f8(SCN + "contract_version=5\nf8_at_tick_x=300\n")
+        self.assertEqual((r.returncode, r.stdout.strip()), (0, "F8 declared=0 contract=5 at=0"), "A4-runner-f8-key")
+
+
+class TestF8Alone(unittest.TestCase):
+    """T-07b M2: rf_f8_alone, D7.2 for F8 (R328 item 3)."""
+
+    WHY = "D7.2: F8 cannot share a row with F2 or F3 (all three act on the controller)"
+
+    def test_cases(self):
+        for tag, text, part, want in (
+                ("f8-alone", SCN + F8, [], None),
+                ("f8-f2", SCN + F8, ["--fault", "F2", "--at-tick", "250"], self.WHY),
+                ("f8-f3", SCN + F8, ["--fault", "F3", "--at-tick", "250"], self.WHY),
+                ("f8-f4", SCN + F8, ["--fault", "F4", "--at-tick", "250"], None),
+                ("f8-after-dashdash", SCN + F8, ["--", "--fault", "F2"], None),
+                ("no-f8-f2", SCN, ["--fault", "F2", "--at-tick", "250"], None),
+                ("no-f8-f3", SCN + "contract_version=5\n", ["--fault", "F3", "--at-tick", "250"], None)):
+            with self.subTest(case=tag):
+                r = f8(text, *(ROW + part))
+                if want is None:
+                    self.assertEqual((r.returncode, r.stdout), (0, "OK\n"), "A4-runner-f8-alone %s" % tag)
+                else:
+                    self.assertEqual((r.returncode, r.stdout), (2, "REFUSED %s\n" % want),
+                                     "A4-runner-f8-alone %s" % tag)
 
 
 class TestRunnerSource(unittest.TestCase):

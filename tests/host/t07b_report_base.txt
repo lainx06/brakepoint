@@ -1,0 +1,45 @@
+### case f2
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=F2 at_tick=30 args=0
+SPAWN simd_pid=1201 controller_pid=1202 controller_pgid=1202 controller_tick=3 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=1000 euid_open_errno=0 euid_devctl_errno=0
+ARM fault=F2 at_tick=30 pgid=1202 result=OK
+EXIT simd_rc=0 controller=signaled:9 stopped_tick=50 exit_tick=51 killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1202 escaped_gone=none user_probe_rc=none user_probe_errno=0 timeout=0
+=== CRASHLAB END runner.row-1 rc=0
+### case f2-refused
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=F2 at_tick=30 args=0
+SPAWN simd_pid=1201 controller_pid=1202 controller_pgid=1202 controller_tick=3 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=1000 euid_open_errno=0 euid_devctl_errno=0
+ARM fault=F2 at_tick=30 pgid=1202 result=EBUSY
+EXIT simd_rc=0 controller=signaled:9 stopped_tick=50 exit_tick=51 killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1202 escaped_gone=none user_probe_rc=none user_probe_errno=0 timeout=0
+=== CRASHLAB END runner.row-1 rc=5
+### case f7
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=none at_tick=none args=0
+SPAWN simd_pid=1201 controller_pid=1202 controller_pgid=1202 controller_tick=3 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=1000 euid_open_errno=0 euid_devctl_errno=0
+HOG path=hog hog_sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa pid=1203 pgid=1203 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=4000 go_tick=10 term_tick=end hog=signaled:9 killed_by_runner=1
+EXIT simd_rc=0 controller=signaled:9 stopped_tick=50 exit_tick=51 killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1202 escaped_gone=none user_probe_rc=none user_probe_errno=0 timeout=0
+=== CRASHLAB END runner.row-1 rc=0
+### case f7-running
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=none at_tick=none args=0
+SPAWN simd_pid=1201 controller_pid=1202 controller_pgid=1202 controller_tick=3 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=1000 euid_open_errno=0 euid_devctl_errno=0
+HOG path=hog hog_sha256=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa pid=1203 pgid=1203 cred_uid=1001 cred_gid=1001 settypeid=hog wall_ms=4000 go_tick=10 term_tick=40 hog=running killed_by_runner=1
+EXIT simd_rc=0 controller=signaled:9 stopped_tick=50 exit_tick=51 killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1202 escaped_gone=none user_probe_rc=none user_probe_errno=0 timeout=0
+=== CRASHLAB END runner.row-1 rc=0
+### case plain
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=none at_tick=none args=0
+SPAWN simd_pid=1201 controller_pid=1202 controller_pgid=1202 controller_tick=3 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=1000 euid_open_errno=0 euid_devctl_errno=0
+EXIT simd_rc=0 controller=signaled:9 stopped_tick=50 exit_tick=51 killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1202 escaped_gone=none user_probe_rc=none user_probe_errno=0 timeout=0
+=== CRASHLAB END runner.row-1 rc=0
+### case early
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=none at_tick=none args=0
+EXIT simd_rc=-1 controller=running stopped_tick=none exit_tick=none killed_by_runner=0 group_gone=1 user_gone=1 escaped_pid=none escaped_pgid=none escaped_pgid_errno=3 controller_pgid_seen=1202 escaped_gone=none user_probe_rc=none user_probe_errno=0 timeout=0
+=== CRASHLAB END runner.row-1 rc=2
+### case escaped
+=== CRASHLAB BEGIN runner.row-1
+RUN scenario=row.scn scenario_sha256=5555555555555555555555555555555555555555555555555555555555555555 controller=reference controller_sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc simd_sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd fault=none at_tick=none args=0
+SPAWN simd_pid=1201 controller_pid=1202 controller_pgid=1202 controller_tick=3 cred_uid=1000 cred_gid=1000 settypeid=ctl euid=1000 euid_open_errno=0 euid_devctl_errno=0
+EXIT simd_rc=0 controller=signaled:9 stopped_tick=50 exit_tick=51 killed_by_runner=1 group_gone=1 user_gone=1 escaped_pid=1300 escaped_pgid=1300 escaped_pgid_errno=0 controller_pgid_seen=1202 escaped_gone=1 user_probe_rc=0 user_probe_errno=0 timeout=1
+=== CRASHLAB END runner.row-1 rc=3

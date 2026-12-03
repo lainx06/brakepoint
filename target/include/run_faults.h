@@ -10,7 +10,13 @@
  *   - rf_read_f7: the scenario's contract_version and F7 keys (comment and empty lines skipped, as simd skips them). A
  *     repeated F7 key is F7 declared twice (D7.2); a value it cannot read, or a set that is not all four keys, is
  *     refused too, since the runner needs all four to run the hog.
- * tests/host/run_faults_host.c drives both on the host (tests/host/test_run_faults.py).
+ *   - rf_read_f8 (T-07b, R328 item 3, R346; docs/evidence/T-07b/stop-3-design.md section (b)): the scenario's F8
+ *     key, f8_at_tick, read by whole key as rf_read_f7 reads F7's. The key on two lines is F8 declared twice
+ *     (D7.2); a value rf_number cannot read (which includes any value over 9 digits: refused, never cut, F-1) and
+ *     the key without contract_version=5 (OR8; stricter than F7's reader, simd refuses such a file anyway) are
+ *     refused.
+ *   - rf_f8_alone (T-07b, R328 item 3): F8 cannot share a row with F2 or F3, all three acting on the controller.
+ * tests/host/run_faults_host.c drives them on the host (tests/host/test_run_faults.py).
  */
 #ifndef RUN_FAULTS_H
 #define RUN_FAULTS_H
@@ -132,6 +138,71 @@ static inline int rf_read_f7(const char *text, struct rf_f7 *f, char *why, size_
         return 1;
     }
     return 0;
+}
+
+/* T-07b: the scenario's F8, as the runner reads it (rf_read_f8). */
+struct rf_f8 {
+    int declared;            /* f8_at_tick is in the file */
+    unsigned contract;       /* contract_version (4 when absent) */
+    unsigned at_tick;        /* f8_at_tick; 0 when not declared */
+};
+
+/* T-07b (R328 item 3): read the scenario text's contract_version and f8_at_tick into *f. 0, or 1 with the reason in
+ * why. A key matches only whole (its "=" right after it), so a longer key is not this one. */
+static inline int rf_read_f8(const char *text, struct rf_f8 *f, char *why, size_t whylen)
+{
+    static const char *const fkeys[2] = { "contract_version", "f8_at_tick" };
+    int got[2] = { 0, 0 };
+
+    memset(f, 0, sizeof *f);
+    f->contract = 4u;
+    for (const char *l = text; *l != '\0';) {
+        const char *nl = strchr(l, '\n');
+        size_t len = nl != NULL ? (size_t)(nl - l) : strlen(l);
+
+        for (int k = 0; k < 2 && len > 0 && l[0] != '#'; k++) {
+            size_t kl = strlen(fkeys[k]);
+
+            if (len > kl && memcmp(l, fkeys[k], kl) == 0 && l[kl] == '=') {
+                if (got[k]) {
+                    snprintf(why, whylen, k == 0 ? "contract_version given twice" :
+                                                   "D7.2: F8 declared twice (f8_at_tick on two lines)");
+                    return 1;
+                }
+                got[k] = 1;
+                if (!rf_number(l + kl + 1, len - kl - 1, k == 0 ? &f->contract : &f->at_tick)) {
+                    snprintf(why, whylen, "cannot read %s", fkeys[k]);
+                    return 1;
+                }
+            }
+        }
+        l += len;
+        if (*l == '\n') {
+            l++;
+        }
+    }
+    f->declared = got[1];
+    if (f->declared && f->contract != 5u) {
+        snprintf(why, whylen, "f8_at_tick needs contract_version=5 (OR8)");
+        return 1;
+    }
+    return 0;
+}
+
+/* T-07b (R328 item 3): the reason a row that declares F8 breaks D7.2 by its argv, or NULL. Only the words before
+ * "--" are the runner's own. F8 with F4 is allowed (R328 item 3 makes F8 exclusive with F2 and F3 only). */
+static inline const char *rf_f8_alone(int argc, char *const argv[], int f8_declared)
+{
+    for (int i = 1; f8_declared && i + 1 < argc && strcmp(argv[i], "--") != 0; i++) {
+        if (strcmp(argv[i], "--fault") == 0) {   /* as rf_argv_faults reads them: the value is the next word */
+            const char *v = argv[++i];
+
+            if (strcmp(v, "F2") == 0 || strcmp(v, "F3") == 0) {
+                return "D7.2: F8 cannot share a row with F2 or F3 (all three act on the controller)";
+            }
+        }
+    }
+    return NULL;
 }
 
 #endif /* RUN_FAULTS_H */

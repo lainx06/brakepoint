@@ -1,0 +1,9 @@
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: build/t07b/m2/seed/ham_setup.c sha256 854489191d8fc84ca39c8e391b4e6335ebe26c188ac38e33f31593a3c800017e
+build/t07b/m2/seed/ham_setup.c: In function 'verb_detach':
+build/t07b/m2/seed/ham_setup.c:431:9: error: unused variable 'seed_unused' [-Werror=unused-variable]
+  431 |     int seed_unused;
+      |         ^~~~~~~~~~~
+cc1: all warnings being treated as errors
+compile-try: build/t07b/m2/seed/ham_setup.c exit=1
+compile-try: overall=FAIL
