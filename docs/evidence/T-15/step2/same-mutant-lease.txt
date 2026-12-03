@@ -1,0 +1,10 @@
+$ timeout 1200 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/model_same.py --mutant lease 2>&1 < /dev/null
+old: tests/host/sim_model.py at ea3730e0e96936c0ef44a85a7a7becadf00dbba1, 16118 bytes, sha256 79d379d8e8f4a564fa10e70c639cba58b152ffc5ac516821019ec316f69f824b
+new: tests/host/sim_model.py (working tree), 28346 bytes, sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a
+mutant lease: new.LEASE_TICKS = 11 (was 10), set after loading
+text: 33 top-level statements of old (not its docstring, Motor or Run); not in new with the same text: 0
+cases: 6000 compared, draws different 1977, runs different 5464; first run difference: seed 0 contact_prone False (rows)
+f6: 5990 compared, draws different 1977, runs different 5464; first run difference: seed 0 contact_prone False (rows)
+time (information): old 3.7 s, new 8.5 s
+MODEL_SAME=FAIL seeds=3000 cases=6000 f6=5990 draws_different=3954 runs_different=10928
+rc=1

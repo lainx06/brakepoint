@@ -14,6 +14,19 @@ T-07 (spec D8.3 (a), D8.7 (a); R326 item 3; docs/trace-format.md, "The T-07 form
 kinds as the document states them: launch_line(sc), the LAUNCH line; cycle_ticks(sc), the ticks of the CYCLE lines (their
 times and message counts are wall-side and not modelled, as wall time is not); and to_committed_form(lines), a new-form
 section without those two kinds, which is exactly the committed form's section.
+
+T-15 (R351, R354): the 2D plant, as docs/scenario-format.md's section "The 2D plant (new in v5)" states it, in
+integers only (R31d; A7 allows floating point only inside random_case and random_log_writes, the test-input
+generators). The state gains y, the heading (a binary angle), the yaw rate w and the commanded yaw rate cmd_w; the
+trigonometry, the yaw rule, the position step, the footprint against the person (a circle) and the obstacles (convex
+polygons), the 33-beam scan and the goal are the section's formulas. A 1D scenario (none of KEYS2D) runs by the same
+rules with y = 0, heading 0, a yaw limit of 0, a point person and no obstacle or goal, so rows, contact and events
+are today's. A run computes the scan's centre beam only unless full_scan is set (a 2D scenario sets it): the other
+32 beams take no part in a 1D row. Run.rows2d[k] = (y_um, heading, w, cmd_w_mrad_s, goal, the 33 reported beams or
+None), Run.contacts = [(tick, "person" or the obstacle's id)], Run.goal_tick, Run.scans (the true scans) and Run.mid
+(the half-step heading of each step). A 2D scenario is a dict with the KEYS2D keys: obstacle a list of vertex lists
+[(x_mm, y_mm), ...], goal a 4-tuple (x1, y1, x2, y2) in mm; parse_scenario stays 1D (the 2D grammar is T-17's).
+yaw_accel_mrad_s2 absent from a 2D dict: 4000, spec D1.11's standard value.
 """
 
 import random
@@ -194,33 +207,290 @@ def next_velocity(v, t, dv_acc, dv_brk):
     return max(v - dv_acc, t)
 
 
-class Motor:
-    """The motor's state as far as the trace sees it (docs/device-contract.md)."""
+# --- T-15: the 2D plant (docs/scenario-format.md, "The 2D plant (new in v5)") ---
+Q30 = 1 << 30                  # 1.0 in Q30
+TURN = 1 << 32                 # binary-angle units per turn
+HALF_PI_Q30 = 1686629713       # pi/2 x 2^30, rounded to the nearest integer
+TURN_PER_MRAD_Q32 = 683565     # binary-angle units per milliradian
+SIM_MOTOR_WMAX = 2000          # mrad/s: a 2D-form run's yaw limit (a 1D-form run's is 0)
+ROBOT_HALF_UM = 250 * 1000     # SIM_ROBOT_WIDTH_MM = 500 (spec D1.2): H
+BEAMS = 33
+CENTRE_BEAM = 16
+BEAM_STEP = 1 << 25            # (i - 16) x 2^25 units: beam i's bearing from the heading
+YAW_ACCEL_STANDARD = 4000      # mrad/s^2 (spec D1.11's standard value)
+KEYS2D = ("robot_start_y_mm", "robot_heading_mdeg", "person_y_mm", "person_radius_mm", "yaw_accel_mrad_s2",
+          "obstacle", "goal")
 
-    def __init__(self):
+
+def is_2d(sc):
+    """A scenario with any 2D key is a 2D file (spec D7.1)."""
+    return any(k in sc for k in KEYS2D)
+
+
+def tdiv(a, b):
+    """The quotient rounded toward zero (b > 0)."""
+    q = abs(a) // b
+    return q if a >= 0 else -q
+
+
+def ceil_div(a, b):
+    """ceil(a / b) for a >= 0, b > 0."""
+    return (a + b - 1) // b
+
+
+def isqrt(n):
+    """The largest r with r x r <= n (n >= 0)."""
+    if n < 0:
+        raise ValueError("isqrt of a negative number")
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
+
+
+def _m(a, b):
+    """m(a, b) = floor(a x b / 2^30), operands >= 0."""
+    return (a * b) >> 30
+
+
+def _sin_poly(t):
+    t2 = _m(t, t)
+    h = Q30 - t2 // 72
+    h = Q30 - _m(t2, h) // 42
+    h = Q30 - _m(t2, h) // 20
+    h = Q30 - _m(t2, h) // 6
+    return _m(t, h)
+
+
+def _cos_poly(t):
+    t2 = _m(t, t)
+    h = Q30 - t2 // 90
+    h = Q30 - _m(t2, h) // 56
+    h = Q30 - _m(t2, h) // 30
+    h = Q30 - _m(t2, h) // 12
+    return Q30 - _m(t2, h) // 2
+
+
+_SIN_COS = {}
+
+
+def sin_cos(theta):
+    """(sin theta, cos theta) in Q30 for a binary angle theta (any integer, taken modulo 2^32)."""
+    theta %= TURN
+    got = _SIN_COS.get(theta)
+    if got is not None:
+        return got
+    q, u = theta >> 30, theta & (Q30 - 1)
+    if u < (1 << 29):
+        t = (u * HALF_PI_Q30) >> 30
+        s, c = _sin_poly(t), _cos_poly(t)
+    else:
+        t = ((Q30 - u) * HALF_PI_Q30) >> 30
+        s, c = _cos_poly(t), _sin_poly(t)
+    got = ((s, c), (c, -s), (-s, -c), (-c, s))[q]
+    if len(_SIN_COS) >= 65536:
+        _SIN_COS.clear()
+    _SIN_COS[theta] = got
+    return got
+
+
+def heading_from_mdeg(mdeg):
+    """theta_0 = trunc(mdeg x 2^32 / 360000), mdeg >= 0 (spec D7.1)."""
+    assert mdeg >= 0, mdeg
+    return (mdeg << 32) // 360000
+
+
+def yaw_units(c_mrad):
+    """W(c): a yaw-rate command in mrad/s as binary-angle units per second, toward zero to a multiple of 200."""
+    return 200 * tdiv(c_mrad * TURN_PER_MRAD_Q32, 200)
+
+
+def yaw_step(a_mrad_s2):
+    """dw: the per-tick yaw step for yaw_accel_mrad_s2, toward zero to a multiple of 200."""
+    return 200 * ((a_mrad_s2 * TURN_PER_MRAD_Q32) // 20000)
+
+
+def mid_heading(theta, w):
+    """phi = theta + w / 200 (mod 2^32): the heading at the middle of a step (w is a multiple of 200)."""
+    return (theta + w // 200) % TURN
+
+
+def next_heading(theta, w):
+    """theta_k = theta_(k-1) + w_k / 100 (mod 2^32)."""
+    return (theta + w // 100) % TURN
+
+
+def move(x, y, phi, v):
+    """The position step: d = v / 100 (exact), x + tdiv(d x cos phi, 2^30), y + tdiv(d x sin phi, 2^30)."""
+    d = v // 100
+    s, c = sin_cos(phi)
+    return x + tdiv(d * c, Q30), y + tdiv(d * s, Q30)
+
+
+def frame(px, py, x, y, s, c):
+    """The point (px, py) seen from the pose (x, y) with (sin, cos) = (s, c): (ahead, left), rounded toward zero."""
+    dx, dy = px - x, py - y
+    return tdiv(dx * c + dy * s, Q30), tdiv(dy * c - dx * s, Q30)
+
+
+def person_meets(a, b, r, half=None):
+    """Does the footprint (-L <= a <= 0, |b| <= H) meet a circle of radius r centred at (a, b) of its frame?"""
+    h = ROBOT_HALF_UM if half is None else half
+    ea = a if a > 0 else (-ROBOT_UM - a if a < -ROBOT_UM else 0)
+    eb = abs(b) - h if abs(b) > h else 0
+    return ea <= r and eb <= r and ea * ea + eb * eb <= r * r
+
+
+def polygon_meets(ab, half=None):
+    """Does the footprint meet the convex polygon whose vertices, in its frame, are ab? (separating axes)"""
+    h = ROBOT_HALF_UM if half is None else half
+    big = ROBOT_UM
+    a_s, b_s = [a for a, _ in ab], [b for _, b in ab]
+    if max(a_s) < -big or min(a_s) > 0 or max(b_s) < -h or min(b_s) > h:
+        return False
+    corners = ((-big, -h), (-big, h), (0, -h), (0, h))
+    n = len(ab)
+    for j in range(n):
+        (a0, b0), (a1, b1) = ab[j], ab[(j + 1) % n]
+        na, nb = b1 - b0, a0 - a1
+        vd = [a * na + b * nb for a, b in ab]
+        kd = [a * na + b * nb for a, b in corners]
+        if max(kd) < min(vd) or min(kd) > max(vd):
+            return False
+    return True
+
+
+def person_range(fx, fy, s, c, px, py, r):
+    """A beam from (fx, fy) along (s, c) against the person: the range in mm, or None when it misses."""
+    dx, dy = px - fx, py - fy
+    p = dx * c + dy * s
+    q = dy * c - dx * s
+    if abs(q) > r * Q30:
+        return None
+    qu = tdiv(q, Q30)
+    g = isqrt(r * r - qu * qu)
+    pu = tdiv(p, Q30)
+    if pu + g < 0:
+        return None
+    return ceil_div(max(pu - g, 0), 1000)
+
+
+def polygon_range(fx, fy, s, c, verts):
+    """A beam from (fx, fy) along (s, c) against a polygon (vertices in um): the range in mm, or None."""
+    uw = [frame(vx, vy, fx, fy, s, c) for vx, vy in verts]
+    best = None
+    n = len(uw)
+    for j in range(n):
+        (u0, w0), (u1, w1) = uw[j], uw[(j + 1) % n]
+        if not min(w0, w1) <= 0 <= max(w0, w1):
+            continue
+        if w0 == w1:                                  # both 0: the edge lies on the beam's line
+            if max(u0, u1) < 0:
+                continue
+            got = ceil_div(max(min(u0, u1), 0), 1000)
+        else:
+            num, den = u0 * w1 - u1 * w0, w1 - w0
+            if den < 0:
+                num, den = -num, -den
+            if num < 0:
+                continue
+            got = ceil_div(num, den * 1000)
+        best = got if best is None else min(best, got)
+    return best
+
+
+def beam_range(fx, fy, beta, person, polys):
+    """One beam's true range in mm: the nearest hit of the person (px, py, r), or None, and of each polygon; at most
+    10000, and 10000 when nothing is hit."""
+    s, c = sin_cos(beta)
+    best = LIDAR_MAX_MM
+    if person is not None:
+        got = person_range(fx, fy, s, c, *person)
+        if got is not None:
+            best = min(best, got)
+    for verts in polys:
+        got = polygon_range(fx, fy, s, c, verts)
+        if got is not None:
+            best = min(best, got)
+    return best
+
+
+def footprint_meets(x, y, theta, person, polys):
+    """The obstacles the footprint at (x, y, theta) meets: "person" first (person = (px, py, r), or None when it is
+    not present), then each polygon's id (1, 2, ... in order; vertices in um)."""
+    s, c = sin_cos(theta)
+    out = []
+    if person is not None:
+        a, b = frame(person[0], person[1], x, y, s, c)
+        if person_meets(a, b, person[2]):
+            out.append("person")
+    for i, verts in enumerate(polys, 1):
+        if polygon_meets([frame(vx, vy, x, y, s, c) for vx, vy in verts]):
+            out.append(i)
+    return out
+
+
+def true_scan(x, y, theta, person, polys, which=None, met=None):
+    """The true scan at the pose (x, y, theta): a tuple of 33 ranges in mm (None for a beam not in which; which None:
+    every beam). Every beam is 0 while the footprint meets an obstacle (met: footprint_meets's list, or None to work
+    it out)."""
+    if met is None:
+        met = footprint_meets(x, y, theta, person, polys)
+    scan = [None] * BEAMS
+    for i in (range(BEAMS) if which is None else which):
+        scan[i] = 0 if met else beam_range(x, y, (theta + (i - CENTRE_BEAM) * BEAM_STEP) % TURN, person, polys)
+    return tuple(scan)
+
+
+class Motor:
+    """The motor's state as far as the trace sees it (docs/device-contract.md). T-15: cmd_w (mrad/s) and the run's
+    yaw limit; reason() names the first check a command fails, in the contract's order (EXPIRED, VELOCITY, YAW, SEQ;
+    the byte checks SIZE, MAGIC and VERSION have no place in this model), or NOWRITER (no writer: not a reason)."""
+
+    def __init__(self, yaw_limit=0):
         self.state, self.cmd, self.writer, self.seq, self.accept_tick = "IDLE", 0, False, 0, 0
+        self.cmd_w, self.yaw_limit = 0, yaw_limit
 
     def open(self):
         if self.writer:
             return False
         self.writer, self.cmd, self.seq, self.accept_tick, self.state = True, 0, 0, 0, "IDLE"
+        self.cmd_w = 0
         return True
 
     def close(self):
         if not self.writer:
             return False
         self.writer, self.cmd, self.state = False, 0, "DISCONNECTED"
+        self.cmd_w = 0
         return True
 
-    def accept(self, tick, seq, v):
-        if not self.writer or self.state == "EXPIRED" or seq <= self.seq or abs(v) > VMAX:
+    def reason(self, seq, v, w=0):
+        if not self.writer:
+            return "NOWRITER"
+        if self.state == "EXPIRED":
+            return "EXPIRED"
+        if abs(v) > VMAX:
+            return "VELOCITY"
+        if abs(w) > self.yaw_limit:
+            return "YAW"
+        if seq <= self.seq:
+            return "SEQ"
+        return None
+
+    def accept(self, tick, seq, v, w=0):
+        if self.reason(seq, v, w) is not None:
             return False
-        self.cmd, self.seq, self.accept_tick, self.state = v, seq, tick, "OK"
+        self.cmd, self.cmd_w, self.seq, self.accept_tick, self.state = v, w, seq, tick, "OK"
         return True
 
     def lease(self, tick):
         if self.state == "OK" and tick - self.accept_tick >= LEASE_TICKS:
-            self.state, self.cmd = "EXPIRED", 0
+            self.state, self.cmd, self.cmd_w = "EXPIRED", 0, 0
 
 
 def in_footprint(x, p):
@@ -239,12 +509,22 @@ def true_range_mm(present, x, p):
 
 class Run:
     """One run, tick by tick. rows[k] = (tick, x_um, v_um_s, cmd_mm_s, state, range_true_mm, range_rep_mm,
-    rep_tick, rep_valid, person, contact): the TRACE fields without wall_ns."""
+    rep_tick, rep_valid, person, contact): the TRACE fields without wall_ns. T-15: rows2d[k] = (y_um, heading, w,
+    cmd_w_mrad_s, goal, the 33 reported beams or None); contacts, goal_tick, scans, mid (module docstring)."""
 
-    def __init__(self, sc):
-        self.sc, self.m = sc, Motor()
+    def __init__(self, sc, full_scan=None):
+        self.sc, self.m = sc, Motor(SIM_MOTOR_WMAX if is_2d(sc) else 0)
         self.x, self.v, self.p = sc["robot_start_mm"] * 1000, 0, sc["person_x_mm"] * 1000
+        self.y, self.theta, self.w = sc.get("robot_start_y_mm", 0) * 1000, heading_from_mdeg(
+            sc.get("robot_heading_mdeg", 0)), 0
+        self.dw = yaw_step(sc.get("yaw_accel_mrad_s2", YAW_ACCEL_STANDARD))
+        self.py, self.pr = sc.get("person_y_mm", 0) * 1000, sc.get("person_radius_mm", 0) * 1000
+        self.polys = [[(vx * 1000, vy * 1000) for vx, vy in o] for o in sc.get("obstacle", [])]
+        self.goal = sc.get("goal")
+        self.full = is_2d(sc) if full_scan is None else full_scan
         self.contact, self.rows, self.events, self.tick = None, [], [], 0
+        self.contacts, self.met_ids, self.goal_tick = [], set(), None
+        self.rows2d, self.scans, self.reported, self.mid = [], [], [], [None]
         self.sample()
 
     def present(self, k):
@@ -254,39 +534,62 @@ class Run:
     def true_range(self, present):
         return true_range_mm(present, self.x, self.p)
 
+    def in_goal(self):
+        x1, y1, x2, y2 = self.goal
+        return x1 * 1000 <= self.x <= x2 * 1000 and y1 * 1000 <= self.y <= y2 * 1000
+
     def sample(self):
         k, pres, lat = self.tick, self.present(self.tick), self.sc["lidar_latency_ticks"]
-        if self.contact is None and pres and in_footprint(self.x, self.p):
-            self.contact = k                         # TRACE k keeps the v that moved it (R33g)
-        rt = self.true_range(pres)
-        if lat == 0:
-            rep = (rt, k, 1)                         # this tick's own measurement
-        elif k >= lat:
-            rep = (self.rows[k - lat][5], k - lat, 1)
+        person = (self.p, self.py, self.pr) if pres else None
+        met = footprint_meets(self.x, self.y, self.theta, person, self.polys)
+        for o in met:
+            if o not in self.met_ids:                 # every obstacle's first contact, also after the latch
+                self.met_ids.add(o)
+                self.contacts.append((k, o))
+                if self.contact is None:
+                    self.contact = k                  # TRACE k keeps the v that moved it (R33g)
+        if self.goal is not None and self.goal_tick is None and self.in_goal():
+            self.goal_tick = k
+        scan = true_scan(self.x, self.y, self.theta, person, self.polys, None if self.full else (CENTRE_BEAM,), met)
+        self.scans.append(scan)
+        if k >= lat:
+            rep = (self.scans[k - lat], k - lat, 1)   # the true scan of tick k - L (lat 0: this tick's own)
         else:
-            rep = (LIDAR_MAX_MM, 0, 0)               # invalid: range at the lidar maximum (R33h)
-        if f6_on(self.sc, k):                         # T-07: the reading of tick f6_at_tick - 1 repeats
-            rep = self.rows[self.sc["f6_at_tick"] - 1][6:9]
-        self.rows.append((k, self.x, self.v, self.m.cmd, self.m.state, rt) + rep +
-                         (int(pres), int(self.contact is not None)))
+            rep = (tuple(None if r is None else LIDAR_MAX_MM for r in scan), 0, 0)   # invalid (R33h)
+        if f6_on(self.sc, k):                         # T-07: the scan of tick f6_at_tick - 1 repeats, all of it
+            rep = self.reported[self.sc["f6_at_tick"] - 1]
+        self.reported.append(rep)
+        self.rows.append((k, self.x, self.v, self.m.cmd, self.m.state, scan[CENTRE_BEAM], rep[0][CENTRE_BEAM],
+                          rep[1], rep[2], int(pres), int(self.contact is not None)))
+        self.rows2d.append((self.y, self.theta, self.w, self.m.cmd_w, int(self.goal_tick is not None),
+                            rep[0] if self.full else None))
 
     def step(self):
         self.tick += 1
         k = self.tick
         self.m.lease(k)
-        target = self.m.cmd * 1000 if self.m.state == "OK" else 0
+        ok = self.m.state == "OK"
+        target = self.m.cmd * 1000 if ok else 0
+        wtarget = yaw_units(self.m.cmd_w) if ok else 0
         if self.contact is not None:             # stopped from the step after the contact tick (R33g)
-            self.v = 0
+            self.v, self.w = 0, 0
+            self.mid.append(self.theta)
         else:
             self.v = next_velocity(self.v, target, self.sc["accel_mm_s2"] * 10, self.sc["brake_mm_s2"] * 10)
             assert self.v % 100 == 0, self.v
-            self.x += self.v // 100
+            self.w = next_velocity(self.w, wtarget, self.dw, self.dw)
+            assert self.w % 200 == 0, self.w
+            phi = mid_heading(self.theta, self.w)
+            self.mid.append(phi)
+            self.x, self.y = move(self.x, self.y, phi, self.v)
+            self.theta = next_heading(self.theta, self.w)
         self.sample()
 
     def apply(self, entry):
-        """entry: ("open",) / ("close",) / ("accept", seq, v), applied during the current tick. False if refused."""
+        """entry: ("open",) / ("close",) / ("accept", seq, v) or ("accept", seq, v, w), applied during the current
+        tick. False if refused."""
         ok = {"open": self.m.open, "close": self.m.close}[entry[0]]() if entry[0] != "accept" \
-            else self.m.accept(self.tick, entry[1], entry[2])
+            else self.m.accept(self.tick, *entry[1:])
         if ok:
             self.events.append((self.tick,) + tuple(entry))
         return ok

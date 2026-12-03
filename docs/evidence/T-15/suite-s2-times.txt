@@ -1,0 +1,15 @@
+host_start=2026-12-03T22:48:23Z host_end=2026-12-03T23:01:01Z hero_end=2026-12-03T23:01:10Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+tests/host/sim_model.py: OK
+tests/host/test_sim_model_2d.py: OK
+docs/evidence/T-15/model_tests.py: OK
+docs/evidence/T-15/model_same.py: OK
+docs/evidence/T-15/step2/a2-commit.txt: OK
+docs/evidence/T-15/step2/red.txt: OK
+docs/evidence/T-15/step2/green.txt: OK
+docs/evidence/T-15/step2/same.txt: OK
+docs/evidence/T-15/step2/same-mutant-lease.txt: OK
+docs/evidence/T-15/step2/notes.txt: OK
+check rc=0
+r305: kernel log lines 510, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

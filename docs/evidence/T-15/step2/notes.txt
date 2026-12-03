@@ -1,0 +1,35 @@
+T-15 step (2) (NEXT 85 step 2 (2); plan.md section 6.1): the tests, red on today's model, then the 2D model, green.
+
+Records (each starts with the command, ends with rc=N):
+- a2-commit.txt   A2 on the committed section (step (1)'s commit ea3730e): A2=SAME. The shell ran the $ line's command
+                  with stdin from /dev/null (`{ ...; } < /dev/null`), stdout only.
+- red.txt         tests/host/test_sim_model_2d.py on today's model (tests/host/sim_model.py as at ea3730e, sha256
+                  79d379d8...): RED=PASS, 22 tests, each FAIL with its own tag, none ERROR. The shell ran the $ line's
+                  command with `2>&1` and stdin from /dev/null.
+- green.txt       the same test file (sha256 e795d5f8..., unchanged) on the 2D model (sha256 ad19f7e2...):
+                  GREEN=PASS, 22 ok; then info()'s measured values (T2 2.006 and T3 2.433 Q30 units, the bound is 5;
+                  C9 163.2 um, information). Same shell form as red.txt.
+- same.txt        model_same.py: old (ea3730e) and new models on 3000 seeds x 2 of random_case, and the same cases
+                  with an F6: MODEL_SAME=PASS (draws and runs equal; every top-level statement but Motor and Run
+                  unchanged, random_case and random_log_writes included).
+- same-mutant-lease.txt  model_same.py --mutant lease (LEASE_TICKS 11, set after loading): MODEL_SAME=FAIL, so the
+                  check sees a 1D change. Both model_same records give the exact command on their first line.
+Both red.txt and green.txt ran the child with a new, empty pycache prefix (no bytecode read or written).
+
+Where step (2) differs from plan.md section 6.1 (no ruled rule changed):
+1. E5 runs the footprint test at half widths H = 0, 1, 250000 and 1000000 um (widths 0, 2, 500000, 2000000 um), not
+   at widths 0, 1, 500000, 2000000: the model states the footprint by H in whole um, as the section does, so a width
+   of 1 um (H = 0.5 um) is not expressible; 2 um is the smallest nonzero width.
+2. C4's "1 um short" case uses accel_mm_s2 = 190 (a valid value: 10 .. 20000, a multiple of 10): from rest,
+   x_393 = x_0 + 1470999 um, 1 um short of a polygon face at x_0 + 1471000 um (obstacle vertices are whole mm, and
+   with accel 1000 every position is a multiple of 100 um). Contact is at tick 394 with id 2.
+3. Added (stricter, with the same red/green): E3b (the full 33-beam scan leaves a 1D run's rows unchanged and its
+   beam 16 is the reported range), R1-R3 (isqrt, tdiv, ceil, the heading conversion), and in C4 a shelf touching the
+   side (contact), one 1 mm beside the path (none), and a person appearing inside a latched robot (its contact is
+   recorded after the latch, R354 item 4).
+4. T2, T3 and C9's measured values are printed by info() into green.txt, not by the tests: tests/host/run.py runs
+   unittest at verbosity 2 without buffering, so a print inside a test would split a result line.
+5. Added: model_same.py and its two records (a check the plan did not name; it only adds a refusal).
+6. The model computes only beam 16 of the scan for a 1D scenario (Run(sc, full_scan=None): a 2D scenario computes all
+   33). The other 32 beams take no part in a 1D row; E3b shows that computing them changes no 1D row. Time for the
+   1D cases (same.txt, information): old 3.7 s, new 8.5 s.

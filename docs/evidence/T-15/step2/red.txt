@@ -1,0 +1,279 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/model_tests.py red
+model_tests red: HEAD ea3730e0e96936c0ef44a85a7a7becadf00dbba1
+git status --porcelain of the two files: ?? tests/host/test_sim_model_2d.py
+sha256 79d379d8e8f4a564fa10e70c639cba58b152ffc5ac516821019ec316f69f824b  tests/host/sim_model.py (16118 bytes)
+sha256 e795d5f8998bef25bb6c9c48551ae2271dffb48cd7f1f636fefe3fca409de47a  tests/host/test_sim_model_2d.py (26525 bytes)
+child python: /usr/bin/python3 Python 3.12.3
+child command (in tests/host): /usr/bin/python3 -B -X pycache_prefix=build/t15/pycache-red -W ignore::ResourceWarning -m unittest -v test_sim_model_2d
+--- unittest: exit 1, output follows (stdout, then stderr; the checkout's path written <repo>) ---
+test_c1_full_turn_returns_exactly (test_sim_model_2d.Cases2D.test_c1_full_turn_returns_exactly) ... FAIL
+test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_model_2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run) ... FAIL
+test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_model_2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x) ... FAIL
+test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_model_2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id) ... FAIL
+test_c5_scans (test_sim_model_2d.Cases2D.test_c5_scans) ... FAIL
+test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_model_2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order) ... FAIL
+test_c7_goal_first_entry (test_sim_model_2d.Cases2D.test_c7_goal_first_entry) ... FAIL
+test_c8_yaw_rule (test_sim_model_2d.Cases2D.test_c8_yaw_rule) ... FAIL
+test_c9_a_turns_drift_computed (test_sim_model_2d.Cases2D.test_c9_a_turns_drift_computed) ... FAIL
+test_e1_sin_0_cos_0 (test_sim_model_2d.Exactness.test_e1_sin_0_cos_0) ... FAIL
+test_e2_step_at_heading_0_is_v_over_100 (test_sim_model_2d.Exactness.test_e2_step_at_heading_0_is_v_over_100) ... FAIL
+test_e3_1d_cases_keep_w_heading_y_zero (test_sim_model_2d.Exactness.test_e3_1d_cases_keep_w_heading_y_zero) ... FAIL
+test_e3b_full_scan_gives_the_same_1d_rows (test_sim_model_2d.Exactness.test_e3b_full_scan_gives_the_same_1d_rows) ... FAIL
+test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0 (test_sim_model_2d.Exactness.test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0) ... FAIL
+test_e5_footprint_is_todays_contact_rule_for_any_width (test_sim_model_2d.Exactness.test_e5_footprint_is_todays_contact_rule_for_any_width) ... FAIL
+test_e6_half_step_heading (test_sim_model_2d.Exactness.test_e6_half_step_heading) ... FAIL
+test_r1_isqrt_is_the_largest_root (test_sim_model_2d.Rules.test_r1_isqrt_is_the_largest_root) ... FAIL
+test_r2_tdiv_and_ceil_div (test_sim_model_2d.Rules.test_r2_tdiv_and_ceil_div) ... FAIL
+test_r3_heading_conversion (test_sim_model_2d.Rules.test_r3_heading_conversion) ... FAIL
+test_t1_exact_at_0_and_every_quarter_turn (test_sim_model_2d.Trig.test_t1_exact_at_0_and_every_quarter_turn) ... FAIL
+test_t2_octant_boundaries_within_the_bound (test_sim_model_2d.Trig.test_t2_octant_boundaries_within_the_bound) ... FAIL
+test_t3_100000_seeded_angles_within_the_bound (test_sim_model_2d.Trig.test_t3_100000_seeded_angles_within_the_bound) ... FAIL
+
+======================================================================
+FAIL: test_c1_full_turn_returns_exactly (test_sim_model_2d.Cases2D.test_c1_full_turn_returns_exactly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 267, in test_c1_full_turn_returns_exactly
+    need(self, "C1", "Run", "yaw_units", "yaw_step")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C1: sim_model has no yaw_units, yaw_step
+
+======================================================================
+FAIL: test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_model_2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 287, in test_c2_straight_path_at_y_above_0_moves_as_the_1d_run
+    need(self, "C2", "Run", "KEYS2D")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C2: sim_model has no KEYS2D
+
+======================================================================
+FAIL: test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_model_2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 298, in test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x
+    need(self, "C3", "Run", "KEYS2D")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C3: sim_model has no KEYS2D
+
+======================================================================
+FAIL: test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_model_2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 316, in test_c4_polygon_contact_at_its_first_tick_with_its_id
+    need(self, "C4", "Run", "KEYS2D")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C4: sim_model has no KEYS2D
+
+======================================================================
+FAIL: test_c5_scans (test_sim_model_2d.Cases2D.test_c5_scans)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 343, in test_c5_scans
+    need(self, "C5", "Run", "true_scan")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C5: sim_model has no true_scan
+
+======================================================================
+FAIL: test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_model_2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 373, in test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order
+    need(self, "C6", "Run", "SIM_MOTOR_WMAX")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C6: sim_model has no SIM_MOTOR_WMAX
+
+======================================================================
+FAIL: test_c7_goal_first_entry (test_sim_model_2d.Cases2D.test_c7_goal_first_entry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 397, in test_c7_goal_first_entry
+    need(self, "C7", "Run", "KEYS2D")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C7: sim_model has no KEYS2D
+
+======================================================================
+FAIL: test_c8_yaw_rule (test_sim_model_2d.Cases2D.test_c8_yaw_rule)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 410, in test_c8_yaw_rule
+    need(self, "C8", "yaw_units", "yaw_step", "Run")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C8: sim_model has no yaw_units, yaw_step
+
+======================================================================
+FAIL: test_c9_a_turns_drift_computed (test_sim_model_2d.Cases2D.test_c9_a_turns_drift_computed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 438, in test_c9_a_turns_drift_computed
+    need(self, "C9", "Run", "KEYS2D")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: C9: sim_model has no KEYS2D
+
+======================================================================
+FAIL: test_e1_sin_0_cos_0 (test_sim_model_2d.Exactness.test_e1_sin_0_cos_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 121, in test_e1_sin_0_cos_0
+    need(self, "E1", "sin_cos")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: E1: sim_model has no sin_cos
+
+======================================================================
+FAIL: test_e2_step_at_heading_0_is_v_over_100 (test_sim_model_2d.Exactness.test_e2_step_at_heading_0_is_v_over_100)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 125, in test_e2_step_at_heading_0_is_v_over_100
+    need(self, "E2", "move")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: E2: sim_model has no move
+
+======================================================================
+FAIL: test_e3_1d_cases_keep_w_heading_y_zero (test_sim_model_2d.Exactness.test_e3_1d_cases_keep_w_heading_y_zero)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 134, in test_e3_1d_cases_keep_w_heading_y_zero
+    self.assertTrue(hasattr(r, "rows2d"), "E3: Run has no rows2d")
+AssertionError: E3: Run has no rows2d
+
+======================================================================
+FAIL: test_e3b_full_scan_gives_the_same_1d_rows (test_sim_model_2d.Exactness.test_e3b_full_scan_gives_the_same_1d_rows)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 140, in test_e3b_full_scan_gives_the_same_1d_rows
+    need(self, "E3b", "Run", "true_scan")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: E3b: sim_model has no true_scan
+
+======================================================================
+FAIL: test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0 (test_sim_model_2d.Exactness.test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 164, in test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0
+    need(self, "E4", "true_scan", "CENTRE_BEAM")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: E4: sim_model has no true_scan, CENTRE_BEAM
+
+======================================================================
+FAIL: test_e5_footprint_is_todays_contact_rule_for_any_width (test_sim_model_2d.Exactness.test_e5_footprint_is_todays_contact_rule_for_any_width)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 177, in test_e5_footprint_is_todays_contact_rule_for_any_width
+    need(self, "E5", "person_meets", "frame", "footprint_meets")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: E5: sim_model has no person_meets, frame, footprint_meets
+
+======================================================================
+FAIL: test_e6_half_step_heading (test_sim_model_2d.Exactness.test_e6_half_step_heading)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 190, in test_e6_half_step_heading
+    need(self, "E6", "Run", "KEYS2D")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: E6: sim_model has no KEYS2D
+
+======================================================================
+FAIL: test_r1_isqrt_is_the_largest_root (test_sim_model_2d.Rules.test_r1_isqrt_is_the_largest_root)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 239, in test_r1_isqrt_is_the_largest_root
+    need(self, "R1", "isqrt")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: R1: sim_model has no isqrt
+
+======================================================================
+FAIL: test_r2_tdiv_and_ceil_div (test_sim_model_2d.Rules.test_r2_tdiv_and_ceil_div)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 248, in test_r2_tdiv_and_ceil_div
+    need(self, "R2", "tdiv", "ceil_div")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: R2: sim_model has no tdiv, ceil_div
+
+======================================================================
+FAIL: test_r3_heading_conversion (test_sim_model_2d.Rules.test_r3_heading_conversion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 255, in test_r3_heading_conversion
+    need(self, "R3", "heading_from_mdeg")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: R3: sim_model has no heading_from_mdeg
+
+======================================================================
+FAIL: test_t1_exact_at_0_and_every_quarter_turn (test_sim_model_2d.Trig.test_t1_exact_at_0_and_every_quarter_turn)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 217, in test_t1_exact_at_0_and_every_quarter_turn
+    need(self, "T1", "sin_cos")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: T1: sim_model has no sin_cos
+
+======================================================================
+FAIL: test_t2_octant_boundaries_within_the_bound (test_sim_model_2d.Trig.test_t2_octant_boundaries_within_the_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 224, in test_t2_octant_boundaries_within_the_bound
+    need(self, "T2", "sin_cos")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: T2: sim_model has no sin_cos
+
+======================================================================
+FAIL: test_t3_100000_seeded_angles_within_the_bound (test_sim_model_2d.Trig.test_t3_100000_seeded_angles_within_the_bound)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/host/test_sim_model_2d.py", line 229, in test_t3_100000_seeded_angles_within_the_bound
+    need(self, "T3", "sin_cos")
+  File "<repo>/tests/host/test_sim_model_2d.py", line 29, in need
+    test.assertEqual(missing, [], "%s: sim_model has no %s" % (tag, ", ".join(missing)))
+AssertionError: T3: sim_model has no sin_cos
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.004s
+
+FAILED (failures=22)
+--- unittest: end ---
+result lines: 22 (ok 0, FAIL 22, ERROR 0); unittest's Ran line: ['22']
+  AS-EXPECTED test_c1_full_turn_returns_exactly: FAIL; message 'AssertionError: C1: sim_model has no yaw_units, yaw_step'
+  AS-EXPECTED test_c2_straight_path_at_y_above_0_moves_as_the_1d_run: FAIL; message 'AssertionError: C2: sim_model has no KEYS2D'
+  AS-EXPECTED test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x: FAIL; message 'AssertionError: C3: sim_model has no KEYS2D'
+  AS-EXPECTED test_c4_polygon_contact_at_its_first_tick_with_its_id: FAIL; message 'AssertionError: C4: sim_model has no KEYS2D'
+  AS-EXPECTED test_c5_scans: FAIL; message 'AssertionError: C5: sim_model has no true_scan'
+  AS-EXPECTED test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order: FAIL; message 'AssertionError: C6: sim_model has no SIM_MOTOR_WMAX'
+  AS-EXPECTED test_c7_goal_first_entry: FAIL; message 'AssertionError: C7: sim_model has no KEYS2D'
+  AS-EXPECTED test_c8_yaw_rule: FAIL; message 'AssertionError: C8: sim_model has no yaw_units, yaw_step'
+  AS-EXPECTED test_c9_a_turns_drift_computed: FAIL; message 'AssertionError: C9: sim_model has no KEYS2D'
+  AS-EXPECTED test_e1_sin_0_cos_0: FAIL; message 'AssertionError: E1: sim_model has no sin_cos'
+  AS-EXPECTED test_e2_step_at_heading_0_is_v_over_100: FAIL; message 'AssertionError: E2: sim_model has no move'
+  AS-EXPECTED test_e3_1d_cases_keep_w_heading_y_zero: FAIL; message 'AssertionError: E3: Run has no rows2d'
+  AS-EXPECTED test_e3b_full_scan_gives_the_same_1d_rows: FAIL; message 'AssertionError: E3b: sim_model has no true_scan'
+  AS-EXPECTED test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0: FAIL; message 'AssertionError: E4: sim_model has no true_scan, CENTRE_BEAM'
+  AS-EXPECTED test_e5_footprint_is_todays_contact_rule_for_any_width: FAIL; message 'AssertionError: E5: sim_model has no person_meets, frame, footprint_meets'
+  AS-EXPECTED test_e6_half_step_heading: FAIL; message 'AssertionError: E6: sim_model has no KEYS2D'
+  AS-EXPECTED test_r1_isqrt_is_the_largest_root: FAIL; message 'AssertionError: R1: sim_model has no isqrt'
+  AS-EXPECTED test_r2_tdiv_and_ceil_div: FAIL; message 'AssertionError: R2: sim_model has no tdiv, ceil_div'
+  AS-EXPECTED test_r3_heading_conversion: FAIL; message 'AssertionError: R3: sim_model has no heading_from_mdeg'
+  AS-EXPECTED test_t1_exact_at_0_and_every_quarter_turn: FAIL; message 'AssertionError: T1: sim_model has no sin_cos'
+  AS-EXPECTED test_t2_octant_boundaries_within_the_bound: FAIL; message 'AssertionError: T2: sim_model has no sin_cos'
+  AS-EXPECTED test_t3_100000_seeded_angles_within_the_bound: FAIL; message 'AssertionError: T3: sim_model has no sin_cos'
+RED=PASS tests=22 fail_with_own_tag=22 unexpected=0
+rc=0

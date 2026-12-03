@@ -1,0 +1,44 @@
+$ env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/model_tests.py green
+model_tests green: HEAD ea3730e0e96936c0ef44a85a7a7becadf00dbba1
+git status --porcelain of the two files: M tests/host/sim_model.py; ?? tests/host/test_sim_model_2d.py
+sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a  tests/host/sim_model.py (28346 bytes)
+sha256 e795d5f8998bef25bb6c9c48551ae2271dffb48cd7f1f636fefe3fca409de47a  tests/host/test_sim_model_2d.py (26525 bytes)
+child python: /usr/bin/python3 Python 3.12.3
+child command (in tests/host): /usr/bin/python3 -B -X pycache_prefix=build/t15/pycache-green -W ignore::ResourceWarning -m unittest -v test_sim_model_2d
+--- unittest: exit 0, output follows (stdout, then stderr; the checkout's path written <repo>) ---
+test_c1_full_turn_returns_exactly (test_sim_model_2d.Cases2D.test_c1_full_turn_returns_exactly) ... ok
+test_c2_straight_path_at_y_above_0_moves_as_the_1d_run (test_sim_model_2d.Cases2D.test_c2_straight_path_at_y_above_0_moves_as_the_1d_run) ... ok
+test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x (test_sim_model_2d.Cases2D.test_c3_quarter_turn_heading_moves_along_y_as_the_1d_run_along_x) ... ok
+test_c4_polygon_contact_at_its_first_tick_with_its_id (test_sim_model_2d.Cases2D.test_c4_polygon_contact_at_its_first_tick_with_its_id) ... ok
+test_c5_scans (test_sim_model_2d.Cases2D.test_c5_scans) ... ok
+test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order (test_sim_model_2d.Cases2D.test_c6_yaw_refused_in_a_1d_form_run_and_the_check_order) ... ok
+test_c7_goal_first_entry (test_sim_model_2d.Cases2D.test_c7_goal_first_entry) ... ok
+test_c8_yaw_rule (test_sim_model_2d.Cases2D.test_c8_yaw_rule) ... ok
+test_c9_a_turns_drift_computed (test_sim_model_2d.Cases2D.test_c9_a_turns_drift_computed) ... ok
+test_e1_sin_0_cos_0 (test_sim_model_2d.Exactness.test_e1_sin_0_cos_0) ... ok
+test_e2_step_at_heading_0_is_v_over_100 (test_sim_model_2d.Exactness.test_e2_step_at_heading_0_is_v_over_100) ... ok
+test_e3_1d_cases_keep_w_heading_y_zero (test_sim_model_2d.Exactness.test_e3_1d_cases_keep_w_heading_y_zero) ... ok
+test_e3b_full_scan_gives_the_same_1d_rows (test_sim_model_2d.Exactness.test_e3b_full_scan_gives_the_same_1d_rows) ... ok
+test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0 (test_sim_model_2d.Exactness.test_e4_centre_beam_is_todays_range_for_a_point_person_at_y_0) ... ok
+test_e5_footprint_is_todays_contact_rule_for_any_width (test_sim_model_2d.Exactness.test_e5_footprint_is_todays_contact_rule_for_any_width) ... ok
+test_e6_half_step_heading (test_sim_model_2d.Exactness.test_e6_half_step_heading) ... ok
+test_r1_isqrt_is_the_largest_root (test_sim_model_2d.Rules.test_r1_isqrt_is_the_largest_root) ... ok
+test_r2_tdiv_and_ceil_div (test_sim_model_2d.Rules.test_r2_tdiv_and_ceil_div) ... ok
+test_r3_heading_conversion (test_sim_model_2d.Rules.test_r3_heading_conversion) ... ok
+test_t1_exact_at_0_and_every_quarter_turn (test_sim_model_2d.Trig.test_t1_exact_at_0_and_every_quarter_turn) ... ok
+test_t2_octant_boundaries_within_the_bound (test_sim_model_2d.Trig.test_t2_octant_boundaries_within_the_bound) ... ok
+test_t3_100000_seeded_angles_within_the_bound (test_sim_model_2d.Trig.test_t3_100000_seeded_angles_within_the_bound) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.510s
+
+OK
+--- unittest: end ---
+result lines: 22 (ok 22, FAIL 0, ERROR 0); unittest's Ran line: ['22']
+--- information: exit 0, output follows (stdout, then stderr; the checkout's path written <repo>) ---
+information T2: largest error on the 24 octant-boundary angles: 2.006 Q30 units at 536870912
+information T3: largest error on 100000 seeded angles (Random(351)): 2.433 Q30 units at 538791188
+information C9: a turn at W(1000) and 1000 mm/s for 600 ticks: largest distance from the same turn in floating point 163.2 um (not asserted)
+--- information: end ---
+GREEN=PASS tests=22 ok=22
+rc=0
