@@ -245,3 +245,162 @@ thread READY for 10 ms or more inside the hog's window (R326 item 6's rule, fixe
 `f7_threads=1` at 33 (2 traced rows, data) no such interval was seen. A hog above simd's 40 (`f7_priority=50`) stops
 the plant's ticks while it runs (1 501.741 ms of lateness in the one row, data). This is what was measured in these
 rows only; it says nothing about another controller, another priority or real hardware.
+
+## The 2D plant (new in v5)
+The plant's per-tick rules in two dimensions (T-15, R351; spec `docs/spec-v1.md` section 1, D7.1 and D8.2). A 1D
+scenario file (one with none of the spec's 2D keys, D7.1) runs by these rules with y = 0, heading 0, every yaw rate 0,
+a point person on the line y = 0, no obstacle and no goal, and they then give exactly the rules of "Physics", "Person
+and contact" and "Lidar" above ("Today's aisle as the special case", below). The 2D scenario keys, the 2D SCENARIO,
+TRACE and CONTACT lines and the scan device are later cards' (T-17; T-11); this section states the rules
+only. Every quantity is an integer and no rule uses floating point (R31d). Like everything in this file, the rules
+are a simplified software-in-the-loop model chosen to be exact; they say nothing about a real robot.
+
+### Numbers and the three integer operations
+- Positions are in um and speeds in um/s, `int64`, as above. An angle is a binary angle: 2^32 units per turn, a
+  `uint32` taken modulo 2^32 after every addition (it wraps). A quarter turn is 2^30 units. Q30 is a fixed-point
+  number scaled by 2^30 (2^30 is 1.0).
+- `floor(a / b)` (used only with `a >= 0` and `b > 0`) is the integer quotient. `tdiv(a, b)` (with `b > 0`) is the
+  quotient rounded toward zero: `floor(|a| / b)`, negated when `a < 0`. `ceil(a / b)` (with `a >= 0`, `b > 0`) is
+  `floor((a + b − 1) / b)`.
+- `isqrt(n)` (with `n >= 0`) is the largest integer r with `r × r <= n`; any method that gives that value may be used.
+- Every intermediate value of every rule below stays inside the signed 64-bit range for every input the plant can meet
+  (the bound is given with each rule). The inputs: scenario positions 0 .. 100000 mm in x and y; at most 60000 ticks
+  of at most 20000 um each, so a robot coordinate stays within ±1.3 × 10^9 um.
+
+### Constants
+- `SIM_ROBOT_WIDTH_MM` = 500 (spec D1.2), so the footprint's half width is H = 250000 um. The length is
+  `SIM_ROBOT_LENGTH_MM` above, L = 600000 um.
+- `HALF_PI_Q30` = 1686629713: π/2 × 2^30, rounded to the nearest integer.
+- `TURN_PER_MRAD_Q32` = 683565: binary-angle units per milliradian, 2^32 / (2000 × π) rounded to the nearest integer.
+- `SIM_MOTOR_WMAX` = 2000 mrad/s: the yaw-rate limit of a 2D-form run. The yaw limit of a 1D-form run is 0 (spec
+  D1.13).
+- The scan has 33 beams, numbered 0 to 32. Beam i's bearing from the heading is (i − 16) × 2^25 units: beam 16 is
+  bearing 0, beam 0 is 45° to the right and beam 32 is 45° to the left (spec D1.3).
+
+### The state
+At tick k: the front centre `x_k`, `y_k` (um, `int64`); the heading `θ_k` (binary angle); the speed along the heading
+`v_k` (um/s, `int64`, signed); the yaw rate `w_k` (binary-angle units per second, `int64`, signed, counter-clockwise
+positive, always a multiple of 200); the commanded speed `cmd` (mm/s) and yaw rate `cmd_w` (mrad/s). At tick 0:
+`x_0 = robot_start_mm × 1000`, `y_0 = robot_start_y_mm × 1000`, `θ_0 = trunc(robot_heading_mdeg × 2^32 / 360000)`
+(spec D7.1; the key is not negative (D1.4), so this is `floor`; 90000 mdeg gives 2^30 exactly; the product is under
+1.6 × 10^15), `v_0 = 0`, `w_0 = 0`. A 1D file has `y_0 = 0` and `θ_0 = 0`.
+
+### Sine and cosine (spec D1.9)
+`sin θ` and `cos θ` are Q30 integers, for any θ, by these four steps. From step 1 to step 3 every operand is
+non-negative, so each `floor` is also a rounding toward zero.
+1. `q = floor(θ / 2^30)` (the quadrant, 0 to 3) and `u = θ − q × 2^30` (`0 <= u < 2^30`).
+2. If `u < 2^29`: `t = floor(u × HALF_PI_Q30 / 2^30)`, `s' = S(t)`, `c' = C(t)`. Otherwise:
+   `t = floor((2^30 − u) × HALF_PI_Q30 / 2^30)`, `s' = C(t)`, `c' = S(t)`. Here t is an angle in radians, in Q30,
+   from 0 to 843314856 (about π/4).
+3. With `m(a, b) = floor(a × b / 2^30)` and `t2 = m(t, t)`, S and C are the Taylor polynomials of sin to t^9 and of
+   cos to t^10, evaluated in this nested order:
+   - S(t): `h = 2^30 − floor(t2 / 72)`; `h = 2^30 − floor(m(t2, h) / 42)`; `h = 2^30 − floor(m(t2, h) / 20)`;
+     `h = 2^30 − floor(m(t2, h) / 6)`; then `S = m(t, h)`.
+   - C(t): `h = 2^30 − floor(t2 / 90)`; `h = 2^30 − floor(m(t2, h) / 56)`; `h = 2^30 − floor(m(t2, h) / 30)`;
+     `h = 2^30 − floor(m(t2, h) / 12)`; then `C = 2^30 − floor(m(t2, h) / 2)`.
+4. By quadrant, `(sin θ, cos θ)` is `(s', c')` for q = 0, `(c', −s')` for q = 1, `(−s', −c')` for q = 2 and
+   `(−c', s')` for q = 3.
+
+t = 0 gives S = 0 and C = 2^30, so sin 0 = 0, cos 0 = 2^30, and every quarter turn gives 0 and ±2^30 exactly. Every
+product is at most `2^29 × HALF_PI_Q30`, under 9.1 × 10^17.
+
+### Yaw (spec D1.11, D1.13)
+- Two conversions from milliradians to binary-angle units per second, each rounded toward zero to a multiple of 200:
+  - a yaw-rate command of c mrad/s: `W(c) = 200 × tdiv(c × 683565, 200)`; W(0) = 0 and W(±2000) = ±1367130000;
+  - the per-tick yaw step for `yaw_accel_mrad_s2` = A: `dw = 200 × floor(A × 683565 / 20000)`; A = 4000 (the standard
+    value) gives 27342600 and A = 100 gives 683400.
+- The yaw target: `T_w = W(cmd_w)` if the motor state is OK after tick k's lease check, else 0 (as `T_k` for v above).
+- The yaw rate follows its target by the velocity rule of "Physics" with both limits equal to dw (`dv_acc` and
+  `dv_brk` replaced by dw): toward zero by at most dw when slowing or reversing, never past 0 within a tick, else
+  toward `T_w` by at most dw. After contact, `w_k = 0` from the tick after the contact tick, as v.
+- Every `T_w` and dw is a multiple of 200, so every `w_k` is a multiple of 200 and `w_k / 200` and `w_k / 100` are
+  exact. Largest value: |W| <= 1367130000; `A × 683565` <= 1.4 × 10^10.
+- The lease's expiry, a writer's close (DISCONNECTED) and a writer's open set `cmd_w` to 0 whenever they set cmd to 0
+  (`docs/device-contract.md:104-152`, "States", "Lease and command expiry", "Single writer"; spec D6.4: "its expiry sets
+  both targets to 0"). A command whose yaw
+  rate's magnitude is above the run's yaw limit is refused with reason 7 `YAW`, checked right after `VELOCITY`
+  (spec D6.4, D1.13; the device contract's v5 text is T-11's). A 12-byte v1 command is a command with yaw 0. In a
+  1D-form run the limit is 0, so every accepted command has `cmd_w = 0`, `T_w = 0` and `w_k = 0` on every tick.
+
+### Position and heading (spec D1.1 (b)), per tick k−1 → k
+After `v_k` and `w_k` are set, in this order:
+1. `φ = θ_(k−1) + w_k / 200` (modulo 2^32): the heading at the middle of the step;
+2. `d = v_k / 100` (exact: the um moved along the heading in this tick);
+3. `x_k = x_(k−1) + tdiv(d × cos φ, 2^30)` and `y_k = y_(k−1) + tdiv(d × sin φ, 2^30)`;
+4. `θ_k = θ_(k−1) + w_k / 100` (modulo 2^32).
+
+After contact `v_k = 0` and `w_k = 0`, so x, y and θ stay. Largest product: |d × cos φ| <= 20000 × 2^30, about
+2.1 × 10^13.
+
+### The robot's frame
+A point P = (P_x, P_y) (um) seen from a pose (x, y, θ), with `c = cos θ` and `s = sin θ`:
+- `a(P) = tdiv((P_x − x) × c + (P_y − y) × s, 2^30)`: how far P is ahead of the front centre (negative: behind);
+- `b(P) = tdiv((P_y − y) × c − (P_x − x) × s, 2^30)`: how far P is to the left (negative: to the right).
+At heading 0 these are exactly `P_x − x` and `P_y − y`. Bound: each difference is at most 1.3 × 10^9 um, so each sum
+of products is at most 2.8 × 10^18, under 2^63 (about 9.2 × 10^18).
+
+### Footprint and contact (spec D1.2, D1.5, D1.12)
+- **The footprint** at tick k is the rectangle `−L <= a <= 0`, `−H <= b <= H` of the frame of (`x_k`, `y_k`, `θ_k`):
+  L behind the front centre and H to each side, edges included.
+- **The person** is a circle of radius R = `person_radius_mm × 1000` um (0 .. 1000 mm, D1.12) around
+  (`person_x_mm × 1000`,
+  `person_y_mm × 1000`), present from `person_appear_tick` as above; R = 0 is a point. With (`a_p`, `b_p`) its centre
+  in the frame: `e_a = a_p` if `a_p > 0`, `−L − a_p` if `a_p < −L`, else 0; `e_b = |b_p| − H` if `|b_p| > H`, else 0.
+  The footprint meets the person when `e_a <= R`, `e_b <= R` and `e_a × e_a + e_b × e_b <= R × R` (the first two
+  keep the squares under 10^12).
+- **An obstacle** is a convex polygon of 3 to 6 integer vertices (mm × 1000), counter-clockwise, present on every
+  tick; a scenario has at most 16, with ids 1, 2, ... in file order (spec D1.12, D7.7), and one person. Map each vertex
+  `V_j` to (`a_j`, `b_j`) = (`a(V_j)`, `b(V_j)`). The footprint and the polygon are apart when
+  one of these holds: `max a_j < −L`; `min a_j > 0`; `max b_j < −H`; `min b_j > H`; or, for some edge from vertex j to
+  vertex j+1 (the last vertex to the first), with `n = (b_(j+1) − b_j, a_j − a_(j+1))` and `V·n = a × n_a + b × n_b`,
+  the four corners K of the footprint, (−L, −H), (−L, H), (0, −H) and (0, H), all have `K·n` below the smallest
+  `V_i·n` of the mapped vertices, or all above the largest. Otherwise they meet (touching counts). Bound: a mapped
+  coordinate is at most 2.6 × 10^9 um and an edge under 1.42 × 10^8 um, so each `V·n` is under 7.4 × 10^17.
+- **Contact** (at tick k, tick 0 included, after the physics step): every present obstacle that the footprint meets
+  and that has no contact recorded yet gets one contact record at tick k, the person first, then the polygons in id
+  order (their file order, 1 first; spec D7.7). The first contact tick latches the robot: v = 0 and w = 0 from tick
+  k+1 on, whatever is commanded. x, y and θ are not clamped (an overlap of at most one tick's motion stays visible).
+
+### The scan (spec D1.3, D6.5)
+- **The true scan** at tick k holds 33 ranges in mm. Beam i leaves the front centre F = (`x_k`, `y_k`) along
+  `β_i = θ_k + (i − 16) × 2^25`.
+- If the footprint meets any present obstacle at tick k (the tests above, whether or not a contact is latched), every
+  beam's range is 0.
+- Otherwise each present obstacle the beam hits gives a range in mm (below), and the beam's range is the smallest of
+  them, at most 10000; a beam that hits nothing reads 10000. With `c = cos β_i` and `s = sin β_i`:
+  - **the person** (centre C, radius R): with (D_x, D_y) = C − F, `p = D_x × c + D_y × s` and
+    `q = D_y × c − D_x × s` (both exact). The beam's line meets the circle when `|q| <= R × 2^30`. Then
+    `g = isqrt(R × R − tdiv(q, 2^30)^2)` and `p_u = tdiv(p, 2^30)`: if `p_u + g < 0` the circle is behind and is not
+    hit; else the hit distance is `max(p_u − g, 0)` um and its range `ceil(max(p_u − g, 0) / 1000)` mm;
+  - **a polygon**: each edge from `V_j` to `V_(j+1)` in the beam's frame, `(u, w) = (a(V), b(V))` with θ replaced by
+    `β_i`. The edge crosses the beam's line when `min(w_j, w_(j+1)) <= 0 <= max(w_j, w_(j+1))`. If `w_j = w_(j+1)`
+    (both 0: the edge lies on the line), it is hit when `max(u_j, u_(j+1)) >= 0`, with range
+    `ceil(max(min(u_j, u_(j+1)), 0) / 1000)`. Otherwise, with `N = u_j × w_(j+1) − u_(j+1) × w_j` and
+    `D = w_(j+1) − w_j`, both negated when D < 0, it is hit when `N >= 0`, with range `ceil(N / (D × 1000))`. For a
+    crossing edge, `|w_j|` and `|w_(j+1)|` are at most the edge's length (under 1.42 × 10^8 um), so |N| stays under
+    7.4 × 10^17.
+- **The reported scan** at tick k, with L = `lidar_latency_ticks`: if `k >= L`, it is valid, its measured tick is
+  k − L and its 33 ranges are the true scan of tick k − L; if `k < L`, it is invalid: valid 0, measured tick 0, every
+  range 10000. During F6 ("Keys new in v5") it is the reported scan of tick `f6_at_tick − 1`, all 33 ranges.
+- The reading of `/dev/sim/lidar` (contract version 1) is beam 16 of the reported scan with the scan's valid and
+  measured tick; TRACE's `range_true_mm` is beam 16 of the true scan.
+
+### The goal (spec D1.7)
+With `goal=x1,y1,x2,y2` (mm, `x1 < x2`, `y1 < y2`), the front centre is in the goal at tick k when
+`x1 × 1000 <= x_k <= x2 × 1000` and `y1 × 1000 <= y_k <= y2 × 1000` (edges included). The plant records the first
+such tick (tick 0 included); from that tick on the TRACE `goal` field (spec D8.2) is 1. A 1D file has no goal.
+
+### Order within a tick
+Step 3 of "Ticks" sets `v_k`, then `w_k`, then position and heading; step 4 is the contact check, then the goal check;
+step 5 makes the true scan of tick k and the reported scan. The other steps are unchanged.
+
+### Today's aisle as the special case
+At y = 0, heading 0, every yaw rate 0, a point person at (p, 0) and no obstacle and no goal:
+- every command's yaw rate is 0, so `w_k = 0` and `θ_k = 0` on every tick, and `φ = 0`;
+- `cos 0 = 2^30` and `sin 0 = 0`, so `x_k = x_(k−1) + tdiv(d × 2^30, 2^30) = x_(k−1) + v_k / 100` and `y_k = 0`: the
+  position rule of "Physics";
+- `a = p − x` and `b = 0`, so with R = 0 the footprint meets the person exactly when `−600000 <= p − x <= 0`, that is
+  `x − 600000 <= p <= x`, for any width: the contact rule of "Person and contact", with its latch;
+- beam 16 has `c = 2^30` and `s = 0`, so `q = 0` and its hit distance is `p − x` when `p >= x`: the range
+  `min(ceil((p − x) / 1000), 10000)`, 0 inside the footprint, and 10000 for a person behind the footprint: the true
+  range of "Lidar"; the latency, the invalid reading and F6 are applied as there.

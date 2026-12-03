@@ -1,0 +1,22 @@
+number: 85
+date: 2026-12-03
+Card T-15 (docs/tasks/T-15.md, with R351, R353 and the plan ruling R354). Builder: Opus 5.5 / xhigh, the same session
+or a fresh one (compgen check first). HEAD is the owner's commit of R354 on plant-2d. After a compaction, re-read this
+NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item 3: copy this NEXT verbatim
+into docs/evidence/T-15/next-85.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d and HEAD is the owner's R354 commit. Read R354 in full.
+2. Do plan section 7's four steps in order, as R354 rules them, one commit each, by explicit path on plant-2d, after
+   `make host-test` and `make hero-test` exit 0 (R305: 0 kernel fault lines; R311: no QNX_ name in the shell):
+   (1) the doc section (R354 item 8) with A2's check, red on its planted copies, then SAME;
+   (2) the tests of 6.1, red on today's model, then the 2D model, green;
+   (3) identity.py with the 99 ruled exclusions as a committed file, its seeds and mutants, its run, and
+       float_check.py (R354 item 2);
+   (4) A8's path check, the baseline gate at fbc7860, and report.md per the WORKFLOW template.
+3. If a step's result differs from the plan (an exclusion that no longer holds, a section that does not replay SAME,
+   a test that cannot be made green without changing a ruled rule), commit what is done, write the facts to
+   docs/evidence/T-15/stop-<step>.md, and hand it off instead. Never change a ruled rule to make a check pass.
+4. After step (4), ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-15/report.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes, stop at the next committed point and hand off the last committed
+file (R218, R336).

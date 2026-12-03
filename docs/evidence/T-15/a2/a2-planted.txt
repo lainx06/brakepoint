@@ -1,0 +1,21 @@
+$ python3 -I -B docs/evidence/T-15/a2_planted.py build/t15/a2/new.md build/t15/a2/planted
+AS-EXPECTED case=today expected exit=1 failed=blank; got exit=1, last line 'A2=DIFF failed=blank' (docs/scenario-format.md at 2ac2596 (no section): blank)
+    A2 blank=FAIL: after the old file comes b''...
+AS-EXPECTED case=new expected exit=0 failed=-; got exit=0, last line 'A2=SAME' (the candidate itself)
+AS-EXPECTED case=word expected exit=1 failed=words; got exit=1, last line 'A2=DIFF failed=words' (one word of the section changed: words)
+    A2 words=DIFF at word 430: section 'The scan has 32 beams, numbered 0', ruled 'The scan has 33 beams, numbered 0' (section 2598 words, ruled 2598)
+AS-EXPECTED case=edit-a expected exit=1 failed=words; got exit=1, last line 'A2=DIFF failed=words' (the draft without R354 edit (a): words)
+    A2 words=DIFF at word 105: section "are later cards' (P2D-3; T-11 with P2D-4);", ruled "are later cards' (T-17; T-11); this section" (section 2600 words, ruled 2598)
+AS-EXPECTED case=above expected exit=1 failed=prefix; got exit=1, last line 'A2=DIFF failed=prefix' (a line above the section changed: prefix)
+    A2 prefix=FAIL: line 124 differs from the old file's
+AS-EXPECTED case=long expected exit=1 failed=lengths; got exit=1, last line 'A2=DIFF failed=lengths' (two section lines joined into one of 161 characters, words unchanged: lengths)
+    A2 lengths=FAIL: section lines over 120 characters (section line, length): [(71, 161)]
+AS-EXPECTED case=blank expected exit=1 failed=blank; got exit=1, last line 'A2=DIFF failed=blank' (the empty line before the section removed: blank)
+    A2 blank=FAIL: after the old file comes b"## The 2D plant (new in v5)\nThe plant's "...
+AS-EXPECTED case=heading expected exit=1 failed=heading,words; got exit=1, last line 'A2=DIFF failed=heading,words' (the section's heading made an old heading (## Lidar): heading and words)
+    A2 heading=FAIL: first line '## Lidar'; heading lines also in the old file: ['## Lidar']
+    A2 words=DIFF at word 2: section "## Lidar The plant's per-tick", ruled '## The 2D plant (new' (section 2593 words, ruled 2598)
+AS-EXPECTED case=tail expected exit=1 failed=words; got exit=1, last line 'A2=DIFF failed=words' (a line added after the section: words)
+    A2 words=DIFF at word 2599: section 'applied as there. A line that is', ruled 'applied as there.' (section 2607 words, ruled 2598)
+PLANTED=PASS cases=9
+rc=0
