@@ -1,0 +1,20 @@
+number: 83
+date: 2026-12-03
+Card P2D-1 (docs/tasks/P2D-1.md, with R351). R350 (docs/CONTEXT.md v4.8, §5) puts it first in the 2D plant's order.
+Builder: Opus 5.5 / xhigh. New terminal, fresh session in the crashlab tmux window, in a shell that has not loaded the
+SDP (`compgen -e | grep -c '^QNX_'` prints 0; check again before any suite). HEAD is the owner's commit of this card
+on master. R317 item 3: copy this NEXT verbatim into docs/evidence/P2D-1/next-83.txt in your first commit.
+1. `git switch -c plant-2d` (R351 item 1). From here every commit goes on plant-2d; check `git branch --show-current`
+   before each one.
+2. Read CLAUDE.md, docs/CONTEXT.md, docs/WORKFLOW.md (R317 amendment), docs/tasks/P2D-1.md in full, then the files its
+   "Read first" line names.
+3. Write the plan to docs/evidence/P2D-1/plan.md: an answer to each of Q-P1 .. Q-P6 with file and line, the full draft
+   text of the new section (Q-P1), and the section listing with its proposed exclusions (Q-P3). Mark anything not
+   checked UNVERIFIED. Write no model code and no doc section yet.
+4. First commit, by explicit path: `locks/card` set to `P2D-1`, docs/evidence/P2D-1/next-83.txt and plan.md, after
+   `make host-test` and `make hero-test` exit 0.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/P2D-1/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes before step 5, stop at the next safe point and hand off the last
+committed file (R218, R336).

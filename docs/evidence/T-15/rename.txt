@@ -1,0 +1,54 @@
+T-15 (formerly P2D-1), NEXT 84 step 2: the uncommitted plan work moved to the card's new id (R353 item 2).
+Made 2026-12-03 between 21:55Z and 22:05Z, on plant-2d at 8be5c84 (the owner's R353 commit), repository root.
+
+1. The folder, the lock and the first suite run's records
+   $ mv -- docs/evidence/P2D-1 docs/evidence/T-15
+   $ printf 'T-15\n' > locks/card                    od -c: T - 1 5 \n
+   $ mkdir -- build/p2d1-suite-run1 build/t15
+   $ mv -- build/p2d1/suite-plan-{host,hero,times}.txt build/p2d1-suite-run1/
+   The three copies of those records that NEXT 83's report had put in the evidence folder (suite-plan-run1-*.txt)
+   were compared with cmp (identical) and removed; the records stay, uncommitted, in build/p2d1-suite-run1/:
+     0dc05177620093f720afc7525ff098e5fa24336d95557ea1f79aeeb3b61c797e  suite-plan-hero.txt
+     182fbba28469622d937c49ead3157571224ab3311fff2dd8360fee39b34dbbc0  suite-plan-host.txt
+     18138f62458a7970c3cc03da079509b1fc653c093686dd8d2e9218f530bea944  suite-plan-times.txt
+
+2. The NEXT copies
+   next-83.txt unchanged (it names P2D-1; R353 item 2):
+     8a6399879a0925d49d4b9be639ce0e3a7076fbaa21d9540650987dd8e421a8c6  (= next.sh's for NEXT 83)
+   next-84.txt written verbatim:
+     6aebd08be2a7e8dd8d912b5f028680652fee33392a6dc7660904031e7d336e8b  (= next.sh's for NEXT 84)
+
+3. The id and its paths (by exact text replacements, each required to match once)
+   - suite-plan.sh: its first comment line (the card, and "rerun at NEXT 84 step 4"), "t07b -> t15" in the second,
+     its usage path, build/p2d1 -> build/t15 (comments and B=), docs/tasks/P2D-1.md -> docs/tasks/T-15.md.
+   - listing.py, plan_arith.py, float_scan.py: the docstring's first word "P2D-1" -> "T-15" and the usage path; no
+     code changed.
+   - plan.md: the title (T-15, working title P2D-1), the card file, the draft section's marker lines and its "(T-15,
+     R351; ...)", every docs/evidence/<card>/ path and build/ path; the listing command in section 3 is now the
+     rerun's command below (it names the commit 2ac2596: the script reads HEAD when given none, and HEAD is no
+     longer 2ac2596); section 9 item 1 and the paragraph at the top marked answered by R353 (NEXT 84 step 3);
+     sections 10 and 11 name this commit's files and the rule for a record holding an absolute path (NEXT 84 step
+     4). The other mentions of P2D-1 (section 0's facts about that id, the question as it was asked) stay: they are
+     about the id that was refused. The other 2D cards' names (P2D-2 ...) stay as working titles (R353 item 1).
+
+4. Reruns after the changes, each output compared with the committed one
+   $ timeout 600 env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-15/plan_arith.py > build/t15/plan_arith-rerun.txt 2>&1 < /dev/null
+   plan_arith rc=0; cmp: plan_arith.txt identical
+   $ timeout 120 env -i PATH=/usr/bin:/bin python3 -I -B docs/evidence/T-15/float_scan.py > build/t15/float-scan-rerun.txt 2>&1 < /dev/null
+   float_scan rc=0; cmp: float-scan.txt identical
+   $ timeout 1200 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/listing.py 2ac2596 > build/t15/listing-rerun.txt 2>&1 < /dev/null
+   listing rc=0 (21:59:26Z to 21:59:33Z); 356622 bytes each; cmp: listing.txt identical
+   sha256 (script, then output):
+     827be7878255f5facf224ce1a226d2b5abe13a4938a145a505557742b5bfc3c6  listing.py
+     c75d68bf2c19acd14da632e6df96101e12624319e991718f1794d7558b7093c2  listing.txt
+     8e1ec71f4cf2ebf6af0af8e9ebcf1c1def1137e30c8f4639440060957c902494  plan_arith.py
+     300bc400ef73c886e3023e9b53d6c196c89a56775c4f92d52666b0c8a3fd1054  plan_arith.txt
+     2d99d8416ad05f1056be0d4868d9839385d0f0d370bafb63eb72540c850f9c20  float_scan.py
+     ca8b1aec4f5e15ee8980764080406d645422f19746131a2934653122ed44ae0e  float-scan.txt
+
+5. The commits after the read-at commit add no simd section
+   $ git diff --name-status 2ac2596 8be5c84         17 files added (docs/evidence/T-07b/triage-T-07b-r1r2.md and
+                                                    docs/evidence/reviews/raw/T-07b-r1/, -r2/), the card renamed
+   $ git show 8be5c84:<each added file> | grep -c 'CRASHLAB BEGIN simd'      0 for each of the 17
+   So the listing at 8be5c84 would hold the same files and sections as at 2ac2596 (only its first line, the commit,
+   would differ). Not run at 8be5c84: UNVERIFIED beyond this count.

@@ -1,0 +1,28 @@
+HALF_PI_Q30=1686629713 (pi/2*2^30=1686629713.065)
+quarter 0: sincos(0)=(0, 1073741824)
+quarter 1: sincos(1073741824)=(1073741824, 0)
+quarter 2: sincos(2147483648)=(0, -1073741824)
+quarter 3: sincos(3221225472)=(-1073741824, 0)
+max error, octant boundaries +-1 (24 angles): 2.006 Q30 units
+max error, 100000 random angles (seed 351): 2.433 Q30 units at theta=538791188
+odd/even symmetry sin(-t)=-sin t, cos(-t)=cos t on 20000 random angles and the 24 boundary angles: 4 fail, [536870912, 1610612736, 2684354560, 3758096384]; each an odd multiple of 2^29 (45 deg): True
+largest |s^2+c^2-2^60| / 2^30 on 20000 angles: 5.2 (information)
+heading 90000 mdeg -> 1073741824 (2^30=1073741824); 359999 mdeg -> 4294955365
+yaw target: 0 -> 0; 1 -> 683400; -1 -> -683400; 2000 -> 1367130000; -2000 -> -1367130000
+yaw step per tick: 100 -> 683400; 4000 -> 27342600; 20000 -> 136713000
+commands 1..2000 mrad/s whose per-tick heading step divides 2^32: none
+w=838860800 units/s (per tick 2^23, 1227.2 mrad/s): 512 ticks from 12345 -> 12345
+Q-P5 domain: |robot x,y| <= 1300000000 um; |difference| <= 1300000000 um
+Q-P5 heading mdeg*2^32                                   1546183931592704  1.676e-04 of 2^63
+Q-P5 yaw |cmd|*683565                                          1367130000  1.482e-10 of 2^63
+Q-P5 yaw acc*683565                                           13671300000  1.482e-09 of 2^63
+Q-P5 position d*cos (|d|<=20000)                           21474836480000  2.328e-06 of 2^63
+Q-P5 frame dot dx*c+dy*s                              2791728742400000000  3.027e-01 of 2^63
+Q-P5 circle R*2^30                                       1073741824000000  1.164e-04 of 2^63
+Q-P5 circle R^2                                             1000000000000  1.084e-07 of 2^63
+Q-P5 frame coordinate (um)                                     2600000000  2.819e-10 of 2^63
+Q-P5 SAT vertex . edge normal                          735391072000000000  7.973e-02 of 2^63
+Q-P5 ray-segment u1*w2-u2*w1 (crossing edges)          735391072000000000  7.973e-02 of 2^63
+Q-P5 goal compare                                              1300000000  1.409e-10 of 2^63
+Q-P5 measured trig product a*b                         815238616530555672  8.839e-02 of 2^63
+Q-P5 measured u*HALF_PI_Q30                            905502432224608256  9.817e-02 of 2^63

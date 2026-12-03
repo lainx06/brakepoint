@@ -1,0 +1,21 @@
+number: 84
+date: 2026-12-03
+Card T-15, formerly P2D-1 (docs/tasks/T-15.md, with R351 and R353). Builder: Opus 5.5 / xhigh, the same session (it
+stopped at NEXT 83 step 4) or a fresh one (compgen check first). HEAD is the owner's commit of R353 on plant-2d. After
+a compaction, re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item
+3: copy this NEXT verbatim into docs/evidence/T-15/next-84.txt in your next commit.
+1. Check `git branch --show-current` prints plant-2d and HEAD is the owner's R353 commit. Read R353 in
+   docs/tasks/T-15.md.
+2. Move your uncommitted work to the new id: the folder docs/evidence/P2D-1/ becomes docs/evidence/T-15/ (next-83.txt
+   inside it verbatim); `locks/card` holds T-15; in plan.md and suite-plan.sh, the card's id and its paths become
+   T-15. Move the old suite records in build/p2d1/ aside (a new name under build/) so the suite can write again.
+3. In plan.md section 9, mark question 1 (the card id) answered by R353. Leave the other questions open for the plan
+   ruling; edit nothing else in the plan.
+4. Rerun the suite as in NEXT 83 step 4. If it passes, commit by explicit path on plant-2d: locks/card,
+   docs/evidence/T-15/next-83.txt, next-84.txt, plan.md, suite-plan.sh and the suite's summary; a suite record that
+   holds an absolute path is redacted first or left uncommitted (say which in the plan). If it fails, commit nothing.
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-15/plan.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop and wait.
+If the context nears full or the 23:40 warning comes before step 5, stop at the next safe point and hand off the last
+committed file (R218, R336).
