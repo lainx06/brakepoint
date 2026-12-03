@@ -1,0 +1,33 @@
+$ /usr/bin/python3 -I -B docs/evidence/T-07b/stop2/a3_check.py --spec docs/spec-v1.md
+a3: script sha256=c2bb10c4faf782af77249420bab58952378426e856daa856f4231918562eecfa; rev=8a91f80b766a7a036d14d7b0fd018bcf9a800bab; base=8a91f80b766a7a036d14d7b0fd018bcf9a800bab
+a3: docs/tasks/T-07b.md at 8a91f80 sha256=287f60ce073028cac8d3123fdb4cb7676bfa267fa8506c52de3955e4daa58ae8 bytes=25743
+a3: docs/spec-v1.md (read from the file) sha256=b09f0356f1d31d6a91b1d891e829a321c2d5636fb0f59a1aede1e301e0a9087c bytes=193592 spec_at_rev=differs
+a3: docs/spec-v1.md at base 8a91f80 sha256=1bfd5e33f8311d7b30930f3b767e372ecbe249b4a194968a2b94b67f0870dd65 bytes=174583
+a3.above PASS: the file before line 2511 is docs/spec-v1.md at base byte for byte (174583 bytes): yes; the heading line is the section's own: yes; later "## " lines: none
+a3: section lines 2511-2692 (182 lines), sha256=7a9a2e3a6d704404fa80c959b29154662928cf10818952f65fb16af84f174669
+a3.item 1: D10.1 (a) applies, D10.2 (a) and the SP-02 E3 paragraph no longer do
+a3.item 2: K8 exists as D2.8 (a), its regain test `c <= R_regain` and margin `R_regain − c` (R332 Q-L5), graded in T-12
+a3.item 3: F8's grammar (R328 item 3)
+a3.item 4: HAM's set-up as E3 ran it (HAM's `-s` launcher, R332 Q-L1 (a) and R334's order; the configuration file our set-up program reads, R332; the lab's policy part as P1 plus R342's two statements, with R342's rule that HAM never opens the motor, checked per run)
+a3.item 5: the restarted controller in HAM's process group (read-stop S3) and the runner's end of it, for stop 3
+a3.item 6: what the README must say in plain words (R342's sentence; the launcher named as part of HAM's set-up, never a QNX part)
+a3.paragraph Item 1 lines 2524-2550
+a3.paragraph Item 2 lines 2552-2572
+a3.paragraph Item 3 lines 2574-2592
+a3.paragraph Item 4 lines 2594-2638
+a3.paragraph Item 5 lines 2640-2666
+a3.paragraph Item 6 lines 2668-2679
+a3.check item 1 lines 2524-2550 rulings 3 named 3; terms 3 held 3; labels all; paths 8, under docs/evidence/ and present 7, absent 0; commands with a script at rev 2: PASS
+  rulings: R344, R256, R327
+a3.check item 2 lines 2552-2572 rulings 2 named 2; terms 5 held 5; labels all; paths 4, under docs/evidence/ and present 4, absent 0; commands with a script at rev 2: PASS
+  rulings: R332, R344
+a3.check item 3 lines 2574-2592 rulings 2 named 2; terms 1 held 1; labels all; paths 4, under docs/evidence/ and present 2, absent 0; commands with a script at rev 1: PASS
+  rulings: R328, R344
+a3.check item 4 lines 2594-2638 rulings 4 named 4; terms 8 held 8; labels all; paths 9, under docs/evidence/ and present 8, absent 0; commands with a script at rev 2: PASS
+  rulings: R332, R334, R342, R344
+a3.check item 5 lines 2640-2666 rulings 2 named 2; terms 3 held 3; labels all; paths 8, under docs/evidence/ and present 7, absent 0; commands with a script at rev 3: PASS
+  rulings: R344, R340
+a3.check item 6 lines 2668-2679 rulings 2 named 2; terms 4 held 4; labels all; paths 3, under docs/evidence/ and present 2, absent 0; commands with a script at rev 1: PASS
+  rulings: R342, R344
+a3=PASS (6 items: 1 2 3 4 5 6)
+(exit 0)

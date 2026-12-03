@@ -1,0 +1,19 @@
+number: 77
+date: 2026-12-02
+Card T-07b, stop 2: the amendment (R344, the "E3 ruling" the owner appended to docs/tasks/T-07b.md). Builder: Opus 5.5 /
+xhigh (spec text the checker and the lab follow), same session or a fresh one (compgen check first). HEAD is the
+owner's commit of R344 or later. After a compaction, re-read this NEXT's copy, the card's rulings and the resume note
+before the next step (R339). R317 item 3: copy this NEXT verbatim into docs/evidence/T-07b/next-77.txt in your commit.
+1. Read docs/tasks/T-07b.md (scope 2, A3, R327-R344), `docs/spec-v1.md` D2.8, D7.2, D7.5, section 10 and the SP-02
+   amendment section (its E3 paragraph and its form), and SP-02's quote check (docs/evidence/SP-02/quote_check.py).
+2. Append one dated section at the end of docs/spec-v1.md, "Amendments from E3 (T-07b), 2026-12-02", in the SP-02
+   section's form, with exactly the items R344 lists, each paragraph naming its rulings and its record (a committed
+   path and the command that made it). Nothing above the section is edited.
+3. A3: a script that lists R344's items and finds each paragraph (each naming its rulings and an existing record path),
+   with seeds (a paragraph removed, a ruling removed, a missing path) each FAILing; the quote check over the section's
+   double-quoted strings (each word for word in the file it quotes), with one seed. SP-01's spec check as data.
+4. docs/evidence/T-07b/stop-2.md (the section's line range and sha256, A3's and the quote check's output), the suite
+   (compgen first, R305 after), commit by explicit path (docs/spec-v1.md and docs/evidence/T-07b/ only).
+5. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-2.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.

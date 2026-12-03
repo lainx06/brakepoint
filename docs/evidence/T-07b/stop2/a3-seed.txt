@@ -1,0 +1,40 @@
+$ /usr/bin/python3 -I -B docs/evidence/T-07b/stop2/a3_seed.py
+a3_seed: script sha256=fc7f49a7abbb70dd9fa381f80a82dd479952c208afa80891ed8fc74081f6c129; docs/evidence/T-07b/stop2/a3_check.py sha256=c2bb10c4faf782af77249420bab58952378426e856daa856f4231918562eecfa; spec docs/spec-v1.md sha256=b09f0356f1d31d6a91b1d891e829a321c2d5636fb0f59a1aede1e301e0a9087c bytes=193592; rev HEAD
+a3_seed.s0=PASS exit 0 (want 0); last line 'a3=PASS (6 items: 1 2 3 4 5 6) (TRY: a planted copy, not a record)' (want 'a3=PASS (6 items: 1 2 3 4 5 6) (TRY: a planted copy, not a record)'); copy sha256=b09f0356f1d31d6a
+  a3.above PASS: the file before line 2511 is docs/spec-v1.md at base byte for byte (174583 bytes): yes; the heading line is the section's own: yes; later "## " lines: none
+  a3.check item 1 lines 2524-2550 rulings 3 named 3; terms 3 held 3; labels all; paths 8, under docs/evidence/ and present 7, absent 0; commands with a script at rev 2: PASS
+  a3.check item 2 lines 2552-2572 rulings 2 named 2; terms 5 held 5; labels all; paths 4, under docs/evidence/ and present 4, absent 0; commands with a script at rev 2: PASS
+  a3.check item 3 lines 2574-2592 rulings 2 named 2; terms 1 held 1; labels all; paths 4, under docs/evidence/ and present 2, absent 0; commands with a script at rev 1: PASS
+  a3.check item 4 lines 2594-2638 rulings 4 named 4; terms 8 held 8; labels all; paths 9, under docs/evidence/ and present 8, absent 0; commands with a script at rev 2: PASS
+  a3.check item 5 lines 2640-2666 rulings 2 named 2; terms 3 held 3; labels all; paths 8, under docs/evidence/ and present 7, absent 0; commands with a script at rev 3: PASS
+  a3.check item 6 lines 2668-2679 rulings 2 named 2; terms 4 held 4; labels all; paths 3, under docs/evidence/ and present 2, absent 0; commands with a script at rev 1: PASS
+a3_seed.s1=PASS exit 1 (want 1); last line 'a3=FAIL (item 5: 0 paragraphs) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 5: 0 paragraphs) (TRY: a planted copy, not a record)'); copy sha256=c4039f18523f3a79
+  a3.check item 5 paragraphs=0 FAIL (exactly 1 needed)
+a3_seed.s2=PASS exit 1 (want 1); last line 'a3=FAIL (item 2) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 2) (TRY: a planted copy, not a record)'); copy sha256=9ed93db1efd6197b
+  a3.check item 2 lines 2552-2572 rulings 2 named 1 (missing R332); terms 5 held 5; labels all; paths 4, under docs/evidence/ and present 4, absent 0; commands with a script at rev 2: FAIL
+a3_seed.s3=PASS exit 1 (want 1); last line 'a3=FAIL (item 2) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 2) (TRY: a planted copy, not a record)'); copy sha256=f0e53f299bb477b0
+  a3.check item 2 lines 2552-2572 rulings 2 named 2; terms 5 held 5; labels all; paths 4, under docs/evidence/ and present 3, absent 1 (docs/evidence/T-07b/e3/run/rowlines-gone.txt); commands with a script at rev 2: FAIL
+a3_seed.s4=PASS exit 1 (want 1); last line 'a3=FAIL (item 3: 2 paragraphs) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 3: 2 paragraphs) (TRY: a planted copy, not a record)'); copy sha256=10593d1ef81a4cab
+  a3.check item 3 paragraphs=2 FAIL (exactly 1 needed)
+a3_seed.s5=PASS exit 1 (want 1); last line "a3=FAIL (Item 7: not in R344's list) (TRY: a planted copy, not a record)" (want "a3=FAIL (Item 7: not in R344's list) (TRY: a planted copy, not a record)"); copy sha256=5f27ad9e6c4c6f80
+  a3.check Item 7 FAIL: no such item in R344's list
+a3_seed.s6=PASS exit 1 (want 1); last line 'a3=FAIL (item 2) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 2) (TRY: a planted copy, not a record)'); copy sha256=18c5bdf2dd898996
+  a3.check item 2 lines 2552-2572 rulings 2 named 2; terms 5 held 4 (missing '`R_regain − c`'); labels all; paths 4, under docs/evidence/ and present 4, absent 0; commands with a script at rev 2: FAIL
+a3_seed.s7=PASS exit 1 (want 1); last line 'a3=FAIL (item 6) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 6) (TRY: a planted copy, not a record)'); copy sha256=7dfe166d8882fdfd
+  a3.check item 6 lines 2668-2679 rulings 2 named 2; terms 4 held 4; labels all; paths 3, under docs/evidence/ and present 2, absent 0; commands with a script at rev 0: FAIL
+a3_seed.s8=PASS exit 1 (want 1); last line 'a3=FAIL (above) (TRY: a planted copy, not a record)' (want 'a3=FAIL (above) (TRY: a planted copy, not a record)'); copy sha256=2121c88e551a361f
+  a3.above FAIL: the file before line 2511 is docs/spec-v1.md at base byte for byte (174584 bytes): NO; the heading line is the section's own: yes; later "## " lines: none
+a3_seed.s9=PASS exit 1 (want 1); last line 'a3=FAIL (item 1) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 1) (TRY: a planted copy, not a record)'); copy sha256=25892aa6cbd7e78b
+  a3.check item 1 lines 2524-2550 rulings 3 named 3; terms 3 held 3; labels missing Change:; paths 8, under docs/evidence/ and present 7, absent 0; commands with a script at rev 2: FAIL
+a3_seed.s10=PASS exit 1 (want 1); last line 'a3=FAIL (above) (TRY: a planted copy, not a record)' (want 'a3=FAIL (above) (TRY: a planted copy, not a record)'); copy sha256=a315615538ea0eb4
+  a3.above FAIL: the file before line 2511 is docs/spec-v1.md at base byte for byte (174583 bytes): yes; the heading line is the section's own: yes; later "## " lines: 2693
+a3_seed.s11=PASS exit 1 (want 1); last line 'a3=FAIL (item 3) (TRY: a planted copy, not a record)' (want 'a3=FAIL (item 3) (TRY: a planted copy, not a record)'); copy sha256=6635599e347dc880
+  a3.check item 3 lines 2574-2592 rulings 2 named 2; terms 1 held 1; labels all; paths 3, under docs/evidence/ and present 0, absent 0; commands with a script at rev 1: FAIL
+a3_seed.s12=PASS exit 1 (want 1); last line "a3=FAIL (the spec has 0 lines starting '## Amendments from E3 (T-07b), 2026-12-02') (TRY: a planted copy, not a record)" (want "a3=FAIL (the spec has 0 lines starting '## Amendments from E3 (T-07b), 2026-12-02') (TRY: a planted copy, not a record)"); copy sha256=e0b422cf1edf5540
+a3_seed.s13=PASS exit 1 (want 1); last line 'a3=FAIL (7 items, 6 expected; item 7: 0 paragraphs) (TRY: a planted copy, not a record)' (want 'a3=FAIL (7 items, 6 expected; item 7: 0 paragraphs) (TRY: a planted copy, not a record)'); copy sha256=abe3fc34ad7409e0
+  a3.items FAIL: 7 items, 6 expected
+  a3.check item 7 paragraphs=0 FAIL (exactly 1 needed)
+a3_seed.s14=PASS exit 1 (want 1); last line "a3=FAIL (TERMS 4 'checked per run' not in R344's item) (TRY: a planted copy, not a record)" (want "a3=FAIL (TERMS 4 'checked per run' not in R344's item) (TRY: a planted copy, not a record)"); copy sha256=1d61ebdedc4a2788
+  a3.table FAIL: TERMS[4] 'checked per run' is not in R344's item 4
+a3_seed=PASS (15 cases)
+(exit 0)

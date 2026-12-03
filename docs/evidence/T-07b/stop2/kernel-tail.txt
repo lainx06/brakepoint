@@ -1,0 +1,7 @@
+$ timeout 10 dmesg | wc -l; timeout 10 dmesg | tail -n 4
+# at 2026-12-03T00:04:38Z, /proc/uptime 27966.70 s
+499
+[17272.939404] systemd-journald[41]: Time jumped backwards, rotating.
+[17435.866581] systemd-journald[41]: Time jumped backwards, rotating.
+[19660.133511] MemoryReclaim (148): drop_caches: 3
+[24297.780544] Adjusting tsc more than 11% (3540278 vs 4442394)

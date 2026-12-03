@@ -1,0 +1,24 @@
+$ /usr/bin/python3 -I -B docs/evidence/T-07b/stop2/quote_check.py --spec docs/spec-v1.md
+quote_check: script sha256=4f2e19ae7533f1ac526cf5adcc5bb659c1448eabb265294cab2adbb4638af6fb; rev=8a91f80b766a7a036d14d7b0fd018bcf9a800bab; spec docs/spec-v1.md (read from the file) sha256=b09f0356f1d31d6a91b1d891e829a321c2d5636fb0f59a1aede1e301e0a9087c bytes=193592 spec_at_rev=differs
+quote_check: source docs/tasks/T-07.md at rev sha256=cdb9cf979574a6e9bbd66687ac9260fb8fc8411bda02e341b8bbd1a408e52c5f
+quote_check: source docs/tasks/T-07b.md at rev sha256=287f60ce073028cac8d3123fdb4cb7676bfa267fa8506c52de3955e4daa58ae8
+quote_check: source docs/evidence/T-07b/read-stop.md at rev sha256=93ba1cde96e15ce6e7aa58934e59e0267b3da2c0471892065ac90f3d96531254
+quote_check: source docs/evidence/T-07b/e3/e3.md at rev sha256=ef8281afc44e6cb7bf7b34ff711a40d80e2ce29d9400b9ae55a80c48233c800f
+quote_check.01=PASS 'Amendments from S-02 (SP-02), 2026-12-01' (unattributed): in spec above
+quote_check.02=PASS 'F8: not in v1.0' (unattributed): in spec above
+quote_check.03=PASS 'its outcome decides between D10.1 and D10.2' (unattributed): in spec above, docs/tasks/T-07b.md
+quote_check.04=PASS 'K8 exists only if section 10 keeps F8' (unattributed): in spec above
+quote_check.05=PASS '`R_regain` is a tick.' (after R332): in docs/tasks/T-07b.md
+quote_check.06=PASS "K8's regain test is `c <= R_regain`, its margin `R_regain − c` ticks." (after R332): in docs/tasks/T-07b.md
+quote_check.07=PASS 'one key, `f8_at_tick`, 1 .. `ticks_total` − 1, v5-only (OR8); F8 is exclusive with F2 and ...' (after R328): in docs/tasks/T-07b.md
+quote_check.08=PASS 'A restarter that is not HAM is never used' (after R328): in docs/tasks/T-07b.md
+quote_check.09=PASS 'HAM alone decides when and whether to restart and spawns the new pid' (unattributed): in docs/tasks/T-07b.md
+quote_check.10=PASS 'the configuration file' (unattributed): in docs/tasks/T-07b.md
+quote_check.11=PASS 'HAM opened the motor' (unattributed): in docs/tasks/T-07b.md
+quote_check.12=PASS "the runner's group kill does not reach a restarted controller" (after read-stop S<n>): in docs/evidence/T-07b/read-stop.md
+quote_check.13=PASS "S3 shows a restarted controller lives in HAM's group, so the runner's end may report it ho..." (unattributed): in docs/tasks/T-07b.md
+quote_check.14=PASS 'the supervisor (QNX HAM) holds the motor right it hands on to the controller it restarts; ...' (after R342): in docs/tasks/T-07b.md
+quote_check.15=PASS 'it is never called a QNX part' (after R332): in docs/tasks/T-07b.md
+quote_check.16=PASS 'high availability' (unattributed): in docs/tasks/T-07b.md
+quote_check=PASS (16 quotes, 0 not found)
+(exit 0)

@@ -2508,3 +2508,185 @@ names); `docs/evidence/SP-02/perm/perm-search.txt` (`python3 -I -B docs/evidence
 - Every rule OR1-OR14 in a reader: E6's throwaway parser is the only code that has read these keys, with its own
   choices.
 
+## Amendments from E3 (T-07b), 2026-12-02
+Card T-07b (`docs/tasks/T-07b.md`), stop 2, written from E3's record (`docs/evidence/T-07b/e3/e3.md`) and the lead's
+ruling on it, R344, with the rulings R344 names. **This section wins over the earlier text of this file where they
+differ, the section "Amendments from S-02 (SP-02), 2026-12-01" included** (R344). Nothing above it is edited, so every
+line number another record cites in this file stays true; a line number below without a path is a line of this file
+above this section. One paragraph per item of R344's list for this section, in R344's order: the item, the rules it
+touches, the change, why, the rulings it rests on, and its records (a committed path and the command that made it). E3's
+verdict is the experiment's, never a verdict on a controller (K8, and K3 and K4 on F8 rows, are graded by checker-v8 in
+T-12), and the plant stays a simplified software-in-the-loop plant (R205). Every timing statement below is in emulation,
+under the assumptions of E3's note, section 4 (Requirement 4.A): QEMU 8.2.2, TCG, two virtual CPUs, 1 GiB, no `-icount`;
+the enforcing policy with R340's P1 and R342's two statements; HAM GA8.0.2 without its GA8.0.6 dependencies (R344); one
+run.
+
+**Item 1, D10.1 (a) applies; D10.2 (a) and the SP-02 E3 paragraph no longer do.** Rules: D10.1 (a) and D10.2 (a)
+(section 10), Requirement 10.A, the SP-02 E3 paragraph (the paragraph on E3 in the SP-02 section, lines 2357-2365) and
+the traceability row F8-HAM (line 98). Change: F8 is in v1.0, as D10.1 (a) states it: F8 is a fault row; the kill is
+armed by the runner and delivered by simd at `f8_at_tick`, as F2's is, recorded by a FAULT F8 line; HAM, set up from a
+committed configuration file hashed in the run's manifest (item 4), restarts the controller; simd's CLIENT and WRITER
+lines record the new process; K3, K4 and K8 judge it as ruled (D2.8, item 2). D10.2 (a) no longer applies, nor does the
+change of the SP-02 E3 paragraph: the words "F8: not in v1.0" are withdrawn, K8 exists (item 2), D2.8 (a)'s K8 part and
+`R_regain` are used, and the F8 key D7.5 (a) reserved is the one item 3 gives. The SP-02 E3 paragraph stays the record
+of S-02's E3 as it was that day (INCONCLUSIVE, `e3_ham=NOT_INSTALLED`, `docs/evidence/S-02/e3/ham-close.txt`). The
+traceability row F8-HAM names D10.2 F8 without HAM; with this item, D10.1 F8 with HAM decides it. Requirement 10.A is
+met by the owner's install of 2026-12-01 (R327): HAM GA8.0.2, package
+`com.qnx.qnx800.target.os_services.ham/0.0.2.02005T202411230033L`, in the SDP; its item 3 by the owner's hash record of
+every SDP file the install changed, and `locks/host-tools.lock` gets no line (it pins only QEMU and git, and HAM's files
+are target files); the one other package the install brought (libyuv, used by nothing in the lab) was removed the same
+day by its item 2; HAM's listed GA8.0.6 dependencies were not installed. Why: R256's ruling on section 10 says of the
+owner's step "its outcome decides between D10.1 and D10.2"; the step installed HAM (R327), and E3 is PASS (R344): in
+each of the rows e3a, e3b and e3c (M1's `f0.scn`, `reference`, F2 at N = 120, 150 and 180, one boot) HAM restarted the
+controller (a); the new pid's CLIENT line has the killed controller's uid 1000, gid 1000 and type `default__ctl` (b); it
+opened the motor for writing (c; ticks 129, 154, 184); simd accepted its command after N (d; c = 131, 156, 186);
+`ham_motor_open=0` in every row (R342); and every row is complete, with HAM armed before N. In emulation, under this
+section's assumptions; E3 shows what these three rows did on that image, and nothing about rows, set-ups or hosts it did
+not run. Rulings: R256 (on section 10), R327, R328 (item 1, E3's pass condition), R332 (Q-L4), R340, R341, R342, R343,
+R344. Records: `docs/evidence/T-07b/e3/run/readout.txt` and `docs/evidence/T-07b/e3/e3.md`
+(`python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run ~/t07b-scratch/e3b/runs/e3-20261202T225251Z`, its
+last line `E3=PASS rows=e3a,e3b,e3c`); `docs/evidence/T-07b/e3/run/readcheck.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/run/readcheck.py`, `readcheck=PASS (54 checks)`);
+`docs/evidence/T-07b/ham-install-20261201.txt` (the owner's install record, R327).
+
+**Item 2, K8 exists as D2.8 (a), graded in T-12.** Rules: D2.8 (a) (R255: its shape and `R_regain`'s formula, and "K8
+exists only if section 10 keeps F8"), with D2.5 (K3) and D2.6 (K4) as D2.8 (a) uses them. Change: section 10 keeps F8
+(item 1), so K8 Regains control exists as D2.8 (a) states it, with one reading fixed by R332 Q-L5: "`R_regain` is a
+tick." D2.8 (a)'s formula, `N + lease − 1 + ceil(|v_(N+lease−1)| / dv_brk)`, already holds N, so its test
+`c <= N + R_regain` counts N twice; R332's ruled reading: "K8's regain test is `c <= R_regain`, its margin
+`R_regain − c` ticks." So K8 is PASS when `c` exists, `c <= R_regain`, the command came from a client simd records as
+the restarted controller (a CLIENT line of a new pid with the controller's uid, gid and type, and its WRITER open), and
+K4's rule from `c` on (with `c` as the start) does not FAIL; its margin is `R_regain − c` ticks. Where D2.8 (a) writes
+`N + R_regain` in its FAIL and INCONCLUSIVE clauses, the same reading gives `R_regain`: FAIL when no such command comes
+by `R_regain`; INCONCLUSIVE when the run ends before `R_regain`, or when the new client cannot be told from another
+(section 3). Initial progress (K4 with N as its excuse, D2.6 case 3) and stopping during the restart (K3 from
+`N + lease` to the tick before `c`, or to the end) are D2.8 (a)'s, unchanged. K8, and K3 and K4 on F8 rows, are graded
+by checker-v8 in T-12; no checker code grades K8 today, and E3 is not a K8 verdict. Data from E3, no rule (F2 rows, not
+F8 rows; in emulation, one run): c − N = 11, 6 and 6 ticks; `R_regain` = 178, 228 and 272; the margin `R_regain − c` =
+47, 72 and 86 ticks (lease 10 ticks, tick 10 ms, brake 2000 mm/s², v the speed TRACE records at tick N + lease − 1).
+Why: R255 made K8 depend on section 10, and item 1 keeps F8; R332 Q-L5 fixed the reading before E3 ran, and E3's readout
+printed `R_regain` by it. Rulings: R255 (on D2.8), R332 (Q-L5), R344. Records: `docs/evidence/T-07b/e3/run/readout.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run ~/t07b-scratch/e3b/runs/e3-20261202T225251Z`, its
+data lines `c_minus_N`, `regain_tick` and `regain_margin`); `docs/evidence/T-07b/e3/run/rowlines.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/run/rowlines.py`, the same values computed on its own from the committed
+excerpt).
+
+**Item 3, F8's grammar (R328 item 3).** Rules: D7.5 (a) (F8's keys reserved for section 10), D7.2 (a) (fault
+combinations and the order within a tick), D10.1 (a) (`f8_at_tick` alone), and the SP-02 section's OR8 (the v5-only set)
+and OR1 (b) (the runner's refusal of a row that breaks D7.2). Change: R328 item 3, word for word: "one key,
+`f8_at_tick`, 1 .. `ticks_total` − 1, v5-only (OR8); F8 is exclusive with F2 and F3 in one row (all three act on the
+controller), so the runner refuses such a row with exit 2 before the run (as R326 item 5); its FAULT line is delivered
+at the start of its tick, after the scenario's faults, as F2's (D7.2 (a)). HAM's settings live in the configuration
+file, never in the scenario (D10.1 (a))." So D7.5 (a)'s reserved F8 keys are `f8_at_tick` alone; OR8's v5-only set gains
+`f8_at_tick`, which a v4 file may not hold; D7.2 (a)'s exclusive pair F2 and F3 becomes the three F2, F3 and F8, at most
+one of them in a row, a row with two of them refused with exit 2 before the run as OR1 (b) refuses F2 with F3; within a
+tick the scenario's FAULT lines come first (F1, F4, F5, F6, F7), then the one armed F2, F3 or F8. T-07's v5 grammar
+refuses every F8 key today; stop 3 of T-07b replaces that refusal with this key, with host tests on its bounds, on F8 in
+a v4 file and on F8 with F2 or F3 (the card's A4). The fields of the FAULT F8 line (`FAULT <tick> F8 ...` in D8.1 (a)'s
+grammar) are fixed in stop 3's design, as F2's are today (`FAULT <tick> F2 signal=SIGKILL pgid=<n> sent=<0|1>`). Why:
+R328 fixed F8's grammar before E3 ran, for this amendment if E3 is PASS, and item 1 makes it so. Rulings: R253 (D7.2
+(a), D7.5 (a)), R256 (D10.1 (a)), R324 (OR1 (b), and OR8 as the SP-02 section lists it), R326 (item 5, in
+`docs/tasks/T-07.md`), R328 (item 3), R344. Records: `docs/tasks/T-07b.md` (R328, committed with the card before any
+run); E3's F2 rows, the delivery F8 copies: each row's `FAULT <N> F2 signal=SIGKILL pgid=<killed pid> sent=1` line right
+after its `CYCLE <N>` line, in `docs/evidence/T-07b/e3/run/rowlines.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/run/rowlines.py`).
+
+**Item 4, HAM's set-up as E3 ran it.** Rules: D10.1 (a) (HAM, set up from a committed configuration file hashed in the
+run's manifest), Requirement 10.A and section 10's facts. Change: HAM's set-up for F8 is the one E3 ran, as follows;
+stop 3 builds the lab's from it (the card's scope 3).
+- HAM: `ham`, `hamctrl` and `libham.so.2` from the SDP (GA8.0.2, R327), each staged file's SHA-256 equal to its line in
+  the owner's install record (the card's A2). HAM is started once per boot, before the rows, as root with the type tag
+  `ham`, as `ham -V <verbosity> -f <log> -s <launcher>`. R328 item 2: "A restarter that is not HAM is never used".
+- The launcher, HAM's `-s` program (R332 Q-L1 (a)): HAM's documented launch mechanism, in which "HAM alone decides when
+  and whether to restart and spawns the new pid". The launcher is the lab's own program. In the pid HAM spawned (root,
+  in `default__ham__run`, the type HAM's children start in: read-stop S1, R340) and in R334's order, it sets the gid,
+  then the uid, of `ctl_user`, then calls `secpol_transition_type()` with the tag `ctl` by the rule
+  `derive_type default__ham__run ctl default__ctl;`, reads back its type, uid and gid, refuses unless they are
+  `default__ctl` and `ctl_user`'s (uid not 0), records each step's result and errno in that order, and execs the restart
+  line in the same pid. It refuses any other argument and never execs as another type, as another user or as root.
+- The configuration file (R332): HAM reads no configuration file, so "the configuration file" of R328 and the card is a
+  committed file of `key=value` lines that the lab's own set-up program reads and applies through libham calls
+  (`ham_attach`, `ham_connect`, `ham_condition` with `CONDDEATH`, `ham_action_restart`, `ham_disconnect`), refusing an
+  unknown, repeated or missing key. E3's file is `docs/evidence/T-07b/e3/e3-ham.conf`, with the keys `ham_log`,
+  `ham_verbosity`, `ham_launcher`, `entity_prefix`, `condition=death`, `restart_line` and `rearm=no` (one restart per
+  entity: HAM removes the condition after the restart). The lab's file, and the set-up program that reads it, are stop
+  3's (the card's scope 3); its SHA-256 is in every F8 run's manifest (D10.1 (a), the card's A5).
+- The policy part (R340, R342), appended after `target/secpol/lab-policy.txt`'s last line, each statement with its
+  source comment: R340's P1 (lines 8-45 of `docs/evidence/T-07b/e3/e3-type-b.txt`, equal byte for byte to lines 159-196
+  of `docs/evidence/T-07b/read-stop.md`, P1 in its section 4, R341), that is `type default__ham;`,
+  `derive_type default ham default__ham;`, `type default__ham__run;`, HAM's attach of `/proc/ham` and `/proc/ham/.ctl`,
+  the two types' learned abilities, `derive_type default__ham run default__ham__run;`,
+  `allow default__ham__run self:ability { nonroot settypeid:default__ctl };` and
+  `derive_type default__ham__run ctl default__ctl;`; then R342's two statements,
+  `allow default__ham default:sim_motor { write };` and `allow default__ham__run default:sim_motor { write };`. Nothing
+  for `default__ctl`, no right for `default`, no `sim_ctl` (R340, R342). Why the two statements: QNX's policy compiler
+  refuses a type switch that would gain a right the switching type lacks, and `default__ctl` holds the motor's write
+  right, so every type in HAM's switching chain must already hold it (R342).
+- R342's rule, checked per run: HAM never opens the motor itself. A run's readout prints per F8 row
+  `ham_motor_open=<0|1>`, 1 when simd records any CLIENT line of the motor (read and stat opens included) or any WRITER
+  open by a pid whose type is `default__ham` or `default__ham__run` (R342, R343); in E3 a 1 would have been `E3=FAIL`
+  with the reason "HAM opened the motor". The restarted controller's opens are in `default__ctl` (item 1's (b)).
+
+Why: R344 accepted E3 with this set-up, and R332, R334, R340 and R342 fixed each part before E3 ran. Rulings: R327, R328
+(item 2), R332 (Q-L1 (a), Q-P1), R334, R340, R341, R342, R343, R344. Records: `docs/evidence/T-07b/e3/e3-ham.conf`,
+`docs/evidence/T-07b/e3/e3_launch.c`, `docs/evidence/T-07b/e3/e3-type-b.txt` and `docs/evidence/T-07b/read-stop.md`
+(section 4, P1); `docs/evidence/T-07b/e3/run/readcheck.txt` (`python3 -I -B docs/evidence/T-07b/e3/run/readcheck.py`:
+the staged ham, hamctrl and libham.so.2 equal to the install record's lines, the staged policy equal to the lab's file
+then `e3-type-b.txt`); `docs/evidence/T-07b/e3/run/readout.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run ~/t07b-scratch/e3b/runs/e3-20261202T225251Z`: per
+row `ham_motor_open=0` and the launcher's `type0=default__ham__run`, `type=default__ctl`, uid and gid 1000 and
+`result=exec`; and `ham_motor_lines_in_log=0`).
+
+**Item 5, the restarted controller in HAM's process group, and the runner's end of it, for stop 3.** Rules: D10.1 (a)
+(simd's records of the new process), D7.6 (a) and D2.10 (a run's end, and after its last tick), as F8 rows will use
+them. Change: no rule changes now; this is a fact that stop 3's design must handle. HAM's spawn puts the restarted
+controller in HAM's process group and session, not the runner's (read-stop S3: "the runner's group kill does not reach a
+restarted controller"): block A's run 2 (the launcher's `pgid=778261 sid=1`) and each E3 row (the launcher's record
+`pgid=667668`, HAM's pid, and `sid=1`; the driver's `GROUP when=restart` line, `alive=1 pgid=667668 sid=1`). In E3 each
+restarted controller was gone once the runner had returned: the driver's `GROUP when=end` line for its pid has
+`alive=0`, and its ROWEND `leftover_killed=0`; the runner's EXIT has `controller=signaled:9`, `group_gone=1`,
+`user_gone=1` and `escaped_pid=none`, and its END `rc=0`, where `user_gone=1` says that the runner's helper, running as
+`ctl_user`, sent its `kill(-1, SIGKILL)`, not that no process was left (the runner's own description). By the plan's
+reading (Q-P3, read-stop B4) that helper's signal ended the restarted controller; no record names which kill did. R340
+made the runner's exit status and EXIT fields data for E3, because "S3 shows a restarted controller lives in HAM's
+group, so the runner's end may report it however the lab's cleanup goes; that is stop 3's F8 work (Q-P3), not a missing
+record". For stop 3, in its design note before code: how the runner keeps HAM from restarting the controller after the
+run's last tick, how it ends the restarted controller, and how its records name that end (the plan's outline, Q-P3:
+before its cleanup the runner ends HAM's watch of the entity, by `ham_detach_name()` or `hamctrl -stop`, then its
+cleanup ends the restarted controller, and EXIT gains a check that the new pid is gone, as the runner's check of an
+escaped child); R340's `complete` reading is carried to stop 3 unchanged (R344). Why: an F8 row's restarted controller
+outlives the runner's group kill, so the runner's end of it is work F8 needs and E3 did not. Rulings: R332 (the plan,
+Q-P3), R340 (S3, `complete`), R344. Records: `docs/evidence/T-07b/read-stop.md` (S3, B4) with
+`docs/evidence/T-07b/e3a/run2/rowdata.txt` (`python3 -I -B docs/evidence/T-07b/e3a/run2/rowdata.py`, block A's launcher
+record); `docs/evidence/T-07b/e3/run/readout.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run ~/t07b-scratch/e3b/runs/e3-20261202T225251Z`: per
+row `launcher_pgid=667668`, `launcher_sid=1`, `exit_user_gone=1`, `exit_escaped_pid=none` and
+`rowend_leftover_killed=0`); `docs/evidence/T-07b/e3/run/rowlines.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/run/rowlines.py`: each row's `GROUP when=restart` and `GROUP when=end` lines);
+the runner's description of `user_gone` is the header comment of `target/runner/runner.c`.
+
+**Item 6, what the README says about HAM's set-up, in plain words.** Rules: D10.1 (a) and section 10's facts (CONTEXT's
+F8 row: the README states how `ham` was configured). Change: the README states, in plain words, R342's sentence: "the
+supervisor (QNX HAM) holds the motor right it hands on to the controller it restarts; it never opens the motor itself,
+and the run's records show that." It names the launcher as part of HAM's set-up: the lab's own program, run by HAM's
+`-s` option, never a QNX part (R332 Q-L1 (a): "it is never called a QNX part"). It states the set-up itself as item 4
+gives it: HAM's version (GA8.0.2, without its GA8.0.6 dependencies), the configuration file and its keys (one restart
+per entity), the launcher's order and the policy part's types. It never writes "high availability" as a claim about the
+lab: it names HAM and states its set-up (T-07b's card, its list of what not to do). Why: R342 and R332 fixed these
+words, and the README is where a reader of the lab's runs learns what restarted the controller. Rulings: R332 (Q-L1
+(a)), R342, R344. Records: `docs/tasks/T-07b.md` (R332, R342); `docs/evidence/T-07b/e3/run/readout.txt`
+(`python3 -I -B docs/evidence/T-07b/e3/readout.py --rev 9668eb2 --run ~/t07b-scratch/e3b/runs/e3-20261202T225251Z`:
+`ham_motor_open=0` in each row and `ham_motor_lines_in_log=0`, the records R342's sentence rests on for E3).
+
+**UNVERIFIED and not measured (this section).**
+- Everything E3's note lists as UNVERIFIED (`docs/evidence/T-07b/e3/e3.md`, section 5): any host, CPU count, memory,
+  accelerator or timing but E3's; any repeat of E3; rows not run (other N, other scenarios, controllers other than
+  `reference`, F3, a fault in the restarted controller, a second death of it, HAM's own death, HAM under load); whether
+  HAM's missing GA8.0.6 dependencies matter for a path E3 did not take; why c − N was 11 in e3a and 6 in e3b and e3c.
+- F8 as a fault: no FAULT F8 line has been recorded, and no lab code reads `f8_at_tick`, arms F8 or sets HAM up (stop
+  3). E3's kills were F2's, and its libham calls were made by its scratch driver as root.
+- K8: no checker code grades it (T-12); E3's `R_regain` values are data from three F2 rows.
+- HAM's two threads at priority 253, above simd's 40 (read-stop S6): what they do to a row's timing during a restart is
+  not measured beyond E3's largest CYCLE lateness from N to c (data, one run).
+- Which kill ended each restarted controller in E3 (item 5): the records show only that each was gone once the runner
+  had returned.

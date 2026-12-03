@@ -1,0 +1,26 @@
+host_start=2026-12-03T00:07:54Z host_end=2026-12-03T00:20:22Z hero_end=2026-12-03T00:20:30Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/spec-v1.md: OK
+docs/evidence/T-07b/next-77.txt: OK
+docs/evidence/T-07b/stop-2.md: OK
+docs/evidence/T-07b/stop2/a3-check.txt: OK
+docs/evidence/T-07b/stop2/a3-seed.txt: OK
+docs/evidence/T-07b/stop2/a3_check.py: OK
+docs/evidence/T-07b/stop2/a3_seed.py: OK
+docs/evidence/T-07b/stop2/flake-try.txt: OK
+docs/evidence/T-07b/stop2/kernel-tail.txt: OK
+docs/evidence/T-07b/stop2/one_test.py: OK
+docs/evidence/T-07b/stop2/quote-check.txt: OK
+docs/evidence/T-07b/stop2/quote-seed.txt: OK
+docs/evidence/T-07b/stop2/quote_check.py: OK
+docs/evidence/T-07b/stop2/records.sh: OK
+docs/evidence/T-07b/stop2/spec-check-stop2.txt: OK
+docs/evidence/T-07b/stop2/spec_check_stop2.sh: OK
+docs/evidence/T-07b/suite-stop2-run1-files.sha256: OK
+docs/evidence/T-07b/suite-stop2-run1-hero.txt: OK
+docs/evidence/T-07b/suite-stop2-run1-host.txt: OK
+docs/evidence/T-07b/suite-stop2-run1-times.txt: OK
+docs/evidence/T-07b/suite-stop2.sh: OK
+check rc=0
+r305: kernel log lines 500, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
