@@ -96,9 +96,9 @@ struct sim_trev {
     uint64_t done_tick;     /* LOG: the tick its write was resolved, SIM_TICK_NONE while it waits */
     uint32_t bytes;         /* LOG: 1 .. SIM_LOG_MAX_BYTES */
     uint32_t outcome;       /* LOG: enum sim_log_outcome */
-    uint32_t fault;         /* FAULT: SIM_FAULT_F1, F2, F3, F4 or F5 */
-    int32_t pgid;           /* FAULT F2/F3: the process group signalled. DENIED: the refused client's pid */
-    uint32_t sent;          /* FAULT F2/F3: 1 if kill() succeeded. DENIED: writer_held (0 or 1) */
+    uint32_t fault;         /* FAULT: SIM_FAULT_F1, F2, F3, F4 or F5 (T-07: F6, F7; T-07b: SIM_FAULT_F8) */
+    int32_t pgid;           /* FAULT F2/F3/F8: the process group signalled. DENIED: the refused client's pid */
+    uint32_t sent;          /* FAULT F2/F3/F8: 1 if kill() succeeded. DENIED: writer_held (0 or 1) */
     uint32_t value;         /* FAULT F1: person_x_mm; F4: at_tick; F5: log_latency_ticks; F6, F7 (T-07): the fault's
                              * ticks or SIM_TICKS_TO_END. DENIED: the result errno. FAULT F6: sent is the event
                              * (SIM_F6_ONSET or SIM_F6_END) and device the variant ('a' or 'b'); F7: device is the
@@ -847,6 +847,13 @@ static inline void sim_rule_replay(struct sim *s)
                 r = EBADF;
             }
         } else if (e->kind == SIM_TR_FAULT) {   /* T-03a: an F2/F3 the live run delivered; no signal is sent */
+            if (e->fault == SIM_FAULT_F8 ? !sim_f8_declared(&s->sc) || s->tick != s->sc.f8_at_tick :
+                                           sim_f8_declared(&s->sc)) {   /* T-07b (R328 item 3): as simd's arm */
+                sim_log_replay_fail(s, e->line, e->fault == SIM_FAULT_F8 ?
+                                    "FAULT F8 not at the scenario's f8_at_tick, R328 item 3" :
+                                    "FAULT F2 or F3 in a run that declares F8, D7.2");
+                return;
+            }
             sim_rule_fault(s, e->fault, e->pgid, e->sent, 0);
             continue;
         } else if (e->kind == SIM_TR_LOG) {     /* T-03a: a log write, resolved by the log rule */
@@ -1153,26 +1160,27 @@ static inline int sim_replay_parse(const char *buf, size_t len, uint32_t ticks_t
             } else {
                 e.done_tick = u;
             }
-        } else if (nf >= 3 && fl[0] == 5 && memcmp(f[0], "FAULT", 5) == 0) {   /* T-03a: F2/F3 only */
+        } else if (nf >= 3 && fl[0] == 5 && memcmp(f[0], "FAULT", 5) == 0) {   /* T-03a: F2/F3 only; T-07b: F8 */
             int f2 = fl[2] == 2 && memcmp(f[2], "F2", 2) == 0;
             int f3 = fl[2] == 2 && memcmp(f[2], "F3", 2) == 0;
-            const char *sig = f2 ? "signal=SIGKILL" : "signal=SIGSTOP";
+            int f8 = fl[2] == 2 && memcmp(f[2], "F8", 2) == 0;   /* T-07b: F2's fields under F8's name */
+            const char *sig = f2 || f8 ? "signal=SIGKILL" : "signal=SIGSTOP";
 
-            if (!f2 && !f3) {
-                snprintf(err, errlen, "line %u: only FAULT F2 and F3 lines are input (F1 and F5 come from the scenario)",
-                         line);
+            if (!f2 && !f3 && !f8) {
+                snprintf(err, errlen, "line %u: only FAULT F2, F3 and F8 lines are input (F1 and F5 come from the "
+                         "scenario)", line);
                 return 1;
             }
             if (nf != 6 || !sim_parse_uint(f[1], fl[1], SIM_TICKS_MAX, &tick) || fl[3] != strlen(sig) ||
                 memcmp(f[3], sig, fl[3]) != 0 || fl[4] < 6 || memcmp(f[4], "pgid=", 5) != 0 ||
                 !sim_parse_uint(f[4] + 5, fl[4] - 5, INT32_MAX, &u) || u < 2 ||
                 !(fl[5] == 6 && (memcmp(f[5], "sent=0", 6) == 0 || memcmp(f[5], "sent=1", 6) == 0))) {
-                snprintf(err, errlen, "line %u: not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP pgid=<n> "
-                         "sent=<0|1>'", line);
+                snprintf(err, errlen, "line %u: not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP|F8 "
+                         "signal=SIGKILL pgid=<n> sent=<0|1>'", line);
                 return 1;
             }
             e.kind = SIM_TR_FAULT;
-            e.fault = f2 ? SIM_FAULT_F2 : SIM_FAULT_F3;
+            e.fault = f2 ? SIM_FAULT_F2 : f8 ? SIM_FAULT_F8 : SIM_FAULT_F3;
             e.pgid = (int32_t)u;
             e.sent = f[5][5] == '1';
         } else {
@@ -1314,6 +1322,9 @@ static inline void sim_print_trace(const struct sim *s, FILE *f, const char *lab
                         fprintf(f, "FAULT %llu F7 priority=%u threads=%u ticks=%s\n", (unsigned long long)k, e->device,
                                 e->access, tk);
                     }
+                } else if (e->fault == SIM_FAULT_F8) {   /* T-07b (R346 Q-D2): F2's fields under F8's name */
+                    fprintf(f, "FAULT %llu F8 signal=SIGKILL pgid=%d sent=%u\n", (unsigned long long)k, (int)e->pgid,
+                            e->sent ? 1u : 0u);
                 } else {
                     fprintf(f, "FAULT %llu %s signal=%s pgid=%d sent=%u\n", (unsigned long long)k,
                             e->fault == SIM_FAULT_F2 ? "F2" : "F3", e->fault == SIM_FAULT_F2 ? "SIGKILL" : "SIGSTOP",

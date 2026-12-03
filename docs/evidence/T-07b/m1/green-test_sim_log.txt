@@ -1,0 +1,29 @@
+test_a_late_or_early_reply_is_recorded_as_it_happened (test_sim_log.TestLiveRules.test_a_late_or_early_reply_is_recorded_as_it_happened)
+The record keeps what the caller did: a reply sent before its due tick shows its own tick, which the ... ok
+test_at_most_32_wait_and_the_33rd_is_refused_unrecorded (test_sim_log.TestLiveRules.test_at_most_32_wait_and_the_33rd_is_refused_unrecorded) ... ok
+test_due_at_accept_plus_latency_and_replied_then (test_sim_log.TestLiveRules.test_due_at_accept_plus_latency_and_replied_then) ... ok
+test_fault_record (test_sim_log.TestLiveRules.test_fault_record) ... ok
+test_latency_zero_is_replied_at_once (test_sim_log.TestLiveRules.test_latency_zero_is_replied_at_once) ... ok
+test_live_accept_log_replays_to_the_same_section (test_sim_log.TestLiveRules.test_live_accept_log_replays_to_the_same_section) ... ok
+test_unblocked_and_closed_free_their_slot (test_sim_log.TestLiveRules.test_unblocked_and_closed_free_their_slot) ... ok
+test_a_fault_entry_is_recorded_at_its_tick (test_sim_log.TestReplayLogAndFaults.test_a_fault_entry_is_recorded_at_its_tick) ... ok
+test_entries_the_rule_does_not_reproduce_stop_the_run (test_sim_log.TestReplayLogAndFaults.test_entries_the_rule_does_not_reproduce_stop_the_run) ... ok
+test_load_refusals (test_sim_log.TestReplayLogAndFaults.test_load_refusals) ... ok
+test_random_cases_reproduce_their_input_and_plant (test_sim_log.TestReplayLogAndFaults.test_random_cases_reproduce_their_input_and_plant) ... ok
+test_t02_accept_logs_still_replay_unchanged (test_sim_log.TestReplayLogAndFaults.test_t02_accept_logs_still_replay_unchanged) ... ok
+test_the_rule_reproduces_each_outcome (test_sim_log.TestReplayLogAndFaults.test_the_rule_reproduces_each_outcome) ... ok
+test_both_and_the_summary_counts (test_sim_log.TestScenarioFaults.test_both_and_the_summary_counts) ... ok
+test_f1_at_the_appear_tick_only_from_tick_1 (test_sim_log.TestScenarioFaults.test_f1_at_the_appear_tick_only_from_tick_1) ... ok
+test_f5_at_tick_0_when_the_latency_is_at_least_1 (test_sim_log.TestScenarioFaults.test_f5_at_tick_0_when_the_latency_is_at_least_1) ... ok
+test_absent_means_zero_and_is_printed (test_sim_log.TestScenarioKey.test_absent_means_zero_and_is_printed) ... ok
+test_doc_names_the_key (test_sim_log.TestScenarioKey.test_doc_names_the_key) ... ok
+test_present_values (test_sim_log.TestScenarioKey.test_present_values) ... ok
+test_refusals (test_sim_log.TestScenarioKey.test_refusals) ... ok
+test_the_other_keys_stay_required (test_sim_log.TestScenarioKey.test_the_other_keys_stay_required) ... ok
+test_maps_a_section_without_log_lines (test_sim_log.TestT02Form.test_maps_a_section_without_log_lines) ... ok
+test_refuses_what_t02_cannot_hold (test_sim_log.TestT02Form.test_refuses_what_t02_cannot_hold) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.628s
+
+OK

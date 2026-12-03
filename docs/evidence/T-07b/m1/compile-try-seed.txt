@@ -1,0 +1,10 @@
+compile-try: ntox86_64-gcc (QNX8.0.0-rfe1c11236e8a392fdc575fe111bbc8aa4f10d82b-500) 12.2.0
+compile-try: build/t07b/m1/ctry-seed/simd.c sha256 4653f646eea109517b065f9625381576c2cfec1366bc4d4ce113c281ee598b01
+build/t07b/m1/ctry-seed/simd.c: In function 'fire_f8':
+build/t07b/m1/ctry-seed/simd.c:697:9: error: unused variable 'seed_unused' [-Werror=unused-variable]
+  697 |     int seed_unused = 1;
+      |         ^~~~~~~~~~~
+cc1: all warnings being treated as errors
+compile-try: build/t07b/m1/ctry-seed/simd.c exit=1
+compile-try: overall=FAIL
+rc=1

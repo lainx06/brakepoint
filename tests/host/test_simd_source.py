@@ -41,6 +41,11 @@
   the core says the fault ends now (sim_f6_release_now); MsgReply is in reply_due_logs and release_held_reads only;
   lidar_unblock answers EINTR, lidar_close_dup EBADF, both attached to the lidar; the run's end answers every still-held
   read EIO. The new handlers do no I/O (HANDLERS).
+- T-07b M1 (R328 item 3; R346 Q-D2 and Q-D8, the stated reason the call list changed): F8. The tick handler's
+  step 10 calls fire_f8 right after fire_fault (F8 after the armed F2/F3's place, both after the scenario's faults);
+  fire_f8 does no I/O (HANDLERS), signals the process group and records it, and marks its fault after recording it,
+  as fire_fault (deferral_problems and marks_problems now check both: stricter). fire_fault's own lines are
+  mutant m17's context and stay byte for byte; tests/host/test_t07b_f8.py checks the F8 arm and delivery.
 These read the source text; the target tests (sim_test) check the behaviour. Each guard is also shown failing on a
 mutated copy of the real source (T-01 M5 lesson: show every checked condition failing once).
 """
@@ -54,7 +59,7 @@ SIMD = os.path.join(REPO, "target", "sim", "simd.c")
 CORE = [os.path.join(REPO, "target", "include", n) for n in ("sim_core.h", "sim_scenario.h", "sim_sha256.h",
                                                               "sim_motor.h", "sim_lidar.h")]
 HANDLERS = ("log_open", "log_write", "log_read", "log_devctl", "log_unblock", "log_close_dup", "reply_due_logs",
-            "ctl_open", "ctl_write", "ctl_read", "ctl_devctl", "fire_fault",
+            "ctl_open", "ctl_write", "ctl_read", "ctl_devctl", "fire_fault", "fire_f8",   # T-07b M1: fire_f8
             "motor_open", "motor_write", "motor_read", "motor_devctl", "motor_close_ocb", "lidar_open", "lidar_read",
             "lidar_write", "lidar_devctl", "on_tick", "arm_next", "running_prio", "now_ns", "mark",
             "lidar_unblock", "lidar_close_dup", "release_held_reads")   # T-07 M2
@@ -271,10 +276,11 @@ def handler_problems(raw):
     p += ["no handler %s" % h for h in HANDLERS if h not in fns]
     p += ["I/O in %s" % h for h in HANDLERS if h in fns and IO_CALL.search(fns[h])]
     calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("on_tick", "")) if c not in C_KEYWORDS]
-    if calls != ["now_ns", "sim_tick", "sim_marks_cycle", "sim_marks_faults", "arm_next", "fire_fault",
-                 "release_held_reads", "reply_due_logs", "sim_cycle_done", "now_ns"]:
+    if calls != ["now_ns", "sim_tick", "sim_marks_cycle", "sim_marks_faults", "arm_next", "fire_fault", "fire_f8",
+                 "release_held_reads", "reply_due_logs", "sim_cycle_done", "now_ns"]:   # T-07b M1: fire_f8
         p.append("on_tick calls %s, not just now_ns, sim_tick, sim_marks_cycle, sim_marks_faults, arm_next, "
-                 "fire_fault, release_held_reads, reply_due_logs and sim_cycle_done(.., now_ns(), ..)" % calls)
+                 "fire_fault, fire_f8, release_held_reads, reply_due_logs and sim_cycle_done(.., now_ns(), ..)"
+                 % calls)
     return p
 
 
@@ -310,10 +316,11 @@ def marks_problems(raw, marks_raw):
     calls = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("mark", "")) if c not in C_KEYWORDS]
     if calls != ["TraceEvent"] or "_NTO_TRACE_INSERTSUSEREVENT" not in fns.get("mark", ""):
         p.append("mark() calls %s, not just TraceEvent(_NTO_TRACE_INSERTSUSEREVENT, ...)" % calls)
-    ff = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("fire_fault", "")) if c not in C_KEYWORDS]
-    if "sim_marks_faults" not in ff or "sim_rule_fault" not in ff or ff.index("sim_marks_faults") < ff.index(
-            "sim_rule_fault"):
-        p.append("fire_fault does not mark its fault after recording it")
+    for fn in ("fire_fault", "fire_f8"):   # T-07b M1: fire_f8 too (stricter)
+        ff = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get(fn, "")) if c not in C_KEYWORDS]
+        if "sim_marks_faults" not in ff or "sim_rule_fault" not in ff or ff.index("sim_marks_faults") < ff.index(
+                "sim_rule_fault"):
+            p.append("%s does not mark its fault after recording it" % fn)
     main = [c for c in re.findall(r"\b(\w+)\s*\(", fns.get("main", "")) if c not in C_KEYWORDS]
     try:
         i = main.index("sim_start")
@@ -341,8 +348,9 @@ def deferral_problems(raw):
     repliers = sorted(n for n, b in fns.items() if re.search(r"\bMsgReply\s*\(", b))
     if repliers != ["release_held_reads", "reply_due_logs"]:   # T-07 M2: F6 variant b's release
         p.append("MsgReply in %s, not only in reply_due_logs and release_held_reads" % repliers)
-    if not re.search(r"\bkill\s*\(\s*-", fns.get("fire_fault", "")) or "sim_rule_fault" not in fns.get("fire_fault", ""):
-        p.append("fire_fault does not signal the process group and record it")
+    for fn in ("fire_fault", "fire_f8"):   # T-07b M1: fire_f8 too (stricter)
+        if not re.search(r"\bkill\s*\(\s*-", fns.get(fn, "")) or "sim_rule_fault" not in fns.get(fn, ""):
+            p.append("%s does not signal the process group and record it" % fn)
     if not re.search(r"MsgError\s*\(\s*logwait\[i\]\.rcvid\s*,\s*EIO\s*\)", fns.get("main", "")):
         p.append("the end of the run does not answer the still-waiting writes")
     if "sim_rule_log_resolve" not in fns.get("log_unblock", "") or "EINTR" not in fns.get("log_unblock", ""):

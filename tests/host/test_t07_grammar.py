@@ -2,7 +2,8 @@
 OR13; R329 on Q-L2): the scenario grammar's new keys, run through simd's own parser (target/include/sim_scenario.h,
 driven by tests/host/sim_host.c's `scenario` command, which prints `OK <the SCENARIO keys>` or `ERR <reason>` with
 exit 2). Every boundary: each bound and one past it, each excluded priority, a lone key of each set, F6 or F7 keys in
-a version-4 file, an F8 key, other v5 keys in a version-5 file, bad versions. A refusal is exit 2 with its reason word
+a version-4 file, other v5 keys in a version-5 file, bad versions; and (T-07b M1, R328 item 3, R346) F8's key
+f8_at_tick, 1 .. ticks_total - 1, only in a version-5 file. A refusal is exit 2 with its reason word
 (docs/scenario-format.md, "Keys new in v5"); simd refuses the file before it attaches any device (simd.c: the parse
 returns 2 before ChannelCreate). Each failure message starts with the test's tag."""
 
@@ -28,6 +29,7 @@ BASE = ("name=g\nticks_total=600\nrobot_start_mm=0\nperson_x_mm=9000\nperson_app
 V5 = BASE + "contract_version=5\n"
 F6 = "f6_at_tick=200\nf6_variant=a\nf6_ticks=100\n"
 F7 = "f7_at_tick=200\nf7_ticks=150\nf7_priority=33\nf7_threads=2\n"
+F8 = "f8_at_tick=300\n"   # T-07b M1 (R328 item 3)
 TODAY = ("name=g ticks_total=600 robot_start_mm=0 person_x_mm=9000 person_appear_tick=0 lidar_latency_ticks=2 "
          "accel_mm_s2=1000 brake_mm_s2=2000 log_latency_ticks=0 f4_at_tick=none")
 CONSTANTS = "robot_length_mm=600 vmax_mm_s=2000 lidar_max_mm=10000 tick_ns=10000000 lease_ticks=10"
@@ -71,6 +73,8 @@ CASES = [
     ("v5-f6", V5 + F6, None),
     ("v5-f7", V5 + F7, None),
     ("v5-both", V5 + F6 + F7, None),
+    ("v5-f8", V5 + F8, None),                       # T-07b M1 (R328 item 3)
+    ("v5-all", V5 + F6 + F7 + F8, None),
     ("version-3", BASE + "contract_version=3\n", "bad_contract_version"),
     ("version-6", BASE + "contract_version=6\n", "bad_contract_version"),
     ("version-05", BASE + "contract_version=05\n", "bad_contract_version"),
@@ -82,12 +86,13 @@ CASES = [
     ("or8-f6-explicit4", BASE + "contract_version=4\n" + F6, "v5_key_in_v4_file"),
     ("or8-f7-absent", BASE + F7, "v5_key_in_v4_file"),
     ("or8-lone-f7-key", BASE + "f7_threads=1\n", "v5_key_in_v4_file"),
-    # every other v5 key stays unknown (R326 item 2), and F8's key (R326 item 4, R328)
+    ("or8-f8-absent", BASE + F8, "v5_key_in_v4_file"),       # T-07b M1: A4's "F8 in a v4 file"
+    ("or8-f8-explicit4", BASE + "contract_version=4\n" + F8, "v5_key_in_v4_file"),
+    # every other v5 key stays unknown (R326 item 2). T-07b M1 (R328 item 3, R344, R346 Q-D8): F8's key is a v5 key
+    # now, so the two cases that pinned it unknown ("unknown-f8", "unknown-f8-v4") became "v5-f8" and "or8-f8-absent"
     ("unknown-seed", V5 + "seed=1\n", "unknown key 'seed'"),
     ("unknown-log-delay-min", V5 + "log_delay_min=0\n", "unknown key 'log_delay_min'"),
     ("unknown-lidar-age-max", V5 + "lidar_age_max=5\n", "unknown key 'lidar_age_max'"),
-    ("unknown-f8", V5 + "f8_at_tick=100\n", "unknown key 'f8_at_tick'"),
-    ("unknown-f8-v4", BASE + "f8_at_tick=100\n", "unknown key 'f8_at_tick'"),
     ("unknown-2d", V5 + "robot_start_y_mm=0\n", "unknown key 'robot_start_y_mm'"),
 ]
 # OR6: each set all or none (a lone key, and each one key missing)
@@ -118,6 +123,12 @@ for n, ok in ((1, True), (2, True), (0, False), (3, False), ("02", False)):
     CASES.append(("f7-threads-%s" % n, sub(V5 + F7, "f7_threads", n), None if ok else "f7_out_of_range"))
 CASES.append(("f7-key-twice", V5 + F7 + "f7_priority=20\n", "duplicate key 'f7_priority'"))
 CASES.append(("f6-key-twice", V5 + F6 + "f6_variant=b\n", "duplicate key 'f6_variant'"))
+# T-07b M1 (R328 item 3; A4): f8_at_tick 1 .. ticks_total - 1 (600), each bound and one past it, and bad numbers
+for at, ok in ((1, True), (0, False), (599, True), (600, False), (300, True), (60000, False), (60001, False),
+               ("01", False), ("-1", False), ("", False), ("x", False), ("none", False), ("12345678901", False)):
+    CASES.append(("f8-at%s" % (at if at != "" else "empty"), sub(V5 + F8, "f8_at_tick", at),
+                  None if ok else "f8_out_of_range"))
+CASES.append(("f8-key-twice", V5 + F8 + "f8_at_tick=301\n", "duplicate key 'f8_at_tick'"))
 
 
 class TestGrammar(unittest.TestCase):
@@ -161,16 +172,23 @@ class TestScenarioLine(unittest.TestCase):
         self.assertEqual(self.keys(F7 + F6 + "contract_version=5\n" + BASE),
                          TODAY + " contract_version=5 f6_at_tick=200 f6_variant=a f6_ticks=100 f7_at_tick=200 "
                          "f7_ticks=150 f7_priority=33 f7_threads=2 " + CONSTANTS, "Q-L2-v5-order")
+        # T-07b M1: F8's key after F7's, only when declared
+        self.assertEqual(self.keys(V5 + F8), TODAY + " contract_version=5 f8_at_tick=300 " + CONSTANTS, "Q-L2-v5-f8")
+        self.assertEqual(self.keys(F8 + F7 + F6 + "contract_version=5\n" + BASE),
+                         TODAY + " contract_version=5 f6_at_tick=200 f6_variant=a f6_ticks=100 f7_at_tick=200 "
+                         "f7_ticks=150 f7_priority=33 f7_threads=2 f8_at_tick=300 " + CONSTANTS, "Q-L2-v5-f8-order")
 
     def test_the_longest_line_is_not_cut(self):
         big = ("name=" + "n" * 32 + "\nticks_total=60000\nrobot_start_mm=100000\nperson_x_mm=100000\n"
                "person_appear_tick=60000\nlidar_latency_ticks=50\naccel_mm_s2=20000\nbrake_mm_s2=20000\n"
                "log_latency_ticks=100\nf4_at_tick=59999\ncontract_version=5\nf6_at_tick=59999\nf6_variant=b\n"
-               "f6_ticks=1\nf7_at_tick=59999\nf7_ticks=1\nf7_priority=63\nf7_threads=2\n")
-        self.assertTrue(self.keys(big).endswith(" f7_priority=63 f7_threads=2 " + CONSTANTS), "Q-L2-longest")
+               "f6_ticks=1\nf7_at_tick=59999\nf7_ticks=1\nf7_priority=63\nf7_threads=2\nf8_at_tick=59999\n")
+        # T-07b M1: with F8's key the line still ends with every constant (simd's v5 buffer holds the longest part)
+        self.assertTrue(self.keys(big).endswith(" f7_priority=63 f7_threads=2 f8_at_tick=59999 " + CONSTANTS),
+                        "Q-L2-longest")
 
     def test_the_model_reads_and_writes_the_new_keys(self):
-        for text in (V5 + F6, V5 + F7, V5 + F6 + F7, BASE + "contract_version=4\n"):
+        for text in (V5 + F6, V5 + F7, V5 + F6 + F7, BASE + "contract_version=4\n", V5 + F8, V5 + F6 + F7 + F8):
             sc = sim_model.parse_scenario(text)
             self.assertEqual(self.keys(sim_model.scenario_text(sc)), self.keys(text), "Q-L2-model %r" % sorted(sc))
 

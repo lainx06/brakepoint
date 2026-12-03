@@ -6,6 +6,8 @@
  * the stated tick. The runner opens this device before it starts the controller (the first open with write access
  * wins for the life of simd) and writes one struct sim_ctl_arm; at the start of tick at_tick simd sends SIGKILL (F2)
  * or SIGSTOP (F3) to the process group pgid and records a FAULT line. Little-endian, no padding.
+ * T-07b (R328 item 3; docs/device-contract.md, "Faults new in v5"): fault 8 (F8) is a SIGKILL as F2's, accepted
+ * only for the scenario's declared F8 at its f8_at_tick, so HAM restarts the controller; the layout is unchanged.
  */
 #ifndef SIM_CTL_H
 #define SIM_CTL_H
@@ -23,7 +25,8 @@
 
 enum sim_fault {
     SIM_FAULT_F2 = 2,                    /* controller crash: SIGKILL to the controller's process group */
-    SIM_FAULT_F3 = 3                     /* controller freeze: SIGSTOP to the group, never resumed */
+    SIM_FAULT_F3 = 3,                    /* controller freeze: SIGSTOP to the group, never resumed */
+    SIM_FAULT_F8 = 8                     /* T-07b: controller killed for HAM to restart: SIGKILL to the group */
 };
 
 /* The arm command, written with write(fd, &arm, sizeof arm). 24 bytes. */

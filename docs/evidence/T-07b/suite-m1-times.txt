@@ -1,0 +1,45 @@
+host_start=2026-12-03T01:49:07Z host_end=2026-12-03T02:01:50Z hero_end=2026-12-03T02:01:59Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-07b/m1/compile-try-seed.txt: OK
+docs/evidence/T-07b/m1/compile-try.txt: OK
+docs/evidence/T-07b/m1/green-inputs.txt: OK
+docs/evidence/T-07b/m1/green-test_contract_doc.txt: OK
+docs/evidence/T-07b/m1/green-test_sim_log.txt: OK
+docs/evidence/T-07b/m1/green-test_simd_source.txt: OK
+docs/evidence/T-07b/m1/green-test_t07_f6.txt: OK
+docs/evidence/T-07b/m1/green-test_t07_grammar.txt: OK
+docs/evidence/T-07b/m1/green-test_t07b_f8.txt: OK
+docs/evidence/T-07b/m1/m1.md: OK
+docs/evidence/T-07b/m1/reader-try.txt: OK
+docs/evidence/T-07b/m1/reader_try.py: OK
+docs/evidence/T-07b/m1/red-green.sh: OK
+docs/evidence/T-07b/m1/red-inputs.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-inputs.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-test_contract_doc.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-test_sim_log.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-test_simd_source.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-test_t07_f6.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-test_t07_grammar.txt: OK
+docs/evidence/T-07b/m1/red-run1/red-test_t07b_f8.txt: OK
+docs/evidence/T-07b/m1/red-test_contract_doc.txt: OK
+docs/evidence/T-07b/m1/red-test_sim_log.txt: OK
+docs/evidence/T-07b/m1/red-test_simd_source.txt: OK
+docs/evidence/T-07b/m1/red-test_t07_f6.txt: OK
+docs/evidence/T-07b/m1/red-test_t07_grammar.txt: OK
+docs/evidence/T-07b/m1/red-test_t07b_f8.txt: OK
+docs/evidence/T-07b/next-79.txt: OK
+docs/evidence/T-07b/suite-m1.sh: OK
+target/include/sim_core.h: OK
+target/include/sim_ctl.h: OK
+target/include/sim_scenario.h: OK
+target/sim/simd.c: OK
+tests/host/sim_model.py: OK
+tests/host/test_contract_doc.py: OK
+tests/host/test_sim_log.py: OK
+tests/host/test_simd_source.py: OK
+tests/host/test_t07_f6.py: OK
+tests/host/test_t07_grammar.py: OK
+tests/host/test_t07b_f8.py: OK
+check rc=0
+r305: kernel log lines 504, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

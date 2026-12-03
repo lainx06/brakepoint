@@ -56,6 +56,12 @@
  * replies, answers every held read with that tick's reading (release_held_reads); a signal to the reader is answered EINTR (lidar_unblock), a close of its descriptor
  * EBADF (lidar_close_dup), and a read still held after the last tick EIO; more than SIM_LIDAR_HELD_MAX held reads get
  * EAGAIN. None of these is recorded (reads never were); the FAULT F6 lines are made by the core from the scenario.
+ *
+ * T-07b (R328 item 3; R346 Q-D2; docs/device-contract.md, "Faults new in v5"): F8, the controller killed for HAM
+ * to restart. The arm takes fault 8 only when the scenario declares F8 and at_tick is its f8_at_tick, and refuses
+ * fault 2 or 3 in a scenario that declares F8 (D7.2: all three act on the controller). fire_fault leaves an F8 arm
+ * alone; step 10 calls fire_f8 right after it, which sends SIGKILL to the armed group at f8_at_tick and records
+ * FAULT F8 (F2's fields under F8's name), then its mark (fault number 8).
  */
 #include <dlfcn.h>
 #include <errno.h>
@@ -637,8 +643,13 @@ static int ctl_write(resmgr_context_t *ctp, io_write_t *msg, RESMGR_OCB_T *ocb)
     if (fault_armed) {
         return EBUSY;    /* one arm per run */
     }
-    if ((a.fault != SIM_FAULT_F2 && a.fault != SIM_FAULT_F3) || a.reserved != 0 || a.pgid <= 1 ||
-        a.pgid == (int32_t)getpgrp() || a.at_tick <= S.tick || a.at_tick >= S.sc.ticks_total) {
+    if ((a.fault != SIM_FAULT_F2 && a.fault != SIM_FAULT_F3 && a.fault != SIM_FAULT_F8) || a.reserved != 0 ||
+        a.pgid <= 1 || a.pgid == (int32_t)getpgrp() || a.at_tick <= S.tick || a.at_tick >= S.sc.ticks_total) {
+        return EINVAL;
+    }
+    /* T-07b (R328 item 3): fault 8 only for the scenario's declared F8 at its tick; never F2 or F3 beside it */
+    if (sim_f8_declared(&S.sc) ? a.fault != SIM_FAULT_F8 || a.at_tick != S.sc.f8_at_tick :
+                                 a.fault == SIM_FAULT_F8) {
         return EINVAL;
     }
     fault_arm = a;
@@ -668,7 +679,7 @@ static void fire_fault(void)
     int sig;
     int r;
 
-    if (!fault_armed || S.tick != fault_arm.at_tick) {
+    if (!fault_armed || S.tick != fault_arm.at_tick || fault_arm.fault == SIM_FAULT_F8) {   /* T-07b: fire_f8's */
         return;
     }
     sig = fault_arm.fault == SIM_FAULT_F2 ? SIGKILL : SIGSTOP;
@@ -676,6 +687,21 @@ static void fire_fault(void)
     sim_rule_fault(&S, fault_arm.fault, fault_arm.pgid, r == 0 ? 1u : 0u, 0);
     fault_armed = 0;   /* delivered once */
     (void)sim_marks_faults(&S, &marked_rec, mark);   /* T-04d R166: its fault mark, if it was recorded */
+}
+
+/* Step 10, part 1b (T-07b, R328 item 3, R346 Q-D2): the armed F8 at f8_at_tick, right after the armed F2/F3's place:
+ * SIGKILL to the controller's group (kill() doesn't block), recorded as FAULT F8, then its fault mark. */
+static void fire_f8(void)
+{
+    int ok;
+
+    if (!fault_armed || fault_arm.fault != SIM_FAULT_F8 || S.tick != fault_arm.at_tick) {
+        return;
+    }
+    ok = kill(-(pid_t)fault_arm.pgid, SIGKILL) == 0;
+    sim_rule_fault(&S, SIM_FAULT_F8, fault_arm.pgid, ok ? 1u : 0u, 0);
+    fault_armed = 0;   /* F8 is delivered once */
+    (void)sim_marks_faults(&S, &marked_rec, mark);   /* its fault mark (8), if it was recorded */
 }
 
 /* ---- ticks -------------------------------------------------------------------------------------------------- */
@@ -712,6 +738,7 @@ static int on_tick(message_context_t *ctp, int code, unsigned flags, void *handl
         arm_failed = 1;
     }
     fire_fault();       /* step 10 (docs/scenario-format.md), also at the last tick */
+    fire_f8();          /* T-07b: step 10's F8, after the armed F2/F3's place (R328 item 3) */
     release_held_reads();   /* T-07 F6 variant b: at the fault's end only, before the log replies */
     reply_due_logs();
     sim_cycle_done(&S, deadline, now_ns(), msgs);   /* T-07: the tick's CYCLE record, after step 10 */

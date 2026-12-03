@@ -28,7 +28,8 @@ KEYS = ("name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_t
 OPTIONAL = ("log_latency_ticks", "f4_at_tick",   # T-03a log (0 when absent); T-03b f4_at_tick (none when absent)
             # T-07 (docs/scenario-format.md, "Keys new in v5"): optional, each absent one has no value (OR7)
             "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority",
-            "f7_threads")
+            "f7_threads",
+            "f8_at_tick")   # T-07b (R328 item 3): F8's one key; armed by the runner, so scenario_faults has no F8
 STRINGS = ("name", "f6_variant")   # T-07: the keys whose values are words
 LOG_MAX_BYTES = 256
 LOG_PENDING_MAX = 32

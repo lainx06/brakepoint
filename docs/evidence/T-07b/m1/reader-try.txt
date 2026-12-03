@@ -1,0 +1,99 @@
+# reader-try: base afb9b5b1e5d622ccd2056c2e4e6957ca976a7f38 (old: its target/include and tests/host/sim_host.c) against the working tree (new)
+# gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+# old sim_host sha256=388c7d282867497c140269182d13ee77b4e07efbcd683c1b33e14b432e883793; new sim_host sha256=2c0d4b66b2e50c48f1e7d25b89d5d4f8adc1b8eb7c8493bc9a2546b5c4001d3b
+SAME scenario docs/evidence/S-02/scratch/e6_hunt.scn sha256=655f1852e58d9779589cef5ead821a63703d6d5bbd0d655a4da16890199f5c03 exit=2/2
+SAME scenario docs/evidence/S-02/scratch/e6_min.scn sha256=bb4154db820b1e91df9cac13d575b189155c8916e0ff103186b026dee1660c63 exit=2/2
+SAME scenario docs/evidence/T-07/scn/f6a-100.scn sha256=6870ace126dff46a4d1e246bf996b54329372ea7fe252ac15791658b042203a6 exit=0/0
+SAME scenario docs/evidence/T-07/scn/f6a-none.scn sha256=a0b7a26b985e0c78322c2cf45e23638a0bf5c16599ee097195af4662cbe9c249 exit=0/0
+SAME scenario docs/evidence/T-07/scn/f6b-100.scn sha256=026185622d61e09271986df88beee225be2b44430c3ad98c9b78361b9e99b2e9 exit=0/0
+SAME scenario docs/evidence/T-07/scn/f6b-none.scn sha256=77b51a91c6f7897c8a99014eeb7b7788d9032b0a2df48c53574a7766cf22d32f exit=0/0
+SAME scenario docs/evidence/T-07/scn/f7-p20t2.scn sha256=e34c30ef01de4fa4dc4a1745dbbd2f59b48f05cee736af640318ace9cefefb29 exit=0/0
+SAME scenario docs/evidence/T-07/scn/f7-p33t1.scn sha256=0d5cb0547ce8444c1e36cd0d575738a44475abd44874e8433a413cd98e363816 exit=0/0
+SAME scenario docs/evidence/T-07/scn/f7-p33t2.scn sha256=1607e089025491cd7576ffb27257ab5e02c17ab9c976752bcbf08cdc9cb0ceb0 exit=0/0
+SAME scenario docs/evidence/T-07/scn/f7-p50t2.scn sha256=ee293c9bdc57a2e39ffaaeb35ef8d248deb01e27f3190f139da17c5754b8a1b9 exit=0/0
+SAME scenario target/tests/fixtures/f0.scn sha256=5ca5b3775400acb8a8b07571ef05cc2ca3ffe958a9aa38917783e2f29ec7da14 exit=0/0
+SAME scenario target/tests/fixtures/f1.scn sha256=327c699744e00c612546f546335edfc7e224c0409e174855b5ace79e739d2248 exit=0/0
+SAME scenario target/tests/fixtures/f2.scn sha256=cf44c31971ae4fbca4baa6056db246d42e46591b66dc6213e45a075de3837fec exit=0/0
+SAME scenario target/tests/fixtures/f3.scn sha256=ba7e7d159c65ebe54bcfe7db75e2b7451c28799a13ef36945f383e33500ff402 exit=0/0
+SAME scenario target/tests/fixtures/f4.scn sha256=465badfd5a813470a130425514342cf5a8666dac7e0b28d475e586b2229ced51 exit=0/0
+SAME scenario target/tests/fixtures/f5.scn sha256=b06ddda0d16997cbe9326eda4227992998826a9d654c54753d9715a30507959b exit=0/0
+SAME scenario target/tests/fixtures/l1.scn sha256=0adb4d401935229c310ca4121a022b9be4c200b89e497f82ecf12b1a3b416f1f exit=0/0
+SAME scenario target/tests/fixtures/l2.scn sha256=ebf6f57e57b3e9132319872c97a8584852f05552818369138297fba18ca1cb05 exit=0/0
+SAME scenario target/tests/fixtures/l3.scn sha256=f68f075b43a774702ea774675dfb01761a381547405cd71784527567047a713b exit=0/0
+SAME scenario target/tests/fixtures/s1.scn sha256=95f80879d957a2b65b1b117781bb4eab418c4bc260f23401f8e122521d98769d exit=0/0
+SAME scenario target/tests/fixtures/s2-early.scn sha256=870d553bd5633afa13cc25404eac3007e2c2f036c8497ebe804457a4a0da1787 exit=0/0
+SAME scenario target/tests/fixtures/s2.scn sha256=8082f018aab3ccce8616606bcc4225b493d0690e1804c082921ee709c3e4d30a exit=0/0
+SAME scenario target/tests/fixtures/s3.scn sha256=645586ea749976302343cd0784017c73ae3535de6359566d2eb823bb720b0e6e exit=0/0
+SAME scenario target/tests/fixtures/s4.scn sha256=e21fa2e0753b1eeba690403bd253545bb85d6de17ba40b625c2a1eddf11e4e23 exit=0/0
+SAME scenario target/tests/fixtures/s5.scn sha256=29d6d5fd45a02d6af1bf16e3491fc47ed2f37e8d2f146ed81ab3aedea472ec95 exit=0/0
+SAME scenario target/tests/fixtures/s6.scn sha256=761a9336831fed24a2ab36933030e712dd73dc1f28d99a38b125d7c6b6e2a698 exit=0/0
+SAME scenario target/tests/fixtures/t-motor.scn sha256=2f70fb98cfb169a7b048b4956d34e8aa63d44d6f1a0b7ac5894a5ff042bb7fae exit=0/0
+SAME replay target/tests/fixtures/s1.accept sha256=b0ddb151eb2dc3913575783db5e0749c8fa67e166fb4bdabe2fa9f2f471983c8 with s1.scn exit=0/0
+SAME replay-new target/tests/fixtures/s1.accept sha256=b0ddb151eb2dc3913575783db5e0749c8fa67e166fb4bdabe2fa9f2f471983c8 with s1.scn exit=0/0
+SAME replay target/tests/fixtures/s2.accept sha256=05fbe74dc318562d299d90fba27420a84b0b802b75296737a8d5e3bc400a0b97 with s2.scn exit=0/0
+SAME replay-new target/tests/fixtures/s2.accept sha256=05fbe74dc318562d299d90fba27420a84b0b802b75296737a8d5e3bc400a0b97 with s2.scn exit=0/0
+SAME replay target/tests/fixtures/s3.accept sha256=bffbab84fd013bef755b8a9b686a292feae28bb801623849df7b6b30c78f249d with s3.scn exit=0/0
+SAME replay-new target/tests/fixtures/s3.accept sha256=bffbab84fd013bef755b8a9b686a292feae28bb801623849df7b6b30c78f249d with s3.scn exit=0/0
+SAME replay target/tests/fixtures/s4.accept sha256=793e6a24b1f5074349f6efcdab00c24a8ba98d1d803c03c2600c1f8e7c3a8291 with s4.scn exit=0/0
+SAME replay-new target/tests/fixtures/s4.accept sha256=793e6a24b1f5074349f6efcdab00c24a8ba98d1d803c03c2600c1f8e7c3a8291 with s4.scn exit=0/0
+SAME fault-line 'FAULT 130 F3 signal=SIGSTOP pgid=1015829 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1015829 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1040405 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1052693 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1069077 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1073174 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1114134 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=1150998 sent=1' exit=0/0
+SAME fault-line 'FAULT 131 F3 signal=SIGSTOP pgid=811029 sent=1' exit=0/0
+SAME fault-line 'FAULT 132 F3 signal=SIGSTOP pgid=1015829 sent=1' exit=0/0
+SAME fault-line 'FAULT 132 F3 signal=SIGSTOP pgid=1040405 sent=1' exit=0/0
+SAME fault-line 'FAULT 132 F3 signal=SIGSTOP pgid=1052693 sent=1' exit=0/0
+SAME fault-line 'FAULT 132 F3 signal=SIGSTOP pgid=1069077 sent=1' exit=0/0
+SAME fault-line 'FAULT 132 F3 signal=SIGSTOP pgid=794645 sent=1' exit=0/0
+SAME fault-line 'FAULT 132 F3 signal=SIGSTOP pgid=962581 sent=1' exit=0/0
+SAME fault-line 'FAULT 133 F3 signal=SIGSTOP pgid=794645 sent=1' exit=0/0
+SAME fault-line 'FAULT 162 F3 signal=SIGSTOP pgid=794645 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1003543 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1032215 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1101846 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1118231 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1126422 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1130519 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1138711 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1150998 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1167382 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1171479 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=1216535 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=552982 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=712726 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=839702 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=868374 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=880662 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=892950 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=897046 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=950295 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F2 signal=SIGKILL pgid=991255 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=1007639 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=1024023 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=577558 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=729110 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=856086 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=888854 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=905238 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=913430 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=921622 sent=1' exit=0/0
+SAME fault-line 'FAULT 250 F3 signal=SIGSTOP pgid=966679 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1052694 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1077270 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1093654 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1105943 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1110038 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1146903 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=1187863 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=827414 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=843798 sent=1' exit=0/0
+SAME fault-line 'FAULT 30 F2 signal=SIGKILL pgid=995350 sent=1' exit=0/0
+SAME fault-line 'FAULT 40 F3 signal=SIGSTOP pgid=794645 sent=1' exit=0/0
+DIFFERS seed seed.scn (f8_at_tick=7) exit=2/0
+DIFFERS seed seed.accept (FAULT 7 F8) with seed.scn exit=2/0
+reader-try: fault-line 58 of 58 same; replay 4 of 4 same; replay-new 4 of 4 same; scenario 27 of 27 same; seeds differ 2 of 2; overall=all-same-and-seeds-seen

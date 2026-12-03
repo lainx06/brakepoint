@@ -1,0 +1,45 @@
+test_doc_links_are_qnx_8_docs_only (test_contract_doc.TestConstantsMatchDoc.test_doc_links_are_qnx_8_docs_only) ... ok
+test_doc_names_every_contract_ruling (test_contract_doc.TestConstantsMatchDoc.test_doc_names_every_contract_ruling) ... ok
+test_event_type_values (test_contract_doc.TestConstantsMatchDoc.test_event_type_values) ... ok
+test_f5_and_l3_rules_in_doc (test_contract_doc.TestConstantsMatchDoc.test_f5_and_l3_rules_in_doc) ... ok
+test_fault_values (test_contract_doc.TestConstantsMatchDoc.test_fault_values) ... FAIL
+test_lidar_constants (test_contract_doc.TestConstantsMatchDoc.test_lidar_constants) ... ok
+test_lidar_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_lidar_errors_in_doc) ... ok
+test_log_and_ctl_errors_in_doc (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_errors_in_doc) ... ok
+test_log_and_ctl_paths_and_magic (test_contract_doc.TestConstantsMatchDoc.test_log_and_ctl_paths_and_magic) ... ok
+test_log_outcome_values (test_contract_doc.TestConstantsMatchDoc.test_log_outcome_values) ... ok
+test_mode_values (test_contract_doc.TestConstantsMatchDoc.test_mode_values) ... ok
+test_motor_constants (test_contract_doc.TestConstantsMatchDoc.test_motor_constants) ... ok
+test_new_headers_use_no_deprecated_qnx_macro (test_contract_doc.TestConstantsMatchDoc.test_new_headers_use_no_deprecated_qnx_macro)
+Scope 8 (R50, Manifests page): __QNXNTO__ is deprecated; new contract headers don't use it. ... ok
+test_reason_values_and_errnos (test_contract_doc.TestConstantsMatchDoc.test_reason_values_and_errnos) ... ok
+test_state_values (test_contract_doc.TestConstantsMatchDoc.test_state_values) ... ok
+test_v1_timing_constants_are_gone (test_contract_doc.TestConstantsMatchDoc.test_v1_timing_constants_are_gone)
+Contract version 2 has no wall-clock lease and no 5 ms expiry timer (R31a). ... ok
+test_arm_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_arm_table_offsets_and_sizes) ... ok
+test_command_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_command_table_offsets_and_sizes) ... ok
+test_event_fields_in_doc_order (test_contract_doc.TestLayoutMatchesDoc.test_event_fields_in_doc_order) ... ok
+test_events_header_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_events_header_table_offsets) ... ok
+test_lidar_table_offsets_and_sizes (test_contract_doc.TestLayoutMatchesDoc.test_lidar_table_offsets_and_sizes) ... ok
+test_log_constants_in_header_and_doc (test_contract_doc.TestLayoutMatchesDoc.test_log_constants_in_header_and_doc) ... ok
+test_status_table_offsets (test_contract_doc.TestLayoutMatchesDoc.test_status_table_offsets) ... ok
+test_status_v1_prefix_unchanged (test_contract_doc.TestLayoutMatchesDoc.test_status_v1_prefix_unchanged)
+The first 72 bytes keep their version 1 offsets (the doc says so; checked here). ... ok
+test_struct_sizes_in_doc (test_contract_doc.TestLayoutMatchesDoc.test_struct_sizes_in_doc) ... ok
+
+======================================================================
+FAIL: test_fault_values (test_contract_doc.TestConstantsMatchDoc.test_fault_values)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_contract_doc.py", line 209, in test_fault_values
+    self.assertEqual(faults, {"F2": 2, "F3": 3, "F8": 8})
+AssertionError: {'F2': 2, 'F3': 3} != {'F2': 2, 'F3': 3, 'F8': 8}
+- {'F2': 2, 'F3': 3}
++ {'F2': 2, 'F3': 3, 'F8': 8}
+?                  +++++++++
+
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.245s
+
+FAILED (failures=1)

@@ -1,0 +1,64 @@
+test_channel_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_channel_mutations) ... ok
+test_clock_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_clock_mutations) ... ok
+test_deferral_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_deferral_mutations) ... ok
+test_f6_hold_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_f6_hold_mutations)
+T-07 M2: each F6 hold condition failing once. ... ok
+test_float_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_float_mutations) ... ok
+test_io_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_io_mutations) ... ok
+test_marker_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_marker_mutations)
+T-04d R166: each marker condition failing once. ... ok
+test_new_form_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_new_form_mutations)
+T-07: each new-form condition failing once. ... ok
+test_timer_mutations (test_simd_source.TestGuardsFailOnMutatedSource.test_timer_mutations) ... ok
+test_core_headers (test_simd_source.TestRealSource.test_core_headers) ... ok
+test_core_rules_are_wall_free (test_simd_source.TestRealSource.test_core_rules_are_wall_free) ... ok
+test_simd (test_simd_source.TestRealSource.test_simd) ... FAIL
+test_simd_f6_hold (test_simd_source.TestRealSource.test_simd_f6_hold) ... ok
+test_simd_markers (test_simd_source.TestRealSource.test_simd_markers) ... FAIL
+test_simd_new_form (test_simd_source.TestRealSource.test_simd_new_form) ... ok
+test_codex_edit_and_its_variants (test_simd_source.TestWallFreeGuardFails.test_codex_edit_and_its_variants) ... ok
+test_codex_round_2_statement_and_two_variants (test_simd_source.TestWallFreeGuardFails.test_codex_round_2_statement_and_two_variants) ... ok
+test_each_c_rule_fails_on_its_own_edit (test_simd_source.TestWallFreeGuardFails.test_each_c_rule_fails_on_its_own_edit) ... ok
+test_only_the_wall_time_mutant_fails_the_guard (test_simd_source.TestWallFreeGuardFails.test_only_the_wall_time_mutant_fails_the_guard)
+m10 (the lease counted in wall time) must fail it; every other mutant patch leaves it passing. ... ok
+
+======================================================================
+FAIL: test_simd (test_simd_source.TestRealSource.test_simd)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_simd_source.py", line 403, in test_simd
+    self.assertEqual(channel_problems(raw) + float_problems(raw) + simd_clock_problems(raw) +
+AssertionError: Lists differ: ['no handler fire_f8', "on_tick calls ['no[373 chars] it'] != []
+
+First list contains 3 additional elements.
+First extra element 0:
+'no handler fire_f8'
+
++ []
+- ['no handler fire_f8',
+-  "on_tick calls ['now_ns', 'sim_tick', 'sim_marks_cycle', 'sim_marks_faults', "
+-  "'arm_next', 'fire_fault', 'release_held_reads', 'reply_due_logs', "
+-  "'sim_cycle_done', 'now_ns'], not just now_ns, sim_tick, sim_marks_cycle, "
+-  'sim_marks_faults, arm_next, fire_fault, fire_f8, release_held_reads, '
+-  'reply_due_logs and sim_cycle_done(.., now_ns(), ..)',
+-  'fire_f8 does not signal the process group and record it']
+
+======================================================================
+FAIL: test_simd_markers (test_simd_source.TestRealSource.test_simd_markers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_simd_source.py", line 419, in test_simd_markers
+    self.assertEqual(marks_problems(raw, marks), [], "R166")
+AssertionError: Lists differ: ['fire_f8 does not mark its fault after recording it'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'fire_f8 does not mark its fault after recording it'
+
+- ['fire_f8 does not mark its fault after recording it']
++ [] : R166
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.454s
+
+FAILED (failures=2)

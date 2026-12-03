@@ -8,8 +8,13 @@
  * new in v5"): the optional key contract_version (absent or 4: contract version 4; 5: version 5; any other value is
  * refused), and F6's keys (f6_at_tick, f6_variant, f6_ticks) and F7's (f7_at_tick, f7_ticks, f7_priority, f7_threads),
  * each set all or none and only in a version-5 file. Every other v5 key (seed, the log_delay and lidar_age keys, the 2D
- * keys) and F8's f8_at_tick stay unknown keys. A version-4 file prints the committed SCENARIO line byte for byte; a
- * version-5 file adds contract_version=5 and its declared groups' keys before the constants (R329 on Q-L2).
+ * keys) stay unknown keys (F8's f8_at_tick did too until T-07b, below). A version-4 file prints the committed
+ * SCENARIO line byte for byte; a version-5 file adds contract_version=5 and its declared groups' keys before the
+ * constants (R329 on Q-L2).
+ *
+ * T-07b (R328 item 3, R344, R346; docs/scenario-format.md, "Keys new in v5"): F8's one key, f8_at_tick, a tick of
+ * 1 .. ticks_total - 1 (f8_out_of_range), only in a version-5 file (OR8); the SCENARIO line prints it after F7's keys
+ * when declared. F8 is armed by the runner and delivered by simd (sim_ctl.h); the scenario only says when.
  */
 #ifndef SIM_SCENARIO_H
 #define SIM_SCENARIO_H
@@ -59,6 +64,7 @@ struct sim_scenario {
     uint32_t f7_ticks;                     /* T-07: 1 .. ticks_total, or SIM_TICKS_TO_END; SIM_KEY_ABSENT */
     uint32_t f7_priority;                  /* T-07: 1 .. 63 but 30, 35 and 40; SIM_KEY_ABSENT */
     uint32_t f7_threads;                   /* T-07: 1 .. 2; SIM_KEY_ABSENT */
+    uint32_t f8_at_tick;                   /* T-07b: 1 .. ticks_total - 1; SIM_KEY_ABSENT when F8 is not declared */
 };
 
 /* Decimal "0" or [1-9][0-9]* in s[0 .. n), at most max. Returns 1 and sets *out, or 0. */
@@ -87,13 +93,15 @@ enum sim_key {
     SIM_K_LOG_LATENCY, SIM_K_F4,
     SIM_K_CONTRACT, SIM_K_F6_AT, SIM_K_F6_VARIANT, SIM_K_F6_TICKS,             /* T-07: optional, v5 */
     SIM_K_F7_AT, SIM_K_F7_TICKS, SIM_K_F7_PRIO, SIM_K_F7_THREADS,
+    SIM_K_F8_AT,                           /* T-07b (R328 item 3) */
     SIM_K_COUNT
 };
 
 static const char *const sim_key_names[SIM_K_COUNT] = {
     "name", "ticks_total", "robot_start_mm", "person_x_mm", "person_appear_tick", "lidar_latency_ticks",
     "accel_mm_s2", "brake_mm_s2", "log_latency_ticks", "f4_at_tick",
-    "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority", "f7_threads"
+    "contract_version", "f6_at_tick", "f6_variant", "f6_ticks", "f7_at_tick", "f7_ticks", "f7_priority", "f7_threads",
+    "f8_at_tick"
 };
 
 /* T-07: "none" (a fault to the end) or a tick count of at least 1. */
@@ -137,6 +145,7 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
     sc->contract_version = 4u;      /* T-07: absent means version 4 (OR13) */
     sc->f6_at_tick = sc->f6_ticks = sc->f7_at_tick = sc->f7_ticks = SIM_KEY_ABSENT;
     sc->f7_priority = sc->f7_threads = SIM_KEY_ABSENT;
+    sc->f8_at_tick = SIM_KEY_ABSENT;   /* T-07b: F8 not declared */
     if (len == 0) {
         snprintf(err, errlen, "the file is empty");
         return 1;
@@ -308,6 +317,11 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
             sc->f7_threads = (uint32_t)v;
             why = "is not 1 or 2 threads (f7_out_of_range, OR5)";
             break;
+        case SIM_K_F8_AT:      /* T-07b (R328 item 3): 1 or more here; the check below bounds it by ticks_total */
+            ok = sim_parse_uint(val, vlen, SIM_TICKS_MAX, &v) && v >= 1;
+            sc->f8_at_tick = (uint32_t)v;
+            why = "is not a tick of 1 or more (f8_out_of_range, R328 item 3)";
+            break;
         default:
             break;
         }
@@ -340,7 +354,7 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
         return 1;
     }
     /* T-07, OR8: the F6 and F7 keys only in a version-5 file */
-    for (int i = SIM_K_F6_AT; i <= SIM_K_F7_THREADS; i++) {
+    for (int i = SIM_K_F6_AT; i <= SIM_K_F8_AT; i++) {   /* T-07b: F8's key too (R328 item 3) */
         if (line_of[i] != 0 && sc->contract_version != 5u) {
             snprintf(err, errlen, "line %u: %s needs contract_version=5 (v5_key_in_v4_file, OR8)", line_of[i],
                      sim_key_names[i]);
@@ -377,6 +391,11 @@ static inline int sim_scenario_parse(const char *buf, size_t len, struct sim_sce
                  "OR5)", line_of[SIM_K_F7_AT], sc->f7_at_tick, sc->ticks_total);
         return 1;
     }
+    if (line_of[SIM_K_F8_AT] != 0 && sc->f8_at_tick >= sc->ticks_total) {   /* T-07b: 1 .. ticks_total - 1 */
+        snprintf(err, errlen, "line %u: f8_at_tick=%u is not before ticks_total=%u (f8_out_of_range, R328 item 3)",
+                 line_of[SIM_K_F8_AT], sc->f8_at_tick, sc->ticks_total);
+        return 1;
+    }
     return 0;
 }
 
@@ -389,6 +408,12 @@ static inline int sim_f6_declared(const struct sim_scenario *sc)
 static inline int sim_f7_declared(const struct sim_scenario *sc)
 {
     return sc->f7_at_tick != SIM_KEY_ABSENT;
+}
+
+/* T-07b: whether the file declares F8 (its one key, f8_at_tick). */
+static inline int sim_f8_declared(const struct sim_scenario *sc)
+{
+    return sc->f8_at_tick != SIM_KEY_ABSENT;
 }
 
 /* The keys as parsed, then the constants, in the SCENARIO line's order (docs/trace-format.md). */
@@ -429,8 +454,11 @@ static inline void sim_scenario_format(const struct sim_scenario *sc, char *out,
             } else {
                 snprintf(t7, sizeof t7, "%u", sc->f7_ticks);
             }
-            snprintf(v5 + m, sizeof v5 - m, " f7_at_tick=%u f7_ticks=%s f7_priority=%u f7_threads=%u", sc->f7_at_tick,
-                     t7, sc->f7_priority, sc->f7_threads);
+            m += (size_t)snprintf(v5 + m, sizeof v5 - m, " f7_at_tick=%u f7_ticks=%s f7_priority=%u f7_threads=%u",
+                                  sc->f7_at_tick, t7, sc->f7_priority, sc->f7_threads);
+        }
+        if (sim_f8_declared(sc) && m < sizeof v5) {   /* T-07b: F8's key after F7's */
+            snprintf(v5 + m, sizeof v5 - m, " f8_at_tick=%u", sc->f8_at_tick);
         }
     }
     snprintf(out, n,

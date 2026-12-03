@@ -204,7 +204,9 @@ class TestConstantsMatchDoc(unittest.TestCase):
 
     def test_fault_values(self):
         faults = enum_values("SIM_FAULT_", CTL_HEADER)
-        self.assertEqual(faults, {"F2": 2, "F3": 3})
+        # T-07b M1 (R328 item 3, R346 Q-D8): the arm gains F8's value 8, so the expected set gains "F8": 8; the
+        # Control table's row (2 or 3) is the version-4 text and stays, F8 is documented in "Faults new in v5" (M3)
+        self.assertEqual(faults, {"F2": 2, "F3": 3, "F8": 8})
         self.assertIn("2 (F2, SIGKILL) or 3 (F3, SIGSTOP) (`enum sim_fault`)", doc())
 
     def test_log_and_ctl_errors_in_doc(self):

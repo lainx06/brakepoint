@@ -73,7 +73,8 @@ def script(sc, ops):
 
 
 def is_input(line):
-    return line.startswith(INPUT) or (line.startswith("FAULT ") and line.split()[2] in ("F2", "F3"))
+    # T-07b M1 (R346 Q-D2, Q-D8): FAULT F8 is accept-log input as F2 and F3, so the input lines gain it
+    return line.startswith(INPUT) or (line.startswith("FAULT ") and line.split()[2] in ("F2", "F3", "F8"))
 
 
 def lines_of(text, pred):
@@ -230,8 +231,10 @@ class TestReplayLogAndFaults(unittest.TestCase):
     def test_load_refusals(self):
         sc = scen(log_latency_ticks=5)
         cases = [
-            ("FAULT 3 F1 person_x_mm=10\n", "only FAULT F2 and F3 lines are input (F1 and F5 come from the scenario)"),
-            ("FAULT 0 F5 log_latency_ticks=5\n", "only FAULT F2 and F3 lines are input"),
+            # T-07b M1 (R346 Q-D2, Q-D8): the message names F8 beside F2 and F3, the accept log's input faults
+            ("FAULT 3 F1 person_x_mm=10\n",
+             "only FAULT F2, F3 and F8 lines are input (F1 and F5 come from the scenario)"),
+            ("FAULT 0 F5 log_latency_ticks=5\n", "only FAULT F2, F3 and F8 lines are input"),
             ("FAULT 3 F2 signal=SIGSTOP pgid=5 sent=1\n", "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP"),
             ("FAULT 3 F3 signal=SIGKILL pgid=5 sent=1\n", "not 'FAULT <tick> F2"),
             ("FAULT 3 F2 signal=SIGKILL pgid=1 sent=1\n", "not 'FAULT <tick> F2"),

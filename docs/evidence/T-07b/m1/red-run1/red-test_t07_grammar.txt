@@ -1,0 +1,228 @@
+test_case_count (test_t07_grammar.TestGrammar.test_case_count) ... ok
+test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) ... 
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-f8') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-all') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f8-absent') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f8-explicit4') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at0') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at599') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at600') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at300') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at60000') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at60001') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at01') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at-1') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-atempty') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-atx') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-atnone') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at12345678901') ... FAIL
+  test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-key-twice') ... FAIL
+test_simd_parses_before_it_creates_its_channel (test_t07_grammar.TestRefusedBeforeAttach.test_simd_parses_before_it_creates_its_channel) ... ok
+test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut) ... FAIL
+test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys) ... FAIL
+test_version_4 (test_t07_grammar.TestScenarioLine.test_version_4) ... ok
+test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5) ... FAIL
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-f8')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 140, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v5-f8: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='v5-all')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 140, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept v5-all: ERR line 17: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f8-absent')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'v5_key_in_v4_file' not found in "ERR line 9: unknown key 'f8_at_tick'\n" : A2-reason or8-f8-absent: ERR line 9: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='or8-f8-explicit4')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'v5_key_in_v4_file' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason or8-f8-explicit4: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 140, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f8-at1: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at0: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at599')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 140, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f8-at599: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at600')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at600: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at300')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 140, in test_every_boundary
+    self.assertEqual(r.returncode, 0, "A2-accept %s: %s" % (tag, r.stdout))
+AssertionError: 2 != 0 : A2-accept f8-at300: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at60000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at60000: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at60001')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at60001: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at01')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at01: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at-1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at-1: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-atempty')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-atempty: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-atx')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-atx: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-atnone')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-atnone: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-at12345678901')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: 'f8_out_of_range' not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-at12345678901: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_every_boundary (test_t07_grammar.TestGrammar.test_every_boundary) (case='f8-key-twice')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 144, in test_every_boundary
+    self.assertIn(word, r.stdout, "A2-reason %s: %s" % (tag, r.stdout))
+AssertionError: "duplicate key 'f8_at_tick'" not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A2-reason f8-key-twice: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_the_longest_line_is_not_cut (test_t07_grammar.TestScenarioLine.test_the_longest_line_is_not_cut)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 187, in test_the_longest_line_is_not_cut
+    self.assertTrue(self.keys(big).endswith(" f7_priority=63 f7_threads=2 f8_at_tick=59999 " + CONSTANTS),
+                    ^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 158, in keys
+    self.assertEqual(r.returncode, 0, "Q-L2 %s" % r.stdout)
+AssertionError: 2 != 0 : Q-L2 ERR line 19: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_the_model_reads_and_writes_the_new_keys (test_t07_grammar.TestScenarioLine.test_the_model_reads_and_writes_the_new_keys)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 192, in test_the_model_reads_and_writes_the_new_keys
+    sc = sim_model.parse_scenario(text)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/sim_model.py", line 43, in parse_scenario
+    assert set(KEYS) <= set(sc) <= set(KEYS) | set(OPTIONAL), sorted(sc)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ['accel_mm_s2', 'brake_mm_s2', 'contract_version', 'f8_at_tick', 'lidar_latency_ticks', 'name', 'person_appear_tick', 'person_x_mm', 'robot_start_mm', 'ticks_total']
+
+======================================================================
+FAIL: test_version_5 (test_t07_grammar.TestScenarioLine.test_version_5)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 176, in test_version_5
+    self.assertEqual(self.keys(V5 + F8), TODAY + " contract_version=5 f8_at_tick=300 " + CONSTANTS, "Q-L2-v5-f8")
+                     ^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07_grammar.py", line 158, in keys
+    self.assertEqual(r.returncode, 0, "Q-L2 %s" % r.stdout)
+AssertionError: 2 != 0 : Q-L2 ERR line 10: unknown key 'f8_at_tick'
+
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.521s
+
+FAILED (failures=21)

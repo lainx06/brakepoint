@@ -1,0 +1,310 @@
+test_an_f8_line_replays_to_itself_at_its_tick (test_t07b_f8.TestF8Replay.test_an_f8_line_replays_to_itself_at_its_tick) ... 
+  test_an_f8_line_replays_to_itself_at_its_tick (test_t07b_f8.TestF8Replay.test_an_f8_line_replays_to_itself_at_its_tick) (sent='1') ... FAIL
+  test_an_f8_line_replays_to_itself_at_its_tick (test_t07b_f8.TestF8Replay.test_an_f8_line_replays_to_itself_at_its_tick) (sent='0') ... FAIL
+test_f2_and_f3_entries_still_replay_without_f8 (test_t07b_f8.TestF8Replay.test_f2_and_f3_entries_still_replay_without_f8) ... ok
+test_the_line_follows_its_tick_and_the_scenario_faults (test_t07b_f8.TestF8Replay.test_the_line_follows_its_tick_and_the_scenario_faults) ... FAIL
+test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) ... 
+  test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGSTOP pgid=4321 sent=1') ... FAIL
+  test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGKILL pgid=1 sent=1') ... FAIL
+  test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGKILL pgid=4321 sent=2') ... FAIL
+  test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGKILL pgid=4321') ... FAIL
+  test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT x F8 signal=SIGKILL pgid=4321 sent=1') ... FAIL
+test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) ... 
+  test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='tract_version=5\n', entry='FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1') ... FAIL
+  test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='=5\nf8_at_tick=8\n', entry='FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1') ... FAIL
+  test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='=5\nf8_at_tick=7\n', entry='FAULT 7 F2 signal=SIGKILL pgid=4321 sent=1') ... FAIL
+  test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='=5\nf8_at_tick=7\n', entry='FAULT 5 F3 signal=SIGSTOP pgid=4321 sent=1') ... FAIL
+test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) ... 
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='does not take fault 8', old=' && a.fault != SIM_FAULT_F8) || a.reserv') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='does not refuse fault 8 off', old='a.fault != SIM_FAULT_F8 || a.at_tick != ') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='does not refuse fault 8 off', old='S.sc.f8_at_tick :\n                      ') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_fault does not leave an F8 arm', old=' || fault_arm.fault == SIM_FAULT_F8) {  ') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not fire only an F8 arm', old='fault_arm.fault != SIM_FAULT_F8 || S.tic') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not send SIGKILL', old='kill(-(pid_t)fault_arm.pgid, SIGKILL) ==') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not signal the process group', old='kill(-(pid_t)fault_arm.pgid, SIGKILL) ==') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not record FAULT F8', old='sim_rule_fault(&S, SIM_FAULT_F8, fault_a') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not disarm', old='    fault_armed = 0;   /* F8 is delivere') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not mark its fault after', old='    sim_rule_fault(&S, SIM_FAULT_F8, fau') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='on_tick calls', old='    fire_f8();          /* T-07b') ... FAIL
+  test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='I/O in fire_f8', old='    int ok;\n\n    if (!fault_armed || fau') ... FAIL
+test_m17_context_is_unchanged (test_t07b_f8.TestF8Simd.test_m17_context_is_unchanged) ... ERROR
+test_the_m17_check_sees_a_change (test_t07b_f8.TestF8Simd.test_the_m17_check_sees_a_change) ... ERROR
+test_the_real_source (test_t07b_f8.TestF8Simd.test_the_real_source) ... FAIL
+
+======================================================================
+ERROR: test_m17_context_is_unchanged (test_t07b_f8.TestF8Simd.test_m17_context_is_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 180, in test_m17_context_is_unchanged
+    want = m17_lines()
+           ^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 160, in m17_lines
+    with open(M17, encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/dev/crashlab/build/t07b/m1/red-tree/docs/evidence/T-03a/mutants/m17.patch'
+
+======================================================================
+ERROR: test_the_m17_check_sees_a_change (test_t07b_f8.TestF8Simd.test_the_m17_check_sees_a_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 224, in test_the_m17_check_sees_a_change
+    self.assertNotIn("\n".join(m17_lines()) + "\n", changed, "A4-m17-seed")
+                               ^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 160, in m17_lines
+    with open(M17, encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '~/dev/crashlab/build/t07b/m1/red-tree/docs/evidence/T-03a/mutants/m17.patch'
+
+======================================================================
+FAIL: test_an_f8_line_replays_to_itself_at_its_tick (test_t07b_f8.TestF8Replay.test_an_f8_line_replays_to_itself_at_its_tick) (sent='1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 80, in test_an_f8_line_replays_to_itself_at_its_tick
+    self.assertEqual(r.returncode, 0, "A4-f8-replay %s: %s" % (line, r.stdout[-400:] + r.stderr))
+AssertionError: 2 != 0 : A4-f8-replay FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_an_f8_line_replays_to_itself_at_its_tick (test_t07b_f8.TestF8Replay.test_an_f8_line_replays_to_itself_at_its_tick) (sent='0')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 80, in test_an_f8_line_replays_to_itself_at_its_tick
+    self.assertEqual(r.returncode, 0, "A4-f8-replay %s: %s" % (line, r.stdout[-400:] + r.stderr))
+AssertionError: 2 != 0 : A4-f8-replay FAULT 7 F8 signal=SIGKILL pgid=4321 sent=0: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_the_line_follows_its_tick_and_the_scenario_faults (test_t07b_f8.TestF8Replay.test_the_line_follows_its_tick_and_the_scenario_faults)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 90, in test_the_line_follows_its_tick_and_the_scenario_faults
+    self.assertEqual(r.returncode, 0, "A4-f8-order %s" % (r.stdout[-400:] + r.stderr))
+AssertionError: 2 != 0 : A4-f8-order ERR line 14: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGSTOP pgid=4321 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 106, in test_the_reader_refuses_a_bad_f8_line
+    self.assertIn(want, r.stdout + r.stderr, "A4-f8-read-why %s" % line)
+AssertionError: "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP|F8 signal=SIGKILL pgid=<n> sent=<0|1>'" not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A4-f8-read-why FAULT 7 F8 signal=SIGSTOP pgid=4321 sent=1
+
+======================================================================
+FAIL: test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGKILL pgid=1 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 106, in test_the_reader_refuses_a_bad_f8_line
+    self.assertIn(want, r.stdout + r.stderr, "A4-f8-read-why %s" % line)
+AssertionError: "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP|F8 signal=SIGKILL pgid=<n> sent=<0|1>'" not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A4-f8-read-why FAULT 7 F8 signal=SIGKILL pgid=1 sent=1
+
+======================================================================
+FAIL: test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGKILL pgid=4321 sent=2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 106, in test_the_reader_refuses_a_bad_f8_line
+    self.assertIn(want, r.stdout + r.stderr, "A4-f8-read-why %s" % line)
+AssertionError: "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP|F8 signal=SIGKILL pgid=<n> sent=<0|1>'" not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A4-f8-read-why FAULT 7 F8 signal=SIGKILL pgid=4321 sent=2
+
+======================================================================
+FAIL: test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT 7 F8 signal=SIGKILL pgid=4321')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 106, in test_the_reader_refuses_a_bad_f8_line
+    self.assertIn(want, r.stdout + r.stderr, "A4-f8-read-why %s" % line)
+AssertionError: "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP|F8 signal=SIGKILL pgid=<n> sent=<0|1>'" not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A4-f8-read-why FAULT 7 F8 signal=SIGKILL pgid=4321
+
+======================================================================
+FAIL: test_the_reader_refuses_a_bad_f8_line (test_t07b_f8.TestF8Replay.test_the_reader_refuses_a_bad_f8_line) (line='FAULT x F8 signal=SIGKILL pgid=4321 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 106, in test_the_reader_refuses_a_bad_f8_line
+    self.assertIn(want, r.stdout + r.stderr, "A4-f8-read-why %s" % line)
+AssertionError: "not 'FAULT <tick> F2 signal=SIGKILL|F3 signal=SIGSTOP|F8 signal=SIGKILL pgid=<n> sent=<0|1>'" not found in "ERR line 10: unknown key 'f8_at_tick'\n" : A4-f8-read-why FAULT x F8 signal=SIGKILL pgid=4321 sent=1
+
+======================================================================
+FAIL: test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='tract_version=5\n', entry='FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 118, in test_the_replay_refuses_an_entry_the_scenario_does_not_allow
+    self.assertEqual(r.returncode, 4, "A4-f8-rule %s: %s" % (entry, r.stdout[-300:] + r.stderr))
+AssertionError: 2 != 4 : A4-f8-rule FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1: ERR line 1: only FAULT F2 and F3 lines are input (F1 and F5 come from the scenario)
+
+
+======================================================================
+FAIL: test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='=5\nf8_at_tick=8\n', entry='FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 118, in test_the_replay_refuses_an_entry_the_scenario_does_not_allow
+    self.assertEqual(r.returncode, 4, "A4-f8-rule %s: %s" % (entry, r.stdout[-300:] + r.stderr))
+AssertionError: 2 != 4 : A4-f8-rule FAULT 7 F8 signal=SIGKILL pgid=4321 sent=1: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='=5\nf8_at_tick=7\n', entry='FAULT 7 F2 signal=SIGKILL pgid=4321 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 118, in test_the_replay_refuses_an_entry_the_scenario_does_not_allow
+    self.assertEqual(r.returncode, 4, "A4-f8-rule %s: %s" % (entry, r.stdout[-300:] + r.stderr))
+AssertionError: 2 != 4 : A4-f8-rule FAULT 7 F2 signal=SIGKILL pgid=4321 sent=1: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_the_replay_refuses_an_entry_the_scenario_does_not_allow (test_t07b_f8.TestF8Replay.test_the_replay_refuses_an_entry_the_scenario_does_not_allow) (scn='=5\nf8_at_tick=7\n', entry='FAULT 5 F3 signal=SIGSTOP pgid=4321 sent=1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 118, in test_the_replay_refuses_an_entry_the_scenario_does_not_allow
+    self.assertEqual(r.returncode, 4, "A4-f8-rule %s: %s" % (entry, r.stdout[-300:] + r.stderr))
+AssertionError: 2 != 4 : A4-f8-rule FAULT 5 F3 signal=SIGSTOP pgid=4321 sent=1: ERR line 10: unknown key 'f8_at_tick'
+
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='does not take fault 8', old=' && a.fault != SIM_FAULT_F8) || a.reserv')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once ' && a.fault != SIM_FAULT_F8) || a.reserved'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='does not refuse fault 8 off', old='a.fault != SIM_FAULT_F8 || a.at_tick != ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once 'a.fault != SIM_FAULT_F8 || a.at_tick != S.sc.f8_at_tick :'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='does not refuse fault 8 off', old='S.sc.f8_at_tick :\n                      ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once 'S.sc.f8_at_tick :\n                                 a.fault == SIM_FAULT_F8) {'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_fault does not leave an F8 arm', old=' || fault_arm.fault == SIM_FAULT_F8) {  ')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once " || fault_arm.fault == SIM_FAULT_F8) {   /* T-07b: fire_f8's */"
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not fire only an F8 arm', old='fault_arm.fault != SIM_FAULT_F8 || S.tic')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once 'fault_arm.fault != SIM_FAULT_F8 || S.tick != fault_arm.at_tick) {'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not send SIGKILL', old='kill(-(pid_t)fault_arm.pgid, SIGKILL) ==')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once 'kill(-(pid_t)fault_arm.pgid, SIGKILL) == 0;'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not signal the process group', old='kill(-(pid_t)fault_arm.pgid, SIGKILL) ==')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once 'kill(-(pid_t)fault_arm.pgid, SIGKILL) == 0;'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not record FAULT F8', old='sim_rule_fault(&S, SIM_FAULT_F8, fault_a')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once 'sim_rule_fault(&S, SIM_FAULT_F8, fault_arm.pgid'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not disarm', old='    fault_armed = 0;   /* F8 is delivere')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once '    fault_armed = 0;   /* F8 is delivered once */\n'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='fire_f8 does not mark its fault after', old='    sim_rule_fault(&S, SIM_FAULT_F8, fau')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once '    sim_rule_fault(&S, SIM_FAULT_F8, fault_arm.pgid, ok ? 1u : 0u, 0);\n    fault_armed = 0;   /* F8 is delivered once */\n    (void)sim_marks_faults(&S, &marked_rec, mark);   /* its fault mark (8), if it was recorded */\n'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='on_tick calls', old='    fire_f8();          /* T-07b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once '    fire_f8();          /* T-07b'
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_f8.TestF8Simd.test_each_condition_fails_once) (needle='I/O in fire_f8', old='    int ok;\n\n    if (!fault_armed || fau')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 218, in test_each_condition_fails_once
+    problems = self.all_problems(self.mutated(old, new))
+                                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 185, in mutated
+    self.assertEqual(self.simd.count(old), 1, "A4-anchor-once %r" % old)
+AssertionError: 0 != 1 : A4-anchor-once '    int ok;\n\n    if (!fault_armed || fault_arm.fault != SIM_FAULT_F8'
+
+======================================================================
+FAIL: test_the_real_source (test_t07b_f8.TestF8Simd.test_the_real_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m1/red-tree/tests/host/test_t07b_f8.py", line 177, in test_the_real_source
+    self.assertEqual(self.all_problems(self.simd), [], "A4-f8-simd")
+AssertionError: Lists differ: ['ctl_write does not take fault 8 beside 2[829 chars] it'] != []
+
+First list contains 11 additional elements.
+First extra element 0:
+'ctl_write does not take fault 8 beside 2 and 3'
+
+Diff is 944 characters long. Set self.maxDiff to None to see it. : A4-f8-simd
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.441s
+
+FAILED (failures=25, errors=2)

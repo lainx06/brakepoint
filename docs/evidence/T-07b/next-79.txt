@@ -1,0 +1,19 @@
+number: 79
+date: 2026-12-02
+Card T-07b, stop 3: M1, M2, M3, then stop 3b (R346, the ruling the owner appended to docs/tasks/T-07b.md). Builder:
+Opus 5.5 / xhigh, same session or a fresh one (compgen check first). HEAD is the owner's commit of R346 or later. After
+a compaction, re-read this NEXT's copy, the card's rulings and the resume note before the next step (R339). R317 item
+3: copy this NEXT verbatim into docs/evidence/T-07b/next-79.txt in M1's commit.
+1. Read R346 and docs/evidence/T-07b/stop-3-design.md (the parts each milestone needs, not all at once).
+2. M1, M2, M3 as the design's section 0 with R346: each red then green from clean builds, the suite before each commit
+   (compgen first, R305 after), each commit by explicit path, every changed expected value with its reason (Q-D8). The
+   compile try for target code in a subshell under `env -i` (R329). Every reader is tried on its committed inputs.
+3. Stop 3b: the build script, the block and its uses file, the driver, the scenarios, the readout with A5 as R346 fixes
+   it and its seeds and mutants (E3's readout_tries form), the run script's record checks tried against the build
+   script's own record lines (NEXT 69's form); docs/evidence/T-07b/stop-3b.md naming every file with its sha256
+   (block's for _lead/APPROVED.txt); the suite; commit.
+4. Ask the owner to type
+   ! tools/loop/handoff.sh docs/evidence/T-07b/stop-3b.md
+   and give the line for the lead, ending with "compaction: none" or "compaction: auto at <step>" (R254). Stop.
+If the 23:50 hard stop nears, stop after the next committed milestone and hand off its record (R218); a new session
+continues from this NEXT after 06:00.

@@ -204,7 +204,8 @@ class TestHoldPredicates(unittest.TestCase):
 
 class TestAcceptLogRefusesNewFaults(unittest.TestCase):
     """A FAULT F6 or F7 line is never accept-log input: the core makes it from the scenario (as F1, F4, F5). The
-    parser already refuses every FAULT line but F2/F3 (a guard, not a change)."""
+    parser already refuses every FAULT line but F2/F3 (a guard, not a change). T-07b M1 (R346 Q-D2, Q-D8): F8 joins
+    F2 and F3 as input, so the message the refusal must name says "F2, F3 and F8"."""
 
     def test_refused(self):
         sc = write("name=p\nticks_total=20\nrobot_start_mm=0\nperson_x_mm=9000\nperson_appear_tick=0\n"
@@ -215,7 +216,7 @@ class TestAcceptLogRefusesNewFaults(unittest.TestCase):
             with self.subTest(line=line):
                 r = host("replay-new", sc, write(line + "\n"), "F")
                 self.assertEqual(r.returncode, 2, "F6-accept-log %s: %s" % (line, r.stdout))
-                self.assertIn("only FAULT F2 and F3 lines are input", r.stdout, "F6-accept-log %s" % line)
+                self.assertIn("only FAULT F2, F3 and F8 lines are input", r.stdout, "F6-accept-log %s" % line)
 
 
 if __name__ == "__main__":
