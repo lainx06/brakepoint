@@ -1,10 +1,12 @@
 # Project context: QNX Global Hackathon entry (working name: Crash-Test Lab)
 
-Source of truth for scope, rules and schedule. **Version 4.7, 2026-11-29 (R173-R210, R310, R317; 4.1-4.6 add amendments
+Source of truth for scope, rules and schedule. **Version 4.8, 2026-12-03 (R173-R210, R310, R317, R350; 4.1-4.6 add amendments
 R183-R197, R205 (the 2D plant), R207 (the cold-viewer test), R210 (the competitor watch) and R310 (the grand-prize push) at the end of §2b):** the entry is built as a finished
 v1.0 product, not a demo (owner's direction), after review rounds 2 and 3, fact-checked by the lead and approved by the
 owner (`docs/evidence/reviews/round2-triage.md`, `round3-triage.md`). **Section 2b states the v1.0 scope and wins
 wherever older text in this file disagrees with it.** Planning is not limited by team size or time (owner).
+Version 4.8 (2026-12-03): the F7 and F8 rows of the fault table (§2) state what T-07 and T-07b measured; R350 at the
+end of §5 keeps the 2D plant in v1.0 and sets the card order from here.
 Version 3, 2026-11-14 (R79; §4 checker-scope line amended 2026-11-16, R100): repositioned after three judge-audit
 reports (two ChatGPT, one Gemini), fact-checked by the lead against the official rules, the Devpost gallery and our
 repository, and approved by the owner (items 1-11 of the lead's triage). Version 2 (2026-11-12) widened scope after two
@@ -135,8 +137,8 @@ controller's own claims); each run produces a report with an evidence chain and 
 | F4 | Unauthorized motor access | A rogue process launched under a restricted security type tries to open `/dev/sim/motor` for writing | Core (QNX bonus) |
 | F5 | Slow log device | `/dev/sim/log` adds latency to writes (realistic slow storage) | Core (the AI scene needs it) |
 | F6 | Sensor goes silent (R175) | `/dev/sim/lidar` stops producing new measurements (`measured_tick` stops advancing); variant b also stops replying to reads, so a controller without a kernel timeout stays REPLY-blocked | Core (v1.0) |
-| F7 | CPU hog (R175, R183) | Busy `SCHED_FIFO` threads above or below the controller's priority. simd's channel is fixed-priority (R31c), so simd's priority is not inherited from clients. **When the hog sits between the controller's and simd's priorities**, the trace shows the controller preempted (READY) while simd keeps ticking; **a hog above simd's priority** stalls the plant, which the timing gate makes INCONCLUSIVE | Core (v1.0) |
-| F8 | Supervised restart (R175, R183) | QNX's High Availability Manager (`ham`, a user-space manager the lab starts and configures; not automatic) restarts a crashed controller; a new rule grades whether it regains control within the stopping envelope. The README states how `ham` was configured | Core (v1.0) |
+| F7 | CPU hog (R175, R183; T-07) | Busy `SCHED_FIFO` threads at the scenario's priority (`f7_priority`, never the controller's 30, the runner's 35 or simd's 40), started and stopped by the runner at the scenario's ticks. simd's channel is fixed-priority (R31c), so simd's priority is not inherited from clients. **Measured in emulation on the lab's two virtual CPUs (R331, `F7.m2=KEPT`; `docs/scenario-format.md`):** a hog at 33 with 2 threads takes both CPUs and the trace shows the controller preempted (READY for 10 ms or more) while simd keeps ticking; with 1 thread no such interval was seen (data, no rule). **A hog above simd's priority** stalls the plant, which the timing gate makes INCONCLUSIVE | Core (v1.0) |
+| F8 | Supervised restart (R175, R183; T-07b) | QNX's High Availability Manager (`ham`, a QNX 8.0 service the lab starts and configures around F8 runs only; not automatic) restarts the controller after a `SIGKILL`; its launcher runs the new controller under the controller's own security type. The F8 rule (K8, `c <= R_regain`) grades whether the new controller regains control within the stopping envelope; it becomes a checker verdict with checker-v8 (T-12). **Measured in emulation by T-07b's readout (R344, R349):** 4 of 4 F8 runs regained control 57 to 87 ticks inside the envelope, and HAM never opened the motor itself (R342: "the supervisor (QNX HAM) holds the motor right it hands on to the controller it restarts; it never opens the motor itself, and the run's records show that."). The README states how `ham` was configured | Core (v1.0) |
 
 ### Physics (so it isn't a toy)
 - Metric units, integers only (micrometres); robot footprint; acceleration and braking limits; sensor latency in ticks.
@@ -617,6 +619,38 @@ targets, not budgets; at each checkpoint the lead reports what is done and the o
   result plainly, and a missed checkpoint goes to the owner as a choice, never as a silent cut.
 - The video is cut from checker-v8 results only (§5); its script and shots are drafted now so filming takes days, not a
   week.
+
+### Amendment R350 (2026-12-03, owner's decision): the 2D plant stays in v1.0; the card order from here
+- **Decision.** R205 stands in full: the 2D plant is in v1.0. Asked on 2026-12-03 whether it should move to the
+  roadmap, the owner kept it: "just lets do it i believe we can get it done on time".
+- **Order** (by dependency: `docs/evidence/S-01/plant-2d.md` section 8, with the spec's 2D choices already ruled in
+  `docs/spec-v1.md`, D1.1-D1.13). Items 1-5 run on the `plant-2d` branch (R205 (c)), one builder at a time:
+  1. **P2D-1** the host model: `tests/host/sim_model.py` in 2D; the 1D identity of every committed run. The next card.
+  2. **P2D-2** the C core: `sim_core.h` in 2D, the 1D form printed unchanged; C against Python on random 2D inputs.
+  3. **P2D-3** the scenario and trace format: the 2D keys, obstacles, simd's parser, `host/evidence.py` and a6.
+  4. **T-11 joined with P2D-4:** contract version 5 is built once, in 2D (the study's row 4 allows the join): motor
+     command v2, the status DCMD, `/dev/sim/scan`, the v5 allowances, legal-limits mode, the compliance record, the K6
+     records; Requirement 6.A (v4 controllers unchanged on 1D scenarios) shown on the target.
+  5. **T-12 with P2D-5:** checker-v8 reads the new section form and judges K1-K4 in 2D (a straight 2D aisle gives the
+     1D verdicts), plus K6 and K8; the calibration set.
+  6. **The merge** (the study's row 7): the identity check on every committed run, all suites and a Codex round on the
+     branch, before the full dress rehearsal and the final freeze (R205 (c)).
+  7. **P2D-6** (the replay page and the Pages scrubber draw the floor plan) changes no verdict, so it moves from the
+     merge's prerequisites to the surface card. This is the only change to the study's table; nothing is cut.
+- **Targets.** They replace R317's rows from Dec 4 on; R317's rules stand (dates are targets, the lead reports each
+  checkpoint plainly, the owner alone decides any change). The builder track needs about one card a day.
+
+| Dates | Builder track (one card per session) | Lead and owner track (in parallel) | Checkpoint |
+|---|---|---|---|
+| Dec 4 | P2D-1 | Codex T-07b-r1 and its triage; README skeleton and video script drafts | P2D-1 closed |
+| Dec 5 | P2D-2 | QNX doc reports; codelab outline; market case | P2D-2 closed |
+| Dec 6 | P2D-3 | claims review (Dec 6) on the README, script and codelab drafts | P2D-3 closed; claims review done |
+| Dec 7-8 | T-11 with P2D-4 (the first v5 runs on QNX, owner) | Codex on the contract and the runner in parallel | **Dec 8: contract v5 closed** |
+| Dec 8-9 | T-12 with P2D-5; the merge; the full dress rehearsal; the final freeze | the owner's baseline for checker-v8 | **Dec 9: frozen** |
+| Dec 10 | T-13, T-14, `doctor`/`init`/`grade`/`verify` | Gate B (Dec 10) on the frozen lab and the judge path | **Dec 10: Gate B** |
+| Dec 10-11 | T-08, the legal-limits campaign, T-09, the sealed blind test, the codelab test | filming | measurements done |
+| Dec 11-12 | the surface card, with P2D-6 | the edit; cold-viewer test (R207); final competitor sweep; Devpost draft by Dec 11 | **Dec 12: everything a judge sees exists** |
+| Dec 13 | final checks | the owner submits (internal target 6:00 PM ET) | submitted |
 
 ## 6. Rights and licensing (checked 2026-11-09; not legal advice)
 - **Ownership:** the rules say submissions stay the entrant's property. QNX gets a non-exclusive license to use the
