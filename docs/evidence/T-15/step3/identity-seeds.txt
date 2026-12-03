@@ -1,0 +1,31 @@
+$ timeout 3000 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/identity.py --seeds 2>&1 < /dev/null
+identity: sections read at 2ac2596612b6e98448ea8f9ab1818f3e82420b40 from git's objects; ruled listing docs/evidence/T-15/listing.txt at cd4a60bf0b16 (sha256 c75d68bf2c19acd14da632e6df96101e12624319e991718f1794d7558b7093c2)
+identity: exclusions docs/evidence/T-15/exclusions.txt (working tree), 10811 bytes, sha256 daa28674c0b5217d4d68f3ddb7fa6c6bb628729985887d9fd7b16c4eb8b1b529, 99 lines
+identity: model tests/host/sim_model.py (working tree), 28346 bytes, sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a
+identity: 149 files hold a simd BEGIN marker
+SEED trace-field: target docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1; expected a NOT-SAME failure naming it and holding 'diff:TRACE:x_um'; 1 failure(s), 1 of them; AS-EXPECTED
+    NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1 diff:TRACE:x_um (line 2: recorded 'TRACE 1 1 0 0 IDLE 10000 10000 0 0 0 0', model 'TRACE 1 0 0 0 IDLE 10000 10000 0 0 0 0')
+    IDENTITY=FAIL folders=142 sections=1293 same=1193 excluded=99 failures=1
+SEED accept-drop: target docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1; expected a NOT-SAME failure naming it and holding 'diff:'; 1 failure(s), 1 of them; AS-EXPECTED
+    NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1 diff:TRACE:x_um,v_um_s,cmd_mm_s,state (line 6: recorded 'TRACE 4 100 10000 500 OK 10000 10000 2 1 0 0', model 'TRACE 4 0 0 0 IDLE 10000 10000 2
+    IDENTITY=FAIL folders=142 sections=1293 same=1193 excluded=99 failures=1
+SEED fixture-byte: target docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1; expected a NOT-SAME failure naming it and holding 'not found'; 117 failure(s), 1 of them; AS-EXPECTED
+    NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1 incomplete:other (fixture f0.scn sha256 5ca5b3775400 not found)
+    IDENTITY=FAIL folders=142 sections=1293 same=1078 excluded=98 failures=117
+SEED excerpt-gap: target docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1; expected a NOT-SAME failure naming it and holding "gap in the excerpt's line numbers"; 1 failure(s), 1 of them; AS-EXPECTED
+    NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1 incomplete:other (gap in the excerpt's line numbers; TRACE is not 0 .. ticks_total once each)
+    IDENTITY=FAIL folders=142 sections=1293 same=1193 excluded=99 failures=1
+SEED excl-missing: target docs/evidence/T-02/runs/no-such-run/serial.log#simd; expected a EXCL-MISSING failure naming it and holding 'names a section that is not found'; 3 failure(s), 1 of them; AS-EXPECTED
+    EXCL-MISSING docs/evidence/T-02/runs/no-such-run/serial.log#simd names a section that is not found
+    IDENTITY=FAIL folders=142 sections=1293 same=1194 excluded=99 failures=3
+SEED excl-same: target docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1; expected a EXCLUDED-SAME failure naming it and holding 'replays SAME'; 3 failure(s), 1 of them; AS-EXPECTED
+    EXCLUDED-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M1 replays SAME (expected incomplete:unended)
+    IDENTITY=FAIL folders=142 sections=1293 same=1193 excluded=99 failures=3
+SEED empty-log: target docs/evidence/T-02/runs/sim-20261112T153241Z/serial.log; expected a EMPTY failure naming it and holding 'is empty'; 12 failure(s), 1 of them; AS-EXPECTED
+    EMPTY docs/evidence/T-02/runs/sim-20261112T153241Z/serial.log is empty at 2ac2596612b6
+    IDENTITY=FAIL folders=141 sections=1284 same=1185 excluded=99 failures=12
+SEED reader: target docs/evidence/T-02/runs/sim-20261112T153241Z/serial.log#simd.S1; expected a READER failure naming it and holding "host/evidence.py's parse() gives"; 2 failure(s), 1 of them; AS-EXPECTED
+    READER docs/evidence/T-02/runs/sim-20261112T153241Z/serial.log#simd.S1: host/evidence.py's parse() gives lines=2 rc=None ended=False, this reader lines=593 rc=0
+    IDENTITY=FAIL folders=142 sections=1293 same=1193 excluded=99 failures=2
+SEEDS=PASS seeds=8
+rc=0

@@ -1,0 +1,18 @@
+host_start=2026-12-03T23:06:19Z host_end=2026-12-03T23:18:57Z hero_end=2026-12-03T23:19:04Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-15/exclusions_make.py: OK
+docs/evidence/T-15/exclusions.txt: OK
+docs/evidence/T-15/identity.py: OK
+docs/evidence/T-15/float_check.py: OK
+tests/host/test_t15_float_check.py: OK
+docs/evidence/T-15/step3/exclusions-make.txt: OK
+docs/evidence/T-15/step3/identity.txt: OK
+docs/evidence/T-15/step3/identity-seeds.txt: OK
+docs/evidence/T-15/step3/identity-mutants.txt: OK
+docs/evidence/T-15/step3/float-check.txt: OK
+docs/evidence/T-15/step3/float-planted.txt: OK
+docs/evidence/T-15/step3/float-check-2ac2596.txt: OK
+docs/evidence/T-15/step3/notes.txt: OK
+check rc=0
+r305: kernel log lines 510, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0

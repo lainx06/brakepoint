@@ -1,0 +1,16 @@
+$ timeout 3000 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/float_check.py --planted 2>&1 < /dev/null
+A7 planted: tests/host/sim_model.py, 28346 bytes, sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a
+PLANTED unplanted: expected none; found none; AS-EXPECTED
+PLANTED appended 'X_T15 = 0.5': expected float; found float; AS-EXPECTED
+PLANTED appended 'X_T15 = 2j': expected complex; found complex; AS-EXPECTED
+PLANTED appended 'def _t15(a, b):;     return a / b': expected div; found div; AS-EXPECTED
+PLANTED appended 'def _t15(a):;     a /= 2;     return a': expected divassign; found divassign; AS-EXPECTED
+PLANTED appended 'X_T15 = float(3)': expected float-call; found float-call; AS-EXPECTED
+PLANTED appended 'import math': expected math; found math; AS-EXPECTED
+PLANTED appended 'from math import floor': expected math; found math; AS-EXPECTED
+PLANTED appended 'def _t15(rng):;     return rng.random()': expected random; found random; AS-EXPECTED
+PLANTED appended 'def _t15(rng):;     return random_case(rng)': expected generator; found generator; AS-EXPECTED
+PLANTED appended 'def _t15(rng):;     return random_log_writes(rng)': expected generator; found generator; AS-EXPECTED
+PLANTED body 'if rng.random() < 0.3:' -> 'if rng.random() < 0.31:': expected body; found body; AS-EXPECTED
+PLANTED=PASS copies=12
+rc=0

@@ -1,0 +1,29 @@
+$ timeout 3000 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/identity.py --mutants 2>&1 < /dev/null
+identity: sections read at 2ac2596612b6e98448ea8f9ab1818f3e82420b40 from git's objects; ruled listing docs/evidence/T-15/listing.txt at cd4a60bf0b16 (sha256 c75d68bf2c19acd14da632e6df96101e12624319e991718f1794d7558b7093c2)
+identity: exclusions docs/evidence/T-15/exclusions.txt (working tree), 10811 bytes, sha256 daa28674c0b5217d4d68f3ddb7fa6c6bb628729985887d9fd7b16c4eb8b1b529, 99 lines
+identity: model tests/host/sim_model.py (working tree), 28346 bytes, sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a
+identity: 149 files hold a simd BEGIN marker
+MUTANT brake: changed code ran 1244058 times; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 804, 'EXCLUDED-KIND': 14}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M1 diff:TRACE:x_um,v_um_s (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', model 'TRACE 113 42229
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M2 diff:TRACE:x_um,v_um_s (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', model 'TRACE 113 42229
+    IDENTITY=FAIL folders=142 sections=1293 same=390 excluded=85 failures=818
+MUTANT lease: changed code ran 637664 times; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 380, 'EXCLUDED-SAME': 10}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M1 diff:TRACE:x_um,v_um_s,cmd_mm_s,state (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', model '
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-hang/serial-excerpt.txt#simd.M2 diff:TRACE:x_um,v_um_s,cmd_mm_s,state (line 215: recorded 'TRACE 113 422300 480000 0 EXPIRED 10000 10000 111 1 0 0', model '
+    IDENTITY=FAIL folders=142 sections=1293 same=814 excluded=89 failures=390
+MUTANT range: changed code ran 315410 times; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 746, 'EXCLUDED-KIND': 13}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:range_true_mm (line 306: recorded 'TRACE 300 300 0 0 DISCONNECTED 9000 10000 298 1 1 0', model 'TRACE 300 300 0 
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M3 diff:TRACE:range_true_mm (line 7: recorded 'TRACE 4 100 10000 500 OK 7000 7000 2 1 1 0', model 'TRACE 4 100 10000 500 OK 69
+    IDENTITY=FAIL folders=142 sections=1293 same=448 excluded=86 failures=759
+MUTANT heading: changed code ran 1270 times; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 776, 'EXCLUDED-KIND': 17}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:range_true_mm (line 306: recorded 'TRACE 300 300 0 0 DISCONNECTED 9000 10000 298 1 1 0', model 'TRACE 300 300 0 
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M3 diff:TRACE:range_true_mm (line 1: recorded 'TRACE 0 0 0 0 IDLE 7000 10000 0 0 1 0', model 'TRACE 0 0 0 0 IDLE 10000 10000 0
+    IDENTITY=FAIL folders=142 sections=1293 same=418 excluded=82 failures=793
+MUTANT yaw: changed code ran 621909 times; expected a NOT-SAME failure; got IDENTITY=FAIL, failures by tag {'NOT-SAME': 776, 'EXCLUDED-KIND': 17}; AS-EXPECTED
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M2 diff:TRACE:range_true_mm (line 306: recorded 'TRACE 300 300 0 0 DISCONNECTED 9000 10000 298 1 1 0', model 'TRACE 300 300 0 
+    first: NOT-SAME docs/evidence/S-02/e2/records-q/e2-crash/serial-excerpt.txt#simd.M3 diff:TRACE:range_true_mm (line 2: recorded 'TRACE 1 0 0 0 IDLE 7000 10000 0 0 1 0', model 'TRACE 1 0 0 0 IDLE 10000 10000 0
+    IDENTITY=FAIL folders=142 sections=1293 same=418 excluded=82 failures=793
+MUTANT width: changed code ran 331331 times; expected IDENTITY=PASS; got IDENTITY=PASS, failures by tag {}; AS-EXPECTED
+    IDENTITY=PASS folders=142 sections=1293 same=1194 excluded=99
+MUTANTS=PASS mutants=6
+rc=0

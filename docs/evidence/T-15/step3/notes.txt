@@ -1,0 +1,47 @@
+T-15 step (3) (NEXT 85 step 2 (3); plan.md sections 3.3, 6.1's A7 and 6.2): identity.py with the 99 ruled exclusions
+as a committed file, its seeds and mutants, its run, and float_check.py (R354 item 2).
+
+Records (each starts with the exact command, ends with rc=N):
+- exclusions-make.txt   exclusions_make.py wrote exclusions.txt: the 99 PROPOSED-EXCLUSION lines of listing.txt at
+                        cd4a60b, copied by script, each with its expected kind from plan.md section 3.2 (its eight
+                        mutant rows quoted and found in plan.md at cd4a60b). Counts by kind and mutant equal 3.2's:
+                        m1 11 diff:TRACE:state + 2 refused:accept:EXPIRED, m10 12 diff:TRACE:state, m3 4
+                        refused:accept:SEQ, m5 4 refused:accept:EXPIRED, m8 19 diff:TRACE:rep_valid, m9 14
+                        diff:TRACE:v_um_s, m16 8 refused:log + 7 incomplete:unended + 2 incomplete:rc=3 + 2
+                        incomplete:rc=4, m19 11 refused:log, m23 2 incomplete:unended, none 1 incomplete:unended.
+- identity.txt          A6: IDENTITY=PASS folders=142 sections=1293 same=1194 excluded=99 (plan.md 3.2's expected
+                        line), on the 2D model of 845aa8a (sha256 ad19f7e2...); the reader cross-check compared 1260
+                        sections (1293 less the 33 in the T-07 form, plan.md 3.1) with host/evidence.py's parse().
+- identity-seeds.txt    SEEDS=PASS: the eight seeds each caught by its named check (plan.md 6.2's seven and reader).
+- identity-mutants.txt  MUTANTS=PASS: brake, lease, range, heading and yaw each give NOT-SAME failures and
+                        IDENTITY=FAIL; width gives IDENTITY=PASS (same=1194 excluded=99). Each mutant's changed code
+                        was counted running. Information: under lease (11 ticks) 10 excluded sections replay SAME (a
+                        mutant run fails by design; these are lease-mutant sections whose recorded expiry the 11-tick
+                        lease reproduces).
+- float-check.txt       A7 on the model (845aa8a): A7=PASS findings=0 allowed=10 (6 float literals and 4 .random()
+                        calls, all in random_case; random_case and random_log_writes byte for byte as at 2ac2596).
+- float-planted.txt     A7 red on planted copies, one per kind: PLANTED=PASS copies=12 (the model unplanted clean; float,
+                        complex, /, /=, float(, import math, from math, .random() outside, a call of random_case, a
+                        call of random_log_writes, a literal changed inside random_case).
+- float-check-2ac2596.txt  A7 on today's file as at 2ac2596 (build/t15/sim_model-2ac2596.py, `git show` of the blob,
+                        sha256 79d379d8...): A7=PASS findings=0 allowed=10.
+tests/host/test_t15_float_check.py (2 tests) runs float_check.py on the model and with --planted, so A7 stays in the
+suite (plan.md 6.1, A7).
+
+Where step (3) differs from the plan (no ruled rule changed):
+1. A7 on today's file is PASS, not red: plan.md 6.1 (written before the ruling) expected today's six literals to fail;
+   R354 item 2 ruled option (a), under which literals and .random() inside random_case and random_log_writes are
+   allowed. The red runs are the planted copies (float-planted.txt).
+2. float_check.py checks R354 item 2's whole rule, beyond plan.md 6.1's list: a complex literal; a .random() call
+   outside the two bodies; a call of random_case or random_log_writes anywhere in the model (R354's "a call of either
+   function", read as the two named functions); the two bodies byte for byte as at 2ac2596.
+3. identity.py reads the sections with listing.py's committed reader, describe(), recorded_plant() and model_plant()
+   (the plan's trial code, imported, not copied), and cross-checks the reader with host/evidence.py's parse() (plan.md
+   3.3). Each kind names TRACE fields as docs/trace-format.md does (plan.md's "v" is v_um_s). A diff:TRACE:<field>
+   kind is met when the field is among the fields that differ in the first differing line. Observed (identity.txt's
+   SECTION lines, counted by mutant): m1 state alone 4, x_um,v_um_s,cmd_mm_s,state 6, the same and range_true_mm 1;
+   m10 state alone 6, x_um,v_um_s,cmd_mm_s,state 6; m8 rep_valid alone 17, range_rep_mm,rep_valid 2; m9 x_um,v_um_s
+   10, x_um,v_um_s,range_true_mm 4 (x moves by the same tick's v, so v never differs alone).
+4. Added (stricter): the seed reader (a BEGIN line with a trailing space: the two readers disagree, READER failure);
+   per-file section counts against listing.txt's FILE lines; every failure printed, none stopping the others.
+5. identity.py's PASS line is the card's A6 line exactly; a FAIL line adds failures=<n>.

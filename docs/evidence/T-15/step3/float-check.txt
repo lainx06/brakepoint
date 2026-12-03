@@ -1,0 +1,14 @@
+$ timeout 3000 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/float_check.py 2>&1 < /dev/null
+A7: tests/host/sim_model.py, 28346 bytes, sha256 ad19f7e2a418b558e53d7ae94ae45b9f88ba97b1a35b379851b52356469fff6a; the allowed bodies compared with tests/host/sim_model.py at 2ac2596612b6 (sha256 79d379d8e8f4a564fa10e70c639cba58b152ffc5ac516821019ec316f69f824b)
+A7 ALLOWED line 633: float 0.3 in random_case
+A7 ALLOWED line 633: random .random() in random_case
+A7 ALLOWED line 650: float 0.5 in random_case
+A7 ALLOWED line 650: random .random() in random_case
+A7 ALLOWED line 651: float 0.01 in random_case
+A7 ALLOWED line 651: float 0.05 in random_case
+A7 ALLOWED line 651: random .random() in random_case
+A7 ALLOWED line 659: float 0.02 in random_case
+A7 ALLOWED line 659: float 0.15 in random_case
+A7 ALLOWED line 659: random .random() in random_case
+A7=PASS findings=0 allowed=10
+rc=0

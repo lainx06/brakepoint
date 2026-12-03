@@ -1,0 +1,19 @@
+$ timeout 3000 env -i PATH=/usr/bin:/bin HOME="$HOME" python3 -I -B docs/evidence/T-15/exclusions_make.py docs/evidence/T-15/exclusions.txt 2>&1 < /dev/null
+exclusions_make: docs/evidence/T-15/listing.txt and docs/evidence/T-15/plan.md at cd4a60bf0b16; listing sha256 c75d68bf2c19acd14da632e6df96101e12624319e991718f1794d7558b7093c2
+plan.md section 3.2 rows quoted: 8, found: 8
+  diff:TRACE:rep_valid     mutant=m8    19
+  diff:TRACE:state         mutant=m1    11
+  diff:TRACE:state         mutant=m10   12
+  diff:TRACE:v_um_s        mutant=m9    14
+  incomplete:rc=3          mutant=m16   2
+  incomplete:rc=4          mutant=m16   2
+  incomplete:unended       mutant=m16   7
+  incomplete:unended       mutant=m23   2
+  incomplete:unended       mutant=none  1
+  refused:accept:EXPIRED   mutant=m1    2
+  refused:accept:EXPIRED   mutant=m5    4
+  refused:accept:SEQ       mutant=m3    4
+  refused:log              mutant=m16   8
+  refused:log              mutant=m19   11
+exclusions_make: wrote 99 lines (99 sections)
+rc=0
