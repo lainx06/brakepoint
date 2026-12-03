@@ -1,0 +1,8 @@
+host_start=2026-12-03T01:00:42Z host_end=2026-12-03T01:13:30Z hero_end=2026-12-03T01:13:38Z
+r311: compgen -e | grep -c -E '^(QNX_|PYTHONDONTWRITEBYTECODE|MAKEFLAGS)' before the run: 0
+make on PATH first: /usr/bin/make
+docs/evidence/T-07b/next-78.txt: OK
+docs/evidence/T-07b/stop-3-design.md: OK
+docs/evidence/T-07b/suite-stop3d.sh: OK
+check rc=0
+r305: kernel log lines 503, lines matching traps|segfault|general protection|fatal signal|i/o error|hardware error|mce: 0
