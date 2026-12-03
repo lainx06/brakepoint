@@ -210,3 +210,17 @@
 - If your context was compacted, re-read the current NEXT (its copy in the card's evidence folder), the card's rulings
   and `~/crashlab-resume.md` before the next step. State facts (hashes, rulings, results) from the files, never from
   the summary. Say "compaction: auto at <step>" in the hand-off line.
+
+
+## Lessons from T-07b
+- A file only the mirror holds (`_lead/APPROVED.txt`) is not in git: a read check confirms it through the committed
+  ruling that names its line, never through `git show` (T-07b NEXT 82).
+- Count a session's compactions from its transcript, never from memory (F-S3b-2).
+- When a pinned host tool's hash stops matching, read apt's history first: an unattended upgrade can replace it between
+  two runs (R347).
+- QNX's policy compiler refuses a type switch by ability that would gain a right the switching type lacks: every type in
+  a launcher chain that ends in the controller's type must already hold the controller's rights (R342).
+- A child a QNX service spawns starts in the service's derived `run` type, not the service's own: take the types a
+  policy names from a learning run (T-07b read stop S1).
+- A check a target program makes on its input is tried on the committed inputs the block will give it, and a line
+  another script matches whole (`grep -qx`) is tried with that script, before the owner's run (T-07b stop 1a).
