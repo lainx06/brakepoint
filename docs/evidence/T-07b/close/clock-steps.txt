@@ -1,0 +1,18 @@
+$ timeout 10 dmesg | grep 'Time jumped backwards'   (the whole kernel log since the WSL boot, at the close; then the count)
+[    1.930430] systemd-journald[47]: Time jumped backwards, rotating.
+[   25.637178] systemd-journald[47]: Time jumped backwards, rotating.
+[  118.105949] systemd-journald[47]: Time jumped backwards, rotating.
+[  869.199789] systemd-journald[47]: Time jumped backwards, rotating.
+[ 3521.523430] systemd-journald[47]: Time jumped backwards, rotating.
+[ 3551.666008] systemd-journald[47]: Time jumped backwards, rotating.
+[ 3581.879974] systemd-journald[47]: Time jumped backwards, rotating.
+[ 3974.038488] systemd-journald[47]: Time jumped backwards, rotating.
+[ 4726.387794] systemd-journald[47]: Time jumped backwards, rotating.
+[ 7125.428357] systemd-journald[47]: Time jumped backwards, rotating.
+[ 8747.012255] systemd-journald[47]: Time jumped backwards, rotating.
+[ 8776.814361] systemd-journald[47]: Time jumped backwards, rotating.
+[ 9193.873966] systemd-journald[47]: Time jumped backwards, rotating.
+[12449.378359] systemd-journald[47]: Time jumped backwards, rotating.
+[14247.398134] systemd-journald[47]: Time jumped backwards, rotating.
+[15693.343435] systemd-journald[47]: Time jumped backwards, rotating.
+count=16 of 503 kernel log lines

@@ -1,0 +1,26 @@
+$ python3 -I -B docs/evidence/T-07b/a6_paths.py --seeds   (a scratch repository at build/t07b/a6-seeds, made new for this run)
+seed checker/rules.py: refused
+seed checker/thresholds.json: refused
+seed docs/checker-rules.md: refused
+seed host/evidence.py: refused
+seed host/a6_check.py: refused
+seed host/freeze_check.py: refused
+seed tests/baseline/verdicts.json: refused
+seed target/tests/fixtures/f0.scn: refused
+seed docs/evidence/T-07b/runs/x/serial.log: refused
+seed docs/evidence/T-07/note.md: refused
+seed docs/CONTEXT.md: refused
+seed docs/WORKFLOW.md: refused
+seed CLAUDE.md: refused
+seed .claude/settings.json: refused
+seed spec appended before E3: refused
+seed spec line changed after E3: refused
+seed docs/device-contract.md line changed: refused
+seed docs/scenario-format.md line changed: refused
+seed docs/trace-format.md line changed: refused
+seed another card's commit in T-07b's evidence: refused
+seed E3 not in HEAD's history: refused
+seed control: passes
+seed --staged (a T-07b evidence path passes, docs/WORKFLOW.md staged is refused): as wanted
+seeds=PASS
+exit=0

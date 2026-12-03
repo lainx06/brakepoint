@@ -1,0 +1,5 @@
+$ B=fbc7860d4ed33a72640e1a640c97d865e23f1854; D=$(mktemp -d); git show "$B:host/baseline_gate.py" > "$D/baseline_gate.py"; python3 -I "$D/baseline_gate.py" --repo . --baseline-commit "$B"; echo "exit=$?"; rm -rf -- "${D:?}"   (WORKFLOW's command, at HEAD b9f6467; run as bash --norc -c with its standard error into this file too)
+baseline gate: the baseline of commit fbc7860d4ed33a72640e1a640c97d865e23f1854
+baseline gate: HEAD b9f6467d4bcf1dc7190fa66d816c3ec4e4231bad, run in a snapshot
+baseline gate: PASS (every row equal, every guarded file unchanged before and after the checker ran)
+exit=0
