@@ -224,3 +224,12 @@
   policy names from a learning run (T-07b read stop S1).
 - A check a target program makes on its input is tried on the committed inputs the block will give it, and a line
   another script matches whole (`grep -qx`) is tried with that script, before the owner's run (T-07b stop 1a).
+
+## Lessons from T-15 (R355)
+- A test method in tests/host has no docstring and prints nothing: `unittest -v` writes a docstring's first line, and
+  a print lands, between the test's name and its result, which splits the result line the suite's parsers read; a
+  measured value goes to a function the record's script calls (T-15 step 2).
+- A plan written before a ruling can expect a red run the ruling removes (A7 on today's file): restate the red runs
+  from the ruling before step 1.
+- A card id must match `locks/card`'s pattern (`T-[0-9]{2}[a-z]?`, checker/check.py and the tests) before the card's
+  first suite: a lead-chosen working title is not an id (R353).
