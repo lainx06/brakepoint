@@ -21,6 +21,10 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 RUNNER = os.path.join(REPO, "target", "runner", "runner.c")
 POLICY = os.path.join(REPO, "target", "secpol", "lab-policy.txt")
 CARD_BASE = "143d156"   # the owner's commit of the T-07 card: the policy as the card found it
+# T-07b (R346, design section (d), the stated reason): T-07b's part follows T-07's last line (501) and
+# test_t07b_policy_part pins it byte for byte; this test judges the text up to that line (judged()), and the hog's
+# device rule on the whole file
+T07_END = "7c7af68"   # the policy as T-07 left it
 
 
 def strip(text):
@@ -96,6 +100,12 @@ def policy_problems(old, new):
     return p
 
 
+def judged(full, t07):
+    """T-07b: the text TestHogType judges: the file up to T-07's last line when it starts with T-07's text, else the
+    whole file, so a change to the hog's block (or anything before it) is still judged here."""
+    return full[:len(t07)] if full.startswith(t07) else full
+
+
 class TestRunnerStartsTheHog(unittest.TestCase):
     def setUp(self):
         with open(RUNNER, encoding="utf-8") as f:
@@ -130,12 +140,27 @@ class TestHogType(unittest.TestCase):
     def setUp(self):
         self.old = subprocess.run(["git", "-C", REPO, "show", "%s:target/secpol/lab-policy.txt" % CARD_BASE],
                                   capture_output=True, text=True, check=True, timeout=30).stdout
+        self.t07 = subprocess.run(["git", "-C", REPO, "show", "%s:target/secpol/lab-policy.txt" % T07_END],
+                                  capture_output=True, text=True, check=True, timeout=30).stdout
         with open(POLICY, encoding="utf-8") as f:
-            self.new = f.read()
+            self.full = f.read()
+        self.new = judged(self.full, self.t07)
 
     def test_only_the_hogs_type_is_added(self):
         self.assertTrue(self.old.strip(), "F7-policy: the card's policy is empty")
         self.assertEqual(policy_problems(self.old, self.new), [], "F7-policy")
+        hog = [l for l in self.full.splitlines() if re.match(r"\s*allow default__hog default:", l)]
+        self.assertEqual(hog, [], "F7-policy: default__hog is granted a device permission in the file: %r" % hog)
+
+    def test_a_hog_block_change_is_judged_on_the_whole_file(self):
+        # T-07b (F-M3-1): with T-07b's part after it, a change inside the hog's block makes the file stop starting with
+        # T-07's text, so the whole file is judged, and the appended rules are then not the hog's alone
+        anchor = "    map_fixed\n"
+        i = self.full.rindex(anchor, 0, len(self.t07))
+        self.assertGreater(i, len(self.old), "F7-policy-t07b: the last map_fixed before line 501 is not in the hog's block")
+        changed = self.full[:i] + anchor + "    fork\n" + self.full[i + len(anchor):]
+        got = policy_problems(self.old, judged(changed, self.t07))
+        self.assertTrue(any("appended rules" in x for x in got), "F7-policy-t07b: %r" % got)
 
     def test_each_condition_fails_once(self):
         tail = self.new[len(self.old):]

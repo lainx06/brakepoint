@@ -47,6 +47,7 @@ FILES = {
     "target/controllers/README": "placeholder: a source group folder (T-01d)\n",
     "target/image/autorun.sh": "#!/bin/sh\necho autorun\n",
     "target/image/post_start.custom": "/data/crashlab/autorun.sh\n",
+    "target/image/ham.conf": "# scratch HAM configuration (T-07b: the lab and matrix images stage it)\n",
     "target/secpol/policy.txt": "type x_t;\n",
     "target/secpol/lab-policy.txt": "class sim_motor { write };\ntype ctl_t;\ntype unapproved_t;\n",   # T-03b: the lab profile's policy
     "README": "scratch repository for host tests\n",
@@ -59,6 +60,15 @@ COPIED_IF_PRESENT = ("host/build_tools.py",)   # T-01c: absent on the base commi
 SYSTEM_GIT = "/usr/bin/git"
 FAKE_PACKAGE = os.path.join(".packages", "metadata", "com.example.scratch.sdp", "1.0.0")
 QNX_INTERP = b"/usr/lib/ldqnx-64.so.2"
+
+
+def qnx_lib_header():
+    """T-07b: the header of a QNX x86_64 shared library: ELF64, little-endian, version 1, ET_DYN, x86-64, one program
+    header (PT_LOAD with read and execute) and no interpreter. Every byte is below 0x80."""
+    ident = b"\x7fELF" + bytes([2, 1, 1, 0]) + b"\0" * 8
+    eh = ident + struct.pack("<HHIQQQIHHHHHH", 3, 62, 1, 0, 64, 0, 0, 64, 56, 1, 64, 0, 0)
+    ph_load = struct.pack("<IIQQQQQQ", 1, 5, 0, 0, 0, 120, 120, 0x1000)
+    return eh + ph_load
 
 
 def qnx_elf_header(interp=QNX_INTERP, machine=62, etype=3, elf_class=2):
@@ -141,6 +151,10 @@ class ScratchRepo:
         self.elf = os.path.join(self.sdp, "fake-qnx-elf.bin")
         self.qnx_target = os.path.join(self.sdp, "target", "qnx")   # T-01e (plan 1.5.4)
         self.traceprinter = os.path.join(self.qnx_target, "x86_64", "usr", "bin", "traceprinter")
+        # T-07b (design section (c)): HAM's three SDP files, which the lab and matrix images stage
+        self.ham_files = {"ham": os.path.join(self.qnx_target, "x86_64", "usr", "sbin", "ham"),
+                          "hamctrl": os.path.join(self.qnx_target, "x86_64", "usr", "sbin", "hamctrl"),
+                          "libham.so.2": os.path.join(self.qnx_target, "x86_64", "usr", "lib", "libham.so.2")}
         for rel in COPIED:
             self.copy_in(rel)
         for rel in COPIED_IF_PRESENT:
@@ -159,6 +173,11 @@ class ScratchRepo:
         with open(self.traceprinter, "wb") as f:   # T-01e: the SDP's traceprinter, a QNX-form program
             f.write(qnx_elf_header() + b"fake traceprinter\n")
         os.chmod(self.traceprinter, 0o755)
+        for n, hp in self.ham_files.items():   # T-07b: QNX-form programs and a QNX-form shared library
+            os.makedirs(os.path.dirname(hp), exist_ok=True)
+            with open(hp, "wb") as f:
+                f.write((qnx_lib_header() if n.startswith("lib") else qnx_elf_header()) + b"fake " + n.encode() + b"\n")
+            os.chmod(hp, 0o755)
         self.tool("qcc", FAKE_QCC)
         self.tool("mkqnximage", FAKE_MKQNXIMAGE)
         self.tool("mkifs", FAKE_MKIFS)
@@ -227,6 +246,11 @@ class ScratchRepo:
             with open(tp, "rb") as f:
                 digest = base64.b64encode(hashlib.sha512(f.read()).digest()).decode()
             assets.append({"name": os.path.relpath(tp, self.sdp).replace(os.sep, "/"), "digestSHA512": digest})
+        for n, hp in sorted(getattr(self, "ham_files", {}).items()):   # T-07b: HAM's files, listed as the SDP lists them
+            if n not in skip and os.path.isfile(hp) and not os.path.islink(hp):
+                with open(hp, "rb") as f:
+                    digest = base64.b64encode(hashlib.sha512(f.read()).digest()).decode()
+                assets.append({"name": os.path.relpath(hp, self.sdp).replace(os.sep, "/"), "digestSHA512": digest})
         folder = os.path.join(self.sdp, FAKE_PACKAGE)
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, "AssetDescriptor.json"), "w", encoding="utf-8") as f:

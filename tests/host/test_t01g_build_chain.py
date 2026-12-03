@@ -78,6 +78,8 @@ class Case(unittest.TestCase):
         r.write("target/tests/lab_test.c", SRC)
         r.write("target/runner/runner.c", SRC)
         r.write("target/runner/hog.c", SRC)   # T-07: the matrix image stages the hog too
+        r.write("target/runner/ham_setup.c", SRC)   # T-07b: and HAM's set-up program and launcher
+        r.write("target/runner/ham_launch.c", SRC)
         r.write("target/tests/fixtures/f0.scn", "name=f0\n")
         r.write(PLAIN, SRC.replace("return X;", "return X + 1;"))
         tl = os.path.join(r.qnx_target, "x86_64", "usr", "sbin", "tracelogger")
@@ -155,7 +157,9 @@ class Calibration(Case):
         self.assertEqual(staged, lines, "GC0: the manifest's stage/bin/reference lines are %r, not the stamp's" % staged)
         got = sorted(os.listdir(self.r.path("build/image/stage/bin")))
         # T-07 (card scope 5, the stated reason): the matrix image stages the runner's F7 hog too
-        self.assertEqual(got, ["hog", "lab_test", "reference", "runner", "simd"], "GC0: stage/bin holds %r" % got)
+        # T-07b (R346, design section (c), the stated reason): HAM's set-up program and launcher join the runner group
+        self.assertEqual(got, ["ham_launch", "ham_setup", "hog", "lab_test", "reference", "runner", "simd"],
+                         "GC0: stage/bin holds %r" % got)
         self.assertIn("matrix_ctl_name=reference\n", man, "GC0: the manifest does not name the matrix controller")
         self.assertIn(CAL_LINE, lines_of(steps["matrix-ctl"][1]),
                       "GC0: make matrix-ctl did not print the calibration line\n" + tail(steps["matrix-ctl"][1]))
@@ -230,7 +234,9 @@ class Scope2(Case):
         self.step_ok("GS2n", steps, "matrix-ctl")
         rc, out = steps["image PROFILE=matrix"]
         self.assertEqual(rc, 2, "GS2n: make image PROFILE=matrix exited %d, not 2\n%s" % (rc, tail(out)))
-        want = "build_tools: refusing: %s holds hello, which the stamp's program list for it does not name" % BIN
+        # T-07b (R346, design section (c), the stated reason): the runner group now holds ham_launch, and the refusal
+        # names the folder's programs in sorted order, so its first is ham_launch, before hello
+        want = "build_tools: refusing: %s holds ham_launch, which the stamp's program list for it does not name" % BIN
         got = [l.split(";")[0] for l in refusing(out) if l.startswith("build_tools: ")]
         self.assertEqual(got, [want], "GS2n: make image's build_tools lines, up to the first ';', are %r, not [%r]"
                          % (got, want))
@@ -252,7 +258,9 @@ class Control(Case):
         self.assertEqual(sha_file(self.r.path(BIN + "/ctl-x")), lines[0], "GK: %s/ctl-x is not the stamp's line" % BIN)
         got = sorted(os.listdir(self.r.path("build/image/stage/bin")))
         # T-07 (card scope 5, the stated reason): the matrix image stages the runner's F7 hog too
-        self.assertEqual(got, ["ctl-x", "hog", "lab_test", "runner", "simd"], "GK: stage/bin holds %r" % got)
+        # T-07b (R346, design section (c), the stated reason): HAM's set-up program and launcher join the runner group
+        self.assertEqual(got, ["ctl-x", "ham_launch", "ham_setup", "hog", "lab_test", "runner", "simd"],
+                         "GK: stage/bin holds %r" % got)
         self.assertNotIn(CAL_LINE, lines_of(steps["matrix-ctl"][1]), "GK: make matrix-ctl printed the calibration line")
 
 

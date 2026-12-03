@@ -1,0 +1,30 @@
+test_each_guard_fails_on_its_mutant (test_t07b_launch_source.TestLaunchSource.test_each_guard_fails_on_its_mutant) ... FAIL
+test_real_source (test_t07b_launch_source.TestLaunchSource.test_real_source) ... FAIL
+
+======================================================================
+FAIL: test_each_guard_fails_on_its_mutant (test_t07b_launch_source.TestLaunchSource.test_each_guard_fails_on_its_mutant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_launch_source.py", line 115, in test_each_guard_fails_on_its_mutant
+    self.assertIsNotNone(src, "LS-file")
+AssertionError: unexpectedly None : LS-file
+
+======================================================================
+FAIL: test_real_source (test_t07b_launch_source.TestLaunchSource.test_real_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_launch_source.py", line 111, in test_real_source
+    self.assertEqual(problems(read()), [], "LS-real")
+AssertionError: Lists differ: ['L-missing: target/runner/ham_launch.c does not exist'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'L-missing: target/runner/ham_launch.c does not exist'
+
+- ['L-missing: target/runner/ham_launch.c does not exist']
++ [] : LS-real
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (failures=2)

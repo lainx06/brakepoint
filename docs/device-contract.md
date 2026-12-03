@@ -396,3 +396,19 @@ threads at `f7_priority` for `f7_ticks` ticks. What a controller sees, in emulat
 (`docs/evidence/T-07/readout/readout.md`): with `f7_threads=2` the hog takes both virtual CPUs at its priority; with 1 it takes one, and a controller free to run on the other CPU may not be delayed. simd's own thread runs at priority 40 on a fixed-priority channel; in
 the six traced rows at 33 the plant's largest lateness in the hog's window was 0.367-1.350 ms, and in the one row at 50
 the plant stopped while the hog ran (1 501.741 ms). These are the measured rows only.
+
+**F8, the controller killed for HAM to restart (T-07b; R328 item 3, R342, R346; new in v5).** A version-5
+scenario may declare F8 (`f8_at_tick`, `docs/scenario-format.md`, "Keys new in v5").
+- **The arm's fault 8** (`/dev/sim/ctl`, as above for F2 and F3): accepted only when the scenario declares F8 and
+  `at_tick` is its `f8_at_tick`; otherwise `EINVAL`. In a run that declares F8, fault 2 and fault 3 are refused
+  (`EINVAL`). Fault 8 is delivered as F2's is, at the same point of tick `f8_at_tick` (right after an armed
+  F2/F3's place): SIGKILL to the armed process group, once, recorded as a FAULT F8 line
+  (`docs/trace-format.md`).
+- **The restarted controller** is a new process: its opens of the devices are a new pid's (a new CLIENT line, and a
+  new WRITER when it opens the motor), under the security type and the user and group ids that HAM's launcher sets
+  (`default__ctl`, `ctl_user`'s ids).
+- **The policy** (R342): HAM's switching chain must hold the motor right it hands on, because QNX's policy compiler
+  refuses a type switch that gains a right. So `default__ham` and `default__ham__run` hold the motor's write
+  (`target/secpol/lab-policy.txt`, T-07b's part); HAM never opens the motor itself, and every F8 row's readout
+  prints `ham_motor_open`.
+No other device behaves differently under F8. The Control section above is unchanged.

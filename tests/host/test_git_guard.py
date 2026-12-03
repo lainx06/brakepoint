@@ -217,7 +217,9 @@ class TestBlobs(RepoCase):
         k = kv(self.tree())
         # T-01d (R276 Q3, the stated reason for 7 -> 11): the scratch helper now holds a placeholder file in each of the
         # four source-group folders the Makefile names and the scratch tree lacked (features, tests, runner, controllers)
-        self.assertEqual((k["src_blob_files"], k["src_blob_mismatches"]), ("11", "0"))   # T-03b: + target/secpol/lab-policy.txt
+        # T-07b M3 (the stated reason for 11 -> 12): the scratch helper now holds target/image/ham.conf, which the lab and
+        # matrix images stage (docs/evidence/T-07b/m3/m3.md)
+        self.assertEqual((k["src_blob_files"], k["src_blob_mismatches"]), ("12", "0"))   # T-03b: + target/secpol/lab-policy.txt
 
     def test_kinds_of_mismatch(self):
         self.r.append("target/hello/hello.c", "/* edit */\n")
@@ -269,8 +271,9 @@ class TestMakeTarget(RepoCase):
         self.assertEqual(rc, 0, out)
         k = kv(self.r.stamp())
         self.assertEqual((k["mutant"], k["git_modified_tracked_files"], k["src_blob_files"], k["src_blob_mismatches"],
-                          k["mutant_patch_blob"]), ("none", "0", "11", "0", "none"))   # T-03b: + target/secpol/lab-policy.txt
+                          k["mutant_patch_blob"]), ("none", "0", "12", "0", "none"))   # T-03b: + target/secpol/lab-policy.txt
         # (T-01d, R276 Q3: 7 -> 11, the four placeholder files of the scratch helper's source-group folders)
+        # (T-07b M3: 11 -> 12, the scratch helper's target/image/ham.conf, which the lab and matrix images stage)
         self.assertIn("src_blob ", self.r.stamp())
 
     def test_codex_e02_git_work_tree_is_refused(self):

@@ -105,8 +105,9 @@ class MakefileMatrix(unittest.TestCase):
 
     def test_the_image_stages_four_programs(self):
         # T-07 (card scope 5, the stated reason the list changed): five programs now, the runner's F7 hog added
-        self.assertIn('for b in simd runner lab_test hog "$$ctl"; do', self.text)
-        self.assertIn('staged_programs="simd runner lab_test hog $$ctl"', self.text)
+        # T-07b (R346, design section (c), the stated reason): HAM's set-up program and launcher join the runner group: seven
+        self.assertIn('for b in simd runner lab_test hog ham_setup ham_launch "$$ctl"; do', self.text)
+        self.assertIn('staged_programs="simd runner lab_test hog ham_setup ham_launch $$ctl"', self.text)
         self.assertIn("ctl=$$(sed -n 's/^matrix_ctl_name=//p' $(STAMP))", self.text)
 
     def test_the_inputs_and_the_freeze_are_checked_before_the_build(self):

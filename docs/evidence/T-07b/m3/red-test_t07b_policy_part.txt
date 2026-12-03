@@ -1,0 +1,23 @@
+test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once) ... FAIL
+test_the_committed_part (test_t07b_policy_part.TestPolicyPart.test_the_committed_part) ... FAIL
+
+======================================================================
+FAIL: test_each_condition_fails_once (test_t07b_policy_part.TestPolicyPart.test_each_condition_fails_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_policy_part.py", line 104, in test_each_condition_fails_once
+    self.assertEqual((f.count(R342_LINE), t.count(R342_LINE)), (1, 1), "PP3-mutant anchor %r" % R342_LINE)
+AssertionError: PP3-mutant anchor 'allow default__ham__run default:sim_motor { write };'
+
+======================================================================
+FAIL: test_the_committed_part (test_t07b_policy_part.TestPolicyPart.test_the_committed_part)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_policy_part.py", line 99, in test_the_committed_part
+    self.assertEqual(got, [], "PP: the committed part: %r" % got)
+AssertionError: PP: the committed part: ['PP2: the part does not end with e3-type-b.txt lines 8-47 byte for byte']
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.004s
+
+FAILED (failures=2)

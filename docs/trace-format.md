@@ -139,6 +139,12 @@ Buffers: `ticks_total + 1` TRACE records; 65536 WRITER/ACCEPT/LOG/FAULT records 
   recorded at its tick; no signal is sent.
 - While replaying, a live open with write access gets `EBUSY`, and so does every open of `/dev/sim/log` and
   `/dev/sim/ctl`.
+- (T-07b, new in v5) A FAULT F8 line, `FAULT <tick> F8 signal=SIGKILL pgid=<n> sent=<0|1>`, is input as F2's is:
+  it belongs in the accept log (the extraction pattern above with `F[238]` in place of `F[23]`), the parser takes
+  it with F2's rules (signal SIGKILL, pgid > 1, sent 0 or 1), and it is recorded at its tick with no signal sent.
+  The replay refuses it at its tick unless the scenario declares F8 with that `f8_at_tick`, and refuses a FAULT F2
+  or F3 entry in a run that declares F8 (D7.2, as simd's arm). The determinism claim compares it as it compares
+  FAULT F2/F3.
 
 **Determinism claim** (A2), exactly: for the same scenario file and accept log, every TRACE field except `wall_ns` is
 identical, every CONTACT and FAULT line is identical (FAULT F4, like F1/F5, is recomputed from the scenario), and the
@@ -520,3 +526,51 @@ HOG-THREAD <i|main> policy=<SCHED_FIFO|SCHED_RR|SCHED_OTHER|?> priority=<n> errn
   `sched_curpriority`) and one for the main thread, which runs at `min(priority + 1, 63)` so it can stop the others.
 - The busy threads spin on one flag and call nothing; the record is printed after they have been joined, so the hog
   does no I/O while it spins.
+
+### F8, HAM and the runner (T-07b; R328 items 3-5, R346 Q-D1, Q-D3, Q-D5; new in v5)
+**F8's FAULT line.** A version-5 scenario can declare F8 (`f8_at_tick`, `docs/scenario-format.md`, "Keys new in
+v5"). Its FAULT line has F2's fields under F8's name:
+```
+FAULT <f8_at_tick> F8 signal=SIGKILL pgid=<n> sent=<0|1>
+```
+- simd makes it when it delivers the runner's armed fault 8 (SIGKILL to the controller's process group), never
+  from the scenario: in its tick it comes after the scenario's FAULT lines, after the armed F2/F3's place (a run
+  that declares F8 never has an armed F2 or F3). An F7 onset in the same tick prints before it.
+- Unlike F6 and F7, it is accept-log input, as F2/F3 are ("Accept log and replay" above).
+- simd's fault mark carries 8 as `data1`, right after the signal.
+
+**The runner on an F8 row.** For a scenario that declares F8 the runner, before anything starts, refuses `--fault
+F2` or `--fault F3`, reads and hashes HAM's configuration file (`/data/crashlab/ham.conf`), and refuses a file that
+does not parse, a `restart_line` that is not the row's `--controller`, and controller arguments (exit 2). With HAM
+not running it exits 8. After the controller's spawn it runs `ham_setup attach <label> <pid>` (anything but exit 0
+is rc 8, with no arm), then arms fault 8 at `f8_at_tick` (the ARM line names `fault=F8`). After the run, before
+the cleanup's signals, it runs `ham_setup detach <label>`, SIGKILLs each controller HAM restarted (each named by a
+new launcher record) and, after the user's processes are reaped, confirms each gone. On F8 rows only, the runner
+section gains one line after ARM, and EXIT gains two fields after `timeout`; every other row's section is byte for
+byte as before (the ARM, RUN and EXIT lines above are unchanged for them):
+```
+HAM conf_sha256=<hex> entity=<name> attach_rc=<n|none> detach_rc=<n|none> restarted_pid=<n|none|many> restarted_killed=<0|1|none> policy_enforced=<0|1>
+... timeout=<0|1> restarted_pid=<n|none|many> restarted_gone=<0|1|none>
+```
+`restarted_pid` is the restarted controller's pid when there is one (`many`: more than one; `none`: HAM restarted
+nothing). `restarted_killed` is 1 when the runner's SIGKILL reached every one, and `restarted_gone` 1 when every one
+was confirmed gone (`kill(pid, 0)` gave ESRCH); `user_gone` needs that too.
+
+**HAM's set-up program** (`target/runner/ham_setup.c`), as root in `default`; the program that runs a boot's rows
+runs `start` once before the boot's first F8 row and `stop` once after its last:
+```
+HAMSTART conf_sha256=<hex> ham_sha256=<hex> libham_sha256=<hex> pid=<n|none> ms=<n> result=<OK|step>
+POLICY policy_enforced=<0|1> libsecpol=<0|1> secpolgenerate=<0|1> secpol_open=<0|1> secpol_open_errno=<n>
+HAMCALL <call> rc=<n> errno=<n>
+HAMSTOP rc=<n> ham_gone=<0|1>
+```
+HAMSTART and POLICY are `start`'s; `attach` and `detach` print one HAMCALL line per libham call (`rc` is 0 or -1
+for a call that returns a handle); HAMSTOP is `stop`'s. The two binary hashes are of the image's copies.
+
+**The launcher** (`target/runner/ham_launch.c`), which HAM runs to restart the controller, writes one line to its
+own record, `<launch_records>/ham_launch.<pid>.txt`, before it runs the restart line in the same pid:
+```
+HAMLAUNCH pid=<n> ppid=<n> mono_ns=<n> type0=<name> setgid=<step> setuid=<step> transition=<step> type=<name> uid=<n> euid=<n> gid=<n> egid=<n> pgid=<n> sid=<n> result=<exec|refused:<step>>
+```
+A step is `ok`, `failed:<errno>` or `none` (not reached). If the exec returns, one more line, `HAMLAUNCH_EXEC
+pid=<n> errno=<n>`, and the launcher exits 2.

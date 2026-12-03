@@ -1,0 +1,89 @@
+test_gc0_the_calibration_build (test_t01g_build_chain.Calibration.test_gc0_the_calibration_build) ... FAIL
+test_gc0m_the_calibration_build_through_make_matrix (test_t01g_build_chain.Calibration.test_gc0m_the_calibration_build_through_make_matrix) ... FAIL
+test_gc1_a_rebuilt_binary_that_differs (test_t01g_build_chain.Calibration.test_gc1_a_rebuilt_binary_that_differs) ... ok
+test_gk_the_honest_ctl_x_build (test_t01g_build_chain.Control.test_gk_the_honest_ctl_x_build) ... FAIL
+test_gs2b_name_not_a_lab_program (test_t01g_build_chain.Scope2.test_gs2b_name_not_a_lab_program) ... ok
+test_gs2c_ctrl_a_copy_outside_the_source_groups (test_t01g_build_chain.Scope2.test_gs2c_ctrl_a_copy_outside_the_source_groups) ... ok
+test_gs2m_a_malformed_program_line (test_t01g_build_chain.Scope2.test_gs2m_a_malformed_program_line) ... ok
+test_gs2n_no_program_line (test_t01g_build_chain.Scope2.test_gs2n_no_program_line) ... ok
+
+======================================================================
+FAIL: test_gc0_the_calibration_build (test_t01g_build_chain.Calibration.test_gc0_the_calibration_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/old-tests-tree/tests/host/test_t01g_build_chain.py", line 141, in test_gc0_the_calibration_build
+    self.step_ok("GC0", steps, step)
+  File "~/dev/crashlab/build/t07b/m3/old-tests-tree/tests/host/test_t01g_build_chain.py", line 107, in step_ok
+    self.assertEqual(rc, 0, "%s: make %s exited %d, not 0; its refusing lines: %s\n%s"
+AssertionError: GC0: make image PROFILE=matrix exited 2, not 0; its refusing lines: 
+git_env_removed=none
+missing build/target/x86_64/ham_setup
+make: *** [Makefile:383: image] Error 1
+
+
+======================================================================
+FAIL: test_gc0m_the_calibration_build_through_make_matrix (test_t01g_build_chain.Calibration.test_gc0m_the_calibration_build_through_make_matrix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/old-tests-tree/tests/host/test_t01g_build_chain.py", line 174, in test_gc0m_the_calibration_build_through_make_matrix
+    self.assertEqual(rc, 0, "GC0m: make matrix CTRL=%s NAME=%s exited %d, not 0 (the runner ran %d time(s)); its "
+AssertionError: GC0m: make matrix CTRL=target/controllers/reference.c NAME=reference exited 2, not 0 (the runner ran 0 time(s)); its refusing lines: 
+git_sha256=eb54b535467e0975c1284d4c4d08eea779aeb248a5d34b02e2ee171382e22201
+git_version=git version 2.43.0
+qnx_host=/tmp/claude-1000/tmpps3c6j5z/s/sdp/host/linux/x86_64
+qcc_path=<QNX_HOST>/usr/bin/qcc
+qcc_sha256=1e99cc2ae425e3639b172a814fed0c2dc7c9d77cc6e099ab5cbb5482159f3a71
+qcc_package=com.example.scratch.sdp 1.0.0
+elf_check hello ok
+elf_check hog ok
+elf_check lab_test ok
+elf_check reference ok
+elf_check runner ok
+elf_check simd ok
+program_sha256 69a3db4294b859c7a391d664a769ef733faafc9ef9efbb5524f3557eb3120ac8 hello
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b hog
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b lab_test
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b reference
+program_sha256 fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b runner
+program_sha256 376bf59b3e952de1436327e169abc0117881d27896c0bcbb721f743a5f628424 simd
+elf_check_programs=6
+elf_check_failures=0
+git_env_removed=none
+QCC target/controllers/reference.c -> build/target/x86_64/reference
+the calibration build: reference is the lab's own binary (the stamp's program line for it); no second line
+built the matrix controller reference from target/controllers/reference.c; its stamp lines:
+matrix_ctl_name=reference
+matrix_ctl_src=target/controllers/reference.c
+matrix_ctl_src_sha256=8b97993d307d897a50c9d61451dd77013e8fea3a850b090ec301608c0b2b564e
+matrix_ctl_src_blob=fca543a51a87e00d3a032058502ffeab96864608
+matrix_ctl_bin_sha256=fd576d86f5e32470b223c53d090fff076b56873cc20493efd8d8b35453b2b38b
+matrix_ctl_cmd=<QNX_HOST>/usr/bin/qcc -Vgcc_ntox86_64 -std=gnu11 -O2 -g -Wall -Wextra -Werror -ffile-prefix-map=<repo>=. -Itarget/include -o build/target/x86_64/reference target/controllers/reference.c
+matrix_ctl_elf_check=ok
+lab_freeze=none
+lab_freeze_changed_files=none
+checker_v4=none
+checker_v4_changed_files=none
+git_env_removed=none
+missing build/target/x86_64/ham_setup
+exe[1]: *** [Makefile:383: image] Error 1
+make: *** [Makefile:656: matrix] Error 2
+
+
+======================================================================
+FAIL: test_gk_the_honest_ctl_x_build (test_t01g_build_chain.Control.test_gk_the_honest_ctl_x_build)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/old-tests-tree/tests/host/test_t01g_build_chain.py", line 243, in test_gk_the_honest_ctl_x_build
+    self.step_ok("GK", steps, step)
+  File "~/dev/crashlab/build/t07b/m3/old-tests-tree/tests/host/test_t01g_build_chain.py", line 107, in step_ok
+    self.assertEqual(rc, 0, "%s: make %s exited %d, not 0; its refusing lines: %s\n%s"
+AssertionError: GK: make image PROFILE=matrix exited 2, not 0; its refusing lines: 
+git_env_removed=none
+missing build/target/x86_64/ham_setup
+make: *** [Makefile:383: image] Error 1
+
+
+----------------------------------------------------------------------
+Ran 8 tests in 8.974s
+
+FAILED (failures=3)

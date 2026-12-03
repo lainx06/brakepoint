@@ -1,0 +1,23 @@
+test_each_condition_fails_once (test_t07_runner_hog.TestHogType.test_each_condition_fails_once) ... ok
+test_only_the_hogs_type_is_added (test_t07_runner_hog.TestHogType.test_only_the_hogs_type_is_added) ... FAIL
+test_each_condition_fails_once (test_t07_runner_hog.TestRunnerStartsTheHog.test_each_condition_fails_once) ... ok
+test_real_source (test_t07_runner_hog.TestRunnerStartsTheHog.test_real_source) ... ok
+
+======================================================================
+FAIL: test_only_the_hogs_type_is_added (test_t07_runner_hog.TestHogType.test_only_the_hogs_type_is_added)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/old-tests-tree/tests/host/test_t07_runner_hog.py", line 138, in test_only_the_hogs_type_is_added
+    self.assertEqual(policy_problems(self.old, self.new), [], "F7-policy")
+AssertionError: Lists differ: ['the appended rules are [\'type default__[1902 chars]\'s'] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+'the appended rules are [\'type default__hog;\', \'derive_type default hog default__hog;\', \'allow default__hog self:ability {\', \'prot_exec\', \'pgrp\', \'map_fixed\', \'};\', \'allow_link default__hog {\', \'/proc/boot/libsecpol.so.1\', \'};\', \'type default__ham;                                  # e3-type-a.txt line 8, unchanged\', \'derive_type default ham default__ham;               # e3-type-a.txt line 9, unchanged\', \'type default__ham__run;                             # learned line 9, verbatim (learned.py: left out)\', \'allow_attach default__ham {                         # learned lines 13-16, verbatim (part A)\', \'/proc/ham\', \'/proc/ham/.ctl\', \'};\', \'allow default__ham self:ability {                   # learned lines 21-34, verbatim (part A)\', \'setuid:1000\', \'setgid:1000\', \'pathspace\', \'mem_lock\', \'spawn\', \'prot_exec\', \'priority:0-253\', \'map_fixed\', \'public_channel\', \'channel_connect:devb_t,dumper_t,default__ham\', \'settypeid:default__ham__run\', \'xprocess_mem_read:1000\', \'};\', \'derive_type default__ham run default__ham__run;     # learned line 35, verbatim (part A)\', \'allow default__ham__run self:ability {              # learned lines 42-51, verbatim (part B)\', \'setuid:1000\', \'setgid:1000\', \'spawn\', \'prot_exec\', \'priority:0-253\', \'map_fixed\', \'channel_connect:devb_t,default__ham\', \'xprocess_mem_read:1000\', \'};\', \'allow default__ham__run self:ability {              # learned lines 38-41, default__ham__run__ctl -> default__ctl\', \'nonroot\', \'settypeid:default__ctl\', \'};\', \'derive_type default__ham__run ctl default__ctl;     # learned line 52, default__ham__run__ctl -> default__ctl;\', "allow default__ham default:sim_motor { write };     # R342 (owner\'s decision): HAM holds the motor right it hands on", \'allow default__ham__run default:sim_motor { write }; # R342: so settypeid:default__ctl gains no right (lab line 112)\'], not the hog\'s'
+
+Diff is 2024 characters long. Set self.maxDiff to None to see it. : F7-policy
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.012s
+
+FAILED (failures=1)

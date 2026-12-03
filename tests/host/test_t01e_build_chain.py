@@ -294,6 +294,8 @@ class C1Matrix(Case):
         self.r.write("target/controllers/reference.c", SRC)
         self.r.write("target/tests/lab_test.c", SRC)
         self.r.write("target/runner/runner.c", SRC)
+        self.r.write("target/runner/ham_setup.c", SRC)   # T-07b (design section (c)): the runner group's new sources
+        self.r.write("target/runner/ham_launch.c", SRC)
         self.r.write("target/tests/fixtures/f0.scn", "name=f0\n")
         self.r.write(CTRL, SRC.replace("return X;", "return X + 1;"))
         self.commit("matrix scratch, the card holding shell code")

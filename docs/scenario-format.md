@@ -205,6 +205,7 @@ with the reason word in parentheses on stderr.
 | `f7_ticks` | 1 .. `ticks_total`, or `none` (new in v5) | how many ticks it lasts (as `f6_ticks`, OR5, `f7_out_of_range`) |
 | `f7_priority` | 1 .. 63, except 30, 35 and 40 (new in v5) | the hog's `SCHED_FIFO` priority: never the controller's 30, the runner's 35 or simd's 40 (`f7_priority_excluded`); 1 .. 63 is QNX's default unprivileged range (`f7_out_of_range`) |
 | `f7_threads` | 1 .. 2 (new in v5) | the hog's busy threads: at most the lab's two virtual CPUs (`D4.9=two-CPU`; `f7_out_of_range`) |
+| `f8_at_tick` | 1 .. `ticks_total` - 1 (new in v5; T-07b) | F8, the controller killed for HAM to restart (spec D7.2, R328 item 3): the tick at which simd sends SIGKILL to the controller's process group (`f8_out_of_range`) |
 
 - **Only in version 5** (OR8): any F6 or F7 key in a file with no `contract_version`, or with `contract_version=4`, is
   refused (`v5_key_in_v4_file`).
@@ -220,6 +221,20 @@ with the reason word in parentheses on stderr.
 - **What else the faults do:** F6 changes the lidar's reported reading from `f6_at_tick`, for `f6_ticks` ticks (or to
   the end): it is the reading of tick `f6_at_tick - 1` (rule 5 of "Ticks" uses it in TRACE's reported fields). F7
   changes nothing in simd's world: simd records its FAULT line, and the hog itself is the runner's.
+
+**F8 (T-07b; R328 item 3, R346; new in v5).** `f8_at_tick` is F8's one key. From T-07b it is read as the table says,
+in place of the refusal as an unknown key that the first paragraph of this section describes (T-07's text).
+- It joins OR8: in a file with no `contract_version`, or with `contract_version=4`, it is refused (`v5_key_in_v4_file`).
+- It joins the SCENARIO line: when F8 is declared, `f8_at_tick=<n>` comes after F7's keys (after F6's, or after
+  `contract_version=5`, when those are not declared) and before the constants.
+- F8 is exclusive with F2 and F3 (D7.2: all three act on the controller): the runner refuses `--fault F2` or
+  `--fault F3` for a scenario that declares F8 (exit 2, before anything starts), and simd's arm refuses fault 2 or 3
+  in such a run.
+- Its FAULT line is not made from the scenario: the runner arms fault 8 at `f8_at_tick` and simd delivers it, so
+  the line comes after the scenario's FAULT lines in its tick (`docs/trace-format.md`, "Faults new in v5 in the
+  T-07 form"); in a replay it is accept-log input, as F2's line is.
+- HAM's settings live in `/data/crashlab/ham.conf` (the image's copy of `target/image/ham.conf`), never in the
+  scenario.
 
 ### What F7 means on the lab's two virtual CPUs (T-07; R326 item 6; `F7.m2=KEPT`)
 In emulation, under the block's assumptions (`docs/evidence/T-07/readout/readout.md`: QEMU 8.2.2, TCG, two virtual

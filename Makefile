@@ -406,6 +406,13 @@ image:
 	if [ "$(PROFILE)" = trace ]; then
 	  $(BUILD_PY) sdp-target traceprinter > $(BUILD)/image-traceprinter.txt
 	fi
+	# T-07b (R346, design section (c)): HAM's three SDP files for the lab and matrix images, checked before anything is
+	# staged (each listed by one package descriptor, passing elf-check's program or shared-library rules)
+	rm -f $(BUILD)/image-ham.txt
+	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+	  $(BUILD_PY) sdp-target ham hamctrl libham.so.2 > $(BUILD)/image-ham.txt
+	  [ -s target/image/ham.conf ] || { echo "missing target/image/ham.conf"; exit 1; }
+	fi
 	for f in target/image/autorun.sh target/image/post_start.custom; do [ -s "$$f" ] || { echo "missing $$f"; exit 1; }; done
 	rm -rf $(IMAGE_DIR) $(MANIFEST) $(MANIFEST).new $(MANIFEST).refused
 	mkdir -p $(STAGE)/bin $(IMAGE_DIR)/local/snippets
@@ -416,12 +423,13 @@ image:
 	  ctl=$$(sed -n 's/^matrix_ctl_name=//p' $(STAMP))
 	  [ "$$(grep -c '^matrix_ctl_name=' $(STAMP))" = 1 ] && [[ "$$ctl" =~ ^[a-z][a-z0-9-]{0,23}$$ ]] \
 	    || { echo "$(STAMP) names no matrix controller; build with make matrix"; exit 1; }
-	  for b in simd runner lab_test hog "$$ctl"; do   # T-07: the hog (target/runner/hog.c), started by the runner
+	  # T-07: the hog (target/runner/hog.c), started by the runner; T-07b: HAM's set-up program and launcher
+	  for b in simd runner lab_test hog ham_setup ham_launch "$$ctl"; do
 	    [ -s "$(BIN)/$$b" ] || { echo "missing $(BIN)/$$b"; exit 1; }
 	    cp -p "$(BIN)/$$b" $(STAGE)/bin/
 	  done
 	  printf '%s\n' "$$ctl" > $(STAGE)/matrix-ctl
-	  staged_programs="simd runner lab_test hog $$ctl"
+	  staged_programs="simd runner lab_test hog ham_setup ham_launch $$ctl"
 	else
 	  cp -p $(BIN)/* $(STAGE)/bin/
 	fi
@@ -436,6 +444,21 @@ image:
 	  tp_sha=$$(sed -n 's/^traceprinter_sha256=//p' $(BUILD)/image-traceprinter.txt)
 	  [ "$$(sha256sum $(STAGE)/bin/traceprinter | cut -d' ' -f1)" = "$$tp_sha" ] \
 	    || { echo "refusing: the staged traceprinter is not the file sdp-target checked (T-01e scope 5)"; exit 1; }
+	fi
+	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
+	  # T-07b (R346, design section (c)): HAM's files in stage/ham/ (stage/bin keeps the build's own programs), each the
+	  # file sdp-target checked; the lab's HAM configuration as stage/ham.conf
+	  mkdir -p $(STAGE)/ham
+	  for spec in "ham sbin/ham" "hamctrl sbin/hamctrl" "libham lib/libham.so.2"; do
+	    key=$${spec%% *}
+	    rel=$${spec#* }
+	    n=$${rel##*/}
+	    cp -p "$(QNX_TARGET)/x86_64/usr/$$rel" "$(STAGE)/ham/$$n"
+	    want=$$(sed -n "s/^$${key}_sha256=//p" $(BUILD)/image-ham.txt)
+	    [ -n "$$want" ] && [ "$$(sha256sum "$(STAGE)/ham/$$n" | cut -d' ' -f1)" = "$$want" ] \
+	      || { echo "refusing: the staged $$n is not the file sdp-target checked (T-07b)"; exit 1; }
+	  done
+	  cp -p target/image/ham.conf $(STAGE)/ham.conf
 	fi
 	cp -p target/image/autorun.sh $(STAGE)/autorun.sh
 	printf '%s\n' "$(PROFILE)" > $(STAGE)/profile
@@ -503,6 +526,13 @@ image:
 	  fi
 	  if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then
 	    echo '[uid=0 gid=0 perms=444] crashlab/ktrace-rows = stage/ktrace-rows'
+	    # T-07b: HAM's files and the lab's HAM configuration
+	    echo '[uid=0 gid=0 type=dir dperms=755] crashlab/ham'
+	    for f in $(STAGE)/ham/*; do
+	      n=$$(basename "$$f")
+	      echo "[uid=0 gid=0 perms=755] crashlab/ham/$$n = stage/ham/$$n"
+	    done
+	    echo '[uid=0 gid=0 perms=444] crashlab/ham.conf = stage/ham.conf'
 	  fi
 	  if [ "$(PROFILE)" = matrix ]; then   # T-04b: the controller under test's name, for autorun's lab_test --matrix
 	    echo '[uid=0 gid=0 perms=444] crashlab/matrix-ctl = stage/matrix-ctl'
@@ -529,6 +559,7 @@ image:
 	  for f in $(STAGE)/fixtures/*; do n=$$(basename "$$f"); staged="$$staged stage/fixtures/$$n=$(FIXTURES)/$$n"; done
 	fi
 	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then staged="$$staged stage/ktrace-rows=$$klock"; fi
+	if [ "$(PROFILE)" = lab ] || [ "$(PROFILE)" = matrix ]; then staged="$$staged stage/ham.conf=target/image/ham.conf"; fi
 	( cd $(IMAGE_DIR) && $(STAMP_ENV) python3 -I ../../host/src_stamp.py staged "$(CURDIR)" $$staged ) > $(BUILD)/stage-blobs.txt
 	{
 	  echo "profile=$(PROFILE)"
@@ -544,10 +575,12 @@ image:
 	    if [ "$$ktrace_rows" != none ]; then
 	      echo "sdp_tracelogger_sha256=$$(sha256sum "$(QNX_TARGET)/x86_64/usr/sbin/tracelogger" | cut -d' ' -f1)"
 	    fi
+	    cat $(BUILD)/image-ham.txt   # T-07b: HAM's three SDP files (sdp-target's lines)
 	  fi
 	  echo "# sha256, paths relative to $(IMAGE_DIR)/"
 	  ( cd $(IMAGE_DIR) && sha256sum stage/bin/* stage/autorun.sh stage/profile $$(ls stage/policy.txt 2>/dev/null) \
 	      $$(ls stage/ktrace-rows 2>/dev/null) $$(ls stage/matrix-ctl 2>/dev/null) \
+	      $$(ls stage/ham.conf stage/ham/* 2>/dev/null) \
 	      $$(ls stage/fixtures/* 2>/dev/null) local/snippets/* output/ifs.bin output/disk-qemu.vmdk $$extents )
 	} > $(MANIFEST).new
 	# T-01d (scope 4 and scope 6 check c; R276 Q5): the manifest is checked under a temporary name (no key twice, no two

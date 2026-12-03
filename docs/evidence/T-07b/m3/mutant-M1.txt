@@ -1,0 +1,32 @@
+test_hi5_other_profiles_stage_no_ham_and_need_none (test_t07b_image.HamImageTest.test_hi5_other_profiles_stage_no_ham_and_need_none) ... 
+  test_hi5_other_profiles_stage_no_ham_and_need_none (test_t07b_image.HamImageTest.test_hi5_other_profiles_stage_no_ham_and_need_none) (profile='sim') ... FAIL
+  test_hi5_other_profiles_stage_no_ham_and_need_none (test_t07b_image.HamImageTest.test_hi5_other_profiles_stage_no_ham_and_need_none) (profile='hello') ... FAIL
+
+======================================================================
+FAIL: test_hi5_other_profiles_stage_no_ham_and_need_none (test_t07b_image.HamImageTest.test_hi5_other_profiles_stage_no_ham_and_need_none) (profile='sim')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/mutants/M1/tests/host/test_t07b_image.py", line 144, in test_hi5_other_profiles_stage_no_ham_and_need_none
+    self.assertEqual(rc, 0, "HI5: make image PROFILE=%s exited %d\n%s" % (profile, rc, out))
+AssertionError: HI5: make image PROFILE=sim exited 2
+git_env_removed=none
+build_tools: refusing: ham (<QNX_TARGET>/x86_64/usr/sbin/ham) is not there
+make: *** [Makefile:383: image] Error 1
+
+
+======================================================================
+FAIL: test_hi5_other_profiles_stage_no_ham_and_need_none (test_t07b_image.HamImageTest.test_hi5_other_profiles_stage_no_ham_and_need_none) (profile='hello')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/mutants/M1/tests/host/test_t07b_image.py", line 144, in test_hi5_other_profiles_stage_no_ham_and_need_none
+    self.assertEqual(rc, 0, "HI5: make image PROFILE=%s exited %d\n%s" % (profile, rc, out))
+AssertionError: HI5: make image PROFILE=hello exited 2
+git_env_removed=none
+build_tools: refusing: ham (<QNX_TARGET>/x86_64/usr/sbin/ham) is not there
+make: *** [Makefile:383: image] Error 1
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.443s
+
+FAILED (failures=2)

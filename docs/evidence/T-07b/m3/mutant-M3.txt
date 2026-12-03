@@ -1,0 +1,42 @@
+test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) ... 
+  test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='ham') ... FAIL
+  test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='hamctrl') ... FAIL
+  test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='libham.so.2') ... FAIL
+
+======================================================================
+FAIL: test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='ham')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/mutants/M3/tests/host/test_t07b_image.py", line 101, in test_hi2_a_file_the_descriptor_does_not_list_is_refused
+    self.assertEqual(rc, 2, "HI2: %s unlisted: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI2: ham unlisted: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='hamctrl')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/mutants/M3/tests/host/test_t07b_image.py", line 101, in test_hi2_a_file_the_descriptor_does_not_list_is_refused
+    self.assertEqual(rc, 2, "HI2: %s unlisted: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI2: hamctrl unlisted: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='libham.so.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/mutants/M3/tests/host/test_t07b_image.py", line 101, in test_hi2_a_file_the_descriptor_does_not_list_is_refused
+    self.assertEqual(rc, 2, "HI2: %s unlisted: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI2: libham.so.2 unlisted: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+----------------------------------------------------------------------
+Ran 1 test in 1.944s
+
+FAILED (failures=3)

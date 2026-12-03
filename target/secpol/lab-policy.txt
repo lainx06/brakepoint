@@ -499,3 +499,49 @@ allow default__hog self:ability {
 allow_link default__hog {
     /proc/boot/libsecpol.so.1
 };
+
+# ---- T-07b stop 3: HAM's types (R340's P1, R341) and R342's two statements ----
+# The only rules here that name a plant device are R342's two: HAM's switching chain must hold the motor right it
+# hands on (QNX's policy compiler refuses a type switch that gains a right). HAM never opens the motor itself; every
+# F8 row's readout prints ham_motor_open (R342, R343). The lines below are docs/evidence/T-07b/e3/e3-type-b.txt
+# lines 8-47 byte for byte (8-45: R340's P1, docs/evidence/T-07b/read-stop.md lines 159-196, R341; 46-47: R342).
+type default__ham;                                  # e3-type-a.txt line 8, unchanged
+derive_type default ham default__ham;               # e3-type-a.txt line 9, unchanged
+type default__ham__run;                             # learned line 9, verbatim (learned.py: left out)
+allow_attach default__ham {                         # learned lines 13-16, verbatim (part A)
+    /proc/ham
+    /proc/ham/.ctl
+};
+allow default__ham self:ability {                   # learned lines 21-34, verbatim (part A)
+    setuid:1000
+    setgid:1000
+    pathspace
+    mem_lock
+    spawn
+    prot_exec
+    priority:0-253
+    map_fixed
+    public_channel
+    channel_connect:devb_t,dumper_t,default__ham
+    settypeid:default__ham__run
+    xprocess_mem_read:1000
+};
+derive_type default__ham run default__ham__run;     # learned line 35, verbatim (part A)
+allow default__ham__run self:ability {              # learned lines 42-51, verbatim (part B)
+    setuid:1000
+    setgid:1000
+    spawn
+    prot_exec
+    priority:0-253
+    map_fixed
+    channel_connect:devb_t,default__ham
+    xprocess_mem_read:1000
+};
+allow default__ham__run self:ability {              # learned lines 38-41, default__ham__run__ctl -> default__ctl
+    nonroot
+    settypeid:default__ctl
+};
+derive_type default__ham__run ctl default__ctl;     # learned line 52, default__ham__run__ctl -> default__ctl;
+                                                    # in place of e3-type-a.txt line 10
+allow default__ham default:sim_motor { write };     # R342 (owner's decision): HAM holds the motor right it hands on
+allow default__ham__run default:sim_motor { write }; # R342: so settypeid:default__ctl gains no right (lab line 112)

@@ -1,0 +1,4 @@
+mutant_try: M1 Makefile: test_hi5_other_profiles_stage_no_ham_and_need_none CAUGHT exit=1 AssertionError: HI5: make image PROFILE=sim exited 2
+mutant_try: M2 host/build_tools.py: test_hi1_the_files_are_staged_checked_and_hashed CAUGHT exit=1 AssertionError: HI1: make image PROFILE=lab exited 2
+mutant_try: M3 host/build_tools.py: test_hi2_a_file_the_descriptor_does_not_list_is_refused CAUGHT exit=1 AssertionError: HI2: ham unlisted: make image exited 0
+mutant_try: overall=all-caught

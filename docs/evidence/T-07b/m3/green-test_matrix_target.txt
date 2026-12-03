@@ -1,0 +1,29 @@
+test_a_freeze_with_nothing_changed (test_matrix_target.FreezeCheck.test_a_freeze_with_nothing_changed) ... ok
+test_a_malformed_record_refuses (test_matrix_target.FreezeCheck.test_a_malformed_record_refuses) ... ok
+test_a_record_that_is_not_an_ancestor (test_matrix_target.FreezeCheck.test_a_record_that_is_not_an_ancestor) ... ok
+test_make_matrix_ctl_refuses_after_a_lab_edit (test_matrix_target.FreezeCheck.test_make_matrix_ctl_refuses_after_a_lab_edit) ... ok
+test_nothing_recorded (test_matrix_target.FreezeCheck.test_nothing_recorded) ... ok
+test_r141_a_later_freeze_record_is_the_freeze (test_matrix_target.FreezeCheck.test_r141_a_later_freeze_record_is_the_freeze)
+T-04b R141 #4: a new LAB_FREEZE goes in lab-freeze-2.txt; the committed lab-freeze.txt is not rewritten. ... ok
+test_r141_freeze_records_must_be_numbered_without_a_gap (test_matrix_target.FreezeCheck.test_r141_freeze_records_must_be_numbered_without_a_gap) ... ok
+test_r141_the_checker_v5_tag_is_checked_once_it_exists (test_matrix_target.FreezeCheck.test_r141_the_checker_v5_tag_is_checked_once_it_exists)
+T-04b R141 #3: the newest checker tag is the one checked, and its lines are named after it. ... ok
+test_red_a_checker_file_edited_after_the_checker_v4_tag (test_matrix_target.FreezeCheck.test_red_a_checker_file_edited_after_the_checker_v4_tag) ... ok
+test_red_a_lab_file_edited_after_the_freeze (test_matrix_target.FreezeCheck.test_red_a_lab_file_edited_after_the_freeze) ... ok
+test_red_each_kind_of_lab_path (test_matrix_target.FreezeCheck.test_red_each_kind_of_lab_path) ... ok
+test_a_source_that_changes_during_the_build (test_matrix_target.MakeMatrixCtl.test_a_source_that_changes_during_the_build) ... ok
+test_a_symlinked_source (test_matrix_target.MakeMatrixCtl.test_a_symlinked_source) ... ok
+test_an_untracked_or_uncommitted_source (test_matrix_target.MakeMatrixCtl.test_an_untracked_or_uncommitted_source) ... ok
+test_make_matrix_refuses_before_it_builds (test_matrix_target.MakeMatrixCtl.test_make_matrix_refuses_before_it_builds) ... ok
+test_refusals (test_matrix_target.MakeMatrixCtl.test_refusals) ... ok
+test_the_build_and_its_stamp_lines (test_matrix_target.MakeMatrixCtl.test_the_build_and_its_stamp_lines) ... ok
+test_the_calibration_name_is_the_programs_own_source (test_matrix_target.MakeMatrixCtl.test_the_calibration_name_is_the_programs_own_source) ... ok
+test_twice_on_one_build (test_matrix_target.MakeMatrixCtl.test_twice_on_one_build) ... ok
+test_a_malformed_matrix_trace_lock (test_matrix_target.MatrixImage.test_a_malformed_matrix_trace_lock) ... ok
+test_a_matrix_image_needs_a_matrix_build (test_matrix_target.MatrixImage.test_a_matrix_image_needs_a_matrix_build) ... ok
+test_the_image (test_matrix_target.MatrixImage.test_the_image) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 14.248s
+
+OK

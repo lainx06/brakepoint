@@ -1,0 +1,18 @@
+test_hi1_the_files_are_staged_checked_and_hashed (test_t07b_image.HamImageTest.test_hi1_the_files_are_staged_checked_and_hashed) ... FAIL
+
+======================================================================
+FAIL: test_hi1_the_files_are_staged_checked_and_hashed (test_t07b_image.HamImageTest.test_hi1_the_files_are_staged_checked_and_hashed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/mutants/M2/tests/host/test_t07b_image.py", line 56, in test_hi1_the_files_are_staged_checked_and_hashed
+    self.assertEqual(rc, 0, "HI1: make image PROFILE=lab exited %d\n%s" % (rc, out))
+AssertionError: HI1: make image PROFILE=lab exited 2
+git_env_removed=none
+build_tools: refusing: libham.so.2 (<QNX_TARGET>/x86_64/usr/lib/libham.so.2) is not a QNX x86_64 shared library: 0 PT_INTERP headers (1 needed)
+make: *** [Makefile:383: image] Error 1
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.777s
+
+FAILED (failures=1)

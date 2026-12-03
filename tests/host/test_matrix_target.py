@@ -43,6 +43,8 @@ class MatrixScratch(unittest.TestCase):
         self.r.write("target/tests/lab_test.c", SRC)
         self.r.write("target/runner/runner.c", SRC)
         self.r.write("target/runner/hog.c", SRC)   # T-07: the matrix image stages the hog too
+        self.r.write("target/runner/ham_setup.c", SRC)   # T-07b: and HAM's set-up program and launcher
+        self.r.write("target/runner/ham_launch.c", SRC)
         self.r.write("target/tests/fixtures/f0.scn", "name=f0\n")
         self.r.write(CTRL, SRC.replace("return X;", "return X + 1;"))
         self.r.git("add", "-A")
@@ -326,7 +328,7 @@ class MatrixImage(MatrixScratch):
     def setUp(self):
         super().setUp()
         tl = os.path.join(self.r.qnx_target, "x86_64", "usr", "sbin", "tracelogger")
-        os.makedirs(os.path.dirname(tl))
+        os.makedirs(os.path.dirname(tl), exist_ok=True)   # T-07b: the fake SDP's usr/sbin now holds ham and hamctrl
         with open(tl, "w", encoding="ascii") as f:   # a traced row needs the SDP's tracelogger (hashed in the manifest)
             f.write("fake tracelogger\n")
 
@@ -338,8 +340,10 @@ class MatrixImage(MatrixScratch):
         rc, out = self.make("image", "PROFILE=matrix")
         self.assertEqual(rc, 0, out)
         # T-07 (card scope 5, the stated reason): the matrix image stages the runner's F7 hog too
+        # T-07b (R346, design section (c), the stated reason): HAM's set-up program and launcher join the runner group
         self.assertEqual(sorted(os.listdir(self.r.path("build/image/stage/bin"))),
-                         ["ctl-x", "hog", "lab_test", "runner", "simd"])
+                         ["ctl-x", "ham_launch", "ham_setup", "hog", "lab_test", "runner", "simd"])
+        self.assertEqual(sorted(os.listdir(self.r.path("build/image/stage/ham"))), ["ham", "hamctrl", "libham.so.2"])
         self.assertEqual(self.r.read("build/image/stage/matrix-ctl"), "ctl-x\n")
         self.assertEqual(self.r.read("build/image/stage/ktrace-rows"), "M5\n")
         self.assertEqual(self.r.read("build/image/stage/policy.txt"), self.r.read("target/secpol/lab-policy.txt"))

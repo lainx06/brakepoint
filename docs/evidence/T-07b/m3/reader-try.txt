@@ -1,0 +1,22 @@
+reader_try: HEAD 410b67bb6463183a2e618953d198059a75f1938a
+reader_try: R1 sdp-target exit=0
+  ham_path=<QNX_TARGET>/x86_64/usr/sbin/ham
+  ham_sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb
+  ham_package=com.qnx.qnx800.target.os_services.ham 0.0.2.02005T202411230033L
+  hamctrl_path=<QNX_TARGET>/x86_64/usr/sbin/hamctrl
+  hamctrl_sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79
+  hamctrl_package=com.qnx.qnx800.target.os_services.ham 0.0.2.02005T202411230033L
+  libham_path=<QNX_TARGET>/x86_64/usr/lib/libham.so.2
+  libham_sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3
+  libham_package=com.qnx.qnx800.target.os_services.ham 0.0.2.02005T202411230033L
+  traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter
+  traceprinter_sha256=b0da37a44041f4d8ba14bb542367d4449baa63726412ff67724434b5a93cc7a6
+  traceprinter_package=com.qnx.qnx800.target.microkernel.tools 0.1.0.00132T202605281115L
+reader_try: R2 ham sha256=60867c288306672def03a87e53cfd83fbf457872073fb3a17c57d454225283cb PASS
+reader_try: R2 hamctrl sha256=c2c8cb2c63927624e17b5178b4b19bd664d9f8029bdfcc5460f5106e60363b79 PASS
+reader_try: R2 libham sha256=08828cfae75e324816faf489d0838c1202b1bdef68c923ae6f13a4b14ba603a3 PASS
+reader_try: R3 print: 46 lines, sha256 f51e23c21376f13af951ce6e39c603d566c6d5f6edc7f3e73d080e5660436788, equal to the file after line 501 PASS
+reader_try: R3 check: policy_part_check=ok PASS
+reader_try: R4 copy-byte (line 547): refused PASS: policy_part: build/t07b/m3/planted/copy-byte.txt differs from the base and the copied lines by more than the header: replace want 541-541 got 547-547: ['allow default__ham__run default:sim_motor { wri
+reader_try: R4 header-byte (line 504): refused PASS: policy_part: build/t07b/m3/planted/header-byte.txt differs from the base and the copied lines by more than the header: insert want 502-501 got 502-507: [] -> ['', "# ---- T-07b stop 3: HAM's types (R3
+reader_try: overall=all-PASS

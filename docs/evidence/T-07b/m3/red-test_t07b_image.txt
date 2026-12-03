@@ -1,0 +1,89 @@
+test_hi1_the_files_are_staged_checked_and_hashed (test_t07b_image.HamImageTest.test_hi1_the_files_are_staged_checked_and_hashed) ... FAIL
+test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) ... 
+  test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='ham') ... FAIL
+  test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='hamctrl') ... FAIL
+  test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='libham.so.2') ... FAIL
+test_hi3_a_file_of_the_wrong_form_is_refused (test_t07b_image.HamImageTest.test_hi3_a_file_of_the_wrong_form_is_refused) ... 
+  test_hi3_a_file_of_the_wrong_form_is_refused (test_t07b_image.HamImageTest.test_hi3_a_file_of_the_wrong_form_is_refused) (name='libham.so.2') ... FAIL
+  test_hi3_a_file_of_the_wrong_form_is_refused (test_t07b_image.HamImageTest.test_hi3_a_file_of_the_wrong_form_is_refused) (name='ham') ... FAIL
+test_hi4_a_lab_image_without_the_configuration_is_refused (test_t07b_image.HamImageTest.test_hi4_a_lab_image_without_the_configuration_is_refused) ... FAIL
+test_hi5_other_profiles_stage_no_ham_and_need_none (test_t07b_image.HamImageTest.test_hi5_other_profiles_stage_no_ham_and_need_none) ... ok
+
+======================================================================
+FAIL: test_hi1_the_files_are_staged_checked_and_hashed (test_t07b_image.HamImageTest.test_hi1_the_files_are_staged_checked_and_hashed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 59, in test_hi1_the_files_are_staged_checked_and_hashed
+    self.assertTrue(os.path.isdir(self.r.path("build/image/stage/ham")), "HI1: no stage/ham folder")
+AssertionError: HI1: no stage/ham folder
+
+======================================================================
+FAIL: test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='ham')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 101, in test_hi2_a_file_the_descriptor_does_not_list_is_refused
+    self.assertEqual(rc, 2, "HI2: %s unlisted: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI2: ham unlisted: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='hamctrl')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 101, in test_hi2_a_file_the_descriptor_does_not_list_is_refused
+    self.assertEqual(rc, 2, "HI2: %s unlisted: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI2: hamctrl unlisted: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi2_a_file_the_descriptor_does_not_list_is_refused (test_t07b_image.HamImageTest.test_hi2_a_file_the_descriptor_does_not_list_is_refused) (name='libham.so.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 101, in test_hi2_a_file_the_descriptor_does_not_list_is_refused
+    self.assertEqual(rc, 2, "HI2: %s unlisted: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI2: libham.so.2 unlisted: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi3_a_file_of_the_wrong_form_is_refused (test_t07b_image.HamImageTest.test_hi3_a_file_of_the_wrong_form_is_refused) (name='libham.so.2')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 123, in test_hi3_a_file_of_the_wrong_form_is_refused
+    self.assertEqual(rc, 2, "HI3: %s: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI3: libham.so.2: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi3_a_file_of_the_wrong_form_is_refused (test_t07b_image.HamImageTest.test_hi3_a_file_of_the_wrong_form_is_refused) (name='ham')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 123, in test_hi3_a_file_of_the_wrong_form_is_refused
+    self.assertEqual(rc, 2, "HI3: %s: make image exited %d\n%s" % (name, rc, out))
+AssertionError: HI3: ham: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+======================================================================
+FAIL: test_hi4_a_lab_image_without_the_configuration_is_refused (test_t07b_image.HamImageTest.test_hi4_a_lab_image_without_the_configuration_is_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "~/dev/crashlab/build/t07b/m3/red-tree/tests/host/test_t07b_image.py", line 133, in test_hi4_a_lab_image_without_the_configuration_is_refused
+    self.assertEqual(rc, 2, "HI4: make image exited %d\n%s" % (rc, out))
+AssertionError: HI4: make image exited 0
+git_env_removed=none
+wrote build/deploy-manifest.txt
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.492s
+
+FAILED (failures=7)

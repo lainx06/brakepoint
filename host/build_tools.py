@@ -37,12 +37,18 @@ make, and the check that each built program is a QNX x86_64 executable. Standard
       T-01e (scope 3, plan 1.3): FILE (not followed if a link; a regular file) must hold exactly `<id>\n`, the id
       matching ^[A-Z]{1,2}-[0-9]{2}[a-z0-9]*$ (the loop's pattern, tools/loop/handoff.sh). Prints the id; otherwise
       prints nothing on stdout and the reason on stderr. No other byte of the file is ever printed.
-  sdp-target [traceprinter]
+  sdp-target [NAME ...]
       T-01e (scope 5, plan 1.5): $QNX_TARGET's real path must be that of $QNX_BASE/target/qnx (qnxsdp-env.sh sets both
       from one QNX_BASE). With traceprinter: $QNX_BASE/target/qnx/x86_64/usr/bin/traceprinter must be a regular file
       (not a link) whose SHA-512 exactly one package descriptor lists for target/qnx/x86_64/usr/bin/traceprinter, whose
       real path is $QNX_BASE's real path followed by that path (T-01f scope 4), and which passes elf-check's rules; prints traceprinter_path=<QNX_TARGET>/x86_64/usr/bin/traceprinter, traceprinter_sha256=
       and traceprinter_package=<package> <version>.
+      T-07b (R346, design section (c)): NAME is traceprinter, ham, hamctrl or libham.so.2, each at most once, each
+      checked as traceprinter is (a regular file, its SHA-512 listed by exactly one package descriptor for its path
+      below the SDP, its real path inside the SDP), ham and hamctrl as programs (target/qnx/x86_64/usr/sbin/) and
+      libham.so.2 as a shared library (target/qnx/x86_64/usr/lib/: elf-check's rules but ET_DYN with no
+      interpreter and no entry rule). Prints <key>_path=, <key>_sha256= and <key>_package= for each, in the order
+      given; the keys are traceprinter, ham, hamctrl and libham.
   tilde-file FILE
       T-01e (R282 Q5): rewrites FILE with every occurrence of $HOME written as ~. HOME is read as data, never as
       program text (ktrace-decode's records).
@@ -276,11 +282,19 @@ def cmd_card_id(args):
 
 # --- T-01e: the SDP's target tree and its traceprinter (scope 5) ---
 TRACEPRINTER_REL = "target/qnx/x86_64/usr/bin/traceprinter"
+# T-07b (R346, design section (c)): the SDP target files the lab image stages, by name: (key, path below the SDP,
+# whether a shared library)
+SDP_TARGET_FILES = {
+    "traceprinter": ("traceprinter", TRACEPRINTER_REL, False),
+    "ham": ("ham", "target/qnx/x86_64/usr/sbin/ham", False),
+    "hamctrl": ("hamctrl", "target/qnx/x86_64/usr/sbin/hamctrl", False),
+    "libham.so.2": ("libham", "target/qnx/x86_64/usr/lib/libham.so.2", True),
+}
 
 
 def cmd_sdp_target(args):
-    if any(a != "traceprinter" for a in args) or len(args) > 1:
-        raise Refused("sdp-target takes no name or traceprinter")
+    if any(a not in SDP_TARGET_FILES for a in args) or len(set(args)) != len(args):
+        raise Refused("sdp-target takes no name, or names among %s, each once" % ", ".join(SDP_TARGET_FILES))
     host, base = qnx_paths()
     target = os.environ.get("QNX_TARGET", "")
     if not target or not os.path.isabs(target):
@@ -289,32 +303,39 @@ def cmd_sdp_target(args):
     if os.path.realpath(target) != os.path.realpath(want):
         raise Refused("QNX_TARGET (%s) is not the target tree of the SDP of QNX_HOST (%s/target/qnx, both compared "
                       "by their real paths; qnxsdp-env.sh sets both from one QNX_BASE)" % (tilde(target), tilde(base)))
-    if not args:
-        return []
-    full = os.path.join(base, *TRACEPRINTER_REL.split("/"))
-    shown = "<QNX_TARGET>/x86_64/usr/bin/traceprinter"
+    out = []
+    for name in args:
+        out += sdp_target_file(base, name)
+    return out
+
+
+def sdp_target_file(base, name):
+    """T-01e (scope 5), T-07b: one SDP target file's checks (cmd_sdp_target); its three lines, or Refused."""
+    key, rel, library = SDP_TARGET_FILES[name]
+    full = os.path.join(base, *rel.split("/"))
+    shown = "<QNX_TARGET>/" + rel[len("target/qnx/"):]
     try:
         st = os.lstat(full)
     except FileNotFoundError:
-        raise Refused("traceprinter (%s) is not there" % shown)
+        raise Refused("%s (%s) is not there" % (name, shown))
     if not stat.S_ISREG(st.st_mode):
-        raise Refused("traceprinter (%s) is not a regular file" % shown)
-    why = real_path_problem("traceprinter", shown, full, base)   # T-01f (scope 4)
+        raise Refused("%s (%s) is not a regular file" % (name, shown))
+    why = real_path_problem(name, shown, full, base)   # T-01f (scope 4)
     if why:
         raise Refused(why)
     with open(full, "rb") as f:
         data = f.read()
     sha256 = hashlib.sha256(data).hexdigest()
     sha512 = base64.b64encode(hashlib.sha512(data).digest()).decode()
-    found = [(p, v) for p, v, d in descriptors(base).get(TRACEPRINTER_REL, []) if d == sha512]
+    found = [(p, v) for p, v, d in descriptors(base).get(rel, []) if d == sha512]
     if len(found) != 1:
-        raise Refused("traceprinter (%s): its SHA-512 is not listed in any SDP package descriptor for %s%s" % (
-            shown, TRACEPRINTER_REL, "" if not found else " (listed by %d packages)" % len(found)))
-    why = elf_problem(data)
+        raise Refused("%s (%s): its SHA-512 is not listed in any SDP package descriptor for %s%s" % (
+            name, shown, rel, "" if not found else " (listed by %d packages)" % len(found)))
+    why = elf_problem(data, library=library)
     if why:
-        raise Refused("traceprinter (%s) is not a QNX x86_64 executable: %s" % (shown, why))
-    return ["traceprinter_path=%s" % shown, "traceprinter_sha256=%s" % sha256,
-            "traceprinter_package=%s %s" % found[0]]
+        raise Refused("%s (%s) is not a QNX x86_64 %s: %s" % (name, shown,
+                                                            "shared library" if library else "executable", why))
+    return ["%s_path=%s" % (key, shown), "%s_sha256=%s" % (key, sha256), "%s_package=%s %s" % ((key,) + found[0])]
 
 
 def cmd_tilde_file(args):
@@ -330,8 +351,10 @@ def cmd_tilde_file(args):
     return []
 
 
-def elf_problem(data):
-    """None for a QNX x86_64 executable's headers, else the first reason it is not one."""
+def elf_problem(data, library=False):
+    """None for a QNX x86_64 executable's headers, else the first reason it is not one. T-07b: with library, the
+    rules of a QNX x86_64 shared library instead: ET_DYN, no PT_INTERP, a PT_LOAD with the execute flag, no entry
+    rule (a library's entry is not run)."""
     if data[:4] != b"\x7fELF":
         return "not an ELF file"
     if len(data) < 64:
@@ -347,6 +370,8 @@ def elf_problem(data):
         return "machine %d is not x86-64 (62)" % e_machine
     if e_type not in (2, 3):
         return "type %d is not ET_EXEC or ET_DYN" % e_type
+    if library and e_type != 3:
+        return "type %d is not ET_DYN (a shared library)" % e_type
     e_entry, e_phoff = struct.unpack_from("<QQ", data, 24)
     e_phentsize, e_phnum = struct.unpack_from("<HH", data, 54)
     if e_phentsize != 56 or e_phnum == 0 or e_phoff + 56 * e_phnum > len(data):
@@ -376,6 +401,10 @@ def elf_problem(data):
                 # T-01e (scope 6): the entry in this load's file bytes; written without an addition, so nothing wraps
                 if p_filesz >= 1 and p_vaddr <= e_entry and e_entry - p_vaddr < p_filesz:
                     entry_in = True
+    if library:   # T-07b: a shared library has no interpreter, and its entry is not run
+        if interps:
+            return "%d PT_INTERP headers (a shared library has none)" % len(interps)
+        return None if exec_load else "no PT_LOAD with the execute flag"
     if len(interps) != 1:
         return "%d PT_INTERP headers (1 needed)" % len(interps)
     if interps[0] != QNX_INTERP:
